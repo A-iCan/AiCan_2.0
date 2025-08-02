@@ -1,0 +1,94 @@
+{
+  "workflow_id": "karaoke-tu-integration-20250802",
+  "name": "Vietnamese Karaoke Tu Agent Integration",
+  "description": "Integrates karaoke processing with Tu Agent approval chain",
+  "chain_of_command": {
+    "level_1": {
+      "agent": "Claude Code",
+      "responsibilities": [
+        "Initial request processing",
+        "Code execution",
+        "Basic validation"
+      ]
+    },
+    "level_2": {
+      "agent": "Tu Agent",
+      "responsibilities": [
+        "Request approval/denial",
+        "Resource allocation",
+        "Security validation",
+        "Monitoring oversight"
+      ]
+    },
+    "level_3": {
+      "agent": "User",
+      "responsibilities": [
+        "Personal data access approval",
+        "Email correspondence",
+        "Final deployment approval"
+      ]
+    }
+  },
+  "approval_rules": {
+    "auto_approve": {
+      "conditions": [
+        "request_type in ['health_check', 'metrics']",
+        "resource_usage < 80%",
+        "no_security_flags"
+      ],
+      "actions": [
+        "log_activity",
+        "execute_request"
+      ]
+    },
+    "tu_approval_required": {
+      "conditions": [
+        "request_type in ['deployment', 'api_modification']",
+        "resource_usage > 80%",
+        "external_api_call"
+      ],
+      "actions": [
+        "pause_execution",
+        "request_tu_approval",
+        "wait_for_response"
+      ]
+    },
+    "user_approval_required": {
+      "conditions": [
+        "personal_data_access",
+        "email_sending",
+        "production_deployment_final"
+      ],
+      "actions": [
+        "escalate_to_user",
+        "await_user_decision"
+      ]
+    }
+  },
+  "monitoring_config": {
+    "metrics_collection": {
+      "interval": "30s",
+      "metrics": [
+        "request_count",
+        "processing_time",
+        "error_rate",
+        "youtube_api_calls",
+        "lyrics_db_queries"
+      ]
+    },
+    "alerts": {
+      "high_error_rate": {
+        "threshold": "error_rate > 5%",
+        "action": "notify_tu_agent"
+      },
+      "slow_processing": {
+        "threshold": "avg_processing_time > 10s",
+        "action": "investigate_performance"
+      },
+      "api_limit_approaching": {
+        "threshold": "api_calls > 80% of limit",
+        "action": "throttle_requests"
+      }
+    }
+  }
+}

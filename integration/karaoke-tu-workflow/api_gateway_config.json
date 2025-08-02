@@ -1,0 +1,48 @@
+{
+  "endpoints": {
+    "/api/karaoke/process": {
+      "method": "POST",
+      "tu_approval": "conditional",
+      "conditions": [
+        "file_size < 100MB",
+        "rate_limit_ok"
+      ],
+      "handler": "vietnamese_karaoke_processor.process"
+    },
+    "/api/karaoke/status": {
+      "method": "GET",
+      "tu_approval": "none",
+      "handler": "vietnamese_karaoke_processor.get_status"
+    },
+    "/api/karaoke/lyrics": {
+      "method": "GET",
+      "tu_approval": "none",
+      "cache": "5m",
+      "handler": "vietnamese_karaoke_processor.get_lyrics"
+    },
+    "/api/admin/deploy": {
+      "method": "POST",
+      "tu_approval": "required",
+      "user_approval": "required",
+      "handler": "deployment_controller.deploy"
+    }
+  },
+  "middleware": [
+    {
+      "name": "tu_agent_auth",
+      "order": 1,
+      "config": {
+        "validate_requests": true,
+        "log_to_tu": true
+      }
+    },
+    {
+      "name": "rate_limiter",
+      "order": 2,
+      "config": {
+        "requests_per_minute": 60,
+        "tu_override": true
+      }
+    }
+  ]
+}
