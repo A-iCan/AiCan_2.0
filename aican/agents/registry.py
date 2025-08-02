@@ -10,6 +10,23 @@ from aican.agents.specialized import (
     DeploymentAgent,
     MonitoringAgent
 )
+from aican.agents.remote_dev import (
+    VSCodeRemoteAgent,
+    RemoteSecurityAgent,
+    AIIntegrationAgent,
+    RemoteMonitoringAgent
+)
+from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
+
+# Import development agents
+try:
+    from aican.agents.development_agents import (
+        CodeGenerationAgent, CodeAnalysisAgent,
+        TestGenerationAgent, DocumentationAgent
+    )
+    development_agents_available = True
+except ImportError:
+    development_agents_available = False
 
 # Agent registry mapping
 AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
@@ -18,8 +35,22 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "data": DataAgent,
     "testing": TestingAgent,
     "deployment": DeploymentAgent,
-    "monitoring": MonitoringAgent
+    "monitoring": MonitoringAgent,
+    "vscode_remote": VSCodeRemoteAgent,
+    "remote_security": RemoteSecurityAgent,
+    "ai_integration": AIIntegrationAgent,
+    "remote_monitoring": RemoteMonitoringAgent,
+    "aios_workflow": AiOSWorkflowAgent
 }
+
+# Add development agents if available
+if development_agents_available:
+    AGENT_REGISTRY.update({
+        "code_generation": CodeGenerationAgent,
+        "code_analysis": CodeAnalysisAgent,
+        "test_generation": TestGenerationAgent,
+        "documentation": DocumentationAgent
+    })
 
 
 def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
