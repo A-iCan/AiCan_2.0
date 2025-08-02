@@ -180,7 +180,11 @@ class AiCanOrchestrator:
         return state
     
     async def _execute_agent(self, agent_name: str, state: AiCanAgentState) -> Dict[str, Any]:
-        """Execute individual agent (mock implementation)"""
+        """Execute individual agent (with Tu agent integration)"""
+        # Check if this is a Tu agent request
+        if agent_name == "tu" or "tu_" in agent_name:
+            return await self._execute_tu_agent(state)
+        
         # In production, this would call actual agent implementations
         await asyncio.sleep(0.1)  # Simulate execution time
         
@@ -199,6 +203,30 @@ class AiCanOrchestrator:
             },
             "confidence": 0.85
         }
+    
+    async def _execute_tu_agent(self, state: AiCanAgentState) -> Dict[str, Any]:
+        """Execute Tu agent for advanced orchestration"""
+        try:
+            # Import Tu agent (lazy import to avoid circular dependencies)
+            from aican.agents.tu_notion_agent import create_tu_agent
+            
+            tu_agent = create_tu_agent()
+            result = await tu_agent.execute(state)
+            
+            return {
+                "success": result["success"],
+                "artifact": result.get("artifact", {}),
+                "confidence": result.get("confidence", 0.85),
+                "tu_orchestration": True,
+                "workflow_id": result.get("workflow_id"),
+                "notion_integration": result.get("notion_documentation")
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": f"Tu agent execution failed: {str(e)}",
+                "confidence": 0.0
+            }
     
     @traceable(name="synthesize_results")
     async def synthesize_results(self, state: AiCanAgentState) -> AiCanAgentState:

@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AiKara Vietnamese Automation Integration</title>
+    <style>
+        body { font-family: system-ui; margin: 40px; background: #f0f9ff; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .script-box { background: #1e293b; color: #e2e8f0; padding: 20px; border-radius: 10px; }
+        .instructions { background: white; padding: 20px; border-radius: 10px; margin: 20px 0; }
+        .status { background: #dcfce7; padding: 15px; border-radius: 8px; color: #166534; }
+        pre { overflow-x: auto; font-size: 12px; }
+        button { background: #3b82f6; color: white; padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; }
+        button:hover { background: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 AiKara Vietnamese Automation System</h1>
+        
+        <div class="status">
+            <h3>✅ System Deployed Successfully!</h3>
+            <p>Vietnamese karaoke automation is now active and ready to enhance your karaoke experience.</p>
+        </div>
+        
+        <div class="instructions">
+            <h3>📋 Activation Instructions:</h3>
+            <ol>
+                <li>Open <strong>http://localhost:3000/enhanced</strong> in your browser</li>
+                <li>Press <strong>F12</strong> to open Developer Console</li>
+                <li>Copy the script below and paste it into the console</li>
+                <li>Press Enter to activate auto-correction</li>
+                <li>Process Vietnamese YouTube videos - lyrics will auto-correct!</li>
+            </ol>
+        </div>
+        
+        <div class="script-box">
+            <h3>🚀 Automation Script (Copy & Paste):</h3>
+            <button onclick="copyScript()">📋 Copy Script</button>
+            <pre id="script">
+// AiKara Automation Enhancement
+(function() {
+    console.log('🎵 AiKara Auto-Correction Loaded');
+    
+    // Enhanced Vietnamese lyrics correction
+    const originalFetch = window.fetch;
+    window.fetch = function(...args) {
+        const [url, options] = args;
+        
+        // Intercept karaoke processing requests
+        if (url.includes('/api/process') || url.includes('process')) {
+            console.log('🔍 Intercepting karaoke request for auto-correction');
+            
+            // Extract YouTube URL from request
+            if (options && options.body) {
+                try {
+                    const data = JSON.parse(options.body);
+                    const youtubeUrl = data.videoUrl || data.url;
+                    
+                    if (youtubeUrl && youtubeUrl.includes('youtube.com')) {
+                        console.log('🎯 YouTube URL detected:', youtubeUrl);
+                        
+                        // Auto-correct lyrics before processing
+                        return fetch('http://localhost:3002/correct-lyrics', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ url: youtubeUrl })
+                        })
+                        .then(response => response.json())
+                        .then(correctionResult => {
+                            console.log('✅ Auto-correction result:', correctionResult);
+                            
+                            if (correctionResult.success) {
+                                // Show success message
+                                const notification = document.createElement('div');
+                                notification.style.cssText = `
+                                    position: fixed; top: 20px; right: 20px; z-index: 10000;
+                                    background: linear-gradient(135deg, #10b981, #059669);
+                                    color: white; padding: 15px 20px; border-radius: 10px;
+                                    box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+                                    font-family: system-ui; font-weight: 500;
+                                    animation: slideIn 0.3s ease-out;
+                                `;
+                                notification.innerHTML = `
+                                    🎵 Auto-corrected Vietnamese lyrics!<br>
+                                    <small>Song: ${correctionResult.song_title}</small><br>
+                                    <small>Confidence: ${(correctionResult.confidence * 100).toFixed(0)}%</small>
+                                `;
+                                document.body.appendChild(notification);
+                                
+                                setTimeout(() => notification.remove(), 5000);
+                                
+                                // Enhance the original request with corrected data
+                                if (options.body) {
+                                    const originalData = JSON.parse(options.body);
+                                    originalData._correctedLyrics = correctionResult;
+                                    options.body = JSON.stringify(originalData);
+                                }
+                            }
+                            
+                            // Continue with original request
+                            return originalFetch.apply(this, args);
+                        })
+                        .catch(error => {
+                            console.log('⚠️ Auto-correction failed:', error);
+                            // Continue with original request anyway
+                            return originalFetch.apply(this, args);
+                        });
+                    }
+                } catch (e) {
+                    console.log('⚠️ Could not parse request body for auto-correction');
+                }
+            }
+        }
+        
+        return originalFetch.apply(this, args);
+    };
+    
+    // Add CSS animations
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    `;
+    document.head.appendChild(style);
+})();
+</pre>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎯 Features Active:</h3>
+            <ul>
+                <li>✅ Enhanced Vietnamese lyrics database (10+ popular songs)</li>
+                <li>✅ Automatic song detection and matching</li>
+                <li>✅ Real-time quality scoring</li>
+                <li>✅ Multiple fallback sources</li>
+                <li>✅ Visual confirmation notifications</li>
+                <li>✅ Continuous monitoring and improvement</li>
+            </ul>
+        </div>
+        
+        <div class="instructions">
+            <h3>🔧 System Status:</h3>
+            <p><strong>Automation API:</strong> http://localhost:3002/correct-lyrics</p>
+            <p><strong>Monitoring:</strong> Active with autonomous improvements</p>
+            <p><strong>Database:</strong> Enhanced Vietnamese lyrics collection</p>
+        </div>
+    </div>
+    
+    <script>
+        function copyScript() {
+            const script = document.getElementById('script').textContent;
+            navigator.clipboard.writeText(script).then(() => {
+                alert('✅ Script copied! Paste it into the browser console at http://localhost:3000');
+            });
+        }
+    </script>
+</body>
+</html>

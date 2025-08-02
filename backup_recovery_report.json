@@ -1,0 +1,81 @@
+{
+  "backup_summary": {
+    "total_backups": 2,
+    "successful_backups": 0,
+    "success_rate": 0.0,
+    "recent_backups_24h": 2,
+    "avg_backup_size_mb": 0.0,
+    "avg_compressed_size_mb": 0.0,
+    "avg_compression_ratio": 0.0,
+    "backup_directory": "/Users/nguythe/AiCan_2.0/backups"
+  },
+  "recovery_readiness": {
+    "critical_system_recovery": {
+      "name": "Critical System Recovery",
+      "recovery_level": "critical",
+      "rto_minutes": 15,
+      "last_tested": null,
+      "test_success_rate": 0.0,
+      "readiness_score": 0.0
+    },
+    "full_system_recovery": {
+      "name": "Complete System Recovery",
+      "recovery_level": "high",
+      "rto_minutes": 60,
+      "last_tested": null,
+      "test_success_rate": 0.0,
+      "readiness_score": 0.0
+    },
+    "configuration_recovery": {
+      "name": "Configuration Recovery",
+      "recovery_level": "high",
+      "rto_minutes": 30,
+      "last_tested": null,
+      "test_success_rate": 0.0,
+      "readiness_score": 0.0
+    }
+  },
+  "critical_components": {
+    "tu_agent": {
+      "priority": 1,
+      "recovery_level": "critical",
+      "paths_count": 3
+    },
+    "workflow_engine": {
+      "priority": 1,
+      "recovery_level": "critical",
+      "paths_count": 3
+    },
+    "configuration": {
+      "priority": 1,
+      "recovery_level": "critical",
+      "paths_count": 3
+    },
+    "monitoring_systems": {
+      "priority": 2,
+      "recovery_level": "high",
+      "paths_count": 3
+    },
+    "documentation": {
+      "priority": 3,
+      "recovery_level": "medium",
+      "paths_count": 3
+    }
+  },
+  "backup_types": {
+    "full": 1,
+    "incremental": 1,
+    "differential": 0,
+    "snapshot": 0
+  },
+  "recommendations": [
+    "3 recovery plans need testing",
+    "Backup success rate below 95% - investigate failures"
+  ],
+  "next_improvements": [
+    "Implement real-time replication for critical data",
+    "Add automated disaster recovery testing",
+    "Implement geo-redundant backup storage",
+    "Add backup encryption for sensitive data"
+  ]
+}

@@ -2,6 +2,9 @@
 
 This agent manages the 10/80/10 workflow for AiOS development, integrating n8n automation,
 Azure AI Foundry orchestration, and Microsoft student tools optimization.
+
+Chain of Command: All workflow operations follow Claude Code → Tu Agent → User approval flow.
+Tu Agent has primary approval authority for workflow orchestration and automation.
 """
 
 from typing import Dict, List, Any, Optional, Tuple

@@ -4,6 +4,9 @@ Autonomous Agent Deployment System
 This module provides a complete autonomous deployment system for all AiCan agents,
 enabling them to run independently with service discovery, health monitoring,
 auto-restart capabilities, and distributed coordination.
+
+Chain of Command: All agent operations follow Claude Code → Tu Agent → User approval flow.
+Tu Agent has primary approval authority for deployment and system operations.
 """
 
 import asyncio

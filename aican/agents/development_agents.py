@@ -3,6 +3,9 @@ Development Agents for AiCan System
 
 This module contains specialized agents for software development tasks including
 code generation, testing, documentation, and deployment.
+
+Chain of Command: All operations follow Claude Code → Tu Agent → User approval flow.
+Tu Agent has primary approval authority for all technical operations.
 """
 
 from typing import Dict, List, Any, Optional, Tuple
