@@ -1,0 +1,24 @@
+{
+  "timestamp": "2025-08-03T23:53:57.480800",
+  "cpu_percent": 44.5,
+  "memory": {
+    "total": 17179869184,
+    "available": 3296772096,
+    "percent": 80.8,
+    "used": 6233325568,
+    "free": 62685184,
+    "active": 3245441024,
+    "inactive": 3220766720,
+    "wired": 2987884544
+  },
+  "disk": {
+    "total": 494384795648,
+    "used": 273772830720,
+    "free": 192360845312,
+    "percent": 58.7
+  },
+  "processes": {
+    "code_improver": false,
+    "dashboard": false
+  }
+}

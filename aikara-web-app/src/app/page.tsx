@@ -9,11 +9,13 @@ import {
   SparklesIcon,
   PlayIcon,
   CloudArrowUpIcon,
+  LanguageIcon,
 } from '@heroicons/react/24/outline'
 import URLInput from '@/components/URLInput'
 import ProcessingStatus from '@/components/ProcessingStatus'
 import KaraokePlayer from '@/components/KaraokePlayer'
 import FeatureCard from '@/components/FeatureCard'
+import { getVietnameseLyrics } from '@/lib/vietnamese-lyrics-api'
 
 export default function Home() {
   const [url, setUrl] = useState('')
@@ -31,6 +33,7 @@ export default function Home() {
     setProcessedData(null)
 
     try {
+      // First, process the audio/video
       const response = await fetch('/api/process-edge', {
         method: 'POST',
         headers: {
@@ -46,7 +49,32 @@ export default function Home() {
       const data = await response.json()
 
       if (data.success) {
-        setProcessedData(data)
+        // Fetch Vietnamese lyrics if URL is provided
+        let vietnameseLyrics = null
+        if (url) {
+          try {
+            const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
+            if (videoIdMatch) {
+              const lyricsResult = await getVietnameseLyrics(videoIdMatch[1], {
+                title: data.metadata?.title,
+                dialect: 'north',
+                includeTones: true
+              })
+              if (lyricsResult.success) {
+                vietnameseLyrics = lyricsResult.lyrics
+                toast.success('Vietnamese lyrics loaded successfully!')
+              }
+            }
+          } catch (error) {
+            console.warn('Vietnamese lyrics loading failed:', error)
+            // Don't fail the entire process if lyrics fail
+          }
+        }
+
+        setProcessedData({
+          ...data,
+          vietnameseLyrics
+        })
         toast.success('Processing complete! Enjoy your karaoke experience')
       } else {
         toast.error(data.error || 'Processing failed')
@@ -93,6 +121,10 @@ export default function Home() {
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <MicrophoneIcon className="w-5 h-5 text-blue-400" />
                 <span>Vocals Only Removed</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <LanguageIcon className="w-5 h-5 text-green-400" />
+                <span>Vietnamese Lyrics Support</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <SparklesIcon className="w-5 h-5 text-purple-400" />

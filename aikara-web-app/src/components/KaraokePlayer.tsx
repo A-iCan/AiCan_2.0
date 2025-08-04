@@ -10,7 +10,10 @@ import {
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
   ArrowPathIcon,
+  LanguageIcon,
 } from '@heroicons/react/24/solid'
+import LyricsDisplay from './LyricsDisplay'
+import { type VietnameseLyrics } from '@/lib/vietnamese-lyrics-api'
 
 interface LyricLine {
   time: number
@@ -26,6 +29,7 @@ interface KaraokePlayerProps {
     audioUrl: string
     videoUrl?: string
     lyrics: LyricLine[]
+    vietnameseLyrics?: VietnameseLyrics | null
     metadata: {
       title: string
       artist?: string
@@ -45,6 +49,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   const [volume, setVolume] = useState(0.8)
   const [isMuted, setIsMuted] = useState(false)
   const [currentLyricIndex, setCurrentLyricIndex] = useState(-1)
+  const [showVietnameseLyrics, setShowVietnameseLyrics] = useState(false)
 
   useEffect(() => {
     if (!waveformRef.current) return
@@ -171,79 +176,127 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
         </div>
       )}
 
-      {/* Lyrics Display with Highlighting */}
-      <div className="mb-6 h-64 overflow-y-auto glass rounded-lg p-6">
-        <div className="space-y-4">
-          {data.lyrics.map((lyric, index) => {
-            const isActive = index === currentLyricIndex
-            const isPast = index < currentLyricIndex
-            const progress = isActive ? getCurrentLyricProgress() : 0
-            
-            return (
-              <motion.div
-                key={index}
-                className={`text-center transition-all duration-300 ${
-                  isActive ? 'scale-110' : isPast ? 'scale-95 opacity-50' : 'scale-100'
-                }`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                {lyric.isLabel ? (
-                  <span className="text-sm text-purple-400 uppercase tracking-wide">
-                    {lyric.text}
-                  </span>
-                ) : (
-                  <p className={`relative inline-block ${
-                    isActive ? 'text-2xl font-bold' : 'text-lg'
-                  } ${isPast ? 'text-gray-500' : 'text-gray-300'}`}>
-                    {/* Background highlight */}
-                    {isActive && (
-                      <span
-                        className="absolute inset-0 bg-gradient-to-r from-purple-600/30 to-pink-600/30 blur-sm"
-                        style={{
-                          width: `${progress * 100}%`,
-                          transition: 'width 0.1s linear'
-                        }}
-                      />
-                    )}
-                    {/* Actual text */}
-                    <span className="relative z-10">
-                      {lyric.text.split('').map((char, charIndex) => {
-                        const charProgress = progress * lyric.text.length
-                        const isHighlighted = charIndex < charProgress
-                        return (
-                          <span
-                            key={charIndex}
-                            className={`transition-colors duration-200 ${
-                              isActive && isHighlighted
-                                ? 'text-white drop-shadow-glow'
-                                : ''
-                            }`}
-                            style={{
-                              textShadow: isActive && isHighlighted
-                                ? '0 0 20px rgba(168, 85, 247, 0.8)'
-                                : 'none'
-                            }}
-                          >
-                            {char}
-                          </span>
-                        )
-                      })}
-                    </span>
-                    {/* Chorus indicator */}
-                    {lyric.isChorus && (
-                      <span className="ml-2 text-xs text-purple-400 align-super">
-                        ♪
-                      </span>
-                    )}
-                  </p>
-                )}
-              </motion.div>
-            )
-          })}
+      {/* Lyrics Toggle */}
+      {data.vietnameseLyrics && (
+        <div className="mb-4 flex justify-center">
+          <div className="flex items-center gap-4 bg-gray-800/50 rounded-lg p-2">
+            <button
+              onClick={() => setShowVietnameseLyrics(false)}
+              className={`px-4 py-2 rounded-md transition-colors ${
+                !showVietnameseLyrics
+                  ? 'bg-purple-600 text-white'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              English Lyrics
+            </button>
+            <button
+              onClick={() => setShowVietnameseLyrics(true)}
+              className={`px-4 py-2 rounded-md transition-colors flex items-center gap-2 ${
+                showVietnameseLyrics
+                  ? 'bg-green-600 text-white'
+                  : 'text-gray-400 hover:text-gray-300'
+              }`}
+            >
+              <LanguageIcon className="w-4 h-4" />
+              Vietnamese Lyrics
+            </button>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* Lyrics Display */}
+      {showVietnameseLyrics && data.vietnameseLyrics ? (
+        <div className="mb-6">
+          <LyricsDisplay
+            lyrics={data.vietnameseLyrics}
+            currentTime={currentTime * 1000} // Convert to milliseconds
+            onSeek={(time) => {
+              const seekPosition = time / 1000 / duration // Convert to 0-1 range
+              wavesurfer.current?.seekTo(seekPosition)
+              if (videoRef.current) {
+                videoRef.current.currentTime = time / 1000
+              }
+            }}
+            showTones={true}
+            showPhonetics={false}
+            className="h-80"
+          />
+        </div>
+      ) : (
+        <div className="mb-6 h-64 overflow-y-auto glass rounded-lg p-6">
+          <div className="space-y-4">
+            {data.lyrics.map((lyric, index) => {
+              const isActive = index === currentLyricIndex
+              const isPast = index < currentLyricIndex
+              const progress = isActive ? getCurrentLyricProgress() : 0
+              
+              return (
+                <motion.div
+                  key={index}
+                  className={`text-center transition-all duration-300 ${
+                    isActive ? 'scale-110' : isPast ? 'scale-95 opacity-50' : 'scale-100'
+                  }`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  {lyric.isLabel ? (
+                    <span className="text-sm text-purple-400 uppercase tracking-wide">
+                      {lyric.text}
+                    </span>
+                  ) : (
+                    <p className={`relative inline-block ${
+                      isActive ? 'text-2xl font-bold' : 'text-lg'
+                    } ${isPast ? 'text-gray-500' : 'text-gray-300'}`}>
+                      {/* Background highlight */}
+                      {isActive && (
+                        <span
+                          className="absolute inset-0 bg-gradient-to-r from-purple-600/30 to-pink-600/30 blur-sm"
+                          style={{
+                            width: `${progress * 100}%`,
+                            transition: 'width 0.1s linear'
+                          }}
+                        />
+                      )}
+                      {/* Actual text */}
+                      <span className="relative z-10">
+                        {lyric.text.split('').map((char, charIndex) => {
+                          const charProgress = progress * lyric.text.length
+                          const isHighlighted = charIndex < charProgress
+                          return (
+                            <span
+                              key={charIndex}
+                              className={`transition-colors duration-200 ${
+                                isActive && isHighlighted
+                                  ? 'text-white drop-shadow-glow'
+                                  : ''
+                              }`}
+                              style={{
+                                textShadow: isActive && isHighlighted
+                                  ? '0 0 20px rgba(168, 85, 247, 0.8)'
+                                  : 'none'
+                              }}
+                            >
+                              {char}
+                            </span>
+                          )
+                        })}
+                      </span>
+                      {/* Chorus indicator */}
+                      {lyric.isChorus && (
+                        <span className="ml-2 text-xs text-purple-400 align-super">
+                          ♪
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </motion.div>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Waveform */}
       <div className="mb-6">
