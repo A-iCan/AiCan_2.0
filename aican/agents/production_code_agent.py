@@ -223,26 +223,42 @@ class ASTAnalyzer(ast.NodeVisitor):
 
 
 class SecurityAnalyzer(ast.NodeVisitor):
-    """AST-based security analysis"""
+    """AST-based security analysis with configurable rules.
     
-    def __init__(self, code: str):
+    Analyzes Python AST for security vulnerabilities including
+    dangerous function calls, unsafe module usage, and shell injection risks.
+    """
+    
+    def __init__(self, code: str, security_config: SecurityConfig) -> None:
+        """Initialize security analyzer.
+        
+        Args:
+            code: Source code to analyze
+            security_config: Security configuration with rules
+        """
         self.code = code
         self.lines = code.split('\n')
         self.issues: List[SecurityIssue] = []
+        self.config = security_config
         
     def analyze(self, tree: ast.AST) -> List[SecurityIssue]:
         """Analyze AST for security issues"""
         self.visit(tree)
         return self.issues
     
-    def visit_Call(self, node):
-        """Check function calls for security issues"""
+    def visit_Call(self, node: ast.Call) -> None:
+        """Check function calls for security issues.
+        
+        Args:
+            node: AST call node to analyze
+        """
         # Check direct dangerous functions
         if isinstance(node.func, ast.Name):
             func_name = node.func.id
-            if func_name in ['eval', 'exec', 'compile']:
+            if func_name in self.config.dangerous_functions:
+                severity = self.config.dangerous_functions[func_name]
                 self.issues.append(SecurityIssue(
-                    severity='critical',
+                    severity=severity,
                     issue=f'Use of {func_name}() is a security risk',
                     line=node.lineno,
                     column=node.col_offset,
@@ -256,34 +272,70 @@ class SecurityAnalyzer(ast.NodeVisitor):
                 module_name = node.func.value.id
                 func_name = node.func.attr
                 
-                if module_name == 'pickle' and func_name in ['loads', 'load']:
-                    self.issues.append(SecurityIssue(
-                        severity='high',
-                        issue='Pickle can execute arbitrary code',
-                        line=node.lineno,
-                        column=node.col_offset,
-                        context=self._get_line_context(node.lineno),
-                        recommendation='Use json or safer serialization methods'
-                    ))
+                # Check dangerous module functions
+                if module_name in self.config.dangerous_modules:
+                    dangerous_funcs = self.config.dangerous_modules[module_name]
+                    if func_name in dangerous_funcs:
+                        severity = 'high' if module_name == 'pickle' else 'medium'
+                        issue_msg = self._get_module_security_message(module_name, func_name)
+                        recommendation = self._get_module_security_recommendation(module_name)
+                        
+                        self.issues.append(SecurityIssue(
+                            severity=severity,
+                            issue=issue_msg,
+                            line=node.lineno,
+                            column=node.col_offset,
+                            context=self._get_line_context(node.lineno),
+                            recommendation=recommendation
+                        ))
                 
-                elif module_name == 'subprocess' and func_name in ['call', 'run', 'Popen']:
-                    # Check if shell=True
-                    for keyword in node.keywords:
-                        if keyword.arg == 'shell' and isinstance(keyword.value, ast.Constant):
-                            if keyword.value.value is True:
-                                self.issues.append(SecurityIssue(
-                                    severity='critical',
-                                    issue='subprocess with shell=True is dangerous',
-                                    line=node.lineno,
-                                    column=node.col_offset,
-                                    context=self._get_line_context(node.lineno),
-                                    recommendation='Use shell=False or validate inputs'
-                                ))
+                # Special handling for subprocess with shell=True
+                if module_name == 'subprocess' and func_name in ['call', 'run', 'Popen']:
+                    self._check_subprocess_shell(node)
         
         self.generic_visit(node)
     
+    def _get_module_security_message(self, module_name: str, func_name: str) -> str:
+        """Get security message for dangerous module function."""
+        messages = {
+            'pickle': f'Pickle.{func_name}() can execute arbitrary code',
+            'marshal': f'Marshal.{func_name}() can execute arbitrary code',
+            'subprocess': f'Subprocess.{func_name}() can be dangerous'
+        }
+        return messages.get(module_name, f'{module_name}.{func_name}() may be unsafe')
+    
+    def _get_module_security_recommendation(self, module_name: str) -> str:
+        """Get security recommendation for dangerous module."""
+        recommendations = {
+            'pickle': 'Use json or other safer serialization methods',
+            'marshal': 'Use json or other safer serialization methods',
+            'subprocess': 'Validate all inputs and use shell=False'
+        }
+        return recommendations.get(module_name, 'Review usage for security implications')
+    
+    def _check_subprocess_shell(self, node: ast.Call) -> None:
+        """Check subprocess calls for shell=True."""
+        for keyword in node.keywords:
+            if keyword.arg == 'shell' and isinstance(keyword.value, ast.Constant):
+                if keyword.value.value is True:
+                    self.issues.append(SecurityIssue(
+                        severity='critical',
+                        issue='subprocess with shell=True is dangerous',
+                        line=node.lineno,
+                        column=node.col_offset,
+                        context=self._get_line_context(node.lineno),
+                        recommendation='Use shell=False or validate inputs'
+                    ))
+    
     def _get_line_context(self, line_no: int) -> str:
-        """Get context around the line"""
+        """Get context around the line with bounds checking.
+        
+        Args:
+            line_no: Line number to get context for
+            
+        Returns:
+            String containing the line content or empty string if invalid
+        """
         if 1 <= line_no <= len(self.lines):
             return self.lines[line_no - 1].strip()
         return ""

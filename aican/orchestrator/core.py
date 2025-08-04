@@ -992,9 +992,9 @@ class AiCanOrchestrator(BaseOrchestrator):
                 }
             )
 
-    def get_system_health(self) -> Dict[str, Any]:
+    async def get_system_health(self) -> Dict[str, Any]:
         """Get comprehensive system health including error handling metrics"""
-        base_status = super().get_status()
+        base_status = await super().get_status()
 
         health_data = {**base_status}
 

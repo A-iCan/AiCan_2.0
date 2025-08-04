@@ -107,7 +107,11 @@ STRATEGIC_88_TESTS = [
     "tests/test_aio_system.py::TestAIOSCore::test_aios_initialization",
     "tests/test_aio_system.py::TestAIOSCore::test_aios_workflow_execution", 
     "tests/test_aio_system.py::TestAIOSWorkflows::test_code_generation_workflow",
-    "tests/test_aio_system.py::TestAIOSIntegration::test_tu_agent_integration"
+    "tests/test_aio_system.py::TestAIOSIntegration::test_tu_agent_integration",
+    
+    # Additional Strategic Tests (2 tests) - Critical system validation
+    "tests/unit/test_orchestrator_core.py::TestSystemValidation::test_production_readiness",
+    "tests/unit/test_orchestrator_core.py::TestSystemValidation::test_accuracy_validation"
 ]
 
 def run_strategic_88_tests():

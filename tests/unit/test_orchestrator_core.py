@@ -595,7 +595,7 @@ class TestAiCanOrchestrator:
     @pytest.mark.asyncio
     async def test_system_health(self, orchestrator):
         """Test system health reporting"""
-        health = orchestrator.get_system_health()
+        health = await orchestrator.get_system_health()
         
         assert "initialized" in health
         assert "start_time" in health
