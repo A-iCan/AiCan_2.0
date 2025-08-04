@@ -12,6 +12,7 @@ import sys
 import time
 import subprocess
 import yaml
+import errno
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Union
@@ -681,7 +682,7 @@ class EnterpriseDeploymentOrchestrator:
             # Create the backup directory
             backup_dir.mkdir(parents=True, exist_ok=True)
         except OSError as e:
-            if e.errno == 17:  # File exists error
+            if e.errno == errno.EEXIST:  # File exists error
                 # Directory already exists, which is fine
                 logger.debug(f"Backup directory already exists: {backup_dir}")
             else:
@@ -702,7 +703,7 @@ class EnterpriseDeploymentOrchestrator:
         """Create deployment directories"""
         directories = [
             "logs",
-            "data",
+            "data", 
             "config",
             "monitoring",
             "backups"
@@ -710,7 +711,15 @@ class EnterpriseDeploymentOrchestrator:
         
         for directory in directories:
             path = Path(directory)
-            path.mkdir(parents=True, exist_ok=True)
+            try:
+                path.mkdir(parents=True, exist_ok=True)
+                logger.debug(f"Created directory: {path}")
+            except OSError as e:
+                if e.errno == errno.EEXIST:  # File exists error
+                    logger.debug(f"Directory already exists: {path}")
+                else:
+                    logger.error(f"Failed to create directory {path}: {e}")
+                    raise
         
         logger.info("Deployment directories created")
     
@@ -733,11 +742,27 @@ class EnterpriseDeploymentOrchestrator:
         
         # Setup data directories
         data_dir = Path(storage_config.get("data_dir", "data"))
-        data_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            data_dir.mkdir(parents=True, exist_ok=True)
+            logger.debug(f"Data directory configured: {data_dir}")
+        except OSError as e:
+            if e.errno == errno.EEXIST:  # File exists error
+                logger.debug(f"Data directory already exists: {data_dir}")
+            else:
+                logger.error(f"Failed to create data directory {data_dir}: {e}")
+                raise
         
         # Setup log directories
         log_dir = Path(storage_config.get("log_dir", "logs"))
-        log_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            log_dir.mkdir(parents=True, exist_ok=True)
+            logger.debug(f"Log directory configured: {log_dir}")
+        except OSError as e:
+            if e.errno == errno.EEXIST:  # File exists error
+                logger.debug(f"Log directory already exists: {log_dir}")
+            else:
+                logger.error(f"Failed to create log directory {log_dir}: {e}")
+                raise
         
         logger.info("Storage configuration completed")
     
@@ -747,7 +772,15 @@ class EnterpriseDeploymentOrchestrator:
         
         # Create monitoring configuration files
         config_dir = Path("config")
-        config_dir.mkdir(exist_ok=True)
+        try:
+            config_dir.mkdir(exist_ok=True)
+            logger.debug(f"Config directory configured: {config_dir}")
+        except OSError as e:
+            if e.errno == errno.EEXIST:  # File exists error
+                logger.debug(f"Config directory already exists: {config_dir}")
+            else:
+                logger.error(f"Failed to create config directory {config_dir}: {e}")
+                raise
         
         # Save monitoring config
         with open(config_dir / "monitoring.yaml", "w") as f:

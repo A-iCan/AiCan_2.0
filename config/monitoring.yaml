@@ -1,0 +1,5 @@
+alerting:
+  cpu_threshold: 85
+  error_threshold: 3
+  memory_threshold: 80
+enabled: true
