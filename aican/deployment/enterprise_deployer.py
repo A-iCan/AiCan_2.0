@@ -674,7 +674,19 @@ class EnterpriseDeploymentOrchestrator:
     async def _backup_existing_state(self, config: DeploymentConfig):
         """Backup existing state"""
         backup_dir = Path(config.backup_config.get("backup_dir", "/tmp/aican_backup"))
-        backup_dir.mkdir(parents=True, exist_ok=True)
+        
+        try:
+            # Ensure parent directories exist first
+            backup_dir.parent.mkdir(parents=True, exist_ok=True)
+            # Create the backup directory
+            backup_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            if e.errno == 17:  # File exists error
+                # Directory already exists, which is fine
+                logger.debug(f"Backup directory already exists: {backup_dir}")
+            else:
+                logger.error(f"Failed to create backup directory {backup_dir}: {e}")
+                raise
         
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         backup_file = backup_dir / f"aican_state_backup_{timestamp}.db"
