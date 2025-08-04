@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import WaveSurfer from 'wavesurfer.js'
 import { 
   PlayIcon, 
@@ -152,11 +151,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      className="glass rounded-2xl p-8"
-    >
+    <div className="glass rounded-2xl p-8">
       <div className="mb-6">
         <h2 className="text-3xl font-bold mb-2">{data.metadata.title}</h2>
         {data.metadata.artist && (
@@ -232,14 +227,11 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
               const progress = isActive ? getCurrentLyricProgress() : 0
               
               return (
-                <motion.div
+                <div
                   key={index}
                   className={`text-center transition-all duration-300 ${
                     isActive ? 'scale-110' : isPast ? 'scale-95 opacity-50' : 'scale-100'
                   }`}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.05 }}
                 >
                   {lyric.isLabel ? (
                     <span className="text-sm text-purple-400 uppercase tracking-wide">
@@ -291,7 +283,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
                       )}
                     </p>
                   )}
-                </motion.div>
+                </div>
               )
             })}
           </div>
@@ -369,6 +361,6 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
           </a>
         </div>
       </div>
-    </motion.div>
+    </div>
   )
 }

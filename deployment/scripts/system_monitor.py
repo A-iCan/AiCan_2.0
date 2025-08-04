@@ -14,9 +14,6 @@ import time
 
 class SystemMonitor:
     def __init__(self):
-        """
-          init  
-        """
         self.base_path = Path(__file__).parent.parent
         self.metrics_file = self.base_path / "data" / "system_metrics.json"
         self.alert_threshold = {
@@ -26,12 +23,6 @@ class SystemMonitor:
         }
     
     def collect_metrics(self):
-        """
-        Collect metrics
-
-Returns:
-    Result of operation
-        """
         metrics = {
             "timestamp": datetime.now().isoformat(),
             "cpu_percent": psutil.cpu_percent(interval=1),
@@ -42,12 +33,6 @@ Returns:
         return metrics
     
     def check_processes(self):
-        """
-        Check processes
-
-Returns:
-    Result of operation
-        """
         expected_processes = {
             "code_improver": "deploy_code_improver.py",
             "dashboard": "code_quality_dashboard.py"
@@ -62,15 +47,6 @@ Returns:
         return running
     
     def check_alerts(self, metrics):
-        """
-        Check alerts
-
-Args:
-    metrics: Parameter
-
-Returns:
-    Result of operation
-        """
         alerts = []
         
         if metrics["cpu_percent"] > self.alert_threshold["cpu_percent"]:
@@ -89,9 +65,6 @@ Returns:
         return alerts
     
     def run(self):
-        """
-        Run
-        """
         while True:
             try:
                 metrics = self.collect_metrics()
