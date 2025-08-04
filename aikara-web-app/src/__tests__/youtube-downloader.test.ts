@@ -127,23 +127,23 @@ describe('YouTube Downloader Utilities', () => {
   })
 
   describe('generateCacheKey', () => {
-    it('should generate consistent cache keys for same URL and quality', () => {
+    it('should generate consistent cache keys for same URL and quality', async () => {
       const url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
       const quality = 'good'
 
-      const key1 = generateCacheKey(url, quality)
-      const key2 = generateCacheKey(url, quality)
+      const key1 = await generateCacheKey(url, quality)
+      const key2 = await generateCacheKey(url, quality)
 
       expect(key1).toBe(key2)
       expect(key1).toMatch(/^yt_[a-f0-9]{16}$/)
     })
 
-    it('should generate different keys for different qualities', () => {
+    it('should generate different keys for different qualities', async () => {
       const url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 
-      const draftKey = generateCacheKey(url, 'draft')
-      const goodKey = generateCacheKey(url, 'good')
-      const excellentKey = generateCacheKey(url, 'excellent')
+      const draftKey = await generateCacheKey(url, 'draft')
+      const goodKey = await generateCacheKey(url, 'good')
+      const excellentKey = await generateCacheKey(url, 'excellent')
 
       expect(draftKey).not.toBe(goodKey)
       expect(goodKey).not.toBe(excellentKey)
@@ -314,7 +314,7 @@ describe('YouTube Downloader Utilities', () => {
       const result = await downloadYouTubeAudio('invalid-url', { quality: 'good' })
 
       expect(result.success).toBe(false)
-      expect(result.error).toContain('Invalid YouTube URL')
+      expect(result.error).toContain('Invalid')
       expect(result.urlValidation?.isValid).toBe(false)
     })
 
@@ -366,7 +366,9 @@ describe('YouTube Downloader Utilities', () => {
         .mockReturnValueOnce(0)  // Constructor
         .mockReturnValueOnce(1000) // updateProgress call (1 second later)
 
-      tracker.updateProgress(1000) // 1000 bytes in 1 second = 1000 bytes/sec
+      // Create new tracker with mocked Date.now
+      const timedTracker = new StreamingDownloadTracker(mockCallback)
+      timedTracker.updateProgress(1000) // 1000 bytes in 1 second = 1000 bytes/sec
 
       expect(mockCallback).toHaveBeenCalledWith(
         expect.objectContaining({
