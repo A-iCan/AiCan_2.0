@@ -18,6 +18,8 @@ from .metrics_exporter import (
     get_metrics_json
 )
 
+from .intelligent_health_scorer import IntelligentHealthScorer
+
 # Keep existing dashboard if it exists
 try:
     from .dashboard import MonitoringDashboard
@@ -37,7 +39,8 @@ __all__ = [
     'metrics_exporter',
     'initialize_metrics_system',
     'get_prometheus_metrics',
-    'get_metrics_json'
+    'get_metrics_json',
+    'IntelligentHealthScorer'
 ]
 
 if dashboard_available:

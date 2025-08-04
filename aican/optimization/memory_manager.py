@@ -98,7 +98,12 @@ class MemoryManager:
         # Final memory check
         end_memory = self.get_memory_usage()
         results["after_memory_percent"] = end_memory["percent"]
-        results["memory_freed_mb"] = (start_memory["used"] - end_memory["used"]) / (1024 * 1024)
+        
+        # Fix: Use available memory increase instead of used memory decrease
+        # Python GC can expand heap during collection, so "used" may increase
+        # Available memory increase is the true indicator of freed memory
+        memory_freed_bytes = end_memory["available"] - start_memory["available"]
+        results["memory_freed_mb"] = max(0, memory_freed_bytes / (1024 * 1024))
         results["status"] = "completed"
         
         # Log results

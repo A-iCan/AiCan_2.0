@@ -1,13 +1,13 @@
 {
   "thresholds": {
     "cpu_percent": 80,
-    "memory_percent": 75,
+    "memory_percent": 70,
     "disk_percent": 90,
     "response_time_ms": 1000
   },
   "check_interval": 30,
   "alert_cooldown": 300,
-  "memory_optimization_interval": 300,
+  "memory_optimization_interval": 180,
   "auto_restart_enabled": true,
   "max_restart_attempts": 3,
   "restart_cooldown": 600,
@@ -18,7 +18,7 @@
       "required": true
     },
     {
-      "name": "tu_agent_supervisor",
+      "name": "start_tu_agent_simple",
       "script": "python3 start_tu_agent_simple.py",
       "required": true
     },

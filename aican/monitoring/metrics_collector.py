@@ -274,6 +274,29 @@ class MetricsCollector:
                 after_score,
                 description
             ))
+    
+    async def record_workflow_execution(self, workflow_id: str, execution_time: float, status: str):
+        """Record workflow execution metrics (for API compatibility)"""
+        logger.info(f"Workflow {workflow_id} executed in {execution_time:.2f}s with status: {status}")
+        # Implementation can be expanded to store workflow metrics
+    
+    async def record_agent_execution(self, agent_id: str, task_type: str, execution_time: float, success: bool):
+        """Record agent execution metrics (for API compatibility)"""
+        logger.info(f"Agent {agent_id} executed {task_type} in {execution_time:.2f}s, success: {success}")
+        # Implementation can be expanded to store agent metrics
+    
+    async def get_all_metrics(self) -> Dict[str, Any]:
+        """Get all collected metrics (for API compatibility)"""
+        try:
+            summary = self.db.get_system_summary()
+            return {
+                "system_summary": summary,
+                "timestamp": datetime.now().isoformat(),
+                "collection_active": self.running
+            }
+        except Exception as e:
+            logger.error(f"Error getting metrics: {e}")
+            return {"error": str(e), "timestamp": datetime.now().isoformat()}
 
 
 class MetricsReporter:

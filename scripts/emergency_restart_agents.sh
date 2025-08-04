@@ -34,12 +34,12 @@ PYTHONPATH="$AICAN_ROOT" nohup python3 -m aican.agents.deployment_monitor_agent 
 MONITOR_PID=$!
 echo "Monitor PID: $MONITOR_PID" | tee -a "$LOG_FILE"
 
-# Start usage limit monitor
-echo "$(date): Starting usage limit monitor..." | tee -a "$LOG_FILE"
-PYTHONPATH="$AICAN_ROOT" nohup python3 -m aican.agents.usage_limit_monitor \
-    >> "$AICAN_ROOT/logs/monitoring/usage_limit_monitor.log" 2>&1 &
+# Start enhanced usage limit monitor  
+echo "$(date): Starting enhanced usage limit monitor..." | tee -a "$LOG_FILE"
+nohup python3 "$AICAN_ROOT/enhanced_usage_monitor.py" \
+    >> "$AICAN_ROOT/logs/monitoring/enhanced_monitor_deployment.log" 2>&1 &
 USAGE_MONITOR_PID=$!
-echo "Usage Monitor PID: $USAGE_MONITOR_PID" | tee -a "$LOG_FILE"
+echo "Enhanced Usage Monitor PID: $USAGE_MONITOR_PID" | tee -a "$LOG_FILE"
 
 # Start a simple task processor
 echo "$(date): Starting task processor..." | tee -a "$LOG_FILE"

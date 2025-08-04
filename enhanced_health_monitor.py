@@ -18,10 +18,11 @@ from typing import Dict, List, Any, Optional
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
-# Import memory optimization module
+# Import memory optimization module and intelligent health scoring
 import sys
 sys.path.append('/Users/nguythe/AiCan_2.0')
 from aican.optimization.memory_manager import memory_manager, initialize_memory_management
+from aican.monitoring.intelligent_health_scorer import IntelligentHealthScorer
 
 # Configure logging
 logging.basicConfig(
@@ -42,6 +43,7 @@ class EnhancedHealthMonitor:
         self.metrics_history = []
         self.memory_manager_initialized = False
         self.process_restart_attempts = {}
+        self.health_scorer = IntelligentHealthScorer()
         
     def load_config(self):
         """Load monitoring configuration"""
@@ -65,8 +67,8 @@ class EnhancedHealthMonitor:
                     "required": True
                 },
                 {
-                    "name": "tu_agent_supervisor",
-                    "script": "python3 run_tu_supervisor.py",
+                    "name": "start_tu_agent_simple",
+                    "script": "python3 start_tu_agent_simple.py",
                     "required": True
                 },
                 {
@@ -144,26 +146,35 @@ class EnhancedHealthMonitor:
             except:
                 pass
         
-        # Calculate health score
-        health_score = 100
-        thresholds = self.config["thresholds"]
-        
-        if metrics["cpu_percent"] > thresholds["cpu_percent"]:
-            health_score -= 20
-        if metrics["memory"]["percent"] > thresholds["memory_percent"]:
-            health_score -= 20
-        if metrics["disk"]["percent"] > thresholds["disk_percent"]:
-            health_score -= 10
-        
-        # Check process health
-        for process_info in self.config["critical_processes"]:
-            process_name = process_info["name"]
-            if process_name in metrics["process_status"]:
-                if not metrics["process_status"][process_name]["running"] and process_info.get("required", True):
-                    health_score -= 25
-        
-        metrics["health_score"] = max(0, health_score)
-        metrics["status"] = "healthy" if health_score >= 70 else "degraded" if health_score >= 40 else "critical"
+        # Calculate intelligent health score using research-backed algorithms
+        try:
+            health_result = self.health_scorer.calculate_intelligent_score(metrics)
+            metrics["health_score"] = health_result["score"]
+            metrics["status"] = health_result["status"]
+            metrics["health_factors"] = health_result["factors"]
+            metrics["recommendations"] = health_result["recommendations"]
+        except Exception as e:
+            logger.warning(f"Intelligent health scoring failed, using fallback: {e}")
+            # Fallback to simple scoring
+            health_score = 100
+            thresholds = self.config["thresholds"]
+            
+            if metrics["cpu_percent"] > thresholds["cpu_percent"]:
+                health_score -= 20
+            if metrics["memory"]["percent"] > thresholds["memory_percent"]:
+                health_score -= 20
+            if metrics["disk"]["percent"] > thresholds["disk_percent"]:
+                health_score -= 10
+            
+            # Check process health
+            for process_info in self.config["critical_processes"]:
+                process_name = process_info["name"]
+                if process_name in metrics["process_status"]:
+                    if not metrics["process_status"][process_name]["running"] and process_info.get("required", True):
+                        health_score -= 25
+            
+            metrics["health_score"] = max(0, health_score)
+            metrics["status"] = "healthy" if health_score >= 70 else "degraded" if health_score >= 40 else "critical"
         
         return metrics
     

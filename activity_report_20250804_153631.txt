@@ -1,0 +1,90 @@
+================================================================================
+AICAN WORKFLOW SYSTEM - DETAILED ACTIVITY REPORT
+Generated: 2025-08-04 15:36:31
+================================================================================
+
+SYSTEM SUMMARY
+----------------------------------------
+Total Workflows: 13
+Total Executions: 29
+  - Completed: 29
+  - Failed: 0
+  - Success Rate: 100.0%
+Total Tasks Executed: 23
+
+PRODUCTION DATABASE
+----------------------------------------
+Workflows: 1
+Executions: 5
+Status Breakdown:
+  - Completed: 5
+  - Failed: 0
+  - Running: 0
+
+Recent Activity:
+  • deployment_test_workflow - completed (0.21s)
+  • deployment_test_workflow - completed (0.20s)
+  • deployment_test_workflow - completed (0.20s)
+
+LIVE DEMO DATABASE
+----------------------------------------
+Workflows: 6
+Executions: 6
+Status Breakdown:
+  - Completed: 6
+  - Failed: 0
+  - Running: 0
+
+Recent Activity:
+  • concurrent_demo_4 - completed (1.01s)
+  • concurrent_demo_3 - completed (1.02s)
+  • concurrent_demo_2 - completed (1.03s)
+
+PERFORMANCE DATABASE
+----------------------------------------
+Workflows: 5
+Executions: 15
+Status Breakdown:
+  - Completed: 15
+  - Failed: 0
+  - Running: 0
+
+Recent Activity:
+  • perf_test_4 - completed (0.12s)
+  • perf_test_3 - completed (0.12s)
+  • perf_test_2 - completed (0.11s)
+
+VALIDATION DATABASE
+----------------------------------------
+Workflows: 1
+Executions: 3
+Status Breakdown:
+  - Completed: 3
+  - Failed: 0
+  - Running: 0
+
+Recent Activity:
+  • validation_test - completed (0.10s)
+  • validation_test - completed (0.10s)
+  • validation_test - completed (0.11s)
+
+PERFORMANCE METRICS
+----------------------------------------
+Peak Throughput: 41.07 workflows/second
+Concurrent Capacity: 10 workflows
+Database Storage: 260KB+ across 4 databases
+Template Library: 11 ready-to-use templates
+
+WORKFLOW CAPABILITIES
+----------------------------------------
+• Karaoke Processing (YouTube → Audio → Video)
+• Vietnamese Lyrics Integration
+• Audio Separation & Processing
+• API Integration (REST/GraphQL)
+• File Operations & Data Transformation
+• Shell Command & Python Script Execution
+• Tu Agent Approval Workflows
+• Error Recovery & Retry Logic
+
+================================================================================
+END OF REPORT

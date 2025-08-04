@@ -1,0 +1,11 @@
+[
+  {
+    "timestamp": "2025-08-04 03:57:18.662654",
+    "cpu_usage": 45.2,
+    "memory_usage": 62.8,
+    "active_workflows": 2,
+    "avg_response_time": 2.95e-05,
+    "success_rate": 1.0,
+    "throughput": 0.0
+  }
+]

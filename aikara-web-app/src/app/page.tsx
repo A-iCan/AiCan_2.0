@@ -33,6 +33,17 @@ export default function Home() {
     setProcessedData(null)
 
     try {
+      // Enhanced input validation
+      if (url) {
+        const youtubeRegex = /^(https?:\/\/)?(www\.)?(youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/v\/)/
+        if (!youtubeRegex.test(url)) {
+          toast.error('Please enter a valid YouTube URL')
+          return
+        }
+      }
+
+      toast.loading('Starting karaoke processing...', { id: 'process-toast' })
+
       // First, process the audio/video
       const response = await fetch('/api/process-edge', {
         method: 'POST',
@@ -49,10 +60,13 @@ export default function Home() {
       const data = await response.json()
 
       if (data.success) {
+        toast.success('Audio processing complete!', { id: 'process-toast' })
+        
         // Fetch Vietnamese lyrics if URL is provided
         let vietnameseLyrics = null
         if (url) {
           try {
+            toast.loading('Loading Vietnamese lyrics...', { id: 'lyrics-toast' })
             const videoIdMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/)
             if (videoIdMatch) {
               const lyricsResult = await getVietnameseLyrics(videoIdMatch[1], {
@@ -62,10 +76,14 @@ export default function Home() {
               })
               if (lyricsResult.success) {
                 vietnameseLyrics = lyricsResult.lyrics
-                toast.success('Vietnamese lyrics loaded successfully!')
+                toast.success('Vietnamese lyrics loaded successfully!', { id: 'lyrics-toast' })
+              } else {
+                toast.dismiss('lyrics-toast')
+                console.warn('Vietnamese lyrics not available:', lyricsResult.error)
               }
             }
           } catch (error) {
+            toast.dismiss('lyrics-toast')
             console.warn('Vietnamese lyrics loading failed:', error)
             // Don't fail the entire process if lyrics fail
           }
@@ -75,13 +93,58 @@ export default function Home() {
           ...data,
           vietnameseLyrics
         })
-        toast.success('Processing complete! Enjoy your karaoke experience')
+        toast.success('🎤 Karaoke ready! Enjoy your singing experience!', { duration: 5000 })
       } else {
-        toast.error(data.error || 'Processing failed')
+        // Enhanced error messages
+        let errorMessage = data.error || 'Processing failed'
+        if (data.error?.includes('Invalid URL')) {
+          errorMessage = 'Invalid YouTube URL. Please check the link and try again.'
+        } else if (data.error?.includes('Rate limit')) {
+          errorMessage = 'Too many requests. Please wait a moment and try again.'
+        } else if (data.error?.includes('unavailable')) {
+          errorMessage = 'Video is unavailable or private. Please try a different video.'
+        } else if (data.error?.includes('timeout')) {
+          errorMessage = 'Processing took too long. Please try with a shorter video.'
+        }
+        
+        toast.error(errorMessage, { id: 'process-toast', duration: 8000 })
+        
+        // Provide helpful suggestions
+        if (data.error?.includes('timeout') || data.error?.includes('large')) {
+          toast('💡 Tip: Try with a shorter video (under 5 minutes) for better results', {
+            icon: '💡',
+            duration: 6000
+          })
+        }
       }
     } catch (error) {
       console.error('Processing error:', error)
-      toast.error('An error occurred during processing')
+      
+      // Network-specific error handling
+      if (error instanceof TypeError && error.message.includes('fetch')) {
+        toast.error('Network error. Please check your connection and try again.', { 
+          id: 'process-toast',
+          duration: 6000 
+        })
+      } else if (error instanceof Error && error.message.includes('timeout')) {
+        toast.error('Request timed out. Please try again with a shorter video.', { 
+          id: 'process-toast',
+          duration: 6000 
+        })
+      } else {
+        toast.error('An unexpected error occurred. Please try again.', { 
+          id: 'process-toast',
+          duration: 6000 
+        })
+      }
+      
+      // Show retry suggestion after error
+      setTimeout(() => {
+        toast('🔄 You can try again or contact support if the issue persists', {
+          icon: '🔄',
+          duration: 5000
+        })
+      }, 2000)
     } finally {
       setIsProcessing(false)
     }
