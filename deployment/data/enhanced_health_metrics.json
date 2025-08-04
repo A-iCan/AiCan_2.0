@@ -1,81 +1,81 @@
 {
   "current": {
-    "timestamp": "2025-08-04T16:40:32.973516",
-    "cpu_percent": 77.8,
+    "timestamp": "2025-08-04T16:42:37.619676",
+    "cpu_percent": 48.9,
     "memory": {
       "total": 17179869184,
-      "available": 2848243712,
-      "percent": 83.4,
-      "used": 5771067392,
-      "free": 58654720,
-      "active": 2802597888,
-      "inactive": 2676998144,
-      "wired": 2968469504
+      "available": 2737946624,
+      "percent": 84.1,
+      "used": 7046578176,
+      "free": 161316864,
+      "active": 2721431552,
+      "inactive": 2479587328,
+      "wired": 4325146624
     },
     "disk": {
       "total": 494384795648,
-      "used": 274642780160,
-      "free": 188271460352,
-      "percent": 59.3
+      "used": 274649755648,
+      "free": 187191611392,
+      "percent": 59.5
     },
     "process_status": {
       "deploy_code_improver": {
         "running": true,
         "pid": 65023,
-        "last_seen": "2025-08-04T16:40:34.012028",
+        "last_seen": "2025-08-04T16:42:38.660588",
         "required": true
       },
       "start_tu_agent_simple": {
         "running": true,
         "pid": 85435,
-        "last_seen": "2025-08-04T16:40:34.032607",
+        "last_seen": "2025-08-04T16:42:38.683050",
         "required": true
       },
       "workflow_manager": {
         "running": true,
         "pid": 65027,
-        "last_seen": "2025-08-04T16:40:34.046663",
+        "last_seen": "2025-08-04T16:42:38.699930",
         "required": true
       },
       "task_processor": {
         "running": true,
         "pid": 65029,
-        "last_seen": "2025-08-04T16:40:34.059927",
+        "last_seen": "2025-08-04T16:42:38.712891",
         "required": false
       }
     },
     "memory_manager": {
       "current_memory": {
-        "percent": 83.4,
-        "used": 5768036352,
-        "available": 2849898496,
+        "percent": 83.7,
+        "used": 7003013120,
+        "available": 2795765760,
         "total": 17179869184,
-        "process_rss": 17711104,
-        "process_percent": 0.10328292846679688
+        "process_rss": 17563648,
+        "process_percent": 0.10242462158203125
       },
       "cleanup_stats": {
-        "total_runs": 1987,
-        "total_memory_freed_mb": 1843.578125
+        "total_runs": 1991,
+        "total_memory_freed_mb": 1876.796875
       },
-      "last_cleanup": "2025-08-04T16:40:05.540228",
+      "last_cleanup": "2025-08-04T16:42:07.606841",
       "resource_pools": [],
       "weak_refs_count": 0,
-      "uptime": "13:30:48.771816"
+      "uptime": "13:32:53.424174"
     },
-    "health_score": 60.76773612265454,
-    "status": "healthy",
+    "health_score": 53.14062220460475,
+    "status": "degraded",
     "health_factors": {
       "memory": {
-        "score": 56.39999999999998,
+        "score": 33.60000000000002,
         "trend": 0.0,
         "severity": "warning",
         "business_impact": 0.5
       },
       "cpu": {
-        "score": 44.000000000000014,
-        "trend": 11.75,
-        "severity": "warning",
-        "business_impact": 0.4
+        "score": 76.02857142857142,
+        "trend": -8.66,
+        "severity": "normal",
+        "business_impact": 0.1
       },
       "processes": {
         "score": 85,
@@ -84,392 +84,15 @@
         "business_impact": 0.3
       },
       "disk": {
-        "score": 85.175,
+        "score": 85.125,
         "trend": 0.0,
         "severity": "normal",
         "business_impact": 0.0
       }
     },
-    "recommendations": [
-      "Low recovery capability detected. Consider scaling resources.",
-      "High workload intensity. Monitor for performance degradation."
-    ]
+    "recommendations": []
   },
   "history": [
-    {
-      "timestamp": "2025-08-04T15:49:10.194165",
-      "cpu_percent": 19.2,
-      "memory": {
-        "total": 17179869184,
-        "available": 3434528768,
-        "percent": 80.0,
-        "used": 6662225920,
-        "free": 60096512,
-        "active": 3383885824,
-        "inactive": 3370008576,
-        "wired": 3278340096
-      },
-      "disk": {
-        "total": 494384795648,
-        "used": 274744782848,
-        "free": 187095715840,
-        "percent": 59.5
-      },
-      "process_status": {
-        "deploy_code_improver": {
-          "running": true,
-          "pid": 65023,
-          "last_seen": "2025-08-04T15:49:11.237310",
-          "required": true
-        },
-        "start_tu_agent_simple": {
-          "running": true,
-          "pid": 85435,
-          "last_seen": "2025-08-04T15:49:11.262132",
-          "required": true
-        },
-        "workflow_manager": {
-          "running": true,
-          "pid": 65027,
-          "last_seen": "2025-08-04T15:49:11.282699",
-          "required": true
-        },
-        "task_processor": {
-          "running": true,
-          "pid": 65029,
-          "last_seen": "2025-08-04T15:49:11.295799",
-          "required": false
-        }
-      },
-      "memory_manager": {
-        "current_memory": {
-          "percent": 80.0,
-          "used": 6655655936,
-          "available": 3438018560,
-          "total": 17179869184,
-          "process_rss": 61554688,
-          "process_percent": 0.3582954406738281
-        },
-        "cleanup_stats": {
-          "total_runs": 1860,
-          "total_memory_freed_mb": 1512.421875
-        },
-        "last_cleanup": "2025-08-04T15:49:04.449232",
-        "resource_pools": [],
-        "weak_refs_count": 0,
-        "uptime": "12:39:26.006985"
-      },
-      "health_score": 64.69403975802403,
-      "status": "healthy",
-      "health_factors": {
-        "memory": {
-          "score": 50.0,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.5
-        },
-        "cpu": {
-          "score": 99.51428571428572,
-          "trend": -8.69,
-          "severity": "normal",
-          "business_impact": 0.1
-        },
-        "processes": {
-          "score": 85,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.3
-        },
-        "disk": {
-          "score": 85.125,
-          "trend": 0.0,
-          "severity": "normal",
-          "business_impact": 0.0
-        }
-      },
-      "recommendations": []
-    },
-    {
-      "timestamp": "2025-08-04T15:49:41.307660",
-      "cpu_percent": 24.1,
-      "memory": {
-        "total": 17179869184,
-        "available": 3458564096,
-        "percent": 79.9,
-        "used": 6682542080,
-        "free": 64307200,
-        "active": 3407659008,
-        "inactive": 3359129600,
-        "wired": 3274883072
-      },
-      "disk": {
-        "total": 494384795648,
-        "used": 274744946688,
-        "free": 187095552000,
-        "percent": 59.5
-      },
-      "process_status": {
-        "deploy_code_improver": {
-          "running": true,
-          "pid": 65023,
-          "last_seen": "2025-08-04T15:49:42.354243",
-          "required": true
-        },
-        "start_tu_agent_simple": {
-          "running": true,
-          "pid": 85435,
-          "last_seen": "2025-08-04T15:49:42.378009",
-          "required": true
-        },
-        "workflow_manager": {
-          "running": true,
-          "pid": 65027,
-          "last_seen": "2025-08-04T15:49:42.397606",
-          "required": true
-        },
-        "task_processor": {
-          "running": true,
-          "pid": 65029,
-          "last_seen": "2025-08-04T15:49:42.413630",
-          "required": false
-        }
-      },
-      "memory_manager": {
-        "current_memory": {
-          "percent": 79.9,
-          "used": 6682804224,
-          "available": 3455467520,
-          "total": 17179869184,
-          "process_rss": 61177856,
-          "process_percent": 0.35610198974609375
-        },
-        "cleanup_stats": {
-          "total_runs": 1861,
-          "total_memory_freed_mb": 1512.421875
-        },
-        "last_cleanup": "2025-08-04T15:49:11.313484",
-        "resource_pools": [],
-        "weak_refs_count": 0,
-        "uptime": "12:39:57.124827"
-      },
-      "health_score": 64.56306920992716,
-      "status": "healthy",
-      "health_factors": {
-        "memory": {
-          "score": 50.39999999999998,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.5
-        },
-        "cpu": {
-          "score": 98.11428571428571,
-          "trend": -6.58,
-          "severity": "normal",
-          "business_impact": 0.1
-        },
-        "processes": {
-          "score": 85,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.3
-        },
-        "disk": {
-          "score": 85.125,
-          "trend": 0.0,
-          "severity": "normal",
-          "business_impact": 0.0
-        }
-      },
-      "recommendations": []
-    },
-    {
-      "timestamp": "2025-08-04T15:50:12.440716",
-      "cpu_percent": 30.5,
-      "memory": {
-        "total": 17179869184,
-        "available": 3447799808,
-        "percent": 79.9,
-        "used": 6649643008,
-        "free": 60293120,
-        "active": 3394813952,
-        "inactive": 3239215104,
-        "wired": 3254829056
-      },
-      "disk": {
-        "total": 494384795648,
-        "used": 274748379136,
-        "free": 187092119552,
-        "percent": 59.5
-      },
-      "process_status": {
-        "deploy_code_improver": {
-          "running": true,
-          "pid": 65023,
-          "last_seen": "2025-08-04T15:50:13.484099",
-          "required": true
-        },
-        "start_tu_agent_simple": {
-          "running": true,
-          "pid": 85435,
-          "last_seen": "2025-08-04T15:50:13.508618",
-          "required": true
-        },
-        "workflow_manager": {
-          "running": true,
-          "pid": 65027,
-          "last_seen": "2025-08-04T15:50:13.525797",
-          "required": true
-        },
-        "task_processor": {
-          "running": true,
-          "pid": 65029,
-          "last_seen": "2025-08-04T15:50:13.539923",
-          "required": false
-        }
-      },
-      "memory_manager": {
-        "current_memory": {
-          "percent": 79.9,
-          "used": 6651002880,
-          "available": 3448193024,
-          "total": 17179869184,
-          "process_rss": 61734912,
-          "process_percent": 0.359344482421875
-        },
-        "cleanup_stats": {
-          "total_runs": 1863,
-          "total_memory_freed_mb": 1512.421875
-        },
-        "last_cleanup": "2025-08-04T15:49:56.935799",
-        "resource_pools": [],
-        "weak_refs_count": 0,
-        "uptime": "12:40:28.251116"
-      },
-      "health_score": 67.76307657962714,
-      "status": "healthy",
-      "health_factors": {
-        "memory": {
-          "score": 70.0375,
-          "trend": 0.0,
-          "severity": "normal",
-          "business_impact": 0.1
-        },
-        "cpu": {
-          "score": 91.28571428571428,
-          "trend": 0.6800000000000046,
-          "severity": "normal",
-          "business_impact": 0.1
-        },
-        "processes": {
-          "score": 85,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.3
-        },
-        "disk": {
-          "score": 85.125,
-          "trend": 0.0,
-          "severity": "normal",
-          "business_impact": 0.0
-        }
-      },
-      "recommendations": []
-    },
-    {
-      "timestamp": "2025-08-04T15:50:43.568253",
-      "cpu_percent": 32.7,
-      "memory": {
-        "total": 17179869184,
-        "available": 3358146560,
-        "percent": 80.5,
-        "used": 6595936256,
-        "free": 65044480,
-        "active": 3309797376,
-        "inactive": 3205988352,
-        "wired": 3286138880
-      },
-      "disk": {
-        "total": 494384795648,
-        "used": 274752200704,
-        "free": 187088297984,
-        "percent": 59.5
-      },
-      "process_status": {
-        "deploy_code_improver": {
-          "running": true,
-          "pid": 65023,
-          "last_seen": "2025-08-04T15:50:44.609792",
-          "required": true
-        },
-        "start_tu_agent_simple": {
-          "running": true,
-          "pid": 85435,
-          "last_seen": "2025-08-04T15:50:44.624669",
-          "required": true
-        },
-        "workflow_manager": {
-          "running": true,
-          "pid": 65027,
-          "last_seen": "2025-08-04T15:50:44.639659",
-          "required": true
-        },
-        "task_processor": {
-          "running": true,
-          "pid": 65029,
-          "last_seen": "2025-08-04T15:50:44.656061",
-          "required": false
-        }
-      },
-      "memory_manager": {
-        "current_memory": {
-          "percent": 80.5,
-          "used": 6598377472,
-          "available": 3356082176,
-          "total": 17179869184,
-          "process_rss": 59277312,
-          "process_percent": 0.34503936767578125
-        },
-        "cleanup_stats": {
-          "total_runs": 1864,
-          "total_memory_freed_mb": 1512.421875
-        },
-        "last_cleanup": "2025-08-04T15:50:13.559080",
-        "resource_pools": [],
-        "weak_refs_count": 0,
-        "uptime": "12:40:59.367255"
-      },
-      "health_score": 69.48860188160106,
-      "status": "healthy",
-      "health_factors": {
-        "memory": {
-          "score": 68.0,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.5
-        },
-        "cpu": {
-          "score": 90.65714285714286,
-          "trend": 1.1299999999999955,
-          "severity": "normal",
-          "business_impact": 0.1
-        },
-        "processes": {
-          "score": 85,
-          "trend": 0.0,
-          "severity": "warning",
-          "business_impact": 0.3
-        },
-        "disk": {
-          "score": 85.125,
-          "trend": 0.0,
-          "severity": "normal",
-          "business_impact": 0.0
-        }
-      },
-      "recommendations": [
-        "High workload intensity. Monitor for performance degradation."
-      ]
-    },
     {
       "timestamp": "2025-08-04T15:51:14.688900",
       "cpu_percent": 27.2,
@@ -9479,6 +9102,387 @@
         "Low recovery capability detected. Consider scaling resources.",
         "High workload intensity. Monitor for performance degradation."
       ]
+    },
+    {
+      "timestamp": "2025-08-04T16:41:04.191304",
+      "cpu_percent": 92.5,
+      "memory": {
+        "total": 17179869184,
+        "available": 2854453248,
+        "percent": 83.4,
+        "used": 5851561984,
+        "free": 57901056,
+        "active": 2810167296,
+        "inactive": 2662662144,
+        "wired": 3041394688
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 274706620416,
+        "free": 188208488448,
+        "percent": 59.3
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T16:41:05.220834",
+          "required": true
+        },
+        "start_tu_agent_simple": {
+          "running": true,
+          "pid": 85435,
+          "last_seen": "2025-08-04T16:41:05.249682",
+          "required": true
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T16:41:05.269753",
+          "required": true
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T16:41:05.284177",
+          "required": false
+        }
+      },
+      "memory_manager": {
+        "current_memory": {
+          "percent": 83.3,
+          "used": 5845073920,
+          "available": 2873376768,
+          "total": 17179869184,
+          "process_rss": 18087936,
+          "process_percent": 0.10547637939453125
+        },
+        "cleanup_stats": {
+          "total_runs": 1988,
+          "total_memory_freed_mb": 1843.578125
+        },
+        "last_cleanup": "2025-08-04T16:40:34.166641",
+        "resource_pools": [],
+        "weak_refs_count": 0,
+        "uptime": "13:31:19.995591"
+      },
+      "health_score": 50.24435145607094,
+      "status": "degraded",
+      "health_factors": {
+        "memory": {
+          "score": 56.39999999999998,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.5
+        },
+        "cpu": {
+          "score": 0,
+          "trend": 18.49,
+          "severity": "critical",
+          "business_impact": 0.8
+        },
+        "processes": {
+          "score": 85,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.3
+        },
+        "disk": {
+          "score": 85.175,
+          "trend": 0.0,
+          "severity": "normal",
+          "business_impact": 0.0
+        }
+      },
+      "recommendations": [
+        "Critical CPU usage. Check for runaway processes or consider load balancing.",
+        "Low recovery capability detected. Consider scaling resources.",
+        "High workload intensity. Monitor for performance degradation."
+      ]
+    },
+    {
+      "timestamp": "2025-08-04T16:41:35.346204",
+      "cpu_percent": 42.3,
+      "memory": {
+        "total": 17179869184,
+        "available": 2881961984,
+        "percent": 83.2,
+        "used": 5739102208,
+        "free": 61440000,
+        "active": 2833154048,
+        "inactive": 2742730752,
+        "wired": 2905948160
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 274740826112,
+        "free": 188174282752,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T16:41:36.365860",
+          "required": true
+        },
+        "start_tu_agent_simple": {
+          "running": true,
+          "pid": 85435,
+          "last_seen": "2025-08-04T16:41:36.381248",
+          "required": true
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T16:41:36.396454",
+          "required": true
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T16:41:36.407384",
+          "required": false
+        }
+      },
+      "memory_manager": {
+        "current_memory": {
+          "percent": 83.2,
+          "used": 5745295360,
+          "available": 2885926912,
+          "total": 17179869184,
+          "process_rss": 17072128,
+          "process_percent": 0.0995635986328125
+        },
+        "cleanup_stats": {
+          "total_runs": 1989,
+          "total_memory_freed_mb": 1848.6875
+        },
+        "last_cleanup": "2025-08-04T16:41:05.332732",
+        "resource_pools": [],
+        "weak_refs_count": 0,
+        "uptime": "13:31:51.118681"
+      },
+      "health_score": 55.64904601924965,
+      "status": "degraded",
+      "health_factors": {
+        "memory": {
+          "score": 57.19999999999999,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.5
+        },
+        "cpu": {
+          "score": 87.91428571428571,
+          "trend": 8.18999999999999,
+          "severity": "normal",
+          "business_impact": 0.1
+        },
+        "processes": {
+          "score": 85,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.3
+        },
+        "disk": {
+          "score": 85.15,
+          "trend": 0.0,
+          "severity": "normal",
+          "business_impact": 0.0
+        }
+      },
+      "recommendations": [
+        "High workload intensity. Monitor for performance degradation."
+      ]
+    },
+    {
+      "timestamp": "2025-08-04T16:42:06.468931",
+      "cpu_percent": 63.7,
+      "memory": {
+        "total": 17179869184,
+        "available": 2459041792,
+        "percent": 85.7,
+        "used": 6852788224,
+        "free": 59293696,
+        "active": 2408103936,
+        "inactive": 2184445952,
+        "wired": 4444684288
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 274723631104,
+        "free": 187117735936,
+        "percent": 59.5
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T16:42:07.516621",
+          "required": true
+        },
+        "start_tu_agent_simple": {
+          "running": true,
+          "pid": 85435,
+          "last_seen": "2025-08-04T16:42:07.530332",
+          "required": true
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T16:42:07.543943",
+          "required": true
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T16:42:07.558987",
+          "required": false
+        }
+      },
+      "memory_manager": {
+        "current_memory": {
+          "percent": 85.7,
+          "used": 6854393856,
+          "available": 2458435584,
+          "total": 17179869184,
+          "process_rss": 18071552,
+          "process_percent": 0.10538101196289062
+        },
+        "cleanup_stats": {
+          "total_runs": 1990,
+          "total_memory_freed_mb": 1855.25
+        },
+        "last_cleanup": "2025-08-04T16:41:36.455520",
+        "resource_pools": [],
+        "weak_refs_count": 0,
+        "uptime": "13:32:22.270286"
+      },
+      "health_score": 53.55753911002648,
+      "status": "degraded",
+      "health_factors": {
+        "memory": {
+          "score": 47.19999999999999,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.5
+        },
+        "cpu": {
+          "score": 81.8,
+          "trend": 1.71,
+          "severity": "normal",
+          "business_impact": 0.1
+        },
+        "processes": {
+          "score": 85,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.3
+        },
+        "disk": {
+          "score": 85.125,
+          "trend": 0.0,
+          "severity": "normal",
+          "business_impact": 0.0
+        }
+      },
+      "recommendations": [
+        "Low recovery capability detected. Consider scaling resources.",
+        "High workload intensity. Monitor for performance degradation."
+      ]
+    },
+    {
+      "timestamp": "2025-08-04T16:42:37.619676",
+      "cpu_percent": 48.9,
+      "memory": {
+        "total": 17179869184,
+        "available": 2737946624,
+        "percent": 84.1,
+        "used": 7046578176,
+        "free": 161316864,
+        "active": 2721431552,
+        "inactive": 2479587328,
+        "wired": 4325146624
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 274649755648,
+        "free": 187191611392,
+        "percent": 59.5
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T16:42:38.660588",
+          "required": true
+        },
+        "start_tu_agent_simple": {
+          "running": true,
+          "pid": 85435,
+          "last_seen": "2025-08-04T16:42:38.683050",
+          "required": true
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T16:42:38.699930",
+          "required": true
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T16:42:38.712891",
+          "required": false
+        }
+      },
+      "memory_manager": {
+        "current_memory": {
+          "percent": 83.7,
+          "used": 7003013120,
+          "available": 2795765760,
+          "total": 17179869184,
+          "process_rss": 17563648,
+          "process_percent": 0.10242462158203125
+        },
+        "cleanup_stats": {
+          "total_runs": 1991,
+          "total_memory_freed_mb": 1876.796875
+        },
+        "last_cleanup": "2025-08-04T16:42:07.606841",
+        "resource_pools": [],
+        "weak_refs_count": 0,
+        "uptime": "13:32:53.424174"
+      },
+      "health_score": 53.14062220460475,
+      "status": "degraded",
+      "health_factors": {
+        "memory": {
+          "score": 33.60000000000002,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.5
+        },
+        "cpu": {
+          "score": 76.02857142857142,
+          "trend": -8.66,
+          "severity": "normal",
+          "business_impact": 0.1
+        },
+        "processes": {
+          "score": 85,
+          "trend": 0.0,
+          "severity": "warning",
+          "business_impact": 0.3
+        },
+        "disk": {
+          "score": 85.125,
+          "trend": 0.0,
+          "severity": "normal",
+          "business_impact": 0.0
+        }
+      },
+      "recommendations": []
     }
   ],
   "restart_attempts": {}
