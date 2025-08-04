@@ -1,0 +1,36 @@
+{
+  "thresholds": {
+    "cpu_percent": 80,
+    "memory_percent": 75,
+    "disk_percent": 90,
+    "response_time_ms": 1000
+  },
+  "check_interval": 30,
+  "alert_cooldown": 300,
+  "memory_optimization_interval": 300,
+  "auto_restart_enabled": true,
+  "max_restart_attempts": 3,
+  "restart_cooldown": 600,
+  "critical_processes": [
+    {
+      "name": "deploy_code_improver",
+      "script": "python3 deploy_code_improver.py",
+      "required": true
+    },
+    {
+      "name": "tu_agent_supervisor",
+      "script": "python3 start_tu_agent_simple.py",
+      "required": true
+    },
+    {
+      "name": "workflow_manager",
+      "script": "python3 run_workflow_manager.py",
+      "required": true
+    },
+    {
+      "name": "task_processor",
+      "script": "python3 deployment/scripts/task_processor.py",
+      "required": false
+    }
+  ]
+}
