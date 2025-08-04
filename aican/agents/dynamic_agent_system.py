@@ -507,6 +507,27 @@ class DynamicAgentSelectionSystem:
         
         self.logger.info(f"Started {len(self._selection_tasks)} background services")
     
+    async def initialize(self) -> None:
+        """Initialize the dynamic agent selection system"""
+        try:
+            # Initialize agent factory
+            if hasattr(self.agent_factory, 'initialize'):
+                await self.agent_factory.initialize()
+            
+            # Verify background services are running
+            active_tasks = sum(1 for task in self._selection_tasks if not task.done())
+            self.logger.info(f"Dynamic agent selection system initialized with {active_tasks} active services")
+            
+            # Initialize performance tracking
+            self.performance_metrics["system_start_time"] = datetime.now().isoformat()
+            
+            # Load any existing agent profiles
+            self.logger.info(f"Agent selection system initialized with {len(self.active_agents)} registered agents")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to initialize dynamic agent selection system: {e}")
+            raise
+    
     async def register_agent(self, agent_profile: AgentProfile) -> bool:
         """Register existing agent with the selection system"""
         try:

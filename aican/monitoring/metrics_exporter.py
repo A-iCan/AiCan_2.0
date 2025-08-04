@@ -635,3 +635,6 @@ def get_prometheus_metrics() -> str:
 def get_metrics_json() -> Dict[str, Any]:
     """Get metrics in JSON format"""
     return metrics_exporter.get_metrics_json()
+
+# Alias for compatibility
+MetricsExporter = PrometheusMetricsExporter

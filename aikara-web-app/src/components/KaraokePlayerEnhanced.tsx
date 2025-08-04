@@ -157,7 +157,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
       autoCenter: true,
       autoScroll: true,
       minPxPerSec: 50,
-      splitChannels: false,
+      // splitChannels: false, // Removed - not a valid option in WaveSurfer v7
       sampleRate: 48000, // High quality
     })
 

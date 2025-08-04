@@ -236,6 +236,27 @@ class ProtocolBasedCommunicationLayer:
         
         self.logger.info(f"Started {len(self._communication_tasks)} communication services")
     
+    async def initialize(self) -> None:
+        """Initialize the communication layer"""
+        try:
+            # Verify encryption setup
+            if CRYPTO_AVAILABLE and self.encryption_key:
+                self.logger.info("Encryption enabled for secure communication")
+            else:
+                self.logger.warning("Encryption not available - using mock security")
+            
+            # Initialize protocol handlers
+            for protocol_type in ProtocolType:
+                self.logger.debug(f"Protocol handler ready: {protocol_type.value}")
+            
+            # Verify background services are running
+            active_tasks = sum(1 for task in self._communication_tasks if not task.done())
+            self.logger.info(f"Communication layer initialized with {active_tasks} active services")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to initialize communication layer: {e}")
+            raise
+    
     async def register_agent(self, agent_id: str, protocols: List[ProtocolType],
                            endpoints: Dict[str, str], capabilities: List[str],
                            security_level: str = "standard") -> bool:

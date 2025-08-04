@@ -1288,19 +1288,19 @@ pipeline {{
         
         stage('Build') {{
             steps {{
-                sh '''
+                sh """
                     python -m pip install --upgrade pip
                     pip install -r requirements.txt
                     python setup.py build
-                '''
+                """
             }}
         }}
         
         stage('Test') {{
             steps {{
-                sh '''
+                sh """
                     python -m pytest tests/ -v --cov=. --cov-report=xml
-                '''
+                """
             }}
             post {{
                 always {{
@@ -1311,11 +1311,11 @@ pipeline {{
         
         stage('Security Scan') {{
             steps {{
-                sh '''
+                sh """
                     pip install safety bandit
                     safety check
                     bandit -r . -f json -o bandit-report.json
-                '''
+                """
             }}
         }}
         
@@ -1332,11 +1332,11 @@ pipeline {{
                 branch 'develop'
             }}
             steps {{
-                sh '''
+                sh """
                     docker run -d --name aican-dev-${{BUILD_NUMBER}} \\
                         -p 8000:8000 \\
                         ${{DOCKER_REGISTRY}}/${{IMAGE_NAME}}:${{BUILD_NUMBER}}
-                '''
+                """
             }}
         }}
         
@@ -1345,11 +1345,11 @@ pipeline {{
                 branch 'main'
             }}
             steps {{
-                sh '''
+                sh """
                     docker run -d --name aican-staging-${{BUILD_NUMBER}} \\
                         -p 8001:8000 \\
                         ${{DOCKER_REGISTRY}}/${{IMAGE_NAME}}:${{BUILD_NUMBER}}
-                '''
+                """
             }}
         }}
         
@@ -1359,11 +1359,11 @@ pipeline {{
             }}
             steps {{
                 input message: 'Deploy to Production?', ok: 'Deploy'
-                sh '''
+                sh """
                     docker run -d --name aican-prod-${{BUILD_NUMBER}} \\
                         -p 8002:8000 \\
                         ${{DOCKER_REGISTRY}}/${{IMAGE_NAME}}:${{BUILD_NUMBER}}
-                '''
+                """
             }}
         }}
     }}

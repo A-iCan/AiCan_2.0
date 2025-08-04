@@ -1,0 +1,12 @@
+{
+  "id": "test_1754285555280",
+  "type": "api_integration",
+  "description": "Integrate OpenAI API for code analysis",
+  "priority": "normal",
+  "created_at": "2025-08-03T22:32:35.280152",
+  "requester": "test_system",
+  "details": {
+    "test": true,
+    "purpose": "Verify autonomous agent functionality"
+  }
+}

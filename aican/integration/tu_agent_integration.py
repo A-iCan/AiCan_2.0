@@ -358,4 +358,368 @@ class EnhancedWorkflowOrchestrator:
         
         try:
             # Stop components
-            if hasattr(self.execution_engine, 'shutdown'):\n                self.execution_engine.shutdown()\n                self.component_status[\"execution_engine\"] = \"stopped\"\n            \n            if hasattr(self.scheduler, 'stop'):\n                self.scheduler.stop()\n                self.component_status[\"scheduler\"] = \"stopped\"\n            \n            if hasattr(self.monitoring_dashboard, 'stop'):\n                await self.monitoring_dashboard.stop()\n                self.component_status[\"monitoring\"] = \"stopped\"\n            \n            if hasattr(self.alerting_system, 'stop_monitoring'):\n                self.alerting_system.stop_monitoring()\n                self.component_status[\"alerting\"] = \"stopped\"\n            \n            self.orchestrator_active = False\n            \n            logging.info(\"✅ Enhanced workflow system stopped successfully\")\n            return {\n                \"success\": True,\n                \"status\": \"stopped\",\n                \"components\": self.component_status\n            }\n            \n        except Exception as e:\n            logging.error(f\"Error stopping system: {e}\")\n            return {\n                \"success\": False,\n                \"error\": str(e)\n            }\n    \n    async def execute_workflow_with_approval(self, workflow_request: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Execute a workflow with Tu Agent approval\"\"\"\n        # Request approval for workflow execution\n        approval_request = ApprovalRequest(\n            request_id=f\"workflow_{workflow_request.get('id', 'unknown')}_{datetime.now().timestamp()}\",\n            operation_type=OperationType.WORKFLOW_EXECUTION,\n            description=f\"Execute workflow: {workflow_request.get('name', 'Unnamed')}\",\n            requested_by=\"claude_code\",\n            details={\n                \"workflow_id\": workflow_request.get(\"id\"),\n                \"priority\": workflow_request.get(\"priority\", 5),\n                \"estimated_duration\": workflow_request.get(\"estimated_duration\", 300),\n                \"resource_requirements\": workflow_request.get(\"resource_requirements\", {})\n            },\n            required_approval_level=ApprovalLevel.TU_AGENT\n        )\n        \n        approval_result = await self.approval_manager.request_approval(approval_request)\n        \n        if not approval_result[\"approved\"]:\n            return {\n                \"success\": False,\n                \"status\": \"approval_denied\" if not approval_result[\"escalated\"] else \"escalated_to_user\",\n                \"message\": approval_result[\"reason\"]\n            }\n        \n        # Execute workflow with enhanced components\n        try:\n            # Create execution task\n            task = ExecutionTask(\n                id=workflow_request.get(\"id\", \"unknown\"),\n                name=workflow_request.get(\"name\", \"Unnamed Workflow\"),\n                function=self._simulate_workflow_execution,\n                args=(workflow_request,),\n                priority=TaskPriority(workflow_request.get(\"priority\", 3)),\n                estimated_duration=workflow_request.get(\"estimated_duration\", 300),\n                resource_requirements=workflow_request.get(\"resource_requirements\", {})\n            )\n            \n            # Execute through intelligent execution engine\n            result = await self.execution_engine.execute_task(task)\n            \n            return {\n                \"success\": result.success,\n                \"execution_time\": result.execution_time,\n                \"result\": result.result,\n                \"approved_by\": approval_result[\"approved_by\"],\n                \"workflow_id\": workflow_request.get(\"id\")\n            }\n            \n        except Exception as e:\n            # Handle errors through error recovery system\n            error_result = await self.error_recovery.handle_error(\n                workflow_id=workflow_request.get(\"id\", \"unknown\"),\n                agent_id=\"enhanced_orchestrator\",\n                error_message=str(e),\n                error_type=type(e).__name__\n            )\n            \n            return {\n                \"success\": False,\n                \"error\": str(e),\n                \"error_recovery\": error_result\n            }\n    \n    async def _simulate_workflow_execution(self, workflow_request: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Simulate workflow execution\"\"\"\n        # Simulate work\n        await asyncio.sleep(1)\n        \n        return {\n            \"workflow_id\": workflow_request.get(\"id\"),\n            \"status\": \"completed\",\n            \"output\": f\"Workflow {workflow_request.get('name')} completed successfully\",\n            \"artifacts_generated\": 3,\n            \"performance_metrics\": {\n                \"cpu_usage\": 0.4,\n                \"memory_usage\": 0.6,\n                \"execution_efficiency\": 0.92\n            }\n        }\n    \n    async def optimize_pipeline_with_approval(self, pipeline_config: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Optimize CI/CD pipeline with Tu Agent approval\"\"\"\n        approval_request = ApprovalRequest(\n            request_id=f\"pipeline_opt_{datetime.now().timestamp()}\",\n            operation_type=OperationType.PIPELINE_OPTIMIZATION,\n            description=\"Optimize CI/CD pipeline for improved performance\",\n            requested_by=\"claude_code\",\n            details={\n                \"pipeline_name\": pipeline_config.get(\"name\", \"Unknown\"),\n                \"optimization_level\": pipeline_config.get(\"optimization_level\", \"standard\"),\n                \"affects_production\": pipeline_config.get(\"environment\") == \"production\"\n            },\n            required_approval_level=ApprovalLevel.TU_AGENT\n        )\n        \n        approval_result = await self.approval_manager.request_approval(approval_request)\n        \n        if not approval_result[\"approved\"]:\n            return {\n                \"success\": False,\n                \"status\": \"approval_denied\" if not approval_result[\"escalated\"] else \"escalated_to_user\",\n                \"message\": approval_result[\"reason\"]\n            }\n        \n        # Execute pipeline optimization\n        try:\n            pipeline_stages = create_default_aican_pipeline()\n            optimization_result = await self.pipeline_optimizer.optimize_pipeline(pipeline_stages)\n            \n            return {\n                \"success\": True,\n                \"optimization_result\": asdict(optimization_result),\n                \"approved_by\": approval_result[\"approved_by\"]\n            }\n            \n        except Exception as e:\n            return {\n                \"success\": False,\n                \"error\": str(e)\n            }\n    \n    def get_system_health_report(self) -> Dict[str, Any]:\n        \"\"\"Get comprehensive system health report\"\"\"\n        with self._lock:\n            # Get component health\n            component_health = {}\n            for component, status in self.component_status.items():\n                component_health[component] = {\n                    \"status\": status,\n                    \"healthy\": status == \"running\"\n                }\n            \n            # Get approval statistics\n            approval_stats = self.approval_manager.get_approval_statistics()\n            \n            # Calculate overall health score\n            running_components = sum(1 for status in self.component_status.values() if status == \"running\")\n            total_components = len(self.component_status)\n            health_score = (running_components / total_components * 100) if total_components > 0 else 0\n            \n            # Get error recovery health\n            error_recovery_health = self.error_recovery.get_system_health()\n            \n            # Get alerting system status\n            alerting_status = self.alerting_system.get_system_status()\n            \n            return {\n                \"timestamp\": datetime.now().isoformat(),\n                \"overall_health_score\": health_score,\n                \"health_grade\": self._get_health_grade(health_score),\n                \"orchestrator_active\": self.orchestrator_active,\n                \"component_health\": component_health,\n                \"approval_statistics\": approval_stats,\n                \"error_recovery_health\": error_recovery_health,\n                \"alerting_status\": alerting_status,\n                \"tu_agent_integration\": {\n                    \"enabled\": True,\n                    \"approval_flow_active\": True,\n                    \"chain_of_command\": \"Claude Code → Tu Agent → User\"\n                }\n            }\n    \n    def _get_health_grade(self, score: float) -> str:\n        \"\"\"Get health grade based on score\"\"\"\n        if score >= 95:\n            return \"A+\"\n        elif score >= 90:\n            return \"A\"\n        elif score >= 80:\n            return \"B\"\n        elif score >= 70:\n            return \"C\"\n        elif score >= 60:\n            return \"D\"\n        else:\n            return \"F\"\n\n\n# Main integration demonstration\nasync def demonstrate_enhanced_system():\n    \"\"\"Comprehensive demonstration of the enhanced workflow system\"\"\"\n    print(\"🚀 AiCan 2.0 Enhanced Workflow System with Tu Agent Integration\")\n    print(\"=\" * 70)\n    \n    # Initialize orchestrator\n    orchestrator = EnhancedWorkflowOrchestrator()\n    \n    try:\n        # Start system with Tu Agent approval\n        print(\"\\n1️⃣ Starting Enhanced Workflow System...\")\n        start_result = await orchestrator.start_system()\n        \n        if start_result[\"success\"]:\n            print(f\"   ✅ System started successfully\")\n            print(f\"   📋 Components: {list(start_result['components'].keys())}\")\n            print(f\"   🤖 Approved by: {start_result['approved_by']}\")\n        else:\n            print(f\"   ❌ System startup failed: {start_result['message']}\")\n            return\n        \n        # Execute sample workflow\n        print(\"\\n2️⃣ Executing Sample Workflow...\")\n        workflow_request = {\n            \"id\": \"demo_workflow_001\",\n            \"name\": \"Enhanced Data Processing Workflow\",\n            \"priority\": 6,\n            \"estimated_duration\": 120,\n            \"resource_requirements\": {\n                \"cpu_intensive\": True,\n                \"memory_mb\": 1024\n            }\n        }\n        \n        workflow_result = await orchestrator.execute_workflow_with_approval(workflow_request)\n        \n        if workflow_result[\"success\"]:\n            print(f\"   ✅ Workflow completed successfully\")\n            print(f\"   ⏱️ Execution time: {workflow_result['execution_time']:.2f}s\")\n            print(f\"   🤖 Approved by: {workflow_result['approved_by']}\")\n        else:\n            print(f\"   ❌ Workflow failed: {workflow_result.get('error', 'Unknown error')}\")\n        \n        # Optimize CI/CD pipeline\n        print(\"\\n3️⃣ Optimizing CI/CD Pipeline...\")\n        pipeline_config = {\n            \"name\": \"AiCan Production Pipeline\",\n            \"optimization_level\": \"aggressive\",\n            \"environment\": \"staging\"\n        }\n        \n        optimization_result = await orchestrator.optimize_pipeline_with_approval(pipeline_config)\n        \n        if optimization_result[\"success\"]:\n            opt_details = optimization_result[\"optimization_result\"]\n            print(f\"   ✅ Pipeline optimized successfully\")\n            print(f\"   ⏱️ Time saved: {opt_details['time_saved']:.1f} minutes\")\n            print(f\"   📈 Strategies applied: {len(opt_details['strategies_applied'])}\")\n            print(f\"   🤖 Approved by: {optimization_result['approved_by']}\")\n        else:\n            print(f\"   ❌ Pipeline optimization failed: {optimization_result.get('error', 'Unknown error')}\")\n        \n        # Generate system health report\n        print(\"\\n4️⃣ System Health Report...\")\n        health_report = orchestrator.get_system_health_report()\n        \n        print(f\"   🏥 Overall Health: {health_report['health_grade']} ({health_report['overall_health_score']:.1f}/100)\")\n        print(f\"   📊 Component Status:\")\n        for component, health in health_report[\"component_health\"].items():\n            status_icon = \"✅\" if health[\"healthy\"] else \"❌\"\n            print(f\"     {status_icon} {component}: {health['status']}\")\n        \n        print(f\"   🤖 Tu Agent Approval Statistics:\")\n        approval_stats = health_report[\"approval_statistics\"]\n        if approval_stats.get(\"total_requests\", 0) > 0:\n            print(f\"     📈 Approval Rate: {approval_stats['approval_rate']:.1%}\")\n            print(f\"     ⬆️ Escalation Rate: {approval_stats['escalation_rate']:.1%}\")\n            print(f\"     📋 Total Requests: {approval_stats['total_requests']}\")\n        else:\n            print(f\"     📋 No approval requests processed yet\")\n        \n        print(f\"   🔗 Chain of Command: {health_report['tu_agent_integration']['chain_of_command']}\")\n        \n        # Demonstrate error recovery\n        print(\"\\n5️⃣ Testing Error Recovery...\")\n        error_result = await orchestrator.error_recovery.handle_error(\n            workflow_id=\"demo_workflow_002\",\n            agent_id=\"test_agent\",\n            error_message=\"Connection timeout during data retrieval\",\n            error_type=\"ConnectionError\",\n            context={\"retry_count\": 1, \"timeout_duration\": 30}\n        )\n        \n        print(f\"   🔧 Error Classification: {error_result['classification']['category']}\")\n        print(f\"   📊 Recovery Success: {'Yes' if error_result['recovery_result']['success'] else 'No'}\")\n        print(f\"   🎯 Confidence: {error_result['classification']['confidence']:.1%}\")\n        \n        # Wait a bit to show monitoring\n        print(\"\\n6️⃣ Monitoring Active Components (30 seconds)...\")\n        await asyncio.sleep(30)\n        \n        # Final health check\n        final_health = orchestrator.get_system_health_report()\n        print(f\"   📊 Final Health Score: {final_health['health_grade']} ({final_health['overall_health_score']:.1f}/100)\")\n        \n    except KeyboardInterrupt:\n        print(\"\\n⏹️ Demo interrupted by user\")\n    except Exception as e:\n        print(f\"\\n❌ Demo error: {e}\")\n    finally:\n        # Stop system\n        print(\"\\n🛑 Stopping Enhanced Workflow System...\")\n        stop_result = await orchestrator.stop_system()\n        if stop_result[\"success\"]:\n            print(\"   ✅ System stopped successfully\")\n        else:\n            print(f\"   ⚠️ System stop issues: {stop_result.get('error')}\")\n        \n        print(\"\\n🎉 AiCan 2.0 Enhanced Workflow System Demo Complete!\")\n        print(\"\\n📝 Summary of Enhancements:\")\n        print(\"   🚀 Intelligent parallel execution engine\")\n        print(\"   📅 Predictive workflow scheduling\")\n        print(\"   🔧 Advanced error recovery with pattern recognition\")\n        print(\"   📊 Real-time monitoring dashboard with WebSocket updates\")\n        print(\"   ⚡ CI/CD pipeline optimization with caching\")\n        print(\"   🚨 Production alerting with escalation policies\")\n        print(\"   🤖 Full Tu Agent integration maintaining chain of command\")\n        print(\"   🔒 Enterprise-ready security and approval workflows\")\n\n\nif __name__ == \"__main__\":\n    # Setup logging\n    logging.basicConfig(\n        level=logging.INFO,\n        format='%(asctime)s - %(levelname)s - %(message)s'\n    )\n    \n    asyncio.run(demonstrate_enhanced_system())
+            if hasattr(self.execution_engine, 'shutdown'):
+                self.execution_engine.shutdown()
+                self.component_status["execution_engine"] = "stopped"
+            
+            if hasattr(self.scheduler, 'stop'):
+                self.scheduler.stop()
+                self.component_status["scheduler"] = "stopped"
+            
+            if hasattr(self.monitoring_dashboard, 'stop'):
+                await self.monitoring_dashboard.stop()
+                self.component_status["monitoring"] = "stopped"
+            
+            if hasattr(self.alerting_system, 'stop_monitoring'):
+                self.alerting_system.stop_monitoring()
+                self.component_status["alerting"] = "stopped"
+            
+            self.orchestrator_active = False
+            
+            logging.info("✅ Enhanced workflow system stopped successfully")
+            return {
+                "success": True,
+                "status": "stopped",
+                "components": self.component_status
+            }
+            
+        except Exception as e:
+            logging.error(f"Error stopping system: {e}")
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
+    async def execute_workflow_with_approval(self, workflow_request: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute a workflow with Tu Agent approval"""
+        # Request approval for workflow execution
+        approval_request = ApprovalRequest(
+            request_id=f"workflow_{workflow_request.get('id', 'unknown')}_{datetime.now().timestamp()}",
+            operation_type=OperationType.WORKFLOW_EXECUTION,
+            description=f"Execute workflow: {workflow_request.get('name', 'Unnamed')}",
+            requested_by="claude_code",
+            details={
+                "workflow_id": workflow_request.get("id"),
+                "priority": workflow_request.get("priority", 5),
+                "estimated_duration": workflow_request.get("estimated_duration", 300),
+                "resource_requirements": workflow_request.get("resource_requirements", {})
+            },
+            required_approval_level=ApprovalLevel.TU_AGENT
+        )
+        
+        approval_result = await self.approval_manager.request_approval(approval_request)
+        
+        if not approval_result["approved"]:
+            return {
+                "success": False,
+                "status": "approval_denied" if not approval_result["escalated"] else "escalated_to_user",
+                "message": approval_result["reason"]
+            }
+        
+        # Execute workflow with enhanced components
+        try:
+            # Create execution task
+            task = ExecutionTask(
+                id=workflow_request.get("id", "unknown"),
+                name=workflow_request.get("name", "Unnamed Workflow"),
+                function=self._simulate_workflow_execution,
+                args=(workflow_request,),
+                priority=TaskPriority(workflow_request.get("priority", 3)),
+                estimated_duration=workflow_request.get("estimated_duration", 300),
+                resource_requirements=workflow_request.get("resource_requirements", {})
+            )
+            
+            # Execute through intelligent execution engine
+            result = await self.execution_engine.execute_task(task)
+            
+            return {
+                "success": result.success,
+                "execution_time": result.execution_time,
+                "result": result.result,
+                "approved_by": approval_result["approved_by"],
+                "workflow_id": workflow_request.get("id")
+            }
+            
+        except Exception as e:
+            # Handle errors through error recovery system
+            error_result = await self.error_recovery.handle_error(
+                workflow_id=workflow_request.get("id", "unknown"),
+                agent_id="enhanced_orchestrator",
+                error_message=str(e),
+                error_type=type(e).__name__
+            )
+            
+            return {
+                "success": False,
+                "error": str(e),
+                "error_recovery": error_result
+            }
+    
+    async def _simulate_workflow_execution(self, workflow_request: Dict[str, Any]) -> Dict[str, Any]:
+        """Simulate workflow execution"""
+        # Simulate work
+        await asyncio.sleep(1)
+        
+        return {
+            "workflow_id": workflow_request.get("id"),
+            "status": "completed",
+            "output": f"Workflow {workflow_request.get('name')} completed successfully",
+            "artifacts_generated": 3,
+            "performance_metrics": {
+                "cpu_usage": 0.4,
+                "memory_usage": 0.6,
+                "execution_efficiency": 0.92
+            }
+        }
+    
+    async def optimize_pipeline_with_approval(self, pipeline_config: Dict[str, Any]) -> Dict[str, Any]:
+        """Optimize CI/CD pipeline with Tu Agent approval"""
+        approval_request = ApprovalRequest(
+            request_id=f"pipeline_opt_{datetime.now().timestamp()}",
+            operation_type=OperationType.PIPELINE_OPTIMIZATION,
+            description="Optimize CI/CD pipeline for improved performance",
+            requested_by="claude_code",
+            details={
+                "pipeline_name": pipeline_config.get("name", "Unknown"),
+                "optimization_level": pipeline_config.get("optimization_level", "standard"),
+                "affects_production": pipeline_config.get("environment") == "production"
+            },
+            required_approval_level=ApprovalLevel.TU_AGENT
+        )
+        
+        approval_result = await self.approval_manager.request_approval(approval_request)
+        
+        if not approval_result["approved"]:
+            return {
+                "success": False,
+                "status": "approval_denied" if not approval_result["escalated"] else "escalated_to_user",
+                "message": approval_result["reason"]
+            }
+        
+        # Execute pipeline optimization
+        try:
+            pipeline_stages = create_default_aican_pipeline()
+            optimization_result = await self.pipeline_optimizer.optimize_pipeline(pipeline_stages)
+            
+            return {
+                "success": True,
+                "optimization_result": asdict(optimization_result),
+                "approved_by": approval_result["approved_by"]
+            }
+            
+        except Exception as e:
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
+    def get_system_health_report(self) -> Dict[str, Any]:
+        """Get comprehensive system health report"""
+        with self._lock:
+            # Get component health
+            component_health = {}
+            for component, status in self.component_status.items():
+                component_health[component] = {
+                    "status": status,
+                    "healthy": status == "running"
+                }
+            
+            # Get approval statistics
+            approval_stats = self.approval_manager.get_approval_statistics()
+            
+            # Calculate overall health score
+            running_components = sum(1 for status in self.component_status.values() if status == "running")
+            total_components = len(self.component_status)
+            health_score = (running_components / total_components * 100) if total_components > 0 else 0
+            
+            # Get error recovery health
+            error_recovery_health = self.error_recovery.get_system_health()
+            
+            # Get alerting system status
+            alerting_status = self.alerting_system.get_system_status()
+            
+            return {
+                "timestamp": datetime.now().isoformat(),
+                "overall_health_score": health_score,
+                "health_grade": self._get_health_grade(health_score),
+                "orchestrator_active": self.orchestrator_active,
+                "component_health": component_health,
+                "approval_statistics": approval_stats,
+                "error_recovery_health": error_recovery_health,
+                "alerting_status": alerting_status,
+                "tu_agent_integration": {
+                    "enabled": True,
+                    "approval_flow_active": True,
+                    "chain_of_command": "Claude Code → Tu Agent → User"
+                }
+            }
+    
+    def _get_health_grade(self, score: float) -> str:
+        """Get health grade based on score"""
+        if score >= 95:
+            return "A+"
+        elif score >= 90:
+            return "A"
+        elif score >= 80:
+            return "B"
+        elif score >= 70:
+            return "C"
+        elif score >= 60:
+            return "D"
+        else:
+            return "F"
+
+
+# Main integration demonstration
+async def demonstrate_enhanced_system():
+    """Comprehensive demonstration of the enhanced workflow system"""
+    print("🚀 AiCan 2.0 Enhanced Workflow System with Tu Agent Integration")
+    print("=" * 70)
+    
+    # Initialize orchestrator
+    orchestrator = EnhancedWorkflowOrchestrator()
+    
+    try:
+        # Start system with Tu Agent approval
+        print("\
+1️⃣ Starting Enhanced Workflow System...")
+        start_result = await orchestrator.start_system()
+        
+        if start_result["success"]:
+            print(f"   ✅ System started successfully")
+            print(f"   📋 Components: {list(start_result['components'].keys())}")
+            print(f"   🤖 Approved by: {start_result['approved_by']}")
+        else:
+            print(f"   ❌ System startup failed: {start_result['message']}")
+            return
+        
+        # Execute sample workflow
+        print("\
+2️⃣ Executing Sample Workflow...")
+        workflow_request = {
+            "id": "demo_workflow_001",
+            "name": "Enhanced Data Processing Workflow",
+            "priority": 6,
+            "estimated_duration": 120,
+            "resource_requirements": {
+                "cpu_intensive": True,
+                "memory_mb": 1024
+            }
+        }
+        
+        workflow_result = await orchestrator.execute_workflow_with_approval(workflow_request)
+        
+        if workflow_result["success"]:
+            print(f"   ✅ Workflow completed successfully")
+            print(f"   ⏱️ Execution time: {workflow_result['execution_time']:.2f}s")
+            print(f"   🤖 Approved by: {workflow_result['approved_by']}")
+        else:
+            print(f"   ❌ Workflow failed: {workflow_result.get('error', 'Unknown error')}")
+        
+        # Optimize CI/CD pipeline
+        print("\
+3️⃣ Optimizing CI/CD Pipeline...")
+        pipeline_config = {
+            "name": "AiCan Production Pipeline",
+            "optimization_level": "aggressive",
+            "environment": "staging"
+        }
+        
+        optimization_result = await orchestrator.optimize_pipeline_with_approval(pipeline_config)
+        
+        if optimization_result["success"]:
+            opt_details = optimization_result["optimization_result"]
+            print(f"   ✅ Pipeline optimized successfully")
+            print(f"   ⏱️ Time saved: {opt_details['time_saved']:.1f} minutes")
+            print(f"   📈 Strategies applied: {len(opt_details['strategies_applied'])}")
+            print(f"   🤖 Approved by: {optimization_result['approved_by']}")
+        else:
+            print(f"   ❌ Pipeline optimization failed: {optimization_result.get('error', 'Unknown error')}")
+        
+        # Generate system health report
+        print("\
+4️⃣ System Health Report...")
+        health_report = orchestrator.get_system_health_report()
+        
+        print(f"   🏥 Overall Health: {health_report['health_grade']} ({health_report['overall_health_score']:.1f}/100)")
+        print(f"   📊 Component Status:")
+        for component, health in health_report["component_health"].items():
+            status_icon = "✅" if health["healthy"] else "❌"
+            print(f"     {status_icon} {component}: {health['status']}")
+        
+        print(f"   🤖 Tu Agent Approval Statistics:")
+        approval_stats = health_report["approval_statistics"]
+        if approval_stats.get("total_requests", 0) > 0:
+            print(f"     📈 Approval Rate: {approval_stats['approval_rate']:.1%}")
+            print(f"     ⬆️ Escalation Rate: {approval_stats['escalation_rate']:.1%}")
+            print(f"     📋 Total Requests: {approval_stats['total_requests']}")
+        else:
+            print(f"     📋 No approval requests processed yet")
+        
+        print(f"   🔗 Chain of Command: {health_report['tu_agent_integration']['chain_of_command']}")
+        
+        # Demonstrate error recovery
+        print("\
+5️⃣ Testing Error Recovery...")
+        error_result = await orchestrator.error_recovery.handle_error(
+            workflow_id="demo_workflow_002",
+            agent_id="test_agent",
+            error_message="Connection timeout during data retrieval",
+            error_type="ConnectionError",
+            context={"retry_count": 1, "timeout_duration": 30}
+        )
+        
+        print(f"   🔧 Error Classification: {error_result['classification']['category']}")
+        print(f"   📊 Recovery Success: {'Yes' if error_result['recovery_result']['success'] else 'No'}")
+        print(f"   🎯 Confidence: {error_result['classification']['confidence']:.1%}")
+        
+        # Wait a bit to show monitoring
+        print("\
+6️⃣ Monitoring Active Components (30 seconds)...")
+        await asyncio.sleep(30)
+        
+        # Final health check
+        final_health = orchestrator.get_system_health_report()
+        print(f"   📊 Final Health Score: {final_health['health_grade']} ({final_health['overall_health_score']:.1f}/100)")
+        
+    except KeyboardInterrupt:
+        print("\
+⏹️ Demo interrupted by user")
+    except Exception as e:
+        print(f"\
+❌ Demo error: {e}")
+    finally:
+        # Stop system
+        print("\
+🛑 Stopping Enhanced Workflow System...")
+        stop_result = await orchestrator.stop_system()
+        if stop_result["success"]:
+            print("   ✅ System stopped successfully")
+        else:
+            print(f"   ⚠️ System stop issues: {stop_result.get('error')}")
+        
+        print("\
+🎉 AiCan 2.0 Enhanced Workflow System Demo Complete!")
+        print("\
+📝 Summary of Enhancements:")
+        print("   🚀 Intelligent parallel execution engine")
+        print("   📅 Predictive workflow scheduling")
+        print("   🔧 Advanced error recovery with pattern recognition")
+        print("   📊 Real-time monitoring dashboard with WebSocket updates")
+        print("   ⚡ CI/CD pipeline optimization with caching")
+        print("   🚨 Production alerting with escalation policies")
+        print("   🤖 Full Tu Agent integration maintaining chain of command")
+        print("   🔒 Enterprise-ready security and approval workflows")
+
+
+if __name__ == "__main__":
+    # Setup logging
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s'
+    )
+    
+    asyncio.run(demonstrate_enhanced_system())
+
+# Alias for compatibility
+TuAgentIntegrationOrchestrator = EnhancedWorkflowOrchestrator

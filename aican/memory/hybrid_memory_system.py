@@ -791,6 +791,29 @@ class HybridMemorySystem:
         
         self.logger.info(f"Started {len(self._memory_tasks)} memory services")
     
+    async def initialize(self) -> None:
+        """Initialize the hybrid memory system"""
+        try:
+            # Initialize all memory layers
+            for memory_type, layer in self.layers.items():
+                if hasattr(layer, 'initialize'):
+                    await layer.initialize()
+                self.logger.debug(f"Memory layer initialized: {memory_type.value}")
+            
+            # Verify background services are running
+            active_tasks = sum(1 for task in self._memory_tasks if not task.done())
+            self.logger.info(f"Hybrid memory system initialized with {active_tasks} active services")
+            
+            # Initialize query cache
+            self.query_cache.clear()
+            
+            # Log configuration
+            self.logger.info(f"Memory system configuration: {self.config}")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to initialize hybrid memory system: {e}")
+            raise
+    
     async def store_memory(self, agent_id: str, content: Dict[str, Any], 
                           memory_type: MemoryType = MemoryType.WORKING,
                           scope: MemoryScope = MemoryScope.PRIVATE,

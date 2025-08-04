@@ -430,7 +430,7 @@ function createSyllableTimings(word: string, duration: number, language: string)
 function syllabifyVietnamese(word: string): Array<{text: string, tone?: string}> {
   // Simplified Vietnamese syllabification
   // In production, use proper Vietnamese NLP library
-  const vietnameseTones = {
+  const vietnameseTones: { [key: string]: string } = {
     'à': 'huyền', 'á': 'sắc', 'ả': 'hỏi', 'ã': 'ngã', 'ạ': 'nặng',
     'è': 'huyền', 'é': 'sắc', 'ẻ': 'hỏi', 'ẽ': 'ngã', 'ẹ': 'nặng',
     'ì': 'huyền', 'í': 'sắc', 'ỉ': 'hỏi', 'ĩ': 'ngã', 'ị': 'nặng',

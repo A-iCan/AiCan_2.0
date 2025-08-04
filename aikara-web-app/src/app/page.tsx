@@ -48,9 +48,16 @@ export default function Home() {
         highlightMode: 'syllable'
       }))
 
-      const response = await fetch('/api/process-karaoke', {
+      const response = await fetch('/api/process-edge', {
         method: 'POST',
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          url: url || undefined,
+          quality: 'excellent',
+          language: 'vi'
+        }),
       })
 
       const data = await response.json()

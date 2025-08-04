@@ -400,4 +400,665 @@ class RecoveryEngine:
         return [RecoveryStrategy.ESCALATE]
     
     def _create_recovery_action(self, strategy: RecoveryStrategy, error_event: ErrorEvent) -> RecoveryAction:
-        \"\"\"Create a recovery action for a specific strategy\"\"\"\n        action_id = f\"{strategy.value}_{error_event.error_id}_{int(time.time())}\"\n        \n        if strategy == RecoveryStrategy.RETRY:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=\"Retry the failed operation with exponential backoff\",\n                parameters={\n                    \"max_attempts\": 3,\n                    \"initial_delay\": 1.0,\n                    \"backoff_factor\": 2.0,\n                    \"max_delay\": 60.0\n                },\n                success_criteria=[\"operation_completed\", \"no_error_occurred\"],\n                timeout_seconds=300\n            )\n        elif strategy == RecoveryStrategy.RESTART:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=\"Restart the workflow or agent\",\n                parameters={\n                    \"restart_type\": \"soft\",\n                    \"preserve_state\": True,\n                    \"cleanup_resources\": True\n                },\n                success_criteria=[\"agent_responsive\", \"workflow_resumed\"],\n                timeout_seconds=120\n            )\n        elif strategy == RecoveryStrategy.FALLBACK:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=\"Use alternative approach or degraded functionality\",\n                parameters={\n                    \"fallback_mode\": \"degraded\",\n                    \"alternative_agent\": True\n                },\n                success_criteria=[\"fallback_successful\", \"basic_functionality_restored\"],\n                timeout_seconds=180\n            )\n        elif strategy == RecoveryStrategy.ESCALATE:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=\"Escalate to Tu Agent or user intervention\",\n                parameters={\n                    \"escalation_level\": \"tu_agent\" if error_event.severity != ErrorSeverity.CRITICAL else \"user\",\n                    \"include_context\": True,\n                    \"suggest_solutions\": True\n                },\n                success_criteria=[\"escalation_acknowledged\", \"intervention_started\"],\n                timeout_seconds=600\n            )\n        elif strategy == RecoveryStrategy.CIRCUIT_BREAKER:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=\"Implement circuit breaker to prevent cascading failures\",\n                parameters={\n                    \"failure_threshold\": 5,\n                    \"timeout_duration\": 60,\n                    \"half_open_max_calls\": 3\n                },\n                success_criteria=[\"circuit_breaker_active\", \"system_protected\"],\n                timeout_seconds=60\n            )\n        else:\n            return RecoveryAction(\n                action_id=action_id,\n                strategy=strategy,\n                description=f\"Execute {strategy.value} recovery strategy\",\n                parameters={},\n                success_criteria=[\"strategy_completed\"],\n                timeout_seconds=300\n            )\n    \n    def _estimate_recovery_time(self, actions: List[RecoveryAction]) -> int:\n        \"\"\"Estimate total recovery time for a list of actions\"\"\"\n        if not actions:\n            return 0\n        \n        # For sequential execution, sum the timeouts\n        total_time = sum(action.timeout_seconds for action in actions)\n        \n        # Add some buffer for coordination overhead\n        return int(total_time * 1.2)\n    \n    def _estimate_success_probability(self, error_event: ErrorEvent, strategies: List[RecoveryStrategy]) -> float:\n        \"\"\"Estimate probability of successful recovery\"\"\"\n        if not strategies:\n            return 0.0\n        \n        # Base probability based on error category and severity\n        base_prob = self._get_base_success_probability(error_event)\n        \n        # Adjust based on historical success rates\n        strategy_prob = 1.0\n        for strategy in strategies:\n            if strategy in self.strategy_success_rates and self.strategy_success_rates[strategy]:\n                historical_success = sum(self.strategy_success_rates[strategy]) / len(self.strategy_success_rates[strategy])\n                strategy_prob *= historical_success\n            else:\n                strategy_prob *= 0.7  # Default probability for untested strategies\n        \n        # Combine base and strategy probabilities\n        combined_prob = base_prob * 0.4 + strategy_prob * 0.6\n        \n        return min(0.95, max(0.1, combined_prob))  # Clamp between 10% and 95%\n    \n    def _get_base_success_probability(self, error_event: ErrorEvent) -> float:\n        \"\"\"Get base success probability based on error characteristics\"\"\"\n        if error_event.category == ErrorCategory.TRANSIENT:\n            return 0.8\n        elif error_event.category == ErrorCategory.RESOURCE:\n            return 0.6\n        elif error_event.category == ErrorCategory.DEPENDENCY:\n            return 0.5\n        elif error_event.category == ErrorCategory.PERMISSION:\n            return 0.3\n        elif error_event.category == ErrorCategory.DATA:\n            return 0.7\n        elif error_event.category == ErrorCategory.CONFIGURATION:\n            return 0.5\n        elif error_event.category == ErrorCategory.SYSTEM:\n            return 0.4\n        else:\n            return 0.5\n    \n    async def execute_recovery_plan(self, plan: RecoveryPlan) -> Dict[str, Any]:\n        \"\"\"Execute a recovery plan\"\"\"\n        start_time = datetime.now()\n        results = []\n        \n        try:\n            # Execute primary actions first\n            for action in plan.primary_actions:\n                result = await self._execute_recovery_action(action, plan.error_event)\n                results.append(result)\n                \n                if result[\"success\"]:\n                    # Primary recovery succeeded\n                    self._record_recovery_success(action.strategy, True)\n                    return {\n                        \"success\": True,\n                        \"strategy_used\": action.strategy.value,\n                        \"execution_time\": (datetime.now() - start_time).total_seconds(),\n                        \"results\": results\n                    }\n                else:\n                    self._record_recovery_success(action.strategy, False)\n            \n            # If primary actions failed, try fallback actions\n            for action in plan.fallback_actions:\n                result = await self._execute_recovery_action(action, plan.error_event)\n                results.append(result)\n                \n                if result[\"success\"]:\n                    self._record_recovery_success(action.strategy, True)\n                    return {\n                        \"success\": True,\n                        \"strategy_used\": action.strategy.value,\n                        \"execution_time\": (datetime.now() - start_time).total_seconds(),\n                        \"results\": results,\n                        \"fallback_used\": True\n                    }\n                else:\n                    self._record_recovery_success(action.strategy, False)\n            \n            # If fallback actions failed, execute escalation\n            for action in plan.escalation_actions:\n                result = await self._execute_recovery_action(action, plan.error_event)\n                results.append(result)\n                \n                if result[\"success\"]:\n                    self._record_recovery_success(action.strategy, True)\n                    return {\n                        \"success\": True,\n                        \"strategy_used\": action.strategy.value,\n                        \"execution_time\": (datetime.now() - start_time).total_seconds(),\n                        \"results\": results,\n                        \"escalated\": True\n                    }\n                else:\n                    self._record_recovery_success(action.strategy, False)\n            \n            # All recovery attempts failed\n            return {\n                \"success\": False,\n                \"error\": \"All recovery strategies failed\",\n                \"execution_time\": (datetime.now() - start_time).total_seconds(),\n                \"results\": results\n            }\n            \n        except Exception as e:\n            return {\n                \"success\": False,\n                \"error\": f\"Recovery execution error: {str(e)}\",\n                \"execution_time\": (datetime.now() - start_time).total_seconds(),\n                \"results\": results\n            }\n    \n    async def _execute_recovery_action(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute a single recovery action\"\"\"\n        try:\n            strategy_executor = self.recovery_strategies.get(action.strategy)\n            if not strategy_executor:\n                return {\n                    \"success\": False,\n                    \"error\": f\"No executor for strategy {action.strategy.value}\"\n                }\n            \n            # Execute the strategy with timeout\n            result = await asyncio.wait_for(\n                strategy_executor(action, error_event),\n                timeout=action.timeout_seconds\n            )\n            \n            return result\n            \n        except asyncio.TimeoutError:\n            return {\n                \"success\": False,\n                \"error\": f\"Recovery action timed out after {action.timeout_seconds} seconds\"\n            }\n        except Exception as e:\n            return {\n                \"success\": False,\n                \"error\": f\"Recovery action failed: {str(e)}\"\n            }\n    \n    def _record_recovery_success(self, strategy: RecoveryStrategy, success: bool):\n        \"\"\"Record the success/failure of a recovery strategy\"\"\"\n        with self._lock:\n            self.strategy_success_rates[strategy].append(1.0 if success else 0.0)\n            \n            # Keep only recent success data\n            if len(self.strategy_success_rates[strategy]) > 100:\n                self.strategy_success_rates[strategy] = self.strategy_success_rates[strategy][-100:]\n    \n    # Recovery strategy implementations\n    \n    async def _execute_retry(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute retry recovery strategy\"\"\"\n        params = action.parameters\n        max_attempts = params.get(\"max_attempts\", 3)\n        initial_delay = params.get(\"initial_delay\", 1.0)\n        backoff_factor = params.get(\"backoff_factor\", 2.0)\n        max_delay = params.get(\"max_delay\", 60.0)\n        \n        for attempt in range(max_attempts):\n            # Simulate retry operation\n            await asyncio.sleep(min(initial_delay * (backoff_factor ** attempt), max_delay))\n            \n            # In a real implementation, this would retry the actual operation\n            # For now, simulate success based on attempt number\n            if attempt >= 1:  # Simulate success on second attempt\n                return {\n                    \"success\": True,\n                    \"message\": f\"Retry succeeded on attempt {attempt + 1}\",\n                    \"attempts\": attempt + 1\n                }\n        \n        return {\n            \"success\": False,\n            \"message\": f\"Retry failed after {max_attempts} attempts\"\n        }\n    \n    async def _execute_restart(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute restart recovery strategy\"\"\"\n        params = action.parameters\n        restart_type = params.get(\"restart_type\", \"soft\")\n        preserve_state = params.get(\"preserve_state\", True)\n        cleanup_resources = params.get(\"cleanup_resources\", True)\n        \n        # Simulate restart process\n        await asyncio.sleep(2.0)  # Simulate restart time\n        \n        return {\n            \"success\": True,\n            \"message\": f\"{restart_type.title()} restart completed\",\n            \"state_preserved\": preserve_state,\n            \"resources_cleaned\": cleanup_resources\n        }\n    \n    async def _execute_fallback(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute fallback recovery strategy\"\"\"\n        params = action.parameters\n        fallback_mode = params.get(\"fallback_mode\", \"degraded\")\n        alternative_agent = params.get(\"alternative_agent\", False)\n        \n        # Simulate fallback activation\n        await asyncio.sleep(1.0)\n        \n        return {\n            \"success\": True,\n            \"message\": f\"Fallback mode '{fallback_mode}' activated\",\n            \"alternative_agent_used\": alternative_agent\n        }\n    \n    async def _execute_escalate(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute escalation recovery strategy\"\"\"\n        params = action.parameters\n        escalation_level = params.get(\"escalation_level\", \"tu_agent\")\n        include_context = params.get(\"include_context\", True)\n        suggest_solutions = params.get(\"suggest_solutions\", True)\n        \n        # In a real implementation, this would trigger actual escalation\n        # For now, simulate escalation process\n        await asyncio.sleep(0.5)\n        \n        escalation_message = {\n            \"level\": escalation_level,\n            \"error_summary\": error_event.error_message,\n            \"workflow_id\": error_event.workflow_id,\n            \"agent_id\": error_event.agent_id,\n            \"timestamp\": error_event.timestamp.isoformat()\n        }\n        \n        if include_context:\n            escalation_message[\"context\"] = error_event.context\n        \n        if suggest_solutions:\n            escalation_message[\"suggested_solutions\"] = [\n                \"Check system resources\",\n                \"Verify configuration settings\",\n                \"Review recent changes\"\n            ]\n        \n        return {\n            \"success\": True,\n            \"message\": f\"Escalated to {escalation_level}\",\n            \"escalation_details\": escalation_message\n        }\n    \n    async def _execute_circuit_breaker(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute circuit breaker recovery strategy\"\"\"\n        params = action.parameters\n        failure_threshold = params.get(\"failure_threshold\", 5)\n        timeout_duration = params.get(\"timeout_duration\", 60)\n        \n        circuit_breaker_id = f\"cb_{error_event.workflow_id}_{error_event.agent_id}\"\n        \n        # Activate circuit breaker\n        self.circuit_breakers[circuit_breaker_id] = {\n            \"state\": \"open\",\n            \"opened_at\": datetime.now(),\n            \"timeout_duration\": timeout_duration,\n            \"failure_count\": failure_threshold\n        }\n        \n        return {\n            \"success\": True,\n            \"message\": f\"Circuit breaker activated for {circuit_breaker_id}\",\n            \"timeout_duration\": timeout_duration\n        }\n    \n    async def _execute_timeout_recovery(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute timeout recovery strategy\"\"\"\n        # Simulate timeout adjustment\n        await asyncio.sleep(0.5)\n        \n        return {\n            \"success\": True,\n            \"message\": \"Timeout settings adjusted for better reliability\"\n        }\n    \n    async def _execute_bulkhead(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:\n        \"\"\"Execute bulkhead isolation strategy\"\"\"\n        # Simulate bulkhead activation\n        await asyncio.sleep(1.0)\n        \n        return {\n            \"success\": True,\n            \"message\": \"Bulkhead isolation activated to prevent cascading failures\"\n        }\n    \n    def get_recovery_stats(self) -> Dict[str, Any]:\n        \"\"\"Get recovery statistics\"\"\"\n        with self._lock:\n            stats = {\n                \"total_recoveries\": len(self.recovery_history),\n                \"strategy_success_rates\": {},\n                \"active_circuit_breakers\": len(self.circuit_breakers)\n            }\n            \n            for strategy, success_list in self.strategy_success_rates.items():\n                if success_list:\n                    stats[\"strategy_success_rates\"][strategy.value] = {\n                        \"success_rate\": sum(success_list) / len(success_list),\n                        \"total_attempts\": len(success_list)\n                    }\n            \n            return stats\n\n\nclass AdvancedErrorRecovery:\n    \"\"\"Main error recovery system coordinating classification and recovery\"\"\"\n    \n    def __init__(self):\n        self.classifier = ErrorClassifier()\n        self.recovery_engine = RecoveryEngine()\n        self.error_events = {}\n        self.recovery_plans = {}\n        self._lock = threading.Lock()\n    \n    async def handle_error(self, \n                          workflow_id: str,\n                          agent_id: str,\n                          error_message: str,\n                          error_type: str,\n                          stack_trace: Optional[str] = None,\n                          context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:\n        \"\"\"Handle an error event with classification and recovery\"\"\"\n        \n        # Create error event\n        error_id = hashlib.md5(f\"{workflow_id}_{agent_id}_{error_message}_{time.time()}\".encode()).hexdigest()[:16]\n        \n        error_event = ErrorEvent(\n            error_id=error_id,\n            workflow_id=workflow_id,\n            agent_id=agent_id,\n            timestamp=datetime.now(),\n            error_message=error_message,\n            error_type=error_type,\n            stack_trace=stack_trace,\n            context=context or {}\n        )\n        \n        # Classify the error\n        category, severity, confidence = self.classifier.classify_error(error_event)\n        error_event.category = category\n        error_event.severity = severity\n        error_event.classification_confidence = confidence\n        \n        # Store error event\n        with self._lock:\n            self.error_events[error_id] = error_event\n        \n        # Create recovery plan\n        recovery_plan = await self.recovery_engine.create_recovery_plan(error_event)\n        \n        # Store recovery plan\n        with self._lock:\n            self.recovery_plans[recovery_plan.plan_id] = recovery_plan\n        \n        # Execute recovery plan\n        recovery_result = await self.recovery_engine.execute_recovery_plan(recovery_plan)\n        \n        # Update error event with resolution info\n        if recovery_result[\"success\"]:\n            error_event.resolved = True\n            error_event.resolution_strategy = RecoveryStrategy(recovery_result[\"strategy_used\"])\n        \n        return {\n            \"error_id\": error_id,\n            \"classification\": {\n                \"category\": category.value,\n                \"severity\": severity.value,\n                \"confidence\": confidence\n            },\n            \"recovery_plan_id\": recovery_plan.plan_id,\n            \"recovery_result\": recovery_result,\n            \"estimated_recovery_time\": recovery_plan.estimated_recovery_time,\n            \"success_probability\": recovery_plan.success_probability\n        }\n    \n    async def create_recovery_config(self, templates: List[Any]) -> Dict[str, Any]:\n        \"\"\"Create recovery configuration for workflow templates\"\"\"\n        return {\n            \"error_classification\": {\n                \"enabled\": True,\n                \"confidence_threshold\": 0.7,\n                \"pattern_learning\": True,\n                \"custom_patterns\": True\n            },\n            \"recovery_strategies\": {\n                \"retry_enabled\": True,\n                \"restart_enabled\": True,\n                \"fallback_enabled\": True,\n                \"escalation_enabled\": True,\n                \"circuit_breaker_enabled\": True,\n                \"adaptive_strategies\": True\n            },\n            \"escalation_policies\": {\n                \"tu_agent_escalation\": {\n                    \"enabled\": True,\n                    \"severity_threshold\": \"high\",\n                    \"timeout_seconds\": 300\n                },\n                \"user_escalation\": {\n                    \"enabled\": True,\n                    \"severity_threshold\": \"critical\",\n                    \"timeout_seconds\": 600\n                }\n            },\n            \"monitoring\": {\n                \"error_tracking\": True,\n                \"recovery_metrics\": True,\n                \"success_rate_monitoring\": True,\n                \"performance_impact_analysis\": True\n            }\n        }\n    \n    def get_system_health(self) -> Dict[str, Any]:\n        \"\"\"Get overall system health based on error recovery metrics\"\"\"\n        with self._lock:\n            total_errors = len(self.error_events)\n            resolved_errors = sum(1 for event in self.error_events.values() if event.resolved)\n            \n            if total_errors == 0:\n                resolution_rate = 1.0\n            else:\n                resolution_rate = resolved_errors / total_errors\n            \n            # Calculate severity distribution\n            severity_counts = defaultdict(int)\n            for event in self.error_events.values():\n                if event.severity:\n                    severity_counts[event.severity.value] += 1\n            \n            # Get recovery stats\n            recovery_stats = self.recovery_engine.get_recovery_stats()\n            classification_stats = self.classifier.get_classification_stats()\n            \n            # Calculate health score\n            health_score = self._calculate_health_score(resolution_rate, severity_counts, recovery_stats)\n            \n            return {\n                \"health_score\": health_score,\n                \"health_grade\": self._get_health_grade(health_score),\n                \"error_statistics\": {\n                    \"total_errors\": total_errors,\n                    \"resolved_errors\": resolved_errors,\n                    \"resolution_rate\": resolution_rate,\n                    \"severity_distribution\": dict(severity_counts)\n                },\n                \"recovery_statistics\": recovery_stats,\n                \"classification_statistics\": classification_stats\n            }\n    \n    def _calculate_health_score(self, resolution_rate: float, severity_counts: Dict[str, int], recovery_stats: Dict[str, Any]) -> float:\n        \"\"\"Calculate overall system health score (0-100)\"\"\"\n        # Resolution rate component (40% weight)\n        resolution_score = resolution_rate * 40\n        \n        # Severity component (30% weight) - penalize critical/fatal errors\n        total_errors = sum(severity_counts.values())\n        if total_errors > 0:\n            critical_ratio = (severity_counts.get(\"critical\", 0) + severity_counts.get(\"fatal\", 0)) / total_errors\n            severity_score = (1.0 - critical_ratio) * 30\n        else:\n            severity_score = 30\n        \n        # Recovery efficiency component (30% weight)\n        strategy_success_rates = recovery_stats.get(\"strategy_success_rates\", {})\n        if strategy_success_rates:\n            avg_success_rate = sum(stats[\"success_rate\"] for stats in strategy_success_rates.values()) / len(strategy_success_rates)\n            recovery_score = avg_success_rate * 30\n        else:\n            recovery_score = 15  # Neutral score if no data\n        \n        return min(100, resolution_score + severity_score + recovery_score)\n    \n    def _get_health_grade(self, score: float) -> str:\n        \"\"\"Get health grade based on score\"\"\"\n        if score >= 90:\n            return \"A+\"\n        elif score >= 80:\n            return \"A\"\n        elif score >= 70:\n            return \"B\"\n        elif score >= 60:\n            return \"C\"\n        else:\n            return \"D\"\n\n\n# Example usage and testing\nasync def demonstration():\n    \"\"\"Demonstrate error recovery system capabilities\"\"\"\n    recovery_system = AdvancedErrorRecovery()\n    \n    print(\"🚨 Testing Advanced Error Recovery System...\")\n    \n    # Simulate various error scenarios\n    test_errors = [\n        {\n            \"workflow_id\": \"test_workflow_1\",\n            \"agent_id\": \"test_agent_1\",\n            \"error_message\": \"Connection timeout occurred while connecting to database\",\n            \"error_type\": \"ConnectionError\",\n            \"context\": {\"database_host\": \"localhost\", \"timeout\": 30}\n        },\n        {\n            \"workflow_id\": \"test_workflow_2\",\n            \"agent_id\": \"test_agent_2\",\n            \"error_message\": \"Out of memory error during data processing\",\n            \"error_type\": \"MemoryError\",\n            \"context\": {\"dataset_size\": \"10GB\", \"available_memory\": \"8GB\"}\n        },\n        {\n            \"workflow_id\": \"test_workflow_3\",\n            \"agent_id\": \"test_agent_3\",\n            \"error_message\": \"Permission denied accessing configuration file\",\n            \"error_type\": \"PermissionError\",\n            \"context\": {\"file_path\": \"/etc/config.yaml\", \"user\": \"worker\"}\n        }\n    ]\n    \n    results = []\n    for error in test_errors:\n        print(f\"\\n🔧 Handling error: {error['error_message'][:50]}...\")\n        \n        result = await recovery_system.handle_error(**error)\n        results.append(result)\n        \n        print(f\"  📊 Classification: {result['classification']['category']} ({result['classification']['severity']})\")\n        print(f\"  🎯 Confidence: {result['classification']['confidence']:.1%}\")\n        print(f\"  ⏱️  Recovery Time: {result['estimated_recovery_time']}s\")\n        print(f\"  📈 Success Probability: {result['success_probability']:.1%}\")\n        print(f\"  ✅ Recovery Result: {'Success' if result['recovery_result']['success'] else 'Failed'}\")\n    \n    # Get system health\n    health = recovery_system.get_system_health()\n    print(f\"\\n🏥 System Health Report:\")\n    print(f\"  Overall Grade: {health['health_grade']} ({health['health_score']:.1f}/100)\")\n    print(f\"  Resolution Rate: {health['error_statistics']['resolution_rate']:.1%}\")\n    print(f\"  Total Errors Handled: {health['error_statistics']['total_errors']}\")\n    \n    return results\n\n\nif __name__ == \"__main__\":\n    asyncio.run(demonstration())
+        """Create a recovery action for a specific strategy"""
+        action_id = f"{strategy.value}_{error_event.error_id}_{int(time.time())}"
+        
+        if strategy == RecoveryStrategy.RETRY:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description="Retry the failed operation with exponential backoff",
+                parameters={
+                    "max_attempts": 3,
+                    "initial_delay": 1.0,
+                    "backoff_factor": 2.0,
+                    "max_delay": 60.0
+                },
+                success_criteria=["operation_completed", "no_error_occurred"],
+                timeout_seconds=300
+            )
+        elif strategy == RecoveryStrategy.RESTART:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description="Restart the workflow or agent",
+                parameters={
+                    "restart_type": "soft",
+                    "preserve_state": True,
+                    "cleanup_resources": True
+                },
+                success_criteria=["agent_responsive", "workflow_resumed"],
+                timeout_seconds=120
+            )
+        elif strategy == RecoveryStrategy.FALLBACK:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description="Use alternative approach or degraded functionality",
+                parameters={
+                    "fallback_mode": "degraded",
+                    "alternative_agent": True
+                },
+                success_criteria=["fallback_successful", "basic_functionality_restored"],
+                timeout_seconds=180
+            )
+        elif strategy == RecoveryStrategy.ESCALATE:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description="Escalate to Tu Agent or user intervention",
+                parameters={
+                    "escalation_level": "tu_agent" if error_event.severity != ErrorSeverity.CRITICAL else "user",
+                    "include_context": True,
+                    "suggest_solutions": True
+                },
+                success_criteria=["escalation_acknowledged", "intervention_started"],
+                timeout_seconds=600
+            )
+        elif strategy == RecoveryStrategy.CIRCUIT_BREAKER:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description="Implement circuit breaker to prevent cascading failures",
+                parameters={
+                    "failure_threshold": 5,
+                    "timeout_duration": 60,
+                    "half_open_max_calls": 3
+                },
+                success_criteria=["circuit_breaker_active", "system_protected"],
+                timeout_seconds=60
+            )
+        else:
+            return RecoveryAction(
+                action_id=action_id,
+                strategy=strategy,
+                description=f"Execute {strategy.value} recovery strategy",
+                parameters={},
+                success_criteria=["strategy_completed"],
+                timeout_seconds=300
+            )
+    
+    def _estimate_recovery_time(self, actions: List[RecoveryAction]) -> int:
+        """Estimate total recovery time for a list of actions"""
+        if not actions:
+            return 0
+        
+        # For sequential execution, sum the timeouts
+        total_time = sum(action.timeout_seconds for action in actions)
+        
+        # Add some buffer for coordination overhead
+        return int(total_time * 1.2)
+    
+    def _estimate_success_probability(self, error_event: ErrorEvent, strategies: List[RecoveryStrategy]) -> float:
+        """Estimate probability of successful recovery"""
+        if not strategies:
+            return 0.0
+        
+        # Base probability based on error category and severity
+        base_prob = self._get_base_success_probability(error_event)
+        
+        # Adjust based on historical success rates
+        strategy_prob = 1.0
+        for strategy in strategies:
+            if strategy in self.strategy_success_rates and self.strategy_success_rates[strategy]:
+                historical_success = sum(self.strategy_success_rates[strategy]) / len(self.strategy_success_rates[strategy])
+                strategy_prob *= historical_success
+            else:
+                strategy_prob *= 0.7  # Default probability for untested strategies
+        
+        # Combine base and strategy probabilities
+        combined_prob = base_prob * 0.4 + strategy_prob * 0.6
+        
+        return min(0.95, max(0.1, combined_prob))  # Clamp between 10% and 95%
+    
+    def _get_base_success_probability(self, error_event: ErrorEvent) -> float:
+        """Get base success probability based on error characteristics"""
+        if error_event.category == ErrorCategory.TRANSIENT:
+            return 0.8
+        elif error_event.category == ErrorCategory.RESOURCE:
+            return 0.6
+        elif error_event.category == ErrorCategory.DEPENDENCY:
+            return 0.5
+        elif error_event.category == ErrorCategory.PERMISSION:
+            return 0.3
+        elif error_event.category == ErrorCategory.DATA:
+            return 0.7
+        elif error_event.category == ErrorCategory.CONFIGURATION:
+            return 0.5
+        elif error_event.category == ErrorCategory.SYSTEM:
+            return 0.4
+        else:
+            return 0.5
+    
+    async def execute_recovery_plan(self, plan: RecoveryPlan) -> Dict[str, Any]:
+        """Execute a recovery plan"""
+        start_time = datetime.now()
+        results = []
+        
+        try:
+            # Execute primary actions first
+            for action in plan.primary_actions:
+                result = await self._execute_recovery_action(action, plan.error_event)
+                results.append(result)
+                
+                if result["success"]:
+                    # Primary recovery succeeded
+                    self._record_recovery_success(action.strategy, True)
+                    return {
+                        "success": True,
+                        "strategy_used": action.strategy.value,
+                        "execution_time": (datetime.now() - start_time).total_seconds(),
+                        "results": results
+                    }
+                else:
+                    self._record_recovery_success(action.strategy, False)
+            
+            # If primary actions failed, try fallback actions
+            for action in plan.fallback_actions:
+                result = await self._execute_recovery_action(action, plan.error_event)
+                results.append(result)
+                
+                if result["success"]:
+                    self._record_recovery_success(action.strategy, True)
+                    return {
+                        "success": True,
+                        "strategy_used": action.strategy.value,
+                        "execution_time": (datetime.now() - start_time).total_seconds(),
+                        "results": results,
+                        "fallback_used": True
+                    }
+                else:
+                    self._record_recovery_success(action.strategy, False)
+            
+            # If fallback actions failed, execute escalation
+            for action in plan.escalation_actions:
+                result = await self._execute_recovery_action(action, plan.error_event)
+                results.append(result)
+                
+                if result["success"]:
+                    self._record_recovery_success(action.strategy, True)
+                    return {
+                        "success": True,
+                        "strategy_used": action.strategy.value,
+                        "execution_time": (datetime.now() - start_time).total_seconds(),
+                        "results": results,
+                        "escalated": True
+                    }
+                else:
+                    self._record_recovery_success(action.strategy, False)
+            
+            # All recovery attempts failed
+            return {
+                "success": False,
+                "error": "All recovery strategies failed",
+                "execution_time": (datetime.now() - start_time).total_seconds(),
+                "results": results
+            }
+            
+        except Exception as e:
+            return {
+                "success": False,
+                "error": f"Recovery execution error: {str(e)}",
+                "execution_time": (datetime.now() - start_time).total_seconds(),
+                "results": results
+            }
+    
+    async def _execute_recovery_action(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute a single recovery action"""
+        try:
+            strategy_executor = self.recovery_strategies.get(action.strategy)
+            if not strategy_executor:
+                return {
+                    "success": False,
+                    "error": f"No executor for strategy {action.strategy.value}"
+                }
+            
+            # Execute the strategy with timeout
+            result = await asyncio.wait_for(
+                strategy_executor(action, error_event),
+                timeout=action.timeout_seconds
+            )
+            
+            return result
+            
+        except asyncio.TimeoutError:
+            return {
+                "success": False,
+                "error": f"Recovery action timed out after {action.timeout_seconds} seconds"
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "error": f"Recovery action failed: {str(e)}"
+            }
+    
+    def _record_recovery_success(self, strategy: RecoveryStrategy, success: bool):
+        """Record the success/failure of a recovery strategy"""
+        with self._lock:
+            self.strategy_success_rates[strategy].append(1.0 if success else 0.0)
+            
+            # Keep only recent success data
+            if len(self.strategy_success_rates[strategy]) > 100:
+                self.strategy_success_rates[strategy] = self.strategy_success_rates[strategy][-100:]
+    
+    # Recovery strategy implementations
+    
+    async def _execute_retry(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute retry recovery strategy"""
+        params = action.parameters
+        max_attempts = params.get("max_attempts", 3)
+        initial_delay = params.get("initial_delay", 1.0)
+        backoff_factor = params.get("backoff_factor", 2.0)
+        max_delay = params.get("max_delay", 60.0)
+        
+        for attempt in range(max_attempts):
+            # Simulate retry operation
+            await asyncio.sleep(min(initial_delay * (backoff_factor ** attempt), max_delay))
+            
+            # In a real implementation, this would retry the actual operation
+            # For now, simulate success based on attempt number
+            if attempt >= 1:  # Simulate success on second attempt
+                return {
+                    "success": True,
+                    "message": f"Retry succeeded on attempt {attempt + 1}",
+                    "attempts": attempt + 1
+                }
+        
+        return {
+            "success": False,
+            "message": f"Retry failed after {max_attempts} attempts"
+        }
+    
+    async def _execute_restart(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute restart recovery strategy"""
+        params = action.parameters
+        restart_type = params.get("restart_type", "soft")
+        preserve_state = params.get("preserve_state", True)
+        cleanup_resources = params.get("cleanup_resources", True)
+        
+        # Simulate restart process
+        await asyncio.sleep(2.0)  # Simulate restart time
+        
+        return {
+            "success": True,
+            "message": f"{restart_type.title()} restart completed",
+            "state_preserved": preserve_state,
+            "resources_cleaned": cleanup_resources
+        }
+    
+    async def _execute_fallback(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute fallback recovery strategy"""
+        params = action.parameters
+        fallback_mode = params.get("fallback_mode", "degraded")
+        alternative_agent = params.get("alternative_agent", False)
+        
+        # Simulate fallback activation
+        await asyncio.sleep(1.0)
+        
+        return {
+            "success": True,
+            "message": f"Fallback mode '{fallback_mode}' activated",
+            "alternative_agent_used": alternative_agent
+        }
+    
+    async def _execute_escalate(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute escalation recovery strategy"""
+        params = action.parameters
+        escalation_level = params.get("escalation_level", "tu_agent")
+        include_context = params.get("include_context", True)
+        suggest_solutions = params.get("suggest_solutions", True)
+        
+        # In a real implementation, this would trigger actual escalation
+        # For now, simulate escalation process
+        await asyncio.sleep(0.5)
+        
+        escalation_message = {
+            "level": escalation_level,
+            "error_summary": error_event.error_message,
+            "workflow_id": error_event.workflow_id,
+            "agent_id": error_event.agent_id,
+            "timestamp": error_event.timestamp.isoformat()
+        }
+        
+        if include_context:
+            escalation_message["context"] = error_event.context
+        
+        if suggest_solutions:
+            escalation_message["suggested_solutions"] = [
+                "Check system resources",
+                "Verify configuration settings",
+                "Review recent changes"
+            ]
+        
+        return {
+            "success": True,
+            "message": f"Escalated to {escalation_level}",
+            "escalation_details": escalation_message
+        }
+    
+    async def _execute_circuit_breaker(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute circuit breaker recovery strategy"""
+        params = action.parameters
+        failure_threshold = params.get("failure_threshold", 5)
+        timeout_duration = params.get("timeout_duration", 60)
+        
+        circuit_breaker_id = f"cb_{error_event.workflow_id}_{error_event.agent_id}"
+        
+        # Activate circuit breaker
+        self.circuit_breakers[circuit_breaker_id] = {
+            "state": "open",
+            "opened_at": datetime.now(),
+            "timeout_duration": timeout_duration,
+            "failure_count": failure_threshold
+        }
+        
+        return {
+            "success": True,
+            "message": f"Circuit breaker activated for {circuit_breaker_id}",
+            "timeout_duration": timeout_duration
+        }
+    
+    async def _execute_timeout_recovery(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute timeout recovery strategy"""
+        # Simulate timeout adjustment
+        await asyncio.sleep(0.5)
+        
+        return {
+            "success": True,
+            "message": "Timeout settings adjusted for better reliability"
+        }
+    
+    async def _execute_bulkhead(self, action: RecoveryAction, error_event: ErrorEvent) -> Dict[str, Any]:
+        """Execute bulkhead isolation strategy"""
+        # Simulate bulkhead activation
+        await asyncio.sleep(1.0)
+        
+        return {
+            "success": True,
+            "message": "Bulkhead isolation activated to prevent cascading failures"
+        }
+    
+    def get_recovery_stats(self) -> Dict[str, Any]:
+        """Get recovery statistics"""
+        with self._lock:
+            stats = {
+                "total_recoveries": len(self.recovery_history),
+                "strategy_success_rates": {},
+                "active_circuit_breakers": len(self.circuit_breakers)
+            }
+            
+            for strategy, success_list in self.strategy_success_rates.items():
+                if success_list:
+                    stats["strategy_success_rates"][strategy.value] = {
+                        "success_rate": sum(success_list) / len(success_list),
+                        "total_attempts": len(success_list)
+                    }
+            
+            return stats
+
+
+class AdvancedErrorRecovery:
+    """Main error recovery system coordinating classification and recovery"""
+    
+    def __init__(self):
+        self.classifier = ErrorClassifier()
+        self.recovery_engine = RecoveryEngine()
+        self.error_events = {}
+        self.recovery_plans = {}
+        self._lock = threading.Lock()
+    
+    async def initialize(self) -> None:
+        """Initialize the advanced error recovery system"""
+        try:
+            # Initialize classifier
+            if hasattr(self.classifier, 'initialize'):
+                await self.classifier.initialize()
+            
+            # Initialize recovery engine
+            if hasattr(self.recovery_engine, 'initialize'):
+                await self.recovery_engine.initialize()
+            
+            # Setup system health monitoring
+            self.logger = logging.getLogger(__name__)
+            self.logger.info("Advanced error recovery system initialized")
+            
+        except Exception as e:
+            if hasattr(self, 'logger'):
+                self.logger.error(f"Failed to initialize error recovery system: {e}")
+            raise
+    
+    async def handle_error(self, 
+                          workflow_id: str,
+                          agent_id: str,
+                          error_message: str,
+                          error_type: str,
+                          stack_trace: Optional[str] = None,
+                          context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Handle an error event with classification and recovery"""
+        
+        # Create error event
+        error_id = hashlib.md5(f"{workflow_id}_{agent_id}_{error_message}_{time.time()}".encode()).hexdigest()[:16]
+        
+        error_event = ErrorEvent(
+            error_id=error_id,
+            workflow_id=workflow_id,
+            agent_id=agent_id,
+            timestamp=datetime.now(),
+            error_message=error_message,
+            error_type=error_type,
+            stack_trace=stack_trace,
+            context=context or {}
+        )
+        
+        # Classify the error
+        category, severity, confidence = self.classifier.classify_error(error_event)
+        error_event.category = category
+        error_event.severity = severity
+        error_event.classification_confidence = confidence
+        
+        # Store error event
+        with self._lock:
+            self.error_events[error_id] = error_event
+        
+        # Create recovery plan
+        recovery_plan = await self.recovery_engine.create_recovery_plan(error_event)
+        
+        # Store recovery plan
+        with self._lock:
+            self.recovery_plans[recovery_plan.plan_id] = recovery_plan
+        
+        # Execute recovery plan
+        recovery_result = await self.recovery_engine.execute_recovery_plan(recovery_plan)
+        
+        # Update error event with resolution info
+        if recovery_result["success"]:
+            error_event.resolved = True
+            error_event.resolution_strategy = RecoveryStrategy(recovery_result["strategy_used"])
+        
+        return {
+            "error_id": error_id,
+            "classification": {
+                "category": category.value,
+                "severity": severity.value,
+                "confidence": confidence
+            },
+            "recovery_plan_id": recovery_plan.plan_id,
+            "recovery_result": recovery_result,
+            "estimated_recovery_time": recovery_plan.estimated_recovery_time,
+            "success_probability": recovery_plan.success_probability
+        }
+    
+    async def create_recovery_config(self, templates: List[Any]) -> Dict[str, Any]:
+        """Create recovery configuration for workflow templates"""
+        return {
+            "error_classification": {
+                "enabled": True,
+                "confidence_threshold": 0.7,
+                "pattern_learning": True,
+                "custom_patterns": True
+            },
+            "recovery_strategies": {
+                "retry_enabled": True,
+                "restart_enabled": True,
+                "fallback_enabled": True,
+                "escalation_enabled": True,
+                "circuit_breaker_enabled": True,
+                "adaptive_strategies": True
+            },
+            "escalation_policies": {
+                "tu_agent_escalation": {
+                    "enabled": True,
+                    "severity_threshold": "high",
+                    "timeout_seconds": 300
+                },
+                "user_escalation": {
+                    "enabled": True,
+                    "severity_threshold": "critical",
+                    "timeout_seconds": 600
+                }
+            },
+            "monitoring": {
+                "error_tracking": True,
+                "recovery_metrics": True,
+                "success_rate_monitoring": True,
+                "performance_impact_analysis": True
+            }
+        }
+    
+    def get_system_health(self) -> Dict[str, Any]:
+        """Get overall system health based on error recovery metrics"""
+        with self._lock:
+            total_errors = len(self.error_events)
+            resolved_errors = sum(1 for event in self.error_events.values() if event.resolved)
+            
+            if total_errors == 0:
+                resolution_rate = 1.0
+            else:
+                resolution_rate = resolved_errors / total_errors
+            
+            # Calculate severity distribution
+            severity_counts = defaultdict(int)
+            for event in self.error_events.values():
+                if event.severity:
+                    severity_counts[event.severity.value] += 1
+            
+            # Get recovery stats
+            recovery_stats = self.recovery_engine.get_recovery_stats()
+            classification_stats = self.classifier.get_classification_stats()
+            
+            # Calculate health score
+            health_score = self._calculate_health_score(resolution_rate, severity_counts, recovery_stats)
+            
+            return {
+                "health_score": health_score,
+                "health_grade": self._get_health_grade(health_score),
+                "error_statistics": {
+                    "total_errors": total_errors,
+                    "resolved_errors": resolved_errors,
+                    "resolution_rate": resolution_rate,
+                    "severity_distribution": dict(severity_counts)
+                },
+                "recovery_statistics": recovery_stats,
+                "classification_statistics": classification_stats
+            }
+    
+    def _calculate_health_score(self, resolution_rate: float, severity_counts: Dict[str, int], recovery_stats: Dict[str, Any]) -> float:
+        """Calculate overall system health score (0-100)"""
+        # Resolution rate component (40% weight)
+        resolution_score = resolution_rate * 40
+        
+        # Severity component (30% weight) - penalize critical/fatal errors
+        total_errors = sum(severity_counts.values())
+        if total_errors > 0:
+            critical_ratio = (severity_counts.get("critical", 0) + severity_counts.get("fatal", 0)) / total_errors
+            severity_score = (1.0 - critical_ratio) * 30
+        else:
+            severity_score = 30
+        
+        # Recovery efficiency component (30% weight)
+        strategy_success_rates = recovery_stats.get("strategy_success_rates", {})
+        if strategy_success_rates:
+            avg_success_rate = sum(stats["success_rate"] for stats in strategy_success_rates.values()) / len(strategy_success_rates)
+            recovery_score = avg_success_rate * 30
+        else:
+            recovery_score = 15  # Neutral score if no data
+        
+        return min(100, resolution_score + severity_score + recovery_score)
+    
+    def _get_health_grade(self, score: float) -> str:
+        """Get health grade based on score"""
+        if score >= 90:
+            return "A+"
+        elif score >= 80:
+            return "A"
+        elif score >= 70:
+            return "B"
+        elif score >= 60:
+            return "C"
+        else:
+            return "D"
+
+
+# Example usage and testing
+async def demonstration():
+    """Demonstrate error recovery system capabilities"""
+    recovery_system = AdvancedErrorRecovery()
+    
+    print("🚨 Testing Advanced Error Recovery System...")
+    
+    # Simulate various error scenarios
+    test_errors = [
+        {
+            "workflow_id": "test_workflow_1",
+            "agent_id": "test_agent_1",
+            "error_message": "Connection timeout occurred while connecting to database",
+            "error_type": "ConnectionError",
+            "context": {"database_host": "localhost", "timeout": 30}
+        },
+        {
+            "workflow_id": "test_workflow_2",
+            "agent_id": "test_agent_2",
+            "error_message": "Out of memory error during data processing",
+            "error_type": "MemoryError",
+            "context": {"dataset_size": "10GB", "available_memory": "8GB"}
+        },
+        {
+            "workflow_id": "test_workflow_3",
+            "agent_id": "test_agent_3",
+            "error_message": "Permission denied accessing configuration file",
+            "error_type": "PermissionError",
+            "context": {"file_path": "/etc/config.yaml", "user": "worker"}
+        }
+    ]
+    
+    results = []
+    for error in test_errors:
+        print(f"\
+🔧 Handling error: {error['error_message'][:50]}...")
+        
+        result = await recovery_system.handle_error(**error)
+        results.append(result)
+        
+        print(f"  📊 Classification: {result['classification']['category']} ({result['classification']['severity']})")
+        print(f"  🎯 Confidence: {result['classification']['confidence']:.1%}")
+        print(f"  ⏱️  Recovery Time: {result['estimated_recovery_time']}s")
+        print(f"  📈 Success Probability: {result['success_probability']:.1%}")
+        print(f"  ✅ Recovery Result: {'Success' if result['recovery_result']['success'] else 'Failed'}")
+    
+    # Get system health
+    health = recovery_system.get_system_health()
+    print(f"\
+🏥 System Health Report:")
+    print(f"  Overall Grade: {health['health_grade']} ({health['health_score']:.1f}/100)")
+    print(f"  Resolution Rate: {health['error_statistics']['resolution_rate']:.1%}")
+    print(f"  Total Errors Handled: {health['error_statistics']['total_errors']}")
+    
+    return results
+
+
+# Alias for compatibility
+ErrorRecoverySystem = AdvancedErrorRecovery
+
+
+if __name__ == "__main__":
+    asyncio.run(demonstration())

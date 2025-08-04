@@ -25,7 +25,7 @@ import hashlib
 sys.path.append(str(Path(__file__).parent))
 
 from aican.security.constitutional_ai import SafetyConstraintEngine, ConstitutionalPrinciple
-from aican.persistence.state_manager import EnterpriseStateManager, StateType, PersistenceLevel
+from aican.persistence.state_manager import PersistentStateManager as EnterpriseStateManager, StateType, PersistenceLevel
 
 logger = logging.getLogger(__name__)
 

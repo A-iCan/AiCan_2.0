@@ -171,11 +171,18 @@ class CompleteWorkflowSystem:
     
     async def _initialize_event_engine(self) -> None:
         """Initialize event-driven engine"""
-        self.event_engine = EventDrivenOrchestrationEngine(
-            communication_layer=self.communication_layer,
-            memory_system=self.memory_system
-        )
-        await self.event_engine.initialize()
+        self.event_engine = EventDrivenOrchestrationEngine()
+        
+        # Set dependencies if the engine supports them
+        if hasattr(self.event_engine, 'set_communication_layer'):
+            self.event_engine.set_communication_layer(self.communication_layer)
+        if hasattr(self.event_engine, 'set_memory_system'):
+            self.event_engine.set_memory_system(self.memory_system)
+        
+        # Initialize the engine
+        if hasattr(self.event_engine, 'initialize'):
+            await self.event_engine.initialize()
+        
         self.logger.info("Event engine initialized")
     
     async def _initialize_tool_system(self) -> None:
@@ -190,10 +197,13 @@ class CompleteWorkflowSystem:
     
     async def _initialize_agent_system(self) -> None:
         """Initialize dynamic agent system"""
-        self.agent_system = DynamicAgentSelectionSystem(
-            communication_layer=self.communication_layer,
-            memory_system=self.memory_system
-        )
+        self.agent_system = DynamicAgentSelectionSystem()
+        
+        # Set dependencies if the system supports them
+        if hasattr(self.agent_system, 'set_communication_layer'):
+            self.agent_system.set_communication_layer(self.communication_layer)
+        if hasattr(self.agent_system, 'set_memory_system'):
+            self.agent_system.set_memory_system(self.memory_system)
         await self.agent_system.initialize()
         
         # Register specialized workflow agents

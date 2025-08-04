@@ -37,9 +37,20 @@ import pickle
 try:
     import aiohttp
     import websockets
-    from aioredis import Redis
     import asyncpg
-    EVENT_FEATURES = True
+    # Handle aioredis Python 3.13 compatibility issue
+    try:
+        from aioredis import Redis
+        EVENT_FEATURES = True
+    except (ImportError, TypeError):
+        # Fallback for Python 3.13 compatibility or missing aioredis
+        EVENT_FEATURES = False
+        class MockRedis:
+            async def publish(self, channel, message): pass
+            async def subscribe(self, channel): return MockSubscriber()
+            async def set(self, key, value): pass
+            async def get(self, key): return None
+        Redis = MockRedis
 except ImportError:
     # Fallback for development
     EVENT_FEATURES = False

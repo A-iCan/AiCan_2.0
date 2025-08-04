@@ -10,6 +10,7 @@ import threading
 from abc import ABC, abstractmethod
 from typing import Dict, List, Any, Optional
 from datetime import datetime
+from dataclasses import dataclass, field
 from collections import deque
 
 # Import error handling system
@@ -838,3 +839,15 @@ async def get_orchestrator_health() -> Dict[str, Any]:
     """Get health status of the orchestrator system"""
     error_handler = get_error_handler()
     return error_handler.get_system_health()
+
+
+# Missing AiCanAgentState class for compatibility
+@dataclass
+class AiCanAgentState:
+    """State representation for AiCan agents"""
+    agent_id: str
+    status: str = "active"
+    last_action: Optional[str] = None
+    performance_metrics: Dict[str, Any] = field(default_factory=dict)
+    error_count: int = 0
+    success_count: int = 0

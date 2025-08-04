@@ -467,7 +467,8 @@ class RateLimiter:
         return True
 
 # Create global auth system instance
-auth_system = AuthSystem()
+# auth_system = AuthSystem()  # Don't initialize at import time - causes event loop issues
+auth_system = None  # Will be initialized when needed
 
 # Helper functions for easy access
 async def authenticate_user(user_id: str, password: str, ip_address: str = None) -> AuthToken:
