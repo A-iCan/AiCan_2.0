@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { 
   MusicalNoteIcon, 
@@ -32,22 +31,6 @@ export default function Home() {
     setProcessedData(null)
 
     try {
-      const formData = new FormData()
-      
-      if (url) {
-        formData.append('url', url)
-      } else if (uploadFile) {
-        formData.append('file', uploadFile)
-      }
-
-      // Add processing configuration
-      formData.append('config', JSON.stringify({
-        preserveQuality: true,
-        vocalRemovalStrength: 0.9,
-        preserveBackingVocals: true,
-        highlightMode: 'syllable'
-      }))
-
       const response = await fetch('/api/process-edge', {
         method: 'POST',
         headers: {
@@ -91,38 +74,18 @@ export default function Home() {
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-purple-600/20 to-transparent" />
         
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16"
-        >
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
           <div className="text-center">
-            <motion.h1 
-              className="text-5xl md:text-7xl font-bold mb-6"
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              <span className="gradient-text">AiKara</span>
-            </motion.h1>
+            <h1 className="text-5xl md:text-7xl font-bold mb-6">
+              <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">AiKara</span>
+            </h1>
             
-            <motion.p 
-              className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
+            <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
               Transform any song into a professional karaoke experience with AI-powered vocal removal 
               and real-time lyrics synchronization
-            </motion.p>
+            </p>
 
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-wrap justify-center gap-4 mb-12"
-            >
+            <div className="flex flex-wrap justify-center gap-4 mb-12">
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <SparklesIcon className="w-5 h-5 text-purple-400" />
                 <span>Vietnamese Lyrics Auto-Correction</span>
@@ -135,20 +98,15 @@ export default function Home() {
                 <VideoCameraIcon className="w-5 h-5 text-pink-400" />
                 <span>HD Video Processing</span>
               </div>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         {/* Input Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="glass rounded-2xl p-8 mb-12"
-        >
+        <div className="bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-8 mb-12">
           <h2 className="text-2xl font-semibold mb-6 flex items-center gap-3">
             <MusicalNoteIcon className="w-7 h-7 text-purple-400" />
             Create Your Karaoke
@@ -194,7 +152,7 @@ export default function Home() {
             <button
               onClick={handleProcess}
               disabled={isProcessing || (!url && !uploadFile)}
-              className="w-full py-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-3 neon-pulse"
+              className="w-full py-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold rounded-lg transition-all duration-300 flex items-center justify-center gap-3"
             >
               {isProcessing ? (
                 <>
@@ -209,30 +167,21 @@ export default function Home() {
               )}
             </button>
           </div>
-        </motion.div>
+        </div>
 
         {/* Processing Status */}
         {isProcessing && <ProcessingStatus />}
 
         {/* Karaoke Player */}
         {processedData && !isProcessing && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-          >
+          <div>
             <KaraokePlayer data={processedData} />
-          </motion.div>
+          </div>
         )}
 
         {/* Features Section */}
         {!processedData && !isProcessing && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16">
             <FeatureCard
               icon={<SparklesIcon className="w-8 h-8" />}
               title="AI-Powered Processing"
@@ -251,7 +200,7 @@ export default function Home() {
               description="Support for YouTube, MP3, MP4, and various audio/video formats"
               color="pink"
             />
-          </motion.div>
+          </div>
         )}
       </div>
     </main>
