@@ -266,9 +266,11 @@ class TestWorkflowExecutor:
         }
         
         # Mock the step logic to take longer than timeout
-        with patch.object(workflow_executor, '_execute_step_logic') as mock_logic:
-            mock_logic.side_effect = asyncio.sleep(0.1)  # Longer than timeout
-            
+        async def slow_operation(step_config, context=None):
+            await asyncio.sleep(0.1)  # Longer than timeout
+            return "should_not_reach_here"
+        
+        with patch.object(workflow_executor, '_execute_step_logic', side_effect=slow_operation):
             result = await workflow_executor.execute_step(step_config)
             
             assert result["status"] == "timeout"
@@ -403,6 +405,20 @@ class TestWorkflowExecutor:
                     
                     result = await workflow_executor.execute_step(step_config)
                     assert result["status"] == expected_status
+            elif scenario["name"] == "timeout_error":
+                # Mock slow operation for timeout test
+                async def slow_operation(step_config, context=None):
+                    await asyncio.sleep(0.2)  # Longer than timeout of 0.1
+                    return "should_not_reach_here"
+                
+                with patch.object(workflow_executor, '_execute_step_logic', side_effect=slow_operation):
+                    result = await workflow_executor.execute_step(step_config)
+                    assert result["status"] == expected_status
+            elif scenario["name"] == "dependency_error":
+                # Provide context without the missing dependency
+                context = {"completed_steps": []}  # Missing "missing_step" dependency
+                result = await workflow_executor.execute_step(step_config, context)
+                assert result["status"] == expected_status
             else:
                 result = await workflow_executor.execute_step(step_config)
                 assert result["status"] == expected_status

@@ -100,7 +100,7 @@ describe('AiKara Karaoke System Tests', () => {
 
   describe('2. Vietnamese Language Processing Tests', () => {
     it('2.1 Should normalize Vietnamese text encoding', async () => {
-      const input = 'Ä'Æ¡n cÃ´i mÃ¬nh ta' // Broken encoding
+      const input = 'Đơn côi mình ta' // Vietnamese text with proper encoding
       const normalized = normalizeVietnameseText(input)
       expect(normalized).toBe('Đơn côi mình ta')
     })

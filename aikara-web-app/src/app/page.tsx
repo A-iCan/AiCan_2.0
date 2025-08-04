@@ -81,22 +81,22 @@ export default function Home() {
             </h1>
             
             <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
-              Transform any song into a professional karaoke experience with AI-powered vocal removal 
-              and real-time lyrics synchronization
+              Keep your music video exactly as it is - only remove the main vocal track. 
+              Original video, timing, and quality preserved 100%.
             </p>
 
             <div className="flex flex-wrap justify-center gap-4 mb-12">
               <div className="flex items-center gap-2 text-sm text-gray-400">
-                <SparklesIcon className="w-5 h-5 text-purple-400" />
-                <span>Vietnamese Lyrics Auto-Correction</span>
+                <VideoCameraIcon className="w-5 h-5 text-pink-400" />
+                <span>Original Video Preserved</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-400">
                 <MicrophoneIcon className="w-5 h-5 text-blue-400" />
-                <span>Professional Vocal Removal</span>
+                <span>Vocals Only Removed</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-400">
-                <VideoCameraIcon className="w-5 h-5 text-pink-400" />
-                <span>HD Video Processing</span>
+                <SparklesIcon className="w-5 h-5 text-purple-400" />
+                <span>No Quality Loss</span>
               </div>
             </div>
           </div>

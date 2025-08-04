@@ -1,9 +1,17 @@
+from typing import Any
+
 #!/usr/bin/env python3
 import json
 import time
 import requests
 
-def check_status():
+def check_status() -> Any:
+    """
+    Check status
+
+Returns:
+    Result of operation
+    """
     status = {
         "aikara_app": False,
         "automation_api": False,
@@ -13,14 +21,14 @@ def check_status():
     try:
         response = requests.get("http://localhost:3000", timeout=5)
         status["aikara_app"] = response.status_code == 200
-    except:
-        pass
+    except Exception as e:
+        logger.warning(f"Ignored exception: {e}")
     
     try:
         response = requests.get("http://localhost:3002/health", timeout=3)
         status["automation_api"] = response.status_code == 200
-    except:
-        pass
+    except Exception as e:
+        logger.warning(f"Ignored exception: {e}")
     
     return status
 

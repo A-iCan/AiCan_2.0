@@ -14,6 +14,11 @@ class BaseSpecializedAgent(ABC):
         self.agent_id = agent_id
         self.llm = llm_model
         self.capabilities = self._define_capabilities()
+        self.is_active = False
+    
+    async def initialize(self):
+        """Initialize the specialized agent"""
+        self.is_active = True
     
     @abstractmethod
     def _define_capabilities(self) -> Dict[str, float]:

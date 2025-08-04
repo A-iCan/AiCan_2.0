@@ -483,6 +483,23 @@ class PrometheusMetricsExporter:
         if not PROMETHEUS_AVAILABLE:
             self.logger.warning("Prometheus client not available, metrics will not be exported")
     
+    async def initialize(self) -> None:
+        """Initialize the Prometheus metrics exporter"""
+        try:
+            # Initialize registry if needed
+            if not hasattr(self.registry, '_collector_to_names'):
+                self.logger.debug("Prometheus registry initialized")
+            
+            # Log initialization status
+            self.logger.info(f"Prometheus metrics exporter initialized with {len(self.collectors)} collectors")
+            
+            if not PROMETHEUS_AVAILABLE:
+                self.logger.warning("Prometheus client not available - running in mock mode")
+            
+        except Exception as e:
+            self.logger.error(f"Failed to initialize Prometheus metrics exporter: {e}")
+            raise
+    
     def add_collector(self, collector: BaseMetricsCollector):
         """Add metrics collector"""
         self.collectors.append(collector)

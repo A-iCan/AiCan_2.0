@@ -28,7 +28,8 @@ sys.path.append(str(Path(__file__).parent.parent.parent.parent))
 
 from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
 from aican.evaluation.agent_eval_system import AgentEvaluationSystem, EvaluationTask, EvaluationContext
-from aican.agents.simple_code_agent import SimpleCodeAgent
+from aican.agents.production_code_agent import ProductionCodeAgent
+from aican.agents.production_improver import ProductionCodeImprover, ImprovementResult
 from aican.agents.git_pr_creator import GitIntegrationManager
 from aican.agents.specialized_improvers import get_improvement_orchestrator
 from aican.agents.multi_language_analyzer import get_multi_language_analyzer
@@ -95,9 +96,10 @@ class CodeMetrics:
 class AutonomousCodeImprover:
     """Orchestrates autonomous code improvement across the organization"""
     
-    def __init__(self, tu_agent: TuAgentSupervisor) -> Any:
+    def __init__(self, tu_agent: TuAgentSupervisor) -> None:
         self.tu_agent = tu_agent
-        self.code_agent = SimpleCodeAgent()
+        self.code_agent = ProductionCodeAgent()
+        self.production_improver = ProductionCodeImprover()
         self.quality_scorer = CodeQualityScorer()
         self.eval_system = AgentEvaluationSystem()
         self.git_manager = GitIntegrationManager()
@@ -111,10 +113,10 @@ class AutonomousCodeImprover:
         self.improvement_tasks: Dict[str, CodeImprovementTask] = {}
         self.improvement_history: List[Dict[str, Any]] = []
         
-        # Configuration
-        self.scan_interval = 300  # 5 minutes
-        self.min_quality_threshold = 0.7
-        self.auto_fix_threshold = 0.9  # High confidence fixes can be auto-applied
+        # Configuration with validation
+        self.scan_interval = max(60, min(3600, 300))  # Clamp between 1min-1hour
+        self.min_quality_threshold = max(0.5, min(1.0, 0.7))
+        self.auto_fix_threshold = max(0.8, min(1.0, 0.9))
         
         # Statistics
         self.stats = {
@@ -209,11 +211,22 @@ class AutonomousCodeImprover:
         logger.info(f"Codebase scan completed. Analyzed {len(python_files)} files")
     
     def _find_code_files(self, path: str) -> List[str]:
-        """Find all supported code files in a directory"""
+        """Find all supported code files in a directory with safety limits."""
         code_files = []
+        max_files = 1000  # Safety limit to prevent memory issues
         
-        # Get supported extensions
-        supported_extensions = ['.py'] + self.multi_language_analyzer.get_supported_extensions()
+        # Get supported extensions with fallback
+        try:
+            supported_extensions = ['.py'] + (self.multi_language_analyzer.get_supported_extensions() or [])
+        except Exception:
+            supported_extensions = ['.py']  # Fallback to Python only
+        
+        # Directories to skip for security and performance
+        skip_dirs = {
+            '.git', '.svn', '.hg', '__pycache__', '.pytest_cache',
+            'venv', 'env', 'node_modules', 'vendor', '.venv',
+            'build', 'dist', '.tox', '.coverage'
+        }
         
         try:
             if os.path.isfile(path):
@@ -221,37 +234,67 @@ class AutonomousCodeImprover:
                     code_files.append(path)
             elif os.path.isdir(path):
                 for root, dirs, files in os.walk(path):
-                    # Skip virtual environments and hidden directories
-                    dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ['venv', 'node_modules', 'vendor']]
+                    # Skip dangerous and unnecessary directories
+                    dirs[:] = [d for d in dirs if not d.startswith('.') and d not in skip_dirs]
                     
                     for file in files:
+                        if len(code_files) >= max_files:
+                            logger.warning(f"Reached maximum file limit ({max_files}) in {path}")
+                            return code_files
+                        
                         if any(file.endswith(ext) for ext in supported_extensions):
-                            code_files.append(os.path.join(root, file))
+                            full_path = os.path.join(root, file)
+                            # Skip very large files (>1MB) for performance
+                            try:
+                                if os.path.getsize(full_path) > 1024 * 1024:
+                                    continue
+                            except OSError:
+                                continue
+                            code_files.append(full_path)
         except Exception as e:
             logger.error(f"Error scanning {path}: {e}")
         
         return code_files
     
-    async def _analyze_file(self, file_path: str) -> Any:
-        """Analyze a single file for quality metrics"""
+    async def _analyze_file(self, file_path: str) -> None:
+        """Analyze a single file for quality metrics with enhanced error handling."""
         try:
-            with open(file_path, 'r', encoding='utf-8') as f:
-                code = f.read()
-            
-            # Skip empty files
-            if not code.strip():
+            # Validate file path for security
+            if not self._is_safe_file_path(file_path):
+                logger.warning(f"Skipping potentially unsafe file path: {file_path}")
                 return
             
-            # Calculate various metrics
-            metrics = await self._calculate_metrics(file_path, code)
+            # Read file with size limits
+            try:
+                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    code = f.read()
+            except UnicodeDecodeError:
+                # Try with different encoding
+                with open(file_path, 'r', encoding='latin-1') as f:
+                    code = f.read()
             
-            # Store metrics
-            self.code_metrics[file_path] = metrics
+            # Skip empty or very small files
+            if not code.strip() or len(code.strip()) < 10:
+                return
             
-            # Log if improvement needed
-            if metrics.needs_improvement():
-                logger.info(f"File {file_path} needs improvement: score={metrics.overall_score:.2f}")
+            # Calculate metrics with timeout protection
+            metrics = await asyncio.wait_for(
+                self._calculate_metrics(file_path, code),
+                timeout=30.0  # 30 second timeout per file
+            )
             
+            if metrics:
+                # Store metrics
+                self.code_metrics[file_path] = metrics
+                
+                # Log if improvement needed
+                if metrics.needs_improvement():
+                    logger.info(f"File {file_path} needs improvement: score={metrics.overall_score:.2f}")
+            
+        except asyncio.TimeoutError:
+            logger.warning(f"Analysis timeout for file {file_path}")
+        except PermissionError:
+            logger.warning(f"Permission denied accessing file {file_path}")
         except Exception as e:
             logger.error(f"Error analyzing file {file_path}: {e}")
     
@@ -306,17 +349,20 @@ class AutonomousCodeImprover:
         solid_scores_raw = self.quality_scorer.score_solid_principles(code)
         solid_scores = {k: v.score for k, v in solid_scores_raw.items()}
         
-        # Code analysis using CodeAgent
+        # Code analysis using ProductionCodeAgent
         analysis_result = await self.code_agent._analyze_code(code)
         
-        # Security analysis
+        # Security analysis using production-level analysis
         security_issues = await self.code_agent._check_security(code, "python")
-        security_score = 1.0 - (len(security_issues) * 0.1)
+        security_score = 1.0 - (len([i for i in security_issues if i.severity == 'critical']) * 0.4)
+        security_score -= len([i for i in security_issues if i.severity == 'high']) * 0.2
+        security_score -= len([i for i in security_issues if i.severity == 'medium']) * 0.1
         security_score = max(0.0, security_score)
         
-        # Performance analysis
+        # Performance analysis using production-level analysis
         performance_issues = await self.code_agent._check_performance(code, "python")
-        performance_score = 1.0 - (len(performance_issues) * 0.1)
+        performance_score = 1.0 - (len([i for i in performance_issues if i.severity == 'high']) * 0.2)
+        performance_score -= len([i for i in performance_issues if i.severity == 'medium']) * 0.1
         performance_score = max(0.0, performance_score)
         
         # Documentation analysis
@@ -517,6 +563,15 @@ class AutonomousCodeImprover:
                 # Apply improvements
                 improved_code = await self._apply_improvements(task, original_code)
                 
+                # Comprehensive syntax validation
+                if improved_code and improved_code != original_code:
+                    validation_result = await self._validate_improved_code(improved_code, original_code, task.file_path)
+                    if not validation_result["valid"]:
+                        logger.error(f"Improved code validation failed for {task.file_path}: {validation_result['error']}")
+                        task.status = "failed"
+                        continue
+                    improved_code = validation_result["code"]
+                
                 if improved_code and improved_code != original_code:
                     # Create backup
                     backup_path = f"{task.file_path}.backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
@@ -543,80 +598,132 @@ class AutonomousCodeImprover:
                 logger.error(f"Error processing task {task_id}: {e}")
     
     async def _apply_improvements(self, task: CodeImprovementTask, code: str) -> Optional[str]:
-        """Apply improvements to code"""
+        """Apply improvements to code using production-level improver"""
         
-        # Use specialized improvers
-        improvement_types = []
-        
-        # Map task type to improver types
-        if task.improvement_type == "security":
-            improvement_types = ["security", "error_handling"]
-        elif task.improvement_type == "optimization":
-            improvement_types = ["performance"]
-        elif task.improvement_type == "documentation":
-            improvement_types = ["documentation", "type_hints"]
-        else:  # refactor
-            improvement_types = ["security", "performance", "error_handling", "type_hints"]
-        
-        # Apply improvements
-        improved_code, applied = await self.improvement_orchestrator.improve(
-            code, task.file_path, improvement_types
-        )
-        
-        if applied and improved_code != code:
-            # Verify improvements
-            new_metrics = await self._calculate_metrics(task.file_path, improved_code)
+        try:
+            # Use production improver with quality gates
+            result: ImprovementResult = await self.production_improver.improve_code_with_quality_gates(
+                code, task.file_path
+            )
             
-            # Only apply if actually improved
-            if new_metrics.overall_score > self.code_metrics[task.file_path].overall_score:
-                logger.info(f"Applied improvements: {', '.join(applied)} to {task.file_path}")
-                return improved_code
-        
-        # Fallback to simple improvements
-        if task.improvement_type == "documentation":
-            return await self._improve_documentation(code)
-        elif task.improvement_type == "security":
-            return await self._fix_security_issues(code)
-        
-        return None
+            if result.success and result.quality_improved():
+                logger.info(f"Applied {len(result.improvements_made)} improvements to {task.file_path}: {result.improvements_made}")
+                return result.improved_code
+            else:
+                if result.error_message:
+                    logger.warning(f"Improvement failed for {task.file_path}: {result.error_message}")
+                else:
+                    logger.info(f"No quality improvement achieved for {task.file_path}")
+                return None
+                
+        except Exception as e:
+            logger.error(f"Production improver failed for {task.file_path}: {e}")
+            return None
     
     async def _improve_documentation(self, code: str) -> str:
-        """Add missing documentation to code"""
-        # Use CodeAgent to generate documentation
+        """Add missing documentation to code using production-level generator"""
+        # Use ProductionCodeAgent to generate intelligent documentation
         doc_result = await self.code_agent._generate_documentation(code)
         
         # Return the documented code
         return doc_result.get('documented_code', code)
     
     async def _fix_security_issues(self, code: str) -> str:
-        """Fix security issues in code"""
-        # Basic security fixes
-        improved = code
+        """Fix security issues in code using production-level security fixer"""
+        from aican.agents.production_security_fixer import fix_security_issues_production
         
-        # Replace eval() with safer alternatives - be more precise
-        import re
+        # Use production-level AST-based security fixing
+        result = fix_security_issues_production(code)
         
-        # Replace eval() function calls but not in function names
-        improved = re.sub(r'\beval\s*\(', 'ast.literal_eval(', improved)
-        
-        # Add ast import if we made the replacement
-        if 'ast.literal_eval(' in improved and 'import ast' not in improved:
-            # Add import at the top
-            lines = improved.split('\n')
-            # Find first non-comment, non-docstring line
-            insert_pos = 0
-            for i, line in enumerate(lines):
-                stripped = line.strip()
-                if stripped and not stripped.startswith('#') and not stripped.startswith('"""') and not stripped.startswith("'''"):
-                    insert_pos = i
-                    break
-            
-            lines.insert(insert_pos, 'import ast')
-            improved = '\n'.join(lines)
-        
-        return improved
+        if result["success"]:
+            logger.info(f"Applied {len(result.get('fixes_applied', []))} security fixes")
+            return result["fixed_code"]
+        else:
+            logger.warning(f"Security fixing failed: {result.get('error', 'Unknown error')}")
+            return code
     
-    def _record_improvement(self, task: CodeImprovementTask, original: str, improved: str) -> Any:
+    async def _validate_improved_code(self, improved_code: str, original_code: str, file_path: str) -> Dict[str, Any]:
+        """Comprehensive validation of improved code"""
+        
+        # 1. Syntax validation
+        try:
+            ast.parse(improved_code)
+        except SyntaxError as e:
+            return {
+                "valid": False,
+                "error": f"Syntax error in improved code: {e}",
+                "code": original_code  # Return original on failure
+            }
+        
+        # 2. Check for critical content loss
+        if len(improved_code.strip()) == 0 and len(original_code.strip()) > 0:
+            return {
+                "valid": False,
+                "error": "Improved code is empty but original was not",
+                "code": original_code
+            }
+        
+        # 3. Check for import validation if AST imports were added
+        if "import ast" in improved_code and "import ast" not in original_code:
+            # Validate that ast.literal_eval is actually used
+            if "ast.literal_eval" not in improved_code:
+                # Remove unused import
+                lines = improved_code.split('\n')
+                improved_code = '\n'.join([l for l in lines if l.strip() != 'import ast'])
+        
+        # 4. Quality regression check using production improver metrics
+        try:
+            original_metrics = await self.production_improver._calculate_comprehensive_metrics(original_code, file_path)
+            improved_metrics = await self.production_improver._calculate_comprehensive_metrics(improved_code, file_path)
+            
+            # Only accept if quality actually improved or at least didn't regress significantly
+            if (improved_metrics.overall_score < original_metrics.overall_score - 0.05 and 
+                improved_metrics.critical_issues >= original_metrics.critical_issues):
+                return {
+                    "valid": False,
+                    "error": f"Quality regressed: {improved_metrics.overall_score:.2f} < {original_metrics.overall_score:.2f}",
+                    "code": original_code
+                }
+        except Exception as e:
+            logger.warning(f"Quality validation failed for {file_path}: {e}")
+            # Continue with syntax-valid code if quality check fails
+        
+        # 5. Final validation - ensure code is functionally equivalent for critical functions
+        if file_path.endswith('.py'):
+            try:
+                # Basic structural validation - same number of functions/classes
+                original_tree = ast.parse(original_code)
+                improved_tree = ast.parse(improved_code)
+                
+                original_functions = len([n for n in ast.walk(original_tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))])
+                improved_functions = len([n for n in ast.walk(improved_tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))])
+                
+                if abs(original_functions - improved_functions) > 0:
+                    logger.warning(f"Function count changed in {file_path}: {original_functions} -> {improved_functions}")
+            except Exception as e:
+                logger.warning(f"Structural validation failed for {file_path}: {e}")
+        
+        return {
+            "valid": True,
+            "error": None,
+            "code": improved_code
+        }
+    
+    def _is_safe_file_path(self, file_path: str) -> bool:
+        """Check if file path is safe to analyze."""
+        # Prevent path traversal attacks
+        normalized_path = os.path.normpath(file_path)
+        if '..' in normalized_path or normalized_path.startswith('/'):
+            return False
+        
+        # Check for suspicious file names
+        suspicious_patterns = ['__pycache__', '.pyc', '.pyo', '.so', '.dll']
+        if any(pattern in file_path.lower() for pattern in suspicious_patterns):
+            return False
+        
+        return True
+    
+    def _record_improvement(self, task: CodeImprovementTask, original: str, improved: str) -> None:
         """Record improvement in history"""
         
         # Calculate improvement metrics

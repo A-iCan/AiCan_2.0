@@ -1202,7 +1202,7 @@ test:
   script:
     - pip install -r requirements.txt
     - python -m pytest tests/ -v --cov=. --cov-report=xml
-  coverage: '/TOTAL.*\s+(\d+%)/'
+  coverage: r'/TOTAL.*\s+(\d+%)/'
   artifacts:
     reports:
       coverage_report:

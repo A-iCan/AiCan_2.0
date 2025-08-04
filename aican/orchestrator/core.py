@@ -8,131 +8,232 @@ import asyncio
 import logging
 import threading
 from abc import ABC, abstractmethod
-from typing import Dict, List, Any, Optional
-from datetime import datetime
-from dataclasses import dataclass, field
 from collections import deque
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
 # Import error handling system
 try:
     from .error_handling import (
-        ErrorHandlingSystem, AiCanException, WorkflowException, AgentException,
-        with_correlation, with_error_handling, ErrorSeverity, ErrorCategory,
-        get_error_handler, setup_error_handling
+        AgentException,
+        AiCanException,
+        ErrorCategory,
+        ErrorHandlingSystem,
+        ErrorSeverity,
+        WorkflowException,
+        get_error_handler,
+        setup_error_handling,
+        with_correlation,
+        with_error_handling,
     )
 except ImportError:
     # Fallback if error handling system is not available
     def with_correlation(**kwargs):
+        """Execute with_correlation operation
+        """
         def decorator(func):
+            """Execute decorator operation
+            """
             return func
+
         return decorator
-    
+
     def with_error_handling(**kwargs):
+        """Execute with_error_handling operation
+        """
         def decorator(func):
+            """Execute decorator operation
+            """
             return func
+
         return decorator
-    
+
     class ErrorHandlingSystem:
+        """ErrorHandlingSystem class implementation
+        """
         def __init__(self):
+            """Internal method: __init__
+            """
             pass
-    
+
     def get_error_handler():
-        return ErrorHandlingSystem()
-    
-    def setup_error_handling():
+        """Execute get_error_handler operation
+        """
         return ErrorHandlingSystem()
 
+    def setup_error_handling():
+        """Execute setup_error_handling operation
+        """
+        return ErrorHandlingSystem()
+
+
 class BaseOrchestrator(ABC):
-    """Base class for all orchestrators in the AiCan system with integrated error handling"""
+    """Base class for all orchestrators in the AiCan system with integrated error handling.
     
-    def __init__(self):
+    Provides common functionality for orchestration lifecycle management,
+    error handling, and status reporting.
+    """
+
+    def __init__(self) -> None:
+        """Initialize base orchestrator with error handling and logging."""
         self.logger = logging.getLogger(self.__class__.__name__)
         self.is_initialized = False
-        self.start_time = None
+        self.start_time: Optional[datetime] = None
         self._error_handler = get_error_handler()
-    
+        self._shutdown_requested = False
+
     @abstractmethod
-    async def initialize(self):
-        """Initialize the orchestrator"""
+    async def initialize(self) -> None:
+        """Initialize the orchestrator.
+        
+        Raises:
+            Exception: If initialization fails
+        """
         pass
-    
+
     @abstractmethod
     async def execute(self, config: Dict[str, Any]) -> Dict[str, Any]:
-        """Execute orchestration logic"""
+        """Execute orchestration logic.
+        
+        Args:
+            config: Configuration dictionary for execution
+            
+        Returns:
+            Dictionary containing execution results
+            
+        Raises:
+            Exception: If execution fails
+        """
         pass
-    
+
     @abstractmethod
-    async def shutdown(self):
-        """Shutdown the orchestrator"""
+    async def shutdown(self) -> None:
+        """Shutdown the orchestrator gracefully.
+        
+        Raises:
+            Exception: If shutdown fails
+        """
         pass
-    
+
     async def get_status(self) -> Dict[str, Any]:
-        """Get orchestrator status"""
+        """Get comprehensive orchestrator status.
+        
+        Returns:
+            Dictionary containing status information including initialization state,
+            uptime, and health metrics
+        """
+        uptime_seconds = 0
+        if self.start_time:
+            uptime_seconds = (datetime.now() - self.start_time).total_seconds()
+        
         return {
             "initialized": self.is_initialized,
             "start_time": self.start_time.isoformat() if self.start_time else None,
-            "uptime_seconds": (datetime.now() - self.start_time).total_seconds() if self.start_time else 0
+            "uptime_seconds": uptime_seconds,
+            "shutdown_requested": self._shutdown_requested,
+            "health": "healthy" if self.is_initialized and not self._shutdown_requested else "unhealthy"
         }
 
 
 class BaseAgent(ABC):
-    """Base class for all agents in the AiCan system with integrated error handling"""
+    """Base class for all agents in the AiCan system with integrated error handling.
     
-    def __init__(self, agent_id: str):
+    Provides common functionality for agent lifecycle management, task processing,
+    error handling, and capability reporting.
+    """
+
+    def __init__(self, agent_id: str) -> None:
+        """Initialize base agent with ID validation and error handling.
+        
+        Args:
+            agent_id: Unique identifier for the agent
+            
+        Raises:
+            ValueError: If agent_id is empty or invalid
+        """
+        if not agent_id or not isinstance(agent_id, str):
+            raise ValueError("Agent ID must be a non-empty string")
+        
         self.agent_id = agent_id
         self.logger = logging.getLogger(f"{self.__class__.__name__}_{agent_id}")
         self.is_active = False
         self.creation_time = datetime.now()
         self._error_handler = get_error_handler()
-    
+        self._task_count = 0
+        self._last_activity: Optional[datetime] = None
+
     @abstractmethod
-    async def initialize(self):
-        """Initialize the agent"""
+    async def initialize(self) -> None:
+        """Initialize the agent.
+        
+        Raises:
+            Exception: If initialization fails
+        """
         pass
-    
+
     @abstractmethod
     @with_correlation()
-    @with_error_handling(auto_recover=True, escalate_on=[ErrorSeverity.CRITICAL, ErrorSeverity.FATAL])
+    @with_error_handling(
+        auto_recover=True, escalate_on=[ErrorSeverity.CRITICAL, ErrorSeverity.FATAL]
+    )
     async def process_task(self, task: Dict[str, Any]) -> Dict[str, Any]:
         """Process a task with automatic error handling and correlation"""
         pass
-    
+
     @abstractmethod
     async def get_capabilities(self) -> List[str]:
-        """Get agent capabilities"""
+        """Get list of agent capabilities.
+        
+        Returns:
+            List of capability names this agent supports
+        """
         pass
-    
+
     async def get_status(self) -> Dict[str, Any]:
-        """Get agent status"""
+        """Get comprehensive agent status.
+        
+        Returns:
+            Dictionary containing agent status information including ID,
+            activity state, timing metrics, and task statistics
+        """
+        current_time = datetime.now()
+        uptime_seconds = (current_time - self.creation_time).total_seconds()
+        
         return {
             "agent_id": self.agent_id,
             "active": self.is_active,
             "creation_time": self.creation_time.isoformat(),
-            "uptime_seconds": (datetime.now() - self.creation_time).total_seconds()
+            "uptime_seconds": uptime_seconds,
+            "task_count": self._task_count,
+            "last_activity": self._last_activity.isoformat() if self._last_activity else None,
+            "class_name": self.__class__.__name__
         }
 
 
 class TaskManager:
     """Simple task management utilities"""
-    
+
     def __init__(self):
+        """Internal method: __init__
+        """
         self.tasks = {}
         self.logger = logging.getLogger(__name__)
-    
+
     def create_task(self, task_id: str, task_data: Dict[str, Any]):
         """Create a new task"""
         self.tasks[task_id] = {
             "id": task_id,
             "data": task_data,
             "status": "created",
-            "created_at": datetime.now()
+            "created_at": datetime.now(),
         }
         return task_id
-    
+
     def get_task(self, task_id: str) -> Optional[Dict[str, Any]]:
         """Get task by ID"""
         return self.tasks.get(task_id)
-    
+
     def update_task_status(self, task_id: str, status: str):
         """Update task status"""
         if task_id in self.tasks:
@@ -142,15 +243,17 @@ class TaskManager:
 
 class WorkflowExecutor:
     """Enhanced workflow execution with sophisticated strategies"""
-    
+
     def __init__(self):
+        """Internal method: __init__
+        """
         self.logger = logging.getLogger(__name__)
         self.execution_strategies = {
             "sequential": self._execute_sequential,
             "parallel": self._execute_parallel,
             "conditional": self._execute_conditional,
             "pipeline": self._execute_pipeline,
-            "adaptive": self._execute_adaptive
+            "adaptive": self._execute_adaptive,
         }
         # Bounded execution history to prevent memory leaks
         self.execution_history = deque(maxlen=1000)
@@ -158,24 +261,26 @@ class WorkflowExecutor:
             "total_workflows": 0,
             "successful_workflows": 0,
             "average_execution_time": 0.0,
-            "strategy_performance": {}
+            "strategy_performance": {},
         }
         # Thread safety
         self._history_lock = threading.RLock()
         self._metrics_lock = threading.RLock()
-    
-    async def execute_step(self, step_config: Dict[str, Any], context: Dict[str, Any] = None) -> Dict[str, Any]:
+
+    async def execute_step(
+        self, step_config: Dict[str, Any], context: Dict[str, Any] = None
+    ) -> Dict[str, Any]:
         """Execute a workflow step with enhanced capabilities"""
         step_type = step_config.get("type", "unknown")
         step_id = step_config.get("id", f"step_{datetime.now().timestamp()}")
         dependencies = step_config.get("dependencies", [])
         timeout = step_config.get("timeout", 30)
         retry_count = step_config.get("retry_count", 0)
-        
+
         self.logger.info(f"Executing step {step_id}: {step_type}")
-        
+
         start_time = asyncio.get_event_loop().time()
-        
+
         try:
             # Check dependencies
             if dependencies and context:
@@ -185,36 +290,37 @@ class WorkflowExecutor:
                             "status": "blocked",
                             "step_id": step_id,
                             "step_type": step_type,
-                            "reason": f"Dependency {dep} not completed"
+                            "reason": f"Dependency {dep} not completed",
                         }
-            
+
             # Execute step with timeout
             result = await asyncio.wait_for(
-                self._execute_step_logic(step_config, context),
-                timeout=timeout
+                self._execute_step_logic(step_config, context), timeout=timeout
             )
-            
+
             execution_time = asyncio.get_event_loop().time() - start_time
-            
+
             return {
                 "status": "completed",
                 "step_id": step_id,
                 "step_type": step_type,
                 "result": result,
                 "execution_time": execution_time,
-                "retry_attempts": retry_count
+                "retry_attempts": retry_count,
             }
-            
+
         except asyncio.TimeoutError:
             return {
                 "status": "timeout",
                 "step_id": step_id,
                 "step_type": step_type,
-                "timeout": timeout
+                "timeout": timeout,
             }
         except Exception as e:
             if retry_count > 0:
-                self.logger.warning(f"Step {step_id} failed, retrying ({retry_count} attempts left)")
+                self.logger.warning(
+                    f"Step {step_id} failed, retrying ({retry_count} attempts left)"
+                )
                 step_config["retry_count"] = retry_count - 1
                 return await self.execute_step(step_config, context)
             else:
@@ -222,13 +328,15 @@ class WorkflowExecutor:
                     "status": "failed",
                     "step_id": step_id,
                     "step_type": step_type,
-                    "error": str(e)
+                    "error": str(e),
                 }
-    
-    async def _execute_step_logic(self, step_config: Dict[str, Any], context: Dict[str, Any] = None) -> Any:
+
+    async def _execute_step_logic(
+        self, step_config: Dict[str, Any], context: Dict[str, Any] = None
+    ) -> Any:
         """Core step execution logic"""
         step_type = step_config.get("type", "unknown")
-        
+
         # Simulate different step types
         if step_type == "data_processing":
             await asyncio.sleep(0.1)
@@ -245,66 +353,84 @@ class WorkflowExecutor:
         else:
             await asyncio.sleep(0.01)
             return {"message": f"Executed {step_type} step"}
-    
+
     async def execute_workflow(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute a complete workflow with strategy selection"""
-        workflow_id = workflow_config.get("workflow_id", f"workflow_{datetime.now().timestamp()}")
+        workflow_id = workflow_config.get(
+            "workflow_id", f"workflow_{datetime.now().timestamp()}"
+        )
         steps = workflow_config.get("steps", [])
         strategy = workflow_config.get("execution_strategy", "sequential")
-        
-        self.logger.info(f"Executing workflow {workflow_id} with {strategy} strategy ({len(steps)} steps)")
-        
+
+        self.logger.info(
+            f"Executing workflow {workflow_id} with {strategy} strategy ({len(steps)} steps)"
+        )
+
         start_time = asyncio.get_event_loop().time()
-        
+
         try:
             # Select and execute strategy
             if strategy in self.execution_strategies:
-                result = await self.execution_strategies[strategy](workflow_id, steps, workflow_config)
+                result = await self.execution_strategies[strategy](
+                    workflow_id, steps, workflow_config
+                )
             else:
-                self.logger.warning(f"Unknown strategy {strategy}, falling back to sequential")
-                result = await self._execute_sequential(workflow_id, steps, workflow_config)
-            
+                self.logger.warning(
+                    f"Unknown strategy {strategy}, falling back to sequential"
+                )
+                result = await self._execute_sequential(
+                    workflow_id, steps, workflow_config
+                )
+
             execution_time = asyncio.get_event_loop().time() - start_time
-            
+
             # Update performance metrics
-            self._update_performance_metrics(strategy, execution_time, result.get("status") == "completed")
-            
+            self._update_performance_metrics(
+                strategy, execution_time, result.get("status") == "completed"
+            )
+
             # Store execution history with thread safety
             with self._history_lock:
-                self.execution_history.append({
+                self.execution_history.append(
+                    {
+                        "workflow_id": workflow_id,
+                        "strategy": strategy,
+                        "execution_time": execution_time,
+                        "result": result,
+                        "timestamp": datetime.now(),
+                    }
+                )
+
+            result.update(
+                {
                     "workflow_id": workflow_id,
-                    "strategy": strategy,
-                    "execution_time": execution_time,
-                    "result": result,
-                    "timestamp": datetime.now()
-                })
-            
-            result.update({
-                "workflow_id": workflow_id,
-                "execution_strategy": strategy,
-                "total_execution_time": execution_time
-            })
-            
+                    "execution_strategy": strategy,
+                    "total_execution_time": execution_time,
+                }
+            )
+
             return result
-            
+
         except Exception as e:
             self.logger.error(f"Workflow {workflow_id} execution failed: {e}")
             return {
                 "workflow_id": workflow_id,
                 "status": "failed",
                 "error": str(e),
-                "execution_strategy": strategy
+                "execution_strategy": strategy,
             }
-    
-    async def _execute_sequential(self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _execute_sequential(
+        self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps sequentially"""
         results = []
         context = {"completed_steps": [], "results": {}}
-        
+
         for i, step in enumerate(steps):
             step_result = await self.execute_step(step, context)
             results.append(step_result)
-            
+
             if step_result["status"] == "completed":
                 context["completed_steps"].append(step_result["step_id"])
                 context["results"][step_result["step_id"]] = step_result["result"]
@@ -313,131 +439,137 @@ class WorkflowExecutor:
                     "status": "failed",
                     "failed_step": i,
                     "step_results": results,
-                    "total_steps": len(steps)
+                    "total_steps": len(steps),
                 }
-        
+
         return {
             "status": "completed",
             "step_results": results,
             "total_steps": len(steps),
-            "completed_steps": len([r for r in results if r["status"] == "completed"])
+            "completed_steps": len([r for r in results if r["status"] == "completed"]),
         }
-    
-    async def _execute_parallel(self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _execute_parallel(
+        self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps in parallel"""
         max_concurrent = config.get("max_parallel_steps", 5)
-        
+
         # Group steps by dependencies
         independent_steps = []
         dependent_steps = []
-        
+
         for step in steps:
             if step.get("dependencies"):
                 dependent_steps.append(step)
             else:
                 independent_steps.append(step)
-        
+
         results = []
         context = {"completed_steps": [], "results": {}}
-        
+
         # Execute independent steps in parallel
         if independent_steps:
             semaphore = asyncio.Semaphore(max_concurrent)
-            
+
             async def execute_with_semaphore(step):
                 async with semaphore:
                     return await self.execute_step(step, context)
-            
+
             parallel_results = await asyncio.gather(
                 *[execute_with_semaphore(step) for step in independent_steps],
-                return_exceptions=True
+                return_exceptions=True,
             )
-            
+
             for result in parallel_results:
                 if isinstance(result, Exception):
-                    results.append({
-                        "status": "failed",
-                        "error": str(result)
-                    })
+                    results.append({"status": "failed", "error": str(result)})
                 else:
                     results.append(result)
                     if result["status"] == "completed":
                         context["completed_steps"].append(result["step_id"])
                         context["results"][result["step_id"]] = result["result"]
-        
+
         # Execute dependent steps sequentially
         for step in dependent_steps:
             step_result = await self.execute_step(step, context)
             results.append(step_result)
-            
+
             if step_result["status"] == "completed":
                 context["completed_steps"].append(step_result["step_id"])
                 context["results"][step_result["step_id"]] = step_result["result"]
-        
+
         successful_steps = len([r for r in results if r["status"] == "completed"])
-        
+
         return {
             "status": "completed" if successful_steps == len(steps) else "partial",
             "step_results": results,
             "total_steps": len(steps),
             "completed_steps": successful_steps,
-            "parallel_execution": True
+            "parallel_execution": True,
         }
-    
-    async def _execute_conditional(self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _execute_conditional(
+        self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps with conditional logic"""
         results = []
         context = {"completed_steps": [], "results": {}}
-        
+
         for i, step in enumerate(steps):
             # Check conditions
             conditions = step.get("conditions", [])
             should_execute = True
-            
+
             for condition in conditions:
                 if not self._evaluate_condition(condition, context):
                     should_execute = False
                     break
-            
+
             if should_execute:
                 step_result = await self.execute_step(step, context)
                 results.append(step_result)
-                
+
                 if step_result["status"] == "completed":
                     context["completed_steps"].append(step_result["step_id"])
                     context["results"][step_result["step_id"]] = step_result["result"]
             else:
-                results.append({
-                    "status": "skipped",
-                    "step_id": step.get("id", f"step_{i}"),
-                    "reason": "Conditions not met"
-                })
-        
+                results.append(
+                    {
+                        "status": "skipped",
+                        "step_id": step.get("id", f"step_{i}"),
+                        "reason": "Conditions not met",
+                    }
+                )
+
         return {
             "status": "completed",
             "step_results": results,
             "total_steps": len(steps),
-            "executed_steps": len([r for r in results if r["status"] != "skipped"])
+            "completed_steps": len([r for r in results if r["status"] == "completed"]),
+            "executed_steps": len([r for r in results if r["status"] != "skipped"]),
         }
-    
-    async def _execute_pipeline(self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _execute_pipeline(
+        self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps as a pipeline with data flow"""
         results = []
         pipeline_data = config.get("initial_data", {})
         context = {"completed_steps": [], "results": {}, "pipeline_data": pipeline_data}
-        
+
         for i, step in enumerate(steps):
             # Pass pipeline data to step
             step_with_data = step.copy()
             step_with_data["input_data"] = context["pipeline_data"]
-            
+
             step_result = await self.execute_step(step_with_data, context)
             results.append(step_result)
-            
+
             if step_result["status"] == "completed":
                 context["completed_steps"].append(step_result["step_id"])
                 context["results"][step_result["step_id"]] = step_result["result"]
-                
+
                 # Update pipeline data for next step
                 if "output_data" in step_result:
                     context["pipeline_data"].update(step_result["output_data"])
@@ -445,21 +577,28 @@ class WorkflowExecutor:
                     context["pipeline_data"].update(step_result["result"])
             else:
                 break  # Pipeline broken
-        
+
         return {
             "status": "completed",
             "step_results": results,
             "total_steps": len(steps),
-            "final_pipeline_data": context["pipeline_data"]
+            "completed_steps": len([r for r in results if r["status"] == "completed"]),
+            "final_pipeline_data": context["pipeline_data"],
         }
-    
-    async def _execute_adaptive(self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]) -> Dict[str, Any]:
+
+    async def _execute_adaptive(
+        self, workflow_id: str, steps: List[Dict[str, Any]], config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute with adaptive strategy selection"""
         # Analyze workflow characteristics
         total_steps = len(steps)
         has_dependencies = any(step.get("dependencies") for step in steps)
-        avg_estimated_time = sum(step.get("estimated_time", 1) for step in steps) / total_steps if total_steps > 0 else 1
-        
+        avg_estimated_time = (
+            sum(step.get("estimated_time", 1) for step in steps) / total_steps
+            if total_steps > 0
+            else 1
+        )
+
         # Select best strategy
         if has_dependencies and total_steps > 3:
             strategy = "conditional"
@@ -469,16 +608,18 @@ class WorkflowExecutor:
             strategy = "parallel"
         else:
             strategy = "pipeline"
-        
+
         self.logger.info(f"Adaptive strategy selected: {strategy}")
-        
+
         # Execute with selected strategy
         return await self.execution_strategies[strategy](workflow_id, steps, config)
-    
-    def _evaluate_condition(self, condition: Dict[str, Any], context: Dict[str, Any]) -> bool:
+
+    def _evaluate_condition(
+        self, condition: Dict[str, Any], context: Dict[str, Any]
+    ) -> bool:
         """Evaluate a condition"""
         condition_type = condition.get("type", "step_completed")
-        
+
         if condition_type == "step_completed":
             step_id = condition.get("step_id")
             return step_id in context.get("completed_steps", [])
@@ -490,51 +631,57 @@ class WorkflowExecutor:
             return result.get(key) == value
         else:
             return True  # Unknown condition types default to true
-    
-    def _update_performance_metrics(self, strategy: str, execution_time: float, success: bool):
+
+    def _update_performance_metrics(
+        self, strategy: str, execution_time: float, success: bool
+    ):
         """Update performance metrics with thread safety"""
         with self._metrics_lock:
             self.performance_metrics["total_workflows"] += 1
-            
+
             if success:
                 self.performance_metrics["successful_workflows"] += 1
-            
+
             # Update average execution time
             total = self.performance_metrics["total_workflows"]
             current_avg = self.performance_metrics["average_execution_time"]
             self.performance_metrics["average_execution_time"] = (
-                (current_avg * (total - 1) + execution_time) / total
-            )
-            
+                current_avg * (total - 1) + execution_time
+            ) / total
+
             # Update strategy performance
             if strategy not in self.performance_metrics["strategy_performance"]:
                 self.performance_metrics["strategy_performance"][strategy] = {
                     "executions": 0,
                     "successes": 0,
-                    "avg_time": 0.0
+                    "avg_time": 0.0,
                 }
-            
-            strategy_metrics = self.performance_metrics["strategy_performance"][strategy]
+
+            strategy_metrics = self.performance_metrics["strategy_performance"][
+                strategy
+            ]
             strategy_metrics["executions"] += 1
             if success:
                 strategy_metrics["successes"] += 1
-            
+
             # Update strategy average time
             prev_avg = strategy_metrics["avg_time"]
             executions = strategy_metrics["executions"]
             strategy_metrics["avg_time"] = (
-                (prev_avg * (executions - 1) + execution_time) / executions
-            )
-    
+                prev_avg * (executions - 1) + execution_time
+            ) / executions
+
     def get_performance_metrics(self) -> Dict[str, Any]:
         """Get execution performance metrics with thread safety"""
         with self._metrics_lock:
             return self.performance_metrics.copy()
-    
+
     def get_execution_history(self, limit: int = 10) -> List[Dict[str, Any]]:
         """Get recent execution history with thread safety"""
         with self._history_lock:
-            return list(self.execution_history)[-limit:] if self.execution_history else []
+            return (
+                list(self.execution_history)[-limit:] if self.execution_history else []
+            )
 
 
 # First AiCanOrchestrator class removed - using unified implementation below
@@ -542,12 +689,12 @@ class WorkflowExecutor:
 
 class OrchestrationStrategy(ABC):
     """Base class for orchestration strategies"""
-    
+
     @abstractmethod
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute the orchestration strategy"""
         pass
-    
+
     @abstractmethod
     def get_strategy_name(self) -> str:
         """Get the strategy name"""
@@ -556,275 +703,319 @@ class OrchestrationStrategy(ABC):
 
 class SequentialStrategy(OrchestrationStrategy):
     """Sequential execution strategy"""
-    
+
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute workflow sequentially"""
         return {
             "strategy": "sequential",
             "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown")
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
         }
-    
+
     def get_strategy_name(self) -> str:
+        """Execute get_strategy_name operation
+        """
         return "sequential"
 
 
 class ParallelStrategy(OrchestrationStrategy):
     """Parallel execution strategy"""
-    
+
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute workflow in parallel"""
         return {
             "strategy": "parallel",
             "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown")
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
         }
-    
+
     def get_strategy_name(self) -> str:
+        """Execute get_strategy_name operation
+        """
         return "parallel"
 
 
 class ConditionalStrategy(OrchestrationStrategy):
     """Conditional execution strategy"""
-    
+
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute workflow with conditional logic"""
         return {
             "strategy": "conditional",
             "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown")
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
         }
-    
+
     def get_strategy_name(self) -> str:
+        """Execute get_strategy_name operation
+        """
         return "conditional"
 
 
 class PipelineStrategy(OrchestrationStrategy):
     """Pipeline execution strategy"""
-    
+
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute workflow as pipeline"""
         return {
             "strategy": "pipeline",
             "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown")
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
         }
-    
+
     def get_strategy_name(self) -> str:
+        """Execute get_strategy_name operation
+        """
         return "pipeline"
 
 
 class AdaptiveStrategy(OrchestrationStrategy):
     """Adaptive execution strategy"""
-    
+
     async def execute(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute workflow with adaptive strategy selection"""
         return {
             "strategy": "adaptive",
             "status": "completed",
-            "workflow_id": workflow_config.get("workflow_id", "unknown")
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
         }
-    
+
     def get_strategy_name(self) -> str:
+        """Execute get_strategy_name operation
+        """
         return "adaptive"
 
 
 class AiCanOrchestrator(BaseOrchestrator):
     """Main AiCan orchestrator implementing all execution strategies with agent management and error handling"""
-    
+
     def __init__(self):
+        """Internal method: __init__
+        """
         super().__init__()
         # Setup error handling system
         self._error_handler = setup_error_handling()
-        
+
         # Initialize Tu Agent Supervisor - Primary approval authority
         from aican.agents.tu_agent_supervisor import TuAgentSupervisor
+
         self.tu_agent = TuAgentSupervisor()
         self.logger.info("Tu Agent Supervisor initialized - Chain of command active")
-        
+
         self.strategies = {
             "sequential": SequentialStrategy(),
             "parallel": ParallelStrategy(),
             "conditional": ConditionalStrategy(),
             "pipeline": PipelineStrategy(),
-            "adaptive": AdaptiveStrategy()
+            "adaptive": AdaptiveStrategy(),
         }
         self.workflow_executor = WorkflowExecutor()
         self.task_manager = TaskManager()
         self.agents = {}  # Agent registry
-        
+
         # Create circuit breakers for common operations
         self._setup_circuit_breakers()
-    
+
     @with_correlation(operation="orchestrator_initialize")
     async def initialize(self):
         """Initialize the orchestrator with error handling"""
         try:
             self.start_time = datetime.now()
-            
+
             # Initialize error handling system
             await self._initialize_error_handling()
-            
+
             # Initialize Tu Agent Supervisor
-            if hasattr(self, 'tu_agent'):
+            if hasattr(self, "tu_agent"):
                 await self.tu_agent.initialize()
-                self.logger.info("Tu Agent Supervisor initialized - Chain of command enforced")
-            
+                self.logger.info(
+                    "Tu Agent Supervisor initialized - Chain of command enforced"
+                )
+
             self.is_initialized = True
             self.logger.info("AiCan Orchestrator initialized successfully")
-            
+
         except Exception as e:
-            if hasattr(self, '_error_handler'):
+            if hasattr(self, "_error_handler"):
                 await self._error_handler.handle_exception(e)
             raise
-    
+
     @with_correlation(operation="orchestrator_execute")
-    @with_error_handling(auto_recover=True, escalate_on=[ErrorSeverity.CRITICAL, ErrorSeverity.FATAL])
+    @with_error_handling(
+        auto_recover=True, escalate_on=[ErrorSeverity.CRITICAL, ErrorSeverity.FATAL]
+    )
     async def execute(self, config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute orchestration with strategy selection and comprehensive error handling"""
         if not self.is_initialized:
             await self.initialize()
-        
+
         # Set execution context
-        if hasattr(self, '_error_handler'):
+        if hasattr(self, "_error_handler"):
             self._error_handler.correlation_manager.set_correlation_context(
-                operation="orchestrator_execute",
-                custom_context={"config": config}
+                operation="orchestrator_execute", custom_context={"config": config}
             )
-        
+
         execution_type = config.get("type", "workflow")
-        
+
         # Tu Agent approval check for all operations
-        if hasattr(self, 'tu_agent'):
-            from aican.agents.tu_agent_supervisor import OperationType, ApprovalPriority
-            
+        if hasattr(self, "tu_agent"):
+            from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType
+
             # Determine operation type and priority
             operation_type = OperationType.WORKFLOW_EXECUTION
             priority = ApprovalPriority.NORMAL
-            
+
             if execution_type == "deployment":
                 operation_type = OperationType.DEPLOYMENT_OPERATION
                 priority = ApprovalPriority.HIGH
             elif execution_type == "infrastructure":
                 operation_type = OperationType.INFRASTRUCTURE_CHANGE
                 priority = ApprovalPriority.CRITICAL
-            
+
             # Request Tu Agent approval
-            approval_result = await self.tu_agent.request_approval(
+            approval_request_id = await self.tu_agent.request_approval(
                 operation_type=operation_type,
                 priority=priority,
                 description=f"Execute {execution_type} operation",
                 details=config,
-                requesting_agent="AiCanOrchestrator"
+                requesting_agent="AiCanOrchestrator",
             )
+
+            # Wait for approval response
+            approval_result = await self.tu_agent.get_approval_status(approval_request_id)
             
-            if approval_result.decision != "approved":
-                self.logger.warning(f"Tu Agent rejected operation: {approval_result.reason}")
+            # Handle case where approval is still pending
+            if approval_result is None:
+                return {
+                    "status": "pending",
+                    "message": "Waiting for Tu Agent approval",
+                    "request_id": approval_request_id,
+                }
+
+            if approval_result.decision.value != "approved":
+                self.logger.warning(
+                    f"Tu Agent rejected operation: {approval_result.reasoning}"
+                )
                 return {
                     "status": "rejected",
-                    "reason": approval_result.reason,
-                    "tu_agent_decision": approval_result.decision
+                    "reason": approval_result.reasoning,
+                    "tu_agent_decision": approval_result.decision.value,
                 }
-        
+
         if execution_type == "workflow":
             strategy_name = config.get("strategy", "adaptive")
-            workflow_id = config.get("workflow_id", f"workflow_{datetime.now().timestamp()}")
-            
-            self.logger.info(f"Executing workflow {workflow_id} with {strategy_name} strategy (Tu Agent approved)")
-            
+            workflow_id = config.get(
+                "workflow_id", f"workflow_{datetime.now().timestamp()}"
+            )
+
+            self.logger.info(
+                f"Executing workflow {workflow_id} with {strategy_name} strategy (Tu Agent approved)"
+            )
+
             if strategy_name in self.strategies:
                 strategy = self.strategies[strategy_name]
                 result = await strategy.execute(config)
             else:
                 # Fallback to workflow executor for complex workflows
                 result = await self.workflow_executor.execute_workflow(config)
-            
+
             return result
         elif execution_type == "task":
             task_id = self.task_manager.create_task(
-                config.get("task_id", f"task_{datetime.now().timestamp()}"),
-                config
+                config.get("task_id", f"task_{datetime.now().timestamp()}"), config
             )
             return {"task_id": task_id, "status": "created"}
         else:
-            return {"status": "error", "message": f"Unknown execution type: {execution_type}"}
-    
+            return {
+                "status": "error",
+                "message": f"Unknown execution type: {execution_type}",
+            }
+
     async def shutdown(self):
         """Shutdown the orchestrator"""
         self.is_initialized = False
         self.logger.info("AiCan Orchestrator shutdown completed")
-    
+
     def register_agent(self, agent_id: str, agent: BaseAgent):
         """Register an agent with the orchestrator"""
         self.agents[agent_id] = agent
         self.logger.info(f"Registered agent: {agent_id}")
-    
+
     def get_agent(self, agent_id: str) -> Optional[BaseAgent]:
         """Get agent by ID"""
         return self.agents.get(agent_id)
-    
+
     def get_available_strategies(self) -> List[str]:
         """Get list of available execution strategies"""
         return list(self.strategies.keys())
-    
+
     def _setup_circuit_breakers(self):
         """Setup circuit breakers for common operations"""
-        if hasattr(self, '_error_handler'):
+        if hasattr(self, "_error_handler"):
             # Create circuit breakers for agent operations
-            self._error_handler.create_circuit_breaker('agent_execution')
-            self._error_handler.create_circuit_breaker('workflow_execution')
-            self._error_handler.create_circuit_breaker('task_processing')
-            
+            self._error_handler.create_circuit_breaker("agent_execution")
+            self._error_handler.create_circuit_breaker("workflow_execution")
+            self._error_handler.create_circuit_breaker("task_processing")
+
             # Setup graceful degradation for agent failures
             self._error_handler.degradation_manager.register_degradation_mode(
-                'agent_execution',
-                lambda *args, **kwargs: {'status': 'degraded', 'message': 'Agent unavailable, using fallback'}
+                "agent_execution",
+                lambda *args, **kwargs: {
+                    "status": "degraded",
+                    "message": "Agent unavailable, using fallback",
+                },
             )
-    
+
     async def _initialize_error_handling(self):
         """Initialize error handling components"""
-        if hasattr(self, '_error_handler'):
+        if hasattr(self, "_error_handler"):
             # Setup monitoring for workflow and agent errors
-            self._error_handler.error_reporter.logger.info("Error handling system initialized for orchestrator")
-            
+            self._error_handler.error_reporter.logger.info(
+                "Error handling system initialized for orchestrator"
+            )
+
             # Register error patterns specific to orchestration
-            self._error_handler.error_classifier._patterns.update({
-                'workflow_timeout': {
-                    'patterns': [r'workflow.*timeout', r'execution.*timeout'],
-                    'category': ErrorCategory.TIMEOUT,
-                    'severity': ErrorSeverity.WARNING,
-                    'strategies': ['retry', 'fallback']
-                },
-                'agent_unavailable': {
-                    'patterns': [r'agent.*unavailable', r'agent.*not.*found'],
-                    'category': ErrorCategory.DEPENDENCY,
-                    'severity': ErrorSeverity.ERROR,
-                    'strategies': ['fallback', 'escalate']
+            self._error_handler.error_classifier._patterns.update(
+                {
+                    "workflow_timeout": {
+                        "patterns": [r"workflow.*timeout", r"execution.*timeout"],
+                        "category": ErrorCategory.TIMEOUT,
+                        "severity": ErrorSeverity.WARNING,
+                        "strategies": ["retry", "fallback"],
+                    },
+                    "agent_unavailable": {
+                        "patterns": [r"agent.*unavailable", r"agent.*not.*found"],
+                        "category": ErrorCategory.DEPENDENCY,
+                        "severity": ErrorSeverity.ERROR,
+                        "strategies": ["fallback", "escalate"],
+                    },
                 }
-            })
-    
+            )
+
     def get_system_health(self) -> Dict[str, Any]:
         """Get comprehensive system health including error handling metrics"""
         base_status = super().get_status()
-        
+
         health_data = {**base_status}
-        
-        if hasattr(self, '_error_handler'):
+
+        if hasattr(self, "_error_handler"):
             error_health = self._error_handler.get_system_health()
-            
+
             # Combine orchestrator status with error handling health
-            health_data.update({
-                'error_handling': error_health,
-                'circuit_breakers': {
-                    name: {
-                        'state': cb.state.value,
-                        'failure_count': cb.failure_count
-                    }
-                    for name, cb in self._error_handler.circuit_breakers.items()
-                },
-                'performance_metrics': self.workflow_executor.get_performance_metrics()
-            })
-        
+            health_data.update(
+                {
+                    "error_handling": error_health,
+                    "circuit_breakers": {
+                        name: {
+                            "state": cb.state.value,
+                            "failure_count": cb.failure_count,
+                        }
+                        for name, cb in self._error_handler.circuit_breakers.items()
+                    },
+                    "performance_metrics": self.workflow_executor.get_performance_metrics(),
+                }
+            )
+
         return health_data
 
 
@@ -845,6 +1036,7 @@ async def get_orchestrator_health() -> Dict[str, Any]:
 @dataclass
 class AiCanAgentState:
     """State representation for AiCan agents"""
+
     agent_id: str
     status: str = "active"
     last_action: Optional[str] = None

@@ -72,7 +72,7 @@ async function simulateProcessing(data: ProcessingRequest & { audioUrl?: string,
   return {
     success: true,
     audioUrl: data.audioUrl || '/api/audio/demo-karaoke.mp3',
-    videoUrl: data.url ? '/api/video/demo-karaoke.mp4' : undefined,
+    videoUrl: data.url || data.audioUrl || '/api/video/demo-karaoke.mp4', // Keep original video URL
     lyrics: lyrics,
     timingMarkers: generateTimingMarkers(lyrics),
     qualityMetrics: {

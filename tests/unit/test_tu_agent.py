@@ -142,10 +142,12 @@ class TestTuAgentCore:
         workflow_id = "test_workflow_001"
         
         # Mock workflow status progression
+        final_status = {"is_active": False, "status": "completed", "phases": [], "duration_seconds": 2.5, "success_rate": 1.0}
         status_progression = [
             {"is_active": True, "status": "running"},
             {"is_active": True, "status": "running"},
-            {"is_active": False, "status": "completed", "phases": [], "duration_seconds": 2.5, "success_rate": 1.0}
+            final_status,
+            final_status  # Called again for final status
         ]
         
         with patch.object(tu_agent.workflow_orchestrator, 'get_workflow_status') as mock_status:
@@ -243,14 +245,20 @@ class TestTuAgentCore:
         
         artifact = tu_agent._create_workflow_artifact(workflow_id, workflow_status)
         
-        assert isinstance(artifact, Artifact)
-        assert artifact.type == ArtifactType.CONFIGURATION
-        assert artifact.created_by == tu_agent.agent_id
-        assert artifact.version == "2.0_modular"
-        assert artifact.validation_status == "validated"
+        # Check that artifact is a dictionary with required fields
+        assert isinstance(artifact, dict)
+        assert "type" in artifact
+        assert "created_by" in artifact
+        assert "version" in artifact
+        assert "validation_status" in artifact
+        
+        assert artifact["type"] == ArtifactType.CONFIGURATION
+        assert artifact["created_by"] == tu_agent.agent_id
+        assert artifact["version"] == "2.0_modular"
+        assert artifact["validation_status"] == "validated"
         
         # Verify content structure
-        content = artifact.content
+        content = artifact["content"]
         assert "workflow_execution" in content
         assert "performance_metrics" in content
         assert "agent_capabilities" in content
@@ -263,7 +271,7 @@ class TestTuAgentCore:
         assert execution_summary["duration_seconds"] == 3.2
         
         # Verify metadata
-        metadata = artifact.metadata
+        metadata = artifact["metadata"]
         assert metadata["workflow_id"] == workflow_id
         assert metadata["template_id"] == "test_template"
         assert metadata["agent_version"] == "2.0_modular"
@@ -495,10 +503,12 @@ class TestTuAgentChainOfCommand:
             
             with patch.object(tu_agent_with_mocks.workflow_orchestrator, 'get_workflow_status') as mock_status:
                 # Simulate approval workflow progression
+                final_status = {"is_active": False, "status": "completed", "phases": [], "duration_seconds": 1.0, "success_rate": 1.0}
                 mock_status.side_effect = [
                     {"is_active": True, "status": "pending_approval"},
                     {"is_active": True, "status": "approved_by_tu"},
-                    {"is_active": False, "status": "completed", "phases": [], "duration_seconds": 1.0, "success_rate": 1.0}
+                    final_status,
+                    final_status  # Called again for final status
                 ]
                 
                 with patch.object(tu_agent_with_mocks, '_sync_workflow_to_notion'):

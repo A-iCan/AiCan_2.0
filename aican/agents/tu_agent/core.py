@@ -59,6 +59,13 @@ class TuAgent(BaseSpecializedAgent, LoggerMixin):
         
         self.logger.info(f"Tu Agent {agent_id} initialized with modular architecture")
     
+    async def initialize(self):
+        """Initialize Tu Agent asynchronously for test compatibility"""
+        self.is_active = True
+        # Initialize any async components if needed
+        await asyncio.sleep(0)  # Ensure this is truly async
+        self.logger.info(f"Tu Agent {self.agent_id} async initialization completed")
+    
     def _initialize_metrics(self) -> Dict[str, Any]:
         """Initialize performance metrics tracking."""
         return {
@@ -179,15 +186,15 @@ class TuAgent(BaseSpecializedAgent, LoggerMixin):
         """Determine appropriate workflow type based on task description."""
         task_lower = task_description.lower()
         
-        # Define keyword patterns for workflow classification
-        workflow_patterns = {
-            "notion_integration": ["notion", "documentation", "sync", "doc", "wiki"],
-            "remote_development": ["remote", "vscode", "ssh", "development", "ide", "code"],
-            "comprehensive_development": ["comprehensive", "full", "complete", "end-to-end"]
-        }
+        # Define keyword patterns for workflow classification (ordered by specificity)
+        workflow_patterns = [
+            ("comprehensive_development", ["comprehensive", "full", "complete", "end-to-end"]),
+            ("notion_integration", ["notion", "documentation", "sync", "doc", "wiki"]),
+            ("remote_development", ["remote", "vscode", "ssh", "development", "ide", "code"])
+        ]
         
-        # Find best matching workflow type
-        for workflow_type, keywords in workflow_patterns.items():
+        # Find best matching workflow type (check most specific first)
+        for workflow_type, keywords in workflow_patterns:
             if any(keyword in task_lower for keyword in keywords):
                 return workflow_type
         

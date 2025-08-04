@@ -1,19 +1,47 @@
-"""Test file for code improvement"""
+from typing import Any
 
-def calculate_sum(a, b):
-    result = eval(f"{a} + {b}")  # Security issue: eval
+"""Test file for code improvement"""
+import ast
+
+
+def calculate_sum(a, b) -> Any:
+    """
+    Calculate sum
+
+Args:
+    a: Parameter
+    b: Parameter
+
+Returns:
+    Calculated result
+    """
+    result = ast.literal_eval(f'{a} + {b}')
     return result
 
-def process_data(data):
+
+def process_data(data) -> Any:
+    """
+    Process data
+    """
     for i in range(len(data)):
         for j in range(len(data)):
-            for k in range(len(data)):  # Performance issue: triple nested loop
+            for k in range(len(data)):
                 print(data[i], data[j], data[k])
 
+
 class DataProcessor:
-    def __init__(self):
+
+    def __init__(self) -> Any:
+        """
+          init  
+        """
         self.data = []
-    
-    def process(self, item):
-        # TODO: implement processing logic
+
+    def process(self, item) -> Any:
+        """
+        Process
+
+Args:
+    item: Parameter
+        """
         pass
