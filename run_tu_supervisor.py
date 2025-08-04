@@ -1,5 +1,3 @@
-from typing import Any
-
 import asyncio
 import sys
 from pathlib import Path
@@ -7,7 +5,7 @@ sys.path.insert(0, str(Path('.').resolve()))
 
 from aican.agents.tu_agent_supervisor import TuAgentSupervisor
 
-async def main() -> Any:
+async def main():
     """
     Main
     """

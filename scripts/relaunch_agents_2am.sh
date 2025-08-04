@@ -12,11 +12,21 @@ mkdir -p "$AICAN_ROOT/logs"
 
 echo "$(date): Starting 2am agent relaunch process" >> "$LOG_FILE"
 
+# Install missing dependencies
+echo "$(date): Checking and installing dependencies..." >> "$LOG_FILE"
+cd "$AICAN_ROOT" || exit 1
+pip3 install langgraph >> "$LOG_FILE" 2>&1
+
+# Clean up any problematic temp directories
+echo "$(date): Cleaning up temporary directories..." >> "$LOG_FILE"
+rm -rf /tmp/aican_* 2>/dev/null
+
 # Stop all existing agents
 echo "$(date): Stopping existing agents..." >> "$LOG_FILE"
 pkill -f "python.*aican" 2>/dev/null
 pkill -f "tu_orchestration" 2>/dev/null
 pkill -f "autonomous" 2>/dev/null
+pkill -f "streamlit" 2>/dev/null
 
 # Wait for processes to terminate
 sleep 5

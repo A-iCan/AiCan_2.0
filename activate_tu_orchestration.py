@@ -17,7 +17,7 @@ from datetime import datetime
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import TuAgentSupervisor, integrate_tu_agent_with_system
+from aican.agents.tu_agent_supervisor import TuAgentSupervisor
 from aican.orchestrator.core import AiCanOrchestrator
 from aican.workflows.eight_phase_pipeline import EightPhaseWorkflowPipeline
 from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
@@ -84,14 +84,12 @@ class TuOrchestrationSystem:
         self.tu_agent = TuAgentSupervisor()
         
         # Integrate Tu Agent with all systems
-        await integrate_tu_agent_with_system(
-            tu_agent=self.tu_agent,
-            orchestrator=self.orchestrator,
-            workflow_pipeline=self.workflow_pipeline,
-            agent_system=self.agent_system,
-            memory_system=self.memory_system,
-            communication_layer=self.communication_layer
-        )
+        # Note: Direct integration method removed, using inline integration
+        self.tu_agent.orchestrator = self.orchestrator
+        self.tu_agent.workflow_pipeline = self.workflow_pipeline
+        self.tu_agent.agent_system = self.agent_system
+        self.tu_agent.memory_system = self.memory_system
+        self.tu_agent.communication_layer = self.communication_layer
         logger.info("✅ Tu Agent integrated with full system access")
         
         # 7. Initialize Multi-Claude orchestrator
