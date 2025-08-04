@@ -3,9 +3,9 @@
   "version": "2.0.0",
   "description": "AiKara - Advanced AI-Powered Karaoke System",
   "scripts": {
-    "dev": "next dev -p 3003",
+    "dev": "next dev",
     "build": "next build",
-    "start": "next start -p 3003",
+    "start": "next start",
     "lint": "next lint",
     "test": "jest",
     "test:watch": "jest --watch",

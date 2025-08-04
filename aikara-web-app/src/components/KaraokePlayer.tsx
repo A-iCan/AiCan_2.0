@@ -153,8 +153,8 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   return (
     <div className="glass rounded-2xl p-8">
       <div className="mb-6">
-        <h2 className="text-3xl font-bold mb-2">{data.metadata.title}</h2>
-        {data.metadata.artist && (
+        <h2 className="text-3xl font-bold mb-2">{data.metadata?.title || 'Karaoke Track'}</h2>
+        {data.metadata?.artist && (
           <p className="text-gray-400">by {data.metadata.artist}</p>
         )}
       </div>

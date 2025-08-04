@@ -7,6 +7,9 @@ logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 async def main():
+    """
+    Main
+    """
     logger.info("🚀 Simple task processor started")
     logger.info("✅ Ready to process tasks after 2am reset")
     

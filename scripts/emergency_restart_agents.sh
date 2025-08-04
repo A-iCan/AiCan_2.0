@@ -34,6 +34,13 @@ PYTHONPATH="$AICAN_ROOT" nohup python3 -m aican.agents.deployment_monitor_agent 
 MONITOR_PID=$!
 echo "Monitor PID: $MONITOR_PID" | tee -a "$LOG_FILE"
 
+# Start usage limit monitor
+echo "$(date): Starting usage limit monitor..." | tee -a "$LOG_FILE"
+PYTHONPATH="$AICAN_ROOT" nohup python3 -m aican.agents.usage_limit_monitor \
+    >> "$AICAN_ROOT/logs/monitoring/usage_limit_monitor.log" 2>&1 &
+USAGE_MONITOR_PID=$!
+echo "Usage Monitor PID: $USAGE_MONITOR_PID" | tee -a "$LOG_FILE"
+
 # Start a simple task processor
 echo "$(date): Starting task processor..." | tee -a "$LOG_FILE"
 cat > "$AICAN_ROOT/simple_task_processor.py" << 'EOF'
@@ -66,6 +73,7 @@ echo "Processor PID: $PROCESSOR_PID" | tee -a "$LOG_FILE"
 mkdir -p "$AICAN_ROOT/data/pids"
 echo "$DASHBOARD_PID" > "$AICAN_ROOT/data/pids/dashboard.pid"
 echo "$MONITOR_PID" > "$AICAN_ROOT/data/pids/monitor.pid"
+echo "$USAGE_MONITOR_PID" > "$AICAN_ROOT/data/pids/usage_monitor.pid"
 echo "$PROCESSOR_PID" > "$AICAN_ROOT/data/pids/processor.pid"
 
 echo "$(date): Emergency restart completed" | tee -a "$LOG_FILE"
