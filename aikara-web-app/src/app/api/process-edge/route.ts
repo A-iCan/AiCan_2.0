@@ -43,13 +43,7 @@ export async function POST(request: NextRequest) {
         metadata: downloadResult.metadata
       })
       
-      // Add YouTube metadata to result
-      result.sourceMetadata = {
-        ...downloadResult.metadata,
-        audioMetadata: downloadResult.audioMetadata,
-        cacheKey: downloadResult.cacheKey,
-        fromCache: downloadResult.fromCache
-      }
+      // YouTube metadata is already included via the processing data
       
       return NextResponse.json(result)
     }

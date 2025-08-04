@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createHash } from 'crypto'
 import { errorHandler, YouTubeDownloadError, ErrorType, createTimeoutPromise } from '@/lib/error-handler'
 import { getCachedDownload, setCachedDownload, hasCachedDownload } from '@/lib/cache-manager'
 import progressManager from '@/lib/download-progress'
-import { validateURL } from '@/lib/url-validator'
+import { validateYouTubeURL } from '@/lib/url-validator'
 import resourceManager, { checkResourceAvailability, registerDownload, unregisterDownload, estimateVideoFileSize } from '@/lib/resource-manager'
 
 export const runtime = 'edge' // Use Edge Runtime for better performance
@@ -35,8 +34,13 @@ interface DownloadResponse {
 }
 
 // Generate cache key from URL
-function getCacheKey(url: string): string {
-  return createHash('sha256').update(url).digest('hex').substring(0, 16)
+async function getCacheKey(url: string): Promise<string> {
+  const encoder = new TextEncoder()
+  const data = encoder.encode(url)
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data)
+  const hashArray = Array.from(new Uint8Array(hashBuffer))
+  const hex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('')
+  return hex.substring(0, 16)
 }
 
 // Extract video ID from various YouTube URL formats
@@ -97,7 +101,7 @@ export async function POST(request: NextRequest) {
     }
     
     // Comprehensive URL validation
-    const urlValidation = validateURL(data.url)
+    const urlValidation = validateYouTubeURL(data.url)
     if (!urlValidation.isValid) {
       const errorType = urlValidation.urlType === 'live' ? ErrorType.LIVE_STREAM :
                        urlValidation.urlType === 'playlist' ? ErrorType.UNSUPPORTED_FORMAT :
@@ -121,7 +125,7 @@ export async function POST(request: NextRequest) {
     }
     
     const quality = data.quality || 'good'
-    const cacheKey = `${getCacheKey(data.url)}_${quality}`
+    const cacheKey = `${await getCacheKey(data.url)}_${quality}`
     
     // Check resource availability
     const resourceCheck = checkResourceAvailability(undefined, cacheKey)
@@ -427,7 +431,7 @@ async function applyFallbackStrategy(
   switch (fallbackResult.strategy) {
     case 'reduce_quality':
       // Retry with draft quality
-      return attemptDownload(data.url, videoId, 'draft', getCacheKey(data.url) + '_draft')
+      return attemptDownload(data.url, videoId, 'draft', await getCacheKey(data.url) + '_draft', 'fallback-' + videoId)
       
     case 'alternative_extractor':
       // Use YouTube embed API fallback
@@ -448,8 +452,8 @@ async function applyFallbackStrategy(
       
     case 'bypass_cache':
       // Force fresh download without cache
-      const freshCacheKey = `${getCacheKey(data.url)}_${Date.now()}`
-      return attemptDownload(data.url, videoId, data.quality || 'good', freshCacheKey)
+      const freshCacheKey = `${await getCacheKey(data.url)}_${Date.now()}`
+      return attemptDownload(data.url, videoId, data.quality || 'good', freshCacheKey, 'fresh-' + videoId)
       
     default:
       throw new Error('Unknown fallback strategy')
