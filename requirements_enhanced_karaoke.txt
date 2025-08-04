@@ -1,0 +1,30 @@
+# Enhanced Vietnamese Karaoke Requirements
+# Core web framework
+aiohttp==3.9.1
+aiohttp-cors==0.7.0
+
+# Audio processing
+librosa==0.10.1
+soundfile==0.12.1
+numpy==1.24.3
+
+# YouTube processing
+yt-dlp==2023.12.30
+
+# Additional dependencies
+pathlib
+asyncio
+weakref
+uuid
+datetime
+hashlib
+logging
+tempfile
+subprocess
+json
+
+# Optional but recommended for better audio quality
+scipy==1.11.4
+
+# For video processing with FFmpeg (if available)
+# ffmpeg-python==0.2.0  # Uncomment if needed

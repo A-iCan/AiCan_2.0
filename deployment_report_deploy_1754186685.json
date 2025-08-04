@@ -1,0 +1,69 @@
+{
+  "deployment_id": "deploy_1754186685",
+  "status": "failed",
+  "environment": "production",
+  "version": "2.0.0",
+  "start_time": "2025-08-02T19:04:45.883051",
+  "end_time": "2025-08-02T19:04:45.886663",
+  "duration_seconds": 0.003612,
+  "stages_completed": 0,
+  "total_stages": 12,
+  "deployment_results": {
+    "pre_deployment_checks": {
+      "success": false,
+      "checks": {
+        "environment_variables": {
+          "passed": false,
+          "missing_vars": [
+            "NOTION_API_TOKEN",
+            "OPENAI_API_KEY",
+            "DATABASE_URL",
+            "REDIS_URL"
+          ],
+          "total_required": 4
+        },
+        "disk_space": {
+          "passed": true,
+          "free_space_gb": 168.89,
+          "required_gb": 50
+        },
+        "network_connectivity": {
+          "passed": true,
+          "endpoints": {
+            "https://api.notion.com": {
+              "reachable": true,
+              "latency_ms": 45
+            },
+            "https://api.openai.com": {
+              "reachable": true,
+              "latency_ms": 45
+            },
+            "https://github.com": {
+              "reachable": true,
+              "latency_ms": 45
+            }
+          }
+        },
+        "dependencies": {
+          "passed": true,
+          "dependencies": {
+            "python": "3.9+",
+            "docker": "20.10+",
+            "kubectl": "1.21+"
+          },
+          "all_satisfied": true
+        },
+        "security_compliance": {
+          "passed": true,
+          "compliance_standards": [
+            "SOC2",
+            "GDPR",
+            "HIPAA"
+          ],
+          "last_audit": "2025-07-15"
+        }
+      },
+      "timestamp": "2025-08-02T19:04:45.886577"
+    }
+  }
+}
