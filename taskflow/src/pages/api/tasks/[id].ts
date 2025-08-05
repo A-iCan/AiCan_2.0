@@ -1,12 +1,12 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
-import { PrismaTaskRepository } from '@/lib/repositories/PrismaTaskRepository';
-import { TaskService } from '@/lib/services/TaskService';
-import { UpdateTaskInput } from '@/types/task';
+import { PrismaTaskRepository } from '@/infrastructure/repositories/PrismaTaskRepository';
+import { UpdateTaskStatusUseCase } from '@/application/useCases/UpdateTaskStatusUseCase';
+import { TaskNotFoundError, UnauthorizedTaskAccessError } from '@/domain/errors/TaskErrors';
 
 const prisma = new PrismaClient();
 const taskRepository = new PrismaTaskRepository(prisma);
-const taskService = new TaskService(taskRepository);
+const updateTaskStatusUseCase = new UpdateTaskStatusUseCase(taskRepository);
 
 export default async function handler(
   req: NextApiRequest,
@@ -42,13 +42,30 @@ export default async function handler(
 }
 
 async function handleGetTask(id: string, res: NextApiResponse) {
-  const task = await taskService.getTaskById(id);
+  const task = await taskRepository.findById(id);
   
   if (!task) {
     return res.status(404).json({ error: 'Task not found' });
   }
   
-  return res.status(200).json({ task });
+  // Convert domain entity to plain object
+  const serializedTask = {
+    id: task.id,
+    title: task.title,
+    description: task.description,
+    status: task.status.value,
+    priority: task.priority.value,
+    dueDate: task.dueDate,
+    userId: task.userId,
+    projectId: task.projectId,
+    tagIds: task.tagIds,
+    createdAt: task.createdAt,
+    updatedAt: task.updatedAt,
+    isOverdue: task.isOverdue(),
+    isUrgent: task.isUrgent(),
+  };
+  
+  return res.status(200).json({ task: serializedTask });
 }
 
 async function handleUpdateTask(
@@ -56,14 +73,42 @@ async function handleUpdateTask(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  const updateData: UpdateTaskInput = req.body;
+  const { status, userId } = req.body;
   
   try {
-    const task = await taskService.updateTask(id, updateData);
-    return res.status(200).json({ task });
+    // For now, we only support status updates via this endpoint
+    if (status && userId) {
+      const task = await updateTaskStatusUseCase.execute({
+        taskId: id,
+        status,
+        userId,
+      });
+      
+      const serializedTask = {
+        id: task.id,
+        title: task.title,
+        description: task.description,
+        status: task.status.value,
+        priority: task.priority.value,
+        dueDate: task.dueDate,
+        userId: task.userId,
+        projectId: task.projectId,
+        tagIds: task.tagIds,
+        createdAt: task.createdAt,
+        updatedAt: task.updatedAt,
+      };
+      
+      return res.status(200).json({ task: serializedTask });
+    }
+    
+    // For other updates, we would need more use cases
+    return res.status(400).json({ error: 'Only status updates are currently supported' });
   } catch (error) {
-    if (error instanceof Error && error.message === 'Task not found') {
-      return res.status(404).json({ error: 'Task not found' });
+    if (error instanceof TaskNotFoundError) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (error instanceof UnauthorizedTaskAccessError) {
+      return res.status(403).json({ error: error.message });
     }
     throw error;
   }
@@ -71,10 +116,16 @@ async function handleUpdateTask(
 
 async function handleDeleteTask(id: string, res: NextApiResponse) {
   try {
-    await taskService.deleteTask(id);
+    // Check if task exists first
+    const task = await taskRepository.findById(id);
+    if (!task) {
+      return res.status(404).json({ error: 'Task not found' });
+    }
+    
+    await taskRepository.delete(id);
     return res.status(204).end();
   } catch (error) {
-    if (error instanceof Error && error.message === 'Task not found') {
+    if (error instanceof Error && error.message.includes('not found')) {
       return res.status(404).json({ error: 'Task not found' });
     }
     throw error;
