@@ -22,7 +22,7 @@ from pathlib import Path
 # Import production agents
 sys.path.append(str(Path(__file__).parent))
 from aican.agents.production_code_agent import ProductionCodeAgent
-from aican.agents.production_security_fixer import fix_security_issues_production
+from aican.agents.production_security_fixer import ProductionSecurityFixer
 from aican.agents.production_improver import ProductionCodeImprover
 
 logging.basicConfig(level=logging.INFO)
@@ -535,6 +535,11 @@ class APIHandler:
             # Use production security analysis
             security_issues = await self.code_agent._check_security(code, "python")
             
+            # Check for syntax errors first
+            for issue in security_issues:
+                if hasattr(issue, 'issue') and 'syntax_error' in issue.issue.lower():
+                    return "syntax_error", []
+            
             if not security_issues:
                 return "safe", []
             
@@ -548,13 +553,14 @@ class APIHandler:
             # Extract issue types
             issue_types = []
             for issue in security_issues:
-                if "eval" in issue.issue.lower():
+                issue_text = issue.issue.lower()
+                if "eval" in issue_text:
                     issue_types.append("eval")
-                elif "exec" in issue.issue.lower():
+                elif "exec" in issue_text:
                     issue_types.append("exec") 
-                elif "pickle" in issue.issue.lower():
+                elif "pickle" in issue_text:
                     issue_types.append("pickle")
-                elif "subprocess" in issue.issue.lower():
+                elif "subprocess" in issue_text:
                     issue_types.append("subprocess")
             
             return result, list(set(issue_types))

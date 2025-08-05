@@ -47,6 +47,21 @@ class ProductionCodeAgent:
                 'pattern': 'subprocess.call(',
                 'severity': 'high',
                 'description': 'Subprocess call should be reviewed for security'
+            },
+            {
+                'pattern': 'subprocess.run(',
+                'severity': 'high',
+                'description': 'Subprocess call should be reviewed for security'
+            },
+            {
+                'pattern': 'pickle.loads(',
+                'severity': 'critical',
+                'description': 'pickle.loads() can execute arbitrary code'
+            },
+            {
+                'pattern': 'pickle.load(',
+                'severity': 'critical',
+                'description': 'pickle.load() can execute arbitrary code'
             }
         ]
     
@@ -115,6 +130,7 @@ class ProductionCodeAgent:
                             'function': func_name
                         })
                 elif isinstance(node.func, ast.Attribute):
+                    # Check for subprocess calls
                     if (isinstance(node.func.value, ast.Name) and 
                         node.func.value.id == 'subprocess' and
                         node.func.attr in ['call', 'run', 'Popen']):
@@ -124,6 +140,18 @@ class ProductionCodeAgent:
                             'description': f'Subprocess {node.func.attr} should be reviewed',
                             'line': node.lineno,
                             'function': f'subprocess.{node.func.attr}'
+                        })
+                    
+                    # Check for pickle calls
+                    elif (isinstance(node.func.value, ast.Name) and 
+                          node.func.value.id == 'pickle' and
+                          node.func.attr in ['loads', 'load']):
+                        issues.append({
+                            'type': 'pickle_call',
+                            'severity': 'critical',
+                            'description': f'pickle.{node.func.attr}() can execute arbitrary code',
+                            'line': node.lineno,
+                            'function': f'pickle.{node.func.attr}'
                         })
             
             # Check for hardcoded secrets (basic patterns)
@@ -267,6 +295,52 @@ class ProductionCodeAgent:
                 ))
         
         return results
+    
+    async def _check_security(self, code: str, language: str = "python") -> List[Any]:
+        """Check code for security issues - used by test framework"""
+        # This method is used by the comprehensive accuracy test
+        # Return security issues in a format compatible with the test expectations
+        
+        analysis_result = await self.analyze_code(code, "test_file", language)
+        
+        # Convert security issues to the format expected by tests
+        security_issues = []
+        
+        # Create a simple object with severity and issue attributes
+        class SecurityIssue:
+            def __init__(self, severity, issue_text):
+                self.severity = severity
+                self.issue = issue_text
+        
+        for issue in analysis_result.security_issues:
+            # Map different issue types to expected test categories
+            issue_type = issue.get('type', '')
+            issue_text = issue['description'].lower()
+            
+            # Use issue type first, then fallback to text analysis
+            if issue_type == 'pickle_call':
+                security_issues.append(SecurityIssue(issue['severity'], 'pickle detection'))
+            elif issue_type == 'dangerous_function' and 'eval' in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'eval detection'))
+            elif issue_type == 'dangerous_function' and 'exec' in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'exec detection'))
+            elif issue_type == 'subprocess_call':
+                security_issues.append(SecurityIssue(issue['severity'], 'subprocess detection'))
+            elif 'syntax error' in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'syntax_error detection'))
+            # Fallback to text-based detection for edge cases
+            elif 'pickle' in issue_text and 'execute' not in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'pickle detection'))
+            elif 'eval' in issue_text and 'evaluate' not in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'eval detection'))
+            elif 'exec' in issue_text and 'execute' not in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'exec detection'))
+            elif 'subprocess' in issue_text:
+                security_issues.append(SecurityIssue(issue['severity'], 'subprocess detection'))
+            else:
+                security_issues.append(SecurityIssue(issue['severity'], issue['description']))
+        
+        return security_issues
     
     def get_agent_status(self) -> Dict[str, Any]:
         """Get current agent status."""

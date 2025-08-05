@@ -1,6 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { ITaskRepository } from './ITaskRepository';
-import { Task, CreateTaskInput, UpdateTaskInput } from '@/types/task';
+import { Task, CreateTaskInput, UpdateTaskInput, TaskStatus, TaskPriority } from '@/types/task';
 
 export class PrismaTaskRepository implements ITaskRepository {
   constructor(private prisma: PrismaClient) {}
@@ -67,9 +67,25 @@ export class PrismaTaskRepository implements ITaskRepository {
     });
   }
 
-  private mapToTask(prismaTask: any): Task {
+  private mapToTask(prismaTask: {
+    id: string;
+    title: string;
+    description?: string | null;
+    status: string;
+    priority: string;
+    dueDate?: Date | null;
+    userId: string;
+    projectId?: string | null;
+    createdAt: Date;
+    updatedAt: Date;
+    tags?: { id: string; name: string; color: string }[];
+  }): Task {
     return {
       ...prismaTask,
+      status: prismaTask.status as TaskStatus,
+      priority: prismaTask.priority as TaskPriority,
+      description: prismaTask.description || undefined,
+      projectId: prismaTask.projectId || undefined,
       dueDate: prismaTask.dueDate ? new Date(prismaTask.dueDate) : undefined,
       createdAt: new Date(prismaTask.createdAt),
       updatedAt: new Date(prismaTask.updatedAt),

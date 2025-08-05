@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Task, TaskStatus, TaskPriority } from '@/types/task';
+import React, { useMemo } from 'react';
+import { TaskPriority } from '@/types/task';
 import { useTasks } from '@/lib/hooks/useTasks';
 import { useTaskStore } from '@/lib/stores/taskStore';
 import { TaskCard } from './TaskCard';
@@ -48,12 +48,13 @@ export const TaskList: React.FC<TaskListProps> = ({ userId }) => {
         case 'createdAt':
           compareValue = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
           break;
-        case 'dueDate':
+        case 'dueDate': {
           const aDue = a.dueDate ? new Date(a.dueDate).getTime() : Infinity;
           const bDue = b.dueDate ? new Date(b.dueDate).getTime() : Infinity;
           compareValue = aDue - bDue;
           break;
-        case 'priority':
+        }
+        case 'priority': {
           const priorityOrder = {
             [TaskPriority.LOW]: 1,
             [TaskPriority.MEDIUM]: 2,
@@ -62,6 +63,7 @@ export const TaskList: React.FC<TaskListProps> = ({ userId }) => {
           };
           compareValue = priorityOrder[a.priority] - priorityOrder[b.priority];
           break;
+        }
       }
 
       return sortOrder === 'asc' ? compareValue : -compareValue;

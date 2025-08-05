@@ -1,3 +1,4 @@
+import React from 'react';
 import { Task, TaskStatus, TaskPriority } from '@/types/task';
 import { useUpdateTask, useDeleteTask } from '@/lib/hooks/useTasks';
 import { useTaskStore } from '@/lib/stores/taskStore';
@@ -21,7 +22,7 @@ const statusColors = {
   [TaskStatus.DONE]: 'bg-green-100 text-green-800',
 };
 
-export const TaskCard: React.FC<TaskCardProps> = ({ task, userId }) => {
+export const TaskCard: React.FC<TaskCardProps> = ({ task, userId: _ }) => {
   const updateTask = useUpdateTask();
   const deleteTask = useDeleteTask();
   const setSelectedTask = useTaskStore((state) => state.setSelectedTask);

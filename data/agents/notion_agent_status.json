@@ -1,7 +1,7 @@
 {
   "status": "active",
-  "pid": 14976,
-  "started_at": "2025-08-05T00:59:52.750736",
+  "pid": 9624,
+  "started_at": "2025-08-05T04:39:00.977697",
   "capabilities": {
     "notion_page_creation": 0.95,
     "notion_database_sync": 0.92,

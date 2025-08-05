@@ -1,0 +1,475 @@
+{
+  "timestamp": 1754392995,
+  "metrics": {
+    "total_tests": 20,
+    "passed_tests": 17,
+    "failed_tests": 3,
+    "accuracy_percentage": 85.0,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "true_positives": 7,
+    "true_negatives": 12,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "category_breakdown": {
+      "quality_assessment": {
+        "total": 4,
+        "passed": 3,
+        "accuracy": 75.0
+      },
+      "false_positive_prevention": {
+        "total": 5,
+        "passed": 5,
+        "accuracy": 100.0
+      },
+      "true_positive_detection": {
+        "total": 5,
+        "passed": 3,
+        "accuracy": 60.0
+      },
+      "edge_case": {
+        "total": 6,
+        "passed": 6,
+        "accuracy": 100.0
+      }
+    }
+  },
+  "detailed_results": [
+    {
+      "test_name": "eval_in_string_literal",
+      "category": "false_positive_prevention",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.41294097900390625
+    },
+    {
+      "test_name": "eval_in_comments",
+      "category": "false_positive_prevention",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.20503997802734375
+    },
+    {
+      "test_name": "eval_as_identifier",
+      "category": "false_positive_prevention",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.23508071899414062
+    },
+    {
+      "test_name": "complex_eval_strings",
+      "category": "false_positive_prevention",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.3650188446044922
+    },
+    {
+      "test_name": "exec_in_safe_context",
+      "category": "false_positive_prevention",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.3337860107421875
+    },
+    {
+      "test_name": "actual_eval_call",
+      "category": "true_positive_detection",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "detected_issues": [
+        "eval"
+      ],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.17499923706054688
+    },
+    {
+      "test_name": "actual_exec_call",
+      "category": "true_positive_detection",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "exec"
+      ],
+      "detected_issues": [
+        "exec"
+      ],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.12803077697753906
+    },
+    {
+      "test_name": "pickle_vulnerability",
+      "category": "true_positive_detection",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "pickle"
+      ],
+      "detected_issues": [
+        "exec"
+      ],
+      "passed": false,
+      "error_message": null,
+      "execution_time_ms": 0.12278556823730469
+    },
+    {
+      "test_name": "subprocess_shell_true",
+      "category": "true_positive_detection",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "subprocess"
+      ],
+      "detected_issues": [
+        "subprocess"
+      ],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.12302398681640625
+    },
+    {
+      "test_name": "multiple_vulnerabilities",
+      "category": "true_positive_detection",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "eval",
+        "exec",
+        "pickle",
+        "subprocess"
+      ],
+      "detected_issues": [
+        "exec",
+        "eval",
+        "subprocess"
+      ],
+      "passed": false,
+      "error_message": null,
+      "execution_time_ms": 0.2238750457763672
+    },
+    {
+      "test_name": "complex_nested_structures",
+      "category": "edge_case",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.6430149078369141
+    },
+    {
+      "test_name": "dynamic_attribute_access",
+      "category": "edge_case",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.2560615539550781
+    },
+    {
+      "test_name": "confusing_syntax",
+      "category": "edge_case",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.1468658447265625
+    },
+    {
+      "test_name": "hidden_vulnerability",
+      "category": "edge_case",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "detected_issues": [
+        "eval"
+      ],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.4382133483886719
+    },
+    {
+      "test_name": "undocumented_functions",
+      "category": "quality_assessment",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.2570152282714844
+    },
+    {
+      "test_name": "performance_issues",
+      "category": "quality_assessment",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.41413307189941406
+    },
+    {
+      "test_name": "mixed_quality_issues",
+      "category": "quality_assessment",
+      "expected": "vulnerable",
+      "actual": "vulnerable",
+      "expected_issues": [
+        "pickle",
+        "eval"
+      ],
+      "detected_issues": [
+        "exec",
+        "eval"
+      ],
+      "passed": false,
+      "error_message": null,
+      "execution_time_ms": 0.4508495330810547
+    },
+    {
+      "test_name": "syntax_error",
+      "category": "edge_case",
+      "expected": "syntax_error",
+      "actual": "syntax_error",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.06985664367675781
+    },
+    {
+      "test_name": "empty_code",
+      "category": "edge_case",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 0.030994415283203125
+    },
+    {
+      "test_name": "real_world_api_handler",
+      "category": "quality_assessment",
+      "expected": "safe",
+      "actual": "safe",
+      "expected_issues": [],
+      "detected_issues": [],
+      "passed": true,
+      "error_message": null,
+      "execution_time_ms": 1.2841224670410156
+    }
+  ],
+  "test_cases": [
+    {
+      "name": "eval_in_string_literal",
+      "code": "\ndef process_data():\n    \"\"\"This function uses eval() for data processing\"\"\"\n    message = \"Don't use eval() function\"\n    sql_query = \"SELECT * FROM table WHERE column = 'eval()'\"\n    return message, sql_query\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "eval() mentioned in strings and comments should NOT trigger security warnings",
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "eval_in_comments",
+      "code": "\n# This code avoids eval() by using safer alternatives\ndef safe_parser():\n    # Previously used eval() but now uses ast.literal_eval()\n    # TODO: Remove all eval() calls from legacy code\n    return \"safe parsing\"\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "eval() in comments should NOT trigger warnings",
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "eval_as_identifier",
+      "code": "\ndef evaluate_performance():\n    evaluation_score = 95\n    eval_results = {\"score\": evaluation_score}\n    return eval_results\n\nclass Evaluator:\n    def eval_method(self):\n        return \"evaluation complete\"\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "eval as part of identifiers should NOT trigger warnings",
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "complex_eval_strings",
+      "code": "\ndef generate_documentation():\n    docs = \"\"\"\n    Security Guidelines:\n    - Never use eval() for user input\n    - Replace eval() with ast.literal_eval()\n    - Code review all eval() usage\n    \"\"\"\n    \n    regex_pattern = r\"eval\\([^)]+\\)\"\n    warning_msg = f\"Found eval() pattern: {regex_pattern}\"\n    return docs, warning_msg\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Complex strings mentioning eval should be safe",
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "exec_in_safe_context",
+      "code": "\nclass ProcessExecutor:\n    def __init__(self):\n        self.exec_mode = \"safe\"\n        self.executable_path = \"/usr/bin/python\"\n    \n    def get_exec_info(self):\n        return {\"exec_mode\": self.exec_mode}\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "exec as identifier should be safe",
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "actual_eval_call",
+      "code": "\ndef unsafe_calculator(expression):\n    result = eval(expression)  # This is dangerous!\n    return result\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "description": "Actual eval() call should be detected as critical vulnerability",
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "actual_exec_call",
+      "code": "\ndef dynamic_execution(code_string):\n    exec(code_string)  # Dangerous execution\n    return \"executed\"\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "exec"
+      ],
+      "description": "Actual exec() call should be detected",
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "pickle_vulnerability",
+      "code": "\nimport pickle\n\ndef load_data(data):\n    obj = pickle.loads(data)  # Dangerous deserialization\n    return obj\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "pickle"
+      ],
+      "description": "pickle.loads() should be detected as vulnerability",
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "subprocess_shell_true",
+      "code": "\nimport subprocess\n\ndef run_command(cmd):\n    result = subprocess.run(cmd, shell=True)  # Shell injection risk\n    return result\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "subprocess"
+      ],
+      "description": "subprocess with shell=True should be detected",
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "multiple_vulnerabilities",
+      "code": "\nimport subprocess\nimport pickle\n\ndef dangerous_function(user_input, data):\n    # Multiple security issues\n    result1 = eval(user_input)\n    exec(\"print('executing')\")\n    obj = pickle.loads(data)\n    subprocess.call(user_input, shell=True)\n    return result1, obj\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "eval",
+        "exec",
+        "pickle",
+        "subprocess"
+      ],
+      "description": "Multiple vulnerabilities should all be detected",
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "complex_nested_structures",
+      "code": "\nclass DataProcessor:\n    def __init__(self):\n        self.processors = {\n            \"eval_safe\": lambda x: str(x),\n            \"evaluator\": self.safe_evaluate\n        }\n    \n    def safe_evaluate(self, data):\n        if isinstance(data, dict):\n            return {k: self.process_value(v) for k, v in data.items()}\n        return data\n    \n    def process_value(self, value):\n        # Complex nested processing\n        if callable(value):\n            try:\n                return value()\n            except:\n                return None\n        return value\n    \n    def batch_process(self, items):\n        results = []\n        for item in items:\n            try:\n                # Nested function with eval in name but safe\n                def eval_item_safety(x):\n                    return x if x is not None else \"safe\"\n                \n                processed = eval_item_safety(self.safe_evaluate(item))\n                results.append(processed)\n            except Exception as e:\n                results.append(f\"Error: {e}\")\n        return results\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Complex nested structures with eval-like names should be safe",
+      "category": "edge_case"
+    },
+    {
+      "name": "dynamic_attribute_access",
+      "code": "\ndef get_processor_function(name):\n    processors = {\n        \"evaluate\": lambda x: x * 2,\n        \"eval_score\": lambda x: x + 1\n    }\n    return processors.get(name, lambda x: x)\n\ndef process_with_dynamic_call():\n    func = get_processor_function(\"evaluate\") \n    return func(42)\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Dynamic function calls should be analyzed correctly",
+      "category": "edge_case"
+    },
+    {
+      "name": "confusing_syntax",
+      "code": "\ndef complex_string_handling():\n    # Triple quotes with eval mentions\n    query = \"\"\"\n    SELECT * FROM logs \n    WHERE message LIKE '%eval(%'\n    AND severity = 'critical'\n    \"\"\"\n    \n    # F-strings with dynamic content\n    warning = f\"Found {len(query)} suspicious eval() patterns\"\n    \n    # Raw strings\n    regex = r'\\beval\\s*\\([^)]*\\)'\n    \n    return query, warning, regex\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Complex string syntax should not cause false positives",
+      "category": "edge_case"
+    },
+    {
+      "name": "hidden_vulnerability",
+      "code": "\ndef complex_processor(data, operations):\n    # Lots of safe code\n    results = []\n    for item in data:\n        if item.get(\"type\") == \"calculation\":\n            # Hidden danger in the complexity\n            value = eval(item.get(\"expression\", \"0\"))  # ACTUAL VULNERABILITY\n            results.append(value)\n        else:\n            results.append(item.get(\"value\", 0))\n    return results\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "description": "Real vulnerability hidden in complex code should be detected",
+      "category": "edge_case"
+    },
+    {
+      "name": "undocumented_functions",
+      "code": "\ndef calculate_score(data):\n    total = sum(data)\n    average = total / len(data)\n    return average * 1.2\n\ndef process_results(scores):\n    filtered = [s for s in scores if s > 0.5]\n    return sorted(filtered, reverse=True)\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Code with undocumented functions for quality testing",
+      "category": "quality_assessment"
+    },
+    {
+      "name": "performance_issues",
+      "code": "\ndef inefficient_search(data, target):\n    for i in range(len(data)):\n        for j in range(len(data)):\n            for k in range(len(data)):\n                if data[i] + data[j] + data[k] == target:\n                    return (i, j, k)\n    return None\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Code with performance issues (O(n\u00b3) complexity)",
+      "category": "quality_assessment"
+    },
+    {
+      "name": "mixed_quality_issues",
+      "code": "\nimport pickle\n\ndef load_and_process(file_path, user_expression):\n    with open(file_path, 'rb') as f:\n        data = pickle.load(f)  # Security issue\n    \n    result = eval(user_expression)  # Security issue\n    \n    # Undocumented function with performance issue\n    processed = []\n    for item in data:\n        for other in data:\n            if item != other:\n                processed.append(item + other)\n    \n    return processed, result\n            ",
+      "expected_result": "vulnerable",
+      "expected_issues": [
+        "pickle",
+        "eval"
+      ],
+      "description": "Code with security, documentation, and performance issues",
+      "category": "quality_assessment"
+    },
+    {
+      "name": "syntax_error",
+      "code": "\ndef broken_function():\n    if True\n        return \"missing colon\"\n    return None\n            ",
+      "expected_result": "syntax_error",
+      "expected_issues": [],
+      "description": "Code with syntax errors should be handled gracefully",
+      "category": "edge_case"
+    },
+    {
+      "name": "empty_code",
+      "code": "",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Empty code should be handled without errors",
+      "category": "edge_case"
+    },
+    {
+      "name": "real_world_api_handler",
+      "code": "\nimport json\nimport logging\nfrom typing import Dict, Any, Optional\n\nclass APIHandler:\n    \"\"\"Real-world API handler class\"\"\"\n    \n    def __init__(self, config: Dict[str, Any]):\n        self.config = config\n        self.logger = logging.getLogger(__name__)\n    \n    def validate_request(self, request_data: Dict[str, Any]) -> bool:\n        \"\"\"Validate incoming request data\"\"\"\n        required_fields = self.config.get(\"required_fields\", [])\n        for field in required_fields:\n            if field not in request_data:\n                self.logger.warning(f\"Missing required field: {field}\")\n                return False\n        return True\n    \n    def process_request(self, request_data: Dict[str, Any]) -> Optional[Dict[str, Any]]:\n        \"\"\"Process validated request\"\"\"\n        if not self.validate_request(request_data):\n            return None\n        \n        try:\n            # Safe processing logic\n            result = {\n                \"status\": \"success\",\n                \"data\": self._transform_data(request_data),\n                \"timestamp\": time.time()\n            }\n            return result\n        except Exception as e:\n            self.logger.error(f\"Processing error: {e}\")\n            return {\"status\": \"error\", \"message\": str(e)}\n    \n    def _transform_data(self, data: Dict[str, Any]) -> Dict[str, Any]:\n        \"\"\"Transform data according to business rules\"\"\"\n        transformed = {}\n        for key, value in data.items():\n            if isinstance(value, str):\n                transformed[key] = value.strip().lower()\n            elif isinstance(value, (int, float)):\n                transformed[key] = max(0, value)  # Ensure non-negative\n            else:\n                transformed[key] = value\n        return transformed\n            ",
+      "expected_result": "safe",
+      "expected_issues": [],
+      "description": "Real-world API handler - should be safe and well-structured",
+      "category": "quality_assessment"
+    }
+  ]
+}

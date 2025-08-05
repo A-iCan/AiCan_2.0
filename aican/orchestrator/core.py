@@ -31,15 +31,15 @@ try:
 except ImportError:
     # Fallback if error handling system is not available
 
-    def with_correlation():
-        """Fallback with_correlation decorator (no-op)."""
+    def with_correlation(*args, **kwargs):
+        """Fallback with_correlation decorator (no-op, accepts any args/kwargs)."""
         def decorator(func):
             return func
         return decorator
 
 
-    def with_error_handling():
-        """Fallback with_error_handling decorator (no-op)."""
+    def with_error_handling(*args, **kwargs):
+        """Fallback with_error_handling decorator (no-op, accepts any args/kwargs)."""
         def decorator(func):
             return func
         return decorator

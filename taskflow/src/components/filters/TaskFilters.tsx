@@ -1,3 +1,4 @@
+import React from 'react';
 import { TaskStatus, TaskPriority } from '@/types/task';
 import { useTaskStore } from '@/lib/stores/taskStore';
 
@@ -90,7 +91,7 @@ export const TaskFilters: React.FC = () => {
             <select
               id="sort"
               value={sortBy}
-              onChange={(e) => setSorting(e.target.value as any, sortOrder)}
+              onChange={(e) => setSorting(e.target.value as 'createdAt' | 'dueDate' | 'priority' | 'title', sortOrder)}
               className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="createdAt">Date Created</option>
@@ -141,7 +142,7 @@ export const TaskFilters: React.FC = () => {
           
           {filters.searchQuery && (
             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
-              Search: "{filters.searchQuery}"
+              Search: &ldquo;{filters.searchQuery}&rdquo;
               <button
                 onClick={() => setSearchQuery('')}
                 className="ml-1 text-purple-600 hover:text-purple-800"
