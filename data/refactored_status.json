@@ -1,0 +1,9 @@
+{
+  "timestamp": "2025-08-04T19:18:26.494553",
+  "agents": {
+    "tu_orchestrator": false,
+    "notion_agent": false
+  },
+  "active_agents": 0,
+  "health": "degraded"
+}

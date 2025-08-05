@@ -1,0 +1,24 @@
+{
+  "architecture_version": "2.0",
+  "deployment_time": "2025-08-04T19:11:41.257253",
+  "agents": {
+    "tu_orchestrator": {
+      "module": "tu_agent_refactored",
+      "class": "TuMasterOrchestrator",
+      "script": "run_tu_orchestrator.py",
+      "type": "orchestrator"
+    },
+    "notion_agent": {
+      "module": "notion_integration_agent",
+      "class": "NotionIntegrationAgent",
+      "script": "run_notion_agent.py",
+      "type": "integration"
+    }
+  },
+  "features": {
+    "data_optimization": true,
+    "clean_architecture": true,
+    "agent_separation": true,
+    "persistence_ready": true
+  }
+}

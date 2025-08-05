@@ -13,8 +13,13 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from dataclasses import dataclass, asdict
 
-from aican.agents.specialized import BaseSpecializedAgent
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+# Add path for aican modules
+import sys
+sys.path.append('/Users/nguythe/AiCan_2.0/packages/aican-core')
+sys.path.append('/Users/nguythe/AiCan_2.0')
+
+from agents.specialized import BaseSpecializedAgent
+from agents.state.models import AiCanAgentState, Artifact, ArtifactType
 from aican.agents.tu_notion_agent import NotionIntegrationEngine, NotionPage
 
 

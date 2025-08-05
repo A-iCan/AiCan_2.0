@@ -14,8 +14,12 @@ from datetime import datetime
 from dataclasses import dataclass
 from enum import Enum
 
-from aican.agents.specialized import BaseSpecializedAgent
-from aican.state.models import AiCanAgentState, create_initial_state
+# Add path for aican modules
+import sys
+sys.path.append('/Users/nguythe/AiCan_2.0/packages/aican-core')
+
+from agents.specialized import BaseSpecializedAgent
+from agents.state.models import AiCanAgentState, create_initial_state
 from notion_integration_agent import NotionIntegrationAgent
 
 

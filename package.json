@@ -1,0 +1,32 @@
+{
+  "name": "aican-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AiCan - AI Agent and Application Ecosystem",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev": "lerna run dev --parallel",
+    "build": "lerna run build --stream",
+    "test": "lerna run test --stream",
+    "lint": "lerna run lint --stream",
+    "clean": "lerna clean && rm -rf node_modules",
+    "bootstrap": "lerna bootstrap",
+    "version": "lerna version --conventional-commits",
+    "publish": "lerna publish from-package"
+  },
+  "devDependencies": {
+    "lerna": "^7.1.4",
+    "@changesets/cli": "^2.26.2",
+    "prettier": "^3.0.0",
+    "eslint": "^8.48.0",
+    "typescript": "^5.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

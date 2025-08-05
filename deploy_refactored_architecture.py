@@ -45,7 +45,11 @@ class RefactoredArchitectureDeployer:
             # Step 1: Initialize persistence manager
             print("\n1️⃣ Initializing Agent Persistence System...")
             self.persistence_manager = AgentPersistenceManager()
-            await self.persistence_manager.start()
+            # Start persistence manager in background
+            import threading
+            persistence_thread = threading.Thread(target=self.persistence_manager.run, daemon=True)
+            persistence_thread.start()
+            await asyncio.sleep(1)  # Give it time to initialize
             print("  ✅ Persistence system active")
             
             # Step 2: Deploy Tu Master Orchestrator
@@ -63,7 +67,15 @@ class RefactoredArchitectureDeployer:
                 }
             }
             
-            tu_result = await self.persistence_manager.deploy_agent(tu_config)
+            # Create agent script for Tu
+            tu_created = self.persistence_manager.create_agent_script("tu_orchestrator", tu_config)
+            if tu_created:
+                # Start the agent
+                tu_pid = self.persistence_manager.start_agent("tu_orchestrator")
+                tu_result = {"success": tu_pid is not None, "pid": tu_pid}
+            else:
+                tu_result = {"success": False, "error": "Failed to create agent script"}
+            
             self.deployment_status["agents_deployed"]["tu_orchestrator"] = tu_result
             print(f"  ✅ Tu Orchestrator deployed: {tu_result['success']}")
             
@@ -82,7 +94,15 @@ class RefactoredArchitectureDeployer:
                 }
             }
             
-            notion_result = await self.persistence_manager.deploy_agent(notion_config)
+            # Create agent script for Notion
+            notion_created = self.persistence_manager.create_agent_script("notion_agent", notion_config)
+            if notion_created:
+                # Start the agent
+                notion_pid = self.persistence_manager.start_agent("notion_agent")
+                notion_result = {"success": notion_pid is not None, "pid": notion_pid}
+            else:
+                notion_result = {"success": False, "error": "Failed to create agent script"}
+            
             self.deployment_status["agents_deployed"]["notion_agent"] = notion_result
             print(f"  ✅ Notion Agent deployed: {notion_result['success']}")
             
@@ -162,7 +182,11 @@ class RefactoredArchitectureDeployer:
         try:
             # Check persistence manager
             if self.persistence_manager:
-                pm_status = await self.persistence_manager.get_status()
+                pm_registry = self.persistence_manager.load_registry()
+                pm_status = {
+                    "active": True,
+                    "monitoring_count": len(pm_registry)
+                }
                 health_status["checks"]["persistence_manager"] = {
                     "active": pm_status.get("active", False),
                     "monitoring_agents": pm_status.get("monitoring_count", 0)

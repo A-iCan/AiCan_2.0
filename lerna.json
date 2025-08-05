@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/lerna/schemas/lerna-schema.json",
+  "version": "independent",
+  "npmClient": "npm",
+  "packages": [
+    "apps/*",
+    "packages/*",
+    "services/*"
+  ],
+  "command": {
+    "publish": {
+      "conventionalCommits": true,
+      "message": "chore(release): publish",
+      "registry": "https://registry.npmjs.org"
+    },
+    "version": {
+      "allowBranch": ["main", "release/*"],
+      "conventionalCommits": true
+    }
+  }
+}

@@ -1,22 +1,22 @@
 {
-  "timestamp": "2025-08-04T19:02:00.958571",
+  "timestamp": "2025-08-04T19:18:14.727910",
   "tests": [
     {
       "test": "File Structure",
-      "passed": true,
+      "passed": false,
       "details": {
         "tu_agent_refactored.py": true,
         "notion_integration_agent.py": true,
-        "Original tu_notion_agent.py": true
+        "Original tu_orchestrator.py": false
       }
     },
     {
       "test": "Code Separation",
-      "passed": true,
+      "passed": false,
       "details": {
         "tu_has_notion_engine": false,
         "tu_has_notion_sync": false,
-        "tu_imports_notion_engine": false,
+        "tu_imports_notion_engine": true,
         "tu_imports_notion_agent_only": true
       }
     },
@@ -42,11 +42,11 @@
     },
     {
       "test": "Notion Independence",
-      "passed": true,
+      "passed": false,
       "details": {
         "has_execute": true,
         "has_capabilities": true,
-        "imports_base_agent": true,
+        "imports_base_agent": false,
         "no_tu_dependency": true
       }
     },
@@ -61,7 +61,7 @@
       }
     }
   ],
-  "passed": 6,
+  "passed": 3,
   "total": 6,
-  "accuracy": 100.0
+  "accuracy": 50.0
 }

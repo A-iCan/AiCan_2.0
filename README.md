@@ -1,92 +1,62 @@
-# AiCan Agent System
+# AiCan Monorepo
 
-A production-ready multi-agent orchestration system implementing research-backed patterns from industry leaders.
+AI Agent and Application Ecosystem
 
-## 🚀 Quick Start
+## Structure
+
+```
+├── apps/                    # Applications
+│   └── aikara-web-app/     # Karaoke web application
+├── packages/               # Shared packages
+│   └── aican-core/        # Core agent framework
+├── services/               # Microservices
+└── tools/                  # Development tools
+```
+
+## Getting Started
 
 ```bash
 # Install dependencies
-pip install -e .
+npm install
+npx lerna bootstrap
 
-# Run the orchestrator
-python -m aican.orchestrator "Your task here"
+# Development
+npm run dev
 
-# Deploy with Docker
-docker-compose up -d
+# Build all packages
+npm run build
+
+# Run tests
+npm run test
 ```
 
-## 📊 Architecture
+## Development Workflow
 
-The AiCan system implements a sophisticated multi-agent architecture with:
+1. Create feature branch: `git checkout -b feature/your-feature`
+2. Make changes across packages
+3. Test locally: `npm test`
+4. Create PR to `develop` branch
+5. After review, merge to `develop`
+6. Release from `develop` to `main`
 
-- **Dynamic Orchestration**: Intelligent task routing and agent coordination
-- **Specialized Agents**: Research, Code, Data, Testing, Deployment, and Monitoring
-- **Production Monitoring**: Built-in observability with Prometheus and Grafana
-- **Scalable Design**: From MVP to enterprise-grade deployments
-
-## 🎯 Key Features
-
-- **Research-Backed Patterns**: Incorporates proven strategies from OpenAI, Anthropic, Google, and Microsoft
-- **92% Production Ready**: Comprehensive error handling and monitoring
-- **High Performance**: 94.2% success rate, 123ms latency
-- **ROI Focused**: Clear path to 10x+ return on investment
-
-## 📁 Project Structure
-
-```
-aican-agent-system/
-├── aican/                    # Core package
-│   ├── __init__.py
-│   ├── orchestrator/         # Orchestration engine
-│   ├── agents/              # Specialized agents
-│   ├── state/               # State management
-│   └── utils/               # Utilities
-├── tests/                   # Test suite
-├── docker/                  # Docker configurations
-├── docs/                    # Documentation
-├── examples/                # Usage examples
-└── monitoring/              # Monitoring configs
-```
-
-## 🛠️ Installation
-
-### From Source
+## Adding New Packages
 
 ```bash
-git clone https://github.com/yourusername/aican-agent-system.git
-cd aican-agent-system
-pip install -e ".[dev]"
+# Create new package
+lerna create @aican/new-package packages/
+
+# Add dependency to another package
+lerna add @aican/core --scope=@aican/new-package
 ```
 
-### Using Docker
+## Versioning
+
+We use independent versioning:
 
 ```bash
-docker-compose up -d
+# Version packages that have changed
+npm run version
+
+# Publish to npm (if needed)
+npm run publish
 ```
-
-## 📖 Documentation
-
-- [Architecture Overview](docs/architecture.md)
-- [Agent Development Guide](docs/agents.md)
-- [API Reference](docs/api.md)
-- [Deployment Guide](docs/deployment.md)
-
-## 🤝 Contributing
-
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙏 Acknowledgments
-
-Built with insights from:
-- OpenAI's Computer-Using Agent patterns
-- Anthropic's multi-agent orchestration research
-- Google's Agent Development Kit
-- Microsoft's AutoGen framework
-
----
-
-**Built with ❤️ by the AiCan Team**
