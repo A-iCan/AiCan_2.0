@@ -1,0 +1,25 @@
+{
+  "workflow_id": "throughput_test_6451",
+  "success": true,
+  "execution_time": 1.8e-05,
+  "components_used": [
+    "workflow_engine"
+  ],
+  "results_summary": {
+    "workflow_engine": {
+      "execution_id": "exec_throughput_test_6451_1754353527",
+      "status": "completed",
+      "completed_tasks": 3,
+      "failed_tasks": 0,
+      "output": {
+        "workflow_completed": true,
+        "tasks_processed": 3
+      }
+    }
+  },
+  "errors": null,
+  "recommendations": [
+    "Consider enabling LangGraph supervisor for better multi-agent coordination",
+    "Enable self-healing component for automatic error recovery"
+  ]
+}

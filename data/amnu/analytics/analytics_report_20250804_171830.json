@@ -1,0 +1,100 @@
+{
+  "timestamp": "2025-08-04T17:18:30.761225",
+  "analysis_period": "30 days",
+  "summary": {
+    "total_workflows": 100,
+    "success_rate": 0.84,
+    "avg_execution_time": 5.332080655935105,
+    "performance_range": {
+      "min": 0.5220979641801287,
+      "max": 9.994859767553862
+    },
+    "system_health": {
+      "avg_cpu_usage": 59.4589098066195,
+      "avg_memory_usage": 62.68213180194134,
+      "peak_concurrent_workflows": 8
+    }
+  },
+  "insights": {
+    "total_insights": 8,
+    "critical_insights": 1,
+    "high_priority_insights": 5,
+    "insights_by_category": {
+      "reliability": 2,
+      "component": 4,
+      "performance": 1,
+      "capacity": 1
+    },
+    "top_insights": [
+      {
+        "title": "High Error Rate Detected",
+        "priority": "critical",
+        "category": "reliability",
+        "confidence": 0.9,
+        "recommendation": "Implement enhanced error handling, increase monitoring, and review workflow logic"
+      },
+      {
+        "title": "Performance Degradation Detected",
+        "priority": "high",
+        "category": "performance",
+        "confidence": 0.85,
+        "recommendation": "Investigate resource constraints, optimize workflow components, or scale infrastructure"
+      },
+      {
+        "title": "Low Success Rate: workflow_engine",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of workflow_engine component"
+      },
+      {
+        "title": "Low Success Rate: n8n",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of n8n component"
+      },
+      {
+        "title": "Low Success Rate: langgraph",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of langgraph component"
+      }
+    ]
+  },
+  "predictions": {
+    "models_available": 3,
+    "model_accuracy": {
+      "execution_time": 0.4356104615003643,
+      "failure_probability": 0.7,
+      "resource_usage": 0.65
+    },
+    "key_predictions": {
+      "execution_time": {
+        "next_execution_time": 7.006130718698065
+      },
+      "failure_probability": {
+        "failure_probability": 0.0,
+        "expected_failures_per_hour": 0.0
+      },
+      "resource_usage": {
+        "cpu_usage": 60.91995322592196,
+        "memory_usage": 59.32489121444108,
+        "active_workflows": 3.9
+      }
+    }
+  },
+  "recommendations": {
+    "immediate_actions": [
+      "Investigate resource constraints, optimize workflow components, or scale infrastructure",
+      "Implement enhanced error handling, increase monitoring, and review workflow logic",
+      "Investigate and improve reliability of workflow_engine component",
+      "Investigate and improve reliability of n8n component",
+      "Investigate and improve reliability of langgraph component"
+    ],
+    "optimization_opportunities": [
+      "Investigate resource constraints, optimize workflow components, or scale infrastructure"
+    ]
+  }
+}

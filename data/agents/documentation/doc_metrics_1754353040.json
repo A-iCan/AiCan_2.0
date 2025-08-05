@@ -1,0 +1,10 @@
+{
+  "timestamp": "2025-08-04T17:17:20.772954",
+  "markdown_files": 1180,
+  "python_files": 993,
+  "documentation_ratio": 118.83,
+  "last_update_scan": "2025-08-04T17:17:20.772981",
+  "coverage_score": 8.5,
+  "outdated_docs": 3,
+  "agent": "Documentation_Agent"
+}

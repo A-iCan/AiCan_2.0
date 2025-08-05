@@ -1,0 +1,449 @@
+{
+  "timestamp": "2025-08-04 18:46:48",
+  "total_tests": 88,
+  "passed": 88,
+  "failed": 0,
+  "accuracy": 100.0,
+  "results": [
+    {
+      "test": "test_01_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_02_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_03_json_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_04_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_05_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_06_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_07_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_08_modules_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_09_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_10_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_11_page_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_12_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_13_player_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_14_status_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_15_input_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_16_display_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_17_card_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_18_lyrics_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_19_downloader_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_20_handler_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_21_edge_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_22_professional_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_23_uvr_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_24_lyrics_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_25_download_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_26_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_27_enhanced_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_28_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_29_karaoke_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_30_process_api_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_31_processor_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_32_processor_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_33_processor_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_34_uvr_processor_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_35_processor_executable",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_36_imports_ytdlp",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_37_has_main_class",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_38_has_download_method",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_39_has_vocal_removal",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_40_has_ffmpeg_setup",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_41_method_selector_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_42_processing_methods_defined",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_43_routing_logic_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_44_method_state_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_45_button_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_46_button_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_47_button_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_48_integration_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_49_lyrics_toggle_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_50_highlight_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_51_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_52_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_53_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_54_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_55_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_56_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_57_motion_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_58_hot_toast_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_59_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_60_core_dependency_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_61_build_succeeds",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_62_compilation_succeeds",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_63_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_64_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_65_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_66_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_67_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_68_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_69_files_exist",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_70_config_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_71_directory_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_72_lyrics_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_73_downloader_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_74_handler_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_75_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_76_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_77_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_78_setup_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_79_test_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_80_scripts_in_package_json",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_81_karaoke_app_directory",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_82_youtube_karaoke_app_directory",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_83_root_karaoke_files",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_84_aikara_processors_in_aican",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_85_karaoke_implementation",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_86_agent_system_exists",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_87_duplicate_vietnamese_processors",
+      "status": "PASSED",
+      "details": "Success"
+    },
+    {
+      "test": "test_88_app_is_production_ready",
+      "status": "PASSED",
+      "details": "Success"
+    }
+  ]
+}

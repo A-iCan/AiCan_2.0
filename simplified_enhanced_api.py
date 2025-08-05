@@ -60,30 +60,72 @@ class EventType(str, Enum):
 class InMemoryEventStore:
     """Simple in-memory event store"""
     def __init__(self):
+        """
+          init  
+        """
         self.events = []
         
     async def append(self, event: Dict[str, Any]):
+        """
+        Append
+
+Args:
+    event: Parameter
+        """
         self.events.append(event)
         
     async def get_events(self, workflow_id: str) -> List[Dict[str, Any]]:
+        """
+        Get events
+
+Args:
+    workflow_id: Identifier
+
+Returns:
+    Retrieved value
+        """
         return [e for e in self.events if e.get("workflow_id") == workflow_id]
 
 # WebSocket manager
 class ConnectionManager:
     def __init__(self):
+        """
+          init  
+        """
         self.active_connections: Dict[str, Set[WebSocket]] = {}
         
     async def connect(self, websocket: WebSocket, workflow_id: str):
+        """
+        Connect
+
+Args:
+    websocket: Parameter
+    workflow_id: Identifier
+        """
         await websocket.accept()
         if workflow_id not in self.active_connections:
             self.active_connections[workflow_id] = set()
         self.active_connections[workflow_id].add(websocket)
         
     def disconnect(self, websocket: WebSocket, workflow_id: str):
+        """
+        Disconnect
+
+Args:
+    websocket: Parameter
+    workflow_id: Identifier
+        """
         if workflow_id in self.active_connections:
             self.active_connections[workflow_id].discard(websocket)
             
     async def broadcast(self, workflow_id: str, message: dict):
+        """
+        Broadcast
+
+Args:
+    workflow_id: Identifier
+    message: Parameter
+        """
         if workflow_id in self.active_connections:
             for connection in self.active_connections[workflow_id]:
                 try:
@@ -94,11 +136,23 @@ class ConnectionManager:
 # Simple workflow engine
 class SimplifiedWorkflowEngine:
     def __init__(self):
+        """
+          init  
+        """
         self.event_store = InMemoryEventStore()
         self.connection_manager = ConnectionManager()
         self.workflows = {}
         
     async def execute_workflow(self, workflow_def: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Execute workflow
+
+Args:
+    workflow_def: Parameter
+
+Returns:
+    Result of operation
+        """
         workflow_id = workflow_def.get("workflow_id", str(uuid.uuid4()))
         
         # Emit start event
@@ -153,6 +207,12 @@ class SimplifiedWorkflowEngine:
             active_workflows.dec()
             
     async def emit_event(self, event: Dict[str, Any]):
+        """
+        Emit event
+
+Args:
+    event: Parameter
+        """
         await self.event_store.append(event)
         workflow_id = event.get("workflow_id")
         if workflow_id:
@@ -204,12 +264,27 @@ class Workflow:
 class Query:
     @strawberry.field
     async def hello(self) -> str:
+        """
+        Hello
+
+Returns:
+    Result of operation
+        """
         return "Enhanced Workflow System"
 
 @strawberry.type
 class Mutation:
     @strawberry.mutation
     async def execute_workflow(self, workflow_json: str) -> Workflow:
+        """
+        Execute workflow
+
+Args:
+    workflow_json: Parameter
+
+Returns:
+    Result of operation
+        """
         # Parse and execute
         return Workflow(workflow_id="test", status="completed")
 
@@ -235,10 +310,19 @@ connection_manager = ConnectionManager()
 
 @app.on_event("startup")
 async def startup():
+    """
+    Startup
+    """
     logger.info("Enhanced workflow system started", version="2.0.0-simplified")
 
 @app.get("/health")
 async def health():
+    """
+    Health
+
+Returns:
+    Result of operation
+    """
     return {
         "status": "healthy",
         "version": "2.0.0-simplified",
@@ -254,6 +338,12 @@ async def health():
 
 @app.post("/workflow/execute")
 async def execute_workflow(workflow_definition: Dict[str, Any]):
+    """
+    Execute workflow
+
+Returns:
+    Result of operation
+    """
     try:
         result = await workflow_engine.execute_workflow(workflow_definition)
         return result
@@ -262,11 +352,24 @@ async def execute_workflow(workflow_definition: Dict[str, Any]):
 
 @app.get("/workflow/{workflow_id}/events")
 async def get_workflow_events(workflow_id: str):
+    """
+    Get workflow events
+
+Returns:
+    Retrieved value
+    """
     events = await workflow_engine.event_store.get_events(workflow_id)
     return {"workflow_id": workflow_id, "events": events}
 
 @app.websocket("/ws/{workflow_id}")
 async def websocket_endpoint(websocket: WebSocket, workflow_id: str):
+    """
+    Websocket endpoint
+
+Args:
+    websocket: Parameter
+    workflow_id: Identifier
+    """
     await workflow_engine.connection_manager.connect(websocket, workflow_id)
     try:
         while True:
@@ -281,11 +384,23 @@ app.include_router(graphql_app, prefix="/graphql")
 # Metrics endpoint
 @app.get("/metrics")
 async def metrics():
+    """
+    Metrics
+
+Returns:
+    Result of operation
+    """
     return generate_latest()
 
 # Demo endpoint
 @app.post("/demo/dag_workflow")
 async def demo_dag_workflow():
+    """
+    Demo dag workflow
+
+Returns:
+    Result of operation
+    """
     demo_workflow = {
         "workflow_id": f"demo_dag_{int(time.time())}",
         "execution_strategy": "dag",

@@ -1,76 +1,76 @@
 {
-  "generated_at": "2025-08-02T13:56:41.052484",
+  "generated_at": "2025-08-04T16:55:43.676151",
   "analysis_period": {
     "start": "2025-08-02T13:26:22",
-    "end": "2025-08-02T13:56:31",
-    "duration_hours": 0.5025
+    "end": "2025-08-03T01:13:27",
+    "duration_hours": 11.784722222222221
   },
   "agent_performance": {
     "ResearchAgent": {
-      "total_tasks": 16,
-      "avg_interval": 111.6,
+      "total_tasks": 276,
+      "avg_interval": 153.34545454545454,
       "min_interval": 0.0,
-      "max_interval": 301.0,
+      "max_interval": 1405.0,
       "expected_interval": 300,
-      "interval_variance": 143.69899094983236,
+      "interval_variance": 167.48382841444223,
       "performance_score": 100,
-      "uptime": 0.465
+      "uptime": 11.713888888888889
     },
     "OptimizationAgent": {
-      "total_tasks": 14,
-      "avg_interval": 105.61538461538461,
+      "total_tasks": 209,
+      "avg_interval": 201.29326923076923,
       "min_interval": 0.0,
-      "max_interval": 600.0,
+      "max_interval": 1705.0,
       "expected_interval": 600,
-      "interval_variance": 223.54698926681257,
+      "interval_variance": 298.4118600447165,
       "performance_score": 100,
-      "uptime": 0.3813888888888889
+      "uptime": 11.630277777777778
     },
     "MonitoringAgent": {
-      "total_tasks": 34,
-      "avg_interval": 54.78787878787879,
+      "total_tasks": 683,
+      "avg_interval": 62.16129032258065,
       "min_interval": 0.0,
-      "max_interval": 99.0,
+      "max_interval": 1167.0,
       "expected_interval": 60,
-      "interval_variance": 21.515630329712593,
-      "performance_score": 100,
-      "uptime": 0.5022222222222222
+      "interval_variance": 43.13544998740629,
+      "performance_score": 96.52309289050336,
+      "uptime": 11.776111111111112
     },
     "SecurityAgent": {
-      "total_tasks": 32,
-      "avg_interval": 56.0,
+      "total_tasks": 683,
+      "avg_interval": 62.20381231671554,
       "min_interval": 0.0,
-      "max_interval": 160.0,
+      "max_interval": 1225.0,
       "expected_interval": 120,
-      "interval_variance": 62.13962772123223,
+      "interval_variance": 74.71292754255724,
       "performance_score": 100,
-      "uptime": 0.4822222222222222
+      "uptime": 11.784166666666666
     },
     "CoordinationAgent": {
-      "total_tasks": 24,
-      "avg_interval": 78.30434782608695,
+      "total_tasks": 456,
+      "avg_interval": 93.07912087912088,
       "min_interval": 0.0,
-      "max_interval": 180.0,
+      "max_interval": 1285.0,
       "expected_interval": 180,
-      "interval_variance": 89.41701830219645,
+      "interval_variance": 105.5165096759906,
       "performance_score": 100,
-      "uptime": 0.5002777777777778
+      "uptime": 11.764166666666666
     }
   },
   "system_health": {
-    "avg_memory": 82.95517241379311,
+    "avg_memory": 80.00956651718984,
     "max_memory": 86.7,
-    "min_memory": 78.6,
-    "memory_stability": 1.6693853032300228,
-    "avg_cpu": 51.706896551724135,
-    "max_cpu": 87.6,
-    "min_cpu": 32.2,
-    "cpu_stability": 15.776608612447252,
-    "high_memory_incidents": 2,
-    "high_cpu_incidents": 0
+    "min_memory": 59.5,
+    "memory_stability": 4.477050390718526,
+    "avg_cpu": 39.60747384155456,
+    "max_cpu": 100.0,
+    "min_cpu": 8.6,
+    "cpu_stability": 16.90158828551454,
+    "high_memory_incidents": 6,
+    "high_cpu_incidents": 6
   },
-  "violations": 2,
-  "warnings": 5,
+  "violations": 29,
+  "warnings": 42,
   "recommendations": [
     {
       "type": "memory",
@@ -78,9 +78,14 @@
       "message": "Average memory usage is high. Consider implementing more aggressive garbage collection or reducing agent task frequency."
     },
     {
+      "type": "memory",
+      "priority": "critical",
+      "message": "Detected 6 high memory incidents. Immediate optimization required."
+    },
+    {
       "type": "security",
       "priority": "high",
-      "message": "Detected 2 security violations. Review security agent logs immediately."
+      "message": "Detected 29 security violations. Review security agent logs immediately."
     }
   ]
 }

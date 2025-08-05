@@ -1,0 +1,19 @@
+{
+  "notion_sync": {
+    "data_filtering_enabled": true,
+    "priority_threshold": 0.7,
+    "max_content_length": 2000,
+    "batch_summarization": true
+  },
+  "lifecycle_management": {
+    "enabled": true,
+    "retention_days": 7,
+    "archive_important": true,
+    "cleanup_pattern": "execution_*.json"
+  },
+  "performance": {
+    "cache_ttl": 300,
+    "rate_limit_calls": 10,
+    "rate_limit_period": 60
+  }
+}

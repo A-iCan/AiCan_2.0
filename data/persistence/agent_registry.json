@@ -1,0 +1,75 @@
+{
+  "agents": {
+    "tu_agent_supervisor": {
+      "script": "tu_agent_supervisor.py",
+      "description": "Primary orchestration agent",
+      "priority": 1,
+      "max_memory_mb": 512,
+      "restart_policy": "always",
+      "health_check_interval": 30,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "active",
+      "pid": 14132,
+      "start_time": "2025-08-04T17:30:41.801041"
+    },
+    "security_agent": {
+      "script": "security_agent.py",
+      "description": "Security monitoring and enforcement",
+      "priority": 2,
+      "max_memory_mb": 256,
+      "restart_policy": "always",
+      "health_check_interval": 60,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "active",
+      "pid": 14156,
+      "start_time": "2025-08-04T17:30:43.837556"
+    },
+    "performance_monitor": {
+      "script": "performance_monitor.py",
+      "description": "System performance monitoring",
+      "priority": 3,
+      "max_memory_mb": 128,
+      "restart_policy": "on-failure",
+      "health_check_interval": 15,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "active",
+      "pid": 14224,
+      "start_time": "2025-08-04T17:30:45.853635"
+    },
+    "code_quality_agent": {
+      "script": "code_quality_agent.py",
+      "description": "Code quality analysis",
+      "priority": 4,
+      "max_memory_mb": 384,
+      "restart_policy": "always",
+      "health_check_interval": 120,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "active",
+      "pid": 14234,
+      "start_time": "2025-08-04T17:30:47.878453"
+    },
+    "workflow_orchestrator": {
+      "script": "workflow_orchestrator.py",
+      "description": "Workflow execution engine",
+      "priority": 5,
+      "max_memory_mb": 1024,
+      "restart_policy": "always",
+      "health_check_interval": 45,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "active",
+      "pid": 14246,
+      "start_time": "2025-08-04T17:30:49.900742"
+    }
+  },
+  "system": {
+    "created": "2025-08-04T17:30:41.798431",
+    "last_update": "2025-08-04T17:30:49.900771",
+    "total_restarts": 0,
+    "uptime_target": 99.9
+  }
+}

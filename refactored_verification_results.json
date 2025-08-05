@@ -1,0 +1,67 @@
+{
+  "timestamp": "2025-08-04T19:02:00.958571",
+  "tests": [
+    {
+      "test": "File Structure",
+      "passed": true,
+      "details": {
+        "tu_agent_refactored.py": true,
+        "notion_integration_agent.py": true,
+        "Original tu_notion_agent.py": true
+      }
+    },
+    {
+      "test": "Code Separation",
+      "passed": true,
+      "details": {
+        "tu_has_notion_engine": false,
+        "tu_has_notion_sync": false,
+        "tu_imports_notion_engine": false,
+        "tu_imports_notion_agent_only": true
+      }
+    },
+    {
+      "test": "Agent Registry",
+      "passed": true,
+      "details": {
+        "registry_exists": true,
+        "register_method_exists": true,
+        "notion_registered": true
+      }
+    },
+    {
+      "test": "Orchestration Methods",
+      "passed": true,
+      "details": {
+        "_analyze_task": true,
+        "_create_execution_plan": true,
+        "_execute_plan": true,
+        "_delegate_to_agents": false,
+        "_aggregate_results": true
+      }
+    },
+    {
+      "test": "Notion Independence",
+      "passed": true,
+      "details": {
+        "has_execute": true,
+        "has_capabilities": true,
+        "imports_base_agent": true,
+        "no_tu_dependency": true
+      }
+    },
+    {
+      "test": "Clean Architecture",
+      "passed": true,
+      "details": {
+        "tu_single_responsibility": true,
+        "notion_single_responsibility": true,
+        "open_closed_principle": true,
+        "dependency_inversion": true
+      }
+    }
+  ],
+  "passed": 6,
+  "total": 6,
+  "accuracy": 100.0
+}

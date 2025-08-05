@@ -1,0 +1,62 @@
+{
+  "timestamp": "2025-08-04T18:41:26.615727",
+  "tests": [
+    {
+      "test": "Data Reduction",
+      "original_size": 13417,
+      "filtered_size": 4083,
+      "reduction_percentage": 69.56845792651114,
+      "claim": "60-67%",
+      "actual": "69.6%",
+      "accurate": false
+    },
+    {
+      "test": "API Efficiency",
+      "total_workflows": 20,
+      "synced_with_filter": 8,
+      "reduction_percentage": 60.0,
+      "claim": "~40%",
+      "actual": "60.0%",
+      "accurate": false
+    },
+    {
+      "test": "Summarization",
+      "outputs_processed": 4,
+      "success_rate": 0.75,
+      "avg_confidence": 0.8075,
+      "insights_extracted": 3,
+      "functionality_works": true
+    },
+    {
+      "test": "File Creation",
+      "files_checked": 5,
+      "files_exist": 5,
+      "all_files_created": true,
+      "details": [
+        {
+          "file": "tu_agent_notion_optimizer.py",
+          "exists": true
+        },
+        {
+          "file": "tu_agent_tool_autonomy.py",
+          "exists": true
+        },
+        {
+          "file": "deploy_tu_optimization.py",
+          "exists": true
+        },
+        {
+          "file": "tu_optimization_config.json",
+          "exists": true
+        },
+        {
+          "file": "TU_OPTIMIZATION_DEPLOYMENT_REPORT.md",
+          "exists": true
+        }
+      ]
+    }
+  ],
+  "accuracy": 50.0,
+  "passed": 2,
+  "total": 4
+}

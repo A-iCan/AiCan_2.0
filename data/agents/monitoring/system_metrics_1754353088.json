@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-08-04T17:18:07.074771",
+  "cpu_percent": 62.2,
+  "memory_percent": 83.0,
+  "disk_percent": 5.7,
+  "load_average": [
+    9.1357421875,
+    9.20068359375,
+    8.94091796875
+  ],
+  "boot_time": 1754208896.0,
+  "process_count": 664,
+  "agent": "Monitoring_Agent"
+}

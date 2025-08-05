@@ -1,0 +1,7 @@
+{
+  "timestamp": "2025-08-04T17:12:58.793542",
+  "cpu_percent": 25.5,
+  "memory_percent": 80.9,
+  "disk_percent": 5.7,
+  "agent": "monitoring"
+}

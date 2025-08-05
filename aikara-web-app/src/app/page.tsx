@@ -22,6 +22,7 @@ export default function Home() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [processedData, setProcessedData] = useState<any>(null)
   const [uploadFile, setUploadFile] = useState<File | null>(null)
+  const [processingMethod, setProcessingMethod] = useState('enhanced')
 
   const handleProcess = async () => {
     if (!url && !uploadFile) {
@@ -44,8 +45,13 @@ export default function Home() {
 
       toast.loading('Starting karaoke processing...', { id: 'process-toast' })
 
-      // First, process the audio/video
-      const response = await fetch('/api/process-edge', {
+      // Select processing endpoint based on method
+      const endpoint = processingMethod === 'uvr' ? '/api/process-uvr' : 
+                      processingMethod === 'professional' ? '/api/process-professional' : 
+                      '/api/process-edge';
+
+      // Process the audio/video
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -53,7 +59,8 @@ export default function Home() {
         body: JSON.stringify({
           url: url || undefined,
           quality: 'excellent',
-          language: 'vi'
+          language: 'vi',
+          method: processingMethod
         }),
       })
 
@@ -215,6 +222,57 @@ export default function Home() {
               disabled={isProcessing}
               placeholder="Enter YouTube URL (e.g., https://youtube.com/watch?v=...)"
             />
+
+            {/* Processing Method Selector */}
+            <div className="space-y-3">
+              <label className="block text-sm font-medium text-gray-300">
+                Processing Method
+              </label>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button
+                  onClick={() => setProcessingMethod('enhanced')}
+                  className={`p-4 rounded-lg border-2 transition-all ${
+                    processingMethod === 'enhanced'
+                      ? 'border-purple-500 bg-purple-500/20 text-purple-300'
+                      : 'border-gray-600 bg-gray-700/50 text-gray-300 hover:border-gray-500'
+                  }`}
+                  disabled={isProcessing}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold">Enhanced (Default)</div>
+                    <div className="text-xs opacity-75">Fast, good quality</div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setProcessingMethod('professional')}
+                  className={`p-4 rounded-lg border-2 transition-all ${
+                    processingMethod === 'professional'
+                      ? 'border-blue-500 bg-blue-500/20 text-blue-300'
+                      : 'border-gray-600 bg-gray-700/50 text-gray-300 hover:border-gray-500'
+                  }`}
+                  disabled={isProcessing}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold">Professional</div>
+                    <div className="text-xs opacity-75">Best quality, slower</div>
+                  </div>
+                </button>
+                <button
+                  onClick={() => setProcessingMethod('uvr')}
+                  className={`p-4 rounded-lg border-2 transition-all ${
+                    processingMethod === 'uvr'
+                      ? 'border-green-500 bg-green-500/20 text-green-300'
+                      : 'border-gray-600 bg-gray-700/50 text-gray-300 hover:border-gray-500'
+                  }`}
+                  disabled={isProcessing}
+                >
+                  <div className="text-left">
+                    <div className="font-semibold">UVR5</div>
+                    <div className="text-xs opacity-75">Ultimate quality</div>
+                  </div>
+                </button>
+              </div>
+            </div>
 
             <div className="relative">
               <div className="absolute inset-0 flex items-center">

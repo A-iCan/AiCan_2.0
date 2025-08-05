@@ -1,0 +1,12 @@
+{
+  "timestamp": "2025-08-04T17:18:10.002173",
+  "cpu_usage": 28.9,
+  "memory_usage": 83.2,
+  "disk_io_read": 686397685760,
+  "disk_io_write": 228800712704,
+  "network_sent": 2641137664,
+  "network_recv": 2453107712,
+  "response_time_avg": 145.2,
+  "throughput_rps": 250.8,
+  "agent": "Performance_Agent"
+}
