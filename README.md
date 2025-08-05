@@ -5,13 +5,51 @@ AI Agent and Application Ecosystem
 ## Structure
 
 ```
+├── .claude/                 # Agent-specific configurations
+│   └── agents/             # Individual agent specifications
+│       ├── tu/             # Tu orchestrator agent
+│       ├── workflow/       # Workflow management agent
+│       ├── deployment/     # Deployment automation agent
+│       ├── security/       # Security analysis agent
+│       └── monitoring/     # System monitoring agent
 ├── apps/                    # Applications
 │   └── aikara-web-app/     # Karaoke web application
 ├── packages/               # Shared packages
 │   └── aican-core/        # Core agent framework
 ├── services/               # Microservices
-└── tools/                  # Development tools
+├── tools/                  # Development tools
+└── aican/                  # Core agent implementations
+    └── agents/             # Production agent classes
 ```
+
+## Multi-Agent Architecture
+
+AiCan 2.0 implements a sophisticated multi-agent orchestration system with specialized agents:
+
+### 🎯 Tu Orchestrator Agent
+- **Role**: Master orchestrator managing all agent coordination
+- **Responsibilities**: Health monitoring, workflow triggers, error handling, escalation
+- **SLA**: 99.9% uptime, <30s agent status reporting
+
+### 🔄 Workflow Agent  
+- **Role**: Complex multi-step process management
+- **Responsibilities**: State management, workflow orchestration, error recovery
+- **SLA**: 99.5% completion rate, audit trail for all executions
+
+### 🚀 Deployment Agent
+- **Role**: Automated CI/CD and infrastructure management  
+- **Responsibilities**: Zero-downtime deployments, rollback procedures, environment management
+- **SLA**: 99.9% deployment success, <5min emergency rollback
+
+### 🛡️ Security Agent
+- **Role**: Comprehensive security analysis and compliance
+- **Responsibilities**: Vulnerability detection, SOLID compliance, security reporting
+- **SLA**: 100% critical vulnerability detection, zero false negatives
+
+### 📊 Monitoring Agent
+- **Role**: System observability and performance analysis
+- **Responsibilities**: Real-time monitoring, alerting, trend analysis, capacity planning
+- **SLA**: 99.9% monitoring uptime, <1min critical issue detection
 
 ## Getting Started
 

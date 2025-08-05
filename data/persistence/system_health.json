@@ -1,7 +1,7 @@
 {
-  "timestamp": "2025-08-05T05:15:50.209249",
-  "memory_percent": 84.4,
-  "cpu_percent": 88.1,
-  "available_memory_gb": 2.499725341796875,
+  "timestamp": "2025-08-05T05:20:29.507615",
+  "memory_percent": 81.7,
+  "cpu_percent": 89.1,
+  "available_memory_gb": 2.9304351806640625,
   "active_agents": 5
 }

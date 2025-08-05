@@ -72,7 +72,7 @@ export const TaskCard: React.FC<ITaskCardProps> = ({
               handleDelete();
             }}
             className="text-red-500 hover:text-red-700 text-sm"
-            disabled={deleteTask.isPending}
+            disabled={false}
           >
             ×
           </button>
