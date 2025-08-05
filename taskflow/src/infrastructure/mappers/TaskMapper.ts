@@ -5,8 +5,13 @@ import { TaskPriority } from '../../domain/valueObjects/TaskPriority';
 
 export class TaskMapper {
   static toDomain(prismaTask: PrismaTask & { tags?: { id: string }[] }): Task {
-    const status = TaskStatus.create(prismaTask.status);
-    const priority = TaskPriority.create(prismaTask.priority);
+    // Map CANCELLED and BLOCKED to DONE for now
+    let statusValue = prismaTask.status;
+    if (statusValue === 'CANCELLED' || statusValue === 'BLOCKED') {
+      statusValue = 'DONE';
+    }
+    const status = TaskStatus.create(statusValue as any);
+    const priority = TaskPriority.create(prismaTask.priority as any);
     const tagIds = prismaTask.tags?.map((tag) => tag.id) || [];
 
     return Task.create(

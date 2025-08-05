@@ -196,7 +196,7 @@ export class CollaborationService {
     
     // Resolve conflicts for each field
     const resolvedEdits: ResolvedEdit[] = [];
-    for (const [fieldName, fieldEdits] of editsByField) {
+    for (const [fieldName, fieldEdits] of Array.from(editsByField.entries())) {
       const resolved = this.conflictResolver.resolve(fieldEdits);
       resolvedEdits.push(resolved);
     }

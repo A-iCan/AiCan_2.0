@@ -286,7 +286,7 @@ export class AIPrioritizationEngine {
 
     // Optimize each user's schedule
     const optimizedTasks: Task[] = [];
-    for (const [userId, userTasks] of tasksByUser) {
+    for (const [userId, userTasks] of Array.from(tasksByUser.entries())) {
       const context: TaskContext = {
         userCurrentTasks: userTasks,
         teamWorkload: tasks.length,
