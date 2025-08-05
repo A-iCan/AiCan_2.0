@@ -1,0 +1,10 @@
+{
+  "agent_id": "website",
+  "name": "Website Development Agent",
+  "pid": 80674,
+  "status": "active",
+  "uptime": 110.202808,
+  "memory_mb": 6.734375,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:54.768175"
+}

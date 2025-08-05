@@ -1,0 +1,10 @@
+{
+  "agent_id": "performance",
+  "name": "Performance Monitor Agent",
+  "pid": 80628,
+  "status": "active",
+  "uptime": 115.238916,
+  "memory_mb": 6.96875,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:53.757172"
+}

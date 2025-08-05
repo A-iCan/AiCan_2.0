@@ -1,0 +1,10 @@
+{
+  "agent_id": "qa",
+  "name": "QA Validator Agent",
+  "pid": 80610,
+  "status": "active",
+  "uptime": 115.31934,
+  "memory_mb": 5.34375,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:51.848120"
+}

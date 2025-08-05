@@ -1,0 +1,10 @@
+{
+  "agent_id": "monitoring",
+  "name": "Monitoring Agent",
+  "pid": 80713,
+  "status": "active",
+  "uptime": 100.205725,
+  "memory_mb": 5.171875,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:50.813533"
+}

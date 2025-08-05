@@ -1,0 +1,10 @@
+{
+  "agent_id": "security",
+  "name": "Security Agent",
+  "pid": 80725,
+  "status": "active",
+  "uptime": 100.200876,
+  "memory_mb": 6.765625,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:52.822023"
+}

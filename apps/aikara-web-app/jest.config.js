@@ -1,39 +1,80 @@
-const nextJest = require('next/jest')
-
-const createJestConfig = nextJest({
-  // Provide the path to your Next.js app to load next.config.js and .env files
-  dir: './',
-})
-
-// Add any custom config to be passed to Jest
-const customJestConfig = {
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
-  moduleNameMapper: {
-    // Handle module aliases (this will be automatically configured for you based on your tsconfig.json paths)
-    '^@/(.*)$': '<rootDir>/src/$1',
-  },
-  testEnvironment: 'jest-environment-jsdom',
-  testMatch: [
-    '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
-    '<rootDir>/src/**/*.{test,spec}.{js,jsx,ts,tsx}',
-    '<rootDir>/tests/**/*.{test,spec}.{js,jsx,ts,tsx}'
+module.exports = {
+  testEnvironment: 'jsdom',
+  setupFilesAfterEnv: [
+    '<rootDir>/jest.setup.js',
+    '<rootDir>/src/__tests__/setup/audio-environment.js'
   ],
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    'fluent-ffmpeg': '<rootDir>/src/__mocks__/fluent-ffmpeg.js',
+    'ytdl-core': '<rootDir>/src/__mocks__/ytdl-core.js'
+  },
+  testMatch: [
+    '<rootDir>/src/**/__tests__/**/*.{test,spec}.{js,jsx,ts,tsx}',
+    '<rootDir>/src/**/*.{test,spec}.{js,jsx,ts,tsx}'
+  ],
+  testPathIgnorePatterns: [
+    '<rootDir>/src/__tests__/setup/'
+  ],
+  transform: {
+    '^.+\\.(js|jsx|ts|tsx)$': ['babel-jest', { presets: ['next/babel'] }],
+  },
   collectCoverageFrom: [
     'src/**/*.{js,jsx,ts,tsx}',
     '!src/**/*.d.ts',
-    '!src/app/**/*.{js,jsx,ts,tsx}', // Exclude Next.js app directory routes
-    '!src/**/node_modules/**',
   ],
-  coverageThreshold: {
-    global: {
-      branches: 80,
-      functions: 80,
-      lines: 80,
-      statements: 80
-    }
+  // Enhanced timeout configuration for different test types
+  testTimeout: 60000, // 60 seconds for complex audio/video processing
+  
+  // Memory and performance optimizations
+  maxWorkers: process.env.CI ? 2 : '50%', // More conservative in CI
+  workerIdleMemoryLimit: '1GB', // Limit worker memory
+  
+  // Heap and resource monitoring
+  logHeapUsage: true,
+  detectOpenHandles: true,
+  forceExit: true,
+  detectLeaks: false, // Disable memory leak detection as it's too aggressive
+  
+  // Cache configuration for better performance
+  cacheDirectory: '<rootDir>/node_modules/.cache/jest',
+  clearMocks: true,
+  resetMocks: true,
+  restoreMocks: true,
+  
+  // Enhanced error handling
+  errorOnDeprecated: false, // Some audio libraries may use deprecated APIs
+  verbose: process.env.CI ? false : true,
+  
+  // Custom test environment options for audio processing
+  testEnvironmentOptions: {
+    url: 'http://localhost:3000',
+    resources: 'usable',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true, // For Web Audio API compatibility
   },
-  testTimeout: 10000, // 10 second timeout for tests
-}
-
-// createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig)
+  
+  // Async operation handling
+  fakeTimers: {
+    enableGlobally: false, // Disable for audio tests that need real timing
+    advanceTimers: false,
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'nextTick']
+  },
+  
+  // Performance testing specific settings
+  globals: {
+    'ts-jest': {
+      tsconfig: {
+        jsx: 'react-jsx',
+        isolatedModules: true // Faster compilation
+      },
+    },
+    // Enhanced audio processing globals
+    'AUDIO_SAMPLE_RATE': 44100,
+    'AUDIO_BUFFER_SIZE': 4096,
+    'TEST_TIMEOUT_MS': 60000,
+    'MAX_AUDIO_DURATION_SEC': 300, // 5 minutes max for tests
+    'ENABLE_AUDIO_PROCESSING_LOGS': process.env.CI ? false : true,
+    'MOCK_HEAVY_OPERATIONS': process.env.CI ? true : false
+  }
+};

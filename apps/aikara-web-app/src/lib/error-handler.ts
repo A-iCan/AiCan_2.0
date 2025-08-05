@@ -131,6 +131,21 @@ export class ErrorHandler {
     this.initializeFallbackStrategies()
   }
 
+  // Check if circuit breaker should be triggered
+  private shouldTriggerCircuitBreaker(error: ErrorDetails): boolean {
+    return circuitBreakerManager.shouldTriggerCircuitBreaker(error.type)
+  }
+
+  // Check if operation can be attempted (circuit breaker)
+  canAttemptOperation(errorType: ErrorType, context?: string): boolean {
+    return circuitBreakerManager.canAttempt(errorType, context)
+  }
+
+  // Record successful operation
+  recordSuccess(errorType: ErrorType, context?: string): void {
+    circuitBreakerManager.recordSuccess(errorType, context)
+  }
+
   private initializeFallbackStrategies() {
     // Strategy 1: Try different quality settings
     this.fallbackStrategies.push({
@@ -162,15 +177,60 @@ export class ErrorHandler {
       }
     })
 
-    // Strategy 4: Rate limit backoff
+    // Strategy 4: Enhanced rate limit backoff with adaptive timing
     this.fallbackStrategies.push({
       name: 'rate_limit_backoff',
       priority: 4,
       condition: (error) => error.type === ErrorType.RATE_LIMIT,
       execute: async () => {
-        const delay = Math.random() * 30000 + 30000 // 30-60 seconds
-        await new Promise(resolve => setTimeout(resolve, delay))
-        return { strategy: 'retry_with_delay', delay }
+        // Adaptive delay based on current load
+        const baseDelay = 45000 // 45 seconds base
+        const jitter = Math.random() * 30000 // 0-30 seconds jitter
+        const adaptiveDelay = baseDelay + jitter
+        
+        console.log(`Rate limit hit, backing off for ${(adaptiveDelay / 1000).toFixed(1)} seconds`)
+        await new Promise(resolve => setTimeout(resolve, adaptiveDelay))
+        
+        return { 
+          strategy: 'retry_with_delay', 
+          delay: adaptiveDelay,
+          backoffApplied: true
+        }
+      }
+    })
+
+    // Strategy 5: Network error recovery with progressive timeout
+    this.fallbackStrategies.push({
+      name: 'network_recovery',
+      priority: 5,
+      condition: (error) => error.type === ErrorType.NETWORK_ERROR,
+      execute: async () => {
+        // Progressive timeout increase for network issues
+        const networkDelay = Math.random() * 10000 + 5000 // 5-15 seconds
+        await new Promise(resolve => setTimeout(resolve, networkDelay))
+        
+        return {
+          strategy: 'retry_with_increased_timeout',
+          delay: networkDelay,
+          timeoutMultiplier: 1.5
+        }
+      }
+    })
+
+    // Strategy 6: Circuit breaker for repeated failures
+    this.fallbackStrategies.push({
+      name: 'circuit_breaker',
+      priority: 6,
+      condition: (error) => this.shouldTriggerCircuitBreaker(error),
+      execute: async () => {
+        const cooldownDelay = 120000 // 2 minutes cooldown
+        console.log(`Circuit breaker triggered, cooling down for ${cooldownDelay / 1000} seconds`)
+        
+        return {
+          strategy: 'circuit_breaker_cooldown',
+          delay: cooldownDelay,
+          skipRetries: true
+        }
       }
     })
   }
@@ -307,12 +367,25 @@ export class ErrorHandler {
     })
   }
 
-  // Retry logic with exponential backoff
+  // Enhanced retry logic with intelligent exponential backoff
   async retry<T>(
     operation: () => Promise<T>,
     maxAttempts: number = this.maxRetries,
-    delay: number = this.retryDelay
+    delay: number = this.retryDelay,
+    options: {
+      backoffMultiplier?: number
+      maxDelay?: number
+      jitterRange?: number
+      retryCondition?: (error: Error, attempt: number) => boolean
+    } = {}
   ): Promise<T> {
+    const {
+      backoffMultiplier = 2,
+      maxDelay = 60000, // 60 seconds max
+      jitterRange = 0.3, // 30% jitter
+      retryCondition = (error, attempt) => this.shouldRetry(error, attempt)
+    } = options
+
     let lastError: Error
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -321,18 +394,37 @@ export class ErrorHandler {
       } catch (error) {
         lastError = error as Error
         
-        if (attempt === maxAttempts) {
+        // Check if we should retry this error
+        if (!retryCondition(lastError, attempt) || attempt === maxAttempts) {
           throw lastError
         }
 
-        const backoffDelay = delay * Math.pow(2, attempt - 1) + Math.random() * 1000
-        console.log(`Retry attempt ${attempt} failed, waiting ${backoffDelay}ms before retry`)
+        // Calculate delay with exponential backoff and jitter
+        const baseDelay = delay * Math.pow(backoffMultiplier, attempt - 1)
+        const jitter = baseDelay * jitterRange * (Math.random() * 2 - 1)
+        const backoffDelay = Math.min(Math.max(baseDelay + jitter, delay), maxDelay)
+        
+        console.log(`Retry attempt ${attempt} failed, waiting ${backoffDelay.toFixed(0)}ms before retry`)
         
         await new Promise(resolve => setTimeout(resolve, backoffDelay))
       }
     }
 
     throw lastError!
+  }
+
+  // Determine if an error should trigger a retry
+  private shouldRetry(error: Error, attempt: number): boolean {
+    // Don't retry after too many attempts
+    if (attempt >= this.maxRetries) return false
+
+    // Check if it's a YouTube download error with retry flag
+    if (error instanceof YouTubeDownloadError) {
+      return error.details.retryable
+    }
+
+    // Use utility function for generic errors
+    return isRetryableError(error)
   }
 
   // Create error response for API
@@ -377,9 +469,105 @@ export function isRetryableError(error: Error): boolean {
   )
 }
 
-export function estimateRetryDelay(attempt: number, baseDelay: number = 1000): number {
-  return Math.min(baseDelay * Math.pow(2, attempt - 1) + Math.random() * 1000, 30000)
+// Enhanced retry delay estimation with better distribution
+export function estimateRetryDelay(
+  attempt: number, 
+  baseDelay: number = 1000,
+  options: {
+    maxDelay?: number
+    backoffMultiplier?: number
+    jitterPercent?: number
+  } = {}
+): number {
+  const { maxDelay = 60000, backoffMultiplier = 2, jitterPercent = 0.3 } = options
+  
+  // Exponential backoff with jitter
+  const exponentialDelay = baseDelay * Math.pow(backoffMultiplier, attempt - 1)
+  const jitter = exponentialDelay * jitterPercent * (Math.random() * 2 - 1)
+  const finalDelay = exponentialDelay + jitter
+  
+  return Math.min(Math.max(finalDelay, baseDelay), maxDelay)
 }
+
+// Circuit breaker state management
+interface CircuitBreakerState {
+  failureCount: number
+  lastFailureTime: number
+  isOpen: boolean
+  cooldownPeriod: number
+}
+
+class CircuitBreakerManager {
+  private states = new Map<string, CircuitBreakerState>()
+  private readonly failureThreshold = 5
+  private readonly defaultCooldown = 60000 // 1 minute
+
+  shouldTriggerCircuitBreaker(errorType: ErrorType, context?: string): boolean {
+    const key = `${errorType}_${context || 'default'}`
+    const state = this.getState(key)
+    
+    // Increment failure count
+    state.failureCount++
+    state.lastFailureTime = Date.now()
+    
+    // Check if we should open the circuit
+    if (state.failureCount >= this.failureThreshold && !state.isOpen) {
+      state.isOpen = true
+      state.cooldownPeriod = this.calculateCooldown(state.failureCount)
+      console.log(`Circuit breaker opened for ${key}, cooldown: ${state.cooldownPeriod}ms`)
+      return true
+    }
+    
+    return state.isOpen
+  }
+
+  canAttempt(errorType: ErrorType, context?: string): boolean {
+    const key = `${errorType}_${context || 'default'}`
+    const state = this.getState(key)
+    
+    if (!state.isOpen) return true
+    
+    // Check if cooldown period has passed
+    if (Date.now() - state.lastFailureTime > state.cooldownPeriod) {
+      state.isOpen = false
+      state.failureCount = 0
+      console.log(`Circuit breaker closed for ${key}`)
+      return true
+    }
+    
+    return false
+  }
+
+  recordSuccess(errorType: ErrorType, context?: string): void {
+    const key = `${errorType}_${context || 'default'}`
+    const state = this.getState(key)
+    
+    state.failureCount = Math.max(0, state.failureCount - 1)
+    if (state.failureCount === 0) {
+      state.isOpen = false
+    }
+  }
+
+  private getState(key: string): CircuitBreakerState {
+    if (!this.states.has(key)) {
+      this.states.set(key, {
+        failureCount: 0,
+        lastFailureTime: 0,
+        isOpen: false,
+        cooldownPeriod: this.defaultCooldown
+      })
+    }
+    return this.states.get(key)!
+  }
+
+  private calculateCooldown(failureCount: number): number {
+    // Progressive cooldown based on failure count
+    return Math.min(this.defaultCooldown * Math.pow(1.5, failureCount - this.failureThreshold), 300000) // Max 5 minutes
+  }
+}
+
+// Singleton circuit breaker manager
+const circuitBreakerManager = new CircuitBreakerManager()
 
 export function createTimeoutPromise<T>(
   promise: Promise<T>,

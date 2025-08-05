@@ -1,5 +1,5 @@
 import { Task, CreateTaskRequest, UpdateTaskRequest, TaskStatus } from '../../domain/models/Task';
-import { TaskRepository, TaskFilters, TaskSearchOptions } from '../../domain/interfaces/TaskRepository';
+import { TaskRepository } from '../../domain/interfaces/TaskRepository';
 
 export class TaskService {
   constructor(private readonly taskRepository: TaskRepository) {}

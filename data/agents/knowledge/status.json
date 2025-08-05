@@ -1,0 +1,10 @@
+{
+  "agent_id": "knowledge",
+  "name": "Knowledge Maintainer Agent",
+  "pid": 80648,
+  "status": "active",
+  "uptime": 110.251374,
+  "memory_mb": 5.296875,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:50.805371"
+}

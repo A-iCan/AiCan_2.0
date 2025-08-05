@@ -60,18 +60,18 @@
       "max_memory_mb": 1024,
       "restart_policy": "always",
       "health_check_interval": 45,
-      "last_restart": "2025-08-05T05:38:05.426210",
-      "restart_count": 9,
+      "last_restart": "2025-08-05T15:48:54.886847",
+      "restart_count": 17,
       "status": "active",
-      "start_time": "2025-08-05T05:38:07.535621",
-      "stop_time": "2025-08-05T05:38:00.371454",
-      "pid": 41418
+      "start_time": "2025-08-05T15:48:56.916325",
+      "stop_time": "2025-08-05T15:48:49.858766",
+      "pid": 49066
     }
   },
   "system": {
     "created": "2025-08-04T17:30:41.798431",
-    "last_update": "2025-08-05T05:38:07.583795",
-    "total_restarts": 11,
+    "last_update": "2025-08-05T15:48:56.922486",
+    "total_restarts": 19,
     "uptime_target": 99.9
   }
 }

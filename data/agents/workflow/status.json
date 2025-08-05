@@ -1,0 +1,10 @@
+{
+  "agent_id": "workflow",
+  "name": "Workflow Development Agent",
+  "pid": 80687,
+  "status": "active",
+  "uptime": 105.238716,
+  "memory_mb": 5.09375,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:51.823982"
+}

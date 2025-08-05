@@ -3,6 +3,13 @@ import '@testing-library/jest-dom'
 // Mock fetch globally for tests
 global.fetch = jest.fn()
 
+// Add setImmediate polyfill for Jest environment
+if (typeof global.setImmediate === 'undefined') {
+  global.setImmediate = (callback, ...args) => {
+    return setTimeout(() => callback(...args), 0)
+  }
+}
+
 // Add TextEncoder/TextDecoder polyfills for Node.js
 if (typeof global.TextEncoder === 'undefined') {
   const { TextEncoder, TextDecoder } = require('util')
@@ -82,21 +89,46 @@ global.console = {
   error: jest.fn(),
 }
 
-// Mock setTimeout and clearTimeout for tests that use them
-global.setTimeout = jest.fn((cb, delay) => {
-  // For most tests, execute immediately
-  if (process.env.NODE_ENV === 'test') {
-    cb()
-  }
-  return {}
-})
+// Enhanced async handling - don't mock timers for audio tests
+const originalSetTimeout = global.setTimeout
+const originalClearTimeout = global.clearTimeout
 
-global.clearTimeout = jest.fn()
+// Only mock timers for non-audio tests
+if (!process.env.JEST_AUDIO_TESTS) {
+  global.setTimeout = jest.fn((cb, delay) => {
+    // For most tests, execute immediately
+    if (process.env.NODE_ENV === 'test' && delay < 1000) {
+      global.setImmediate(cb) // Use setImmediate for immediate execution
+      return { id: Math.random() }
+    } else {
+      return originalSetTimeout(cb, Math.min(delay, 5000)) // Cap at 5 seconds
+    }
+  })
 
-// Clean up after each test
+  global.clearTimeout = jest.fn()
+} else {
+  // Keep real timers for audio tests
+  global.setTimeout = originalSetTimeout
+  global.clearTimeout = originalClearTimeout
+}
+
+// Enhanced cleanup with memory leak prevention
 afterEach(() => {
   jest.resetAllMocks()
   jest.clearAllTimers()
+  
+  // Clean up any audio resources
+  if (global.cleanupAudioResources) {
+    global.cleanupAudioResources()
+  }
+  
+  // Force garbage collection if available (Node.js with --expose-gc)
+  if (global.gc) {
+    global.gc()
+  }
+  
+  // Clean up any pending promises
+  return new Promise(resolve => global.setImmediate(resolve))
 })
 
 // Set up test environment variables

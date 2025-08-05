@@ -1,0 +1,71 @@
+# Tu Orchestrator Agent Configuration
+
+# Orchestrator Identity
+agent_id: "tu_orchestrator_001"
+agent_type: "TuOrchestrator"
+name: "Tu Master Orchestrator"
+description: "Primary coordination agent for AiCan 2.0 system"
+
+# Workflow Management
+workflow:
+  max_concurrent_workflows: 10
+  default_workflow_timeout: 1800
+  step_timeout: 300
+  retry_delay: 5
+  max_workflow_retries: 3
+  workflow_history_size: 1000
+
+# Agent Coordination
+coordination:
+  agent_health_timeout: 90
+  heartbeat_check_interval: 30
+  agent_registration_timeout: 60
+  max_agent_failures: 5
+  failure_recovery_delay: 10
+
+# Circuit Breaker Settings
+circuit_breaker:
+  failure_threshold: 10
+  recovery_timeout: 120
+  half_open_max_calls: 5
+
+# Message Routing
+message_routing:
+  priority_queue_sizes:
+    critical: 1000
+    high: 2000
+    medium: 5000
+    low: 10000
+  message_ttl: 300
+  max_message_size: 1048576  # 1MB
+
+# Performance Monitoring
+monitoring:
+  track_workflow_metrics: true
+  track_agent_performance: true
+  metrics_retention_hours: 24
+  alert_thresholds:
+    workflow_failure_rate: 0.1
+    agent_response_time: 5000
+    queue_backlog: 1000
+
+# Persistence
+persistence:
+  save_interval: 300
+  workflow_state_backup: true
+  agent_registry_backup: true
+
+# Capabilities
+capabilities:
+  - "workflow_orchestration"
+  - "agent_coordination"
+  - "message_routing"
+  - "health_monitoring"
+  - "state_management"
+
+# Tags
+tags:
+  - "orchestrator"
+  - "coordinator"
+  - "master"
+  - "critical"

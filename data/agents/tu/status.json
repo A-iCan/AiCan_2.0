@@ -1,0 +1,10 @@
+{
+  "agent_id": "tu",
+  "name": "Tu Master Orchestrator",
+  "pid": 80598,
+  "status": "active",
+  "uptime": 120.225517,
+  "memory_mb": 6.890625,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:54.710655"
+}

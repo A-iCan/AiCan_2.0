@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { errorHandler, YouTubeDownloadError, ErrorType, createTimeoutPromise } from '@/lib/error-handler'
+import { errorHandler, YouTubeDownloadError, ErrorType, createTimeoutPromise, isRetryableError } from '@/lib/error-handler'
 import { getCachedDownload, setCachedDownload, hasCachedDownload } from '@/lib/cache-manager'
 import progressManager from '@/lib/download-progress'
 import { validateYouTubeURL } from '@/lib/url-validator'
@@ -173,14 +173,55 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // Attempt download with timeout and error handling
+    // Check circuit breaker before attempting
+    if (!errorHandler.canAttemptOperation(ErrorType.RATE_LIMIT, videoId)) {
+      throw new YouTubeDownloadError({
+        type: ErrorType.RATE_LIMIT,
+        message: 'Circuit breaker active - too many recent failures',
+        statusCode: 503,
+        retryable: true,
+        fallbackAvailable: true,
+        userMessage: 'Service temporarily unavailable due to high error rate'
+      })
+    }
+
+    // Attempt download with enhanced timeout and error handling
     const result = await errorHandler.retry(async () => {
       return await createTimeoutPromise(
         attemptDownload(data.url, videoId, quality, cacheKey, session.id),
         25000, // 25 second timeout (5 seconds before Vercel limit)
         'Download operation timed out'
       )
-    }, 2) // Max 2 retries
+    }, 3, 1000, { // Max 3 retries with 1s base delay
+      backoffMultiplier: 2,
+      maxDelay: 30000, // 30 seconds max
+      jitterRange: 0.2, // 20% jitter
+      retryCondition: (error, attempt) => {
+        // Custom retry logic for YouTube-specific errors
+        if (error instanceof YouTubeDownloadError) {
+          const errorType = error.details.type
+          
+          // Don't retry permanent failures
+          if ([ErrorType.CONTENT_UNAVAILABLE, ErrorType.COPYRIGHT_RESTRICTED, 
+               ErrorType.PRIVATE_VIDEO, ErrorType.AGE_RESTRICTED, 
+               ErrorType.LIVE_STREAM].includes(errorType)) {
+            return false
+          }
+          
+          // Limit retries for rate limits
+          if (errorType === ErrorType.RATE_LIMIT && attempt >= 2) {
+            return false
+          }
+          
+          return error.details.retryable
+        }
+        
+        return attempt < 3 && isRetryableError(error)
+      }
+    })
+
+    // Record success for circuit breaker
+    errorHandler.recordSuccess(ErrorType.RATE_LIMIT, videoId)
     
     // Cache successful result
     setCachedDownload(cacheKey, result, 3600000) // Cache for 1 hour

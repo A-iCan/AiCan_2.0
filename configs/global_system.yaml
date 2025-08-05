@@ -1,0 +1,61 @@
+# Global System Configuration for AiCan 2.0
+# This configuration applies to all agents and system components
+
+# System Information
+system:
+  name: "AiCan 2.0 Multi-Agent System"
+  version: "2.0.0"
+  environment: "development"
+  deployment_id: "aican_dev_001"
+
+# Redis Configuration for Communication and Persistence
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+  password: null
+  connection_pool_size: 10
+  socket_timeout: 5
+  socket_connect_timeout: 5
+  retry_on_timeout: true
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "logs/aican.log"
+  max_file_size: "10MB"
+  backup_count: 5
+  enable_console: true
+
+# Security Settings
+security:
+  enable_encryption: true
+  secret_key: "${AICAN_SECRET_KEY}"
+  jwt_expiry: 3600
+  max_login_attempts: 5
+  lockout_duration: 300
+
+# Performance Settings
+performance:
+  max_concurrent_operations: 100
+  default_timeout: 30
+  health_check_interval: 30
+  metrics_collection_interval: 60
+  cleanup_interval: 300
+
+# Error Handling
+error_handling:
+  max_retries: 3
+  retry_delay: 2
+  exponential_backoff: true
+  circuit_breaker_threshold: 5
+  circuit_breaker_timeout: 60
+
+# Data Persistence
+persistence:
+  data_directory: "data"
+  backup_directory: "backups"
+  auto_backup: true
+  backup_interval: 3600
+  retention_days: 30

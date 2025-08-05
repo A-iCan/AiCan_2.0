@@ -1,0 +1,70 @@
+# Website Agent Base Configuration
+
+# Agent Identity
+agent_type: "WebsiteAgent"
+name: "Website Development Agent"
+description: "Handles frontend development, UI/UX, and web application tasks"
+
+# Development Environment
+development:
+  framework: "React"
+  build_tool: "Webpack"
+  package_manager: "npm"
+  node_version: "18.x"
+  typescript: true
+
+# Build Configuration
+build:
+  output_directory: "dist"
+  source_directory: "src"
+  public_directory: "public"
+  build_timeout: 300
+  watch_mode: false
+  hot_reload: true
+
+# Deployment Settings
+deployment:
+  static_hosting: true
+  cdn_enabled: true
+  compression: true
+  cache_max_age: 86400
+  ssl_required: true
+
+# Testing Configuration
+testing:
+  framework: "Jest"
+  coverage_threshold: 80
+  e2e_framework: "Cypress"
+  run_tests_on_build: true
+
+# Performance Settings
+performance:
+  bundle_size_limit: 2048  # KB
+  image_optimization: true
+  lazy_loading: true
+  tree_shaking: true
+  code_splitting: true
+
+# Quality Assurance
+quality:
+  linting: true
+  prettier: true
+  accessibility_checks: true
+  seo_optimization: true
+  lighthouse_score_threshold: 90
+
+# Capabilities
+capabilities:
+  - "frontend_development"
+  - "ui_component_creation"
+  - "responsive_design"
+  - "performance_optimization"
+  - "accessibility_implementation"
+  - "seo_optimization"
+
+# Tags
+tags:
+  - "frontend"
+  - "react"
+  - "typescript"
+  - "web_development"

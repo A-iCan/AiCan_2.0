@@ -1,0 +1,10 @@
+{
+  "agent_id": "media",
+  "name": "Media Pipeline Agent",
+  "pid": 80661,
+  "status": "active",
+  "uptime": 110.255527,
+  "memory_mb": 6.71875,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:52.805301"
+}

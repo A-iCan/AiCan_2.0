@@ -1,0 +1,160 @@
+agents:
+  tu:
+    model: "langgraph"
+    max_concurrent_tasks: 100
+    error_escalation_timeout: 300
+    orchestration:
+      framework: "langgraph"
+      state_management: true
+      human_in_loop: true
+    dependencies:
+      - "langgraph"
+      - "n8n"
+      - "autogen"
+      - "babyagi"
+      
+  research_navigator:
+    apis:
+      perplexity:
+        key: "${PERPLEXITY_API_KEY}"
+        tier: "pro"
+        timeout: 30
+      grok:
+        key: "${GROK_API_KEY}"
+        version: "4"
+        timeout: 30
+      gemini:
+        key: "${GEMINI_API_KEY}"
+        version: "2.5-pro"
+        timeout: 30
+    max_search_results: 10
+    confidence_threshold: 0.9
+    source_verification: 3
+    
+  content_strategist:
+    models:
+      text_generation:
+        primary: "gpt-4o"
+        key: "${OPENAI_API_KEY}"
+      content_structure:
+        primary: "claude-4-sonnet"
+        key: "${CLAUDE_API_KEY}"
+      audio_generation:
+        primary: "elevenlabs"
+        key: "${ELEVENLABS_API_KEY}"
+        model: "flash-v2.5"
+        latency_target: 75
+    output_formats: ["markdown", "json", "html", "audio"]
+    compliance:
+      ferpa: true
+      wcag: "2.1-aa"
+    
+  development_orchestrator:
+    tools:
+      ide: "vscode"
+      copilot: true
+      prototyping: "v0-vercel"
+      ci_cd: "github-actions"
+      deployment: "azure"
+    frameworks:
+      frontend: ["react", "next.js"]
+      backend: ["node.js", "python"]
+      database: ["postgresql", "mongodb"]
+    quality_gates:
+      test_coverage: 95
+      accessibility: "wcag-2.1-aa"
+      performance: "lighthouse-90"
+      
+  workflow_automator:
+    platform: "n8n"
+    integrations:
+      github: "${GITHUB_TOKEN}"
+      notion: "${NOTION_API_KEY}"
+      slack: "${SLACK_WEBHOOK_URL}"
+    webhook_timeout: 30
+    retry_attempts: 3
+    
+  deployment_manager:
+    platforms:
+      primary: "vercel"
+      secondary: "azure"
+      cdn: "cloudflare"
+    compliance:
+      ferpa: true
+      gdpr: true
+      hipaa: false
+    monitoring:
+      uptime: true
+      performance: true
+      security: true
+      
+  qa_validator:
+    testing:
+      framework: "github-actions"
+      coverage_threshold: 95
+      accessibility_tools: ["axe", "lighthouse"]
+      security_scanning: ["snyk", "github-security"]
+    validation:
+      compliance: "trustarc"
+      logic: "chain-of-thought"
+      performance: "mlflow"
+    quality_gates:
+      critical_issues: 0
+      performance_threshold: 90
+      accessibility_score: 95
+      
+  performance_monitor:
+    tools:
+      metrics: "mlflow"
+      documentation: "notion"
+      alerting: "microsoft-teams"
+      automation: "n8n"
+    thresholds:
+      response_time: 30
+      uptime: 99.9
+      error_rate: 0.1
+    monitoring_interval: 60
+    
+  knowledge_maintainer:
+    tools:
+      hub: "notion"
+      analysis: "gemini-2.5-pro"
+      generation: "claude-4-sonnet"
+      structure: "notebooklm"
+    features:
+      vector_search: true
+      version_control: true
+      audit_trail: true
+    update_frequency: "real-time"
+    
+  media_pipeline:
+    tools:
+      tts: "elevenlabs"
+      video: "synthesia"
+      audio_editing: "descript"
+      advanced_media: "adobe-creative-cloud"
+      asset_management: "notion"
+    capabilities:
+      languages: 32
+      real_time_latency: 75
+      professional_quality: true
+    compliance:
+      ferpa: true
+      accessibility: true
+
+global_settings:
+  environment: "development"  # development, staging, production
+  logging_level: "INFO"
+  max_retries: 3
+  timeout_default: 30
+  
+  budget:
+    monthly_limit: 35  # USD
+    cost_tracking: true
+    optimization: "student-tier"
+    
+  integrations:
+    n8n_webhook_base: "${N8N_WEBHOOK_URL}"
+    notion_workspace: "${NOTION_WORKSPACE_ID}"
+    github_org: "${GITHUB_ORG}"
+    azure_subscription: "${AZURE_SUBSCRIPTION_ID}"

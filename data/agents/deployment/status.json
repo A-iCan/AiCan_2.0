@@ -1,0 +1,10 @@
+{
+  "agent_id": "deployment",
+  "name": "Deployment Agent",
+  "pid": 80700,
+  "status": "active",
+  "uptime": 105.25013,
+  "memory_mb": 6.65625,
+  "cpu_percent": 0.0,
+  "last_heartbeat": "2025-08-05T06:54:53.846657"
+}
