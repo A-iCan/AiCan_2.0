@@ -1,20 +1,20 @@
 {
-  "timestamp": "2025-08-04T19:05:39.367365",
-  "cpu_percent": 26.9,
+  "timestamp": "2025-08-04T19:08:42.653015",
+  "cpu_percent": 45.9,
   "memory": {
     "total": 17179869184,
-    "available": 3275587584,
-    "percent": 80.9,
-    "used": 6352502784,
-    "free": 62570496,
-    "active": 3223650304,
-    "inactive": 3177267200,
-    "wired": 3128852480
+    "available": 2455470080,
+    "percent": 85.7,
+    "used": 7175438336,
+    "free": 60719104,
+    "active": 2409070592,
+    "inactive": 2206040064,
+    "wired": 4766367744
   },
   "disk": {
     "total": 494384795648,
-    "used": 271166545920,
-    "free": 188526223360,
+    "used": 271215157248,
+    "free": 188477612032,
     "percent": 59.0
   },
   "processes": {

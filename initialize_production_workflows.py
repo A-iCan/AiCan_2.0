@@ -17,7 +17,7 @@ import sys
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from aican.agents.tu_notion_agent import create_tu_agent
+from aican.agents.tu_orchestrator import create_tu_agent
 from comprehensive_notion_workflow import ComprehensiveNotionWorkflow
 
 @dataclass

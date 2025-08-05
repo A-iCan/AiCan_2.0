@@ -1,7 +1,7 @@
 """
 Migration utilities for Tu Agent refactoring.
 
-This module provides utilities to help migrate from the monolithic tu_notion_agent.py
+This module provides utilities to help migrate from the monolithic tu_orchestrator.py
 to the new modular architecture while maintaining backward compatibility.
 """
 import os
@@ -40,9 +40,9 @@ class TuAgentMigrationManager(LoggerMixin):
             Path to the backup file
         """
         timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-        original_file = self.agents_path / 'tu_notion_agent.py'
+        original_file = self.agents_path / 'tu_orchestrator.py'
         backup_file = (self.backup_path /
-            f'tu_notion_agent_backup_modular_migration_{timestamp}.py')
+            f'tu_orchestrator_backup_modular_migration_{timestamp}.py')
         if original_file.exists():
             shutil.copy2(original_file, backup_file)
             self.logger.info(f'Created backup: {backup_file}')
@@ -95,12 +95,12 @@ class TuAgentMigrationManager(LoggerMixin):
         Returns:
             Path to the compatibility layer file
         """
-        compat_file = self.agents_path / 'tu_notion_agent_compat.py'
+        compat_file = self.agents_path / 'tu_orchestrator_compat.py'
         compat_content = """""\"
 Backward compatibility layer for Tu Agent.
 
 This module provides backward compatibility for code that imports
-from the original tu_notion_agent.py file.
+from the original tu_orchestrator.py file.
 ""\"
 
 import warnings
@@ -123,7 +123,7 @@ from aican.agents.tu_agent import (
 
 # Issue deprecation warning
 warnings.warn(
-    "Importing from tu_notion_agent is deprecated. "
+    "Importing from tu_orchestrator is deprecated. "
     "Please use 'from aican.agents.tu_agent import ...' instead.",
     DeprecationWarning,
     stacklevel=2
@@ -160,7 +160,7 @@ __all__ = [
             Migration report with statistics and recommendations
         """
         verification = self.verify_modular_structure()
-        original_file = self.agents_path / 'tu_notion_agent.py'
+        original_file = self.agents_path / 'tu_orchestrator.py'
         original_stats = {'exists': False}
         if original_file.exists():
             original_stats = {'exists': True, 'size_bytes': original_file.

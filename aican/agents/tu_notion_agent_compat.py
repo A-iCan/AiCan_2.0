@@ -2,7 +2,7 @@
 Backward compatibility layer for Tu Agent.
 
 This module provides backward compatibility for code that imports
-from the original tu_notion_agent.py file.
+from the original tu_orchestrator.py file.
 """
 
 import warnings
@@ -25,7 +25,7 @@ from aican.agents.tu_agent import (
 
 # Issue deprecation warning
 warnings.warn(
-    "Importing from tu_notion_agent is deprecated. "
+    "Importing from tu_orchestrator is deprecated. "
     "Please use 'from aican.agents.tu_agent import ...' instead.",
     DeprecationWarning,
     stacklevel=2

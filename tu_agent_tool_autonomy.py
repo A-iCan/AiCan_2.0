@@ -21,7 +21,7 @@ import importlib.util
 import ast
 import logging
 
-from aican.agents.tu_notion_agent import TuAgent, create_tu_agent
+from aican.agents.tu_orchestrator import TuAgent, create_tu_agent
 from tu_agent_notion_optimizer import OptimizedTuNotionIntegration
 
 

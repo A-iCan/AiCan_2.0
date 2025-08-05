@@ -26,7 +26,7 @@ def verify_architecture():
     files_exist = {
         "tu_agent_refactored.py": Path("/Users/nguythe/AiCan_2.0/tu_agent_refactored.py").exists(),
         "notion_integration_agent.py": Path("/Users/nguythe/AiCan_2.0/notion_integration_agent.py").exists(),
-        "Original tu_notion_agent.py": Path("/Users/nguythe/AiCan_2.0/aican/agents/tu_notion_agent.py").exists()
+        "Original tu_orchestrator.py": Path("/Users/nguythe/AiCan_2.0/aican/agents/tu_orchestrator.py").exists()
     }
     
     all_files_exist = all(files_exist.values())
@@ -50,7 +50,7 @@ def verify_architecture():
     # Check Tu has no Notion implementation
     tu_has_notion_engine = "NotionIntegrationEngine(" in tu_code
     tu_has_notion_sync = "sync_workflow_to_notion" in tu_code
-    tu_imports_notion_engine = "from aican.agents.tu_notion_agent import NotionIntegrationEngine" in tu_code
+    tu_imports_notion_engine = "from notion_integration_agent import NotionIntegrationAgent" in tu_code
     
     # Check Tu only imports the agent, not the engine
     tu_imports_notion_agent = "from notion_integration_agent import NotionIntegrationAgent" in tu_code

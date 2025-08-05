@@ -18,7 +18,7 @@ from typing import Dict, Any, Optional
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-from aican.agents.tu_notion_agent import TuAgent, deploy_tu_workflow, create_tu_agent
+from aican.agents.tu_orchestrator import TuAgent, deploy_tu_workflow, create_tu_agent
 from aican.state.models import create_initial_state
 
 
@@ -364,7 +364,7 @@ class TuAgentDeploymentManager:
             print(f"  ✅ {feature}")
         
         print("\n🎉 Tu Agent is ready for workflow orchestration!")
-        print("   Use: python -c \"from aican.agents.tu_notion_agent import create_tu_agent; tu = create_tu_agent()\"")
+        print("   Use: python -c \"from aican.agents.tu_orchestrator import create_tu_agent; tu = create_tu_agent()\"")
 
 
 async def main():

@@ -17,7 +17,7 @@ from collections import defaultdict
 import hashlib
 from pathlib import Path
 
-from aican.agents.tu_notion_agent import TuAgent, NotionIntegrationEngine, create_tu_agent
+from aican.agents.tu_orchestrator import TuAgent, NotionIntegrationEngine, create_tu_agent
 from aican.state.models import AiCanAgentState
 
 

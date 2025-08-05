@@ -20,7 +20,7 @@ from datetime import datetime
 from dataclasses import dataclass, asdict
 from enum import Enum
 
-from aican.agents.tu_notion_agent import TuAgent, create_tu_agent
+from aican.agents.tu_orchestrator import TuAgent, create_tu_agent
 from aican.state.models import create_initial_state, AiCanAgentState
 from aican_central_hub_notion_workflow import AiCanCentralHubArchitect
 

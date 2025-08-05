@@ -13,7 +13,7 @@ from datetime import datetime
 
 # Import the optimization modules
 from tu_agent_notion_optimizer import OptimizedTuNotionIntegration, DataFilterConfig
-from aican.agents.tu_notion_agent import create_tu_agent
+from aican.agents.tu_orchestrator import create_tu_agent
 
 
 async def integrate_optimizations():

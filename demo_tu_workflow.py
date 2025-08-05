@@ -16,7 +16,7 @@ from datetime import datetime
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-from aican.agents.tu_notion_agent import create_tu_agent, deploy_tu_workflow
+from aican.agents.tu_orchestrator import create_tu_agent, deploy_tu_workflow
 from aican.state.models import create_initial_state
 
 
@@ -207,7 +207,7 @@ async def main():
     print("   - ✅ VS Code integration")
     
     print(f"\n📋 Next Steps:")
-    print("   1. Use Tu agent for workflow orchestration: `from aican.agents.tu_notion_agent import create_tu_agent`")
+    print("   1. Use Tu agent for workflow orchestration: `from aican.agents.tu_orchestrator import create_tu_agent`")
     print("   2. Access Notion documentation for detailed workflows")
     print("   3. Configure n8n webhooks for real-time automation")
     print("   4. Set up VS Code integration for development workflows")

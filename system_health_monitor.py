@@ -195,7 +195,7 @@ class SystemHealthMonitor:
         print("🤖 Checking Tu Agent Health...")
         
         try:
-            from aican.agents.tu_notion_agent import TuAgent, create_tu_agent
+            from aican.agents.tu_orchestrator import TuAgent, create_tu_agent
             from aican.state.models import create_initial_state
             
             # Create Tu agent
@@ -238,7 +238,7 @@ class SystemHealthMonitor:
         print("📄 Checking Content Handler Health...")
         
         try:
-            from aican.agents.tu_notion_agent import NotionIntegrationEngine
+            from notion_integration_agent import NotionIntegrationAgent
             
             notion_engine = NotionIntegrationEngine(api_token=self.notion_token)
             
@@ -305,7 +305,7 @@ class SystemHealthMonitor:
             
             # Notion sync benchmark
             start = time.time()
-            from aican.agents.tu_notion_agent import NotionIntegrationEngine
+            from notion_integration_agent import NotionIntegrationAgent
             notion_engine = NotionIntegrationEngine(api_token=self.notion_token)
             test_data = {"id": "bench", "name": "Benchmark", "type": "Test", "status": "Testing"}
             await notion_engine.sync_workflow_to_notion(test_data)
@@ -319,7 +319,7 @@ class SystemHealthMonitor:
             
             # Agent coordination benchmark
             start = time.time()
-            from aican.agents.tu_notion_agent import create_tu_agent
+            from aican.agents.tu_orchestrator import create_tu_agent
             tu_agent = create_tu_agent()
             benchmarks["agent_coordination"] = time.time() - start
             

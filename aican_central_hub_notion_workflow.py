@@ -13,7 +13,7 @@ from typing import Dict, List, Any, Optional
 from datetime import datetime
 from dataclasses import dataclass, asdict
 
-from aican.agents.tu_notion_agent import TuAgent, NotionIntegrationEngine, create_tu_agent
+from aican.agents.tu_orchestrator import TuAgent, NotionIntegrationEngine, create_tu_agent
 from aican.state.models import create_initial_state, AiCanAgentState
 
 

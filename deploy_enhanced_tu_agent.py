@@ -17,9 +17,9 @@ class TuAgentUpgradeManager:
     
     def __init__(self):
         self.deployment_id = f"tu_upgrade_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        self.original_path = Path("aican/agents/tu_notion_agent.py")
-        self.improved_path = Path("aican/agents/tu_notion_agent_improved.py")
-        self.backup_path = Path(f"aican/agents/tu_notion_agent_backup_{self.deployment_id}.py")
+        self.original_path = Path("aican/agents/tu_orchestrator.py")
+        self.improved_path = Path("aican/agents/tu_orchestrator_improved.py")
+        self.backup_path = Path(f"aican/agents/tu_orchestrator_backup_{self.deployment_id}.py")
         
     async def deploy_enhanced_tu_agent(self):
         """Deploy the enhanced Tu Agent with backup and validation"""
