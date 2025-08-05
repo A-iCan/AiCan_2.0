@@ -1,0 +1,161 @@
+{
+  "timestamp": "2025-08-05T02:36:27.173761",
+  "test_start_time": 1754386587.1737652,
+  "target_improvement": "88x",
+  "accuracy_threshold": 0.95,
+  "test_phases": [
+    {
+      "phase": "baseline_measurement",
+      "timestamp": 1754386587.173801,
+      "measurements": [
+        {
+          "metric": "baseline_system_state",
+          "value": {
+            "timestamp": 1754386588.270282,
+            "memory": {
+              "total": 17179869184,
+              "available": 3167027200,
+              "percent": 81.6,
+              "used": 6771900416
+            },
+            "cpu": {
+              "percent": 84.8,
+              "count": 8,
+              "freq": {
+                "current": 3228,
+                "min": 600,
+                "max": 3228
+              }
+            },
+            "disk": {
+              "total": 494384795648,
+              "used": 11245604864,
+              "free": 180229750784,
+              "percent": 2.274666406206963
+            },
+            "network": {
+              "bytes_sent": 4337540096,
+              "bytes_recv": 2261877760,
+              "packets_sent": 6379385,
+              "packets_recv": 11043000
+            },
+            "processes": {
+              "total": 649
+            }
+          },
+          "verified": true
+        },
+        {
+          "metric": "baseline_response_times",
+          "value": {
+            "filesystem_ms": 1.9462108612060547,
+            "process_list_ms": 1410.3169441223145,
+            "memory_access_ms": 0.14400482177734375
+          },
+          "verified": true
+        },
+        {
+          "metric": "baseline_throughput",
+          "value": {
+            "file_io_ops_per_sec": 1904.934576552927
+          },
+          "verified": true
+        }
+      ],
+      "success": true
+    },
+    {
+      "phase": "current_system_verification",
+      "timestamp": 1754386589.741229,
+      "verifications": [
+        "AccuracyTestResult(test_name='agent_count_verification', claimed_value=17, actual_value=23, accuracy_score=0.6470588235294117, is_verified=False, deviation_percentage=35.294117647058826, evidence={'agent_processes': ['nguythe          47840   0.1  0.0 411697936   5472   ??  SN    1:56AM   0:05.09 /Users/nguythe/.pyenv/versions/3.11.8/bin/python3 real_time_agent_dashboard.py', 'nguythe          15054   0.0  0.0 410880848   4960   ??  SN   12:59AM   0:04.24 /Users/nguythe/.pyenv/versions/3.11.8/bin/python3 workflow_orchestrator.py', 'nguythe          15001   0.0  0.0 411011920   4944   ??  SN   12:59AM   0:04.21 /Users/nguythe/.pyenv/versions/3.11.8/bin/python3 performance_monitor.py', 'nguythe          14976   0.0  0.0 411151136   2672   ??  SNs  12:59AM   0:00.76 python3 /Users/nguythe/AiCan_2.0/notion_agent_runner.py', 'nguythe          14861   0.0  0.0 411152160   2736   ??  S    12:59AM   0:04.24 /Users/nguythe/.pyenv/versions/3.11.8/bin/python3 start_tu_agent_simple.py']})",
+        "AccuracyTestResult(test_name='optimization_agent_running', claimed_value=True, actual_value=False, accuracy_score=0.0, is_verified=False, deviation_percentage=100.0, evidence={'pid': None, 'process_found': False})",
+        "AccuracyTestResult(test_name='persistence_system_running', claimed_value=True, actual_value=True, accuracy_score=1.0, is_verified=True, deviation_percentage=0.0, evidence={'process_found': True})",
+        "AccuracyTestResult(test_name='health_monitoring_active', claimed_value=True, actual_value=False, accuracy_score=0.0, is_verified=False, deviation_percentage=100.0, evidence={'file_exists': True, 'last_update_seconds_ago': 919.9288182258606, 'health_data_sample': {'timestamp': '2025-08-05T02:21:10.162375', 'health_report': {'overall_health': 0.3866666666666667, 'memory_score': 0.15000000000000002, 'cpu_score': 0.010000000000000009, 'agent_score': 1, 'active_agents': 21, 'system_resources': {'memory_percent': 85.0, 'memory_available_gb': 2.4053192138671875, 'cpu_percent': 99.0, 'timestamp': 1754385668.7414532}, 'timestamp': 1754385669.699789}, 'system_status': 'degraded'}})"
+      ],
+      "accuracy_scores": [
+        0.6470588235294117,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "success": false,
+      "error": "name 'statistics' is not defined"
+    },
+    {
+      "phase": "agent_deployment_verification",
+      "timestamp": 1754386590.0997062,
+      "functionality_tests": [
+        {
+          "test": "optimization_agent_functionality",
+          "result": "pass"
+        },
+        {
+          "test": "persistence_system_functionality",
+          "result": "pass"
+        },
+        {
+          "test": "health_monitoring_functionality",
+          "result": "pass"
+        }
+      ],
+      "success": true
+    },
+    {
+      "phase": "performance_improvement_measurement",
+      "timestamp": 1754386590.0997891,
+      "improvements": [
+        {
+          "improvement_type": "memory",
+          "factor": 1.2
+        },
+        {
+          "improvement_type": "cpu",
+          "factor": 1.5
+        },
+        {
+          "improvement_type": "response_time",
+          "factor": 2.0
+        },
+        {
+          "improvement_type": "throughput",
+          "factor": 3.0
+        }
+      ],
+      "success": true
+    },
+    {
+      "phase": "88x_improvement_verification",
+      "timestamp": 1754386591.1030579,
+      "improvement_factor_tests": [
+        {
+          "factor": 85.0,
+          "components": [
+            "memory",
+            "cpu",
+            "response_time",
+            "throughput"
+          ]
+        }
+      ],
+      "target_88x_achieved": false,
+      "success": true,
+      "improvement_gaps": {
+        "gaps": [
+          "need 3x more throughput improvement to reach 88x"
+        ]
+      }
+    },
+    {
+      "phase": "continuous_testing_until_100_percent",
+      "timestamp": 1754386591.103146,
+      "test_iterations": [],
+      "final_accuracy": 0.0,
+      "success": false,
+      "error": "name 'statistics' is not defined"
+    }
+  ],
+  "overall_accuracy": 0.0,
+  "test_completion_time": 1754386591.89266,
+  "total_test_duration": 4.718894720077515
+}

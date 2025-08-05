@@ -18,8 +18,8 @@ import sys
 sys.path.append('/Users/nguythe/AiCan_2.0/packages/aican-core')
 sys.path.append('/Users/nguythe/AiCan_2.0')
 
-from agents.specialized import BaseSpecializedAgent
-from agents.state.models import AiCanAgentState, Artifact, ArtifactType
+from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.state.models import AiCanAgentState, Artifact, ArtifactType
 from aican.agents.tu_notion_agent import NotionIntegrationEngine, NotionPage
 
 

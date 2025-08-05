@@ -1,0 +1,72 @@
+{
+  "pump_001": {
+    "asset_id": "pump_001",
+    "asset_type": "pump",
+    "timestamp": "2025-08-05T09:33:08.299529",
+    "temperature": 104.47426697942616,
+    "vibration": 1.5690218185415667,
+    "pressure": 5.948921292066501,
+    "humidity": 42.567243036181225,
+    "power_consumption": 294.5999580255675,
+    "efficiency": 0.3055837947022108,
+    "operating_hours": 1867.0230395845977,
+    "maintenance_score": 27.774764608008443,
+    "health_status": "critical"
+  },
+  "motor_002": {
+    "asset_id": "motor_002",
+    "asset_type": "motor",
+    "timestamp": "2025-08-05T09:33:08.299604",
+    "temperature": 117.20837020221991,
+    "vibration": 1.8237978284877687,
+    "pressure": 5.069692027551463,
+    "humidity": 54.427410768866054,
+    "power_consumption": 343.27410643117094,
+    "efficiency": 0.3,
+    "operating_hours": 2602.618228185737,
+    "maintenance_score": 21.570044967768702,
+    "health_status": "critical"
+  },
+  "compressor_003": {
+    "asset_id": "compressor_003",
+    "asset_type": "compressor",
+    "timestamp": "2025-08-05T09:33:08.299613",
+    "temperature": 134.006320400215,
+    "vibration": 1.7752219739535915,
+    "pressure": 3.907716516250491,
+    "humidity": 41.248586334710524,
+    "power_consumption": 388.13051099250174,
+    "efficiency": 0.3,
+    "operating_hours": 2184.5100520986166,
+    "maintenance_score": 17.269291290626228,
+    "health_status": "critical"
+  },
+  "generator_004": {
+    "asset_id": "generator_004",
+    "asset_type": "generator",
+    "timestamp": "2025-08-05T09:33:08.299630",
+    "temperature": 125.49145541050655,
+    "vibration": 1.7092561140800664,
+    "pressure": 3.3581935517477515,
+    "humidity": 39.59320157608337,
+    "power_consumption": 346.20704193089114,
+    "efficiency": 0.3,
+    "operating_hours": 3403.521496646343,
+    "maintenance_score": 15.89548387936938,
+    "health_status": "critical"
+  },
+  "conveyor_005": {
+    "asset_id": "conveyor_005",
+    "asset_type": "conveyor",
+    "timestamp": "2025-08-05T09:33:08.299642",
+    "temperature": 160.8659399454937,
+    "vibration": 3.2509094246623853,
+    "pressure": -0.6594300339585714,
+    "humidity": 44.17794660981085,
+    "power_consumption": 662.162309327075,
+    "efficiency": 0.3,
+    "operating_hours": 3085.4131280923657,
+    "maintenance_score": 7.5,
+    "health_status": "critical"
+  }
+}

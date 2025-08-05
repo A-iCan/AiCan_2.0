@@ -1,0 +1,80 @@
+{
+  "deployment_id": "deploy_20250805_022657",
+  "start_time": "2025-08-05T02:26:57.750058",
+  "status": "failed",
+  "health_checks": {
+    "pre_deployment": {
+      "python_version": true,
+      "required_modules": true,
+      "disk_space": true,
+      "memory_available": true
+    },
+    "runtime": {
+      "orchestrator_metrics": {
+        "orchestrator_id": "enhanced_tu_orchestrator",
+        "agent_health": {
+          "notion": {
+            "is_healthy": true,
+            "success_rate": 1.0,
+            "response_time_p95": 0.0,
+            "last_heartbeat": "2025-08-05T02:26:57.751214"
+          }
+        },
+        "resource_utilization": {
+          "cpu": 0.0,
+          "memory": 0.0,
+          "network": 0.0,
+          "storage": 0.0
+        },
+        "circuit_breakers": {
+          "agent_execution": {
+            "state": "closed",
+            "failure_count": 0,
+            "success_count": 0
+          },
+          "notion_sync": {
+            "state": "closed",
+            "failure_count": 0,
+            "success_count": 0
+          },
+          "resource_allocation": {
+            "state": "closed",
+            "failure_count": 0,
+            "success_count": 0
+          }
+        },
+        "performance_metrics": {},
+        "active_tasks": 0,
+        "queued_tasks": 0,
+        "ai_scheduler_performance": {}
+      },
+      "agent_health_ratio": 1.0,
+      "resource_utilization": {
+        "cpu": 0.0,
+        "memory": 0.0,
+        "network": 0.0,
+        "storage": 0.0
+      },
+      "circuit_breaker_health": true
+    }
+  },
+  "performance_metrics": {
+    "total_tasks": 50,
+    "successful_tasks": 0,
+    "failed_tasks": 50,
+    "success_rate": 0.0,
+    "total_time": 0.00825190544128418,
+    "tasks_per_second": 6059.206610615122,
+    "avg_task_time": 0.0001650381088256836
+  },
+  "errors": [
+    {
+      "timestamp": "2025-08-05T02:26:57.759892",
+      "error": "Performance validation failed: Success rate 0.0 below threshold 0.95",
+      "phase": "performance_validation"
+    }
+  ],
+  "current_phase": "performance_validation",
+  "error": "Performance validation failed: Success rate 0.0 below threshold 0.95",
+  "rollback_completed": true
+}

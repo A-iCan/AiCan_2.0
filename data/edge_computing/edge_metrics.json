@@ -1,0 +1,16 @@
+[
+  {
+    "timestamp": "2025-08-05T09:30:34.723219",
+    "average_latency_ms": 18.2,
+    "average_workload": 0.28974714830542797,
+    "active_nodes": 4,
+    "total_cached_models": 3
+  },
+  {
+    "timestamp": "2025-08-05T09:30:49.885858",
+    "average_latency_ms": 18.2,
+    "average_workload": 0.364747148305428,
+    "active_nodes": 4,
+    "total_cached_models": 5
+  }
+]

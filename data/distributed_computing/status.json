@@ -1,0 +1,9 @@
+{
+  "agent_id": "distributed_computing",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:31:29.345983",
+  "cluster_nodes": 1,
+  "active_tasks": 4,
+  "pending_tasks": 1
+}

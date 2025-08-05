@@ -1,0 +1,131 @@
+{
+  "collection_start": "2025-08-05T02:28:43.034429",
+  "collection_end": "2025-08-05T02:30:37.124580",
+  "sample_count": 8,
+  "sample_interval_seconds": 15,
+  "duration_minutes": 2,
+  "baseline_stats": {
+    "memory_percent": {
+      "mean": 83.39999999999999,
+      "median": 83.85,
+      "min": 80.1,
+      "max": 84.8,
+      "stdev": 1.6492422502470634,
+      "samples": 8
+    },
+    "cpu_percent": {
+      "mean": 82.35,
+      "median": 88.4,
+      "min": 60.1,
+      "max": 99.6,
+      "stdev": 15.87522778239283,
+      "samples": 8
+    },
+    "available_memory_gb": {
+      "mean": 2.6160545349121094,
+      "median": 2.5050811767578125,
+      "min": 2.42486572265625,
+      "max": 3.08203125,
+      "stdev": 0.2335861503140699,
+      "samples": 8
+    },
+    "active_agents": {
+      "mean": 35.625,
+      "median": 35.0,
+      "min": 33,
+      "max": 41,
+      "stdev": 2.445841952609133,
+      "samples": 8
+    },
+    "disk_usage_percent": {
+      "mean": 5.9,
+      "median": 5.9,
+      "min": 5.9,
+      "max": 5.9,
+      "stdev": 0.0,
+      "samples": 8
+    },
+    "load_average": {
+      "mean": 18.7869873046875,
+      "median": 18.221923828125,
+      "min": 14.0537109375,
+      "max": 22.1708984375,
+      "stdev": 2.6615500874673725,
+      "samples": 8
+    }
+  },
+  "raw_measurements": [
+    {
+      "timestamp": "2025-08-05T02:28:43.034429",
+      "memory_percent": 80.1,
+      "cpu_percent": 64.1,
+      "available_memory_gb": 3.08203125,
+      "active_agents": 33,
+      "disk_usage_percent": 5.9,
+      "load_average": 14.0537109375
+    },
+    {
+      "timestamp": "2025-08-05T02:28:59.136716",
+      "memory_percent": 83.3,
+      "cpu_percent": 68.1,
+      "available_memory_gb": 2.68212890625,
+      "active_agents": 34,
+      "disk_usage_percent": 5.9,
+      "load_average": 18.14208984375
+    },
+    {
+      "timestamp": "2025-08-05T02:29:15.550993",
+      "memory_percent": 84.8,
+      "cpu_percent": 99.6,
+      "available_memory_gb": 2.4310150146484375,
+      "active_agents": 35,
+      "disk_usage_percent": 5.9,
+      "load_average": 18.13671875
+    },
+    {
+      "timestamp": "2025-08-05T02:29:32.102637",
+      "memory_percent": 81.9,
+      "cpu_percent": 60.1,
+      "available_memory_gb": 2.8262176513671875,
+      "active_agents": 35,
+      "disk_usage_percent": 5.9,
+      "load_average": 17.080078125
+    },
+    {
+      "timestamp": "2025-08-05T02:29:48.243150",
+      "memory_percent": 83.6,
+      "cpu_percent": 84.1,
+      "available_memory_gb": 2.472015380859375,
+      "active_agents": 35,
+      "disk_usage_percent": 5.9,
+      "load_average": 18.3017578125
+    },
+    {
+      "timestamp": "2025-08-05T02:30:04.376443",
+      "memory_percent": 84.6,
+      "cpu_percent": 93.9,
+      "available_memory_gb": 2.4980621337890625,
+      "active_agents": 35,
+      "disk_usage_percent": 5.9,
+      "load_average": 22.1708984375
+    },
+    {
+      "timestamp": "2025-08-05T02:30:20.679735",
+      "memory_percent": 84.8,
+      "cpu_percent": 96.2,
+      "available_memory_gb": 2.5121002197265625,
+      "active_agents": 37,
+      "disk_usage_percent": 5.9,
+      "load_average": 21.05078125
+    },
+    {
+      "timestamp": "2025-08-05T02:30:37.124580",
+      "memory_percent": 84.1,
+      "cpu_percent": 92.7,
+      "available_memory_gb": 2.42486572265625,
+      "active_agents": 41,
+      "disk_usage_percent": 5.9,
+      "load_average": 21.35986328125
+    }
+  ]
+}

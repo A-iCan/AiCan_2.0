@@ -1,0 +1,468 @@
+[
+  {
+    "alert_id": "alert_1754386272_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 30.2)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:31:12.115173"
+  },
+  {
+    "alert_id": "alert_1754386272_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 22.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:31:12.118717"
+  },
+  {
+    "alert_id": "alert_1754386272_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 18.1)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:31:12.120453"
+  },
+  {
+    "alert_id": "alert_1754386272_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 18.4)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:31:12.126005"
+  },
+  {
+    "alert_id": "alert_1754386272_conveyor_005",
+    "asset_id": "conveyor_005",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 7.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 4000.0,
+    "timestamp": "2025-08-05T09:31:12.127576"
+  },
+  {
+    "alert_id": "alert_1754386302_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 27.0)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:31:42.284130"
+  },
+  {
+    "alert_id": "alert_1754386302_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 23.6)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:31:42.544524"
+  },
+  {
+    "alert_id": "alert_1754386302_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 18.6)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:31:42.562658"
+  },
+  {
+    "alert_id": "alert_1754386302_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 19.2)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:31:42.604939"
+  },
+  {
+    "alert_id": "alert_1754386302_conveyor_005",
+    "asset_id": "conveyor_005",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 7.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 4000.0,
+    "timestamp": "2025-08-05T09:31:42.706815"
+  },
+  {
+    "alert_id": "alert_1754386333_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 29.0)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:32:13.023406"
+  },
+  {
+    "alert_id": "alert_1754386333_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T22:47:36.371350",
+    "confidence": 0.8,
+    "description": "Predicted failure in 13.3 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:32:13.031146"
+  },
+  {
+    "alert_id": "alert_1754386333_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 22.6)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:32:13.038842"
+  },
+  {
+    "alert_id": "alert_1754386333_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T10:45:00.945923",
+    "confidence": 0.8,
+    "description": "Predicted failure in 1.2 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:32:13.040315"
+  },
+  {
+    "alert_id": "alert_1754386333_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 19.4)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:32:13.048923"
+  },
+  {
+    "alert_id": "alert_1754386333_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T09:32:13.050767",
+    "confidence": 0.8,
+    "description": "Predicted failure in -0.0 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:32:13.050781"
+  },
+  {
+    "alert_id": "alert_1754386333_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 20.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:32:13.069502"
+  },
+  {
+    "alert_id": "alert_1754386333_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T09:50:15.441606",
+    "confidence": 0.8,
+    "description": "Predicted failure in 0.3 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:32:13.071266"
+  },
+  {
+    "alert_id": "alert_1754386333_conveyor_005",
+    "asset_id": "conveyor_005",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 7.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 4000.0,
+    "timestamp": "2025-08-05T09:32:13.079542"
+  },
+  {
+    "alert_id": "alert_1754386363_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 31.2)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:32:43.115617"
+  },
+  {
+    "alert_id": "alert_1754386363_pump_001",
+    "asset_id": "pump_001",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T14:03:48.055966",
+    "confidence": 0.8,
+    "description": "Predicted failure in 4.5 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check impeller and seals"
+    ],
+    "estimated_cost": 5000.0,
+    "timestamp": "2025-08-05T09:32:43.118158"
+  },
+  {
+    "alert_id": "alert_1754386363_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 21.7)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:32:43.125160"
+  },
+  {
+    "alert_id": "alert_1754386363_motor_002",
+    "asset_id": "motor_002",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T10:25:21.013235",
+    "confidence": 0.8,
+    "description": "Predicted failure in 0.9 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Inspect bearings and windings"
+    ],
+    "estimated_cost": 6000.0,
+    "timestamp": "2025-08-05T09:32:43.130497"
+  },
+  {
+    "alert_id": "alert_1754386363_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 18.9)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:32:43.136426"
+  },
+  {
+    "alert_id": "alert_1754386363_compressor_003",
+    "asset_id": "compressor_003",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T09:32:43.138174",
+    "confidence": 0.8,
+    "description": "Predicted failure in -0.0 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components",
+      "Check filters and pressure settings"
+    ],
+    "estimated_cost": 7500.0,
+    "timestamp": "2025-08-05T09:32:43.138192"
+  },
+  {
+    "alert_id": "alert_1754386363_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 21.1)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:32:43.145752"
+  },
+  {
+    "alert_id": "alert_1754386363_generator_004",
+    "asset_id": "generator_004",
+    "alert_type": "prediction",
+    "severity": "critical",
+    "predicted_failure_time": "2025-08-05T10:51:03.267883",
+    "confidence": 0.8,
+    "description": "Predicted failure in 1.3 hours",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 10000.0,
+    "timestamp": "2025-08-05T09:32:43.148355"
+  },
+  {
+    "alert_id": "alert_1754386363_conveyor_005",
+    "asset_id": "conveyor_005",
+    "alert_type": "threshold",
+    "severity": "critical",
+    "predicted_failure_time": null,
+    "confidence": 1.0,
+    "description": "Asset health status is critical (score: 7.5)",
+    "recommended_actions": [
+      "Stop asset operation immediately",
+      "Perform emergency inspection",
+      "Replace critical components"
+    ],
+    "estimated_cost": 4000.0,
+    "timestamp": "2025-08-05T09:32:43.154546"
+  }
+]

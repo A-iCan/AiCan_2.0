@@ -1,0 +1,10 @@
+{
+  "agent_id": "predictive_maintenance",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:33:12.128484",
+  "monitored_assets": 5,
+  "active_alerts": 28,
+  "pending_maintenance_tasks": 5,
+  "model_trained": true
+}

@@ -1,0 +1,254 @@
+{
+  "dashboard_data": {
+    "timestamp": "2025-08-05T09:34:23.817304",
+    "system_metrics": {
+      "timestamp": "2025-08-05T09:34:23.817304",
+      "memory_percent": 83.9,
+      "memory_available_gb": 2.57666015625,
+      "memory_used_gb": 6.0307464599609375,
+      "cpu_percent": 77.8,
+      "disk_percent": 5.9,
+      "disk_free_gb": 167.89933395385742
+    },
+    "agent_status": {
+      "aiml_optimizer": {
+        "agent_id": "aiml_optimizer",
+        "name": "AI/ML Workflow Optimizer",
+        "priority": "critical",
+        "status": "stopped",
+        "health_score": 0,
+        "data_available": true,
+        "last_update": "2025-08-05T09:31:29.621110",
+        "metrics": {}
+      },
+      "distributed_computing": {
+        "agent_id": "distributed_computing",
+        "name": "Distributed Computing Agent",
+        "priority": "high",
+        "status": "stopped",
+        "health_score": 0,
+        "data_available": true,
+        "last_update": "2025-08-05T09:31:29.345983",
+        "metrics": {
+          "cluster_efficiency": 0.0,
+          "active_nodes": 1,
+          "completed_tasks": 0
+        }
+      },
+      "edge_computing": {
+        "agent_id": "edge_computing",
+        "name": "Edge Computing Agent",
+        "priority": "high",
+        "status": "stopped",
+        "health_score": 0,
+        "data_available": true,
+        "last_update": "2025-08-05T09:31:04.734340",
+        "metrics": {
+          "average_latency_ms": 18.2,
+          "active_nodes": 4,
+          "optimization_efficiency": 0
+        }
+      },
+      "quantum_optimization": {
+        "agent_id": "quantum_optimization",
+        "name": "Quantum Optimization Agent",
+        "priority": "medium",
+        "status": "stopped",
+        "health_score": 0,
+        "data_available": true,
+        "last_update": "2025-08-05T09:31:05.729399",
+        "metrics": {
+          "optimization_efficiency": 0,
+          "total_optimizations": 1
+        }
+      },
+      "self_healing": {
+        "agent_id": "self_healing",
+        "name": "Self-Healing Systems Agent",
+        "priority": "critical",
+        "status": "stopped",
+        "health_score": 0,
+        "data_available": true,
+        "last_update": "2025-08-05T09:31:29.846825",
+        "metrics": {}
+      },
+      "predictive_maintenance": {
+        "agent_id": "predictive_maintenance",
+        "name": "Predictive Maintenance Agent",
+        "priority": "high",
+        "status": "stopped",
+        "health_score": 10,
+        "data_available": true,
+        "last_update": "2025-08-05T09:33:12.128484",
+        "metrics": {
+          "average_maintenance_score": 18.001916949154552,
+          "monitored_assets": 5
+        }
+      }
+    },
+    "deployment_status": {
+      "total_agents": 6,
+      "deployed_agents": 0,
+      "running_agents": 0,
+      "failed_agents": 0,
+      "deployment_success_rate": 0,
+      "successful_deployments": 0,
+      "failed_deployments": 6,
+      "deployment_time_seconds": 10.498171091079712,
+      "success_rate": 0.0
+    },
+    "system_health": {
+      "overall_health_score": 18.7,
+      "status": "emergency",
+      "resource_health": 44.1,
+      "agent_health": 1.7,
+      "active_agents": 0,
+      "total_agents": 6
+    },
+    "optimization_summary": {
+      "total_optimization_score": 0.0,
+      "active_optimizations": 0,
+      "performance_improvements": {
+        "aiml_workflow": "0.0%",
+        "distributed_processing": "0.0%",
+        "edge_optimization": "0.0%",
+        "quantum_algorithms": "0.0%"
+      },
+      "efficiency_metrics": {}
+    }
+  },
+  "performance_report": {
+    "report_timestamp": "2025-08-05T09:34:23.817304",
+    "system_overview": {
+      "overall_health": "18.7%",
+      "status": "emergency",
+      "active_agents": "0/6",
+      "memory_usage": "83.9%",
+      "cpu_usage": "77.8%",
+      "available_memory": "2.6GB"
+    },
+    "agent_performance": {
+      "aiml_optimizer": {
+        "name": "AI/ML Workflow Optimizer",
+        "health_score": "0.0%",
+        "status": "stopped",
+        "priority": "critical",
+        "metrics": {}
+      },
+      "distributed_computing": {
+        "name": "Distributed Computing Agent",
+        "health_score": "0.0%",
+        "status": "stopped",
+        "priority": "high",
+        "metrics": {
+          "cluster_efficiency": 0.0,
+          "active_nodes": 1,
+          "completed_tasks": 0
+        }
+      },
+      "edge_computing": {
+        "name": "Edge Computing Agent",
+        "health_score": "0.0%",
+        "status": "stopped",
+        "priority": "high",
+        "metrics": {
+          "average_latency_ms": 18.2,
+          "active_nodes": 4,
+          "optimization_efficiency": 0
+        }
+      },
+      "quantum_optimization": {
+        "name": "Quantum Optimization Agent",
+        "health_score": "0.0%",
+        "status": "stopped",
+        "priority": "medium",
+        "metrics": {
+          "optimization_efficiency": 0,
+          "total_optimizations": 1
+        }
+      },
+      "self_healing": {
+        "name": "Self-Healing Systems Agent",
+        "health_score": "0.0%",
+        "status": "stopped",
+        "priority": "critical",
+        "metrics": {}
+      },
+      "predictive_maintenance": {
+        "name": "Predictive Maintenance Agent",
+        "health_score": "10.0%",
+        "status": "stopped",
+        "priority": "high",
+        "metrics": {
+          "average_maintenance_score": 18.001916949154552,
+          "monitored_assets": 5
+        }
+      }
+    },
+    "optimization_efficiency": {
+      "total_score": "0.0%",
+      "active_optimizations": 0,
+      "performance_improvements": {
+        "aiml_workflow": "0.0%",
+        "distributed_processing": "0.0%",
+        "edge_optimization": "0.0%",
+        "quantum_algorithms": "0.0%"
+      }
+    },
+    "recommendations": [
+      "Review and restart unhealthy agents: aiml_optimizer, distributed_computing, edge_computing, quantum_optimization, self_healing, predictive_maintenance",
+      "Optimization performance is below target - review agent configurations"
+    ]
+  },
+  "alerts": [
+    {
+      "type": "warning",
+      "category": "resource",
+      "message": "High memory usage: 83.9%",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent AI/ML Workflow Optimizer critically unhealthy (score: 0.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent Distributed Computing Agent critically unhealthy (score: 0.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent Edge Computing Agent critically unhealthy (score: 0.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent Quantum Optimization Agent critically unhealthy (score: 0.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent Self-Healing Systems Agent critically unhealthy (score: 0.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "agent",
+      "message": "Agent Predictive Maintenance Agent critically unhealthy (score: 10.0)",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    },
+    {
+      "type": "critical",
+      "category": "system",
+      "message": "System health critical: 18.7%",
+      "timestamp": "2025-08-05T09:34:24.822912"
+    }
+  ],
+  "generated_at": "2025-08-05T09:34:24.822975"
+}

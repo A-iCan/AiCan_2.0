@@ -10,8 +10,8 @@
       "last_restart": null,
       "restart_count": 0,
       "status": "active",
-      "pid": 14132,
-      "start_time": "2025-08-04T17:30:41.801041"
+      "pid": 14799,
+      "start_time": "2025-08-05T00:59:42.867750"
     },
     "security_agent": {
       "script": "security_agent.py",
@@ -23,8 +23,8 @@
       "last_restart": null,
       "restart_count": 0,
       "status": "active",
-      "pid": 14156,
-      "start_time": "2025-08-04T17:30:43.837556"
+      "pid": 14836,
+      "start_time": "2025-08-05T00:59:44.874520"
     },
     "performance_monitor": {
       "script": "performance_monitor.py",
@@ -36,8 +36,8 @@
       "last_restart": null,
       "restart_count": 0,
       "status": "active",
-      "pid": 14224,
-      "start_time": "2025-08-04T17:30:45.853635"
+      "pid": 14856,
+      "start_time": "2025-08-05T00:59:46.939599"
     },
     "code_quality_agent": {
       "script": "code_quality_agent.py",
@@ -46,11 +46,12 @@
       "max_memory_mb": 384,
       "restart_policy": "always",
       "health_check_interval": 120,
-      "last_restart": null,
-      "restart_count": 0,
+      "last_restart": "2025-08-05T02:15:12.675450",
+      "restart_count": 1,
       "status": "active",
-      "pid": 14234,
-      "start_time": "2025-08-04T17:30:47.878453"
+      "start_time": "2025-08-05T02:15:14.688369",
+      "stop_time": "2025-08-05T02:15:07.661572",
+      "pid": 57675
     },
     "workflow_orchestrator": {
       "script": "workflow_orchestrator.py",
@@ -59,17 +60,18 @@
       "max_memory_mb": 1024,
       "restart_policy": "always",
       "health_check_interval": 45,
-      "last_restart": null,
-      "restart_count": 0,
+      "last_restart": "2025-08-05T02:15:14.698192",
+      "restart_count": 4,
       "status": "active",
-      "pid": 14246,
-      "start_time": "2025-08-04T17:30:49.900742"
+      "start_time": "2025-08-05T02:15:16.724120",
+      "stop_time": "2025-08-05T02:14:52.606371",
+      "pid": 57681
     }
   },
   "system": {
     "created": "2025-08-04T17:30:41.798431",
-    "last_update": "2025-08-04T17:30:49.900771",
-    "total_restarts": 0,
+    "last_update": "2025-08-05T02:15:16.731965",
+    "total_restarts": 5,
     "uptime_target": 99.9
   }
 }

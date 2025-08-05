@@ -1,0 +1,42 @@
+{
+  "name": "aican-core",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/aican-core",
+  "projectType": "library",
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "packages/aican-core/dist",
+        "tsConfig": "packages/aican-core/tsconfig.json",
+        "packageJson": "packages/aican-core/package.json",
+        "main": "packages/aican-core/src/index.ts",
+        "assets": ["packages/aican-core/*.md"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "packages/aican-core/jest.config.js",
+        "passWithNoTests": true
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["packages/aican-core/**/*.{ts,js}"]
+      }
+    },
+    "typecheck": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "tsConfig": "packages/aican-core/tsconfig.json",
+        "noEmit": true
+      }
+    }
+  },
+  "tags": ["scope:aican", "type:lib"]
+}

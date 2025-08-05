@@ -1,0 +1,38 @@
+[
+  {
+    "action_id": "heal_1754386239",
+    "service_id": "cache",
+    "action_type": "resource_optimization",
+    "trigger_reason": "High resource usage",
+    "timestamp": "2025-08-05T09:30:46.547675",
+    "success": true,
+    "recovery_time_seconds": 6.631673097610474
+  },
+  {
+    "action_id": "heal_1754386256",
+    "service_id": "cache",
+    "action_type": "resource_optimization",
+    "trigger_reason": "High resource usage",
+    "timestamp": "2025-08-05T09:31:02.842646",
+    "success": true,
+    "recovery_time_seconds": 6.272193193435669
+  },
+  {
+    "action_id": "heal_1754386272",
+    "service_id": "cache",
+    "action_type": "resource_optimization",
+    "trigger_reason": "High resource usage",
+    "timestamp": "2025-08-05T09:31:19.453607",
+    "success": true,
+    "recovery_time_seconds": 6.585504055023193
+  },
+  {
+    "action_id": "heal_1754386289",
+    "service_id": "cache",
+    "action_type": "circuit_break",
+    "trigger_reason": "Service failing",
+    "timestamp": "2025-08-05T09:31:29.528685",
+    "success": true,
+    "recovery_time_seconds": 0.0004951953887939453
+  }
+]

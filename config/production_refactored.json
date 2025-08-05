@@ -1,0 +1,22 @@
+{
+  "architecture_version": "2.0-refactored",
+  "deployment_time": "2025-08-04T19:50:35.516705",
+  "components": {
+    "tu_orchestrator": {
+      "script": "/Users/nguythe/AiCan_2.0/startup/run_tu_production.py",
+      "log": "/Users/nguythe/AiCan_2.0/logs/production/tu_orchestrator_20250804_195030.log",
+      "status": "not running"
+    },
+    "notion_agent": {
+      "script": "/Users/nguythe/AiCan_2.0/startup/run_notion_production.py",
+      "log": "/Users/nguythe/AiCan_2.0/logs/production/notion_agent_20250804_195030.log",
+      "status": "not running"
+    }
+  },
+  "features": {
+    "clean_separation": true,
+    "data_optimization": true,
+    "agent_registry": true,
+    "scalable_architecture": true
+  }
+}

@@ -1,0 +1,36 @@
+[
+  {
+    "timestamp": "2025-08-05T09:30:28.582770",
+    "total_nodes": 1,
+    "active_nodes": 1,
+    "total_cpu_cores": 8,
+    "total_memory_gb": 16.0,
+    "total_gpu_count": 0,
+    "cpu_utilization": 0.0,
+    "memory_utilization": 84.6,
+    "gpu_utilization": 0,
+    "network_throughput_mbps": 210.53371300145218,
+    "active_tasks": 0,
+    "completed_tasks": 0,
+    "failed_tasks": 0,
+    "average_task_duration": 0,
+    "cluster_efficiency": 0.0
+  },
+  {
+    "timestamp": "2025-08-05T09:30:58.621057",
+    "total_nodes": 1,
+    "active_nodes": 1,
+    "total_cpu_cores": 8,
+    "total_memory_gb": 16.0,
+    "total_gpu_count": 0,
+    "cpu_utilization": 100.0,
+    "memory_utilization": 84.2,
+    "gpu_utilization": 0,
+    "network_throughput_mbps": 400.86848801450253,
+    "active_tasks": 4,
+    "completed_tasks": 0,
+    "failed_tasks": 0,
+    "average_task_duration": 0,
+    "cluster_efficiency": 0.0
+  }
+]

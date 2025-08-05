@@ -1,0 +1,110 @@
+{
+  "task_506548bd": {
+    "task_id": "task_506548bd",
+    "task_type": "ml_training",
+    "priority": 5,
+    "resource_requirements": {
+      "cpu_cores": 2,
+      "memory_gb": 4,
+      "gpu_count": 0
+    },
+    "data_locality_preferences": [],
+    "estimated_duration": 40,
+    "max_retries": 3,
+    "dependencies": [],
+    "partition_strategy": "data_parallel",
+    "status": "running",
+    "assigned_nodes": [
+      "node_RNB10033_1754386228"
+    ],
+    "created_at": "2025-08-05T09:30:28.584560",
+    "started_at": "2025-08-05T09:30:33.778118",
+    "completed_at": null
+  },
+  "task_8b8502f1": {
+    "task_id": "task_8b8502f1",
+    "task_type": "ml_training",
+    "priority": 6,
+    "resource_requirements": {
+      "cpu_cores": 2,
+      "memory_gb": 4,
+      "gpu_count": 0
+    },
+    "data_locality_preferences": [],
+    "estimated_duration": 57,
+    "max_retries": 3,
+    "dependencies": [],
+    "partition_strategy": "data_parallel",
+    "status": "running",
+    "assigned_nodes": [
+      "node_RNB10033_1754386228"
+    ],
+    "created_at": "2025-08-05T09:30:28.584849",
+    "started_at": "2025-08-05T09:30:33.778638",
+    "completed_at": null
+  },
+  "task_330dd52a": {
+    "task_id": "task_330dd52a",
+    "task_type": "ml_training",
+    "priority": 9,
+    "resource_requirements": {
+      "cpu_cores": 2,
+      "memory_gb": 4,
+      "gpu_count": 0
+    },
+    "data_locality_preferences": [],
+    "estimated_duration": 76,
+    "max_retries": 3,
+    "dependencies": [],
+    "partition_strategy": "data_parallel",
+    "status": "running",
+    "assigned_nodes": [
+      "node_RNB10033_1754386228"
+    ],
+    "created_at": "2025-08-05T09:30:28.585479",
+    "started_at": "2025-08-05T09:30:33.778680",
+    "completed_at": null
+  },
+  "task_1dc64db0": {
+    "task_id": "task_1dc64db0",
+    "task_type": "ml_training",
+    "priority": 5,
+    "resource_requirements": {
+      "cpu_cores": 2,
+      "memory_gb": 4,
+      "gpu_count": 0
+    },
+    "data_locality_preferences": [],
+    "estimated_duration": 86,
+    "max_retries": 3,
+    "dependencies": [],
+    "partition_strategy": "data_parallel",
+    "status": "running",
+    "assigned_nodes": [
+      "node_RNB10033_1754386228"
+    ],
+    "created_at": "2025-08-05T09:30:28.585837",
+    "started_at": "2025-08-05T09:30:33.779036",
+    "completed_at": null
+  },
+  "task_9af90f39": {
+    "task_id": "task_9af90f39",
+    "task_type": "ml_training",
+    "priority": 2,
+    "resource_requirements": {
+      "cpu_cores": 2,
+      "memory_gb": 4,
+      "gpu_count": 0
+    },
+    "data_locality_preferences": [],
+    "estimated_duration": 82,
+    "max_retries": 3,
+    "dependencies": [],
+    "partition_strategy": "data_parallel",
+    "status": "pending",
+    "assigned_nodes": [],
+    "created_at": "2025-08-05T09:30:28.586405",
+    "started_at": null,
+    "completed_at": null
+  }
+}

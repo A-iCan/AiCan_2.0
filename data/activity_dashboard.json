@@ -1,0 +1,166 @@
+{
+  "current": {
+    "timestamp": "2025-08-05 01:04:55",
+    "agents": {
+      "performance_monitor": {
+        "status": "active",
+        "pid": 28693,
+        "memory_mb": 4.734375,
+        "last_heartbeat": "2025-08-05T01:04:52.116334",
+        "activity_status": "\ud83d\udfe2 Active",
+        "age_seconds": 2
+      },
+      "workflow_orchestrator": {
+        "status": "active",
+        "pid": 14946,
+        "memory_mb": 5.265625,
+        "last_heartbeat": "2025-08-05T01:04:54.811991",
+        "activity_status": "\ud83d\udfe2 Active",
+        "age_seconds": 0
+      },
+      "tu_agent_supervisor": {
+        "status": "active",
+        "pid": 14799,
+        "memory_mb": 5.25,
+        "last_heartbeat": "2025-08-05T01:04:46.770470",
+        "activity_status": "\ud83d\udfe2 Active",
+        "age_seconds": 8
+      },
+      "tu_master_orchestrator": {
+        "status": "active",
+        "pid": 85435,
+        "approvals_pending": 0,
+        "last_update": "2025-08-05T01:04:51.405112",
+        "role": "Master Orchestrator"
+      }
+    },
+    "tasks": {
+      "active": [],
+      "recent_completed": [],
+      "queued": []
+    },
+    "events": [
+      {
+        "time": "2025-08-05 01:04:33.630006",
+        "type": "metrics_recorded",
+        "data": {
+          "status": "active",
+          "circuit_state": "closed",
+          "confidence": 0.5,
+          "response_time": 0.14090538024902344
+        }
+      }
+    ],
+    "orchestration": {
+      "delegations": [
+        {
+          "from": "tu_agent",
+          "to": "notion_agent",
+          "task": "sync_documentation"
+        },
+        {
+          "from": "tu_agent",
+          "to": "code_agent",
+          "task": "analyze_codebase"
+        }
+      ],
+      "agent_coordination": {},
+      "workflow_status": "active"
+    },
+    "notion_sync": {
+      "sync_status": "active",
+      "last_sync": "N/A",
+      "pages_created": 0,
+      "databases_updated": 0,
+      "data_reduction": "98.9%",
+      "started_at": "2025-08-05T00:59:52.750736"
+    },
+    "system_events": [
+      "Active agent processes: 10",
+      "System health: 0.0% (unknown)"
+    ]
+  },
+  "history": [
+    {
+      "timestamp": "2025-08-05 01:04:55",
+      "agents": {
+        "performance_monitor": {
+          "status": "active",
+          "pid": 28693,
+          "memory_mb": 4.734375,
+          "last_heartbeat": "2025-08-05T01:04:52.116334",
+          "activity_status": "\ud83d\udfe2 Active",
+          "age_seconds": 2
+        },
+        "workflow_orchestrator": {
+          "status": "active",
+          "pid": 14946,
+          "memory_mb": 5.265625,
+          "last_heartbeat": "2025-08-05T01:04:54.811991",
+          "activity_status": "\ud83d\udfe2 Active",
+          "age_seconds": 0
+        },
+        "tu_agent_supervisor": {
+          "status": "active",
+          "pid": 14799,
+          "memory_mb": 5.25,
+          "last_heartbeat": "2025-08-05T01:04:46.770470",
+          "activity_status": "\ud83d\udfe2 Active",
+          "age_seconds": 8
+        },
+        "tu_master_orchestrator": {
+          "status": "active",
+          "pid": 85435,
+          "approvals_pending": 0,
+          "last_update": "2025-08-05T01:04:51.405112",
+          "role": "Master Orchestrator"
+        }
+      },
+      "tasks": {
+        "active": [],
+        "recent_completed": [],
+        "queued": []
+      },
+      "events": [
+        {
+          "time": "2025-08-05 01:04:33.630006",
+          "type": "metrics_recorded",
+          "data": {
+            "status": "active",
+            "circuit_state": "closed",
+            "confidence": 0.5,
+            "response_time": 0.14090538024902344
+          }
+        }
+      ],
+      "orchestration": {
+        "delegations": [
+          {
+            "from": "tu_agent",
+            "to": "notion_agent",
+            "task": "sync_documentation"
+          },
+          {
+            "from": "tu_agent",
+            "to": "code_agent",
+            "task": "analyze_codebase"
+          }
+        ],
+        "agent_coordination": {},
+        "workflow_status": "active"
+      },
+      "notion_sync": {
+        "sync_status": "active",
+        "last_sync": "N/A",
+        "pages_created": 0,
+        "databases_updated": 0,
+        "data_reduction": "98.9%",
+        "started_at": "2025-08-05T00:59:52.750736"
+      },
+      "system_events": [
+        "Active agent processes: 10",
+        "System health: 0.0% (unknown)"
+      ]
+    }
+  ]
+}

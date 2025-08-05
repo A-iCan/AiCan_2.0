@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "disable_existing_loggers": false,
+  "formatters": {
+    "detailed": {
+      "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    }
+  },
+  "handlers": {
+    "console": {
+      "class": "logging.StreamHandler",
+      "level": "INFO",
+      "formatter": "detailed"
+    },
+    "file": {
+      "class": "logging.FileHandler",
+      "filename": "/Users/nguythe/AiCan_2.0/deployment/enhanced/tu_orchestrator.log",
+      "level": "INFO",
+      "formatter": "detailed"
+    }
+  },
+  "root": {
+    "level": "INFO",
+    "handlers": [
+      "console",
+      "file"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "status": "active",
+  "pid": 14976,
+  "started_at": "2025-08-05T00:59:52.750736",
+  "capabilities": {
+    "notion_page_creation": 0.95,
+    "notion_database_sync": 0.92,
+    "documentation_generation": 0.93,
+    "workflow_tracking": 0.94,
+    "integration_management": 0.91,
+    "llm_output_summarization": 0.9,
+    "data_filtering": 0.92
+  }
+}

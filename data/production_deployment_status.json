@@ -1,0 +1,15 @@
+{
+  "timestamp": "2025-08-04T19:50:35.516047",
+  "tu_orchestrator": "not running",
+  "notion_agent": "not running",
+  "deployment_log": [
+    "Created Tu orchestrator wrapper",
+    "Created Notion agent wrapper",
+    "Stopped run_tu_orchestrator.py",
+    "Stopped run_notion_agent.py",
+    "Stopped tu_notion_agent.py",
+    "Started Tu orchestrator",
+    "Started Notion agent"
+  ],
+  "success": false
+}

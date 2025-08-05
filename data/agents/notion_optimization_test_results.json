@@ -1,0 +1,11 @@
+{
+  "test_timestamp": "2025-08-04 23:26:23",
+  "workflow_reduction": 99.22901127602401,
+  "llm_reduction": 98.3356901990645,
+  "total_reduction": 98.94682587406581,
+  "performance": {
+    "filter_time_ms": 0.010967254638671875,
+    "summarize_time_ms": 0.00476837158203125
+  },
+  "status": "PASSED"
+}

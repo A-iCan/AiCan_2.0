@@ -1,0 +1,10 @@
+{
+  "agent_id": "self_healing",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:31:29.846825",
+  "total_services": 9,
+  "healthy_services": 8,
+  "total_healing_actions": 4,
+  "active_circuit_breakers": 1
+}

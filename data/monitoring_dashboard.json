@@ -1,0 +1,39 @@
+{
+  "timestamp": "2025-08-05 01:00:09",
+  "agents": {
+    "tu_agent": {
+      "status": "active",
+      "pid": 14861,
+      "last_update": "2025-08-05T01:00:08.948606"
+    },
+    "notion_agent": {
+      "status": "active",
+      "pid": 14976,
+      "capabilities": {
+        "notion_page_creation": 0.95,
+        "notion_database_sync": 0.92,
+        "documentation_generation": 0.93,
+        "workflow_tracking": 0.94,
+        "integration_management": 0.91,
+        "llm_output_summarization": 0.9,
+        "data_filtering": 0.92
+      }
+    },
+    "active_count": 3
+  },
+  "health": {
+    "score": 42.790380675555404,
+    "status": "degraded",
+    "uptime_hours": 22.830833333333334,
+    "core_systems": {
+      "security_agent": "\u2705 Active",
+      "code_improver": "\u2705 Active",
+      "quality_gates": "\u2705 Active"
+    }
+  },
+  "optimization": {
+    "total_reduction": 98.94682587406581,
+    "test_status": "PASSED",
+    "test_timestamp": "2025-08-04 23:26:23"
+  }
+}

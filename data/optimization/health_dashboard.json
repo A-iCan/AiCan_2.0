@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-08-05T02:21:10.162375",
+  "health_report": {
+    "overall_health": 0.3866666666666667,
+    "memory_score": 0.15000000000000002,
+    "cpu_score": 0.010000000000000009,
+    "agent_score": 1,
+    "active_agents": 21,
+    "system_resources": {
+      "memory_percent": 85.0,
+      "memory_available_gb": 2.4053192138671875,
+      "cpu_percent": 99.0,
+      "timestamp": 1754385668.7414532
+    },
+    "timestamp": 1754385669.699789
+  },
+  "system_status": "degraded"
+}

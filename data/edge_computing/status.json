@@ -1,0 +1,8 @@
+{
+  "agent_id": "edge_computing",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:31:04.734340",
+  "active_nodes": 4,
+  "active_workloads": 3
+}

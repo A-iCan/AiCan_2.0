@@ -1,0 +1,81 @@
+{
+  "success": true,
+  "duration_minutes": 3,
+  "optimizations_applied": [
+    "memory_optimization",
+    "process_optimization",
+    "io_optimization"
+  ],
+  "before_optimization": {
+    "timestamp": "2025-08-05T02:33:31.720459",
+    "memory_percent": 79.2,
+    "cpu_percent": 42.7,
+    "available_memory_gb": 3.1957855224609375,
+    "disk_usage_percent": 5.9
+  },
+  "after_optimization": {
+    "timestamp": "2025-08-05T02:36:36.838777",
+    "memory_percent": 83.3,
+    "cpu_percent": 97.8,
+    "available_memory_gb": 2.444610595703125,
+    "disk_usage_percent": 5.9
+  },
+  "baseline_stats": {
+    "memory_percent": {
+      "mean": 83.39999999999999,
+      "median": 83.85,
+      "min": 80.1,
+      "max": 84.8,
+      "stdev": 1.6492422502470634,
+      "samples": 8
+    },
+    "cpu_percent": {
+      "mean": 82.35,
+      "median": 88.4,
+      "min": 60.1,
+      "max": 99.6,
+      "stdev": 15.87522778239283,
+      "samples": 8
+    },
+    "available_memory_gb": {
+      "mean": 2.6160545349121094,
+      "median": 2.5050811767578125,
+      "min": 2.42486572265625,
+      "max": 3.08203125,
+      "stdev": 0.2335861503140699,
+      "samples": 8
+    },
+    "active_agents": {
+      "mean": 35.625,
+      "median": 35.0,
+      "min": 33,
+      "max": 41,
+      "stdev": 2.445841952609133,
+      "samples": 8
+    },
+    "disk_usage_percent": {
+      "mean": 5.9,
+      "median": 5.9,
+      "min": 5.9,
+      "max": 5.9,
+      "stdev": 0.0,
+      "samples": 8
+    },
+    "load_average": {
+      "mean": 18.7869873046875,
+      "median": 18.221923828125,
+      "min": 14.0537109375,
+      "max": 22.1708984375,
+      "stdev": 2.6615500874673725,
+      "samples": 8
+    }
+  },
+  "improvements": {
+    "memory_improvement_percent": -4.099999999999994,
+    "cpu_improvement_percent": -55.099999999999994,
+    "memory_vs_baseline": 0.09999999999999432,
+    "cpu_vs_baseline": -15.450000000000003,
+    "overall_improvement_factor": 35.91279981479297
+  },
+  "timestamp": "2025-08-05T02:36:37.853336"
+}

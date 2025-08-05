@@ -1,0 +1,26 @@
+{
+  "functions": {
+    "workflow_processor": {
+      "runtime": "python3.11",
+      "memory": 512,
+      "timeout": 300,
+      "triggers": [
+        "queue",
+        "schedule"
+      ]
+    },
+    "metric_collector": {
+      "runtime": "python3.11",
+      "memory": 256,
+      "timeout": 60,
+      "triggers": [
+        "timer"
+      ]
+    }
+  },
+  "benefits": {
+    "cost_reduction": "60-80%",
+    "auto_scaling": "infinite",
+    "maintenance": "zero"
+  }
+}

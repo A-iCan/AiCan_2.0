@@ -1,0 +1,41 @@
+[
+  {
+    "timestamp": "2025-08-05T09:30:35.830566",
+    "search_optimization": {
+      "best_parameters": {
+        "batch_size": 128,
+        "learning_rate": 0.1
+      },
+      "best_score": -0.008100000000000001,
+      "optimization_type": "quantum_search"
+    },
+    "scheduling_optimization": {
+      "schedule": {
+        "task_0": "resource_3",
+        "task_1": "resource_0",
+        "task_2": "resource_3",
+        "task_3": "resource_1",
+        "task_4": "resource_0",
+        "task_5": "resource_2",
+        "task_6": "resource_3",
+        "task_7": "resource_0"
+      },
+      "optimization_cost": 15.64944930140735,
+      "iterations": 225,
+      "optimization_type": "quantum_annealing"
+    },
+    "vqe_optimization": {
+      "optimal_energy": -13.505450937691588,
+      "optimal_parameters": [
+        -1.4496621650289143,
+        4.780081237917528,
+        4.924615112811656,
+        5.057487682327304,
+        -1.4350696674483223,
+        4.738925878778144
+      ],
+      "iterations": 200,
+      "optimization_type": "vqe"
+    }
+  }
+]

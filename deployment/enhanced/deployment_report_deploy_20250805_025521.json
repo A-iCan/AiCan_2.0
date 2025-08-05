@@ -1,0 +1,189 @@
+{
+  "deployment_id": "deploy_20250805_025521",
+  "start_time": "2025-08-05T02:55:21.759880",
+  "status": "completed",
+  "phases": [
+    {
+      "phase": "install_tools",
+      "start_time": "2025-08-05T02:55:21.759883",
+      "installations": [
+        {
+          "tool": "numpy>=1.21.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        },
+        {
+          "tool": "psutil>=5.8.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        },
+        {
+          "tool": "aiohttp>=3.8.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        },
+        {
+          "tool": "redis>=4.0.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        },
+        {
+          "tool": "prometheus-client>=0.14.0",
+          "status": "installed",
+          "method": "pip_install",
+          "output": "Requirement already satisfied: prometheus-client>=0.14.0 in /Users/nguythe/.pyenv/versions/3.11.8/lib/python3.11/site-packages (0.22.1)\n"
+        },
+        {
+          "tool": "uvloop>=0.17.0",
+          "status": "installed",
+          "method": "pip_install",
+          "output": "Collecting uvloop>=0.17.0\n  Downloading uvloop-0.21.0-cp311-cp311-macosx_10_9_universal2.whl.metadata (4.9 kB)\nDownloading uvloop-0.21.0-cp311-cp311-macosx_10_9_universal2.whl (1.4 MB)\n   \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501"
+        },
+        {
+          "tool": "aiojobs>=1.0.0",
+          "status": "installed",
+          "method": "pip_install",
+          "output": "Collecting aiojobs>=1.0.0\n  Downloading aiojobs-1.4.0-py3-none-any.whl.metadata (5.5 kB)\nDownloading aiojobs-1.4.0-py3-none-any.whl (9.5 kB)\nInstalling collected packages: aiojobs\nSuccessfully install"
+        },
+        {
+          "tool": "redis-server",
+          "status": "not_available",
+          "note": "Optional system tool not found"
+        },
+        {
+          "tool": "nginx",
+          "status": "not_available",
+          "note": "Optional system tool not found"
+        },
+        {
+          "tool": "htop",
+          "status": "not_available",
+          "note": "Optional system tool not found"
+        },
+        {
+          "tool": "iotop",
+          "status": "available",
+          "path": "/usr/bin/iotop"
+        },
+        {
+          "tool": "uvloop>=0.17.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        },
+        {
+          "tool": "aiojobs>=1.0.0",
+          "status": "already_installed",
+          "method": "pip_check"
+        }
+      ],
+      "status": "completed",
+      "end_time": "2025-08-05T02:55:27.382278"
+    },
+    {
+      "phase": "deploy_orchestrator",
+      "start_time": "2025-08-05T02:55:27.382304",
+      "deployments": [
+        {
+          "component": "enhanced_orchestrator",
+          "status": "deployed",
+          "path": "/Users/nguythe/AiCan_2.0/deployment/enhanced/tu_enhanced_workflow_orchestrator.py"
+        },
+        {
+          "component": "production_config",
+          "status": "created",
+          "path": "/Users/nguythe/AiCan_2.0/config/production/production_config.json"
+        },
+        {
+          "component": "startup_script",
+          "status": "created",
+          "path": "/Users/nguythe/AiCan_2.0/deployment/enhanced/start_tu_orchestrator.sh",
+          "executable": true
+        }
+      ],
+      "status": "completed",
+      "end_time": "2025-08-05T02:55:27.385244"
+    },
+    {
+      "phase": "configure_production",
+      "start_time": "2025-08-05T02:55:27.385254",
+      "configurations": [
+        {
+          "component": "logging_config",
+          "status": "configured",
+          "path": "/Users/nguythe/AiCan_2.0/config/production/logging_config.json"
+        },
+        {
+          "component": "monitoring_script",
+          "status": "configured",
+          "path": "/Users/nguythe/AiCan_2.0/deployment/enhanced/monitor_tu_orchestrator.py"
+        },
+        {
+          "component": "health_checks",
+          "status": "configured",
+          "path": "/Users/nguythe/AiCan_2.0/config/production/health_config.json"
+        }
+      ],
+      "status": "completed",
+      "end_time": "2025-08-05T02:55:27.387639"
+    },
+    {
+      "phase": "start_services",
+      "start_time": "2025-08-05T02:55:27.387648",
+      "services": [
+        {
+          "service": "orchestrator_initialization",
+          "status": "validated",
+          "test": "import_and_initialize"
+        },
+        {
+          "service": "configuration_validation",
+          "status": "validated",
+          "config_sections": [
+            "orchestrator",
+            "ai_scheduler",
+            "resource_manager",
+            "circuit_breakers",
+            "monitoring"
+          ]
+        },
+        {
+          "service": "system_resources",
+          "status": "adequate",
+          "resources": {
+            "memory_available_gb": 2.922607421875,
+            "memory_percent": 81.7,
+            "disk_free_gb": 165.59224700927734,
+            "disk_percent": 5.9,
+            "cpu_count": 8
+          }
+        }
+      ],
+      "status": "completed",
+      "end_time": "2025-08-05T02:55:27.397929"
+    },
+    {
+      "phase": "validate_performance",
+      "start_time": "2025-08-05T02:55:27.397995",
+      "benchmarks": [
+        {
+          "benchmark": "io_performance",
+          "status": "completed",
+          "operations": 1000,
+          "total_time": 0.17728376388549805,
+          "ops_per_second": 5640.674464954773
+        },
+        {
+          "benchmark": "load_capacity",
+          "status": "completed",
+          "concurrent_tasks": 100,
+          "successful_tasks": 100,
+          "total_time": 1.0187771320343018,
+          "tasks_per_second": 98.15689502209307
+        }
+      ],
+      "status": "completed",
+      "end_time": "2025-08-05T02:55:28.594096"
+    }
+  ],
+  "end_time": "2025-08-05T02:55:28.594118"
+}

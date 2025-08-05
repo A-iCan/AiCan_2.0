@@ -1,0 +1,38 @@
+{
+  "health_checks": {
+    "orchestrator_responsive": {
+      "enabled": true,
+      "interval": 30,
+      "timeout": 10
+    },
+    "resource_utilization": {
+      "enabled": true,
+      "interval": 60,
+      "thresholds": {
+        "cpu_percent": 85,
+        "memory_percent": 90,
+        "disk_percent": 95
+      }
+    },
+    "task_processing": {
+      "enabled": true,
+      "interval": 120,
+      "thresholds": {
+        "success_rate": 0.95,
+        "avg_response_time": 5000
+      }
+    }
+  },
+  "alerting": {
+    "enabled": true,
+    "channels": [
+      "log",
+      "file"
+    ],
+    "severity_levels": [
+      "critical",
+      "warning",
+      "info"
+    ]
+  }
+}

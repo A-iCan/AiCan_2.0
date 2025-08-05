@@ -1,0 +1,16 @@
+{
+  "node_RNB10033_1754386228": {
+    "node_id": "node_RNB10033_1754386228",
+    "hostname": "RNB10033",
+    "ip_address": "127.0.0.1",
+    "cpu_cores": 8,
+    "memory_gb": 16.0,
+    "gpu_count": 0,
+    "status": "active",
+    "workload_capacity": 4,
+    "current_workload": 4,
+    "last_heartbeat": "2025-08-05T09:30:58.612819",
+    "node_type": "master",
+    "availability_zone": "local"
+  }
+}

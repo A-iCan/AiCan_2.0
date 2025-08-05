@@ -1,0 +1,188 @@
+[
+  {
+    "type": "warning",
+    "category": "resource",
+    "message": "High memory usage: 84.1%",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent AI/ML Workflow Optimizer critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Distributed Computing Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Edge Computing Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Quantum Optimization Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Self-Healing Systems Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "critical",
+    "category": "system",
+    "message": "System health critical: 30.0%",
+    "timestamp": "2025-08-05T09:32:51.704679"
+  },
+  {
+    "type": "warning",
+    "category": "resource",
+    "message": "High memory usage: 84.3%",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent AI/ML Workflow Optimizer critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Distributed Computing Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Edge Computing Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Quantum Optimization Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Self-Healing Systems Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Predictive Maintenance Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "critical",
+    "category": "system",
+    "message": "System health critical: 19.6%",
+    "timestamp": "2025-08-05T09:33:22.763918"
+  },
+  {
+    "type": "warning",
+    "category": "resource",
+    "message": "High memory usage: 81.0%",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent AI/ML Workflow Optimizer critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Distributed Computing Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Edge Computing Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Quantum Optimization Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Self-Healing Systems Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Predictive Maintenance Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "critical",
+    "category": "system",
+    "message": "System health critical: 21.1%",
+    "timestamp": "2025-08-05T09:33:53.802704"
+  },
+  {
+    "type": "warning",
+    "category": "resource",
+    "message": "High memory usage: 83.9%",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent AI/ML Workflow Optimizer critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Distributed Computing Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Edge Computing Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Quantum Optimization Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Self-Healing Systems Agent critically unhealthy (score: 0.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "agent",
+    "message": "Agent Predictive Maintenance Agent critically unhealthy (score: 10.0)",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  },
+  {
+    "type": "critical",
+    "category": "system",
+    "message": "System health critical: 18.7%",
+    "timestamp": "2025-08-05T09:34:24.822912"
+  }
+]

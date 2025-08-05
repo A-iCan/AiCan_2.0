@@ -1,0 +1,8 @@
+{
+  "agent_id": "aiml_optimizer",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:31:29.621110",
+  "active_optimizations": 0,
+  "total_metrics": 0
+}

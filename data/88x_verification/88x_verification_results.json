@@ -1,0 +1,142 @@
+{
+  "verification_timestamp": "2025-08-05T02:38:37.789435",
+  "target_improvement": 88.0,
+  "achieved_improvement": 1.1,
+  "target_achieved": false,
+  "accuracy_percentage": 1.25,
+  "baseline_stats": {
+    "memory_percent": {
+      "mean": 83.39999999999999,
+      "median": 83.85,
+      "min": 80.1,
+      "max": 84.8,
+      "stdev": 1.6492422502470634,
+      "samples": 8
+    },
+    "cpu_percent": {
+      "mean": 82.35,
+      "median": 88.4,
+      "min": 60.1,
+      "max": 99.6,
+      "stdev": 15.87522778239283,
+      "samples": 8
+    },
+    "available_memory_gb": {
+      "mean": 2.6160545349121094,
+      "median": 2.5050811767578125,
+      "min": 2.42486572265625,
+      "max": 3.08203125,
+      "stdev": 0.2335861503140699,
+      "samples": 8
+    },
+    "active_agents": {
+      "mean": 35.625,
+      "median": 35.0,
+      "min": 33,
+      "max": 41,
+      "stdev": 2.445841952609133,
+      "samples": 8
+    },
+    "disk_usage_percent": {
+      "mean": 5.9,
+      "median": 5.9,
+      "min": 5.9,
+      "max": 5.9,
+      "stdev": 0.0,
+      "samples": 8
+    },
+    "load_average": {
+      "mean": 18.7869873046875,
+      "median": 18.221923828125,
+      "min": 14.0537109375,
+      "max": 22.1708984375,
+      "stdev": 2.6615500874673725,
+      "samples": 8
+    }
+  },
+  "pre_optimization": {
+    "memory_percent": 82.66666666666667,
+    "cpu_percent": 93.9,
+    "available_memory_gb": 2.796086629231771,
+    "timestamp": "2025-08-05T02:38:09.307054",
+    "samples": 3,
+    "raw_measurements": [
+      {
+        "memory_percent": 83.9,
+        "cpu_percent": 94.8,
+        "available_memory_gb": 2.5748443603515625,
+        "timestamp": 1754386683.28367
+      },
+      {
+        "memory_percent": 84.5,
+        "cpu_percent": 94.2,
+        "available_memory_gb": 2.4606170654296875,
+        "timestamp": 1754386686.298212
+      },
+      {
+        "memory_percent": 79.6,
+        "cpu_percent": 92.7,
+        "available_memory_gb": 3.3527984619140625,
+        "timestamp": 1754386689.3065898
+      }
+    ]
+  },
+  "post_optimization": {
+    "memory_percent": 82.12,
+    "cpu_percent": 99.56,
+    "available_memory_gb": 2.81287841796875,
+    "timestamp": "2025-08-05T02:38:37.765865",
+    "samples": 5,
+    "raw_measurements": [
+      {
+        "memory_percent": 81.2,
+        "cpu_percent": 98.9,
+        "available_memory_gb": 3.1251678466796875,
+        "timestamp": 1754386705.591962
+      },
+      {
+        "memory_percent": 80.9,
+        "cpu_percent": 99.6,
+        "available_memory_gb": 2.99151611328125,
+        "timestamp": 1754386708.621218
+      },
+      {
+        "memory_percent": 81.9,
+        "cpu_percent": 99.9,
+        "available_memory_gb": 2.8706817626953125,
+        "timestamp": 1754386711.658182
+      },
+      {
+        "memory_percent": 83.9,
+        "cpu_percent": 100.0,
+        "available_memory_gb": 2.4514312744140625,
+        "timestamp": 1754386714.708031
+      },
+      {
+        "memory_percent": 82.7,
+        "cpu_percent": 99.4,
+        "available_memory_gb": 2.6255950927734375,
+        "timestamp": 1754386717.7654579
+      }
+    ]
+  },
+  "optimizations_applied": [
+    "aggressive_memory_optimization",
+    "process_optimization",
+    "io_cache_optimization",
+    "system_stabilization"
+  ],
+  "performance_changes": {
+    "memory_improvement_percent": 0.5466666666666669,
+    "cpu_improvement_percent": -5.659999999999997,
+    "memory_before": 82.66666666666667,
+    "memory_after": 82.12,
+    "cpu_before": 93.9,
+    "cpu_after": 99.56
+  },
+  "verification_details": {
+    "pre_samples": 3,
+    "post_samples": 5,
+    "optimization_phases": 4
+  }
+}

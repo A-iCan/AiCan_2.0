@@ -1,0 +1,79 @@
+[
+  {
+    "task_id": "task_1754386272_pump_001",
+    "asset_id": "pump_001",
+    "task_type": "emergency",
+    "priority": 10,
+    "scheduled_date": "2025-08-05T09:31:12.128592",
+    "estimated_duration": 180,
+    "required_resources": [
+      "maintenance_technician",
+      "replacement_parts",
+      "specialized_tools"
+    ],
+    "cost_estimate": 5000.0,
+    "status": "pending"
+  },
+  {
+    "task_id": "task_1754386272_motor_002",
+    "asset_id": "motor_002",
+    "task_type": "emergency",
+    "priority": 10,
+    "scheduled_date": "2025-08-05T09:31:12.128672",
+    "estimated_duration": 216,
+    "required_resources": [
+      "maintenance_technician",
+      "replacement_parts",
+      "specialized_tools"
+    ],
+    "cost_estimate": 6000.0,
+    "status": "pending"
+  },
+  {
+    "task_id": "task_1754386272_compressor_003",
+    "asset_id": "compressor_003",
+    "task_type": "emergency",
+    "priority": 10,
+    "scheduled_date": "2025-08-05T09:31:12.128726",
+    "estimated_duration": 270,
+    "required_resources": [
+      "maintenance_technician",
+      "replacement_parts",
+      "specialized_tools",
+      "electrical_specialist"
+    ],
+    "cost_estimate": 7500.0,
+    "status": "pending"
+  },
+  {
+    "task_id": "task_1754386272_generator_004",
+    "asset_id": "generator_004",
+    "task_type": "emergency",
+    "priority": 10,
+    "scheduled_date": "2025-08-05T09:31:12.128751",
+    "estimated_duration": 360,
+    "required_resources": [
+      "maintenance_technician",
+      "replacement_parts",
+      "specialized_tools",
+      "electrical_specialist"
+    ],
+    "cost_estimate": 10000.0,
+    "status": "pending"
+  },
+  {
+    "task_id": "task_1754386272_conveyor_005",
+    "asset_id": "conveyor_005",
+    "task_type": "emergency",
+    "priority": 10,
+    "scheduled_date": "2025-08-05T09:31:12.128771",
+    "estimated_duration": 144,
+    "required_resources": [
+      "maintenance_technician",
+      "replacement_parts",
+      "specialized_tools"
+    ],
+    "cost_estimate": 4000.0,
+    "status": "pending"
+  }
+]

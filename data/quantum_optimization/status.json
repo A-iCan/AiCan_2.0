@@ -1,0 +1,7 @@
+{
+  "agent_id": "quantum_optimization",
+  "status": "stopped",
+  "message": "Agent stopped",
+  "timestamp": "2025-08-05T09:31:05.729399",
+  "total_optimizations": 1
+}

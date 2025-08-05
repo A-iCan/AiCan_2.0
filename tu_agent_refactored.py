@@ -18,8 +18,8 @@ from enum import Enum
 import sys
 sys.path.append('/Users/nguythe/AiCan_2.0/packages/aican-core')
 
-from agents.specialized import BaseSpecializedAgent
-from agents.state.models import AiCanAgentState, create_initial_state
+from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.state.models import AiCanAgentState, create_initial_state
 from notion_integration_agent import NotionIntegrationAgent
 
 
@@ -153,9 +153,12 @@ class TuMasterOrchestrator(BaseSpecializedAgent):
             # Step 4: Aggregate results
             final_result = await self._aggregate_results(results, workflow_id)
             
-            # Step 5: Handle Notion sync if needed
+            # Step 5: Handle post-processing if needed
             if task_analysis.requires_notion:
-                await self._sync_to_notion(final_result, workflow_id)
+                # Delegate notion sync to notion agent rather than doing it directly
+                notion_sync_result = await self._execute_with_agent("notion", 
+                    create_initial_state(workflow_id, f"Sync orchestration results: {workflow_id}"))
+                final_result["notion_sync"] = notion_sync_result
             
             return final_result
             
@@ -398,22 +401,6 @@ class TuMasterOrchestrator(BaseSpecializedAgent):
             "timestamp": datetime.now().isoformat()
         }
     
-    async def _sync_to_notion(self, result: Dict[str, Any], workflow_id: str):
-        """Sync orchestration results to Notion if needed"""
-        if "notion" in self.agent_registry and self.agent_registry["notion"]["agent"]:
-            notion_state = create_initial_state(workflow_id, "Sync orchestration results")
-            notion_state["notion_task"] = {
-                "type": "sync_workflow",
-                "data": {
-                    "id": workflow_id,
-                    "name": f"Orchestration Results - {workflow_id}",
-                    "type": "Orchestration Summary",
-                    "results": result,
-                    "synced_at": datetime.now().isoformat()
-                }
-            }
-            
-            await self.agent_registry["notion"]["agent"].execute(notion_state)
     
     def _extract_task_description(self, state: AiCanAgentState) -> str:
         """Extract task description from state"""
