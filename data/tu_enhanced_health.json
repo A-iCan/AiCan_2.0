@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-08-05T02:55:27.576637",
-  "orchestrator_id": "test_orchestrator",
-  "uptime": 0.182056,
-  "active_agents": 0,
+  "timestamp": "2025-08-05T02:55:47.654172",
+  "orchestrator_id": "demo_orchestrator",
+  "uptime": 0.004358,
+  "active_agents": 3,
   "active_tasks": 0,
   "total_tasks_processed": 0,
   "successful_tasks": 0,
