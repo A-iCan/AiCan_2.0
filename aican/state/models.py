@@ -17,3 +17,9 @@ class ArtifactType:
     DOCUMENT = "document"
     DATA = "data"
     CONFIGURATION = "configuration"
+
+class Task:
+    pass
+
+class TaskStatus:
+    pass

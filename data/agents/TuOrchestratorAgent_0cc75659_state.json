@@ -1,0 +1,49 @@
+{
+  "agent_id": "TuOrchestratorAgent_0cc75659",
+  "agent_type": "TuOrchestrator",
+  "status": "ready",
+  "health_metrics": {
+    "uptime": 30.008999,
+    "messages_processed": 0,
+    "errors_encountered": 0,
+    "last_error": null,
+    "performance_metrics": {}
+  },
+  "timestamp": "2025-08-06T07:05:14.696548",
+  "agent_state": {
+    "registered_agents": {
+      "claude_orchestrator": {
+        "agent_id": "claude_orchestrator",
+        "agent_type": "ClaudeCodeOrchestrator",
+        "capabilities": [
+          "multi_instance_management",
+          "conflict_resolution",
+          "task_distribution",
+          "resource_monitoring"
+        ],
+        "config": {
+          "max_instances": 4,
+          "enable_tmux": false,
+          "tmux_session": "claude-orchestrator",
+          "base_repo": "/Users/nguythe/AiCan_2.0",
+          "max_memory_mb": 512,
+          "max_cpu_percent": 25.0,
+          "max_concurrent_workflows": 10,
+          "name": "ClaudeCodeOrchestrator",
+          "data_dir": "/Users/nguythe/AiCan_2.0/data/claude_orchestrator/claude_orchestrator"
+        },
+        "registered_at": "2025-08-06T07:04:46.693495",
+        "last_seen": "2025-08-06T07:04:46.693498",
+        "status": "ready"
+      }
+    },
+    "orchestration_metrics": {
+      "workflows_executed": 0,
+      "workflows_failed": 0,
+      "agents_coordinated": 1,
+      "messages_routed": 0,
+      "average_workflow_time": 0
+    },
+    "circuit_breakers": {}
+  }
+}

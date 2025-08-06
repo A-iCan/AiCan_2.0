@@ -594,18 +594,24 @@ class ClaudeCodeOrchestratorAgent(BaseSpecializedAgent):
         instance = await self.spawn_instance(task_type, use_worktree=use_worktree)
         
         if instance:
-            return self.create_response(
-                message,
-                {
+            return AgentMessage(
+                sender=self.agent_id,
+                recipient=message.sender,
+                action="response",
+                payload={
                     "success": True,
                     "instance_id": instance.instance_id,
                     "working_directory": str(instance.working_directory)
-                }
+                },
+                priority=message.priority
             )
         else:
-            return self.create_response(
-                message,
-                {"success": False, "error": "Failed to spawn instance"}
+            return AgentMessage(
+                sender=self.agent_id,
+                recipient=message.sender,
+                action="response",
+                payload={"success": False, "error": "Failed to spawn instance"},
+                priority=message.priority
             )
     
     async def _handle_terminate_instance(self, message: AgentMessage) -> AgentMessage:
@@ -613,9 +619,12 @@ class ClaudeCodeOrchestratorAgent(BaseSpecializedAgent):
         instance_id = message.payload.get("instance_id")
         success = await self.terminate_instance(instance_id)
         
-        return self.create_response(
-            message,
-            {"success": success}
+        return AgentMessage(
+            sender=self.agent_id,
+            recipient=message.sender,
+            action="response",
+            payload={"success": success},
+            priority=message.priority
         )
     
     async def _handle_distribute_task(self, message: AgentMessage) -> AgentMessage:
@@ -623,13 +632,16 @@ class ClaudeCodeOrchestratorAgent(BaseSpecializedAgent):
         task = message.payload.get("task")
         instance_id = await self.distribute_task(task)
         
-        return self.create_response(
-            message,
-            {
+        return AgentMessage(
+            sender=self.agent_id,
+            recipient=message.sender,
+            action="response",
+            payload={
                 "success": instance_id is not None,
                 "instance_id": instance_id,
                 "queued": instance_id is None
-            }
+            },
+            priority=message.priority
         )
     
     async def _handle_instance_status(self, message: AgentMessage) -> AgentMessage:
@@ -652,7 +664,13 @@ class ClaudeCodeOrchestratorAgent(BaseSpecializedAgent):
                 "assigned_files": list(instance.assigned_files)
             }
         
-        return self.create_response(message, status)
+        return AgentMessage(
+            sender=self.agent_id,
+            recipient=message.sender,
+            action="response",
+            payload={"status": status},
+            priority=message.priority
+        )
     
     async def _handle_resolve_conflict(self, message: AgentMessage) -> AgentMessage:
         """Handle conflict resolution request"""
@@ -664,12 +682,15 @@ class ClaudeCodeOrchestratorAgent(BaseSpecializedAgent):
         if can_acquire:
             self.orchestration_metrics["conflicts_resolved"] += 1
         
-        return self.create_response(
-            message,
-            {
+        return AgentMessage(
+            sender=self.agent_id,
+            recipient=message.sender,
+            action="response",
+            payload={
                 "success": can_acquire,
                 "conflicts": conflicts
-            }
+            },
+            priority=message.priority
         )
     
     async def cleanup(self) -> None:

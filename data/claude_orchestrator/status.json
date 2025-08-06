@@ -1,0 +1,61 @@
+{
+  "timestamp": "2025-08-05T23:32:51.359733",
+  "orchestrator": {
+    "status": "not_running"
+  },
+  "instances": {
+    "16ffa901": {
+      "task_type": "frontend",
+      "status": "idle",
+      "pid": 51165,
+      "current_task": null,
+      "completed_tasks": 22,
+      "failed_tasks": 3,
+      "created_at": "2025-08-05T23:27:05.747133",
+      "last_activity": "2025-08-05T23:32:51.359148"
+    },
+    "7c5e4435": {
+      "task_type": "backend",
+      "status": "running",
+      "pid": 59102,
+      "current_task": "test_577",
+      "completed_tasks": 15,
+      "failed_tasks": 1,
+      "created_at": "2025-08-05T23:27:05.747156",
+      "last_activity": "2025-08-05T23:32:28.047963"
+    },
+    "865d6025": {
+      "task_type": "testing",
+      "status": "running",
+      "pid": 59650,
+      "current_task": "refactor_440",
+      "completed_tasks": 21,
+      "failed_tasks": 3,
+      "created_at": "2025-08-05T23:27:05.747159",
+      "last_activity": "2025-08-05T23:32:49.250324"
+    },
+    "7374869b": {
+      "task_type": "documentation",
+      "status": "running",
+      "pid": 57215,
+      "current_task": "document_938",
+      "completed_tasks": 23,
+      "failed_tasks": 1,
+      "created_at": "2025-08-05T23:27:05.747161",
+      "last_activity": "2025-08-05T23:32:51.359189"
+    }
+  },
+  "metrics": {
+    "tasks_completed": 84,
+    "tasks_failed": 8,
+    "conflicts_resolved": 25,
+    "worktrees_created": 5,
+    "uptime_seconds": 345
+  },
+  "queue_size": 10,
+  "system": {
+    "cpu_percent": 96.4,
+    "memory_percent": 82.9,
+    "disk_percent": 6.8
+  }
+}

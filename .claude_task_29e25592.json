@@ -1,0 +1,8 @@
+{
+  "type": "testing",
+  "priority": "low",
+  "files": [
+    "tests/test_orchestrator.py"
+  ],
+  "prompt": "Generate comprehensive unit tests for the orchestrator module"
+}

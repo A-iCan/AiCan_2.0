@@ -1,0 +1,87 @@
+{
+  "agent_id": "ClaudeCodeOrchestratorAgent_dd37adfa",
+  "agent_type": "ClaudeCodeOrchestrator",
+  "status": "ready",
+  "health_metrics": {
+    "uptime": 61.017342,
+    "messages_processed": 0,
+    "errors_encountered": 0,
+    "last_error": null,
+    "performance_metrics": {}
+  },
+  "timestamp": "2025-08-06T05:54:02.419650",
+  "agent_state": {
+    "instances": {
+      "f5ad0901": {
+        "working_directory": "/Users/nguythe/worktree-claude-f5ad0901",
+        "task_type": "frontend",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "components/Dashboard.tsx",
+          "components/Header.tsx"
+        ]
+      },
+      "93bf46c6": {
+        "working_directory": "/Users/nguythe/worktree-claude-93bf46c6",
+        "task_type": "backend",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "api/routes/users.py",
+          "api/middleware/auth.py"
+        ]
+      },
+      "4930fdad": {
+        "working_directory": "/Users/nguythe/AiCan_2.0",
+        "task_type": "testing",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "tests/test_orchestrator.py"
+        ]
+      },
+      "4b74567a": {
+        "working_directory": "/Users/nguythe/AiCan_2.0",
+        "task_type": "documentation",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "docs/API.md",
+          "README.md"
+        ]
+      }
+    },
+    "task_queue": [],
+    "file_locks": {
+      "components/Dashboard.tsx": "f5ad0901",
+      "components/Header.tsx": "f5ad0901",
+      "api/routes/users.py": "93bf46c6",
+      "api/middleware/auth.py": "93bf46c6",
+      "tests/test_orchestrator.py": "4930fdad",
+      "README.md": "4b74567a",
+      "docs/API.md": "4b74567a"
+    },
+    "worktrees": {
+      "claude-f5ad0901": "/Users/nguythe/worktree-claude-f5ad0901",
+      "claude-93bf46c6": "/Users/nguythe/worktree-claude-93bf46c6"
+    },
+    "metrics": {
+      "total_instances": 4,
+      "active_instances": 4,
+      "tasks_completed": 0,
+      "tasks_failed": 0,
+      "conflicts_resolved": 0,
+      "average_task_time": 0.0
+    },
+    "config": {
+      "max_instances": 3,
+      "tmux_enabled": false,
+      "tmux_session": "claude-orchestrator"
+    }
+  }
+}

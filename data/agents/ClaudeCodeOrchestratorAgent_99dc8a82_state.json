@@ -1,0 +1,87 @@
+{
+  "agent_id": "ClaudeCodeOrchestratorAgent_99dc8a82",
+  "agent_type": "ClaudeCodeOrchestrator",
+  "status": "ready",
+  "health_metrics": {
+    "uptime": 30.001297,
+    "messages_processed": 0,
+    "errors_encountered": 0,
+    "last_error": null,
+    "performance_metrics": {}
+  },
+  "timestamp": "2025-08-06T07:05:17.703279",
+  "agent_state": {
+    "instances": {
+      "ee1ab97f": {
+        "working_directory": "/Users/nguythe/worktree-claude-ee1ab97f",
+        "task_type": "frontend",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "components/Header.tsx",
+          "components/Dashboard.tsx"
+        ]
+      },
+      "beb7e68d": {
+        "working_directory": "/Users/nguythe/worktree-claude-beb7e68d",
+        "task_type": "backend",
+        "status": "busy",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "api/middleware/auth.py",
+          "api/routes/users.py"
+        ]
+      },
+      "29e25592": {
+        "working_directory": "/Users/nguythe/AiCan_2.0",
+        "task_type": "testing",
+        "status": "busy",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "tests/test_orchestrator.py"
+        ]
+      },
+      "9934abe6": {
+        "working_directory": "/Users/nguythe/AiCan_2.0",
+        "task_type": "documentation",
+        "status": "busy",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": [
+          "docs/API.md",
+          "README.md"
+        ]
+      }
+    },
+    "task_queue": [],
+    "file_locks": {
+      "components/Dashboard.tsx": "ee1ab97f",
+      "components/Header.tsx": "ee1ab97f",
+      "api/routes/users.py": "beb7e68d",
+      "api/middleware/auth.py": "beb7e68d",
+      "tests/test_orchestrator.py": "29e25592",
+      "README.md": "9934abe6",
+      "docs/API.md": "9934abe6"
+    },
+    "worktrees": {
+      "claude-ee1ab97f": "/Users/nguythe/worktree-claude-ee1ab97f",
+      "claude-beb7e68d": "/Users/nguythe/worktree-claude-beb7e68d"
+    },
+    "metrics": {
+      "total_instances": 4,
+      "active_instances": 4,
+      "tasks_completed": 0,
+      "tasks_failed": 0,
+      "conflicts_resolved": 0,
+      "average_task_time": 0.0
+    },
+    "config": {
+      "max_instances": 4,
+      "tmux_enabled": false,
+      "tmux_session": "claude-orchestrator"
+    }
+  }
+}

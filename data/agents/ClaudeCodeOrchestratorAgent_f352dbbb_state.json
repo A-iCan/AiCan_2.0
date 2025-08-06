@@ -1,0 +1,41 @@
+{
+  "agent_id": "ClaudeCodeOrchestratorAgent_f352dbbb",
+  "agent_type": "ClaudeCodeOrchestrator",
+  "status": "ready",
+  "health_metrics": {
+    "uptime": 93.118102,
+    "messages_processed": 0,
+    "errors_encountered": 0,
+    "last_error": null,
+    "performance_metrics": {}
+  },
+  "timestamp": "2025-08-06T06:46:40.365653",
+  "agent_state": {
+    "instances": {
+      "b910ec25": {
+        "working_directory": "/Users/nguythe/AiCan_2.0",
+        "task_type": "backend",
+        "status": "busy",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": []
+      }
+    },
+    "task_queue": [],
+    "file_locks": {},
+    "worktrees": {},
+    "metrics": {
+      "total_instances": 1,
+      "active_instances": 1,
+      "tasks_completed": 0,
+      "tasks_failed": 0,
+      "conflicts_resolved": 0,
+      "average_task_time": 0.0
+    },
+    "config": {
+      "max_instances": 2,
+      "tmux_enabled": false,
+      "tmux_session": "claude-orchestrator"
+    }
+  }
+}

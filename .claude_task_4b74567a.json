@@ -1,0 +1,9 @@
+{
+  "type": "documentation",
+  "priority": "medium",
+  "files": [
+    "README.md",
+    "docs/API.md"
+  ],
+  "prompt": "Update documentation with the new Claude Code Orchestrator features"
+}

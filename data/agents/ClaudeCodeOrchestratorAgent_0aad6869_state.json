@@ -1,0 +1,43 @@
+{
+  "agent_id": "ClaudeCodeOrchestratorAgent_0aad6869",
+  "agent_type": "ClaudeCodeOrchestrator",
+  "status": "ready",
+  "health_metrics": {
+    "uptime": 91.072009,
+    "messages_processed": 0,
+    "errors_encountered": 0,
+    "last_error": null,
+    "performance_metrics": {}
+  },
+  "timestamp": "2025-08-06T06:21:55.400784",
+  "agent_state": {
+    "instances": {
+      "0f03db0d": {
+        "working_directory": "/Users/nguythe/worktree-claude-0f03db0d",
+        "task_type": "frontend",
+        "status": "terminated",
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "assigned_files": []
+      }
+    },
+    "task_queue": [],
+    "file_locks": {},
+    "worktrees": {
+      "claude-0f03db0d": "/Users/nguythe/worktree-claude-0f03db0d"
+    },
+    "metrics": {
+      "total_instances": 1,
+      "active_instances": 1,
+      "tasks_completed": 0,
+      "tasks_failed": 0,
+      "conflicts_resolved": 0,
+      "average_task_time": 0.0
+    },
+    "config": {
+      "max_instances": 3,
+      "tmux_enabled": false,
+      "tmux_session": "claude-orchestrator"
+    }
+  }
+}

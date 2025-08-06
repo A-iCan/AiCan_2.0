@@ -1,0 +1,22 @@
+{
+  "timestamp": "2025-08-05T23:39:47.351920",
+  "instances": {
+    "frontend": {
+      "status": "working",
+      "tasks": 0
+    },
+    "backend": {
+      "status": "working",
+      "tasks": 0
+    },
+    "testing": {
+      "status": "working",
+      "tasks": 0
+    },
+    "documentation": {
+      "status": "idle",
+      "tasks": 0
+    }
+  },
+  "last_update": 1754462387.352208
+}

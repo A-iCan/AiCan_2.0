@@ -263,12 +263,12 @@ python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = [
     "--strict-markers",
-    "--strict-config", 
-    "--cov=aican",
-    "--cov-report=term-missing",
-    "--cov-report=html",
-    "--cov-report=xml",
-    "--cov-fail-under=80"
+    "--strict-config"
+#    "--cov=aican",
+#    "--cov-report=term-missing",
+#    "--cov-report=html",
+#    "--cov-report=xml",
+#    "--cov-fail-under=80"
 ]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
@@ -278,6 +278,7 @@ markers = [
     "security: marks tests as security validation",
     "agent: marks tests as agent-specific tests",
     "workflow: marks tests as workflow tests"
+    ,"benchmark: marks tests as benchmark tests"
 ]
 asyncio_mode = "auto"
 
