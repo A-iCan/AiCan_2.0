@@ -8,14 +8,14 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 Tu Agent has primary approval authority for all technical operations.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
+import ast
 import asyncio
 import json
-import subprocess
-import ast
 import re
+import subprocess
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
@@ -23,7 +23,7 @@ from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 class CodeGenerationAgent(BaseSpecializedAgent):
     """Agent specialized in generating high-quality code"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "python_generation": 0.95,
@@ -32,14 +32,14 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             "api_design": 0.89,
             "algorithm_implementation": 0.93,
             "design_patterns": 0.90,
-            "code_optimization": 0.87
+            "code_optimization": 0.87,
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Generate code based on requirements"""
         task = state["tasks"][-1]
         requirements = self._analyze_requirements(task["description"])
-        
+
         # Determine code generation strategy
         if requirements["type"] == "api":
             code_result = await self._generate_api(requirements)
@@ -49,7 +49,7 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             code_result = await self._generate_class(requirements)
         else:
             code_result = await self._generate_generic(requirements)
-        
+
         # Create code artifact
         artifact = Artifact(
             id=f"generated_code_{datetime.now().timestamp()}",
@@ -59,20 +59,20 @@ class CodeGenerationAgent(BaseSpecializedAgent):
                 "language": requirements["language"],
                 "dependencies": code_result.get("dependencies", []),
                 "tests": code_result.get("tests", []),
-                "documentation": code_result.get("documentation", "")
+                "documentation": code_result.get("documentation", ""),
             },
             metadata={
-                "lines_of_code": len(code_result["code"].split('\n')),
+                "lines_of_code": len(code_result["code"].split("\n")),
                 "complexity_score": self._calculate_complexity(code_result["code"]),
-                "quality_score": 0.88
+                "quality_score": 0.88,
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="generated",
-            confidence_score=0.92
+            confidence_score=0.92,
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
@@ -80,19 +80,14 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             "generation_summary": {
                 "type": requirements["type"],
                 "language": requirements["language"],
-                "features_implemented": code_result.get("features", [])
-            }
+                "features_implemented": code_result.get("features", []),
+            },
         }
-    
+
     def _analyze_requirements(self, description: str) -> Dict[str, Any]:
         """Analyze code generation requirements"""
-        requirements = {
-            "type": "generic",
-            "language": "python",
-            "features": [],
-            "constraints": []
-        }
-        
+        requirements = {"type": "generic", "language": "python", "features": [], "constraints": []}
+
         # Detect code type
         if "api" in description.lower() or "endpoint" in description.lower():
             requirements["type"] = "api"
@@ -100,7 +95,7 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             requirements["type"] = "algorithm"
         elif "class" in description.lower() or "object" in description.lower():
             requirements["type"] = "class"
-        
+
         # Detect language preference
         if "javascript" in description.lower() or "js" in description.lower():
             requirements["language"] = "javascript"
@@ -108,7 +103,7 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             requirements["language"] = "typescript"
         elif "python" in description.lower() or "py" in description.lower():
             requirements["language"] = "python"
-        
+
         # Extract features
         if "async" in description.lower():
             requirements["features"].append("async")
@@ -116,13 +111,13 @@ class CodeGenerationAgent(BaseSpecializedAgent):
             requirements["features"].append("with_tests")
         if "document" in description.lower():
             requirements["features"].append("with_docs")
-        
+
         return requirements
-    
+
     async def _generate_api(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Generate API code"""
         await asyncio.sleep(0.2)  # Simulate generation time
-        
+
         if requirements["language"] == "python":
             code = '''from fastapi import FastAPI, HTTPException, Depends
 from pydantic import BaseModel, Field
@@ -214,8 +209,8 @@ async def health_check():
     """Health check endpoint"""
     return {"status": "healthy", "timestamp": datetime.now()}
 '''
-            
-            tests = '''import pytest
+
+            tests = """import pytest
 from fastapi.testclient import TestClient
 from main import app
 
@@ -239,10 +234,10 @@ def test_list_items():
 def test_get_item_not_found():
     response = client.get("/items/nonexistent")
     assert response.status_code == 404
-'''
-            
+"""
+
         elif requirements["language"] == "typescript":
-            code = '''import express, { Request, Response, NextFunction } from 'express';
+            code = """import express, { Request, Response, NextFunction } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 
 const app = express();
@@ -365,24 +360,28 @@ app.listen(PORT, () => {
 });
 
 export default app;
-'''
-            tests = ''
+"""
+            tests = ""
         else:
-            code = ''
-            tests = ''
-        
+            code = ""
+            tests = ""
+
         return {
             "code": code,
             "tests": tests,
-            "dependencies": ["fastapi", "pydantic", "uvicorn"] if requirements["language"] == "python" else ["express", "uuid"],
+            "dependencies": (
+                ["fastapi", "pydantic", "uvicorn"]
+                if requirements["language"] == "python"
+                else ["express", "uuid"]
+            ),
             "features": ["CRUD operations", "validation", "error handling", "pagination"],
-            "documentation": "RESTful API with full CRUD operations and validation"
+            "documentation": "RESTful API with full CRUD operations and validation",
         }
-    
+
     async def _generate_algorithm(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Generate algorithm implementation"""
         await asyncio.sleep(0.15)
-        
+
         code = '''def optimized_algorithm(data: List[Any], target: Any) -> Optional[int]:
     """
     Optimized search algorithm with O(log n) complexity.
@@ -430,17 +429,17 @@ def parallel_process(items: List[Any], processor: Callable) -> List[Any]:
     
     return asyncio.run(process_batch())
 '''
-        
+
         return {
             "code": code,
             "features": ["optimized complexity", "parallel processing", "error handling"],
-            "documentation": "Optimized algorithms with parallel processing support"
+            "documentation": "Optimized algorithms with parallel processing support",
         }
-    
+
     async def _generate_class(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Generate class implementation"""
         await asyncio.sleep(0.15)
-        
+
         code = '''from typing import Any, Dict, List, Optional
 from abc import ABC, abstractmethod
 from datetime import datetime
@@ -556,42 +555,42 @@ class ModelManager:
             return True
         return False
 '''
-        
+
         return {
             "code": code,
             "features": ["inheritance", "abstract methods", "validation", "caching"],
-            "documentation": "Object-oriented design with abstract base classes"
+            "documentation": "Object-oriented design with abstract base classes",
         }
-    
+
     async def _generate_generic(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Generate generic code"""
         await asyncio.sleep(0.1)
-        
+
         return {
             "code": "# Generic code implementation\npass",
             "features": ["basic implementation"],
-            "documentation": "Generic code template"
+            "documentation": "Generic code template",
         }
-    
+
     def _calculate_complexity(self, code: str) -> float:
         """Calculate code complexity score"""
         # Simple complexity calculation based on code structure
-        lines = code.split('\n')
+        lines = code.split("\n")
         complexity = 0.5
-        
+
         # Increase complexity for control structures
         for line in lines:
-            if any(keyword in line for keyword in ['if ', 'for ', 'while ', 'try:', 'except:']):
+            if any(keyword in line for keyword in ["if ", "for ", "while ", "try:", "except:"]):
                 complexity += 0.1
-            if any(keyword in line for keyword in ['class ', 'def ', 'async def']):
+            if any(keyword in line for keyword in ["class ", "def ", "async def"]):
                 complexity += 0.05
-        
+
         return min(complexity, 1.0)
 
 
 class CodeAnalysisAgent(BaseSpecializedAgent):
     """Agent specialized in code analysis and review"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "syntax_analysis": 0.95,
@@ -600,29 +599,27 @@ class CodeAnalysisAgent(BaseSpecializedAgent):
             "performance_analysis": 0.87,
             "best_practices_check": 0.91,
             "dependency_analysis": 0.88,
-            "code_smell_detection": 0.90
+            "code_smell_detection": 0.90,
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Analyze code artifacts"""
         # Get code artifacts from state
-        code_artifacts = [a for a in state["artifacts"].values() 
-                         if a.get("type") == ArtifactType.CODE]
-        
+        code_artifacts = [
+            a for a in state["artifacts"].values() if a.get("type") == ArtifactType.CODE
+        ]
+
         if not code_artifacts:
-            return {
-                "success": False,
-                "error": "No code artifacts found to analyze"
-            }
-        
+            return {"success": False, "error": "No code artifacts found to analyze"}
+
         analysis_results = []
         for artifact in code_artifacts:
             result = await self._analyze_code(artifact)
             analysis_results.append(result)
-        
+
         # Create analysis report
         report = self._generate_analysis_report(analysis_results)
-        
+
         artifact = Artifact(
             id=f"code_analysis_{datetime.now().timestamp()}",
             type=ArtifactType.REPORT,
@@ -630,15 +627,15 @@ class CodeAnalysisAgent(BaseSpecializedAgent):
             metadata={
                 "artifacts_analyzed": len(code_artifacts),
                 "issues_found": report["total_issues"],
-                "overall_score": report["overall_score"]
+                "overall_score": report["overall_score"],
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="completed",
-            confidence_score=0.91
+            confidence_score=0.91,
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
@@ -646,190 +643,219 @@ class CodeAnalysisAgent(BaseSpecializedAgent):
             "summary": {
                 "files_analyzed": len(code_artifacts),
                 "critical_issues": report["critical_issues"],
-                "suggestions": len(report["suggestions"])
-            }
+                "suggestions": len(report["suggestions"]),
+            },
         }
-    
+
     async def _analyze_code(self, artifact: Dict[str, Any]) -> Dict[str, Any]:
         """Analyze individual code artifact"""
         await asyncio.sleep(0.1)
-        
+
         code = artifact["content"].get("code", "")
         language = artifact["content"].get("language", "python")
-        
+
         analysis = {
             "artifact_id": artifact["id"],
             "language": language,
             "metrics": self._calculate_metrics(code),
             "issues": self._detect_issues(code, language),
             "security": self._security_scan(code),
-            "suggestions": self._generate_suggestions(code, language)
+            "suggestions": self._generate_suggestions(code, language),
         }
-        
+
         return analysis
-    
+
     def _calculate_metrics(self, code: str) -> Dict[str, Any]:
         """Calculate code metrics"""
-        lines = code.split('\n')
-        
+        lines = code.split("\n")
+
         return {
             "lines_of_code": len(lines),
             "blank_lines": sum(1 for line in lines if not line.strip()),
-            "comment_lines": sum(1 for line in lines if line.strip().startswith('#')),
+            "comment_lines": sum(1 for line in lines if line.strip().startswith("#")),
             "complexity_score": self._calculate_cyclomatic_complexity(code),
-            "maintainability_index": self._calculate_maintainability(code)
+            "maintainability_index": self._calculate_maintainability(code),
         }
-    
+
     def _calculate_cyclomatic_complexity(self, code: str) -> int:
         """Calculate cyclomatic complexity"""
         complexity = 1  # Base complexity
-        
+
         # Count decision points
-        decision_keywords = ['if ', 'elif ', 'else:', 'for ', 'while ', 'except:', 'case ']
+        decision_keywords = ["if ", "elif ", "else:", "for ", "while ", "except:", "case "]
         for keyword in decision_keywords:
             complexity += code.count(keyword)
-        
+
         return complexity
-    
+
     def _calculate_maintainability(self, code: str) -> float:
         """Calculate maintainability index"""
-        lines = len(code.split('\n'))
+        lines = len(code.split("\n"))
         complexity = self._calculate_cyclomatic_complexity(code)
-        
+
         # Simplified maintainability calculation
         if lines == 0:
             return 100.0
-        
+
         maintainability = 171 - 5.2 * (complexity / lines) - 0.23 * lines
         return max(0, min(100, maintainability))
-    
+
     def _detect_issues(self, code: str, language: str) -> List[Dict[str, Any]]:
         """Detect code issues"""
         issues = []
-        
+
         # Common issues detection
         if language == "python":
             # Check for common Python issues
             if "except:" in code and "except Exception" not in code:
-                issues.append({
-                    "type": "warning",
-                    "message": "Bare except clause detected",
-                    "severity": "medium",
-                    "line": self._find_line_number(code, "except:")
-                })
-            
+                issues.append(
+                    {
+                        "type": "warning",
+                        "message": "Bare except clause detected",
+                        "severity": "medium",
+                        "line": self._find_line_number(code, "except:"),
+                    }
+                )
+
             if "eval(" in code or "exec(" in code:
-                issues.append({
-                    "type": "security",
-                    "message": "Potentially dangerous eval/exec usage",
-                    "severity": "high",
-                    "line": self._find_line_number(code, "eval(") or self._find_line_number(code, "exec(")
-                })
-        
+                issues.append(
+                    {
+                        "type": "security",
+                        "message": "Potentially dangerous eval/exec usage",
+                        "severity": "high",
+                        "line": self._find_line_number(code, "eval(")
+                        or self._find_line_number(code, "exec("),
+                    }
+                )
+
         # Check for TODO/FIXME comments
-        for i, line in enumerate(code.split('\n'), 1):
+        for i, line in enumerate(code.split("\n"), 1):
             if "TODO" in line or "FIXME" in line:
-                issues.append({
-                    "type": "info",
-                    "message": f"Unresolved comment: {line.strip()}",
-                    "severity": "low",
-                    "line": i
-                })
-        
+                issues.append(
+                    {
+                        "type": "info",
+                        "message": f"Unresolved comment: {line.strip()}",
+                        "severity": "low",
+                        "line": i,
+                    }
+                )
+
         return issues
-    
+
     def _security_scan(self, code: str) -> Dict[str, Any]:
         """Perform security scanning"""
         vulnerabilities = []
-        
+
         # Check for hardcoded secrets
         secret_patterns = [
             r'api_key\s*=\s*["\'][^"\']+["\']',
             r'password\s*=\s*["\'][^"\']+["\']',
-            r'secret\s*=\s*["\'][^"\']+["\']'
+            r'secret\s*=\s*["\'][^"\']+["\']',
         ]
-        
+
         for pattern in secret_patterns:
             if re.search(pattern, code, re.IGNORECASE):
-                vulnerabilities.append({
-                    "type": "hardcoded_secret",
-                    "severity": "critical",
-                    "description": "Potential hardcoded secret detected"
-                })
-        
+                vulnerabilities.append(
+                    {
+                        "type": "hardcoded_secret",
+                        "severity": "critical",
+                        "description": "Potential hardcoded secret detected",
+                    }
+                )
+
         # Check for SQL injection vulnerabilities
-        if re.search(r'f["\'].*SELECT.*FROM.*{', code) or re.search(r'["\'].*SELECT.*FROM.*["\'].*\+', code):
-            vulnerabilities.append({
-                "type": "sql_injection",
-                "severity": "critical",
-                "description": "Potential SQL injection vulnerability"
-            })
-        
+        if re.search(r'f["\'].*SELECT.*FROM.*{', code) or re.search(
+            r'["\'].*SELECT.*FROM.*["\'].*\+', code
+        ):
+            vulnerabilities.append(
+                {
+                    "type": "sql_injection",
+                    "severity": "critical",
+                    "description": "Potential SQL injection vulnerability",
+                }
+            )
+
         return {
             "vulnerabilities": vulnerabilities,
-            "security_score": 1.0 - (len(vulnerabilities) * 0.2)
+            "security_score": 1.0 - (len(vulnerabilities) * 0.2),
         }
-    
+
     def _generate_suggestions(self, code: str, language: str) -> List[str]:
         """Generate improvement suggestions"""
         suggestions = []
-        
+
         # General suggestions
         if self._calculate_cyclomatic_complexity(code) > 10:
-            suggestions.append("Consider refactoring complex functions to reduce cyclomatic complexity")
-        
-        lines = code.split('\n')
+            suggestions.append(
+                "Consider refactoring complex functions to reduce cyclomatic complexity"
+            )
+
+        lines = code.split("\n")
         if any(len(line) > 100 for line in lines):
-            suggestions.append("Consider breaking long lines (>100 characters) for better readability")
-        
+            suggestions.append(
+                "Consider breaking long lines (>100 characters) for better readability"
+            )
+
         # Language-specific suggestions
         if language == "python":
             if "type hint" not in code and "typing" not in code:
                 suggestions.append("Consider adding type hints for better code clarity")
-            
-            if not any("\"\"\"" in line or "'''" in line for line in lines):
+
+            if not any('"""' in line or "'''" in line for line in lines):
                 suggestions.append("Add docstrings to functions and classes")
-        
+
         return suggestions
-    
+
     def _find_line_number(self, code: str, pattern: str) -> Optional[int]:
         """Find line number of pattern in code"""
-        for i, line in enumerate(code.split('\n'), 1):
+        for i, line in enumerate(code.split("\n"), 1):
             if pattern in line:
                 return i
         return None
-    
+
     def _generate_analysis_report(self, results: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Generate comprehensive analysis report"""
         total_issues = sum(len(r["issues"]) for r in results)
-        critical_issues = sum(1 for r in results for issue in r["issues"] if issue["severity"] == "high")
-        
+        critical_issues = sum(
+            1 for r in results for issue in r["issues"] if issue["severity"] == "high"
+        )
+
         total_vulnerabilities = sum(len(r["security"]["vulnerabilities"]) for r in results)
-        avg_security_score = sum(r["security"]["security_score"] for r in results) / len(results) if results else 0
-        
-        avg_maintainability = sum(r["metrics"]["maintainability_index"] for r in results) / len(results) if results else 0
-        
+        avg_security_score = (
+            sum(r["security"]["security_score"] for r in results) / len(results) if results else 0
+        )
+
+        avg_maintainability = (
+            sum(r["metrics"]["maintainability_index"] for r in results) / len(results)
+            if results
+            else 0
+        )
+
         return {
             "summary": {
                 "files_analyzed": len(results),
                 "total_lines": sum(r["metrics"]["lines_of_code"] for r in results),
-                "overall_health": "good" if critical_issues == 0 and avg_maintainability > 70 else "needs_attention"
+                "overall_health": (
+                    "good"
+                    if critical_issues == 0 and avg_maintainability > 70
+                    else "needs_attention"
+                ),
             },
             "total_issues": total_issues,
             "critical_issues": critical_issues,
             "security": {
                 "vulnerabilities_found": total_vulnerabilities,
-                "average_score": avg_security_score
+                "average_score": avg_security_score,
             },
             "maintainability": {
                 "average_index": avg_maintainability,
-                "rating": self._get_maintainability_rating(avg_maintainability)
+                "rating": self._get_maintainability_rating(avg_maintainability),
             },
             "detailed_results": results,
             "suggestions": self._aggregate_suggestions(results),
-            "overall_score": (avg_security_score + avg_maintainability / 100) / 2
+            "overall_score": (avg_security_score + avg_maintainability / 100) / 2,
         }
-    
+
     def _get_maintainability_rating(self, index: float) -> str:
         """Get maintainability rating from index"""
         if index >= 80:
@@ -840,13 +866,13 @@ class CodeAnalysisAgent(BaseSpecializedAgent):
             return "moderate"
         else:
             return "poor"
-    
+
     def _aggregate_suggestions(self, results: List[Dict[str, Any]]) -> List[str]:
         """Aggregate all unique suggestions"""
         all_suggestions = []
         for result in results:
             all_suggestions.extend(result["suggestions"])
-        
+
         # Remove duplicates while preserving order
         seen = set()
         unique_suggestions = []
@@ -854,13 +880,13 @@ class CodeAnalysisAgent(BaseSpecializedAgent):
             if suggestion not in seen:
                 seen.add(suggestion)
                 unique_suggestions.append(suggestion)
-        
+
         return unique_suggestions
 
 
 class TestGenerationAgent(BaseSpecializedAgent):
     """Agent specialized in generating comprehensive tests"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "unit_test_generation": 0.93,
@@ -869,25 +895,23 @@ class TestGenerationAgent(BaseSpecializedAgent):
             "mock_generation": 0.87,
             "fixture_creation": 0.88,
             "performance_test_generation": 0.85,
-            "edge_case_identification": 0.90
+            "edge_case_identification": 0.90,
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Generate tests for code artifacts"""
-        code_artifacts = [a for a in state["artifacts"].values() 
-                         if a.get("type") == ArtifactType.CODE]
-        
+        code_artifacts = [
+            a for a in state["artifacts"].values() if a.get("type") == ArtifactType.CODE
+        ]
+
         if not code_artifacts:
-            return {
-                "success": False,
-                "error": "No code artifacts found to test"
-            }
-        
+            return {"success": False, "error": "No code artifacts found to test"}
+
         test_suites = []
         for artifact in code_artifacts:
             test_suite = await self._generate_tests(artifact)
             test_suites.append(test_suite)
-        
+
         # Create test artifact
         artifact = Artifact(
             id=f"test_suite_{datetime.now().timestamp()}",
@@ -896,19 +920,19 @@ class TestGenerationAgent(BaseSpecializedAgent):
                 "test_suites": test_suites,
                 "test_framework": "pytest",
                 "coverage_target": 80,
-                "total_tests": sum(suite["test_count"] for suite in test_suites)
+                "total_tests": sum(suite["test_count"] for suite in test_suites),
             },
             metadata={
                 "artifacts_tested": len(code_artifacts),
-                "test_types": ["unit", "integration", "edge_cases"]
+                "test_types": ["unit", "integration", "edge_cases"],
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="generated",
-            confidence_score=0.90
+            confidence_score=0.90,
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
@@ -916,39 +940,39 @@ class TestGenerationAgent(BaseSpecializedAgent):
             "test_summary": {
                 "suites_generated": len(test_suites),
                 "total_tests": artifact["content"]["total_tests"],
-                "coverage_estimate": 85
-            }
+                "coverage_estimate": 85,
+            },
         }
-    
+
     async def _generate_tests(self, code_artifact: Dict[str, Any]) -> Dict[str, Any]:
         """Generate test suite for code artifact"""
         await asyncio.sleep(0.15)
-        
+
         code = code_artifact["content"].get("code", "")
         language = code_artifact["content"].get("language", "python")
-        
+
         if language == "python":
             tests = self._generate_python_tests(code)
         elif language in ["javascript", "typescript"]:
             tests = self._generate_javascript_tests(code)
         else:
             tests = {"code": "# No test generation for this language yet", "test_count": 0}
-        
+
         return {
             "artifact_id": code_artifact["id"],
             "language": language,
             "tests": tests["code"],
             "test_count": tests["test_count"],
-            "test_types": tests.get("types", [])
+            "test_types": tests.get("types", []),
         }
-    
+
     def _generate_python_tests(self, code: str) -> Dict[str, Any]:
         """Generate Python tests"""
         # Parse code to identify testable components
         functions = self._extract_functions(code)
         classes = self._extract_classes(code)
-        
-        test_code = '''import pytest
+
+        test_code = """import pytest
 from unittest.mock import Mock, patch, MagicMock
 import asyncio
 from typing import Any
@@ -956,11 +980,11 @@ from typing import Any
 # Import the module to test
 # from your_module import *
 
-'''
-        
+"""
+
         test_count = 0
         test_types = ["unit"]
-        
+
         # Generate tests for functions
         for func_name, func_info in functions.items():
             test_code += f'''
@@ -992,7 +1016,7 @@ class Test{func_name.capitalize()}:
         pass
 '''
             test_count += 2
-        
+
         # Generate tests for classes
         for class_name, class_info in classes.items():
             test_code += f'''
@@ -1017,7 +1041,7 @@ class Test{class_name}:
         pass
 '''
             test_count += 3
-        
+
         # Add integration tests if multiple components
         if len(functions) + len(classes) > 3:
             test_types.append("integration")
@@ -1031,7 +1055,7 @@ class TestIntegration:
         pass
 '''
             test_count += 1
-        
+
         # Add performance tests for async functions
         if "async def" in code:
             test_types.append("performance")
@@ -1051,16 +1075,12 @@ class TestPerformance:
         assert elapsed < 1.0  # Should complete within 1 second
 '''
             test_count += 1
-        
-        return {
-            "code": test_code,
-            "test_count": test_count,
-            "types": test_types
-        }
-    
+
+        return {"code": test_code, "test_count": test_count, "types": test_types}
+
     def _generate_javascript_tests(self, code: str) -> Dict[str, Any]:
         """Generate JavaScript/TypeScript tests"""
-        test_code = '''import { describe, it, expect, jest } from '@jest/globals';
+        test_code = """import { describe, it, expect, jest } from '@jest/globals';
 
 // Import the module to test
 // import { functionName } from './your-module';
@@ -1083,49 +1103,45 @@ describe('Module Tests', () => {
     });
   });
 });
-'''
-        
-        return {
-            "code": test_code,
-            "test_count": 3,
-            "types": ["unit", "integration"]
-        }
-    
+"""
+
+        return {"code": test_code, "test_count": 3, "types": ["unit", "integration"]}
+
     def _extract_functions(self, code: str) -> Dict[str, Dict[str, Any]]:
         """Extract function information from code"""
         functions = {}
-        
+
         # Simple regex-based extraction (in production, use AST)
-        function_pattern = r'def\s+(\w+)\s*\([^)]*\)'
-        async_function_pattern = r'async\s+def\s+(\w+)\s*\([^)]*\)'
-        
+        function_pattern = r"def\s+(\w+)\s*\([^)]*\)"
+        async_function_pattern = r"async\s+def\s+(\w+)\s*\([^)]*\)"
+
         for match in re.finditer(function_pattern, code):
             func_name = match.group(1)
-            functions[func_name] = {"type": "sync", "line": code[:match.start()].count('\n') + 1}
-        
+            functions[func_name] = {"type": "sync", "line": code[: match.start()].count("\n") + 1}
+
         for match in re.finditer(async_function_pattern, code):
             func_name = match.group(1)
-            functions[func_name] = {"type": "async", "line": code[:match.start()].count('\n') + 1}
-        
+            functions[func_name] = {"type": "async", "line": code[: match.start()].count("\n") + 1}
+
         return functions
-    
+
     def _extract_classes(self, code: str) -> Dict[str, Dict[str, Any]]:
         """Extract class information from code"""
         classes = {}
-        
+
         # Simple regex-based extraction
-        class_pattern = r'class\s+(\w+)(?:\([^)]*\))?:'
-        
+        class_pattern = r"class\s+(\w+)(?:\([^)]*\))?:"
+
         for match in re.finditer(class_pattern, code):
             class_name = match.group(1)
-            classes[class_name] = {"line": code[:match.start()].count('\n') + 1}
-        
+            classes[class_name] = {"line": code[: match.start()].count("\n") + 1}
+
         return classes
 
 
 class DocumentationAgent(BaseSpecializedAgent):
     """Agent specialized in generating documentation"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "api_documentation": 0.92,
@@ -1134,27 +1150,24 @@ class DocumentationAgent(BaseSpecializedAgent):
             "technical_specs": 0.91,
             "readme_generation": 0.93,
             "changelog_creation": 0.87,
-            "diagram_generation": 0.85
+            "diagram_generation": 0.85,
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Generate documentation for artifacts"""
         # Gather all artifacts that need documentation
         artifacts_to_document = []
-        
+
         for artifact in state["artifacts"].values():
             if artifact["type"] in [ArtifactType.CODE, ArtifactType.CONFIGURATION]:
                 artifacts_to_document.append(artifact)
-        
+
         if not artifacts_to_document:
-            return {
-                "success": False,
-                "error": "No artifacts found to document"
-            }
-        
+            return {"success": False, "error": "No artifacts found to document"}
+
         # Generate documentation
         documentation = await self._generate_documentation(artifacts_to_document, state)
-        
+
         # Create documentation artifact
         artifact = Artifact(
             id=f"documentation_{datetime.now().timestamp()}",
@@ -1163,60 +1176,63 @@ class DocumentationAgent(BaseSpecializedAgent):
             metadata={
                 "format": "markdown",
                 "sections": list(documentation.keys()),
-                "artifacts_documented": len(artifacts_to_document)
+                "artifacts_documented": len(artifacts_to_document),
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="completed",
-            confidence_score=0.91
+            confidence_score=0.91,
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
             "confidence": 0.91,
             "documentation_summary": {
                 "pages_generated": len(documentation),
-                "total_sections": sum(len(doc.get("sections", [])) for doc in documentation.values()),
-                "formats": ["markdown", "html"]
-            }
+                "total_sections": sum(
+                    len(doc.get("sections", [])) for doc in documentation.values()
+                ),
+                "formats": ["markdown", "html"],
+            },
         }
-    
-    async def _generate_documentation(self, artifacts: List[Dict[str, Any]], 
-                                    state: AiCanAgentState) -> Dict[str, str]:
+
+    async def _generate_documentation(
+        self, artifacts: List[Dict[str, Any]], state: AiCanAgentState
+    ) -> Dict[str, str]:
         """Generate comprehensive documentation"""
         await asyncio.sleep(0.2)
-        
+
         documentation = {}
-        
+
         # Generate README
         documentation["README.md"] = self._generate_readme(artifacts, state)
-        
+
         # Generate API documentation
         api_artifacts = [a for a in artifacts if "api" in str(a.get("content", {}))]
         if api_artifacts:
             documentation["API.md"] = self._generate_api_docs(api_artifacts)
-        
+
         # Generate code documentation
         code_artifacts = [a for a in artifacts if a["type"] == ArtifactType.CODE]
         if code_artifacts:
             documentation["CODE_REFERENCE.md"] = self._generate_code_docs(code_artifacts)
-        
+
         # Generate configuration documentation
         config_artifacts = [a for a in artifacts if a["type"] == ArtifactType.CONFIGURATION]
         if config_artifacts:
             documentation["CONFIGURATION.md"] = self._generate_config_docs(config_artifacts)
-        
+
         # Generate changelog
         documentation["CHANGELOG.md"] = self._generate_changelog(state)
-        
+
         return documentation
-    
+
     def _generate_readme(self, artifacts: List[Dict[str, Any]], state: AiCanAgentState) -> str:
         """Generate README documentation"""
         project_name = state.get("metadata", {}).get("project_name", "Project")
-        
+
         readme = f"""# {project_name}
 
 ## Overview
@@ -1230,16 +1246,16 @@ This project was generated using the AiCan Agent System. It includes the followi
 ## Features
 
 """
-        
+
         # Extract features from artifacts
         features = set()
         for artifact in artifacts:
             if "features" in artifact.get("content", {}):
                 features.update(artifact["content"]["features"])
-        
+
         for feature in features:
             readme += f"- {feature}\n"
-        
+
         readme += """
 ## Installation
 
@@ -1295,9 +1311,9 @@ Please read CONTRIBUTING.md for details on our code of conduct and the process f
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 """
-        
+
         return readme
-    
+
     def _generate_api_docs(self, api_artifacts: List[Dict[str, Any]]) -> str:
         """Generate API documentation"""
         api_docs = """# API Documentation
@@ -1319,15 +1335,15 @@ Currently, no authentication is required. In production, implement proper authen
 ## Endpoints
 
 """
-        
+
         # Extract endpoint information from artifacts
         for artifact in api_artifacts:
             code = artifact.get("content", {}).get("code", "")
-            
+
             # Extract endpoints (simplified - in production use proper parsing)
             if "@app.get" in code or "@app.post" in code:
                 api_docs += self._extract_endpoints(code)
-        
+
         api_docs += """
 ## Error Responses
 
@@ -1344,21 +1360,21 @@ All endpoints return errors in the following format:
 
 No rate limiting is currently implemented. In production, implement appropriate rate limits.
 """
-        
+
         return api_docs
-    
+
     def _extract_endpoints(self, code: str) -> str:
         """Extract endpoint documentation from code"""
         endpoints_doc = ""
-        
+
         # Simple extraction - in production use AST
         endpoint_patterns = [
             (r'@app\.get\("([^"]+)"\)', "GET"),
             (r'@app\.post\("([^"]+)"\)', "POST"),
             (r'@app\.put\("([^"]+)"\)', "PUT"),
-            (r'@app\.delete\("([^"]+)"\)', "DELETE")
+            (r'@app\.delete\("([^"]+)"\)', "DELETE"),
         ]
-        
+
         for pattern, method in endpoint_patterns:
             for match in re.finditer(pattern, code):
                 path = match.group(1)
@@ -1378,9 +1394,9 @@ No rate limiting is currently implemented. In production, implement appropriate 
 ```
 
 """
-        
+
         return endpoints_doc
-    
+
     def _generate_code_docs(self, code_artifacts: List[Dict[str, Any]]) -> str:
         """Generate code reference documentation"""
         code_docs = """# Code Reference
@@ -1392,11 +1408,11 @@ This document provides detailed information about the codebase structure and com
 ## Modules
 
 """
-        
+
         for artifact in code_artifacts:
             artifact_id = artifact["id"]
             language = artifact.get("content", {}).get("language", "unknown")
-            
+
             code_docs += f"""
 ### Module: {artifact_id}
 
@@ -1406,26 +1422,26 @@ This document provides detailed information about the codebase structure and com
 #### Components:
 
 """
-            
+
             # Extract components from code
             code = artifact.get("content", {}).get("code", "")
             functions = self._extract_functions(code)
             classes = self._extract_classes(code)
-            
+
             if classes:
                 code_docs += "**Classes**:\n"
                 for class_name in classes:
                     code_docs += f"- `{class_name}`\n"
                 code_docs += "\n"
-            
+
             if functions:
                 code_docs += "**Functions**:\n"
                 for func_name in functions:
                     code_docs += f"- `{func_name}()`\n"
                 code_docs += "\n"
-        
+
         return code_docs
-    
+
     def _generate_config_docs(self, config_artifacts: List[Dict[str, Any]]) -> str:
         """Generate configuration documentation"""
         config_docs = """# Configuration Guide
@@ -1437,7 +1453,7 @@ This document describes the configuration options available in the system.
 ## Configuration Files
 
 """
-        
+
         for artifact in config_artifacts:
             config_docs += f"""
 ### {artifact["id"]}
@@ -1461,9 +1477,9 @@ This document describes the configuration options available in the system.
 - `ANOTHER_VAR`: Another description
 
 """
-        
+
         return config_docs
-    
+
     def _generate_changelog(self, state: AiCanAgentState) -> str:
         """Generate changelog"""
         changelog = """# Changelog
@@ -1477,12 +1493,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 """
-        
+
         # List artifacts created
         for artifact in state["artifacts"].values():
             changelog += f"- {artifact['type']} artifact: {artifact['id']}\n"
-        
-        changelog += """
+
+        changelog += (
+            """
 ### Changed
 - Initial project structure
 
@@ -1492,7 +1509,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - Implemented basic security measures
 
-## [1.0.0] - """ + datetime.now().strftime("%Y-%m-%d") + """
+## [1.0.0] - """
+            + datetime.now().strftime("%Y-%m-%d")
+            + """
 
 ### Added
 - Initial release
@@ -1500,34 +1519,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Documentation generated
 - Test suite created
 """
-        
+        )
+
         return changelog
-    
+
     def _extract_functions(self, code: str) -> List[str]:
         """Extract function names from code"""
         functions = []
         patterns = [
-            r'def\s+(\w+)\s*\(',
-            r'async\s+def\s+(\w+)\s*\(',
-            r'function\s+(\w+)\s*\(',
-            r'const\s+(\w+)\s*=\s*\([^)]*\)\s*=>',
+            r"def\s+(\w+)\s*\(",
+            r"async\s+def\s+(\w+)\s*\(",
+            r"function\s+(\w+)\s*\(",
+            r"const\s+(\w+)\s*=\s*\([^)]*\)\s*=>",
         ]
-        
+
         for pattern in patterns:
             functions.extend(match.group(1) for match in re.finditer(pattern, code))
-        
+
         return functions
-    
+
     def _extract_classes(self, code: str) -> List[str]:
         """Extract class names from code"""
         classes = []
-        patterns = [
-            r'class\s+(\w+)',
-            r'interface\s+(\w+)',
-            r'struct\s+(\w+)'
-        ]
-        
+        patterns = [r"class\s+(\w+)", r"interface\s+(\w+)", r"struct\s+(\w+)"]
+
         for pattern in patterns:
             classes.extend(match.group(1) for match in re.finditer(pattern, code))
-        
+
         return classes

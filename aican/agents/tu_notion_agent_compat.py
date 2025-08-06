@@ -6,21 +6,22 @@ from the original tu_notion_agent.py file.
 """
 
 import warnings
+
 from aican.agents.tu_agent import (
-    TuAgent,
-    create_tu_agent,
-    NotionIntegrationEngine,
-    SecureCredentialManager,
     CacheManager,
-    WorkflowOrchestrator,
-    deploy_tu_workflow,
     Config,
-    TuAgentError,
     NotionAPIError,
+    NotionIntegrationEngine,
+    NotionPage,
+    SecureCredentialManager,
+    TuAgent,
+    TuAgentError,
     ValidationError,
     WorkflowError,
-    NotionPage,
-    WorkflowTemplate
+    WorkflowOrchestrator,
+    WorkflowTemplate,
+    create_tu_agent,
+    deploy_tu_workflow,
 )
 
 # Issue deprecation warning
@@ -28,13 +29,13 @@ warnings.warn(
     "Importing from tu_notion_agent is deprecated. "
     "Please use 'from aican.agents.tu_agent import ...' instead.",
     DeprecationWarning,
-    stacklevel=2
+    stacklevel=2,
 )
 
 # Maintain backward compatibility for main classes and functions
 __all__ = [
     "TuAgent",
-    "create_tu_agent", 
+    "create_tu_agent",
     "NotionIntegrationEngine",
     "SecureCredentialManager",
     "CacheManager",
@@ -43,8 +44,8 @@ __all__ = [
     "Config",
     "TuAgentError",
     "NotionAPIError",
-    "ValidationError", 
+    "ValidationError",
     "WorkflowError",
     "NotionPage",
-    "WorkflowTemplate"
+    "WorkflowTemplate",
 ]

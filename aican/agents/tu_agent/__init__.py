@@ -15,10 +15,10 @@ Architecture:
 
 Usage:
     from aican.agents.tu_agent import TuAgent, create_tu_agent
-    
+
     # Create agent with default configuration
     tu = create_tu_agent()
-    
+
     # Create agent with custom configuration
     tu = create_tu_agent(
         agent_id="custom_tu",
@@ -26,48 +26,40 @@ Usage:
     )
 """
 
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
-from .core import TuAgent, create_tu_agent
-from .workflow import (
-    WorkflowOrchestrator, 
-    WorkflowExecution, 
-    PhaseExecution,
-    WorkflowStatus,
-    PhaseStatus,
-    create_workflow_orchestrator
-)
-from .notion_integration import (
-    NotionIntegrationEngine,
-    create_notion_integration_engine
-)
-from .security import (
-    SecureCredentialManager,
-    SecurityValidator,
-    create_credential_manager,
-    create_security_validator
-)
-from .cache import (
-    CacheManager,
-    CacheEntry,
-    CacheStats,
-    create_cache_manager
-)
+from .cache import CacheEntry, CacheManager, CacheStats, create_cache_manager
 from .config import (
     Config,
-    TuAgentError,
+    LoggerMixin,
     NotionAPIError,
+    NotionPage,
+    TuAgentError,
     ValidationError,
     WorkflowError,
-    NotionPage,
     WorkflowTemplate,
-    LoggerMixin
 )
+from .core import TuAgent, create_tu_agent
 from .deployment import (
     TuDeploymentManager,
     deploy_tu_workflow,
     get_deployment_manager,
-    quick_deploy
+    quick_deploy,
+)
+from .notion_integration import NotionIntegrationEngine, create_notion_integration_engine
+from .security import (
+    SecureCredentialManager,
+    SecurityValidator,
+    create_credential_manager,
+    create_security_validator,
+)
+from .workflow import (
+    PhaseExecution,
+    PhaseStatus,
+    WorkflowExecution,
+    WorkflowOrchestrator,
+    WorkflowStatus,
+    create_workflow_orchestrator,
 )
 
 # Package metadata
@@ -80,51 +72,44 @@ __all__ = [
     # Core classes
     "TuAgent",
     "create_tu_agent",
-    
     # Workflow management
     "WorkflowOrchestrator",
-    "WorkflowExecution", 
+    "WorkflowExecution",
     "PhaseExecution",
     "WorkflowStatus",
     "PhaseStatus",
     "create_workflow_orchestrator",
-    
     # Notion integration
     "NotionIntegrationEngine",
     "create_notion_integration_engine",
-    
     # Security management
     "SecureCredentialManager",
-    "SecurityValidator", 
+    "SecurityValidator",
     "create_credential_manager",
     "create_security_validator",
-    
     # Cache management
     "CacheManager",
     "CacheEntry",
     "CacheStats",
     "create_cache_manager",
-    
     # Configuration and utilities
     "Config",
     "TuAgentError",
-    "NotionAPIError", 
+    "NotionAPIError",
     "ValidationError",
     "WorkflowError",
     "NotionPage",
     "WorkflowTemplate",
     "LoggerMixin",
-    
     # Deployment utilities
     "TuDeploymentManager",
     "deploy_tu_workflow",
-    "get_deployment_manager", 
+    "get_deployment_manager",
     "quick_deploy",
-    
     # Package metadata
     "__version__",
     "__author__",
-    "__description__"
+    "__description__",
 ]
 
 # The deploy_tu_workflow function is now imported from .deployment module
@@ -133,7 +118,7 @@ __all__ = [
 def get_package_info() -> Dict[str, Any]:
     """
     Get comprehensive package information.
-    
+
     Returns:
         Package information including version, components, and capabilities
     """
@@ -145,9 +130,9 @@ def get_package_info() -> Dict[str, Any]:
             "core - Main Tu Agent logic",
             "workflow - Workflow orchestration",
             "notion_integration - Notion API integration",
-            "security - Credential and security management", 
+            "security - Credential and security management",
             "cache - Intelligent caching system",
-            "config - Configuration and utilities"
+            "config - Configuration and utilities",
         ],
         "capabilities": [
             "Multi-agent coordination",
@@ -157,7 +142,7 @@ def get_package_info() -> Dict[str, Any]:
             "Performance optimization",
             "Real-time monitoring",
             "Error recovery",
-            "Modular architecture"
+            "Modular architecture",
         ],
         "architecture_benefits": [
             "Single responsibility principle",
@@ -165,6 +150,6 @@ def get_package_info() -> Dict[str, Any]:
             "Improved testability",
             "Better error isolation",
             "Flexible configuration",
-            "Easier debugging"
-        ]
+            "Easier debugging",
+        ],
     }

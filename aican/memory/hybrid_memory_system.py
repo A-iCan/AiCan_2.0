@@ -48,25 +48,22 @@ except ImportError:
     ADVANCED_FEATURES = False
 
     class MockVectorizer:
-        """MockVectorizer class implementation
-        """
+        """MockVectorizer class implementation"""
+
         def fit_transform(self, texts):
-            """Execute fit_transform operation
-            """
+            """Execute fit_transform operation"""
             return [[0.1] * 10 for _ in texts]
 
         def transform(self, texts):
-            """Execute transform operation
-            """
+            """Execute transform operation"""
             return [[0.1] * 10 for _ in texts]
 
     class MockSimilarity:
-        """MockSimilarity class implementation
-        """
+        """MockSimilarity class implementation"""
+
         @staticmethod
         def cosine_similarity(a, b):
-            """Execute cosine_similarity operation
-            """
+            """Execute cosine_similarity operation"""
             return [[0.8]]
 
     TfidfVectorizer = MockVectorizer
@@ -194,8 +191,7 @@ class WorkingMemoryLayer(BaseMemoryLayer):
     """Working memory for short-term active context"""
 
     def __init__(self, max_size: int = 1000):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.max_size = max_size
         self.entries: Dict[str, MemoryEntry] = {}
         self.access_order = deque()
@@ -227,10 +223,7 @@ class WorkingMemoryLayer(BaseMemoryLayer):
 
             for entry in self.entries.values():
                 # Filter by agent if private scope
-                if (
-                    query.scope == MemoryScope.PRIVATE
-                    and entry.agent_id != query.agent_id
-                ):
+                if query.scope == MemoryScope.PRIVATE and entry.agent_id != query.agent_id:
                     continue
 
                 # Filter by time range
@@ -311,8 +304,7 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
     """Episodic memory for experience and interaction history"""
 
     def __init__(self, db_path: str = "episodic_memory.db"):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.db_path = db_path
         self.vectorizer = (
             TfidfVectorizer(max_features=100) if ADVANCED_FEATURES else MockVectorizer()
@@ -436,16 +428,12 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
                     content=json.loads(row["content"]),
                     metadata=json.loads(row["metadata"]),
                     tags=json.loads(row["tags"]),
-                    embedding=(
-                        json.loads(row["embedding"]) if row["embedding"] else None
-                    ),
+                    embedding=(json.loads(row["embedding"]) if row["embedding"] else None),
                     created_at=datetime.fromisoformat(row["created_at"]),
                     last_accessed=datetime.fromisoformat(row["last_accessed"]),
                     access_count=row["access_count"],
                     expiry_date=(
-                        datetime.fromisoformat(row["expiry_date"])
-                        if row["expiry_date"]
-                        else None
+                        datetime.fromisoformat(row["expiry_date"]) if row["expiry_date"] else None
                     ),
                 )
                 entries.append(entry)
@@ -460,9 +448,7 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
             entries = self._apply_retrieval_strategy(entries, query.strategy)
 
             # Update access tracking
-            await self._update_access_tracking(
-                [e.id for e in entries[: query.max_results]]
-            )
+            await self._update_access_tracking([e.id for e in entries[: query.max_results]])
 
             return entries[: query.max_results]
 
@@ -565,9 +551,7 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
             scored_entries = []
             for entry in entries:
                 if entry.embedding:
-                    similarity = cosine_similarity(
-                        [query_embedding], [entry.embedding]
-                    )[0][0]
+                    similarity = cosine_similarity([query_embedding], [entry.embedding])[0][0]
                     if similarity >= threshold:
                         scored_entries.append((entry, similarity))
 
@@ -616,8 +600,7 @@ class SemanticMemoryLayer(BaseMemoryLayer):
     """Semantic memory for knowledge and learned patterns"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.knowledge_graph: Dict[str, Dict[str, Any]] = {}
         self.patterns: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
         self.concepts: Dict[str, Dict[str, Any]] = {}
@@ -728,8 +711,7 @@ class SharedMemoryLayer(BaseMemoryLayer):
     """Shared memory for cross-agent knowledge sharing"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.shared_store: Dict[str, MemoryEntry] = {}
         self.access_permissions: Dict[str, List[str]] = {}  # entry_id -> [agent_ids]
         self.lock = threading.RLock()
@@ -825,8 +807,7 @@ class HybridMemorySystem:
     """
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
 
         # Initialize memory layers
@@ -927,13 +908,8 @@ class HybridMemorySystem:
             expiry_date = None
             if expiry_hours:
                 expiry_date = datetime.now() + timedelta(hours=expiry_hours)
-            elif (
-                self.config["default_expiry_hours"]
-                and memory_type == MemoryType.WORKING
-            ):
-                expiry_date = datetime.now() + timedelta(
-                    hours=self.config["default_expiry_hours"]
-                )
+            elif self.config["default_expiry_hours"] and memory_type == MemoryType.WORKING:
+                expiry_date = datetime.now() + timedelta(hours=self.config["default_expiry_hours"])
 
             # Check Tu Agent oversight requirement
             requires_approval = (
@@ -963,9 +939,7 @@ class HybridMemorySystem:
             if requires_approval:
                 approved = await self._request_tu_agent_approval(entry)
                 if not approved:
-                    self.logger.warning(
-                        f"Tu Agent denied memory storage for {entry_id}"
-                    )
+                    self.logger.warning(f"Tu Agent denied memory storage for {entry_id}")
                     return ""
 
             # Store in primary layer
@@ -984,9 +958,7 @@ class HybridMemorySystem:
                 self._invalidate_cache(agent_id, memory_type)
 
                 self.performance_metrics["total_stores"] += 1
-                self.logger.info(
-                    f"Stored memory {entry_id} in {memory_type.value} layer"
-                )
+                self.logger.info(f"Stored memory {entry_id} in {memory_type.value} layer")
 
                 return entry_id
             else:
@@ -1017,9 +989,7 @@ class HybridMemorySystem:
             # Build query
             query_id = str(uuid.uuid4())
             memory_types = memory_types or [MemoryType.WORKING, MemoryType.EPISODIC]
-            similarity_threshold = (
-                similarity_threshold or self.config["semantic_search_threshold"]
-            )
+            similarity_threshold = similarity_threshold or self.config["semantic_search_threshold"]
 
             query = MemoryQuery(
                 query_id=query_id,
@@ -1054,10 +1024,7 @@ class HybridMemorySystem:
                     all_results.extend(layer_results)
 
             # Cross-layer search if enabled
-            if (
-                self.config["enable_cross_layer_search"]
-                and len(all_results) < max_results
-            ):
+            if self.config["enable_cross_layer_search"] and len(all_results) < max_results:
                 additional_types = [t for t in MemoryType if t not in memory_types]
                 for memory_type in additional_types:
                     if memory_type in self.layers:
@@ -1126,9 +1093,7 @@ class HybridMemorySystem:
             self.logger.error(f"Memory update error: {e}")
             return False
 
-    async def delete_memory(
-        self, entry_id: str, memory_type: MemoryType = None
-    ) -> bool:
+    async def delete_memory(self, entry_id: str, memory_type: MemoryType = None) -> bool:
         """Delete memory entry"""
         try:
             if memory_type:
@@ -1254,8 +1219,7 @@ class HybridMemorySystem:
         """Apply hybrid ranking combining multiple factors"""
 
         def hybrid_score(entry: MemoryEntry) -> float:
-            """Execute hybrid_score operation
-            """
+            """Execute hybrid_score operation"""
             score = 0.0
 
             # Recency factor (0-1)
@@ -1263,9 +1227,7 @@ class HybridMemorySystem:
             recency_score = max(0, 1 - (hours_old / 24))  # Decay over 24 hours
 
             # Frequency factor (0-1)
-            frequency_score = min(
-                1.0, entry.access_count / 10
-            )  # Normalize to max 10 accesses
+            frequency_score = min(1.0, entry.access_count / 10)  # Normalize to max 10 accesses
 
             # Priority factor (0-1)
             priority_score = entry.priority.value / 5  # Max priority is 5
@@ -1388,9 +1350,7 @@ class HybridMemorySystem:
                 },
             }
 
-            self.logger.debug(
-                f"Memory analytics: {json.dumps(report, indent=2, default=str)}"
-            )
+            self.logger.debug(f"Memory analytics: {json.dumps(report, indent=2, default=str)}")
 
         except Exception as e:
             self.logger.error(f"Analytics report generation error: {e}")

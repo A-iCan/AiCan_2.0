@@ -1,15 +1,15 @@
 """Agents module for AiCan Agent System"""
 
+from aican.agents.registry import AGENT_REGISTRY, create_agent
 from aican.agents.specialized import (
     BaseSpecializedAgent,
-    ResearchAgent,
     CodeAgent,
     DataAgent,
-    TestingAgent,
     DeploymentAgent,
-    MonitoringAgent
+    MonitoringAgent,
+    ResearchAgent,
+    TestingAgent,
 )
-from aican.agents.registry import AGENT_REGISTRY, create_agent
 
 __all__ = [
     "BaseSpecializedAgent",
@@ -20,5 +20,5 @@ __all__ = [
     "DeploymentAgent",
     "MonitoringAgent",
     "AGENT_REGISTRY",
-    "create_agent"
+    "create_agent",
 ]

@@ -10,12 +10,13 @@ Tu Agent has primary approval authority for workflow configuration operations.
 
 import asyncio
 import json
-import yaml
-from typing import Dict, List, Any, Optional, Tuple
+from dataclasses import asdict, dataclass
 from datetime import datetime
-from pathlib import Path
-from dataclasses import dataclass, asdict
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import yaml
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType, Task, TaskStatus
@@ -23,6 +24,7 @@ from aican.state.models import AiCanAgentState, Artifact, ArtifactType, Task, Ta
 
 class WorkflowType(Enum):
     """Types of workflows that can be configured"""
+
     DEVELOPMENT = "development"
     DEPLOYMENT = "deployment"
     MONITORING = "monitoring"
@@ -34,6 +36,7 @@ class WorkflowType(Enum):
 
 class CoordinationPattern(Enum):
     """Agent coordination patterns"""
+
     SEQUENTIAL = "sequential"
     PARALLEL = "parallel"
     HIERARCHICAL = "hierarchical"
@@ -45,6 +48,7 @@ class CoordinationPattern(Enum):
 @dataclass
 class WorkflowTemplate:
     """Workflow template definition"""
+
     id: str
     name: str
     description: str
@@ -62,6 +66,7 @@ class WorkflowTemplate:
 @dataclass
 class AgentCoordinationConfig:
     """Agent coordination configuration"""
+
     primary_agent: str
     secondary_agents: List[str]
     coordination_mode: CoordinationPattern
@@ -73,7 +78,7 @@ class AgentCoordinationConfig:
 
 class WorkflowConfigurationAgent(BaseSpecializedAgent):
     """Agent specialized in workflow configuration and template creation"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "workflow_template_creation": 0.95,
@@ -82,23 +87,23 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             "automation_pipeline_design": 0.92,
             "integration_orchestration": 0.89,
             "health_check_setup": 0.90,
-            "workflow_optimization": 0.88
+            "workflow_optimization": 0.88,
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Configure workflows based on requirements"""
         task = state["tasks"][-1]
         workflow_requirements = self._analyze_workflow_requirements(task["description"])
-        
+
         # Create workflow templates
         templates = await self._create_workflow_templates(workflow_requirements)
-        
+
         # Set up agent coordination
         coordination_configs = await self._setup_agent_coordination(workflow_requirements)
-        
+
         # Configure monitoring
         monitoring_config = await self._configure_monitoring(workflow_requirements)
-        
+
         # Create configuration artifact
         artifact = Artifact(
             id=f"workflow_config_{datetime.now().timestamp()}",
@@ -108,20 +113,20 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                 "coordination": [asdict(c) for c in coordination_configs],
                 "monitoring": monitoring_config,
                 "deployment_scripts": self._generate_deployment_scripts(templates),
-                "health_checks": self._generate_health_checks(templates)
+                "health_checks": self._generate_health_checks(templates),
             },
             metadata={
                 "workflows_configured": len(templates),
                 "agents_coordinated": len(coordination_configs),
-                "configuration_type": "complete_workflow_setup"
+                "configuration_type": "complete_workflow_setup",
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="configured",
-            confidence_score=0.92
+            confidence_score=0.92,
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
@@ -130,10 +135,10 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                 "templates_created": len(templates),
                 "coordination_patterns": len(set(t.coordination_pattern for t in templates)),
                 "monitoring_enabled": True,
-                "health_checks_configured": True
-            }
+                "health_checks_configured": True,
+            },
         }
-    
+
     def _analyze_workflow_requirements(self, description: str) -> Dict[str, Any]:
         """Analyze workflow configuration requirements"""
         requirements = {
@@ -142,9 +147,9 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             "agents_needed": [],
             "integration_points": [],
             "monitoring_level": "standard",
-            "automation_level": "high"
+            "automation_level": "high",
         }
-        
+
         # Detect workflow types
         workflow_keywords = {
             "development": ["dev", "code", "build", "test"],
@@ -153,14 +158,14 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             "integration": ["integrate", "api", "webhook", "sync"],
             "testing": ["test", "qa", "validation", "verify"],
             "documentation": ["docs", "document", "readme", "guide"],
-            "security": ["security", "auth", "permission", "secure"]
+            "security": ["security", "auth", "permission", "secure"],
         }
-        
+
         description_lower = description.lower()
         for workflow_type, keywords in workflow_keywords.items():
             if any(keyword in description_lower for keyword in keywords):
                 requirements["workflow_types"].append(workflow_type)
-        
+
         # Detect coordination patterns
         if "sequential" in description_lower or "step by step" in description_lower:
             requirements["coordination_patterns"].append("sequential")
@@ -168,39 +173,43 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             requirements["coordination_patterns"].append("parallel")
         if "hierarchical" in description_lower or "hierarchy" in description_lower:
             requirements["coordination_patterns"].append("hierarchical")
-        
+
         # Default to hierarchical if none specified
         if not requirements["coordination_patterns"]:
             requirements["coordination_patterns"].append("hierarchical")
-        
+
         # Detect monitoring requirements
         if "high availability" in description_lower or "enterprise" in description_lower:
             requirements["monitoring_level"] = "enterprise"
         elif "basic" in description_lower or "simple" in description_lower:
             requirements["monitoring_level"] = "basic"
-        
+
         return requirements
-    
-    async def _create_workflow_templates(self, requirements: Dict[str, Any]) -> List[WorkflowTemplate]:
+
+    async def _create_workflow_templates(
+        self, requirements: Dict[str, Any]
+    ) -> List[WorkflowTemplate]:
         """Create workflow templates based on requirements"""
         await asyncio.sleep(0.2)  # Simulate template generation
-        
+
         templates = []
-        
+
         for workflow_type in requirements["workflow_types"]:
             template = self._create_template_for_type(workflow_type, requirements)
             templates.append(template)
-        
+
         # Always include a master orchestration template
         master_template = self._create_master_orchestration_template(requirements)
         templates.append(master_template)
-        
+
         return templates
-    
-    def _create_template_for_type(self, workflow_type: str, requirements: Dict[str, Any]) -> WorkflowTemplate:
+
+    def _create_template_for_type(
+        self, workflow_type: str, requirements: Dict[str, Any]
+    ) -> WorkflowTemplate:
         """Create a specific workflow template"""
         template_id = f"{workflow_type}_workflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        
+
         if workflow_type == "development":
             return WorkflowTemplate(
                 id=template_id,
@@ -208,51 +217,56 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                 description="Complete software development workflow with code generation, testing, and review",
                 type=WorkflowType.DEVELOPMENT,
                 coordination_pattern=CoordinationPattern.SEQUENTIAL,
-                agents=["CodeGenerationAgent", "TestGenerationAgent", "CodeAnalysisAgent", "DocumentationAgent"],
+                agents=[
+                    "CodeGenerationAgent",
+                    "TestGenerationAgent",
+                    "CodeAnalysisAgent",
+                    "DocumentationAgent",
+                ],
                 steps=[
                     {
                         "step": 1,
                         "agent": "CodeGenerationAgent",
                         "action": "generate_code",
                         "inputs": ["requirements"],
-                        "outputs": ["code_artifact"]
+                        "outputs": ["code_artifact"],
                     },
                     {
                         "step": 2,
-                        "agent": "TestGenerationAgent", 
+                        "agent": "TestGenerationAgent",
                         "action": "generate_tests",
                         "inputs": ["code_artifact"],
-                        "outputs": ["test_suite"]
+                        "outputs": ["test_suite"],
                     },
                     {
                         "step": 3,
                         "agent": "CodeAnalysisAgent",
                         "action": "analyze_code",
                         "inputs": ["code_artifact"],
-                        "outputs": ["analysis_report"]
+                        "outputs": ["analysis_report"],
                     },
                     {
                         "step": 4,
                         "agent": "DocumentationAgent",
                         "action": "generate_docs",
                         "inputs": ["code_artifact", "analysis_report"],
-                        "outputs": ["documentation"]
-                    }
+                        "outputs": ["documentation"],
+                    },
                 ],
                 triggers=[
                     {"type": "manual", "description": "User initiates development task"},
                     {"type": "api", "endpoint": "/workflows/development/start"},
-                    {"type": "webhook", "source": "notion", "event": "task_created"}
+                    {"type": "webhook", "source": "notion", "event": "task_created"},
                 ],
                 outputs=["code_artifact", "test_suite", "analysis_report", "documentation"],
                 metadata={
                     "estimated_duration": "10-30 minutes",
                     "complexity": "medium",
-                    "success_criteria": ["code_quality > 0.8", "test_coverage > 80%"]
+                    "success_criteria": ["code_quality > 0.8", "test_coverage > 80%"],
                 },
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
-        
+
         elif workflow_type == "deployment":
             return WorkflowTemplate(
                 id=template_id,
@@ -267,44 +281,44 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                         "agent": "DeploymentOrchestrationAgent",
                         "action": "prepare_deployment",
                         "inputs": ["code_artifacts", "environment_config"],
-                        "outputs": ["deployment_plan"]
+                        "outputs": ["deployment_plan"],
                     },
                     {
                         "step": 2,
                         "agent": "EnvironmentAgent",
                         "action": "setup_environment",
                         "inputs": ["deployment_plan"],
-                        "outputs": ["environment_ready"]
+                        "outputs": ["environment_ready"],
                     },
                     {
                         "step": 3,
                         "agent": "DeploymentOrchestrationAgent",
                         "action": "execute_deployment",
                         "inputs": ["deployment_plan", "environment_ready"],
-                        "outputs": ["deployment_result"]
+                        "outputs": ["deployment_result"],
                     },
                     {
                         "step": 4,
                         "agent": "MonitoringAgent",
                         "action": "verify_deployment",
                         "inputs": ["deployment_result"],
-                        "outputs": ["health_status"]
-                    }
+                        "outputs": ["health_status"],
+                    },
                 ],
                 triggers=[
                     {"type": "git", "event": "push", "branch": "main"},
                     {"type": "schedule", "cron": "0 2 * * *"},
-                    {"type": "api", "endpoint": "/workflows/deployment/start"}
+                    {"type": "api", "endpoint": "/workflows/deployment/start"},
                 ],
                 outputs=["deployment_result", "health_status"],
                 metadata={
                     "estimated_duration": "5-15 minutes",
                     "complexity": "high",
-                    "rollback_enabled": True
+                    "rollback_enabled": True,
                 },
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
-        
+
         elif workflow_type == "monitoring":
             return WorkflowTemplate(
                 id=template_id,
@@ -319,14 +333,14 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                         "agent": "HealthCheckAgent",
                         "action": "perform_health_checks",
                         "inputs": ["system_endpoints"],
-                        "outputs": ["health_results"]
+                        "outputs": ["health_results"],
                     },
                     {
                         "step": 2,
                         "agent": "MonitoringWorkflowAgent",
                         "action": "analyze_metrics",
                         "inputs": ["health_results", "performance_metrics"],
-                        "outputs": ["analysis_results"]
+                        "outputs": ["analysis_results"],
                     },
                     {
                         "step": 3,
@@ -334,23 +348,28 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                         "action": "process_alerts",
                         "inputs": ["analysis_results"],
                         "outputs": ["alerts_sent"],
-                        "condition": "issues_detected"
-                    }
+                        "condition": "issues_detected",
+                    },
                 ],
                 triggers=[
                     {"type": "schedule", "interval": "30s"},
                     {"type": "event", "source": "system", "event": "error_detected"},
-                    {"type": "threshold", "metric": "response_time", "operator": ">", "value": 1000}
+                    {
+                        "type": "threshold",
+                        "metric": "response_time",
+                        "operator": ">",
+                        "value": 1000,
+                    },
                 ],
                 outputs=["health_results", "analysis_results", "alerts_sent"],
                 metadata={
                     "estimated_duration": "continuous",
                     "complexity": "low",
-                    "critical": True
+                    "critical": True,
                 },
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
-        
+
         elif workflow_type == "integration":
             return WorkflowTemplate(
                 id=template_id,
@@ -365,37 +384,37 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                         "agent": "IntegrationWorkflowAgent",
                         "action": "configure_integrations",
                         "inputs": ["integration_config"],
-                        "outputs": ["integration_setup"]
+                        "outputs": ["integration_setup"],
                     },
                     {
                         "step": 2,
                         "agent": "APIAgent",
                         "action": "establish_connections",
                         "inputs": ["integration_setup"],
-                        "outputs": ["api_connections"]
+                        "outputs": ["api_connections"],
                     },
                     {
                         "step": 3,
                         "agent": "SyncAgent",
                         "action": "synchronize_data",
                         "inputs": ["api_connections"],
-                        "outputs": ["sync_results"]
-                    }
+                        "outputs": ["sync_results"],
+                    },
                 ],
                 triggers=[
                     {"type": "webhook", "source": "external_api"},
                     {"type": "schedule", "interval": "5m"},
-                    {"type": "event", "source": "notion", "event": "data_updated"}
+                    {"type": "event", "source": "notion", "event": "data_updated"},
                 ],
                 outputs=["integration_setup", "api_connections", "sync_results"],
                 metadata={
                     "estimated_duration": "2-10 minutes",
                     "complexity": "medium",
-                    "external_dependencies": True
+                    "external_dependencies": True,
                 },
-                created_at=datetime.now()
+                created_at=datetime.now(),
             )
-        
+
         else:
             # Generic template
             return WorkflowTemplate(
@@ -411,21 +430,20 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                         "agent": "GenericAgent",
                         "action": f"execute_{workflow_type}",
                         "inputs": ["task_input"],
-                        "outputs": ["task_output"]
+                        "outputs": ["task_output"],
                     }
                 ],
                 triggers=[
                     {"type": "manual", "description": f"User initiates {workflow_type} task"}
                 ],
                 outputs=["task_output"],
-                metadata={
-                    "estimated_duration": "5-20 minutes",
-                    "complexity": "medium"
-                },
-                created_at=datetime.now()
+                metadata={"estimated_duration": "5-20 minutes", "complexity": "medium"},
+                created_at=datetime.now(),
             )
-    
-    def _create_master_orchestration_template(self, requirements: Dict[str, Any]) -> WorkflowTemplate:
+
+    def _create_master_orchestration_template(
+        self, requirements: Dict[str, Any]
+    ) -> WorkflowTemplate:
         """Create master orchestration workflow template"""
         return WorkflowTemplate(
             id=f"master_orchestration_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
@@ -440,59 +458,66 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                     "agent": "TuNotionAgent",
                     "action": "analyze_requirements",
                     "inputs": ["user_request"],
-                    "outputs": ["workflow_plan"]
+                    "outputs": ["workflow_plan"],
                 },
                 {
                     "step": 2,
                     "agent": "WorkflowConfigurationAgent",
                     "action": "configure_workflows",
                     "inputs": ["workflow_plan"],
-                    "outputs": ["workflow_configuration"]
+                    "outputs": ["workflow_configuration"],
                 },
                 {
                     "step": 3,
                     "agent": "TuNotionAgent",
                     "action": "execute_workflows",
                     "inputs": ["workflow_configuration"],
-                    "outputs": ["execution_results"]
+                    "outputs": ["execution_results"],
                 },
                 {
                     "step": 4,
                     "agent": "MonitoringWorkflowAgent",
                     "action": "monitor_execution",
                     "inputs": ["execution_results"],
-                    "outputs": ["monitoring_report"]
-                }
+                    "outputs": ["monitoring_report"],
+                },
             ],
             triggers=[
                 {"type": "api", "endpoint": "/workflows/master/start"},
                 {"type": "webhook", "source": "claude_code"},
-                {"type": "event", "source": "tu_agent", "event": "workflow_request"}
+                {"type": "event", "source": "tu_agent", "event": "workflow_request"},
             ],
-            outputs=["workflow_plan", "workflow_configuration", "execution_results", "monitoring_report"],
+            outputs=[
+                "workflow_plan",
+                "workflow_configuration",
+                "execution_results",
+                "monitoring_report",
+            ],
             metadata={
                 "estimated_duration": "variable",
                 "complexity": "high",
                 "master_workflow": True,
-                "tu_agent_controlled": True
+                "tu_agent_controlled": True,
             },
-            created_at=datetime.now()
+            created_at=datetime.now(),
         )
-    
-    async def _setup_agent_coordination(self, requirements: Dict[str, Any]) -> List[AgentCoordinationConfig]:
+
+    async def _setup_agent_coordination(
+        self, requirements: Dict[str, Any]
+    ) -> List[AgentCoordinationConfig]:
         """Set up agent coordination configurations"""
         await asyncio.sleep(0.1)
-        
+
         configs = []
-        
+
         # Tu Agent as master coordinator
         master_config = AgentCoordinationConfig(
             primary_agent="TuNotionAgent",
             secondary_agents=[
                 "WorkflowConfigurationAgent",
-                "DeploymentOrchestrationAgent", 
+                "DeploymentOrchestrationAgent",
                 "IntegrationWorkflowAgent",
-                "MonitoringWorkflowAgent"
+                "MonitoringWorkflowAgent",
             ],
             coordination_mode=CoordinationPattern.HIERARCHICAL,
             timeout_seconds=300,
@@ -500,12 +525,12 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             escalation_rules={
                 "timeout": "escalate_to_user",
                 "failure": "retry_with_different_agent",
-                "critical_error": "immediate_user_notification"
+                "critical_error": "immediate_user_notification",
             },
-            health_check_interval=30
+            health_check_interval=30,
         )
         configs.append(master_config)
-        
+
         # Development team coordination
         dev_config = AgentCoordinationConfig(
             primary_agent="CodeGenerationAgent",
@@ -513,14 +538,11 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             coordination_mode=CoordinationPattern.SEQUENTIAL,
             timeout_seconds=180,
             retry_attempts=2,
-            escalation_rules={
-                "timeout": "escalate_to_tu_agent",
-                "failure": "retry_once"
-            },
-            health_check_interval=60
+            escalation_rules={"timeout": "escalate_to_tu_agent", "failure": "retry_once"},
+            health_check_interval=60,
         )
         configs.append(dev_config)
-        
+
         # Deployment team coordination
         deploy_config = AgentCoordinationConfig(
             primary_agent="DeploymentOrchestrationAgent",
@@ -528,82 +550,72 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             coordination_mode=CoordinationPattern.PIPELINE,
             timeout_seconds=600,
             retry_attempts=1,
-            escalation_rules={
-                "timeout": "escalate_to_tu_agent",
-                "failure": "immediate_escalation"
-            },
-            health_check_interval=15
+            escalation_rules={"timeout": "escalate_to_tu_agent", "failure": "immediate_escalation"},
+            health_check_interval=15,
         )
         configs.append(deploy_config)
-        
+
         return configs
-    
+
     async def _configure_monitoring(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Configure monitoring for workflows"""
         await asyncio.sleep(0.05)
-        
+
         monitoring_level = requirements.get("monitoring_level", "standard")
-        
+
         base_config = {
             "health_checks": {
                 "enabled": True,
                 "interval_seconds": 30,
                 "timeout_seconds": 10,
-                "retry_attempts": 3
+                "retry_attempts": 3,
             },
             "metrics": {
                 "performance": True,
                 "resource_usage": True,
                 "error_rates": True,
-                "response_times": True
+                "response_times": True,
             },
             "alerting": {
                 "enabled": True,
                 "channels": ["log", "webhook"],
-                "severity_levels": ["info", "warning", "error", "critical"]
+                "severity_levels": ["info", "warning", "error", "critical"],
             },
-            "logging": {
-                "level": "INFO",
-                "format": "structured",
-                "retention_days": 30
-            }
+            "logging": {"level": "INFO", "format": "structured", "retention_days": 30},
         }
-        
+
         if monitoring_level == "enterprise":
-            base_config.update({
-                "advanced_metrics": {
-                    "distributed_tracing": True,
-                    "custom_metrics": True,
-                    "business_metrics": True
-                },
-                "alerting": {
-                    "enabled": True,
-                    "channels": ["log", "webhook", "email", "slack"],
-                    "severity_levels": ["debug", "info", "warning", "error", "critical"],
-                    "escalation_rules": True
-                },
-                "dashboards": {
-                    "enabled": True,
-                    "real_time": True,
-                    "custom_views": True
+            base_config.update(
+                {
+                    "advanced_metrics": {
+                        "distributed_tracing": True,
+                        "custom_metrics": True,
+                        "business_metrics": True,
+                    },
+                    "alerting": {
+                        "enabled": True,
+                        "channels": ["log", "webhook", "email", "slack"],
+                        "severity_levels": ["debug", "info", "warning", "error", "critical"],
+                        "escalation_rules": True,
+                    },
+                    "dashboards": {"enabled": True, "real_time": True, "custom_views": True},
                 }
-            })
+            )
         elif monitoring_level == "basic":
             base_config["health_checks"]["interval_seconds"] = 60
-            base_config["metrics"] = {
-                "performance": True,
-                "error_rates": True
-            }
+            base_config["metrics"] = {"performance": True, "error_rates": True}
             base_config["alerting"]["channels"] = ["log"]
-        
+
         return base_config
-    
+
     def _generate_deployment_scripts(self, templates: List[WorkflowTemplate]) -> Dict[str, str]:
         """Generate deployment scripts for workflows"""
         scripts = {}
-        
+
         # Master deployment script
-        scripts["deploy_all.sh"] = f"""#!/bin/bash
+        scripts[
+            "deploy_all.sh"
+        ] = f"""#!/bin/bash
 # AiCan 2.0 Workflow Deployment Script
 # Generated: {datetime.now().isoformat()}
 
@@ -628,10 +640,12 @@ python3 -m aican.monitoring.verify_deployment \\
 
 echo "Workflow deployment completed successfully!"
 """
-        
+
         # Individual workflow deployment
         for template in templates:
-            scripts[f"deploy_{template.type.value}.sh"] = f"""#!/bin/bash
+            scripts[
+                f"deploy_{template.type.value}.sh"
+            ] = f"""#!/bin/bash
 # Deploy {template.name}
 # Generated: {datetime.now().isoformat()}
 
@@ -644,9 +658,11 @@ python3 -m aican.workflows.deploy \\
 
 echo "{template.name} deployed successfully!"
 """
-        
+
         # Docker deployment
-        scripts["docker-compose.yml"] = f"""version: '3.8'
+        scripts[
+            "docker-compose.yml"
+        ] = f"""version: '3.8'
 
 services:
   aican-orchestrator:
@@ -691,9 +707,9 @@ services:
 volumes:
   postgres_data:
 """
-        
+
         return scripts
-    
+
     def _generate_health_checks(self, templates: List[WorkflowTemplate]) -> Dict[str, Any]:
         """Generate health check configurations"""
         health_checks = {
@@ -703,23 +719,23 @@ volumes:
                 "timeout": 10,
                 "retry_attempts": 3,
                 "success_threshold": 2,
-                "failure_threshold": 3
+                "failure_threshold": 3,
             },
             "workflows": {},
             "agents": {
                 "TuNotionAgent": {
                     "endpoint": "/agents/tu/health",
                     "critical": True,
-                    "interval": 15
+                    "interval": 15,
                 },
                 "WorkflowConfigurationAgent": {
                     "endpoint": "/agents/workflow-config/health",
                     "critical": False,
-                    "interval": 60
-                }
-            }
+                    "interval": 60,
+                },
+            },
         }
-        
+
         for template in templates:
             health_checks["workflows"][template.id] = {
                 "endpoint": f"/workflows/{template.id}/health",
@@ -729,8 +745,8 @@ volumes:
                 "success_criteria": {
                     "all_agents_healthy": True,
                     "workflow_responsive": True,
-                    "recent_execution_successful": True
-                }
+                    "recent_execution_successful": True,
+                },
             }
-        
+
         return health_checks
