@@ -1,5 +1,5 @@
 {
-  "timestamp": "2025-08-06T13:54:26.848135",
+  "timestamp": "2025-08-06T13:54:58.789453",
   "agents": {
     "running_processes": [
       {
@@ -30,8 +30,8 @@
     "total_count": 4
   },
   "system": {
-    "memory_percent": 9.8,
-    "cpu_percent": 33.3,
+    "memory_percent": 9.9,
+    "cpu_percent": 0.0,
     "disk_percent": 63.2,
     "processes": 175
   },
