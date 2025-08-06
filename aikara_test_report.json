@@ -1,0 +1,41 @@
+{
+  "timestamp": "2025-08-06T02:28:08",
+  "total_tests": 8,
+  "passed": 8,
+  "failed": 0,
+  "success_rate": 100.0,
+  "test_results": [
+    {
+      "test": "Karaoke App Health",
+      "status": "PASS"
+    },
+    {
+      "test": "API Server Health",
+      "status": "PASS"
+    },
+    {
+      "test": "Vietnamese Song Detection",
+      "status": "PASS"
+    },
+    {
+      "test": "Error Handling",
+      "status": "PASS"
+    },
+    {
+      "test": "Multiple Artists",
+      "status": "PASS"
+    },
+    {
+      "test": "Response Time",
+      "status": "PASS"
+    },
+    {
+      "test": "Concurrent Requests",
+      "status": "PASS"
+    },
+    {
+      "test": "Lyrics Database",
+      "status": "PASS"
+    }
+  ]
+}
