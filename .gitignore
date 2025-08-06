@@ -146,13 +146,58 @@ cython_debug/
 .DS_Store
 Thumbs.db
 
-# Project specific
-aican_logs/
-aican_artifacts/
-*.lock
-.terraform/
-*.tfstate
-*.tfstate.backup
+# AiCan-specific ignores
+# Logs and runtime files
+logs/
+*.log
+*.pid
+*.db
+
+# Generated reports and artifacts
+reports/*.json
+reports/*.png
+*_report_*.json
+*_test_report_*.json
+deployment_report_*.json
+accuracy_validation_results_*.json
+
+# Backup files
+*.backup_*
+*.bak
+
+# Temporary files
+tmp/
+temp/
+.tmp/
+
+# Runtime data
+episodic_memory.db
+persistent_memory.db
+code_metrics.db
+aican_state.db
+
+# Generated configs
+production_workflows.db
+
+# Audio/Video processing artifacts
+*.wav
+*.mp3
+*.mp4
+*.avi
+*.mov
+demo_karaoke/
+
+# Large generated files
+backups/
+artifacts/
+downloads/
+
+# Claude-specific
+.claude/
+.task_processor.pid
+.tu_agent.pid
+.workflow.pid
+.code_improver.pid
 
 # Docker
 docker-compose.override.yml
@@ -162,3 +207,17 @@ prometheus_data/
 grafana_data/
 redis_data/
 postgres_data/
+aican_logs/
+aican_artifacts/
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.backup
+*.lock
+
+# Node.js (for JavaScript components)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

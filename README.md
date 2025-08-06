@@ -1,4 +1,4 @@
-# AiCan Agent System
+# AiCan Agent System 2.0
 
 A production-ready multi-agent orchestration system implementing research-backed patterns from industry leaders.
 
@@ -34,18 +34,30 @@ The AiCan system implements a sophisticated multi-agent architecture with:
 ## 📁 Project Structure
 
 ```
-aican-agent-system/
-├── aican/                    # Core package
-│   ├── __init__.py
-│   ├── orchestrator/         # Orchestration engine
-│   ├── agents/              # Specialized agents
-│   ├── state/               # State management
-│   └── utils/               # Utilities
-├── tests/                   # Test suite
-├── docker/                  # Docker configurations
-├── docs/                    # Documentation
-├── examples/                # Usage examples
-└── monitoring/              # Monitoring configs
+AiCan_2.0/
+├── aican/                     # Core AI agent system
+│   ├── agents/               # Specialized agents
+│   ├── orchestration/        # Orchestration engine
+│   ├── workflows/            # Workflow management
+│   └── ...                   # Other core modules
+├── projects/                  # Distinct sub-projects
+│   ├── karaoke/             # AI-powered karaoke system
+│   ├── email_automation/    # Email processing automation
+│   └── vietnamese_lyrics/   # Vietnamese language processing
+├── deployment/               # Docker, k8s, deployment configs
+├── scripts/                  # Development and utility scripts
+├── tests/                    # Comprehensive test suite
+├── docs/                     # Consolidated documentation
+├── monitoring/               # Monitoring configurations
+├── examples/                 # Usage examples and demos
+├── systems/                  # Core system implementations
+│   ├── autonomous/          # Autonomous agents
+│   ├── automation/          # Automation engines
+│   └── amnu/               # AMNU enterprise system
+├── production/               # Production-ready components
+├── utilities/                # Utility tools and helpers
+├── tools/                    # Development and monitoring tools
+└── workflows/                # Workflow definitions
 ```
 
 ## 🛠️ Installation
@@ -53,8 +65,8 @@ aican-agent-system/
 ### From Source
 
 ```bash
-git clone https://github.com/yourusername/aican-agent-system.git
-cd aican-agent-system
+git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
+cd AiCan_2.0
 pip install -e ".[dev]"
 ```
 
@@ -64,12 +76,57 @@ pip install -e ".[dev]"
 docker-compose up -d
 ```
 
+## 🚀 Sub-Projects
+
+### 🎤 Karaoke System
+Advanced AI-powered karaoke processing with real-time audio/video generation.
+
+### 📧 Email Automation
+Intelligent email triage, response generation, and workflow automation.
+
+### 🇻🇳 Vietnamese Lyrics Processing
+Specialized Vietnamese language processing for cultural and linguistic accuracy.
+
 ## 📖 Documentation
 
-- [Architecture Overview](docs/architecture.md)
-- [Agent Development Guide](docs/agents.md)
-- [API Reference](docs/api.md)
-- [Deployment Guide](docs/deployment.md)
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Agent Development Guide](docs/AGENT_DEPLOYMENT_GUIDE.md)
+- [API Reference](docs/API_REFERENCE.md)
+- [Development Guide](docs/DEVELOPMENT_SYSTEM_GUIDE.md)
+- [Remote Development](docs/REMOTE_DEVELOPMENT_GUIDE.md)
+
+## 🔧 Development
+
+```bash
+# Run tests
+pytest tests/
+
+# Start development server
+python -m aican.server
+
+# Run linting
+black . && isort . && flake8
+
+# Build documentation
+sphinx-build -b html docs/ docs/_build/
+```
+
+## 🚀 Deployment
+
+### Local Development
+```bash
+./scripts/start-agents.py
+```
+
+### Production
+```bash
+./deployment/deploy_production.py
+```
+
+### Monitoring
+Access monitoring dashboards:
+- Grafana: http://localhost:3000
+- Prometheus: http://localhost:9090
 
 ## 🤝 Contributing
 
