@@ -3,7 +3,6 @@
 
 # Core Python packages
 asyncio>=3.4.3
-dataclasses>=0.8  # For Python < 3.7 compatibility
 typing-extensions>=4.0.0
 
 # Performance and monitoring
@@ -20,7 +19,6 @@ pyyaml>=6.0
 python-dotenv>=1.0.0
 
 # Email notifications (optional)
-smtplib>=3.8  # Built-in, but version for reference
 
 # Testing and development
 pytest>=7.0.0
@@ -39,7 +37,6 @@ safety>=2.3.0
 # CI/CD and deployment
 docker>=6.0.0  # For containerized deployments
 kubernetes>=24.0.0  # Optional: For K8s deployments
-helm>=3.10.0  # Optional: For Helm charts
 
 # Monitoring and observability
 prometheus-client>=0.15.0  # Optional: For Prometheus metrics

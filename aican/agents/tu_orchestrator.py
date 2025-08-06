@@ -90,21 +90,19 @@ class TuOrchestratorAgent(BaseSpecializedAgent):
         """Initialize Tu orchestrator"""
         super().__init__(config)
         self.agent_type = "TuOrchestrator"
-        
+        # Background tasks list for async management
+        self._background_tasks = []
         # Agent registry
         self.registered_agents: Dict[str, Dict[str, Any]] = {}
         self.agent_health_status: Dict[str, Dict[str, Any]] = {}
-        
         # Workflow management
         self.active_workflows: Dict[str, Workflow] = {}
         self.workflow_queue: asyncio.Queue = asyncio.Queue()
         self.max_concurrent_workflows = config.get("max_concurrent_workflows", 10)
-        
         # Error handling
         self.circuit_breakers: Dict[str, Dict[str, Any]] = {}
         self.max_retries = config.get("max_retries", 3)
         self.retry_delay = config.get("retry_delay", 5)
-        
         # Monitoring
         self.orchestration_metrics = {
             "workflows_executed": 0,
@@ -113,7 +111,6 @@ class TuOrchestratorAgent(BaseSpecializedAgent):
             "messages_routed": 0,
             "average_workflow_time": 0
         }
-        
         self.logger.info("Tu Orchestrator initialized")
     
     async def _agent_specific_init(self) -> None:

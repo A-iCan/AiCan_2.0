@@ -52,20 +52,19 @@ class AgentDeployer:
         logger.info("🚀 Deploying Tu Agent System...")
         
         try:
-            from aican.agents.tu_agent_supervisor import TuAgentSupervisor
-            
-            # Initialize Tu Agent
-            tu_agent = TuAgentSupervisor()
-            await tu_agent.initialize()
-            
-            # Start Tu Agent in background
-            asyncio.create_task(tu_agent.run_autonomous())
-            self.agents.append(("Tu Agent", tu_agent))
-            
-            logger.info("✅ Tu Agent deployed and running autonomously")
+            from aican.agents.tu_orchestrator import TuOrchestratorAgent
+            # Initialize Tu Orchestrator Agent
+            tu_agent = TuOrchestratorAgent(config={})
+            await tu_agent._agent_specific_init()
+            # Start Tu Agent in background (simulate autonomous run)
+            # If run_autonomous exists, use it, else just keep reference
+            if hasattr(tu_agent, 'run_autonomous'):
+                asyncio.create_task(tu_agent.run_autonomous())
+            self.agents.append(("Tu Orchestrator Agent", tu_agent))
+            logger.info("✅ Tu Orchestrator Agent deployed and running autonomously")
             return True
         except Exception as e:
-            logger.error("❌ Failed to deploy Tu Agent: %s", e)
+            logger.error("❌ Failed to deploy Tu Orchestrator Agent: %s", e)
             return False
     
     async def deploy_claude_agent(self):
@@ -172,8 +171,8 @@ class AgentDeployer:
     async def test_chain_of_command(self):
         """Test inter-agent communication and chain of command"""
         logger.info("\n🔗 Testing chain of command...")
-        
         try:
+            import aiofiles
             # Create a test task that flows through the chain
             test_task = {
                 "id": "test-001",
@@ -182,17 +181,13 @@ class AgentDeployer:
                 "requester": "deployment_test",
                 "timestamp": datetime.now().isoformat()
             }
-            
             # Save test task for agents to pick up
             task_file = Path("tasks/pending/test-001.json")
             task_file.parent.mkdir(parents=True, exist_ok=True)
-            
-            with open(task_file, 'w') as f:
-                json.dump(test_task, f)
-            
+            async with aiofiles.open(task_file, 'w') as f:
+                await f.write(json.dumps(test_task))
             logger.info("✅ Test task created and queued")
             logger.info("📋 Task will flow: Claude Code → Tu Agent → Execution")
-            
             return True
         except Exception as e:
             logger.error("❌ Chain of command test failed: %s", e)

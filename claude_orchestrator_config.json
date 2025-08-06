@@ -1,0 +1,72 @@
+{
+  "orchestrator": {
+    "name": "ClaudeCodeOrchestrator",
+    "max_instances": 4,
+    "enable_tmux": false,
+    "base_repo": "/Users/nguythe/AiCan_2.0",
+    "data_dir": "/Users/nguythe/AiCan_2.0/data/claude_orchestrator",
+    "max_memory_mb": 512,
+    "max_cpu_percent": 25.0,
+    "max_concurrent_workflows": 10,
+    "health_check_interval": 30,
+    "auto_recovery": true
+  },
+  "instance_types": {
+    "frontend": {
+      "priority": 1,
+      "default_files": ["components/", "pages/", "styles/"],
+      "max_tasks": 50
+    },
+    "backend": {
+      "priority": 1,
+      "default_files": ["api/", "services/", "models/"],
+      "max_tasks": 50
+    },
+    "testing": {
+      "priority": 2,
+      "default_files": ["tests/", "spec/"],
+      "max_tasks": 30
+    },
+    "documentation": {
+      "priority": 3,
+      "default_files": ["docs/", "README.md"],
+      "max_tasks": 20
+    }
+  },
+  "persistence": {
+    "enabled": true,
+    "checkpoint_interval": 300,
+    "max_checkpoints": 10,
+    "auto_restore": true,
+    "registry_file": "/Users/nguythe/AiCan_2.0/data/persistence/agent_registry.json",
+    "health_file": "/Users/nguythe/AiCan_2.0/data/persistence/system_health.json"
+  },
+  "resource_management": {
+    "memory_threshold_percent": 85,
+    "cpu_threshold_percent": 90,
+    "disk_threshold_percent": 95,
+    "max_restart_per_hour": 10,
+    "throttle_on_pressure": true,
+    "cleanup_idle_after": 300
+  },
+  "conflict_resolution": {
+    "lock_timeout": 3600,
+    "dependency_check": true,
+    "deadlock_prevention": true,
+    "force_unlock_after": 7200
+  },
+  "worktree": {
+    "enabled": true,
+    "auto_cleanup": true,
+    "base_branch": "main",
+    "prefix": "claude-",
+    "max_worktrees": 8
+  },
+  "monitoring": {
+    "metrics_enabled": true,
+    "log_level": "INFO",
+    "log_file": "/Users/nguythe/AiCan_2.0/data/claude_orchestrator/orchestrator.log",
+    "metrics_file": "/Users/nguythe/AiCan_2.0/data/claude_orchestrator/metrics.json",
+    "alert_on_failure": true
+  }
+}
