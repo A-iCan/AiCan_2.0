@@ -1,43 +1,24 @@
 #!/usr/bin/env python3
 """
 Autonomous Agent Deployment System
-Deploys all AiCan agents as autonomous, self-coordinating systems
+Refactored to use BaseDeployment
 """
 
 import asyncio
-import json
-import logging
-import signal
 import sys
-from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
-import threading
-import time
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.registry import AGENT_REGISTRY, create_agent
-from aican.state.models import AiCanAgentState, Task, TaskPriority, TaskStatus
-from aican.orchestrator.core import AiCanOrchestrator
+from aican.deployment.base_deployment import AutonomousAgentNetworkBase
 
 
-class AutonomousAgentNetwork:
-    """Network of autonomous agents that can self-coordinate and operate independently"""
-    
+class AutonomousAgentNetwork(AutonomousAgentNetworkBase):
     def __init__(self):
-        self.agents = {}
-        self.orchestrator = AiCanOrchestrator()
-        self.running = False
-        self.coordination_interval = 30  # seconds
-        self.health_check_interval = 15  # seconds
-        self.task_queue = asyncio.Queue()
-        self.agent_status = {}
-        self.coordination_thread = None
-        self.health_thread = None
+        super().__init__("autonomous_deployment")
         
-        # Autonomous coordination rules
+        # Enhanced coordination rules for autonomous operation
         self.coordination_rules = {
             "research": ["code", "data", "aios_workflow"],
             "code": ["testing", "deployment", "code_analysis"],
@@ -48,6 +29,7 @@ class AutonomousAgentNetwork:
             "aios_workflow": ["research", "code", "data"],
             "vscode_remote": ["code", "ai_integration"],
             "remote_security": ["deployment", "monitoring"],
+        }
             "ai_integration": ["aios_workflow", "code"],
             "remote_monitoring": ["monitoring", "deployment"],
             "code_generation": ["code", "testing"],
