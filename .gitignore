@@ -42,3 +42,15 @@ Thumbs.db
 lerna-debug.log
 packages/*/dist
 packages/*/node_modules
+
+# Cleanup additions
+temp/
+*.tmp
+logs/current/
+cache/
+*.cache
+.DS_Store
+*.pyc
+__pycache__/
+.vscode/settings.json
+.env.local

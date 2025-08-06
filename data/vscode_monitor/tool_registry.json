@@ -1,0 +1,2857 @@
+{
+  "tools": {
+    "tool_0": {
+      "id": "tool_0",
+      "name": "Tool 0",
+      "category": "file",
+      "description": "Description for tool 0",
+      "priority": 5,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_1": {
+      "id": "tool_1",
+      "name": "Tool 1",
+      "category": "web",
+      "description": "Description for tool 1",
+      "priority": 6,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_2": {
+      "id": "tool_2",
+      "name": "Tool 2",
+      "category": "database",
+      "description": "Description for tool 2",
+      "priority": 7,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_3": {
+      "id": "tool_3",
+      "name": "Tool 3",
+      "category": "api",
+      "description": "Description for tool 3",
+      "priority": 8,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_4": {
+      "id": "tool_4",
+      "name": "Tool 4",
+      "category": "git",
+      "description": "Description for tool 4",
+      "priority": 9,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_5": {
+      "id": "tool_5",
+      "name": "Tool 5",
+      "category": "debug",
+      "description": "Description for tool 5",
+      "priority": 5,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_6": {
+      "id": "tool_6",
+      "name": "Tool 6",
+      "category": "test",
+      "description": "Description for tool 6",
+      "priority": 6,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_7": {
+      "id": "tool_7",
+      "name": "Tool 7",
+      "category": "file",
+      "description": "Description for tool 7",
+      "priority": 7,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_8": {
+      "id": "tool_8",
+      "name": "Tool 8",
+      "category": "web",
+      "description": "Description for tool 8",
+      "priority": 8,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_9": {
+      "id": "tool_9",
+      "name": "Tool 9",
+      "category": "database",
+      "description": "Description for tool 9",
+      "priority": 9,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_10": {
+      "id": "tool_10",
+      "name": "Tool 10",
+      "category": "api",
+      "description": "Description for tool 10",
+      "priority": 5,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_11": {
+      "id": "tool_11",
+      "name": "Tool 11",
+      "category": "git",
+      "description": "Description for tool 11",
+      "priority": 6,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_12": {
+      "id": "tool_12",
+      "name": "Tool 12",
+      "category": "debug",
+      "description": "Description for tool 12",
+      "priority": 7,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_13": {
+      "id": "tool_13",
+      "name": "Tool 13",
+      "category": "test",
+      "description": "Description for tool 13",
+      "priority": 8,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_14": {
+      "id": "tool_14",
+      "name": "Tool 14",
+      "category": "file",
+      "description": "Description for tool 14",
+      "priority": 9,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_15": {
+      "id": "tool_15",
+      "name": "Tool 15",
+      "category": "web",
+      "description": "Description for tool 15",
+      "priority": 5,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_16": {
+      "id": "tool_16",
+      "name": "Tool 16",
+      "category": "database",
+      "description": "Description for tool 16",
+      "priority": 6,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_17": {
+      "id": "tool_17",
+      "name": "Tool 17",
+      "category": "api",
+      "description": "Description for tool 17",
+      "priority": 7,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_18": {
+      "id": "tool_18",
+      "name": "Tool 18",
+      "category": "git",
+      "description": "Description for tool 18",
+      "priority": 8,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_19": {
+      "id": "tool_19",
+      "name": "Tool 19",
+      "category": "debug",
+      "description": "Description for tool 19",
+      "priority": 9,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_20": {
+      "id": "tool_20",
+      "name": "Tool 20",
+      "category": "test",
+      "description": "Description for tool 20",
+      "priority": 5,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_21": {
+      "id": "tool_21",
+      "name": "Tool 21",
+      "category": "file",
+      "description": "Description for tool 21",
+      "priority": 6,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_22": {
+      "id": "tool_22",
+      "name": "Tool 22",
+      "category": "web",
+      "description": "Description for tool 22",
+      "priority": 7,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_23": {
+      "id": "tool_23",
+      "name": "Tool 23",
+      "category": "database",
+      "description": "Description for tool 23",
+      "priority": 8,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_24": {
+      "id": "tool_24",
+      "name": "Tool 24",
+      "category": "api",
+      "description": "Description for tool 24",
+      "priority": 9,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_25": {
+      "id": "tool_25",
+      "name": "Tool 25",
+      "category": "git",
+      "description": "Description for tool 25",
+      "priority": 5,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_26": {
+      "id": "tool_26",
+      "name": "Tool 26",
+      "category": "debug",
+      "description": "Description for tool 26",
+      "priority": 6,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_27": {
+      "id": "tool_27",
+      "name": "Tool 27",
+      "category": "test",
+      "description": "Description for tool 27",
+      "priority": 7,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_28": {
+      "id": "tool_28",
+      "name": "Tool 28",
+      "category": "file",
+      "description": "Description for tool 28",
+      "priority": 8,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_29": {
+      "id": "tool_29",
+      "name": "Tool 29",
+      "category": "web",
+      "description": "Description for tool 29",
+      "priority": 9,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_30": {
+      "id": "tool_30",
+      "name": "Tool 30",
+      "category": "database",
+      "description": "Description for tool 30",
+      "priority": 5,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_31": {
+      "id": "tool_31",
+      "name": "Tool 31",
+      "category": "api",
+      "description": "Description for tool 31",
+      "priority": 6,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_32": {
+      "id": "tool_32",
+      "name": "Tool 32",
+      "category": "git",
+      "description": "Description for tool 32",
+      "priority": 7,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_33": {
+      "id": "tool_33",
+      "name": "Tool 33",
+      "category": "debug",
+      "description": "Description for tool 33",
+      "priority": 8,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_34": {
+      "id": "tool_34",
+      "name": "Tool 34",
+      "category": "test",
+      "description": "Description for tool 34",
+      "priority": 9,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_35": {
+      "id": "tool_35",
+      "name": "Tool 35",
+      "category": "file",
+      "description": "Description for tool 35",
+      "priority": 5,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_36": {
+      "id": "tool_36",
+      "name": "Tool 36",
+      "category": "web",
+      "description": "Description for tool 36",
+      "priority": 6,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_37": {
+      "id": "tool_37",
+      "name": "Tool 37",
+      "category": "database",
+      "description": "Description for tool 37",
+      "priority": 7,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_38": {
+      "id": "tool_38",
+      "name": "Tool 38",
+      "category": "api",
+      "description": "Description for tool 38",
+      "priority": 8,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_39": {
+      "id": "tool_39",
+      "name": "Tool 39",
+      "category": "git",
+      "description": "Description for tool 39",
+      "priority": 9,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_40": {
+      "id": "tool_40",
+      "name": "Tool 40",
+      "category": "debug",
+      "description": "Description for tool 40",
+      "priority": 5,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_41": {
+      "id": "tool_41",
+      "name": "Tool 41",
+      "category": "test",
+      "description": "Description for tool 41",
+      "priority": 6,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_42": {
+      "id": "tool_42",
+      "name": "Tool 42",
+      "category": "file",
+      "description": "Description for tool 42",
+      "priority": 7,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_43": {
+      "id": "tool_43",
+      "name": "Tool 43",
+      "category": "web",
+      "description": "Description for tool 43",
+      "priority": 8,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_44": {
+      "id": "tool_44",
+      "name": "Tool 44",
+      "category": "database",
+      "description": "Description for tool 44",
+      "priority": 9,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_45": {
+      "id": "tool_45",
+      "name": "Tool 45",
+      "category": "api",
+      "description": "Description for tool 45",
+      "priority": 5,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_46": {
+      "id": "tool_46",
+      "name": "Tool 46",
+      "category": "git",
+      "description": "Description for tool 46",
+      "priority": 6,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_47": {
+      "id": "tool_47",
+      "name": "Tool 47",
+      "category": "debug",
+      "description": "Description for tool 47",
+      "priority": 7,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_48": {
+      "id": "tool_48",
+      "name": "Tool 48",
+      "category": "test",
+      "description": "Description for tool 48",
+      "priority": 8,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_49": {
+      "id": "tool_49",
+      "name": "Tool 49",
+      "category": "file",
+      "description": "Description for tool 49",
+      "priority": 9,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_50": {
+      "id": "tool_50",
+      "name": "Tool 50",
+      "category": "web",
+      "description": "Description for tool 50",
+      "priority": 5,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_51": {
+      "id": "tool_51",
+      "name": "Tool 51",
+      "category": "database",
+      "description": "Description for tool 51",
+      "priority": 6,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_52": {
+      "id": "tool_52",
+      "name": "Tool 52",
+      "category": "api",
+      "description": "Description for tool 52",
+      "priority": 7,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_53": {
+      "id": "tool_53",
+      "name": "Tool 53",
+      "category": "git",
+      "description": "Description for tool 53",
+      "priority": 8,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_54": {
+      "id": "tool_54",
+      "name": "Tool 54",
+      "category": "debug",
+      "description": "Description for tool 54",
+      "priority": 9,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_55": {
+      "id": "tool_55",
+      "name": "Tool 55",
+      "category": "test",
+      "description": "Description for tool 55",
+      "priority": 5,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_56": {
+      "id": "tool_56",
+      "name": "Tool 56",
+      "category": "file",
+      "description": "Description for tool 56",
+      "priority": 6,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_57": {
+      "id": "tool_57",
+      "name": "Tool 57",
+      "category": "web",
+      "description": "Description for tool 57",
+      "priority": 7,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_58": {
+      "id": "tool_58",
+      "name": "Tool 58",
+      "category": "database",
+      "description": "Description for tool 58",
+      "priority": 8,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_59": {
+      "id": "tool_59",
+      "name": "Tool 59",
+      "category": "api",
+      "description": "Description for tool 59",
+      "priority": 9,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_60": {
+      "id": "tool_60",
+      "name": "Tool 60",
+      "category": "git",
+      "description": "Description for tool 60",
+      "priority": 5,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_61": {
+      "id": "tool_61",
+      "name": "Tool 61",
+      "category": "debug",
+      "description": "Description for tool 61",
+      "priority": 6,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_62": {
+      "id": "tool_62",
+      "name": "Tool 62",
+      "category": "test",
+      "description": "Description for tool 62",
+      "priority": 7,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_63": {
+      "id": "tool_63",
+      "name": "Tool 63",
+      "category": "file",
+      "description": "Description for tool 63",
+      "priority": 8,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_64": {
+      "id": "tool_64",
+      "name": "Tool 64",
+      "category": "web",
+      "description": "Description for tool 64",
+      "priority": 9,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_65": {
+      "id": "tool_65",
+      "name": "Tool 65",
+      "category": "database",
+      "description": "Description for tool 65",
+      "priority": 5,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_66": {
+      "id": "tool_66",
+      "name": "Tool 66",
+      "category": "api",
+      "description": "Description for tool 66",
+      "priority": 6,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_67": {
+      "id": "tool_67",
+      "name": "Tool 67",
+      "category": "git",
+      "description": "Description for tool 67",
+      "priority": 7,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_68": {
+      "id": "tool_68",
+      "name": "Tool 68",
+      "category": "debug",
+      "description": "Description for tool 68",
+      "priority": 8,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_69": {
+      "id": "tool_69",
+      "name": "Tool 69",
+      "category": "test",
+      "description": "Description for tool 69",
+      "priority": 9,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_70": {
+      "id": "tool_70",
+      "name": "Tool 70",
+      "category": "file",
+      "description": "Description for tool 70",
+      "priority": 5,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_71": {
+      "id": "tool_71",
+      "name": "Tool 71",
+      "category": "web",
+      "description": "Description for tool 71",
+      "priority": 6,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_72": {
+      "id": "tool_72",
+      "name": "Tool 72",
+      "category": "database",
+      "description": "Description for tool 72",
+      "priority": 7,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_73": {
+      "id": "tool_73",
+      "name": "Tool 73",
+      "category": "api",
+      "description": "Description for tool 73",
+      "priority": 8,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_74": {
+      "id": "tool_74",
+      "name": "Tool 74",
+      "category": "git",
+      "description": "Description for tool 74",
+      "priority": 9,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_75": {
+      "id": "tool_75",
+      "name": "Tool 75",
+      "category": "debug",
+      "description": "Description for tool 75",
+      "priority": 5,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_76": {
+      "id": "tool_76",
+      "name": "Tool 76",
+      "category": "test",
+      "description": "Description for tool 76",
+      "priority": 6,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_77": {
+      "id": "tool_77",
+      "name": "Tool 77",
+      "category": "file",
+      "description": "Description for tool 77",
+      "priority": 7,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_78": {
+      "id": "tool_78",
+      "name": "Tool 78",
+      "category": "web",
+      "description": "Description for tool 78",
+      "priority": 8,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_79": {
+      "id": "tool_79",
+      "name": "Tool 79",
+      "category": "database",
+      "description": "Description for tool 79",
+      "priority": 9,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_80": {
+      "id": "tool_80",
+      "name": "Tool 80",
+      "category": "api",
+      "description": "Description for tool 80",
+      "priority": 5,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_81": {
+      "id": "tool_81",
+      "name": "Tool 81",
+      "category": "git",
+      "description": "Description for tool 81",
+      "priority": 6,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_82": {
+      "id": "tool_82",
+      "name": "Tool 82",
+      "category": "debug",
+      "description": "Description for tool 82",
+      "priority": 7,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_83": {
+      "id": "tool_83",
+      "name": "Tool 83",
+      "category": "test",
+      "description": "Description for tool 83",
+      "priority": 8,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_84": {
+      "id": "tool_84",
+      "name": "Tool 84",
+      "category": "file",
+      "description": "Description for tool 84",
+      "priority": 9,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_85": {
+      "id": "tool_85",
+      "name": "Tool 85",
+      "category": "web",
+      "description": "Description for tool 85",
+      "priority": 5,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_86": {
+      "id": "tool_86",
+      "name": "Tool 86",
+      "category": "database",
+      "description": "Description for tool 86",
+      "priority": 6,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_87": {
+      "id": "tool_87",
+      "name": "Tool 87",
+      "category": "api",
+      "description": "Description for tool 87",
+      "priority": 7,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_88": {
+      "id": "tool_88",
+      "name": "Tool 88",
+      "category": "git",
+      "description": "Description for tool 88",
+      "priority": 8,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_89": {
+      "id": "tool_89",
+      "name": "Tool 89",
+      "category": "debug",
+      "description": "Description for tool 89",
+      "priority": 9,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_90": {
+      "id": "tool_90",
+      "name": "Tool 90",
+      "category": "test",
+      "description": "Description for tool 90",
+      "priority": 5,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_91": {
+      "id": "tool_91",
+      "name": "Tool 91",
+      "category": "file",
+      "description": "Description for tool 91",
+      "priority": 6,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_92": {
+      "id": "tool_92",
+      "name": "Tool 92",
+      "category": "web",
+      "description": "Description for tool 92",
+      "priority": 7,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_93": {
+      "id": "tool_93",
+      "name": "Tool 93",
+      "category": "database",
+      "description": "Description for tool 93",
+      "priority": 8,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_94": {
+      "id": "tool_94",
+      "name": "Tool 94",
+      "category": "api",
+      "description": "Description for tool 94",
+      "priority": 9,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_95": {
+      "id": "tool_95",
+      "name": "Tool 95",
+      "category": "git",
+      "description": "Description for tool 95",
+      "priority": 5,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_96": {
+      "id": "tool_96",
+      "name": "Tool 96",
+      "category": "debug",
+      "description": "Description for tool 96",
+      "priority": 6,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_97": {
+      "id": "tool_97",
+      "name": "Tool 97",
+      "category": "test",
+      "description": "Description for tool 97",
+      "priority": 7,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_98": {
+      "id": "tool_98",
+      "name": "Tool 98",
+      "category": "file",
+      "description": "Description for tool 98",
+      "priority": 8,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_99": {
+      "id": "tool_99",
+      "name": "Tool 99",
+      "category": "web",
+      "description": "Description for tool 99",
+      "priority": 9,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_100": {
+      "id": "tool_100",
+      "name": "Tool 100",
+      "category": "database",
+      "description": "Description for tool 100",
+      "priority": 5,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_101": {
+      "id": "tool_101",
+      "name": "Tool 101",
+      "category": "api",
+      "description": "Description for tool 101",
+      "priority": 6,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_102": {
+      "id": "tool_102",
+      "name": "Tool 102",
+      "category": "git",
+      "description": "Description for tool 102",
+      "priority": 7,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_103": {
+      "id": "tool_103",
+      "name": "Tool 103",
+      "category": "debug",
+      "description": "Description for tool 103",
+      "priority": 8,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_104": {
+      "id": "tool_104",
+      "name": "Tool 104",
+      "category": "test",
+      "description": "Description for tool 104",
+      "priority": 9,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_105": {
+      "id": "tool_105",
+      "name": "Tool 105",
+      "category": "file",
+      "description": "Description for tool 105",
+      "priority": 5,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_106": {
+      "id": "tool_106",
+      "name": "Tool 106",
+      "category": "web",
+      "description": "Description for tool 106",
+      "priority": 6,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_107": {
+      "id": "tool_107",
+      "name": "Tool 107",
+      "category": "database",
+      "description": "Description for tool 107",
+      "priority": 7,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_108": {
+      "id": "tool_108",
+      "name": "Tool 108",
+      "category": "api",
+      "description": "Description for tool 108",
+      "priority": 8,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_109": {
+      "id": "tool_109",
+      "name": "Tool 109",
+      "category": "git",
+      "description": "Description for tool 109",
+      "priority": 9,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_110": {
+      "id": "tool_110",
+      "name": "Tool 110",
+      "category": "debug",
+      "description": "Description for tool 110",
+      "priority": 5,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_111": {
+      "id": "tool_111",
+      "name": "Tool 111",
+      "category": "test",
+      "description": "Description for tool 111",
+      "priority": 6,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_112": {
+      "id": "tool_112",
+      "name": "Tool 112",
+      "category": "file",
+      "description": "Description for tool 112",
+      "priority": 7,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_113": {
+      "id": "tool_113",
+      "name": "Tool 113",
+      "category": "web",
+      "description": "Description for tool 113",
+      "priority": 8,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_114": {
+      "id": "tool_114",
+      "name": "Tool 114",
+      "category": "database",
+      "description": "Description for tool 114",
+      "priority": 9,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_115": {
+      "id": "tool_115",
+      "name": "Tool 115",
+      "category": "api",
+      "description": "Description for tool 115",
+      "priority": 5,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_116": {
+      "id": "tool_116",
+      "name": "Tool 116",
+      "category": "git",
+      "description": "Description for tool 116",
+      "priority": 6,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_117": {
+      "id": "tool_117",
+      "name": "Tool 117",
+      "category": "debug",
+      "description": "Description for tool 117",
+      "priority": 7,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_118": {
+      "id": "tool_118",
+      "name": "Tool 118",
+      "category": "test",
+      "description": "Description for tool 118",
+      "priority": 8,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_119": {
+      "id": "tool_119",
+      "name": "Tool 119",
+      "category": "file",
+      "description": "Description for tool 119",
+      "priority": 9,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_120": {
+      "id": "tool_120",
+      "name": "Tool 120",
+      "category": "web",
+      "description": "Description for tool 120",
+      "priority": 5,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_121": {
+      "id": "tool_121",
+      "name": "Tool 121",
+      "category": "database",
+      "description": "Description for tool 121",
+      "priority": 6,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_122": {
+      "id": "tool_122",
+      "name": "Tool 122",
+      "category": "api",
+      "description": "Description for tool 122",
+      "priority": 7,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_123": {
+      "id": "tool_123",
+      "name": "Tool 123",
+      "category": "git",
+      "description": "Description for tool 123",
+      "priority": 8,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_124": {
+      "id": "tool_124",
+      "name": "Tool 124",
+      "category": "debug",
+      "description": "Description for tool 124",
+      "priority": 9,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_125": {
+      "id": "tool_125",
+      "name": "Tool 125",
+      "category": "test",
+      "description": "Description for tool 125",
+      "priority": 5,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_126": {
+      "id": "tool_126",
+      "name": "Tool 126",
+      "category": "file",
+      "description": "Description for tool 126",
+      "priority": 6,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_127": {
+      "id": "tool_127",
+      "name": "Tool 127",
+      "category": "web",
+      "description": "Description for tool 127",
+      "priority": 7,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_128": {
+      "id": "tool_128",
+      "name": "Tool 128",
+      "category": "database",
+      "description": "Description for tool 128",
+      "priority": 8,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_129": {
+      "id": "tool_129",
+      "name": "Tool 129",
+      "category": "api",
+      "description": "Description for tool 129",
+      "priority": 9,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_130": {
+      "id": "tool_130",
+      "name": "Tool 130",
+      "category": "git",
+      "description": "Description for tool 130",
+      "priority": 5,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_131": {
+      "id": "tool_131",
+      "name": "Tool 131",
+      "category": "debug",
+      "description": "Description for tool 131",
+      "priority": 6,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_132": {
+      "id": "tool_132",
+      "name": "Tool 132",
+      "category": "test",
+      "description": "Description for tool 132",
+      "priority": 7,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_133": {
+      "id": "tool_133",
+      "name": "Tool 133",
+      "category": "file",
+      "description": "Description for tool 133",
+      "priority": 8,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_134": {
+      "id": "tool_134",
+      "name": "Tool 134",
+      "category": "web",
+      "description": "Description for tool 134",
+      "priority": 9,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_135": {
+      "id": "tool_135",
+      "name": "Tool 135",
+      "category": "database",
+      "description": "Description for tool 135",
+      "priority": 5,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_136": {
+      "id": "tool_136",
+      "name": "Tool 136",
+      "category": "api",
+      "description": "Description for tool 136",
+      "priority": 6,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_137": {
+      "id": "tool_137",
+      "name": "Tool 137",
+      "category": "git",
+      "description": "Description for tool 137",
+      "priority": 7,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_138": {
+      "id": "tool_138",
+      "name": "Tool 138",
+      "category": "debug",
+      "description": "Description for tool 138",
+      "priority": 8,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_139": {
+      "id": "tool_139",
+      "name": "Tool 139",
+      "category": "test",
+      "description": "Description for tool 139",
+      "priority": 9,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_140": {
+      "id": "tool_140",
+      "name": "Tool 140",
+      "category": "file",
+      "description": "Description for tool 140",
+      "priority": 5,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_141": {
+      "id": "tool_141",
+      "name": "Tool 141",
+      "category": "web",
+      "description": "Description for tool 141",
+      "priority": 6,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_142": {
+      "id": "tool_142",
+      "name": "Tool 142",
+      "category": "database",
+      "description": "Description for tool 142",
+      "priority": 7,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    },
+    "tool_143": {
+      "id": "tool_143",
+      "name": "Tool 143",
+      "category": "api",
+      "description": "Description for tool 143",
+      "priority": 8,
+      "contexts": [
+        "api",
+        "general"
+      ]
+    },
+    "tool_144": {
+      "id": "tool_144",
+      "name": "Tool 144",
+      "category": "git",
+      "description": "Description for tool 144",
+      "priority": 9,
+      "contexts": [
+        "git",
+        "general"
+      ]
+    },
+    "tool_145": {
+      "id": "tool_145",
+      "name": "Tool 145",
+      "category": "debug",
+      "description": "Description for tool 145",
+      "priority": 5,
+      "contexts": [
+        "debug",
+        "general"
+      ]
+    },
+    "tool_146": {
+      "id": "tool_146",
+      "name": "Tool 146",
+      "category": "test",
+      "description": "Description for tool 146",
+      "priority": 6,
+      "contexts": [
+        "test",
+        "general"
+      ]
+    },
+    "tool_147": {
+      "id": "tool_147",
+      "name": "Tool 147",
+      "category": "file",
+      "description": "Description for tool 147",
+      "priority": 7,
+      "contexts": [
+        "file",
+        "general"
+      ]
+    },
+    "tool_148": {
+      "id": "tool_148",
+      "name": "Tool 148",
+      "category": "web",
+      "description": "Description for tool 148",
+      "priority": 8,
+      "contexts": [
+        "web",
+        "general"
+      ]
+    },
+    "tool_149": {
+      "id": "tool_149",
+      "name": "Tool 149",
+      "category": "database",
+      "description": "Description for tool 149",
+      "priority": 9,
+      "contexts": [
+        "database",
+        "general"
+      ]
+    }
+  },
+  "metadata": {
+    "tool_0": {
+      "added_date": "2025-08-06T02:22:28.145401",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_1": {
+      "added_date": "2025-08-06T02:22:28.147282",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_2": {
+      "added_date": "2025-08-06T02:22:28.165171",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_3": {
+      "added_date": "2025-08-06T02:22:28.193212",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_4": {
+      "added_date": "2025-08-06T02:22:28.202183",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_5": {
+      "added_date": "2025-08-06T02:22:28.221401",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_6": {
+      "added_date": "2025-08-06T02:22:28.230842",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_7": {
+      "added_date": "2025-08-06T02:22:28.257804",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_8": {
+      "added_date": "2025-08-06T02:22:28.263009",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_9": {
+      "added_date": "2025-08-06T02:22:28.311507",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_10": {
+      "added_date": "2025-08-06T02:22:28.457057",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_11": {
+      "added_date": "2025-08-06T02:22:28.495725",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_12": {
+      "added_date": "2025-08-06T02:22:28.578938",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_13": {
+      "added_date": "2025-08-06T02:22:28.586988",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_14": {
+      "added_date": "2025-08-06T02:22:28.589084",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_15": {
+      "added_date": "2025-08-06T02:22:28.632744",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_16": {
+      "added_date": "2025-08-06T02:22:28.842179",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_17": {
+      "added_date": "2025-08-06T02:22:28.904105",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_18": {
+      "added_date": "2025-08-06T02:22:29.227509",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_19": {
+      "added_date": "2025-08-06T02:22:30.971578",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_20": {
+      "added_date": "2025-08-06T02:22:31.516032",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_21": {
+      "added_date": "2025-08-06T02:22:31.769021",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_22": {
+      "added_date": "2025-08-06T02:22:31.858370",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_23": {
+      "added_date": "2025-08-06T02:22:31.883372",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_24": {
+      "added_date": "2025-08-06T02:22:32.562938",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_25": {
+      "added_date": "2025-08-06T02:22:36.403579",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_26": {
+      "added_date": "2025-08-06T02:22:36.899471",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_27": {
+      "added_date": "2025-08-06T02:22:37.104472",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_28": {
+      "added_date": "2025-08-06T02:22:37.239052",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_29": {
+      "added_date": "2025-08-06T02:22:37.285365",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_30": {
+      "added_date": "2025-08-06T02:22:37.564785",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_31": {
+      "added_date": "2025-08-06T02:22:37.589064",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_32": {
+      "added_date": "2025-08-06T02:22:37.630167",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_33": {
+      "added_date": "2025-08-06T02:22:37.775242",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_34": {
+      "added_date": "2025-08-06T02:22:37.796118",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_35": {
+      "added_date": "2025-08-06T02:22:37.803388",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_36": {
+      "added_date": "2025-08-06T02:22:37.828207",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_37": {
+      "added_date": "2025-08-06T02:22:37.872556",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_38": {
+      "added_date": "2025-08-06T02:22:37.961717",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_39": {
+      "added_date": "2025-08-06T02:22:38.283030",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_40": {
+      "added_date": "2025-08-06T02:22:38.535163",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_41": {
+      "added_date": "2025-08-06T02:22:38.719625",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_42": {
+      "added_date": "2025-08-06T02:22:38.731829",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_43": {
+      "added_date": "2025-08-06T02:22:38.744043",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_44": {
+      "added_date": "2025-08-06T02:22:39.017136",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_45": {
+      "added_date": "2025-08-06T02:22:39.299642",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_46": {
+      "added_date": "2025-08-06T02:22:39.342048",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_47": {
+      "added_date": "2025-08-06T02:22:39.548988",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_48": {
+      "added_date": "2025-08-06T02:22:39.641835",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_49": {
+      "added_date": "2025-08-06T02:22:39.665741",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_50": {
+      "added_date": "2025-08-06T02:22:39.832842",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_51": {
+      "added_date": "2025-08-06T02:22:39.869747",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_52": {
+      "added_date": "2025-08-06T02:22:40.146526",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_53": {
+      "added_date": "2025-08-06T02:22:40.808512",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_54": {
+      "added_date": "2025-08-06T02:22:40.889802",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_55": {
+      "added_date": "2025-08-06T02:22:41.002499",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_56": {
+      "added_date": "2025-08-06T02:22:41.077419",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_57": {
+      "added_date": "2025-08-06T02:22:41.081112",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_58": {
+      "added_date": "2025-08-06T02:22:41.260390",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_59": {
+      "added_date": "2025-08-06T02:22:41.306046",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_60": {
+      "added_date": "2025-08-06T02:22:41.361342",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_61": {
+      "added_date": "2025-08-06T02:22:41.427289",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_62": {
+      "added_date": "2025-08-06T02:22:41.615019",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_63": {
+      "added_date": "2025-08-06T02:22:41.672551",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_64": {
+      "added_date": "2025-08-06T02:22:41.770488",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_65": {
+      "added_date": "2025-08-06T02:22:41.793394",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_66": {
+      "added_date": "2025-08-06T02:22:41.831668",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_67": {
+      "added_date": "2025-08-06T02:22:41.859787",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_68": {
+      "added_date": "2025-08-06T02:22:42.022778",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_69": {
+      "added_date": "2025-08-06T02:22:42.047847",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_70": {
+      "added_date": "2025-08-06T02:22:42.109781",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_71": {
+      "added_date": "2025-08-06T02:22:42.139974",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_72": {
+      "added_date": "2025-08-06T02:22:42.264781",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_73": {
+      "added_date": "2025-08-06T02:22:42.554571",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_74": {
+      "added_date": "2025-08-06T02:22:42.584852",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_75": {
+      "added_date": "2025-08-06T02:22:42.589491",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_76": {
+      "added_date": "2025-08-06T02:22:42.608990",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_77": {
+      "added_date": "2025-08-06T02:22:42.621728",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_78": {
+      "added_date": "2025-08-06T02:22:42.680340",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_79": {
+      "added_date": "2025-08-06T02:22:42.739060",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_80": {
+      "added_date": "2025-08-06T02:22:42.834374",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_81": {
+      "added_date": "2025-08-06T02:22:42.857935",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_82": {
+      "added_date": "2025-08-06T02:22:42.952577",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_83": {
+      "added_date": "2025-08-06T02:22:42.962892",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_84": {
+      "added_date": "2025-08-06T02:22:42.983836",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_85": {
+      "added_date": "2025-08-06T02:22:43.113703",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_86": {
+      "added_date": "2025-08-06T02:22:43.420729",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_87": {
+      "added_date": "2025-08-06T02:22:43.478570",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_88": {
+      "added_date": "2025-08-06T02:22:43.748079",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_89": {
+      "added_date": "2025-08-06T02:22:43.880089",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_90": {
+      "added_date": "2025-08-06T02:22:43.975605",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_91": {
+      "added_date": "2025-08-06T02:22:43.983951",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_92": {
+      "added_date": "2025-08-06T02:22:44.103801",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_93": {
+      "added_date": "2025-08-06T02:22:44.214273",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_94": {
+      "added_date": "2025-08-06T02:22:44.236538",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_95": {
+      "added_date": "2025-08-06T02:22:44.456268",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_96": {
+      "added_date": "2025-08-06T02:22:44.748233",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_97": {
+      "added_date": "2025-08-06T02:22:45.514585",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_98": {
+      "added_date": "2025-08-06T02:22:45.762135",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_99": {
+      "added_date": "2025-08-06T02:22:45.940346",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_100": {
+      "added_date": "2025-08-06T02:22:46.018636",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_101": {
+      "added_date": "2025-08-06T02:22:46.039713",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_102": {
+      "added_date": "2025-08-06T02:22:46.118372",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_103": {
+      "added_date": "2025-08-06T02:22:46.158144",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_104": {
+      "added_date": "2025-08-06T02:22:46.293067",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_105": {
+      "added_date": "2025-08-06T02:22:46.365123",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_106": {
+      "added_date": "2025-08-06T02:22:46.555794",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_107": {
+      "added_date": "2025-08-06T02:22:46.610757",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_108": {
+      "added_date": "2025-08-06T02:22:46.644794",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_109": {
+      "added_date": "2025-08-06T02:22:46.714591",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_110": {
+      "added_date": "2025-08-06T02:22:46.761226",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_111": {
+      "added_date": "2025-08-06T02:22:46.853498",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_112": {
+      "added_date": "2025-08-06T02:22:46.960599",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_113": {
+      "added_date": "2025-08-06T02:22:47.126324",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_114": {
+      "added_date": "2025-08-06T02:22:47.229072",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_115": {
+      "added_date": "2025-08-06T02:22:47.251663",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_116": {
+      "added_date": "2025-08-06T02:22:47.292278",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_117": {
+      "added_date": "2025-08-06T02:22:47.335901",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_118": {
+      "added_date": "2025-08-06T02:22:47.433731",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_119": {
+      "added_date": "2025-08-06T02:22:47.447539",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_120": {
+      "added_date": "2025-08-06T02:22:47.513380",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_121": {
+      "added_date": "2025-08-06T02:22:47.629410",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_122": {
+      "added_date": "2025-08-06T02:22:47.674529",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_123": {
+      "added_date": "2025-08-06T02:22:47.694018",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_124": {
+      "added_date": "2025-08-06T02:22:47.810146",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_125": {
+      "added_date": "2025-08-06T02:22:47.890076",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_126": {
+      "added_date": "2025-08-06T02:22:47.993471",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_127": {
+      "added_date": "2025-08-06T02:22:48.006130",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_128": {
+      "added_date": "2025-08-06T02:22:48.131965",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_129": {
+      "added_date": "2025-08-06T02:22:48.300625",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_130": {
+      "added_date": "2025-08-06T02:22:48.420996",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_131": {
+      "added_date": "2025-08-06T02:22:50.653485",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_132": {
+      "added_date": "2025-08-06T02:22:52.796030",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_133": {
+      "added_date": "2025-08-06T02:22:53.104043",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_134": {
+      "added_date": "2025-08-06T02:22:53.142938",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_135": {
+      "added_date": "2025-08-06T02:22:53.258980",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_136": {
+      "added_date": "2025-08-06T02:22:53.388875",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_137": {
+      "added_date": "2025-08-06T02:22:53.446277",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_138": {
+      "added_date": "2025-08-06T02:22:53.518583",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_139": {
+      "added_date": "2025-08-06T02:22:53.690361",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_140": {
+      "added_date": "2025-08-06T02:22:53.819453",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_141": {
+      "added_date": "2025-08-06T02:22:53.943603",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_142": {
+      "added_date": "2025-08-06T02:22:53.989076",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_143": {
+      "added_date": "2025-08-06T02:22:54.053975",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_144": {
+      "added_date": "2025-08-06T02:22:54.087612",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_145": {
+      "added_date": "2025-08-06T02:22:54.198586",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_146": {
+      "added_date": "2025-08-06T02:22:54.259706",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_147": {
+      "added_date": "2025-08-06T02:22:54.346305",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_148": {
+      "added_date": "2025-08-06T02:22:54.380846",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    },
+    "tool_149": {
+      "added_date": "2025-08-06T02:22:54.453259",
+      "last_used": null,
+      "usage_count": 0,
+      "success_rate": 1.0,
+      "avg_execution_time": 0.0,
+      "contexts": []
+    }
+  },
+  "usage_stats": {}
+}

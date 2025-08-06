@@ -1,0 +1,63 @@
+{
+  "timestamp": "2025-08-06T04:51:25.048442",
+  "summary": {
+    "total_tests": 10,
+    "passed": 0,
+    "partial": 0,
+    "failed": 1,
+    "skipped": 9,
+    "success_rate": 0.0
+  },
+  "results": [
+    {
+      "test": "bridge_initialization",
+      "status": "failed",
+      "error": "cannot import name 'create_initial_state' from 'aican.state.models' (/Users/nguythe/AiCan_2.0/aican/state/models.py)"
+    },
+    {
+      "test": "n8n_to_langgraph",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "langgraph_to_n8n",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "hybrid_workflow",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "webhook_handling",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "agent_coordination",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "tu_approval_flow",
+      "status": "skipped",
+      "reason": "Tu approval not configured"
+    },
+    {
+      "test": "error_handling",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "performance",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    },
+    {
+      "test": "end_to_end_workflow",
+      "status": "skipped",
+      "reason": "Bridge not initialized"
+    }
+  ]
+}

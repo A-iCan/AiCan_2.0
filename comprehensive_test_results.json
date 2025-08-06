@@ -1,0 +1,47 @@
+{
+  "timestamp": "2025-08-06T05:19:51.352731",
+  "summary": {
+    "total_tests": 3,
+    "passed": 2,
+    "failed": 1,
+    "skipped": 0,
+    "accuracy_rate": 2.272727272727273,
+    "execution_time_seconds": 0.08101391792297363
+  },
+  "category_breakdown": {
+    "Infrastructure": {
+      "pass": 2,
+      "fail": 1,
+      "skip": 0
+    }
+  },
+  "test_results": [
+    {
+      "test_id": 1,
+      "name": "n8n Service Availability",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 41.47672653198242,
+      "error": null,
+      "details": {}
+    },
+    {
+      "test_id": 2,
+      "name": "LangGraph Service Availability",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 18.00394058227539,
+      "error": "HTTP 404",
+      "details": {}
+    },
+    {
+      "test_id": 3,
+      "name": "Bridge API Availability",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 20.83897590637207,
+      "error": null,
+      "details": {}
+    }
+  ]
+}

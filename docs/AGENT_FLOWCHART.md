@@ -1,8 +1,9 @@
 # AiCan Agent System Flowchart
 
 ```mermaid
-graph TD
-    subgraph Core Agents
+flowchart TD
+    %% Core Agents
+    subgraph Core_Agents
         BaseAgent["BaseAgent (ABC)"]
         BaseSpecializedAgent["BaseSpecializedAgent"]
         AutonomousCodeImprover["AutonomousCodeImprover"]
@@ -17,7 +18,11 @@ graph TD
         ProductionImprover["ProductionImprover"]
     end
 
-    subgraph Specialized & Workflow Agents
+    %% Spacer between groups
+    Empty1[" "]
+
+    %% Specialized & Workflow Agents
+    subgraph Specialized_Workflow_Agents
         WorkflowConfigurationAgent["WorkflowConfigurationAgent"]
         SpecializedAgentRegistry["SpecializedAgentRegistry"]
         MonitoringAgent["MonitoringAgent"]
@@ -36,7 +41,10 @@ graph TD
         TestingAgent["TestingAgent"]
     end
 
-    subgraph Tools Used
+    Empty2[" "]
+
+    %% Tools Used
+    subgraph Tools_Used
         LangGraph["LangGraph"]
         LangChain["LangChain"]
         FastAPI["FastAPI"]

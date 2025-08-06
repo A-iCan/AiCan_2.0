@@ -27,5 +27,20 @@
       "dashboard",
       "logs"
     ]
-  }
+  },
+  "managed_agents": [
+    "vscode_copilot_monitor"
+  ],
+  "workflows": [
+    {
+      "id": "vscode_tool_monitoring",
+      "name": "VSCode Tool Limit Monitoring",
+      "trigger": "continuous",
+      "agents": [
+        "vscode_copilot_monitor"
+      ],
+      "priority": "high",
+      "error_handling": "circuit_breaker"
+    }
+  ]
 }

@@ -97,6 +97,28 @@
       "restart_policy": "always",
       "health_check_interval": 30,
       "status": "active"
+    },
+    "vscode_copilot_monitor": {
+      "script": "vscode_copilot_tool_monitor.py",
+      "description": "Prevents 128 tools limit errors through intelligent management",
+      "priority": 1,
+      "max_memory_mb": 512,
+      "restart_policy": "always",
+      "health_check_interval": 30,
+      "last_restart": null,
+      "restart_count": 0,
+      "status": "inactive",
+      "config": {
+        "max_tools": 100,
+        "warning_threshold": 90,
+        "monitor_interval": 30,
+        "selector": "intelligent",
+        "circuit_breaker": {
+          "threshold": 128,
+          "fallback_limit": 100,
+          "recovery_timeout": 60
+        }
+      }
     }
   },
   "system": {
