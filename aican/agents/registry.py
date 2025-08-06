@@ -37,6 +37,13 @@ try:
 except ImportError:
     development_agents_available = False
 
+# Import Notion Integration Agent
+try:
+    from aican.agents.notion_integration_agent import NotionIntegrationAgent
+    notion_agent_available = True
+except ImportError:
+    notion_agent_available = False
+
 # Agent registry mapping
 AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "research": ResearchAgent,
@@ -60,6 +67,12 @@ if development_agents_available:
         "code_analysis": CodeAnalysisAgent,
         "test_generation": TestGenerationAgent,
         "documentation": DocumentationAgent
+    })
+
+# Add Notion Integration Agent if available
+if notion_agent_available:
+    AGENT_REGISTRY.update({
+        "notion_integration": NotionIntegrationAgent
     })
 
 
