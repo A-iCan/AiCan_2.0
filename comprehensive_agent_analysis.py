@@ -504,8 +504,7 @@ def main():
 """
     
     for i, group in enumerate(overlaps, 1):
-        markdown_report += f"### Group {i}
-"
+        markdown_report += f"### Group {i}\n"
         for agent_name in group:
             agent = agents[agent_name]
             status = "🗑️ REMOVE" if agent_name in removal_candidates else "✅ KEEP"
