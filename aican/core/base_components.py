@@ -58,7 +58,7 @@ class BaseComponent(IInitializable, IShutdownable, IHealthCheckable):
         """Initialize the component"""
         if self._is_initialized:
             return
-        
+
         await self._do_initialize()
         self._is_initialized = True
         self.logger.info(f"Component {self.component_id} initialized")
@@ -67,7 +67,7 @@ class BaseComponent(IInitializable, IShutdownable, IHealthCheckable):
         """Shutdown the component"""
         if self._is_shutdown:
             return
-            
+
         await self._do_shutdown()
         self._is_shutdown = True
         self.logger.info(f"Component {self.component_id} shutdown")
@@ -80,7 +80,7 @@ class BaseComponent(IInitializable, IShutdownable, IHealthCheckable):
             "initialized": self._is_initialized,
             "shutdown": self._is_shutdown,
             "uptime_seconds": uptime,
-            "status": "healthy" if self._is_initialized and not self._is_shutdown else "unhealthy"
+            "status": "healthy" if self._is_initialized and not self._is_shutdown else "unhealthy",
         }
 
     @property
@@ -118,11 +118,10 @@ class ObservableComponent(BaseComponent, IObservable):
     async def notify_observers(self, event: Dict[str, Any]) -> None:
         """Notify all observers"""
         observers = list(self._observers)  # Copy to avoid lock during async operations
-        
+
         # Notify observers concurrently
         await asyncio.gather(
-            *[observer.on_event(event) for observer in observers],
-            return_exceptions=True
+            *[observer.on_event(event) for observer in observers], return_exceptions=True
         )
 
 
@@ -169,10 +168,10 @@ class InMemoryTaskManager(BaseComponent, ITaskManager):
         """Create a new task"""
         task_id = task_data.get("id", str(uuid4()))
         task = BaseTask(task_id, task_data)
-        
+
         with self._lock:
             self._tasks[task_id] = task
-        
+
         self.logger.info(f"Created task {task_id}")
         return task
 
@@ -185,7 +184,7 @@ class InMemoryTaskManager(BaseComponent, ITaskManager):
         """Update task"""
         with self._lock:
             task = self._tasks.get(task_id)
-            if task and hasattr(task, 'update_data'):
+            if task and hasattr(task, "update_data"):
                 task.update_data(updates)
                 self.logger.info(f"Updated task {task_id}")
 
@@ -288,7 +287,7 @@ class SimpleEventBus(BaseComponent, IEventBus):
         if handlers:
             await asyncio.gather(
                 *[handler.handle_event(event_type, data) for handler in handlers],
-                return_exceptions=True
+                return_exceptions=True,
             )
             self.logger.debug(f"Published event {event_type} to {len(handlers)} handlers")
 
@@ -317,11 +316,7 @@ class InMemoryMetricsCollector(BaseComponent, IMetricsCollector):
 
     def collect_metric(self, name: str, value: float, tags: Dict[str, str] = None) -> None:
         """Collect a metric"""
-        metric = {
-            "timestamp": datetime.now(),
-            "value": value,
-            "tags": tags or {}
-        }
+        metric = {"timestamp": datetime.now(), "value": value, "tags": tags or {}}
         with self._lock:
             self._metrics[name].append(metric)
 
@@ -338,10 +333,7 @@ class InMemoryMetricsCollector(BaseComponent, IMetricsCollector):
     def get_metrics(self) -> Dict[str, Any]:
         """Get all collected metrics"""
         with self._lock:
-            return {
-                "metrics": dict(self._metrics),
-                "counters": dict(self._counters)
-            }
+            return {"metrics": dict(self._metrics), "counters": dict(self._counters)}
 
 
 class SimpleConfigProvider(BaseComponent, IConfigProvider):
@@ -376,35 +368,37 @@ class AdaptiveStrategySelector(IStrategySelector):
         self.logger = logging.getLogger(self.__class__.__name__)
 
     def select_strategy(
-        self, 
-        workflow_config: Dict[str, Any], 
-        available_strategies: List[IExecutionStrategy]
+        self, workflow_config: Dict[str, Any], available_strategies: List[IExecutionStrategy]
     ) -> IExecutionStrategy:
         """Select best strategy based on workflow characteristics"""
-        
+
         # Analyze workflow
         steps = workflow_config.get("steps", [])
         total_steps = len(steps)
         has_dependencies = any(step.get("dependencies") for step in steps)
         estimated_time = sum(step.get("estimated_time", 1) for step in steps)
-        
+
         # Strategy selection logic
         for strategy in available_strategies:
             if strategy.can_handle(workflow_config):
                 # Simple heuristics - can be enhanced with ML
                 if strategy.strategy_name == "sequential" and total_steps <= 3:
                     return strategy
-                elif strategy.strategy_name == "parallel" and not has_dependencies and total_steps > 3:
+                elif (
+                    strategy.strategy_name == "parallel"
+                    and not has_dependencies
+                    and total_steps > 3
+                ):
                     return strategy
                 elif strategy.strategy_name == "conditional" and has_dependencies:
                     return strategy
                 elif strategy.strategy_name == "pipeline" and estimated_time > 10:
                     return strategy
-        
+
         # Fallback to first available strategy
         if available_strategies:
             return available_strategies[0]
-        
+
         raise ValueError("No available execution strategies")
 
 
@@ -433,12 +427,12 @@ class ComponentRegistry:
         with self._lock:
             if key in self._components:
                 return self._components[key]
-            
+
             if interface in self._factories:
                 instance = self._factories[interface]()
                 self._components[key] = instance
                 return instance
-        
+
         raise ValueError(f"No component registered for {interface}")
 
     def has_component(self, interface: Type, name: str = None) -> bool:
@@ -454,16 +448,17 @@ component_registry = ComponentRegistry()
 
 def inject(interface: Type, name: str = None):
     """Decorator for dependency injection"""
+
     def decorator(cls):
         original_init = cls.__init__
-        
+
         def new_init(self, *args, **kwargs):
             # Inject dependencies
             dependency = component_registry.get_component(interface, name)
             setattr(self, f"_{interface.__name__.lower()}", dependency)
             original_init(self, *args, **kwargs)
-        
+
         cls.__init__ = new_init
         return cls
-    
+
     return decorator

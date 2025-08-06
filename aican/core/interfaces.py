@@ -158,9 +158,7 @@ class IExecutionStrategy(ABC):
     """Interface for execution strategies - OCP: open for extension"""
 
     @abstractmethod
-    async def execute(
-        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    async def execute(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
         """Execute steps using this strategy"""
         pass
 

@@ -32,33 +32,33 @@ class BaseExecutionStrategy(BaseComponent, IExecutionStrategy):
     async def execute(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
         """Execute steps using this strategy"""
         start_time = datetime.now()
-        
+
         try:
             if self.metrics_collector:
-                self.metrics_collector.increment_counter("strategy_executions", 
-                                                       {"strategy": self.strategy_name})
-            
+                self.metrics_collector.increment_counter(
+                    "strategy_executions", {"strategy": self.strategy_name}
+                )
+
             result = await self._execute_strategy(steps, context)
-            
+
             execution_time = (datetime.now() - start_time).total_seconds()
             if self.metrics_collector:
-                self.metrics_collector.record_duration("strategy_execution_time", 
-                                                     execution_time, 
-                                                     {"strategy": self.strategy_name})
-            
-            return {
-                **result,
-                "strategy": self.strategy_name,
-                "execution_time": execution_time
-            }
-            
+                self.metrics_collector.record_duration(
+                    "strategy_execution_time", execution_time, {"strategy": self.strategy_name}
+                )
+
+            return {**result, "strategy": self.strategy_name, "execution_time": execution_time}
+
         except Exception as e:
             if self.metrics_collector:
-                self.metrics_collector.increment_counter("strategy_errors", 
-                                                       {"strategy": self.strategy_name})
+                self.metrics_collector.increment_counter(
+                    "strategy_errors", {"strategy": self.strategy_name}
+                )
             raise
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Override this method to implement specific strategy logic"""
         raise NotImplementedError("Subclasses must implement _execute_strategy")
 
@@ -71,9 +71,9 @@ class BaseExecutionStrategy(BaseComponent, IExecutionStrategy):
         step_id = step.get("id", f"step_{datetime.now().timestamp()}")
         step_type = step.get("type", "unknown")
         timeout = step.get("timeout", 30)
-        
+
         self.logger.debug(f"Executing step {step_id}: {step_type}")
-        
+
         try:
             # Check dependencies
             dependencies = step.get("dependencies", [])
@@ -85,42 +85,36 @@ class BaseExecutionStrategy(BaseComponent, IExecutionStrategy):
                             "status": "blocked",
                             "step_id": step_id,
                             "step_type": step_type,
-                            "reason": f"Dependency {dep} not completed"
+                            "reason": f"Dependency {dep} not completed",
                         }
-            
+
             # Execute step with timeout
             result = await asyncio.wait_for(
-                self._execute_step_logic(step, context), 
-                timeout=timeout
+                self._execute_step_logic(step, context), timeout=timeout
             )
-            
+
             return {
                 "status": "completed",
                 "step_id": step_id,
                 "step_type": step_type,
-                "result": result
+                "result": result,
             }
-            
+
         except asyncio.TimeoutError:
             return {
                 "status": "timeout",
                 "step_id": step_id,
                 "step_type": step_type,
-                "timeout": timeout
+                "timeout": timeout,
             }
         except Exception as e:
             self.logger.error(f"Step {step_id} failed: {e}")
-            return {
-                "status": "failed",
-                "step_id": step_id,
-                "step_type": step_type,
-                "error": str(e)
-            }
+            return {"status": "failed", "step_id": step_id, "step_type": step_type, "error": str(e)}
 
     async def _execute_step_logic(self, step: Dict[str, Any], context: Dict[str, Any]) -> Any:
         """Core step execution logic - can be overridden for custom step handling"""
         step_type = step.get("type", "unknown")
-        
+
         # Simulate different step types with realistic processing
         if step_type == "data_processing":
             await asyncio.sleep(0.1)
@@ -145,14 +139,12 @@ class SequentialStrategy(BaseExecutionStrategy):
     def __init__(self, metrics_collector: IMetricsCollector = None):
         super().__init__("sequential", metrics_collector)
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps sequentially"""
         results = []
-        execution_context = {
-            **context,
-            "completed_steps": [],
-            "results": {}
-        }
+        execution_context = {**context, "completed_steps": [], "results": {}}
 
         for i, step in enumerate(steps):
             step_result = await self._execute_step(step, execution_context)
@@ -166,14 +158,14 @@ class SequentialStrategy(BaseExecutionStrategy):
                     "status": "failed",
                     "failed_step": i,
                     "step_results": results,
-                    "total_steps": len(steps)
+                    "total_steps": len(steps),
                 }
 
         return {
             "status": "completed",
             "step_results": results,
             "total_steps": len(steps),
-            "completed_steps": len([r for r in results if r["status"] == "completed"])
+            "completed_steps": len([r for r in results if r["status"] == "completed"]),
         }
 
     def can_handle(self, workflow_config: Dict[str, Any]) -> bool:
@@ -188,7 +180,9 @@ class ParallelStrategy(BaseExecutionStrategy):
         super().__init__("parallel", metrics_collector)
         self.max_concurrent = max_concurrent
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps in parallel where possible"""
         # Separate independent and dependent steps
         independent_steps = []
@@ -201,11 +195,7 @@ class ParallelStrategy(BaseExecutionStrategy):
                 independent_steps.append(step)
 
         results = []
-        execution_context = {
-            **context,
-            "completed_steps": [],
-            "results": {}
-        }
+        execution_context = {**context, "completed_steps": [], "results": {}}
 
         # Execute independent steps in parallel
         if independent_steps:
@@ -217,7 +207,7 @@ class ParallelStrategy(BaseExecutionStrategy):
 
             parallel_results = await asyncio.gather(
                 *[execute_with_semaphore(step) for step in independent_steps],
-                return_exceptions=True
+                return_exceptions=True,
             )
 
             for result in parallel_results:
@@ -245,7 +235,7 @@ class ParallelStrategy(BaseExecutionStrategy):
             "step_results": results,
             "total_steps": len(steps),
             "completed_steps": successful_steps,
-            "parallel_execution": True
+            "parallel_execution": True,
         }
 
     def can_handle(self, workflow_config: Dict[str, Any]) -> bool:
@@ -253,7 +243,7 @@ class ParallelStrategy(BaseExecutionStrategy):
         steps = workflow_config.get("steps", [])
         if len(steps) <= 1:
             return False
-        
+
         # Check if there are independent steps that can run in parallel
         independent_count = len([s for s in steps if not s.get("dependencies")])
         return independent_count > 1
@@ -265,14 +255,12 @@ class ConditionalStrategy(BaseExecutionStrategy):
     def __init__(self, metrics_collector: IMetricsCollector = None):
         super().__init__("conditional", metrics_collector)
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps with conditional logic"""
         results = []
-        execution_context = {
-            **context,
-            "completed_steps": [],
-            "results": {}
-        }
+        execution_context = {**context, "completed_steps": [], "results": {}}
 
         for i, step in enumerate(steps):
             # Check conditions
@@ -292,18 +280,20 @@ class ConditionalStrategy(BaseExecutionStrategy):
                     execution_context["completed_steps"].append(step_result["step_id"])
                     execution_context["results"][step_result["step_id"]] = step_result["result"]
             else:
-                results.append({
-                    "status": "skipped",
-                    "step_id": step.get("id", f"step_{i}"),
-                    "reason": "Conditions not met"
-                })
+                results.append(
+                    {
+                        "status": "skipped",
+                        "step_id": step.get("id", f"step_{i}"),
+                        "reason": "Conditions not met",
+                    }
+                )
 
         return {
             "status": "completed",
             "step_results": results,
             "total_steps": len(steps),
             "completed_steps": len([r for r in results if r["status"] == "completed"]),
-            "executed_steps": len([r for r in results if r["status"] != "skipped"])
+            "executed_steps": len([r for r in results if r["status"] != "skipped"]),
         }
 
     def _evaluate_condition(self, condition: Dict[str, Any], context: Dict[str, Any]) -> bool:
@@ -338,7 +328,9 @@ class PipelineStrategy(BaseExecutionStrategy):
     def __init__(self, metrics_collector: IMetricsCollector = None):
         super().__init__("pipeline", metrics_collector)
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute steps as a pipeline with data flow"""
         results = []
         pipeline_data = context.get("initial_data", {})
@@ -346,7 +338,7 @@ class PipelineStrategy(BaseExecutionStrategy):
             **context,
             "completed_steps": [],
             "results": {},
-            "pipeline_data": pipeline_data
+            "pipeline_data": pipeline_data,
         }
 
         for i, step in enumerate(steps):
@@ -375,33 +367,39 @@ class PipelineStrategy(BaseExecutionStrategy):
             "step_results": results,
             "total_steps": len(steps),
             "completed_steps": len([r for r in results if r["status"] == "completed"]),
-            "final_pipeline_data": execution_context["pipeline_data"]
+            "final_pipeline_data": execution_context["pipeline_data"],
         }
 
     def can_handle(self, workflow_config: Dict[str, Any]) -> bool:
         """Pipeline strategy works with workflows that have data flow"""
-        return workflow_config.get("execution_mode") == "pipeline" or \
-               workflow_config.get("initial_data") is not None
+        return (
+            workflow_config.get("execution_mode") == "pipeline"
+            or workflow_config.get("initial_data") is not None
+        )
 
 
 class AdaptiveStrategy(BaseExecutionStrategy):
     """Adaptive execution strategy - selects best sub-strategy based on workflow characteristics"""
 
-    def __init__(self, strategies: List[IExecutionStrategy], metrics_collector: IMetricsCollector = None):
+    def __init__(
+        self, strategies: List[IExecutionStrategy], metrics_collector: IMetricsCollector = None
+    ):
         super().__init__("adaptive", metrics_collector)
         self.strategies = {s.strategy_name: s for s in strategies}
 
-    async def _execute_strategy(self, steps: List[Dict[str, Any]], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_strategy(
+        self, steps: List[Dict[str, Any]], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute with adaptive strategy selection"""
         workflow_config = {"steps": steps, **context}
         selected_strategy = self._select_best_strategy(workflow_config)
-        
+
         self.logger.info(f"Adaptive strategy selected: {selected_strategy.strategy_name}")
-        
+
         # Execute with selected strategy
         result = await selected_strategy._execute_strategy(steps, context)
         result["adaptive_selection"] = selected_strategy.strategy_name
-        
+
         return result
 
     def _select_best_strategy(self, workflow_config: Dict[str, Any]) -> IExecutionStrategy:
@@ -411,7 +409,7 @@ class AdaptiveStrategy(BaseExecutionStrategy):
         has_dependencies = any(step.get("dependencies") for step in steps)
         has_conditions = any(step.get("conditions") for step in steps)
         is_pipeline = workflow_config.get("execution_mode") == "pipeline"
-        
+
         # Strategy selection heuristics
         if is_pipeline and "pipeline" in self.strategies:
             return self.strategies["pipeline"]
@@ -443,10 +441,10 @@ class StrategyFactory:
             "conditional": ConditionalStrategy,
             "pipeline": PipelineStrategy,
         }
-        
+
         if strategy_type not in strategies:
             raise ValueError(f"Unknown strategy type: {strategy_type}")
-        
+
         return strategies[strategy_type](**kwargs)
 
     @staticmethod
@@ -458,7 +456,7 @@ class StrategyFactory:
             StrategyFactory.create_strategy("conditional", **kwargs),
             StrategyFactory.create_strategy("pipeline", **kwargs),
         ]
-        
+
         return AdaptiveStrategy(base_strategies, **kwargs)
 
     @staticmethod

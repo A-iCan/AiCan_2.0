@@ -84,13 +84,14 @@ try:
         BaseOrchestrator as LegacyBaseOrchestrator,
         BaseAgent as LegacyBaseAgent,
     )
-    
+
     # Mark as deprecated
     import warnings
+
     warnings.warn(
         "Legacy orchestrator classes are deprecated. Use SOLID-compliant versions from aican.core instead.",
         DeprecationWarning,
-        stacklevel=2
+        stacklevel=2,
     )
 except ImportError:
     # Legacy components may not be available
@@ -99,7 +100,7 @@ except ImportError:
 __all__ = [
     # Interfaces
     "IAgent",
-    "IAgentFactory", 
+    "IAgentFactory",
     "IAgentRegistry",
     "IConfigProvider",
     "IErrorHandler",
@@ -121,7 +122,6 @@ __all__ = [
     "ITaskManager",
     "IValidator",
     "IWorkflowExecutor",
-    
     # Base components
     "BaseComponent",
     "ObservableComponent",
@@ -129,14 +129,13 @@ __all__ = [
     "InMemoryTaskManager",
     "InMemoryStateManager",
     "SimpleAgentRegistry",
-    "SimpleEventBus", 
+    "SimpleEventBus",
     "InMemoryMetricsCollector",
     "SimpleConfigProvider",
     "AdaptiveStrategySelector",
     "ComponentRegistry",
     "component_registry",
     "inject",
-    
     # Strategies
     "BaseExecutionStrategy",
     "SequentialStrategy",
@@ -145,12 +144,10 @@ __all__ = [
     "PipelineStrategy",
     "AdaptiveStrategy",
     "StrategyFactory",
-    
     # Workflow execution
     "WorkflowExecutor",
     "WorkflowValidator",
     "WorkflowExecutorFactory",
-    
     # Orchestrator
     "SOLIDOrchestrator",
     "OrchestratorFactory",
