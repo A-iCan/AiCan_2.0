@@ -1,63 +1,31 @@
 #!/usr/bin/env python3
 """
 Working Video Karaoke Server - Simplified for actual video display
+Refactored to use BaseKaraokeHandler
 """
 
-import http.server
-import socketserver
-import json
-import os
-import time
-import threading
-import signal
 import sys
-import tempfile
-import uuid
 from pathlib import Path
-import re
-from urllib.parse import urlparse, parse_qs
 
-class WorkingVideoHandler(http.server.SimpleHTTPRequestHandler):
+# Add project root to path for imports
+sys.path.insert(0, str(Path(__file__).parent))
+
+from aican.karaoke.base_karaoke_server import BaseKaraokeHandler, KaraokeServer, setup_signal_handlers
+from aican.karaoke.vietnamese_karaoke_data import VIETNAMESE_LYRICS_DATABASE
+
+class WorkingVideoHandler(BaseKaraokeHandler):
     def __init__(self, *args, **kwargs):
-        # Use the existing video directory where videos are generated
+        super().__init__(*args, **kwargs)
+        
+        # Override processing directory for this implementation
         self.processing_dir = Path("/var/folders/_1/f19f_ccs0m5332h4f4x1d86185r55s/T/aikara_real_videos")
         self.processing_dir.mkdir(exist_ok=True)
         
-        # Vietnamese songs database
-        self.vietnamese_lyrics = {
-            "em của ngày hôm qua": {
-                "artist": "Sơn Tùng M-TP",
-                "video_id": "e5Td3zrVdX4",
-                "lyrics": "Ngày hôm qua em đã xa anh rồi...",
-                "confidence": 0.98
-            }
-        }
-        
-        super().__init__(*args, **kwargs)
-    
-    def do_GET(self):
-        if self.path == '/' or self.path == '/enhanced':
-            self.send_karaoke_page()
-        elif self.path == '/health':
-            self.send_health_check()
-        elif self.path.startswith('/video/'):
-            self.serve_video_file()
-        elif self.path == '/list-videos':
-            self.list_available_videos()
-        else:
-            super().do_GET()
-    
-    def do_POST(self):
-        if self.path == '/generate':
-            self.handle_video_generation()
-        elif self.path == '/use-existing':
-            self.use_existing_video()
-        else:
-            self.send_error(404)
-    
-    def send_karaoke_page(self):
-        """Send working karaoke page with video display"""
-        html = '''<!DOCTYPE html>
+        # Use shared Vietnamese lyrics database
+        self.vietnamese_lyrics = VIETNAMESE_LYRICS_DATABASE
+    def get_karaoke_html(self) -> str:
+        """Override to provide custom HTML for working video server"""
+        return '''<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -338,12 +306,13 @@ def signal_handler(sig, frame):
     sys.exit(0)
 
 def start_working_server():
+    """Start the working video karaoke server using the base server class"""
     PORT = 3005  # Different port to avoid conflicts
     
-    signal.signal(signal.SIGINT, signal_handler)
-    signal.signal(signal.SIGTERM, signal_handler)
+    server = KaraokeServer(WorkingVideoHandler, PORT)
+    setup_signal_handlers(server)
     
-    with socketserver.TCPServer(("", PORT), WorkingVideoHandler) as httpd:
+    if server.start():
         print(f"🎬 Working Video Karaoke Server")
         print(f"🎵 Running on http://localhost:{PORT}")
         print(f"✅ Serving existing MP4 videos")
@@ -351,7 +320,8 @@ def start_working_server():
         print(f"🎯 Available videos: {len(list(Path('/var/folders/_1/f19f_ccs0m5332h4f4x1d86185r55s/T/aikara_real_videos').glob('*.mp4')))}")
         print("\\n🛑 Press Ctrl+C to stop")
         
-        httpd.serve_forever()
+        server.wait_forever()
+
 
 if __name__ == "__main__":
     start_working_server()

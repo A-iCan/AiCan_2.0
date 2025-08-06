@@ -26,6 +26,7 @@ from aican.agents.remote_dev import (
 )
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
+from aican.agents.email_agent import EmailAgent
 
 # Import development agents
 try:
@@ -36,6 +37,13 @@ try:
     development_agents_available = True
 except ImportError:
     development_agents_available = False
+
+# Import Notion Integration Agent
+try:
+    from aican.agents.notion_integration_agent import NotionIntegrationAgent
+    notion_agent_available = True
+except ImportError:
+    notion_agent_available = False
 
 # Agent registry mapping
 AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
@@ -50,7 +58,8 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "ai_integration": AIIntegrationAgent,
     "remote_monitoring": RemoteMonitoringAgent,
     "aios_workflow": AiOSWorkflowAgent,
-    "enhanced_research": EnhancedResearchAgent
+    "enhanced_research": EnhancedResearchAgent,
+    "email": EmailAgent
 }
 
 # Add development agents if available
@@ -60,6 +69,12 @@ if development_agents_available:
         "code_analysis": CodeAnalysisAgent,
         "test_generation": TestGenerationAgent,
         "documentation": DocumentationAgent
+    })
+
+# Add Notion Integration Agent if available
+if notion_agent_available:
+    AGENT_REGISTRY.update({
+        "notion_integration": NotionIntegrationAgent
     })
 
 

@@ -339,4 +339,3 @@ exclude = [
 
 # Development scripts
 [tool.setuptools.cmdclass]
-test = "pytest"

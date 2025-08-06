@@ -1,37 +1,24 @@
 #!/usr/bin/env python3
 """
 Simplified Autonomous Agent Deployment
-Deploys all agents as autonomous systems without orchestrator dependency
+Refactored to use BaseDeployment
 """
 
 import asyncio
-import json
-import logging
-import signal
 import sys
-from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any
-import threading
-import time
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.registry import AGENT_REGISTRY, create_agent
-from aican.state.models import AiCanAgentState, Task, TaskPriority, TaskStatus
+from aican.deployment.base_deployment import AutonomousAgentNetworkBase
 
 
-class SimpleAutonomousNetwork:
-    """Simplified autonomous agent network"""
-    
+class SimpleAutonomousNetwork(AutonomousAgentNetworkBase):
     def __init__(self):
-        self.agents = {}
-        self.running = False
-        self.agent_status = {}
-        self.task_counter = 0
+        super().__init__("simple_autonomous")
         
-        # Task types each agent can handle autonomously
+        # Simplified capabilities for this implementation
         self.agent_capabilities = {
             "research": ["analyze", "investigate", "gather_info", "search"],
             "code": ["generate", "refactor", "debug", "review"],
