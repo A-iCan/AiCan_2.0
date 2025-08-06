@@ -1,41 +1,15 @@
 {
-  "timestamp": "2025-08-06T13:54:58.789453",
+  "timestamp": "2025-08-06T14:24:03.799150",
   "agents": {
-    "running_processes": [
-      {
-        "pid": 3609,
-        "command": "python3 autonomous_agents_simple.py",
-        "memory_percent": 0.1379043231674379,
-        "cpu_percent": 0.0
-      },
-      {
-        "pid": 3619,
-        "command": "python3 run_tu_agent.py",
-        "memory_percent": 0.41366412787909157,
-        "cpu_percent": 0.0
-      },
-      {
-        "pid": 3624,
-        "command": "python3 run_task_processor.py",
-        "memory_percent": 0.12881978124813792,
-        "cpu_percent": 0.0
-      },
-      {
-        "pid": 3721,
-        "command": "python3 simple_code_improver_runner.py",
-        "memory_percent": 0.14019987945887388,
-        "cpu_percent": 0.0
-      }
-    ],
-    "total_count": 4
+    "running_processes": [],
+    "total_count": 0
   },
   "system": {
-    "memory_percent": 9.9,
-    "cpu_percent": 0.0,
-    "disk_percent": 63.2,
-    "processes": 175
+    "memory_percent": 9.0,
+    "cpu_percent": 50.0,
+    "disk_percent": 62.9,
+    "processes": 179
   },
-  "logs": [],
   "tasks": {
     "pending": 0,
     "processed": 6,
