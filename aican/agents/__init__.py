@@ -9,6 +9,7 @@ from aican.agents.specialized import (
     DeploymentAgent,
     MonitoringAgent
 )
+from aican.agents.email_agent import EmailAgent
 from aican.agents.registry import AGENT_REGISTRY, create_agent
 
 __all__ = [
@@ -19,6 +20,7 @@ __all__ = [
     "TestingAgent",
     "DeploymentAgent",
     "MonitoringAgent",
+    "EmailAgent",
     "AGENT_REGISTRY",
     "create_agent"
 ]
