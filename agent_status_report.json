@@ -1,14 +1,21 @@
 {
-  "timestamp": "2025-08-06T14:24:03.799150",
+  "timestamp": "2025-08-06T14:27:43.105288",
   "agents": {
-    "running_processes": [],
-    "total_count": 0
+    "running_processes": [
+      {
+        "pid": 3521,
+        "command": "python3 autonomous_agents_simple.py",
+        "memory_percent": 0.14019987945887388,
+        "cpu_percent": 0.0
+      }
+    ],
+    "total_count": 1
   },
   "system": {
-    "memory_percent": 9.0,
-    "cpu_percent": 50.0,
+    "memory_percent": 9.3,
+    "cpu_percent": 0.0,
     "disk_percent": 62.9,
-    "processes": 179
+    "processes": 180
   },
   "tasks": {
     "pending": 0,
