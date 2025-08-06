@@ -162,3 +162,16 @@ prometheus_data/
 grafana_data/
 redis_data/
 postgres_data/
+node_modules
+
+# Temporary files and development artifacts
+temp/
+worktree-*/
+data/vscode_monitor/
+cursor_config.json
+cursor_quickstart.md
+cursor_setup.sh
+WORKSPACE_STRUCTURE.md
+docs/RESTRUCTURING_SUMMARY.md
+docs/WORKSPACE_STRUCTURE.md
+apps/
