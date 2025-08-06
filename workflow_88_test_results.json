@@ -1,0 +1,746 @@
+{
+  "timestamp": "2025-08-06T05:28:55.627286",
+  "summary": {
+    "total_tests": 88,
+    "passed": 55,
+    "failed": 33,
+    "accuracy_rate": 62.5,
+    "execution_time_seconds": 17.230654001235962
+  },
+  "category_breakdown": {
+    "Infrastructure": {
+      "pass": 6,
+      "fail": 9
+    },
+    "n8n Engine": {
+      "pass": 12,
+      "fail": 3
+    },
+    "LangGraph Engine": {
+      "pass": 8,
+      "fail": 7
+    },
+    "Bridge Communication": {
+      "pass": 9,
+      "fail": 6
+    },
+    "Tu Agent": {
+      "pass": 5,
+      "fail": 5
+    },
+    "End-to-End": {
+      "pass": 8,
+      "fail": 2
+    },
+    "Performance": {
+      "pass": 7,
+      "fail": 1
+    }
+  },
+  "detailed_results": [
+    {
+      "id": 1,
+      "name": "n8n Service Connectivity",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 65.79899787902832,
+      "error": null
+    },
+    {
+      "id": 2,
+      "name": "LangGraph Service Connectivity",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 3001.5389919281006,
+      "error": null
+    },
+    {
+      "id": 3,
+      "name": "Bridge Service Connectivity",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 8.097171783447266,
+      "error": null
+    },
+    {
+      "id": 4,
+      "name": "Tu Agent Service Connectivity",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 13.125896453857422,
+      "error": null
+    },
+    {
+      "id": 5,
+      "name": "All Services Port Binding",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 32.64594078063965,
+      "error": "(pid=66857)"
+    },
+    {
+      "id": 6,
+      "name": "Service Health Checks",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 2025.0129699707031,
+      "error": null
+    },
+    {
+      "id": 7,
+      "name": "Cross-Service Communication",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 1.188039779663086,
+      "error": null
+    },
+    {
+      "id": 8,
+      "name": "Service Response Times",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 2019.1659927368164,
+      "error": null
+    },
+    {
+      "id": 9,
+      "name": "Service Memory Usage",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 0.20194053649902344,
+      "error": null
+    },
+    {
+      "id": 10,
+      "name": "Service Error Handling",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 1.3129711151123047,
+      "error": null
+    },
+    {
+      "id": 11,
+      "name": "Configuration Validation",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 0.0059604644775390625,
+      "error": null
+    },
+    {
+      "id": 12,
+      "name": "Database Connectivity",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 13,
+      "name": "Log File Generation",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 14,
+      "name": "Process Management",
+      "category": "Infrastructure",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 15,
+      "name": "Resource Monitoring",
+      "category": "Infrastructure",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 16,
+      "name": "n8n Workflow Creation",
+      "category": "n8n Engine",
+      "status": "FAIL",
+      "execution_time_ms": 8.027791976928711,
+      "error": null
+    },
+    {
+      "id": 17,
+      "name": "n8n Workflow Execution",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0019073486328125,
+      "error": null
+    },
+    {
+      "id": 18,
+      "name": "n8n Webhook Handling",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 19,
+      "name": "n8n Node Processing",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0050067901611328125,
+      "error": null
+    },
+    {
+      "id": 20,
+      "name": "n8n Data Transformation",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 21,
+      "name": "n8n Conditional Logic",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 22,
+      "name": "n8n HTTP Requests",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 23,
+      "name": "n8n Function Execution",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 24,
+      "name": "n8n Workflow Status",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0011920928955078125,
+      "error": null
+    },
+    {
+      "id": 25,
+      "name": "n8n Execution History",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 26,
+      "name": "n8n Error Logging",
+      "category": "n8n Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 27,
+      "name": "n8n Workflow Persistence",
+      "category": "n8n Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 28,
+      "name": "n8n Node Connections",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 29,
+      "name": "n8n Workflow Validation",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 30,
+      "name": "n8n Performance Metrics",
+      "category": "n8n Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 31,
+      "name": "LangGraph Agent Creation",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 32,
+      "name": "LangGraph Graph Creation",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 33,
+      "name": "LangGraph Graph Execution",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 10003.25894355774,
+      "error": null
+    },
+    {
+      "id": 34,
+      "name": "LangGraph State Management",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0171661376953125,
+      "error": null
+    },
+    {
+      "id": 35,
+      "name": "LangGraph Agent Coordination",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 36,
+      "name": "LangGraph Node Processing",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 37,
+      "name": "LangGraph Edge Traversal",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 38,
+      "name": "LangGraph Conditional Flow",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 39,
+      "name": "LangGraph Memory System",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 40,
+      "name": "LangGraph Error Recovery",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 41,
+      "name": "LangGraph Parallel Execution",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 42,
+      "name": "LangGraph Agent Types",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 43,
+      "name": "LangGraph Performance",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 44,
+      "name": "LangGraph Scaling",
+      "category": "LangGraph Engine",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 45,
+      "name": "LangGraph Integration Points",
+      "category": "LangGraph Engine",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 46,
+      "name": "Bridge Status Endpoint",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 4.977941513061523,
+      "error": null
+    },
+    {
+      "id": 47,
+      "name": "n8n to LangGraph Bridge",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 7.411956787109375,
+      "error": null
+    },
+    {
+      "id": 48,
+      "name": "LangGraph to n8n Bridge",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0021457672119140625,
+      "error": null
+    },
+    {
+      "id": 49,
+      "name": "Bridge Data Transformation",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 50,
+      "name": "Bridge Error Handling",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 51,
+      "name": "Bridge Request Validation",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 52,
+      "name": "Bridge Response Formatting",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 53,
+      "name": "Bridge Timeout Management",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 54,
+      "name": "Bridge Rate Limiting",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 55,
+      "name": "Bridge Authentication",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 56,
+      "name": "Bridge Logging",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 57,
+      "name": "Bridge Metrics Collection",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 58,
+      "name": "Bridge Health Monitoring",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 59,
+      "name": "Bridge Configuration",
+      "category": "Bridge Communication",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 60,
+      "name": "Bridge Test Framework",
+      "category": "Bridge Communication",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 61,
+      "name": "Tu Agent Service Discovery",
+      "category": "Tu Agent",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 62,
+      "name": "Tu Agent Approval Request",
+      "category": "Tu Agent",
+      "status": "FAIL",
+      "execution_time_ms": 37.83869743347168,
+      "error": null
+    },
+    {
+      "id": 63,
+      "name": "Tu Agent Decision Processing",
+      "category": "Tu Agent",
+      "status": "PASS",
+      "execution_time_ms": 0.0011920928955078125,
+      "error": null
+    },
+    {
+      "id": 64,
+      "name": "Tu Agent Auto Approval",
+      "category": "Tu Agent",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 65,
+      "name": "Tu Agent Status Tracking",
+      "category": "Tu Agent",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 66,
+      "name": "Tu Agent Request History",
+      "category": "Tu Agent",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 67,
+      "name": "Tu Agent Health Check",
+      "category": "Tu Agent",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 68,
+      "name": "Tu Agent Priority Handling",
+      "category": "Tu Agent",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 69,
+      "name": "Tu Agent Integration",
+      "category": "Tu Agent",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 70,
+      "name": "Tu Agent Error Handling",
+      "category": "Tu Agent",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 71,
+      "name": "Complete Workflow Execution",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 72,
+      "name": "Multi-Service Coordination",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0007152557373046875,
+      "error": null
+    },
+    {
+      "id": 73,
+      "name": "Data Flow Integrity",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 74,
+      "name": "Error Propagation",
+      "category": "End-to-End",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 75,
+      "name": "State Consistency",
+      "category": "End-to-End",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 76,
+      "name": "Transaction Management",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 77,
+      "name": "Rollback Capability",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 78,
+      "name": "Performance Under Load",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 79,
+      "name": "Concurrent Operations",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 80,
+      "name": "System Recovery",
+      "category": "End-to-End",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 81,
+      "name": "Response Time Analysis",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 82,
+      "name": "Throughput Measurement",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 83,
+      "name": "Memory Usage Efficiency",
+      "category": "Performance",
+      "status": "FAIL",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 84,
+      "name": "CPU Utilization",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 85,
+      "name": "Resource Cleanup",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.0,
+      "error": null
+    },
+    {
+      "id": 86,
+      "name": "Scalability Verification",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 87,
+      "name": "Reliability Metrics",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    },
+    {
+      "id": 88,
+      "name": "System Stability",
+      "category": "Performance",
+      "status": "PASS",
+      "execution_time_ms": 0.00095367431640625,
+      "error": null
+    }
+  ]
+}
