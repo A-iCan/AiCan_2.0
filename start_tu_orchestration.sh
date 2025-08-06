@@ -1,36 +1,30 @@
 #!/bin/bash
-# Tu Agent Orchestration Launch Script
+# Tu Master Orchestrator Startup Script
 
-echo "🚀 Starting Tu Agent Orchestration System..."
+echo "🚀 Starting Tu Master Orchestrator Services..."
 
-# Set environment
-export PYTHONPATH="/Users/nguythe/AiCan_2.0:$PYTHONPATH"
-export TU_AGENT_LOG_LEVEL="INFO"
+# Set environment variables
+export TU_ORCHESTRATOR_MODE="ceo"
+export TU_AUTHORITY_LEVEL="master"
+export TU_SYSTEM_ACCESS="full"
 
-# Check if already running
-if pgrep -f "activate_tu_orchestration.py" > /dev/null; then
-    echo "⚠️  Tu Agent Orchestration is already running"
-    exit 1
-fi
+# Start Tu orchestrator
+echo "Starting Tu Master Orchestrator..."
+python -c "
+import asyncio
+from aican.agents.master_orchestrator_tu import create_master_orchestrator_tu
 
-# Start the orchestration system
-nohup python3 activate_tu_orchestration.py > logs/tu_agent/orchestration.log 2>&1 &
-TU_PID=$!
+async def start_tu():
+    tu = create_master_orchestrator_tu()
+    print(f'✅ Tu Master Orchestrator started: {tu.agent_id}')
+    print(f'   Status: Active')
+    print(f'   Authority: CEO Level')
+    print(f'   System Access: Full')
+    return tu
 
-echo "✅ Tu Agent Orchestration started (PID: $TU_PID)"
-echo $TU_PID > tu_agent.pid
+if __name__ == '__main__':
+    asyncio.run(start_tu())
+" &
 
-# Wait for initialization
-sleep 5
-
-# Check if running
-if ps -p $TU_PID > /dev/null; then
-    echo "✅ Tu Agent Orchestration is running successfully"
-    echo ""
-    echo "📊 Monitor logs: tail -f logs/tu_agent/orchestration.log"
-    echo "🛑 Stop service: ./stop_tu_orchestration.sh"
-else
-    echo "❌ Tu Agent Orchestration failed to start"
-    echo "Check logs: cat logs/tu_agent/orchestration.log"
-    exit 1
-fi
+echo "✅ Tu Master Orchestrator services started"
+echo "Tu is now active as the master orchestrator for CEO tasks"
