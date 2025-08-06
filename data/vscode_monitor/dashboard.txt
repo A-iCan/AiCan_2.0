@@ -3,7 +3,7 @@
 ║          VSCode Copilot Tool Monitor Dashboard                   ║
 ╠══════════════════════════════════════════════════════════════════╣
 ║ Circuit Breaker: closed       │ Tools Loaded:  150        ║
-║ Total Requests:           355 │ Success Rate: 100.0%        ║
+║ Total Requests:           365 │ Success Rate: 100.0%        ║
 ║ Avg Tool Count:         100.0 │ Max Tools:     100        ║
 ║ Avg Duration:          0.00s │ Warnings:        0        ║
 ╚══════════════════════════════════════════════════════════════════╝
