@@ -1,0 +1,133 @@
+{
+  "timestamp": "2025-08-07T13:34:15.866280",
+  "validation_duration": "0:00:01.022117",
+  "overall_status": "passed",
+  "tests": {
+    "process_running": {
+      "name": "Agent Process Running",
+      "passed": true
+    },
+    "task_activity": {
+      "name": "Agent Task Activity",
+      "passed": true,
+      "details": {
+        "status": "success",
+        "active_agents": 5,
+        "total_agents": 5,
+        "total_tasks_completed": 13,
+        "task_activity": {
+          "ResearchAgent": {
+            "tasks": [
+              "Multi-agent coordination strategies",
+              "Multi-agent coordination strategies"
+            ],
+            "active": true
+          },
+          "OptimizationAgent": {
+            "tasks": [
+              "system_optimization",
+              "system_optimization"
+            ],
+            "active": true
+          },
+          "MonitoringAgent": {
+            "tasks": [
+              "system_monitoring",
+              "system_monitoring",
+              "system_monitoring",
+              "system_monitoring"
+            ],
+            "active": true
+          },
+          "SecurityAgent": {
+            "tasks": [
+              "security_scan",
+              "security_scan",
+              "security_scan"
+            ],
+            "active": true
+          },
+          "CoordinationAgent": {
+            "tasks": [
+              "agent_coordination",
+              "agent_coordination"
+            ],
+            "active": true
+          }
+        }
+      }
+    },
+    "execution_intervals": {
+      "name": "Agent Execution Intervals",
+      "passed": true,
+      "details": {
+        "status": "success",
+        "interval_analysis": {
+          "ResearchAgent": {
+            "expected_interval": 300,
+            "actual_interval": 78.535,
+            "within_tolerance": false,
+            "execution_count": 6
+          },
+          "OptimizationAgent": {
+            "expected_interval": 600,
+            "actual_interval": 195.3365,
+            "within_tolerance": false,
+            "execution_count": 3
+          },
+          "MonitoringAgent": {
+            "expected_interval": 60,
+            "actual_interval": 195.3365,
+            "within_tolerance": false,
+            "execution_count": 3
+          },
+          "SecurityAgent": {
+            "expected_interval": 120,
+            "actual_interval": 195.3365,
+            "within_tolerance": false,
+            "execution_count": 3
+          },
+          "CoordinationAgent": {
+            "expected_interval": 180,
+            "actual_interval": 195.3365,
+            "within_tolerance": true,
+            "execution_count": 3
+          }
+        }
+      }
+    },
+    "system_resources": {
+      "name": "System Resources",
+      "passed": true,
+      "details": {
+        "status": "healthy",
+        "resources": {
+          "memory": {
+            "percent": 9.5,
+            "status": "healthy"
+          },
+          "cpu": {
+            "percent": 0.2,
+            "status": "healthy"
+          },
+          "disk": {
+            "percent": 63.2,
+            "status": "healthy"
+          }
+        }
+      }
+    },
+    "tu_guidance": {
+      "name": "Tu Guidance Integration",
+      "passed": true,
+      "details": {
+        "status": "success",
+        "tu_guidance_available": true,
+        "message": "Using default Tu guidance"
+      }
+    }
+  },
+  "passed_tests": 5,
+  "total_tests": 5,
+  "success_rate": "100.0%"
+}

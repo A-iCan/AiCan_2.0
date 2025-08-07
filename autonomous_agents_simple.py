@@ -37,7 +37,8 @@ class TuGuidedAgent:
         self.interval = interval
         self.running = False
         self.task_count = 0
-        self.tu_status_file = "/Users/nguythe/AgentsToolkitProjects/[A]iCan/tu_health_status.json"
+        # Use relative path that works in any environment
+        self.tu_status_file = Path("tu_health_status.json")
         
     def get_tu_guidance(self) -> Dict[str, Any]:
         """Get guidance from Tu system"""
