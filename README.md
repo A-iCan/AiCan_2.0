@@ -4,15 +4,54 @@ A production-ready multi-agent orchestration system implementing research-backed
 
 ## 🚀 Quick Start
 
+### Prerequisites
+- Python 3.9+ (tested with Python 3.12)
+- pip package manager
+
+### Installation
+
 ```bash
-# Install dependencies
-pip install -e .
+# Clone the repository
+git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
+cd AiCan_2.0
 
-# Run the orchestrator
-python -m aican.orchestrator "Your task here"
+# Install core dependencies
+pip install langgraph langchain langchain-openai pytest pytest-asyncio aiohttp fastapi uvicorn redis
 
-# Deploy with Docker
-docker-compose up -d
+# Install development dependencies (optional)
+pip install black flake8 mypy bandit safety
+
+# Verify installation
+python -c "import aican; print('✅ AiCan package imported successfully')"
+```
+
+### Running Tests
+
+```bash
+# Run unit tests
+python -m pytest tests/unit/ -v
+
+# Run with coverage
+python -m pytest tests/unit/ --cov=aican --cov-report=html
+```
+
+### Basic Usage
+
+```python
+from aican.orchestrator.core import AiCanOrchestrator
+
+# Create orchestrator instance
+orchestrator = AiCanOrchestrator()
+
+# Execute a workflow (example)
+result = await orchestrator.execute({
+    "type": "workflow",
+    "strategy": "sequential",
+    "steps": [
+        {"action": "analyze", "target": "data"},
+        {"action": "process", "target": "results"}
+    ]
+})
 ```
 
 ## 📊 Architecture
