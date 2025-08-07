@@ -14,7 +14,7 @@ from aican.agents.specialized import (
     DataAgent,
     TestingAgent,
     DeploymentAgent,
-    MonitoringAgent
+    MonitoringAgent,
 )
 from aican.agents.email_agent import EmailAgent
 from aican.agents.registry import AGENT_REGISTRY, create_agent
@@ -28,13 +28,10 @@ from .master_orchestrator_tu import (
     DecisionType,
     TuDecision,
     create_master_orchestrator_tu,
-    create_ceo_task
+    create_ceo_task,
 )
 
-from .ceo_task_handler import (
-    CEOTaskHandler,
-    create_ceo_task_handler
-)
+from .ceo_task_handler import CEOTaskHandler, create_ceo_task_handler
 
 __all__ = [
     "BaseSpecializedAgent",
@@ -52,10 +49,10 @@ __all__ = [
     "CEOTask",
     "CEOTaskType",
     "TaskPriority",
-    "DecisionType", 
+    "DecisionType",
     "TuDecision",
     "create_master_orchestrator_tu",
     "create_ceo_task",
     "CEOTaskHandler",
-    "create_ceo_task_handler"
+    "create_ceo_task_handler",
 ]
