@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-08-07T13:34:15.866280",
-  "validation_duration": "0:00:01.022117",
+  "timestamp": "2025-08-07T13:36:05.816960",
+  "validation_duration": "0:00:01.022048",
   "overall_status": "passed",
   "tests": {
     "process_running": {
@@ -65,33 +65,33 @@
         "interval_analysis": {
           "ResearchAgent": {
             "expected_interval": 300,
-            "actual_interval": 78.535,
+            "actual_interval": 72.45314285714285,
             "within_tolerance": false,
-            "execution_count": 6
+            "execution_count": 8
           },
           "OptimizationAgent": {
             "expected_interval": 600,
-            "actual_interval": 195.3365,
+            "actual_interval": 168.39000000000001,
             "within_tolerance": false,
-            "execution_count": 3
+            "execution_count": 4
           },
           "MonitoringAgent": {
             "expected_interval": 60,
-            "actual_interval": 195.3365,
+            "actual_interval": 168.39000000000001,
             "within_tolerance": false,
-            "execution_count": 3
+            "execution_count": 4
           },
           "SecurityAgent": {
             "expected_interval": 120,
-            "actual_interval": 195.3365,
+            "actual_interval": 168.39000000000001,
             "within_tolerance": false,
-            "execution_count": 3
+            "execution_count": 4
           },
           "CoordinationAgent": {
             "expected_interval": 180,
-            "actual_interval": 195.3365,
+            "actual_interval": 168.39000000000001,
             "within_tolerance": true,
-            "execution_count": 3
+            "execution_count": 4
           }
         }
       }
