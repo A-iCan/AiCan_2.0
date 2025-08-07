@@ -1,0 +1,18 @@
+{
+  "components": [
+    "health_checks",
+    "metrics_collection",
+    "alerting",
+    "log_aggregation"
+  ],
+  "endpoints": {
+    "health": "/health",
+    "metrics": "/metrics",
+    "status": "/status"
+  },
+  "alerts": {
+    "cpu_threshold": 70,
+    "memory_threshold": 80,
+    "error_rate_threshold": 0.05
+  }
+}
