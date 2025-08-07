@@ -1,0 +1,52 @@
+{
+  "deployment_summary": {
+    "timestamp": "2025-08-07T07:32:56.771625",
+    "deployment_success_rate": 0.0,
+    "agents_deployed": 0,
+    "agents_failed": 3,
+    "verification_status": "healthy"
+  },
+  "deployment_details": {
+    "timestamp": "2025-08-07T07:32:37.715242",
+    "environment": "production",
+    "agents_deployed": [],
+    "agents_failed": [
+      {
+        "name": "openai_integration_main",
+        "error": "Verification failed",
+        "failed_at": "2025-08-07T07:32:41.723673"
+      },
+      {
+        "name": "openai_workflow_processor",
+        "error": "Verification failed",
+        "failed_at": "2025-08-07T07:32:47.744726"
+      },
+      {
+        "name": "openai_health_monitor",
+        "error": "Verification failed",
+        "failed_at": "2025-08-07T07:32:53.760808"
+      }
+    ],
+    "total_agents": 3,
+    "success_rate": 0.0
+  },
+  "verification_details": {
+    "timestamp": "2025-08-07T07:32:55.765949",
+    "tests_passed": 1,
+    "tests_failed": 0,
+    "agent_health": {},
+    "system_performance": {
+      "cpu_percent": 34.7,
+      "memory_percent": 82.3,
+      "status": "good"
+    },
+    "overall_status": "healthy"
+  },
+  "next_steps": [
+    "Monitor system performance for first 24 hours",
+    "Set up alerting for production issues",
+    "Schedule regular health checks",
+    "Plan capacity scaling if needed",
+    "Document production procedures"
+  ]
+}

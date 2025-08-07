@@ -1,14 +1,462 @@
 {
-  "timestamp": "2025-08-07T07:02:14.751870",
-  "running": false,
+  "timestamp": "2025-08-07T08:18:56.098746",
+  "running": true,
   "agents": {
-    "quick_test": {
-      "pid": null,
-      "status": "stopped",
-      "restart_count": 1,
+    "test_agent_1": {
+      "pid": 34263,
+      "status": "running",
+      "restart_count": 3,
       "cpu_percent": 0.0,
-      "memory_percent": 0.0,
-      "last_heartbeat": "2025-08-07T07:02:12.631036"
+      "memory_percent": 0.041961669921875,
+      "last_heartbeat": "2025-08-07T08:18:56.095094"
+    },
+    "test_agent_2": {
+      "pid": 34368,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050258636474609375,
+      "last_heartbeat": "2025-08-07T08:18:56.095225"
+    },
+    "test_agent_3": {
+      "pid": 34497,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095239"
+    },
+    "test_agent_4": {
+      "pid": 34571,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095248"
+    },
+    "restart_test_5": {
+      "pid": 34678,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042629241943359375,
+      "last_heartbeat": "2025-08-07T08:18:56.095271"
+    },
+    "accuracy_test_6": {
+      "pid": 34882,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.049304962158203125,
+      "last_heartbeat": "2025-08-07T08:18:56.095297"
+    },
+    "accuracy_test_7": {
+      "pid": 34965,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095312"
+    },
+    "test_agent_8": {
+      "pid": 35027,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042438507080078125,
+      "last_heartbeat": "2025-08-07T08:18:56.095349"
+    },
+    "test_agent_9": {
+      "pid": 35077,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.041866302490234375,
+      "last_heartbeat": "2025-08-07T08:18:56.095383"
+    },
+    "restart_test_10": {
+      "pid": 35268,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.049686431884765625,
+      "last_heartbeat": "2025-08-07T08:18:56.095412"
+    },
+    "accuracy_test_11": {
+      "pid": 35340,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04253387451171875,
+      "last_heartbeat": "2025-08-07T08:18:56.095429"
+    },
+    "test_agent_12": {
+      "pid": 35426,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04215240478515625,
+      "last_heartbeat": "2025-08-07T08:18:56.095447"
+    },
+    "test_agent_13": {
+      "pid": 35503,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095459"
+    },
+    "test_agent_14": {
+      "pid": 35636,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05016326904296875,
+      "last_heartbeat": "2025-08-07T08:18:56.095477"
+    },
+    "test_agent_15": {
+      "pid": 35724,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095486"
+    },
+    "restart_test_16": {
+      "pid": 35796,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04215240478515625,
+      "last_heartbeat": "2025-08-07T08:18:56.095500"
+    },
+    "accuracy_test_17": {
+      "pid": 35830,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.041961669921875,
+      "last_heartbeat": "2025-08-07T08:18:56.095525"
+    },
+    "accuracy_test_18": {
+      "pid": 35887,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095556"
+    },
+    "accuracy_test_19": {
+      "pid": 35920,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.049877166748046875,
+      "last_heartbeat": "2025-08-07T08:18:56.095561"
+    },
+    "test_agent_20": {
+      "pid": 35970,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095589"
+    },
+    "test_agent_21": {
+      "pid": 36034,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095594"
+    },
+    "restart_test_22": {
+      "pid": 36153,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04253387451171875,
+      "last_heartbeat": "2025-08-07T08:18:56.095600"
+    },
+    "accuracy_test_23": {
+      "pid": 36233,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04978179931640625,
+      "last_heartbeat": "2025-08-07T08:18:56.095610"
+    },
+    "accuracy_test_24": {
+      "pid": 36318,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095629"
+    },
+    "test_agent_25": {
+      "pid": 36469,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095638"
+    },
+    "test_agent_26": {
+      "pid": 36546,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095651"
+    },
+    "restart_test_27": {
+      "pid": 36591,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05016326904296875,
+      "last_heartbeat": "2025-08-07T08:18:56.095676"
+    },
+    "accuracy_test_28": {
+      "pid": 36753,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04215240478515625,
+      "last_heartbeat": "2025-08-07T08:18:56.095681"
+    },
+    "test_agent_29": {
+      "pid": 36842,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04215240478515625,
+      "last_heartbeat": "2025-08-07T08:18:56.095696"
+    },
+    "test_agent_30": {
+      "pid": 36912,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095714"
+    },
+    "restart_test_31": {
+      "pid": 37010,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05016326904296875,
+      "last_heartbeat": "2025-08-07T08:18:56.095719"
+    },
+    "accuracy_test_32": {
+      "pid": 37054,
+      "status": "running",
+      "restart_count": 3,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095725"
+    },
+    "test_agent_33": {
+      "pid": 37153,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042057037353515625,
+      "last_heartbeat": "2025-08-07T08:18:56.095736"
+    },
+    "test_agent_34": {
+      "pid": 37273,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042629241943359375,
+      "last_heartbeat": "2025-08-07T08:18:56.095745"
+    },
+    "test_agent_35": {
+      "pid": 37343,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095765"
+    },
+    "test_agent_36": {
+      "pid": 37407,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05035400390625,
+      "last_heartbeat": "2025-08-07T08:18:56.095783"
+    },
+    "restart_test_37": {
+      "pid": 37830,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042438507080078125,
+      "last_heartbeat": "2025-08-07T08:18:56.095793"
+    },
+    "accuracy_test_38": {
+      "pid": 37895,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04253387451171875,
+      "last_heartbeat": "2025-08-07T08:18:56.095820"
+    },
+    "test_agent_39": {
+      "pid": 38649,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042438507080078125,
+      "last_heartbeat": "2025-08-07T08:18:56.095825"
+    },
+    "test_agent_40": {
+      "pid": 38704,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05054473876953125,
+      "last_heartbeat": "2025-08-07T08:18:56.095838"
+    },
+    "test_agent_41": {
+      "pid": 38765,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095844"
+    },
+    "restart_test_42": {
+      "pid": 38814,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095852"
+    },
+    "accuracy_test_43": {
+      "pid": 39069,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095874"
+    },
+    "test_agent_44": {
+      "pid": 40940,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05016326904296875,
+      "last_heartbeat": "2025-08-07T08:18:56.095883"
+    },
+    "test_agent_45": {
+      "pid": 40976,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095890"
+    },
+    "test_agent_46": {
+      "pid": 41033,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095897"
+    },
+    "test_agent_47": {
+      "pid": 41067,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0423431396484375,
+      "last_heartbeat": "2025-08-07T08:18:56.095909"
+    },
+    "test_agent_48": {
+      "pid": 41092,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042247772216796875,
+      "last_heartbeat": "2025-08-07T08:18:56.095916"
+    },
+    "restart_test_49": {
+      "pid": 41180,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050067901611328125,
+      "last_heartbeat": "2025-08-07T08:18:56.095928"
+    },
+    "accuracy_test_50": {
+      "pid": 42153,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042438507080078125,
+      "last_heartbeat": "2025-08-07T08:18:56.095936"
+    },
+    "test_agent_51": {
+      "pid": 45331,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.043010711669921875,
+      "last_heartbeat": "2025-08-07T08:18:56.095943"
+    },
+    "test_agent_52": {
+      "pid": 45400,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.043010711669921875,
+      "last_heartbeat": "2025-08-07T08:18:56.095949"
+    },
+    "test_agent_53": {
+      "pid": 45443,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.051212310791015625,
+      "last_heartbeat": "2025-08-07T08:18:56.095956"
+    },
+    "test_agent_54": {
+      "pid": 45582,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0431060791015625,
+      "last_heartbeat": "2025-08-07T08:18:56.095963"
+    },
+    "test_agent_55": {
+      "pid": 45665,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.043201446533203125,
+      "last_heartbeat": "2025-08-07T08:18:56.095969"
+    },
+    "restart_test_56": {
+      "pid": 45704,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.042724609375,
+      "last_heartbeat": "2025-08-07T08:18:56.095976"
+    },
+    "accuracy_test_57": {
+      "pid": 45933,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050830841064453125,
+      "last_heartbeat": "2025-08-07T08:18:56.095984"
     }
   }
 }

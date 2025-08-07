@@ -17,7 +17,7 @@ import sys
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
-from agents.deployment_agent import DeploymentAgent
+# Import moved to avoid circular dependency
 
 logger = logging.getLogger(__name__)
 
@@ -44,6 +44,7 @@ class DeploymentScheduler:
     """
     
     def __init__(self):
+        from aican.agents.deployment_agent import DeploymentAgent
         self.agent = DeploymentAgent()
         self.schedule_file = "/Users/nguythe/AiCan_2.0/config/deployment_schedule.json"
         self.scheduled_deployments: List[ScheduledDeployment] = []

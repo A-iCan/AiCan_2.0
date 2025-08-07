@@ -17,7 +17,7 @@ import sys
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
-from agents.deployment_agent import DeploymentAgent
+# Import moved to avoid circular dependency
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +33,8 @@ class DeploymentMonitor:
     """
     
     def __init__(self):
+        # Import here to avoid circular dependency
+        from aican.agents.deployment_agent import DeploymentAgent
         self.agent = DeploymentAgent()
         self.monitor_log = "/Users/nguythe/AiCan_2.0/logs/deployment/monitor.log"
         

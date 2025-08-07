@@ -12,7 +12,7 @@ from pathlib import Path
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
-from agents.deployment_agent import DeploymentAgent
+# Import moved to avoid circular dependency
 
 @click.group()
 def cli():
@@ -28,6 +28,7 @@ def deploy(project_path, web, workflows, config):
     """Deploy project to production"""
     
     async def run_deploy():
+        from aican.agents.deployment_agent import DeploymentAgent
         agent = DeploymentAgent(config_path=config)
         
         deployment_request = {
@@ -62,6 +63,7 @@ def simulate_rollback():
     """Simulate rollback procedures"""
     
     async def run_simulation():
+        from aican.agents.deployment_agent import DeploymentAgent
         agent = DeploymentAgent()
         results = await agent.simulate_rollback()
         
@@ -77,6 +79,7 @@ def audit_logs():
     """Perform deployment log audit"""
     
     async def run_audit():
+        from aican.agents.deployment_agent import DeploymentAgent
         agent = DeploymentAgent()
         results = await agent.audit_logs()
         
@@ -99,6 +102,7 @@ def rollback(deployment_id):
     """Rollback a specific deployment"""
     
     async def run_rollback():
+        from aican.agents.deployment_agent import DeploymentAgent
         agent = DeploymentAgent()
         
         # Find deployment in history
@@ -131,6 +135,7 @@ def rollback(deployment_id):
 def status():
     """Show deployment agent status"""
     
+    from aican.agents.deployment_agent import DeploymentAgent
     agent = DeploymentAgent()
     
     click.echo("🚀 Deployment Agent Status:")

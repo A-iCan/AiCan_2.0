@@ -1,0 +1,10 @@
+{
+  "approval_id": "test_approval",
+  "timestamp": "2025-08-07T15:17:12.040129+00:00",
+  "all_phases_complete": true,
+  "deployment_request": {
+    "deploy_web": true,
+    "deploy_workflows": true
+  },
+  "processed": false
+}
