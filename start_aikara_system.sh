@@ -20,6 +20,7 @@ echo -e "${YELLOW}Checking for existing processes...${NC}"
 if check_port 3002; then
     echo "Killing process on port 3002..."
     lsof -ti :3002 | xargs kill -9 2>/dev/null
+    sleep 2  # Give time for the port to be released
 fi
 
 # Start AiKara Integration Server
@@ -40,13 +41,14 @@ AIKARA_PID=$!
 echo "   Server PID: $AIKARA_PID"
 
 # Wait for server to start
-sleep 3
+sleep 5
 
 # Check if server is running
 if check_port 3002; then
     echo -e "   ${GREEN}✅ AiKara Integration Server started successfully${NC}"
 else
     echo -e "   ❌ Failed to start AiKara Integration Server"
+    echo "   Check logs: tail -f $CURRENT_DIR/aikara_server.log"
 fi
 
 # Display system status
