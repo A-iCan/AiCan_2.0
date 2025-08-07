@@ -13,9 +13,20 @@ from aican.agents.specialized import (
     CodeAgent,
     DataAgent,
     TestingAgent,
-    DeploymentAgent,
     MonitoringAgent
 )
+from aican.agents.deployment_agent import (
+    DeploymentAgent,
+    DeploymentConfig,
+    DeploymentResult
+)
+from aican.agents.deployment_monitor import DeploymentMonitor
+from aican.agents.deployment_webhook import DeploymentWebhookServer
+from aican.agents.deployment_scheduler import (
+    DeploymentScheduler,
+    ScheduledDeployment
+)
+from aican.agents.deployment_integration import DeploymentIntegration
 from aican.agents.email_agent import EmailAgent
 from aican.agents.registry import AGENT_REGISTRY, create_agent
 
@@ -43,6 +54,13 @@ __all__ = [
     "DataAgent",
     "TestingAgent",
     "DeploymentAgent",
+    "DeploymentConfig",
+    "DeploymentResult",
+    "DeploymentMonitor",
+    "DeploymentWebhookServer",
+    "DeploymentScheduler",
+    "ScheduledDeployment",
+    "DeploymentIntegration",
     "MonitoringAgent",
     "EmailAgent",
     "AGENT_REGISTRY",

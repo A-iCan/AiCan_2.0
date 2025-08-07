@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-08-07T07:02:14.751870",
+  "running": false,
+  "agents": {
+    "quick_test": {
+      "pid": null,
+      "status": "stopped",
+      "restart_count": 1,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0,
+      "last_heartbeat": "2025-08-07T07:02:12.631036"
+    }
+  }
+}
