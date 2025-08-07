@@ -751,7 +751,7 @@ class EnhancedMonitoringSystem:
         self.alert_rules[rule.id] = rule
         self.logger.info(f"Created alert rule: {rule.name}")
     
-    def evaluate_alert_rule(self, rule: AlertRule) -> Optional[Alert]:
+    async def evaluate_alert_rule(self, rule: AlertRule) -> Optional[Alert]:
         """Evaluate alert rule and return alert if triggered"""
         try:
             # Get recent metric values
@@ -1308,7 +1308,7 @@ class EnhancedMonitoringSystem:
             try:
                 for rule in self.alert_rules.values():
                     if rule.enabled:
-                        alert = self.evaluate_alert_rule(rule)
+                        alert = await self.evaluate_alert_rule(rule)
                         if alert:
                             await self._send_alert_notifications(alert)
                 
