@@ -24,8 +24,18 @@ fi
 
 # Start AiKara Integration Server
 echo -e "\n${BLUE}1. Starting AiKara Integration Server (Port 3002)...${NC}"
-cd /Users/nguythe/AiCan_2.0
-nohup python3 aikara_karaoke_integration.py > aikara_server.log 2>&1 &
+CURRENT_DIR=$(pwd)
+cd "$CURRENT_DIR"
+
+# Try the full integration server first, fallback to simple server
+if python3 -c "import aiohttp, aiohttp_cors" 2>/dev/null; then
+    echo "   Using full integration server..."
+    nohup python3 aikara_karaoke_integration.py > aikara_server.log 2>&1 &
+else
+    echo "   Using simplified server (limited dependencies)..."
+    nohup python3 aikara_simple_server.py > aikara_server.log 2>&1 &
+fi
+
 AIKARA_PID=$!
 echo "   Server PID: $AIKARA_PID"
 
@@ -49,17 +59,18 @@ echo -e "${BLUE}Status:${NC} http://localhost:3002/status"
 
 # Display logs location
 echo -e "\n${YELLOW}Logs:${NC}"
-echo "- AiKara Server: /Users/nguythe/AiCan_2.0/aikara_server.log"
-echo "- Monitor with: tail -f /Users/nguythe/AiCan_2.0/aikara_server.log"
+echo "- AiKara Server: $CURRENT_DIR/aikara_server.log"
+echo "- Monitor with: tail -f $CURRENT_DIR/aikara_server.log"
 
 # Create stop script
-cat > /Users/nguythe/AiCan_2.0/stop_aikara_system.sh << 'EOF'
+cat > "$CURRENT_DIR/stop_aikara_system.sh" << 'EOF'
 #!/bin/bash
 echo "Stopping AiKara System..."
 pkill -f aikara_karaoke_integration.py
+pkill -f aikara_simple_server.py
 echo "✅ AiKara System stopped"
 EOF
-chmod +x /Users/nguythe/AiCan_2.0/stop_aikara_system.sh
+chmod +x "$CURRENT_DIR/stop_aikara_system.sh"
 
 echo -e "\n${GREEN}✅ AiKara System Started Successfully!${NC}"
 echo "To stop: ./stop_aikara_system.sh"

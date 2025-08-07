@@ -1,0 +1,51 @@
+{
+  "total_tests": 7,
+  "passed_tests": 7,
+  "percentage": 100.0,
+  "status": "excellent",
+  "results": [
+    {
+      "name": "Server Health",
+      "passed": true,
+      "details": "Status: healthy",
+      "timestamp": 1754573855.1727738
+    },
+    {
+      "name": "Server Status",
+      "passed": true,
+      "details": "Features: 4, Endpoints: 4",
+      "timestamp": 1754573855.1744883
+    },
+    {
+      "name": "Lyrics Correction",
+      "passed": true,
+      "details": "2/2 tests passed",
+      "timestamp": 1754573856.1795182
+    },
+    {
+      "name": "Karaoke Processing",
+      "passed": true,
+      "details": "Time: 1.00s, Metrics: 3",
+      "timestamp": 1754573857.1820703
+    },
+    {
+      "name": "URL Validation",
+      "passed": true,
+      "details": "5/5 tests passed",
+      "timestamp": 1754573858.1925254
+    },
+    {
+      "name": "Vietnamese Features",
+      "passed": true,
+      "details": "Vietnamese text: True, Language: vi",
+      "timestamp": 1754573858.6945758
+    },
+    {
+      "name": "CORS Support",
+      "passed": true,
+      "details": "Status: 200, Headers: True",
+      "timestamp": 1754573858.6964343
+    }
+  ],
+  "timestamp": 1754573858.6965477
+}
