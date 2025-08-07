@@ -132,6 +132,7 @@ class ToolMetadata:
     max_concurrent_executions: int = 10
     timeout_seconds: int = 300
     retry_policy: Dict[str, Any] = field(default_factory=dict)
+    resource_requirements: List[ResourceRequirement] = field(default_factory=list)
     tu_agent_approval_required: bool = False
     usage_count: int = 0
     success_count: int = 0
