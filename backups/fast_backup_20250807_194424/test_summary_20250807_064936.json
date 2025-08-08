@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-08-07T06:49:36.754714",
+  "total_tests": 17,
+  "total_passed": 15,
+  "total_failed": 2,
+  "total_errors": 0,
+  "success_rate": 88.23529411764706,
+  "suites": [
+    {
+      "name": "functionality_tests",
+      "passed": 6,
+      "total": 7,
+      "success_rate": 85.71428571428571,
+      "duration": 94.68914675712585
+    },
+    {
+      "name": "performance_tests",
+      "passed": 4,
+      "total": 5,
+      "success_rate": 80.0,
+      "duration": 65.36903309822083
+    },
+    {
+      "name": "reliability_tests",
+      "passed": 5,
+      "total": 5,
+      "success_rate": 100.0,
+      "duration": 42.5477569103241
+    }
+  ]
+}

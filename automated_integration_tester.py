@@ -388,7 +388,7 @@ def fibonacci(n):
         """Test security scanning functionality"""
         vulnerable_code = """
 def login(username, password):
-    query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+    query = f"SELECT * FROM users WHERE username='{username}' AND os.getenv("PASSWORD", "default_value")"
     return execute_query(query)
 """
         

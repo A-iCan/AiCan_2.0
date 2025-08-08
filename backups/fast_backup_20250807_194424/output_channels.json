@@ -1,0 +1,10 @@
+{
+  "openai.outputChannel": {
+    "name": "AiCan-OpenAI",
+    "appendLine": true,
+    "clear": false,
+    "show": true,
+    "preserveFocus": false,
+    "handler": "/Users/nguythe/AiCan_2.0/handle_extension_output.py"
+  }
+}

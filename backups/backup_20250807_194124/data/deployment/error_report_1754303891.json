@@ -1,0 +1,69 @@
+{
+  "deployment_summary": {
+    "start_time": "2025-08-04T03:38:07.453585",
+    "end_time": "2025-08-04T03:38:11.107681",
+    "duration_seconds": 3.65,
+    "overall_status": "FAILED",
+    "error": "Failed to retrieve test template",
+    "components_deployed": 3,
+    "total_components": 7
+  },
+  "component_status": {
+    "workflow_engine": "completed",
+    "api_endpoints": "completed",
+    "dashboard": "completed",
+    "templates": "failed",
+    "monitoring": "pending",
+    "integration": "pending",
+    "validation": "pending"
+  },
+  "deployment_results": {
+    "workflow_engine": {
+      "status": "success",
+      "test_workflow_id": "deployment_test_workflow",
+      "test_execution_id": "11dadc7a-75a3-42cf-a134-15cc5159bc8f",
+      "statistics": {
+        "workflows": 1,
+        "active_executions": 0,
+        "total_executions": 1,
+        "stats": {
+          "workflows_created": 1,
+          "executions_started": 1,
+          "executions_completed": 1,
+          "executions_failed": 0,
+          "tasks_executed": 1,
+          "approvals_requested": 0,
+          "approvals_granted": 0
+        },
+        "uptime": 0.30679798126220703
+      },
+      "database_path": "data/workflows/production_workflows.db"
+    },
+    "api_endpoints": {
+      "status": "success",
+      "endpoints": [
+        "/api/workflows",
+        "/api/workflows/{id}",
+        "/api/executions",
+        "/api/executions/{id}",
+        "/api/templates",
+        "/api/statistics"
+      ]
+    },
+    "dashboard": {
+      "status": "success",
+      "features": [
+        "Workflow Management UI",
+        "Execution Monitoring",
+        "Statistics Dashboard",
+        "Template Library UI",
+        "Real-time Status Updates"
+      ]
+    }
+  },
+  "error_details": {
+    "error_type": "RuntimeError",
+    "error_message": "Failed to retrieve test template",
+    "failed_component": "templates"
+  }
+}

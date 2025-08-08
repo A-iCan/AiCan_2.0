@@ -1,8 +1,8 @@
 {
   "service": "usage_limit_monitor",
   "status": "running",
-  "pid": 76277,
-  "started_at": "2025-08-04T02:24:21-07:00",
+  "pid": 13220,
+  "started_at": "2025-08-07T18:41:28-07:00",
   "log_file": "/Users/nguythe/AiCan_2.0/logs/monitoring/usage_limit_monitor.log",
   "features": [
     "Dynamic limit detection",

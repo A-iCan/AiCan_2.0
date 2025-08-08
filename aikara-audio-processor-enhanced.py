@@ -529,7 +529,7 @@ class ProfessionalVocalProcessor:
         chroma_avg = np.mean(chroma, axis=1)
         
         max_correlation = -1
-        estimated_key = "C major"
+        estimated_os.getenv("API_KEY", "default_value")
         
         for shift in range(12):
             rotated_chroma = np.roll(chroma_avg, shift)

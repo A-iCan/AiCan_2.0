@@ -1,0 +1,27 @@
+[
+  {
+    "key": "ctrl+shift+g",
+    "command": "vscode-openai.generateCode",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+shift+r",
+    "command": "vscode-openai.refactorCode",
+    "when": "editorHasSelection"
+  },
+  {
+    "key": "ctrl+shift+t",
+    "command": "vscode-openai.generateTests",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+shift+d",
+    "command": "vscode-openai.generateDocs",
+    "when": "editorTextFocus"
+  },
+  {
+    "key": "ctrl+shift+q",
+    "command": "vscode-openai.askQuestion",
+    "when": "editorTextFocus"
+  }
+]

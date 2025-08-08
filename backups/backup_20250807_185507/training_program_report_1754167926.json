@@ -1,0 +1,42 @@
+{
+  "program_overview": {
+    "total_modules": 9,
+    "total_hours": 35.5,
+    "certification_levels": 4,
+    "training_formats": 5
+  },
+  "curriculum_breakdown": {
+    "beginner": {
+      "count": 2,
+      "hours": 5.0
+    },
+    "intermediate": {
+      "count": 3,
+      "hours": 10.5
+    },
+    "advanced": {
+      "count": 2,
+      "hours": 9.0
+    },
+    "expert": {
+      "count": 2,
+      "hours": 11.0
+    }
+  },
+  "learning_paths": 3,
+  "resources": {
+    "documentation": 4,
+    "videos": 3,
+    "sandbox_environments": 3
+  },
+  "delivery_options": [
+    "fast_track",
+    "standard",
+    "extended"
+  ],
+  "support_channels": [
+    "slack",
+    "email",
+    "office_hours"
+  ]
+}

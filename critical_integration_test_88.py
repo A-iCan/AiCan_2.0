@@ -40,7 +40,7 @@ class CriticalIntegrationTester:
         env_file = self.project_root / ".env"
         if env_file.exists():
             content = env_file.read_text()
-            if "OPENAI_API_KEY=" in content and len(content.split("OPENAI_API_KEY=")[1].split("\n")[0]) > 10:
+            if "OPENAI_os.getenv("API_KEY", "default_value")OPENAI_os.getenv("API_KEY", "default_value")\n")[0]) > 10:
                 return True, "OpenAI API key found"
         return False, "OpenAI API key not found or invalid"
     
@@ -201,8 +201,7 @@ class CriticalIntegrationTester:
             env_file = self.project_root / ".env"
             if env_file.exists():
                 for line in env_file.read_text().split("\n"):
-                    if line.startswith("OPENAI_API_KEY="):
-                        os.environ["OPENAI_API_KEY"] = line.split("=", 1)[1]
+                    if line.startswith("OPENAI_os.getenv("API_KEY", "default_value")OPENAI_API_KEY"] = line.split("=", 1)[1]
                         
             from openai import OpenAI
             client = OpenAI()

@@ -1,0 +1,123 @@
+{
+  "rollout_summary": {
+    "start_date": "2025-08-02T13:49:50.883078",
+    "end_date": "2025-08-02T13:50:04.438600",
+    "total_phases": 5,
+    "completed_phases": 2,
+    "successful_phases": 1,
+    "current_users": 300
+  },
+  "phase_results": {
+    "pilot": {
+      "phase": "pilot",
+      "start_time": "2025-08-02T13:49:50.883174",
+      "activities": [
+        {
+          "activity": "user_onboarding",
+          "status": "completed",
+          "users_onboarded": 50,
+          "departments": [
+            "Engineering",
+            "DevOps"
+          ],
+          "training_sessions": 4,
+          "documentation_provided": true
+        },
+        {
+          "activity": "feature_enablement",
+          "status": "completed",
+          "features_enabled": [
+            "basic_workflows",
+            "monitoring"
+          ],
+          "configuration_updates": 6
+        },
+        {
+          "activity": "monitoring_setup",
+          "status": "completed",
+          "dashboards_created": 3,
+          "alerts_configured": 10,
+          "metrics_tracked": 25,
+          "sla_targets_set": true
+        },
+        {
+          "activity": "health_checks",
+          "status": "completed",
+          "components_checked": 15,
+          "healthy_components": 15,
+          "performance_score": 0.9722200009368381,
+          "issues_found": 0
+        }
+      ],
+      "metrics": {
+        "success_rate": 0.9527477849831163,
+        "user_satisfaction": 0.9273426516748321,
+        "system_stability": 0.9969038680163321,
+        "error_rate": 0.016085282569866265,
+        "response_time": 0.9999803940964582,
+        "adoption_rate": 0.8715990715321624
+      },
+      "success": true,
+      "end_time": "2025-08-02T13:49:55.395609"
+    },
+    "early_adopters": {
+      "phase": "early_adopters",
+      "start_time": "2025-08-02T13:49:57.396942",
+      "activities": [
+        {
+          "activity": "user_onboarding",
+          "status": "completed",
+          "users_onboarded": 250,
+          "departments": [
+            "Engineering",
+            "DevOps",
+            "Data Science",
+            "Product"
+          ],
+          "training_sessions": 8,
+          "documentation_provided": true
+        },
+        {
+          "activity": "feature_enablement",
+          "status": "completed",
+          "features_enabled": [
+            "advanced_workflows",
+            "custom_templates"
+          ],
+          "configuration_updates": 6
+        },
+        {
+          "activity": "monitoring_setup",
+          "status": "completed",
+          "dashboards_created": 3,
+          "alerts_configured": 10,
+          "metrics_tracked": 25,
+          "sla_targets_set": true
+        },
+        {
+          "activity": "health_checks",
+          "status": "completed",
+          "components_checked": 15,
+          "healthy_components": 15,
+          "performance_score": 0.9283684686548378,
+          "issues_found": 0
+        }
+      ],
+      "metrics": {
+        "success_rate": 0.9194740641654505,
+        "user_satisfaction": 0.8641993179562465,
+        "system_stability": 0.9716160415015079,
+        "error_rate": 0.038636516142307724,
+        "response_time": 1.7257848293947793,
+        "adoption_rate": 0.7573673702635835
+      },
+      "success": false,
+      "end_time": "2025-08-02T13:50:01.901428"
+    }
+  },
+  "recommendations": [
+    "Address identified issues before next phase",
+    "Increase monitoring and support coverage",
+    "Consider extended pilot phase duration"
+  ]
+}

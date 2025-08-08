@@ -535,7 +535,7 @@ async def demo_enhanced_features():
     print("\n🔒 Demo 3: Security Scan")
     test_code = """
 def login(username, password):
-    query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+    query = f"SELECT * FROM users WHERE username='{username}' AND os.getenv("PASSWORD", "default_value")"
     return execute_query(query)
 """
     security_report = await agent.code_security_scan(test_code)

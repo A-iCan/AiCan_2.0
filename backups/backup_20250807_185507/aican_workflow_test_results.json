@@ -1,0 +1,153 @@
+{
+  "total_tests": 24,
+  "passed_tests": 22,
+  "failed_tests": 2,
+  "test_details": [
+    {
+      "category": "Basic System Tests",
+      "name": "Import Validation",
+      "status": "passed",
+      "message": "All required modules imported successfully"
+    },
+    {
+      "category": "Basic System Tests",
+      "name": "Configuration Validation",
+      "status": "passed",
+      "message": "System configuration is valid"
+    },
+    {
+      "category": "Basic System Tests",
+      "name": "Basic Workflow Creation",
+      "status": "passed",
+      "message": "Workflow created successfully"
+    },
+    {
+      "category": "n8n Integration Tests",
+      "name": "n8n Connection Test",
+      "status": "passed",
+      "message": "Successfully connected to n8n instance"
+    },
+    {
+      "category": "n8n Integration Tests",
+      "name": "n8n Workflow Execution",
+      "status": "passed",
+      "message": "Workflow executed in 1250ms"
+    },
+    {
+      "category": "n8n Integration Tests",
+      "name": "Custom n8n Node Functionality",
+      "status": "passed",
+      "message": "Custom AiCan nodes working correctly"
+    },
+    {
+      "category": "LangGraph Tests",
+      "name": "LangGraph State Management",
+      "status": "failed",
+      "message": "State management error: Task analysis failed"
+    },
+    {
+      "category": "LangGraph Tests",
+      "name": "LangGraph Agent Coordination",
+      "status": "passed",
+      "message": "Successfully coordinated 3 agents"
+    },
+    {
+      "category": "LangGraph Tests",
+      "name": "LangGraph Workflow Execution",
+      "status": "passed",
+      "message": "Workflow graph executed successfully"
+    },
+    {
+      "category": "Workflow Orchestration Tests",
+      "name": "End-to-End Workflow Execution",
+      "status": "passed",
+      "message": "Workflow completed in 0.04s"
+    },
+    {
+      "category": "Workflow Orchestration Tests",
+      "name": "Concurrent Workflow Handling",
+      "status": "passed",
+      "message": "Executed 5 workflows concurrently in 0.04s"
+    },
+    {
+      "category": "Workflow Orchestration Tests",
+      "name": "Workflow Monitoring and Metrics",
+      "status": "passed",
+      "message": "Tracking 5 workflows with 80.0% success rate"
+    },
+    {
+      "category": "Performance Tests",
+      "name": "API Response Time",
+      "status": "passed",
+      "message": "Response time: 50.1ms (target: <100ms)"
+    },
+    {
+      "category": "Performance Tests",
+      "name": "System Throughput",
+      "status": "passed",
+      "message": "Throughput: 8805.3 items/sec (target: >50)"
+    },
+    {
+      "category": "Performance Tests",
+      "name": "Memory Usage",
+      "status": "passed",
+      "message": "Memory used: 83.1 KB (reasonable)"
+    },
+    {
+      "category": "Error Handling Tests",
+      "name": "Exception Handling",
+      "status": "passed",
+      "message": "Errors properly caught and handled"
+    },
+    {
+      "category": "Error Handling Tests",
+      "name": "Retry Mechanism",
+      "status": "passed",
+      "message": "Operation succeeded after 3 attempts"
+    },
+    {
+      "category": "Error Handling Tests",
+      "name": "Timeout Handling",
+      "status": "passed",
+      "message": "Timeout properly detected and handled"
+    },
+    {
+      "category": "Security Tests",
+      "name": "Input Validation",
+      "status": "passed",
+      "message": "All input validation tests passed"
+    },
+    {
+      "category": "Security Tests",
+      "name": "Authentication and Authorization",
+      "status": "passed",
+      "message": "Authentication and permission checks working"
+    },
+    {
+      "category": "Security Tests",
+      "name": "Data Sanitization",
+      "status": "failed",
+      "message": "Sanitization error: Dangerous content not sanitized"
+    },
+    {
+      "category": "Integration Tests",
+      "name": "Full System Integration",
+      "status": "passed",
+      "message": "Complete workflow executed in 3.0s"
+    },
+    {
+      "category": "Integration Tests",
+      "name": "Data Flow Integration",
+      "status": "passed",
+      "message": "ETL pipeline processed 950.0 records"
+    },
+    {
+      "category": "Integration Tests",
+      "name": "API Integration",
+      "status": "passed",
+      "message": "All API endpoints working correctly"
+    }
+  ],
+  "execution_time": 1.1995677947998047,
+  "timestamp": "2025-08-06T11:53:01.967308"
+}

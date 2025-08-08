@@ -1,0 +1,96 @@
+{
+  "timestamp": "2025-08-04T04:19:26.446918",
+  "analysis_period": "30 days",
+  "summary": {
+    "total_workflows": 50,
+    "success_rate": 0.86,
+    "avg_execution_time": 5.575835743602263,
+    "performance_range": {
+      "min": 0.9083424016812691,
+      "max": 9.894172377431403
+    },
+    "system_health": {
+      "avg_cpu_usage": 57.54283535960105,
+      "avg_memory_usage": 62.034963403319786,
+      "peak_concurrent_workflows": 8
+    }
+  },
+  "insights": {
+    "total_insights": 5,
+    "critical_insights": 1,
+    "high_priority_insights": 3,
+    "insights_by_category": {
+      "component": 3,
+      "reliability": 1,
+      "capacity": 1
+    },
+    "top_insights": [
+      {
+        "title": "High Error Rate Detected",
+        "priority": "critical",
+        "category": "reliability",
+        "confidence": 0.9,
+        "recommendation": "Implement enhanced error handling, increase monitoring, and review workflow logic"
+      },
+      {
+        "title": "Low Success Rate: n8n",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of n8n component"
+      },
+      {
+        "title": "Low Success Rate: langgraph",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of langgraph component"
+      },
+      {
+        "title": "Low Success Rate: self_healing",
+        "priority": "high",
+        "category": "component",
+        "confidence": 0.85,
+        "recommendation": "Investigate and improve reliability of self_healing component"
+      },
+      {
+        "title": "Variable Workflow Load Detected",
+        "priority": "medium",
+        "category": "capacity",
+        "confidence": 0.75,
+        "recommendation": "Implement auto-scaling or load balancing for peak periods"
+      }
+    ]
+  },
+  "predictions": {
+    "models_available": 3,
+    "model_accuracy": {
+      "execution_time": 0.5587748324999646,
+      "failure_probability": 0.7,
+      "resource_usage": 0.65
+    },
+    "key_predictions": {
+      "execution_time": {
+        "next_execution_time": 5.464736451171935
+      },
+      "failure_probability": {
+        "failure_probability": 0.3,
+        "expected_failures_per_hour": 1.2
+      },
+      "resource_usage": {
+        "cpu_usage": 52.04745418919094,
+        "memory_usage": 61.526439675849524,
+        "active_workflows": 3.3
+      }
+    }
+  },
+  "recommendations": {
+    "immediate_actions": [
+      "Implement enhanced error handling, increase monitoring, and review workflow logic",
+      "Investigate and improve reliability of n8n component",
+      "Investigate and improve reliability of langgraph component",
+      "Investigate and improve reliability of self_healing component"
+    ],
+    "optimization_opportunities": []
+  }
+}

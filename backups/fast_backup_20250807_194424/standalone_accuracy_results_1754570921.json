@@ -1,0 +1,136 @@
+{
+  "timestamp": 1754570921,
+  "metrics": {
+    "total_tests": 12,
+    "passed_tests": 12,
+    "failed_tests": 0,
+    "accuracy_percentage": 100.0,
+    "category_breakdown": {
+      "false_positive_prevention": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 100.0
+      },
+      "true_positive_detection": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 100.0
+      },
+      "edge_case": {
+        "total": 4,
+        "passed": 4,
+        "accuracy": 100.0
+      }
+    },
+    "detailed_results": [
+      "TestResult(name='eval_in_string_literal', passed=True, expected='safe', actual='safe', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='eval_in_comments', passed=True, expected='safe', actual='safe', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='eval_as_identifier', passed=True, expected='safe', actual='safe', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='complex_eval_strings', passed=True, expected='safe', actual='safe', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='actual_eval_call', passed=True, expected='vulnerable', actual='vulnerable', error=None, details={'expected_issues': ['eval'], 'detected_issues': ['eval'], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='actual_exec_call', passed=True, expected='vulnerable', actual='vulnerable', error=None, details={'expected_issues': ['exec'], 'detected_issues': ['exec'], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='pickle_vulnerability', passed=True, expected='vulnerable', actual='vulnerable', error=None, details={'expected_issues': ['pickle'], 'detected_issues': ['pickle'], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='subprocess_shell_true', passed=True, expected='vulnerable', actual='vulnerable', error=None, details={'expected_issues': ['subprocess'], 'detected_issues': ['subprocess'], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='empty_code', passed=True, expected='safe', actual='safe', error=None, details=None)",
+      "TestResult(name='syntax_error', passed=True, expected='syntax_error', actual='syntax_error', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='complex_safe_code', passed=True, expected='safe', actual='safe', error=None, details={'expected_issues': [], 'detected_issues': [], 'result_match': True, 'issues_match': True})",
+      "TestResult(name='hidden_vulnerability_in_complex_code', passed=True, expected='vulnerable', actual='vulnerable', error=None, details={'expected_issues': ['eval'], 'detected_issues': ['eval'], 'result_match': True, 'issues_match': True})"
+    ]
+  },
+  "test_cases": [
+    {
+      "name": "eval_in_string_literal",
+      "code": "message = \"Don't use eval() function\"",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "eval_in_comments",
+      "code": "# This code avoids eval() by using safer alternatives\ndef safe_parser():\n    return \"safe\"",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "eval_as_identifier",
+      "code": "def evaluate_performance():\n    evaluation_score = 95\n    return evaluation_score",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "complex_eval_strings",
+      "code": "docs = \"\"\"\nSecurity Guidelines:\n- Never use eval() for user input\n\"\"\"\nregex_pattern = r\"eval\\([^)]+\\)\"",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "false_positive_prevention"
+    },
+    {
+      "name": "actual_eval_call",
+      "code": "def unsafe_calculator(expression):\n    result = eval(expression)\n    return result",
+      "expected": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "actual_exec_call",
+      "code": "def dynamic_execution(code_string):\n    exec(code_string)\n    return \"executed\"",
+      "expected": "vulnerable",
+      "expected_issues": [
+        "exec"
+      ],
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "pickle_vulnerability",
+      "code": "import pickle\n\ndef load_data(data):\n    obj = pickle.loads(data)\n    return obj",
+      "expected": "vulnerable",
+      "expected_issues": [
+        "pickle"
+      ],
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "subprocess_shell_true",
+      "code": "import subprocess\n\ndef run_command(cmd):\n    result = subprocess.run(cmd, shell=True)\n    return result",
+      "expected": "vulnerable",
+      "expected_issues": [
+        "subprocess"
+      ],
+      "category": "true_positive_detection"
+    },
+    {
+      "name": "empty_code",
+      "code": "",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "edge_case"
+    },
+    {
+      "name": "syntax_error",
+      "code": "def broken_function():\n    if True\n        return \"missing colon\"",
+      "expected": "syntax_error",
+      "expected_issues": [],
+      "category": "edge_case"
+    },
+    {
+      "name": "complex_safe_code",
+      "code": "class APIHandler:\n    def validate_request(self, data):\n        return True\n    def process_request(self, data):\n        return {\"status\": \"success\"}",
+      "expected": "safe",
+      "expected_issues": [],
+      "category": "edge_case"
+    },
+    {
+      "name": "hidden_vulnerability_in_complex_code",
+      "code": "def complex_processor(data):\n    results = []\n    for item in data:\n        if item.get(\"type\") == \"calculation\":\n            value = eval(item.get(\"expression\", \"0\"))\n            results.append(value)\n    return results",
+      "expected": "vulnerable",
+      "expected_issues": [
+        "eval"
+      ],
+      "category": "edge_case"
+    }
+  ]
+}

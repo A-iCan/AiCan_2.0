@@ -1,0 +1,168 @@
+{
+  "deployment_timestamp": "2025-08-04T06:02:00.848469",
+  "version": "2.0.0-enhanced",
+  "status": "deployed",
+  "enhancements": {
+    "event_driven_architecture": "\u2705 Active",
+    "ai_powered_routing": "\u2705 Functional",
+    "multi_layer_caching": "\u2705 Operational",
+    "advanced_circuit_breakers": "\u2705 Monitoring",
+    "distributed_tracing": "\u2705 Recording",
+    "intelligent_alerting": "\u2705 Configured"
+  },
+  "performance_improvements": {
+    "cache_hit_rate": 0.0,
+    "avg_processing_time": 0.10421649170057208,
+    "event_processing_rate": 0,
+    "circuit_breaker_health": true
+  },
+  "orchestrator_metrics": {
+    "timestamp": "2025-08-04T06:02:00.845567",
+    "event_bus": {
+      "events_published": 11,
+      "events_processed": 11,
+      "events_failed": 0,
+      "queue_size": 0,
+      "dead_letter_queue_size": 0,
+      "avg_processing_time": 0.00020657886158336294,
+      "active_workers": 5,
+      "subscribers_count": 3
+    },
+    "cache": {
+      "l1_hits": 1,
+      "l1_misses": 11,
+      "l2_hits": 0,
+      "l2_misses": 11,
+      "l3_hits": 0,
+      "l3_misses": 11,
+      "l1_hit_rate": 0.08333333333333333,
+      "l2_hit_rate": 0.0,
+      "l3_hit_rate": 0.0,
+      "overall_hit_rate": 0.029411764705882353,
+      "l1_size": 11,
+      "l2_size": 11,
+      "l3_size": 11
+    },
+    "circuit_breakers": {
+      "approval_processing": {
+        "state": "closed",
+        "failure_count": 0,
+        "success_count": 0,
+        "total_calls": 11,
+        "recent_success_rate": 1.0,
+        "recent_avg_response_time": 0.10385238040577281,
+        "slow_call_count": 0,
+        "last_failure_time": null,
+        "time_in_current_state": 6.1500327587127686
+      },
+      "agent_communication": {
+        "state": "closed",
+        "failure_count": 0,
+        "success_count": 0,
+        "total_calls": 0,
+        "recent_success_rate": 1.0,
+        "recent_avg_response_time": 0.0,
+        "slow_call_count": 0,
+        "last_failure_time": null,
+        "time_in_current_state": 6.150047063827515
+      },
+      "cache_operations": {
+        "state": "closed",
+        "failure_count": 0,
+        "success_count": 0,
+        "total_calls": 0,
+        "recent_success_rate": 1.0,
+        "recent_avg_response_time": 0.0,
+        "slow_call_count": 0,
+        "last_failure_time": null,
+        "time_in_current_state": 6.1500468254089355
+      }
+    },
+    "performance": {
+      "approval_latency": {
+        "avg": 0.10394447500055487,
+        "min": 0.1007530689239502,
+        "max": 0.13189411163330078,
+        "count": 11
+      },
+      "throughput": {
+        "avg": 0,
+        "min": 0,
+        "max": 0,
+        "count": 0
+      },
+      "error_rate": {
+        "avg": 0,
+        "min": 0,
+        "max": 0,
+        "count": 0
+      },
+      "cache_hit_rate": {
+        "avg": 0,
+        "min": 0,
+        "max": 0,
+        "count": 0
+      }
+    },
+    "system_health": "operational"
+  },
+  "observability_metrics": {
+    "timestamp": "2025-08-04T06:02:00.845624",
+    "service": "enhanced_tu_agent",
+    "health": {
+      "status": "healthy",
+      "last_check": "2025-08-04 06:01:54.695525",
+      "issues": []
+    },
+    "metrics": {
+      "counters": {
+        "approval_requests_total": 12.0,
+        "approval_requests_successful": 12.0,
+        "circuit_breaker_closed": 3.0
+      },
+      "gauges": {
+        "throughput_per_minute": 1,
+        "error_rate": 0.0,
+        "circuit_breaker_open_count": 0
+      },
+      "histograms": {
+        "approval_response_time": {
+          "count": 12,
+          "avg": 0.09529375700064217,
+          "min": 7.920899952296168e-05,
+          "max": 0.1319020829978399,
+          "p50": 0.10120193749935424,
+          "p95": 0.1319020829978399,
+          "p99": 0.1319020829978399
+        }
+      }
+    },
+    "tracing": {
+      "total_spans": 12,
+      "active_spans": 0,
+      "avg_duration": 0.09557269016901652,
+      "p95_duration": 0,
+      "traces_count": 12,
+      "error_rate": 0.0
+    },
+    "alerts": {
+      "total_rules": 4,
+      "active_alerts": 0,
+      "severity_breakdown": {},
+      "alert_history_count": 0
+    },
+    "performance": {
+      "total_requests": 12,
+      "avg_response_time": 0.09529375700064217,
+      "current_throughput": 1,
+      "error_counts": {}
+    }
+  },
+  "recommendations": [
+    "Monitor cache hit rates and adjust TTL as needed",
+    "Set up alerting thresholds based on baseline metrics",
+    "Configure distributed tracing for production monitoring",
+    "Implement custom dashboards for business metrics",
+    "Schedule regular performance reviews"
+  ]
+}

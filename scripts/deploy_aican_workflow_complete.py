@@ -239,7 +239,7 @@ tasks:
             try:
                 # Try to get any template to verify library functionality
                 test_template = True  # Assume templates work if library initialized
-                first_template_key = "template_library_working"
+                first_template_os.getenv("API_KEY", "default_value")
             except Exception as e:
                 raise RuntimeError(f"Template library test failed: {e}")
             

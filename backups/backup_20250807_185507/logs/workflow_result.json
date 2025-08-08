@@ -1,0 +1,9 @@
+{
+  "workflow_id": "wf_20250806_173254",
+  "status": "completed",
+  "total_time": 0.6173109999999999,
+  "total_cost": 0,
+  "artifacts": 0,
+  "errors": 1,
+  "metrics": {
+    "phase_times": {

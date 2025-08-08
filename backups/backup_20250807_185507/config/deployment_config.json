@@ -1,0 +1,31 @@
+{
+  "vercel_web": {
+    "name": "vercel_web",
+    "type": "vercel",
+    "endpoint": "https://api.vercel.com/v1/deployments",
+    "api_key": "${VERCEL_API_KEY}",
+    "project_id": "${VERCEL_PROJECT_ID}",
+    "environment": "production"
+  },
+  "n8n_workflows": {
+    "name": "n8n_workflows",
+    "type": "n8n", 
+    "endpoint": "${N8N_WEBHOOK_URL}",
+    "api_key": "${N8N_API_KEY}",
+    "environment": "production"
+  },
+  "docker_containers": {
+    "name": "docker_containers",
+    "type": "docker",
+    "endpoint": "unix:///var/run/docker.sock",
+    "api_key": "",
+    "environment": "production"
+  },
+  "kubernetes_cluster": {
+    "name": "kubernetes_cluster", 
+    "type": "kubernetes",
+    "endpoint": "${KUBERNETES_API_SERVER}",
+    "api_key": "${KUBERNETES_TOKEN}",
+    "environment": "production"
+  }
+}

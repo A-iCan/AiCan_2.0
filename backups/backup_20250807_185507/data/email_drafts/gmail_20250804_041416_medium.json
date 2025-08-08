@@ -1,0 +1,21 @@
+{
+  "to": "\"Citi Strata(SM) Card\" <citicards@info6.citi.com>",
+  "subject": "Re: We received your dispute",
+  "body": "Dear Citi,\n\nThank you for the security notification. I've reviewed the alert and appreciate you keeping my account secure. No action needed on my end.\n\nBest regards",
+  "priority": "medium",
+  "drafted_at": "2025-08-04T04:14:16.681965",
+  "original_email": {
+    "subject": "We received your dispute",
+    "sender": "\"Citi Strata(SM) Card\" <citicards@info6.citi.com>",
+    "body": "Citi(R) \n\nAdd citicards@info6.citi.com to your address book to ensure delivery.\n\n===============================================================\nTHEANH NGUYEN\n\nPlease visit the following link to view your message:\nhttp://fm.info6.citi.com/ats/msg.aspx?sg1=30010b5966f2fa9958a14aa7a11c3497a1fc6db82708d09c32467d60573c7bba\n================================================================\n\nPrivacy\nhttps://l.info6.citi.com/rts/go2.aspx?t=345&tp=i-16D9-9x-7N-EVkEdc-1q-9ftMv1-1c-lC91ENzJxr-19fvEi&pi=9tf9i4RbS7Rpkg7G3-8_o8bO6RfwCHAyQ4B8RyszuS4\n\nSecurity\nhttps://l.info6.citi.com/rts/go2.aspx?t=346&tp=i-16D9-9x-7N-EVkEdc-1q-9ftMv1-1c-lC91ENzJxr-19fvEi&pi=9tf9i4RbS7Rpkg7G3-8_o8bO6RfwCHAyQ4B8RyszuS4\n\nThis email is to keep you informed about your Citibank credit card, including service updates and other information about your account. Have questions? Please do not reply to this service email. Instead, just Contact Us\nhttps://l.info6.citi.com/rts/go2.aspx?t=347&tp=i-16D9-9x-7N-EVkEdc-1q-9ftMv1-1c-lC91ENzJxr-19fvEi&pi=9tf9i4RbS7Rpkg7G3-8_o8bO6RfwCHAyQ4B8RyszuS4\n\nCitibank Customer Service P. O. Box 6500 Sioux Falls, SD 57117\n\n\u00a92025 Citibank, N.A. \n",
+    "received_at": "2025-08-04T04:14:16.680701"
+  },
+  "enhanced": true,
+  "context": {
+    "type": "security_alert",
+    "urgency": "normal",
+    "requires_action": false,
+    "is_confirmation": true,
+    "subject_context": "We received your dispute"
+  }
+}

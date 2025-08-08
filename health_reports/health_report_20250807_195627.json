@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-08-07T19:56:27.922738",
+  "health_score": 83.33333333333334,
+  "status": {
+    "api_connection": true,
+    "vscode_running": true,
+    "extensions_active": true,
+    "monitoring_active": true,
+    "workflows_active": true,
+    "recent_activity": false
+  },
+  "overall": "Healthy"
+}

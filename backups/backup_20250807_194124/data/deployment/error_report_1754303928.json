@@ -1,0 +1,69 @@
+{
+  "deployment_summary": {
+    "start_time": "2025-08-04T03:38:44.922311",
+    "end_time": "2025-08-04T03:38:48.292902",
+    "duration_seconds": 3.37,
+    "overall_status": "FAILED",
+    "error": "unhashable type: 'dict'",
+    "components_deployed": 3,
+    "total_components": 7
+  },
+  "component_status": {
+    "workflow_engine": "completed",
+    "api_endpoints": "completed",
+    "dashboard": "completed",
+    "templates": "failed",
+    "monitoring": "pending",
+    "integration": "pending",
+    "validation": "pending"
+  },
+  "deployment_results": {
+    "workflow_engine": {
+      "status": "success",
+      "test_workflow_id": "deployment_test_workflow",
+      "test_execution_id": "55ac0c6b-f953-45e3-9da4-947ff5a78f8d",
+      "statistics": {
+        "workflows": 1,
+        "active_executions": 0,
+        "total_executions": 1,
+        "stats": {
+          "workflows_created": 1,
+          "executions_started": 1,
+          "executions_completed": 1,
+          "executions_failed": 0,
+          "tasks_executed": 1,
+          "approvals_requested": 0,
+          "approvals_granted": 0
+        },
+        "uptime": 0.30596923828125
+      },
+      "database_path": "data/workflows/production_workflows.db"
+    },
+    "api_endpoints": {
+      "status": "success",
+      "endpoints": [
+        "/api/workflows",
+        "/api/workflows/{id}",
+        "/api/executions",
+        "/api/executions/{id}",
+        "/api/templates",
+        "/api/statistics"
+      ]
+    },
+    "dashboard": {
+      "status": "success",
+      "features": [
+        "Workflow Management UI",
+        "Execution Monitoring",
+        "Statistics Dashboard",
+        "Template Library UI",
+        "Real-time Status Updates"
+      ]
+    }
+  },
+  "error_details": {
+    "error_type": "TypeError",
+    "error_message": "unhashable type: 'dict'",
+    "failed_component": "templates"
+  }
+}
