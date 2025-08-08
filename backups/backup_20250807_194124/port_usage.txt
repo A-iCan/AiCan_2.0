@@ -1,6 +1,0 @@
-COMMAND     PID    USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
-python3.1  2158 nguythe    6u  IPv4 0x6ebfb487bb1383b4      0t0  TCP *:vcom-tunnel (LISTEN)
-python3.1  2159 nguythe    6u  IPv4 0x5610db9e4c47f79c      0t0  TCP *:http-alt (LISTEN)
-python3.1  4231 nguythe    6u  IPv4 0xb845348173694e0c      0t0  TCP *:irdmi (LISTEN)
-python3.1 12492 nguythe    8u  IPv4 0x656978956f3c30b2      0t0  TCP localhost:http-alt (LISTEN)
-python3.1 12492 nguythe    9u  IPv6 0x5e6f1427617eb551      0t0  TCP localhost:http-alt (LISTEN)
