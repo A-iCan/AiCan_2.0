@@ -1,0 +1,5 @@
+{
+  "pre_roll": { "min_sec": 15, "max_sec": 30, "placement": "before intro" },
+  "mid_roll": { "min_sec": 30, "max_sec": 45, "placement": "after story 2" },
+  "pricing_hints": { "pre_roll_cpm_usd": 15, "mid_roll_cpm_usd": 25, "host_read_cpm_usd": 30 }
+}
