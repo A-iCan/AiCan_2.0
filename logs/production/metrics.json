@@ -319,3 +319,15 @@
 {"timestamp": "2025-08-07T22:28:49.349863", "cpu_percent": 42.5, "memory_percent": 83.7, "disk_percent": 18.5, "agent_count": 1, "system_uptime": 28.698476769394343, "alerts": []}
 {"timestamp": "2025-08-07T22:29:50.529503", "cpu_percent": 99.6, "memory_percent": 84.2, "disk_percent": 18.8, "agent_count": 1, "system_uptime": 28.71550665689839, "alerts": ["High CPU: 99.6%"]}
 {"timestamp": "2025-08-07T22:30:51.832762", "cpu_percent": 50.8, "memory_percent": 82.8, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.73249423748917, "alerts": []}
+{"timestamp": "2025-08-07T22:31:52.955459", "cpu_percent": 60.5, "memory_percent": 84.9, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.749472943345705, "alerts": []}
+{"timestamp": "2025-08-07T22:32:54.110655", "cpu_percent": 63.5, "memory_percent": 80.8, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.766450339224605, "alerts": []}
+{"timestamp": "2025-08-07T22:33:55.235097", "cpu_percent": 39.6, "memory_percent": 83.7, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.783444449106852, "alerts": []}
+{"timestamp": "2025-08-07T22:34:56.414767", "cpu_percent": 67.7, "memory_percent": 81.0, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.800426186124483, "alerts": []}
+{"timestamp": "2025-08-07T22:35:57.541691", "cpu_percent": 57.3, "memory_percent": 84.3, "disk_percent": 19.2, "agent_count": 1, "system_uptime": 28.81741122391489, "alerts": []}
+{"timestamp": "2025-08-07T22:36:58.685290", "cpu_percent": 51.4, "memory_percent": 81.7, "disk_percent": 19.3, "agent_count": 1, "system_uptime": 28.834401584731207, "alerts": []}
+{"timestamp": "2025-08-07T22:37:59.851578", "cpu_percent": 73.6, "memory_percent": 82.2, "disk_percent": 19.3, "agent_count": 1, "system_uptime": 28.851385378373994, "alerts": []}
+{"timestamp": "2025-08-07T22:39:01.033606", "cpu_percent": 58.3, "memory_percent": 84.0, "disk_percent": 19.3, "agent_count": 1, "system_uptime": 28.86838320944044, "alerts": []}
+{"timestamp": "2025-08-07T22:40:02.211032", "cpu_percent": 78.9, "memory_percent": 83.6, "disk_percent": 19.8, "agent_count": 1, "system_uptime": 28.885375559992262, "alerts": []}
+{"timestamp": "2025-08-07T22:41:03.363047", "cpu_percent": 32.5, "memory_percent": 84.6, "disk_percent": 20.5, "agent_count": 1, "system_uptime": 28.902354966137143, "alerts": []}
+{"timestamp": "2025-08-07T22:42:04.483006", "cpu_percent": 42.4, "memory_percent": 83.8, "disk_percent": 21.5, "agent_count": 1, "system_uptime": 28.91933088084062, "alerts": []}
+{"timestamp": "2025-08-07T22:43:05.598772", "cpu_percent": 69.8, "memory_percent": 84.0, "disk_percent": 22.5, "agent_count": 1, "system_uptime": 28.936313965585498, "alerts": []}
