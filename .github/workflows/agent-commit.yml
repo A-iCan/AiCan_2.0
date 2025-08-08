@@ -1,0 +1,19 @@
+name: Agent Commit
+on:
+  workflow_dispatch:
+  repository_dispatch:
+
+jobs:
+  agent-update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.AGENT_GH_PAT }}
+      - name: Apply AI-generated changes
+        run: |
+          git config user.name "AiCan Agent"
+          git config user.email "agent@aican.dev"
+          git add .
+          git commit -m "🤖 AI Agent update"
+          git push origin main
