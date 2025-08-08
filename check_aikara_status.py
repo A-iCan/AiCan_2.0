@@ -1,9 +1,13 @@
-from typing import Any
-
 #!/usr/bin/env python3
 import json
 import time
 import requests
+import logging
+from typing import Any
+
+# Set up logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 def check_status() -> Any:
     """
@@ -22,13 +26,13 @@ Returns:
         response = requests.get("http://localhost:3000", timeout=5)
         status["aikara_app"] = response.status_code == 200
     except Exception as e:
-        logger.warning(f"Ignored exception: {e}")
+        logger.warning(f"AiKara app connection failed: {e}")
     
     try:
         response = requests.get("http://localhost:3002/health", timeout=3)
         status["automation_api"] = response.status_code == 200
     except Exception as e:
-        logger.warning(f"Ignored exception: {e}")
+        logger.warning(f"Automation API connection failed: {e}")
     
     return status
 
