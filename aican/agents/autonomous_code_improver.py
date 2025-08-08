@@ -487,7 +487,7 @@ class AutonomousCodeImprover:
                 suggestions.append("Increase test coverage")
             
             # Create improvement task
-            task_id = hashlib.md5(f"{file_path}{datetime.now().isoformat()}".encode()).hexdigest()[:8]
+            task_id = hashlib.sha256(f"{file_path}{datetime.now().isoformat()}".encode()).hexdigest()[:16]
             
             task = CodeImprovementTask(
                 task_id=task_id,

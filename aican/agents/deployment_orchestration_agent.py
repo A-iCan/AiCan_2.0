@@ -1288,19 +1288,19 @@ pipeline {{
         
         stage('Build') {{
             steps {{
-                sh """
+                sh '''
                     python -m pip install --upgrade pip
                     pip install -r requirements.txt
                     python setup.py build
-                """
+                '''
             }}
         }}
         
         stage('Test') {{
             steps {{
-                sh """
+                sh '''
                     python -m pytest tests/ -v --cov=. --cov-report=xml
-                """
+                '''
             }}
             post {{
                 always {{

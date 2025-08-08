@@ -1,7 +1,7 @@
 """
 AiCan Agent System
 
-A production-ready multi-agent orchestration system implementing 
+A production-ready multi-agent orchestration system implementing
 research-backed patterns from industry leaders.
 """
 
@@ -19,8 +19,8 @@ except ImportError:
 
 __all__ = [
     "AiCanOrchestrator",
-    "AiCanAgentState", 
+    "AiCanAgentState",
     "create_initial_state",
     "create_agent",
-    "AGENT_REGISTRY"
+    "AGENT_REGISTRY",
 ]
