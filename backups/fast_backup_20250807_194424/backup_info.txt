@@ -1,3 +1,0 @@
-timestamp: 20250807_194424
-type: fast_backup
-size: 2.8M

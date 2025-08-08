@@ -176,6 +176,27 @@ docs/RESTRUCTURING_SUMMARY.md
 docs/WORKSPACE_STRUCTURE.md
 apps/
 
+# Backup and redundant files to prevent accumulation
+*.backup*
+*.pid
+backups/
+*_COMPLETE.md
+*_SUCCESS.md
+*_STATUS.md
+*_SUMMARY.md
+*DEPLOYMENT_COMPLETE*
+*DEPLOYMENT_SUCCESS*
+*STATUS.txt
+*COMPLETE.txt
+*SUCCESS.txt
+
+# Test results and reports with timestamps
+*test_results_88_*.json
+*test_report_88_*.json
+*deployment_report*_[0-9]*.json
+*accuracy_validation_results_*.json
+reports/improvements/*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*.json
+
 # Environment variables
 .env
 .env.local

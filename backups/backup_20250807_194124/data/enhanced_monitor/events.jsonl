@@ -1,1 +1,0 @@
-{"event_id": "7f331093-1f4f-43c4-ae0b-8aaf328247cb", "timestamp": "2025-08-07 19:40:53.425548", "event_type": "metrics_recorded", "data": {"status": "active", "circuit_state": "closed", "confidence": 0.3587, "response_time": 0.04315376281738281}, "correlation_id": "5bc7d0d8-0cb4-4fcd-b254-d00d79eda64f"}

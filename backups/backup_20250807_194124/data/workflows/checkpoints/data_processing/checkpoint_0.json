@@ -1,9 +1,0 @@
-{
-  "workflow_id": "data_processing",
-  "step_index": 0,
-  "timestamp": "2025-08-04T02:43:50.470837",
-  "context": {
-    "input_data": "demo_data"
-  },
-  "state": "running"
-}
