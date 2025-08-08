@@ -1,0 +1,97 @@
+{
+  "name": "Notion Integration Manual Trigger",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "json": [
+            {
+              "name": "description",
+              "value": "Example integration request from n8n manual trigger"
+            },
+            {
+              "name": "llm_provider",
+              "value": ""
+            },
+            {
+              "name": "operation_type",
+              "value": ""
+            },
+            {
+              "name": "tools_required",
+              "value": ""
+            },
+            {
+              "name": "priority",
+              "value": 5
+            }
+          ]
+        }
+      },
+      "name": "Set Request Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.NOTION_INTEGRATION_URL}}/notion/integrate",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "bodyParametersJson": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Call Notion Integration Service",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Request Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Request Payload": {
+      "main": [
+        [
+          {
+            "node": "Call Notion Integration Service",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": [
+    "notion",
+    "integration",
+    "manual"
+  ]
+}
