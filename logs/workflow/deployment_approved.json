@@ -1,0 +1,12 @@
+{
+  "approval_id": "approval_1754581214",
+  "timestamp": "2025-08-07T15:40:14.164645+00:00",
+  "all_phases_complete": true,
+  "deployment_request": {
+    "deployment_type": "web",
+    "project_path": "/Users/nguythe/AiCan_2.0",
+    "environment": "production",
+    "timestamp": "2025-08-07T15:40:14.164631+00:00"
+  },
+  "processed": true
+}

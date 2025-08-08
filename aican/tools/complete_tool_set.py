@@ -1098,7 +1098,8 @@ class DeploymentTool(BaseTool):
         # Simulate deployment
         await asyncio.sleep(1.0)
         
-        deployment_id = f"deploy_{hashlib.md5(f"{application}{version}{time.time()}".encode()).hexdigest()[:8]}"
+        deployment_str = f"{application}{version}{time.time()}"
+        deployment_id = f"deploy_{hashlib.md5(deployment_str.encode()).hexdigest()[:8]}"
         
         return {
             "deployment_id": deployment_id,

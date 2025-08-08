@@ -1,0 +1,12 @@
+name: Test
+on:
+  push:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Test heredoc
+      run: |
+        python3 << 'EOF'
+        print("**Test:** Something")
+        EOF

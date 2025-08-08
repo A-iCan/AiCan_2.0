@@ -1,0 +1,15 @@
+{
+  "deployment_id": "simple_deploy_1754307430",
+  "timestamp": "2025-08-04T04:37:10.534341",
+  "duration_seconds": 41.306289,
+  "status": "degraded",
+  "services": {
+    "api_server": {
+      "started": true,
+      "healthy": false,
+      "pid": 23943,
+      "port": 8000,
+      "url": "http://localhost:8000"
+    }
+  }
+}

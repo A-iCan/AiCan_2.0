@@ -1,0 +1,13 @@
+{
+  "deployment_id": "tu_deployment_1754573797",
+  "status": "failed",
+  "error": "Deployment tests failed",
+  "timestamp": "2025-08-07T13:36:38.478173",
+  "recovery_recommendations": [
+    "Check system requirements and dependencies",
+    "Review deployment logs for specific errors",
+    "Validate optimization component availability",
+    "Ensure sufficient system resources",
+    "Contact development team if issues persist"
+  ]
+}

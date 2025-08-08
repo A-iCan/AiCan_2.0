@@ -1,0 +1,23 @@
+{
+  "timestamp": "2025-08-04T16:36:08.090517",
+  "pending_tasks": 0,
+  "completed_tasks": 0,
+  "failed_tasks": 0,
+  "next_tasks": [
+    {
+      "id": 3,
+      "type": "security_audit",
+      "priority": 2
+    },
+    {
+      "id": 1,
+      "type": "system_cleanup",
+      "priority": 3
+    },
+    {
+      "id": 2,
+      "type": "performance_check",
+      "priority": 4
+    }
+  ]
+}

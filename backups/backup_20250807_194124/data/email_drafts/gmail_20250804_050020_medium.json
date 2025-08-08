@@ -1,0 +1,21 @@
+{
+  "to": "Atlassian <no_reply@am.atlassian.com>",
+  "subject": "Re: Jira subscription moved to Free plan",
+  "body": "Dear Atlassian,\n\nThank you for confirming the payment. I've received the receipt for my records.\n\nBest regards",
+  "priority": "medium",
+  "drafted_at": "2025-08-04T05:00:20.572880",
+  "original_email": {
+    "subject": "Jira subscription moved to Free plan",
+    "sender": "Atlassian <no_reply@am.atlassian.com>",
+    "body": "Jira subscription moved to Free plan\r\n\r\nAtlassian ( http://www.atlassian.com )\r\n\r\n************************************\r\nYou are now on the Free plan of Jira\r\n************************************\r\n\r\nHi,\r\n\r\nWe were unable to generate an invoice for your Jira Premium subscription (109b9e49-d74a-3a7e-b263-941350d67b98) as we don't have your complete billing information. As a result, we've moved your subscription to the Free plan. This way, you can still use Jira, but with limited features.\r\n\r\nWant to go back on your original plan? You can upgrade your subscription. Learn how to change plans ( https://support.atlassian.com/subscriptions-and-billing/docs/manage-your-bill-for-standard-and-premium-plans/?utm_source=eval-email&utm_medium=email&utm_campaign=ccadu&atlOrigin=eyJpIjoiZGU1YTdmYmRkNzE0NGFmZjk1YWE3NjViNmRlY2IwMDIiLCJwIjoiY29tbWVyY2UifQ )\r\n\r\nTo avoid any interruptions, make sure your payment details are up to date.\r\n\r\nManage subscription ( https://admin.atlassian.com/billing/2a791818-4b00-4d08-8d3c-62c10eaf6fd4/entitlement/109b9e49-d74a-3a7e-b263-941350d67b98?atlOrigin=eyJpIjoiZGU1YTdmYmRkNzE0NGFmZjk1YWE3NjViNmRlY2IwMDIiLCJwIjoiY29tbWVyY2UifQ )\r\n\r\nPlease contact us ( https://www.atlassian.com/contact?utm_source=eval-email&utm_medium=email&utm_campaign=ccadu&atlOrigin=eyJpIjoiZGU1YTdmYmRkNzE0NGFmZjk1YWE3NjViNmRlY2IwMDIiLCJwIjoiY29tbWVyY2UifQ ) with any questions, we're always happy to help.\r\n\r\nCheers,\r\nThe Atlassian team\r\n\r\nPrivacy Policy ( https://www.atlassian.com/legal/privacy-policy?utm_source=-email&utm_medium=email&utm_campaign= ) \u2022 Contact us ( https://www.atlassian.com/company/contact?utm_source=-email&utm_medium=email&utm_campaign= ) \u2022 Read our Blog ( https://www.atlassian.com/blog?utm_source=-email&utm_medium=email&utm_campaign= )\r\n\r\nFacebook ( https://www.facebook.com/Atlassian ) LinkedIn ( https://www.linkedin.com/company/atlassian ) Twitter ( https://twitter.com/Atlassian )\r\n\r\nCopyright 2025 Atlassian Pty Ltd. All rights reserved. We are located at\r\n341 George Street, Sydney, NSW, 2000, Australia\r\n\r\nAtlassian ( http://www.atlassian.com?utm_source=-email&utm_medium=email&utm_campaign= )",
+    "received_at": "2025-08-04T05:00:20.572033"
+  },
+  "enhanced": true,
+  "context": {
+    "type": "payment_confirmation",
+    "urgency": "normal",
+    "requires_action": false,
+    "is_confirmation": true,
+    "subject_context": "Jira subscription moved to Free plan"
+  }
+}

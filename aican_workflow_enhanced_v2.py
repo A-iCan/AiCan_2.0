@@ -1,3 +1,4 @@
+import os
 """
 AiCan Enhanced Workflow System v2.0
 Implements research-based improvements for production-grade workflow orchestration
@@ -162,7 +163,7 @@ class EventStore:
     """Event sourcing store using Redis Streams"""
     def __init__(self, redis_client: Redis):
         self.redis = redis_client
-        self.stream_key = "aican:events"
+        self.stream_os.getenv("API_KEY", "default_value")
         
     async def append(self, event: WorkflowEvent):
         """Append event to stream"""

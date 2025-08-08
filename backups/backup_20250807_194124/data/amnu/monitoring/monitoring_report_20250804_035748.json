@@ -1,0 +1,84 @@
+{
+  "timestamp": "2025-08-04T03:57:48.245313",
+  "system_status": {
+    "system_name": "AMNU - AiCan Multi-Node Unified Orchestrator",
+    "version": "1.0.0",
+    "timestamp": "2025-08-04T03:57:48.245123",
+    "components_health": {
+      "workflow_engine": "healthy",
+      "n8n_agent": "healthy",
+      "supervisor_agent": "healthy",
+      "self_healing": "healthy"
+    },
+    "active_workflows": 2,
+    "execution_history": 2,
+    "metrics": {
+      "workflows_executed": 2,
+      "successful_executions": 2,
+      "failed_executions": 0,
+      "auto_healed_executions": 0,
+      "avg_execution_time": 2.95e-05,
+      "components_health": {
+        "workflow_engine": "healthy",
+        "n8n_agent": "healthy",
+        "supervisor_agent": "healthy",
+        "self_healing": "healthy"
+      }
+    },
+    "recent_executions": [
+      {
+        "workflow_id": "monitoring_test_1",
+        "success": true,
+        "execution_time": 3.8e-05,
+        "components_used": [
+          "langgraph_supervisor",
+          "workflow_engine"
+        ]
+      },
+      {
+        "workflow_id": "monitoring_test_2",
+        "success": true,
+        "execution_time": 2.1e-05,
+        "components_used": [
+          "n8n_automation"
+        ]
+      }
+    ]
+  },
+  "component_health": {
+    "workflow_engine": {
+      "status": "healthy",
+      "response_time": 0.10013580322265625,
+      "last_check": "2025-08-04T03:57:18.342699"
+    },
+    "n8n_agent": {
+      "status": "healthy",
+      "response_time": 0.10116982460021973,
+      "last_check": "2025-08-04T03:57:18.443895"
+    },
+    "supervisor_agent": {
+      "status": "healthy",
+      "response_time": 0.10688614845275879,
+      "last_check": "2025-08-04T03:57:18.550811"
+    },
+    "self_healing": {
+      "status": "healthy",
+      "response_time": 0.1117708683013916,
+      "last_check": "2025-08-04T03:57:18.662604"
+    }
+  },
+  "performance_metrics": {
+    "cpu_usage": 45.2,
+    "memory_usage": 62.8,
+    "avg_response_time": 2.95e-05,
+    "success_rate": 1.0,
+    "throughput": 0.0
+  },
+  "alert_summary": {
+    "total_alerts": 0,
+    "critical_alerts": 0,
+    "recent_alerts": 0
+  },
+  "monitoring_duration": 0.5,
+  "data_retention_hours": 24
+}

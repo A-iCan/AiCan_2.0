@@ -1,0 +1,158 @@
+{
+  "timestamp": "2025-08-07T07:32:19.404192",
+  "running": true,
+  "agents": {
+    "test_agent_1": {
+      "pid": 17295,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05130767822265625,
+      "last_heartbeat": "2025-08-07T07:31:43.645686"
+    },
+    "test_agent_2": {
+      "pid": 18255,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.051212310791015625,
+      "last_heartbeat": "2025-08-07T07:31:43.645712"
+    },
+    "test_agent_3": {
+      "pid": 18445,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.051403045654296875,
+      "last_heartbeat": "2025-08-07T07:31:43.645726"
+    },
+    "test_agent_4": {
+      "pid": 18536,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.043392181396484375,
+      "last_heartbeat": "2025-08-07T07:31:43.645731"
+    },
+    "restart_test_5": {
+      "pid": 18584,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050640106201171875,
+      "last_heartbeat": "2025-08-07T07:31:43.645738"
+    },
+    "accuracy_test_6": {
+      "pid": 18931,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.051212310791015625,
+      "last_heartbeat": "2025-08-07T07:31:43.645745"
+    },
+    "accuracy_test_7": {
+      "pid": 19007,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05130767822265625,
+      "last_heartbeat": "2025-08-07T07:31:43.645749"
+    },
+    "test_agent_8": {
+      "pid": 22824,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05054473876953125,
+      "last_heartbeat": "2025-08-07T07:31:43.645758"
+    },
+    "test_agent_9": {
+      "pid": 22852,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050640106201171875,
+      "last_heartbeat": "2025-08-07T07:31:43.645766"
+    },
+    "restart_test_10": {
+      "pid": 22918,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.051212310791015625,
+      "last_heartbeat": "2025-08-07T07:31:43.645780"
+    },
+    "accuracy_test_11": {
+      "pid": 23461,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05092620849609375,
+      "last_heartbeat": "2025-08-07T07:31:43.645788"
+    },
+    "test_agent_12": {
+      "pid": 25282,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0637054443359375,
+      "last_heartbeat": "2025-08-07T07:31:51.276698"
+    },
+    "test_agent_13": {
+      "pid": 25298,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.06771087646484375,
+      "last_heartbeat": "2025-08-07T07:31:58.369766"
+    },
+    "test_agent_14": {
+      "pid": 25340,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.07610321044921875,
+      "last_heartbeat": "2025-08-07T07:32:05.380049"
+    },
+    "test_agent_15": {
+      "pid": 25375,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.11692047119140625,
+      "last_heartbeat": "2025-08-07T07:32:12.389763"
+    },
+    "restart_test_16": {
+      "pid": 25387,
+      "status": "running",
+      "restart_count": 2,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.11320114135742188,
+      "last_heartbeat": "2025-08-07T07:32:19.402635"
+    },
+    "accuracy_test_17": {
+      "pid": 25286,
+      "status": "running",
+      "restart_count": 1,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0,
+      "last_heartbeat": "2025-08-07T07:31:52.277630"
+    },
+    "accuracy_test_18": {
+      "pid": 25296,
+      "status": "running",
+      "restart_count": 1,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0,
+      "last_heartbeat": "2025-08-07T07:31:57.369419"
+    },
+    "accuracy_test_19": {
+      "pid": 25334,
+      "status": "running",
+      "restart_count": 1,
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0,
+      "last_heartbeat": "2025-08-07T07:32:02.404636"
+    }
+  }
+}

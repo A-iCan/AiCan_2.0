@@ -1,0 +1,21 @@
+{
+  "to": "ElevenLabs <support@elevenlabs.zendesk.com>",
+  "subject": "Re: ElevenLabs (#310341): Cannot find API key option",
+  "body": "Dear ElevenLabs,\n\nThank you for confirming our appointment. I have it on my calendar and look forward to it.\n\nBest regards",
+  "priority": "medium",
+  "drafted_at": "2025-08-04T04:44:54.690260",
+  "original_email": {
+    "subject": "ElevenLabs (#310341): Cannot find API key option",
+    "sender": "ElevenLabs <support@elevenlabs.zendesk.com>",
+    "body": "This is an automated email from the ElevenLabs Support Team regarding ticket #310341.\r\n\r\n<hr>\r\n\r\nHi Theanhbach,\r\n\r\nWe haven't heard back from you in a few days and wanted to check in to see if your issue has been resolved or if you've had time to review the details in our latest correspondence. If we do not hear from you within the next 48 hours, this ticket will automatically be set as solved for now.\r\n\r\nWe hope your issue has been solved, but if not, simply reply to this email within the next few days and your ticket will reopen automatically.\r\n\r\nAll the best,  \r\nElevenLabs\r\n\r\n--------------------------------\r\nThis email is a service from ElevenLabs.\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n\r\n[G19LKV-D291X]",
+    "received_at": "2025-08-04T04:44:54.689027"
+  },
+  "enhanced": true,
+  "context": {
+    "type": "appointment_confirmation",
+    "urgency": "normal",
+    "requires_action": false,
+    "is_confirmation": false,
+    "subject_context": "ElevenLabs (#310341): Cannot find API key option"
+  }
+}

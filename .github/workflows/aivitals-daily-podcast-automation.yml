@@ -251,14 +251,14 @@ jobs:
             
         # Generate markdown report
         report = f"""# 📝 AiVitals Podcast Sketch Report
-        
+
 **Generated:** {datetime.now().strftime('%Y-%m-%d %H:%M:%S UTC')}  
 **Episode ID:** {sketch['episode_id']}  
 **Estimated Duration:** {sketch['estimated_duration']} minutes  
 **Topics Count:** {len(sketch['topics'])}
 
 ## 🎯 Episode Topics
-        
+
 {chr(10).join(f"• {topic}" for topic in sketch['topics'])}
 
 ## 📊 Key Points

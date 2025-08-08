@@ -1,0 +1,41 @@
+{
+  "workflow_system": {
+    "version": "2.0.0",
+    "deployment_id": "workflow_deploy_1754250651",
+    "environment": "production",
+    "settings": {
+      "max_workers": 8,
+      "max_concurrent_workflows": 50,
+      "enable_monitoring": true,
+      "enable_auto_recovery": true,
+      "enable_event_system": true,
+      "monitoring_interval": 5,
+      "alert_cooldown": 300,
+      "log_level": "INFO"
+    },
+    "components": {
+      "tools": {
+        "enabled": true,
+        "auto_register": true,
+        "tool_timeout": 300
+      },
+      "agents": {
+        "enabled": true,
+        "max_tasks_per_agent": 10
+      },
+      "monitoring": {
+        "enabled": true,
+        "metrics_retention_days": 30,
+        "alert_channels": [
+          "log",
+          "file"
+        ]
+      }
+    },
+    "tu_agent": {
+      "approval_required": true,
+      "auto_approve_threshold": 7,
+      "escalation_timeout": 300
+    }
+  }
+}

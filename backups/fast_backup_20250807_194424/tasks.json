@@ -1,0 +1,130 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Generate Code with OpenAI",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/vscode_openai_integration.py",
+        "generate",
+        "${input:prompt}"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Refactor with OpenAI",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/vscode_openai_integration.py",
+        "refactor",
+        "${file}"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "Generate Tests with OpenAI",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/vscode_openai_integration.py",
+        "test",
+        "${file}"
+      ],
+      "group": "test"
+    },
+    {
+      "label": "Document with OpenAI",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/vscode_openai_integration.py",
+        "document",
+        "${file}"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "Start Deployment Agent",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/scripts/deployment_service.py"
+      ],
+      "group": "build",
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Deploy to Production",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-c",
+        "import asyncio; from aican.workflows.deployment_integration import DeploymentWorkflowIntegration; asyncio.run(DeploymentWorkflowIntegration().create_deployment_signal('all', {'project_path': '${workspaceFolder}'}))"
+      ],
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Rollback Simulation",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-c",
+        "import asyncio; from aican.workflows.deployment_integration import DeploymentWorkflowIntegration; asyncio.run(DeploymentWorkflowIntegration().schedule_rollback_simulation())"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Deployment Log Audit",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "-c",
+        "import asyncio; from aican.workflows.deployment_integration import DeploymentWorkflowIntegration; asyncio.run(DeploymentWorkflowIntegration().schedule_log_audit())"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    },
+    {
+      "label": "Validate Deployment Agent",
+      "type": "shell",
+      "command": "python",
+      "args": [
+        "${workspaceFolder}/scripts/validate_deployment_agent.py"
+      ],
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "new"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "prompt",
+      "type": "promptString",
+      "description": "Enter your prompt for OpenAI"
+    }
+  ]
+}

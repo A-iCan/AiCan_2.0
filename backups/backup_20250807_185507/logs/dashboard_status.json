@@ -1,0 +1,41 @@
+{
+  "system_status": {
+    "timestamp": "2025-08-07T18:43:08.404214",
+    "services": {
+      "workflow_server": {
+        "port": 8000,
+        "status": "healthy",
+        "uptime": "25 minutes"
+      },
+      "orchestrator": {
+        "port": 8001,
+        "status": "healthy",
+        "uptime": "25 minutes"
+      },
+      "webhook_server": {
+        "port": 8080,
+        "status": "healthy",
+        "uptime": "25 minutes"
+      },
+      "deployment_agent": {
+        "status": "active",
+        "pid": 2330
+      },
+      "tu_orchestrator": {
+        "status": "active",
+        "authority": "CEO Level"
+      },
+      "monitoring": {
+        "status": "active",
+        "pid": 13976
+      }
+    },
+    "metrics": {
+      "total_agents": 105,
+      "production_agents": 6,
+      "tools_available": 12,
+      "workflow_templates": 8,
+      "system_health_score": 100
+    }
+  }
+}

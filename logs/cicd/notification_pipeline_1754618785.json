@@ -1,0 +1,10 @@
+{
+  "pipeline_id": "pipeline_1754618785",
+  "success": false,
+  "duration": "1.0s",
+  "stages_completed": 2,
+  "required_passed": 1,
+  "optional_passed": 0,
+  "failed_stage": "integration_test",
+  "timestamp": "2025-08-07T19:06:26.424012"
+}

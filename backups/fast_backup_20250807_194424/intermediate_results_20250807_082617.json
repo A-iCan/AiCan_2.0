@@ -1,0 +1,1028 @@
+{
+  "test_metadata": {
+    "start_time": "2025-08-07T07:18:51.916490",
+    "cycles_completed": 12,
+    "total_deployments": 39,
+    "successful_deployments": 39,
+    "failed_deployments": 0,
+    "restarts_tested": 12,
+    "performance_metrics": [
+      {
+        "test": "deployment_cycle",
+        "agents": 4,
+        "time": 22.13713788986206,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:19:16.098266"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 2,
+        "time": 12.116277694702148,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:25:16.721571"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 4,
+        "time": 22.13201093673706,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:31:19.097982"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 2,
+        "time": 12.115797996520996,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:37:21.665849"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 2,
+        "time": 12.076818227767944,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:43:19.143326"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 2,
+        "time": 12.105756998062134,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:49:12.261369"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 4,
+        "time": 22.137043952941895,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T07:55:15.723247"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 3,
+        "time": 17.1215398311615,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T08:01:13.888215"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 5,
+        "time": 27.215556144714355,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T08:07:22.334416"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 5,
+        "time": 27.15620183944702,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T08:13:29.820225"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 3,
+        "time": 17.116008043289185,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T08:19:28.215742"
+      },
+      {
+        "test": "deployment_cycle",
+        "agents": 3,
+        "time": 17.097289085388184,
+        "success_rate": 1.0,
+        "timestamp": "2025-08-07T08:25:31.392181"
+      }
+    ],
+    "resource_monitoring": [
+      {
+        "timestamp": "2025-08-07T07:19:37.234209",
+        "cpu_percent": 65.2,
+        "memory_percent": 84.1,
+        "test_processes": 1
+      },
+      {
+        "timestamp": "2025-08-07T07:19:40.406262",
+        "cpu_percent": 76.0,
+        "memory_percent": 83.4,
+        "test_processes": 2
+      },
+      {
+        "timestamp": "2025-08-07T07:19:43.429247",
+        "cpu_percent": 46.4,
+        "memory_percent": 83.9,
+        "test_processes": 2
+      },
+      {
+        "timestamp": "2025-08-07T07:25:37.802287",
+        "cpu_percent": 38.2,
+        "memory_percent": 83.4,
+        "test_processes": 7
+      },
+      {
+        "timestamp": "2025-08-07T07:25:40.824770",
+        "cpu_percent": 26.2,
+        "memory_percent": 83.1,
+        "test_processes": 7
+      },
+      {
+        "timestamp": "2025-08-07T07:25:43.853400",
+        "cpu_percent": 31.0,
+        "memory_percent": 83.1,
+        "test_processes": 7
+      },
+      {
+        "timestamp": "2025-08-07T07:31:40.214830",
+        "cpu_percent": 32.6,
+        "memory_percent": 81.0,
+        "test_processes": 11
+      },
+      {
+        "timestamp": "2025-08-07T07:31:43.243309",
+        "cpu_percent": 29.0,
+        "memory_percent": 80.9,
+        "test_processes": 11
+      },
+      {
+        "timestamp": "2025-08-07T07:31:46.266914",
+        "cpu_percent": 30.9,
+        "memory_percent": 80.7,
+        "test_processes": 11
+      },
+      {
+        "timestamp": "2025-08-07T07:37:42.769865",
+        "cpu_percent": 56.4,
+        "memory_percent": 82.4,
+        "test_processes": 19
+      },
+      {
+        "timestamp": "2025-08-07T07:37:45.797008",
+        "cpu_percent": 53.7,
+        "memory_percent": 83.2,
+        "test_processes": 19
+      },
+      {
+        "timestamp": "2025-08-07T07:37:48.836269",
+        "cpu_percent": 55.9,
+        "memory_percent": 83.2,
+        "test_processes": 20
+      },
+      {
+        "timestamp": "2025-08-07T07:43:40.253960",
+        "cpu_percent": 30.5,
+        "memory_percent": 82.8,
+        "test_processes": 24
+      },
+      {
+        "timestamp": "2025-08-07T07:43:43.284235",
+        "cpu_percent": 36.1,
+        "memory_percent": 82.9,
+        "test_processes": 24
+      },
+      {
+        "timestamp": "2025-08-07T07:43:46.318451",
+        "cpu_percent": 37.9,
+        "memory_percent": 82.1,
+        "test_processes": 24
+      },
+      {
+        "timestamp": "2025-08-07T07:49:34.368869",
+        "cpu_percent": 30.1,
+        "memory_percent": 83.1,
+        "test_processes": 30
+      },
+      {
+        "timestamp": "2025-08-07T07:49:37.409476",
+        "cpu_percent": 29.9,
+        "memory_percent": 83.1,
+        "test_processes": 31
+      },
+      {
+        "timestamp": "2025-08-07T07:49:40.451865",
+        "cpu_percent": 39.5,
+        "memory_percent": 83.5,
+        "test_processes": 31
+      },
+      {
+        "timestamp": "2025-08-07T07:55:37.562521",
+        "cpu_percent": 47.2,
+        "memory_percent": 79.7,
+        "test_processes": 3
+      },
+      {
+        "timestamp": "2025-08-07T07:55:40.592633",
+        "cpu_percent": 26.3,
+        "memory_percent": 79.0,
+        "test_processes": 3
+      },
+      {
+        "timestamp": "2025-08-07T07:55:43.614452",
+        "cpu_percent": 20.7,
+        "memory_percent": 78.3,
+        "test_processes": 4
+      },
+      {
+        "timestamp": "2025-08-07T08:01:34.989696",
+        "cpu_percent": 29.6,
+        "memory_percent": 79.2,
+        "test_processes": 38
+      },
+      {
+        "timestamp": "2025-08-07T08:01:38.013079",
+        "cpu_percent": 32.0,
+        "memory_percent": 79.2,
+        "test_processes": 38
+      },
+      {
+        "timestamp": "2025-08-07T08:01:41.043402",
+        "cpu_percent": 30.8,
+        "memory_percent": 79.5,
+        "test_processes": 38
+      },
+      {
+        "timestamp": "2025-08-07T08:07:43.475130",
+        "cpu_percent": 37.7,
+        "memory_percent": 81.9,
+        "test_processes": 43
+      },
+      {
+        "timestamp": "2025-08-07T08:07:46.499850",
+        "cpu_percent": 35.4,
+        "memory_percent": 82.4,
+        "test_processes": 43
+      },
+      {
+        "timestamp": "2025-08-07T08:07:49.528895",
+        "cpu_percent": 40.8,
+        "memory_percent": 81.8,
+        "test_processes": 43
+      },
+      {
+        "timestamp": "2025-08-07T08:13:50.934575",
+        "cpu_percent": 37.1,
+        "memory_percent": 81.6,
+        "test_processes": 52
+      },
+      {
+        "timestamp": "2025-08-07T08:13:53.963430",
+        "cpu_percent": 36.9,
+        "memory_percent": 81.0,
+        "test_processes": 52
+      },
+      {
+        "timestamp": "2025-08-07T08:13:57.971088",
+        "cpu_percent": 42.2,
+        "memory_percent": 81.3,
+        "test_processes": 53
+      },
+      {
+        "timestamp": "2025-08-07T08:19:49.320814",
+        "cpu_percent": 29.4,
+        "memory_percent": 81.1,
+        "test_processes": 57
+      },
+      {
+        "timestamp": "2025-08-07T08:19:52.358836",
+        "cpu_percent": 41.5,
+        "memory_percent": 82.2,
+        "test_processes": 57
+      },
+      {
+        "timestamp": "2025-08-07T08:19:55.389737",
+        "cpu_percent": 27.4,
+        "memory_percent": 82.1,
+        "test_processes": 57
+      },
+      {
+        "timestamp": "2025-08-07T08:25:52.566811",
+        "cpu_percent": 18.6,
+        "memory_percent": 81.5,
+        "test_processes": 65
+      },
+      {
+        "timestamp": "2025-08-07T08:25:55.589445",
+        "cpu_percent": 22.2,
+        "memory_percent": 81.9,
+        "test_processes": 65
+      },
+      {
+        "timestamp": "2025-08-07T08:25:59.614271",
+        "cpu_percent": 24.1,
+        "memory_percent": 81.6,
+        "test_processes": 66
+      }
+    ],
+    "failures": [],
+    "issues_found": [],
+    "improvements_made": []
+  },
+  "cycle_results": [
+    {
+      "cycle_number": 1,
+      "start_time": "2025-08-07T07:18:53.961116",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:18:53.961121",
+          "success": true,
+          "agents_deployed": 4,
+          "agents_verified": 4,
+          "deployment_time": 22.13713788986206,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:19:18.119775",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:19:36.170295",
+          "success": true,
+          "cpu_samples": [
+            65.2,
+            76.0,
+            46.4
+          ],
+          "memory_samples": [
+            84.1,
+            83.4,
+            83.9
+          ],
+          "process_counts": [
+            1,
+            2,
+            2
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:19:48.419418",
+          "success": true,
+          "reported_count": 2,
+          "actual_count": 7,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:20:04.581596"
+    },
+    {
+      "cycle_number": 2,
+      "start_time": "2025-08-07T07:25:04.605230",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:25:04.605270",
+          "success": true,
+          "agents_deployed": 2,
+          "agents_verified": 2,
+          "deployment_time": 12.116277694702148,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:25:18.734118",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:25:36.777996",
+          "success": true,
+          "cpu_samples": [
+            38.2,
+            26.2,
+            31.0
+          ],
+          "memory_samples": [
+            83.4,
+            83.1,
+            83.1
+          ],
+          "process_counts": [
+            7,
+            7,
+            7
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:25:47.855856",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 9,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:25:56.964697"
+    },
+    {
+      "cycle_number": 3,
+      "start_time": "2025-08-07T07:30:56.965948",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:30:56.965961",
+          "success": true,
+          "agents_deployed": 4,
+          "agents_verified": 4,
+          "deployment_time": 22.13201093673706,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:31:21.120994",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:31:39.186591",
+          "success": true,
+          "cpu_samples": [
+            32.6,
+            29.0,
+            30.9
+          ],
+          "memory_samples": [
+            81.0,
+            80.9,
+            80.7
+          ],
+          "process_counts": [
+            11,
+            11,
+            11
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:31:50.268901",
+          "success": true,
+          "reported_count": 3,
+          "actual_count": 17,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:32:09.515574"
+    },
+    {
+      "cycle_number": 4,
+      "start_time": "2025-08-07T07:37:09.549995",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:37:09.550029",
+          "success": true,
+          "agents_deployed": 2,
+          "agents_verified": 2,
+          "deployment_time": 12.115797996520996,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:37:23.682692",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:37:41.735061",
+          "success": true,
+          "cpu_samples": [
+            56.4,
+            53.7,
+            55.9
+          ],
+          "memory_samples": [
+            82.4,
+            83.2,
+            83.2
+          ],
+          "process_counts": [
+            19,
+            19,
+            20
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:37:52.842502",
+          "success": true,
+          "reported_count": 2,
+          "actual_count": 24,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:38:07.058318"
+    },
+    {
+      "cycle_number": 5,
+      "start_time": "2025-08-07T07:43:07.066488",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:43:07.066501",
+          "success": true,
+          "agents_deployed": 2,
+          "agents_verified": 2,
+          "deployment_time": 12.076818227767944,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:43:21.156314",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:43:39.215599",
+          "success": true,
+          "cpu_samples": [
+            30.5,
+            36.1,
+            37.9
+          ],
+          "memory_samples": [
+            82.8,
+            82.9,
+            82.1
+          ],
+          "process_counts": [
+            24,
+            24,
+            24
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:43:50.325490",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 26,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:44:00.151784"
+    },
+    {
+      "cycle_number": 6,
+      "start_time": "2025-08-07T07:49:00.155583",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:49:00.155596",
+          "success": true,
+          "agents_deployed": 2,
+          "agents_verified": 2,
+          "deployment_time": 12.105756998062134,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:49:14.277147",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "Agent not running after restart attempt"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:49:33.334256",
+          "success": true,
+          "cpu_samples": [
+            30.1,
+            29.9,
+            39.5
+          ],
+          "memory_samples": [
+            83.1,
+            83.1,
+            83.5
+          ],
+          "process_counts": [
+            30,
+            31,
+            31
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:49:44.455676",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 32,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:49:53.577183"
+    },
+    {
+      "cycle_number": 7,
+      "start_time": "2025-08-07T07:54:53.586168",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T07:54:53.586186",
+          "success": true,
+          "agents_deployed": 4,
+          "agents_verified": 4,
+          "deployment_time": 22.137043952941895,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T07:55:17.745721",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T07:55:36.537565",
+          "success": true,
+          "cpu_samples": [
+            47.2,
+            26.3,
+            20.7
+          ],
+          "memory_samples": [
+            79.7,
+            79.0,
+            78.3
+          ],
+          "process_counts": [
+            3,
+            3,
+            4
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T07:55:47.616732",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 6,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T07:55:56.763796"
+    },
+    {
+      "cycle_number": 8,
+      "start_time": "2025-08-07T08:00:56.766628",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T08:00:56.766650",
+          "success": true,
+          "agents_deployed": 3,
+          "agents_verified": 3,
+          "deployment_time": 17.1215398311615,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T08:01:15.903947",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T08:01:33.961242",
+          "success": true,
+          "cpu_samples": [
+            29.6,
+            32.0,
+            30.8
+          ],
+          "memory_samples": [
+            79.2,
+            79.2,
+            79.5
+          ],
+          "process_counts": [
+            38,
+            38,
+            38
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T08:01:45.045923",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 40,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T08:01:55.114889"
+    },
+    {
+      "cycle_number": 9,
+      "start_time": "2025-08-07T08:06:55.118841",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T08:06:55.118847",
+          "success": true,
+          "agents_deployed": 5,
+          "agents_verified": 5,
+          "deployment_time": 27.215556144714355,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T08:07:24.386732",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T08:07:42.444299",
+          "success": true,
+          "cpu_samples": [
+            37.7,
+            35.4,
+            40.8
+          ],
+          "memory_samples": [
+            81.9,
+            82.4,
+            81.8
+          ],
+          "process_counts": [
+            43,
+            43,
+            43
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T08:07:53.531419",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 46,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T08:08:02.657683"
+    },
+    {
+      "cycle_number": 10,
+      "start_time": "2025-08-07T08:13:02.664012",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T08:13:02.664018",
+          "success": true,
+          "agents_deployed": 5,
+          "agents_verified": 5,
+          "deployment_time": 27.15620183944702,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T08:13:31.850934",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T08:13:49.904036",
+          "success": true,
+          "cpu_samples": [
+            37.1,
+            36.9,
+            42.2
+          ],
+          "memory_samples": [
+            81.6,
+            81.0,
+            81.3
+          ],
+          "process_counts": [
+            52,
+            52,
+            53
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T08:14:01.973909",
+          "success": true,
+          "reported_count": 1,
+          "actual_count": 55,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T08:14:11.098625"
+    },
+    {
+      "cycle_number": 11,
+      "start_time": "2025-08-07T08:19:11.099725",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T08:19:11.099731",
+          "success": true,
+          "agents_deployed": 3,
+          "agents_verified": 3,
+          "deployment_time": 17.116008043289185,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T08:19:30.242506",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T08:19:48.294859",
+          "success": true,
+          "cpu_samples": [
+            29.4,
+            41.5,
+            27.4
+          ],
+          "memory_samples": [
+            81.1,
+            82.2,
+            82.1
+          ],
+          "process_counts": [
+            57,
+            57,
+            57
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T08:19:59.392781",
+          "success": true,
+          "reported_count": 2,
+          "actual_count": 61,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T08:20:14.254777"
+    },
+    {
+      "cycle_number": 12,
+      "start_time": "2025-08-07T08:25:14.294876",
+      "tests_run": [
+        {
+          "test_name": "basic_deployment_cycle",
+          "start_time": "2025-08-07T08:25:14.294881",
+          "success": true,
+          "agents_deployed": 3,
+          "agents_verified": 3,
+          "deployment_time": 17.097289085388184,
+          "errors": []
+        },
+        {
+          "test_name": "restart_resilience",
+          "start_time": "2025-08-07T08:25:33.415546",
+          "success": false,
+          "restarts_attempted": 1,
+          "restarts_successful": 0,
+          "errors": [
+            "PID not changed after restart"
+          ]
+        },
+        {
+          "test_name": "resource_monitoring",
+          "start_time": "2025-08-07T08:25:51.531621",
+          "success": true,
+          "cpu_samples": [
+            18.6,
+            22.2,
+            24.1
+          ],
+          "memory_samples": [
+            81.5,
+            81.9,
+            81.6
+          ],
+          "process_counts": [
+            65,
+            65,
+            66
+          ],
+          "errors": []
+        },
+        {
+          "test_name": "status_accuracy",
+          "start_time": "2025-08-07T08:26:03.616417",
+          "success": true,
+          "reported_count": 2,
+          "actual_count": 69,
+          "accuracy_percentage": 100.0,
+          "errors": []
+        }
+      ],
+      "total_tests": 4,
+      "passed_tests": 3,
+      "failed_tests": 1,
+      "end_time": "2025-08-07T08:26:17.790002"
+    }
+  ],
+  "timestamp": "2025-08-07T08:26:17.790593"
+}

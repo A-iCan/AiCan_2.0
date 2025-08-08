@@ -1,0 +1,19 @@
+{
+    "backup_timestamp": "20250807_194124",
+    "backup_date": "2025-08-07T19:41:52-07:00",
+    "system_info": {
+        "hostname": "RNB10033",
+        "user": "nguythe",
+        "working_directory": "/Users/nguythe/AiCan_2.0"
+    },
+    "backup_components": [
+        "configuration_files",
+        "scripts",
+        "agent_code",
+        "workflows_and_data",
+        "recent_logs",
+        "databases",
+        "process_state"
+    ],
+    "backup_size_mb": 172
+}

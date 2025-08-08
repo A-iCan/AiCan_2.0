@@ -1,0 +1,50 @@
+[
+  {
+    "timestamp": "2025-08-07T06:43:55.789613",
+    "api_response_time": 6.001089811325073,
+    "cache_hit_rate": 0.0,
+    "memory_usage": 58.328125,
+    "cpu_usage": 0.0,
+    "active_requests": 0,
+    "error_rate": 0.0,
+    "total_requests": 1,
+    "cache_size": 4,
+    "disk_usage": 63.8
+  },
+  {
+    "timestamp": "2025-08-07T06:44:08.051562",
+    "api_response_time": 5.033498764038086,
+    "cache_hit_rate": 0.0,
+    "memory_usage": 31.171875,
+    "cpu_usage": 0.0,
+    "active_requests": 0,
+    "error_rate": 0.0,
+    "total_requests": 3,
+    "cache_size": 4,
+    "disk_usage": 63.8
+  },
+  {
+    "timestamp": "2025-08-07T06:44:18.477667",
+    "api_response_time": 9.423693895339966,
+    "cache_hit_rate": 0.0,
+    "memory_usage": 35.296875,
+    "cpu_usage": 0.0,
+    "active_requests": 0,
+    "error_rate": 0.0,
+    "total_requests": 4,
+    "cache_size": 4,
+    "disk_usage": 63.8
+  },
+  {
+    "timestamp": "2025-08-07T06:44:26.401856",
+    "api_response_time": 6.921705961227417,
+    "cache_hit_rate": 0.0,
+    "memory_usage": 31.84375,
+    "cpu_usage": 0.0,
+    "active_requests": 0,
+    "error_rate": 0.0,
+    "total_requests": 5,
+    "cache_size": 4,
+    "disk_usage": 63.8
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "deployments": [
+    {
+      "id": "daily_staging",
+      "name": "Daily Staging Deployment",
+      "schedule": "0 2 * * *",
+      "deployment_config": {
+        "deploy_web": true,
+        "deploy_workflows": false,
+        "environment": "staging"
+      },
+      "enabled": true
+    },
+    {
+      "id": "weekly_production",
+      "name": "Weekly Production Deployment",
+      "schedule": "0 4 * * 0",
+      "deployment_config": {
+        "deploy_web": true,
+        "deploy_workflows": true,
+        "environment": "production"
+      },
+      "enabled": false
+    }
+  ],
+  "maintenance_windows": [
+    {
+      "name": "Sunday Maintenance",
+      "start": "02:00",
+      "end": "06:00",
+      "day": "sunday",
+      "allow_deployments": true
+    }
+  ]
+}

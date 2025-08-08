@@ -1,0 +1,47 @@
+{
+  "version": "2.0",
+  "generated_at": "2025-08-02T15:05:01.557910",
+  "tu_agent_integration": true,
+  "chain_of_command": "Claude Code \u2192 Tu Agent \u2192 User",
+  "templates": [
+    {
+      "id": "production_deployment_20250802_150501",
+      "name": "Production Deployment (Zero-Downtime)",
+      "type": "deployment",
+      "coordination_pattern": "pipeline",
+      "tu_agent_oversight": true,
+      "approval_required": true
+    },
+    {
+      "id": "incident_response_20250802_150501",
+      "name": "Incident Response Workflow",
+      "type": "monitoring",
+      "coordination_pattern": "event_driven",
+      "tu_agent_required": true,
+      "criticality": "critical"
+    },
+    {
+      "id": "security_audit_20250802_150501",
+      "name": "Security Audit Workflow",
+      "type": "security",
+      "coordination_pattern": "parallel",
+      "tu_agent_oversight": true,
+      "approval_checkpoints": 3
+    },
+    {
+      "id": "cicd_optimization_20250802_150501",
+      "name": "CI/CD Pipeline Optimization",
+      "type": "development",
+      "coordination_pattern": "pipeline",
+      "tu_agent_checkpoints": [
+        "deployment_approval"
+      ]
+    }
+  ],
+  "metadata": {
+    "total_templates": 4,
+    "enterprise_ready": true,
+    "production_validated": true,
+    "tu_agent_compliance": true
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "timestamp": "2025-08-08T02:42:25.513194",
+  "total_tests": 19,
+  "passed_tests": 16,
+  "success_rate": 84.21052631578947,
+  "total_duration": 61.88262414932251,
+  "results": [
+    {
+      "test": "Approval Records Stored",
+      "passed": true,
+      "details": "Found 1 approval records",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:23.630570"
+    },
+    {
+      "test": "Circuit Breakers Health",
+      "passed": true,
+      "details": "Breakers: 3",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:24.470623"
+    },
+    {
+      "test": "Rate Limiters Health",
+      "passed": true,
+      "details": "Active limiters: 2",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:24.470648"
+    },
+    {
+      "test": "Production Hardening Integration",
+      "passed": true,
+      "details": "All components working",
+      "duration": 0.8407371044158936,
+      "timestamp": "2025-08-08T02:41:24.470665"
+    },
+    {
+      "test": "Monitor State Data",
+      "passed": true,
+      "details": "Circuit: closed",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:24.470877"
+    },
+    {
+      "test": "Monitor Events Log",
+      "passed": true,
+      "details": "Found 1 events",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:24.471145"
+    },
+    {
+      "test": "Health Reporting",
+      "passed": true,
+      "details": "Health score: 83.33333333333334%",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:24.471507"
+    },
+    {
+      "test": "Monitoring System",
+      "passed": true,
+      "details": "All monitoring components active",
+      "duration": 0.0008661746978759766,
+      "timestamp": "2025-08-08T02:41:24.471555"
+    },
+    {
+      "test": "Backup System",
+      "passed": false,
+      "details": "Command '['/Users/nguythe/AiCan_2.0/scripts/automated_backup.sh']' timed out after 30 seconds",
+      "duration": 30.006290197372437,
+      "timestamp": "2025-08-08T02:41:54.477945"
+    },
+    {
+      "test": "Load Balancer Health Check",
+      "passed": true,
+      "details": "Status: 200",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:54.502387"
+    },
+    {
+      "test": "Load Balancer",
+      "passed": true,
+      "details": "Load balancer system ready",
+      "duration": 0.02376866340637207,
+      "timestamp": "2025-08-08T02:41:54.502439"
+    },
+    {
+      "test": "Analytics Database",
+      "passed": false,
+      "details": "Database not created yet",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:41:54.502602"
+    },
+    {
+      "test": "Analytics System",
+      "passed": true,
+      "details": "Analytics system configured",
+      "duration": 0.0001270771026611328,
+      "timestamp": "2025-08-08T02:41:54.502636"
+    },
+    {
+      "test": "Security Hardening",
+      "passed": false,
+      "details": "Command '['/Users/nguythe/.pyenv/versions/3.11.8/bin/python3', '/Users/nguythe/AiCan_2.0/scripts/security_hardening.py', '--scan']' timed out after 30 seconds",
+      "duration": 30.006354093551636,
+      "timestamp": "2025-08-08T02:42:24.509103"
+    },
+    {
+      "test": "CI/CD Pipeline",
+      "passed": true,
+      "details": "Pipeline system configured",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:42:24.509992"
+    },
+    {
+      "test": "CI/CD System",
+      "passed": true,
+      "details": "Pipeline ready for deployment",
+      "duration": 0.00018787384033203125,
+      "timestamp": "2025-08-08T02:42:24.510016"
+    },
+    {
+      "test": "Tu Agent Approval Flow",
+      "passed": true,
+      "details": "Approval ID: req_1754620944.510183",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:42:24.510226"
+    },
+    {
+      "test": "Approval Status Check",
+      "passed": true,
+      "details": "Status: approved",
+      "duration": 0,
+      "timestamp": "2025-08-08T02:42:25.512058"
+    },
+    {
+      "test": "End-to-End Workflow",
+      "passed": true,
+      "details": "Complete workflow operational",
+      "duration": 1.00233793258667,
+      "timestamp": "2025-08-08T02:42:25.512381"
+    }
+  ],
+  "system_status": "NEEDS_FIXES"
+}

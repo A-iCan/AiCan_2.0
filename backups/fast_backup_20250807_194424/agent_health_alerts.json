@@ -1,0 +1,36 @@
+{"timestamp": "2025-08-02T14:00:14.414477", "title": "High CPU Usage", "message": "CPU at 91.0% - Consider reducing agent frequency", "severity": "warning"}
+{"timestamp": "2025-08-02T14:02:18.726821", "title": "High CPU Usage", "message": "CPU at 94.9% - Consider reducing agent frequency", "severity": "warning"}
+{"timestamp": "2025-08-02T14:02:49.843661", "title": "High Memory Usage", "message": "Memory at 85.8% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T14:02:49.846360", "title": "Critical CPU Usage", "message": "CPU at 100.0% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T14:29:26.095166", "title": "Critical CPU Usage", "message": "CPU at 100.0% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T15:39:21.627036", "title": "Critical CPU Usage", "message": "CPU at 100.0% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T18:39:35.507466", "title": "High Memory Usage", "message": "Memory at 85.8% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T18:40:06.588676", "title": "High CPU Usage", "message": "CPU at 91.7% - Consider reducing agent frequency", "severity": "warning"}
+{"timestamp": "2025-08-02T18:41:08.729790", "title": "Critical CPU Usage", "message": "CPU at 95.5% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T19:27:14.645806", "title": "High Memory Usage", "message": "Memory at 86.0% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T20:08:09.140079", "title": "High Memory Usage", "message": "Memory at 85.8% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T20:18:31.139265", "title": "High Memory Usage", "message": "Memory at 86.1% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T20:20:04.375903", "title": "High Memory Usage", "message": "Memory at 86.2% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T20:21:37.606658", "title": "High Memory Usage", "message": "Memory at 85.6% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-02T20:29:54.693188", "title": "High CPU Usage", "message": "CPU at 92.7% - Consider reducing agent frequency", "severity": "warning"}
+{"timestamp": "2025-08-02T20:30:25.807735", "title": "Critical CPU Usage", "message": "CPU at 100.0% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T20:48:33.333392", "title": "Critical CPU Usage", "message": "CPU at 98.8% - System overloaded", "severity": "critical"}
+{"timestamp": "2025-08-02T21:40:00.570141", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1239s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:00.574294", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1540s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:00.574572", "title": "Agent MonitoringAgent appears stalled", "message": "Last seen 1143s ago (expected every 60s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:00.575293", "title": "Agent SecurityAgent appears stalled", "message": "Last seen 1128s ago (expected every 120s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:31.647359", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1270s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:31.649732", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1571s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:40:31.650063", "title": "Agent SecurityAgent appears stalled", "message": "Last seen 1159s ago (expected every 120s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:02.759880", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1301s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:02.769883", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1602s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:02.772426", "title": "Agent SecurityAgent appears stalled", "message": "Last seen 1190s ago (expected every 120s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:33.858057", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1332s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:33.859790", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1633s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:41:33.860114", "title": "Agent SecurityAgent appears stalled", "message": "Last seen 1221s ago (expected every 120s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:42:04.942945", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1363s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:42:04.944081", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1664s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:42:36.009368", "title": "Agent ResearchAgent appears stalled", "message": "Last seen 1394s ago (expected every 300s)", "severity": "warning"}
+{"timestamp": "2025-08-02T21:42:36.016768", "title": "Agent OptimizationAgent appears stalled", "message": "Last seen 1695s ago (expected every 600s)", "severity": "warning"}
+{"timestamp": "2025-08-02T22:14:11.894503", "title": "High Memory Usage", "message": "Memory at 86.6% - Performance may be impacted", "severity": "warning"}
+{"timestamp": "2025-08-03T00:40:45.517314", "title": "Critical Memory Usage", "message": "Memory at 90.5% - System may become unstable", "severity": "critical"}

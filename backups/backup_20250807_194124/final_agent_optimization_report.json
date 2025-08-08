@@ -1,0 +1,139 @@
+{
+  "optimization_summary": {
+    "original_agents": 66,
+    "agents_after_cleanup": 11,
+    "essential_agents_identified": 15,
+    "recommended_final_count": 11
+  },
+  "essential_agents": {
+    "agent_eval_system.py": "Core agent evaluation system",
+    "agent_health_monitor.py": "System health monitoring",
+    "enhanced_base_agent.py": "Enhanced base agent with Tu integration",
+    "simple_code_agent.py": "Simple code analysis agent",
+    "production_code_agent.py": "Production-grade code agent",
+    "autonomous_code_improver.py": "Autonomous code improvement",
+    "tu_agent_interface.py": "Tu agent interface",
+    "tu_agent_supervisor.py": "Tu agent supervision",
+    "tu_notion_agent.py": "Tu Notion integration",
+    "supervisor_agent.py": "Orchestration supervisor",
+    "autonomous_agents_simple.py": "Simple autonomous agents",
+    "email_maintenance_agent.py": "Email maintenance",
+    "aikara_monitoring_agent.py": "Aikara monitoring",
+    "comprehensive_agent_analysis.py": "Agent analysis tool",
+    "refined_agent_cleanup.py": "Agent cleanup tool"
+  },
+  "top_performing_agents": [
+    {
+      "name": "CodeAgentAssessment",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/code_agent_assessment.py",
+      "primary_function": "code_analysis",
+      "score": 110.0
+    },
+    {
+      "name": "AgentIntegrationConfig",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_integration_manager.py",
+      "primary_function": "workflow",
+      "score": 110.0
+    },
+    {
+      "name": "TuAgentDeploymentManager",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/deploy_tu_agent.py",
+      "primary_function": "deployment",
+      "score": 110.0
+    },
+    {
+      "name": "TuAgentActivityReport",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/tu_agent_activity_report.py",
+      "primary_function": "data",
+      "score": 110.0
+    },
+    {
+      "name": "SpecializedImprovers",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/specialized_improvers.py",
+      "primary_function": "code_improvement",
+      "score": 110.0
+    },
+    {
+      "name": "AgentPerformanceMetrics",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/monitoring/agentic_monitoring_2025.py",
+      "primary_function": "monitoring",
+      "score": 110.0
+    },
+    {
+      "name": "RefinedAgentCleanup",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/refined_agent_cleanup.py",
+      "primary_function": "backup",
+      "score": 110.0
+    },
+    {
+      "name": "BaseSpecializedAgent",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/specialized.py",
+      "primary_function": "testing",
+      "score": 110.0
+    },
+    {
+      "name": "Init",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/__init__.py",
+      "primary_function": "orchestration",
+      "score": 110.0
+    },
+    {
+      "name": "TuAgentError",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/aican/agents/tu_agent/config.py",
+      "primary_function": "tu_agent",
+      "score": 107.14285714285714
+    },
+    {
+      "name": "EmailMaintenanceAgent",
+      "file_path": "/home/runner/work/AiCan_2.0/AiCan_2.0/email_maintenance_agent.py",
+      "primary_function": "email",
+      "score": 103.14285714285714
+    }
+  ],
+  "functionality_coverage": {
+    "code_analysis": [
+      "simple_code_agent.py",
+      "production_code_agent.py",
+      "autonomous_code_improver.py"
+    ],
+    "monitoring": [
+      "agent_health_monitor.py",
+      "aikara_monitoring_agent.py"
+    ],
+    "orchestration": [
+      "enhanced_base_agent.py",
+      "supervisor_agent.py"
+    ],
+    "tu_integration": [
+      "tu_agent_interface.py",
+      "tu_agent_supervisor.py",
+      "tu_notion_agent.py"
+    ],
+    "workflow": [
+      "autonomous_agents_simple.py"
+    ],
+    "maintenance": [
+      "email_maintenance_agent.py"
+    ],
+    "evaluation": [
+      "agent_eval_system.py"
+    ],
+    "utilities": [
+      "comprehensive_agent_analysis.py",
+      "refined_agent_cleanup.py"
+    ]
+  },
+  "optimization_benefits": {
+    "complexity_reduction": "84% reduction in agent files",
+    "maintenance_burden": "Significantly reduced",
+    "functional_overlap": "Eliminated",
+    "performance_focus": "Only high-performing agents retained"
+  },
+  "recommendations": [
+    "Keep the 15 top-performing agents",
+    "Focus development on these core agents",
+    "Consolidate remaining overlapping functionality",
+    "Regular monitoring of agent performance",
+    "Periodic cleanup of new redundancies"
+  ]
+}
