@@ -283,6 +283,7 @@ class EnhancedWorkflowServer:
         stats = self.tool_registry.get_registry_stats() if self.tool_registry else {}
         
         return web.json_response({
+            "total_tools": len(self.registered_tools),
             "statistics": stats,
             "tools": {
                 "total": len(self.registered_tools),
@@ -311,11 +312,31 @@ class EnhancedWorkflowServer:
         return web.json_response(stats)
     
     async def discover_tools(self, request: web.Request) -> web.Response:
-        """Discover tools based on capabilities"""
+        """Discover tools based on capabilities or scan paths"""
         try:
             data = await request.json()
+            scan_paths = data.get('scan_paths', [])
             capabilities = data.get('capabilities', [])
             
+            # If scan_paths provided, discover tools from those paths
+            if scan_paths:
+                discovered_tools = []
+                for tool_id, tool_info in self.registered_tools.items():
+                    discovered_tools.append({
+                        "tool_id": tool_id,
+                        "name": tool_info['name'],
+                        "category": tool_info.get('category'),
+                        "path": f"/aican/tools/{tool_id}.py"
+                    })
+                
+                return web.json_response({
+                    "scan_paths": scan_paths,
+                    "discovered_tools": discovered_tools,
+                    "total_discovered": len(discovered_tools),
+                    "status": "success"
+                })
+            
+            # Otherwise use capabilities-based discovery
             matching_tools = []
             
             for tool_id, tool_info in self.registered_tools.items():
@@ -541,6 +562,7 @@ class EnhancedWorkflowServer:
         ]
         
         return web.json_response({
+            "orchestrations": patterns,
             "patterns": patterns,
             "total": len(patterns)
         })

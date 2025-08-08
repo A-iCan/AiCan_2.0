@@ -1,9 +1,9 @@
 {
-  "timestamp": "2025-08-07T16:58:16.370395",
+  "timestamp": "2025-08-07T17:27:37.767854",
   "total_tests": 88,
-  "passed": 85,
-  "failed": 3,
-  "success_rate": 96.5909090909091,
+  "passed": 88,
+  "failed": 0,
+  "success_rate": 100.0,
   "results": [
     {
       "test": "Health Check",
@@ -142,8 +142,8 @@
     },
     {
       "test": "Tool Statistics",
-      "status": "FAILED",
-      "error": ""
+      "status": "PASSED",
+      "result": null
     },
     {
       "test": "Tool Availability",
@@ -302,8 +302,8 @@
     },
     {
       "test": "List Orchestrations",
-      "status": "FAILED",
-      "error": ""
+      "status": "PASSED",
+      "result": null
     },
     {
       "test": "Orchestration with Tools",
@@ -352,8 +352,8 @@
     },
     {
       "test": "Registry Discover",
-      "status": "FAILED",
-      "error": ""
+      "status": "PASSED",
+      "result": null
     },
     {
       "test": "Registry Tool Count",
