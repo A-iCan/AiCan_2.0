@@ -5,7 +5,7 @@
   "usage_patterns": [],
   "agents_paused": false,
   "circuit_state": "closed",
-  "confidence_score": 0.365,
-  "last_updated": "2025-08-07T20:22:54.045517",
-  "correlation_id": "65235666-d8ad-4f10-85a6-03b5ab9ad2c9"
+  "confidence_score": 0.3842,
+  "last_updated": "2025-08-07T22:30:54.048551",
+  "correlation_id": "086511a3-deae-4c89-a47b-e5268015e2c1"
 }
