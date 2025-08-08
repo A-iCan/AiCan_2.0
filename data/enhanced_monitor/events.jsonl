@@ -1,1 +1,11 @@
-{"event_id": "d3fa5094-0695-4db1-b753-8de9b33186a7", "timestamp": "2025-08-07 22:29:55.536549", "event_type": "metrics_recorded", "data": {"status": "active", "circuit_state": "closed", "confidence": 0.38405, "response_time": 0.08606910705566406}, "correlation_id": "a6d939a0-af77-4d33-ab0e-e0a768868809"}
+{
+  "limit_reached_time": null,
+  "last_reset_time": null,
+  "reset_duration_seconds": 86400.0,
+  "usage_patterns": [],
+  "agents_paused": false,
+  "circuit_state": "closed",
+  "confidence_score": 0.38764999999999994,
+  "last_updated": "2025-08-07T22:53:54.790554",
+  "correlation_id": "ac609628-a5b5-43b0-b327-6afbf0bbe8f8"
+}
