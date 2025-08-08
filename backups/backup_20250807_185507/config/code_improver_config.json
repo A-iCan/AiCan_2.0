@@ -1,0 +1,38 @@
+{
+  "name": "AiCan Code Improver",
+  "version": "2.0.0",
+  "monitoring": {
+    "scan_interval": 300,
+    "max_concurrent_tasks": 5,
+    "priority_thresholds": {
+      "critical": 0.5,
+      "high": 0.65,
+      "medium": 0.75,
+      "low": 0.85
+    }
+  },
+  "paths": {
+    "scan_directories": [
+      "/Users/nguythe/AiCan_2.0"
+    ],
+    "exclude_patterns": [
+      "*.pyc",
+      "__pycache__",
+      ".git",
+      ".venv",
+      "node_modules",
+      "*.log",
+      "*.db"
+    ]
+  },
+  "quality_thresholds": {
+    "minimum_score": 0.7,
+    "security_minimum": 0.9,
+    "performance_minimum": 0.75
+  },
+  "tu_agent": {
+    "approval_required": true,
+    "auto_approve_threshold": 0.95,
+    "notification_webhook": "http://localhost:5556/api/notifications"
+  }
+}

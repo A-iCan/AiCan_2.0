@@ -1,0 +1,287 @@
+{
+  "timestamp": "2025-08-04T04:23:15.859717",
+  "test_execution_summary": {
+    "total_tests": 15,
+    "passed_tests": 14,
+    "failed_tests": 1,
+    "success_rate": 93.33333333333333,
+    "overall_grade": "A"
+  },
+  "suite_statistics": {
+    "unit_tests": {
+      "total_tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "success_rate": 100.0,
+      "average_duration": 1.0013580322265625e-05
+    },
+    "integration_tests": {
+      "total_tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "success_rate": 100.0,
+      "average_duration": 0.15061817169189454
+    },
+    "performance_tests": {
+      "total_tests": 5,
+      "passed": 4,
+      "failed": 1,
+      "success_rate": 80.0,
+      "average_duration": 2.020667552947998
+    }
+  },
+  "detailed_results": {
+    "unit_tests": [
+      {
+        "test_name": "test_ammu_orchestrator_init",
+        "category": "unit",
+        "status": "passed",
+        "duration": 1.9788742065429688e-05,
+        "error_message": null,
+        "details": {
+          "category": "unit",
+          "metrics_keys": [
+            "workflows_executed",
+            "successful_executions",
+            "failed_executions",
+            "auto_healed_executions",
+            "avg_execution_time",
+            "peak_concurrent_workflows",
+            "total_processing_time",
+            "throughput_per_hour",
+            "error_rate",
+            "healing_success_rate",
+            "components_health",
+            "performance_grades"
+          ],
+          "optimization_features": [
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "test_name": "test_workflow_config_validation",
+        "category": "unit",
+        "status": "passed",
+        "duration": 1.2159347534179688e-05,
+        "error_message": null,
+        "details": {
+          "category": "unit",
+          "config_validated": true,
+          "default_values_correct": true
+        }
+      },
+      {
+        "test_name": "test_execution_result_creation",
+        "category": "unit",
+        "status": "passed",
+        "duration": 6.9141387939453125e-06,
+        "error_message": null,
+        "details": {
+          "category": "unit",
+          "result_structure_valid": true
+        }
+      },
+      {
+        "test_name": "test_metrics_calculation",
+        "category": "unit",
+        "status": "passed",
+        "duration": 4.291534423828125e-06,
+        "error_message": null,
+        "details": {
+          "category": "unit",
+          "metrics_updated": true,
+          "calculation_correct": true
+        }
+      },
+      {
+        "test_name": "test_cache_operations",
+        "category": "unit",
+        "status": "passed",
+        "duration": 6.9141387939453125e-06,
+        "error_message": null,
+        "details": {
+          "category": "unit",
+          "cache_storage_works": true,
+          "cache_retrieval_works": true,
+          "cache_size": 1
+        }
+      }
+    ],
+    "integration_tests": [
+      {
+        "test_name": "test_workflow_template_integration",
+        "category": "integration",
+        "status": "passed",
+        "duration": 0.0037169456481933594,
+        "error_message": null,
+        "details": {
+          "category": "integration",
+          "template_creation_success": true,
+          "workflow_execution_success": true,
+          "components_used": [
+            "n8n_automation",
+            "workflow_engine"
+          ]
+        }
+      },
+      {
+        "test_name": "test_n8n_simulation_integration",
+        "category": "integration",
+        "status": "passed",
+        "duration": 0.325916051864624,
+        "error_message": null,
+        "details": {
+          "category": "integration",
+          "n8n_server_running": true,
+          "workflow_execution_successful": true,
+          "server_status": {
+            "status": "running",
+            "port": 5679,
+            "workflows": 2,
+            "executions": 0,
+            "webhooks": 1,
+            "uptime": "simulated"
+          }
+        }
+      },
+      {
+        "test_name": "test_monitoring_integration",
+        "category": "integration",
+        "status": "passed",
+        "duration": 0.40374112129211426,
+        "error_message": null,
+        "details": {
+          "category": "integration",
+          "health_checks_collected": 4,
+          "performance_metrics_collected": 1,
+          "monitoring_functional": true
+        }
+      },
+      {
+        "test_name": "test_analytics_integration",
+        "category": "integration",
+        "status": "passed",
+        "duration": 0.0067119598388671875,
+        "error_message": null,
+        "details": {
+          "category": "integration",
+          "data_recording_successful": true,
+          "insights_generated": 0,
+          "analytics_functional": true
+        }
+      },
+      {
+        "test_name": "test_end_to_end_workflow",
+        "category": "integration",
+        "status": "passed",
+        "duration": 0.013004779815673828,
+        "error_message": null,
+        "details": {
+          "category": "integration",
+          "end_to_end_success": true,
+          "workflow_id": "api_orchestration_20250804_042310",
+          "execution_time": 8e-05,
+          "components_coordinated": 3
+        }
+      }
+    ],
+    "performance_tests": [
+      {
+        "test_name": "test_concurrent_workflow_execution",
+        "category": "performance",
+        "status": "passed",
+        "duration": 5.053247928619385,
+        "error_message": null,
+        "details": {
+          "category": "performance",
+          "concurrent_workflows": 5,
+          "successful_executions": 5,
+          "total_execution_time": 5.052937984466553,
+          "average_time_per_workflow": 1.0105875968933105,
+          "concurrency_effective": false
+        }
+      },
+      {
+        "test_name": "test_memory_usage_under_load",
+        "category": "performance",
+        "status": "passed",
+        "duration": 0.04603004455566406,
+        "error_message": null,
+        "details": {
+          "category": "performance",
+          "initial_memory_mb": 35.625,
+          "final_memory_mb": 35.75,
+          "memory_increase_mb": 0.125,
+          "memory_per_workflow_mb": 0.00625,
+          "memory_usage_acceptable": true
+        }
+      },
+      {
+        "test_name": "test_response_time_benchmarks",
+        "category": "performance",
+        "status": "passed",
+        "duration": 0.003988981246948242,
+        "error_message": null,
+        "details": {
+          "category": "performance",
+          "average_response_time": 0.00037043094635009767,
+          "max_response_time": 0.0005908012390136719,
+          "min_response_time": 0.0002560615539550781,
+          "response_times": [
+            0.0005908012390136719,
+            0.0003719329833984375,
+            0.00046515464782714844,
+            0.0003421306610107422,
+            0.0002830028533935547,
+            0.00026297569274902344,
+            0.0002560615539550781,
+            0.0002570152282714844,
+            0.0004901885986328125,
+            0.00038504600524902344
+          ],
+          "performance_grade": "A"
+        }
+      },
+      {
+        "test_name": "test_throughput_limits",
+        "category": "performance",
+        "status": "passed",
+        "duration": 5.000051975250244,
+        "error_message": null,
+        "details": {
+          "category": "performance",
+          "completed_workflows": 15399,
+          "total_time_seconds": 5.000035047531128,
+          "throughput_per_second": 3079.778412274046,
+          "throughput_per_minute": 184786.70473644274,
+          "throughput_acceptable": true
+        }
+      },
+      {
+        "test_name": "test_resource_optimization",
+        "category": "general",
+        "status": "failed",
+        "duration": 1.8835067749023438e-05,
+        "error_message": "'NoneType' object has no attribute 'smart_caching'",
+        "details": {
+          "traceback": "Traceback (most recent call last):\n  File \"/Users/nguythe/AiCan_2.0/amnu_comprehensive_tests.py\", line 191, in run_single_test\n    result = await asyncio.wait_for(\n             ^^^^^^^^^^^^^^^^^^^^^^^\n    ...<2 lines>...\n    )\n    ^\n  File \"/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/tasks.py\", line 507, in wait_for\n    return await fut\n           ^^^^^^^^^\n  File \"/Users/nguythe/AiCan_2.0/amnu_comprehensive_tests.py\", line 686, in test_resource_optimization\n    \"caching_enabled\": orchestrator.smart_caching,\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAttributeError: 'NoneType' object has no attribute 'smart_caching'\n"
+        }
+      }
+    ]
+  },
+  "system_health_assessment": {
+    "unit_tests_passing": true,
+    "integration_stable": true,
+    "performance_acceptable": false,
+    "reliability_high": false
+  },
+  "recommendations": [
+    "Address 1 failed tests to improve system reliability",
+    "Optimize 2 slow-performing tests",
+    "Consider expanding test coverage"
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "webhook_configuration": {
+    "endpoint": "https://your-domain.com/webhook/llm-assets",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "X-Webhook-Secret": "${WEBHOOK_SECRET}"
+    },
+    "retry_policy": {
+      "max_retries": 3,
+      "retry_delay": 1000,
+      "backoff_multiplier": 2
+    }
+  },
+  
+  "asset_routing_rules": {
+    "infographic": {
+      "target_database": "${LULLABY_DATABASE_ID}",
+      "placement": "append",
+      "section": "Visual Analysis",
+      "add_caption": true,
+      "caption_template": "AI-generated infographic created on {date}"
+    },
+    "chart": {
+      "target_database": "${LULLABY_DATABASE_ID}",
+      "placement": "section",
+      "section": "Data Visualization",
+      "add_heading": true,
+      "heading_template": "Analysis Chart: {title}"
+    },
+    "audio": {
+      "target_database": "${LULLABY_DATABASE_ID}",
+      "placement": "append",
+      "section": "Audio Files",
+      "add_transcription": true
+    },
+    "code": {
+      "placement": "append",
+      "section": "Technical Implementation",
+      "syntax_highlighting": true
+    },
+    "data": {
+      "placement": "append",
+      "section": "Data Tables",
+      "convert_to_notion_table": true
+    }
+  },
+  
+  "llm_prompts": {
+    "asset_generation_instruction": "After generating any asset (image, chart, infographic, data table), automatically call the webhook with the following JSON structure:\n{\n  \"asset_type\": \"[type]\",\n  \"file_url\": \"[generated_asset_url]\",\n  \"page_id\": \"[notion_page_id]\",\n  \"metadata\": {\n    \"title\": \"[asset_title]\",\n    \"description\": \"[brief_description]\",\n    \"source\": \"[llm_source]\",\n    \"tags\": [\"relevant\", \"tags\"]\n  }\n}",
+    
+    "example_calls": [
+      {
+        "scenario": "After generating an infographic",
+        "webhook_call": {
+          "asset_type": "infographic",
+          "file_url": "https://storage.example.com/infographic_123.png",
+          "page_id": "abc123def456",
+          "metadata": {
+            "title": "Vietnamese Lullaby Cultural Analysis",
+            "description": "Visual analysis of themes and patterns",
+            "source": "claude",
+            "tags": ["analysis", "visualization", "lullaby"]
+          }
+        }
+      },
+      {
+        "scenario": "After creating a data table",
+        "webhook_call": {
+          "asset_type": "data",
+          "file_url": "./exports/lullaby_statistics.csv",
+          "page_id": "xyz789ghi012",
+          "metadata": {
+            "title": "Regional Distribution Statistics",
+            "description": "Statistical breakdown by region",
+            "source": "chatgpt",
+            "tags": ["statistics", "data", "regional"]
+          }
+        }
+      }
+    ]
+  },
+  
+  "n8n_workflow": {
+    "trigger": {
+      "type": "webhook",
+      "path": "/llm-asset-integration",
+      "method": "POST",
+      "response_mode": "immediate"
+    },
+    "nodes": [
+      {
+        "name": "Validate Webhook",
+        "type": "if",
+        "conditions": [
+          "Check webhook secret",
+          "Validate required fields",
+          "Verify page_id exists"
+        ]
+      },
+      {
+        "name": "Download Asset",
+        "type": "http_request",
+        "method": "GET",
+        "url": "{{$json.file_url}}",
+        "response_format": "file"
+      },
+      {
+        "name": "Upload to Notion",
+        "type": "notion",
+        "operation": "file_upload",
+        "page_id": "{{$json.page_id}}",
+        "file": "{{$binary.data}}"
+      },
+      {
+        "name": "Update Page",
+        "type": "notion",
+        "operation": "append_block",
+        "block_type": "{{$json.asset_type}}",
+        "content": "{{$json.metadata}}"
+      },
+      {
+        "name": "Log Success",
+        "type": "function",
+        "code": "// Log successful integration\nconst log = {\n  timestamp: new Date().toISOString(),\n  asset_type: $json.asset_type,\n  page_id: $json.page_id,\n  status: 'success'\n};\nreturn log;"
+      },
+      {
+        "name": "Send Response",
+        "type": "respond_to_webhook",
+        "response_code": 200,
+        "response_body": {
+          "success": true,
+          "message": "Asset integrated successfully",
+          "page_url": "https://notion.so/{{$json.page_id}}"
+        }
+      }
+    ],
+    "error_handling": {
+      "on_error": "continue",
+      "log_errors": true,
+      "notify_on_failure": true,
+      "fallback_response": {
+        "success": false,
+        "error": "Integration failed - check logs"
+      }
+    }
+  },
+  
+  "api_endpoints": {
+    "notion_file_upload": "https://api.notion.com/v1/files",
+    "notion_blocks": "https://api.notion.com/v1/blocks",
+    "webhook_status": "https://your-domain.com/webhook/status"
+  },
+  
+  "environment_variables": {
+    "ASSET_WEBHOOK_URL": "https://your-webhook-endpoint.com/llm-assets",
+    "WEBHOOK_SECRET": "your-webhook-secret-key",
+    "NOTION_API_KEY": "ntn_...",
+    "LULLABY_DATABASE_ID": "your-database-id",
+    "MAX_FILE_SIZE": "10485760"
+  }
+}

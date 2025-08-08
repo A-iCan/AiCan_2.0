@@ -1,0 +1,32 @@
+{
+  "agents": {
+    "master_tu_orchestrator": {
+      "agent_id": "master_tu_orchestrator",
+      "agent_type": "master_orchestrator",
+      "role": "ceo",
+      "capabilities": [
+        "strategic_planning",
+        "resource_allocation",
+        "crisis_management",
+        "performance_review",
+        "innovation_initiatives",
+        "stakeholder_management",
+        "system_orchestration",
+        "decision_making"
+      ],
+      "authority_level": "ceo",
+      "system_access": "full",
+      "status": "active",
+      "priority": 1,
+      "delegation_authority": true,
+      "escalation_handler": true,
+      "performance_metrics": {
+        "success_rate": 0.95,
+        "average_response_time": 15.0,
+        "stakeholder_satisfaction": 0.92
+      }
+    }
+  },
+  "master_orchestrator": "master_tu_orchestrator",
+  "last_updated": "2025-08-06T12:18:03.812650"
+}
