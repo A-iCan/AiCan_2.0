@@ -1,0 +1,46 @@
+{
+  "workflow_id": "demo_unified_workflow",
+  "success": true,
+  "execution_time": 4.3e-05,
+  "components_used": [
+    "langgraph_supervisor",
+    "n8n_automation",
+    "workflow_engine"
+  ],
+  "results_summary": {
+    "supervisor_coordination": {
+      "success": true,
+      "agents_coordinated": 3,
+      "coordination_plan": [
+        "analyze",
+        "delegate",
+        "monitor"
+      ],
+      "final_state": {
+        "supervisor_completed": true
+      }
+    },
+    "n8n_automation": {
+      "success": true,
+      "workflow_created": true,
+      "nodes_configured": 5,
+      "integrations_setup": [
+        "webhook",
+        "api",
+        "notification"
+      ]
+    },
+    "workflow_engine": {
+      "execution_id": "exec_demo_unified_workflow_1754304966",
+      "status": "completed",
+      "completed_tasks": 3,
+      "failed_tasks": 0,
+      "output": {
+        "workflow_completed": true,
+        "tasks_processed": 3
+      }
+    }
+  },
+  "errors": null,
+  "recommendations": []
+}

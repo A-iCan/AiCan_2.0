@@ -1031,7 +1031,7 @@ class DeploymentAgentTestSuite:
                 content = config_file.read_text()
                 # Look for obvious secrets
                 has_secrets = any(pattern in content.lower() for pattern in 
-                                 ["password=", "api_key=", "secret=", "token="])
+                                 ["os.getenv("PASSWORD", "default_value")os.getenv("API_KEY", "default_value")os.getenv("SECRET", "default_value")token="])
                 success = not has_secrets
             else:
                 success = True

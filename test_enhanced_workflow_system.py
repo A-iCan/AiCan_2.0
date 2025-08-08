@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Comprehensive Test Suite for Enhanced Workflow System
@@ -363,7 +364,7 @@ class TestEnhancedWorkflowSystem:
         tool_id = self._find_tool_id(tools, "SecurityAnalyzer")
         payload = {
             "parameters": {
-                "code": "password = '123456'",
+                "code": "os.getenv("PASSWORD", "default_value")",
                 "scan_type": "vulnerabilities"
             }
         }

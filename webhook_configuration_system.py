@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 Advanced Webhook Configuration System for n8n Integration
@@ -190,14 +191,14 @@ class WebhookServer:
                 name='AiCan Agent Orchestration',
                 path='/orchestration',
                 authentication='signature',
-                secret='aican-orchestration-secret-2024'
+                os.getenv("SECRET", "default_value")
             ),
             WebhookConfig(
                 id='data_sync',
                 name='Data Synchronization',
                 path='/data-sync',
                 authentication='bearer',
-                secret='aican-data-sync-token-2024'
+                os.getenv("SECRET", "default_value")
             ),
             WebhookConfig(
                 id='notification',

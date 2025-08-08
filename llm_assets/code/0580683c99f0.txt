@@ -1,0 +1,8 @@
+    graph TD
+        A[Lullaby Input] --> B[Lyric Analysis]
+        B --> C[Theme Extraction]
+        B --> D[Sentiment Analysis]
+        C --> E[Cultural Context]
+        D --> E
+        E --> F[Final Report]
+    

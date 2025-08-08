@@ -1,0 +1,12 @@
+{
+  "event": "deployment_completed",
+  "timestamp": "2025-08-07T15:40:14.165296+00:00",
+  "deployment_id": "deploy_1754581214",
+  "status": "success",
+  "url": "https://test-app.vercel.app",
+  "summary": {
+    "total_deployments": 1,
+    "successful": 1,
+    "failed": 0
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "timestamp": "2025-08-08T02:59:07.544551",
+  "system_name": "AiCan 2.0 Production System",
+  "overall_score": 92.7,
+  "certification_level": "PRODUCTION READY",
+  "validations": {
+    "security": {
+      "score": 77.33333333333333,
+      "details": {
+        "file_permissions": {
+          "score": 100.0,
+          "secure_files": 8,
+          "total_files": 8
+        },
+        "database_security": {
+          "score": 100,
+          "hardening_active": true
+        },
+        "secret_management": {
+          "score": 32,
+          "issues_found": 17
+        }
+      },
+      "passed": false
+    },
+    "reliability": {
+      "score": 100.0,
+      "details": {
+        "backup_system": {
+          "score": 100,
+          "latest_backup_age_hours": 0.2447705348332723,
+          "total_backups": 5
+        },
+        "disaster_recovery": {
+          "score": 100,
+          "assessment_completed": true
+        },
+        "circuit_breakers": {
+          "score": 100,
+          "implemented": true
+        }
+      },
+      "passed": true
+    },
+    "monitoring": {
+      "score": 93.55555555555556,
+      "details": {
+        "health_monitoring": {
+          "score": 80.66666666666667,
+          "current_health_score": 83.33333333333334,
+          "report_age_minutes": 422.66386348333333
+        },
+        "alert_system": {
+          "score": 100,
+          "functional": true
+        },
+        "metrics_collection": {
+          "score": 100,
+          "state_file_exists": true,
+          "events_log_exists": true
+        }
+      },
+      "passed": true
+    },
+    "performance": {
+      "score": 97.77777777777779,
+      "details": {
+        "response_times": {
+          "score": 100,
+          "average_ms": 37.0,
+          "sample_size": 1
+        },
+        "resource_usage": {
+          "score": 100,
+          "python_processes": 1
+        },
+        "load_capacity": {
+          "score": 93.33333333333334,
+          "based_on_health": 83.33333333333334
+        }
+      },
+      "passed": true
+    },
+    "operational": {
+      "score": 100.0,
+      "details": {
+        "deployment_automation": {
+          "score": 100.0,
+          "available_scripts": 3,
+          "total_scripts": 3
+        },
+        "documentation": {
+          "score": 100.0,
+          "available_docs": 3,
+          "total_docs": 3
+        },
+        "support_procedures": {
+          "score": 100.0,
+          "available_procedures": 3,
+          "total_procedures": 3
+        }
+      },
+      "passed": true
+    }
+  },
+  "criteria": {
+    "security": {
+      "weight": 25,
+      "min_score": 80,
+      "components": [
+        "file_permissions",
+        "database_security",
+        "secret_management"
+      ]
+    },
+    "reliability": {
+      "weight": 25,
+      "min_score": 85,
+      "components": [
+        "backup_system",
+        "disaster_recovery",
+        "circuit_breakers"
+      ]
+    },
+    "monitoring": {
+      "weight": 20,
+      "min_score": 90,
+      "components": [
+        "health_monitoring",
+        "alert_system",
+        "metrics_collection"
+      ]
+    },
+    "performance": {
+      "weight": 15,
+      "min_score": 75,
+      "components": [
+        "response_times",
+        "resource_usage",
+        "load_capacity"
+      ]
+    },
+    "operational": {
+      "weight": 15,
+      "min_score": 80,
+      "components": [
+        "deployment_automation",
+        "documentation",
+        "support_procedures"
+      ]
+    }
+  },
+  "recommendations": [
+    "Improve database file permissions and secret management",
+    "Address security scan findings for hardcoded secrets",
+    "Set up more frequent health monitoring reports"
+  ],
+  "valid_until": "2025-11-06T02:59:07.544551",
+  "certified_by": "Claude Code Production Readiness Certifier v1.0"
+}

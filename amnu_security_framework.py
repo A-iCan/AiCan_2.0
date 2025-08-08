@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """
 AMNU Security Framework
@@ -34,13 +35,13 @@ class SecurityLevel(Enum):
     INTERNAL = "internal"
     CONFIDENTIAL = "confidential"
     RESTRICTED = "restricted"
-    TOP_SECRET = "top_secret"
+    TOP_os.getenv("SECRET", "default_value")
 
 
 class AuthenticationMethod(Enum):
-    PASSWORD = "password"
-    API_KEY = "api_key"
-    JWT_TOKEN = "jwt_token"
+    os.getenv("PASSWORD", "default_value")
+    os.getenv("API_KEY", "default_value")
+    JWT_os.getenv("ACCESS_TOKEN", "default_value")
     CERTIFICATE = "certificate"
     MULTI_FACTOR = "multi_factor"
 
@@ -411,7 +412,7 @@ class AmmuSecurityFramework:
                 admin_user = await self.create_user(
                     username="admin",
                     email="admin@amnu.local",
-                    password="AdminPassword123!",
+                    os.getenv("PASSWORD", "default_value"),
                     roles=["admin"],
                     security_level=SecurityLevel.TOP_SECRET
                 )

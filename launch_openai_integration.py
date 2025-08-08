@@ -35,7 +35,7 @@ class IntegrationLauncher:
         if env_file.exists():
             with open(env_file, 'r') as f:
                 for line in f:
-                    if line.startswith("OPENAI_API_KEY=") and len(line.split("=", 1)[1].strip()) > 10:
+                    if line.startswith("OPENAI_os.getenv("API_KEY", "default_value")=", 1)[1].strip()) > 10:
                         os.environ["OPENAI_API_KEY"] = line.split("=", 1)[1].strip()
                         self.status["api_key"] = True
                         print("  ✅ API key found and loaded")

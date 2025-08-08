@@ -1,0 +1,41 @@
+{
+  "accounts": {
+    "gmail": {
+      "email": "theanhbach@gmail.com",
+      "imap_server": "imap.gmail.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.gmail.com",
+      "smtp_port": 587
+    },
+    "ohsu": {
+      "email": "nguythe@ohsu.edu",
+      "imap_server": "outlook.office365.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.office365.com",
+      "smtp_port": 587
+    }
+  },
+  "automation": {
+    "check_interval_minutes": 15,
+    "auto_draft_responses": true,
+    "require_approval_before_sending": true,
+    "priority_keywords": [
+      "urgent",
+      "asap",
+      "deadline",
+      "meeting"
+    ],
+    "skip_folders": [
+      "spam",
+      "trash",
+      "drafts"
+    ],
+    "max_emails_per_run": 50
+  },
+  "ai_settings": {
+    "response_tone": "professional",
+    "include_context": true,
+    "max_response_length": 500,
+    "auto_categorize": true
+  }
+}

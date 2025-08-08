@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# AiCan 2.0 Automated Backup System
+# AiCan 2.0 Automated Backup System - Fast Version
 # Creates incremental backups of critical system components
 
 set -euo pipefail
@@ -10,18 +10,21 @@ BACKUP_BASE_DIR="/Users/nguythe/AiCan_2.0/backups"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 BACKUP_DIR="$BACKUP_BASE_DIR/backup_$TIMESTAMP"
 LOG_FILE="logs/production/backup_$TIMESTAMP.log"
+MAX_EXECUTION_TIME=25  # Seconds
 
+# Set timeout for entire script
+timeout $MAX_EXECUTION_TIME bash -c '
 # Ensure backup directory exists
-mkdir -p "$BACKUP_DIR"
-mkdir -p "$(dirname "$LOG_FILE")"
+mkdir -p "'$BACKUP_DIR'"
+mkdir -p "$(dirname "'$LOG_FILE'")"
 
 # Logging function
 log() {
-    echo "$(date '+%Y-%m-%d %H:%M:%S') - $1" | tee -a "$LOG_FILE"
+    echo "$(date '"'"'+%Y-%m-%d %H:%M:%S'"'"') - $1" | tee -a "'$LOG_FILE'"
 }
 
-log "🔄 Starting AiCan 2.0 Automated Backup"
-log "📁 Backup Directory: $BACKUP_DIR"
+log "🔄 Starting AiCan 2.0 Fast Backup"
+log "📁 Backup Directory: '$BACKUP_DIR'"
 
 # 1. Backup Configuration Files
 log "📋 Backing up configuration files..."

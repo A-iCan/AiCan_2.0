@@ -1,0 +1,21 @@
+{
+  "to": "Discover Card <discover@services.discover.com>",
+  "subject": "Re: Reminder: Your Automatic Payment date is soon",
+  "body": "Dear Discover,\n\nThank you for the security notification. I've reviewed the alert and appreciate you keeping my account secure. No action needed on my end.\n\nBest regards",
+  "priority": "medium",
+  "drafted_at": "2025-08-04T05:00:29.782567",
+  "original_email": {
+    "subject": "Reminder: Your Automatic Payment date is soon",
+    "sender": "Discover Card <discover@services.discover.com>",
+    "body": "\r\nDiscover\r\n\r\nhttps://discover.app.link/3p?%243p=e_rs&%24original_url=https%3A%2F%2Fportal.discover.com%2Fcustomersvcs%2FuniversalLogin%2Fac_main%3Flink%3D%2Fcardmembersvcs%2Fachome%2Fhomepage%3FselAcct&deeplink=linktohome&dms_VS_PARMS_qs&emailstat=clk&section=header\t\t  \r\nAccount ending in \u00a00429\r\n------------------------------------------------------------\r\nYou're making automatic payments \r\n------------------------------------------------------------\r\n\r\nOn August 08, 2025 your automatic payment will be processed from your bank account ending in 3044.\r\n\r\nManage Payments\r\nhttps://discover.app.link/3p?%243p=e_rs&%24original_url=https%3A%2F%2Fportal.discover.com%2Fcustomersvcs%2FuniversalLogin%2Fac_main%3Flink%3D%2Fcardmembersvcs%2Fepay%2Fapp%2FpaymentHistory%3FEMAIL-TAG&deeplink=payhist&dms_VS_PARMS_qs&emailstat=clk&section=body----------------------------------------------------\r\nAdd discover@services.discover.com to your address \r\nbook to ensure delivery of these e-mails.\r\n\r\nSee ways to help identify authentic Discover e-mails \r\nby visiting us at www.discover.com/emailsecurity.\r\n----------------------------------------------------\r\n\r\nIMPORTANT INFORMATION\r\n\r\nThis e-mail was sent to theanhbach@gmail.com \r\nfor account number ending with\u00a00429.\r\n\r\n\t\t\t\t\t\t\t\tYou are receiving this email because you are a Discover Cardmember.\r\n\t\t\t\t\t\t\t\t \r\n\r\nLog in update your e-mail address or view your account e-mail  \r\npreferences log in at:\r\nhttps://www.discovercard.com/cardmembersvcs/loginlogout/app/ac_main?link=misc/redirect/update_email.htm\r\n\r\nIf you have any questions about your account, please visit our contact us page and we will be happy to assist you.\r\nhttps://www.discover.com/credit-cards/help-center/contact-us/?dms_VS_PARMS_qs&emailstat=clk&section=body\r\n\r\nPlease do not reply to this e-mail as we are not able to respond to messages sent to this address.\r\n\r\n\r\n\r\n\t\t\tWe respect your privacy.\r\n\t\t\tTo view our privacy policy online,\r\n\t\t\tvist DIscover.com.\r\n \r\nhttps://www.discover.com/privacy-statement/credit-cards-privacy-policy.html?dms_VS_PARMS_qs&emailstat=clk&section=body\r\n\r\nDISCOVER, and other trademarks, logos and \r\nservice marks used in this e-mail are the trademarks of \r\nDiscover Financial Services or their respective third-party \r\nowners.\r\n\r\nDiscover Bank\r\nP.O. Box 30666\r\nSalt Lake City, UT 84130 \r\n\r\n\r\n(c)2025 Discover Bank, Member FDIC\r\n\r\n\r\nESOLUDPR_A1_A1_A1",
+    "received_at": "2025-08-04T05:00:29.781251"
+  },
+  "enhanced": true,
+  "context": {
+    "type": "security_alert",
+    "urgency": "high",
+    "requires_action": false,
+    "is_confirmation": false,
+    "subject_context": "Reminder: Your Automatic Payment date is soon"
+  }
+}

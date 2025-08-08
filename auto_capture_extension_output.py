@@ -166,8 +166,7 @@ class AutoCaptureSystem:
         if env_file.exists():
             with open(env_file, 'r') as f:
                 for line in f:
-                    if line.startswith("OPENAI_API_KEY="):
-                        api_key = line.split("=", 1)[1].strip()
+                    if line.startswith("OPENAI_os.getenv("API_KEY", "default_value")=", 1)[1].strip()
                         os.environ["OPENAI_API_KEY"] = api_key
                         print("  → API key exported to environment")
                         break

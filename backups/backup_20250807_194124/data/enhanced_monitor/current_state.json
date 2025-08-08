@@ -1,0 +1,11 @@
+{
+  "limit_reached_time": null,
+  "last_reset_time": null,
+  "reset_duration_seconds": 86400.0,
+  "usage_patterns": [],
+  "agents_paused": false,
+  "circuit_state": "closed",
+  "confidence_score": 0.3587,
+  "last_updated": "2025-08-07T19:40:53.427159",
+  "correlation_id": "5bc7d0d8-0cb4-4fcd-b254-d00d79eda64f"
+}

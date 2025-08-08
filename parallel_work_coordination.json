@@ -1,21 +1,21 @@
 {
-  "timestamp": "2025-08-07T15:13:21.fZ",
+  "timestamp": "2025-08-08T01:09:45.fZ",
   "system_status": "operational",
   "services": {
     "workflow_server": {
-      "pid": 45027,
+      "pid": 2157,
       "port": 8000,
       "status": "running",
       "endpoint": "http://localhost:8000"
     },
     "orchestrator_server": {
-      "pid": 45028,
+      "pid": 2158,
       "port": 8001,
       "status": "running", 
       "endpoint": "http://localhost:8001"
     },
     "webhook_server": {
-      "pid": 45029,
+      "pid": 2159,
       "port": 8080,
       "status": "running",
       "endpoint": "http://localhost:8080"

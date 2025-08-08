@@ -175,3 +175,8 @@ WORKSPACE_STRUCTURE.md
 docs/RESTRUCTURING_SUMMARY.md
 docs/WORKSPACE_STRUCTURE.md
 apps/
+
+# Environment variables
+.env
+.env.local
+*.key
