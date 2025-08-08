@@ -1,0 +1,104 @@
+name: Ai/O Daily News
+
+on:
+  schedule:
+    - cron: '30 13 * * *'
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: 'Backfill date YYYY-MM-DD (optional)'
+        required: false
+      publish:
+        description: 'Publish after review (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install deps (YouTube uploader & helpers)
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Generate episode audio (placeholder)
+        run: |
+          mkdir -p dist assets
+          # Expect your pipeline to write dist/episode.mp3; create a silent stub if missing
+          if [ ! -f dist/episode.mp3 ]; then
+            ffmpeg -f lavfi -i anullsrc=r=44100:cl=stereo -t 5 dist/episode.mp3 -y
+          fi
+
+      - name: Normalize to −16 LUFS (stereo)
+        run: |
+          set -e
+          IN=dist/episode.mp3
+          PASS1=$(ffmpeg -hide_banner -nostats -i "$IN" -af loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json -f null - 2>&1 | tail -n +1)
+          IVAL=$(echo "$PASS1" | grep 'input_i' | sed 's/.*: //')
+          TPVAL=$(echo "$PASS1" | grep 'input_tp' | sed 's/.*: //')
+          LRA=$(echo "$PASS1" | grep 'input_lra' | sed 's/.*: //')
+          THR=$(echo "$PASS1" | grep 'input_thresh' | sed 's/.*: //')
+          TB1=$(echo "$PASS1" | grep 'target_offset' | sed 's/.*: //')
+          ffmpeg -hide_banner -nostats -i "$IN" -af "loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=$IVAL:measured_TP=$TPVAL:measured_LRA=$LRA:measured_thresh=$THR:offset=$TB1:linear=true:print_format=summary" -ar 44100 -ac 2 -b:a 128k dist/episode_norm.mp3 -y
+
+      - name: Make audiogram (waveform over cover)
+        run: |
+          if [ ! -f assets/cover.png ]; then
+            echo "Cover image missing" && exit 1
+          fi
+          ffmpeg -i dist/episode_norm.mp3 -loop 1 -i assets/cover.png \
+            -filter_complex "[0:a]showwaves=s=1280x220:mode=line:rate=25[sw];[1:v]scale=1280:720[bg];[bg][sw]overlay=0:500" \
+            -c:v libx264 -tune stillimage -pix_fmt yuv420p -crf 20 -c:a aac -shortest dist/audiogram.mp4 -y
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: aio-daily-build
+          path: |
+            dist/episode_norm.mp3
+            dist/audiogram.mp4
+
+  publish:
+    needs: build
+    if: ${{ github.event.inputs.publish == 'true' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Publish to YouTube (audiogram)
+        env:
+          YOUTUBE_CLIENT_SECRET_JSON: ${{ secrets.YOUTUBE_CLIENT_SECRET_JSON }}
+        run: |
+          echo "$YOUTUBE_CLIENT_SECRET_JSON" > client_secret.json
+          python - <<'PY'
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+from google_auth_oauthlib.flow import InstalledAppFlow
+from google.auth.transport.requests import Request
+import pickle, os
+SCOPES=['https://www.googleapis.com/auth/youtube.upload']
+if os.path.exists('token.pickle'):
+    with open('token.pickle','rb') as f: creds=pickle.load(f)
+else:
+    flow=InstalledAppFlow.from_client_secrets_file('client_secret.json',SCOPES)
+    creds=flow.run_console()
+    with open('token.pickle','wb') as f: pickle.dump(creds,f)
+youtube=build('youtube','v3',credentials=creds)
+body=dict(snippet=dict(title='Ai/O Daily News', description='Daily 8‑min update'), status=dict(privacyStatus='unlisted'))
+req=youtube.videos().insert(part='snippet,status', body=body, media_body=MediaFileUpload('dist/audiogram.mp4'))
+print(req.execute())
+PY
