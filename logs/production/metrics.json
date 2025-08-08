@@ -331,3 +331,5 @@
 {"timestamp": "2025-08-07T22:41:03.363047", "cpu_percent": 32.5, "memory_percent": 84.6, "disk_percent": 20.5, "agent_count": 1, "system_uptime": 28.902354966137143, "alerts": []}
 {"timestamp": "2025-08-07T22:42:04.483006", "cpu_percent": 42.4, "memory_percent": 83.8, "disk_percent": 21.5, "agent_count": 1, "system_uptime": 28.91933088084062, "alerts": []}
 {"timestamp": "2025-08-07T22:43:05.598772", "cpu_percent": 69.8, "memory_percent": 84.0, "disk_percent": 22.5, "agent_count": 1, "system_uptime": 28.936313965585498, "alerts": []}
+{"timestamp": "2025-08-07T22:44:06.738417", "cpu_percent": 66.0, "memory_percent": 84.4, "disk_percent": 23.7, "agent_count": 1, "system_uptime": 28.953293007214864, "alerts": []}
+{"timestamp": "2025-08-07T22:45:07.859948", "cpu_percent": 55.4, "memory_percent": 83.9, "disk_percent": 25.0, "agent_count": 1, "system_uptime": 28.97029257191552, "alerts": []}
