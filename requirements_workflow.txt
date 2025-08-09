@@ -1,7 +1,0 @@
-asyncio
-aiohttp
-numpy
-pandas
-psutil
-pyyaml
-python-dotenv
