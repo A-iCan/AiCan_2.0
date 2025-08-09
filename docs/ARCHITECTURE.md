@@ -1,23 +1,302 @@
-# AiCan 2.0 Architecture
+# Architecture
 
-## Overview
+This system targets production-grade multi-agent workflows with enterprise reliability and observability.
 
-AiCan 2.0 implements a sophisticated multi-agent orchestration system based on research-backed patterns from industry leaders including OpenAI, Anthropic, Google, and Microsoft.
+## Core Design Principles
 
-## Core Components
+### 1. Contract-Based Architecture
+- **Agent Contracts**: All agents implement `BaseAgent` with standardized `process()` method
+- **Tool Contracts**: All tools implement `BaseTool` with JSON schema validation  
+- **Provider Contracts**: All LLM providers implement `LLMClient` with budget controls
+- **Workflow Contracts**: Steps are composable functions with timeout/retry configuration
 
-### 1. Orchestrator Engine (`aican/orchestrator/`)
+### 2. Reliability First
+- **Retries**: Exponential backoff with jitter for transient failures
+- **Timeouts**: Configurable timeouts prevent hanging operations
+- **Checkpoints**: Idempotent steps with checkpoint/resume capability
+- **Error Isolation**: Failures in one component don't cascade
+- **Graceful Degradation**: System continues operating with partial failures
 
-The central coordination hub that manages task delegation, agent selection, and workflow execution.
+### 3. Observability by Design
+- **Structured Logging**: JSON logs with correlation IDs and context
+- **Metrics**: Prometheus metrics for latency, throughput, errors, costs
+- **Tracing**: OpenTelemetry support for distributed tracing
+- **Health Checks**: Built-in health monitoring and alerting
 
-#### Key Features:
-- **Hierarchical Delegation**: OpenAI-inspired task breakdown and distribution
-- **Dynamic Team Formation**: DyLAN algorithm for optimal agent selection
-- **Real-time Monitoring**: Comprehensive observability and metrics collection
-- **Error Recovery**: Intelligent retry logic and fallback mechanisms
+### 4. Production Hardening
+- **Budget Controls**: Token and cost limits prevent runaway usage
+- **Rate Limiting**: Protect external APIs from abuse
+- **Security**: Input validation, secrets management, audit logging
+- **Scalability**: Async-first design with concurrency controls
 
-#### Implementation:
+## System Architecture
+
+```
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Web/API       │    │   Orchestrator  │    │   Monitoring    │
+│   Interface     │────│   (Workflows)   │────│   (Metrics)     │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+          │                        │                        │
+          │                        │                        │
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Agents        │    │   Tools         │    │   Providers     │
+│   (BaseAgent)   │────│   (BaseTool)    │────│   (LLMClient)   │
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+          │                        │                        │
+          │                        │                        │
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│   Memory        │    │   Config        │    │   Observability │
+│   (Checkpoints) │    │   (Settings)    │    │   (Logs/Metrics)│
+└─────────────────┘    └─────────────────┘    └─────────────────┘
+```
+
+## Component Details
+
+### Agents (`aican/agents/`)
+
+**Purpose**: Implement business logic for specific tasks
+**Pattern**: Contract-based with validation and error handling
+
 ```python
+# Contract
+class BaseAgent:
+    async def process(messages, context) -> AgentResponse
+    @property required_tools() -> List[str]
+    def validate_context(context) -> bool
+
+# Implementation
+class MyAgent(BaseAgent):
+    # Implement required methods
+```
+
+**Key Features**:
+- Standardized message format with metadata
+- Tool dependency declaration
+- Context validation before execution
+- Structured response format
+
+### Tools (`aican/tools/`)
+
+**Purpose**: Atomic operations with external systems
+**Pattern**: Schema-validated with safe execution
+
+```python
+# Contract
+class BaseTool:
+    @property schema() -> ToolSchema
+    async def execute(**kwargs) -> ToolResult
+    async def safe_execute(**kwargs) -> ToolResult
+
+# Implementation  
+class MyTool(BaseTool):
+    # Implement required methods with JSON schema
+```
+
+**Key Features**:
+- JSON Schema parameter validation
+- Automatic error handling and recovery
+- Success/failure result structure
+- Permission and rate limiting support
+
+### Workflows (`aican/workflows/`)
+
+**Purpose**: Orchestrate multi-step processes with reliability
+**Pattern**: Step-based execution with checkpoints
+
+```python
+# Engine with reliability features
+engine = WorkflowEngine(checkpoint_store)
+
+# Steps with configuration
+steps = [
+    (step_func, StepConfig(
+        timeout=60.0,
+        retry_config=RetryConfig(max_attempts=3),
+        checkpoint_key="step_1"
+    ))
+]
+
+# Execution with monitoring
+results = await engine.execute_workflow(workflow_id, steps)
+```
+
+**Key Features**:
+- Automatic retry with exponential backoff
+- Configurable timeouts per step
+- Checkpoint/resume for long-running workflows
+- Cancellation and graceful shutdown
+- Progress tracking and metrics
+
+### Providers (`aican/providers/`)
+
+**Purpose**: Abstract LLM provider differences with budget controls
+**Pattern**: Record/replay for testing and budget enforcement
+
+```python
+# Abstraction layer
+client = RecordReplayClient(
+    client=OpenAIClient(api_key),
+    mode="record",  # record, replay, live
+    recording_dir="recordings"
+)
+
+# Budget controls
+client.set_budget_limits(BudgetLimits(
+    max_tokens_per_hour=10000,
+    max_cost_per_hour=10.0,
+    max_requests_per_hour=100
+))
+```
+
+**Key Features**:
+- Deterministic testing via record/replay
+- Budget enforcement (tokens, cost, requests)
+- Usage tracking and reporting
+- Provider-agnostic interface
+- Cost calculation per model
+
+### Memory (`aican/memory/`)
+
+**Purpose**: Persistent storage for checkpoints and state
+**Pattern**: Pluggable storage backends
+
+```python
+# Storage abstraction
+store = CheckpointStore()  # File, Redis, Database, etc.
+
+# Checkpoint operations
+await store.save_checkpoint(key, data)
+data = await store.load_checkpoint(key)
+```
+
+**Key Features**:
+- Multiple storage backends (file, Redis, database)
+- Automatic serialization (JSON/pickle)
+- Cleanup and retention policies
+- Atomic operations
+
+### Configuration (`aican/config/`)
+
+**Purpose**: Centralized settings with environment override
+**Pattern**: Pydantic settings with validation
+
+```python
+# Global settings
+from aican.config.settings import settings
+
+# Environment-aware configuration
+api_key = settings.openai_api_key
+debug = settings.is_development
+```
+
+**Key Features**:
+- Environment variable override
+- Type validation and coercion
+- Secrets management integration
+- Development/staging/production profiles
+
+### Observability (`aican/observability/`)
+
+**Purpose**: Comprehensive monitoring and debugging
+**Pattern**: Structured logging + metrics + tracing
+
+```python
+# Structured logging
+logger = setup_logging(format="json")
+with log_workflow_step("workflow", "step"):
+    logger.info("Processing", user_id=123)
+
+# Metrics collection
+metrics.record_agent_request("agent", "success")
+metrics.record_latency("step", 1.5)
+```
+
+**Key Features**:
+- JSON structured logging with correlation IDs
+- Prometheus metrics for all operations
+- OpenTelemetry tracing support
+- Automatic context propagation
+- Health check endpoints
+
+## Patterns and Selection
+
+### Supported (Scaffolded) Patterns:
+
+1. **Supervisor-Worker**: Orchestrator delegates to specialized agents
+2. **Plan-and-Execute**: Planning agent creates execution steps
+3. **Tool-using Agents**: Agents with validated tool access
+4. **Multi-step Workflows**: Checkpoint-based long-running processes
+5. **Request-Response**: Simple synchronous agent interactions
+6. **Event-driven**: Async workflows triggered by events
+7. **Budget-constrained**: Cost and usage controls
+
+### Pattern Selection Guide:
+
+- **Simple Q&A**: Use `SimpleAgent` with direct tool access
+- **Complex Tasks**: Use `WorkflowEngine` with multi-step processes  
+- **External APIs**: Use `BaseTool` with schema validation
+- **Long-running**: Use checkpointed workflows with timeouts
+- **Cost-sensitive**: Use `RecordReplayClient` with budget limits
+- **High-reliability**: Use retry patterns with circuit breakers
+
+## Deployment Architecture
+
+### Development
+```
+Local Machine
+├── Agent Development (aican/agents/)
+├── Tool Development (aican/tools/)  
+├── Workflow Testing (aican/workflows/)
+└── Mock Providers (test recordings)
+```
+
+### Staging
+```
+Staging Environment
+├── Full Integration Tests
+├── Provider Record/Replay
+├── Performance Testing
+└── Security Scanning
+```
+
+### Production
+```
+Production Environment
+├── Load Balancer
+├── Application Servers (multiple instances)
+├── Redis (checkpoints, caching)
+├── Database (persistent state)
+├── Monitoring (Prometheus + Grafana)
+└── Logging (ELK/Loki stack)
+```
+
+## Security Model
+
+- **Input Validation**: All tool inputs validated against JSON schemas
+- **API Key Management**: Centralized secrets via environment/vault
+- **Budget Controls**: Prevent runaway costs and usage
+- **Audit Logging**: All operations logged with correlation IDs
+- **Error Isolation**: Failures contained within components
+- **Rate Limiting**: Protect against abuse and cascading failures
+
+## Performance Characteristics
+
+- **Latency**: Sub-100ms for simple operations, configurable timeouts for complex
+- **Throughput**: Async-first design supports high concurrency
+- **Memory**: Efficient with streaming and pagination support
+- **Storage**: Pluggable backends from file to enterprise databases
+- **Network**: Retry and circuit breaker patterns for resilience
+
+## Extensibility Points
+
+1. **Custom Agents**: Implement `BaseAgent` contract
+2. **Custom Tools**: Implement `BaseTool` with schema validation
+3. **Custom Providers**: Implement `LLMClient` interface
+4. **Custom Storage**: Implement `CheckpointStore` interface
+5. **Custom Monitoring**: Add metrics via Prometheus client
+6. **Custom Workflows**: Compose steps with `WorkflowEngine`
+
+This architecture provides a solid foundation for production multi-agent systems with enterprise-grade reliability, observability, and extensibility.
 from aican.orchestrator import AiCanOrchestrator
 
 orchestrator = AiCanOrchestrator()
