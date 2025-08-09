@@ -1269,8 +1269,36 @@ class AdvancedLangGraphOrchestrator:
             state = self.executions[execution_id]
             if state.status == ExecutionStatus.PAUSED:
                 state.status = ExecutionStatus.RUNNING
-                # TODO: Implement actual resume logic
-                return True
+                
+                try:
+                    # Get the graph for this execution
+                    graph = self.graphs.get(state.graph_id)
+                    if not graph:
+                        logger.error(f"Graph {state.graph_id} not found for execution {execution_id}")
+                        return False
+                    
+                    # Resume execution from where it left off
+                    logger.info(f"Resuming execution {execution_id}")
+                    
+                    # Continue internal execution
+                    await self._execute_graph_internal(graph, state, {})
+                    
+                    # Update status and metrics if successful
+                    if state.status == ExecutionStatus.RUNNING:
+                        state.status = ExecutionStatus.COMPLETED
+                        state.completed_at = datetime.now()
+                        self.metrics['successful_executions'] += 1
+                        
+                    return True
+                    
+                except Exception as e:
+                    logger.error(f"Failed to resume execution {execution_id}: {e}")
+                    state.status = ExecutionStatus.FAILED
+                    state.completed_at = datetime.now()
+                    state.error_log.append(f"Resume failed: {str(e)}")
+                    self.metrics['failed_executions'] += 1
+                    return False
+                    
         return False
         
     def get_metrics(self) -> Dict[str, Any]:

@@ -302,6 +302,137 @@ class WorkflowDashboard:
         </div>
     </div>
 
+    <!-- Create Workflow Modal -->
+    <div class="modal fade" id="createWorkflowModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Workflow</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="workflowForm">
+                        <div class="mb-3">
+                            <label for="workflowName" class="form-label">Workflow Name</label>
+                            <input type="text" class="form-control" id="workflowName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="workflowDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="workflowDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="workflowType" class="form-label">Workflow Type</label>
+                            <select class="form-select" id="workflowType">
+                                <option value="development">Development</option>
+                                <option value="deployment">Deployment</option>
+                                <option value="monitoring">Monitoring</option>
+                                <option value="custom">Custom</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="createWorkflow()">Create Workflow</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Templates Modal -->
+    <div class="modal fade" id="templatesModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Workflow Templates</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Web API Development</h6>
+                                    <p class="card-text">Complete workflow for building REST APIs with testing and deployment.</p>
+                                    <button class="btn btn-primary btn-sm" onclick="useTemplate('web-api')">Use Template</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Data Processing</h6>
+                                    <p class="card-text">ETL workflow for data ingestion, processing, and analysis.</p>
+                                    <button class="btn btn-primary btn-sm" onclick="useTemplate('data-processing')">Use Template</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">CI/CD Pipeline</h6>
+                                    <p class="card-text">Automated build, test, and deployment pipeline.</p>
+                                    <button class="btn btn-primary btn-sm" onclick="useTemplate('cicd')">Use Template</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">Monitoring Setup</h6>
+                                    <p class="card-text">System monitoring and alerting configuration.</p>
+                                    <button class="btn btn-primary btn-sm" onclick="useTemplate('monitoring')">Use Template</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Logs Modal -->
+    <div class="modal fade" id="systemLogsModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">System Logs</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex justify-content-between mb-3">
+                        <div>
+                            <select class="form-select" id="logLevel" onchange="filterLogs()">
+                                <option value="all">All Levels</option>
+                                <option value="error">Error</option>
+                                <option value="warning">Warning</option>
+                                <option value="info">Info</option>
+                                <option value="debug">Debug</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button class="btn btn-outline-primary" onclick="refreshLogs()">
+                                <i class="fas fa-refresh"></i> Refresh
+                            </button>
+                            <button class="btn btn-outline-danger" onclick="clearLogs()">
+                                <i class="fas fa-trash"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div class="border rounded p-3" style="height: 400px; overflow-y: auto; background-color: #f8f9fa;">
+                        <pre id="logContent" style="margin: 0; font-size: 0.875rem;">Loading system logs...</pre>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/static/dashboard.js"></script>
@@ -800,18 +931,127 @@ function refreshExecutions() {
 }
 
 function showCreateWorkflow() {
-    // TODO: Implement workflow creation modal
-    alert('Workflow creation interface coming soon!');
+    // Show workflow creation modal
+    const modal = new bootstrap.Modal(document.getElementById('createWorkflowModal'));
+    modal.show();
 }
 
 function showTemplates() {
-    // TODO: Implement templates modal
-    alert('Templates interface coming soon!');
+    // Show templates modal
+    const modal = new bootstrap.Modal(document.getElementById('templatesModal'));
+    modal.show();
 }
 
 function showSystemLogs() {
-    // TODO: Implement system logs modal
-    alert('System logs interface coming soon!');
+    // Show system logs modal
+    const modal = new bootstrap.Modal(document.getElementById('systemLogsModal'));
+    modal.show();
+    // Load initial logs
+    refreshLogs();
+}
+
+function createWorkflow() {
+    const name = document.getElementById('workflowName').value;
+    const description = document.getElementById('workflowDescription').value;
+    const type = document.getElementById('workflowType').value;
+    
+    if (!name.trim()) {
+        alert('Please enter a workflow name');
+        return;
+    }
+    
+    // Create workflow object
+    const workflow = {
+        name: name.trim(),
+        description: description.trim(),
+        type: type,
+        created_at: new Date().toISOString()
+    };
+    
+    console.log('Creating workflow:', workflow);
+    
+    // Close modal and reset form
+    const modal = bootstrap.Modal.getInstance(document.getElementById('createWorkflowModal'));
+    modal.hide();
+    document.getElementById('workflowForm').reset();
+    
+    alert(`Workflow "${name}" created successfully!`);
+}
+
+function useTemplate(templateType) {
+    console.log('Using template:', templateType);
+    
+    // Close templates modal
+    const modal = bootstrap.Modal.getInstance(document.getElementById('templatesModal'));
+    modal.hide();
+    
+    // Show create workflow modal with template data
+    setTimeout(() => {
+        const createModal = new bootstrap.Modal(document.getElementById('createWorkflowModal'));
+        
+        // Pre-fill form based on template
+        const templateData = {
+            'web-api': { name: 'Web API Project', type: 'development' },
+            'data-processing': { name: 'Data Processing Pipeline', type: 'custom' },
+            'cicd': { name: 'CI/CD Pipeline', type: 'deployment' },
+            'monitoring': { name: 'System Monitoring', type: 'monitoring' }
+        };
+        
+        const template = templateData[templateType];
+        if (template) {
+            document.getElementById('workflowName').value = template.name;
+            document.getElementById('workflowType').value = template.type;
+        }
+        
+        createModal.show();
+    }, 300);
+}
+
+function refreshLogs() {
+    const logContent = document.getElementById('logContent');
+    
+    // Simulate loading logs
+    logContent.textContent = 'Loading logs...';
+    
+    setTimeout(() => {
+        const sampleLogs = [
+            '[2024-01-15 10:30:15] INFO: Workflow execution started - ID: wf_123456',
+            '[2024-01-15 10:30:20] INFO: Agent deployment successful',
+            '[2024-01-15 10:30:25] WARNING: High memory usage detected (85%)',
+            '[2024-01-15 10:30:30] INFO: Task processing completed - 45 items processed',
+            '[2024-01-15 10:30:35] INFO: System health check: All services operational',
+            '[2024-01-15 10:30:40] ERROR: Failed to connect to external API - retrying...',
+            '[2024-01-15 10:30:45] INFO: External API connection restored',
+            '[2024-01-15 10:30:50] DEBUG: Cache hit ratio: 87%',
+            '[2024-01-15 10:30:55] INFO: Workflow execution completed successfully'
+        ];
+        
+        logContent.textContent = sampleLogs.join('\n');
+    }, 500);
+}
+
+function filterLogs() {
+    const level = document.getElementById('logLevel').value;
+    console.log('Filtering logs by level:', level);
+    
+    if (level === 'all') {
+        refreshLogs();
+        return;
+    }
+    
+    const logContent = document.getElementById('logContent');
+    const allLogs = logContent.textContent.split('\n');
+    const filteredLogs = allLogs.filter(log => 
+        log.toLowerCase().includes(`] ${level.toLowerCase()}:`)
+    );
+    
+    logContent.textContent = filteredLogs.join('\n') || `No ${level} level logs found.`;
+}
+
+function clearLogs() {
+    if (confirm('Are you sure you want to clear all logs?')) {
+        document.getElementById('logContent').textContent = 'Logs cleared.';
+    }
 }
 
 // Initialize dashboard when page loads

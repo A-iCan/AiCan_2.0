@@ -134,8 +134,20 @@ class DataFetcher:
     def process_data(self, data):
         results = []
         for item in data:
-            # TODO: Implement processing logic
-            results.append(item)
+            # Implement basic data processing and validation
+            if isinstance(item, dict):
+                # Clean and validate data
+                processed_item = {}
+                for key, value in item.items():
+                    # Remove empty values and standardize keys
+                    if value is not None and value != "":
+                        clean_key = key.strip().lower().replace(" ", "_")
+                        processed_item[clean_key] = value
+                if processed_item:  # Only add non-empty items
+                    results.append(processed_item)
+            elif item is not None:
+                # For non-dict items, just include if not None
+                results.append(item)
         return results
 '''
         
