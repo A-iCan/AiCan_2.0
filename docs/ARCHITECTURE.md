@@ -4,6 +4,35 @@
 
 AiCan 2.0 implements a sophisticated multi-agent orchestration system based on research-backed patterns from industry leaders including OpenAI, Anthropic, Google, and Microsoft.
 
+## Production-Grade Infrastructure
+
+This system now includes production-ready components:
+
+### Agent Contracts
+- **BaseAgent**: Production-grade base class with observability
+- **AgentContext**: Standardized execution context
+- **Message/Response**: Structured communication formats
+
+### Tool System
+- **BaseTool**: Production-grade tool base with retries and validation
+- **ToolError**: Structured error handling
+- **Tool Registry**: Dynamic tool discovery
+
+### Workflow Engine
+- **WorkflowEngine**: Reliable execution with retries, timeouts, checkpoints
+- **StepConfig**: Declarative step configuration
+- **Checkpoint Store**: Persistent workflow state
+
+### Provider System
+- **LLMClient**: Base provider with record/replay and budget enforcement
+- **OpenAIProvider**: OpenAI implementation with cost tracking
+- **Budget Management**: Prevent runaway costs
+
+### Observability
+- **Structured Logging**: JSON logs with correlation IDs
+- **Prometheus Metrics**: Token usage, costs, latencies, error rates
+- **Health Checks**: Component status monitoring
+
 ## Core Components
 
 ### 1. Orchestrator Engine (`aican/orchestrator/`)
