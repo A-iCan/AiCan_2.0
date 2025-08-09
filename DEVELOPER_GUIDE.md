@@ -92,6 +92,31 @@ class TuAgent:
         pass
 ```
 
+#### **1.1. TypeScript Agent Twin**
+```typescript
+// ts-llm-notion-agent/src/agent.ts
+export class TerminalAgent {
+    /**
+     * TypeScript twin with OpenAI tool-calling, Langfuse tracing, and Notion sync
+     * Provides safe shell/Kubernetes/GCloud/Git/Terraform operations
+     */
+    
+    async run(opts?: { 
+        requireConfirm?: boolean; 
+        goal?: string; 
+        repo?: string | null 
+    }): Promise<{ messages: any[]; sessionDir: string | null; traceId: string | null }>
+}
+```
+
+Quick setup:
+```bash
+cd ts-llm-notion-agent
+npm install
+npm run repl        # Interactive terminal agent
+npm run chat "help" # Single chat interaction
+```
+
 #### **2. Workflow Engine**
 ```python
 # comprehensive_notion_workflow.py
