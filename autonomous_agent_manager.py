@@ -191,6 +191,21 @@ class AutonomousAgentManager:
             ]
         )
         
+        # Autonomous Continue Agent
+        self.agent_definitions["continue_agent"] = AgentDefinition(
+            name="AutonomousContinueAgent",
+            script_path="autonomous_continue_integrated.py",
+            description="Autonomous AI model continuation without human intervention",
+            required_tasks=[
+                "detect_model_truncation",
+                "send_continue_prompts",
+                "monitor_task_completion",
+                "handle_multi_platform_apis",
+                "enforce_cost_limits",
+                "automate_web_interfaces"
+            ]
+        )
+        
     async def start_agent(self, agent_name: str) -> bool:
         """Start a specific agent"""
         if agent_name not in self.agent_definitions:

@@ -1,0 +1,163 @@
+{
+  "continue_code_generation": {
+    "name": "Autonomous Continue - Code Generation",
+    "description": "Automatically continue Generate complete code solutions until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "code_generation",
+    "config": {
+      "description": "Generate complete code solutions",
+      "completion_criteria": [
+        "complete code",
+        "final version",
+        "here's the complete",
+        "implementation complete"
+      ],
+      "continue_phrase": "Please continue with the code implementation.",
+      "max_iterations": 15
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  },
+  "continue_documentation": {
+    "name": "Autonomous Continue - Documentation",
+    "description": "Automatically continue Generate comprehensive documentation until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "documentation",
+    "config": {
+      "description": "Generate comprehensive documentation",
+      "completion_criteria": [
+        "documentation complete",
+        "guide finished",
+        "comprehensive overview complete"
+      ],
+      "continue_phrase": "Please continue writing the documentation.",
+      "max_iterations": 20
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  },
+  "continue_analysis": {
+    "name": "Autonomous Continue - Analysis",
+    "description": "Automatically continue Perform detailed analysis until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "analysis",
+    "config": {
+      "description": "Perform detailed analysis",
+      "completion_criteria": [
+        "analysis complete",
+        "final analysis",
+        "conclusion reached",
+        "summary of findings"
+      ],
+      "continue_phrase": "Please continue the analysis.",
+      "max_iterations": 10
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  },
+  "continue_creative_writing": {
+    "name": "Autonomous Continue - Creative Writing",
+    "description": "Automatically continue Creative writing tasks until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "creative_writing",
+    "config": {
+      "description": "Creative writing tasks",
+      "completion_criteria": [
+        "story complete",
+        "the end",
+        "conclusion",
+        "final chapter"
+      ],
+      "continue_phrase": "Please continue the story.",
+      "max_iterations": 25
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  },
+  "continue_research": {
+    "name": "Autonomous Continue - Research",
+    "description": "Automatically continue Research and information gathering until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "research",
+    "config": {
+      "description": "Research and information gathering",
+      "completion_criteria": [
+        "research complete",
+        "comprehensive research done",
+        "findings summary",
+        "research conclusion"
+      ],
+      "continue_phrase": "Please continue researching and provide more details.",
+      "max_iterations": 15
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  },
+  "continue_tutorial": {
+    "name": "Autonomous Continue - Tutorial",
+    "description": "Automatically continue Step-by-step tutorials until completion",
+    "agent": "autonomous_continue_agent",
+    "preset": "tutorial",
+    "config": {
+      "description": "Step-by-step tutorials",
+      "completion_criteria": [
+        "tutorial complete",
+        "final step",
+        "conclusion",
+        "you have completed"
+      ],
+      "continue_phrase": "Please continue with the next steps.",
+      "max_iterations": 20
+    },
+    "triggers": [
+      "manual",
+      "scheduled",
+      "api_call"
+    ],
+    "outputs": [
+      "complete_content",
+      "execution_log",
+      "cost_report"
+    ]
+  }
+}
