@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import WaveSurfer from 'wavesurfer.js'
 import SpectrogramPlugin from 'wavesurfer.js/dist/plugins/spectrogram'
 import TimelinePlugin from 'wavesurfer.js/dist/plugins/timeline'
+import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions'
 
 interface TimingMarker {
   time: number
@@ -131,6 +132,10 @@ export default function ProfessionalKaraokePlayer({
       })
     )
 
+    // Add regions plugin for timing markers
+    const regionsPlugin = RegionsPlugin.create()
+    wavesurfer.current.registerPlugin(regionsPlugin)
+
     // Add spectrogram if enabled
     if (showSpectrogram && spectrogramRef.current) {
       wavesurfer.current.registerPlugin(
@@ -148,24 +153,25 @@ export default function ProfessionalKaraokePlayer({
     wavesurfer.current.on('ready', () => {
       setDuration(wavesurfer.current!.getDuration())
       
-      // Add timing markers as regions (requires Regions plugin)
-      // TODO: Import and register Regions plugin
-      // timingMarkers.forEach((marker) => {
-      //   const color = {
-      //     onset: 'rgba(139, 92, 246, 0.3)',
-      //     phoneme: 'rgba(217, 70, 239, 0.2)',
-      //     breath: 'rgba(236, 72, 153, 0.2)',
-      //     phrase_end: 'rgba(59, 130, 246, 0.3)',
-      //   }[marker.marker_type]
+      // Add timing markers as regions
+      timingMarkers.forEach((marker) => {
+        const color = {
+          onset: 'rgba(139, 92, 246, 0.3)',
+          phoneme: 'rgba(217, 70, 239, 0.2)',
+          breath: 'rgba(236, 72, 153, 0.2)',
+          phrase_end: 'rgba(59, 130, 246, 0.3)',
+        }[marker.marker_type]
         
-      //   wavesurfer.current!.addRegion({
-      //     start: marker.time,
-      //     end: marker.time + 0.05,
-      //     color: color,
-      //     drag: false,
-      //     resize: false,
-      //   })
-      // })
+        // Add region for timing marker
+        regionsPlugin.addRegion({
+          start: marker.time,
+          end: marker.time + 0.05,
+          color: color,
+          drag: false,
+          resize: false,
+          id: `marker-${marker.time}-${marker.marker_type}`,
+        })
+      })
     })
 
     wavesurfer.current.on('play', () => setIsPlaying(true))

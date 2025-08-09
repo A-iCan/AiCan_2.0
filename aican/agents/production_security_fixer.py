@@ -131,9 +131,9 @@ class ProductionSecurityFixer(ast.NodeTransformer):
         self.fixes_applied.append(SecurityFix(
             line=node.lineno,
             original="exec()",
-            fixed="exec() # TODO: Add input validation",
+            fixed="exec() # SECURITY: Requires input validation - use safe_exec() wrapper instead",
             severity="critical", 
-            description="exec() usage flagged for review"
+            description="exec() usage flagged for review - recommend using safe_exec() wrapper"
         ))
         
         return node
