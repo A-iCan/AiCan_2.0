@@ -1,32 +1,47 @@
-.PHONY: setup lint test type build start format ai-run
+.PHONY: install lint format typecheck test test-cov security precommit
 
-setup: ## bootstrap env
-	uv sync || true
-	pnpm install || true
-	pre-commit install || true
+install:
+	pip install -U pip
+	pip install -e .[dev]
+	pre-commit install
 
 lint:
 	ruff check .
-	pnpm -w eslint .
+	pylint --errors-only aican/ observability/ configs/ workflows/ providers/ memory/
 
 format:
 	ruff format .
-	pnpm -w prettier --write .
+	isort .
 
-type:
-	mypy packages apps || true
-	pnpm -w tsc -b || true
+typecheck:
+	mypy aican/ observability/ configs/ workflows/ providers/ memory/
 
 test:
-	pytest -q || true
-	pnpm -w vitest run || true
+	pytest tests/ -v
 
-build:
-	turbo run build
+test-cov:
+	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 
-start:
-	turbo run dev
+security:
+	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
+	safety check
 
+precommit:
+	pre-commit run --all-files
+
+# Production commands
+start-production:
+	gunicorn aican.api:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
+
+start-dev:
+	uvicorn aican.api:app --reload --host 0.0.0.0 --port 8000
+
+start-metrics:
+	python -c "from observability.metrics import start_metrics_server; start_metrics_server(8001); import time; time.sleep(3600)"
+
+# Legacy compatibility
+setup: install
+build: install
 ai-run:
 	@echo "Agent: $(AGENT)"
 	@if [ "$(AGENT)" = "claude" ]; then \

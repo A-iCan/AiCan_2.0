@@ -1,18 +1,115 @@
-"""
-AiCan Agent System
+# AiCan – Production Agent Workflows
 
-A production-ready multi-agent orchestration system implementing
-research-backed patterns from industry leaders.
-"""
+A production-ready multi-agent orchestration system with enterprise-grade infrastructure:
+- Workflows with retries, timeouts, cancellation, idempotency, and checkpoints
+- Agent and Tool contracts with schema validation  
+- Provider abstraction with deterministic record/replay and budget enforcement
 
+## Quick Start
+
+1. **Install dependencies:**
+   ```bash
+   make install
+   ```
+
+2. **Configure environment:**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your API keys and settings
+   ```
+
+3. **Run tests:**
+   ```bash
+   make test
+   ```
+
+4. **Start development server:**
+   ```bash
+   make start-dev
+   ```
+
+## Production Features
+
+### Agent System
+- **Production Contracts**: BaseAgent with observability and error handling
+- **Structured Communication**: Standardized Message/Response formats
+- **Health Monitoring**: Built-in health checks and capability discovery
+
+### Workflow Engine
+- **Reliable Execution**: Retries, timeouts, checkpoints for resilience
+- **Graceful Recovery**: Resume workflows from any checkpoint
+- **Signal Handling**: Graceful shutdown on SIGTERM/SIGINT
+
+### Provider System
+- **Record/Replay**: Deterministic testing with request cassettes
+- **Budget Enforcement**: Hard limits prevent runaway costs
+- **Cost Transparency**: Per-request cost tracking and reporting
+
+### Observability
+- **Structured Logging**: JSON logs with correlation IDs
+- **Prometheus Metrics**: Token usage, costs, latencies, error rates
+- **Health Checks**: Component status monitoring
+
+## Usage
+
+### Creating an Agent
+```python
+from aican.agents.base import BaseAgent, AgentContext, Message, AgentResponse
+
+class MyAgent(BaseAgent):
+    def __init__(self):
+        super().__init__(agent_id="my_agent", name="My Agent")
+    
+    def validate_input(self, messages, context):
+        return len(messages) > 0
+    
+    async def execute(self, messages, context):
+        return AgentResponse(
+            message=Message(content="Response"),
+            completed=True,
+        )
+```
+
+### Creating a Workflow
+```python
+from workflows.engine import WorkflowEngine, StepConfig, WorkflowContext
+
+engine = WorkflowEngine()
+context = WorkflowContext(workflow_id="my_workflow")
+
+steps = [
+    StepConfig(name="process", func=process_data),
+    StepConfig(name="notify", func=send_notification),
+]
+
+result = await engine.execute_workflow(steps, context)
+```
+
+## Legacy System Integration
+
+The existing AiCan system remains fully functional:
+
+```python
 from aican.orchestrator.core import AiCanOrchestrator
 from aican.state.models import AiCanAgentState, create_initial_state
 from aican.agents.registry import create_agent, AGENT_REGISTRY
 
 __all__ = [
-    "AiCanOrchestrator",
+    "AiCanOrchestrator", 
     "AiCanAgentState",
-    "create_initial_state",
+    "create_initial_state", 
     "create_agent",
     "AGENT_REGISTRY",
 ]
+```
+
+## Development
+
+```bash
+make lint          # Lint code
+make format        # Format code
+make test          # Run tests
+make security      # Security scan
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system design.
