@@ -1,6 +1,8 @@
 name: CI Quality Gates
 
 on:
+  push:
+    branches: [main, develop]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
@@ -51,7 +53,13 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          pytest -q --maxfail=1 --disable-warnings --cov=aican --cov-report=xml --cov-fail-under=85
+          pytest -q --maxfail=1 --disable-warnings --cov=aican --cov-report=xml --cov-fail-under=88
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          fail_ci_if_error: true
 
       - name: Run AiCan CI Gates
         run: |
