@@ -138,6 +138,8 @@ cython_debug/
 # IDE
 .idea/
 .vscode/
+# Exception: Allow AI review template for governance
+!.vscode/ai_review_template.md
 *.swp
 *.swo
 *~
@@ -180,6 +182,20 @@ apps/
 *.backup*
 *.pid
 backups/
+backup/
+templates/
+workflow_templates/
+*.bak
+*.tmp
+test_*.sh
+test_*.py
+automated_backup.sh
+automated-backup.sh
+fast_backup.sh
+setup-cron-backup.sh
+test_aikara_system.sh
+test_relaunch.sh
+test_restart_cycle.sh
 *_COMPLETE.md
 *_SUCCESS.md
 *_STATUS.md
@@ -201,3 +217,27 @@ reports/improvements/*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*.json
 .env
 .env.local
 *.key
+
+# Prevent root directory clutter - enforce organized structure
+/*.py
+!setup.py
+/*.js
+!package.json
+/*.html
+/*.txt
+/*.log
+/*.md
+!README.md
+!CONTRIBUTING.md
+!CHANGELOG.md
+!LICENSE.md
+
+# Archive/legacy files that may accumulate
+archive/
+legacy/
+temp_*
+tmp_*
+*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*
+*_backup_*
+*_old_*
+*_deprecated_*

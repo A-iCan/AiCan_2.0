@@ -6,6 +6,12 @@ from .base import (
     LLMResponse,
     OpenAIProvider,
     BudgetExceededError,
+    TaskType,
+    RiskLevel,
+    ModelCapabilities,
+    ProviderRegistry,
+    get_provider_registry,
+    setup_default_providers,
 )
 
 __all__ = [
@@ -14,4 +20,10 @@ __all__ = [
     "LLMResponse", 
     "OpenAIProvider",
     "BudgetExceededError",
+    "TaskType",
+    "RiskLevel", 
+    "ModelCapabilities",
+    "ProviderRegistry",
+    "get_provider_registry",
+    "setup_default_providers",
 ]

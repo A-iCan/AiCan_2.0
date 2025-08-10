@@ -19,6 +19,48 @@ typecheck:
 test:
 	pytest tests/ -v
 
+# Focused AiCan test entrypoints (align with repo docs)
+tests:
+	pytest -q aican/testing
+
+test-88:
+	PYTHONPATH=. pytest -q -m smoke aican/testing
+
+smoke:
+	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
+
+# Quick metrics summaries
+metrics:
+	PYTHONPATH=. python3 -m aican.monitoring.metrics_cli json | head -n 200 || true
+
+approvals:
+	@ENV?=
+	@STATUS?=
+	@echo "Filtering approvals ENV=$(ENV) STATUS=$(STATUS)"
+	PYTHONPATH=. python3 -m aican.monitoring.metrics_cli approval --last 200 $(if $(ENV),--env $(ENV),) $(if $(STATUS),--status $(STATUS),)
+
+logs:
+	@FILE?=logs/orchestrator.jsonl
+	@LAST?=100
+	@FILTER?=
+	@echo "Tailing $(LAST) lines from $(FILE) $(if $(FILTER),with filter $(FILTER),)"
+	PYTHONPATH=. python3 -m aican.tools.log_tailer --file $(FILE) --last $(LAST) $(if $(FILTER),--include $(FILTER),)
+
+approval-html:
+	@OUT?=reports/approval_report.html
+	@LAST?=50
+	@echo "Writing approval report to $(OUT) (last=$(LAST))"
+	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html; print(write_recent_approvals_html('$(OUT)', $(LAST)))"
+
+approval-html-env:
+	@ENV?=
+	@OUT?=reports/approval_report_$(ENV).html
+	@LAST?=50
+	@STATUS?=
+	@if [ -z "$(ENV)" ]; then echo "ENV is required (e.g., make approval-html-env ENV=production)"; exit 1; fi
+	@echo "Writing approval report for ENV=$(ENV) STATUS=$(STATUS) to $(OUT) (last=$(LAST))"
+	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html_for_env; import os; print(write_recent_approvals_html_for_env(os.environ.get('OUT'), int(os.environ.get('LAST','50')), os.environ.get('ENV'), os.environ.get('STATUS') or None))"
+
 test-cov:
 	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 
@@ -53,3 +95,25 @@ ai-run:
 	else \
 	  echo "Unknown AGENT. Use AGENT=claude|cursor|gpt5"; \
 	fi
+
+# Notion manual trade utilities
+.PHONY: trade trade-approve
+
+trade:
+	@if [ -z "$(NOTION_TRADES_DATABASE_ID)" ]; then echo "Missing NOTION_TRADES_DATABASE_ID" && exit 2; fi
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_add_manual_trade.py \
+		--symbol $(SYMBOL) --side $(SIDE) --qty $(QTY) --price $(PRICE) \
+		$(if $(DATE),--date $(DATE),) $(if $(NOTES),--notes "$(NOTES)",)
+
+trade-approve:
+	@if [ -z "$(NOTION_TRADES_DATABASE_ID)" ]; then echo "Missing NOTION_TRADES_DATABASE_ID" && exit 2; fi
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_add_manual_trade_approved.py \
+		--symbol $(SYMBOL) --side $(SIDE) --qty $(QTY) --price $(PRICE) \
+		$(if $(DATE),--date $(DATE),) $(if $(NOTES),--notes "$(NOTES)",)
+
+.PHONY: notion-check
+notion-check:
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_check_access.py $(if $(DB_ID),--db-id $(DB_ID),)

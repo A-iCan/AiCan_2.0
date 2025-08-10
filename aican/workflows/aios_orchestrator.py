@@ -10,14 +10,30 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 import os
+import logging
 
 from aican.agents.aios_workflow_agent import (
     AiOSWorkflowAgent, WorkflowPhase, ToolMode, WorkflowMetrics
 )
+from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.podcast_production_agent import PodcastProductionAgent
+from aican.communication.podcast_feed import (
+    build_rss_feed, build_json_feed, persist_feed, episode_from_artifact,
+    load_existing_json_items, json_items_to_episodes
+)
+from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
 from aican.state.models import (
     AiCanAgentState, Task, TaskStatus, TaskPriority,
-    Artifact, ArtifactType
+    Artifact, ArtifactType, create_initial_state
 )
+from aican.utils.logging_setup import get_json_logger, log_event
+from aican.integration.tu_agent_integration import (
+    TuAgentApprovalManager,
+    ApprovalRequest,
+    OperationType,
+    ApprovalLevel,
+)
+from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
 
 
 @dataclass
@@ -43,7 +59,23 @@ class AiOSOrchestrator:
         self.active_workflows: Dict[str, WorkflowContext] = {}
         self.n8n_client = None
         self.azure_client = None
+        # Structured logger (console by default, file optional via env)
+        log_file = os.getenv('AICAN_ORCH_JSON_LOG', '') or None
+        try:
+            self.logger = get_json_logger("aican.orchestrator", file_path=log_file)
+        except Exception:
+            self.logger = logging.getLogger("aican.orchestrator")
         self._initialize_clients()
+        # Metrics DB
+        try:
+            self.metrics_db = OrchestratorMetricsDB()
+        except Exception:
+            self.metrics_db = None
+        # Tu approvals
+        try:
+            self.approval_manager = TuAgentApprovalManager()
+        except Exception:
+            self.approval_manager = None
     
     def _load_config(self) -> Dict[str, Any]:
         """Load workflow configuration from YAML"""
@@ -136,6 +168,10 @@ class AiOSOrchestrator:
         
         # Track phase start time
         start_time = datetime.now()
+        try:
+            log_event(self.logger, logging.INFO, "phase_start", workflow_id=workflow_id, phase=phase.value)
+        except Exception:
+            pass
         
         try:
             # Execute phase based on type
@@ -155,6 +191,13 @@ class AiOSOrchestrator:
             # Track phase completion time
             duration = (datetime.now() - start_time).total_seconds()
             context.metrics.phase_times[phase.value] = duration
+            # Persist metrics and log
+            try:
+                if self.metrics_db:
+                    self.metrics_db.record_phase(workflow_id, phase.value, duration, "completed", datetime.now().isoformat())
+                log_event(self.logger, logging.INFO, "phase_end", workflow_id=workflow_id, phase=phase.value, status="completed", duration_s=duration)
+            except Exception:
+                pass
             
             return {
                 'workflow_id': workflow_id,
@@ -170,6 +213,12 @@ class AiOSOrchestrator:
                 'error': str(e),
                 'timestamp': datetime.now().isoformat()
             })
+            try:
+                if self.metrics_db:
+                    self.metrics_db.record_phase(workflow_id, phase.value, (datetime.now() - start_time).total_seconds(), "failed", datetime.now().isoformat())
+                log_event(self.logger, logging.ERROR, "phase_error", workflow_id=workflow_id, phase=phase.value, error=str(e))
+            except Exception:
+                pass
             return {
                 'workflow_id': workflow_id,
                 'phase': phase.value,
@@ -200,15 +249,20 @@ class AiOSOrchestrator:
             elif tool_name == "NotebookLM":
                 results['deep_research'] = await self._simulate_notebooklm_research()
         
-        # Create planning artifacts
+        # Create planning artifacts (TypedDict-compatible)
         for output in config.get('outputs', []):
-            artifact = Artifact(
-                type=ArtifactType.DOCUMENT,
-                name=output,
-                content=f"Planning artifact: {output}",
-                metadata={'phase': 'planning'}
-            )
-            context.artifacts.append(artifact)
+            artifact = {
+                'id': f"planning_{output}_{datetime.now().timestamp()}",
+                'type': ArtifactType.DOCUMENTATION,
+                'content': f"Planning artifact: {output}",
+                'metadata': {'phase': 'planning', 'name': output},
+                'created_by': 'aios_orchestrator',
+                'created_at': datetime.now(),
+                'version': '1.0',
+                'validation_status': 'draft',
+                'confidence_score': 0.9,
+            }
+            context.artifacts.append(artifact)  # type: ignore[arg-type]
         
         return results
     
@@ -236,7 +290,174 @@ class AiOSOrchestrator:
         
         if self.azure_client:
             results['ai_models'] = await self._execute_azure_models()
-        
+
+        # BehalfNegotiationAgent (config/env or keyword-triggered)
+        try:
+            cfg = (self.config.get('agents', {}) or {}).get('behalf_negotiation', {}) or {}
+            raw = cfg.get('enabled', False)
+            if isinstance(raw, str):
+                enabled = raw.strip().lower() in {"1", "true", "yes", "on"}
+            else:
+                enabled = bool(raw)
+            desc = str(((context.state or {}).get('metadata') or {}).get('description', '')).lower()
+            if enabled or ('tbt' in desc) or ('behalf' in desc):
+                context.state.setdefault('tasks', []).append({  # type: ignore[attr-defined]
+                    'id': f"task_{datetime.now().strftime('%H%M%S')}",
+                    'description': 'tbt',
+                    'params': {'target': 'tbt'}
+                })
+                behalf = create_agent('behalf_negotiation')
+                # Optional overrides
+                try:
+                    ma = cfg.get('max_attempts')
+                    if isinstance(ma, int) and ma > 0 and hasattr(behalf, 'max_attempts'):
+                        setattr(behalf, 'max_attempts', ma)
+                except Exception:
+                    pass
+                try:
+                    ch = cfg.get('channels')
+                    if isinstance(ch, list) and all(isinstance(x, str) for x in ch) and hasattr(behalf, 'default_channels'):
+                        setattr(behalf, 'default_channels', ch)
+                except Exception:
+                    pass
+                try:
+                    await behalf.initialize()
+                except Exception:
+                    pass
+                bres = await behalf.run(context.state)  # type: ignore[arg-type]
+                results['behalf_negotiation'] = {
+                    'completed': bool(bres.get('completed')),
+                    'attempts': int(bres.get('attempts') or 0)
+                }
+                try:
+                    log_event(self.logger, logging.INFO, 'behalf_result', workflow_id=context.workflow_id,
+                              completed=bool(bres.get('completed')), attempts=int(bres.get('attempts') or 0))
+                except Exception:
+                    pass
+                if bres.get('artifact'):
+                    context.artifacts.append(bres['artifact'])  # type: ignore[arg-type]
+        except Exception:
+            results['behalf_negotiation'] = {'completed': False, 'error': 'behalf_agent_integration_failed'}
+
+        # Podcast production + feed handling (config-driven)
+        try:
+            podcast_cfg = (self.config.get('agents', {}) or {}).get('podcast', {}) or {}
+            if bool(podcast_cfg.get('enabled', False)):
+                # Build a minimal state for the agent with topic and optional episode number
+                st = create_initial_state(context.workflow_id, 'Produce AI Daily podcast: AI and healthcare')
+                st.setdefault('tasks', []).append({
+                    'id': f"task_{datetime.now().strftime('%H%M%S')}",
+                    'description': 'produce ai daily episode',
+                    'params': {'topic': 'AI and healthcare'},
+                })
+                agent = PodcastProductionAgent()
+                await agent.initialize()
+                pres = await agent.run(st)
+                citations = []
+                if pres.get('artifact') and isinstance(pres['artifact'], dict):
+                    citations = list((pres['artifact'].get('content') or {}).get('citations') or [])
+                pod = {
+                    'success': bool(pres.get('success', False)),
+                    'episode_title': pres.get('episode_title'),
+                    'segments': pres.get('segments', []),
+                    'citations': citations,
+                }
+                if pres.get('artifact'):
+                    context.artifacts.append(pres['artifact'])  # type: ignore[arg-type]
+                    # Feed preview and optional persistence
+                    feed_cfg = (podcast_cfg.get('feed', {}) or {}) if isinstance(podcast_cfg, dict) else {}
+                    if bool(feed_cfg.get('enabled', True)):
+                        ep = episode_from_artifact(pres['artifact'])  # type: ignore[arg-type]
+                        feed_info = {
+                            'title': feed_cfg.get('title', 'AI Daily Podcast'),
+                            'link': feed_cfg.get('link', 'https://aican.ai/podcast'),
+                            'description': feed_cfg.get('description', 'AI and healthcare updates'),
+                            'language': feed_cfg.get('language', 'en-US'),
+                        }
+                        # If persisting and audio enabled, generate enclosure
+                        audio_cfg = (feed_cfg.get('audio') or {}) if isinstance(feed_cfg, dict) else {}
+                        if bool(feed_cfg.get('persist', False)) and bool(audio_cfg.get('enabled', False)):
+                            try:
+                                outdir = str(feed_cfg.get('output_dir', 'podcast_feed'))
+                                audio_subdir = str(audio_cfg.get('subdir', 'audio'))
+                                audio_dir = Path(outdir) / audio_subdir
+                                audio_dir.mkdir(parents=True, exist_ok=True)
+                                fname = f"{ep.get('guid') or 'episode'}.wav"
+                                # Prefer TTS when enabled
+                                tts_cfg = (audio_cfg.get('tts') or {}) if isinstance(audio_cfg, dict) else {}
+                                if bool(tts_cfg.get('enabled', False)) and isinstance(pres.get('artifact'), dict):
+                                    try:
+                                        content = (pres['artifact'].get('content') or {})
+                                        script = (content.get('script') or {})
+                                        sections = script.get('sections') or []
+                                        script_text = "\n\n".join(str(s.get('text', '')) for s in sections if isinstance(s, dict))
+                                        wav_path, wav_size = generate_tts_wav(
+                                            script_text,
+                                            str(audio_dir),
+                                            filename=fname,
+                                            voice=tts_cfg.get('voice'),
+                                            rate=int(tts_cfg.get('rate')) if isinstance(tts_cfg.get('rate'), int) else None,
+                                        )
+                                    except Exception:
+                                        wav_path, wav_size = generate_placeholder_wav(
+                                            str(audio_dir), filename=fname,
+                                            duration_seconds=int(audio_cfg.get('duration_seconds', 3))
+                                        )
+                                else:
+                                    wav_path, wav_size = generate_placeholder_wav(
+                                        str(audio_dir), filename=fname,
+                                        duration_seconds=int(audio_cfg.get('duration_seconds', 3))
+                                    )
+                                base_link = str(feed_info.get('link', 'https://aican.ai/podcast')).rstrip('/')
+                                ep['enclosure_url'] = f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
+                                ep['enclosure_length'] = int(wav_size)
+                                ep['enclosure_type'] = 'audio/wav'
+                            except Exception:
+                                # Fail soft: continue without enclosure
+                                pass
+
+                        rss_str = build_rss_feed([ep], feed_info)
+                        json_feed = build_json_feed([ep], feed_info)
+                        pod['feed_preview'] = {
+                            'rss': rss_str[:5000],
+                            'json': {'title': json_feed.get('title'), 'items': json_feed.get('items', [])[:1]},
+                        }
+                        if bool(feed_cfg.get('persist', False)):
+                            try:
+                                outdir = str(feed_cfg.get('output_dir', 'podcast_feed'))
+                                # Append to existing JSON feed when present
+                                existing_items = load_existing_json_items(outdir)
+                                new_item = {
+                                    'id': ep.get('guid'),
+                                    'url': ep.get('link'),
+                                    'title': ep.get('title'),
+                                    'content_text': ep.get('description', ''),
+                                    'date_published': ep.get('pubDate'),
+                                }
+                                if ep.get('enclosure_url') and ep.get('enclosure_length'):
+                                    new_item['attachments'] = [{
+                                        'url': ep['enclosure_url'],
+                                        'mime_type': ep.get('enclosure_type', 'audio/wav'),
+                                        'size_in_bytes': int(ep['enclosure_length']),
+                                    }]
+                                all_items = existing_items + [new_item]
+                                full_json = {
+                                    'version': 'https://jsonfeed.org/version/1',
+                                    'title': feed_info['title'],
+                                    'home_page_url': feed_info['link'],
+                                    'description': feed_info['description'],
+                                    'language': feed_info['language'],
+                                    'items': all_items,
+                                }
+                                full_rss = build_rss_feed(json_items_to_episodes(all_items), feed_info)
+                                rss_path, json_path = persist_feed(full_rss, full_json, outdir)
+                                pod['feed_files'] = {'rss': rss_path, 'json': json_path}
+                            except Exception:
+                                pod['feed_files'] = {'error': 'persist_failed'}
+                results['podcast'] = pod
+        except Exception:
+            results['podcast'] = {'success': False, 'error': 'podcast_integration_failed'}
+
         return results
     
     async def _execute_refinement_phase(self, context: WorkflowContext, config: Dict) -> Dict:
@@ -258,16 +479,95 @@ class AiOSOrchestrator:
         return results
     
     async def _execute_deployment_phase(self, context: WorkflowContext) -> Dict:
-        """Execute deployment phase"""
-        deployment_config = self.config.get('deployment', {})
-        environment = deployment_config.get('environments', {}).get('development', {})
-        
-        return {
-            'environment': 'development',
-            'auto_deploy': environment.get('auto_deploy', False),
-            'url': environment.get('url', 'http://localhost:8000'),
-            'status': 'simulated_deployment'
-        }
+        """Execute deployment phase with optional Tu approval and metrics."""
+        deployment_config = self.config.get('deployment', {}) or {}
+        envs = (deployment_config.get('environments', {}) or {})
+        overrides = (self.config.get('tu_agent_overrides', {}) or {})
+        require_over = set(overrides.get('require_approval_for', []) or [])
+        bypass_over = set(overrides.get('bypass_approval_for', []) or [])
+
+        results: Dict[str, Any] = {"environments": {}}
+        for env_name, env_cfg in envs.items():
+            auto = bool(env_cfg.get('auto_deploy', False))
+            if not auto:
+                continue
+
+            requires_approval = bool(env_cfg.get('approval_required', False))
+            token = f"{env_name}_deployment"
+            if token in bypass_over:
+                requires_approval = False
+            if token in require_over:
+                requires_approval = True
+
+            approved_by = None
+            status = 'ready'
+            reason = None
+            score = None
+            if requires_approval and self.approval_manager:
+                req = ApprovalRequest(
+                    request_id=f"deploy_{env_name}_{datetime.now().timestamp()}",
+                    operation_type=OperationType.DEPLOYMENT,
+                    description=f"Deploy workflow {context.workflow_id} to {env_name}",
+                    requested_by="aios_orchestrator",
+                    details={
+                        'environment': env_name,
+                        'branch': env_cfg.get('branch'),
+                        'url': env_cfg.get('url'),
+                    },
+                    required_approval_level=ApprovalLevel.TU_AGENT,
+                )
+                approval = await self.approval_manager.request_approval(req)
+                approved = bool(approval.get('approved'))
+                escalated = bool(approval.get('escalated'))
+                approved_by = approval.get('approved_by')
+                reason = approval.get('reason')
+                # Extract score if present
+                score = approval.get('approval_score') if isinstance(approval.get('approval_score'), (int, float)) else None
+                status = 'approved' if approved else ('escalated_to_user' if escalated else 'denied')
+                # Persist approval
+                try:
+                    if self.metrics_db:
+                        self.metrics_db.record_approval_event(
+                            workflow_id=context.workflow_id,
+                            environment=env_name,
+                            requires_approval=requires_approval,
+                            approved=approved,
+                            escalated=escalated,
+                            approved_by=approved_by,
+                            status=status,
+                            reason=reason,
+                            score=score if score is not None else None,
+                            timestamp=datetime.now().isoformat(),
+                        )
+                except Exception:
+                    pass
+                # Log approval
+                try:
+                    log_event(self.logger, logging.INFO, "deployment_approval", workflow_id=context.workflow_id, environment=env_name, status=status, reason=reason, approval_score=score)
+                except Exception:
+                    pass
+
+            results['environments'][env_name] = {
+                'auto_deploy': auto,
+                'url': env_cfg.get('url'),
+                'branch': env_cfg.get('branch'),
+                'requires_approval': requires_approval,
+                'status': status,
+                'approved_by': approved_by,
+            }
+
+        # Backwards-compatibility summary of first environment
+        if results['environments']:
+            first_env = sorted(results['environments'].keys())[0]
+            env_summary = results['environments'][first_env]
+            results.update({
+                'environment': first_env,
+                'auto_deploy': env_summary['auto_deploy'],
+                'url': env_summary['url'],
+                'status': env_summary['status'],
+            })
+
+        return results
     
     async def _execute_monitoring_phase(self, context: WorkflowContext) -> Dict:
         """Execute monitoring phase"""
@@ -281,24 +581,58 @@ class AiOSOrchestrator:
     
     async def _execute_n8n_workflows(self) -> Dict:
         """Execute n8n automation workflows"""
-        results = {}
-        if self.n8n_client:
-            for workflow in self.n8n_client.get('workflows', []):
-                results[workflow['name']] = {
-                    'trigger': workflow['trigger'],
+        results: Dict[str, Any] = {}
+        if not self.n8n_client:
+            return results
+
+        workflows = self.n8n_client.get('workflows', [])
+        sem = asyncio.Semaphore(5)
+
+        async def run_wf(wf: Dict[str, Any]):
+            async with sem:
+                try:
+                    log_event(self.logger, 20, "n8n_start", name=wf.get('name'))
+                except Exception:
+                    pass
+                await asyncio.sleep(0.01)
+                results[wf['name']] = {
+                    'trigger': wf.get('trigger'),
                     'status': 'simulated_execution'
                 }
+                try:
+                    log_event(self.logger, 20, "n8n_end", name=wf.get('name'), status='completed')
+                except Exception:
+                    pass
+
+        await asyncio.gather(*[asyncio.create_task(run_wf(wf)) for wf in workflows])
         return results
     
     async def _execute_azure_models(self) -> Dict:
         """Execute Azure AI Foundry models"""
-        results = {}
-        if self.azure_client:
-            for model in self.azure_client.get('models', []):
-                results[model['name']] = {
-                    'deployment': model['deployment'],
+        results: Dict[str, Any] = {}
+        if not self.azure_client:
+            return results
+
+        models = self.azure_client.get('models', [])
+        sem = asyncio.Semaphore(3)
+
+        async def run_model(m: Dict[str, Any]):
+            async with sem:
+                try:
+                    log_event(self.logger, 20, "azure_model_start", name=m.get('name'))
+                except Exception:
+                    pass
+                await asyncio.sleep(0.02)
+                results[m['name']] = {
+                    'deployment': m.get('deployment'),
                     'status': 'simulated_inference'
                 }
+                try:
+                    log_event(self.logger, 20, "azure_model_end", name=m.get('name'), status='completed')
+                except Exception:
+                    pass
+
+        await asyncio.gather(*[asyncio.create_task(run_model(m)) for m in models])
         return results
     
     # Simulation methods for tools
@@ -426,12 +760,43 @@ async def create_and_run_workflow(name: str, description: str) -> Dict[str, Any]
 
 
 if __name__ == "__main__":
-    # Example usage
+    # Minimal CLI for ad-hoc runs
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run AiOS Orchestrator")
+    parser.add_argument("--name", default="AiOS Development Pipeline")
+    parser.add_argument("--description", default="Implement complete AiOS workflow with 10/80/10 methodology")
+    parser.add_argument("--use-code-agent", dest="use_code_agent", action="store_true", help="Enable expert Code Agent in execution phase")
+    parser.add_argument("--no-use-code-agent", dest="use_code_agent", action="store_false", help="Disable expert Code Agent")
+    parser.add_argument("--code-agent-variant", dest="code_agent_variant", choices=["expert", "legacy"], help="Choose code agent implementation")
+    parser.set_defaults(use_code_agent=None)
+    args = parser.parse_args()
+
     async def main():
-        result = await create_and_run_workflow(
-            name="AiOS Development Pipeline",
-            description="Implement complete AiOS workflow with 10/80/10 methodology"
-        )
-        print(json.dumps(result, indent=2, default=str))
-    
+        orch = AiOSOrchestrator()
+        # Apply CLI override if provided
+        exec_cfg = orch.config.setdefault('workflow', {}).setdefault('phases', {}).setdefault('execution', {})
+        if args.use_code_agent is not None:
+            exec_cfg['use_code_agent'] = bool(args.use_code_agent)
+        if args.code_agent_variant:
+            exec_cfg['code_agent_variant'] = args.code_agent_variant
+
+        wf_id = await orch.create_workflow(args.name, args.description)
+        phases = [WorkflowPhase.PLANNING, WorkflowPhase.EXECUTION, WorkflowPhase.REFINEMENT]
+        # Respect deployment/monitoring auto logic
+        try:
+            envs = (orch.config.get('deployment', {}) or {}).get('environments', {}) or {}
+            if any(bool(cfg.get('auto_deploy')) for cfg in envs.values()):
+                phases.append(WorkflowPhase.DEPLOYMENT)
+        except Exception:
+            pass
+        if (orch.config.get('monitoring') or {}):
+            phases.append(WorkflowPhase.MONITORING)
+        results = {}
+        for ph in phases:
+            results[ph.value] = await orch.execute_phase(wf_id, ph)
+        final = await orch.complete_workflow(wf_id)
+        final['phase_results'] = results
+        print(json.dumps(final, indent=2, default=str))
+
     asyncio.run(main())

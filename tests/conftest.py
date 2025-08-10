@@ -130,7 +130,7 @@ def test_logger():
 # Core Component Fixtures
 
 @pytest.fixture
-async def orchestrator() -> AsyncGenerator[AiCanOrchestrator, None]:
+async def orchestrator():
     """Create and initialize AiCan orchestrator for testing"""
     orchestrator = AiCanOrchestrator()
     await orchestrator.initialize()

@@ -179,6 +179,24 @@ compliance:
       - "tu_agent"
       - "user"
 
+# Verification and hallucination control policies
+hallucination_policies:
+  enforce: true
+  min_citations_by_phase:
+    planning: 1
+    execution: 1
+    refinement: 1
+  allowed_citation_domains:
+    - "aican.ai"
+    - "docs.aican.local"
+    - "scholar.google.com"
+    - "arxiv.org"
+    - "doi.org"
+  severity_by_phase:
+    planning: warning
+    execution: error
+    refinement: warning
+
 integrations:
   github:
     enabled: true
@@ -202,11 +220,50 @@ integrations:
         id: "${NOTION_KB_DB}"
   
   slack:
-    enabled: false
+    enabled: true
     webhook_url: "${SLACK_WEBHOOK_URL}"
     channels:
       - "#dev-updates"
       - "#alerts"
+
+  email:
+    enabled: true
+    smtp_host: "${ALERT_EMAIL_HOST}"
+    smtp_port: ${ALERT_EMAIL_PORT}
+    use_tls: true
+    username: "${ALERT_EMAIL_USERNAME}"
+    password: "${ALERT_EMAIL_PASSWORD}"
+    from: "${ALERT_EMAIL_FROM}"
+    to: "${ALERT_EMAIL_TO}"
+    subject_prefix: "[AiOS Alert]"
+
+agents:
+  podcast:
+    enabled: true
+    feed:
+      enabled: true
+      persist: true
+      output_dir: "podcast_feed"
+      title: "AI Daily Podcast"
+      link: "https://aican.ai/podcast"
+      description: "AI and healthcare updates"
+      language: "en-US"
+      audio:
+        enabled: true
+        duration_seconds: 3
+        subdir: "audio"
+        tts:
+          enabled: false
+          voice: null
+          rate: null
+
+  behalf_negotiation:
+    enabled: "${BEHALF_NEGOTIATION_ENABLED}"  # default disabled when env unset
+    max_attempts: 5
+    channels:
+      - email
+      - slack
+      - system
 
 deployment:
   environments:

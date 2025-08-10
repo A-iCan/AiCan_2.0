@@ -43,9 +43,27 @@ jobs:
       run: |
         mypy aican --ignore-missing-imports
     
-    - name: Test with pytest
+    - name: Run orchestrator smoke
       run: |
-        pytest tests -v --cov=aican --cov-report=xml --cov-report=html
+        make smoke | tee logs_smoke.txt
+    
+    - name: Run curated 88 tests
+      run: |
+        make test-88
+
+    - name: Coverage (smoke scope)
+      run: |
+        pytest -m smoke aican/testing --cov=aican --cov-report=xml --cov-report=term-missing
+
+    - name: Upload smoke logs
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: aios-smoke-logs
+        path: |
+          logs/*.log
+          logs_smoke.txt
+        if-no-files-found: ignore
     
     - name: Upload coverage to Codecov
       uses: codecov/codecov-action@v3

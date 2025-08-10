@@ -3,85 +3,31 @@
   "disable_existing_loggers": false,
   "formatters": {
     "standard": {
-      "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-    },
-    "detailed": {
-      "format": "%(asctime)s - %(name)s - %(levelname)s - %(filename)s:%(lineno)d - %(funcName)s() - %(message)s"
-    },
-    "json": {
-      "format": "{\"time\": \"%(asctime)s\", \"name\": \"%(name)s\", \"level\": \"%(levelname)s\", \"message\": \"%(message)s\"}"
+      "format": "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
     }
   },
   "handlers": {
-    "console": {
-      "class": "logging.StreamHandler",
+    "default": {
       "level": "INFO",
       "formatter": "standard",
-      "stream": "ext://sys.stdout"
+      "class": "logging.StreamHandler"
     },
-    "file_agent": {
-      "class": "logging.handlers.RotatingFileHandler",
-      "level": "DEBUG",
-      "formatter": "detailed",
-      "filename": "/Users/nguythe/AiCan_2.0/logs/agents/all_agents.log",
-      "maxBytes": 10485760,
-      "backupCount": 5
-    },
-    "file_error": {
-      "class": "logging.handlers.RotatingFileHandler",
-      "level": "ERROR",
-      "formatter": "detailed",
-      "filename": "/Users/nguythe/AiCan_2.0/logs/errors/errors.log",
-      "maxBytes": 10485760,
-      "backupCount": 10
-    },
-    "file_security": {
-      "class": "logging.handlers.RotatingFileHandler",
+    "file": {
       "level": "INFO",
-      "formatter": "json",
-      "filename": "/Users/nguythe/AiCan_2.0/logs/security/security.log",
-      "maxBytes": 10485760,
-      "backupCount": 10
-    },
-    "file_audit": {
-      "class": "logging.handlers.RotatingFileHandler",
-      "level": "INFO",
-      "formatter": "json",
-      "filename": "/Users/nguythe/AiCan_2.0/logs/audit/audit.log",
-      "maxBytes": 10485760,
-      "backupCount": 30
+      "formatter": "standard",
+      "class": "logging.FileHandler",
+      "filename": "logs/notion_subpage_system.log",
+      "mode": "a"
     }
   },
   "loggers": {
-    "aican.agents": {
+    "": {
       "handlers": [
-        "console",
-        "file_agent"
-      ],
-      "level": "DEBUG",
-      "propagate": false
-    },
-    "aican.security": {
-      "handlers": [
-        "file_security",
-        "file_error"
-      ],
-      "level": "INFO",
-      "propagate": false
-    },
-    "aican.audit": {
-      "handlers": [
-        "file_audit"
+        "default",
+        "file"
       ],
       "level": "INFO",
       "propagate": false
     }
-  },
-  "root": {
-    "level": "INFO",
-    "handlers": [
-      "console",
-      "file_error"
-    ]
   }
 }

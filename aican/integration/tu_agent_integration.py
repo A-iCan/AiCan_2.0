@@ -26,6 +26,7 @@ from aican.optimization.error_recovery import AdvancedErrorRecovery
 from aican.monitoring.dashboard import MonitoringDashboard
 from aican.cicd.pipeline_optimizer import PipelineOptimizer, create_default_aican_pipeline
 from aican.alerting.production_alerting import ProductionAlertingSystem
+from aican.utils.logging_setup import get_json_logger, log_event
 
 
 class ApprovalLevel(Enum):
@@ -73,6 +74,7 @@ class TuAgentApprovalManager:
         self.approval_history = []
         self.auto_approval_rules = {}
         self._lock = threading.Lock()
+        self.logger = get_json_logger("aican.tu_approval")
         
         # Setup default auto-approval rules
         self._setup_auto_approval_rules()
@@ -122,6 +124,10 @@ class TuAgentApprovalManager:
         logging.info(f"🤖 Tu Agent reviewing approval request: {request.operation_type.value}")
         logging.info(f"   Description: {request.description}")
         logging.info(f"   Requested by: {request.requested_by}")
+        try:
+            log_event(self.logger, 20, "approval_request", request_id=request.request_id, operation=request.operation_type.value, requested_by=request.requested_by)
+        except Exception:
+            pass
         
         # Check auto-approval rules
         approval_result = await self._evaluate_approval(request)
@@ -133,15 +139,27 @@ class TuAgentApprovalManager:
                 request.approved_at = datetime.now()
                 request.approved_by = "TuAgent"
                 logging.info(f"✅ Tu Agent approved: {request.operation_type.value}")
+                try:
+                    log_event(self.logger, 20, "approval_decision", request_id=request.request_id, status="approved", operation=request.operation_type.value)
+                except Exception:
+                    pass
             elif approval_result["escalate_to_user"]:
                 request.status = "escalated"
                 request.escalation_reason = approval_result.get("reason", "User approval required")
                 logging.warning(f"⬆️ Tu Agent escalating to user: {request.operation_type.value}")
                 logging.warning(f"   Reason: {request.escalation_reason}")
+                try:
+                    log_event(self.logger, 30, "approval_decision", request_id=request.request_id, status="escalated", reason=request.escalation_reason, operation=request.operation_type.value)
+                except Exception:
+                    pass
             else:
                 request.status = "denied"
                 logging.warning(f"❌ Tu Agent denied: {request.operation_type.value}")
                 logging.warning(f"   Reason: {approval_result.get('reason', 'Approval criteria not met')}")
+                try:
+                    log_event(self.logger, 30, "approval_decision", request_id=request.request_id, status="denied", reason=approval_result.get('reason'), operation=request.operation_type.value)
+                except Exception:
+                    pass
             
             # Add to history
             self.approval_history.append(asdict(request))
