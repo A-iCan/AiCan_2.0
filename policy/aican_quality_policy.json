@@ -1,0 +1,51 @@
+{
+  "name": "AiCan Quality Policy",
+  "version": "2.0",
+  "description": "Comprehensive quality policy for AiCan 2.0 agent system",
+  "rules": [
+    {
+      "type": "coverage",
+      "name": "Code Coverage Requirement",
+      "description": "Minimum test coverage required for all code",
+      "min": 0.88,
+      "enforcement": "required",
+      "scope": "all"
+    },
+    {
+      "type": "security",
+      "name": "Security Scan",
+      "description": "Security vulnerability scanning with Bandit",
+      "enforcement": "required",
+      "tools": ["bandit", "safety"]
+    },
+    {
+      "type": "code_quality",
+      "name": "Code Quality Standards",
+      "description": "Linting and code style enforcement",
+      "enforcement": "required",
+      "tools": ["black", "isort", "flake8", "mypy", "pylint"]
+    },
+    {
+      "type": "performance",
+      "name": "Performance Benchmarks",
+      "description": "Performance regression testing",
+      "enforcement": "advisory",
+      "threshold": "5% degradation"
+    }
+  ],
+  "exemptions": [
+    {
+      "path": "tests/*",
+      "reason": "Test files may have different quality requirements"
+    },
+    {
+      "path": "examples/*",
+      "reason": "Example code for demonstration purposes"
+    }
+  ],
+  "reporting": {
+    "format": ["json", "html", "junit"],
+    "store_artifacts": true,
+    "retention_days": 30
+  }
+}

@@ -267,7 +267,7 @@ addopts = [
     "--cov-report=term-missing",
     "--cov-report=html",
     "--cov-report=xml",
-    "--cov-fail-under=80"
+    "--cov-fail-under=88"
 ]
 markers = [
     "slow: marks tests as slow (deselect with '-m \"not slow\"')",
@@ -292,6 +292,7 @@ omit = [
 ]
 
 [tool.coverage.report]
+fail_under = 88
 exclude_lines = [
     "pragma: no cover",
     "def __repr__",
