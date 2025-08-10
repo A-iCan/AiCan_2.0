@@ -3,12 +3,12 @@ Standard and structured logging setup for AiCan 2.0
 Consolidates logging configuration patterns found across files
 """
 
+import json
 import logging
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional, Any, Dict
-import json
+from typing import Any, Dict, Optional
 
 
 def setup_standard_logging(

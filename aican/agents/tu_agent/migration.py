@@ -8,7 +8,8 @@ to the new modular architecture while maintaining backward compatibility.
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
+
 from .config import LoggerMixin
 
 

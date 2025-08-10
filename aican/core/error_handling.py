@@ -4,14 +4,14 @@ Enhanced Error Handling and Recovery System for AiCan Coding Agents
 Provides intelligent error recovery, circuit breakers, and resilience patterns.
 """
 
+import functools
 import logging
 import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, Callable, List
-from dataclasses import dataclass, field
-from enum import Enum
 import traceback
-import functools
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 

@@ -19,11 +19,11 @@ from abc import abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
+from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType, TuAgentSupervisor
 from aican.orchestrator.core import BaseAgent
-from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
 
 
 class SpecializationLevel(Enum):

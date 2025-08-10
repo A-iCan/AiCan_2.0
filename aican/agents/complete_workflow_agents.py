@@ -13,11 +13,11 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from aican.agents.base_agent import BaseAgent, AgentCapability
-from aican.memory.hybrid_memory_system import MemoryType, MemoryScope, MemoryPriority
+from aican.agents.base_agent import AgentCapability, BaseAgent
+from aican.memory.hybrid_memory_system import MemoryPriority, MemoryScope, MemoryType
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -634,7 +634,7 @@ class WorkflowExecutionAgent(BaseAgent):
         """Assign tasks based on agent load"""
         # In production, this would check actual agent loads
         assignments = {agent: [] for agent in agents}
-        agent_loads = {agent: 0 for agent in agents}
+        agent_loads = dict.fromkeys(agents, 0)
 
         for task in tasks:
             # Find agent with lowest load

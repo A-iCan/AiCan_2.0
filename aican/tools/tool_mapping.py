@@ -12,11 +12,11 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from aican.tools.tool_registry import ToolRegistry, BaseTool, ToolExecutionMode, ResourceRequirement
 from aican.agents.dynamic_agent_system import AgentProfile
+from aican.tools.tool_registry import BaseTool, ResourceRequirement, ToolExecutionMode, ToolRegistry
 
 # Configure logging
 logger = logging.getLogger(__name__)

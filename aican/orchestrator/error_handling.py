@@ -12,18 +12,17 @@ import asyncio
 import contextvars
 import json
 import logging
+import sys
+import threading
 import traceback
 import uuid
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
-import threading
-import sys
-from concurrent.futures import ThreadPoolExecutor
-
 
 # Correlation context variable for request tracking
 correlation_id_context: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(

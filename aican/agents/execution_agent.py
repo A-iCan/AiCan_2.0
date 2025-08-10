@@ -9,26 +9,28 @@ Chain of Command: All critical operations require Agent Tu approval.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
 import traceback
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Tuple
-from dataclasses import dataclass, field
-from enum import Enum, auto
-from collections import defaultdict, deque
-import hashlib
 from abc import ABC, abstractmethod
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum, auto
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
 import pandas as pd
+
 from aican.agents.dynamic_agent_system import (
-    AgentProfile,
-    AgentType,
-    AgentState,
     AgentCapability,
+    AgentProfile,
+    AgentState,
+    AgentType,
     ResourceType,
-    TaskRequirement,
     TaskComplexity,
+    TaskRequirement,
 )
 
 
@@ -1106,7 +1108,7 @@ class ResourceMonitor:
 
     def __init__(self, resource_limits: Dict[ResourceType, float]):
         self.resource_limits = resource_limits
-        self.current_usage = {rt: (0.0) for rt in ResourceType}
+        self.current_usage = dict.fromkeys(ResourceType, 0.0)
         self._lock = asyncio.Lock()
 
     async def check_availability(self, required: Dict[ResourceType, float]) -> Dict[str, Any]:
@@ -1495,7 +1497,7 @@ async def example_execution_agent_usage():
         },
         current_load=0.0,
         max_load=0.8,
-        resource_usage={rt: (0.0) for rt in ResourceType},
+        resource_usage=dict.fromkeys(ResourceType, 0.0),
         resource_limits={
             ResourceType.CPU: 0.8,
             ResourceType.MEMORY: 1.0,

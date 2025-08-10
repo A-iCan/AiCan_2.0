@@ -8,10 +8,10 @@ Both return (path, byte_size). TTS falls back to placeholder on failure.
 
 from __future__ import annotations
 
-from typing import Tuple, Optional
-from pathlib import Path
-import wave
 import struct
+import wave
+from pathlib import Path
+from typing import Optional, Tuple
 
 
 def _have_pyttsx3() -> bool:

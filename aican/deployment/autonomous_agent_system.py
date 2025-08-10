@@ -10,26 +10,26 @@ Tu Agent has primary approval authority for deployment and system operations.
 """
 
 import asyncio
-import sys
 import json
 import logging
 import signal
-from typing import Dict, Any, Optional, Set
+import sys
+from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, Optional, Set
+
 import aioredis
-import uvicorn
-from fastapi import FastAPI, HTTPException, BackgroundTasks
-from pydantic import BaseModel
 import psutil
-from contextlib import asynccontextmanager
+import uvicorn
+from fastapi import BackgroundTasks, FastAPI, HTTPException
+from pydantic import BaseModel
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
 from aican.agents.registry import AGENT_REGISTRY, create_agent
 from aican.state.models import create_initial_state
-
 
 # Configure logging
 logging.basicConfig(

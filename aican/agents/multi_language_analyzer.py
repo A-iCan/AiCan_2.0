@@ -4,11 +4,11 @@ Multi-Language Code Analyzer
 Supports analysis and improvement of JavaScript, TypeScript, and Go code
 """
 
-import re
 import logging
-from typing import Dict, Any, List, Optional
+import re
 from abc import ABC, abstractmethod
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 

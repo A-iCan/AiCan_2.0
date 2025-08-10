@@ -5,11 +5,11 @@ Implements async streaming handlers for real-time data processing.
 """
 
 import asyncio
-from typing import AsyncIterator, Any, Optional, Callable, Union, List
-from collections import deque
-import time
-from dataclasses import dataclass
 import logging
+import time
+from collections import deque
+from dataclasses import dataclass
+from typing import Any, AsyncIterator, Callable, List, Optional, Union
 
 # Import core components
 from .core import IOContext, StreamHandler

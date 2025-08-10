@@ -22,18 +22,18 @@ import json
 import logging
 import time
 import uuid
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable
-from dataclasses import dataclass
-from enum import Enum
-from collections import defaultdict, deque
 from abc import ABC, abstractmethod
+from collections import defaultdict, deque
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 
 # Event processing imports
 try:
     import aiohttp
-    import websockets
     import asyncpg
+    import websockets
 
     # Handle aioredis Python 3.13 compatibility issue
     try:

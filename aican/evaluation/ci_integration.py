@@ -6,21 +6,21 @@ enforcement as specified in P1 requirements.
 """
 
 import asyncio
+import csv
 import json
 import logging
 import sys
-from datetime import datetime
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-import csv
 
 try:
     from aican.evaluation.agent_eval_system import (
         AgentEvaluationSystem,
-        EvaluationTask,
         EvaluationContext,
+        EvaluationTask,
         PerformanceMetrics,
         get_evaluation_system,
     )
@@ -399,6 +399,7 @@ class CIIntegration:
 
         # Set random seeds for reproducibility
         import random
+
         import numpy as np
 
         random.seed(42)

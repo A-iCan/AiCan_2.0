@@ -4,21 +4,22 @@ Comprehensive Email Maintenance Engine
 Intelligent email management system with automated processing, categorization, and response generation
 """
 
-import imaplib
 import email
-import keyring
+import imaplib
 import json
-import time
 import logging
 import re
+import sqlite3
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
-from pathlib import Path
 from email.header import decode_header
 from email.utils import parseaddr
-from typing import Dict, List, Optional, Tuple
 from enum import Enum
-from concurrent.futures import ThreadPoolExecutor
-import sqlite3
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import keyring
 
 
 class EmailCategory(Enum):

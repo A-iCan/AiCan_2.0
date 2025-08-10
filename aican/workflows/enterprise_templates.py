@@ -9,15 +9,15 @@ Tu Agent has primary approval authority for template execution and configuration
 """
 
 import json
+from dataclasses import asdict, dataclass
 from datetime import datetime
-from typing import Dict, List, Any
-from dataclasses import dataclass, asdict
 from enum import Enum
+from typing import Any, Dict, List
 
 from aican.agents.workflow_configuration_agent import (
+    CoordinationPattern,
     WorkflowTemplate,
     WorkflowType,
-    CoordinationPattern,
 )
 
 

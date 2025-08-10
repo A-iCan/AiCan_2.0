@@ -9,12 +9,13 @@ import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
 import numpy as np
 
 from aican.agents.intelligent_agent_consolidator import IntelligentAgentConsolidator
-from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 
 logger = logging.getLogger(__name__)
 

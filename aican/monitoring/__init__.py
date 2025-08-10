@@ -3,22 +3,21 @@ AiCan 2.0 Monitoring Module
 Provides comprehensive metrics export and monitoring capabilities
 """
 
+from .intelligent_health_scorer import IntelligentHealthScorer
 from .metrics_exporter import (
-    PrometheusMetricsExporter,
-    WorkflowMetricsCollector,
     AgentMetricsCollector,
     CircuitBreakerMetricsCollector,
-    SystemHealthMetricsCollector,
-    MetricType,
     MetricDefinition,
+    MetricType,
     MetricValue,
-    metrics_exporter,
-    initialize_metrics_system,
-    get_prometheus_metrics,
+    PrometheusMetricsExporter,
+    SystemHealthMetricsCollector,
+    WorkflowMetricsCollector,
     get_metrics_json,
+    get_prometheus_metrics,
+    initialize_metrics_system,
+    metrics_exporter,
 )
-
-from .intelligent_health_scorer import IntelligentHealthScorer
 
 # Keep existing dashboard if it exists
 try:

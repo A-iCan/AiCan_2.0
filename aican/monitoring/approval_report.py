@@ -5,10 +5,10 @@ Produces a simple static table with correlated latest phase info for triage.
 
 from __future__ import annotations
 
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
-from datetime import datetime, timezone
-import json
 
 from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
 

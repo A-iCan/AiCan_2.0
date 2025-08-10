@@ -7,11 +7,11 @@ business impact, and trending patterns rather than static thresholds.
 
 import logging
 import time
+from collections import deque
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass
-from collections import deque
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 

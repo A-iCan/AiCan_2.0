@@ -4,34 +4,35 @@ Implements the 10/80/10 methodology with full workflow automation.
 
 import asyncio
 import json
-import yaml
-from typing import Dict, List, Any
+import logging
+import os
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-import os
-import logging
+from typing import Any, Dict, List
 
-from aican.agents.aios_workflow_agent import AiOSWorkflowAgent, WorkflowPhase, WorkflowMetrics
+import yaml
+
+from aican.agents.aios_workflow_agent import AiOSWorkflowAgent, WorkflowMetrics, WorkflowPhase
 from aican.agents.podcast_production_agent import PodcastProductionAgent
-from aican.communication.podcast_feed import (
-    build_rss_feed,
-    build_json_feed,
-    persist_feed,
-    episode_from_artifact,
-    load_existing_json_items,
-    json_items_to_episodes,
-)
 from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType, create_initial_state
-from aican.utils.logging_setup import get_json_logger, log_event
+from aican.communication.podcast_feed import (
+    build_json_feed,
+    build_rss_feed,
+    episode_from_artifact,
+    json_items_to_episodes,
+    load_existing_json_items,
+    persist_feed,
+)
 from aican.integration.tu_agent_integration import (
-    TuAgentApprovalManager,
+    ApprovalLevel,
     ApprovalRequest,
     OperationType,
-    ApprovalLevel,
+    TuAgentApprovalManager,
 )
 from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
+from aican.state.models import AiCanAgentState, Artifact, ArtifactType, create_initial_state
+from aican.utils.logging_setup import get_json_logger, log_event
 
 
 @dataclass
@@ -329,7 +330,7 @@ class AiOSOrchestrator:
                 try:
                     ma = cfg.get("max_attempts")
                     if isinstance(ma, int) and ma > 0 and hasattr(behalf, "max_attempts"):
-                        setattr(behalf, "max_attempts", ma)
+                        behalf.max_attempts = ma
                 except Exception:
                     pass
                 try:
@@ -339,7 +340,7 @@ class AiOSOrchestrator:
                         and all(isinstance(x, str) for x in ch)
                         and hasattr(behalf, "default_channels")
                     ):
-                        setattr(behalf, "default_channels", ch)
+                        behalf.default_channels = ch
                 except Exception:
                     pass
                 try:

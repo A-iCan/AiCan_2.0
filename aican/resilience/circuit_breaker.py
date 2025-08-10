@@ -6,11 +6,11 @@ Prevents cascade failures and provides automatic recovery
 import asyncio
 import logging
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Dict, List, Any, Optional, Callable
-from collections import deque
+from typing import Any, Callable, Dict, List, Optional
 
 
 class CircuitBreakerState(Enum):

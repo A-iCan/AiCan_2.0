@@ -31,7 +31,7 @@ test-88:
 test-cov:
 	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 
-security:
+security-scan:
 	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
 	safety check
 

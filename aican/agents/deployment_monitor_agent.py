@@ -14,17 +14,18 @@ Key Responsibilities:
 
 import asyncio
 import json
-import time
-import psutil
 import subprocess
+import time
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
 
-from .base_agent import BaseAgent
+import psutil
+
 from ..core.message_types import AgentMessage, MessageType
+from .base_agent import BaseAgent
 
 
 class AgentStatus(Enum):

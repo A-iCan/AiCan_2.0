@@ -6,15 +6,16 @@ Provides secure access control for agents and operations
 import asyncio
 import hashlib
 import hmac
-import jwt
 import logging
 import secrets
 import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set
-from dataclasses import dataclass
-from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional, Set
+
+import jwt
 
 
 class Permission(Enum):

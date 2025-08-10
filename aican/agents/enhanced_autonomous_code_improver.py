@@ -5,26 +5,26 @@ Integrates caching, error handling, configuration management, and performance mo
 """
 
 import asyncio
+import hashlib
 import json
 import logging
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set
-from dataclasses import dataclass, field, asdict
 from pathlib import Path
-import hashlib
+from typing import Any, Dict, List, Optional, Set
+
+# Import enhanced agent
+from aican.agents.enhanced_production_code_agent import AnalysisResult, EnhancedProductionCodeAgent
 
 # Import our new systems
 from aican.core.analysis_cache import get_analysis_cache
+from aican.core.config_manager import get_config, get_config_manager
 from aican.core.error_handling import (
-    get_error_handler,
-    with_async_error_handling,
     RecoveryAction,
     RecoveryStrategy,
+    get_error_handler,
+    with_async_error_handling,
 )
-from aican.core.config_manager import get_config_manager, get_config
-
-# Import enhanced agent
-from aican.agents.enhanced_production_code_agent import EnhancedProductionCodeAgent, AnalysisResult
 
 logger = logging.getLogger(__name__)
 

@@ -6,10 +6,10 @@ Connects Email Agent with the AiCan orchestration system for comprehensive email
 
 import asyncio
 import logging
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from aican.agents.email_agent import EmailAgent, EmailTaskType
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType

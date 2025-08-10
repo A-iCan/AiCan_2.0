@@ -5,21 +5,22 @@ Generates comprehensive efficiency reports and recommendations for system optimi
 """
 
 import asyncio
+import base64
 import json
 import logging
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Dict, List, Any
-import numpy as np
-import matplotlib.pyplot as plt
 from io import BytesIO
-import base64
+from typing import Any, Dict, List
+
+import matplotlib.pyplot as plt
+import numpy as np
 
 from aican.agents.efficiency_optimizer_agent import EfficiencyOptimizerAgent
 from aican.agents.intelligent_load_balancer_agent import IntelligentLoadBalancerAgent
-from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 
 logger = logging.getLogger(__name__)
 

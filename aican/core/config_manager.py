@@ -9,10 +9,11 @@ import logging
 import os
 import threading
 import time
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Callable
-from dataclasses import dataclass, field
+from typing import Any, Callable, Dict, List
+
 import yaml
 
 logger = logging.getLogger(__name__)

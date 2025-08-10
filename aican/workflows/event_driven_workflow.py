@@ -10,14 +10,14 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 
 import asyncio
 import logging
+import traceback
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Callable, Awaitable
+from typing import Any, Awaitable, Callable, Dict, List, Optional
 from uuid import uuid4
-import traceback
 
-from aican.orchestration.event_driven_engine import Event, EventType, EventPriority
+from aican.orchestration.event_driven_engine import Event, EventPriority, EventType
 from aican.workflows.complete_workflow_system import (
     CompleteWorkflowSystem,
     WorkflowConfiguration,

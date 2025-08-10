@@ -5,12 +5,12 @@ Implements specialized processors for different data types including text, JSON,
 binary, images, audio, video, markdown, and code.
 """
 
-import json
 import base64
 import hashlib
-from typing import Any, Dict, List, Optional
-from pathlib import Path
+import json
 import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Import core components
 from .core import InputProcessor, IOContext, IOType, ValidationResult
@@ -19,17 +19,18 @@ from .core import InputProcessor, IOContext, IOType, ValidationResult
 
 # Optional imports for advanced processing
 try:
+    import io
+
     import numpy as np
     from PIL import Image
-    import io
 
     IMAGING_AVAILABLE = True
 except ImportError:
     IMAGING_AVAILABLE = False
 
 try:
-    import soundfile as sf
     import librosa
+    import soundfile as sf
 
     AUDIO_AVAILABLE = True
 except ImportError:
@@ -45,8 +46,8 @@ except ImportError:
 try:
     import markdown
     import pygments
-    from pygments.lexers import get_lexer_by_name
     from pygments.formatters import HtmlFormatter
+    from pygments.lexers import get_lexer_by_name
 
     ADVANCED_TEXT_AVAILABLE = True
 except ImportError:

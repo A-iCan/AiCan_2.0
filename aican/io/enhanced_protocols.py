@@ -8,24 +8,25 @@ reconnection, and comprehensive error handling.
 import asyncio
 import json
 import logging
-from typing import Any, Dict, Optional, AsyncIterator
+from abc import abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any, AsyncIterator, Dict, Optional
+
 import aiohttp
 import websockets
-from abc import abstractmethod
 
 # Import core components
 from .core import IOContext, IOResult
-from .protocols import AIOProtocol
 from .improvements import (
-    ProtocolError,
-    ConnectionPool,
-    CircuitBreaker,
-    async_retry,
-    IOMetrics,
     AsyncCache,
+    CircuitBreaker,
+    ConnectionPool,
+    IOMetrics,
+    ProtocolError,
+    async_retry,
 )
+from .protocols import AIOProtocol
 
 
 @dataclass
@@ -498,7 +499,7 @@ class ProtocolManager:
                 if not isinstance(result, Exception)
                 else IOResult(success=False, error=str(result))
             )
-            for name, result in zip(tasks.keys(), results)
+            for name, result in zip(tasks.keys(), results, strict=False)
         }
 
     async def _health_check_loop(self):

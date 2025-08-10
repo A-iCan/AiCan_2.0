@@ -6,12 +6,12 @@ Applying Agent 2's high-scoring patterns system-wide
 
 import asyncio
 import logging
-from abc import ABC, abstractmethod
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, TypeVar
-from dataclasses import dataclass, field
-from enum import Enum
 import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, TypeVar
 
 # Type definitions
 T = TypeVar("T")

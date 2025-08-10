@@ -9,26 +9,27 @@ Tu Agent has primary approval authority for alerting configuration and escalatio
 """
 
 import asyncio
-import time
 import logging
 import smtplib
-import requests
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
+import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
 
 # Handle Python 3.13 changes to email imports
 try:
-    from email.mime.text import MIMEText as MimeText
     from email.mime.multipart import MIMEMultipart as MimeMultipart
+    from email.mime.text import MIMEText as MimeText
 except ImportError:
-    from email.mime.text import MimeText
     from email.mime.multipart import MimeMultipart
-from collections import defaultdict, deque
-import threading
+    from email.mime.text import MimeText
 import hashlib
+import threading
 from abc import ABC, abstractmethod
+from collections import defaultdict, deque
 
 
 class AlertSeverity(Enum):

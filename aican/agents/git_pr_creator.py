@@ -4,12 +4,12 @@ Git PR Creator for Autonomous Code Improvements
 Automatically creates pull requests for code improvements
 """
 
+import logging
 import os
 import subprocess
-import logging
 from datetime import datetime
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 

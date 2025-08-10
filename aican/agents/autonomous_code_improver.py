@@ -8,29 +8,29 @@ Chain of Command: All code improvements follow Claude Code → Tu Agent → Impl
 Tu Agent has full authority over code quality decisions and improvement strategies
 """
 
+import ast
 import asyncio
+import hashlib
 import json
 import logging
 import os
 import sys
-from datetime import datetime
-from typing import Dict, List, Any, Optional, Set
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
-import hashlib
-import ast
+from typing import Any, Dict, List, Optional, Set
 
 # Add parent directories to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 sys.path.append(str(Path(__file__).parent.parent.parent.parent))
 
-from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
-from aican.evaluation.agent_eval_system import AgentEvaluationSystem
-from aican.agents.production_code_agent import ProductionCodeAgent
-from aican.agents.production_improver import ProductionCodeImprover, ImprovementResult
 from aican.agents.git_pr_creator import GitIntegrationManager
-from aican.agents.specialized_improvers import get_improvement_orchestrator
 from aican.agents.multi_language_analyzer import get_multi_language_analyzer
+from aican.agents.production_code_agent import ProductionCodeAgent
+from aican.agents.production_improver import ImprovementResult, ProductionCodeImprover
+from aican.agents.specialized_improvers import get_improvement_orchestrator
+from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType, TuAgentSupervisor
+from aican.evaluation.agent_eval_system import AgentEvaluationSystem
 from aican.monitoring.metrics_collector import get_metrics_collector
 
 # Import the existing code quality scorer

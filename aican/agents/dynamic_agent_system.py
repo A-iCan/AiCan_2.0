@@ -21,17 +21,17 @@ import json
 import logging
 import time
 import uuid
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Tuple
-from dataclasses import dataclass
-from enum import Enum
-from collections import defaultdict
 from abc import ABC, abstractmethod
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 # Agent and system imports
 try:
-    import psutil
     import numpy as np
+    import psutil
     from sklearn.cluster import KMeans
     from sklearn.preprocessing import StandardScaler
 
@@ -310,7 +310,7 @@ class StandardAgentFactory(AgentFactory):
                 capabilities=agent_capabilities,
                 current_load=0.0,
                 max_load=template.get("max_load", 0.8),
-                resource_usage={rt: 0.0 for rt in ResourceType},
+                resource_usage=dict.fromkeys(ResourceType, 0.0),
                 resource_limits=resource_limits,
                 performance_history=[],
                 creation_time=datetime.now(),

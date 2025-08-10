@@ -8,7 +8,7 @@ monitoring, and error handling for production use.
 import asyncio
 import json
 from datetime import datetime
-from typing import Dict, Any, Optional, List
+from typing import Any, Dict, List, Optional
 
 from aican.state.models import create_initial_state
 

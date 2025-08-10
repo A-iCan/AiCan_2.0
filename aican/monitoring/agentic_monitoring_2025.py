@@ -6,15 +6,16 @@ Features: Agent Performance Analytics, Collaboration Networks, Predictive Alerts
 """
 
 import asyncio
-import logging
 import json
+import logging
 import time
 import uuid
-from typing import Dict, List, Any, Optional
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from collections import defaultdict, deque
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 
 logger = logging.getLogger(__name__)

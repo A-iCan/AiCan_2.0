@@ -5,10 +5,10 @@ Primary approval authority for AiCan 2.0 system
 """
 
 import logging
+from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import Dict, Any, Optional
-from dataclasses import dataclass
+from typing import Any, Dict, Optional
 
 
 class ApprovalDecision(Enum):

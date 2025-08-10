@@ -4,21 +4,22 @@ Email Agent Implementation
 Intelligent email processing and automation with research capabilities
 """
 
+import hashlib
 import logging
 import re
-import hashlib
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
 from langsmith import traceable
+
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 # Make email engine import optional for testing
 try:
-    from aican.email_maintenance_engine import EmailMaintenanceEngine, EmailCategory, Priority
+    from aican.email_maintenance_engine import EmailCategory, EmailMaintenanceEngine, Priority
 
     EMAIL_ENGINE_AVAILABLE = True
 except ImportError:

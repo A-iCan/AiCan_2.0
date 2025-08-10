@@ -7,14 +7,15 @@ Intelligently matches agents with optimal tools and monitors resource efficiency
 import asyncio
 import logging
 import time
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Dict, List, Any, Optional, Callable
-import psutil
-import numpy as np
-from collections import defaultdict
+from typing import Any, Callable, Dict, List, Optional
 
-from aican.tools.tool_registry import ToolRegistry, BaseTool
+import numpy as np
+import psutil
+
+from aican.tools.tool_registry import BaseTool, ToolRegistry
 
 logger = logging.getLogger(__name__)
 

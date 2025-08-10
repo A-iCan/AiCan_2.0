@@ -9,11 +9,11 @@ Dynamically adapts to actual reset times rather than fixed schedules.
 import asyncio
 import json
 import subprocess
+from dataclasses import dataclass
 from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
 from typing import Dict, Optional
-from dataclasses import dataclass
-from enum import Enum
 
 from .base_agent import BaseAgent
 

@@ -790,7 +790,7 @@ class EightPhaseWorkflowPipeline:
         }
 
         words = user_input.lower().split()
-        domain_scores = {domain: 0 for domain in domain_keywords}
+        domain_scores = dict.fromkeys(domain_keywords, 0)
 
         for word in words:
             for domain, keywords in domain_keywords.items():
@@ -863,7 +863,7 @@ class EightPhaseWorkflowPipeline:
         }
 
         words = user_input.lower().split()
-        intent_scores = {intent: 0 for intent in intent_keywords}
+        intent_scores = dict.fromkeys(intent_keywords, 0)
 
         for word in words:
             for intent, keywords in intent_keywords.items():

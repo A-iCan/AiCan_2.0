@@ -8,10 +8,10 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 Tu Agent has primary approval authority for all technical operations.
 """
 
-from typing import Dict, List, Any, Optional
-from datetime import datetime
 import asyncio
 import re
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType

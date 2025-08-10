@@ -10,29 +10,29 @@ Chain of Command: All executions maintain Tu Agent oversight for sensitive opera
 
 import asyncio
 import logging
+import traceback
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
-from concurrent.futures import ThreadPoolExecutor
-import traceback
 
-from aican.tools.tool_registry import ToolRegistry, BaseTool, ToolStatus
-from aican.tools.tool_mapping import ToolAssignment
 from aican.communication.protocol_layer import (
+    MessagePriority,
+    MessageType,
     ProtocolBasedCommunicationLayer,
     ProtocolType,
-    MessageType,
-    MessagePriority,
 )
 from aican.memory.hybrid_memory_system import (
     HybridMemorySystem,
-    MemoryType,
-    MemoryScope,
     MemoryPriority,
+    MemoryScope,
+    MemoryType,
 )
+from aican.tools.tool_mapping import ToolAssignment
+from aican.tools.tool_registry import BaseTool, ToolRegistry, ToolStatus
 
 # Configure logging
 logger = logging.getLogger(__name__)

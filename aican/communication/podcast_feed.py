@@ -5,11 +5,11 @@ Works offline with deterministic output and optional persistence.
 
 from __future__ import annotations
 
+import json
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, Dict, List, Tuple
 from xml.sax.saxutils import escape
-from pathlib import Path
-import json
 
 
 def _episode_to_rss_item(ep: Dict[str, Any]) -> str:

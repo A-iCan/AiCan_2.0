@@ -5,11 +5,12 @@ Tracks and analyzes system performance metrics for optimization
 """
 
 import logging
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
 import numpy as np
-from collections import defaultdict, deque
 
 logger = logging.getLogger(__name__)
 

@@ -9,15 +9,15 @@ Tu Agent has primary approval authority for scheduling optimization operations.
 """
 
 import asyncio
-import time
-from typing import Dict, List, Any, Optional
-from datetime import datetime, timedelta
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from collections import defaultdict, deque
-import threading
 import logging
 import random
+import threading
+import time
+from collections import defaultdict, deque
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 
 class SchedulingStrategy(Enum):
@@ -190,7 +190,7 @@ class ResourceManager:
         """Predict resource availability in the near future"""
         if len(self.usage_history) < 10:
             # Not enough history for prediction
-            return {rt: 0.5 for rt in ResourceType}
+            return dict.fromkeys(ResourceType, 0.5)
 
         # Simple linear trend prediction
         recent_history = list(self.usage_history)[-20:]

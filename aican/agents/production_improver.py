@@ -2,10 +2,10 @@
 
 import ast
 import logging
-from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
+from typing import Any, Dict, List, Optional
 
-from .production_code_agent import ProductionCodeAgent, SecurityIssue, PerformanceIssue
+from .production_code_agent import PerformanceIssue, ProductionCodeAgent, SecurityIssue
 from .production_security_fixer import fix_security_issues_production
 
 logger = logging.getLogger(__name__)

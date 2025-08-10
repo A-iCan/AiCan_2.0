@@ -17,27 +17,27 @@ All operations follow Tu Agent approval workflow.
 import asyncio
 import logging
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
-from aican.orchestrator.core import AiCanOrchestrator, WorkflowExecutor
-from aican.workflows.eight_phase_pipeline import (
-    EightPhaseWorkflowPipeline,
-    create_eight_phase_pipeline,
+from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.agents.specialized_workflow_agents import (
+    SpecializedAgentRegistry,
+    create_specialized_agent_system,
 )
 from aican.agents.tu_agent_supervisor import (
     TuAgentSupervisor,
     create_tu_agent_supervisor,
     integrate_tu_agent_with_system,
 )
-from aican.agents.specialized_workflow_agents import (
-    SpecializedAgentRegistry,
-    create_specialized_agent_system,
-)
-from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
-from aican.tools.workflow_integration import WorkflowToolIntegrator, create_workflow_tool_integrator
-from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
+from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
+from aican.orchestrator.core import AiCanOrchestrator, WorkflowExecutor
+from aican.tools.workflow_integration import WorkflowToolIntegrator, create_workflow_tool_integrator
+from aican.workflows.eight_phase_pipeline import (
+    EightPhaseWorkflowPipeline,
+    create_eight_phase_pipeline,
+)
 
 
 class AiCanSystemIntegrator:
@@ -202,7 +202,7 @@ class AiCanSystemIntegrator:
             return False
 
         # Test approval request
-        from aican.agents.tu_agent_supervisor import OperationType, ApprovalPriority
+        from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType
 
         request_id = await self.tu_agent.request_approval(
             operation_type=OperationType.WORKFLOW_EXECUTION,

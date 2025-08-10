@@ -4,17 +4,17 @@ Intelligent Agent Consolidation System
 Automatically identifies, merges, and optimizes redundant agents for maximum efficiency
 """
 
+import ast
 import asyncio
+import hashlib
 import logging
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Dict, List, Any, Optional
 from pathlib import Path
-import ast
-import hashlib
+from typing import Any, Dict, List, Optional
 
-from aican.tools.tool_registry import ToolRegistry
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.tool_registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
 

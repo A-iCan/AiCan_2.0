@@ -7,17 +7,17 @@ workflow execution, and comprehensive performance monitoring.
 
 import asyncio
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.orchestrator.core import AiCanOrchestrator
+from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
-from .config import Config, WorkflowError, LoggerMixin, validate_input, timeout_handler
-from .workflow import WorkflowOrchestrator
+from .cache import CacheManager
+from .config import Config, LoggerMixin, WorkflowError, timeout_handler, validate_input
 from .notion_integration import NotionIntegrationEngine
 from .security import SecureCredentialManager
-from .cache import CacheManager
+from .workflow import WorkflowOrchestrator
 
 
 class TuAgent(BaseSpecializedAgent, LoggerMixin):

@@ -18,12 +18,12 @@ from typing import Any, Dict, List, Optional
 
 # Import orchestrator for milestone integration
 try:
-    from aican.orchestrator.event_driven import Event, EventType, EventBus
+    from aican.orchestrator.event_driven import Event, EventBus, EventType
     from aican.tools.sandboxed_executor import (
-        create_sandboxed_tool_system,
-        ExecutionRequest,
         ExecutionMode,
+        ExecutionRequest,
         ExecutionResult,
+        create_sandboxed_tool_system,
     )
 except ImportError:
     # Fallback for testing

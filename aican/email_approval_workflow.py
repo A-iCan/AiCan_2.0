@@ -5,19 +5,20 @@ Manages different levels of email automation and approval processes
 """
 
 import json
-import smtplib
 import logging
-from datetime import datetime, timedelta
-from pathlib import Path
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from typing import Dict, List, Tuple
-from enum import Enum
-import keyring
+import smtplib
 import sqlite3
 import threading
-from queue import Queue, Empty
 import time
+from datetime import datetime, timedelta
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from enum import Enum
+from pathlib import Path
+from queue import Empty, Queue
+from typing import Dict, List, Tuple
+
+import keyring
 
 
 class ApprovalStatus(Enum):

@@ -3,18 +3,18 @@ Structured Logging System for AiCan 2.0
 Provides JSON-formatted logging with correlation IDs and structured data
 """
 
+import contextvars
 import json
 import logging
 import logging.config
 import sys
 import traceback
 import uuid
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Any, Optional
-import contextvars
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Context variable for correlation tracking
 correlation_context: contextvars.ContextVar[Dict[str, Any]] = contextvars.ContextVar(

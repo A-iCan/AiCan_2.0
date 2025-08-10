@@ -14,22 +14,22 @@ critical alerts and escalation management.
 """
 
 import asyncio
+import json
 import logging
 import time
-import json
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
-from enum import Enum
 from collections import defaultdict, deque
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional
 
 # Monitoring and observability imports
 try:
-    from prometheus_client import Counter, Histogram, Gauge, CollectorRegistry, generate_latest
-    from opentelemetry import trace, metrics
-    from opentelemetry.sdk.trace import TracerProvider
-    from opentelemetry.sdk.metrics import MeterProvider
+    from opentelemetry import metrics, trace
     from opentelemetry.exporter.prometheus import PrometheusMetricReader
+    from opentelemetry.sdk.metrics import MeterProvider
+    from opentelemetry.sdk.trace import TracerProvider
+    from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, generate_latest
 except ImportError:
     # Fallback implementations for development
     class MockMetric:

@@ -16,12 +16,12 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 
 # Core orchestrator classes
 from .core import (
-    BaseOrchestrator,
-    BaseAgent,
     AiCanOrchestrator,
-    WorkflowExecutor,
-    TaskManager,
+    BaseAgent,
+    BaseOrchestrator,
     OrchestrationStrategy,
+    TaskManager,
+    WorkflowExecutor,
     create_orchestrator,
     get_orchestrator_health,
 )
@@ -29,29 +29,29 @@ from .core import (
 # Error handling system
 try:
     from .error_handling import (
-        ErrorHandlingSystem,
-        AiCanException,
-        WorkflowException,
         AgentException,
-        ExternalServiceException,
-        ResourceException,
-        TimeoutException,
-        ErrorSeverity,
-        ErrorCategory,
-        RecoveryStrategy,
-        ContextScope,
-        ErrorContext,
-        StructuredException,
-        CorrelationManager,
-        ErrorClassifier,
+        AiCanException,
         CircuitBreaker,
         CircuitBreakerConfig,
-        GracefulDegradationManager,
+        ContextScope,
+        CorrelationManager,
+        ErrorCategory,
+        ErrorClassifier,
+        ErrorContext,
+        ErrorHandlingSystem,
         ErrorReporter,
-        with_correlation,
-        with_error_handling,
+        ErrorSeverity,
+        ExternalServiceException,
+        GracefulDegradationManager,
+        RecoveryStrategy,
+        ResourceException,
+        StructuredException,
+        TimeoutException,
+        WorkflowException,
         get_error_handler,
         setup_error_handling,
+        with_correlation,
+        with_error_handling,
     )
 
     ERROR_HANDLING_AVAILABLE = True

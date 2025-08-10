@@ -4,19 +4,19 @@ Email Security Monitor
 Advanced security monitoring, threat detection, and audit logging for email maintenance system
 """
 
+import hashlib
 import json
 import logging
-import hashlib
 import re
-import time
+import sqlite3
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Tuple
 from urllib.parse import urlparse
-import sqlite3
-from enum import Enum
-from concurrent.futures import ThreadPoolExecutor
 
 
 class ThreatLevel(Enum):

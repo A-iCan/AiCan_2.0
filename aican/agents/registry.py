@@ -9,34 +9,35 @@
 
 
 from typing import Dict, Type
-from aican.agents.specialized import (
-    BaseSpecializedAgent,
-    ResearchAgent,
-    CodeAgent,
-    DataAgent,
-    TestingAgent,
-    DeploymentAgent,
-    MonitoringAgent,
-)
-from aican.agents.remote_dev import (
-    VSCodeRemoteAgent,
-    RemoteSecurityAgent,
-    AIIntegrationAgent,
-    RemoteMonitoringAgent,
-)
+
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
-from aican.agents.enhanced_base_agent import EnhancedResearchAgent
+from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.code_agent_expert import CodeAgentExpert
 from aican.agents.email_agent import EmailAgent
-from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.enhanced_base_agent import EnhancedResearchAgent
+from aican.agents.remote_dev import (
+    AIIntegrationAgent,
+    RemoteMonitoringAgent,
+    RemoteSecurityAgent,
+    VSCodeRemoteAgent,
+)
+from aican.agents.specialized import (
+    BaseSpecializedAgent,
+    CodeAgent,
+    DataAgent,
+    DeploymentAgent,
+    MonitoringAgent,
+    ResearchAgent,
+    TestingAgent,
+)
 
 # Import development agents
 try:
     from aican.agents.development_agents import (
-        CodeGenerationAgent,
         CodeAnalysisAgent,
-        TestGenerationAgent,
+        CodeGenerationAgent,
         DocumentationAgent,
+        TestGenerationAgent,
     )
 
     development_agents_available = True

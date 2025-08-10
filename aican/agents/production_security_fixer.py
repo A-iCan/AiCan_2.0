@@ -1,9 +1,10 @@
 """Production-level security fixer with AST manipulation"""
 
 import ast
-import astor
-from typing import List, Dict, Any
 from dataclasses import dataclass
+from typing import Any, Dict, List
+
+import astor
 
 
 @dataclass

@@ -17,8 +17,8 @@ from typing import Any, Dict, List, Optional
 
 # Import validation system
 try:
+    from aican.orchestrator.event_driven import Event, EventBus, EventType
     from aican.validation.ci_gates import GateReport, GateStatus, TestResult, TestStatus
-    from aican.orchestrator.event_driven import Event, EventType, EventBus
 except ImportError:
     # Fallback for testing
     pass
@@ -791,7 +791,7 @@ async def example_risk_scoring():
     }
 
     # Simulate test results
-    from aican.validation.ci_gates import TestResult, TestStatus, GateReport, GateStatus
+    from aican.validation.ci_gates import GateReport, GateStatus, TestResult, TestStatus
 
     test_results = [
         TestResult("test_1", TestStatus.PASSED, 1.2, "Test passed"),

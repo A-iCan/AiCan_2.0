@@ -15,15 +15,15 @@ Claude Code → Tu Agent → User approval flow.
 
 import asyncio
 import logging
-from typing import Dict, List, Any, Optional
-from datetime import datetime
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
+from typing import Any, Dict, List, Optional
 
-from langgraph.graph import StateGraph, END
+from langgraph.graph import END, StateGraph
 
-from aican.state.models import AiCanAgentState, Task, TaskStatus, AgentRole
 from aican.agents.specialized import BaseSpecializedAgent
+from aican.state.models import AgentRole, AiCanAgentState, Task, TaskStatus
 
 
 class SupervisorAction(Enum):

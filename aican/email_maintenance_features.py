@@ -4,18 +4,19 @@ Email Maintenance Features
 Advanced email organization, archiving, spam management, and cleanup operations
 """
 
-import imaplib
 import email
+import imaplib
 import json
 import logging
 import re
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple
-from email.header import decode_header
 import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
+from email.header import decode_header
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
 import keyring
 
 

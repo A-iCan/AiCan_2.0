@@ -6,11 +6,11 @@ Consolidated common functionality from multiple karaoke server implementations
 
 import http.server
 import json
-import time
-import threading
 import signal
 import sys
 import tempfile
+import threading
+import time
 import uuid
 from pathlib import Path
 

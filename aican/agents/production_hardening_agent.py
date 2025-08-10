@@ -5,13 +5,13 @@ Provides enterprise-grade reliability, security, and performance enhancements
 """
 
 import asyncio
-import logging
 import json
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, Any, List
+import logging
 import sqlite3
 import time
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List
 
 from .tu_agent_supervisor import TuAgentSupervisor
 
@@ -139,7 +139,7 @@ class ApprovalPersistence:
             )
 
             columns = [desc[0] for desc in cursor.description]
-            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+            return [dict(zip(columns, row, strict=False)) for row in cursor.fetchall()]
 
 
 class ProductionHardeningAgent:

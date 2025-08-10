@@ -8,32 +8,32 @@ import ast
 import asyncio
 import logging
 import time
-from typing import Dict, Any, List
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, Dict, List
 
 # Import our new systems
 from aican.core.analysis_cache import get_analysis_cache
+from aican.core.config_manager import get_config, get_config_manager
 from aican.core.error_handling import (
-    get_error_handler,
-    with_async_error_handling,
     RecoveryAction,
     RecoveryStrategy,
+    get_error_handler,
+    with_async_error_handling,
 )
-from aican.core.config_manager import get_config_manager, get_config
 
 # Import base components from original agent
 try:
     from aican.agents.production_code_agent import (
-        ProductionCodeAgent,
-        SecurityIssue,
-        PerformanceIssue,
-        SecurityConfig,
         ASTAnalyzer,
-        SecurityAnalyzer,
-        PerformanceAnalyzer,
         IntelligentDocGenerator,
+        PerformanceAnalyzer,
+        PerformanceIssue,
+        ProductionCodeAgent,
         SafeRefactorer,
+        SecurityAnalyzer,
+        SecurityConfig,
+        SecurityIssue,
     )
 except ImportError:
     # Fallback if original agent components not available

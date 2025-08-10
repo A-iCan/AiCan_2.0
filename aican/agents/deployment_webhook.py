@@ -6,10 +6,11 @@ Deployment Webhook Server - Handles incoming deployment triggers and webhooks.
 import asyncio
 import json
 import logging
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
 from aiohttp import web
-import sys
 
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))

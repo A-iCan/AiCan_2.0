@@ -12,8 +12,8 @@ Checks:
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
 import ast
+from typing import Any, Dict, List
 
 
 def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Dict[str, Any]:

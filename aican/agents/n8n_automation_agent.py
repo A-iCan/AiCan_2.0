@@ -7,14 +7,14 @@ Chain of Command: All n8n operations follow Claude Code → Tu Agent → User ap
 Tu Agent has primary approval authority for workflow automation and integrations.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
 import json
-from enum import Enum
 from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 from aican.agents.specialized import BaseSpecializedAgent
-from aican.state.models import AiCanAgentState, Task, Artifact, ArtifactType
+from aican.state.models import AiCanAgentState, Artifact, ArtifactType, Task
 
 
 class WorkflowType(Enum):

@@ -4,22 +4,22 @@ Provides comprehensive metrics export for monitoring and observability
 """
 
 import logging
+import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Dict, List, Any, Optional, Union
-import threading
+from typing import Any, Dict, List, Optional, Union
 
 # Optional Prometheus integration
 try:
     from prometheus_client import (
-        Counter,
-        Histogram,
-        Gauge,
-        Info,
         CollectorRegistry,
+        Counter,
+        Gauge,
+        Histogram,
+        Info,
         generate_latest,
     )
 

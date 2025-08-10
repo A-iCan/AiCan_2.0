@@ -5,15 +5,15 @@ Implements specialized formatters for different output formats including text,
 JSON, HTML, Markdown, tables, charts, and streaming outputs.
 """
 
-import json
-import html
-from typing import Any, Dict, List, Optional, Union, AsyncIterator
-from datetime import datetime
-import io
 import csv
+import html
+import io
+import json
+from datetime import datetime
+from typing import Any, AsyncIterator, Dict, List, Optional, Union
 
 # Import core components
-from .core import OutputFormatter, IOContext, IOType
+from .core import IOContext, IOType, OutputFormatter
 
 # Optional imports for advanced formatting
 try:
@@ -24,8 +24,8 @@ except ImportError:
     PANDAS_AVAILABLE = False
 
 try:
-    import matplotlib.pyplot as plt
     import matplotlib
+    import matplotlib.pyplot as plt
 
     matplotlib.use("Agg")  # Non-interactive backend
     PLOTTING_AVAILABLE = True
@@ -33,7 +33,7 @@ except ImportError:
     PLOTTING_AVAILABLE = False
 
 try:
-    from jinja2 import Template, Environment, FileSystemLoader
+    from jinja2 import Environment, FileSystemLoader, Template
 
     JINJA_AVAILABLE = True
 except ImportError:

@@ -5,16 +5,17 @@ Addresses critical memory pressure issues identified in production deployment.
 Implements automatic cleanup, pooling, and garbage collection strategies.
 """
 
-import gc
-import psutil
 import asyncio
+import gc
 import logging
-from typing import Dict, Any
-from datetime import datetime
-from contextlib import contextmanager
-from collections import defaultdict
-import weakref
 import threading
+import weakref
+from collections import defaultdict
+from contextlib import contextmanager
+from datetime import datetime
+from typing import Any, Dict
+
+import psutil
 
 logger = logging.getLogger(__name__)
 

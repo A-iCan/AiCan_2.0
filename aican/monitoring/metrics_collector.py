@@ -5,12 +5,13 @@ Collects and reports code quality metrics across the organization
 """
 
 import asyncio
-import sqlite3
 import logging
-from datetime import datetime, timedelta
-from typing import Dict, List, Any
-from dataclasses import dataclass
 import os
+import sqlite3
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any, Dict, List
+
 import matplotlib.pyplot as plt
 import pandas as pd
 
@@ -140,7 +141,7 @@ class MetricsDatabase:
             )
 
             columns = [desc[0] for desc in cursor.description]
-            return [dict(zip(columns, row)) for row in cursor.fetchall()]
+            return [dict(zip(columns, row, strict=False)) for row in cursor.fetchall()]
 
     def get_system_summary(self) -> Dict[str, Any]:
         """Get system-wide metrics summary"""
