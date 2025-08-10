@@ -24,6 +24,8 @@ import subprocess
 import os
 import json
 
+from .shell_integration import EnhancedCommandDetector, create_shell_integration
+
 
 class ToolType(str, Enum):
     """Types of tools that can be executed."""
@@ -111,9 +113,13 @@ class ExecutionResult:
 
 
 class SecurityChecker:
-    """Security checker for command validation."""
+    """Enhanced security checker for command validation with shell integration."""
     
     def __init__(self):
+        self.shell_detector = create_shell_integration()
+        self.logger = logging.getLogger(__name__)
+        
+        # Legacy dangerous commands for backward compatibility
         self.dangerous_commands = {
             "rm", "rmdir", "del", "format", "fdisk", "mkfs",
             "dd", "wget", "curl", "ssh", "scp", "rsync",
@@ -131,46 +137,146 @@ class SecurityChecker:
             "python", "node", "npm", "pip", "git"
         }
     
-    def assess_security_level(self, command: str, parameters: Dict[str, Any]) -> SecurityLevel:
-        """Assess the security level of a command."""
+    async def assess_security_level(self, command: str, parameters: Dict[str, Any]) -> SecurityLevel:
+        """Assess the security level of a command using enhanced detection."""
         
-        # Extract base command
-        base_cmd = command.split()[0] if command else ""
-        
-        # Check for dangerous commands
-        if base_cmd in self.dangerous_commands:
-            return SecurityLevel.DANGEROUS
-        
-        # Check for dangerous paths
-        if any(dangerous_path in command for dangerous_path in self.dangerous_paths):
-            return SecurityLevel.HIGH_RISK
-        
-        # Check for network operations
-        if any(keyword in command.lower() for keyword in ["http", "ftp", "ssh", "wget", "curl"]):
-            return SecurityLevel.MEDIUM_RISK
-        
-        # Check for safe commands
-        if base_cmd in self.safe_commands:
-            return SecurityLevel.SAFE
-        
-        # Default to low risk for unknown commands
-        return SecurityLevel.LOW_RISK
+        # Use enhanced command analysis
+        try:
+            analysis = await self.shell_detector.analyze_command(command)
+            
+            security_assessment = analysis.get("security_assessment", "low_risk")
+            
+            if security_assessment == "dangerous":
+                return SecurityLevel.DANGEROUS
+            elif security_assessment == "medium_risk":
+                return SecurityLevel.MEDIUM_RISK
+            elif security_assessment == "safe":
+                return SecurityLevel.SAFE
+            else:
+                return SecurityLevel.LOW_RISK
+                
+        except Exception as e:
+            self.logger.warning(f"Enhanced security analysis failed, using fallback: {e}")
+            
+            # Fallback to original simple assessment
+            base_cmd = command.split()[0] if command else ""
+            
+            if base_cmd in self.dangerous_commands:
+                return SecurityLevel.DANGEROUS
+            
+            if any(dangerous_path in command for dangerous_path in self.dangerous_paths):
+                return SecurityLevel.HIGH_RISK
+            
+            if any(keyword in command.lower() for keyword in ["http", "ftp", "ssh", "wget", "curl"]):
+                return SecurityLevel.MEDIUM_RISK
+            
+            if base_cmd in self.safe_commands:
+                return SecurityLevel.SAFE
+            
+            return SecurityLevel.LOW_RISK
     
-    def validate_command(self, command: str, tool_spec: ToolSpec) -> List[str]:
-        """Validate command against tool specification."""
+    async def validate_command(self, command: str, tool_spec: ToolSpec) -> List[str]:
+        """Validate command against tool specification with enhanced analysis."""
         warnings = []
         
-        # Check forbidden commands
-        for forbidden in tool_spec.forbidden_commands:
-            if forbidden in command:
-                warnings.append(f"Forbidden command detected: {forbidden}")
-        
-        # Check security level
-        actual_level = self.assess_security_level(command, {})
-        if actual_level.value > tool_spec.security_level.value:
-            warnings.append(f"Command security level ({actual_level}) exceeds tool limit ({tool_spec.security_level})")
+        try:
+            # Use enhanced command analysis
+            analysis = await self.shell_detector.analyze_command(command)
+            
+            # Check for missing commands
+            missing_commands = analysis.get("missing_commands", [])
+            if missing_commands:
+                warnings.append(f"Missing commands: {', '.join(missing_commands)}")
+                
+                # Add suggestions if available
+                suggestions = analysis.get("suggestions", [])
+                if suggestions:
+                    warnings.append(f"Suggested alternatives: {', '.join(suggestions)}")
+            
+            # Check if approval is required
+            if analysis.get("requires_approval", False):
+                warnings.append("Command contains dangerous operations and requires approval")
+            
+            # Check security level against tool spec
+            security_assessment = analysis.get("security_assessment", "low_risk")
+            if self._security_level_exceeds_limit(security_assessment, tool_spec.security_level):
+                warnings.append(
+                    f"Command security level ({security_assessment}) exceeds tool limit ({tool_spec.security_level})"
+                )
+            
+            # Add pattern warnings
+            patterns = analysis.get("patterns", [])
+            if "pipe" in patterns:
+                warnings.append("Command uses pipes - verify data flow security")
+            if "redirect" in patterns:
+                warnings.append("Command uses redirections - verify file access safety")
+            if "background" in patterns:
+                warnings.append("Command runs in background - monitor execution")
+                
+        except Exception as e:
+            self.logger.warning(f"Enhanced validation failed, using fallback: {e}")
+            
+            # Fallback to original validation
+            for forbidden in tool_spec.forbidden_commands:
+                if forbidden in command:
+                    warnings.append(f"Forbidden command detected: {forbidden}")
+            
+            actual_level = await self.assess_security_level(command, {})
+            if actual_level.value > tool_spec.security_level.value:
+                warnings.append(f"Command security level ({actual_level}) exceeds tool limit ({tool_spec.security_level})")
         
         return warnings
+    
+    def _security_level_exceeds_limit(self, assessment: str, limit: SecurityLevel) -> bool:
+        """Check if security assessment exceeds the limit"""
+        level_order = {
+            "safe": 1,
+            "low_risk": 2, 
+            "medium_risk": 3,
+            "high_risk": 4,
+            "dangerous": 5
+        }
+        
+        limit_order = {
+            SecurityLevel.SAFE: 1,
+            SecurityLevel.LOW_RISK: 2,
+            SecurityLevel.MEDIUM_RISK: 3,
+            SecurityLevel.HIGH_RISK: 4,
+            SecurityLevel.DANGEROUS: 5
+        }
+        
+        assessment_level = level_order.get(assessment, 2)
+        limit_level = limit_order.get(limit, 2)
+        
+        return assessment_level > limit_level
+    
+    async def get_command_suggestions(self, command: str) -> Dict[str, Any]:
+        """Get command suggestions and help information"""
+        try:
+            analysis = await self.shell_detector.analyze_command(command)
+            
+            result = {
+                "available": len(analysis.get("available_commands", [])) > 0,
+                "missing": analysis.get("missing_commands", []),
+                "suggestions": analysis.get("suggestions", []),
+                "security_level": analysis.get("security_assessment", "unknown"),
+                "requires_approval": analysis.get("requires_approval", False),
+                "patterns": analysis.get("patterns", [])
+            }
+            
+            # Get help for the first command
+            parsed_commands = analysis.get("parsed_commands", [])
+            if parsed_commands:
+                first_command = parsed_commands[0]["command"]
+                help_text = await self.shell_detector.get_command_help(first_command)
+                if help_text:
+                    result["help"] = help_text[:500]  # Limit help text
+            
+            return result
+            
+        except Exception as e:
+            self.logger.error(f"Failed to get command suggestions: {e}")
+            return {"error": str(e)}
 
 
 class SandboxManager:
@@ -293,7 +399,7 @@ class SandboxedExecutor(BaseToolExecutor):
         self.logger = logging.getLogger(__name__)
     
     async def execute(self, request: ExecutionRequest, tool_spec: ToolSpec) -> ExecutionResult:
-        """Execute command in sandbox environment."""
+        """Execute command in sandbox environment with enhanced security checking."""
         start_time = datetime.now()
         
         # Create sandbox
@@ -304,8 +410,11 @@ class SandboxedExecutor(BaseToolExecutor):
             # Build command
             command = self._build_command(request, tool_spec)
             
-            # Security validation
-            warnings = self.security_checker.validate_command(command, tool_spec)
+            # Enhanced security validation
+            warnings = await self.security_checker.validate_command(command, tool_spec)
+            
+            # Get command suggestions for better error reporting
+            suggestions = await self.security_checker.get_command_suggestions(command)
             
             # Set up environment
             env = os.environ.copy()
@@ -317,6 +426,8 @@ class SandboxedExecutor(BaseToolExecutor):
             
             # Execute command
             self.logger.info(f"Executing in sandbox {sandbox_id}: {command}")
+            if warnings:
+                self.logger.warning(f"Security warnings: {warnings}")
             
             process = await asyncio.create_subprocess_shell(
                 command,
@@ -355,9 +466,19 @@ class SandboxedExecutor(BaseToolExecutor):
                 **file_changes
             )
             
+            # Add command analysis metadata
+            if suggestions:
+                result.resource_usage["command_analysis"] = suggestions
+            
             if process.returncode != 0:
                 result.error_type = "execution_error"
                 result.error_details = f"Command exited with code {process.returncode}"
+                
+                # Add helpful suggestions for failed commands
+                if suggestions.get("missing"):
+                    result.error_details += f"\nMissing commands: {', '.join(suggestions['missing'])}"
+                if suggestions.get("suggestions"):
+                    result.error_details += f"\nTry: {', '.join(suggestions['suggestions'])}"
             
             return result
             
