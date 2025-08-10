@@ -4,6 +4,7 @@
   "description": "Comprehensive quality policy for AiCan 2.0 agent system",
   "rules": [
     {
+      "id": "coverage-min",
       "type": "coverage",
       "name": "Code Coverage Requirement",
       "description": "Minimum test coverage required for all code",
@@ -12,20 +13,63 @@
       "scope": "all"
     },
     {
+      "id": "security-scan",
       "type": "security",
       "name": "Security Scan",
       "description": "Security vulnerability scanning with Bandit",
       "enforcement": "required",
-      "tools": ["bandit", "safety"]
+      "tools": ["bandit", "safety"],
+      "required": true
     },
     {
+      "id": "deps-audit",
+      "type": "pip-audit",
+      "name": "Dependency Audit",
+      "description": "Dependency vulnerability scanning",
+      "enforcement": "required",
+      "required": true
+    },
+    {
+      "id": "lint-clean",
       "type": "code_quality",
       "name": "Code Quality Standards",
       "description": "Linting and code style enforcement",
       "enforcement": "required",
-      "tools": ["black", "isort", "flake8", "mypy", "pylint"]
+      "tools": ["ruff", "black", "isort", "mypy"],
+      "required": true
     },
     {
+      "id": "typing-clean",
+      "type": "mypy",
+      "name": "Type Checking",
+      "description": "Static type analysis",
+      "enforcement": "required",
+      "required": true
+    },
+    {
+      "id": "docstrings",
+      "type": "pydocstyle",
+      "name": "Documentation Style",
+      "description": "Documentation style enforcement",
+      "enforcement": "required",
+      "required": true
+    },
+    {
+      "id": "solid-evidence",
+      "type": "evidence",
+      "name": "Evidence Requirements",
+      "description": "Required evidence documentation",
+      "paths": [".vscode/ai_review_template.md", "docs/APPROVAL_CHAIN_ENFORCEMENT.md"]
+    },
+    {
+      "id": "adr-required",
+      "type": "adr",
+      "name": "Architecture Decision Records",
+      "description": "ADR required for architectural changes",
+      "on_paths": ["aican/orchestrator", "aican/agents"]
+    },
+    {
+      "id": "performance",
       "type": "performance",
       "name": "Performance Benchmarks",
       "description": "Performance regression testing",
@@ -43,6 +87,10 @@
       "reason": "Example code for demonstration purposes"
     }
   ],
+  "escalation": {
+    "risk_threshold": 0.25,
+    "on_fail": "escalate_to_code_expert"
+  },
   "reporting": {
     "format": ["json", "html", "junit"],
     "store_artifacts": true,
