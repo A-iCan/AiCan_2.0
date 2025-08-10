@@ -21,36 +21,17 @@ from aican.communication.podcast_feed import (
     build_rss_feed,
     build_json_feed,
     persist_feed,
+    load_existing_json_items,
+    json_items_to_episodes,
 )
-from aican.communication.podcast_audio import generate_placeholder_wav
-
-
-def _json_items_to_episodes(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    episodes: List[Dict[str, Any]] = []
-    for it in items:
-        episodes.append({
-            'title': it.get('title'),
-            'link': it.get('url'),
-            'guid': it.get('id'),
-            'pubDate': it.get('date_published'),
-            'description': it.get('content_text', ''),
-        })
-    return episodes
+from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
 
 
 def _load_existing_items(outdir: Path) -> List[Dict[str, Any]]:
-    feed_path = outdir / 'feed.json'
-    if not feed_path.exists():
-        return []
-    try:
-        data = json.loads(feed_path.read_text(encoding='utf-8'))
-        items = data.get('items', [])
-        return [it for it in items if isinstance(it, dict)]
-    except Exception:
-        return []
+    return load_existing_json_items(str(outdir))
 
 
-def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_feed', episode_number: Optional[int] = None, audio: bool = False) -> Dict[str, Any]:
+def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_feed', episode_number: Optional[int] = None, audio: bool = False, tts: bool = False) -> Dict[str, Any]:
     state = create_initial_state('wf_podcast_cli', f'Produce AI Daily podcast: {topic}')
     params: Dict[str, Any] = {'topic': topic}
     out_path = Path(outdir)
@@ -90,7 +71,21 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
         if audio:
             audio_dir = out_path / 'audio'
             audio_dir.mkdir(parents=True, exist_ok=True)
-            wav_path, wav_size = generate_placeholder_wav(str(audio_dir), filename=f"{episode.get('guid') or 'episode'}.wav")
+            # Try TTS with script content when requested
+            wav_fname = f"{episode.get('guid') or 'episode'}.wav"
+            wav_path: str
+            wav_size: int
+            if tts and artifact:
+                try:
+                    content = artifact.get('content') or {}
+                    script = (content.get('script') or {})
+                    sections = script.get('sections') or []
+                    script_text = "\n\n".join(str(s.get('text', '')) for s in sections if isinstance(s, dict))
+                    wav_path, wav_size = generate_tts_wav(script_text, str(audio_dir), filename=wav_fname)
+                except Exception:
+                    wav_path, wav_size = generate_placeholder_wav(str(audio_dir), filename=wav_fname)
+            else:
+                wav_path, wav_size = generate_placeholder_wav(str(audio_dir), filename=wav_fname)
             # In a real deployment this would be a CDN URL
             episode['enclosure_url'] = f"https://aican.ai/podcast/audio/{Path(wav_path).name}"
             episode['enclosure_length'] = wav_size
@@ -130,7 +125,7 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
                 'language': feed_info['language'],
                 'items': all_items,
             }
-            full_rss = build_rss_feed(_json_items_to_episodes(all_items), feed_info)
+            full_rss = build_rss_feed(json_items_to_episodes(all_items), feed_info)
             feed_files = {}
             rss_path, json_path = persist_feed(full_rss, full_json, str(out_path))
             feed_files = {'rss': rss_path, 'json': json_path}
@@ -151,10 +146,11 @@ def main() -> None:
     parser.add_argument('--persist', action='store_true', help='Persist feed files (feed.xml, feed.json)')
     parser.add_argument('--outdir', default='podcast_feed')
     parser.add_argument('--number', type=int, default=None, help='Episode number (auto if --persist and not provided)')
-    parser.add_argument('--audio', action='store_true', help='Generate placeholder audio and include enclosure')
+    parser.add_argument('--audio', action='store_true', help='Generate audio and include enclosure (placeholder when --tts not set)')
+    parser.add_argument('--tts', action='store_true', help='Use local TTS for audio if available')
     args = parser.parse_args()
 
-    result = generate_podcast(args.topic, persist=args.persist, outdir=args.outdir, episode_number=args.number, audio=args.audio)
+    result = generate_podcast(args.topic, persist=args.persist, outdir=args.outdir, episode_number=args.number, audio=args.audio, tts=args.tts)
     print(json.dumps(result, indent=2))
 
 

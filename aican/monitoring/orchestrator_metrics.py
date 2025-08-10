@@ -84,6 +84,8 @@ class OrchestratorMetricsDB:
                   escalated INTEGER,
                   approved_by TEXT,
                   status TEXT NOT NULL,
+                  reason TEXT,
+                  score REAL,
                   ts TEXT NOT NULL
                 )
                 """
@@ -193,13 +195,14 @@ class OrchestratorMetricsDB:
     def record_approval_event(self, *, workflow_id: str, environment: str,
                                requires_approval: bool, approved: bool | None,
                                escalated: bool | None, approved_by: str | None,
-                               status: str, timestamp: str) -> None:
+                               status: str, timestamp: str,
+                               reason: str | None = None, score: float | None = None) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
                 INSERT INTO approval_events
-                (workflow_id, environment, requires_approval, approved, escalated, approved_by, status, ts)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                (workflow_id, environment, requires_approval, approved, escalated, approved_by, status, reason, score, ts)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     workflow_id,
@@ -209,6 +212,8 @@ class OrchestratorMetricsDB:
                     None if escalated is None else (1 if escalated else 0),
                     approved_by,
                     status,
+                    reason,
+                    score,
                     timestamp,
                 ),
             )
@@ -241,3 +246,109 @@ class OrchestratorMetricsDB:
                 }
             return out
 
+    def approval_events_last_n(self, last_n: int = 100, env: str | None = None,
+                                status: str | None = None) -> list[dict[str, Any]]:
+        with sqlite3.connect(self.db_path) as conn:
+            base_cols = [
+                "workflow_id", "environment", "requires_approval", "approved", "escalated",
+                "approved_by", "status", "reason", "score", "ts"
+            ]
+            where = []
+            params: list[Any] = []
+            if env:
+                where.append("environment = ?")
+                params.append(env)
+            if status:
+                where.append("status = ?")
+                params.append(status)
+            order_limit = " ORDER BY id DESC LIMIT ?"
+            params.append(int(last_n))
+
+            # Try new schema first; fallback to legacy without reason/score
+            try:
+                base = "SELECT " + ", ".join(base_cols) + " FROM approval_events"
+                if where:
+                    base += " WHERE " + " AND ".join(where)
+                cur = conn.execute(base + order_limit, tuple(params))
+                rows = cur.fetchall()
+                out = []
+                for wf, environment, req, appr, esc, appr_by, st, reason, score, ts in rows:
+                    out.append({
+                        "workflow_id": wf,
+                        "environment": environment,
+                        "requires_approval": bool(req),
+                        "approved": None if appr is None else bool(appr),
+                        "escalated": None if esc is None else bool(esc),
+                        "approved_by": appr_by,
+                        "status": st,
+                        "reason": reason,
+                        "score": score,
+                        "timestamp": ts,
+                    })
+                return out
+            except sqlite3.OperationalError:
+                legacy_cols = [
+                    "workflow_id", "environment", "requires_approval", "approved", "escalated",
+                    "approved_by", "status", "ts"
+                ]
+                base = "SELECT " + ", ".join(legacy_cols) + " FROM approval_events"
+                if where:
+                    base += " WHERE " + " AND ".join(where)
+                cur = conn.execute(base + order_limit, tuple(params))
+                rows = cur.fetchall()
+                out = []
+                for wf, environment, req, appr, esc, appr_by, st, ts in rows:
+                    out.append({
+                        "workflow_id": wf,
+                        "environment": environment,
+                        "requires_approval": bool(req),
+                        "approved": None if appr is None else bool(appr),
+                        "escalated": None if esc is None else bool(esc),
+                        "approved_by": appr_by,
+                        "status": st,
+                        "reason": None,
+                        "score": None,
+                        "timestamp": ts,
+                    })
+                return out
+
+    def recent_approvals_with_phase(self, last_n: int = 50) -> list[dict[str, Any]]:
+        """Return recent approval events correlated with the latest phase record per workflow.
+
+        Includes latest phase name, duration, and status for quick triage.
+        """
+        out: list[dict[str, Any]] = []
+        with sqlite3.connect(self.db_path) as conn:
+            cur = conn.execute(
+                "SELECT workflow_id, environment, requires_approval, approved, escalated, approved_by, status, ts\n"
+                "FROM approval_events ORDER BY id DESC LIMIT ?",
+                (int(last_n),),
+            )
+            rows = cur.fetchall()
+            for wf, env, req, appr, esc, appr_by, st, ts in rows:
+                # Latest phase for this workflow
+                pcur = conn.execute(
+                    "SELECT phase, duration, status, ts FROM phase_metrics WHERE workflow_id = ? ORDER BY id DESC LIMIT 1",
+                    (wf,),
+                )
+                prow = pcur.fetchone()
+                phase_info: Dict[str, Any] = {}
+                if prow:
+                    phase_info = {
+                        "phase": prow[0],
+                        "duration": prow[1],
+                        "status": prow[2],
+                        "timestamp": prow[3],
+                    }
+                out.append({
+                    "workflow_id": wf,
+                    "environment": env,
+                    "requires_approval": bool(req),
+                    "approved": None if appr is None else bool(appr),
+                    "escalated": None if esc is None else bool(esc),
+                    "approved_by": appr_by,
+                    "status": st,
+                    "timestamp": ts,
+                    "latest_phase": phase_info,
+                })
+        return out

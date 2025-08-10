@@ -26,7 +26,7 @@ from aican.optimization.error_recovery import AdvancedErrorRecovery
 from aican.monitoring.dashboard import MonitoringDashboard
 from aican.cicd.pipeline_optimizer import PipelineOptimizer, create_default_aican_pipeline
 from aican.alerting.production_alerting import ProductionAlertingSystem
-from aican.utils.structured_logger import get_json_logger, log_event
+from aican.utils.logging_setup import get_json_logger, log_event
 
 
 class ApprovalLevel(Enum):

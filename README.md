@@ -131,4 +131,14 @@ make test          # Run tests
 make security      # Security scan
 ```
 
+## Code Agent Expert (Python)
+
+The expert Code Agent synthesizes code + unit tests, self-verifies with pytest, and runs an offline best‑practices analyzer (syntax/docstrings/type hints/dangerous calls/complexity/line length). Its confidence blends test pass status with the analyzer score.
+
+- Enable via agent registry: `from aican.agents.registry import create_agent; agent = create_agent('code_agent')`.
+- Orchestrator can enable it in config under `workflow.phases.execution.use_code_agent` with variant `code_agent_variant: expert|legacy`.
+- Env overrides:
+  - `AICAN_USE_CODE_AGENT=true|false` to toggle integration in orchestration.
+  - `AICAN_BP_MIN_SCORE` (default `0.8`) to require a minimum best‑practices score for validation.
+
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system design.

@@ -142,6 +142,26 @@ docker-compose up -d
 
 # Access n8n
 http://localhost:5678
+
+### Manual Trades → Notion (New)
+
+- Import: `AiCan_2.0/n8n-deployment/manual-trades/notion_manual_trade_webhook.json`
+- Configure HTTP Request headers in n8n:
+  - `Authorization: Bearer $NOTION_API_KEY`
+  - `Notion-Version: 2022-06-28`
+  - `Content-Type: application/json`
+- Confirm Database: `parent.database_id = $NOTION_TRADES_DATABASE_ID`
+- Webhook payload example:
+  `{ "symbol": "AAPL", "side": "Buy", "qty": 10, "price": 205.35, "date": "2025-08-09", "notes": "Manual" }`
+
+CLI Alternatives:
+- Immediate write: `make -C AiCan_2.0 trade SYMBOL=AAPL SIDE=Buy QTY=10 PRICE=205.35 DATE=2025-08-09 NOTES="Manual"`
+- Approval-gated: `make -C AiCan_2.0 trade-approve SYMBOL=AAPL SIDE=Buy QTY=10 PRICE=205.35 DATE=2025-08-09 NOTES="Manual"`
+
+Troubleshooting (Notion access)
+- Ensure the database is shared with your integration (Notion → Database → Share → Connections → select your integration).
+- Verify the database ID by copying the link and extracting the 32‑char UUID.
+- Use the checker: `make -C AiCan_2.0 notion-check DB_ID=...` or `PYTHONPATH=. python3 AiCan_2.0/notion_check_access.py`.
 ```
 
 ## Azure AI Foundry Configuration

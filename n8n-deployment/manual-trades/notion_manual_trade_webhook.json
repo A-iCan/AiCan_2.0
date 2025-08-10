@@ -1,0 +1,88 @@
+{
+  "name": "Manual Trade → Notion",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "manual-trade",
+        "httpMethod": "POST"
+      },
+      "id": "Webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": [
+          {
+            "name": "trade",
+            "value": "={{({ symbol: $json.symbol?.toUpperCase(), side: ($json.side || '').toString().toLowerCase(), qty: Number($json.qty), price: Number($json.price), date: $json.date || new Date().toISOString().slice(0,10), notes: $json.notes || '' })}}"
+          },
+          {
+            "name": "payload",
+            "value": "={{({ parent: { database_id: '2332363286f380a2a38be99d392490d1' }, properties: { Name: { title: [{ text: { content: `${$json.trade.symbol} ${$json.trade.side.charAt(0).toUpperCase()}${$json.trade.side.slice(1)}` } }] }, Symbol: { rich_text: [{ text: { content: $json.trade.symbol } }] }, Side: { select: { name: `${$json.trade.side.charAt(0).toUpperCase()}${$json.trade.side.slice(1)}` } }, Quantity: { number: $json.trade.qty }, Price: { number: $json.trade.price }, Date: { date: { start: $json.trade.date } }, Notes: { rich_text: [{ text: { content: $json.trade.notes } }] } } })}}"
+          }
+        ]
+      },
+      "id": "Set",
+      "name": "Set Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [
+        520,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.notion.com/v1/pages",
+        "jsonParameters": true,
+        "sendBody": true,
+        "bodyParametersJson": "={{$json.payload}}",
+        "options": {
+          "headers": {
+            "Authorization": "Bearer REPLACE_WITH_NOTION_API_KEY",
+            "Notion-Version": "2022-06-28",
+            "Content-Type": "application/json"
+          }
+        }
+      },
+      "id": "HTTPRequest",
+      "name": "HTTP Request (Notion)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [
+        800,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Set Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Payload": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Notion)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -4,7 +4,7 @@ Works offline with deterministic output and optional persistence.
 """
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Tuple
 from xml.sax.saxutils import escape
 from pathlib import Path
@@ -15,7 +15,7 @@ def _episode_to_rss_item(ep: Dict[str, Any]) -> str:
     title = escape(str(ep.get("title", "Untitled episode")))
     link = escape(str(ep.get("link", "https://aican.ai/podcast/episode")))
     guid = escape(str(ep.get("guid", link)))
-    pubdate = escape(str(ep.get("pubDate", datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT"))))
+    pubdate = escape(str(ep.get("pubDate", datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT"))))
     description = escape(str(ep.get("description", "")))
     enclosure = ""
     if ep.get("enclosure_url") and ep.get("enclosure_length"):
@@ -96,7 +96,7 @@ def episode_from_artifact(artifact: Dict[str, Any]) -> Dict[str, Any]:
         "title": title,
         "link": link,
         "guid": guid,
-        "pubDate": datetime.utcnow().strftime("%a, %d %b %Y %H:%M:%S GMT"),
+            "pubDate": datetime.now(timezone.utc).strftime("%a, %d %b %Y %H:%M:%S GMT"),
         "description": description,
     }
 
@@ -109,3 +109,34 @@ def persist_feed(rss_str: str, json_obj: Dict[str, Any], outdir: str) -> Tuple[s
     rss_path.write_text(rss_str, encoding="utf-8")
     json_path.write_text(json.dumps(json_obj, indent=2), encoding="utf-8")
     return str(rss_path), str(json_path)
+
+
+# Shared helpers for feed accumulation
+def json_items_to_episodes(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Convert JSON Feed items to the RSS-friendly episode dicts."""
+    episodes: List[Dict[str, Any]] = []
+    for it in items:
+        episodes.append({
+            'title': it.get('title'),
+            'link': it.get('url'),
+            'guid': it.get('id'),
+            'pubDate': it.get('date_published'),
+            'description': it.get('content_text', ''),
+            # Attachment mapping is handled by build_json_feed when rebuilding
+            # RSS enclosure is set from episode fields, so keep minimal here
+        })
+    return episodes
+
+
+def load_existing_json_items(outdir: str) -> List[Dict[str, Any]]:
+    """Load existing JSON Feed items from feed.json if present; returns list."""
+    p = Path(outdir)
+    feed_path = p / 'feed.json'
+    if not feed_path.exists():
+        return []
+    try:
+        data = json.loads(feed_path.read_text(encoding='utf-8'))
+        items = data.get('items', [])
+        return [it for it in items if isinstance(it, dict)]
+    except Exception:
+        return []
