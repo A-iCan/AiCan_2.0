@@ -4,6 +4,60 @@
 
 AiCan 2.0 implements a sophisticated multi-agent orchestration system based on research-backed patterns from industry leaders including OpenAI, Anthropic, Google, and Microsoft.
 
+## Production P0 Foundation
+
+This system targets production-grade multi-agent workflows with:
+
+### Patterns and selection
+Supported (scaffolded) patterns:
+- Plan-and-Execute
+- Supervisor-Worker
+- Self-Refine (plan/reflect loop)
+
+Selection logic:
+- Policy-driven routing based on constraints (cost/latency/accuracy), input size, and provider availability.
+- Telemetry-backed evaluation persisted as run artifacts for offline analysis.
+
+### Orchestration
+- Deterministic state transitions per step
+- Retries with exponential backoff + jitter; capped attempts
+- Timeouts per step; cancellation tokens
+- Idempotency keys for external effects (tool calls)
+- Checkpointing after decision boundaries; resumability from last checkpoint
+- Concurrency: async-first with bounded parallelism
+
+### Agents and Tools
+- BaseAgent defines: initialize → plan → act → reflect → terminate lifecycle
+- Tool contracts: pydantic-validated JSON schemas; timeouts; structured errors
+- Safety: input/output validation; redaction hooks; sandboxing via subprocess (planned)
+
+### Memory
+- Interfaces for short-term (scratchpad), episodic (recent turns), and semantic (RAG/vector)
+- Provenance/metadata on writes; TTL/eviction policies
+- Pluggable backends (in-memory scaffold, add Postgres/Redis/Vector later)
+
+### Providers
+- Standardized sync/async client interface
+- Retries and error taxonomy (429/5xx/content-filter)
+- Circuit breaker and token/cost budgets
+- Deterministic record/replay (JSON cassettess) for tests and offline runs
+
+### Observability
+- Structured logs with correlation IDs
+- OpenTelemetry spans around plan/tool/LLM (hooks ready)
+- Prometheus metrics: latency, token in/out, cost, success/failure
+
+### Configuration and secrets
+- Centralized in configs/settings.py (Pydantic BaseSettings)
+- .env layering; dev/staging/prod profiles
+- Fail fast on missing required config
+
+### Testing and evaluation
+- Unit + integration + e2e
+- Fault injection for provider/tool failures
+- Golden traces (recorded provider cassettes) ensure regression safety
+- CI gate on pass rate and coverage
+
 ## Production-Grade Infrastructure
 
 This system now includes production-ready components:

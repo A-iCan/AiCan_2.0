@@ -9,6 +9,8 @@ from typing import Callable, Any
 TOKENS = Counter("aican_tokens_total", "Tokens used", ["direction", "model"])
 COST = Counter("aican_cost_usd_total", "Cost in USD", ["model"])
 STEP_LATENCY = Histogram("aican_step_latency_seconds", "Step latency", ["step"])
+PROVIDER_ERRORS = Counter("aican_provider_errors_total", "Provider errors", ["type", "model"])
+SUCCESS = Counter("aican_success_total", "Success count", ["kind"])
 ACTIVE_AGENTS = Gauge("aican_active_agents", "Number of active agents")
 WORKFLOW_STATUS = Counter("aican_workflow_total", "Workflow executions", ["status"])
 

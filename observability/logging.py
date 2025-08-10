@@ -2,50 +2,36 @@ from __future__ import annotations
 import logging
 import os
 import structlog
-from typing import Any, Dict
-
 
 def _configure_stdlib(level: str = "INFO") -> None:
-    """Configure standard library logging."""
     logging.basicConfig(
+        level=getattr(logging, level, logging.INFO),
         format="%(message)s",
-        stream=os.stdout,
-        level=getattr(logging, level.upper()),
     )
-    for logger_name in ["uvicorn", "uvicorn.error", "uvicorn.access"]:
-        logger = logging.getLogger(logger_name)
-        logger.handlers = []
-        logger.propagate = True
 
-
-def configure_logging(level: str = "INFO", service_name: str = "aican") -> None:
-    """Configure structured logging for production."""
-    _configure_stdlib(level)
-    
-    processors = [
-        structlog.contextvars.merge_contextvars,
-        structlog.processors.add_log_level,
-        structlog.processors.StackInfoRenderer(),
-        structlog.dev.set_exc_info,
-        structlog.processors.JSONRenderer(),
-    ]
-    
-    if os.getenv("APP_ENV") != "production":
-        processors[-1] = structlog.dev.ConsoleRenderer()
-    
+def _configure_structlog() -> None:
     structlog.configure(
-        processors=processors,
-        wrapper_class=structlog.make_filtering_bound_logger(
-            getattr(logging, level.upper())
-        ),
-        logger_factory=structlog.PrintLoggerFactory(),
+        processors=[
+            structlog.processors.TimeStamper(fmt="iso"),
+            structlog.processors.add_log_level,
+            structlog.processors.StackInfoRenderer(),
+            structlog.processors.format_exc_info,
+            structlog.processors.dict_tracebacks,
+            structlog.processors.JSONRenderer(),
+        ],
+        wrapper_class=structlog.make_filtering_bound_logger(logging.INFO),
         cache_logger_on_first_use=True,
     )
 
+def get_logger(**binds):
+    logger = structlog.get_logger()
+    if binds:
+        logger = logger.bind(**binds)
+    return logger
 
-def get_logger(name: str) -> structlog.BoundLogger:
-    """Get a structured logger instance."""
-    return structlog.get_logger(name)
+def init_logging(level: str | None = None) -> None:
+    _configure_stdlib(level or os.getenv("LOG_LEVEL", "INFO"))
+    _configure_structlog()
 
 
 def log_agent_event(
