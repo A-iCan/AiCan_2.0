@@ -26,6 +26,7 @@ from aican.agents.remote_dev import (
 )
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
+from aican.agents.code_agent_expert import CodeAgentExpert
 from aican.agents.email_agent import EmailAgent
 
 # Import development agents
@@ -59,7 +60,11 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "remote_monitoring": RemoteMonitoringAgent,
     "aios_workflow": AiOSWorkflowAgent,
     "enhanced_research": EnhancedResearchAgent,
-    "email": EmailAgent
+    "email": EmailAgent,
+    # Expert Code Agent aliases
+    "code_agent": CodeAgentExpert,
+    "code_expert": CodeAgentExpert,
+    "codent": CodeAgentExpert,
 }
 
 # Add development agents if available

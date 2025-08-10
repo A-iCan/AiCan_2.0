@@ -29,6 +29,10 @@ test-88:
 smoke:
 	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
 
+# Quick metrics summaries
+metrics:
+	PYTHONPATH=. python3 -m aican.monitoring.metrics_cli json | head -n 200 || true
+
 test-cov:
 	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 
