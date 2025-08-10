@@ -5,13 +5,17 @@ from abc import ABC, abstractmethod
 from typing import Any, Dict
 from pydantic import BaseModel, ValidationError
 
+
 class ToolError(Exception): ...
+
 
 class ToolInput(BaseModel):  # extend per tool
     ...
 
+
 class ToolOutput(BaseModel):  # extend per tool
     ...
+
 
 class BaseTool(ABC):
     name: str = "tool"
@@ -27,8 +31,7 @@ class BaseTool(ABC):
             raise ToolError(f"Invalid arguments for tool {self.name}: {e}") from e
 
     @abstractmethod
-    async def _execute(self, **kwargs: Any) -> Dict[str, Any]:
-        ...
+    async def _execute(self, **kwargs: Any) -> Dict[str, Any]: ...
 
     async def __call__(self, **kwargs: Any) -> Dict[str, Any]:
         try:

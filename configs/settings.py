@@ -3,6 +3,7 @@ from __future__ import annotations
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import Field
 
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -23,5 +24,6 @@ class Settings(BaseSettings):
     # Budgets
     run_token_budget: int = Field(default=200_000)
     run_cost_budget_usd: float = Field(default=2.50)
+
 
 settings = Settings()

@@ -12,11 +12,21 @@ from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_i
 from configs.settings import settings
 from observability.metrics import TOKENS, COST, PROVIDER_ERRORS
 
+
 class ProviderError(Exception): ...
+
+
 class ProviderRateLimit(ProviderError): ...
+
+
 class ProviderServerError(ProviderError): ...
+
+
 class ProviderContentFiltered(ProviderError): ...
+
+
 class ProviderBudgetExceeded(ProviderError): ...
+
 
 @dataclass
 class LLMRequest:
@@ -27,6 +37,7 @@ class LLMRequest:
     stream: bool = False
     extra: Dict[str, Any] | None = None
 
+
 @dataclass
 class LLMResponse:
     content: str
@@ -34,6 +45,7 @@ class LLMResponse:
     tokens_out: int
     model: str
     raw: Dict[str, Any]
+
 
 def _cassette_key(req: LLMRequest) -> str:
     h = hashlib.sha256()
@@ -43,9 +55,11 @@ def _cassette_key(req: LLMRequest) -> str:
     h.update(str(req.max_tokens).encode())
     return h.hexdigest()
 
+
 def _cassette_path(key: str) -> str:
     os.makedirs(settings.provider_cassette_path, exist_ok=True)
     return os.path.join(settings.provider_cassette_path, f"{key}.json")
+
 
 class Budget:
     def __init__(self, tokens: int, cost_usd: float):
@@ -55,11 +69,16 @@ class Budget:
     def check_and_debit(self, tokens_in: int, tokens_out: int, cost_usd: float) -> None:
         if tokens_in + tokens_out > self.tokens_remaining or cost_usd > self.cost_remaining:
             raise ProviderBudgetExceeded("Budget exhausted")
-        self.tokens_remaining -= (tokens_in + tokens_out)
+        self.tokens_remaining -= tokens_in + tokens_out
         self.cost_remaining -= cost_usd
 
+
 class LLMClient:
-    def __init__(self, api_base: str = "https://api.openai.com/v1", model_pricing: Dict[str, Dict[str, float]] | None = None):
+    def __init__(
+        self,
+        api_base: str = "https://api.openai.com/v1",
+        model_pricing: Dict[str, Dict[str, float]] | None = None,
+    ):
         self.api_base = api_base
         self.client = httpx.AsyncClient(timeout=30.0)
         # USD per 1K tokens (example values)
@@ -100,7 +119,11 @@ class LLMClient:
             if raw is None:
                 raise ProviderError(f"No cassette found for key {key}")
             return LLMResponse(
-                content=raw["content"], tokens_in=raw["tokens_in"], tokens_out=raw["tokens_out"], model=raw.get("model", req.model), raw=raw
+                content=raw["content"],
+                tokens_in=raw["tokens_in"],
+                tokens_out=raw["tokens_out"],
+                model=raw.get("model", req.model),
+                raw=raw,
             )
 
         if mode == "record":
@@ -114,10 +137,18 @@ class LLMClient:
     async def _live_call(self, req: LLMRequest) -> LLMResponse:
         # Example: OpenAI Chat Completions format
         headers = {"Authorization": f"Bearer {os.getenv('OPENAI_API_KEY', '')}"}
-        payload = {"model": req.model, "messages": req.messages, "temperature": req.temperature, "max_tokens": req.max_tokens, "stream": False}
+        payload = {
+            "model": req.model,
+            "messages": req.messages,
+            "temperature": req.temperature,
+            "max_tokens": req.max_tokens,
+            "stream": False,
+        }
 
         try:
-            r = await self.client.post(f"{self.api_base}/chat/completions", headers=headers, json=payload)
+            r = await self.client.post(
+                f"{self.api_base}/chat/completions", headers=headers, json=payload
+            )
         except httpx.TransportError as e:
             PROVIDER_ERRORS.labels(type="transport", model=req.model).inc()
             raise ProviderServerError(str(e)) from e
@@ -143,5 +174,13 @@ class LLMClient:
         TOKENS.labels(direction="out", model=req.model).inc(tokens_out)
         COST.labels(model=req.model).inc(est_cost)
 
-        raw = {"content": content, "tokens_in": tokens_in, "tokens_out": tokens_out, "model": req.model, "usage": usage}
-        return LLMResponse(content=content, tokens_in=tokens_in, tokens_out=tokens_out, model=req.model, raw=raw)
+        raw = {
+            "content": content,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "model": req.model,
+            "usage": usage,
+        }
+        return LLMResponse(
+            content=content, tokens_in=tokens_in, tokens_out=tokens_out, model=req.model, raw=raw
+        )

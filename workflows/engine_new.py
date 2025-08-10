@@ -14,8 +14,12 @@ from observability.logging import get_logger
 
 log = get_logger(component="engine")
 
+
 class RetryableError(Exception): ...
+
+
 class TerminalError(Exception): ...
+
 
 @dataclass
 class CancelToken:
@@ -23,6 +27,7 @@ class CancelToken:
 
     def cancel(self) -> None:
         self.cancelled = True
+
 
 async def run_step(
     name: str,
@@ -35,6 +40,7 @@ async def run_step(
     finally:
         STEP_LATENCY.labels(step=name).observe(time.perf_counter() - start)
 
+
 def idempotent(key: str, id_store: IdempotencyStore):
     def deco(func: Callable[..., Awaitable[Any]]):
         async def wrapper(*args, **kwargs):
@@ -44,8 +50,11 @@ def idempotent(key: str, id_store: IdempotencyStore):
             result = await func(*args, **kwargs)
             await id_store.put(key)
             return result
+
         return wrapper
+
     return deco
+
 
 def retryable(max_attempts: int = 5):
     def deco(func: Callable[..., Awaitable[Any]]):
@@ -57,8 +66,11 @@ def retryable(max_attempts: int = 5):
         )
         async def wrapper(*args, **kwargs):
             return await func(*args, **kwargs)
+
         return wrapper
+
     return deco
+
 
 async def execute_workflow(
     run_id: str,
