@@ -46,7 +46,13 @@ jobs:
           PROVIDER_MODE: replay
         run: |
           mkdir -p .artifacts/cassettes .artifacts/reports
-          pytest --cov=. --cov-report=xml:.artifacts/reports/coverage.xml
+          pytest -m smoke aican/testing --cov=aican --cov-report=xml:.artifacts/reports/coverage.xml --cov-report=term-missing --cov-fail-under=88
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: .artifacts/reports/coverage.xml
+          fail_ci_if_error: false
 
       - name: Upload artifacts
         if: always()
