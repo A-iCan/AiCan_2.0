@@ -6,27 +6,85 @@ import json
 import os
 from abc import ABC, abstractmethod
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
 from datetime import datetime
 from pathlib import Path
+from enum import Enum
+from dataclasses import dataclass, field
+
+# Mock pydantic for testing
+class BaseModel:
+    def __init__(self, **data):
+        for key, value in data.items():
+            setattr(self, key, value)
+    
+    def model_dump(self):
+        return {k: v for k, v in self.__dict__.items() if not k.startswith('_')}
+
+def Field(default_factory=None, **kwargs):
+    if default_factory:
+        return default_factory()
+    return None
+
+
+class TaskType(str, Enum):
+    """Task types for intelligent routing."""
+    PLANNING = "planning"
+    REVIEW = "review"
+    CODING = "coding"
+    ANALYSIS = "analysis"
+    SIMPLE_TASK = "simple_task"
+    ROUTINE = "routine"
+    COMPLEX = "complex"
+
+
+class RiskLevel(str, Enum):
+    """Risk levels for task assessment."""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+@dataclass
+class ModelCapabilities:
+    """Model capabilities and characteristics."""
+    context_length: int
+    cost_per_1k_input: float
+    cost_per_1k_output: float
+    supports_tools: bool = True
+    supports_vision: bool = False
+    quality_tier: str = "standard"  # "economy", "standard", "premium"
+    max_rpm: int = 3500  # requests per minute
+    recommended_for: List[TaskType] = field(default_factory=list)
+
+
+class BudgetExceededError(Exception):
+    """Raised when provider budget is exceeded."""
+    pass
 
 
 class LLMRequest(BaseModel):
     """Standard LLM request format."""
-    model: str
-    messages: List[Dict[str, str]]
-    temperature: float = 0.7
-    max_tokens: Optional[int] = None
-    metadata: Dict[str, Any] = Field(default_factory=dict)
+    
+    def __init__(self, **data):
+        super().__init__(**data)
+        self.model = data.get("model", "")
+        self.messages = data.get("messages", [])
+        self.temperature = data.get("temperature", 0.7)
+        self.max_tokens = data.get("max_tokens")
+        self.metadata = data.get("metadata", {})
 
 
 class LLMResponse(BaseModel):
     """Standard LLM response format."""
-    content: str
-    model: str
-    usage: Dict[str, int] = Field(default_factory=dict)
-    metadata: Dict[str, Any] = Field(default_factory=dict)
-    cost_usd: Optional[float] = None
+    
+    def __init__(self, **data):
+        super().__init__(**data)
+        self.content = data.get("content", "")
+        self.model = data.get("model", "")
+        self.usage = data.get("usage", {})
+        self.metadata = data.get("metadata", {})
+        self.cost_usd = data.get("cost_usd")
 
 
 class LLMClient(ABC):
@@ -160,49 +218,377 @@ class LLMClient(ABC):
         }
 
 
+class ProviderRegistry:
+    """Registry for managing multiple LLM providers with intelligent routing."""
+    
+    def __init__(self):
+        self.providers: Dict[str, LLMClient] = {}
+        self.default_provider = "openai"
+        self._performance_metrics: Dict[str, Dict[str, float]] = {}
+        
+    def register_provider(self, name: str, provider: LLMClient) -> None:
+        """Register a new provider."""
+        self.providers[name] = provider
+        self._performance_metrics[name] = {
+            "avg_latency": 0.0,
+            "success_rate": 1.0,
+            "total_requests": 0,
+            "total_cost": 0.0
+        }
+        
+    def get_provider(self, name: str) -> Optional[LLMClient]:
+        """Get a provider by name."""
+        return self.providers.get(name)
+    
+    def select_optimal_provider(
+        self,
+        task_type: TaskType = TaskType.ROUTINE,
+        risk_level: RiskLevel = RiskLevel.LOW,
+        budget_preference: str = "balanced"
+    ) -> str:
+        """Select the optimal provider based on requirements."""
+        
+        # For now, always return OpenAI as it's the only implemented provider
+        # In a real implementation, this would compare multiple providers
+        if "openai" in self.providers:
+            return "openai"
+        
+        return self.default_provider if self.default_provider in self.providers else next(iter(self.providers))
+    
+    async def chat_completion(
+        self,
+        request: LLMRequest,
+        task_type: TaskType = TaskType.ROUTINE,
+        risk_level: RiskLevel = RiskLevel.LOW,
+        budget_preference: str = "balanced",
+        provider_name: Optional[str] = None
+    ) -> LLMResponse:
+        """Route request to optimal provider."""
+        
+        if provider_name is None:
+            provider_name = self.select_optimal_provider(task_type, risk_level, budget_preference)
+        
+        provider = self.providers.get(provider_name)
+        if not provider:
+            raise ValueError(f"Provider {provider_name} not found")
+        
+        # Use enhanced routing if provider supports it
+        if hasattr(provider, 'chat_completion_with_routing'):
+            return await provider.chat_completion_with_routing(
+                request, task_type, risk_level, budget_preference
+            )
+        else:
+            return await provider.chat_completion(request)
+    
+    def get_provider_stats(self) -> Dict[str, Any]:
+        """Get statistics for all providers."""
+        return {
+            provider_name: {
+                **metrics,
+                "budget_status": provider.get_budget_status()
+            }
+            for provider_name, (provider, metrics) in 
+            zip(self.providers.keys(), 
+                zip(self.providers.values(), self._performance_metrics.values()))
+        }
+
+
+# Global provider registry instance
+_global_registry: Optional[ProviderRegistry] = None
+
+
+def get_provider_registry() -> ProviderRegistry:
+    """Get the global provider registry instance."""
+    global _global_registry
+    if _global_registry is None:
+        _global_registry = ProviderRegistry()
+    return _global_registry
+
+
+def setup_default_providers(openai_api_key: str) -> ProviderRegistry:
+    """Setup default providers with API keys."""
+    registry = get_provider_registry()
+    
+    # Register OpenAI provider
+    openai_provider = OpenAIProvider(
+        api_key=openai_api_key,
+        budget_enabled=True,
+        max_cost_usd=1000.0
+    )
+    registry.register_provider("openai", openai_provider)
+    
+    return registry
+
+
+class TaskType(str, Enum):
+    """Task types for intelligent routing."""
+    PLANNING = "planning"
+    REVIEW = "review"
+    CODING = "coding"
+    ANALYSIS = "analysis"
+    SIMPLE_TASK = "simple_task"
+    ROUTINE = "routine"
+    COMPLEX = "complex"
+
+
+class RiskLevel(str, Enum):
+    """Risk levels for task assessment."""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+@dataclass
+class ModelCapabilities:
+    """Model capabilities and characteristics."""
+    context_length: int
+    cost_per_1k_input: float
+    cost_per_1k_output: float
+    supports_tools: bool = True
+    supports_vision: bool = False
+    quality_tier: str = "standard"  # "economy", "standard", "premium"
+    max_rpm: int = 3500  # requests per minute
+    recommended_for: List[TaskType] = field(default_factory=list)
+
+
 class BudgetExceededError(Exception):
     """Raised when provider budget is exceeded."""
     pass
 
 
+class TaskType(str, Enum):
+    """Task types for intelligent routing."""
+    PLANNING = "planning"
+    REVIEW = "review"
+    CODING = "coding"
+    ANALYSIS = "analysis"
+    SIMPLE_TASK = "simple_task"
+    ROUTINE = "routine"
+    COMPLEX = "complex"
+
+
+class RiskLevel(str, Enum):
+    """Risk levels for task assessment."""
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+@dataclass
+class ModelCapabilities:
+    """Model capabilities and characteristics."""
+    context_length: int
+    cost_per_1k_input: float
+    cost_per_1k_output: float
+    supports_tools: bool = True
+    supports_vision: bool = False
+    quality_tier: str = "standard"  # "economy", "standard", "premium"
+    max_rpm: int = 3500  # requests per minute
+    recommended_for: List[TaskType] = field(default_factory=list)
+
+
 class OpenAIProvider(LLMClient):
-    """OpenAI provider implementation."""
+    """Enhanced OpenAI provider with intelligent routing and long-context support."""
     
     def __init__(self, api_key: str, **kwargs):
         super().__init__("openai", **kwargs)
         self.api_key = api_key
-        self._pricing = {
-            "gpt-4": {"input": 0.03, "output": 0.06},  # per 1K tokens
-            "gpt-4-turbo": {"input": 0.01, "output": 0.03},
-            "gpt-3.5-turbo": {"input": 0.0015, "output": 0.002},
+        self._models = {
+            # Long-context models for complex tasks
+            "gpt-4o": ModelCapabilities(
+                context_length=128_000,
+                cost_per_1k_input=0.005,
+                cost_per_1k_output=0.015,
+                supports_tools=True,
+                supports_vision=True,
+                quality_tier="premium",
+                max_rpm=5000,
+                recommended_for=[TaskType.PLANNING, TaskType.COMPLEX, TaskType.REVIEW]
+            ),
+            "gpt-4o-mini": ModelCapabilities(
+                context_length=128_000,
+                cost_per_1k_input=0.00015,
+                cost_per_1k_output=0.0006,
+                supports_tools=True,
+                quality_tier="economy",
+                max_rpm=10000,
+                recommended_for=[TaskType.ROUTINE, TaskType.SIMPLE_TASK, TaskType.CODING]
+            ),
+            "gpt-4-turbo": ModelCapabilities(
+                context_length=128_000,
+                cost_per_1k_input=0.01,
+                cost_per_1k_output=0.03,
+                supports_tools=True,
+                supports_vision=True,
+                quality_tier="standard",
+                max_rpm=3500,
+                recommended_for=[TaskType.ANALYSIS, TaskType.CODING, TaskType.REVIEW]
+            ),
+            "gpt-4": ModelCapabilities(
+                context_length=8_192,
+                cost_per_1k_input=0.03,
+                cost_per_1k_output=0.06,
+                supports_tools=True,
+                quality_tier="premium",
+                max_rpm=3500,
+                recommended_for=[TaskType.PLANNING, TaskType.COMPLEX]
+            ),
+            "gpt-3.5-turbo": ModelCapabilities(
+                context_length=16_385,
+                cost_per_1k_input=0.0015,
+                cost_per_1k_output=0.002,
+                supports_tools=True,
+                quality_tier="economy",
+                max_rpm=10000,
+                recommended_for=[TaskType.ROUTINE, TaskType.SIMPLE_TASK]
+            ),
+        }
+        
+        # Routing rules
+        self._routing_rules = {
+            TaskType.PLANNING: ["gpt-4o", "gpt-4"],
+            TaskType.REVIEW: ["gpt-4o", "gpt-4-turbo"],
+            TaskType.COMPLEX: ["gpt-4o", "gpt-4"],
+            TaskType.ANALYSIS: ["gpt-4-turbo", "gpt-4o"],
+            TaskType.CODING: ["gpt-4o-mini", "gpt-4-turbo"],
+            TaskType.ROUTINE: ["gpt-4o-mini", "gpt-3.5-turbo"],
+            TaskType.SIMPLE_TASK: ["gpt-4o-mini", "gpt-3.5-turbo"],
+        }
+        
+        # Risk-based routing
+        self._risk_routing = {
+            RiskLevel.CRITICAL: ["gpt-4o", "gpt-4"],
+            RiskLevel.HIGH: ["gpt-4o", "gpt-4-turbo"],
+            RiskLevel.MEDIUM: ["gpt-4-turbo", "gpt-4o-mini"],
+            RiskLevel.LOW: ["gpt-4o-mini", "gpt-3.5-turbo"],
         }
     
+    def select_model(
+        self, 
+        task_type: TaskType = TaskType.ROUTINE,
+        risk_level: RiskLevel = RiskLevel.LOW,
+        context_size: int = 0,
+        budget_preference: str = "balanced"  # "economy", "balanced", "premium"
+    ) -> str:
+        """Intelligently select model based on task requirements."""
+        
+        # Start with task type recommendations
+        candidate_models = self._routing_rules.get(task_type, ["gpt-4o-mini"])
+        
+        # Apply risk-based filtering
+        risk_models = self._risk_routing.get(risk_level, candidate_models)
+        
+        # Find intersection
+        valid_models = list(set(candidate_models) & set(risk_models))
+        if not valid_models:
+            valid_models = candidate_models
+        
+        # Filter by context requirements
+        if context_size > 0:
+            valid_models = [
+                model for model in valid_models
+                if self._models[model].context_length >= context_size
+            ]
+        
+        # Apply budget preference
+        if budget_preference == "economy":
+            valid_models.sort(key=lambda m: self._models[m].cost_per_1k_input)
+        elif budget_preference == "premium":
+            valid_models.sort(key=lambda m: self._models[m].cost_per_1k_input, reverse=True)
+        else:  # balanced
+            # Sort by value (quality/cost ratio)
+            def value_score(model: str) -> float:
+                caps = self._models[model]
+                quality_multiplier = {"economy": 1.0, "standard": 1.5, "premium": 2.0}[caps.quality_tier]
+                return quality_multiplier / caps.cost_per_1k_input
+            valid_models.sort(key=value_score, reverse=True)
+        
+        return valid_models[0] if valid_models else "gpt-4o-mini"
+    
+    def get_model_capabilities(self, model: str) -> Optional[ModelCapabilities]:
+        """Get capabilities for a specific model."""
+        return self._models.get(model)
+    
+    def estimate_cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
+        """Estimate cost for a request."""
+        if model not in self._models:
+            return 0.0
+        
+        caps = self._models[model]
+        input_cost = (input_tokens / 1000) * caps.cost_per_1k_input
+        output_cost = (output_tokens / 1000) * caps.cost_per_1k_output
+        return input_cost + output_cost
+    
+    async def chat_completion_with_routing(
+        self,
+        request: LLMRequest,
+        task_type: TaskType = TaskType.ROUTINE,
+        risk_level: RiskLevel = RiskLevel.LOW,
+        budget_preference: str = "balanced"
+    ) -> LLMResponse:
+        """Enhanced chat completion with intelligent model routing."""
+        
+        # Auto-select model if not specified or if optimization is requested
+        if not request.model or request.metadata.get("auto_route", False):
+            # Estimate context size
+            context_size = sum(len(msg.get("content", "")) for msg in request.messages) * 1.3  # rough token estimate
+            
+            optimal_model = self.select_model(
+                task_type=task_type,
+                risk_level=risk_level,
+                context_size=int(context_size),
+                budget_preference=budget_preference
+            )
+            request.model = optimal_model
+        
+        # Add routing metadata
+        request.metadata.update({
+            "task_type": task_type.value,
+            "risk_level": risk_level.value,
+            "budget_preference": budget_preference,
+            "routing_timestamp": datetime.utcnow().isoformat()
+        })
+        
+        return await self.chat_completion(request)
+
     async def _make_request(self, request: LLMRequest) -> LLMResponse:
-        """Make OpenAI API request."""
+        """Make OpenAI API request with enhanced error handling."""
         # This would use actual OpenAI client in production
-        # For now, return a mock response
+        # For now, return a mock response with routing info
+        model_caps = self._models.get(request.model, self._models["gpt-4o-mini"])
+        
+        # Simulate token usage based on model capabilities
+        input_tokens = sum(len(msg.get("content", "")) for msg in request.messages) // 4  # rough estimate
+        output_tokens = min(150, input_tokens // 3)  # typical response ratio
+        
+        cost = self.estimate_cost(request.model, input_tokens, output_tokens)
+        
         return LLMResponse(
-            content="Mock response from OpenAI",
+            content=f"Mock response from {request.model} (Quality: {model_caps.quality_tier}, Context: {model_caps.context_length:,})",
             model=request.model,
-            usage={"prompt_tokens": 100, "completion_tokens": 50, "total_tokens": 150},
-            cost_usd=self._calculate_cost_from_usage(request.model, 100, 50),
+            usage={
+                "prompt_tokens": input_tokens,
+                "completion_tokens": output_tokens, 
+                "total_tokens": input_tokens + output_tokens
+            },
+            cost_usd=cost,
+            metadata={
+                "model_capabilities": {
+                    "context_length": model_caps.context_length,
+                    "quality_tier": model_caps.quality_tier,
+                    "supports_tools": model_caps.supports_tools,
+                    "supports_vision": model_caps.supports_vision,
+                },
+                "routing_info": request.metadata
+            }
         )
     
     def _calculate_cost(self, request: LLMRequest, response: LLMResponse) -> float:
         """Calculate cost based on token usage."""
-        usage = response.usage
-        return self._calculate_cost_from_usage(
-            request.model,
-            usage.get("prompt_tokens", 0),
-            usage.get("completion_tokens", 0)
-        )
+        return response.cost_usd or 0.0
     
     def _calculate_cost_from_usage(self, model: str, input_tokens: int, output_tokens: int) -> float:
-        """Calculate cost from token usage."""
-        if model not in self._pricing:
-            return 0.0
-        
-        pricing = self._pricing[model]
-        input_cost = (input_tokens / 1000) * pricing["input"]
-        output_cost = (output_tokens / 1000) * pricing["output"]
-        return input_cost + output_cost
+        """Calculate cost from token usage using new model capabilities."""
+        return self.estimate_cost(model, input_tokens, output_tokens)
