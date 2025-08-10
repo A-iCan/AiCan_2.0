@@ -1,0 +1,14 @@
+{
+  "name": "AiCan Quality Contract",
+  "rules": [
+    { "id": "coverage-min", "type": "coverage", "min": 0.85 },
+    { "id": "lint-clean", "type": "lint", "required": true },
+    { "id": "typing-clean", "type": "mypy", "required": true },
+    { "id": "security-scan", "type": "bandit", "required": true },
+    { "id": "deps-audit", "type": "pip-audit", "required": true },
+    { "id": "docstrings", "type": "pydocstyle", "required": true },
+    { "id": "solid-evidence", "type": "evidence", "paths": [".vscode/ai_review_template.md", "docs/APPROVAL_CHAIN_ENFORCEMENT.md"] },
+    { "id": "adr-required", "type": "adr", "on_paths": ["aican/orchestrator", "aican/agents"] }
+  ],
+  "escalation": { "risk_threshold": 0.25, "on_fail": "escalate_to_code_expert" }
+}

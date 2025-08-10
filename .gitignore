@@ -138,6 +138,8 @@ cython_debug/
 # IDE
 .idea/
 .vscode/
+# Exception: Allow AI review template for governance
+!.vscode/ai_review_template.md
 *.swp
 *.swo
 *~
