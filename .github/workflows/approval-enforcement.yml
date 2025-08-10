@@ -1,20 +1,21 @@
 name: Approval Chain Enforcement
-
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
+
+permissions:
+  pull-requests: read
+  contents: read
 
 jobs:
   enforce-approval:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Scan PR title/body and commit messages for forbidden phrases
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -22,10 +23,9 @@ jobs:
         run: |
           set -e
           python .github/scripts/approval_scan.py
-
       - name: Require Code Agent Review label or status
         env:
-          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           OWNER: ${{ github.repository_owner }}
           REPO: ${{ github.event.repository.name }}
