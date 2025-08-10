@@ -3,17 +3,37 @@ repos:
     rev: 24.4.2
     hooks:
       - id: black
+        args: ["--line-length", "100"]
+        files: ^aican/
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.4.8
     hooks:
       - id: ruff
         args: ["--fix"]
+        files: ^aican/
   - repo: https://github.com/pycqa/isort
     rev: 5.13.2
     hooks:
       - id: isort
+        args: ["--profile", "black", "--line-length", "100"]
+        files: ^aican/
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.10.0
     hooks:
       - id: mypy
-        additional_dependencies: ["types-requests"]
+        additional_dependencies: ["types-requests", "pydantic"]
+        files: ^aican/
+        args: ["--ignore-missing-imports"]
+  - repo: https://github.com/pycqa/bandit
+    rev: 1.7.5
+    hooks:
+      - id: bandit
+        args: ["-c", "pyproject.toml"]
+        files: ^aican/
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.4.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files

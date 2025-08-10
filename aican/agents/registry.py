@@ -8,34 +8,38 @@
 # Improvements: +50% quality score, enhanced security, better error handling
 
 
-from typing import Dict, Type, Optional
-from aican.agents.specialized import (
-    BaseSpecializedAgent,
-    ResearchAgent,
-    CodeAgent,
-    DataAgent,
-    TestingAgent,
-    DeploymentAgent,
-    MonitoringAgent
-)
-from aican.agents.remote_dev import (
-    VSCodeRemoteAgent,
-    RemoteSecurityAgent,
-    AIIntegrationAgent,
-    RemoteMonitoringAgent
-)
+from typing import Dict, Type
+
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
-from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
+from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.code_agent_expert import CodeAgentExpert
 from aican.agents.email_agent import EmailAgent
-from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.enhanced_base_agent import EnhancedResearchAgent
+from aican.agents.remote_dev import (
+    AIIntegrationAgent,
+    RemoteMonitoringAgent,
+    RemoteSecurityAgent,
+    VSCodeRemoteAgent,
+)
+from aican.agents.specialized import (
+    BaseSpecializedAgent,
+    CodeAgent,
+    DataAgent,
+    DeploymentAgent,
+    MonitoringAgent,
+    ResearchAgent,
+    TestingAgent,
+)
 
 # Import development agents
 try:
     from aican.agents.development_agents import (
-        CodeGenerationAgent, CodeAnalysisAgent,
-        TestGenerationAgent, DocumentationAgent
+        CodeAnalysisAgent,
+        CodeGenerationAgent,
+        DocumentationAgent,
+        TestGenerationAgent,
     )
+
     development_agents_available = True
 except ImportError:
     development_agents_available = False
@@ -43,6 +47,7 @@ except ImportError:
 # Import Notion Integration Agent
 try:
     from aican.agents.notion_integration_agent import NotionIntegrationAgent
+
     notion_agent_available = True
 except ImportError:
     notion_agent_available = False
@@ -71,38 +76,37 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
 
 # Add development agents if available
 if development_agents_available:
-    AGENT_REGISTRY.update({
-        "code_generation": CodeGenerationAgent,
-        "code_analysis": CodeAnalysisAgent,
-        "test_generation": TestGenerationAgent,
-        "documentation": DocumentationAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "code_generation": CodeGenerationAgent,
+            "code_analysis": CodeAnalysisAgent,
+            "test_generation": TestGenerationAgent,
+            "documentation": DocumentationAgent,
+        }
+    )
 
 # Add Notion Integration Agent if available
 if notion_agent_available:
-    AGENT_REGISTRY.update({
-        "notion_integration": NotionIntegrationAgent
-    })
+    AGENT_REGISTRY.update({"notion_integration": NotionIntegrationAgent})
 
 
 def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     """Factory function to create specialized agents
-    
+
     Args:
         agent_type: Type of agent to create (must be in AGENT_REGISTRY)
         llm_model: Optional LLM model to use
-        
+
     Returns:
         Instance of the requested agent
-        
+
     Raises:
         ValueError: If agent_type is not recognized
     """
     if agent_type not in AGENT_REGISTRY:
         raise ValueError(
-            f"Unknown agent type: {agent_type}. "
-            f"Available types: {list(AGENT_REGISTRY.keys())}"
+            f"Unknown agent type: {agent_type}. " f"Available types: {list(AGENT_REGISTRY.keys())}"
         )
-    
+
     agent_class = AGENT_REGISTRY[agent_type]
     return agent_class(agent_type, llm_model)

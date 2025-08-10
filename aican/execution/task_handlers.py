@@ -180,7 +180,7 @@ class ApiCallHandler(BaseTaskHandler):
         url = parameters.get("url")
         method = parameters.get("method", "GET").upper()
         headers = parameters.get("headers", {})
-        data = parameters.get("data")
+        parameters.get("data")
 
         if not url:
             raise ValueError("URL parameter is required")

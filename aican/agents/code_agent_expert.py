@@ -4,6 +4,7 @@ Offline, deterministic implementation that synthesizes simple solutions,
 generates pytest cases, self-verifies, and reports pragmatic best-practices
 signals (docstrings, type hints, complexity, dangerous calls, line length).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -11,7 +12,7 @@ import os
 import subprocess
 import tempfile
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
@@ -48,11 +49,13 @@ class CodeAgentExpert(BaseSpecializedAgent):
 
         # Enforce a minimum best-practices score for validation
         try:
-            min_bp = float(os.getenv('AICAN_BP_MIN_SCORE', '0.8'))
+            min_bp = float(os.getenv("AICAN_BP_MIN_SCORE", "0.8"))
         except Exception:
             min_bp = 0.8
         validation_status = (
-            "validated" if (passed and float(bp_report.get("score", 0.0)) >= min_bp) else "needs_review"
+            "validated"
+            if (passed and float(bp_report.get("score", 0.0)) >= min_bp)
+            else "needs_review"
         )
 
         artifact: Artifact = Artifact(
@@ -113,14 +116,14 @@ class CodeAgentExpert(BaseSpecializedAgent):
             return (
                 "from typing import Any\n\n"
                 "def add(a: float, b: float) -> float:\n"
-                "    \"\"\"Return the sum of a and b.\n\nThis function is pure and deterministic.\n\"\"\"\n"
+                '    """Return the sum of a and b.\n\nThis function is pure and deterministic.\n"""\n'
                 "    return float(a) + float(b)\n"
             )
         if "fibonacci" in d:
             return (
                 "from typing import List\n\n"
                 "def fibonacci(n: int) -> List[int]:\n"
-                "    \"\"\"Return the Fibonacci sequence of length n.\n\nUses an iterative approach and validates input.\n\"\"\"\n"
+                '    """Return the Fibonacci sequence of length n.\n\nUses an iterative approach and validates input.\n"""\n'
                 "    if n < 0:\n"
                 "        raise ValueError('n must be non-negative')\n"
                 "    seq: List[int] = []\n"
@@ -133,7 +136,7 @@ class CodeAgentExpert(BaseSpecializedAgent):
         if "factorial" in d:
             return (
                 "def factorial(n: int) -> int:\n"
-                "    \"\"\"Return n! for non-negative n using iteration.\n\"\"\"\n"
+                '    """Return n! for non-negative n using iteration.\n"""\n'
                 "    if n < 0:\n"
                 "        raise ValueError('n must be non-negative')\n"
                 "    result = 1\n"
@@ -144,7 +147,7 @@ class CodeAgentExpert(BaseSpecializedAgent):
         if "palindrome" in d:
             return (
                 "def is_palindrome(s: str) -> bool:\n"
-                "    \"\"\"Check if string is palindrome ignoring case and non-alnum.\n\"\"\"\n"
+                '    """Check if string is palindrome ignoring case and non-alnum.\n"""\n'
                 "    t = ''.join(ch.lower() for ch in s if ch.isalnum())\n"
                 "    return t == t[::-1]\n"
             )
@@ -152,7 +155,7 @@ class CodeAgentExpert(BaseSpecializedAgent):
         return (
             "from typing import Any\n\n"
             "def solve(input_data: Any) -> Any:\n"
-            "    \"\"\"Return input as-is (placeholder).\n\"\"\"\n"
+            '    """Return input as-is (placeholder).\n"""\n'
             "    return input_data\n"
         )
 
@@ -197,7 +200,13 @@ class CodeAgentExpert(BaseSpecializedAgent):
             with open(test_path, "w") as f:
                 f.write(test_text)
             try:
-                proc = subprocess.run(["pytest", "-q", test_path], cwd=tmp, text=True, capture_output=True, check=False)
+                proc = subprocess.run(
+                    ["pytest", "-q", test_path],
+                    cwd=tmp,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
                 stdout = proc.stdout or ""
                 failed = 0
                 passed = 0
@@ -216,6 +225,12 @@ class CodeAgentExpert(BaseSpecializedAgent):
                                 failed = int(p.split()[0])
                             except Exception:
                                 failed = 1
-                return {"tests_run": passed + failed, "passed": passed, "failed": failed, "stdout": stdout, "stderr": proc.stderr or ""}
+                return {
+                    "tests_run": passed + failed,
+                    "passed": passed,
+                    "failed": failed,
+                    "stdout": stdout,
+                    "stderr": proc.stderr or "",
+                }
             except Exception as e:
                 return {"tests_run": 0, "passed": 0, "failed": 1, "stdout": "", "stderr": str(e)}
