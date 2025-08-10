@@ -7,17 +7,22 @@ install:
 
 lint:
 	ruff check .
-	pylint --errors-only aican/ observability/ configs/ workflows/ providers/ memory/
 
 format:
-	ruff format .
-	isort .
+	black .
 
 typecheck:
-	mypy aican/ observability/ configs/ workflows/ providers/ memory/
+	mypy .
+
+security:
+	bandit -r agents tools providers workflows memory -x tests
+	pip-audit -r <(pip freeze)
 
 test:
-	pytest tests/ -v
+	pytest
+
+test-cov:
+	pytest --cov=. --cov-report=term-missing
 
 # Focused AiCan test entrypoints (align with repo docs)
 tests:
