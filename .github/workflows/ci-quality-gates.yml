@@ -1,12 +1,10 @@
 name: CI Quality Gates
-
 on:
   push:
     branches: [main, develop]
   pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
-
 jobs:
   quality:
     runs-on: ubuntu-latest
@@ -15,11 +13,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -27,48 +23,36 @@ jobs:
           pip install ruff black isort mypy bandit safety pytest pytest-cov pydocstyle pip-audit
           # install package if present; tolerate absence
           pip install . || true
-
       - name: Lint (ruff)
         run: ruff check .
-
       - name: Format (black check)
         run: black --check .
-
       - name: Imports (isort check)
         run: isort --check-only --diff .
-
       - name: Typing (mypy)
         run: mypy aican
-
       - name: Security (bandit)
         run: bandit -r aican -q
-
       - name: Dependency vulnerabilities (pip-audit)
         run: pip-audit -r requirements.txt || true
-
       - name: Docstyle (pydocstyle)
         run: pydocstyle aican
-
       - name: Tests with coverage
         env:
           PYTHONPATH: .
         run: |
           pytest -q --maxfail=1 --disable-warnings --cov=aican --cov-report=xml --cov-fail-under=88
-
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@v4
         with:
           file: ./coverage.xml
           fail_ci_if_error: true
-
       - name: Run AiCan CI Gates
         run: |
           python .github/scripts/run_ci_gates.py
-
       - name: Run Policy Engine (Quality Contract)
         run: |
           python aican/policy/policy_engine.py
-
       - name: Upload GateReport
         if: always()
         uses: actions/upload-artifact@v4
