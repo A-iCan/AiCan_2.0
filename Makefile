@@ -19,6 +19,16 @@ typecheck:
 test:
 	pytest tests/ -v
 
+# Focused AiCan test entrypoints (align with repo docs)
+tests:
+	pytest -q aican/testing
+
+test-88:
+	PYTHONPATH=. pytest -q -m smoke aican/testing
+
+smoke:
+	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
+
 test-cov:
 	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 

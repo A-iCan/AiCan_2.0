@@ -208,6 +208,22 @@ integrations:
       - "#dev-updates"
       - "#alerts"
 
+agents:
+  podcast:
+    enabled: true
+    feed:
+      enabled: true
+      persist: true
+      output_dir: "podcast_feed"
+      title: "AI Daily Podcast"
+      link: "https://aican.ai/podcast"
+      description: "AI and healthcare updates"
+      language: "en-US"
+      audio:
+        enabled: true
+        duration_seconds: 3
+        subdir: "audio"
+
 deployment:
   environments:
     development:

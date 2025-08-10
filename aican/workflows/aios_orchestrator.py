@@ -14,6 +14,15 @@ import os
 from aican.agents.aios_workflow_agent import (
     AiOSWorkflowAgent, WorkflowPhase, ToolMode, WorkflowMetrics
 )
+from aican.agents.podcast_production_agent import PodcastProductionAgent
+from aican.communication.podcast_feed import (
+    episode_from_artifact,
+    build_rss_feed,
+    build_json_feed,
+    persist_feed,
+)
+from aican.communication.podcast_audio import generate_placeholder_wav
+from aican.state.models import create_initial_state
 from aican.state.models import (
     AiCanAgentState, Task, TaskStatus, TaskPriority,
     Artifact, ArtifactType
@@ -200,15 +209,20 @@ class AiOSOrchestrator:
             elif tool_name == "NotebookLM":
                 results['deep_research'] = await self._simulate_notebooklm_research()
         
-        # Create planning artifacts
+        # Create planning artifacts (TypedDict-compatible)
         for output in config.get('outputs', []):
-            artifact = Artifact(
-                type=ArtifactType.DOCUMENT,
-                name=output,
-                content=f"Planning artifact: {output}",
-                metadata={'phase': 'planning'}
-            )
-            context.artifacts.append(artifact)
+            artifact = {
+                'id': f"planning_{output}_{datetime.now().timestamp()}",
+                'type': ArtifactType.DOCUMENTATION,
+                'content': f"Planning artifact: {output}",
+                'metadata': {'phase': 'planning', 'name': output},
+                'created_by': 'aios_orchestrator',
+                'created_at': datetime.now(),
+                'version': '1.0',
+                'validation_status': 'draft',
+                'confidence_score': 0.9,
+            }
+            context.artifacts.append(artifact)  # type: ignore[arg-type]
         
         return results
     
@@ -236,7 +250,69 @@ class AiOSOrchestrator:
         
         if self.azure_client:
             results['ai_models'] = await self._execute_azure_models()
-        
+
+        # Podcast production + feed handling (config-driven)
+        try:
+            podcast_cfg = (self.config.get('agents', {}) or {}).get('podcast', {}) or {}
+            if bool(podcast_cfg.get('enabled', False)):
+                # Build a minimal state for the agent with topic and optional episode number
+                st = create_initial_state(context.workflow_id, 'Produce AI Daily podcast: AI and healthcare')
+                st.setdefault('tasks', []).append({
+                    'id': f"task_{datetime.now().strftime('%H%M%S')}",
+                    'description': 'produce ai daily episode',
+                    'params': {'topic': 'AI and healthcare'},
+                })
+                agent = PodcastProductionAgent()
+                await agent.initialize()
+                pres = await agent.run(st)
+                citations = []
+                if pres.get('artifact') and isinstance(pres['artifact'], dict):
+                    citations = list((pres['artifact'].get('content') or {}).get('citations') or [])
+                pod = {
+                    'success': bool(pres.get('success', False)),
+                    'episode_title': pres.get('episode_title'),
+                    'segments': pres.get('segments', []),
+                    'citations': citations,
+                }
+                if pres.get('artifact'):
+                    context.artifacts.append(pres['artifact'])  # type: ignore[arg-type]
+                    # Feed preview and optional persistence
+                    feed_cfg = (podcast_cfg.get('feed', {}) or {}) if isinstance(podcast_cfg, dict) else {}
+                    if bool(feed_cfg.get('enabled', True)):
+                        ep = episode_from_artifact(pres['artifact'])  # type: ignore[arg-type]
+                        feed_info = {
+                            'title': feed_cfg.get('title', 'AI Daily Podcast'),
+                            'link': feed_cfg.get('link', 'https://aican.ai/podcast'),
+                            'description': feed_cfg.get('description', 'AI and healthcare updates'),
+                            'language': feed_cfg.get('language', 'en-US'),
+                        }
+                        # If persisting and audio enabled, generate enclosure
+                        if bool(feed_cfg.get('persist', False)):
+                            outdir = str(feed_cfg.get('output_dir', 'podcast_feed'))
+                            audio_cfg = (feed_cfg.get('audio') or {}) if isinstance(feed_cfg, dict) else {}
+                            if bool(audio_cfg.get('enabled', False)):
+                                audio_dir = os.path.join(outdir, str(audio_cfg.get('subdir', 'audio')))
+                                wav_path, wav_size = generate_placeholder_wav(audio_dir, filename=f"{ep.get('guid') or 'episode'}.wav", duration_seconds=int(audio_cfg.get('duration_seconds', 3)))
+                                ep['enclosure_url'] = f"https://aican.ai/podcast/audio/{os.path.basename(wav_path)}"
+                                ep['enclosure_length'] = wav_size
+                                ep['enclosure_type'] = 'audio/wav'
+                        rss_str = build_rss_feed([ep], feed_info)
+                        json_feed = build_json_feed([ep], feed_info)
+                        pod['feed_preview'] = {
+                            'rss': rss_str[:5000],
+                            'json': {'title': json_feed.get('title'), 'items': json_feed.get('items', [])[:1]},
+                        }
+                        if bool(feed_cfg.get('persist', False)):
+                            try:
+                                outdir = str(feed_cfg.get('output_dir', 'podcast_feed'))
+                                rss_path, json_path = persist_feed(rss_str, json_feed, outdir)
+                                pod['feed_files'] = {'rss': rss_path, 'json': json_path}
+                            except Exception:
+                                pod['feed_files'] = {'error': 'persist_failed'}
+                results['podcast'] = pod
+        except Exception:
+            results['podcast'] = {'success': False, 'error': 'podcast_integration_failed'}
+
         return results
     
     async def _execute_refinement_phase(self, context: WorkflowContext, config: Dict) -> Dict:
@@ -281,24 +357,58 @@ class AiOSOrchestrator:
     
     async def _execute_n8n_workflows(self) -> Dict:
         """Execute n8n automation workflows"""
-        results = {}
-        if self.n8n_client:
-            for workflow in self.n8n_client.get('workflows', []):
-                results[workflow['name']] = {
-                    'trigger': workflow['trigger'],
+        results: Dict[str, Any] = {}
+        if not self.n8n_client:
+            return results
+
+        workflows = self.n8n_client.get('workflows', [])
+        sem = asyncio.Semaphore(5)
+
+        async def run_wf(wf: Dict[str, Any]):
+            async with sem:
+                try:
+                    log_event(self.logger, 20, "n8n_start", name=wf.get('name'))
+                except Exception:
+                    pass
+                await asyncio.sleep(0.01)
+                results[wf['name']] = {
+                    'trigger': wf.get('trigger'),
                     'status': 'simulated_execution'
                 }
+                try:
+                    log_event(self.logger, 20, "n8n_end", name=wf.get('name'), status='completed')
+                except Exception:
+                    pass
+
+        await asyncio.gather(*[asyncio.create_task(run_wf(wf)) for wf in workflows])
         return results
     
     async def _execute_azure_models(self) -> Dict:
         """Execute Azure AI Foundry models"""
-        results = {}
-        if self.azure_client:
-            for model in self.azure_client.get('models', []):
-                results[model['name']] = {
-                    'deployment': model['deployment'],
+        results: Dict[str, Any] = {}
+        if not self.azure_client:
+            return results
+
+        models = self.azure_client.get('models', [])
+        sem = asyncio.Semaphore(3)
+
+        async def run_model(m: Dict[str, Any]):
+            async with sem:
+                try:
+                    log_event(self.logger, 20, "azure_model_start", name=m.get('name'))
+                except Exception:
+                    pass
+                await asyncio.sleep(0.02)
+                results[m['name']] = {
+                    'deployment': m.get('deployment'),
                     'status': 'simulated_inference'
                 }
+                try:
+                    log_event(self.logger, 20, "azure_model_end", name=m.get('name'), status='completed')
+                except Exception:
+                    pass
+
+        await asyncio.gather(*[asyncio.create_task(run_model(m)) for m in models])
         return results
     
     # Simulation methods for tools
@@ -426,12 +536,43 @@ async def create_and_run_workflow(name: str, description: str) -> Dict[str, Any]
 
 
 if __name__ == "__main__":
-    # Example usage
+    # Minimal CLI for ad-hoc runs
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Run AiOS Orchestrator")
+    parser.add_argument("--name", default="AiOS Development Pipeline")
+    parser.add_argument("--description", default="Implement complete AiOS workflow with 10/80/10 methodology")
+    parser.add_argument("--use-code-agent", dest="use_code_agent", action="store_true", help="Enable expert Code Agent in execution phase")
+    parser.add_argument("--no-use-code-agent", dest="use_code_agent", action="store_false", help="Disable expert Code Agent")
+    parser.add_argument("--code-agent-variant", dest="code_agent_variant", choices=["expert", "legacy"], help="Choose code agent implementation")
+    parser.set_defaults(use_code_agent=None)
+    args = parser.parse_args()
+
     async def main():
-        result = await create_and_run_workflow(
-            name="AiOS Development Pipeline",
-            description="Implement complete AiOS workflow with 10/80/10 methodology"
-        )
-        print(json.dumps(result, indent=2, default=str))
-    
+        orch = AiOSOrchestrator()
+        # Apply CLI override if provided
+        exec_cfg = orch.config.setdefault('workflow', {}).setdefault('phases', {}).setdefault('execution', {})
+        if args.use_code_agent is not None:
+            exec_cfg['use_code_agent'] = bool(args.use_code_agent)
+        if args.code_agent_variant:
+            exec_cfg['code_agent_variant'] = args.code_agent_variant
+
+        wf_id = await orch.create_workflow(args.name, args.description)
+        phases = [WorkflowPhase.PLANNING, WorkflowPhase.EXECUTION, WorkflowPhase.REFINEMENT]
+        # Respect deployment/monitoring auto logic
+        try:
+            envs = (orch.config.get('deployment', {}) or {}).get('environments', {}) or {}
+            if any(bool(cfg.get('auto_deploy')) for cfg in envs.values()):
+                phases.append(WorkflowPhase.DEPLOYMENT)
+        except Exception:
+            pass
+        if (orch.config.get('monitoring') or {}):
+            phases.append(WorkflowPhase.MONITORING)
+        results = {}
+        for ph in phases:
+            results[ph.value] = await orch.execute_phase(wf_id, ph)
+        final = await orch.complete_workflow(wf_id)
+        final['phase_results'] = results
+        print(json.dumps(final, indent=2, default=str))
+
     asyncio.run(main())

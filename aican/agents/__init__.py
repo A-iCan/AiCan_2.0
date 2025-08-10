@@ -12,7 +12,7 @@ from .base import (
 
 __all__ = [
     "BaseAgent",
-    "AgentContext", 
+    "AgentContext",
     "Message",
     "ToolInvocation",
     "ToolResult",

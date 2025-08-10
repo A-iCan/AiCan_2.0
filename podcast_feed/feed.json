@@ -1,0 +1,23 @@
+{
+  "version": "https://jsonfeed.org/version/1",
+  "title": "AI Daily Podcast",
+  "home_page_url": "https://aican.ai/podcast",
+  "description": "AI and healthcare updates",
+  "language": "en-US",
+  "items": [
+    {
+      "id": "podcast_episode_1754755969.13405",
+      "url": "https://aican.ai/podcast/podcast_episode_1754755969.13405",
+      "title": "AI Daily: AI and healthcare \u2014 Clinical Impact and Policy Watch",
+      "content_text": "Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.",
+      "date_published": "Sat, 09 Aug 2025 16:12:49 GMT",
+      "attachments": [
+        {
+          "url": "https://aican.ai/podcast/audio/podcast_episode_1754755969.13405.wav",
+          "mime_type": "audio/wav",
+          "size_in_bytes": 96044
+        }
+      ]
+    }
+  ]
+}
