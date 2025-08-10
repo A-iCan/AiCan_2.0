@@ -7,4 +7,4 @@ caching, parallel execution, and Tu Agent integration.
 
 from .pipeline_optimizer import PipelineOptimizer, create_default_aican_pipeline
 
-__all__ = ['PipelineOptimizer', 'create_default_aican_pipeline']
+__all__ = ["PipelineOptimizer", "create_default_aican_pipeline"]

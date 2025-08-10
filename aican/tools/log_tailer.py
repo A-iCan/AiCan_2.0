@@ -6,6 +6,7 @@ Usage:
 
 This avoids shell tools like `tail` and works cross-platform.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -43,7 +44,13 @@ def main(argv: Any = None) -> int:
     ap = argparse.ArgumentParser(description="Tail and pretty-print JSONL logs with filters")
     ap.add_argument("--file", required=True, help="Path to JSONL log file")
     ap.add_argument("--last", type=int, default=100, help="Number of last lines to read")
-    ap.add_argument("--include", action="append", default=[], type=parse_kv, help="Filter as key=value; repeatable")
+    ap.add_argument(
+        "--include",
+        action="append",
+        default=[],
+        type=parse_kv,
+        help="Filter as key=value; repeatable",
+    )
     args = ap.parse_args(argv)
 
     path = Path(args.file)
@@ -64,4 +71,3 @@ def main(argv: Any = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

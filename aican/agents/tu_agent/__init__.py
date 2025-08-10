@@ -15,7 +15,7 @@ Architecture:
 
 Usage:
     from aican.agents.tu_agent import TuAgent, create_tu_agent
-    
+
     # Create agent with default configuration
     tu = create_tu_agent()
 """
@@ -23,54 +23,40 @@ Usage:
 # Import stub for testing compatibility
 try:
     from typing import Dict, Any, Optional
-    
+
     from .core import TuAgent, create_tu_agent
     from .workflow import (
-        WorkflowOrchestrator, 
-        WorkflowExecution, 
+        WorkflowOrchestrator,
+        WorkflowExecution,
         PhaseExecution,
         WorkflowStatus,
         PhaseStatus,
-        create_workflow_orchestrator
+        create_workflow_orchestrator,
     )
-    from .notion_integration import (
-        NotionIntegration,
-        NotionSync,
-        create_notion_integration
-    )
-    from .security import (
-        SecurityManager,
-        CredentialManager,
-        create_security_manager
-    )
-    from .cache import (
-        CacheManager,
-        create_cache_manager
-    )
-    from .config import (
-        TuAgentConfig,
-        load_config,
-        validate_config
-    )
+    from .notion_integration import NotionIntegration, NotionSync, create_notion_integration
+    from .security import SecurityManager, CredentialManager, create_security_manager
+    from .cache import CacheManager, create_cache_manager
+    from .config import TuAgentConfig, load_config, validate_config
 except ImportError:
     # Fallback for testing when modules don't exist
     class TuAgent:
         """Tu Agent stub for import testing"""
+
         pass
 
     def create_tu_agent():
         """Create Tu Agent stub for testing"""
         return TuAgent()
-    
+
     # Stub other classes
     class WorkflowOrchestrator:
         pass
-    
+
     class NotionIntegration:
         pass
-    
+
     class SecurityManager:
         pass
-    
+
     class CacheManager:
         pass

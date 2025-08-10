@@ -3,6 +3,7 @@ BehalfNegotiationAgent: autonomous representative agent to progress a target out
 by composing follow-ups across channels, collecting a transcript, and stopping
 when the goal is reached or a max attempt threshold is hit.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -49,10 +50,24 @@ class BehalfNegotiationAgent(BaseSpecializedAgent):
             channel = self._select_channel(attempt)
             outbound = self._compose_message(target, attempt)
             await self._send_message(channel, outbound)
-            transcript.append(Message(role="agent", content=outbound, timestamp=datetime.now().isoformat(), channel=channel))
+            transcript.append(
+                Message(
+                    role="agent",
+                    content=outbound,
+                    timestamp=datetime.now().isoformat(),
+                    channel=channel,
+                )
+            )
             reply = await self._mock_receive_reply(target, attempt)
             if reply:
-                transcript.append(Message(role="counterparty", content=reply, timestamp=datetime.now().isoformat(), channel=channel))
+                transcript.append(
+                    Message(
+                        role="counterparty",
+                        content=reply,
+                        timestamp=datetime.now().isoformat(),
+                        channel=channel,
+                    )
+                )
             if self._is_goal_reached(reply):
                 status = "completed"
                 break
@@ -90,7 +105,9 @@ class BehalfNegotiationAgent(BaseSpecializedAgent):
 
     def _compose_message(self, target: str, attempt: int) -> str:
         if attempt == 1:
-            return f"Hello, following up on {target}. Could you please confirm details and next steps?"
+            return (
+                f"Hello, following up on {target}. Could you please confirm details and next steps?"
+            )
         if attempt == 2:
             return f"Gentle reminder regarding {target}. We aim to proceed—any update would be appreciated."
         if attempt == 3:
@@ -109,4 +126,3 @@ class BehalfNegotiationAgent(BaseSpecializedAgent):
 
     def _is_goal_reached(self, reply: Optional[str]) -> bool:
         return bool(reply and ("approved" in reply.lower() or "confirmed" in reply.lower()))
-

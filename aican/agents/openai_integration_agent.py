@@ -5,7 +5,6 @@ import asyncio
 from openai import AsyncOpenAI
 import os
 import logging
-from pathlib import Path
 import time
 from dotenv import load_dotenv
 

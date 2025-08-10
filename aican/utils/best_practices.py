@@ -9,6 +9,7 @@ Checks:
 - Basic cyclomatic complexity estimate
 - Max line length threshold
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -41,12 +42,15 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
     # Docstrings and type hints per function
     for f in funcs:
         ds = ast.get_docstring(f) or ""
-        hinted = all((arg.annotation is not None) for arg in f.args.args) and (f.returns is not None)
+        hinted = all((arg.annotation is not None) for arg in f.args.args) and (
+            f.returns is not None
+        )
         result["docstrings"][f.name] = bool(ds.strip())
         result["type_hints"][f.name] = bool(hinted)
 
     # Dangerous calls
     dangerous: List[str] = []
+
     class DangerVisitor(ast.NodeVisitor):
         def visit_Call(self, node: ast.Call):
             try:
@@ -61,19 +65,24 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
 
     # Complexity
     comp = {"if": 0, "for": 0, "while": 0, "try": 0, "and_or": 0, "total": 1}
+
     class ComplexityVisitor(ast.NodeVisitor):
         def visit_If(self, node: ast.If):
             comp["if"] += 1
             self.generic_visit(node)
+
         def visit_For(self, node: ast.For):
             comp["for"] += 1
             self.generic_visit(node)
+
         def visit_While(self, node: ast.While):
             comp["while"] += 1
             self.generic_visit(node)
+
         def visit_Try(self, node: ast.Try):
             comp["try"] += 1
             self.generic_visit(node)
+
         def visit_BoolOp(self, node: ast.BoolOp):
             comp["and_or"] += 1
             self.generic_visit(node)
@@ -94,12 +103,11 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
     cx = result["complexity"].get("total", 1)
     cx_penalty = 0.0 if cx <= 5 else min(0.5, (cx - 5) * 0.05)
     score = (
-        (1.0 if syntax_ok else 0.0) * 0.3 +
-        (1.0 if fn_ok else 0.0) * 0.15 +
-        (1.0 if hints_ok else 0.0) * 0.25 +
-        (1.0 if sec_ok else 0.0) * 0.2 +
-        (1.0 if len_ok else 0.0) * 0.1
+        (1.0 if syntax_ok else 0.0) * 0.3
+        + (1.0 if fn_ok else 0.0) * 0.15
+        + (1.0 if hints_ok else 0.0) * 0.25
+        + (1.0 if sec_ok else 0.0) * 0.2
+        + (1.0 if len_ok else 0.0) * 0.1
     )
     result["score"] = max(0.0, round(score - cx_penalty, 3))
     return result
-

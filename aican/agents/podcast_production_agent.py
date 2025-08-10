@@ -174,18 +174,15 @@ class PodcastProductionAgent(BaseSpecializedAgent):
                     "to avoid fabricated URLs and ensure provenance. [1][3]"
                 ),
             ),
-            (
-                "closing",
-                "That’s AI Daily—subscribe for more healthcare-focused updates."
-            ),
+            ("closing", "That’s AI Daily—subscribe for more healthcare-focused updates."),
         ]
 
         references = [
             "https://docs.aican.local/knowledge/verification-policies",  # [1]
-            "KB:HEALTH-AI-CLINICAL-SAFETY-2025",                          # [2]
-            "DOC:PODCAST-STYLE-GUIDE",                                    # [3]
+            "KB:HEALTH-AI-CLINICAL-SAFETY-2025",  # [2]
+            "DOC:PODCAST-STYLE-GUIDE",  # [3]
             # Optionally add a scholar reference (allowed domain)
-            "https://scholar.example.com/health-ai-eval-metrics",        # [4]
+            "https://scholar.example.com/health-ai-eval-metrics",  # [4]
         ]
 
         return {

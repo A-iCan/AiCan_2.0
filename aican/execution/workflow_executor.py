@@ -8,7 +8,7 @@ and following SOLID principles for maintainable, testable code.
 import asyncio
 import logging
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from uuid import uuid4
 
 from ..core.interfaces import (

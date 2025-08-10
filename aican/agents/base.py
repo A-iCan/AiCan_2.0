@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import Any, Awaitable, Dict, List, Optional, Protocol, runtime_checkable
+from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
 from pydantic import BaseModel, Field
 import uuid
 from datetime import datetime
@@ -9,6 +9,7 @@ from datetime import datetime
 
 class Message(BaseModel):
     """Standard message format for agent communication."""
+
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     content: str
     role: str = "user"  # user, assistant, system
@@ -18,6 +19,7 @@ class Message(BaseModel):
 
 class ToolInvocation(BaseModel):
     """Standard tool invocation format."""
+
     tool_name: str
     parameters: Dict[str, Any] = Field(default_factory=dict)
     invocation_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -26,6 +28,7 @@ class ToolInvocation(BaseModel):
 
 class ToolResult(BaseModel):
     """Standard tool result format."""
+
     invocation_id: str
     success: bool
     result: Any = None
@@ -36,6 +39,7 @@ class ToolResult(BaseModel):
 
 class AgentContext(BaseModel):
     """Context passed to agents during execution."""
+
     agent_id: str
     session_id: Optional[str] = None
     user_id: Optional[str] = None
@@ -47,6 +51,7 @@ class AgentContext(BaseModel):
 
 class AgentResponse(BaseModel):
     """Standard agent response format."""
+
     message: Optional[Message] = None
     tool_invocations: List[ToolInvocation] = Field(default_factory=list)
     next_agent: Optional[str] = None
@@ -57,11 +62,11 @@ class AgentResponse(BaseModel):
 @runtime_checkable
 class AgentCapability(Protocol):
     """Protocol for agent capabilities."""
-    
+
     def can_handle(self, task_type: str, context: AgentContext) -> bool:
         """Check if agent can handle the task."""
         ...
-    
+
     def estimate_cost(self, context: AgentContext) -> float:
         """Estimate cost for handling the task."""
         ...
@@ -69,7 +74,7 @@ class AgentCapability(Protocol):
 
 class BaseAgent(ABC):
     """Production-grade base agent with observability and error handling."""
-    
+
     def __init__(
         self,
         agent_id: str,
@@ -86,7 +91,7 @@ class BaseAgent(ABC):
         self.max_retries = max_retries
         self.timeout_seconds = timeout_seconds
         self._is_running = False
-    
+
     @abstractmethod
     async def execute(
         self,
@@ -95,7 +100,7 @@ class BaseAgent(ABC):
     ) -> AgentResponse:
         """Execute the agent with given messages and context."""
         pass
-    
+
     @abstractmethod
     def validate_input(
         self,
@@ -104,15 +109,15 @@ class BaseAgent(ABC):
     ) -> bool:
         """Validate input before execution."""
         pass
-    
+
     async def can_handle(self, task_type: str, context: AgentContext) -> bool:
         """Check if agent can handle the task type."""
         return task_type in self.capabilities
-    
+
     async def estimate_cost(self, context: AgentContext) -> float:
         """Estimate cost for handling the task."""
         return 0.0
-    
+
     def get_schema(self) -> Dict[str, Any]:
         """Get agent schema for introspection."""
         return {
@@ -123,38 +128,35 @@ class BaseAgent(ABC):
             "input_schema": self._get_input_schema(),
             "output_schema": self._get_output_schema(),
         }
-    
+
     def _get_input_schema(self) -> Dict[str, Any]:
         """Get input schema."""
         return {
             "type": "object",
             "properties": {
-                "messages": {
-                    "type": "array",
-                    "items": Message.model_json_schema()
-                },
-                "context": AgentContext.model_json_schema()
+                "messages": {"type": "array", "items": Message.model_json_schema()},
+                "context": AgentContext.model_json_schema(),
             },
-            "required": ["messages", "context"]
+            "required": ["messages", "context"],
         }
-    
+
     def _get_output_schema(self) -> Dict[str, Any]:
         """Get output schema."""
         return AgentResponse.model_json_schema()
-    
+
     @property
     def is_running(self) -> bool:
         """Check if agent is currently running."""
         return self._is_running
-    
+
     async def start(self) -> None:
         """Start the agent."""
         self._is_running = True
-    
+
     async def stop(self) -> None:
         """Stop the agent."""
         self._is_running = False
-    
+
     async def health_check(self) -> Dict[str, Any]:
         """Perform health check."""
         return {

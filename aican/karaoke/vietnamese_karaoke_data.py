@@ -34,8 +34,8 @@ Mãi mãi bên em""",
             "verse2": 75,
             "chorus2": 105,
             "bridge": 135,
-            "outro": 165
-        }
+            "outro": 165,
+        },
     },
     "nơi này có anh": {
         "artist": "Sơn Tùng M-TP",
@@ -58,8 +58,8 @@ Chờ em mãi thôi""",
             "chorus1": 50,
             "verse2": 80,
             "chorus2": 110,
-            "outro": 140
-        }
+            "outro": 140,
+        },
     },
     "lạc trôi": {
         "artist": "Sơn Tùng M-TP",
@@ -80,8 +80,8 @@ Nhưng chỉ thấy bóng ai""",
             "chorus1": 48,
             "verse2": 78,
             "chorus2": 108,
-            "outro": 138
-        }
+            "outro": 138,
+        },
     },
     "chúng ta không thuộc về nhau": {
         "artist": "Sơn Tùng M-TP",
@@ -102,8 +102,8 @@ Xa nhau mà vẫn nhớ hoài không quên""",
             "chorus1": 45,
             "verse2": 75,
             "chorus2": 105,
-            "outro": 135
-        }
+            "outro": 135,
+        },
     },
     "hãy trao cho anh": {
         "artist": "Sơn Tùng M-TP ft. Snoop Dogg",
@@ -121,7 +121,7 @@ Hãy trao cho anh tình yêu
             "chorus1": 50,
             "verse2": 80,
             "chorus2": 110,
-            "outro": 140
-        }
-    }
+            "outro": 140,
+        },
+    },
 }

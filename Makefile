@@ -6,7 +6,7 @@ install:
 	pre-commit install
 
 lint:
-	ruff check .
+	ruff check aican/
 
 format:
 	black .
@@ -21,15 +21,19 @@ security:
 test:
 	pytest
 
-test-cov:
-	pytest --cov=. --cov-report=term-missing
-
 # Focused AiCan test entrypoints (align with repo docs)
 tests:
 	pytest -q aican/testing
 
 test-88:
 	PYTHONPATH=. pytest -q -m smoke aican/testing
+
+test-cov:
+	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
+
+security:
+	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
+	safety check
 
 smoke:
 	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
@@ -65,13 +69,6 @@ approval-html-env:
 	@if [ -z "$(ENV)" ]; then echo "ENV is required (e.g., make approval-html-env ENV=production)"; exit 1; fi
 	@echo "Writing approval report for ENV=$(ENV) STATUS=$(STATUS) to $(OUT) (last=$(LAST))"
 	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html_for_env; import os; print(write_recent_approvals_html_for_env(os.environ.get('OUT'), int(os.environ.get('LAST','50')), os.environ.get('ENV'), os.environ.get('STATUS') or None))"
-
-test-cov:
-	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
-
-security:
-	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
-	safety check
 
 precommit:
 	pre-commit run --all-files

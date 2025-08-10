@@ -4,7 +4,6 @@ Tu Agent Supervisor - Simplified version for test compatibility
 Primary approval authority for AiCan 2.0 system
 """
 
-import asyncio
 import logging
 from datetime import datetime
 from enum import Enum
@@ -14,6 +13,7 @@ from dataclasses import dataclass
 
 class ApprovalDecision(Enum):
     """Tu Agent approval decisions"""
+
     APPROVED = "approved"
     REJECTED = "rejected"
     REQUIRES_MODIFICATION = "requires_modification"
@@ -23,6 +23,7 @@ class ApprovalDecision(Enum):
 
 class OperationType(Enum):
     """Types of operations requiring approval"""
+
     CODE_GENERATION = "code_generation"
     CODE_MODIFICATION = "code_modification"
     FILE_SYSTEM_OPERATION = "file_system_operation"
@@ -37,6 +38,7 @@ class OperationType(Enum):
 
 class ApprovalPriority(Enum):
     """Priority levels for approval requests"""
+
     CRITICAL = "critical"
     HIGH = "high"
     NORMAL = "normal"
@@ -46,6 +48,7 @@ class ApprovalPriority(Enum):
 @dataclass
 class ApprovalResponse:
     """Tu Agent approval response"""
+
     request_id: str
     decision: ApprovalDecision
     reasoning: str
@@ -65,18 +68,18 @@ class ApprovalResponse:
 
 class TuAgentSupervisor:
     """Simplified Tu Agent Supervisor for testing"""
-    
+
     def __init__(self):
         self.logger = logging.getLogger(__name__)
         self.is_active = False
         self.pending_requests = {}
         self.approval_history = []
-        
+
     async def initialize(self):
         """Initialize Tu Agent"""
         self.is_active = True
         self.logger.info("Tu Agent Supervisor initialized")
-        
+
     async def request_approval(
         self,
         operation_type: OperationType,
@@ -84,12 +87,12 @@ class TuAgentSupervisor:
         details: Dict[str, Any],
         requesting_agent: str,
         priority: ApprovalPriority = ApprovalPriority.NORMAL,
-        deadline: Optional[datetime] = None
+        deadline: Optional[datetime] = None,
     ) -> str:
         """Request approval from Tu Agent - returns request_id"""
-        
+
         request_id = f"req_{datetime.now().timestamp()}"
-        
+
         # Store the request
         self.pending_requests[request_id] = {
             "operation_type": operation_type,
@@ -97,46 +100,50 @@ class TuAgentSupervisor:
             "details": details,
             "requesting_agent": requesting_agent,
             "priority": priority,
-            "timestamp": datetime.now()
+            "timestamp": datetime.now(),
         }
-        
+
         # Auto-approve for testing
         response = ApprovalResponse(
             request_id=request_id,
             decision=ApprovalDecision.APPROVED,
-            reasoning="Automatic approval for testing"
+            reasoning="Automatic approval for testing",
         )
-        
+
         self.approval_history.append(response)
-        
+
         return request_id
-        
+
     async def get_approval_status(self, request_id: str) -> Optional[ApprovalResponse]:
         """Get approval status for a request"""
-        
+
         # Check if we have this request in history
         for response in self.approval_history:
             if response.request_id == request_id:
                 return response
-                
-        # Check if still pending  
+
+        # Check if still pending
         if request_id in self.pending_requests:
             return ApprovalResponse(
                 request_id=request_id,
                 decision=ApprovalDecision.PENDING_REVIEW,
-                reasoning="Request is pending Tu Agent review"
+                reasoning="Request is pending Tu Agent review",
             )
-            
+
         return None
-        
+
     def get_approval_metrics(self) -> Dict[str, Any]:
         """Get approval system metrics"""
         return {
             "metrics": {
-                "approved_requests": len([r for r in self.approval_history if r.decision == ApprovalDecision.APPROVED]),
-                "rejected_requests": len([r for r in self.approval_history if r.decision == ApprovalDecision.REJECTED]),
+                "approved_requests": len(
+                    [r for r in self.approval_history if r.decision == ApprovalDecision.APPROVED]
+                ),
+                "rejected_requests": len(
+                    [r for r in self.approval_history if r.decision == ApprovalDecision.REJECTED]
+                ),
                 "total_requests": len(self.approval_history),
-                "pending_requests": len(self.pending_requests)
+                "pending_requests": len(self.pending_requests),
             }
         }
 

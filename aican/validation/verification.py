@@ -77,4 +77,3 @@ def build_verification_report(
         "ok": schema["schema_ok"] and citations["citations_ok"] and len(fabricated) == 0,
     }
     return report
-

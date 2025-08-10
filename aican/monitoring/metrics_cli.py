@@ -2,6 +2,7 @@
 
 Can be used as a module or executed as a script.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -15,13 +16,15 @@ def build_phase_summary_text(db: OrchestratorMetricsDB, last_n: int = 100) -> st
     summary = db.summary(last_n=last_n)
     lines = ["Phase Summary (last_n=%d)" % last_n]
     for phase, stats in summary.items():
-        lines.append(f"- {phase}: count={stats['count']}, avg_s={stats['avg_s']:.3f}, max_s={stats['max_s']:.3f}")
+        lines.append(
+            f"- {phase}: count={stats['count']}, avg_s={stats['avg_s']:.3f}, max_s={stats['max_s']:.3f}"
+        )
     return "\n".join(lines)
 
 
-def build_approval_summary_text(db: OrchestratorMetricsDB, last_n: int = 100,
-                                env: str | None = None,
-                                status: str | None = None) -> str:
+def build_approval_summary_text(
+    db: OrchestratorMetricsDB, last_n: int = 100, env: str | None = None, status: str | None = None
+) -> str:
     summary = db.approval_summary_last_n(last_n=last_n)
     lines = ["Approval Summary (last_n=%d)" % last_n]
     for k_env, stats in summary.items():
@@ -33,16 +36,32 @@ def build_approval_summary_text(db: OrchestratorMetricsDB, last_n: int = 100,
         if status:
             if stats.get(status, 0) <= 0:
                 continue
-        lines.append(f"- {k_env}: events={stats['events']}, approved={stats['approved']}, denied={stats['denied']}, escalated={stats['escalated']}")
+        lines.append(
+            f"- {k_env}: events={stats['events']}, approved={stats['approved']}, denied={stats['denied']}, escalated={stats['escalated']}"
+        )
     return "\n".join(lines)
 
 
 def main(argv: Any = None) -> int:
     parser = argparse.ArgumentParser(description="Orchestrator metrics CLI")
-    parser.add_argument("command", choices=["phase", "approval", "json", "approval-events", "approval-report"], help="Summary type")
-    parser.add_argument("--last", dest="last_n", type=int, default=100, help="Number of recent records to consider")
-    parser.add_argument("--env", dest="env", type=str, default=None, help="Filter approvals by environment")
-    parser.add_argument("--status", dest="status", type=str, default=None, help="Filter approvals by status (approved|denied|escalated)")
+    parser.add_argument(
+        "command",
+        choices=["phase", "approval", "json", "approval-events", "approval-report"],
+        help="Summary type",
+    )
+    parser.add_argument(
+        "--last", dest="last_n", type=int, default=100, help="Number of recent records to consider"
+    )
+    parser.add_argument(
+        "--env", dest="env", type=str, default=None, help="Filter approvals by environment"
+    )
+    parser.add_argument(
+        "--status",
+        dest="status",
+        type=str,
+        default=None,
+        help="Filter approvals by status (approved|denied|escalated)",
+    )
     args = parser.parse_args(argv)
 
     db = OrchestratorMetricsDB()
@@ -63,7 +82,9 @@ def main(argv: Any = None) -> int:
         }
         # Include filtered approval view if any filter provided
         if args.env or args.status:
-            out["approval_filtered"] = build_approval_summary_text(db, args.last_n, env=args.env, status=args.status)
+            out["approval_filtered"] = build_approval_summary_text(
+                db, args.last_n, env=args.env, status=args.status
+            )
         print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
 
