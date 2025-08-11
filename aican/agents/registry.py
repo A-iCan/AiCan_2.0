@@ -30,6 +30,7 @@ from aican.agents.specialized import (
     ResearchAgent,
     TestingAgent,
 )
+from aican.agents.gemini_cli_agent import GemmieAgent
 
 # Import development agents
 try:
@@ -74,6 +75,11 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "code_agent": ConsolidatedCodeAgent,
     "production_code": ConsolidatedCodeAgent,
     "behalf_negotiation": BehalfNegotiationAgent,
+    # Gemmie Agent - Gemini CLI Expert Orchestrator
+    "gemmie": GemmieAgent,
+    "gemini_cli": GemmieAgent,
+    "gemmie_agent": GemmieAgent,
+    "gemini_orchestrator": GemmieAgent,
 }
 
 # Add development agents if available
