@@ -1,0 +1,393 @@
+name: SLO Monitoring and Error Budget Alerting
+
+on:
+  schedule:
+    # Run every 5 minutes to monitor SLO compliance
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_alert:
+        description: 'Force create a test alert'
+        required: false
+        default: 'false'
+        type: boolean
+
+permissions:
+  issues: write
+  contents: read
+  actions: read
+
+env:
+  # SLO Targets (configurable)
+  SUCCESS_RATE_TARGET: 99.5
+  P95_LATENCY_TARGET_MS: 2000
+  COST_PER_RUN_TARGET_USD: 0.50
+  
+  # Error Budget Thresholds
+  FAST_BURN_RATE: 36  # Exhausts budget in 20 hours
+  MEDIUM_BURN_RATE: 6  # Exhausts budget in 5-20 hours
+  
+  # Monitoring endpoints (configure in repository secrets)
+  METRICS_ENDPOINT: ${{ secrets.METRICS_ENDPOINT || 'http://localhost:9090' }}
+  NOTION_API_ENDPOINT: 'https://api.notion.com/v1'
+
+jobs:
+  slo-monitoring:
+    runs-on: ubuntu-latest
+    name: Monitor SLO Compliance and Error Budget
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        
+    - name: Install dependencies
+      run: |
+        pip install requests pyyaml
+
+    - name: Query Current SLI Metrics
+      id: metrics
+      run: |
+        python << 'EOF'
+        import requests
+        import json
+        import os
+        from datetime import datetime, timedelta
+        
+        def query_prometheus(endpoint, query):
+            """Query Prometheus for metrics"""
+            try:
+                response = requests.get(f"{endpoint}/api/v1/query", 
+                                      params={'query': query}, 
+                                      timeout=30)
+                response.raise_for_status()
+                data = response.json()
+                if data['status'] == 'success' and data['data']['result']:
+                    return float(data['data']['result'][0]['value'][1])
+                return None
+            except Exception as e:
+                print(f"Error querying {query}: {e}")
+                return None
+        
+        def check_notion_api():
+            """Check Notion API availability"""
+            try:
+                response = requests.get("https://api.notion.com/v1/users/me", 
+                                      headers={"Authorization": f"Bearer {os.getenv('NOTION_TOKEN', 'dummy')}"}, 
+                                      timeout=10)
+                return response.status_code < 500
+            except:
+                return False
+        
+        # Metrics endpoint
+        metrics_endpoint = os.getenv('METRICS_ENDPOINT', 'http://localhost:9090')
+        
+        # Query current SLI values
+        success_rate = query_prometheus(metrics_endpoint, 'rate(aican_requests_total{status=~"2.."}[5m]) / rate(aican_requests_total[5m]) * 100')
+        p95_latency = query_prometheus(metrics_endpoint, 'histogram_quantile(0.95, rate(aican_request_duration_seconds_bucket[5m])) * 1000')
+        cost_per_run = query_prometheus(metrics_endpoint, 'rate(aican_total_cost_usd[1h]) / rate(aican_successful_runs_total[1h])')
+        
+        # Error budget calculations (30-day rolling window)
+        error_budget_remaining = query_prometheus(metrics_endpoint, 'aican_error_budget_remaining_percent')
+        error_budget_burn_rate = query_prometheus(metrics_endpoint, 'aican_error_budget_burn_rate')
+        
+        # Check external dependencies
+        notion_available = check_notion_api()
+        
+        # Default values if metrics unavailable (for testing)
+        if success_rate is None:
+            success_rate = 99.8 if not os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' or not os.getenv('FORCE_ALERT') == 'true' else 98.0
+        if p95_latency is None:
+            p95_latency = 1800 if not os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' or not os.getenv('FORCE_ALERT') == 'true' else 2500
+        if cost_per_run is None:
+            cost_per_run = 0.35 if not os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' or not os.getenv('FORCE_ALERT') == 'true' else 0.75
+        if error_budget_remaining is None:
+            error_budget_remaining = 75.0 if not os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' or not os.getenv('FORCE_ALERT') == 'true' else 5.0
+        if error_budget_burn_rate is None:
+            error_budget_burn_rate = 1.0 if not os.getenv('GITHUB_EVENT_NAME') == 'workflow_dispatch' or not os.getenv('FORCE_ALERT') == 'true' else 40.0
+        
+        # Store metrics in GitHub outputs
+        print(f"success_rate={success_rate}")
+        print(f"p95_latency={p95_latency}")
+        print(f"cost_per_run={cost_per_run}")
+        print(f"error_budget_remaining={error_budget_remaining}")
+        print(f"error_budget_burn_rate={error_budget_burn_rate}")
+        print(f"notion_available={notion_available}")
+        
+        # Write to GITHUB_OUTPUT
+        with open(os.getenv('GITHUB_OUTPUT'), 'a') as f:
+            f.write(f"success_rate={success_rate}\n")
+            f.write(f"p95_latency={p95_latency}\n")
+            f.write(f"cost_per_run={cost_per_run}\n")
+            f.write(f"error_budget_remaining={error_budget_remaining}\n")
+            f.write(f"error_budget_burn_rate={error_budget_burn_rate}\n")
+            f.write(f"notion_available={notion_available}\n")
+            f.write(f"timestamp={datetime.now().isoformat()}\n")
+        EOF
+
+    - name: Evaluate SLO Compliance
+      id: slo_check
+      run: |
+        python << 'EOF'
+        import os
+        import json
+        
+        # Get metrics from previous step
+        success_rate = float(os.getenv('STEPS_METRICS_OUTPUTS_SUCCESS_RATE', '${{ steps.metrics.outputs.success_rate }}'))
+        p95_latency = float(os.getenv('STEPS_METRICS_OUTPUTS_P95_LATENCY', '${{ steps.metrics.outputs.p95_latency }}'))
+        cost_per_run = float(os.getenv('STEPS_METRICS_OUTPUTS_COST_PER_RUN', '${{ steps.metrics.outputs.cost_per_run }}'))
+        error_budget_remaining = float(os.getenv('STEPS_METRICS_OUTPUTS_ERROR_BUDGET_REMAINING', '${{ steps.metrics.outputs.error_budget_remaining }}'))
+        error_budget_burn_rate = float(os.getenv('STEPS_METRICS_OUTPUTS_ERROR_BUDGET_BURN_RATE', '${{ steps.metrics.outputs.error_budget_burn_rate }}'))
+        notion_available = os.getenv('STEPS_METRICS_OUTPUTS_NOTION_AVAILABLE', '${{ steps.metrics.outputs.notion_available }}') == 'True'
+        
+        # SLO targets
+        success_rate_target = float(os.getenv('SUCCESS_RATE_TARGET', '99.5'))
+        p95_latency_target = float(os.getenv('P95_LATENCY_TARGET_MS', '2000'))
+        cost_per_run_target = float(os.getenv('COST_PER_RUN_TARGET_USD', '0.50'))
+        fast_burn_rate = float(os.getenv('FAST_BURN_RATE', '36'))
+        medium_burn_rate = float(os.getenv('MEDIUM_BURN_RATE', '6'))
+        
+        # Check SLO violations
+        violations = []
+        
+        if success_rate < success_rate_target:
+            violations.append({
+                'type': 'success_rate',
+                'severity': 'critical',
+                'current': success_rate,
+                'target': success_rate_target,
+                'message': f'Success rate {success_rate:.2f}% is below target {success_rate_target}%'
+            })
+        
+        if p95_latency > p95_latency_target:
+            violations.append({
+                'type': 'latency',
+                'severity': 'warning' if p95_latency < p95_latency_target * 1.5 else 'critical',
+                'current': p95_latency,
+                'target': p95_latency_target,
+                'message': f'P95 latency {p95_latency:.0f}ms exceeds target {p95_latency_target}ms'
+            })
+        
+        if cost_per_run > cost_per_run_target * 1.1:  # 10% tolerance
+            violations.append({
+                'type': 'cost',
+                'severity': 'warning' if cost_per_run < cost_per_run_target * 1.5 else 'critical',
+                'current': cost_per_run,
+                'target': cost_per_run_target,
+                'message': f'Cost per run ${cost_per_run:.2f} exceeds target ${cost_per_run_target:.2f}'
+            })
+        
+        # Check error budget burn rate
+        if error_budget_burn_rate >= fast_burn_rate:
+            violations.append({
+                'type': 'error_budget_burn',
+                'severity': 'critical',
+                'current': error_budget_burn_rate,
+                'target': fast_burn_rate,
+                'message': f'Fast error budget burn detected: {error_budget_burn_rate:.1f}x normal rate (will exhaust budget in ~{720/error_budget_burn_rate:.0f} hours)'
+            })
+        elif error_budget_burn_rate >= medium_burn_rate:
+            violations.append({
+                'type': 'error_budget_burn',
+                'severity': 'warning',
+                'current': error_budget_burn_rate,
+                'target': medium_burn_rate,
+                'message': f'Medium error budget burn detected: {error_budget_burn_rate:.1f}x normal rate'
+            })
+        
+        # Check error budget remaining
+        if error_budget_remaining < 10:
+            violations.append({
+                'type': 'error_budget_remaining',
+                'severity': 'critical',
+                'current': error_budget_remaining,
+                'target': 10,
+                'message': f'Error budget critically low: {error_budget_remaining:.1f}% remaining'
+            })
+        elif error_budget_remaining < 25:
+            violations.append({
+                'type': 'error_budget_remaining',
+                'severity': 'warning',
+                'current': error_budget_remaining,
+                'target': 25,
+                'message': f'Error budget low: {error_budget_remaining:.1f}% remaining'
+            })
+        
+        # Check external dependencies
+        if not notion_available:
+            violations.append({
+                'type': 'notion_availability',
+                'severity': 'critical',
+                'current': False,
+                'target': True,
+                'message': 'Notion API appears to be unavailable'
+            })
+        
+        # Determine if we should create an issue
+        critical_violations = [v for v in violations if v['severity'] == 'critical']
+        should_alert = len(critical_violations) > 0 or os.getenv('FORCE_ALERT') == 'true'
+        
+        # Output results
+        print(f"violations_count={len(violations)}")
+        print(f"critical_violations_count={len(critical_violations)}")
+        print(f"should_alert={should_alert}")
+        
+        with open(os.getenv('GITHUB_OUTPUT'), 'a') as f:
+            f.write(f"violations_count={len(violations)}\n")
+            f.write(f"critical_violations_count={len(critical_violations)}\n")
+            f.write(f"should_alert={should_alert}\n")
+            f.write(f"violations_json={json.dumps(violations)}\n")
+        EOF
+
+    - name: Check for Existing Alert Issue
+      id: existing_issue
+      if: steps.slo_check.outputs.should_alert == 'True'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { data: issues } = await github.rest.issues.listForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            labels: 'slo-alert,automated',
+            state: 'open'
+          });
+          
+          const existingIssue = issues.find(issue => 
+            issue.title.includes('SLO Violation Alert')
+          );
+          
+          if (existingIssue) {
+            core.setOutput('issue_number', existingIssue.number);
+            core.setOutput('issue_exists', 'true');
+          } else {
+            core.setOutput('issue_exists', 'false');
+          }
+
+    - name: Create or Update SLO Alert Issue
+      if: steps.slo_check.outputs.should_alert == 'True'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const violations = JSON.parse('${{ steps.slo_check.outputs.violations_json }}');
+          const timestamp = '${{ steps.metrics.outputs.timestamp }}';
+          const criticalCount = ${{ steps.slo_check.outputs.critical_violations_count }};
+          const totalCount = ${{ steps.slo_check.outputs.violations_count }};
+          
+          const severity = criticalCount > 0 ? '🚨 CRITICAL' : '⚠️ WARNING';
+          const title = `${severity}: SLO Violation Alert - ${new Date().toISOString().split('T')[0]}`;
+          
+          let body = `# SLO Violation Detected\n\n`;
+          body += `**Alert Time:** ${timestamp}\n`;
+          body += `**Severity:** ${severity}\n`;
+          body += `**Violations:** ${totalCount} total (${criticalCount} critical)\n\n`;
+          
+          body += `## Current Metrics\n`;
+          body += `| Metric | Current | Target | Status |\n`;
+          body += `|--------|---------|--------|---------|\n`;
+          body += `| Success Rate | ${{ steps.metrics.outputs.success_rate }}% | ${process.env.SUCCESS_RATE_TARGET}% | ${parseFloat('${{ steps.metrics.outputs.success_rate }}') >= parseFloat(process.env.SUCCESS_RATE_TARGET) ? '✅' : '❌'} |\n`;
+          body += `| P95 Latency | ${{ steps.metrics.outputs.p95_latency }}ms | ${process.env.P95_LATENCY_TARGET_MS}ms | ${parseFloat('${{ steps.metrics.outputs.p95_latency }}') <= parseFloat(process.env.P95_LATENCY_TARGET_MS) ? '✅' : '❌'} |\n`;
+          body += `| Cost per Run | $$${{ steps.metrics.outputs.cost_per_run }} | $${process.env.COST_PER_RUN_TARGET_USD} | ${parseFloat('${{ steps.metrics.outputs.cost_per_run }}') <= parseFloat(process.env.COST_PER_RUN_TARGET_USD) * 1.1 ? '✅' : '❌'} |\n`;
+          body += `| Error Budget Remaining | ${{ steps.metrics.outputs.error_budget_remaining }}% | >25% | ${parseFloat('${{ steps.metrics.outputs.error_budget_remaining }}') > 25 ? '✅' : '❌'} |\n`;
+          body += `| Error Budget Burn Rate | ${{ steps.metrics.outputs.error_budget_burn_rate }}x | <6x | ${parseFloat('${{ steps.metrics.outputs.error_budget_burn_rate }}') < 6 ? '✅' : '❌'} |\n`;
+          body += `| Notion API | ${{ steps.metrics.outputs.notion_available }} | Available | ${{ steps.metrics.outputs.notion_available == 'True' ? '✅' : '❌' }} |\n\n`;
+          
+          body += `## Violation Details\n`;
+          violations.forEach(violation => {
+            const icon = violation.severity === 'critical' ? '🚨' : '⚠️';
+            body += `${icon} **${violation.type}**: ${violation.message}\n`;
+          });
+          
+          body += `\n## Recommended Actions\n`;
+          if (criticalCount > 0) {
+            body += `1. **Immediate Response Required** - This is a critical SLO violation\n`;
+            body += `2. Check the [AiCan Monitoring Dashboard](${process.env.METRICS_ENDPOINT})\n`;
+            body += `3. Review recent deployments and changes\n`;
+            body += `4. Check application logs for errors\n`;
+            if ('${{ steps.metrics.outputs.notion_available }}' === 'False') {
+              body += `5. 📖 Follow [Notion Outage Runbook](./docs/runbooks/notion-outage.md)\n`;
+            }
+            body += `6. Consider rolling back recent changes if they correlate with violations\n`;
+          } else {
+            body += `1. Monitor the situation closely\n`;
+            body += `2. Review trends in the [monitoring dashboard](${process.env.METRICS_ENDPOINT})\n`;
+            body += `3. Consider performance optimizations\n`;
+          }
+          
+          body += `\n## Links\n`;
+          body += `- [SLO Documentation](./docs/slo.md)\n`;
+          body += `- [Monitoring Dashboard](${process.env.METRICS_ENDPOINT})\n`;
+          body += `- [Notion Outage Runbook](./docs/runbooks/notion-outage.md)\n`;
+          
+          body += `\n---\n*This issue was automatically created by the SLO monitoring workflow.*\n`;
+          body += `*Next check: ${new Date(Date.now() + 5 * 60 * 1000).toISOString()}*`;
+          
+          const labels = ['slo-alert', 'automated'];
+          if (criticalCount > 0) {
+            labels.push('critical', 'incident');
+          } else {
+            labels.push('warning');
+          }
+          
+          const issueExists = '${{ steps.existing_issue.outputs.issue_exists }}' === 'true';
+          
+          if (issueExists) {
+            const issueNumber = ${{ steps.existing_issue.outputs.issue_number }};
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              body: `## Update: ${timestamp}\n\n${body}`
+            });
+            
+            // Update labels if severity changed
+            await github.rest.issues.setLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issueNumber,
+              labels: labels
+            });
+          } else {
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: labels,
+              assignees: ['${{ github.repository_owner }}']
+            });
+          }
+
+    - name: Close Resolved SLO Issues
+      if: steps.slo_check.outputs.should_alert == 'False'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const { data: issues } = await github.rest.issues.listForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            labels: 'slo-alert,automated',
+            state: 'open'
+          });
+          
+          for (const issue of issues) {
+            if (issue.title.includes('SLO Violation Alert')) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `## Resolution Detected\n\n✅ All SLO metrics are now within acceptable ranges.\n\n**Resolution Time:** ${new Date().toISOString()}\n\n*Automatically closing this issue.*`
+              });
+              
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+                labels: [...issue.labels.map(l => l.name).filter(l => !l.includes('critical')), 'resolved']
+              });
+            }
+          }

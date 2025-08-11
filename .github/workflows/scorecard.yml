@@ -1,0 +1,371 @@
+name: OSSF Scorecard Security Scan
+
+on:
+  # Run on pull requests to main branch
+  pull_request:
+    branches: [ main, master ]
+  # Run weekly to catch new security issues
+  schedule:
+    - cron: '0 2 * * 1'  # Every Monday at 2 AM UTC
+  # Allow manual triggering
+  workflow_dispatch:
+
+# Declare permissions for GitHub token
+permissions:
+  # Needed to upload the results to code-scanning dashboard
+  security-events: write
+  # Needed to read the repository contents
+  contents: read
+  # Needed for the GitHub token to authenticate with the API
+  id-token: write
+  # Needed to read pull request data
+  pull-requests: read
+  # Needed to comment on pull requests
+  actions: read
+
+jobs:
+  security-analysis:
+    name: OSSF Scorecard Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: "Checkout code"
+      uses: actions/checkout@v4
+      with:
+        # This is important for the scorecard to have access to the full git history
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: "Run OSSF Scorecard"
+      uses: ossf/scorecard-action@v2.7.0
+      with:
+        # This must match the repository name exactly (case-sensitive)
+        results_file: results.sarif
+        results_format: sarif
+        # Publish the results for public repositories to enable scorecard badges
+        publish_results: ${{ github.repository_owner != '' && !github.event.repository.private }}
+
+    - name: "Upload SARIF results to GitHub Security tab"
+      uses: github/codeql-action/upload-sarif@v3
+      if: always()
+      with:
+        sarif_file: results.sarif
+
+    - name: "Upload OSSF Scorecard results as workflow artifact"
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: ossf-scorecard-results-${{ github.run_id }}
+        path: results.sarif
+        retention-days: 30
+
+  scorecard-evaluation:
+    name: Evaluate Scorecard Results
+    runs-on: ubuntu-latest
+    needs: security-analysis
+    if: always()
+    
+    steps:
+    - name: "Checkout code"
+      uses: actions/checkout@v4
+
+    - name: "Download scorecard results"
+      uses: actions/download-artifact@v4
+      with:
+        name: ossf-scorecard-results-${{ github.run_id }}
+        path: ./scorecard-results/
+
+    - name: "Set up Python"
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: "Install dependencies"
+      run: |
+        pip install pyyaml requests
+
+    - name: "Analyze Scorecard Results"
+      id: analyze
+      run: |
+        python << 'EOF'
+        import json
+        import os
+        import sys
+        from datetime import datetime
+        
+        # Load SARIF results
+        sarif_file = './scorecard-results/results.sarif'
+        
+        try:
+            with open(sarif_file, 'r') as f:
+                sarif_data = json.load(f)
+        except FileNotFoundError:
+            print("No scorecard results found")
+            sys.exit(1)
+        
+        # Extract scorecard data from SARIF
+        runs = sarif_data.get('runs', [])
+        if not runs:
+            print("No scorecard runs found in SARIF")
+            sys.exit(1)
+        
+        # Parse scorecard properties (scores are stored in properties)
+        properties = runs[0].get('properties', {})
+        scores = {}
+        overall_score = 0
+        
+        # Extract individual check scores from SARIF properties
+        for key, value in properties.items():
+            if key.startswith('scorecard/'):
+                check_name = key.replace('scorecard/', '')
+                if isinstance(value, (int, float)):
+                    scores[check_name] = value
+                elif isinstance(value, dict) and 'score' in value:
+                    scores[check_name] = value['score']
+        
+        # If no scores found in properties, try to extract from results
+        if not scores:
+            results = runs[0].get('results', [])
+            for result in results:
+                rule_id = result.get('ruleId', '')
+                if rule_id:
+                    # Default scoring based on security level
+                    level = result.get('level', 'note')
+                    if level == 'error':
+                        scores[rule_id] = 0
+                    elif level == 'warning':
+                        scores[rule_id] = 5
+                    else:
+                        scores[rule_id] = 10
+        
+        # Calculate overall score (average of all check scores)
+        if scores:
+            overall_score = sum(scores.values()) / len(scores)
+        
+        # Define minimum score thresholds
+        MINIMUM_OVERALL_SCORE = 7.0
+        CRITICAL_CHECKS = {
+            'Code-Review': 8.0,
+            'Token-Permissions': 8.0,
+            'Vulnerabilities': 8.0,
+            'Signed-Releases': 6.0,
+            'Branch-Protection': 6.0
+        }
+        
+        # Check for failures
+        failures = []
+        warnings = []
+        
+        if overall_score < MINIMUM_OVERALL_SCORE:
+            failures.append(f"Overall scorecard score {overall_score:.1f} is below minimum threshold {MINIMUM_OVERALL_SCORE}")
+        
+        for check, min_score in CRITICAL_CHECKS.items():
+            current_score = scores.get(check, 0)
+            if current_score < min_score:
+                failures.append(f"{check} score {current_score:.1f} is below minimum threshold {min_score}")
+            elif current_score < min_score + 2:
+                warnings.append(f"{check} score {current_score:.1f} is close to minimum threshold {min_score}")
+        
+        # Count security issues from SARIF results
+        security_issues = len([r for r in runs[0].get('results', []) if r.get('level') in ['error', 'warning']])
+        
+        # Output results
+        print(f"overall_score={overall_score:.1f}")
+        print(f"security_issues={security_issues}")
+        print(f"failures_count={len(failures)}")
+        print(f"warnings_count={len(warnings)}")
+        print(f"pass={len(failures) == 0}")
+        
+        # Write detailed results
+        with open(os.getenv('GITHUB_OUTPUT'), 'a') as f:
+            f.write(f"overall_score={overall_score:.1f}\n")
+            f.write(f"security_issues={security_issues}\n")
+            f.write(f"failures_count={len(failures)}\n")
+            f.write(f"warnings_count={len(warnings)}\n")
+            f.write(f"pass={len(failures) == 0}\n")
+            f.write(f"failures_json={json.dumps(failures)}\n")
+            f.write(f"warnings_json={json.dumps(warnings)}\n")
+            f.write(f"scores_json={json.dumps(scores)}\n")
+        
+        # Print summary for logs
+        print(f"\n=== OSSF Scorecard Analysis Summary ===")
+        print(f"Overall Score: {overall_score:.1f}/10")
+        print(f"Security Issues: {security_issues}")
+        print(f"Failures: {len(failures)}")
+        print(f"Warnings: {len(warnings)}")
+        
+        if failures:
+            print("\nFailures:")
+            for failure in failures:
+                print(f"  ❌ {failure}")
+        
+        if warnings:
+            print("\nWarnings:")
+            for warning in warnings:
+                print(f"  ⚠️ {warning}")
+        
+        if len(failures) == 0:
+            print("\n✅ All critical security checks passed!")
+        EOF
+
+    - name: "Generate Scorecard Badge"
+      id: badge
+      run: |
+        SCORE="${{ steps.analyze.outputs.overall_score }}"
+        if (( $(echo "$SCORE >= 8.0" | bc -l) )); then
+          COLOR="brightgreen"
+          LABEL="excellent"
+        elif (( $(echo "$SCORE >= 7.0" | bc -l) )); then
+          COLOR="green"
+          LABEL="good"
+        elif (( $(echo "$SCORE >= 5.0" | bc -l) )); then
+          COLOR="yellow"
+          LABEL="moderate"
+        elif (( $(echo "$SCORE >= 3.0" | bc -l) )); then
+          COLOR="orange"
+          LABEL="needs improvement"
+        else
+          COLOR="red"
+          LABEL="critical"
+        fi
+        
+        echo "color=$COLOR" >> $GITHUB_OUTPUT
+        echo "label=$LABEL" >> $GITHUB_OUTPUT
+        echo "score=$SCORE" >> $GITHUB_OUTPUT
+
+    - name: "Comment on Pull Request"
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const score = '${{ steps.analyze.outputs.overall_score }}';
+          const securityIssues = ${{ steps.analyze.outputs.security_issues }};
+          const failuresCount = ${{ steps.analyze.outputs.failures_count }};
+          const warningsCount = ${{ steps.analyze.outputs.warnings_count }};
+          const passed = '${{ steps.analyze.outputs.pass }}' === 'true';
+          const failures = JSON.parse('${{ steps.analyze.outputs.failures_json }}');
+          const warnings = JSON.parse('${{ steps.analyze.outputs.warnings_json }}');
+          const scores = JSON.parse('${{ steps.analyze.outputs.scores_json }}');
+          
+          const badgeColor = '${{ steps.badge.outputs.color }}';
+          const badgeLabel = '${{ steps.badge.outputs.label }}';
+          
+          const statusIcon = passed ? '✅' : '❌';
+          const scoreIcon = parseFloat(score) >= 7.0 ? '🛡️' : parseFloat(score) >= 5.0 ? '⚠️' : '🚨';
+          
+          let comment = `## ${statusIcon} OSSF Scorecard Security Analysis\n\n`;
+          comment += `${scoreIcon} **Overall Score:** ${score}/10 (${badgeLabel})\n`;
+          comment += `🔍 **Security Issues Found:** ${securityIssues}\n`;
+          comment += `⚠️ **Warnings:** ${warningsCount}\n`;
+          comment += `❌ **Failures:** ${failuresCount}\n\n`;
+          
+          if (parseFloat(score) >= 8.0) {
+            comment += `🎉 **Excellent security posture!** Your repository follows security best practices.\n\n`;
+          } else if (parseFloat(score) >= 7.0) {
+            comment += `👍 **Good security posture** with room for improvement.\n\n`;
+          } else if (parseFloat(score) >= 5.0) {
+            comment += `⚠️ **Moderate security posture** - consider addressing the issues below.\n\n`;
+          } else {
+            comment += `🚨 **Security improvements needed** - please address the critical issues below.\n\n`;
+          }
+          
+          // Individual check scores
+          if (Object.keys(scores).length > 0) {
+            comment += `### Individual Check Scores\n\n`;
+            comment += `| Check | Score | Status |\n`;
+            comment += `|-------|-------|--------|\n`;
+            
+            const checkOrder = [
+              'Code-Review', 'Token-Permissions', 'Vulnerabilities', 'Signed-Releases', 
+              'Branch-Protection', 'Dependency-Update-Tool', 'Maintained', 'SAST', 
+              'Security-Policy', 'Fuzzing', 'Binary-Artifacts', 'Packaging'
+            ];
+            
+            for (const check of checkOrder) {
+              if (scores[check] !== undefined) {
+                const checkScore = scores[check];
+                const status = checkScore >= 7 ? '✅' : checkScore >= 5 ? '⚠️' : '❌';
+                comment += `| ${check} | ${checkScore}/10 | ${status} |\n`;
+              }
+            }
+            
+            // Add any remaining checks not in the ordered list
+            for (const [check, checkScore] of Object.entries(scores)) {
+              if (!checkOrder.includes(check)) {
+                const status = checkScore >= 7 ? '✅' : checkScore >= 5 ? '⚠️' : '❌';
+                comment += `| ${check} | ${checkScore}/10 | ${status} |\n`;
+              }
+            }
+            comment += `\n`;
+          }
+          
+          if (failures.length > 0) {
+            comment += `### ❌ Critical Issues\n\n`;
+            failures.forEach(failure => {
+              comment += `- ${failure}\n`;
+            });
+            comment += `\n`;
+          }
+          
+          if (warnings.length > 0) {
+            comment += `### ⚠️ Warnings\n\n`;
+            warnings.forEach(warning => {
+              comment += `- ${warning}\n`;
+            });
+            comment += `\n`;
+          }
+          
+          comment += `### 📚 Resources\n\n`;
+          comment += `- [OSSF Scorecard Documentation](https://github.com/ossf/scorecard)\n`;
+          comment += `- [Security Best Practices](https://docs.github.com/en/code-security)\n`;
+          comment += `- [OpenSSF Best Practices](https://bestpractices.coreinfrastructure.org/)\n\n`;
+          
+          comment += `### 🔧 Quick Fixes\n\n`;
+          if (scores['Branch-Protection'] < 6) {
+            comment += `- Enable branch protection on main branch\n`;
+          }
+          if (scores['Token-Permissions'] < 8) {
+            comment += `- Review and restrict GitHub token permissions in workflows\n`;
+          }
+          if (scores['Code-Review'] < 8) {
+            comment += `- Require code reviews for all changes\n`;
+          }
+          if (scores['Signed-Releases'] < 6) {
+            comment += `- Sign releases with verified signatures\n`;
+          }
+          if (scores['Security-Policy'] < 5) {
+            comment += `- Add a SECURITY.md file to the repository\n`;
+          }
+          
+          comment += `\n---\n`;
+          comment += `*Scorecard analysis completed at ${new Date().toISOString()}*\n`;
+          comment += `*View detailed results in the [Security tab](${context.payload.repository.html_url}/security)*`;
+          
+          // Post comment
+          await github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+
+    - name: "Fail if Critical Issues Found"
+      if: steps.analyze.outputs.pass == 'false'
+      run: |
+        echo "❌ OSSF Scorecard analysis failed with critical security issues."
+        echo "Overall score: ${{ steps.analyze.outputs.overall_score }}/10"
+        echo "Failures: ${{ steps.analyze.outputs.failures_count }}"
+        echo ""
+        echo "Please address the security issues before merging this pull request."
+        echo "Review the detailed results in the Security tab and the pull request comments."
+        exit 1
+
+    - name: "Success Summary"
+      if: steps.analyze.outputs.pass == 'true'
+      run: |
+        echo "✅ OSSF Scorecard analysis passed!"
+        echo "Overall score: ${{ steps.analyze.outputs.overall_score }}/10"
+        echo "Security issues: ${{ steps.analyze.outputs.security_issues }}"
+        echo "Warnings: ${{ steps.analyze.outputs.warnings_count }}"
+        echo ""
+        echo "Your repository meets the minimum security requirements."
