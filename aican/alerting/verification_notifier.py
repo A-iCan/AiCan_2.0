@@ -13,14 +13,21 @@ from typing import Any, Dict
 import json
 import socket
 
+
 def _post_slack(webhook_url: str, payload: Dict[str, Any]) -> None:
     try:
         import requests  # type: ignore
         headers = {"Content-Type": "application/json"}
-        requests.post(webhook_url, data=json.dumps(payload), headers=headers, timeout=5)
+        requests.post(
+            webhook_url,
+            data=json.dumps(payload),
+            headers=headers,
+            timeout=5,
+        )
     except Exception:
         # Ignore network errors in notifier
         pass
+
 
 def _send_email(cfg: Dict[str, Any], subject: str, body: str) -> None:
     try:
@@ -61,12 +68,18 @@ def _send_email(cfg: Dict[str, Any], subject: str, body: str) -> None:
         # Ignore email errors in notifier
         pass
 
-def notify_verification_violation(config: Dict[str, Any], workflow_id: str, phase: str, report: Dict[str, Any]) -> None:
+
+def notify_verification_violation(
+    config: Dict[str, Any],
+    workflow_id: str,
+    phase: str,
+    report: Dict[str, Any],
+) -> None:
     """Notify via Slack and Email when a verification violation occurs.
 
     This function never raises; it best-effort sends notifications.
     """
-    integrations = (config.get("integrations") or {}) if isinstance(config, dict) else {}
+    integrations = config.get("integrations") or {}
 
     # Slack
     try:
@@ -75,7 +88,8 @@ def notify_verification_violation(config: Dict[str, Any], workflow_id: str, phas
             webhook = slack.get("webhook_url")
             if webhook:
                 txt = (
-                    f"[AiOS] Verification violation in phase '{phase}' for workflow {workflow_id}\n"
+                    "[AiOS] Verification violation in phase "
+                    f"'{phase}' for workflow {workflow_id}\n"
                     f"Schema OK: {bool((report.get('schema') or {}).get('schema_ok'))}\n"
                     f"Citations OK: {bool((report.get('citations') or {}).get('citations_ok'))}\n"
                     f"Fabricated links: {bool(report.get('fabricated_links_detected'))}\n"
@@ -94,16 +108,20 @@ def notify_verification_violation(config: Dict[str, Any], workflow_id: str, phas
         email = (integrations.get("email") or {})
         if bool(email.get("enabled", False)):
             subject_prefix = str(email.get("subject_prefix") or "[AiOS Alert]")
-            subject = f"{subject_prefix} Verification violation in {phase} ({workflow_id})"
+            subject = (
+                f"{subject_prefix} Verification violation in {phase} "
+                f"({workflow_id})"
+            )
+            summary = json.dumps({
+                'schema_ok': bool((report.get('schema') or {}).get('schema_ok')),
+                'citations_ok': bool((report.get('citations') or {}).get('citations_ok')),
+                'fabricated_links': bool(report.get('fabricated_links_detected')),
+            })
             body = (
                 f"Workflow: {workflow_id}\n"
                 f"Phase: {phase}\n"
                 f"Host: {socket.gethostname()}\n\n"
-                f"Report summary: {json.dumps({
-                    'schema_ok': bool((report.get('schema') or {}).get('schema_ok')),
-                    'citations_ok': bool((report.get('citations') or {}).get('citations_ok')),
-                    'fabricated_links': bool(report.get('fabricated_links_detected')),
-                })}\n"
+                f"Report summary: {summary}\n"
             )
             _send_email(email, subject, body)
     except Exception:

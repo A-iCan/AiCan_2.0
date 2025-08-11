@@ -18,12 +18,6 @@ from aican.agents.specialized import (
     DeploymentAgent,
     MonitoringAgent
 )
-from aican.agents.remote_dev import (
-    VSCodeRemoteAgent,
-    RemoteSecurityAgent,
-    AIIntegrationAgent,
-    RemoteMonitoringAgent
-)
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
 from aican.agents.code_agent_expert import CodeAgentExpert
@@ -67,10 +61,6 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "testing": TestingAgent,
     "deployment": DeploymentAgent,
     "monitoring": MonitoringAgent,
-    "vscode_remote": VSCodeRemoteAgent,
-    "remote_security": RemoteSecurityAgent,
-    "ai_integration": AIIntegrationAgent,
-    "remote_monitoring": RemoteMonitoringAgent,
     "aios_workflow": AiOSWorkflowAgent,
     "enhanced_research": EnhancedResearchAgent,
     "email": EmailAgent,

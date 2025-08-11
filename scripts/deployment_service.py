@@ -34,26 +34,26 @@ logger = logging.getLogger(__name__)
 
 class DeploymentService:
     """Service wrapper for the deployment agent"""
-    
+
     def __init__(self):
         self.agent = None
         self.running = False
     self._monitor_task = None
-    
+
     async def start(self):
         """Start the deployment service"""
         logger.info("Starting Deployment Agent Service")
-        
+
         try:
             self.agent = DeploymentAgent()
             self.running = True
-            
+
             # Register signal handlers
             signal.signal(signal.SIGINT, self._signal_handler)
             signal.signal(signal.SIGTERM, self._signal_handler)
-            
+
             logger.info("Deployment Agent Service started successfully")
-            
+
             # Start workflow signal monitor
             integration = (
                 deployment_integration.DeploymentWorkflowIntegration()
@@ -61,20 +61,20 @@ class DeploymentService:
             self._monitor_task = asyncio.create_task(
                 integration.monitor_workflow_signals()
             )
-            
+
             # Keep the service running
             while self.running:
                 await asyncio.sleep(1)
-                
+
         except Exception as e:
             logger.error(f"Failed to start deployment service: {e}")
             raise
-    
+
     def _signal_handler(self, signum: int, frame) -> None:
         """Handle shutdown signals"""
         logger.info(f"Received signal {signum}, shutting down...")
         self.running = False
-    
+
     async def stop(self):
         """Stop the deployment service"""
         logger.info("Stopping Deployment Agent Service")
@@ -92,7 +92,7 @@ class DeploymentService:
 async def main():
     """Main service entry point"""
     service = DeploymentService()
-    
+
     try:
         await service.start()
     except KeyboardInterrupt:

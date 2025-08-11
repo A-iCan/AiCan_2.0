@@ -1,10 +1,17 @@
 [run]
 branch = True
+source = aican
 omit =
-    aican/agents/deployment_orchestration_agent.py
-    aican/karaoke/*
+    */__init__.py
+    aican/testing/*
+    automated_outputs/*
+    openai_outputs/*
+    llm_assets/*
+    ag06_mixer/*
 
 [report]
-exclude_also =
-    if __name__ == .__main__.
+exclude_lines =
     pragma: no cover
+    if __name__ == .__main__.
+show_missing = True
+

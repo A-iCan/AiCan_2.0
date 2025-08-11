@@ -1,0 +1,15 @@
+{
+  "deployment_id": "test_deploy_1754903730",
+  "status": "success",
+  "url": "https://test-deployment.vercel.app",
+  "logs": [
+    "Test deployment completed successfully"
+  ],
+  "timestamp": "2025-08-11T09:15:30.095145+00:00",
+  "rollback_plan": {
+    "type": "test_rollback",
+    "commands": [
+      "echo 'test rollback'"
+    ]
+  }
+}
