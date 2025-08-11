@@ -1,0 +1,464 @@
+name: SLO Alerts and Error Budget Monitoring
+
+on:
+  schedule:
+    # Run every 15 minutes for fast error budget burn detection
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_check:
+        description: 'Force SLO check regardless of schedule'
+        required: false
+        default: 'false'
+
+env:
+  PROMETHEUS_URL: ${{ secrets.PROMETHEUS_URL || 'http://prometheus.monitoring.svc.cluster.local:9090' }}
+  GRAFANA_URL: ${{ secrets.GRAFANA_URL || 'http://grafana.monitoring.svc.cluster.local:3000' }}
+  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  monitor-slo:
+    runs-on: ubuntu-latest
+    outputs:
+      success_rate: ${{ steps.metrics.outputs.success_rate }}
+      p95_latency: ${{ steps.metrics.outputs.p95_latency }}
+      cost_per_run: ${{ steps.metrics.outputs.cost_per_run }}
+      error_budget_burn_rate: ${{ steps.metrics.outputs.error_budget_burn_rate }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          
+      - name: Install monitoring dependencies
+        run: |
+          pip install requests prometheus-client pyyaml jinja2
+          
+      - name: Query SLI Metrics
+        id: metrics
+        run: |
+          cat << 'EOF' > slo_monitor.py
+          import requests
+          import json
+          import os
+          import sys
+          from datetime import datetime, timedelta
+          
+          class SLOMonitor:
+              def __init__(self, prometheus_url):
+                  self.prometheus_url = prometheus_url.rstrip('/')
+                  self.headers = {'Content-Type': 'application/json'}
+                  
+              def query_prometheus(self, query, time_range='1h'):
+                  """Query Prometheus for metrics"""
+                  try:
+                      params = {
+                          'query': query,
+                          'time': datetime.utcnow().isoformat() + 'Z'
+                      }
+                      response = requests.get(
+                          f"{self.prometheus_url}/api/v1/query",
+                          params=params,
+                          timeout=30
+                      )
+                      response.raise_for_status()
+                      data = response.json()
+                      
+                      if data['status'] == 'success' and data['data']['result']:
+                          return float(data['data']['result'][0]['value'][1])
+                      return None
+                      
+                  except Exception as e:
+                      print(f"Error querying Prometheus: {e}")
+                      return None
+                      
+              def get_success_rate(self):
+                  """Get current success rate percentage"""
+                  query = '''
+                  (rate(aican_requests_total{status="success"}[1h]) / 
+                   rate(aican_requests_total[1h])) * 100
+                  '''
+                  result = self.query_prometheus(query)
+                  return result if result is not None else 0.0
+                  
+              def get_p95_latency(self):
+                  """Get P95 latency in milliseconds"""
+                  query = '''
+                  histogram_quantile(0.95, 
+                    rate(aican_request_duration_seconds_bucket[5m])) * 1000
+                  '''
+                  result = self.query_prometheus(query)
+                  return result if result is not None else 0.0
+                  
+              def get_cost_per_run(self):
+                  """Get current cost per run in USD"""
+                  query = '''
+                  aican_total_cost_usd / aican_completed_tasks_total
+                  '''
+                  result = self.query_prometheus(query)
+                  return result if result is not None else 0.0
+                  
+              def get_error_budget_burn_rate(self):
+                  """Calculate error budget burn rate multiplier"""
+                  # Get current error rate
+                  error_rate_query = '''
+                  1 - (rate(aican_requests_total{status="success"}[1h]) / 
+                       rate(aican_requests_total[1h]))
+                  '''
+                  current_error_rate = self.query_prometheus(error_rate_query)
+                  
+                  if current_error_rate is None:
+                      return 1.0
+                      
+                  # SLO allows 0.5% error rate (99.5% success rate)
+                  slo_error_rate = 0.005
+                  
+                  # Calculate burn rate multiplier
+                  if slo_error_rate > 0:
+                      burn_rate = current_error_rate / slo_error_rate
+                      return max(burn_rate, 0.0)
+                  
+                  return 1.0
+          
+          def main():
+              prometheus_url = os.getenv('PROMETHEUS_URL', 'http://localhost:9090')
+              
+              monitor = SLOMonitor(prometheus_url)
+              
+              # Get all metrics
+              success_rate = monitor.get_success_rate()
+              p95_latency = monitor.get_p95_latency()
+              cost_per_run = monitor.get_cost_per_run()
+              error_budget_burn_rate = monitor.get_error_budget_burn_rate()
+              
+              # Output for GitHub Actions
+              print(f"success_rate={success_rate:.2f}")
+              print(f"p95_latency={p95_latency:.2f}")
+              print(f"cost_per_run={cost_per_run:.4f}")
+              print(f"error_budget_burn_rate={error_budget_burn_rate:.2f}")
+              
+              # Set GitHub Actions outputs
+              with open(os.getenv('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+                  f.write(f"success_rate={success_rate:.2f}\n")
+                  f.write(f"p95_latency={p95_latency:.2f}\n")
+                  f.write(f"cost_per_run={cost_per_run:.4f}\n")
+                  f.write(f"error_budget_burn_rate={error_budget_burn_rate:.2f}\n")
+              
+              # Print summary
+              print(f"\n📊 SLO Metrics Summary:")
+              print(f"   Success Rate: {success_rate:.2f}% (Target: ≥99.5%)")
+              print(f"   P95 Latency: {p95_latency:.0f}ms (Target: ≤2000ms)")
+              print(f"   Cost per Run: ${cost_per_run:.4f} (Target: ≤$0.50)")
+              print(f"   Error Budget Burn Rate: {error_budget_burn_rate:.2f}x")
+              
+              return 0
+          
+          if __name__ == "__main__":
+              sys.exit(main())
+          EOF
+          
+          python slo_monitor.py
+          
+      - name: Evaluate SLO Violations
+        id: violations
+        run: |
+          # Define SLO thresholds
+          SUCCESS_RATE_THRESHOLD=99.5
+          P95_LATENCY_THRESHOLD=2000
+          COST_PER_RUN_THRESHOLD=0.50
+          
+          # Fast burn: >10x error budget consumption
+          FAST_BURN_THRESHOLD=10.0
+          # Medium burn: >5x error budget consumption  
+          MEDIUM_BURN_THRESHOLD=5.0
+          # Slow burn: >2x error budget consumption
+          SLOW_BURN_THRESHOLD=2.0
+          
+          violations=""
+          severity="none"
+          
+          # Check success rate
+          if (( $(echo "${{ steps.metrics.outputs.success_rate }} < $SUCCESS_RATE_THRESHOLD" | bc -l) )); then
+            violations="${violations}• Success rate ${{ steps.metrics.outputs.success_rate }}% below target ${SUCCESS_RATE_THRESHOLD}%\n"
+            severity="warning"
+          fi
+          
+          # Check P95 latency
+          if (( $(echo "${{ steps.metrics.outputs.p95_latency }} > $P95_LATENCY_THRESHOLD" | bc -l) )); then
+            violations="${violations}• P95 latency ${{ steps.metrics.outputs.p95_latency }}ms above target ${P95_LATENCY_THRESHOLD}ms\n"
+            severity="warning"
+          fi
+          
+          # Check cost per run
+          if (( $(echo "${{ steps.metrics.outputs.cost_per_run }} > $COST_PER_RUN_THRESHOLD" | bc -l) )); then
+            violations="${violations}• Cost per run \$${{ steps.metrics.outputs.cost_per_run }} above target \$${COST_PER_RUN_THRESHOLD}\n"
+            severity="warning"
+          fi
+          
+          # Check error budget burn rate
+          burn_rate="${{ steps.metrics.outputs.error_budget_burn_rate }}"
+          if (( $(echo "$burn_rate > $FAST_BURN_THRESHOLD" | bc -l) )); then
+            violations="${violations}• CRITICAL: Error budget burning at ${burn_rate}x rate (>10x threshold)\n"
+            severity="critical"
+          elif (( $(echo "$burn_rate > $MEDIUM_BURN_THRESHOLD" | bc -l) )); then
+            violations="${violations}• WARNING: Error budget burning at ${burn_rate}x rate (>5x threshold)\n"
+            severity="warning"
+          elif (( $(echo "$burn_rate > $SLOW_BURN_THRESHOLD" | bc -l) )); then
+            violations="${violations}• NOTICE: Error budget burning at ${burn_rate}x rate (>2x threshold)\n"
+            if [ "$severity" = "none" ]; then severity="notice"; fi
+          fi
+          
+          echo "violations<<EOF" >> $GITHUB_OUTPUT
+          echo -e "$violations" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+          echo "severity=$severity" >> $GITHUB_OUTPUT
+          echo "has_violations=$([ -n "$violations" ] && echo "true" || echo "false")" >> $GITHUB_OUTPUT
+
+  create-slo-issue:
+    needs: monitor-slo
+    if: needs.monitor-slo.outputs.has_violations == 'true'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Create or Update SLO Violation Issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const severity = '${{ needs.monitor-slo.outputs.severity }}';
+            const violations = `${{ needs.monitor-slo.outputs.violations }}`;
+            const successRate = '${{ needs.monitor-slo.outputs.success_rate }}';
+            const p95Latency = '${{ needs.monitor-slo.outputs.p95_latency }}';
+            const costPerRun = '${{ needs.monitor-slo.outputs.cost_per_run }}';
+            const burnRate = '${{ needs.monitor-slo.outputs.error_budget_burn_rate }}';
+            
+            const title = `🚨 SLO Violation Alert - ${severity.toUpperCase()}`;
+            const timestamp = new Date().toISOString();
+            
+            // Determine priority and labels based on severity
+            let labels = ['slo-violation', 'monitoring'];
+            let priority = 'P3';
+            
+            if (severity === 'critical') {
+              labels.push('critical', 'P0');
+              priority = 'P0';
+            } else if (severity === 'warning') {
+              labels.push('high-priority', 'P1');
+              priority = 'P1';
+            } else {
+              labels.push('medium-priority', 'P2');
+              priority = 'P2';
+            }
+            
+            const body = `## SLO Violation Detected
+            
+            **Severity:** ${severity.toUpperCase()}  
+            **Priority:** ${priority}  
+            **Detection Time:** ${timestamp}
+            
+            ### Current Metrics
+            
+            | Metric | Current Value | Target | Status |
+            |--------|---------------|--------|---------|
+            | Success Rate | ${successRate}% | ≥99.5% | ${parseFloat(successRate) >= 99.5 ? '✅' : '❌'} |
+            | P95 Latency | ${Math.round(p95Latency)}ms | ≤2000ms | ${parseFloat(p95Latency) <= 2000 ? '✅' : '❌'} |
+            | Cost per Run | $${costPerRun} | ≤$0.50 | ${parseFloat(costPerRun) <= 0.50 ? '✅' : '❌'} |
+            | Error Budget Burn | ${burnRate}x | <2x | ${parseFloat(burnRate) < 2.0 ? '✅' : '❌'} |
+            
+            ### Violations
+            
+            ${violations}
+            
+            ### Recommended Actions
+            
+            ${severity === 'critical' ? 
+              '🚨 **IMMEDIATE ACTION REQUIRED**\n- Page on-call engineer\n- Investigate and mitigate within 1 hour\n- Consider stopping non-critical deployments' :
+              severity === 'warning' ?
+              '⚠️ **Action Required**\n- Alert development team within 30 minutes\n- Investigate and mitigate within 6 hours\n- Review recent changes and consider rollback' :
+              '📋 **Investigation Needed**\n- Schedule investigation within 3 days\n- Plan improvements for next sprint'
+            }
+            
+            ### Investigation Links
+            
+            - [Grafana Dashboard](${process.env.GRAFANA_URL}/d/aican-slo/aican-slo-dashboard)
+            - [Prometheus Metrics](${process.env.PROMETHEUS_URL}/graph)
+            - [SLO Documentation](./docs/slo.md)
+            - [Runbooks](./docs/runbooks/)
+            
+            ---
+            
+            *This issue was automatically created by the SLO monitoring workflow.*  
+            *Last updated: ${timestamp}*`;
+            
+            // Check if there's already an open SLO violation issue
+            const existingIssues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'slo-violation',
+              state: 'open'
+            });
+            
+            if (existingIssues.data.length > 0) {
+              // Update existing issue
+              const issue = existingIssues.data[0];
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                title: title,
+                body: body,
+                labels: labels
+              });
+              
+              console.log(`Updated existing SLO violation issue #${issue.number}`);
+            } else {
+              // Create new issue
+              const newIssue = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: labels
+              });
+              
+              console.log(`Created new SLO violation issue #${newIssue.data.number}`);
+            }
+
+  notify-slack:
+    needs: [monitor-slo, create-slo-issue]
+    if: needs.monitor-slo.outputs.has_violations == 'true' && env.SLACK_WEBHOOK_URL != ''
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Send Slack Notification
+        run: |
+          severity="${{ needs.monitor-slo.outputs.severity }}"
+          success_rate="${{ needs.monitor-slo.outputs.success_rate }}"
+          p95_latency="${{ needs.monitor-slo.outputs.p95_latency }}"
+          cost_per_run="${{ needs.monitor-slo.outputs.cost_per_run }}"
+          burn_rate="${{ needs.monitor-slo.outputs.error_budget_burn_rate }}"
+          
+          # Determine emoji and color based on severity
+          if [ "$severity" = "critical" ]; then
+            emoji="🚨"
+            color="#FF0000"
+            urgency="URGENT"
+          elif [ "$severity" = "warning" ]; then
+            emoji="⚠️"
+            color="#FFA500"
+            urgency="HIGH"
+          else
+            emoji="📊"
+            color="#FFFF00"
+            urgency="MEDIUM"
+          fi
+          
+          curl -X POST "$SLACK_WEBHOOK_URL" \
+            -H "Content-Type: application/json" \
+            -d @- << EOF
+          {
+            "channel": "#aican-alerts",
+            "username": "AiCan SLO Monitor",
+            "icon_emoji": ":warning:",
+            "attachments": [
+              {
+                "color": "$color",
+                "title": "$emoji AiCan SLO Violation - $urgency Priority",
+                "fields": [
+                  {
+                    "title": "Success Rate",
+                    "value": "${success_rate}% (Target: ≥99.5%)",
+                    "short": true
+                  },
+                  {
+                    "title": "P95 Latency", 
+                    "value": "${p95_latency}ms (Target: ≤2000ms)",
+                    "short": true
+                  },
+                  {
+                    "title": "Cost per Run",
+                    "value": "\$${cost_per_run} (Target: ≤\$0.50)",
+                    "short": true
+                  },
+                  {
+                    "title": "Error Budget Burn",
+                    "value": "${burn_rate}x normal rate",
+                    "short": true
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "button",
+                    "text": "View Dashboard",
+                    "url": "$GRAFANA_URL/d/aican-slo/aican-slo-dashboard"
+                  },
+                  {
+                    "type": "button", 
+                    "text": "View Issues",
+                    "url": "https://github.com/$GITHUB_REPOSITORY/issues?q=is%3Aopen+label%3Aslo-violation"
+                  }
+                ],
+                "footer": "AiCan SLO Monitor",
+                "ts": $(date +%s)
+              }
+            ]
+          }
+          EOF
+
+  close-resolved-issues:
+    needs: monitor-slo
+    if: needs.monitor-slo.outputs.has_violations == 'false'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Close Resolved SLO Issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Find open SLO violation issues
+            const openIssues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'slo-violation',
+              state: 'open'
+            });
+            
+            const timestamp = new Date().toISOString();
+            
+            // Close resolved issues
+            for (const issue of openIssues.data) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed'
+              });
+              
+              // Add resolution comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `🎉 **SLO Violation Resolved**
+                
+                All SLO metrics have returned to target thresholds.
+                
+                **Resolution Time:** ${timestamp}
+                
+                *This issue was automatically closed by the SLO monitoring workflow.*`
+              });
+              
+              console.log(`Closed resolved SLO violation issue #${issue.number}`);
+            }

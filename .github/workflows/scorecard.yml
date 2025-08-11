@@ -1,0 +1,435 @@
+name: OSSF Scorecard Analysis
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - '.github/workflows/**'
+      - 'requirements.txt'
+      - 'pyproject.toml'
+      - 'package.json'
+      - 'Dockerfile'
+      - '.gitignore'
+      - 'SECURITY.md'
+      - 'CODEOWNERS'
+  push:
+    branches: [ main ]
+  schedule:
+    # Run weekly on Sundays at 10:00 UTC
+    - cron: '0 10 * * 0'
+  workflow_dispatch:
+    inputs:
+      scorecard_version:
+        description: 'OSSF Scorecard version to use'
+        required: false
+        default: 'latest'
+      detailed_report:
+        description: 'Generate detailed report'
+        required: false
+        default: 'true'
+        type: boolean
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+  actions: read
+
+env:
+  SCORECARD_VERSION: ${{ github.event.inputs.scorecard_version || 'latest' }}
+
+jobs:
+  scorecard-analysis:
+    name: OSSF Scorecard Analysis
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          
+      - name: Install OSSF Scorecard
+        run: |
+          if [ "$SCORECARD_VERSION" = "latest" ]; then
+            go install github.com/ossf/scorecard/v4/cmd/scorecard@latest
+          else
+            go install github.com/ossf/scorecard/v4/cmd/scorecard@$SCORECARD_VERSION
+          fi
+          
+      - name: Run OSSF Scorecard
+        env:
+          GITHUB_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create output directory
+          mkdir -p scorecard-results
+          
+          # Run scorecard with various output formats
+          scorecard \
+            --repo=github.com/${{ github.repository }} \
+            --format=json \
+            --output-file=scorecard-results/scorecard-report.json
+            
+          scorecard \
+            --repo=github.com/${{ github.repository }} \
+            --format=sarif \
+            --output-file=scorecard-results/scorecard-report.sarif
+            
+          scorecard \
+            --repo=github.com/${{ github.repository }} \
+            --format=default \
+            --output-file=scorecard-results/scorecard-report.txt
+            
+          # Show summary in logs
+          echo "📋 OSSF Scorecard Summary:"
+          cat scorecard-results/scorecard-report.txt
+          
+      - name: Parse Scorecard Results
+        id: parse
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          
+          # Read the scorecard JSON report
+          with open('scorecard-results/scorecard-report.json', 'r') as f:
+              data = json.load(f)
+          
+          # Extract key metrics
+          score = data.get('score', 0)
+          checks = data.get('checks', [])
+          
+          # Count check results
+          passed = sum(1 for check in checks if check.get('score', 0) >= 7)
+          total = len(checks)
+          
+          # Find critical failures
+          critical_checks = [
+              'Code-Review',
+              'Signed-Releases', 
+              'Binary-Artifacts',
+              'Dangerous-Workflow',
+              'Token-Permissions',
+              'Vulnerabilities'
+          ]
+          
+          critical_failures = []
+          for check in checks:
+              check_name = check.get('name', '')
+              check_score = check.get('score', 0)
+              
+              if check_name in critical_checks and check_score < 7:
+                  critical_failures.append({
+                      'name': check_name,
+                      'score': check_score,
+                      'reason': check.get('reason', 'Unknown')
+                  })
+          
+          # Determine overall status
+          if score >= 8.0:
+              status = 'excellent'
+              status_emoji = '🟢'
+          elif score >= 6.0:
+              status = 'good'
+              status_emoji = '🟡'
+          elif score >= 4.0:
+              status = 'needs-improvement'
+              status_emoji = '🟠'
+          else:
+              status = 'poor'
+              status_emoji = '🔴'
+          
+          # Set GitHub outputs
+          with open(os.getenv('GITHUB_OUTPUT', '/dev/stdout'), 'a') as f:
+              f.write(f"overall_score={score:.1f}\n")
+              f.write(f"passed_checks={passed}\n")
+              f.write(f"total_checks={total}\n")
+              f.write(f"status={status}\n")
+              f.write(f"status_emoji={status_emoji}\n")
+              f.write(f"critical_failures={len(critical_failures)}\n")
+              f.write(f"has_critical_failures={'true' if critical_failures else 'false'}\n")
+          
+          # Create summary for comment
+          summary = f"""## {status_emoji} OSSF Scorecard Results
+          
+          **Overall Score:** {score:.1f}/10.0 ({status.replace('-', ' ').title()})  
+          **Checks Passed:** {passed}/{total}
+          
+          ### Check Results Summary
+          """
+          
+          for check in sorted(checks, key=lambda x: x.get('score', 0), reverse=True):
+              check_name = check.get('name', 'Unknown')
+              check_score = check.get('score', 0)
+              
+              if check_score >= 7:
+                  summary += f"✅ **{check_name}**: {check_score}/10\n"
+              elif check_score >= 4:
+                  summary += f"⚠️ **{check_name}**: {check_score}/10\n"
+              else:
+                  summary += f"❌ **{check_name}**: {check_score}/10\n"
+          
+          if critical_failures:
+              summary += f"\n### 🚨 Critical Issues ({len(critical_failures)})\n\n"
+              for failure in critical_failures:
+                  summary += f"- **{failure['name']}** (Score: {failure['score']}/10): {failure['reason']}\n"
+          
+          # Write summary to file for use in PR comment
+          with open('scorecard-results/summary.md', 'w') as f:
+              f.write(summary)
+          
+          print("Scorecard analysis completed")
+          EOF
+          
+      - name: Upload SARIF to GitHub Security
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: scorecard-results/scorecard-report.sarif
+          category: ossf-scorecard
+          
+      - name: Check Score Thresholds
+        id: threshold_check
+        run: |
+          score="${{ steps.parse.outputs.overall_score }}"
+          critical_failures="${{ steps.parse.outputs.critical_failures }}"
+          
+          # Define minimum acceptable score
+          MIN_SCORE=6.0
+          
+          # Check if score meets threshold
+          if (( $(echo "$score >= $MIN_SCORE" | bc -l) )); then
+              meets_threshold="true"
+              echo "✅ Score $score meets minimum threshold of $MIN_SCORE"
+          else
+              meets_threshold="false"
+              echo "❌ Score $score below minimum threshold of $MIN_SCORE"
+          fi
+          
+          # Check critical failures
+          if [ "$critical_failures" -gt 0 ]; then
+              has_blocking_issues="true"
+              echo "❌ $critical_failures critical security issues found"
+          else
+              has_blocking_issues="false"
+              echo "✅ No critical security issues found"
+          fi
+          
+          echo "meets_threshold=$meets_threshold" >> $GITHUB_OUTPUT
+          echo "has_blocking_issues=$has_blocking_issues" >> $GITHUB_OUTPUT
+          
+      - name: Create or Update PR Comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const summary = fs.readFileSync('scorecard-results/summary.md', 'utf8');
+            const score = '${{ steps.parse.outputs.overall_score }}';
+            const meetsThreshold = '${{ steps.threshold_check.outputs.meets_threshold }}' === 'true';
+            const hasBlockingIssues = '${{ steps.threshold_check.outputs.has_blocking_issues }}' === 'true';
+            
+            let actionRequired = '';
+            if (!meetsThreshold) {
+              actionRequired += '\n⚠️ **Action Required**: Score below minimum threshold of 6.0\n';
+            }
+            if (hasBlockingIssues) {
+              actionRequired += '\n🚨 **Security Issues**: Critical security checks failed - review required\n';
+            }
+            
+            const comment = `${summary}
+            
+            ${actionRequired}
+            
+            ### Recommendations
+            
+            ${parseFloat(score) < 6.0 ? `
+            **Immediate Actions:**
+            - Review and address critical security issues
+            - Enable branch protection rules
+            - Add code review requirements
+            - Set up security scanning
+            ` : `
+            **Continuous Improvement:**
+            - Consider enabling additional security features
+            - Review dependency management practices
+            - Enhance CI/CD security practices
+            `}
+            
+            ---
+            
+            📊 **Detailed Report**: [View Full Scorecard Results](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})  
+            🔒 **Security Dashboard**: [View Security Tab](https://github.com/${{ github.repository }}/security)
+            
+            *This comment was automatically generated by the OSSF Scorecard workflow.*`;
+            
+            // Find existing scorecard comment
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number
+            });
+            
+            const existingComment = comments.data.find(
+              comment => comment.body.includes('OSSF Scorecard Results')
+            );
+            
+            if (existingComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: comment
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }
+            
+      - name: Fail on Critical Issues
+        if: steps.threshold_check.outputs.has_blocking_issues == 'true'
+        run: |
+          echo "🚨 Critical security issues detected in OSSF Scorecard analysis"
+          echo "Review the scorecard results and address critical failures before merging"
+          exit 1
+          
+      - name: Create Security Issue
+        if: github.event_name == 'push' && steps.parse.outputs.overall_score < 6.0
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const score = '${{ steps.parse.outputs.overall_score }}';
+            const criticalFailures = parseInt('${{ steps.parse.outputs.critical_failures }}');
+            
+            const title = `🔒 Security: OSSF Scorecard Score Below Threshold (${score}/10.0)`;
+            
+            const body = `## Security Improvement Required
+            
+            The OSSF Scorecard analysis shows our repository security posture needs improvement.
+            
+            **Current Score:** ${score}/10.0  
+            **Target Score:** ≥6.0  
+            **Critical Failures:** ${criticalFailures}
+            
+            ### Priority Actions
+            
+            1. **Enable Branch Protection** - Require PR reviews and status checks
+            2. **Add Security Scanning** - Enable CodeQL and dependency scanning  
+            3. **Improve Code Review** - Ensure all changes are reviewed
+            4. **Sign Releases** - Implement release signing for authenticity
+            5. **Remove Binary Artifacts** - Clean up any checked-in binaries
+            6. **Secure Workflows** - Review GitHub Actions for security best practices
+            
+            ### Resources
+            
+            - [OSSF Scorecard Documentation](https://securityscorecards.dev/)
+            - [GitHub Security Best Practices](https://docs.github.com/en/code-security)
+            - [Detailed Report](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            
+            ### Acceptance Criteria
+            
+            - [ ] Overall score ≥6.0
+            - [ ] No critical security check failures
+            - [ ] All high-priority recommendations implemented
+            - [ ] Security documentation updated
+            
+            ---
+            
+            *This issue was automatically created by the OSSF Scorecard workflow.*`;
+            
+            // Check if security improvement issue already exists
+            const existingIssues = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: 'security,ossf-scorecard',
+              state: 'open'
+            });
+            
+            if (existingIssues.data.length === 0) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: title,
+                body: body,
+                labels: ['security', 'ossf-scorecard', 'enhancement']
+              });
+              
+              console.log('Created security improvement issue');
+            } else {
+              console.log('Security improvement issue already exists');
+            }
+            
+      - name: Upload Scorecard Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ossf-scorecard-results-${{ github.run_id }}
+          path: scorecard-results/
+          retention-days: 30
+          
+      - name: Update Security Documentation
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          # Create or update security scorecard badge
+          score="${{ steps.parse.outputs.overall_score }}"
+          status="${{ steps.parse.outputs.status }}"
+          
+          # Determine badge color
+          if (( $(echo "$score >= 8.0" | bc -l) )); then
+            color="brightgreen"
+          elif (( $(echo "$score >= 6.0" | bc -l) )); then
+            color="yellow"
+          elif (( $(echo "$score >= 4.0" | bc -l) )); then
+            color="orange"
+          else
+            color="red"
+          fi
+          
+          # Generate badge URL
+          badge_url="https://img.shields.io/badge/OSSF%20Scorecard-${score}-${color}"
+          
+          echo "📊 Scorecard badge: $badge_url"
+          echo "badge_url=$badge_url" >> $GITHUB_ENV
+          
+          # Update README if it exists and doesn't have scorecard badge
+          if [ -f "README.md" ]; then
+            if ! grep -q "OSSF.*Scorecard" README.md; then
+              echo "Adding OSSF Scorecard badge to README.md"
+              # Add badge after the first heading
+              sed -i '1a\\n[![OSSF Scorecard]('"$badge_url"')](https://securityscorecards.dev/viewer/?uri=github.com/${{ github.repository }})\n' README.md
+            fi
+          fi
+          
+      - name: Performance Monitoring
+        id: performance
+        run: |
+          # Track scorecard execution metrics
+          echo "📈 Workflow Performance Metrics"
+          echo "- Scorecard Version: $SCORECARD_VERSION"
+          echo "- Execution Time: Started at workflow start"
+          echo "- Repository Size: $(du -sh . | cut -f1)"
+          echo "- Git Objects: $(git count-objects -v)"
+          
+          # Log for monitoring
+          cat << EOF > scorecard-results/performance.json
+          {
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "workflow_run_id": "${{ github.run_id }}",
+            "scorecard_version": "$SCORECARD_VERSION",
+            "repository": "${{ github.repository }}",
+            "event_type": "${{ github.event_name }}",
+            "score": ${{ steps.parse.outputs.overall_score }},
+            "checks_passed": ${{ steps.parse.outputs.passed_checks }},
+            "total_checks": ${{ steps.parse.outputs.total_checks }},
+            "critical_failures": ${{ steps.parse.outputs.critical_failures }}
+          }
+          EOF
