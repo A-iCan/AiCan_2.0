@@ -1,0 +1,414 @@
+name: SLO Error Budget Monitoring
+
+on:
+  schedule:
+    # Run every 15 minutes to check error budget burn rates
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_check:
+        description: 'Force error budget check'
+        required: false
+        default: 'false'
+
+env:
+  PROMETHEUS_URL: ${{ secrets.PROMETHEUS_URL || 'http://prometheus:9090' }}
+  GRAFANA_URL: ${{ secrets.GRAFANA_URL || 'http://grafana:3000' }}
+  SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK_SLO_ALERTS }}
+
+jobs:
+  check-error-budget:
+    runs-on: ubuntu-latest
+    outputs:
+      alert-required: ${{ steps.budget-check.outputs.alert-required }}
+      alert-severity: ${{ steps.budget-check.outputs.alert-severity }}
+      alert-message: ${{ steps.budget-check.outputs.alert-message }}
+      
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests prometheus-api-client python-dateutil pyyaml
+          
+      - name: Check Error Budget Status
+        id: budget-check
+        run: |
+          python3 << 'EOF'
+          import os
+          import sys
+          import json
+          import requests
+          from datetime import datetime, timedelta
+          from prometheus_api_client import PrometheusConnect
+          
+          # Configuration
+          PROMETHEUS_URL = os.environ.get('PROMETHEUS_URL', 'http://prometheus:9090')
+          THRESHOLDS = {
+              'fast_burn': {'rate': 14.4, 'window': '1h', 'severity': 'critical'},
+              'medium_burn': {'rate': 6.0, 'window': '6h', 'severity': 'warning'},
+              'slow_burn': {'rate': 1.0, 'window': '24h', 'severity': 'info'}
+          }
+          
+          # SLO Targets
+          SLOS = {
+              'success_rate': {
+                  'target': 0.995,
+                  'query': 'rate(aican_operation_success_total[5m]) / rate(aican_operation_total[5m])',
+                  'error_budget_30d': 0.005  # 0.5% error budget over 30 days
+              },
+              'latency_p95': {
+                  'target': 2.0,  # 2 seconds
+                  'query': 'histogram_quantile(0.95, rate(aican_operation_duration_seconds_bucket[5m]))',
+                  'error_budget_7d': 0.05  # 5% above threshold allowed
+              },
+              'cost_per_run': {
+                  'target': 0.50,  # $0.50
+                  'query': 'rate(aican_operation_cost_usd_total[1h]) / rate(aican_operation_total[1h])',
+                  'error_budget_24h': 0.10  # 10% above threshold allowed
+              }
+          }
+          
+          def calculate_burn_rate(current_error_rate, error_budget, window_hours):
+              """Calculate error budget burn rate as percentage per hour"""
+              if error_budget == 0:
+                  return 0
+              
+              # Convert error budget to hourly rate
+              # For 30-day SLO, error budget is spread over 720 hours
+              # For 7-day SLO, error budget is spread over 168 hours
+              # For 24-hour SLO, error budget is spread over 24 hours
+              if 'success_rate' in str(error_budget):
+                  budget_per_hour = error_budget / (30 * 24)  # 30 days
+              elif 'latency' in str(error_budget):
+                  budget_per_hour = error_budget / (7 * 24)   # 7 days
+              else:
+                  budget_per_hour = error_budget / 24         # 24 hours
+              
+              # Calculate burn rate as percentage
+              burn_rate = (current_error_rate / budget_per_hour) * 100
+              return burn_rate
+          
+          def query_prometheus(query):
+              """Query Prometheus and return latest value"""
+              try:
+                  if PROMETHEUS_URL.startswith('http'):
+                      prom = PrometheusConnect(url=PROMETHEUS_URL, disable_ssl=True)
+                      result = prom.custom_query(query)
+                      if result and len(result) > 0 and 'value' in result[0]:
+                          return float(result[0]['value'][1])
+                  return None
+              except Exception as e:
+                  print(f"Error querying Prometheus: {e}")
+                  return None
+          
+          alerts = []
+          
+          for sli_name, sli_config in SLOS.items():
+              current_value = query_prometheus(sli_config['query'])
+              
+              if current_value is None:
+                  print(f"Warning: Could not retrieve {sli_name} metric")
+                  continue
+              
+              # Calculate error rate based on SLI type
+              if sli_name == 'success_rate':
+                  error_rate = max(0, sli_config['target'] - current_value)
+                  error_budget = sli_config['error_budget_30d']
+                  window_hours = 30 * 24
+              elif sli_name == 'latency_p95':
+                  error_rate = max(0, (current_value - sli_config['target']) / sli_config['target'])
+                  error_budget = sli_config['error_budget_7d']
+                  window_hours = 7 * 24
+              else:  # cost_per_run
+                  error_rate = max(0, (current_value - sli_config['target']) / sli_config['target'])
+                  error_budget = sli_config['error_budget_24h']
+                  window_hours = 24
+              
+              burn_rate = calculate_burn_rate(error_rate, error_budget, window_hours)
+              
+              print(f"{sli_name}: current={current_value:.4f}, target={sli_config['target']:.4f}, burn_rate={burn_rate:.2f}%")
+              
+              # Check against thresholds
+              for threshold_name, threshold in THRESHOLDS.items():
+                  if burn_rate >= threshold['rate']:
+                      alerts.append({
+                          'sli': sli_name,
+                          'burn_type': threshold_name,
+                          'burn_rate': burn_rate,
+                          'current_value': current_value,
+                          'target': sli_config['target'],
+                          'severity': threshold['severity'],
+                          'window': threshold['window']
+                      })
+                      break  # Only alert for highest severity threshold exceeded
+          
+          # Output results for GitHub Actions
+          if alerts:
+              # Sort by severity (critical > warning > info)
+              severity_order = {'critical': 0, 'warning': 1, 'info': 2}
+              alerts.sort(key=lambda x: severity_order.get(x['severity'], 3))
+              
+              top_alert = alerts[0]
+              
+              print(f"::set-output name=alert-required::true")
+              print(f"::set-output name=alert-severity::{top_alert['severity']}")
+              
+              alert_message = f"SLO Error Budget Alert: {top_alert['sli']} burn rate {top_alert['burn_rate']:.1f}% ({top_alert['burn_type']})"
+              print(f"::set-output name=alert-message::{alert_message}")
+              
+              # Create detailed alert data file
+              with open('slo_alert_data.json', 'w') as f:
+                  json.dump({
+                      'timestamp': datetime.utcnow().isoformat(),
+                      'alerts': alerts,
+                      'top_alert': top_alert
+                  }, f, indent=2)
+          else:
+              print(f"::set-output name=alert-required::false")
+              print("All SLOs within error budget limits")
+          
+          EOF
+          
+      - name: Upload alert data
+        if: steps.budget-check.outputs.alert-required == 'true'
+        uses: actions/upload-artifact@v3
+        with:
+          name: slo-alert-data
+          path: slo_alert_data.json
+          retention-days: 30
+
+  create-github-issue:
+    needs: check-error-budget
+    if: needs.check-error-budget.outputs.alert-required == 'true' && needs.check-error-budget.outputs.alert-severity == 'critical'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        
+      - name: Download alert data
+        uses: actions/download-artifact@v3
+        with:
+          name: slo-alert-data
+          
+      - name: Create GitHub Issue
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const alertData = JSON.parse(fs.readFileSync('slo_alert_data.json', 'utf8'));
+            const alert = alertData.top_alert;
+            
+            const title = `🚨 Critical SLO Violation: ${alert.sli} Error Budget Burn Rate ${alert.burn_rate.toFixed(1)}%`;
+            
+            const body = `
+            ## Critical SLO Error Budget Alert
+            
+            **Alert Time**: ${alertData.timestamp}
+            **SLI**: ${alert.sli}
+            **Burn Rate**: ${alert.burn_rate.toFixed(2)}% (${alert.burn_type})
+            **Current Value**: ${alert.current_value.toFixed(4)}
+            **Target**: ${alert.target}
+            **Severity**: ${alert.severity}
+            
+            ### Impact
+            - Error budget is being consumed at **${alert.burn_rate.toFixed(1)}%** rate
+            - This exceeds the **${alert.burn_type}** threshold requiring immediate attention
+            - If this rate continues, error budget will be exhausted quickly
+            
+            ### Immediate Actions Required
+            1. 🔍 **Investigate root cause** - Check recent deployments, infrastructure changes
+            2. 📊 **Review monitoring dashboards** - [Operations Dashboard](${process.env.GRAFANA_URL}/d/aican-operations)
+            3. 🚨 **Check for active incidents** - Review recent alerts and system health
+            4. 🛠️ **Apply immediate fixes** - Roll back recent changes if necessary
+            
+            ### Escalation
+            - [ ] On-call engineer notified (auto)
+            - [ ] Incident response team activated
+            - [ ] Stakeholders informed
+            
+            ### Additional Alert Details
+            ${alertData.alerts.map(a => 
+              `- **${a.sli}**: ${a.burn_rate.toFixed(1)}% burn rate (${a.burn_type})`
+            ).join('\n')}
+            
+            ### Monitoring Links
+            - [Grafana Dashboard](${process.env.GRAFANA_URL}/d/aican-operations)
+            - [Prometheus Queries](${process.env.PROMETHEUS_URL}/graph)
+            - [SLO Documentation](./docs/slo.md)
+            - [Runbooks](./docs/runbooks/)
+            
+            **Auto-generated by SLO monitoring workflow**
+            `;
+            
+            const issue = await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: title,
+              body: body,
+              labels: ['slo-violation', 'critical', 'auto-generated'],
+              assignees: ['@aican-sre-team']  // Replace with actual team
+            });
+            
+            console.log(`Created issue #${issue.data.number}: ${title}`);
+            
+            // Add comment with recovery checklist
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.data.number,
+              body: `
+            ## Recovery Checklist
+            
+            **Phase 1: Immediate Response (0-15 min)**
+            - [ ] Confirm alert is not false positive
+            - [ ] Check system health dashboards
+            - [ ] Review recent deployments/changes
+            - [ ] Apply immediate mitigation if obvious cause found
+            
+            **Phase 2: Investigation (15-60 min)**
+            - [ ] Deep dive into metrics and logs
+            - [ ] Identify root cause
+            - [ ] Implement fix or workaround
+            - [ ] Monitor recovery progress
+            
+            **Phase 3: Recovery Validation (60+ min)**
+            - [ ] Confirm SLO metrics back within targets
+            - [ ] Validate end-to-end functionality
+            - [ ] Update stakeholders
+            - [ ] Schedule post-mortem
+            
+            **Recovery Commands:**
+            \`\`\`bash
+            # Check current status
+            curl "${process.env.PROMETHEUS_URL}/api/v1/query?query=rate(aican_operation_success_total[5m])"
+            
+            # View recent logs
+            kubectl logs -l app=aican-agents --since=1h | tail -100
+            
+            # Check pod health
+            kubectl get pods -l app=aican-agents
+            \`\`\`
+            
+            Please update this checklist as you progress through recovery.
+            `
+            });
+
+  notify-slack:
+    needs: check-error-budget
+    if: needs.check-error-budget.outputs.alert-required == 'true'
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Download alert data
+        if: needs.check-error-budget.outputs.alert-severity == 'critical'
+        uses: actions/download-artifact@v3
+        with:
+          name: slo-alert-data
+          
+      - name: Send Slack Alert
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_SLO_ALERTS }}
+          ALERT_MESSAGE: ${{ needs.check-error-budget.outputs.alert-message }}
+          ALERT_SEVERITY: ${{ needs.check-error-budget.outputs.alert-severity }}
+        run: |
+          if [ -z "$SLACK_WEBHOOK_URL" ]; then
+            echo "Slack webhook not configured, skipping notification"
+            exit 0
+          fi
+          
+          # Set emoji and color based on severity
+          case "$ALERT_SEVERITY" in
+            critical)
+              EMOJI="🚨"
+              COLOR="#FF0000"
+              CHANNEL="#aican-alerts"
+              ;;
+            warning)
+              EMOJI="⚠️"
+              COLOR="#FF9900"
+              CHANNEL="#aican-monitoring"
+              ;;
+            *)
+              EMOJI="ℹ️"
+              COLOR="#0099FF"
+              CHANNEL="#aican-monitoring"
+              ;;
+          esac
+          
+          # Create Slack message
+          cat > slack_message.json << EOF
+          {
+            "channel": "$CHANNEL",
+            "username": "AiCan SLO Monitor",
+            "icon_emoji": ":chart_with_upwards_trend:",
+            "attachments": [
+              {
+                "color": "$COLOR",
+                "title": "$EMOJI $ALERT_MESSAGE",
+                "fields": [
+                  {
+                    "title": "Severity",
+                    "value": "$ALERT_SEVERITY",
+                    "short": true
+                  },
+                  {
+                    "title": "Time",
+                    "value": "$(date -u +"%Y-%m-%d %H:%M:%S UTC")",
+                    "short": true
+                  }
+                ],
+                "actions": [
+                  {
+                    "type": "button",
+                    "text": "View Dashboard",
+                    "url": "$GRAFANA_URL/d/aican-operations"
+                  },
+                  {
+                    "type": "button",
+                    "text": "View Runbooks",
+                    "url": "https://github.com/$GITHUB_REPOSITORY/tree/main/docs/runbooks"
+                  }
+                ],
+                "footer": "AiCan SLO Monitoring",
+                "ts": $(date +%s)
+              }
+            ]
+          }
+          EOF
+          
+          # Send to Slack
+          curl -X POST -H 'Content-type: application/json' \
+            --data @slack_message.json \
+            "$SLACK_WEBHOOK_URL"
+            
+          echo "Slack notification sent to $CHANNEL"
+
+  update-error-budget-dashboard:
+    needs: check-error-budget
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Update Error Budget Status
+        run: |
+          # This step would update a dashboard or status page
+          # For now, we'll just log the current status
+          echo "Error Budget Status Update:"
+          echo "Alert Required: ${{ needs.check-error-budget.outputs.alert-required }}"
+          echo "Severity: ${{ needs.check-error-budget.outputs.alert-severity }}"
+          echo "Message: ${{ needs.check-error-budget.outputs.alert-message }}"
+          
+          # In a real implementation, this might:
+          # 1. Update a Grafana annotation
+          # 2. Write to a status dashboard
+          # 3. Update a metrics database
+          # 4. Send to an external monitoring service
