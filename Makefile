@@ -6,18 +6,20 @@ install:
 	pre-commit install
 
 lint:
-	ruff check .
-	pylint --errors-only aican/ observability/ configs/ workflows/ providers/ memory/
+	ruff check aican/
 
 format:
-	ruff format .
-	isort .
+	black .
 
 typecheck:
-	mypy aican/ observability/ configs/ workflows/ providers/ memory/
+	mypy .
+
+security:
+	bandit -r agents tools providers workflows memory -x tests
+	pip-audit -r <(pip freeze)
 
 test:
-	pytest tests/ -v
+	pytest
 
 # Focused AiCan test entrypoints (align with repo docs)
 tests:
@@ -26,6 +28,7 @@ tests:
 test-88:
 	PYTHONPATH=. pytest -q -m smoke aican/testing
 
+<<<<<<< HEAD
 # Run the full 88-check validation script and write machine-readable results
 .PHONY: test-88-final
 test-88-final:
@@ -38,6 +41,14 @@ test-88-final-ci:
 .PHONY: summary-88
 summary-88:
 	PYTHONPATH=. python3 scripts/summarize_88_results.py
+=======
+test-cov:
+	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
+
+security-scan:
+	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
+	safety check
+>>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
 smoke:
 	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
@@ -90,13 +101,6 @@ approval-html-env:
 	@if [ -z "$(ENV)" ]; then echo "ENV is required (e.g., make approval-html-env ENV=production)"; exit 1; fi
 	@echo "Writing approval report for ENV=$(ENV) STATUS=$(STATUS) to $(OUT) (last=$(LAST))"
 	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html_for_env; import os; print(write_recent_approvals_html_for_env(os.environ.get('OUT'), int(os.environ.get('LAST','50')), os.environ.get('ENV'), os.environ.get('STATUS') or None))"
-
-test-cov:
-	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
-
-security:
-	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
-	safety check
 
 precommit:
 	pre-commit run --all-files
