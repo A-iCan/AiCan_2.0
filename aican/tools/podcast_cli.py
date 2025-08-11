@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from aican.agents.podcast_production_agent import PodcastProductionAgent
+from aican.agents.podcast_production_agent import PodcastProductionAgent, ProductionConfig
 from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
 from aican.communication.podcast_feed import (
     build_json_feed,
@@ -38,6 +38,14 @@ def generate_podcast(
     episode_number: Optional[int] = None,
     audio: bool = False,
     tts: bool = False,
+    elevenlabs: bool = False,
+    elevenlabs_api_key: Optional[str] = None,
+    voice_id: Optional[str] = None,
+    artwork: bool = False,
+    submission_guide: bool = False,
+    feed_url: Optional[str] = None,
+    contact_email: Optional[str] = None,
+    target_lufs: float = -16.0,
 ) -> Dict[str, Any]:
     state = create_initial_state("wf_podcast_cli", f"Produce AI Daily podcast: {topic}")
     params: Dict[str, Any] = {"topic": topic}
@@ -50,6 +58,22 @@ def generate_podcast(
     if episode_number is not None:
         params["episode_number"] = int(episode_number)
 
+    # Set up production configuration
+    production_config = ProductionConfig(
+        use_elevenlabs=elevenlabs,
+        elevenlabs_api_key=elevenlabs_api_key,
+        voice_id=voice_id,
+        generate_audio=audio or elevenlabs,
+        generate_artwork=artwork,
+        output_directory=outdir,
+        target_lufs=target_lufs,
+        create_submission_guide=submission_guide,
+        feed_url=feed_url,
+        contact_email=contact_email
+    )
+    
+    params["production_config"] = production_config.__dict__
+
     state.setdefault("tasks", []).append(
         {
             "id": "task_podcast",
@@ -58,7 +82,7 @@ def generate_podcast(
         }
     )
 
-    agent = PodcastProductionAgent()
+    agent = PodcastProductionAgent(production_config=production_config)
     # Synchronous-like execution of async agent since CLI is short-lived
     import asyncio
 
@@ -157,11 +181,12 @@ def generate_podcast(
         "segments": res.get("segments", []),
         "feed_preview": feed_preview,
         "feed_files": feed_files,
+        "production_assets": res.get("production_assets", {}),
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate AI Daily podcast episode")
+    parser = argparse.ArgumentParser(description="Generate AI Daily podcast episode with production capabilities")
     parser.add_argument("--topic", default="AI and healthcare")
     parser.add_argument(
         "--persist", action="store_true", help="Persist feed files (feed.xml, feed.json)"
@@ -179,6 +204,17 @@ def main() -> None:
         help="Generate audio and include enclosure (placeholder when --tts not set)",
     )
     parser.add_argument("--tts", action="store_true", help="Use local TTS for audio if available")
+    
+    # New production arguments
+    parser.add_argument("--elevenlabs", action="store_true", help="Use ElevenLabs TTS for high-quality audio")
+    parser.add_argument("--elevenlabs-api-key", help="ElevenLabs API key (or use ELEVENLABS_API_KEY env var)")
+    parser.add_argument("--voice-id", help="ElevenLabs voice ID (uses default if not provided)")
+    parser.add_argument("--artwork", action="store_true", help="Generate podcast cover art and episode thumbnails")
+    parser.add_argument("--submission-guide", action="store_true", help="Create platform submission guide")
+    parser.add_argument("--feed-url", help="RSS feed URL for submission guide")
+    parser.add_argument("--contact-email", help="Contact email for platform verification")
+    parser.add_argument("--target-lufs", type=float, default=-16.0, help="Target LUFS for audio normalization")
+    
     args = parser.parse_args()
 
     result = generate_podcast(
@@ -188,6 +224,14 @@ def main() -> None:
         episode_number=args.number,
         audio=args.audio,
         tts=args.tts,
+        elevenlabs=args.elevenlabs,
+        elevenlabs_api_key=args.elevenlabs_api_key,
+        voice_id=args.voice_id,
+        artwork=args.artwork,
+        submission_guide=args.submission_guide,
+        feed_url=args.feed_url,
+        contact_email=args.contact_email,
+        target_lufs=args.target_lufs,
     )
     print(json.dumps(result, indent=2))
 
