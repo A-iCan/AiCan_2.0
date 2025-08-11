@@ -6,6 +6,9 @@ on:
         description: "Optional Notion Database ID"
         required: false
         default: ""
+  schedule:
+    # Run weekly on Mondays at 00:00 UTC
+    - cron: '0 0 * * 1'
 jobs:
   run-notion-test:
     runs-on: ubuntu-latest
@@ -22,17 +25,23 @@ jobs:
 
       - name: Check NOTION_TOKEN secret
         run: |
-          if [ -z "${{ secrets.NOTION_TOKEN }}" ]; then
-            echo "❌ ERROR: NOTION_TOKEN secret is not set!"
-            echo "Please add NOTION_TOKEN as a repository secret:"
+          # Check for NOTION_TOKEN first, then fallback to NOTION_API_TOKEN
+          if [ -n "${{ secrets.NOTION_TOKEN }}" ]; then
+            echo "✅ Using NOTION_TOKEN secret"
+            echo "RESOLVED_NOTION_TOKEN=${{ secrets.NOTION_TOKEN }}" >> $GITHUB_ENV
+          elif [ -n "${{ secrets.NOTION_API_TOKEN }}" ]; then
+            echo "✅ Using NOTION_API_TOKEN secret as fallback"
+            echo "RESOLVED_NOTION_TOKEN=${{ secrets.NOTION_API_TOKEN }}" >> $GITHUB_ENV
+          else
+            echo "❌ ERROR: Neither NOTION_TOKEN nor NOTION_API_TOKEN secret is set!"
+            echo "Please add one of the following repository secrets:"
             echo "1. Go to Settings > Secrets and variables > Actions"
             echo "2. Click 'New repository secret'"
-            echo "3. Name: NOTION_TOKEN"
+            echo "3. Name: NOTION_TOKEN (preferred) or NOTION_API_TOKEN"
             echo "4. Value: Your Notion integration token"
             echo "5. Get your token from: https://developers.notion.com/docs/create-a-notion-integration"
             exit 1
           fi
-          echo "✅ NOTION_TOKEN secret is configured"
 
       - name: Install dependencies
         working-directory: integrations/notion-js
@@ -41,6 +50,6 @@ jobs:
       - name: Run test script
         working-directory: integrations/notion-js
         env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_TOKEN: ${{ env.RESOLVED_NOTION_TOKEN }}
           NOTION_DATABASE_ID: ${{ github.event.inputs.database_id }}
         run: node notion-test.js
