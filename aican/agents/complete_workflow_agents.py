@@ -16,6 +16,7 @@ from datetime import datetime
 from enum import Enum, auto
 from typing import Dict, List, Any, Optional, Set, Tuple
 from uuid import uuid4
+import warnings
 
 from aican.agents.base_agent import BaseAgent, AgentCapability, AgentStatus
 from aican.tools.tool_registry import ToolCategory
@@ -23,6 +24,17 @@ from aican.memory.hybrid_memory_system import MemoryType, MemoryScope, MemoryPri
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+# Deprecation: this module duplicates some workflow agent roles. Prefer
+# canonical agents (e.g., WorkflowConfigurationAgent in
+# aican.agents.workflow_configuration_agent). This module may be removed
+# after a deprecation cycle.
+warnings.warn(
+    "aican.agents.complete_workflow_agents is legacy and will be deprecated. "
+    "Prefer dedicated workflow agent modules.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class WorkflowPhase(Enum):

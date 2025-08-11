@@ -1,0 +1,1835 @@
+{
+  "totals": {
+    "classes_in_agents": 219,
+    "agent_classes": 47,
+    "duplicate_class_names": 18,
+    "potential_orphan_agents": 25
+  },
+  "classes": [
+    {
+      "file": "aican/agents/production_improver.py",
+      "name": "QualityMetrics",
+      "bases": [],
+      "doc": "Comprehensive quality metrics"
+    },
+    {
+      "file": "aican/agents/production_improver.py",
+      "name": "ImprovementResult",
+      "bases": [],
+      "doc": "Result of code improvement attempt"
+    },
+    {
+      "file": "aican/agents/production_improver.py",
+      "name": "ProductionCodeImprover",
+      "bases": [],
+      "doc": "Production-level code improver with comprehensive quality gates"
+    },
+    {
+      "file": "aican/agents/efficiency_optimizer_agent.py",
+      "name": "OptimizationTarget",
+      "bases": [],
+      "doc": "Represents an optimization target"
+    },
+    {
+      "file": "aican/agents/efficiency_optimizer_agent.py",
+      "name": "OptimizationResult",
+      "bases": [],
+      "doc": "Result of an optimization operation"
+    },
+    {
+      "file": "aican/agents/efficiency_optimizer_agent.py",
+      "name": "EfficiencyOptimizerAgent",
+      "bases": [],
+      "doc": "Advanced agent specialized in system-wide efficiency optimization."
+    },
+    {
+      "file": "aican/agents/aios_workflow_agent.py",
+      "name": "WorkflowPhase",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Workflow phases for 10/80/10 methodology"
+    },
+    {
+      "file": "aican/agents/aios_workflow_agent.py",
+      "name": "ToolMode",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Tool operation modes"
+    },
+    {
+      "file": "aican/agents/aios_workflow_agent.py",
+      "name": "ToolConfig",
+      "bases": [],
+      "doc": "Configuration for individual tools"
+    },
+    {
+      "file": "aican/agents/aios_workflow_agent.py",
+      "name": "WorkflowMetrics",
+      "bases": [],
+      "doc": "Metrics for workflow execution"
+    },
+    {
+      "file": "aican/agents/aios_workflow_agent.py",
+      "name": "AiOSWorkflowAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent for managing AiOS development workflow with 10/80/10 methodology"
+    },
+    {
+      "file": "aican/agents/email_agent.py",
+      "name": "EmailTaskType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Types of email tasks the agent can handle"
+    },
+    {
+      "file": "aican/agents/email_agent.py",
+      "name": "EmailAnalysisResult",
+      "bases": [],
+      "doc": "Result of email analysis"
+    },
+    {
+      "file": "aican/agents/email_agent.py",
+      "name": "EmailAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Intelligent Email Agent with research and automation capabilities"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "ApprovalLevel",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Security approval levels"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "ErrorSeverity",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Error severity levels"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "RecoveryStrategy",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Error recovery strategies"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "ApprovalRequest",
+      "bases": [],
+      "doc": "Standardized approval request structure"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "ErrorContext",
+      "bases": [],
+      "doc": "Comprehensive error context information"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "AgentMetrics",
+      "bases": [],
+      "doc": "Agent performance and health metrics"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "TuAgentApprovalManager",
+      "bases": [],
+      "doc": "Manages Tu Agent approval workflow"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "ErrorHandler",
+      "bases": [],
+      "doc": "Comprehensive error handling with recovery strategies"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "AsyncResourceManager",
+      "bases": [],
+      "doc": "Manages async resources with intelligent caching and monitoring"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "EnhancedBaseAgent",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Enhanced base agent implementing all high-scoring patterns from Agent 2"
+    },
+    {
+      "file": "aican/agents/enhanced_base_agent.py",
+      "name": "EnhancedResearchAgent",
+      "bases": [
+        "EnhancedBaseAgent"
+      ],
+      "doc": "Enhanced research agent implementing the new base patterns"
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuRequestType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuResponseType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuRequest",
+      "bases": [],
+      "doc": "Request structure for Tu Agent communication"
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuResponse",
+      "bases": [],
+      "doc": "Response structure from Tu Agent"
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuAgentInterface",
+      "bases": [],
+      "doc": "Interface for communicating with Tu Agent for troubleshooting and coordination"
+    },
+    {
+      "file": "aican/agents/tu_agent_interface.py",
+      "name": "TuAgentCommunicationMixin",
+      "bases": [],
+      "doc": "Mixin class to add Tu Agent communication capabilities to any agent"
+    },
+    {
+      "file": "aican/agents/deployment_monitor_agent.py",
+      "name": "AgentStatus",
+      "bases": [
+        "Enum"
+      ],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/deployment_monitor_agent.py",
+      "name": "AgentHealthCheck",
+      "bases": [],
+      "doc": "Health check result for a specific agent"
+    },
+    {
+      "file": "aican/agents/deployment_monitor_agent.py",
+      "name": "TroubleshootingRequest",
+      "bases": [],
+      "doc": "Request sent to Tu Agent for troubleshooting"
+    },
+    {
+      "file": "aican/agents/deployment_monitor_agent.py",
+      "name": "DeploymentMonitorAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Agent that monitors deployment health and coordinates with Tu Agent"
+    },
+    {
+      "file": "aican/agents/git_pr_creator.py",
+      "name": "GitPRCreator",
+      "bases": [],
+      "doc": "Creates pull requests for code improvements"
+    },
+    {
+      "file": "aican/agents/git_pr_creator.py",
+      "name": "GitIntegrationManager",
+      "bases": [],
+      "doc": "Manages Git integration for the autonomous code improver"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "CEOTaskType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "CEO-level task types"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "TaskPriority",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Task priority levels"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "DecisionType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Decision types Tu can make"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "CEOTask",
+      "bases": [],
+      "doc": "CEO-level task structure"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "TuDecision",
+      "bases": [],
+      "doc": "Tu's decision structure"
+    },
+    {
+      "file": "aican/agents/master_orchestrator_tu.py",
+      "name": "MasterOrchestratorTu",
+      "bases": [],
+      "doc": "Master Orchestrator Tu Agent - CEO-level task handler"
+    },
+    {
+      "file": "aican/agents/remote_dev.py",
+      "name": "VSCodeRemoteAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "VS Code Remote Development setup and configuration agent"
+    },
+    {
+      "file": "aican/agents/remote_dev.py",
+      "name": "RemoteSecurityAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Enterprise security configuration for remote development"
+    },
+    {
+      "file": "aican/agents/remote_dev.py",
+      "name": "AIIntegrationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "AI tools integration for remote development environments"
+    },
+    {
+      "file": "aican/agents/remote_dev.py",
+      "name": "RemoteMonitoringAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Monitoring and health checks for remote development environments"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "SecurityIssue",
+      "bases": [],
+      "doc": "Structured security issue"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "PerformanceIssue",
+      "bases": [],
+      "doc": "Structured performance issue"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "SecurityConfig",
+      "bases": [],
+      "doc": "Configuration for security analysis."
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "ProductionCodeAgent",
+      "bases": [],
+      "doc": "Production-level code agent with AST-based analysis."
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "ASTAnalyzer",
+      "bases": [
+        "ast"
+      ],
+      "doc": "AST-based code analysis"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "SecurityAnalyzer",
+      "bases": [
+        "ast"
+      ],
+      "doc": "AST-based security analysis with configurable rules."
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "PerformanceAnalyzer",
+      "bases": [
+        "ast"
+      ],
+      "doc": "AST-based performance analysis"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "IntelligentDocGenerator",
+      "bases": [
+        "ast"
+      ],
+      "doc": "Intelligent documentation generator"
+    },
+    {
+      "file": "aican/agents/production_code_agent.py",
+      "name": "SafeRefactorer",
+      "bases": [],
+      "doc": "Safe AST-based code refactoring"
+    },
+    {
+      "file": "aican/agents/enhanced_autonomous_code_improver.py",
+      "name": "EnhancedCodeImprovementTask",
+      "bases": [],
+      "doc": "Enhanced code improvement task with additional metadata"
+    },
+    {
+      "file": "aican/agents/enhanced_autonomous_code_improver.py",
+      "name": "EnhancedCodeMetrics",
+      "bases": [],
+      "doc": "Enhanced code quality metrics with trend tracking"
+    },
+    {
+      "file": "aican/agents/enhanced_autonomous_code_improver.py",
+      "name": "EnhancedAutonomousCodeImprover",
+      "bases": [],
+      "doc": "Enhanced Autonomous Code Improver with:"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "Config",
+      "bases": [],
+      "doc": "Centralized configuration management"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "TuAgentError",
+      "bases": [
+        "Exception"
+      ],
+      "doc": "Base exception for Tu Agent errors"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "NotionAPIError",
+      "bases": [
+        "TuAgentError"
+      ],
+      "doc": "Notion API specific errors"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "ValidationError",
+      "bases": [
+        "TuAgentError"
+      ],
+      "doc": "Input validation errors"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "NotionPage",
+      "bases": [],
+      "doc": "Notion page representation with validation"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "WorkflowTemplate",
+      "bases": [],
+      "doc": "Enhanced workflow template with validation"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "SecureCredentialManager",
+      "bases": [],
+      "doc": "Secure credential management with environment variable support"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "CacheManager",
+      "bases": [],
+      "doc": "Simple in-memory cache with TTL support"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "NotionIntegrationEngine",
+      "bases": [],
+      "doc": "Enhanced Notion integration with comprehensive error handling and caching"
+    },
+    {
+      "file": "aican/agents/tu_notion_agent.py",
+      "name": "TuAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Tu - Master Orchestrator Agent (Enhanced Version)"
+    },
+    {
+      "file": "aican/agents/simple_code_agent.py",
+      "name": "SimpleCodeAgent",
+      "bases": [],
+      "doc": "Simplified code agent for code analysis and improvement"
+    },
+    {
+      "file": "aican/agents/usage_limit_monitor.py",
+      "name": "UsageStatus",
+      "bases": [
+        "Enum"
+      ],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/usage_limit_monitor.py",
+      "name": "UsageSnapshot",
+      "bases": [],
+      "doc": "Snapshot of current usage status"
+    },
+    {
+      "file": "aican/agents/usage_limit_monitor.py",
+      "name": "UsageLimitMonitor",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Monitors usage limits and triggers agent restarts when limits reset"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Types of agents in the system"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentState",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Agent operational states"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "TaskComplexity",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Task complexity levels"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "ResourceType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "System resource types"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentCapability",
+      "bases": [],
+      "doc": "Agent capability definition"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "TaskRequirement",
+      "bases": [],
+      "doc": "Task requirement specification"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentProfile",
+      "bases": [],
+      "doc": "Comprehensive agent profile"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "SelectionCriteria",
+      "bases": [],
+      "doc": "Agent selection criteria"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentScore",
+      "bases": [],
+      "doc": "Agent selection scoring"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "AgentFactory",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Abstract factory for agent creation"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "StandardAgentFactory",
+      "bases": [
+        "AgentFactory"
+      ],
+      "doc": "Standard implementation of agent factory"
+    },
+    {
+      "file": "aican/agents/dynamic_agent_system.py",
+      "name": "DynamicAgentSelectionSystem",
+      "bases": [],
+      "doc": "Dynamic agent selection and creation system implementing DyLAN-inspired"
+    },
+    {
+      "file": "aican/agents/development_agents.py",
+      "name": "CodeGenerationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in generating high-quality code"
+    },
+    {
+      "file": "aican/agents/development_agents.py",
+      "name": "CodeAnalysisAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in code analysis and review"
+    },
+    {
+      "file": "aican/agents/development_agents.py",
+      "name": "TestGenerationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in generating comprehensive tests"
+    },
+    {
+      "file": "aican/agents/development_agents.py",
+      "name": "DocumentationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in generating documentation"
+    },
+    {
+      "file": "aican/agents/openai_integration_agent.py",
+      "name": "OpenAIIntegrationAgent",
+      "bases": [],
+      "doc": "Agent for integrating OpenAI capabilities into AiCan workflows"
+    },
+    {
+      "file": "aican/agents/production_hardening_agent.py",
+      "name": "CircuitBreaker",
+      "bases": [],
+      "doc": "Circuit breaker pattern implementation"
+    },
+    {
+      "file": "aican/agents/production_hardening_agent.py",
+      "name": "RateLimiter",
+      "bases": [],
+      "doc": "Rate limiting implementation"
+    },
+    {
+      "file": "aican/agents/production_hardening_agent.py",
+      "name": "ApprovalPersistence",
+      "bases": [],
+      "doc": "Persistent storage for Tu Agent approvals"
+    },
+    {
+      "file": "aican/agents/production_hardening_agent.py",
+      "name": "ProductionHardeningAgent",
+      "bases": [],
+      "doc": "Production Hardening Agent for enterprise reliability"
+    },
+    {
+      "file": "aican/agents/code_agent_expert.py",
+      "name": "CodeAgentExpert",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Autonomous agent for code synthesis + verification + best-practices check."
+    },
+    {
+      "file": "aican/agents/production_security_fixer.py",
+      "name": "SecurityFix",
+      "bases": [],
+      "doc": "Represents a security fix to be applied"
+    },
+    {
+      "file": "aican/agents/production_security_fixer.py",
+      "name": "ProductionSecurityFixer",
+      "bases": [
+        "ast"
+      ],
+      "doc": "AST-based security fixer that safely transforms code"
+    },
+    {
+      "file": "aican/agents/multi_language_analyzer.py",
+      "name": "BaseLanguageAnalyzer",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Base class for language-specific analyzers"
+    },
+    {
+      "file": "aican/agents/multi_language_analyzer.py",
+      "name": "JavaScriptAnalyzer",
+      "bases": [
+        "BaseLanguageAnalyzer"
+      ],
+      "doc": "Analyzer for JavaScript and TypeScript"
+    },
+    {
+      "file": "aican/agents/multi_language_analyzer.py",
+      "name": "TypeScriptAnalyzer",
+      "bases": [
+        "JavaScriptAnalyzer"
+      ],
+      "doc": "Analyzer for TypeScript (extends JavaScript analyzer)"
+    },
+    {
+      "file": "aican/agents/multi_language_analyzer.py",
+      "name": "GoAnalyzer",
+      "bases": [
+        "BaseLanguageAnalyzer"
+      ],
+      "doc": "Analyzer for Go code"
+    },
+    {
+      "file": "aican/agents/multi_language_analyzer.py",
+      "name": "MultiLanguageAnalyzer",
+      "bases": [],
+      "doc": "Orchestrates analysis across multiple languages"
+    },
+    {
+      "file": "aican/agents/intelligent_agent_consolidator.py",
+      "name": "AgentConsolidationPlan",
+      "bases": [],
+      "doc": "Plan for consolidating redundant agents"
+    },
+    {
+      "file": "aican/agents/intelligent_agent_consolidator.py",
+      "name": "ConsolidatedAgent",
+      "bases": [],
+      "doc": "A new agent created by merging multiple redundant agents"
+    },
+    {
+      "file": "aican/agents/intelligent_agent_consolidator.py",
+      "name": "IntelligentAgentConsolidator",
+      "bases": [],
+      "doc": "Advanced system for identifying and consolidating redundant agents"
+    },
+    {
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "name": "ApprovalDecision",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Tu Agent approval decisions"
+    },
+    {
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "name": "OperationType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Types of operations requiring approval"
+    },
+    {
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "name": "ApprovalPriority",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Priority levels for approval requests"
+    },
+    {
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "name": "ApprovalResponse",
+      "bases": [],
+      "doc": "Tu Agent approval response"
+    },
+    {
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "name": "TuAgentSupervisor",
+      "bases": [],
+      "doc": "Simplified Tu Agent Supervisor for testing"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowPhase",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Workflow execution phases"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowTask",
+      "bases": [],
+      "doc": "Task within a workflow"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowPlanningAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Agent responsible for workflow planning and strategy"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowExecutionAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Agent responsible for executing workflow tasks"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowMonitoringAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Agent responsible for monitoring workflow execution"
+    },
+    {
+      "file": "aican/agents/complete_workflow_agents.py",
+      "name": "WorkflowSynthesisAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Agent responsible for synthesizing workflow results"
+    },
+    {
+      "file": "aican/agents/deployment_scheduler.py",
+      "name": "ScheduledDeployment",
+      "bases": [],
+      "doc": "Represents a scheduled deployment"
+    },
+    {
+      "file": "aican/agents/deployment_scheduler.py",
+      "name": "DeploymentScheduler",
+      "bases": [],
+      "doc": "Manages scheduled deployments and automated deployment tasks."
+    },
+    {
+      "file": "aican/agents/deployment_agent.py",
+      "name": "DeploymentConfig",
+      "bases": [],
+      "doc": "Configuration for deployment targets"
+    },
+    {
+      "file": "aican/agents/deployment_agent.py",
+      "name": "DeploymentResult",
+      "bases": [],
+      "doc": "Result of a deployment operation"
+    },
+    {
+      "file": "aican/agents/deployment_agent.py",
+      "name": "DeploymentAgent",
+      "bases": [],
+      "doc": "Deployment Agent for managing production deployments."
+    },
+    {
+      "file": "aican/agents/ceo_task_handler.py",
+      "name": "CEOTaskHandler",
+      "bases": [],
+      "doc": "High-level interface for CEO task operations"
+    },
+    {
+      "file": "aican/agents/behalf_negotiation_agent.py",
+      "name": "Message",
+      "bases": [],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/behalf_negotiation_agent.py",
+      "name": "BehalfNegotiationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": ""
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "BaseImprover",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Base class for specialized code improvers"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "SecurityImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in security improvements"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "PerformanceImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in performance optimizations"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "DocumentationImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in documentation improvements"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "TypeHintImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in adding type hints"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "ErrorHandlingImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in error handling improvements"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "CodeStyleImprover",
+      "bases": [
+        "BaseImprover"
+      ],
+      "doc": "Specializes in code style improvements"
+    },
+    {
+      "file": "aican/agents/specialized_improvers.py",
+      "name": "ImprovementOrchestrator",
+      "bases": [],
+      "doc": "Orchestrates multiple specialized improvers"
+    },
+    {
+      "file": "aican/agents/deployment_monitor.py",
+      "name": "DeploymentMonitor",
+      "bases": [],
+      "doc": "Monitors deployment health and performs automated maintenance tasks."
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "BaseSpecializedAgent",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Base class for all specialized agents"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "ResearchAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Research agent for information gathering and analysis"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "CodeAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Code generation and analysis agent"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "DataAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Data analysis and processing agent"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "TestingAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Testing and quality assurance agent"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "DeploymentAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Deployment and infrastructure agent"
+    },
+    {
+      "file": "aican/agents/specialized.py",
+      "name": "MonitoringAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Monitoring and observability agent"
+    },
+    {
+      "file": "aican/agents/deployment_webhook.py",
+      "name": "DeploymentWebhookServer",
+      "bases": [],
+      "doc": "Webhook server for handling deployment triggers."
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "SpecializationLevel",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Levels of agent specialization"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "AgentCapability",
+      "bases": [],
+      "doc": "Agent capability definition"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "TaskResult",
+      "bases": [],
+      "doc": "Result from specialized agent task execution"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "BaseSpecializedAgent",
+      "bases": [
+        "BaseAgent"
+      ],
+      "doc": "Base class for specialized workflow agents"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "CodeEvaluatorAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Specialized agent for code evaluation and improvement"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "VietnameseKaraokeAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Specialized agent for Vietnamese karaoke processing"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "DataAnalysisAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Specialized agent for data analysis and visualization"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "SpecializedAgentRegistry",
+      "bases": [],
+      "doc": "Registry for managing specialized agents"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "WorkflowConfigurationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in workflow configuration and planning"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "WorkflowExecutionAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in workflow execution and coordination"
+    },
+    {
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "name": "WorkflowMonitoringAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in workflow monitoring and performance analysis"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "WorkflowType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Types of n8n workflows"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "NodeType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "n8n node types"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "N8nNode",
+      "bases": [],
+      "doc": "Represents an n8n workflow node"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "N8nWorkflow",
+      "bases": [],
+      "doc": "Represents a complete n8n workflow"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "N8nMetrics",
+      "bases": [],
+      "doc": "Metrics for n8n workflow execution"
+    },
+    {
+      "file": "aican/agents/n8n_automation_agent.py",
+      "name": "N8nAutomationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Agent specialized in n8n workflow automation"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "ExecutionMode",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Execution modes for the agent"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "DataFormat",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Supported data formats for processing"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "ExecutionContext",
+      "bases": [],
+      "doc": "Context for task execution"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "ExecutionResult",
+      "bases": [],
+      "doc": "Result of task execution"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "DataProcessingRequest",
+      "bases": [],
+      "doc": "Request for data processing operations"
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "BaseDataProcessor",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Abstract base class for data processors."
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "TransformProcessor",
+      "bases": [
+        "BaseDataProcessor"
+      ],
+      "doc": "Handles data transformation operations."
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "ExecutionAgent",
+      "bases": [],
+      "doc": "Specialized execution agent for task execution and data processing."
+    },
+    {
+      "file": "aican/agents/execution_agent.py",
+      "name": "ResourceMonitor",
+      "bases": [],
+      "doc": "Monitor and manage resource usage for the agent"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionOperationType",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Types of Notion operations"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "LLMProvider",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Supported LLM providers"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionIntegrationRequest",
+      "bases": [],
+      "doc": "Request for Notion integration operation"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionIntegrationResponse",
+      "bases": [],
+      "doc": "Response from Notion integration operation"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionConfig",
+      "bases": [],
+      "doc": "Configuration for Notion integration"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionSecurityManager",
+      "bases": [],
+      "doc": "Security manager for Notion operations"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionLLMOrchestrator",
+      "bases": [],
+      "doc": "Orchestrates LLM operations for Notion integration"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionToolOrchestrator",
+      "bases": [],
+      "doc": "Orchestrates tool operations for Notion integration"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionWorkflowEngine",
+      "bases": [],
+      "doc": "Manages workflow operations for Notion integration"
+    },
+    {
+      "file": "aican/agents/notion_integration_agent.py",
+      "name": "NotionIntegrationAgent",
+      "bases": [
+        "BaseSpecializedAgent"
+      ],
+      "doc": "Dedicated Notion Integration Agent"
+    },
+    {
+      "file": "aican/agents/deployment_integration.py",
+      "name": "DeploymentIntegration",
+      "bases": [],
+      "doc": "Handles integration between deployment agent and other system components."
+    },
+    {
+      "file": "aican/agents/autonomous_code_improver.py",
+      "name": "CodeImprovementTask",
+      "bases": [],
+      "doc": "Represents a code improvement task"
+    },
+    {
+      "file": "aican/agents/autonomous_code_improver.py",
+      "name": "CodeMetrics",
+      "bases": [],
+      "doc": "Code quality metrics"
+    },
+    {
+      "file": "aican/agents/autonomous_code_improver.py",
+      "name": "AutonomousCodeImprover",
+      "bases": [],
+      "doc": "Orchestrates autonomous code improvement across the organization"
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "Message",
+      "bases": [
+        "BaseModel"
+      ],
+      "doc": "Standard message format for agent communication."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "ToolInvocation",
+      "bases": [
+        "BaseModel"
+      ],
+      "doc": "Standard tool invocation format."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "ToolResult",
+      "bases": [
+        "BaseModel"
+      ],
+      "doc": "Standard tool result format."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "AgentContext",
+      "bases": [
+        "BaseModel"
+      ],
+      "doc": "Context passed to agents during execution."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "AgentResponse",
+      "bases": [
+        "BaseModel"
+      ],
+      "doc": "Standard agent response format."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "AgentCapability",
+      "bases": [
+        "Protocol"
+      ],
+      "doc": "Protocol for agent capabilities."
+    },
+    {
+      "file": "aican/agents/base.py",
+      "name": "BaseAgent",
+      "bases": [
+        "ABC"
+      ],
+      "doc": "Production-grade base agent with observability and error handling."
+    },
+    {
+      "file": "aican/agents/enhanced_production_code_agent.py",
+      "name": "AnalysisResult",
+      "bases": [],
+      "doc": "Enhanced analysis result with metadata"
+    },
+    {
+      "file": "aican/agents/enhanced_production_code_agent.py",
+      "name": "AgentMetrics",
+      "bases": [],
+      "doc": "Agent performance metrics"
+    },
+    {
+      "file": "aican/agents/enhanced_production_code_agent.py",
+      "name": "EnhancedProductionCodeAgent",
+      "bases": [],
+      "doc": "Enhanced Production Code Agent with:"
+    },
+    {
+      "file": "aican/agents/intelligent_load_balancer_agent.py",
+      "name": "AgentWorkload",
+      "bases": [],
+      "doc": "Represents current workload of an agent"
+    },
+    {
+      "file": "aican/agents/intelligent_load_balancer_agent.py",
+      "name": "TaskRequest",
+      "bases": [],
+      "doc": "Represents a task request"
+    },
+    {
+      "file": "aican/agents/intelligent_load_balancer_agent.py",
+      "name": "LoadBalancingDecision",
+      "bases": [],
+      "doc": "Represents a load balancing decision"
+    },
+    {
+      "file": "aican/agents/intelligent_load_balancer_agent.py",
+      "name": "IntelligentLoadBalancerAgent",
+      "bases": [],
+      "doc": "Advanced load balancer that intelligently distributes tasks across agents"
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "Config",
+      "bases": [],
+      "doc": "Centralized configuration management with environment-aware defaults."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "TuAgentError",
+      "bases": [
+        "Exception"
+      ],
+      "doc": "Base exception for Tu Agent errors with enhanced error context."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "NotionAPIError",
+      "bases": [
+        "TuAgentError"
+      ],
+      "doc": "Notion API specific errors with HTTP status context."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "ValidationError",
+      "bases": [
+        "TuAgentError"
+      ],
+      "doc": "Input validation errors with field-specific details."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "WorkflowError",
+      "bases": [
+        "TuAgentError"
+      ],
+      "doc": "Workflow execution errors with phase-specific context."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "NotionPage",
+      "bases": [],
+      "doc": "Notion page representation with comprehensive validation."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "WorkflowTemplate",
+      "bases": [],
+      "doc": "Enhanced workflow template with comprehensive validation."
+    },
+    {
+      "file": "aican/agents/tu_agent/config.py",
+      "name": "LoggerMixin",
+      "bases": [],
+      "doc": "Mixin class providing standardized logging functionality."
+    },
+    {
+      "file": "aican/agents/tu_agent/deployment.py",
+      "name": "TuDeploymentManager",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Advanced deployment manager for Tu Agent workflows."
+    },
+    {
+      "file": "aican/agents/tu_agent/security.py",
+      "name": "CredentialInfo",
+      "bases": [],
+      "doc": "Information about a credential without exposing the actual value."
+    },
+    {
+      "file": "aican/agents/tu_agent/security.py",
+      "name": "SecureCredentialManager",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Secure credential management with environment variable support and access tracking."
+    },
+    {
+      "file": "aican/agents/tu_agent/security.py",
+      "name": "SecurityValidator",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Security validation utilities for Tu Agent operations."
+    },
+    {
+      "file": "aican/agents/tu_agent/cache.py",
+      "name": "CacheEntry",
+      "bases": [],
+      "doc": "Cache entry with metadata and TTL support."
+    },
+    {
+      "file": "aican/agents/tu_agent/cache.py",
+      "name": "CacheStats",
+      "bases": [],
+      "doc": "Cache performance statistics."
+    },
+    {
+      "file": "aican/agents/tu_agent/cache.py",
+      "name": "CacheManager",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Advanced cache manager with TTL, size limits, and performance tracking."
+    },
+    {
+      "file": "aican/agents/tu_agent/core.py",
+      "name": "TuAgent",
+      "bases": [
+        "BaseSpecializedAgent",
+        "LoggerMixin"
+      ],
+      "doc": "Tu - Master Orchestrator Agent (Enhanced Modular Version)"
+    },
+    {
+      "file": "aican/agents/tu_agent/notion_integration.py",
+      "name": "NotionIntegrationEngine",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Advanced Notion integration engine with comprehensive error handling and caching."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "WorkflowStatus",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Workflow execution status enumeration."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "PhaseStatus",
+      "bases": [
+        "Enum"
+      ],
+      "doc": "Phase execution status enumeration."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "PhaseExecution",
+      "bases": [],
+      "doc": "Execution details for a workflow phase."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "WorkflowExecution",
+      "bases": [],
+      "doc": "Comprehensive workflow execution tracking."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "WorkflowTemplateManager",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Manager for workflow templates with validation and customization capabilities."
+    },
+    {
+      "file": "aican/agents/tu_agent/workflow.py",
+      "name": "WorkflowOrchestrator",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Advanced workflow orchestrator with execution tracking and error recovery."
+    },
+    {
+      "file": "aican/agents/tu_agent/migration.py",
+      "name": "TuAgentMigrationManager",
+      "bases": [
+        "LoggerMixin"
+      ],
+      "doc": "Migration manager for Tu Agent refactoring."
+    }
+  ],
+  "duplicates": {
+    "WorkflowPhase": [
+      "aican/agents/aios_workflow_agent.py",
+      "aican/agents/complete_workflow_agents.py"
+    ],
+    "AgentMetrics": [
+      "aican/agents/enhanced_base_agent.py",
+      "aican/agents/enhanced_production_code_agent.py"
+    ],
+    "Config": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "TuAgentError": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "NotionAPIError": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "ValidationError": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "NotionPage": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "WorkflowTemplate": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/config.py"
+    ],
+    "SecureCredentialManager": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/security.py"
+    ],
+    "CacheManager": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/cache.py"
+    ],
+    "NotionIntegrationEngine": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/notion_integration.py"
+    ],
+    "TuAgent": [
+      "aican/agents/tu_notion_agent.py",
+      "aican/agents/tu_agent/core.py"
+    ],
+    "AgentCapability": [
+      "aican/agents/dynamic_agent_system.py",
+      "aican/agents/specialized_workflow_agents.py",
+      "aican/agents/base.py"
+    ],
+    "WorkflowExecutionAgent": [
+      "aican/agents/complete_workflow_agents.py",
+      "aican/agents/specialized_workflow_agents.py"
+    ],
+    "WorkflowMonitoringAgent": [
+      "aican/agents/complete_workflow_agents.py",
+      "aican/agents/specialized_workflow_agents.py"
+    ],
+    "DeploymentAgent": [
+      "aican/agents/deployment_agent.py",
+      "aican/agents/specialized.py"
+    ],
+    "Message": [
+      "aican/agents/behalf_negotiation_agent.py",
+      "aican/agents/base.py"
+    ],
+    "BaseSpecializedAgent": [
+      "aican/agents/specialized.py",
+      "aican/agents/specialized_workflow_agents.py"
+    ]
+  },
+  "orphans": [
+    {
+      "class": "CodeEvaluatorAgent",
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/specialized_workflow_agents.py"
+      ]
+    },
+    {
+      "class": "ConsolidatedAgent",
+      "file": "aican/agents/intelligent_agent_consolidator.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/intelligent_agent_consolidator.py"
+      ]
+    },
+    {
+      "class": "DeploymentMonitorAgent",
+      "file": "aican/agents/deployment_monitor_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/deployment_monitor_agent.py"
+      ]
+    },
+    {
+      "class": "EnhancedBaseAgent",
+      "file": "aican/agents/enhanced_base_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/enhanced_base_agent.py"
+      ]
+    },
+    {
+      "class": "ExecutionAgent",
+      "file": "aican/agents/execution_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/execution_agent.py"
+      ]
+    },
+    {
+      "class": "N8nAutomationAgent",
+      "file": "aican/agents/n8n_automation_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/n8n_automation_agent.py"
+      ]
+    },
+    {
+      "class": "OpenAIIntegrationAgent",
+      "file": "aican/agents/openai_integration_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/openai_integration_agent.py"
+      ]
+    },
+    {
+      "class": "ProductionHardeningAgent",
+      "file": "aican/agents/production_hardening_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/production_hardening_agent.py"
+      ]
+    },
+    {
+      "class": "SimpleCodeAgent",
+      "file": "aican/agents/simple_code_agent.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/simple_code_agent.py"
+      ]
+    },
+    {
+      "class": "VietnameseKaraokeAgent",
+      "file": "aican/agents/specialized_workflow_agents.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/specialized_workflow_agents.py"
+      ]
+    },
+    {
+      "class": "WorkflowPlanningAgent",
+      "file": "aican/agents/complete_workflow_agents.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/complete_workflow_agents.py"
+      ]
+    },
+    {
+      "class": "WorkflowSynthesisAgent",
+      "file": "aican/agents/complete_workflow_agents.py",
+      "ref_count": 1,
+      "refs": [
+        "aican/agents/complete_workflow_agents.py"
+      ]
+    },
+    {
+      "class": "AIIntegrationAgent",
+      "file": "aican/agents/remote_dev.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/remote_dev.py",
+        "aican/agents/registry.py"
+      ]
+    },
+    {
+      "class": "CodeAgent",
+      "file": "aican/agents/specialized.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/registry.py",
+        "aican/agents/specialized.py"
+      ]
+    },
+    {
+      "class": "DataAgent",
+      "file": "aican/agents/specialized.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/registry.py",
+        "aican/agents/specialized.py"
+      ]
+    },
+    {
+      "class": "EfficiencyOptimizerAgent",
+      "file": "aican/agents/efficiency_optimizer_agent.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/efficiency_optimizer_agent.py",
+        "aican/monitoring/automated_efficiency_reporter.py"
+      ]
+    },
+    {
+      "class": "EnhancedProductionCodeAgent",
+      "file": "aican/agents/enhanced_production_code_agent.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/enhanced_autonomous_code_improver.py",
+        "aican/agents/enhanced_production_code_agent.py"
+      ]
+    },
+    {
+      "class": "EnhancedResearchAgent",
+      "file": "aican/agents/enhanced_base_agent.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/enhanced_base_agent.py",
+        "aican/agents/registry.py"
+      ]
+    },
+    {
+      "class": "IntelligentLoadBalancerAgent",
+      "file": "aican/agents/intelligent_load_balancer_agent.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/intelligent_load_balancer_agent.py",
+        "aican/monitoring/automated_efficiency_reporter.py"
+      ]
+    },
+    {
+      "class": "NotionIntegrationAgent",
+      "file": "aican/agents/notion_integration_agent.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/registry.py",
+        "aican/agents/notion_integration_agent.py"
+      ]
+    },
+    {
+      "class": "RemoteMonitoringAgent",
+      "file": "aican/agents/remote_dev.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/remote_dev.py",
+        "aican/agents/registry.py"
+      ]
+    },
+    {
+      "class": "RemoteSecurityAgent",
+      "file": "aican/agents/remote_dev.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/remote_dev.py",
+        "aican/agents/registry.py"
+      ]
+    },
+    {
+      "class": "ResearchAgent",
+      "file": "aican/agents/specialized.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/registry.py",
+        "aican/agents/specialized.py"
+      ]
+    },
+    {
+      "class": "TestingAgent",
+      "file": "aican/agents/specialized.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/registry.py",
+        "aican/agents/specialized.py"
+      ]
+    },
+    {
+      "class": "VSCodeRemoteAgent",
+      "file": "aican/agents/remote_dev.py",
+      "ref_count": 2,
+      "refs": [
+        "aican/agents/remote_dev.py",
+        "aican/agents/registry.py"
+      ]
+    }
+  ]
+}

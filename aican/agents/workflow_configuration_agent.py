@@ -18,6 +18,7 @@ from dataclasses import dataclass, asdict
 from enum import Enum
 
 from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.registry_utils import register_agent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType, Task, TaskStatus
 
 
@@ -71,6 +72,7 @@ class AgentCoordinationConfig:
     health_check_interval: int
 
 
+@register_agent("workflow_configuration", aliases=["workflow_config"])
 class WorkflowConfigurationAgent(BaseSpecializedAgent):
     """Agent specialized in workflow configuration and template creation"""
     

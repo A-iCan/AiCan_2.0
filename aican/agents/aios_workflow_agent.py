@@ -15,6 +15,7 @@ from enum import Enum
 from dataclasses import dataclass, field
 
 from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.registry_utils import register_agent
 from aican.state.models import (
     AiCanAgentState, Task, TaskStatus, TaskPriority, 
     Artifact, ArtifactType, update_state_metrics
@@ -70,6 +71,7 @@ class WorkflowMetrics:
     compliance_score: float = 0.0
 
 
+@register_agent("aios_workflow", aliases=["workflow", "aios"])
 class AiOSWorkflowAgent(BaseSpecializedAgent):
     """Agent for managing AiOS development workflow with 10/80/10 methodology"""
     

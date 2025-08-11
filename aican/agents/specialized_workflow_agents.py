@@ -24,10 +24,22 @@ from datetime import datetime
 from enum import Enum, auto
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Union, Callable
+import warnings
 from uuid import uuid4
 
 from aican.orchestrator.core import BaseAgent
 from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
+
+# Deprecation: this module contains legacy/duplicate implementations.
+# Prefer canonical bases/agents in `aican.agents.specialized` and dedicated
+# workflow modules like `aican.agents.workflow_configuration_agent`.
+warnings.warn(
+    "aican.agents.specialized_workflow_agents contains legacy/duplicate implementations. "
+    "Prefer canonical agents in aican.agents.specialized and dedicated workflow modules. "
+    "This module will be deprecated in a future release.",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class SpecializationLevel(Enum):

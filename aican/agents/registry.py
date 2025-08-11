@@ -29,6 +29,7 @@ from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearch
 from aican.agents.code_agent_expert import CodeAgentExpert
 from aican.agents.email_agent import EmailAgent
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.registry_utils import get_decorated_agents
 
 # Import development agents
 try:
@@ -106,3 +107,11 @@ def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     
     agent_class = AGENT_REGISTRY[agent_type]
     return agent_class(agent_type, llm_model)
+
+# Merge any agents registered via decorator to avoid drift
+try:
+    _decorated = get_decorated_agents()
+    if _decorated:
+        AGENT_REGISTRY.update(_decorated)
+except Exception:
+    pass
