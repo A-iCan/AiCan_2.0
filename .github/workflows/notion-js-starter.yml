@@ -20,6 +20,20 @@ jobs:
         with:
           node-version: "18"
 
+      - name: Check NOTION_TOKEN secret
+        run: |
+          if [ -z "${{ secrets.NOTION_TOKEN }}" ]; then
+            echo "❌ ERROR: NOTION_TOKEN secret is not set!"
+            echo "Please add NOTION_TOKEN as a repository secret:"
+            echo "1. Go to Settings > Secrets and variables > Actions"
+            echo "2. Click 'New repository secret'"
+            echo "3. Name: NOTION_TOKEN"
+            echo "4. Value: Your Notion integration token"
+            echo "5. Get your token from: https://developers.notion.com/docs/create-a-notion-integration"
+            exit 1
+          fi
+          echo "✅ NOTION_TOKEN secret is configured"
+
       - name: Install dependencies
         working-directory: integrations/notion-js
         run: npm install
