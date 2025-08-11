@@ -1,4 +1,5 @@
 """Production-Level Code Agent with AST-based analysis"""
+import warnings
 
 import ast
 import re
@@ -7,6 +8,12 @@ from typing import Dict, Any, List, Optional, Set, Tuple
 from dataclasses import dataclass
 
 logger = logging.getLogger(__name__)
+
+warnings.warn(
+    "aican.agents.production_code_agent is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 @dataclass

@@ -17,6 +17,7 @@ from pathlib import Path
 
 from langsmith import traceable
 from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.registry_utils import register_agent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 # Make email engine import optional for testing
@@ -71,6 +72,7 @@ class EmailAnalysisResult:
     suggested_response: Optional[str] = None
 
 
+@register_agent("email", aliases=["mail_agent"]) 
 class EmailAgent(BaseSpecializedAgent):
     """Intelligent Email Agent with research and automation capabilities"""
     

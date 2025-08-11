@@ -1,8 +1,15 @@
 """Production-level security fixer with AST manipulation"""
+import warnings
 
 import ast
 import astor
 from typing import List, Dict, Any, Optional
+
+warnings.warn(
+    "aican.agents.production_security_fixer is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
+    DeprecationWarning,
+    stacklevel=2,
+)
 from dataclasses import dataclass
 
 

@@ -1,4 +1,5 @@
 """Production-level code improver with quality gates and validation"""
+import warnings
 
 import ast
 import logging
@@ -10,6 +11,12 @@ from .production_code_agent import ProductionCodeAgent, SecurityIssue, Performan
 from .production_security_fixer import fix_security_issues_production
 
 logger = logging.getLogger(__name__)
+
+warnings.warn(
+    "aican.agents.production_improver is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 @dataclass

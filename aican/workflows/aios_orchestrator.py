@@ -11,25 +11,21 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
-<<<<<<< HEAD
 from aican.agents.aios_workflow_agent import (
-    AiOSWorkflowAgent, WorkflowPhase, ToolMode, WorkflowMetrics
+    AiOSWorkflowAgent,
+    WorkflowMetrics,
+    WorkflowPhase,
 )
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.registry import create_agent
-=======
 import yaml
 
-from aican.agents.aios_workflow_agent import AiOSWorkflowAgent, WorkflowMetrics, WorkflowPhase
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 from aican.agents.podcast_production_agent import PodcastProductionAgent
 from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
-<<<<<<< HEAD
-from aican.communication.tts_elevenlabs import synthesize_elevenlabs, resolve_elevenlabs_voice_id_by_name
-from aican.state.models import (
-    AiCanAgentState, Task, TaskStatus, TaskPriority,
-    Artifact, ArtifactType, create_initial_state
-=======
+from aican.communication.tts_elevenlabs import (
+    synthesize_elevenlabs,
+    resolve_elevenlabs_voice_id_by_name,
+)
 from aican.communication.podcast_feed import (
     build_json_feed,
     build_rss_feed,
@@ -37,7 +33,6 @@ from aican.communication.podcast_feed import (
     json_items_to_episodes,
     load_existing_json_items,
     persist_feed,
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 )
 from aican.integration.tu_agent_integration import (
     ApprovalLevel,
@@ -46,14 +41,16 @@ from aican.integration.tu_agent_integration import (
     TuAgentApprovalManager,
 )
 from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
-<<<<<<< HEAD
 from aican.alerting.verification_notifier import notify_verification_violation
 from aican.alerting.alert_dispatcher import dispatch_verification_alert
 from aican.validation.verification import build_verification_report
-=======
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType, create_initial_state
+from aican.state.models import (
+    AiCanAgentState,
+    Artifact,
+    ArtifactType,
+    create_initial_state,
+)
 from aican.utils.logging_setup import get_json_logger, log_event
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
 
 @dataclass
@@ -181,11 +178,8 @@ class AiOSOrchestrator:
         context.phase = phase
 
         # Get phase configuration
-<<<<<<< HEAD
         phase_config = self.config['workflow']['phases'].get(phase.value, {})
-=======
         phase_config = self.config["workflow"]["phases"].get(phase.value, {})
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         # Track phase start time
         start_time = datetime.now()
@@ -209,11 +203,8 @@ class AiOSOrchestrator:
             elif phase == WorkflowPhase.MONITORING:
                 result = await self._execute_monitoring_phase(context)
             else:
-<<<<<<< HEAD
                 result = {'status': 'unknown_phase'}
-=======
                 result = {"status": "unknown_phase"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
             # Track phase completion time
             duration = (datetime.now() - start_time).total_seconds()
@@ -236,7 +227,6 @@ class AiOSOrchestrator:
             except Exception:
                 pass
 
-<<<<<<< HEAD
             top_level: Dict[str, Any] = {}
             # Bubble up verification summary for downstream checks
             try:
@@ -323,14 +313,6 @@ class AiOSOrchestrator:
                 'result': result,
                 'performance_snapshot': perf_snapshot,
                 **top_level,
-=======
-            return {
-                "workflow_id": workflow_id,
-                "phase": phase.value,
-                "status": "completed",
-                "duration": duration,
-                "result": result,
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
             }
 
         except Exception as e:
@@ -368,7 +350,6 @@ class AiOSOrchestrator:
         results = {}
 
         # Execute planning tools
-<<<<<<< HEAD
         for tool in config.get('tools', []):
             tool_name = tool['name']
             tool_mode = tool['mode']
@@ -376,14 +357,12 @@ class AiOSOrchestrator:
             # Track tool usage
             context.metrics.tool_usage[tool_name] = \
                 context.metrics.tool_usage.get(tool_name, 0) + 1
-=======
         for tool in config.get("tools", []):
             tool_name = tool["name"]
             tool["mode"]
 
             # Track tool usage
             context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
             # Simulate tool execution
             if tool_name == "Perplexity":
@@ -393,11 +372,8 @@ class AiOSOrchestrator:
             elif tool_name == "v0":
                 results["ui_design"] = await self._simulate_v0_design()
             elif tool_name == "NotebookLM":
-<<<<<<< HEAD
                 results['deep_research'] = await self._simulate_notebooklm_research()
-=======
                 results["deep_research"] = await self._simulate_notebooklm_research()
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         # Create planning artifacts (TypedDict-compatible)
         for output in config.get("outputs", []):
@@ -423,33 +399,27 @@ class AiOSOrchestrator:
         # Execute primary tools
         primary_tools = config.get("tools", {}).get("primary", [])
         for tool in primary_tools:
-<<<<<<< HEAD
             tool_name = tool['name']
             context.metrics.tool_usage[tool_name] = \
                 context.metrics.tool_usage.get(tool_name, 0) + 1
-=======
             tool_name = tool["name"]
             context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
             if tool_name == "Copilot":
                 results["code_generation"] = await self._simulate_copilot_generation()
             elif tool_name == "Claude":
                 results["problem_solving"] = await self._simulate_claude_thinking()
             elif tool_name == "Cursor":
-<<<<<<< HEAD
                 results['rapid_dev'] = await self._simulate_cursor_development()
 
         # Execute orchestration tools
         if self.n8n_client:
             results['automation'] = await self._execute_n8n_workflows()
-=======
                 results["rapid_dev"] = await self._simulate_cursor_development()
 
         # Execute orchestration tools
         if self.n8n_client:
             results["automation"] = await self._execute_n8n_workflows()
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         if self.azure_client:
             results["ai_models"] = await self._execute_azure_models()
@@ -581,7 +551,6 @@ class AiOSOrchestrator:
                                     pres.get("artifact"), dict
                                 ):
                                     try:
-<<<<<<< HEAD
                                         content = (pres['artifact'].get('content') or {})
                                         script = (content.get('script') or {})
                                         sections = script.get('sections') or []
@@ -624,7 +593,6 @@ class AiOSOrchestrator:
                                                 voice=voice,
                                                 rate=rate_val,
                                             )
-=======
                                         content = pres["artifact"].get("content") or {}
                                         script = content.get("script") or {}
                                         sections = script.get("sections") or []
@@ -644,7 +612,6 @@ class AiOSOrchestrator:
                                                 else None
                                             ),
                                         )
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
                                     except Exception:
                                         wav_path, wav_size = generate_placeholder_wav(
                                             str(audio_dir),
@@ -659,12 +626,10 @@ class AiOSOrchestrator:
                                         filename=fname,
                                         duration_seconds=int(audio_cfg.get("duration_seconds", 3)),
                                     )
-<<<<<<< HEAD
                                 base_link = (os.getenv('PODCAST_PUBLIC_BASE_URL') or str(feed_cfg.get('public_base_url') or feed_info.get('link', 'https://aican.ai/podcast'))).rstrip('/')
                                 ep['enclosure_url'] = f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
                                 ep['enclosure_length'] = int(wav_size)
                                 ep['enclosure_type'] = 'audio/wav'
-=======
                                 base_link = str(
                                     feed_info.get("link", "https://aican.ai/podcast")
                                 ).rstrip("/")
@@ -673,7 +638,6 @@ class AiOSOrchestrator:
                                 )
                                 ep["enclosure_length"] = int(wav_size)
                                 ep["enclosure_type"] = "audio/wav"
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
                             except Exception:
                                 # Fail soft: continue without enclosure
                                 pass
@@ -722,7 +686,6 @@ class AiOSOrchestrator:
                                 rss_path, json_path = persist_feed(full_rss, full_json, outdir)
                                 pod["feed_files"] = {"rss": rss_path, "json": json_path}
                             except Exception:
-<<<<<<< HEAD
                                 pod['feed_files'] = {'error': 'persist_failed'}
                 results['podcast'] = pod
                 # Minimal verification signals for downstream checks
@@ -735,10 +698,8 @@ class AiOSOrchestrator:
                     }
                 except Exception:
                     pass
-=======
                                 pod["feed_files"] = {"error": "persist_failed"}
                 results["podcast"] = pod
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
         except Exception:
             results["podcast"] = {"success": False, "error": "podcast_integration_failed"}
 
@@ -748,27 +709,21 @@ class AiOSOrchestrator:
         """Execute the refinement phase (10% allocation)"""
         results = {}
 
-<<<<<<< HEAD
         for tool in config.get('tools', []):
             tool_name = tool['name']
             context.metrics.tool_usage[tool_name] = \
                 context.metrics.tool_usage.get(tool_name, 0) + 1
-=======
         for tool in config.get("tools", []):
             tool_name = tool["name"]
             context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
             if tool_name == "SonataFlow":
                 results["scaling"] = await self._simulate_sonataflow_scaling()
             elif tool_name == "Mem0":
                 results["tracking"] = await self._simulate_mem0_tracking()
             elif tool_name == "Cal.com":
-<<<<<<< HEAD
                 results['scheduling'] = await self._simulate_calcom_scheduling()
-=======
                 results["scheduling"] = await self._simulate_calcom_scheduling()
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         return results
 
@@ -882,11 +837,8 @@ class AiOSOrchestrator:
 
     async def _execute_monitoring_phase(self, context: WorkflowContext) -> Dict:
         """Execute monitoring phase"""
-<<<<<<< HEAD
         monitoring_config = self.config.get('monitoring', {})
-=======
         monitoring_config = self.config.get("monitoring", {})
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         return {
             "metrics": monitoring_config.get("metrics", []),
@@ -956,101 +908,68 @@ class AiOSOrchestrator:
     async def _simulate_perplexity_search(self) -> Dict:
         """Simulate Perplexity search"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'search_results': ['result1', 'result2'], 'status': 'completed'}
-=======
         return {"search_results": ["result1", "result2"], "status": "completed"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_gpt4o_planning(self) -> Dict:
         """Simulate GPT-4o planning"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'project_plan': 'Generated project plan', 'architecture': 'System architecture'}
-=======
         return {"project_plan": "Generated project plan", "architecture": "System architecture"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_v0_design(self) -> Dict:
         """Simulate v0 UI design"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'ui_mockups': ['mockup1.png', 'mockup2.png'], 'components': ['header', 'dashboard']}
-=======
         return {"ui_mockups": ["mockup1.png", "mockup2.png"], "components": ["header", "dashboard"]}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_notebooklm_research(self) -> Dict:
         """Simulate NotebookLM research"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'research_summary': 'Deep research findings', 'references': ['ref1', 'ref2']}
-=======
         return {"research_summary": "Deep research findings", "references": ["ref1", "ref2"]}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_copilot_generation(self) -> Dict:
         """Simulate GitHub Copilot code generation"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'generated_files': ['main.py', 'utils.py'], 'lines_generated': 500}
-=======
         return {"generated_files": ["main.py", "utils.py"], "lines_generated": 500}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_claude_thinking(self) -> Dict:
         """Simulate Claude problem solving"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'solutions': ['solution1', 'solution2'], 'complexity_handled': 'high'}
-=======
         return {"solutions": ["solution1", "solution2"], "complexity_handled": "high"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_cursor_development(self) -> Dict:
         """Simulate Cursor rapid development"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'features_implemented': ['feature1', 'feature2'], 'development_speed': 'fast'}
-=======
         return {"features_implemented": ["feature1", "feature2"], "development_speed": "fast"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_sonataflow_scaling(self) -> Dict:
         """Simulate SonataFlow scaling"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'scaling_strategy': 'horizontal', 'instances': 5}
-=======
         return {"scaling_strategy": "horizontal", "instances": 5}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_mem0_tracking(self) -> Dict:
         """Simulate Mem0 progress tracking"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'progress': 85, 'milestones_completed': ['m1', 'm2']}
-=======
         return {"progress": 85, "milestones_completed": ["m1", "m2"]}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def _simulate_calcom_scheduling(self) -> Dict:
         """Simulate Cal.com scheduling"""
         await asyncio.sleep(0.1)
-<<<<<<< HEAD
         return {'scheduled_meetings': ['review', 'demo'], 'next_milestone': '2025-01-10'}
-=======
         return {"scheduled_meetings": ["review", "demo"], "next_milestone": "2025-01-10"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     async def get_workflow_status(self, workflow_id: str) -> Dict[str, Any]:
         """Get the current status of a workflow"""
         if workflow_id not in self.active_workflows:
-<<<<<<< HEAD
             return {'error': 'Workflow not found'}
-=======
             return {"error": "Workflow not found"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         context = self.active_workflows[workflow_id]
         return {
@@ -1069,11 +988,8 @@ class AiOSOrchestrator:
     async def complete_workflow(self, workflow_id: str) -> Dict[str, Any]:
         """Complete and finalize a workflow"""
         if workflow_id not in self.active_workflows:
-<<<<<<< HEAD
             return {'error': 'Workflow not found'}
-=======
             return {"error": "Workflow not found"}
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
         context = self.active_workflows[workflow_id]
 
@@ -1119,11 +1035,8 @@ async def create_and_run_workflow(name: str, description: str) -> Dict[str, Any]
 
     # Complete workflow
     final_result = await orchestrator.complete_workflow(workflow_id)
-<<<<<<< HEAD
     final_result['phase_results'] = results
-=======
     final_result["phase_results"] = results
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
     return final_result
 

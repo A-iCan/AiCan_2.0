@@ -3,6 +3,7 @@
 from typing import Dict, List, Any, Optional
 from datetime import datetime
 import asyncio
+import warnings
 import json
 import subprocess
 import platform
@@ -10,6 +11,18 @@ from pathlib import Path
 from abc import ABC, abstractmethod
 
 from aican.agents.specialized import BaseSpecializedAgent
+
+# Deprecation: This module defines multiple remote agents that have been
+# consolidated into `aican.agents.remote.dev_agent.RemoteDevAgent` with
+# modes (ide, security, integration, monitoring). Existing registry keys
+# are aliased to the consolidated agent. Direct class use remains but is
+# deprecated and may be removed in a future release.
+warnings.warn(
+    "aican.agents.remote_dev has been consolidated into RemoteDevAgent (aican.agents.remote.dev_agent). "
+    "Prefer using the consolidated agent or registry keys (vscode_remote, remote_security, ai_integration, remote_monitoring)",
+    DeprecationWarning,
+    stacklevel=2,
+)
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 

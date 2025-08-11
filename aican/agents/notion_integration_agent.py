@@ -32,6 +32,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_excep
 
 # Import base agent classes
 from aican.agents.specialized import BaseSpecializedAgent
+from aican.agents.registry_utils import register_agent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 
@@ -467,6 +468,7 @@ class NotionWorkflowEngine:
         }
 
 
+@register_agent("notion_integration", aliases=["notion"]) 
 class NotionIntegrationAgent(BaseSpecializedAgent):
     """
     Dedicated Notion Integration Agent

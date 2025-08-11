@@ -1,12 +1,12 @@
 {
-  "approval_id": "approval_1754820908",
-  "timestamp": "2025-08-10T10:15:08.701260+00:00",
+  "approval_id": "approval_1754891411",
+  "timestamp": "2025-08-11T05:50:11.859890+00:00",
   "all_phases_complete": true,
   "deployment_request": {
-    "deployment_type": "web",
+    "deploy_web": true,
+    "deploy_workflows": true,
     "project_path": "/Users/nguythe/AiCan_2.0",
-    "environment": "production",
-    "timestamp": "2025-08-10T10:15:08.701241+00:00"
+    "workflow_data": {}
   },
   "processed": false
 }

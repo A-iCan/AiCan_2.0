@@ -31,6 +31,17 @@ from aican.agents.email_agent import EmailAgent
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.registry_utils import get_decorated_agents
 
+# Ensure consolidated agents are imported so decorator-based registration runs
+try:
+    from aican.agents.remote.dev_agent import RemoteDevAgent  # noqa: F401
+except Exception:
+    RemoteDevAgent = None  # type: ignore
+
+try:
+    from aican.agents.production.engineering_agent import ProductionEngineeringAgent  # noqa: F401
+except Exception:
+    ProductionEngineeringAgent = None  # type: ignore
+
 # Import development agents
 try:
     from aican.agents.development_agents import (
@@ -99,6 +110,14 @@ def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     Raises:
         ValueError: If agent_type is not recognized
     """
+    # Refresh with any newly-decorated agents to avoid import-order issues
+    try:
+        decorated = get_decorated_agents()
+        if decorated:
+            AGENT_REGISTRY.update(decorated)
+    except Exception:
+        pass
+
     if agent_type not in AGENT_REGISTRY:
         raise ValueError(
             f"Unknown agent type: {agent_type}. "

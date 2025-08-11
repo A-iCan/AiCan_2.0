@@ -3,6 +3,7 @@
 Production Hardening Agent
 Provides enterprise-grade reliability, security, and performance enhancements
 """
+import warnings
 
 import asyncio
 import logging
@@ -15,6 +16,12 @@ import hashlib
 import time
 
 from .tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
+
+warnings.warn(
+    "aican.agents.production_hardening_agent is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class CircuitBreaker:
