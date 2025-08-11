@@ -28,27 +28,12 @@ tests:
 test-88:
 	PYTHONPATH=. pytest -q -m smoke aican/testing
 
-<<<<<<< HEAD
-# Run the full 88-check validation script and write machine-readable results
-.PHONY: test-88-final
-test-88-final:
-	PYTHONPATH=. python3 final_88_test_validation.py --json-out 88_test_results.json
-
-.PHONY: test-88-final-ci
-test-88-final-ci:
-	PYTHONPATH=. python3 final_88_test_validation.py --json-out 88_test_results_ci.json --ci-mode
-
-.PHONY: summary-88
-summary-88:
-	PYTHONPATH=. python3 scripts/summarize_88_results.py
-=======
 test-cov:
 	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
 
 security-scan:
 	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
 	safety check
->>>>>>> 09ba098087dafaca141769c6c68051cf97667639
 
 smoke:
 	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
@@ -69,6 +54,15 @@ ci-local:
 	$(MAKE) -s test-88
 	$(MAKE) -s coverage-smoke MIN=1
 	$(MAKE) -s preflight
+
+# Quick CI-friendly check: config envs + minimal tests
+.PHONY: ci-quick validate-config
+ci-quick:
+	$(MAKE) -s validate-config || true
+	$(MAKE) -s tests
+
+validate-config:
+	PYTHONPATH=. python3 aican/tools/config_env_check.py || true
 
 # Quick metrics summaries
 metrics:

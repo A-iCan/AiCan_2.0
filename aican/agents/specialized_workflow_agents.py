@@ -29,6 +29,7 @@ from uuid import uuid4
 
 from aican.orchestrator.core import BaseAgent
 from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
+from aican.agents.specialized import BaseSpecializedAgent as CanonicalBaseSpecializedAgent
 
 # Deprecation: this module contains legacy/duplicate implementations.
 # Prefer canonical bases/agents in `aican.agents.specialized` and dedicated
@@ -40,6 +41,9 @@ warnings.warn(
     DeprecationWarning,
     stacklevel=2,
 )
+
+# Re-export canonical BaseSpecializedAgent for importers
+BaseSpecializedAgent = CanonicalBaseSpecializedAgent  # type: ignore
 
 
 class SpecializationLevel(Enum):
@@ -73,7 +77,7 @@ class TaskResult:
     errors: List[str] = field(default_factory=list)
 
 
-class BaseSpecializedAgent(BaseAgent):
+class LegacySpecializedWorkflowBase(BaseAgent):
     """Base class for specialized workflow agents"""
     
     def __init__(self, agent_id: str, specialization: str):
@@ -207,7 +211,7 @@ class BaseSpecializedAgent(BaseAgent):
         return list(self.capabilities.keys())
 
 
-class CodeEvaluatorAgent(BaseSpecializedAgent):
+class CodeEvaluatorAgent(LegacySpecializedWorkflowBase):
     """Specialized agent for code evaluation and improvement"""
     
     def __init__(self):
@@ -457,7 +461,7 @@ class CodeEvaluatorAgent(BaseSpecializedAgent):
         return optimized
 
 
-class VietnameseKaraokeAgent(BaseSpecializedAgent):
+class VietnameseKaraokeAgent(LegacySpecializedWorkflowBase):
     """Specialized agent for Vietnamese karaoke processing"""
     
     def __init__(self):
@@ -622,7 +626,7 @@ class VietnameseKaraokeAgent(BaseSpecializedAgent):
         }
 
 
-class DataAnalysisAgent(BaseSpecializedAgent):
+class DataAnalysisAgent(LegacySpecializedWorkflowBase):
     """Specialized agent for data analysis and visualization"""
     
     def __init__(self):
@@ -886,7 +890,7 @@ if __name__ == "__main__":
     asyncio.run(example_specialized_agents())
 
 
-class WorkflowConfigurationAgent(BaseSpecializedAgent):
+class WorkflowConfigurationAgent(LegacySpecializedWorkflowBase):
     """Agent specialized in workflow configuration and planning"""
     
     def __init__(self, agent_id: str = "workflow_config_agent"):
@@ -1024,7 +1028,7 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
         )
 
 
-class WorkflowExecutionAgent(BaseSpecializedAgent):
+class WorkflowExecutionAgent(LegacySpecializedWorkflowBase):
     """Agent specialized in workflow execution and coordination"""
     
     def __init__(self, agent_id: str = "workflow_execution_agent"):
@@ -1174,7 +1178,7 @@ class WorkflowExecutionAgent(BaseSpecializedAgent):
         }
 
 
-class WorkflowMonitoringAgent(BaseSpecializedAgent):
+class WorkflowMonitoringAgent(LegacySpecializedWorkflowBase):
     """Agent specialized in workflow monitoring and performance analysis"""
     
     def __init__(self, agent_id: str = "workflow_monitoring_agent"):
