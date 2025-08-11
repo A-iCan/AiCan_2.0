@@ -7,13 +7,20 @@ from typing import Dict, Any, List, Optional, Tuple
 from dataclasses import dataclass
 from datetime import datetime
 
-from .production_code_agent import ProductionCodeAgent, SecurityIssue, PerformanceIssue
-from .production_security_fixer import fix_security_issues_production
+from .production_code_agent import (
+    ProductionCodeAgent,
+    SecurityIssue,
+    PerformanceIssue,
+)
 
 logger = logging.getLogger(__name__)
 
 warnings.warn(
-    "aican.agents.production_improver is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
+    (
+        "aican.agents.production_improver is consolidated into "
+        "ProductionEngineeringAgent "
+        "(aican.agents.production.engineering_agent)."
+    ),
     DeprecationWarning,
     stacklevel=2,
 )
@@ -34,9 +41,11 @@ class QualityMetrics:
     
     def needs_improvement(self, threshold: float = 0.7) -> bool:
         """Check if code needs improvement"""
-        return (self.overall_score < threshold or 
-                self.critical_issues > 0 or 
-                not self.syntax_valid)
+        return (
+            self.overall_score < threshold
+            or self.critical_issues > 0
+            or not self.syntax_valid
+        )
     
     def is_better_than(self, other: 'QualityMetrics') -> bool:
         """Check if these metrics are better than another set"""
@@ -66,7 +75,9 @@ class ImprovementResult:
     
     def quality_improved(self) -> bool:
         """Check if quality actually improved"""
-        return self.success and self.improved_metrics.is_better_than(self.original_metrics)
+        return self.success and self.improved_metrics.is_better_than(
+            self.original_metrics
+        )
 
 
 class ProductionCodeImprover:
@@ -77,7 +88,9 @@ class ProductionCodeImprover:
         self.quality_threshold = 0.7
         self.min_improvement_delta = 0.05
         
-    async def improve_code_with_quality_gates(self, code: str, file_path: str) -> ImprovementResult:
+    async def improve_code_with_quality_gates(
+        self, code: str, file_path: str
+    ) -> ImprovementResult:
         """Improve code with comprehensive quality validation"""
         
         # Step 1: Validate input
@@ -94,7 +107,9 @@ class ProductionCodeImprover:
         
         # Step 2: Calculate original metrics
         try:
-            original_metrics = await self._calculate_comprehensive_metrics(code, file_path)
+            original_metrics = await self._calculate_comprehensive_metrics(
+                code, file_path
+            )
         except Exception as e:
             return ImprovementResult(
                 success=False,
@@ -107,7 +122,9 @@ class ProductionCodeImprover:
             )
         
         # Step 3: Determine improvement strategy
-        improvement_plan = self._create_improvement_plan(original_metrics, code)
+        improvement_plan = self._create_improvement_plan(
+            original_metrics, code
+        )
         
         if not improvement_plan:
             return ImprovementResult(
@@ -116,7 +133,10 @@ class ProductionCodeImprover:
                 original_metrics=original_metrics,
                 improved_metrics=original_metrics,
                 fixes_applied=[],
-                improvements_made=["No improvements needed - code already meets quality standards"],
+                improvements_made=[
+                    "No improvements needed - code already "
+                    "meets quality standards"
+                ],
                 error_message=None
             )
         
@@ -131,28 +151,45 @@ class ProductionCodeImprover:
                     result = await self._apply_security_fixes(current_code)
                     if result["success"]:
                         current_code = result["fixed_code"]
-                        all_fixes_applied.extend(result.get("fixes_applied", []))
+                        all_fixes_applied.extend(
+                            result.get("fixes_applied", [])
+                        )
                         all_improvements_made.append("Applied security fixes")
                 
                 elif improvement_type == "documentation":
-                    result = await self._apply_documentation_improvements(current_code)
+                    result = await self._apply_documentation_improvements(
+                        current_code
+                    )
                     if result["success"]:
                         current_code = result["documented_code"]
-                        all_improvements_made.append(f"Added {result.get('functions_documented', 0)} docstrings")
+                        all_improvements_made.append(
+                            "Added %d docstrings"
+                            % result.get("functions_documented", 0)
+                        )
                 
                 elif improvement_type == "performance":
-                    result = await self._apply_performance_improvements(current_code)
+                    result = await self._apply_performance_improvements(
+                        current_code
+                    )
                     if result["success"]:
                         current_code = result["improved_code"]
-                        all_improvements_made.extend(result.get("improvements", []))
+                        all_improvements_made.extend(
+                            result.get("improvements", [])
+                        )
                 
             except Exception as e:
-                logger.warning(f"Failed to apply {improvement_type} improvements: {e}")
+                logger.warning(
+                    "Failed to apply %s improvements: %s",
+                    improvement_type,
+                    e,
+                )
                 continue
         
         # Step 5: Validate improved code
         try:
-            improved_metrics = await self._calculate_comprehensive_metrics(current_code, file_path)
+            improved_metrics = await self._calculate_comprehensive_metrics(
+                current_code, file_path
+            )
         except Exception as e:
             return ImprovementResult(
                 success=False,
@@ -164,7 +201,8 @@ class ProductionCodeImprover:
                 error_message=f"Failed to analyze improved code: {e}"
             )
         
-        # Step 6: Quality gate - only return improvement if it's actually better
+    # Step 6: Quality gate - only return improvement if it's actually
+    # better
         if improved_metrics.is_better_than(original_metrics):
             return ImprovementResult(
                 success=True,
@@ -333,6 +371,12 @@ class ProductionCodeImprover:
     
     async def _apply_security_fixes(self, code: str) -> Dict[str, Any]:
         """Apply security fixes using production security fixer"""
+        # Lazy import to avoid early DeprecationWarning consumption which
+        # interferes with tests that assert on first import.
+        from .production_security_fixer import (
+            fix_security_issues_production,
+        )
+
         return fix_security_issues_production(code)
     
     async def _apply_documentation_improvements(self, code: str) -> Dict[str, Any]:
