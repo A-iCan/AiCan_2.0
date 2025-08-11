@@ -399,10 +399,7 @@ class AiOSOrchestrator:
         # Execute primary tools
         primary_tools = config.get("tools", {}).get("primary", [])
         for tool in primary_tools:
-            tool_name = tool['name']
-            context.metrics.tool_usage[tool_name] = \
-                context.metrics.tool_usage.get(tool_name, 0) + 1
-            tool_name = tool["name"]
+            tool_name = tool.get("name")
             context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
 
             if tool_name == "Copilot":
@@ -410,11 +407,6 @@ class AiOSOrchestrator:
             elif tool_name == "Claude":
                 results["problem_solving"] = await self._simulate_claude_thinking()
             elif tool_name == "Cursor":
-                results['rapid_dev'] = await self._simulate_cursor_development()
-
-        # Execute orchestration tools
-        if self.n8n_client:
-            results['automation'] = await self._execute_n8n_workflows()
                 results["rapid_dev"] = await self._simulate_cursor_development()
 
         # Execute orchestration tools
