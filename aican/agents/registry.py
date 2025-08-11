@@ -12,7 +12,7 @@ from typing import Dict, Type
 
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
-from aican.agents.code_agent_expert import CodeAgentExpert
+from aican.agents.consolidated_code_agent import ConsolidatedCodeAgent
 from aican.agents.email_agent import EmailAgent
 from aican.agents.enhanced_base_agent import EnhancedResearchAgent
 from aican.agents.remote_dev import (
@@ -67,10 +67,12 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "aios_workflow": AiOSWorkflowAgent,
     "enhanced_research": EnhancedResearchAgent,
     "email": EmailAgent,
-    # Expert Code Agent aliases
-    "code_agent": CodeAgentExpert,
-    "code_expert": CodeAgentExpert,
-    "codent": CodeAgentExpert,
+    # Consolidated Code Agent - replaces multiple code generation agents
+    "consolidated_code": ConsolidatedCodeAgent,
+    "code_generation": ConsolidatedCodeAgent,
+    "code_expert": ConsolidatedCodeAgent,
+    "code_agent": ConsolidatedCodeAgent,
+    "production_code": ConsolidatedCodeAgent,
     "behalf_negotiation": BehalfNegotiationAgent,
 }
 
