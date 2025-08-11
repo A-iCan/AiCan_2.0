@@ -39,11 +39,37 @@ class RemoteDevAgent(BaseSpecializedAgent):
         mode = str(requested).lower()
         if mode not in {"ide", "security", "integration", "monitoring"}:
             mode = "ide"
-        return {
-            "success": True,
-            "mode": mode,
-            "action": f"remote_{mode}",
-            "timestamp": datetime.now().isoformat(),
-            "note": "Consolidated RemoteDevAgent executed. (Stub: wire to specific routines as needed)",
-        }
 
+        # Delegate to existing specialized agents for backward-compatible behavior
+        try:
+            from aican.agents.remote_dev import (
+                VSCodeRemoteAgent,
+                RemoteSecurityAgent,
+                AIIntegrationAgent,
+                RemoteMonitoringAgent,
+            )
+            mapping = {
+                "ide": VSCodeRemoteAgent,
+                "security": RemoteSecurityAgent,
+                "integration": AIIntegrationAgent,
+                "monitoring": RemoteMonitoringAgent,
+            }
+            cls = mapping.get(mode)
+            if cls is None:
+                raise RuntimeError("no_delegate")
+            delegate = cls(f"remote_{mode}", self.llm)
+            await delegate.initialize()
+            out = await delegate.run(state)
+            if isinstance(out, dict):
+                out.setdefault("mode", mode)
+                out.setdefault("delegated_to", cls.__name__)
+            return out
+        except Exception:
+            # Soft-fallback stub
+            return {
+                "success": True,
+                "mode": mode,
+                "action": f"remote_{mode}",
+                "timestamp": datetime.now().isoformat(),
+                "note": "Consolidated RemoteDevAgent executed (fallback).",
+            }

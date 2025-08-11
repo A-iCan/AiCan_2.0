@@ -61,12 +61,72 @@ class ProductionEngineeringAgent(BaseSpecializedAgent):
         task = state["tasks"][-1]
         decision = _decide_strategy(task.get("description", ""), default=self.strategy)
 
-        # Placeholder action: In future, dispatch to specific routines or modules.
-        result = {
-            "success": True,
-            "strategy": decision.strategy,
-            "rationale": decision.rationale,
-            "timestamp": datetime.now().isoformat(),
-        }
-        return result
+        # Pull code (if any) from task params
+        params = task.get("params", {}) or {}
+        code: Optional[str] = params.get("code")
+        file_path: Optional[str] = params.get("file_path")
 
+        try:
+            if decision.strategy == "secure" and code:
+                # AST-based security fixes
+                from aican.agents.production_security_fixer import ProductionSecurityFixer
+
+                fixer = ProductionSecurityFixer(code)
+                res = fixer.fix_security_issues(code)
+                return {
+                    "success": bool(res.get("success", True)),
+                    "strategy": decision.strategy,
+                    "rationale": decision.rationale,
+                    "fixes_applied": res.get("fixes_applied", []),
+                    "fixed_code": res.get("fixed_code", code),
+                    "timestamp": datetime.now().isoformat(),
+                }
+
+            if decision.strategy == "improve" and code:
+                # Quality-gated improvement
+                from aican.agents.production_improver import ProductionCodeImprover
+
+                improver = ProductionCodeImprover()
+                ires = await improver.improve_code_with_quality_gates(code, file_path or "")
+                return {
+                    "success": bool(ires.success and ires.quality_improved()),
+                    "strategy": decision.strategy,
+                    "rationale": decision.rationale,
+                    "improved_code": ires.improved_code,
+                    "improvements": ires.improvements_made,
+                    "fixes_applied": ires.fixes_applied,
+                    "original_score": ires.original_metrics.overall_score,
+                    "improved_score": ires.improved_metrics.overall_score,
+                    "timestamp": datetime.now().isoformat(),
+                }
+
+            if decision.strategy == "harden" and code:
+                # Use production code agent analyzers as a proxy for hardening guidance
+                from aican.agents.production_code_agent import ProductionCodeAgent
+
+                pca = ProductionCodeAgent()
+                analysis = await pca._analyze_code(code)  # type: ignore[attr-defined]
+                return {
+                    "success": True,
+                    "strategy": decision.strategy,
+                    "rationale": decision.rationale,
+                    "analysis": analysis,
+                    "timestamp": datetime.now().isoformat(),
+                }
+
+            # No code provided or no specialized path taken
+            return {
+                "success": True,
+                "strategy": decision.strategy,
+                "rationale": decision.rationale,
+                "note": "No code provided; returned strategy selection only.",
+                "timestamp": datetime.now().isoformat(),
+            }
+        except Exception as e:
+            return {
+                "success": False,
+                "strategy": decision.strategy,
+                "rationale": decision.rationale,
+                "error": str(e),
+                "timestamp": datetime.now().isoformat(),
+            }

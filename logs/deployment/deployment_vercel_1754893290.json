@@ -1,0 +1,11 @@
+{
+  "deployment_id": "vercel_1754893290",
+  "status": "failed",
+  "url": null,
+  "logs": [
+    "Starting Vercel deployment for project: ",
+    "Vercel deployment failed: 404 Client Error: Not Found for url: https://api.vercel.com/v1/deployments"
+  ],
+  "rollback_plan": {},
+  "timestamp": "2025-08-11T06:21:30.793586+00:00"
+}

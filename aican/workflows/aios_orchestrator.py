@@ -690,8 +690,6 @@ class AiOSOrchestrator:
                     }
                 except Exception:
                     pass
-                                pod["feed_files"] = {"error": "persist_failed"}
-                results["podcast"] = pod
         except Exception:
             results["podcast"] = {"success": False, "error": "podcast_integration_failed"}
 
@@ -701,10 +699,6 @@ class AiOSOrchestrator:
         """Execute the refinement phase (10% allocation)"""
         results = {}
 
-        for tool in config.get('tools', []):
-            tool_name = tool['name']
-            context.metrics.tool_usage[tool_name] = \
-                context.metrics.tool_usage.get(tool_name, 0) + 1
         for tool in config.get("tools", []):
             tool_name = tool["name"]
             context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
@@ -714,7 +708,6 @@ class AiOSOrchestrator:
             elif tool_name == "Mem0":
                 results["tracking"] = await self._simulate_mem0_tracking()
             elif tool_name == "Cal.com":
-                results['scheduling'] = await self._simulate_calcom_scheduling()
                 results["scheduling"] = await self._simulate_calcom_scheduling()
 
         return results
