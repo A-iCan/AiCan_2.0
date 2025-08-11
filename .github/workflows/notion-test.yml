@@ -1,0 +1,32 @@
+name: Notion JS Starter - Run
+on:
+  workflow_dispatch:
+    inputs:
+      database_id:
+        description: "Optional Notion Database ID"
+        required: false
+        default: ""
+jobs:
+  run-notion-test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+
+      - name: Install dependencies
+        working-directory: integrations/notion-js
+        run: npm install
+
+      - name: Run test script
+        working-directory: integrations/notion-js
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ github.event.inputs.database_id }}
+        run: node notion-test.js

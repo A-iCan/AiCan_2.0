@@ -14,7 +14,7 @@ import traceback
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
@@ -29,17 +29,12 @@ from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.monitoring.metrics_exporter import MetricsExporter
 from aican.optimization.error_recovery import ErrorRecoverySystem
 from aican.optimization.intelligent_execution_engine import (
-    ExecutionTask,
     IntelligentExecutionEngine,
-    TaskPriority,
 )
 from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
-from aican.tools.tool_executor import ExecutionPriority, create_tool_executor
-from aican.tools.tool_mapping import create_tool_agent_mapper
-from aican.tools.tool_registry import ToolCategory, ToolRegistry, create_tool_registry
+from aican.tools.tool_registry import create_tool_registry
 from aican.tools.workflow_integration import (
     ToolIntegrationConfig,
-    WorkflowToolIntegrator,
     create_workflow_tool_integrator,
 )
 
@@ -106,8 +101,7 @@ class CompleteWorkflowSystem:
     """Complete integrated workflow system with all components"""
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
         self.config = config or {}
 
@@ -206,9 +200,7 @@ class CompleteWorkflowSystem:
         # Load available tools
         await self._load_system_tools()
 
-        self.logger.info(
-            f"Tool system initialized with {len(self.tool_registry._tools)} tools"
-        )
+        self.logger.info(f"Tool system initialized with {len(self.tool_registry._tools)} tools")
 
     async def _initialize_agent_system(self) -> None:
         """Initialize dynamic agent system"""
@@ -300,9 +292,7 @@ class CompleteWorkflowSystem:
         from aican.tools.tool_registry import CodeAnalysisTool, DataProcessingTool
 
         # Register data processing tool
-        await self.tool_registry.register_tool(
-            DataProcessingTool, auto_instantiate=True
-        )
+        await self.tool_registry.register_tool(DataProcessingTool, auto_instantiate=True)
 
         # Register code analysis tool
         await self.tool_registry.register_tool(CodeAnalysisTool, auto_instantiate=True)
@@ -340,9 +330,7 @@ class CompleteWorkflowSystem:
         # Start health monitoring
         asyncio.create_task(self._monitor_health())
 
-    async def execute_workflow(
-        self, configuration: WorkflowConfiguration
-    ) -> Dict[str, Any]:
+    async def execute_workflow(self, configuration: WorkflowConfiguration) -> Dict[str, Any]:
         """Execute a complete workflow with all integrations"""
         if not self._initialized:
             raise RuntimeError("Workflow system not initialized")
@@ -361,9 +349,7 @@ class CompleteWorkflowSystem:
                 context.status = WorkflowStatus.PLANNING
                 approval = await self._request_tu_approval(context)
                 if not approval["approved"]:
-                    raise RuntimeError(
-                        f"Tu Agent approval denied: {approval.get('reason')}"
-                    )
+                    raise RuntimeError(f"Tu Agent approval denied: {approval.get('reason')}")
                 context.tu_agent_approved = True
                 context.approval_timestamp = datetime.now()
 
@@ -432,17 +418,13 @@ class CompleteWorkflowSystem:
             self._workflow_history.append(context)
 
             # Raise with context
-            raise RuntimeError(
-                f"Workflow {configuration.workflow_id} failed: {e}"
-            ) from e
+            raise RuntimeError(f"Workflow {configuration.workflow_id} failed: {e}") from e
 
         finally:
             # Clean up active workflow
             self._active_workflows.pop(configuration.workflow_id, None)
 
-    async def _request_tu_approval(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    async def _request_tu_approval(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Request Tu Agent approval for workflow execution"""
         approval_request = {
             "workflow_id": context.workflow_id,
@@ -463,9 +445,7 @@ class CompleteWorkflowSystem:
 
         return approval_result
 
-    async def _execute_planning_phase(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    async def _execute_planning_phase(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Execute workflow planning phase"""
         # Use workflow pipeline for planning
         planning_data = {
@@ -509,9 +489,7 @@ class CompleteWorkflowSystem:
 
         return result
 
-    async def _execute_main_phase(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    async def _execute_main_phase(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Execute main workflow phase with assigned tools"""
         # Prepare execution parameters
         execution_data = {
@@ -535,9 +513,7 @@ class CompleteWorkflowSystem:
 
         return result
 
-    async def _execute_monitoring_phase(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    async def _execute_monitoring_phase(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Execute workflow monitoring phase"""
         # Create monitoring configuration
         monitoring_data = {
@@ -568,9 +544,7 @@ class CompleteWorkflowSystem:
             "reason": "No monitoring agent available",
         }
 
-    async def _execute_synthesis_phase(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    async def _execute_synthesis_phase(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Execute result synthesis phase"""
         synthesis_data = {
             "workflow_id": context.workflow_id,
@@ -623,14 +597,10 @@ class CompleteWorkflowSystem:
             self.logger.error(f"Error recovery failed: {recovery_error}")
             return {"recovered": False, "error": str(recovery_error)}
 
-    def _generate_workflow_result(
-        self, context: WorkflowExecutionContext
-    ) -> Dict[str, Any]:
+    def _generate_workflow_result(self, context: WorkflowExecutionContext) -> Dict[str, Any]:
         """Generate comprehensive workflow execution result"""
         execution_time = (
-            (context.end_time - context.start_time).total_seconds()
-            if context.end_time
-            else 0
+            (context.end_time - context.start_time).total_seconds() if context.end_time else 0
         )
 
         return {
@@ -644,9 +614,7 @@ class CompleteWorkflowSystem:
                 "end_time": context.end_time.isoformat() if context.end_time else None,
                 "tu_agent_approved": context.tu_agent_approved,
                 "approval_timestamp": (
-                    context.approval_timestamp.isoformat()
-                    if context.approval_timestamp
-                    else None
+                    context.approval_timestamp.isoformat() if context.approval_timestamp else None
                 ),
                 "errors": len(context.errors),
                 "tool_executions": context.phase_results.get("execution", {}).get(
@@ -666,9 +634,7 @@ class CompleteWorkflowSystem:
             total_successful = self._stats["successful_workflows"]
             current_avg = self._stats["average_execution_time"]
 
-            new_avg = (
-                (current_avg * (total_successful - 1)) + execution_time
-            ) / total_successful
+            new_avg = ((current_avg * (total_successful - 1)) + execution_time) / total_successful
             self._stats["average_execution_time"] = new_avg
 
     async def _periodic_cleanup(self) -> None:
@@ -720,13 +686,9 @@ class CompleteWorkflowSystem:
                     "communication_layer": await self._check_component_health(
                         self.communication_layer
                     ),
-                    "memory_system": await self._check_component_health(
-                        self.memory_system
-                    ),
+                    "memory_system": await self._check_component_health(self.memory_system),
                     "tool_registry": len(self.tool_registry._tools) > 0,
-                    "agent_system": await self._check_component_health(
-                        self.agent_system
-                    ),
+                    "agent_system": await self._check_component_health(self.agent_system),
                     "execution_engine": not self.execution_engine._shutdown,
                     "workflow_pipeline": self.workflow_pipeline is not None,
                 }
@@ -812,9 +774,7 @@ class CompleteWorkflowSystem:
                     "status": context.status.name,
                     "phase": "completed",
                     "start_time": context.start_time.isoformat(),
-                    "end_time": (
-                        context.end_time.isoformat() if context.end_time else None
-                    ),
+                    "end_time": (context.end_time.isoformat() if context.end_time else None),
                     "execution_time": (
                         (context.end_time - context.start_time).total_seconds()
                         if context.end_time
@@ -847,12 +807,8 @@ class CompleteWorkflowSystem:
             "component_status": {
                 "initialized": self._initialized,
                 "shutting_down": self._shutdown,
-                "total_tools": (
-                    len(self.tool_registry._tools) if self.tool_registry else 0
-                ),
-                "total_agents": (
-                    len(self.agent_system._agents) if self.agent_system else 0
-                ),
+                "total_tools": (len(self.tool_registry._tools) if self.tool_registry else 0),
+                "total_agents": (len(self.agent_system._agents) if self.agent_system else 0),
             },
         }
 
@@ -910,22 +866,14 @@ async def demonstrate_complete_workflow_system():
 
         # Display results
         logger.info("✅ Workflow completed successfully!")
-        logger.info(
-            f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds"
-        )
-        logger.info(
-            f"🔧 Tool executions: {result['execution_metrics']['tool_executions']}"
-        )
-        logger.info(
-            f"✓ Tu Agent approved: {result['execution_metrics']['tu_agent_approved']}"
-        )
+        logger.info(f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds")
+        logger.info(f"🔧 Tool executions: {result['execution_metrics']['tool_executions']}")
+        logger.info(f"✓ Tu Agent approved: {result['execution_metrics']['tu_agent_approved']}")
 
         # Get system statistics
         stats = system.get_system_statistics()
-        logger.info(f"\n📈 System Statistics:")
-        logger.info(
-            f"  Total workflows: {stats['workflow_statistics']['total_workflows']}"
-        )
+        logger.info("\n📈 System Statistics:")
+        logger.info(f"  Total workflows: {stats['workflow_statistics']['total_workflows']}")
         logger.info(
             f"  Success rate: {stats['workflow_statistics']['successful_workflows'] / max(1, stats['workflow_statistics']['total_workflows']) * 100:.1f}%"
         )

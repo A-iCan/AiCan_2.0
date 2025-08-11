@@ -16,24 +16,13 @@ Tu Agent maintains primary approval authority for workflow orchestration.
 """
 
 import asyncio
-import json
 import logging
 import time
-import weakref
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Union
-
-from aican.agents.specialized import BaseSpecializedAgent
-from aican.state.models import (
-    AgentRole,
-    AiCanAgentState,
-    Task,
-    TaskPriority,
-    TaskStatus,
-)
+from typing import Any, Dict, List, Optional
 
 
 class IntentType(Enum):
@@ -133,8 +122,7 @@ class EightPhaseWorkflowPipeline:
     """
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
 
         # Pipeline state
@@ -232,37 +220,27 @@ class EightPhaseWorkflowPipeline:
 
             # Phase 1: Ideation and Input
             self.logger.info("Phase 1: Ideation and Input Processing")
-            intent_analysis = await self._phase_1_ideation_input(
-                user_input, pipeline_state
-            )
+            intent_analysis = await self._phase_1_ideation_input(user_input, pipeline_state)
             pipeline_state["phases"]["phase_1"] = intent_analysis
 
             # Phase 2: Analysis and Context Building
             self.logger.info("Phase 2: Analysis and Context Building")
-            task_analysis = await self._phase_2_analysis_context(
-                intent_analysis, pipeline_state
-            )
+            task_analysis = await self._phase_2_analysis_context(intent_analysis, pipeline_state)
             pipeline_state["phases"]["phase_2"] = task_analysis
 
             # Phase 3: Planning and Strategy
             self.logger.info("Phase 3: Planning and Strategy")
-            execution_plan = await self._phase_3_planning_strategy(
-                task_analysis, pipeline_state
-            )
+            execution_plan = await self._phase_3_planning_strategy(task_analysis, pipeline_state)
             pipeline_state["phases"]["phase_3"] = execution_plan
 
             # Phase 4: Selection and Creation
             self.logger.info("Phase 4: Agent Selection and Creation")
-            agent_team = await self._phase_4_selection_creation(
-                execution_plan, pipeline_state
-            )
+            agent_team = await self._phase_4_selection_creation(execution_plan, pipeline_state)
             pipeline_state["phases"]["phase_4"] = agent_team
 
             # Phase 5: Tool Assignment
             self.logger.info("Phase 5: Tool Selection and Assignment")
-            tool_assignments = await self._phase_5_tool_assignment(
-                agent_team, pipeline_state
-            )
+            tool_assignments = await self._phase_5_tool_assignment(agent_team, pipeline_state)
             pipeline_state["phases"]["phase_5"] = tool_assignments
 
             # Phase 6: Execution and Monitoring
@@ -317,9 +295,7 @@ class EightPhaseWorkflowPipeline:
                 }
             )
 
-            self.logger.info(
-                f"Pipeline execution completed successfully: {pipeline_id}"
-            )
+            self.logger.info(f"Pipeline execution completed successfully: {pipeline_id}")
             return result
 
         except Exception as e:
@@ -331,12 +307,8 @@ class EightPhaseWorkflowPipeline:
                 artifacts=pipeline_state.get("artifacts", {}),
                 performance_metrics={"execution_time": execution_time, "error": str(e)},
                 insights=[],
-                lessons_learned=[
-                    f"Pipeline failed at phase {self.current_phase}: {str(e)}"
-                ],
-                improvement_suggestions=[
-                    "Review error handling and recovery mechanisms"
-                ],
+                lessons_learned=[f"Pipeline failed at phase {self.current_phase}: {str(e)}"],
+                improvement_suggestions=["Review error handling and recovery mechanisms"],
             )
 
     async def _phase_1_ideation_input(
@@ -414,14 +386,10 @@ class EightPhaseWorkflowPipeline:
         resource_requirements = self._estimate_resources(complexity_factors)
 
         # Estimate duration
-        estimated_duration = self._estimate_duration(
-            complexity_factors, complexity_score
-        )
+        estimated_duration = self._estimate_duration(complexity_factors, complexity_score)
 
         # Identify required skills
-        required_skills = self._identify_required_skills(
-            intent_analysis, complexity_factors
-        )
+        required_skills = self._identify_required_skills(intent_analysis, complexity_factors)
 
         # Identify dependencies
         dependencies = self._identify_dependencies(intent_analysis, complexity_factors)
@@ -508,9 +476,7 @@ class EightPhaseWorkflowPipeline:
         selected_agents = await self._dynamic_team_formation(required_skills)
 
         # Create custom agents if needed
-        custom_agents = await self._create_custom_agents_if_needed(
-            required_skills, selected_agents
-        )
+        custom_agents = await self._create_custom_agents_if_needed(required_skills, selected_agents)
 
         # Optimize team composition
         optimized_team = self._optimize_team_composition(
@@ -524,9 +490,7 @@ class EightPhaseWorkflowPipeline:
             "selected_agents": optimized_team,
             "custom_agents": custom_agents,
             "role_assignments": role_assignments,
-            "team_composition_score": self._calculate_team_score(
-                optimized_team, required_skills
-            ),
+            "team_composition_score": self._calculate_team_score(optimized_team, required_skills),
         }
 
         # Store artifacts
@@ -560,15 +524,11 @@ class EightPhaseWorkflowPipeline:
 
         for agent in agents:
             # Calculate tool relevance for this agent
-            agent_tools = await self._select_optimal_tools_for_agent(
-                agent, task_analysis
-            )
+            agent_tools = await self._select_optimal_tools_for_agent(agent, task_analysis)
             tool_assignments[agent["agent_id"]] = agent_tools
 
         # Optimize tool configuration
-        optimized_configs = self._optimize_tool_configurations(
-            tool_assignments, task_analysis
-        )
+        optimized_configs = self._optimize_tool_configurations(tool_assignments, task_analysis)
 
         # Resolve tool conflicts
         resolved_assignments = self._resolve_tool_conflicts(tool_assignments)
@@ -576,9 +536,7 @@ class EightPhaseWorkflowPipeline:
         assignments = {
             "assignments": resolved_assignments,
             "configurations": optimized_configs,
-            "tool_utilization_score": self._calculate_tool_utilization_score(
-                resolved_assignments
-            ),
+            "tool_utilization_score": self._calculate_tool_utilization_score(resolved_assignments),
         }
 
         # Store artifacts
@@ -613,9 +571,7 @@ class EightPhaseWorkflowPipeline:
 
             # Create monitored execution task
             task = asyncio.create_task(
-                self._execute_agent_with_monitoring(
-                    agent, agent_tools, execution_monitor, state
-                )
+                self._execute_agent_with_monitoring(agent, agent_tools, execution_monitor, state)
             )
             execution_tasks.append(task)
 
@@ -635,18 +591,14 @@ class EightPhaseWorkflowPipeline:
             "execution_metrics": execution_monitor.get_metrics(),
             "anomalies": anomalies,
             "overall_success": all(
-                r.get("success", False)
-                for r in processed_results
-                if isinstance(r, dict)
+                r.get("success", False) for r in processed_results if isinstance(r, dict)
             ),
         }
 
         # Store artifacts
         state["artifacts"]["execution_results"] = execution_results
 
-        self.logger.info(
-            f"Execution completed: {len(processed_results)} agents finished"
-        )
+        self.logger.info(f"Execution completed: {len(processed_results)} agents finished")
         return execution_results
 
     async def _phase_7_synthesis_results(
@@ -668,9 +620,7 @@ class EightPhaseWorkflowPipeline:
         resolved_results = await self._resolve_result_conflicts(agent_results)
 
         # Generate unified output
-        unified_output = await self._create_unified_output(
-            resolved_results, insights, state
-        )
+        unified_output = await self._create_unified_output(resolved_results, insights, state)
 
         # Calculate aggregate confidence
         confidence_score = self._calculate_aggregate_confidence(agent_results)
@@ -697,9 +647,7 @@ class EightPhaseWorkflowPipeline:
         # Store artifacts
         state["artifacts"]["synthesized_results"] = synthesized_results
 
-        self.logger.info(
-            f"Result synthesis completed: {len(insights)} insights generated"
-        )
+        self.logger.info(f"Result synthesis completed: {len(insights)} insights generated")
         return synthesized_results
 
     async def _phase_8_learning_evolution(
@@ -715,9 +663,7 @@ class EightPhaseWorkflowPipeline:
         pipeline_id = state["pipeline_id"]
 
         # Capture execution feedback
-        feedback = await self._capture_execution_feedback(
-            pipeline_id, synthesized_results, state
-        )
+        feedback = await self._capture_execution_feedback(pipeline_id, synthesized_results, state)
 
         # Update performance models
         await self._update_performance_models(feedback)
@@ -797,9 +743,7 @@ class EightPhaseWorkflowPipeline:
         for i, word in enumerate(words):
             if word in constraint_indicators:
                 # Extract constraint context
-                constraint_context = " ".join(
-                    words[max(0, i - 2) : min(i + 5, len(words))]
-                )
+                constraint_context = " ".join(words[max(0, i - 2) : min(i + 5, len(words))])
                 constraints.append(constraint_context)
 
         return constraints
@@ -823,9 +767,7 @@ class EightPhaseWorkflowPipeline:
         for i, word in enumerate(words):
             if word in preference_indicators:
                 # Extract preference context
-                preference_context = " ".join(
-                    words[max(0, i - 1) : min(i + 4, len(words))]
-                )
+                preference_context = " ".join(words[max(0, i - 1) : min(i + 4, len(words))])
                 preferences.append(preference_context)
 
         return preferences
@@ -848,7 +790,7 @@ class EightPhaseWorkflowPipeline:
         }
 
         words = user_input.lower().split()
-        domain_scores = {domain: 0 for domain in domain_keywords}
+        domain_scores = dict.fromkeys(domain_keywords, 0)
 
         for word in words:
             for domain, keywords in domain_keywords.items():
@@ -921,7 +863,7 @@ class EightPhaseWorkflowPipeline:
         }
 
         words = user_input.lower().split()
-        intent_scores = {intent: 0 for intent in intent_keywords}
+        intent_scores = dict.fromkeys(intent_keywords, 0)
 
         for word in words:
             for intent, keywords in intent_keywords.items():
@@ -939,9 +881,7 @@ class EightPhaseWorkflowPipeline:
         # Simple confidence calculation based on clarity and specificity
 
         # Factor 1: Input clarity
-        clarity_score = min(
-            len(user_input.split()) / 20, 1.0
-        )  # More words = more clarity
+        clarity_score = min(len(user_input.split()) / 20, 1.0)  # More words = more clarity
 
         # Factor 2: Goal specificity
         specificity_score = min(len(primary_goal.split()) / 10, 1.0)
@@ -950,9 +890,7 @@ class EightPhaseWorkflowPipeline:
         domain_confidence = 0.8 if domain != "general" else 0.5
 
         # Combine factors
-        confidence = (
-            clarity_score * 0.3 + specificity_score * 0.4 + domain_confidence * 0.3
-        )
+        confidence = clarity_score * 0.3 + specificity_score * 0.4 + domain_confidence * 0.3
 
         return min(confidence, 1.0)
 
@@ -977,8 +915,7 @@ class EightPhaseWorkflowPipeline:
         if intent_analysis.intent_type == IntentType.RESEARCH:
             return 0.9
         elif any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in research_indicators
+            indicator in intent_analysis.primary_goal.lower() for indicator in research_indicators
         ):
             return 0.7
         elif intent_analysis.domain in ["data_science", "business"]:
@@ -993,8 +930,7 @@ class EightPhaseWorkflowPipeline:
         if intent_analysis.intent_type == IntentType.DEVELOPMENT:
             return 0.9
         elif any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in coding_indicators
+            indicator in intent_analysis.primary_goal.lower() for indicator in coding_indicators
         ):
             return 0.8
         elif intent_analysis.domain == "development":
@@ -1016,8 +952,7 @@ class EightPhaseWorkflowPipeline:
         if intent_analysis.domain == "data_science":
             return 0.9
         elif any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in data_indicators
+            indicator in intent_analysis.primary_goal.lower() for indicator in data_indicators
         ):
             return 0.7
         elif intent_analysis.intent_type == IntentType.ANALYSIS:
@@ -1030,8 +965,7 @@ class EightPhaseWorkflowPipeline:
         testing_indicators = ["test", "validate", "verify", "quality", "qa"]
 
         if any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in testing_indicators
+            indicator in intent_analysis.primary_goal.lower() for indicator in testing_indicators
         ):
             return 0.8
         elif intent_analysis.complexity in [
@@ -1049,8 +983,7 @@ class EightPhaseWorkflowPipeline:
         deployment_indicators = ["deploy", "production", "hosting", "server", "cloud"]
 
         if any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in deployment_indicators
+            indicator in intent_analysis.primary_goal.lower() for indicator in deployment_indicators
         ):
             return 0.9
         elif intent_analysis.domain == "infrastructure":
@@ -1082,10 +1015,7 @@ class EightPhaseWorkflowPipeline:
             "integration",
         ]
 
-        if any(
-            indicator in intent_analysis.primary_goal.lower()
-            for indicator in tool_indicators
-        ):
+        if any(indicator in intent_analysis.primary_goal.lower() for indicator in tool_indicators):
             return 0.8
         elif intent_analysis.complexity in [
             ComplexityLevel.HIGH,
@@ -1095,9 +1025,7 @@ class EightPhaseWorkflowPipeline:
         else:
             return 0.4
 
-    def _calculate_complexity_score(
-        self, complexity_factors: Dict[str, float]
-    ) -> float:
+    def _calculate_complexity_score(self, complexity_factors: Dict[str, float]) -> float:
         """Calculate composite complexity score"""
         # Weighted average of complexity factors
         weights = {
@@ -1110,14 +1038,10 @@ class EightPhaseWorkflowPipeline:
             "tool_complexity": 0.10,
         }
 
-        score = sum(
-            complexity_factors[factor] * weight for factor, weight in weights.items()
-        )
+        score = sum(complexity_factors[factor] * weight for factor, weight in weights.items())
         return min(score, 1.0)
 
-    def _estimate_resources(
-        self, complexity_factors: Dict[str, float]
-    ) -> Dict[str, Any]:
+    def _estimate_resources(self, complexity_factors: Dict[str, float]) -> Dict[str, Any]:
         """Estimate resource requirements"""
         base_resources = {
             "cpu_cores": 2,
@@ -1144,9 +1068,7 @@ class EightPhaseWorkflowPipeline:
         base_duration = 30  # 30 minutes base
 
         # Scale based on complexity
-        duration_multiplier = 1 + (
-            complexity_score * 3
-        )  # Up to 4x for maximum complexity
+        duration_multiplier = 1 + (complexity_score * 3)  # Up to 4x for maximum complexity
 
         # Adjust for specific factors
         if complexity_factors["research_needed"] > 0.7:
@@ -1215,9 +1137,7 @@ class EightPhaseWorkflowPipeline:
 
         return dependencies
 
-    def _select_execution_strategy(
-        self, task_analysis: TaskAnalysis
-    ) -> ExecutionStrategy:
+    def _select_execution_strategy(self, task_analysis: TaskAnalysis) -> ExecutionStrategy:
         """Select optimal execution strategy based on analysis"""
         complexity_score = task_analysis.complexity_score
         required_skills = task_analysis.required_skills
@@ -1332,9 +1252,7 @@ class EightPhaseWorkflowPipeline:
 
         return reasoning_map.get(strategy, "Strategy selected based on task analysis")
 
-    async def _dynamic_team_formation(
-        self, required_skills: List[str]
-    ) -> List[AgentProfile]:
+    async def _dynamic_team_formation(self, required_skills: List[str]) -> List[AgentProfile]:
         """Implement DyLAN-inspired dynamic team formation"""
         selected_agents = []
 
@@ -1468,9 +1386,7 @@ class EightPhaseWorkflowPipeline:
 
         return roles
 
-    def _calculate_team_score(
-        self, team: List[AgentProfile], required_skills: List[str]
-    ) -> float:
+    def _calculate_team_score(self, team: List[AgentProfile], required_skills: List[str]) -> float:
         """Calculate overall team composition score"""
         if not team:
             return 0.0
@@ -1493,9 +1409,7 @@ class EightPhaseWorkflowPipeline:
         avg_performance = sum(agent.performance_score for agent in team) / len(team)
 
         # Combine factors
-        team_score = (
-            skill_coverage * 0.4 + avg_match_score * 0.3 + avg_performance * 0.3
-        )
+        team_score = skill_coverage * 0.4 + avg_match_score * 0.3 + avg_performance * 0.3
 
         return team_score
 
@@ -1541,9 +1455,7 @@ class EightPhaseWorkflowPipeline:
         # Factor 1: Tool-task alignment
         task_skills = task_analysis.get("required_skills", [])
         tool_task_alignment = (
-            len(set(tool_capabilities) & set(task_skills)) / len(task_skills)
-            if task_skills
-            else 0
+            len(set(tool_capabilities) & set(task_skills)) / len(task_skills) if task_skills else 0
         )
 
         # Factor 2: Tool-agent alignment
@@ -1558,9 +1470,7 @@ class EightPhaseWorkflowPipeline:
         tool_priority = tool_data.get("priority", 0.5)
 
         # Combine factors
-        relevance = (
-            tool_task_alignment * 0.4 + tool_agent_alignment * 0.4 + tool_priority * 0.2
-        )
+        relevance = tool_task_alignment * 0.4 + tool_agent_alignment * 0.4 + tool_priority * 0.2
 
         return relevance
 
@@ -1603,9 +1513,7 @@ class EightPhaseWorkflowPipeline:
 
         return optimizations
 
-    def _resolve_tool_conflicts(
-        self, tool_assignments: Dict[str, List]
-    ) -> Dict[str, List]:
+    def _resolve_tool_conflicts(self, tool_assignments: Dict[str, List]) -> Dict[str, List]:
         """Resolve conflicts in tool assignments"""
         # Simple conflict resolution - ensure no tool is assigned to multiple agents simultaneously
         used_tools = set()
@@ -1622,14 +1530,10 @@ class EightPhaseWorkflowPipeline:
 
         return resolved_assignments
 
-    def _calculate_tool_utilization_score(
-        self, resolved_assignments: Dict[str, List]
-    ) -> float:
+    def _calculate_tool_utilization_score(self, resolved_assignments: Dict[str, List]) -> float:
         """Calculate tool utilization efficiency score"""
         total_tools_available = len(self.tool_registry)
-        total_tools_assigned = sum(
-            len(tools) for tools in resolved_assignments.values()
-        )
+        total_tools_assigned = sum(len(tools) for tools in resolved_assignments.values())
 
         if total_tools_available == 0:
             return 1.0
@@ -1696,9 +1600,7 @@ class EightPhaseWorkflowPipeline:
         # Simulate processing time based on agent capabilities and tools
         base_time = 1.0
         tool_factor = len(tools) * 0.2
-        complexity_factor = (
-            state["artifacts"]["task_analysis"]["complexity_score"] * 0.5
-        )
+        complexity_factor = state["artifacts"]["task_analysis"]["complexity_score"] * 0.5
 
         processing_time = base_time + tool_factor + complexity_factor
         await asyncio.sleep(processing_time)
@@ -1769,9 +1671,7 @@ class EightPhaseWorkflowPipeline:
             anomaly_type = anomaly.get("type", "unknown")
             agent_id = anomaly.get("agent_id", "unknown")
 
-            self.logger.warning(
-                f"Anomaly detected: {anomaly_type} for agent {agent_id}"
-            )
+            self.logger.warning(f"Anomaly detected: {anomaly_type} for agent {agent_id}")
 
             # Record anomaly in state
             if "anomalies" not in state:
@@ -1822,9 +1722,7 @@ class EightPhaseWorkflowPipeline:
                 resolved_results.append(result)
 
         # Sort by confidence
-        resolved_results.sort(
-            key=lambda x: x.get("resolved_confidence", 0), reverse=True
-        )
+        resolved_results.sort(key=lambda x: x.get("resolved_confidence", 0), reverse=True)
 
         return resolved_results
 
@@ -1871,9 +1769,7 @@ class EightPhaseWorkflowPipeline:
 
         return unified_output
 
-    def _calculate_aggregate_confidence(
-        self, agent_results: List[Dict[str, Any]]
-    ) -> float:
+    def _calculate_aggregate_confidence(self, agent_results: List[Dict[str, Any]]) -> float:
         """Calculate aggregate confidence score"""
         confidence_scores = []
 
@@ -1927,9 +1823,7 @@ class EightPhaseWorkflowPipeline:
                 confidence = result.get("result", {}).get("confidence", 0.5)
 
                 # Calculate performance score
-                time_efficiency = max(
-                    0, 1 - (execution_time / 300)
-                )  # Normalize against 5 minutes
+                time_efficiency = max(0, 1 - (execution_time / 300))  # Normalize against 5 minutes
                 performance_score = (confidence + time_efficiency) / 2
 
                 performance[agent_id] = performance_score
@@ -1982,14 +1876,10 @@ class EightPhaseWorkflowPipeline:
         # Factor 3: Resource utilization
         planned_agents = execution_plan["resource_allocation"]["max_concurrent_agents"]
         actual_agents = len(state["artifacts"]["agent_team"]["selected_agents"])
-        resource_efficiency = (
-            min(planned_agents / actual_agents, 1.0) if actual_agents > 0 else 0
-        )
+        resource_efficiency = min(planned_agents / actual_agents, 1.0) if actual_agents > 0 else 0
 
         # Combined effectiveness
-        effectiveness = (
-            success_factor * 0.5 + time_efficiency * 0.3 + resource_efficiency * 0.2
-        )
+        effectiveness = success_factor * 0.5 + time_efficiency * 0.3 + resource_efficiency * 0.2
 
         return effectiveness
 
@@ -1999,9 +1889,7 @@ class EightPhaseWorkflowPipeline:
         agent_performance = feedback.get("agent_performance", {})
         for agent_id, performance in agent_performance.items():
             if agent_id in self.performance_metrics["agent_performance"]:
-                self.performance_metrics["agent_performance"][agent_id].append(
-                    performance
-                )
+                self.performance_metrics["agent_performance"][agent_id].append(performance)
             else:
                 self.performance_metrics["agent_performance"][agent_id] = [performance]
 
@@ -2011,16 +1899,12 @@ class EightPhaseWorkflowPipeline:
 
         # Update success rate
         total_executions = len(self.execution_history)
-        successful_executions = sum(
-            1 for exec in self.execution_history if exec["result"].success
-        )
+        successful_executions = sum(1 for exec in self.execution_history if exec["result"].success)
         self.performance_metrics["success_rate"] = (
             successful_executions / total_executions if total_executions > 0 else 0
         )
 
-    async def _evolve_agent_capabilities(
-        self, feedback: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    async def _evolve_agent_capabilities(self, feedback: Dict[str, Any]) -> Dict[str, Any]:
         """Evolve agent capabilities based on performance"""
         evolution_results = {"evolved_agents": [], "new_capabilities": []}
 
@@ -2071,9 +1955,7 @@ class EightPhaseWorkflowPipeline:
 
                 if "tool" in improvement.lower():
                     # Optimize tool usage
-                    agent_data["tool_efficiency"] = (
-                        agent_data.get("tool_efficiency", 0.8) + 0.05
-                    )
+                    agent_data["tool_efficiency"] = agent_data.get("tool_efficiency", 0.8) + 0.05
 
                 if "strategy" in improvement.lower():
                     # Improve strategy
@@ -2090,37 +1972,25 @@ class EightPhaseWorkflowPipeline:
         # Strategy lessons
         strategy_effectiveness = feedback.get("strategy_effectiveness", 0.5)
         if strategy_effectiveness < 0.7:
-            lessons.append(
-                "Consider alternative execution strategies for similar tasks"
-            )
+            lessons.append("Consider alternative execution strategies for similar tasks")
 
         # Agent performance lessons
         agent_performance = feedback.get("agent_performance", {})
-        low_performers = [
-            agent for agent, perf in agent_performance.items() if perf < 0.6
-        ]
+        low_performers = [agent for agent, perf in agent_performance.items() if perf < 0.6]
         if low_performers:
-            lessons.append(
-                f"Agents {', '.join(low_performers)} need performance improvement"
-            )
+            lessons.append(f"Agents {', '.join(low_performers)} need performance improvement")
 
         # Tool effectiveness lessons
         tool_effectiveness = feedback.get("tool_effectiveness", {})
-        ineffective_tools = [
-            tool for tool, eff in tool_effectiveness.items() if eff < 0.6
-        ]
+        ineffective_tools = [tool for tool, eff in tool_effectiveness.items() if eff < 0.6]
         if ineffective_tools:
-            lessons.append(
-                f"Tools {', '.join(ineffective_tools)} showed low effectiveness"
-            )
+            lessons.append(f"Tools {', '.join(ineffective_tools)} showed low effectiveness")
 
         # Execution lessons
         if feedback.get("execution_success"):
             lessons.append("Execution strategy was effective for this task type")
         else:
-            lessons.append(
-                "Execution encountered significant challenges requiring investigation"
-            )
+            lessons.append("Execution encountered significant challenges requiring investigation")
 
         return lessons
 
@@ -2131,13 +2001,9 @@ class EightPhaseWorkflowPipeline:
         improvements = []
 
         # Performance improvements
-        avg_execution_time = feedback.get("performance_metrics", {}).get(
-            "execution_time", 0
-        )
+        avg_execution_time = feedback.get("performance_metrics", {}).get("execution_time", 0)
         if avg_execution_time > 300:  # More than 5 minutes
-            improvements.append(
-                "Optimize execution time through better parallelization"
-            )
+            improvements.append("Optimize execution time through better parallelization")
 
         # Agent selection improvements
         team_score = state["artifacts"]["agent_team"]["team_composition_score"]
@@ -2145,9 +2011,7 @@ class EightPhaseWorkflowPipeline:
             improvements.append("Improve agent selection algorithms")
 
         # Tool assignment improvements
-        tool_utilization = state["artifacts"]["tool_assignments"][
-            "tool_utilization_score"
-        ]
+        tool_utilization = state["artifacts"]["tool_assignments"]["tool_utilization_score"]
         if tool_utilization < 0.7:
             improvements.append("Optimize tool assignment logic")
 
@@ -2172,9 +2036,9 @@ class EightPhaseWorkflowPipeline:
         if not historical_executions:
             return 0.5
 
-        recent_success_rate = sum(
-            1 for exec in recent_executions if exec["result"].success
-        ) / len(recent_executions)
+        recent_success_rate = sum(1 for exec in recent_executions if exec["result"].success) / len(
+            recent_executions
+        )
         historical_success_rate = sum(
             1 for exec in historical_executions if exec["result"].success
         ) / len(historical_executions)
@@ -2187,9 +2051,7 @@ class EightPhaseWorkflowPipeline:
 
         return max(0, min(1, effectiveness))
 
-    def _update_performance_metrics(
-        self, result: ExecutionResult, execution_time: float
-    ):
+    def _update_performance_metrics(self, result: ExecutionResult, execution_time: float):
         """Update overall performance metrics"""
         # Update task count
         self.performance_metrics["tasks_completed"] += 1
@@ -2200,9 +2062,7 @@ class EightPhaseWorkflowPipeline:
                 sum(1 for exec in self.execution_history if exec["result"].success) + 1
             )
         else:
-            successful_tasks = sum(
-                1 for exec in self.execution_history if exec["result"].success
-            )
+            successful_tasks = sum(1 for exec in self.execution_history if exec["result"].success)
 
         total_tasks = len(self.execution_history) + 1
         self.performance_metrics["success_rate"] = successful_tasks / total_tasks
@@ -2262,8 +2122,7 @@ class ExecutionMonitor:
     """Monitor agent execution with real-time metrics"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.agent_metrics = {}
         self.start_times = {}
         self.anomaly_threshold = 300  # 5 minutes
@@ -2276,9 +2135,7 @@ class ExecutionMonitor:
             "start_time": self.start_times[agent_id],
         }
 
-    async def record_agent_completion(
-        self, agent_id: str, execution_time: float, success: bool
-    ):
+    async def record_agent_completion(self, agent_id: str, execution_time: float, success: bool):
         """Record agent completion"""
         if agent_id in self.agent_metrics:
             self.agent_metrics[agent_id].update(
@@ -2313,21 +2170,15 @@ class ExecutionMonitor:
         """Get execution metrics"""
         total_agents = len(self.agent_metrics)
         completed_agents = sum(
-            1
-            for m in self.agent_metrics.values()
-            if m["status"] in ["completed", "failed"]
+            1 for m in self.agent_metrics.values() if m["status"] in ["completed", "failed"]
         )
-        successful_agents = sum(
-            1 for m in self.agent_metrics.values() if m.get("success", False)
-        )
+        successful_agents = sum(1 for m in self.agent_metrics.values() if m.get("success", False))
 
         return {
             "total_agents": total_agents,
             "completed_agents": completed_agents,
             "successful_agents": successful_agents,
-            "success_rate": (
-                successful_agents / completed_agents if completed_agents > 0 else 0
-            ),
+            "success_rate": (successful_agents / completed_agents if completed_agents > 0 else 0),
             "agent_details": self.agent_metrics,
         }
 
@@ -2336,8 +2187,7 @@ class LearningEngine:
     """Continuous learning and improvement engine"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.feedback_history = []
         self.model_updates = 0
 
@@ -2396,9 +2246,7 @@ async def example_pipeline_execution():
     result = await pipeline.execute_pipeline(user_input)
 
     print(f"Pipeline execution: {'SUCCESS' if result.success else 'FAILED'}")
-    print(
-        f"Execution time: {result.performance_metrics.get('execution_time', 0):.2f} seconds"
-    )
+    print(f"Execution time: {result.performance_metrics.get('execution_time', 0):.2f} seconds")
     print(f"Agents used: {result.performance_metrics.get('agents_used', 0)}")
     print(f"Insights generated: {len(result.insights)}")
 

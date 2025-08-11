@@ -7,4 +7,4 @@ the Tu Agent hierarchy and orchestrating enhanced workflow components.
 
 from .tu_agent_integration import EnhancedWorkflowOrchestrator, TuAgentApprovalManager
 
-__all__ = ['EnhancedWorkflowOrchestrator', 'TuAgentApprovalManager']
+__all__ = ["EnhancedWorkflowOrchestrator", "TuAgentApprovalManager"]

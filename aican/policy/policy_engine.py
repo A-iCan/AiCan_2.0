@@ -101,7 +101,9 @@ if __name__ == "__main__":
     report = engine.evaluate()
     if report["violations"]:
         print(json.dumps(report, indent=2))
-        raise PolicyViolation(f"Policy violations present: {[v['id'] for v in report['violations']]}")
+        raise PolicyViolation(
+            f"Policy violations present: {[v['id'] for v in report['violations']]}"
+        )
     else:
         print(json.dumps(report, indent=2))
         sys.exit(0)

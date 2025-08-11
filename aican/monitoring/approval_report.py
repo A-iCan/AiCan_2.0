@@ -2,18 +2,24 @@
 
 Produces a simple static table with correlated latest phase info for triage.
 """
+
 from __future__ import annotations
 
+import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List
-from datetime import datetime, timezone
-import json
 
 from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
 
 
 def _html_escape(s: Any) -> str:
-    return ("" if s is None else str(s)).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return (
+        ("" if s is None else str(s))
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+    )
 
 
 def _generate_html_from_events(events: List[Dict[str, Any]]) -> str:
@@ -42,13 +48,13 @@ def _generate_html_from_events(events: List[Dict[str, Any]]) -> str:
             f"</tr>"
         )
     table = (
-        "<table>" \
+        "<table>"
         "<thead><tr>"
         "<th>When</th><th>Workflow</th><th>Env</th><th>Approval</th>"
         "<th>Approved</th><th>Escalated</th><th>Approved By</th>"
-        "<th>Latest Phase</th><th>Phase Status</th><th>Duration(s)</th>" \
-        "</tr></thead>" \
-        f"<tbody>{''.join(rows)}</tbody>" \
+        "<th>Latest Phase</th><th>Phase Status</th><th>Duration(s)</th>"
+        "</tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody>"
         "</table>"
     )
     styles = """
@@ -105,14 +111,14 @@ def _generate_html_from_events(events: List[Dict[str, Any]]) -> str:
     """
     html = (
         "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
-        "<title>Recent Approvals</title>" \
-        f"{styles}</head><body>" \
-        "<h1>Recent Approvals (with latest phase)</h1>" \
-        f"<div class='timestamp'>Generated at {generated_at}</div>" \
-        f"{controls}" \
-        f"{table}" \
-        f"<script type='application/json' id='approval_report_payload'>{json.dumps(payload, ensure_ascii=False)}</script>" \
-        f"{script}" \
+        "<title>Recent Approvals</title>"
+        f"{styles}</head><body>"
+        "<h1>Recent Approvals (with latest phase)</h1>"
+        f"<div class='timestamp'>Generated at {generated_at}</div>"
+        f"{controls}"
+        f"{table}"
+        f"<script type='application/json' id='approval_report_payload'>{json.dumps(payload, ensure_ascii=False)}</script>"
+        f"{script}"
         "</body></html>"
     )
     return html
@@ -123,7 +129,9 @@ def generate_recent_approvals_html(db: OrchestratorMetricsDB, last_n: int = 50) 
     return _generate_html_from_events(events)
 
 
-def write_recent_approvals_html(output_path: str = "reports/approval_report.html", last_n: int = 50) -> str:
+def write_recent_approvals_html(
+    output_path: str = "reports/approval_report.html", last_n: int = 50
+) -> str:
     db = OrchestratorMetricsDB()
     html = generate_recent_approvals_html(db, last_n=last_n)
     out = Path(output_path)
@@ -132,9 +140,15 @@ def write_recent_approvals_html(output_path: str = "reports/approval_report.html
     return str(out)
 
 
-def write_recent_approvals_html_for_env(output_path: str, last_n: int, env: str, status: str | None = None) -> str:
+def write_recent_approvals_html_for_env(
+    output_path: str, last_n: int, env: str, status: str | None = None
+) -> str:
     db = OrchestratorMetricsDB()
-    events = [e for e in db.recent_approvals_with_phase(last_n=last_n) if e.get('environment') == env and (status is None or e.get('status') == status)]
+    events = [
+        e
+        for e in db.recent_approvals_with_phase(last_n=last_n)
+        if e.get("environment") == env and (status is None or e.get("status") == status)
+    ]
     html = _generate_html_from_events(events)
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)

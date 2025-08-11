@@ -7,4 +7,4 @@ intelligent notification routing, and Tu Agent integration.
 
 from .production_alerting import ProductionAlertingSystem
 
-__all__ = ['ProductionAlertingSystem']
+__all__ = ["ProductionAlertingSystem"]
