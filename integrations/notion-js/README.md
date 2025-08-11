@@ -26,6 +26,29 @@ This is a minimal Node.js starter to verify your Notion integration works, retri
    npm start
    ```
 
+## GitHub Actions Usage
+
+You can also run the Notion connectivity test via GitHub Actions:
+
+1. **Setup repository secret:**
+   - Go to your repository Settings > Secrets and variables > Actions
+   - Click "New repository secret"
+   - Name: `NOTION_TOKEN`
+   - Value: Your Notion integration token
+
+2. **Run the workflow:**
+   - Go to Actions tab in your repository
+   - Find "Notion JS Starter - Run" workflow
+   - Click "Run workflow"
+   - Optionally provide a `database_id` to test database access
+   - Leave empty to test general page search connectivity
+
+3. **Review results:**
+   - With database_id: Shows authenticated identity and database details
+   - Without database_id: Shows authenticated identity and count of accessible pages
+
+**Important:** Make sure to invite your Notion integration to any database/page you want to access before running the test.
+
 ## Examples
 - Query a database (replace property names to match your DB):
   ```js
