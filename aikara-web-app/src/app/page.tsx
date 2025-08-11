@@ -16,8 +16,11 @@ import ProcessingStatus from '@/components/ProcessingStatus'
 import KaraokePlayer from '@/components/KaraokePlayer'
 import FeatureCard from '@/components/FeatureCard'
 import { getVietnameseLyrics } from '@/lib/vietnamese-lyrics-api'
+import { useSession, signIn } from 'next-auth/react'
+import Link from 'next/link'
 
 export default function Home() {
+  const { data: session } = useSession()
   const [url, setUrl] = useState('')
   const [isProcessing, setIsProcessing] = useState(false)
   const [processedData, setProcessedData] = useState<any>(null)
@@ -165,6 +168,23 @@ export default function Home() {
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-purple-600/20 to-transparent" />
         
+        <div className="absolute top-4 right-4 z-20">
+          {session ? (
+            <Link href="/dashboard">
+              <a className="px-4 py-2 font-bold text-white bg-purple-500 rounded hover:bg-purple-700">
+                Dashboard
+              </a>
+            </Link>
+          ) : (
+            <button
+              onClick={() => signIn('google')}
+              className="px-4 py-2 font-bold text-white bg-blue-500 rounded hover:bg-blue-700"
+            >
+              Sign In
+            </button>
+          )}
+        </div>
+
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-16">
           <div className="text-center">
             <h1 className="text-5xl md:text-7xl font-bold mb-6">

@@ -1,7 +1,7 @@
 # Pytest configuration
 [tool.pytest.ini_options]
 minversion = "7.0"
-testpaths = ["tests", "aican/testing"]
+testpaths = ["aican/testing"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]

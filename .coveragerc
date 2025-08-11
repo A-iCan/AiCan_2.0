@@ -1,0 +1,10 @@
+[run]
+branch = True
+omit =
+    aican/agents/deployment_orchestration_agent.py
+    aican/karaoke/*
+
+[report]
+exclude_also =
+    if __name__ == .__main__.
+    pragma: no cover

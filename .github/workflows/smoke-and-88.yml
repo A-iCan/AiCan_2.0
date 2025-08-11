@@ -33,6 +33,18 @@ jobs:
           make test-88
         working-directory: AiCan_2.0
 
+      - name: Run full 88 validation (CI mode)
+        run: |
+          make test-88-final-ci
+        working-directory: AiCan_2.0
+
+      - name: Upload 88 CI results artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 88_test_results_ci
+          path: AiCan_2.0/88_test_results_ci.json
+          if-no-files-found: error
+
       - name: Upload logs artifact
         uses: actions/upload-artifact@v4
         if: always()

@@ -91,7 +91,8 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
         workflow_requirements = self._analyze_workflow_requirements(task["description"])
         
         # Create workflow templates
-        templates = await self._create_workflow_templates(workflow_requirements)
+        tu_agent_oversight_enabled = state.get("domain_context", {}).get("tu_agent_oversight_enabled", False)
+        templates = await self._create_workflow_templates(workflow_requirements, tu_agent_oversight_enabled)
         
         # Set up agent coordination
         coordination_configs = await self._setup_agent_coordination(workflow_requirements)
@@ -181,23 +182,23 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
         
         return requirements
     
-    async def _create_workflow_templates(self, requirements: Dict[str, Any]) -> List[WorkflowTemplate]:
+    async def _create_workflow_templates(self, requirements: Dict[str, Any], tu_agent_oversight_enabled: bool) -> List[WorkflowTemplate]:
         """Create workflow templates based on requirements"""
         await asyncio.sleep(0.2)  # Simulate template generation
         
         templates = []
         
         for workflow_type in requirements["workflow_types"]:
-            template = self._create_template_for_type(workflow_type, requirements)
+            template = self._create_template_for_type(workflow_type, requirements, tu_agent_oversight_enabled)
             templates.append(template)
         
         # Always include a master orchestration template
-        master_template = self._create_master_orchestration_template(requirements)
+        master_template = self._create_master_orchestration_template(requirements, tu_agent_oversight_enabled)
         templates.append(master_template)
         
         return templates
     
-    def _create_template_for_type(self, workflow_type: str, requirements: Dict[str, Any]) -> WorkflowTemplate:
+    def _create_template_for_type(self, workflow_type: str, requirements: Dict[str, Any], tu_agent_oversight_enabled: bool) -> WorkflowTemplate:
         """Create a specific workflow template"""
         template_id = f"{workflow_type}_workflow_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
         
@@ -420,12 +421,13 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                 outputs=["task_output"],
                 metadata={
                     "estimated_duration": "5-20 minutes",
-                    "complexity": "medium"
+                    "complexity": "medium",
+                    "tu_agent_oversight": tu_agent_oversight_enabled
                 },
                 created_at=datetime.now()
             )
     
-    def _create_master_orchestration_template(self, requirements: Dict[str, Any]) -> WorkflowTemplate:
+    def _create_master_orchestration_template(self, requirements: Dict[str, Any], tu_agent_oversight_enabled: bool) -> WorkflowTemplate:
         """Create master orchestration workflow template"""
         return WorkflowTemplate(
             id=f"master_orchestration_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
@@ -474,7 +476,7 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
                 "estimated_duration": "variable",
                 "complexity": "high",
                 "master_workflow": True,
-                "tu_agent_controlled": True
+                "tu_agent_oversight": True
             },
             created_at=datetime.now()
         )

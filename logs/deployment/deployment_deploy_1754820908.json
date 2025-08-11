@@ -1,0 +1,19 @@
+{
+  "deployment_id": "deploy_1754820908",
+  "approval_id": "approval_1754820908",
+  "status": "success",
+  "url": "https://test-app.vercel.app",
+  "logs": [
+    "Deployment started",
+    "Building application...",
+    "Deploying to Vercel...",
+    "Deployment completed successfully"
+  ],
+  "started_at": "2025-08-10T10:15:08.702200+00:00",
+  "completed_at": "2025-08-10T10:15:08.702203+00:00",
+  "rollback_plan": {
+    "type": "vercel_rollback",
+    "previous_deployment": "prev_deploy_123",
+    "rollback_command": "vercel rollback prev_deploy_123"
+  }
+}

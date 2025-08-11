@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from datetime import datetime
+import os
 
 from aican.agents.podcast_production_agent import PodcastProductionAgent
 from aican.state.models import create_initial_state
@@ -25,13 +26,28 @@ from aican.communication.podcast_feed import (
     json_items_to_episodes,
 )
 from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
+from aican.communication.tts_elevenlabs import synthesize_elevenlabs, list_elevenlabs_voices, resolve_elevenlabs_voice_id_by_name
 
 
 def _load_existing_items(outdir: Path) -> List[Dict[str, Any]]:
     return load_existing_json_items(str(outdir))
 
 
-def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_feed', episode_number: Optional[int] = None, audio: bool = False, tts: bool = False) -> Dict[str, Any]:
+def generate_podcast(
+    topic: str,
+    persist: bool = False,
+    outdir: str = 'podcast_feed',
+    episode_number: Optional[int] = None,
+    audio: bool = False,
+    tts: bool = False,
+    public_base_url: Optional[str] = None,
+    voice: Optional[str] = None,
+    rate: Optional[int] = None,
+    tts_provider: str = 'local',
+    eleven_voice_id: Optional[str] = None,
+    eleven_voice_name: Optional[str] = None,
+    eleven_model_id: Optional[str] = None,
+) -> Dict[str, Any]:
     state = create_initial_state('wf_podcast_cli', f'Produce AI Daily podcast: {topic}')
     params: Dict[str, Any] = {'topic': topic}
     out_path = Path(outdir)
@@ -50,10 +66,12 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
     })
 
     agent = PodcastProductionAgent()
-    # Synchronous-like execution of async agent since CLI is short-lived
+    # Synchronous-like execution of async agent using asyncio.run for reliability
     import asyncio
-    asyncio.get_event_loop().run_until_complete(agent.initialize())
-    res = asyncio.get_event_loop().run_until_complete(agent.run(state))
+    async def _run_agent():
+        await agent.initialize()
+        return await agent.run(state)
+    res = asyncio.run(_run_agent())
 
     artifact = res.get('artifact')
     episode = episode_from_artifact(artifact) if artifact else None
@@ -81,13 +99,36 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
                     script = (content.get('script') or {})
                     sections = script.get('sections') or []
                     script_text = "\n\n".join(str(s.get('text', '')) for s in sections if isinstance(s, dict))
-                    wav_path, wav_size = generate_tts_wav(script_text, str(audio_dir), filename=wav_fname)
+                    if str(tts_provider).lower() == 'elevenlabs':
+                        # Resolve by name if id not provided
+                        if not eleven_voice_id and eleven_voice_name:
+                            try:
+                                eleven_voice_id = resolve_elevenlabs_voice_id_by_name(eleven_voice_name)
+                            except Exception:
+                                eleven_voice_id = None
+                        wav_path, wav_size = synthesize_elevenlabs(
+                            script_text,
+                            str(audio_dir),
+                            filename=wav_fname,
+                            voice_id=eleven_voice_id or os.getenv('ELEVENLABS_VOICE_ID'),
+                            model_id=eleven_model_id or os.getenv('ELEVENLABS_MODEL_ID'),
+                            output_format='wav',
+                        )
+                    else:
+                        wav_path, wav_size = generate_tts_wav(
+                            script_text,
+                            str(audio_dir),
+                            filename=wav_fname,
+                            voice=voice,
+                            rate=rate,
+                        )
                 except Exception:
                     wav_path, wav_size = generate_placeholder_wav(str(audio_dir), filename=wav_fname)
             else:
                 wav_path, wav_size = generate_placeholder_wav(str(audio_dir), filename=wav_fname)
             # In a real deployment this would be a CDN URL
-            episode['enclosure_url'] = f"https://aican.ai/podcast/audio/{Path(wav_path).name}"
+            base = public_base_url or os.getenv('PODCAST_PUBLIC_BASE_URL') or 'https://aican.ai/podcast'
+            episode['enclosure_url'] = f"{base.rstrip('/')}/audio/{Path(wav_path).name}"
             episode['enclosure_length'] = wav_size
             episode['enclosure_type'] = 'audio/wav'
         rss_str = build_rss_feed([episode], feed_info)
@@ -131,7 +172,7 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
             feed_files = {'rss': rss_path, 'json': json_path}
 
     return {
-        'success': bool(res.get('success')), 
+        'success': bool(res.get('success')),
         'episode_title': res.get('episode_title'),
         'episode_number': (artifact.get('content') or {}).get('episode', {}).get('number') if artifact else None,
         'segments': res.get('segments', []),
@@ -142,15 +183,47 @@ def generate_podcast(topic: str, persist: bool = False, outdir: str = 'podcast_f
 
 def main() -> None:
     parser = argparse.ArgumentParser(description='Generate AI Daily podcast episode')
+    parser.add_argument('--list-eleven-voices', action='store_true', help='List ElevenLabs voices and exit')
     parser.add_argument('--topic', default='AI and healthcare')
     parser.add_argument('--persist', action='store_true', help='Persist feed files (feed.xml, feed.json)')
     parser.add_argument('--outdir', default='podcast_feed')
     parser.add_argument('--number', type=int, default=None, help='Episode number (auto if --persist and not provided)')
     parser.add_argument('--audio', action='store_true', help='Generate audio and include enclosure (placeholder when --tts not set)')
     parser.add_argument('--tts', action='store_true', help='Use local TTS for audio if available')
+    parser.add_argument('--public-base-url', default=None, help='Override public base URL for enclosure links')
+    parser.add_argument('--voice', default=None, help='TTS voice id or name (when --tts)')
+    parser.add_argument('--rate', default=None, type=int, help='TTS speech rate (when --tts)')
+    parser.add_argument('--tts-provider', default='local', choices=['local','elevenlabs'], help='Choose TTS provider')
+    parser.add_argument('--eleven-voice-id', default=None, help='ElevenLabs voice ID (overrides env ELEVENLABS_VOICE_ID)')
+    parser.add_argument('--eleven-voice-name', default=None, help='ElevenLabs voice name (resolved to ID)')
+    parser.add_argument('--eleven-model-id', default=None, help='ElevenLabs model ID (optional)')
     args = parser.parse_args()
 
-    result = generate_podcast(args.topic, persist=args.persist, outdir=args.outdir, episode_number=args.number, audio=args.audio, tts=args.tts)
+    if args.list_eleven_voices:
+        try:
+            voices = list_elevenlabs_voices()
+            from pprint import pprint
+            pprint(voices)
+            return
+        except Exception as e:
+            print(f"Error listing voices: {e}")
+            return
+
+    result = generate_podcast(
+        args.topic,
+        persist=args.persist,
+        outdir=args.outdir,
+        episode_number=args.number,
+        audio=args.audio,
+        tts=args.tts,
+        public_base_url=args.public_base_url,
+        voice=args.voice,
+        rate=args.rate,
+        tts_provider=args.tts_provider,
+        eleven_voice_id=args.eleven_voice_id,
+        eleven_voice_name=args.eleven_voice_name,
+        eleven_model_id=args.eleven_model_id,
+    )
     print(json.dumps(result, indent=2))
 
 

@@ -444,10 +444,10 @@ class CodeProcessor(InputProcessor):
                 return {
                     "code": data,
                     "lines": len(lines),
-                    "language": context.metadata.custom_attributes.get('language', 'unknown')
+                    # Language detection could be improved; default to 'unknown'
+                    "language": 'unknown'
                 }
             elif to_type == IOType.MARKDOWN:
-                lang = context.metadata.custom_attributes.get('language', '')
-                return f"```{lang}\n{data}\n```"
+                return f"```\n{data}\n```"
         
         return data

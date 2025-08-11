@@ -1,0 +1,66 @@
+# Demo config to force verification hard-fail in execution
+
+workflow:
+  name: "AiOS Development Workflow"
+  version: "2.0.0"
+  methodology: "10/80/10"
+  phases:
+    planning:
+      allocation: 10
+      tools: []
+      outputs: []
+    execution:
+      allocation: 80
+      tools:
+        primary: []
+      outputs: []
+    refinement:
+      allocation: 10
+      tools: []
+      outputs: []
+
+hallucination_policies:
+  enforce: true
+  hard_fail_execution: true
+  min_citations_by_phase:
+    planning: 0
+    execution: 1
+    refinement: 0
+  allowed_citation_domains:
+    - docs.aican.local  # arxiv.org excluded to trigger violation
+  severity_by_phase:
+    planning: warning
+    execution: error
+    refinement: warning
+
+agents:
+  podcast:
+    enabled: true
+    feed:
+      enabled: true
+      persist: false
+      output_dir: "podcast_feed"
+      public_base_url: "https://aican.ai/podcast"
+      title: "AI Daily Podcast"
+      link: "https://aican.ai/podcast"
+      description: "AI and healthcare updates"
+      language: "en-US"
+      audio:
+        enabled: false
+
+integrations:
+  slack:
+    enabled: false
+    webhook_url: "${SLACK_WEBHOOK_URL}"
+    channels: ["#alerts"]
+  email:
+    enabled: false
+    smtp_host: "${ALERT_EMAIL_HOST}"
+    smtp_port: ${ALERT_EMAIL_PORT}
+    use_tls: true
+    username: "${ALERT_EMAIL_USERNAME}"
+    password: "${ALERT_EMAIL_PASSWORD}"
+    from: "${ALERT_EMAIL_FROM}"
+    to: "${ALERT_EMAIL_TO}"
+    subject_prefix: "[AiOS Alert]"
+

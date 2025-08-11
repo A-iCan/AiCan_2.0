@@ -140,12 +140,12 @@ class AgentTestingFramework:
                     "tu_agent_oversight": True
                 },
                 expected_outcomes={
-                    "templates_created": 2,
+                    "templates_created": 3,
                     "enterprise_compliance": True,
                     "tu_agent_integration": True
                 },
                 validation_rules=[
-                    {"field": "templates_created", "operator": "equals", "value": 2},
+                    {"field": "templates_created", "operator": "equals", "value": 3},
                     {"field": "enterprise_compliance", "operator": "equals", "value": True}
                 ]
             ),
@@ -391,7 +391,8 @@ class AgentTestingFramework:
             "artifacts": {},
             "active_agents": setup_data["agents"],
             "coordination_plan": [],
-            "domain_context": {"task_analysis": {"complexity_level": setup_data["complexity"]}}
+            "domain_context": {"task_analysis": {"complexity_level": setup_data["complexity"]}},
+            "metrics": {}
         }
         
         # Execute coordination
@@ -420,7 +421,9 @@ class AgentTestingFramework:
                 "priority": TaskPriority.HIGH,
                 "status": TaskStatus.PENDING
             }],
-            "domain_context": {},
+            "domain_context": {
+                "tu_agent_oversight_enabled": setup_data["tu_agent_oversight"]
+            },
             "coordination_plan": []
         }
         

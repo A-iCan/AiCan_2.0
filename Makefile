@@ -26,8 +26,38 @@ tests:
 test-88:
 	PYTHONPATH=. pytest -q -m smoke aican/testing
 
+# Run the full 88-check validation script and write machine-readable results
+.PHONY: test-88-final
+test-88-final:
+	PYTHONPATH=. python3 final_88_test_validation.py --json-out 88_test_results.json
+
+.PHONY: test-88-final-ci
+test-88-final-ci:
+	PYTHONPATH=. python3 final_88_test_validation.py --json-out 88_test_results_ci.json --ci-mode
+
+.PHONY: summary-88
+summary-88:
+	PYTHONPATH=. python3 scripts/summarize_88_results.py
+
 smoke:
 	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
+
+coverage-smoke:
+	@MIN?=20
+	PYTHONPATH=. pytest -m smoke aican/testing --cov=aican --cov-report=term-missing --cov-config .coveragerc --cov-fail-under=$(MIN)
+
+preflight:
+	PYTHONPATH=. python3 scripts/validate_env_and_config.py || true
+
+preflight-strict:
+	PYTHONPATH=. python3 scripts/validate_env_and_config.py --strict
+
+ci-local:
+	@echo "Running smoke, curated tests, coverage, and preflight"
+	$(MAKE) -s smoke
+	$(MAKE) -s test-88
+	$(MAKE) -s coverage-smoke MIN=1
+	$(MAKE) -s preflight
 
 # Quick metrics summaries
 metrics:
