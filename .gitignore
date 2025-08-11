@@ -22,6 +22,8 @@ dist/
 # Tests and coverage
 .pytest_cache/
 .cache/
+/.cache/
+/.keras/
 .coverage*
 htmlcov/
 .artifacts/
@@ -70,7 +72,7 @@ prometheus_data/
 grafana_data/
 redis_data/
 postgres_data/
-node_modules
+node_modules/
 
 # Temporary files and development artifacts
 temp/
@@ -123,6 +125,7 @@ reports/improvements/*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*.json
 .env
 .env.local
 *.key
+config_secrets.json
 
 # Prevent root directory clutter - enforce organized structure
 /*.py
