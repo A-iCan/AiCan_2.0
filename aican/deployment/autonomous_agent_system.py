@@ -18,7 +18,7 @@ import signal
 from typing import Dict, List, Any, Optional, Set
 from datetime import datetime, timedelta
 from pathlib import Path
-import aioredis
+from redis import asyncio as aioredis
 import uvicorn
 from fastapi import FastAPI, HTTPException, BackgroundTasks
 from fastapi.responses import JSONResponse
