@@ -1,0 +1,442 @@
+{
+  "total": 41,
+  "passed": 24,
+  "failed": [
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T23:57:09.596430",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "ai_integration"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "behalf_negotiation_1754981830.502997",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "target": "auto",
+          "status": "completed",
+          "attempts": 2,
+          "transcript": [
+            {
+              "role": "agent",
+              "content": "Hello, following up on auto. Could you please confirm details and next steps?",
+              "timestamp": "2025-08-11T23:57:10.502922",
+              "channel": "email"
+            },
+            {
+              "role": "agent",
+              "content": "Gentle reminder regarding auto. We aim to proceed\u2014any update would be appreciated.",
+              "timestamp": "2025-08-11T23:57:10.502978",
+              "channel": "slack"
+            },
+            {
+              "role": "counterparty",
+              "content": "Acknowledged. auto is approved and scheduled.",
+              "timestamp": "2025-08-11T23:57:10.502994",
+              "channel": "slack"
+            }
+          ]
+        },
+        "metadata": {
+          "channels_considered": [
+            "email",
+            "slack",
+            "system"
+          ],
+          "goal_reached": true
+        },
+        "created_by": "behalf_negotiation",
+        "created_at": "2025-08-11 23:57:10.503005",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.85
+      },
+      "completed": true,
+      "attempts": 2,
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "behalf_negotiation"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_analysis_1754981831",
+        "type": "ArtifactType.ANALYSIS",
+        "content": {
+          "analysis_type": "code_quality",
+          "summary": "Analysis template - no code artifacts provided",
+          "metrics": {
+            "complexity": "unknown",
+            "maintainability": "pending",
+            "test_coverage": "not_available"
+          },
+          "recommendations": [
+            "Provide code artifacts for detailed analysis",
+            "Implement proper error handling",
+            "Add comprehensive unit tests"
+          ]
+        },
+        "created_by": "code_analysis",
+        "created_at": "2025-08-11 23:57:11.930579",
+        "confidence_score": 0.5
+      },
+      "message": "Generated fallback analysis template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_analysis"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "generated_code_1754981832.948888",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "# Generic code implementation\npass",
+          "language": "python",
+          "dependencies": [],
+          "tests": [],
+          "documentation": "Generic code template"
+        },
+        "metadata": {
+          "lines_of_code": 2,
+          "complexity_score": 0.5,
+          "quality_score": 0.88
+        },
+        "created_by": "code_generation",
+        "created_at": "2025-08-11 23:57:12.948921",
+        "version": "1.0",
+        "validation_status": "generated",
+        "confidence_score": 0.92
+      },
+      "confidence": 0.92,
+      "generation_summary": {
+        "type": "generic",
+        "language": "python",
+        "features_implemented": [
+          "basic implementation"
+        ]
+      },
+      "error": "Runtime 100ms below minimum 120ms",
+      "duration_ms": 100,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_generation"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_doc_1754981834",
+        "type": "ArtifactType.DOCUMENTATION",
+        "content": {
+          "title": "Documentation Template",
+          "sections": [
+            {
+              "heading": "Overview",
+              "content": "This is a documentation template. Content will be generated when artifacts are available."
+            },
+            {
+              "heading": "Usage",
+              "content": "Usage instructions will be added when implementation artifacts are provided."
+            },
+            {
+              "heading": "Configuration",
+              "content": "Configuration details will be documented based on actual artifacts."
+            }
+          ],
+          "format": "markdown",
+          "status": "template"
+        },
+        "created_by": "documentation",
+        "created_at": "2025-08-11 23:57:14.458974",
+        "confidence_score": 0.6
+      },
+      "message": "Generated documentation template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "documentation"
+    },
+    {
+      "agent": "enhanced_research",
+      "success": false,
+      "stage": "locate_method",
+      "error": "No execute/process"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "monitoring_1754981835.469815",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "overall_health": "healthy",
+          "metrics": {
+            "error_rate": 0.02,
+            "average_latency": 123.5,
+            "throughput": 1500,
+            "cpu_usage": 45.2,
+            "memory_usage": 62.8
+          },
+          "alerts": [],
+          "recommendations": [
+            "Consider scaling up if traffic increases by 50%",
+            "Memory usage is approaching threshold - monitor closely",
+            "All systems operating within normal parameters"
+          ],
+          "sla_compliance": {
+            "uptime": 99.95,
+            "response_time": 98.7,
+            "error_budget_remaining": 85.3
+          }
+        },
+        "metadata": {
+          "monitoring_tools": [
+            "prometheus",
+            "grafana",
+            "elk"
+          ],
+          "check_interval": "30s",
+          "retention_period": "30d"
+        },
+        "created_by": "monitoring",
+        "created_at": "2025-08-11 23:57:15.469829",
+        "version": "1.0",
+        "validation_status": "active",
+        "confidence_score": 0.9
+      },
+      "confidence": 0.9,
+      "health_status": "healthy",
+      "error": "Runtime 101ms below minimum 120ms",
+      "duration_ms": 101,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "monitoring"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T23:57:16.175364",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_code"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T23:57:16.175386",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_engineering"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T23:57:16.175400",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_hardening"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T23:57:16.175413",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_improver"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T23:57:16.175425",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_security"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T23:57:16.175482",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_dev"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T23:57:16.175497",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_monitoring"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T23:57:16.175510",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_security"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_tests_1754981836",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "# Test plan template\n# Tests will be generated when code artifacts are available\npass",
+          "language": "python",
+          "test_framework": "pytest",
+          "test_types": [
+            "unit",
+            "integration",
+            "smoke"
+          ],
+          "coverage_target": 80
+        },
+        "created_by": "test_generation",
+        "created_at": "2025-08-11 23:57:16.326734",
+        "confidence_score": 0.5
+      },
+      "message": "Generated test plan template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "test_generation"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T23:57:16.477783",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "vscode_remote"
+    }
+  ]
+}

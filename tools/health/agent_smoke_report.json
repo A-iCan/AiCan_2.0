@@ -1,0 +1,2605 @@
+{
+  "summary": {
+    "total": 41,
+    "passed": 24,
+    "failed": [
+      {
+        "success": false,
+        "error": "ImportError: legacy remote_dev delegation disabled",
+        "mode": "ide",
+        "action": "remote_ide",
+        "timestamp": "2025-08-12T00:02:23.322621",
+        "note": "Failed to import legacy RemoteDevAgent",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "ai_integration"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "behalf_negotiation_1754982144.229117",
+          "type": "ArtifactType.REPORT",
+          "content": {
+            "target": "auto",
+            "status": "completed",
+            "attempts": 2,
+            "transcript": [
+              {
+                "role": "agent",
+                "content": "Hello, following up on auto. Could you please confirm details and next steps?",
+                "timestamp": "2025-08-12T00:02:24.228984",
+                "channel": "email"
+              },
+              {
+                "role": "agent",
+                "content": "Gentle reminder regarding auto. We aim to proceed\u2014any update would be appreciated.",
+                "timestamp": "2025-08-12T00:02:24.229073",
+                "channel": "slack"
+              },
+              {
+                "role": "counterparty",
+                "content": "Acknowledged. auto is approved and scheduled.",
+                "timestamp": "2025-08-12T00:02:24.229113",
+                "channel": "slack"
+              }
+            ]
+          },
+          "metadata": {
+            "channels_considered": [
+              "email",
+              "slack",
+              "system"
+            ],
+            "goal_reached": true
+          },
+          "created_by": "behalf_negotiation",
+          "created_at": "2025-08-12 00:02:24.229128",
+          "version": "1.0",
+          "validation_status": "completed",
+          "confidence_score": 0.85
+        },
+        "completed": true,
+        "attempts": 2,
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "behalf_negotiation"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "fallback_analysis_1754982145",
+          "type": "ArtifactType.ANALYSIS",
+          "content": {
+            "analysis_type": "code_quality",
+            "summary": "Analysis template - no code artifacts provided",
+            "metrics": {
+              "complexity": "unknown",
+              "maintainability": "pending",
+              "test_coverage": "not_available"
+            },
+            "recommendations": [
+              "Provide code artifacts for detailed analysis",
+              "Implement proper error handling",
+              "Add comprehensive unit tests"
+            ]
+          },
+          "created_by": "code_analysis",
+          "created_at": "2025-08-12 00:02:25.507791",
+          "confidence_score": 0.5
+        },
+        "message": "Generated fallback analysis template",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "code_analysis"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "generated_code_1754982146.396338",
+          "type": "ArtifactType.CODE",
+          "content": {
+            "code": "# Generic code implementation\npass",
+            "language": "python",
+            "dependencies": [],
+            "tests": [],
+            "documentation": "Generic code template"
+          },
+          "metadata": {
+            "lines_of_code": 2,
+            "complexity_score": 0.5,
+            "quality_score": 0.88
+          },
+          "created_by": "code_generation",
+          "created_at": "2025-08-12 00:02:26.396363",
+          "version": "1.0",
+          "validation_status": "generated",
+          "confidence_score": 0.92
+        },
+        "confidence": 0.92,
+        "generation_summary": {
+          "type": "generic",
+          "language": "python",
+          "features_implemented": [
+            "basic implementation"
+          ]
+        },
+        "error": "Runtime 101ms below minimum 120ms",
+        "duration_ms": 101,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "code_generation"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "fallback_doc_1754982148",
+          "type": "ArtifactType.DOCUMENTATION",
+          "content": {
+            "title": "Documentation Template",
+            "sections": [
+              {
+                "heading": "Overview",
+                "content": "This is a documentation template. Content will be generated when artifacts are available."
+              },
+              {
+                "heading": "Usage",
+                "content": "Usage instructions will be added when implementation artifacts are provided."
+              },
+              {
+                "heading": "Configuration",
+                "content": "Configuration details will be documented based on actual artifacts."
+              }
+            ],
+            "format": "markdown",
+            "status": "template"
+          },
+          "created_by": "documentation",
+          "created_at": "2025-08-12 00:02:28.049439",
+          "confidence_score": 0.6
+        },
+        "message": "Generated documentation template",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "documentation"
+      },
+      {
+        "agent": "enhanced_research",
+        "success": false,
+        "stage": "locate_method",
+        "error": "No execute/process"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "monitoring_1754982149.071039",
+          "type": "ArtifactType.REPORT",
+          "content": {
+            "overall_health": "healthy",
+            "metrics": {
+              "error_rate": 0.02,
+              "average_latency": 123.5,
+              "throughput": 1500,
+              "cpu_usage": 45.2,
+              "memory_usage": 62.8
+            },
+            "alerts": [],
+            "recommendations": [
+              "Consider scaling up if traffic increases by 50%",
+              "Memory usage is approaching threshold - monitor closely",
+              "All systems operating within normal parameters"
+            ],
+            "sla_compliance": {
+              "uptime": 99.95,
+              "response_time": 98.7,
+              "error_budget_remaining": 85.3
+            }
+          },
+          "metadata": {
+            "monitoring_tools": [
+              "prometheus",
+              "grafana",
+              "elk"
+            ],
+            "check_interval": "30s",
+            "retention_period": "30d"
+          },
+          "created_by": "monitoring",
+          "created_at": "2025-08-12 00:02:29.071062",
+          "version": "1.0",
+          "validation_status": "active",
+          "confidence_score": 0.9
+        },
+        "confidence": 0.9,
+        "health_status": "healthy",
+        "error": "Runtime 102ms below minimum 120ms",
+        "duration_ms": 102,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "monitoring"
+      },
+      {
+        "success": false,
+        "strategy": "improve",
+        "rationale": "Default strategy applied",
+        "note": "No code provided; returned strategy selection only.",
+        "timestamp": "2025-08-12T00:02:29.782277",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "production_code"
+      },
+      {
+        "success": false,
+        "strategy": "improve",
+        "rationale": "Default strategy applied",
+        "note": "No code provided; returned strategy selection only.",
+        "timestamp": "2025-08-12T00:02:29.782298",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "production_engineering"
+      },
+      {
+        "success": false,
+        "strategy": "improve",
+        "rationale": "Default strategy applied",
+        "note": "No code provided; returned strategy selection only.",
+        "timestamp": "2025-08-12T00:02:29.782312",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "production_hardening"
+      },
+      {
+        "success": false,
+        "strategy": "improve",
+        "rationale": "Default strategy applied",
+        "note": "No code provided; returned strategy selection only.",
+        "timestamp": "2025-08-12T00:02:29.782325",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "production_improver"
+      },
+      {
+        "success": false,
+        "strategy": "improve",
+        "rationale": "Default strategy applied",
+        "note": "No code provided; returned strategy selection only.",
+        "timestamp": "2025-08-12T00:02:29.782337",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "production_security"
+      },
+      {
+        "success": false,
+        "error": "ImportError: legacy remote_dev delegation disabled",
+        "mode": "ide",
+        "action": "remote_ide",
+        "timestamp": "2025-08-12T00:02:29.782505",
+        "note": "Failed to import legacy RemoteDevAgent",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "remote_dev"
+      },
+      {
+        "success": false,
+        "error": "ImportError: legacy remote_dev delegation disabled",
+        "mode": "ide",
+        "action": "remote_ide",
+        "timestamp": "2025-08-12T00:02:29.782522",
+        "note": "Failed to import legacy RemoteDevAgent",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "remote_monitoring"
+      },
+      {
+        "success": false,
+        "error": "ImportError: legacy remote_dev delegation disabled",
+        "mode": "ide",
+        "action": "remote_ide",
+        "timestamp": "2025-08-12T00:02:29.782535",
+        "note": "Failed to import legacy RemoteDevAgent",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "remote_security"
+      },
+      {
+        "success": false,
+        "artifact": {
+          "id": "fallback_tests_1754982149",
+          "type": "ArtifactType.CODE",
+          "content": {
+            "code": "# Test plan template\n# Tests will be generated when code artifacts are available\npass",
+            "language": "python",
+            "test_framework": "pytest",
+            "test_types": [
+              "unit",
+              "integration",
+              "smoke"
+            ],
+            "coverage_target": 80
+          },
+          "created_by": "test_generation",
+          "created_at": "2025-08-12 00:02:29.933811",
+          "confidence_score": 0.5
+        },
+        "message": "Generated test plan template",
+        "error": "Runtime 0ms below minimum 120ms",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "test_generation"
+      },
+      {
+        "success": false,
+        "error": "ImportError: legacy remote_dev delegation disabled",
+        "mode": "ide",
+        "action": "remote_ide",
+        "timestamp": "2025-08-12T00:02:30.085074",
+        "note": "Failed to import legacy RemoteDevAgent",
+        "duration_ms": 0,
+        "state_used": {
+          "task": "auto",
+          "context": {
+            "smoke": true
+          },
+          "artifacts": {}
+        },
+        "agent": "vscode_remote"
+      }
+    ]
+  },
+  "results": [
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-12T00:02:23.322621",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "ai_integration"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "aios_workflow_1754982143.47384",
+        "type": "ArtifactType.WORKFLOW",
+        "content": {
+          "phase": "execution",
+          "result": {
+            "phase": "execution",
+            "duration_target": "80%",
+            "tools_used": [
+              "n8n"
+            ],
+            "outputs": {},
+            "automation_setup": {
+              "n8n": {
+                "deployment": "self-hosted",
+                "workflows": {
+                  "student_data_flow": {
+                    "nodes": [
+                      "webhook",
+                      "data_transform",
+                      "notion_update",
+                      "claude_ai"
+                    ],
+                    "schedule": "*/15 * * * *",
+                    "error_handling": "retry_with_backoff"
+                  },
+                  "edtech_updates": {
+                    "nodes": [
+                      "rss_feed",
+                      "filter",
+                      "ai_summary",
+                      "notification"
+                    ],
+                    "triggers": [
+                      "new_content",
+                      "threshold_met"
+                    ]
+                  }
+                },
+                "cost_estimate": "$10-50/month VPS",
+                "scalability": "100k executions/month"
+              }
+            }
+          },
+          "metrics": {
+            "tools_used": [
+              "n8n"
+            ],
+            "cost": 0,
+            "savings": 0.0,
+            "compliance_score": 0.0
+          }
+        },
+        "metadata": {
+          "workflow_version": "3.0",
+          "edtech_optimized": true,
+          "student_tools_used": true
+        },
+        "created_by": "aios",
+        "created_at": "2025-08-12 00:02:23.473857",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.92
+      },
+      "phase": "execution",
+      "metrics": "WorkflowMetrics(phase_times={<WorkflowPhase.EXECUTION: 'execution'>: 1}, tool_usage={'n8n': 1}, cost_tracking={'n8n': 0}, student_savings=0.0, scalability_score=0.0, compliance_score=0.0)",
+      "recommendations": [
+        "Increase usage of: n8n",
+        "Review and enhance COPPA/FERPA compliance measures",
+        "Consider implementing Azure AI Foundry for better scaling"
+      ],
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "aios"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "aios_workflow_1754982143.625081",
+        "type": "ArtifactType.WORKFLOW",
+        "content": {
+          "phase": "execution",
+          "result": {
+            "phase": "execution",
+            "duration_target": "80%",
+            "tools_used": [
+              "n8n"
+            ],
+            "outputs": {},
+            "automation_setup": {
+              "n8n": {
+                "deployment": "self-hosted",
+                "workflows": {
+                  "student_data_flow": {
+                    "nodes": [
+                      "webhook",
+                      "data_transform",
+                      "notion_update",
+                      "claude_ai"
+                    ],
+                    "schedule": "*/15 * * * *",
+                    "error_handling": "retry_with_backoff"
+                  },
+                  "edtech_updates": {
+                    "nodes": [
+                      "rss_feed",
+                      "filter",
+                      "ai_summary",
+                      "notification"
+                    ],
+                    "triggers": [
+                      "new_content",
+                      "threshold_met"
+                    ]
+                  }
+                },
+                "cost_estimate": "$10-50/month VPS",
+                "scalability": "100k executions/month"
+              }
+            }
+          },
+          "metrics": {
+            "tools_used": [
+              "n8n"
+            ],
+            "cost": 0,
+            "savings": 0.0,
+            "compliance_score": 0.0
+          }
+        },
+        "metadata": {
+          "workflow_version": "3.0",
+          "edtech_optimized": true,
+          "student_tools_used": true
+        },
+        "created_by": "aios_workflow",
+        "created_at": "2025-08-12 00:02:23.625095",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.92
+      },
+      "phase": "execution",
+      "metrics": "WorkflowMetrics(phase_times={<WorkflowPhase.EXECUTION: 'execution'>: 1}, tool_usage={'n8n': 1}, cost_tracking={'n8n': 0}, student_savings=0.0, scalability_score=0.0, compliance_score=0.0)",
+      "recommendations": [
+        "Increase usage of: n8n",
+        "Review and enhance COPPA/FERPA compliance measures",
+        "Consider implementing Azure AI Foundry for better scaling"
+      ],
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "aios_workflow"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "capabilities": [
+          "Neural network architecture analysis",
+          "Bottleneck detection",
+          "Gradient flow analysis",
+          "Overfitting risk assessment",
+          "Architecture optimization",
+          "Model comparison",
+          "Best practice validation"
+        ],
+        "supported_architectures": [
+          "CNN (Convolutional Neural Networks)",
+          "RNN (Recurrent Neural Networks)",
+          "Transformer architectures",
+          "GAN (Generative Adversarial Networks)",
+          "Autoencoders",
+          "ResNet/DenseNet variants"
+        ],
+        "optimization_techniques": [
+          "Residual connections",
+          "Batch normalization",
+          "Dropout regularization",
+          "Model pruning",
+          "Knowledge distillation",
+          "Neural architecture search"
+        ],
+        "expected_improvements": "20-40% performance gain"
+      },
+      "agent_id": "arch_analyzer",
+      "duration_ms": 302,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "arch_analyzer"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "capabilities": [
+          "Neural network architecture analysis",
+          "Bottleneck detection",
+          "Gradient flow analysis",
+          "Overfitting risk assessment",
+          "Architecture optimization",
+          "Model comparison",
+          "Best practice validation"
+        ],
+        "supported_architectures": [
+          "CNN (Convolutional Neural Networks)",
+          "RNN (Recurrent Neural Networks)",
+          "Transformer architectures",
+          "GAN (Generative Adversarial Networks)",
+          "Autoencoders",
+          "ResNet/DenseNet variants"
+        ],
+        "optimization_techniques": [
+          "Residual connections",
+          "Batch normalization",
+          "Dropout regularization",
+          "Model pruning",
+          "Knowledge distillation",
+          "Neural architecture search"
+        ],
+        "expected_improvements": "20-40% performance gain"
+      },
+      "agent_id": "architecture_analyzer",
+      "duration_ms": 301,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "architecture_analyzer"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "behalf_negotiation_1754982144.229117",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "target": "auto",
+          "status": "completed",
+          "attempts": 2,
+          "transcript": [
+            {
+              "role": "agent",
+              "content": "Hello, following up on auto. Could you please confirm details and next steps?",
+              "timestamp": "2025-08-12T00:02:24.228984",
+              "channel": "email"
+            },
+            {
+              "role": "agent",
+              "content": "Gentle reminder regarding auto. We aim to proceed\u2014any update would be appreciated.",
+              "timestamp": "2025-08-12T00:02:24.229073",
+              "channel": "slack"
+            },
+            {
+              "role": "counterparty",
+              "content": "Acknowledged. auto is approved and scheduled.",
+              "timestamp": "2025-08-12T00:02:24.229113",
+              "channel": "slack"
+            }
+          ]
+        },
+        "metadata": {
+          "channels_considered": [
+            "email",
+            "slack",
+            "system"
+          ],
+          "goal_reached": true
+        },
+        "created_by": "behalf_negotiation",
+        "created_at": "2025-08-12 00:02:24.229128",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.85
+      },
+      "completed": true,
+      "attempts": 2,
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "behalf_negotiation"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "code_1754982144.430278",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "def process_task(data):\n    \"\"\"Process task based on requirements\"\"\"\n    # Implementation based on task description\n    results = []\n    \n    for item in data:\n        # Process each item\n        processed = transform(item)\n        results.append(processed)\n    \n    return results\n\ndef transform(item):\n    \"\"\"Transform individual item\"\"\"\n    # Apply business logic\n    return {\"processed\": item, \"timestamp\": datetime.now()}\n",
+          "metrics": {
+            "complexity": 0.7,
+            "maintainability": 0.85,
+            "test_coverage": 0.0
+          }
+        },
+        "metadata": {
+          "language": "python",
+          "lines_of_code": 17,
+          "complexity_score": 0.7
+        },
+        "created_by": "code",
+        "created_at": "2025-08-12 00:02:24.430300",
+        "version": "1.0",
+        "validation_status": "pending_review",
+        "confidence_score": 0.88
+      },
+      "confidence": 0.88,
+      "code_metrics": {
+        "complexity": 0.7,
+        "maintainability": 0.85,
+        "test_coverage": 0.0
+      },
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 201,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "code_agent_code_1754982145.507472",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "from typing import Any\n\ndef solve(input_data: Any) -> Any:\n    \"\"\"Return input as-is (placeholder).\n\"\"\"\n    return input_data\n",
+          "tests": "import pytest\nfrom code_under_test import solve\n\ndef test_identity():\n    assert solve({'k': 1}) == {'k': 1}\n",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "language": "python",
+          "typed": true,
+          "docstrings": true
+        },
+        "created_by": "code_agent",
+        "created_at": "2025-08-12 00:02:25.507531",
+        "version": "1.0",
+        "validation_status": "needs_review",
+        "confidence_score": 0.8
+      },
+      "report": {
+        "id": "code_agent_report_1754982145.507541",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "tests_run": 0,
+          "passed": 0,
+          "failed": 0,
+          "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n",
+          "stderr": "",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "framework": "pytest",
+          "phase": "self_verification"
+        },
+        "created_by": "code_agent",
+        "created_at": "2025-08-12 00:02:25.507547",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.8500000000000001
+      },
+      "confidence": 0.8,
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 1077,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_agent"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_analysis_1754982145",
+        "type": "ArtifactType.ANALYSIS",
+        "content": {
+          "analysis_type": "code_quality",
+          "summary": "Analysis template - no code artifacts provided",
+          "metrics": {
+            "complexity": "unknown",
+            "maintainability": "pending",
+            "test_coverage": "not_available"
+          },
+          "recommendations": [
+            "Provide code artifacts for detailed analysis",
+            "Implement proper error handling",
+            "Add comprehensive unit tests"
+          ]
+        },
+        "created_by": "code_analysis",
+        "created_at": "2025-08-12 00:02:25.507791",
+        "confidence_score": 0.5
+      },
+      "message": "Generated fallback analysis template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_analysis"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "code_agent_code_1754982146.294994",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "from typing import Any\n\ndef solve(input_data: Any) -> Any:\n    \"\"\"Return input as-is (placeholder).\n\"\"\"\n    return input_data\n",
+          "tests": "import pytest\nfrom code_under_test import solve\n\ndef test_identity():\n    assert solve({'k': 1}) == {'k': 1}\n",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "language": "python",
+          "typed": true,
+          "docstrings": true
+        },
+        "created_by": "code_expert",
+        "created_at": "2025-08-12 00:02:26.295029",
+        "version": "1.0",
+        "validation_status": "needs_review",
+        "confidence_score": 0.8
+      },
+      "report": {
+        "id": "code_agent_report_1754982146.295035",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "tests_run": 0,
+          "passed": 0,
+          "failed": 0,
+          "stdout": ".                                                                        [100%]\n1 passed in 0.02s\n",
+          "stderr": "",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "framework": "pytest",
+          "phase": "self_verification"
+        },
+        "created_by": "code_expert",
+        "created_at": "2025-08-12 00:02:26.295043",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.8500000000000001
+      },
+      "confidence": 0.8,
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 787,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_expert"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "generated_code_1754982146.396338",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "# Generic code implementation\npass",
+          "language": "python",
+          "dependencies": [],
+          "tests": [],
+          "documentation": "Generic code template"
+        },
+        "metadata": {
+          "lines_of_code": 2,
+          "complexity_score": 0.5,
+          "quality_score": 0.88
+        },
+        "created_by": "code_generation",
+        "created_at": "2025-08-12 00:02:26.396363",
+        "version": "1.0",
+        "validation_status": "generated",
+        "confidence_score": 0.92
+      },
+      "confidence": 0.92,
+      "generation_summary": {
+        "type": "generic",
+        "language": "python",
+        "features_implemented": [
+          "basic implementation"
+        ]
+      },
+      "error": "Runtime 101ms below minimum 120ms",
+      "duration_ms": 101,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_generation"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "code_agent_code_1754982147.392628",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "from typing import Any\n\ndef solve(input_data: Any) -> Any:\n    \"\"\"Return input as-is (placeholder).\n\"\"\"\n    return input_data\n",
+          "tests": "import pytest\nfrom code_under_test import solve\n\ndef test_identity():\n    assert solve({'k': 1}) == {'k': 1}\n",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "language": "python",
+          "typed": true,
+          "docstrings": true
+        },
+        "created_by": "codent",
+        "created_at": "2025-08-12 00:02:27.392676",
+        "version": "1.0",
+        "validation_status": "needs_review",
+        "confidence_score": 0.8
+      },
+      "report": {
+        "id": "code_agent_report_1754982147.392685",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "tests_run": 0,
+          "passed": 0,
+          "failed": 0,
+          "stdout": ".                                                                        [100%]\n1 passed in 0.01s\n",
+          "stderr": "",
+          "best_practices": {
+            "syntax_ok": true,
+            "top_level_functions": [
+              "solve"
+            ],
+            "docstrings": {
+              "solve": true
+            },
+            "type_hints": {
+              "solve": true
+            },
+            "dangerous_calls": [],
+            "complexity": {
+              "if": 0,
+              "for": 0,
+              "while": 0,
+              "try": 0,
+              "and_or": 0,
+              "total": 1
+            },
+            "max_line_length": 40,
+            "line_length_ok": true,
+            "score": 1.0
+          }
+        },
+        "metadata": {
+          "framework": "pytest",
+          "phase": "self_verification"
+        },
+        "created_by": "codent",
+        "created_at": "2025-08-12 00:02:27.392689",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.8500000000000001
+      },
+      "confidence": 0.8,
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 996,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "codent"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "coursera",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "coursera"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "coursera_crawl",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "coursera_crawl"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "data_analysis_1754982147.847831",
+        "type": "ArtifactType.DATA",
+        "content": {
+          "summary_statistics": {
+            "mean": 42.5,
+            "median": 40.0,
+            "std_dev": 12.3,
+            "outliers": 23
+          },
+          "correlations": {
+            "feature_1_2": 0.87,
+            "feature_1_3": -0.45,
+            "feature_2_3": 0.23
+          },
+          "key_insights": [
+            "Strong positive correlation between features 1 and 2",
+            "Presence of outliers may affect model performance",
+            "Data distribution is approximately normal"
+          ],
+          "recommendations": [
+            "Consider outlier removal or robust modeling techniques",
+            "Feature 1 and 2 may be redundant",
+            "Additional feature engineering could improve results"
+          ]
+        },
+        "metadata": {
+          "data_points": 1000,
+          "dimensions": 10,
+          "analysis_type": "comprehensive"
+        },
+        "created_by": "data",
+        "created_at": "2025-08-12 00:02:27.847855",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.91
+      },
+      "confidence": 0.91,
+      "insights": [
+        "Strong positive correlation between features 1 and 2",
+        "Presence of outliers may affect model performance",
+        "Data distribution is approximately normal"
+      ],
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "data"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "deployment_1754982148.049275",
+        "type": "ArtifactType.CONFIGURATION",
+        "content": {
+          "docker_config": {
+            "base_image": "python:3.11-slim",
+            "dependencies": [
+              "fastapi",
+              "uvicorn",
+              "prometheus-client"
+            ],
+            "exposed_ports": [
+              8000,
+              9090
+            ],
+            "health_check": "/health"
+          },
+          "kubernetes_config": {
+            "replicas": 3,
+            "resources": {
+              "requests": {
+                "memory": "256Mi",
+                "cpu": "250m"
+              },
+              "limits": {
+                "memory": "512Mi",
+                "cpu": "500m"
+              }
+            },
+            "autoscaling": {
+              "min_replicas": 2,
+              "max_replicas": 10,
+              "target_cpu_utilization": 70
+            }
+          },
+          "monitoring": {
+            "metrics_endpoint": "/metrics",
+            "log_level": "INFO",
+            "tracing_enabled": true,
+            "alerts": [
+              {
+                "name": "high_error_rate",
+                "threshold": "5%"
+              },
+              {
+                "name": "high_latency",
+                "threshold": "500ms"
+              }
+            ]
+          }
+        },
+        "metadata": {
+          "environment": "production",
+          "strategy": "blue-green",
+          "rollback_enabled": true
+        },
+        "created_by": "deployment",
+        "created_at": "2025-08-12 00:02:28.049296",
+        "version": "1.0",
+        "validation_status": "ready",
+        "confidence_score": 0.87
+      },
+      "confidence": 0.87,
+      "deployment_status": "ready_to_deploy",
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 201,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "deployment"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_doc_1754982148",
+        "type": "ArtifactType.DOCUMENTATION",
+        "content": {
+          "title": "Documentation Template",
+          "sections": [
+            {
+              "heading": "Overview",
+              "content": "This is a documentation template. Content will be generated when artifacts are available."
+            },
+            {
+              "heading": "Usage",
+              "content": "Usage instructions will be added when implementation artifacts are provided."
+            },
+            {
+              "heading": "Configuration",
+              "content": "Configuration details will be documented based on actual artifacts."
+            }
+          ],
+          "format": "markdown",
+          "status": "template"
+        },
+        "created_by": "documentation",
+        "created_at": "2025-08-12 00:02:28.049439",
+        "confidence_score": 0.6
+      },
+      "message": "Generated documentation template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "documentation"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "education_crawler",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "education_crawler"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "email_analysis_unknown_1754982148.356818",
+        "type": "ArtifactType.ANALYSIS",
+        "content": {
+          "email_id": "unknown",
+          "analysis": {
+            "email_id": "d41d8cd9",
+            "category": "EmailCategory.PERSONAL",
+            "priority": "Priority.MEDIUM",
+            "sentiment": "neutral",
+            "key_topics": [],
+            "action_required": false,
+            "confidence_score": 0.75,
+            "risk_level": "low",
+            "suggested_response": null
+          },
+          "sender_context": {
+            "sender_email": "",
+            "domain": "",
+            "domain_reputation": "good",
+            "previous_interactions": 0,
+            "contact_type": "unknown",
+            "trust_level": "medium"
+          },
+          "insights": {
+            "summary": "Email categorized as personal with medium priority",
+            "key_findings": [
+              "Sentiment: neutral",
+              "Action required: False",
+              "Risk level: low",
+              "Topics: "
+            ],
+            "context": "Sender reputation: good",
+            "confidence": 0.75
+          },
+          "recommendations": [
+            "No immediate action required"
+          ]
+        },
+        "metadata": {
+          "email_subject": "",
+          "sender": "",
+          "analysis_timestamp": "2025-08-12T00:02:28.356834",
+          "confidence": 0.75
+        },
+        "created_by": "email",
+        "created_at": "2025-08-12 00:02:28.356840",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.75
+      },
+      "analysis": {
+        "email_id": "d41d8cd9",
+        "category": "EmailCategory.PERSONAL",
+        "priority": "Priority.MEDIUM",
+        "sentiment": "neutral",
+        "key_topics": [],
+        "action_required": false,
+        "confidence_score": 0.75,
+        "risk_level": "low",
+        "suggested_response": null
+      },
+      "confidence": 0.75,
+      "action_required": false,
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 157,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "email"
+    },
+    {
+      "agent": "enhanced_research",
+      "success": false,
+      "stage": "locate_method",
+      "error": "No execute/process"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 1.7e-05,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "fe_agent",
+      "duration_ms": 152,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "fe_agent"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 9e-06,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "feature_engineer",
+      "duration_ms": 150,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "feature_engineer"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 2e-05,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "feature_engineering",
+      "duration_ms": 152,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "feature_engineering"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "email_analysis_unknown_1754982148.968122",
+        "type": "ArtifactType.ANALYSIS",
+        "content": {
+          "email_id": "unknown",
+          "analysis": {
+            "email_id": "d41d8cd9",
+            "category": "EmailCategory.PERSONAL",
+            "priority": "Priority.MEDIUM",
+            "sentiment": "neutral",
+            "key_topics": [],
+            "action_required": false,
+            "confidence_score": 0.75,
+            "risk_level": "low",
+            "suggested_response": null
+          },
+          "sender_context": {
+            "sender_email": "",
+            "domain": "",
+            "domain_reputation": "good",
+            "previous_interactions": 0,
+            "contact_type": "unknown",
+            "trust_level": "medium"
+          },
+          "insights": {
+            "summary": "Email categorized as personal with medium priority",
+            "key_findings": [
+              "Sentiment: neutral",
+              "Action required: False",
+              "Risk level: low",
+              "Topics: "
+            ],
+            "context": "Sender reputation: good",
+            "confidence": 0.75
+          },
+          "recommendations": [
+            "No immediate action required"
+          ]
+        },
+        "metadata": {
+          "email_subject": "",
+          "sender": "",
+          "analysis_timestamp": "2025-08-12T00:02:28.968135",
+          "confidence": 0.75
+        },
+        "created_by": "mail_agent",
+        "created_at": "2025-08-12 00:02:28.968139",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.75
+      },
+      "analysis": {
+        "email_id": "d41d8cd9",
+        "category": "EmailCategory.PERSONAL",
+        "priority": "Priority.MEDIUM",
+        "sentiment": "neutral",
+        "key_topics": [],
+        "action_required": false,
+        "confidence_score": 0.75,
+        "risk_level": "low",
+        "suggested_response": null
+      },
+      "confidence": 0.75,
+      "action_required": false,
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 152,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "mail_agent"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "monitoring_1754982149.071039",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "overall_health": "healthy",
+          "metrics": {
+            "error_rate": 0.02,
+            "average_latency": 123.5,
+            "throughput": 1500,
+            "cpu_usage": 45.2,
+            "memory_usage": 62.8
+          },
+          "alerts": [],
+          "recommendations": [
+            "Consider scaling up if traffic increases by 50%",
+            "Memory usage is approaching threshold - monitor closely",
+            "All systems operating within normal parameters"
+          ],
+          "sla_compliance": {
+            "uptime": 99.95,
+            "response_time": 98.7,
+            "error_budget_remaining": 85.3
+          }
+        },
+        "metadata": {
+          "monitoring_tools": [
+            "prometheus",
+            "grafana",
+            "elk"
+          ],
+          "check_interval": "30s",
+          "retention_period": "30d"
+        },
+        "created_by": "monitoring",
+        "created_at": "2025-08-12 00:02:29.071062",
+        "version": "1.0",
+        "validation_status": "active",
+        "confidence_score": 0.9
+      },
+      "confidence": 0.9,
+      "health_status": "healthy",
+      "error": "Runtime 102ms below minimum 120ms",
+      "duration_ms": 102,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "monitoring"
+    },
+    {
+      "success": true,
+      "result": {
+        "status": "success",
+        "capabilities": [
+          "Neural network architecture analysis",
+          "Bottleneck detection",
+          "Gradient flow analysis",
+          "Overfitting risk assessment",
+          "Architecture optimization",
+          "Model comparison",
+          "Best practice validation"
+        ],
+        "supported_architectures": [
+          "CNN (Convolutional Neural Networks)",
+          "RNN (Recurrent Neural Networks)",
+          "Transformer architectures",
+          "GAN (Generative Adversarial Networks)",
+          "Autoencoders",
+          "ResNet/DenseNet variants"
+        ],
+        "optimization_techniques": [
+          "Residual connections",
+          "Batch normalization",
+          "Dropout regularization",
+          "Model pruning",
+          "Knowledge distillation",
+          "Neural architecture search"
+        ],
+        "expected_improvements": "20-40% performance gain"
+      },
+      "agent_id": "neural_analyzer",
+      "duration_ms": 301,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "neural_analyzer"
+    },
+    {
+      "success": true,
+      "response": {
+        "success": true,
+        "operation_id": "notion_op_1754982149",
+        "notion_url": "https://notion.so/page_create_1754982149",
+        "data": {
+          "tools_used": [
+            "content_formatter",
+            "template_engine",
+            "notion_api"
+          ],
+          "llm_processing": {
+            "success": true,
+            "processed_content": "Processed content for openai:\nProcess the following content for Notion page_create:\n\nauto\n\nFormat this content for a new Notion page with proper structure, headings, and formatting....",
+            "llm_provider": "openai",
+            "confidence": 0.92,
+            "suggestions": [
+              "Add more structure to content",
+              "Include visual elements",
+              "Add cross-references"
+            ]
+          },
+          "llm_provider": "openai",
+          "tool_execution": {
+            "success": true,
+            "tools_executed": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "results": {
+              "content_formatter": {
+                "success": true,
+                "action": "Content formatted",
+                "formatted_content": "Formatted content for Notion"
+              },
+              "template_engine": {
+                "success": true,
+                "action": "Template processed",
+                "template_output": "Generated from template"
+              },
+              "notion_api": {
+                "success": true,
+                "action": "API call executed",
+                "response": "Notion API response simulated"
+              }
+            }
+          },
+          "success": true,
+          "operation_type": "page_create",
+          "notion_url": "https://notion.so/page_create_1754982149",
+          "page_id": "page_create_1754982149",
+          "simulated": true
+        },
+        "error": null,
+        "execution_time": 0.202172,
+        "llm_used": "openai",
+        "tools_used": [
+          "content_formatter",
+          "template_engine",
+          "notion_api"
+        ],
+        "metadata": {
+          "operation_type": "page_create",
+          "agent_version": "1.0.0"
+        }
+      },
+      "artifact": {
+        "id": "notion_op_notion_op_1754982149",
+        "type": "ArtifactType.CONFIGURATION",
+        "content": {
+          "request": {
+            "operation_type": "NotionOperationType.PAGE_CREATE",
+            "data": {
+              "description": "auto",
+              "state": {
+                "task": "auto",
+                "context": {
+                  "smoke": true
+                },
+                "artifacts": {},
+                "tasks": [
+                  {
+                    "description": "auto",
+                    "type": "generic"
+                  }
+                ]
+              }
+            },
+            "llm_provider": "LLMProvider.OPENAI",
+            "tools_required": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "priority": 5,
+            "timeout": 30,
+            "retry_count": 3,
+            "metadata": {
+              "source": "aican_state"
+            }
+          },
+          "response": {
+            "success": true,
+            "operation_id": "notion_op_1754982149",
+            "notion_url": "https://notion.so/page_create_1754982149",
+            "data": {
+              "tools_used": [
+                "content_formatter",
+                "template_engine",
+                "notion_api"
+              ],
+              "llm_processing": {
+                "success": true,
+                "processed_content": "Processed content for openai:\nProcess the following content for Notion page_create:\n\nauto\n\nFormat this content for a new Notion page with proper structure, headings, and formatting....",
+                "llm_provider": "openai",
+                "confidence": 0.92,
+                "suggestions": [
+                  "Add more structure to content",
+                  "Include visual elements",
+                  "Add cross-references"
+                ]
+              },
+              "llm_provider": "openai",
+              "tool_execution": {
+                "success": true,
+                "tools_executed": [
+                  "content_formatter",
+                  "template_engine",
+                  "notion_api"
+                ],
+                "results": {
+                  "content_formatter": {
+                    "success": true,
+                    "action": "Content formatted",
+                    "formatted_content": "Formatted content for Notion"
+                  },
+                  "template_engine": {
+                    "success": true,
+                    "action": "Template processed",
+                    "template_output": "Generated from template"
+                  },
+                  "notion_api": {
+                    "success": true,
+                    "action": "API call executed",
+                    "response": "Notion API response simulated"
+                  }
+                }
+              },
+              "success": true,
+              "operation_type": "page_create",
+              "notion_url": "https://notion.so/page_create_1754982149",
+              "page_id": "page_create_1754982149",
+              "simulated": true
+            },
+            "error": null,
+            "execution_time": 0.202172,
+            "llm_used": "openai",
+            "tools_used": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "metadata": {
+              "operation_type": "page_create",
+              "agent_version": "1.0.0"
+            }
+          },
+          "operation_summary": {
+            "type": "page_create",
+            "success": true,
+            "execution_time": 0.202172,
+            "llm_used": "openai",
+            "tools_used": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ]
+          }
+        },
+        "metadata": {
+          "agent_id": "notion",
+          "operation_type": "page_create",
+          "llm_provider": "openai",
+          "tools_count": 3
+        },
+        "created_by": "notion",
+        "created_at": "2025-08-12 00:02:29.576007",
+        "version": "1.0.0",
+        "validation_status": "validated",
+        "confidence_score": 0.94
+      },
+      "confidence": 0.94,
+      "operation_id": "notion_op_1754982149",
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 203,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "notion"
+    },
+    {
+      "success": true,
+      "response": {
+        "success": true,
+        "operation_id": "notion_op_1754982149",
+        "notion_url": "https://notion.so/page_create_1754982149",
+        "data": {
+          "tools_used": [
+            "content_formatter",
+            "template_engine",
+            "notion_api"
+          ],
+          "llm_processing": {
+            "success": true,
+            "processed_content": "Processed content for openai:\nProcess the following content for Notion page_create:\n\nauto\n\nFormat this content for a new Notion page with proper structure, headings, and formatting....",
+            "llm_provider": "openai",
+            "confidence": 0.92,
+            "suggestions": [
+              "Add more structure to content",
+              "Include visual elements",
+              "Add cross-references"
+            ]
+          },
+          "llm_provider": "openai",
+          "tool_execution": {
+            "success": true,
+            "tools_executed": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "results": {
+              "content_formatter": {
+                "success": true,
+                "action": "Content formatted",
+                "formatted_content": "Formatted content for Notion"
+              },
+              "template_engine": {
+                "success": true,
+                "action": "Template processed",
+                "template_output": "Generated from template"
+              },
+              "notion_api": {
+                "success": true,
+                "action": "API call executed",
+                "response": "Notion API response simulated"
+              }
+            }
+          },
+          "success": true,
+          "operation_type": "page_create",
+          "notion_url": "https://notion.so/page_create_1754982149",
+          "page_id": "page_create_1754982149",
+          "simulated": true
+        },
+        "error": null,
+        "execution_time": 0.205022,
+        "llm_used": "openai",
+        "tools_used": [
+          "content_formatter",
+          "template_engine",
+          "notion_api"
+        ],
+        "metadata": {
+          "operation_type": "page_create",
+          "agent_version": "1.0.0"
+        }
+      },
+      "artifact": {
+        "id": "notion_op_notion_op_1754982149",
+        "type": "ArtifactType.CONFIGURATION",
+        "content": {
+          "request": {
+            "operation_type": "NotionOperationType.PAGE_CREATE",
+            "data": {
+              "description": "auto",
+              "state": {
+                "task": "auto",
+                "context": {
+                  "smoke": true
+                },
+                "artifacts": {},
+                "tasks": [
+                  {
+                    "description": "auto",
+                    "type": "generic"
+                  }
+                ]
+              }
+            },
+            "llm_provider": "LLMProvider.OPENAI",
+            "tools_required": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "priority": 5,
+            "timeout": 30,
+            "retry_count": 3,
+            "metadata": {
+              "source": "aican_state"
+            }
+          },
+          "response": {
+            "success": true,
+            "operation_id": "notion_op_1754982149",
+            "notion_url": "https://notion.so/page_create_1754982149",
+            "data": {
+              "tools_used": [
+                "content_formatter",
+                "template_engine",
+                "notion_api"
+              ],
+              "llm_processing": {
+                "success": true,
+                "processed_content": "Processed content for openai:\nProcess the following content for Notion page_create:\n\nauto\n\nFormat this content for a new Notion page with proper structure, headings, and formatting....",
+                "llm_provider": "openai",
+                "confidence": 0.92,
+                "suggestions": [
+                  "Add more structure to content",
+                  "Include visual elements",
+                  "Add cross-references"
+                ]
+              },
+              "llm_provider": "openai",
+              "tool_execution": {
+                "success": true,
+                "tools_executed": [
+                  "content_formatter",
+                  "template_engine",
+                  "notion_api"
+                ],
+                "results": {
+                  "content_formatter": {
+                    "success": true,
+                    "action": "Content formatted",
+                    "formatted_content": "Formatted content for Notion"
+                  },
+                  "template_engine": {
+                    "success": true,
+                    "action": "Template processed",
+                    "template_output": "Generated from template"
+                  },
+                  "notion_api": {
+                    "success": true,
+                    "action": "API call executed",
+                    "response": "Notion API response simulated"
+                  }
+                }
+              },
+              "success": true,
+              "operation_type": "page_create",
+              "notion_url": "https://notion.so/page_create_1754982149",
+              "page_id": "page_create_1754982149",
+              "simulated": true
+            },
+            "error": null,
+            "execution_time": 0.205022,
+            "llm_used": "openai",
+            "tools_used": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ],
+            "metadata": {
+              "operation_type": "page_create",
+              "agent_version": "1.0.0"
+            }
+          },
+          "operation_summary": {
+            "type": "page_create",
+            "success": true,
+            "execution_time": 0.205022,
+            "llm_used": "openai",
+            "tools_used": [
+              "content_formatter",
+              "template_engine",
+              "notion_api"
+            ]
+          }
+        },
+        "metadata": {
+          "agent_id": "notion_integration",
+          "operation_type": "page_create",
+          "llm_provider": "openai",
+          "tools_count": 3
+        },
+        "created_by": "notion_integration",
+        "created_at": "2025-08-12 00:02:29.782109",
+        "version": "1.0.0",
+        "validation_status": "validated",
+        "confidence_score": 0.94
+      },
+      "confidence": 0.94,
+      "operation_id": "notion_op_1754982149",
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 205,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "notion_integration"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-12T00:02:29.782277",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_code"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-12T00:02:29.782298",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_engineering"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-12T00:02:29.782312",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_hardening"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-12T00:02:29.782325",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_improver"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-12T00:02:29.782337",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_security"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-12T00:02:29.782505",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_dev"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-12T00:02:29.782522",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_monitoring"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-12T00:02:29.782535",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_security"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "research_1754982149.933709",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "summary": "Comprehensive research completed",
+          "total_findings": 1,
+          "key_recommendations": [
+            "Implement industry best practices",
+            "Consider latest architectural patterns",
+            "Include comprehensive testing"
+          ],
+          "detailed_findings": [
+            {
+              "area": "general research",
+              "key_insights": [
+                "Industry best practice for general research",
+                "Latest trends in general research",
+                "Common pitfalls in general research"
+              ],
+              "confidence": 0.85,
+              "sources": [
+                "arxiv",
+                "github",
+                "documentation"
+              ]
+            }
+          ]
+        },
+        "metadata": {
+          "sources": 1,
+          "confidence": 0.87,
+          "research_areas": [
+            "general research"
+          ]
+        },
+        "created_by": "research",
+        "created_at": "2025-08-12 00:02:29.933722",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.87
+      },
+      "confidence": 0.87,
+      "findings": [
+        {
+          "area": "general research",
+          "key_insights": [
+            "Industry best practice for general research",
+            "Latest trends in general research",
+            "Common pitfalls in general research"
+          ],
+          "confidence": 0.85,
+          "sources": [
+            "arxiv",
+            "github",
+            "documentation"
+          ]
+        }
+      ],
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "research"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "fallback_tests_1754982149",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "# Test plan template\n# Tests will be generated when code artifacts are available\npass",
+          "language": "python",
+          "test_framework": "pytest",
+          "test_types": [
+            "unit",
+            "integration",
+            "smoke"
+          ],
+          "coverage_target": 80
+        },
+        "created_by": "test_generation",
+        "created_at": "2025-08-12 00:02:29.933811",
+        "confidence_score": 0.5
+      },
+      "message": "Generated test plan template",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "test_generation"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "test_plan_1754982150.084983",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "test_plan": "Generated test plan for future code",
+          "test_types": [
+            "unit",
+            "integration",
+            "smoke"
+          ],
+          "coverage_target": 80,
+          "frameworks": [
+            "pytest",
+            "unittest"
+          ]
+        },
+        "metadata": {
+          "mode": "planning"
+        },
+        "created_by": "testing",
+        "created_at": "2025-08-12 00:02:30.085000",
+        "version": "1.0",
+        "validation_status": "planning",
+        "confidence_score": 0.75
+      },
+      "result": {
+        "mode": "test_planning",
+        "message": "Test plan created"
+      },
+      "confidence": 0.75,
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "testing"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-12T00:02:30.085074",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "vscode_remote"
+    },
+    {
+      "success": true,
+      "artifact": {
+        "id": "aios_workflow_1754982150.236973",
+        "type": "ArtifactType.WORKFLOW",
+        "content": {
+          "phase": "execution",
+          "result": {
+            "phase": "execution",
+            "duration_target": "80%",
+            "tools_used": [
+              "n8n"
+            ],
+            "outputs": {},
+            "automation_setup": {
+              "n8n": {
+                "deployment": "self-hosted",
+                "workflows": {
+                  "student_data_flow": {
+                    "nodes": [
+                      "webhook",
+                      "data_transform",
+                      "notion_update",
+                      "claude_ai"
+                    ],
+                    "schedule": "*/15 * * * *",
+                    "error_handling": "retry_with_backoff"
+                  },
+                  "edtech_updates": {
+                    "nodes": [
+                      "rss_feed",
+                      "filter",
+                      "ai_summary",
+                      "notification"
+                    ],
+                    "triggers": [
+                      "new_content",
+                      "threshold_met"
+                    ]
+                  }
+                },
+                "cost_estimate": "$10-50/month VPS",
+                "scalability": "100k executions/month"
+              }
+            }
+          },
+          "metrics": {
+            "tools_used": [
+              "n8n"
+            ],
+            "cost": 0,
+            "savings": 0.0,
+            "compliance_score": 0.0
+          }
+        },
+        "metadata": {
+          "workflow_version": "3.0",
+          "edtech_optimized": true,
+          "student_tools_used": true
+        },
+        "created_by": "workflow",
+        "created_at": "2025-08-12 00:02:30.237070",
+        "version": "1.0",
+        "validation_status": "validated",
+        "confidence_score": 0.92
+      },
+      "phase": "execution",
+      "metrics": "WorkflowMetrics(phase_times={<WorkflowPhase.EXECUTION: 'execution'>: 1}, tool_usage={'n8n': 1}, cost_tracking={'n8n': 0}, student_savings=0.0, scalability_score=0.0, compliance_score=0.0)",
+      "recommendations": [
+        "Increase usage of: n8n",
+        "Review and enhance COPPA/FERPA compliance measures",
+        "Consider implementing Azure AI Foundry for better scaling"
+      ],
+      "error": "Missing required keys in result: ['result']",
+      "duration_ms": 151,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "workflow"
+    }
+  ]
+}

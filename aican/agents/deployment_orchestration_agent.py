@@ -1312,9 +1312,9 @@ pipeline {{
         stage('Security Scan') {{
             steps {{
                 sh """
-                    pip install safety bandit
-                    safety check
-                    bandit -r . -f json -o bandit-report.json
+                pip install safety bandit
+                safety check
+                bandit -r . -f json -o bandit-report.json
                 """
             }}
         }}

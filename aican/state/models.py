@@ -29,6 +29,7 @@ class ArtifactType(Enum):
     DIAGRAM = "diagram"
     CONFIGURATION = "configuration"
     WORKFLOW = "workflow"
+    ANALYSIS = "analysis"
 
 
 class TaskStatus(Enum):

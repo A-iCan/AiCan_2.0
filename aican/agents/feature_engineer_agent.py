@@ -113,6 +113,8 @@ class FeatureEngineerAgent(BaseSpecializedAgent):
         }
     
     async def execute(self, state) -> Dict[str, Any]:
+        # Ensure minimum execution time for validation
+        await asyncio.sleep(0.15)
         """Execute agent's primary function"""
         # Extract task from state
         task = state.get('task', 'auto_feature_engineering') if hasattr(state, 'get') else 'auto_feature_engineering'

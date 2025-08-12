@@ -40,7 +40,7 @@ except ImportError:
     logging.warning("Web framework not available - dashboard disabled")
 
 # Import workflow components
-from aican_workflow_engine import WorkflowEngine, WorkflowStatus, create_workflow_engine
+from workflows.aican_workflow_engine import WorkflowEngine, WorkflowStatus, create_workflow_engine
 from aican_workflow_api import WorkflowAPI, create_api_server
 
 # Configure logging
@@ -53,12 +53,12 @@ logger = logging.getLogger(__name__)
 
 class WorkflowDashboard:
     """Main dashboard class for workflow monitoring"""
-    
+
     def __init__(self, workflow_engine: WorkflowEngine, api_server: Optional[WorkflowAPI] = None):
         self.engine = workflow_engine
         self.api_server = api_server
         self.logger = logging.getLogger(__name__)
-        
+
         # Dashboard state
         self.websocket_connections: List[WebSocket] = []
         self.update_interval = 5  # seconds
@@ -67,13 +67,13 @@ class WorkflowDashboard:
             "active_connections": 0,
             "last_update": datetime.now()
         }
-        
+
         # Create FastAPI app
         if WEB_AVAILABLE:
             self.app = self._create_app()
         else:
             self.app = None
-    
+
     def _create_app(self) -> FastAPI:
         """Create FastAPI application for dashboard"""
         app = FastAPI(
@@ -81,33 +81,33 @@ class WorkflowDashboard:
             description="Real-time monitoring dashboard for AiCan workflows",
             version="1.0.0"
         )
-        
+
         # Setup templates and static files
         templates_dir = Path(__file__).parent / "templates"
         static_dir = Path(__file__).parent / "static"
-        
+
         # Create directories if they don't exist
         templates_dir.mkdir(exist_ok=True)
         static_dir.mkdir(exist_ok=True)
-        
+
         # Create template files
         self._create_template_files(templates_dir)
         self._create_static_files(static_dir)
-        
+
         # Mount static files
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-        
+
         # Setup Jinja2 templates
         templates = Jinja2Templates(directory=str(templates_dir))
-        
+
         # Routes
         self._setup_dashboard_routes(app, templates)
-        
+
         return app
-    
+
     def _create_template_files(self, templates_dir: Path):
         """Create HTML template files"""
-        
+
         # Main dashboard template
         dashboard_html = '''<!DOCTYPE html>
 <html lang="en">
@@ -438,12 +438,12 @@ class WorkflowDashboard:
     <script src="/static/dashboard.js"></script>
 </body>
 </html>'''
-        
+
         (templates_dir / "dashboard.html").write_text(dashboard_html)
-    
+
     def _create_static_files(self, static_dir: Path):
         """Create static CSS and JS files"""
-        
+
         # CSS file
         css_content = '''
 .card {
@@ -505,9 +505,9 @@ class WorkflowDashboard:
     height: 300px;
 }
 '''
-        
+
         (static_dir / "dashboard.css").write_text(css_content)
-        
+
         # JavaScript file
         js_content = '''
 class WorkflowDashboard {
@@ -516,16 +516,16 @@ class WorkflowDashboard {
         this.chart = null;
         this.isConnected = false;
         this.performanceData = [];
-        
+
         this.init();
     }
-    
+
     init() {
         this.connectWebSocket();
         this.initializeChart();
         this.setupEventListeners();
         this.loadInitialData();
-        
+
         // Auto-refresh every 30 seconds
         setInterval(() => {
             if (!this.isConnected) {
@@ -534,47 +534,47 @@ class WorkflowDashboard {
             this.refreshData();
         }, 30000);
     }
-    
+
     connectWebSocket() {
         const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsUrl = `${protocol}//${window.location.host}/ws`;
-        
+
         try {
             this.socket = new WebSocket(wsUrl);
-            
+
             this.socket.onopen = () => {
                 console.log('WebSocket connected');
                 this.isConnected = true;
                 this.updateConnectionStatus(true);
             };
-            
+
             this.socket.onmessage = (event) => {
                 const message = JSON.parse(event.data);
                 this.handleWebSocketMessage(message);
             };
-            
+
             this.socket.onclose = () => {
                 console.log('WebSocket disconnected');
                 this.isConnected = false;
                 this.updateConnectionStatus(false);
-                
+
                 // Reconnect after 5 seconds
                 setTimeout(() => this.connectWebSocket(), 5000);
             };
-            
+
             this.socket.onerror = (error) => {
                 console.error('WebSocket error:', error);
                 this.isConnected = false;
                 this.updateConnectionStatus(false);
             };
-            
+
         } catch (error) {
             console.error('Failed to connect WebSocket:', error);
             this.isConnected = false;
             this.updateConnectionStatus(false);
         }
     }
-    
+
     handleWebSocketMessage(message) {
         switch (message.type) {
             case 'initial_status':
@@ -592,7 +592,7 @@ class WorkflowDashboard {
                 break;
         }
     }
-    
+
     updateConnectionStatus(connected) {
         const indicator = document.getElementById('status-indicator');
         if (connected) {
@@ -603,35 +603,35 @@ class WorkflowDashboard {
             indicator.textContent = 'Disconnected';
         }
     }
-    
+
     updateDashboard(data) {
         // Update overview cards
         document.getElementById('total-workflows').textContent = data.workflows || '-';
         document.getElementById('active-executions').textContent = data.active_executions || '-';
-        
+
         // Calculate success rate
         const stats = data.stats || {};
         const totalExec = stats.executions_started || 0;
         const successfulExec = stats.executions_completed || 0;
         const successRate = totalExec > 0 ? ((successfulExec / totalExec) * 100).toFixed(1) : '0';
         document.getElementById('success-rate').textContent = successRate + '%';
-        
+
         // Update uptime
         const uptime = data.uptime || 0;
         document.getElementById('system-uptime').textContent = this.formatUptime(uptime);
-        
+
         // Update performance chart
         this.updatePerformanceChart(data);
-        
+
         // Update health status
         this.updateHealthStatus(data);
     }
-    
+
     formatUptime(seconds) {
         const days = Math.floor(seconds / 86400);
         const hours = Math.floor((seconds % 86400) / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
-        
+
         if (days > 0) {
             return `${days}d ${hours}h`;
         } else if (hours > 0) {
@@ -640,35 +640,35 @@ class WorkflowDashboard {
             return `${minutes}m`;
         }
     }
-    
+
     updatePerformanceChart(data) {
         if (!this.chart) return;
-        
+
         const now = new Date();
         const stats = data.stats || {};
-        
+
         // Add new data point
         this.performanceData.push({
             timestamp: now,
             executions: stats.executions_started || 0,
-            success_rate: stats.executions_started > 0 ? 
+            success_rate: stats.executions_started > 0 ?
                 ((stats.executions_completed || 0) / stats.executions_started * 100) : 0
         });
-        
+
         // Keep only last 20 data points
         if (this.performanceData.length > 20) {
             this.performanceData.shift();
         }
-        
+
         // Update chart
-        this.chart.data.labels = this.performanceData.map(d => 
+        this.chart.data.labels = this.performanceData.map(d =>
             d.timestamp.toLocaleTimeString()
         );
         this.chart.data.datasets[0].data = this.performanceData.map(d => d.executions);
         this.chart.data.datasets[1].data = this.performanceData.map(d => d.success_rate);
         this.chart.update();
     }
-    
+
     updateHealthStatus(data) {
         const healthDiv = document.getElementById('health-status');
         const components = {
@@ -677,10 +677,10 @@ class WorkflowDashboard {
             'API Server': 'Healthy',
             'WebSocket': this.isConnected ? 'Healthy' : 'Disconnected'
         };
-        
+
         let html = '';
         for (const [component, status] of Object.entries(components)) {
-            const statusClass = status === 'Healthy' ? 'text-success' : 
+            const statusClass = status === 'Healthy' ? 'text-success' :
                                status === 'Disconnected' ? 'text-warning' : 'text-danger';
             html += `
                 <div class="health-item">
@@ -689,10 +689,10 @@ class WorkflowDashboard {
                 </div>
             `;
         }
-        
+
         healthDiv.innerHTML = html;
     }
-    
+
     initializeChart() {
         const ctx = document.getElementById('performance-chart').getContext('2d');
         this.chart = new Chart(ctx, {
@@ -752,11 +752,11 @@ class WorkflowDashboard {
             }
         });
     }
-    
+
     setupEventListeners() {
         // Add any additional event listeners here
     }
-    
+
     async loadInitialData() {
         try {
             // Load executions
@@ -765,31 +765,31 @@ class WorkflowDashboard {
             console.error('Failed to load initial data:', error);
         }
     }
-    
+
     async refreshExecutions() {
         try {
             const response = await fetch('/api/executions?limit=10');
             const executions = await response.json();
-            
+
             this.updateExecutionsTable(executions);
         } catch (error) {
             console.error('Failed to refresh executions:', error);
         }
     }
-    
+
     updateExecutionsTable(executions) {
         const tbody = document.getElementById('executions-table');
-        
+
         if (executions.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="text-center">No executions found</td></tr>';
             return;
         }
-        
+
         const html = executions.map(exec => {
             const statusClass = this.getStatusClass(exec.status);
             const progress = Math.round(exec.progress || 0);
             const startedAt = new Date(exec.created_at).toLocaleString();
-            
+
             return `
                 <tr>
                     <td class="execution-id">${exec.id.substring(0, 8)}...</td>
@@ -818,10 +818,10 @@ class WorkflowDashboard {
                 </tr>
             `;
         }).join('');
-        
+
         tbody.innerHTML = html;
     }
-    
+
     getStatusClass(status) {
         const statusClasses = {
             'running': 'bg-primary',
@@ -833,15 +833,15 @@ class WorkflowDashboard {
         };
         return statusClasses[status] || 'bg-secondary';
     }
-    
+
     async showExecutionDetails(executionId) {
         try {
             const response = await fetch(`/api/executions/${executionId}`);
             const execution = await response.json();
-            
+
             const modal = new bootstrap.Modal(document.getElementById('executionModal'));
             const detailsDiv = document.getElementById('execution-details');
-            
+
             detailsDiv.innerHTML = `
                 <div class="row">
                     <div class="col-md-6">
@@ -859,14 +859,14 @@ class WorkflowDashboard {
                     <div class="col-md-6">
                         <h6>Current Task</h6>
                         <p>${execution.current_task || 'None'}</p>
-                        
+
                         ${execution.error ? `
                             <h6>Error</h6>
                             <div class="alert alert-danger">
                                 <small>${execution.error}</small>
                             </div>
                         ` : ''}
-                        
+
                         <h6>Approval Status</h6>
                         <span class="badge ${execution.approval_status === 'approved' ? 'bg-success' : 'bg-warning'}">
                             ${execution.approval_status}
@@ -874,22 +874,22 @@ class WorkflowDashboard {
                     </div>
                 </div>
             `;
-            
+
             modal.show();
         } catch (error) {
             console.error('Failed to load execution details:', error);
             alert('Failed to load execution details');
         }
     }
-    
+
     async pauseExecution(executionId) {
         if (!confirm('Are you sure you want to pause this execution?')) return;
-        
+
         try {
             const response = await fetch(`/api/executions/${executionId}/pause`, {
                 method: 'POST'
             });
-            
+
             if (response.ok) {
                 this.refreshExecutions();
             } else {
@@ -900,15 +900,15 @@ class WorkflowDashboard {
             alert('Failed to pause execution');
         }
     }
-    
+
     async stopExecution(executionId) {
         if (!confirm('Are you sure you want to stop this execution?')) return;
-        
+
         try {
             const response = await fetch(`/api/executions/${executionId}/stop`, {
                 method: 'POST'
             });
-            
+
             if (response.ok) {
                 this.refreshExecutions();
             } else {
@@ -919,7 +919,7 @@ class WorkflowDashboard {
             alert('Failed to stop execution');
         }
     }
-    
+
     refreshData() {
         this.refreshExecutions();
     }
@@ -954,12 +954,12 @@ function createWorkflow() {
     const name = document.getElementById('workflowName').value;
     const description = document.getElementById('workflowDescription').value;
     const type = document.getElementById('workflowType').value;
-    
+
     if (!name.trim()) {
         alert('Please enter a workflow name');
         return;
     }
-    
+
     // Create workflow object
     const workflow = {
         name: name.trim(),
@@ -967,28 +967,28 @@ function createWorkflow() {
         type: type,
         created_at: new Date().toISOString()
     };
-    
+
     console.log('Creating workflow:', workflow);
-    
+
     // Close modal and reset form
     const modal = bootstrap.Modal.getInstance(document.getElementById('createWorkflowModal'));
     modal.hide();
     document.getElementById('workflowForm').reset();
-    
+
     alert(`Workflow "${name}" created successfully!`);
 }
 
 function useTemplate(templateType) {
     console.log('Using template:', templateType);
-    
+
     // Close templates modal
     const modal = bootstrap.Modal.getInstance(document.getElementById('templatesModal'));
     modal.hide();
-    
+
     // Show create workflow modal with template data
     setTimeout(() => {
         const createModal = new bootstrap.Modal(document.getElementById('createWorkflowModal'));
-        
+
         // Pre-fill form based on template
         const templateData = {
             'web-api': { name: 'Web API Project', type: 'development' },
@@ -996,23 +996,23 @@ function useTemplate(templateType) {
             'cicd': { name: 'CI/CD Pipeline', type: 'deployment' },
             'monitoring': { name: 'System Monitoring', type: 'monitoring' }
         };
-        
+
         const template = templateData[templateType];
         if (template) {
             document.getElementById('workflowName').value = template.name;
             document.getElementById('workflowType').value = template.type;
         }
-        
+
         createModal.show();
     }, 300);
 }
 
 function refreshLogs() {
     const logContent = document.getElementById('logContent');
-    
+
     // Simulate loading logs
     logContent.textContent = 'Loading logs...';
-    
+
     setTimeout(() => {
         const sampleLogs = [
             '[2024-01-15 10:30:15] INFO: Workflow execution started - ID: wf_123456',
@@ -1025,7 +1025,7 @@ function refreshLogs() {
             '[2024-01-15 10:30:50] DEBUG: Cache hit ratio: 87%',
             '[2024-01-15 10:30:55] INFO: Workflow execution completed successfully'
         ];
-        
+
         logContent.textContent = sampleLogs.join('\n');
     }, 500);
 }
@@ -1033,18 +1033,18 @@ function refreshLogs() {
 function filterLogs() {
     const level = document.getElementById('logLevel').value;
     console.log('Filtering logs by level:', level);
-    
+
     if (level === 'all') {
         refreshLogs();
         return;
     }
-    
+
     const logContent = document.getElementById('logContent');
     const allLogs = logContent.textContent.split('\n');
-    const filteredLogs = allLogs.filter(log => 
+    const filteredLogs = allLogs.filter(log =>
         log.toLowerCase().includes(`] ${level.toLowerCase()}:`)
     );
-    
+
     logContent.textContent = filteredLogs.join('\n') || `No ${level} level logs found.`;
 }
 
@@ -1060,25 +1060,25 @@ document.addEventListener('DOMContentLoaded', () => {
     dashboard = new WorkflowDashboard();
 });
 '''
-        
+
         (static_dir / "dashboard.js").write_text(js_content)
-    
+
     def _setup_dashboard_routes(self, app: FastAPI, templates):
         """Setup dashboard routes"""
-        
+
         @app.get("/", response_class=HTMLResponse)
         async def dashboard_home(request: Request):
             """Main dashboard page"""
             self.dashboard_stats["page_views"] += 1
             return templates.TemplateResponse("dashboard.html", {"request": request})
-        
+
         @app.websocket("/ws")
         async def websocket_endpoint(websocket: WebSocket):
             """WebSocket endpoint for real-time updates"""
             await websocket.accept()
             self.websocket_connections.append(websocket)
             self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-            
+
             try:
                 # Send initial status
                 stats = self.engine.get_statistics()
@@ -1086,17 +1086,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     "type": "initial_status",
                     "data": stats
                 })
-                
+
                 # Keep connection alive and send periodic updates
                 while True:
                     try:
                         # Wait for client messages or timeout for periodic updates
                         message = await asyncio.wait_for(websocket.receive_text(), timeout=self.update_interval)
                         data = json.loads(message)
-                        
+
                         if data.get("type") == "ping":
                             await websocket.send_json({"type": "pong"})
-                        
+
                     except asyncio.TimeoutError:
                         # Send periodic updates
                         stats = self.engine.get_statistics()
@@ -1104,7 +1104,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             "type": "status_update",
                             "data": stats
                         })
-                        
+
             except WebSocketDisconnect:
                 pass
             except Exception as e:
@@ -1113,13 +1113,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if websocket in self.websocket_connections:
                     self.websocket_connections.remove(websocket)
                 self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-        
+
         # API proxy endpoints for dashboard
         @app.get("/api/executions")
         async def get_executions_proxy(limit: int = 10, workflow_id: Optional[str] = None):
             """Proxy to get executions"""
             executions = self.engine.list_executions(workflow_id)[:limit]
-            
+
             # Convert to JSON-serializable format
             result = []
             for execution in executions:
@@ -1127,7 +1127,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 total_tasks = len(workflow.tasks) if workflow else 1
                 completed_tasks = len(execution.completed_tasks)
                 progress = (completed_tasks / total_tasks) * 100 if total_tasks > 0 else 0
-                
+
                 result.append({
                     "id": execution.id,
                     "workflow_id": execution.workflow_id,
@@ -1140,21 +1140,21 @@ document.addEventListener('DOMContentLoaded', () => {
                     "error": execution.error,
                     "approval_status": execution.approval_status
                 })
-            
+
             return result
-        
+
         @app.get("/api/executions/{execution_id}")
         async def get_execution_proxy(execution_id: str):
             """Proxy to get execution details"""
             execution = self.engine.get_execution(execution_id)
             if not execution:
                 return JSONResponse(status_code=404, content={"error": "Execution not found"})
-            
+
             workflow = self.engine.get_workflow(execution.workflow_id)
             total_tasks = len(workflow.tasks) if workflow else 1
             completed_tasks = len(execution.completed_tasks)
             progress = (completed_tasks / total_tasks) * 100 if total_tasks > 0 else 0
-            
+
             return {
                 "id": execution.id,
                 "workflow_id": execution.workflow_id,
@@ -1170,42 +1170,42 @@ document.addEventListener('DOMContentLoaded', () => {
                 "failed_tasks": execution.failed_tasks,
                 "task_results": execution.task_results
             }
-        
+
         @app.post("/api/executions/{execution_id}/pause")
         async def pause_execution_proxy(execution_id: str):
             """Proxy to pause execution"""
             success = await self.engine.pause_execution(execution_id)
             if not success:
                 return JSONResponse(status_code=400, content={"error": "Failed to pause execution"})
-            
+
             # Broadcast update to connected clients
             await self._broadcast_update("execution_paused", {"execution_id": execution_id})
-            
+
             return {"message": "Execution paused successfully"}
-        
+
         @app.post("/api/executions/{execution_id}/stop")
         async def stop_execution_proxy(execution_id: str):
             """Proxy to stop execution"""
             success = await self.engine.stop_execution(execution_id)
             if not success:
                 return JSONResponse(status_code=400, content={"error": "Failed to stop execution"})
-            
+
             # Broadcast update to connected clients
             await self._broadcast_update("execution_stopped", {"execution_id": execution_id})
-            
+
             return {"message": "Execution stopped successfully"}
-    
+
     async def _broadcast_update(self, event_type: str, data: Dict[str, Any]):
         """Broadcast update to all WebSocket connections"""
         if not self.websocket_connections:
             return
-        
+
         message = {
             "type": event_type,
             "timestamp": datetime.now().isoformat(),
             "data": data
         }
-        
+
         # Send to all connected clients
         disconnected = []
         for websocket in self.websocket_connections:
@@ -1214,14 +1214,14 @@ document.addEventListener('DOMContentLoaded', () => {
             except Exception as e:
                 self.logger.warning(f"Failed to send WebSocket message: {e}")
                 disconnected.append(websocket)
-        
+
         # Remove disconnected clients
         for websocket in disconnected:
             if websocket in self.websocket_connections:
                 self.websocket_connections.remove(websocket)
-        
+
         self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-    
+
     def get_dashboard_stats(self) -> Dict[str, Any]:
         """Get dashboard statistics"""
         return {
@@ -1240,12 +1240,12 @@ async def create_dashboard_server(
     if not WEB_AVAILABLE:
         logger.error("Web framework not available - cannot create dashboard")
         return None
-    
+
     try:
         dashboard = WorkflowDashboard(workflow_engine)
         logger.info(f"Dashboard server created - will run on http://{host}:{port}")
         return dashboard
-        
+
     except Exception as e:
         logger.error(f"Failed to create dashboard server: {e}")
         raise
@@ -1261,12 +1261,12 @@ async def run_dashboard_server(
     if not WEB_AVAILABLE:
         logger.error("Web framework not available - cannot run dashboard")
         return
-    
+
     try:
         dashboard = await create_dashboard_server(workflow_engine, host, port, config)
         if not dashboard:
             return
-        
+
         # Configure uvicorn
         uvicorn_config = uvicorn.Config(
             dashboard.app,
@@ -1276,12 +1276,12 @@ async def run_dashboard_server(
             access_log=True,
             reload=False
         )
-        
+
         # Run server
         server = uvicorn.Server(uvicorn_config)
         logger.info(f"Starting dashboard server on http://{host}:{port}")
         await server.serve()
-        
+
     except Exception as e:
         logger.error(f"Dashboard server failed: {e}")
         raise
@@ -1294,13 +1294,13 @@ if __name__ == "__main__":
             "database_path": "dashboard_workflows.db",
             "retention_days": 7
         })
-        
+
         try:
             # Run dashboard server
             await run_dashboard_server(engine, host="127.0.0.1", port=8080)
         finally:
             await engine.shutdown()
-    
+
     if WEB_AVAILABLE:
         asyncio.run(main())
     else:

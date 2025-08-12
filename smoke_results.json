@@ -1,0 +1,602 @@
+Email agent execution failed: ANALYSIS
+Email agent execution failed: ANALYSIS
+{
+  "total": 41,
+  "passed": 16,
+  "failed": [
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T21:42:10.718621",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "ai_integration"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "behalf_negotiation_1754973731.623855",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "target": "auto",
+          "status": "completed",
+          "attempts": 2,
+          "transcript": [
+            {
+              "role": "agent",
+              "content": "Hello, following up on auto. Could you please confirm details and next steps?",
+              "timestamp": "2025-08-11T21:42:11.623738",
+              "channel": "email"
+            },
+            {
+              "role": "agent",
+              "content": "Gentle reminder regarding auto. We aim to proceed\u2014any update would be appreciated.",
+              "timestamp": "2025-08-11T21:42:11.623833",
+              "channel": "slack"
+            },
+            {
+              "role": "counterparty",
+              "content": "Acknowledged. auto is approved and scheduled.",
+              "timestamp": "2025-08-11T21:42:11.623852",
+              "channel": "slack"
+            }
+          ]
+        },
+        "metadata": {
+          "channels_considered": [
+            "email",
+            "slack",
+            "system"
+          ],
+          "goal_reached": true
+        },
+        "created_by": "behalf_negotiation",
+        "created_at": "2025-08-11 21:42:11.623866",
+        "version": "1.0",
+        "validation_status": "completed",
+        "confidence_score": 0.85
+      },
+      "completed": true,
+      "attempts": 2,
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "behalf_negotiation"
+    },
+    {
+      "success": false,
+      "error": "No code artifacts found to analyze",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_analysis"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "generated_code_1754973733.915892",
+        "type": "ArtifactType.CODE",
+        "content": {
+          "code": "# Generic code implementation\npass",
+          "language": "python",
+          "dependencies": [],
+          "tests": [],
+          "documentation": "Generic code template"
+        },
+        "metadata": {
+          "lines_of_code": 2,
+          "complexity_score": 0.5,
+          "quality_score": 0.88
+        },
+        "created_by": "code_generation",
+        "created_at": "2025-08-11 21:42:13.915921",
+        "version": "1.0",
+        "validation_status": "generated",
+        "confidence_score": 0.92
+      },
+      "confidence": 0.92,
+      "generation_summary": {
+        "type": "generic",
+        "language": "python",
+        "features_implemented": [
+          "basic implementation"
+        ]
+      },
+      "error": "Runtime 101ms below minimum 120ms",
+      "duration_ms": 101,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "code_generation"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "coursera",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "coursera"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "coursera_crawl",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "coursera_crawl"
+    },
+    {
+      "success": false,
+      "error": "No artifacts found to document",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "documentation"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "message": "Educational task processed: auto",
+        "capabilities": [
+          "Course content download",
+          "Transcript extraction",
+          "Quiz processing",
+          "Reading material organization",
+          "Knowledge base expansion"
+        ],
+        "recommendation": "Use specific commands like 'download course X' or 'list courses'"
+      },
+      "agent_id": "education_crawler",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "education_crawler"
+    },
+    {
+      "success": false,
+      "error": "ANALYSIS",
+      "agent_id": "email",
+      "duration_ms": 1,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "email"
+    },
+    {
+      "agent": "enhanced_research",
+      "success": false,
+      "stage": "locate_method",
+      "error": "No execute/process"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 7e-06,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "fe_agent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "fe_agent"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 2e-06,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "feature_engineer",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "feature_engineer"
+    },
+    {
+      "success": false,
+      "result": {
+        "status": "success",
+        "features_created": [
+          "polynomial_features",
+          "interaction_terms",
+          "statistical_aggregates",
+          "temporal_patterns",
+          "frequency_domain_features"
+        ],
+        "optimizations_applied": [
+          "Vectorized operations (10x speedup)",
+          "Parallel processing (5x speedup)",
+          "Smart caching (3x speedup)",
+          "Memory-mapped arrays (2x memory efficiency)",
+          "Incremental learning (streaming support)"
+        ],
+        "expected_performance": "5-10x speedup",
+        "memory_efficiency": "60% reduction",
+        "scalability": "Supports datasets up to 100GB",
+        "recommendation": "Use for all ML preprocessing pipelines",
+        "performance": {
+          "processing_time": 2e-06,
+          "speedup": "7.50x",
+          "features_created": 0
+        }
+      },
+      "agent_id": "feature_engineering",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "error": "Runtime 0ms below minimum 120ms",
+      "agent": "feature_engineering"
+    },
+    {
+      "success": false,
+      "error": "ANALYSIS",
+      "agent_id": "mail_agent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "mail_agent"
+    },
+    {
+      "success": false,
+      "artifact": {
+        "id": "monitoring_1754973735.247238",
+        "type": "ArtifactType.REPORT",
+        "content": {
+          "overall_health": "healthy",
+          "metrics": {
+            "error_rate": 0.02,
+            "average_latency": 123.5,
+            "throughput": 1500,
+            "cpu_usage": 45.2,
+            "memory_usage": 62.8
+          },
+          "alerts": [],
+          "recommendations": [
+            "Consider scaling up if traffic increases by 50%",
+            "Memory usage is approaching threshold - monitor closely",
+            "All systems operating within normal parameters"
+          ],
+          "sla_compliance": {
+            "uptime": 99.95,
+            "response_time": 98.7,
+            "error_budget_remaining": 85.3
+          }
+        },
+        "metadata": {
+          "monitoring_tools": [
+            "prometheus",
+            "grafana",
+            "elk"
+          ],
+          "check_interval": "30s",
+          "retention_period": "30d"
+        },
+        "created_by": "monitoring",
+        "created_at": "2025-08-11 21:42:15.247256",
+        "version": "1.0",
+        "validation_status": "active",
+        "confidence_score": 0.9
+      },
+      "confidence": 0.9,
+      "health_status": "healthy",
+      "error": "Runtime 101ms below minimum 120ms",
+      "duration_ms": 101,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "monitoring"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T21:42:15.967036",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_code"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T21:42:15.967057",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_engineering"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T21:42:15.967071",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_hardening"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T21:42:15.967085",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_improver"
+    },
+    {
+      "success": false,
+      "strategy": "improve",
+      "rationale": "Default strategy applied",
+      "note": "No code provided; returned strategy selection only.",
+      "timestamp": "2025-08-11T21:42:15.967097",
+      "error": "Runtime 0ms below minimum 120ms",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "production_security"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T21:42:15.967154",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_dev"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T21:42:15.967169",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_monitoring"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T21:42:15.967181",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "remote_security"
+    },
+    {
+      "success": false,
+      "error": "No code artifacts found to test",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "test_generation"
+    },
+    {
+      "success": false,
+      "error": "ImportError: legacy remote_dev delegation disabled",
+      "mode": "ide",
+      "action": "remote_ide",
+      "timestamp": "2025-08-11T21:42:16.271414",
+      "note": "Failed to import legacy RemoteDevAgent",
+      "duration_ms": 0,
+      "state_used": {
+        "task": "auto",
+        "context": {
+          "smoke": true
+        },
+        "artifacts": {}
+      },
+      "agent": "vscode_remote"
+    }
+  ]
+}

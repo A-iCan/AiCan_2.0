@@ -1,0 +1,18 @@
+repos:
+  - repo: local
+    hooks:
+      - id: no-wrapped-success
+        name: No Wrapped Success Linter
+        entry: python tools/linters/no_wrapped_success.py
+        language: python
+        files: ^aican/agents/.*\.py$
+        args: ['--fail-on-violation']
+        pass_filenames: false
+        
+      - id: agent-smoke-test
+        name: Agent Smoke Test
+        entry: bash -c 'python tools/health/agent_smoke.py > /dev/null 2>&1 && echo "Smoke test passed"'
+        language: system
+        files: ^aican/agents/.*\.py$
+        pass_filenames: false
+        stages: [commit]

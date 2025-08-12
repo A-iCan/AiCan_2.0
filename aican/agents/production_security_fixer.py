@@ -1,5 +1,6 @@
 """Production-level security fixer with AST manipulation"""
 import warnings
+import asyncio
 
 import ast
 import astor

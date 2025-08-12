@@ -92,12 +92,13 @@ class RemoteDevAgent(BaseSpecializedAgent):
             out.setdefault("mode", mode)
             out.setdefault("delegated_to", cls.__name__)
             return out
-        except ImportError:
-            # Soft-fallback stub when legacy import is disabled or missing
+        except ImportError as e:
+            # Return proper error instead of wrapped success
             return {
-                "success": True,
+                "success": False,
+                "error": f"ImportError: {str(e)}",
                 "mode": mode,
                 "action": f"remote_{mode}",
                 "timestamp": datetime.now().isoformat(),
-                "note": "Consolidated RemoteDevAgent executed (fallback).",
+                "note": "Failed to import legacy RemoteDevAgent",
             }

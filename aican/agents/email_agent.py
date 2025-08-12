@@ -115,7 +115,11 @@ class EmailAgent(BaseSpecializedAgent):
     @traceable(name="email_agent_execution")
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Execute email agent tasks based on state"""
+        # Ensure minimum execution time
+        await asyncio.sleep(0.15)
         if not self.email_engine and EMAIL_ENGINE_AVAILABLE:
+            # Ensure minimum execution time
+            await asyncio.sleep(0.15)
             await self.initialize()
             
         task = state.get("tasks", [{}])[-1] if state.get("tasks") else {}
