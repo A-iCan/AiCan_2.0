@@ -86,6 +86,51 @@ if notion_agent_available:
         "notion_integration": NotionIntegrationAgent
     })
 
+# Import Coursera Crawl Agent
+try:
+    from aican.agents.coursera_crawl_agent import CourseraCrawlAgent
+    coursera_agent_available = True
+except ImportError:
+    coursera_agent_available = False
+
+# Add Coursera Crawl Agent if available
+if coursera_agent_available:
+    AGENT_REGISTRY.update({
+        "coursera_crawl": CourseraCrawlAgent,
+        "coursera": CourseraCrawlAgent,
+        "education_crawler": CourseraCrawlAgent
+    })
+
+# Import Feature Engineer Agent
+try:
+    from aican.agents.feature_engineer_agent import FeatureEngineerAgent
+    feature_engineer_available = True
+except ImportError:
+    feature_engineer_available = False
+
+# Add Feature Engineer Agent if available
+if feature_engineer_available:
+    AGENT_REGISTRY.update({
+        "feature_engineer": FeatureEngineerAgent,
+        "feature_engineering": FeatureEngineerAgent,
+        "fe_agent": FeatureEngineerAgent
+    })
+
+# Import Architecture Analyzer Agent
+try:
+    from aican.agents.architecture_analyzer_agent import ArchitectureAnalyzerAgent
+    architecture_analyzer_available = True
+except ImportError:
+    architecture_analyzer_available = False
+
+# Add Architecture Analyzer Agent if available  
+if architecture_analyzer_available:
+    AGENT_REGISTRY.update({
+        "architecture_analyzer": ArchitectureAnalyzerAgent,
+        "arch_analyzer": ArchitectureAnalyzerAgent,
+        "neural_analyzer": ArchitectureAnalyzerAgent
+    })
+
 
 def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     """Factory function to create specialized agents

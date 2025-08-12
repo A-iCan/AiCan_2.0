@@ -240,6 +240,20 @@ integrations:
     subject_prefix: "[AiOS Alert]"
 
 agents:
+  coursera_crawl:
+    enabled: true
+    schedule: "0 0 * * *"  # Daily at midnight
+    output_dir: "/Users/nguythe/coursera_downloads"
+    courses:
+      - machine-learning-andrew-ng
+      - deep-learning-specialization
+      - algorithms-part1
+      - python-for-everybody
+    features:
+      - transcript_extraction
+      - quiz_processing
+      - reading_organization
+      - knowledge_expansion
   podcast:
     enabled: true
     feed:
