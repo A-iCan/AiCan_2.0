@@ -131,6 +131,22 @@ if architecture_analyzer_available:
         "neural_analyzer": ArchitectureAnalyzerAgent
     })
 
+# Import Performance Optimization Agent
+try:
+    from aican.agents.performance_optimization_agent import PerformanceOptimizationAgent
+    performance_optimization_available = True
+except ImportError:
+    performance_optimization_available = False
+
+# Add Performance Optimization Agent if available  
+if performance_optimization_available:
+    AGENT_REGISTRY.update({
+        "performance_optimization": PerformanceOptimizationAgent,
+        "perf_optimizer": PerformanceOptimizationAgent,
+        "performance": PerformanceOptimizationAgent,
+        "manu_performance": PerformanceOptimizationAgent
+    })
+
 
 def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     """Factory function to create specialized agents
