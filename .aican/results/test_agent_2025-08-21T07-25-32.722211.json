@@ -1,0 +1,8 @@
+{
+  "agent": "test_agent",
+  "timestamp": "2025-08-21T07:25:32.722211",
+  "payload": {
+    "object": "<test_manu_agent_system_88.TestEnhancedAgentSystem88.test_24_json_serialization_error_handling.<locals>.NonSerializable object at 0x142d8d150>"
+  },
+  "has_artifact": false
+}

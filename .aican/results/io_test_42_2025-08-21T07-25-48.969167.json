@@ -1,0 +1,8 @@
+{
+  "agent": "io_test_42",
+  "timestamp": "2025-08-21T07:25:48.969167",
+  "payload": {
+    "iteration": 42
+  },
+  "has_artifact": false
+}

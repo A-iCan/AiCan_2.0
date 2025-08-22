@@ -1,0 +1,13 @@
+{
+  "id": "deploy_1755765135",
+  "config": {
+    "name": "error_test"
+  },
+  "stage": "rollback",
+  "start_time": "2025-08-21T08:32:15.961310",
+  "metrics": {},
+  "status": "error",
+  "rollback_time": "2025-08-21T08:32:15.961439",
+  "error": "Test error",
+  "end_time": "2025-08-21T08:32:15.961445"
+}

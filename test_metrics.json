@@ -1,0 +1,68 @@
+{
+  "timestamp": "2025-08-21T15:08:26.585143",
+  "agents": {
+    "general_purpose": {
+      "status": "running",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0591278076171875,
+      "response_time": 1.2,
+      "last_activity": "2025-08-21T08:07:32.958301",
+      "error_count": 0,
+      "success_count": 8
+    },
+    "email_triage_assessor": {
+      "status": "running",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.039577484130859375,
+      "response_time": 0.0,
+      "last_activity": "2025-08-21T08:06:58.541051",
+      "error_count": 0,
+      "success_count": 0
+    },
+    "notion_integration": {
+      "status": "running",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.17633438110351562,
+      "response_time": 0.0,
+      "last_activity": "2025-08-21T08:05:58.041820",
+      "error_count": 0,
+      "success_count": 0
+    },
+    "workflow_manager": {
+      "status": "running",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.014495849609375,
+      "response_time": 0.0,
+      "last_activity": "2025-08-21T08:03:56.279156",
+      "error_count": 0,
+      "success_count": 0
+    },
+    "code_quality_researcher": {
+      "status": "running",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.4334449768066406,
+      "response_time": 0.0,
+      "last_activity": "2025-08-21T08:03:55.991793",
+      "error_count": 0,
+      "success_count": 0
+    }
+  },
+  "system": {
+    "cpu_percent": 49.4,
+    "memory_percent": 81.8,
+    "disk_usage": 31.4,
+    "network_io": [
+      6576992256,
+      4880492544,
+      17674488,
+      28164733,
+      0,
+      0,
+      0,
+      0
+    ],
+    "process_count": 674,
+    "uptime": 739834.6868422031
+  },
+  "alerts": []
+}

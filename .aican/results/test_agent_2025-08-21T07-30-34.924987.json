@@ -1,0 +1,9 @@
+{
+  "agent": "test_agent",
+  "timestamp": "2025-08-21T07:30:34.924987",
+  "payload": {
+    "test": "data",
+    "timestamp": "2025-08-21T07:30:34.924980"
+  },
+  "has_artifact": false
+}

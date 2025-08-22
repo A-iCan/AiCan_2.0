@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-08-21T09:40:28.220950",
+  "type": "test_alert",
+  "message": "Test message",
+  "severity": "warning"
+}

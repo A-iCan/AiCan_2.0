@@ -1,0 +1,64 @@
+{
+  "id": "aios_workflow_1755783245.675819",
+  "type": "ArtifactType.WORKFLOW",
+  "content": {
+    "phase": "execution",
+    "result": {
+      "phase": "execution",
+      "duration_target": "80%",
+      "tools_used": [
+        "n8n"
+      ],
+      "outputs": {},
+      "automation_setup": {
+        "n8n": {
+          "deployment": "self-hosted",
+          "workflows": {
+            "student_data_flow": {
+              "nodes": [
+                "webhook",
+                "data_transform",
+                "notion_update",
+                "claude_ai"
+              ],
+              "schedule": "*/15 * * * *",
+              "error_handling": "retry_with_backoff"
+            },
+            "edtech_updates": {
+              "nodes": [
+                "rss_feed",
+                "filter",
+                "ai_summary",
+                "notification"
+              ],
+              "triggers": [
+                "new_content",
+                "threshold_met"
+              ]
+            }
+          },
+          "cost_estimate": "$10-50/month VPS",
+          "scalability": "100k executions/month"
+        }
+      }
+    },
+    "metrics": {
+      "tools_used": [
+        "n8n"
+      ],
+      "cost": 0,
+      "savings": 0.0,
+      "compliance_score": 0.0
+    }
+  },
+  "metadata": {
+    "workflow_version": "3.0",
+    "edtech_optimized": true,
+    "student_tools_used": true
+  },
+  "created_by": "aios_workflow",
+  "created_at": "2025-08-21 20:34:05.675899",
+  "version": "1.0",
+  "validation_status": "validated",
+  "confidence_score": 0.92
+}

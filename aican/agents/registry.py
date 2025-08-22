@@ -178,6 +178,17 @@ def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     agent_class = AGENT_REGISTRY[agent_type]
     return agent_class(agent_type, llm_model)
 
+# Deep Research Agent
+try:
+    from aican.agents.deep_research_agent import DeepResearchAgent
+    AGENT_REGISTRY.update({
+        "deep_research": DeepResearchAgent,
+        "research_advanced": DeepResearchAgent,
+        "workflow_researcher": DeepResearchAgent
+    })
+except ImportError:
+    pass
+
 # Merge any agents registered via decorator to avoid drift
 try:
     _decorated = get_decorated_agents()

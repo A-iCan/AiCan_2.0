@@ -1,0 +1,21 @@
+{
+  "agent": "general_purpose",
+  "timestamp": "2025-08-21T14:13:15.878915",
+  "payload": {
+    "message": "Enhanced general purpose tasks executed",
+    "task_categories": [
+      "research",
+      "analysis",
+      "coordination"
+    ],
+    "approval_chain_status": "active",
+    "tu_agent_proxy": "operational",
+    "metrics": {
+      "tasks_completed": 8,
+      "approval_rate": 0.95,
+      "response_time": 1.2
+    },
+    "timestamp": "2025-08-21T14:13:14.876270"
+  },
+  "has_artifact": false
+}

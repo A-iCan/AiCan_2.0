@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-08-21T08:29:58.565862",
+  "type": "agent_inactive",
+  "message": "Agent old_agent has been inactive for >10 minutes",
+  "severity": "warning"
+}

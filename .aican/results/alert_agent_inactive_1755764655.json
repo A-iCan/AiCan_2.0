@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-08-21T08:24:15.791233",
+  "type": "agent_inactive",
+  "message": "Agent io_test_25 has been inactive for >10 minutes",
+  "severity": "warning"
+}

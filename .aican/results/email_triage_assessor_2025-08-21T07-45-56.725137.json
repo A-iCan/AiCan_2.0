@@ -1,0 +1,29 @@
+{
+  "agent": "email_triage_assessor",
+  "timestamp": "2025-08-21T07:45:56.725137",
+  "payload": {
+    "message": "Enhanced email triage completed",
+    "emails_processed": 15,
+    "high_priority": 3,
+    "medium_priority": 7,
+    "low_priority": 5,
+    "auto_responses": 2,
+    "metrics": {
+      "accuracy_score": 0.94,
+      "processing_time": 23.5,
+      "escalation_rate": 0.12
+    },
+    "categories": [
+      "support",
+      "business",
+      "personal",
+      "automated"
+    ],
+    "timestamp": "2025-08-21T07:45:56.571975",
+    "aican_integration": {
+      "success": true,
+      "confidence": 0.75
+    }
+  },
+  "has_artifact": true
+}

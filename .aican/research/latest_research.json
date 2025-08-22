@@ -1,0 +1,60 @@
+{
+  "timestamp": "2025-08-22T12:02:12.537828",
+  "research_summary": {
+    "total_findings": 2,
+    "high_innovation": 1,
+    "production_ready": 1,
+    "categories": {
+      "event_driven": 1,
+      "distributed": 1
+    }
+  },
+  "top_findings": [
+    {
+      "title": "dapr",
+      "description": "Dapr is a portable runtime for building distributed applications across cloud and edge, combining event-driven architecture with workflow orchestration.",
+      "innovation_score": 9.0,
+      "category": "event_driven",
+      "performance_impact": {
+        "throughput": "+45%",
+        "latency": "-30%",
+        "resource_usage": "-20%"
+      },
+      "enterprise_readiness": "PRODUCTION_READY",
+      "metadata": {
+        "query": "event driven microservices",
+        "stars": 25068,
+        "language": "Go",
+        "url": "https://github.com/dapr/dapr",
+        "last_updated": "2025-08-22T01:07:36Z"
+      }
+    },
+    {
+      "title": "laravel-workflow",
+      "description": "Durable workflow engine that allows users to track job status, orchestrate microservices and write long running persistent distributed workflows in PHP powered by Laravel Queues. Inspired by Temporal and Azure Durable Functions.",
+      "innovation_score": 7.5,
+      "category": "distributed",
+      "performance_impact": {
+        "scalability": "linear",
+        "fault_tolerance": "+50%",
+        "coordination": "sub-ms"
+      },
+      "enterprise_readiness": "PILOT_READY",
+      "metadata": {
+        "query": "temporal workflow engine",
+        "stars": 1048,
+        "language": "PHP",
+        "url": "https://github.com/laravel-workflow/laravel-workflow",
+        "last_updated": "2025-08-20T15:32:29Z"
+      }
+    }
+  ],
+  "recommendations": [
+    "Consider implementing event-driven architecture for improved throughput"
+  ],
+  "next_research_focus": [
+    "Research needed in adaptive workflows",
+    "Research needed in ml_optimization workflows",
+    "Research needed in self_healing workflows"
+  ]
+}

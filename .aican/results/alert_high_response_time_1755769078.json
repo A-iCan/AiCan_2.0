@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-08-21T09:37:58.779408",
+  "type": "high_response_time",
+  "message": "Average response time 10.00s exceeds threshold",
+  "severity": "warning"
+}

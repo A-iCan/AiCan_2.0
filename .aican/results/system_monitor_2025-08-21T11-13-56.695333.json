@@ -1,0 +1,38 @@
+{
+  "agent": "system_monitor",
+  "timestamp": "2025-08-21T11:13:56.695333",
+  "payload": {
+    "system_uptime": 13201.44274,
+    "agents_count": 5,
+    "aican_integration": true,
+    "agent_status": {
+      "code_quality_researcher": {
+        "pid_file_exists": true,
+        "has_aican_integration": true,
+        "aican_agent_type": "performance_optimization"
+      },
+      "workflow_manager": {
+        "pid_file_exists": true,
+        "has_aican_integration": true,
+        "aican_agent_type": "aios_workflow"
+      },
+      "general_purpose": {
+        "pid_file_exists": true,
+        "has_aican_integration": true,
+        "aican_agent_type": "enhanced_research"
+      },
+      "email_triage_assessor": {
+        "pid_file_exists": true,
+        "has_aican_integration": true,
+        "aican_agent_type": "email"
+      },
+      "notion_integration": {
+        "pid_file_exists": true,
+        "has_aican_integration": true,
+        "aican_agent_type": "notion_integration"
+      }
+    },
+    "performance_monitoring": "active"
+  },
+  "has_artifact": false
+}

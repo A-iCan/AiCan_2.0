@@ -1,0 +1,8 @@
+{
+  "agent": "path_test",
+  "timestamp": "2025-08-21T07:30:38.816679",
+  "payload": {
+    "test": "data"
+  },
+  "has_artifact": false
+}

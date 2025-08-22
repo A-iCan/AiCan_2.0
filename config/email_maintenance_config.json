@@ -1,0 +1,61 @@
+{
+  "accounts": {
+    "gmail": {
+      "email": "theanhbach@gmail.com",
+      "imap_server": "imap.gmail.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.gmail.com",
+      "smtp_port": 587,
+      "enabled": true
+    },
+    "ohsu": {
+      "email": "nguythe@ohsu.edu",
+      "imap_server": "outlook.office365.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.office365.com",
+      "smtp_port": 587,
+      "enabled": true
+    }
+  },
+  "automation_levels": {
+    "automated_responses": [
+      "newsletter_unsubscribe",
+      "meeting_confirmation",
+      "out_of_office"
+    ],
+    "semi_automated": [
+      "customer_service",
+      "routine_inquiry",
+      "appointment_request"
+    ],
+    "manual_approval": [
+      "personal_communication",
+      "important_business",
+      "legal_matters"
+    ],
+    "no_action": [
+      "spam",
+      "phishing",
+      "suspicious"
+    ]
+  },
+  "maintenance": {
+    "check_interval_minutes": 10,
+    "max_emails_per_batch": 100,
+    "archive_after_days": 30,
+    "cleanup_spam_after_days": 7,
+    "backup_important_emails": true
+  },
+  "security": {
+    "phishing_detection": true,
+    "suspicious_link_scanning": true,
+    "sender_reputation_check": true,
+    "attachment_safety_check": true
+  },
+  "response_settings": {
+    "default_tone": "professional",
+    "include_signature": true,
+    "max_response_length": 500,
+    "research_timeout_seconds": 30
+  }
+}

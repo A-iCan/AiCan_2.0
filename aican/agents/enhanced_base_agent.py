@@ -429,6 +429,12 @@ class EnhancedResearchAgent(EnhancedBaseAgent):
         self.search_cache = {}
         self.knowledge_base = {}
     
+    async def execute(self, state) -> Dict[str, Any]:
+        """Execute method for compatibility with BaseSpecializedAgent interface"""
+        # Convert state to task format if needed
+        task = state if isinstance(state, dict) else {"query": "research task"}
+        return await self.execute_task(task)
+    
     async def execute_task(self, task: Dict[str, Any]) -> Dict[str, Any]:
         """Execute research task with full error handling and metrics"""
         start_time = time.time()

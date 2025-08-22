@@ -1,0 +1,8 @@
+{
+  "agent": "concurrent_test",
+  "timestamp": "2025-08-21T07:30:34.911706",
+  "payload": {
+    "iteration": 2
+  },
+  "has_artifact": false
+}
