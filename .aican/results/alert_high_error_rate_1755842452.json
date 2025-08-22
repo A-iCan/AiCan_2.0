@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-08-22T06:00:52.535313",
+  "type": "high_error_rate",
+  "message": "Error rate 100.00% exceeds threshold",
+  "severity": "critical"
+}
