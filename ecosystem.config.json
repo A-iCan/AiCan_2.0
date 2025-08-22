@@ -1,0 +1,19 @@
+{
+  "apps": [
+    {
+      "name": "autonomous-agents",
+      "script": "start_autonomous_agents.py",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "500M"
+    },
+    {
+      "name": "workflow-monitor",
+      "script": "aican_workflow_monitor.py",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "performance_monitor",
+  "interval": 30,
+  "metrics": [
+    "response_time",
+    "throughput",
+    "error_rate"
+  ],
+  "actions": [
+    "auto_scale",
+    "cache_optimization",
+    "load_balance"
+  ]
+}

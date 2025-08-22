@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-08-22T18:32:27.282534",
+  "uptime_seconds": 0.012884,
+  "latency": {
+    "p50_ms": 51.57,
+    "p95_ms": 168.25,
+    "p99_ms": 200.05,
+    "samples": 100
+  },
+  "errors": {
+    "error_rate_percent": 3.0,
+    "total_errors": 3,
+    "total_success": 97,
+    "by_endpoint": {
+      "/api/process": 1,
+      "/api/health": 1,
+      "/api/analyze": 1
+    }
+  },
+  "resources": {
+    "avg_cpu_percent": 62.2,
+    "avg_memory_percent": 82.3,
+    "cpu_samples": 10,
+    "memory_samples": 10
+  }
+}

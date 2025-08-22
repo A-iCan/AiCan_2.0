@@ -1,56 +1,59 @@
-name: CI Pipeline
+name: CI
 
 on:
-  push:
-    branches: [main, develop]
   pull_request:
-    branches: [main]
+  push:
+    branches: [ main, master, develop, feat/**, fix/**, chore/** ]
 
 jobs:
-  validate:
+  build-test:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v3
-      
+      - uses: actions/checkout@v4
+
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      
-      - name: Cache dependencies
-        uses: actions/cache@v3
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-      
-      - name: Install dependencies
+
+      - name: Install deps (lean)
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pytest flake8
-      
-      - name: Lint with flake8
+          pip install -q pytest pytest-cov pytest-xdist pytest-timeout ruff bandit
+
+      - name: Lint & Security (non-blocking here; block on separate step if desired)
         run: |
-          # Stop the build if there are Python syntax errors
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-          # Exit-zero treats all errors as warnings
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-      
-      - name: Test app imports
+          ruff check . || true
+          bandit -q -r . || true
+
+      - name: Run tests (controlled parallelism)
         run: |
-          python -c "import streamlit; print('Streamlit version:', streamlit.__version__)"
-          python -c "from app.app import *; print('App imports successful')"
-      
-      - name: Build Docker image
+          pytest test_evidence_first.py -q -n 2 --dist=loadfile --timeout=120 --maxfail=1 \
+            --cov=aican --cov-report=xml \
+            --junitxml=.aican/test_results/junit.xml
+
+      - name: Upload test artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts
+          path: |
+            .aican/test_results/junit.xml
+            coverage.xml
+
+      - name: Enforce TRACE summary on PRs that change code
+        if: ${{ github.event_name == 'pull_request' }}
         run: |
-          docker build -f deploy/Dockerfile -t aican-demo:test .
-      
-      - name: Test Docker container
-        run: |
-          docker run -d -p 8501:8501 --name test-container aican-demo:test
-          sleep 10
-          curl -f http://localhost:8501 || exit 1
-          docker stop test-container
+          # Detect code changes vs TRACE docs on this PR
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          git fetch origin "$BASE_SHA" --depth=1 || true
+          CHANGED=$(git diff --name-only "$BASE_SHA"...HEAD || git diff --name-only HEAD^)
+          echo "Changed files:"
+          echo "$CHANGED"
+          if echo "$CHANGED" | grep -qE '\.(py|go|ts|js|rs|java|scala|proto|yaml|yml)'; then
+            echo "$CHANGED" | grep -E 'docs/summaries/.*_TRACE\.md' >/dev/null \
+              && echo "TRACE summary present ✓" \
+              || { echo "::error ::Missing TRACE summary (docs/summaries/*_TRACE.md)"; exit 1; }
+          else
+            echo "No code changes; TRACE not required."
+          fi

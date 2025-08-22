@@ -1,0 +1,26 @@
+{
+  "real_time_metrics": true,
+  "alert_thresholds": {
+    "response_time": 5.0,
+    "error_rate": 0.05,
+    "memory_usage": 0.85,
+    "cpu_usage": 0.9
+  },
+  "dashboards": [
+    "performance_dashboard",
+    "agent_health_dashboard",
+    "workflow_efficiency_dashboard"
+  ],
+  "notifications": {
+    "channels": [
+      "log",
+      "file",
+      "webhook"
+    ],
+    "priority_levels": [
+      "info",
+      "warning",
+      "critical"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "timestamp": "2025-08-22T08:12:40.548027+00:00",
+  "agents_started": [
+    "code-quality-researcher",
+    "workflow-manager",
+    "general-purpose",
+    "email-triage-assessor",
+    "notion-integration"
+  ],
+  "agents_failed": [],
+  "total_running": 2
+}
