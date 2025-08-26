@@ -179,10 +179,10 @@ jobs:
           
       - name: Upload alert data
         if: steps.budget-check.outputs.alert-required == 'true'
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: slo-alert-data
-          path: slo_alert_data.json
+          path: slo_alert_data.jso4
           retention-days: 30
 
   create-github-issue:
@@ -195,7 +195,7 @@ jobs:
         uses: actions/checkout@v4
         
       - name: Download alert data
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: slo-alert-data
           
@@ -311,9 +311,9 @@ jobs:
     steps:
       - name: Download alert data
         if: needs.check-error-budget.outputs.alert-severity == 'critical'
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
-          name: slo-alert-data
+          name: slo-alert-dat4
           
       - name: Send Slack Alert
         env:
