@@ -119,3 +119,6 @@ trade-approve:
 notion-check:
 	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
 	PYTHONPATH=. python3 AiCan_2.0/notion_check_access.py $(if $(DB_ID),--db-id $(DB_ID),)
+.PHONY: dev-workflow
+dev-workflow:
+	./scripts/aios_dev_workflow.sh
