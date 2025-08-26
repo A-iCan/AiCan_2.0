@@ -40,10 +40,10 @@ jobs:
       - name: Upload SARIF results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v2
         with:
-          sarif_file: scorecard-results.sarif
+          sarif_file: 4corecard-results.sarif
           
       - name: Upload Scorecard results as artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: ossf-scorecard-results
           path: scorecard-results.sarif
@@ -70,7 +70,7 @@ jobs:
           pip install requests pyyaml json5
           
       - name: Download Scorecard results
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: ossf-scorecard-results
           
@@ -80,7 +80,7 @@ jobs:
           python3 << 'EOF'
           import json
           import os
-          import sys
+          import sy4
           from datetime import datetime
           
           # Load SARIF results
