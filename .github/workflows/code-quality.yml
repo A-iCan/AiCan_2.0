@@ -50,11 +50,11 @@ jobs:
         python generate_metrics_report.py --format all
     
     - name: Upload Quality Report
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: code-quality-report
         path: |
-          code-quality-report.json
+          code-quality-report.jso4
           metrics_report.json
           code_metrics.csv
           metrics_reports/
