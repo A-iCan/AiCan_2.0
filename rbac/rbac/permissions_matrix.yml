@@ -1,0 +1,49 @@
+# RBAC matrix for AiCan ERM platform
+roles:
+  admin:
+    description: Full system administrator with all permissions
+    permissions:
+      - manage_users
+      - create_risk
+      - update_risk
+      - delete_risk
+      - view_all
+      - manage_controls
+      - run_assessments
+      - manage_incidents
+      - manage_policies
+      - manage_audit
+      - manage_vendors
+  risk_manager:
+    description: Responsible for identifying and managing risks
+    permissions:
+      - create_risk
+      - update_risk
+      - view_all_risks
+      - create_mitigation
+      - update_mitigation
+      - view_controls
+      - view_issues
+      - view_incidents
+  control_owner:
+    description: Owner of specific controls
+    permissions:
+      - create_control
+      - update_control
+      - run_control_tests
+      - view_risks
+      - view_issues
+  auditor:
+    description: Performs audits and reviews
+    permissions:
+      - view_all
+      - create_audit
+      - update_audit
+      - view_logs
+  vendor_manager:
+    description: Manages vendor relationships and third-party risk
+    permissions:
+      - create_vendor
+      - update_vendor
+      - view_risks
+      - create_risk_assessment
