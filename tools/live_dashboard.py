@@ -15,106 +15,131 @@ import subprocess
 app = Flask(__name__)
 CORS(app)
 
-@app.route('/')
-def index():
-    return render_template('live_dashboard.html')
 
-@app.route('/api/status')
+@app.route("/")
+def index():
+    return render_template("live_dashboard.html")
+
+
+@app.route("/api/status")
 def get_status():
     """Get real-time system status"""
-    
+
     # Count approvals from log
     log_file = "logs/agents/autonomous_code_improver_error.log"
     approvals = 0
     rejections = 0
     files_improved = set()
     recent_activities = []
-    
+
     if os.path.exists(log_file):
-        with open(log_file, 'r') as f:
+        with open(log_file, "r") as f:
             content = f.read()
-            
+
             # Count approvals/rejections
             approvals = content.count("approved")
             rejections = content.count("rejected")
-            
+
             # Find files that were improved
-            file_matches = re.findall(r'Code improvement for ([^:]+):', content)
+            file_matches = re.findall(r"Code improvement for ([^:]+):", content)
             files_improved = set([f.strip() for f in file_matches])
-            
+
             # Get recent activities
-            lines = content.strip().split('\n')
+            lines = content.strip().split("\n")
             for line in lines[-10:]:
                 if "approved" in line or "Code improvement" in line:
                     recent_activities.append(line)
-    
+
     # Check running processes
     running_agents = []
     try:
-        result = subprocess.run("ps aux | grep -E '(deploy_code|tu_agent|workflow)' | grep -v grep", 
-                              shell=True, capture_output=True, text=True)
+        result = subprocess.run(
+            "ps aux | grep -E '(deploy_code|tu_agent|workflow)' | grep -v grep",
+            shell=True,
+            capture_output=True,
+            text=True,
+        )
         if result.stdout:
-            for line in result.stdout.strip().split('\n'):
-                if 'deploy_code_improver' in line:
-                    running_agents.append('Autonomous Code Improver')
-                elif 'tu_agent' in line:
-                    running_agents.append('Tu Agent Supervisor')
-                elif 'workflow' in line:
-                    running_agents.append('Workflow Manager')
+            for line in result.stdout.strip().split("\n"):
+                if "deploy_code_improver" in line:
+                    running_agents.append("Autonomous Code Improver")
+                elif "tu_agent" in line:
+                    running_agents.append("Tu Agent Supervisor")
+                elif "workflow" in line:
+                    running_agents.append("Workflow Manager")
     except:
         pass
-    
+
     # Calculate average quality improvement
-    quality_improvements = re.findall(r'from ([\d.]+) to ([\d.]+)', content) if os.path.exists(log_file) else []
+    quality_improvements = (
+        re.findall(r"from ([\d.]+) to ([\d.]+)", content)
+        if os.path.exists(log_file)
+        else []
+    )
     avg_improvement = 0
     if quality_improvements:
         improvements = [float(to) - float(from_) for from_, to in quality_improvements]
         avg_improvement = sum(improvements) / len(improvements)
-    
-    return jsonify({
-        'timestamp': datetime.now().isoformat(),
-        'total_approvals': approvals,
-        'total_rejections': rejections,
-        'files_improved': len(files_improved),
-        'running_agents': running_agents,
-        'success_rate': 100.0 if approvals > 0 else 0.0,
-        'avg_quality_improvement': round(avg_improvement, 3),
-        'recent_activities': recent_activities[-5:],
-        'files_list': list(files_improved)[-10:]  # Last 10 files
-    })
 
-@app.route('/api/improvements')
+    return jsonify(
+        {
+            "timestamp": datetime.now().isoformat(),
+            "total_approvals": approvals,
+            "total_rejections": rejections,
+            "files_improved": len(files_improved),
+            "running_agents": running_agents,
+            "success_rate": 100.0 if approvals > 0 else 0.0,
+            "avg_quality_improvement": round(avg_improvement, 3),
+            "recent_activities": recent_activities[-5:],
+            "files_list": list(files_improved)[-10:],  # Last 10 files
+        }
+    )
+
+
+@app.route("/api/improvements")
 def get_improvements():
     """Get recent improvements with status"""
     log_file = "logs/agents/autonomous_code_improver_error.log"
     improvements = []
-    
+
     if os.path.exists(log_file):
-        with open(log_file, 'r') as f:
+        with open(log_file, "r") as f:
             content = f.read()
-            
+
             # Find improvement requests
-            pattern = r'Code improvement for ([^:]+): Improve code quality from ([\d.]+) to ([\d.]+)'
+            pattern = r"Code improvement for ([^:]+): Improve code quality from ([\d.]+) to ([\d.]+)"
             matches = re.findall(pattern, content)
-            
-            for file_path, from_quality, to_quality in matches[-8:]:  # Last 8 improvements
+
+            for file_path, from_quality, to_quality in matches[
+                -8:
+            ]:  # Last 8 improvements
                 # Check if it was approved
-                status = "approved" if f"improvement for {file_path}" in content and "approved" in content else "failed"
-                
-                improvements.append({
-                    'file': file_path.split('/')[-1],  # Just filename
-                    'full_path': file_path,
-                    'from_quality': float(from_quality),
-                    'to_quality': float(to_quality),
-                    'improvement': round(float(to_quality) - float(from_quality), 2),
-                    'status': status
-                })
-    
+                status = (
+                    "approved"
+                    if f"improvement for {file_path}" in content
+                    and "approved" in content
+                    else "failed"
+                )
+
+                improvements.append(
+                    {
+                        "file": file_path.split("/")[-1],  # Just filename
+                        "full_path": file_path,
+                        "from_quality": float(from_quality),
+                        "to_quality": float(to_quality),
+                        "improvement": round(
+                            float(to_quality) - float(from_quality), 2
+                        ),
+                        "status": status,
+                    }
+                )
+
     return jsonify(improvements)
+
 
 def create_live_dashboard_html():
     """Create the live dashboard HTML"""
-    html_content = '''<!DOCTYPE html>
+    html_content = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -464,14 +489,15 @@ def create_live_dashboard_html():
         setInterval(updateDashboard, 5000);
     </script>
 </body>
-</html>'''
-    
+</html>"""
+
     # Create templates directory
-    os.makedirs('templates', exist_ok=True)
-    with open('templates/live_dashboard.html', 'w') as f:
+    os.makedirs("templates", exist_ok=True)
+    with open("templates/live_dashboard.html", "w") as f:
         f.write(html_content)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     create_live_dashboard_html()
     print("🔴 Starting Live Dashboard on http://localhost:5000")
-    app.run(host='0.0.0.0', port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False)

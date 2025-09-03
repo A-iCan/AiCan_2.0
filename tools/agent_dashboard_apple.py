@@ -20,11 +20,12 @@ st.set_page_config(
     page_title="AiCan Agents",
     page_icon="🤖",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="collapsed",
 )
 
 # Apple-inspired CSS
-st.markdown("""
+st.markdown(
+    """
 <style>
     /* Import SF Pro font or fallback to system fonts */
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -304,23 +305,30 @@ st.markdown("""
         max-width: 100%;
     }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
+
 
 class AgentMonitor:
     def __init__(self):
         self.log_file = "autonomous_agents_simple.log"
-        self.tu_status_file = "/Users/nguythe/AgentsToolkitProjects/[A]iCan/tu_health_status.json"
+        self.tu_status_file = (
+            "/Users/nguythe/AgentsToolkitProjects/[A]iCan/tu_health_status.json"
+        )
         self.agents = {
             "ResearchAgent": {"icon": "📚", "interval": 300},
             "OptimizationAgent": {"icon": "⚡", "interval": 600},
             "MonitoringAgent": {"icon": "📊", "interval": 60},
             "SecurityAgent": {"icon": "🛡️", "interval": 120},
-            "CoordinationAgent": {"icon": "🎯", "interval": 180}
+            "CoordinationAgent": {"icon": "🎯", "interval": 180},
         }
         self.activity_history = {name: deque(maxlen=10) for name in self.agents.keys()}
-    
+
     def parse_log_line(self, line):
-        pattern = r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}),\d+ - .* - (?:INFO|WARNING) - (.+)'
+        pattern = (
+            r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}),\d+ - .* - (?:INFO|WARNING) - (.+)"
+        )
         match = re.match(pattern, line)
         if match:
             timestamp = datetime.strptime(match.group(1), "%Y-%m-%d %H:%M:%S")
@@ -329,15 +337,15 @@ class AgentMonitor:
                 if agent in message:
                     return {"timestamp": timestamp, "agent": agent, "message": message}
         return None
-    
+
     def get_recent_activities(self):
         if not Path(self.log_file).exists():
             return []
-        
+
         activities = []
-        with open(self.log_file, 'r') as f:
+        with open(self.log_file, "r") as f:
             lines = f.readlines()[-100:]
-        
+
         for line in lines:
             activity = self.parse_log_line(line.strip())
             if activity:
@@ -345,70 +353,82 @@ class AgentMonitor:
                 agent = activity["agent"]
                 if agent in self.activity_history:
                     self.activity_history[agent].append(activity)
-        
+
         return activities
-    
+
     def get_agent_status(self, agent_name):
         if agent_name in self.activity_history and self.activity_history[agent_name]:
             last_activity = self.activity_history[agent_name][-1]
             time_since = (datetime.now() - last_activity["timestamp"]).total_seconds()
-            
+
             if time_since < self.agents[agent_name]["interval"] * 1.5:
                 return "active", last_activity["message"], last_activity["timestamp"]
             else:
                 return "idle", f"Waiting for next cycle", last_activity["timestamp"]
-        
+
         return "inactive", "No recent activity", None
-    
+
     def get_tu_status(self):
         try:
-            with open(self.tu_status_file, 'r') as f:
+            with open(self.tu_status_file, "r") as f:
                 return json.load(f)
         except:
             return None
 
+
 def main():
     monitor = AgentMonitor()
     monitor.get_recent_activities()
-    
+
     # Hero Section
-    st.markdown("""
+    st.markdown(
+        """
     <div class="hero-section">
         <h1 class="hero-title">AiCan Agents</h1>
         <p class="hero-subtitle">Autonomous intelligence at work.</p>
     </div>
-    """, unsafe_allow_html=True)
-    
+    """,
+        unsafe_allow_html=True,
+    )
+
     # Tu Status Badge
     tu_status = monitor.get_tu_status()
     if tu_status:
         tu_data = tu_status.get("tu_status", {})
         quantum = tu_status.get("quantum_agents", {})
-        
-        st.markdown(f"""
+
+        st.markdown(
+            f"""
         <div style="text-align: center;">
             <div class="tu-badge">
                 <div class="tu-badge-icon">🧠</div>
                 <span>Tu System • IQ {tu_data.get('iq_level', 'Unknown')} • {quantum.get('active', 0)} Quantum Agents Active</span>
             </div>
         </div>
-        """, unsafe_allow_html=True)
-    
+        """,
+            unsafe_allow_html=True,
+        )
+
     # Agent Cards Grid
     st.markdown('<div class="agent-grid">', unsafe_allow_html=True)
-    
+
     cols = st.columns(3)
     for idx, (agent_name, agent_info) in enumerate(monitor.agents.items()):
         with cols[idx % 3]:
             status, message, last_time = monitor.get_agent_status(agent_name)
             status_class = "status-active" if status == "active" else "status-idle"
-            
+
             # Clean the message
-            clean_message = message.replace(f"{agent_info['icon']} ", "").replace(agent_name, "").strip()
+            clean_message = (
+                message.replace(f"{agent_info['icon']} ", "")
+                .replace(agent_name, "")
+                .strip()
+            )
             if clean_message.startswith(": "):
                 clean_message = clean_message[2:]
-            
-            st.markdown(f"""
+
+            st.markdown(
+                f"""
             <div class="agent-card">
                 <div class="agent-card-header">
                     <div class="agent-icon">{agent_info['icon']}</div>
@@ -431,22 +451,27 @@ def main():
                     {f'<br><small style="color: #86868b;">Last run: {last_time.strftime("%H:%M:%S")}</small>' if last_time else ''}
                 </div>
             </div>
-            """, unsafe_allow_html=True)
-    
-    st.markdown('</div>', unsafe_allow_html=True)
-    
+            """,
+                unsafe_allow_html=True,
+            )
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
     # Performance Section
-    st.markdown("""
+    st.markdown(
+        """
     <div class="performance-section">
         <h2 class="section-title">System Performance</h2>
     </div>
-    """, unsafe_allow_html=True)
-    
+    """,
+        unsafe_allow_html=True,
+    )
+
     # System Metrics
     cpu = psutil.cpu_percent(interval=1)
     memory = psutil.virtual_memory()
-    disk = psutil.disk_usage('/')
-    
+    disk = psutil.disk_usage("/")
+
     metrics_html = f"""
     <div class="metrics-grid">
         <div class="metric-card">
@@ -478,12 +503,13 @@ def main():
         </div>
     </div>
     """
-    
+
     st.markdown(metrics_html, unsafe_allow_html=True)
-    
+
     # Auto-refresh
     time.sleep(5)
     st.rerun()
+
 
 if __name__ == "__main__":
     # Remove Streamlit's default menu and footer
@@ -519,5 +545,5 @@ if __name__ == "__main__":
     </style>
     """
     st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-    
+
     main()

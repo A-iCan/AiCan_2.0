@@ -27,7 +27,9 @@ class EpisodePlan:
 class PodcastProductionAgent(BaseSpecializedAgent):
     """Agent that assembles a complete podcast episode blueprint and script."""
 
-    def __init__(self, agent_id: str = "podcast_production", llm_model: Any | None = None):
+    def __init__(
+        self, agent_id: str = "podcast_production", llm_model: Any | None = None
+    ):
         super().__init__(agent_id, llm_model)
 
     def _define_capabilities(self) -> Dict[str, float]:
@@ -150,7 +152,9 @@ class PodcastProductionAgent(BaseSpecializedAgent):
             outline.append({"index": idx, "title": seg, "beats": 3})
         return outline
 
-    def _build_script(self, plan: EpisodePlan, research: Dict[str, Any]) -> Dict[str, Any]:
+    def _build_script(
+        self, plan: EpisodePlan, research: Dict[str, Any]
+    ) -> Dict[str, Any]:
         # Keep short and structured; include references for verification
         paragraphs = [
             (
@@ -174,15 +178,18 @@ class PodcastProductionAgent(BaseSpecializedAgent):
                     "to avoid fabricated URLs and ensure provenance. [1][3]"
                 ),
             ),
-            ("closing", "That’s AI Daily—subscribe for more healthcare-focused updates."),
+            (
+                "closing",
+                "That’s AI Daily—subscribe for more healthcare-focused updates.",
+            ),
         ]
 
         references = [
             "https://docs.aican.local/knowledge/verification-policies",  # [1]
-            "KB:HEALTH-AI-CLINICAL-SAFETY-2025",                          # [2]
-            "DOC:PODCAST-STYLE-GUIDE",                                    # [3]
+            "KB:HEALTH-AI-CLINICAL-SAFETY-2025",  # [2]
+            "DOC:PODCAST-STYLE-GUIDE",  # [3]
             # Use an approved public domain for scholarly reference (allowed by tests)
-            "https://scholar.example.com/papers/2307.00001",              # [4]
+            "https://scholar.example.com/papers/2307.00001",  # [4]
             "KB:HEALTH-AI-CLINICAL-SAFETY-2025",  # [2]
             "DOC:PODCAST-STYLE-GUIDE",  # [3]
             # Optionally add a scholar reference (allowed domain)

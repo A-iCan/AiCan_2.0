@@ -67,7 +67,9 @@ class IWorkflowRepository(ABC):
         pass
 
     @abstractmethod
-    async def list_executions(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    async def list_executions(
+        self, workflow_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         """List workflow executions, optionally filtered by workflow ID."""
         pass
 
@@ -81,7 +83,9 @@ class ITaskHandler(ABC):
         pass
 
     @abstractmethod
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute the task and return results."""
         pass
 
@@ -143,7 +147,10 @@ class IWorkflowExecutor(ABC):
 
     @abstractmethod
     async def execute_workflow(
-        self, workflow_id: str, execution_id: str, context: Optional[Dict[str, Any]] = None
+        self,
+        workflow_id: str,
+        execution_id: str,
+        context: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Execute a workflow and return execution results."""
         pass

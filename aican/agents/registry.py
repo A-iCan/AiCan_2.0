@@ -16,7 +16,7 @@ from aican.agents.specialized import (
     DataAgent,
     TestingAgent,
     DeploymentAgent,
-    MonitoringAgent
+    MonitoringAgent,
 )
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
@@ -32,16 +32,21 @@ except Exception:
     RemoteDevAgent = None  # type: ignore
 
 try:
-    from aican.agents.production.engineering_agent import ProductionEngineeringAgent  # noqa: F401
+    from aican.agents.production.engineering_agent import (
+        ProductionEngineeringAgent,
+    )  # noqa: F401
 except Exception:
     ProductionEngineeringAgent = None  # type: ignore
 
 # Import development agents
 try:
     from aican.agents.development_agents import (
-        CodeGenerationAgent, CodeAnalysisAgent,
-        TestGenerationAgent, DocumentationAgent
+        CodeGenerationAgent,
+        CodeAnalysisAgent,
+        TestGenerationAgent,
+        DocumentationAgent,
     )
+
     development_agents_available = True
 except ImportError:
     development_agents_available = False
@@ -49,6 +54,7 @@ except ImportError:
 # Import Notion Integration Agent
 try:
     from aican.agents.notion_integration_agent import NotionIntegrationAgent
+
     notion_agent_available = True
 except ImportError:
     notion_agent_available = False
@@ -73,79 +79,91 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
 
 # Add development agents if available
 if development_agents_available:
-    AGENT_REGISTRY.update({
-        "code_generation": CodeGenerationAgent,
-        "code_analysis": CodeAnalysisAgent,
-        "test_generation": TestGenerationAgent,
-        "documentation": DocumentationAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "code_generation": CodeGenerationAgent,
+            "code_analysis": CodeAnalysisAgent,
+            "test_generation": TestGenerationAgent,
+            "documentation": DocumentationAgent,
+        }
+    )
 
 # Add Notion Integration Agent if available
 if notion_agent_available:
-    AGENT_REGISTRY.update({
-        "notion_integration": NotionIntegrationAgent
-    })
+    AGENT_REGISTRY.update({"notion_integration": NotionIntegrationAgent})
 
 # Import Coursera Crawl Agent
 try:
     from aican.agents.coursera_crawl_agent import CourseraCrawlAgent
+
     coursera_agent_available = True
 except ImportError:
     coursera_agent_available = False
 
 # Add Coursera Crawl Agent if available
 if coursera_agent_available:
-    AGENT_REGISTRY.update({
-        "coursera_crawl": CourseraCrawlAgent,
-        "coursera": CourseraCrawlAgent,
-        "education_crawler": CourseraCrawlAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "coursera_crawl": CourseraCrawlAgent,
+            "coursera": CourseraCrawlAgent,
+            "education_crawler": CourseraCrawlAgent,
+        }
+    )
 
 # Import Feature Engineer Agent
 try:
     from aican.agents.feature_engineer_agent import FeatureEngineerAgent
+
     feature_engineer_available = True
 except ImportError:
     feature_engineer_available = False
 
 # Add Feature Engineer Agent if available
 if feature_engineer_available:
-    AGENT_REGISTRY.update({
-        "feature_engineer": FeatureEngineerAgent,
-        "feature_engineering": FeatureEngineerAgent,
-        "fe_agent": FeatureEngineerAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "feature_engineer": FeatureEngineerAgent,
+            "feature_engineering": FeatureEngineerAgent,
+            "fe_agent": FeatureEngineerAgent,
+        }
+    )
 
 # Import Architecture Analyzer Agent
 try:
     from aican.agents.architecture_analyzer_agent import ArchitectureAnalyzerAgent
+
     architecture_analyzer_available = True
 except ImportError:
     architecture_analyzer_available = False
 
-# Add Architecture Analyzer Agent if available  
+# Add Architecture Analyzer Agent if available
 if architecture_analyzer_available:
-    AGENT_REGISTRY.update({
-        "architecture_analyzer": ArchitectureAnalyzerAgent,
-        "arch_analyzer": ArchitectureAnalyzerAgent,
-        "neural_analyzer": ArchitectureAnalyzerAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "architecture_analyzer": ArchitectureAnalyzerAgent,
+            "arch_analyzer": ArchitectureAnalyzerAgent,
+            "neural_analyzer": ArchitectureAnalyzerAgent,
+        }
+    )
 
 # Import Performance Optimization Agent
 try:
     from aican.agents.performance_optimization_agent import PerformanceOptimizationAgent
+
     performance_optimization_available = True
 except ImportError:
     performance_optimization_available = False
 
-# Add Performance Optimization Agent if available  
+# Add Performance Optimization Agent if available
 if performance_optimization_available:
-    AGENT_REGISTRY.update({
-        "performance_optimization": PerformanceOptimizationAgent,
-        "perf_optimizer": PerformanceOptimizationAgent,
-        "performance": PerformanceOptimizationAgent,
-        "manu_performance": PerformanceOptimizationAgent
-    })
+    AGENT_REGISTRY.update(
+        {
+            "performance_optimization": PerformanceOptimizationAgent,
+            "perf_optimizer": PerformanceOptimizationAgent,
+            "performance": PerformanceOptimizationAgent,
+            "manu_performance": PerformanceOptimizationAgent,
+        }
+    )
 
 
 def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
@@ -178,14 +196,18 @@ def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
     agent_class = AGENT_REGISTRY[agent_type]
     return agent_class(agent_type, llm_model)
 
+
 # Deep Research Agent
 try:
     from aican.agents.deep_research_agent import DeepResearchAgent
-    AGENT_REGISTRY.update({
-        "deep_research": DeepResearchAgent,
-        "research_advanced": DeepResearchAgent,
-        "workflow_researcher": DeepResearchAgent
-    })
+
+    AGENT_REGISTRY.update(
+        {
+            "deep_research": DeepResearchAgent,
+            "research_advanced": DeepResearchAgent,
+            "workflow_researcher": DeepResearchAgent,
+        }
+    )
 except ImportError:
     pass
 

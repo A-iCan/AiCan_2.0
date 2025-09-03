@@ -125,7 +125,10 @@ class VectorStoreInterface(ABC):
 
     @abstractmethod
     async def list_documents(
-        self, offset: int = 0, limit: int = 100, filters: Optional[Dict[str, Any]] = None
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        filters: Optional[Dict[str, Any]] = None,
     ) -> List[VectorDocument]:
         """List documents with pagination"""
         pass
@@ -209,7 +212,9 @@ class InMemoryVectorStore(VectorStoreInterface):
 
             # Calculate cosine similarity
             similarities = np.dot(self.embeddings, query_array.T).flatten()
-            norms = np.linalg.norm(self.embeddings, axis=1) * np.linalg.norm(query_array)
+            norms = np.linalg.norm(self.embeddings, axis=1) * np.linalg.norm(
+                query_array
+            )
             similarities = similarities / norms
 
             # Get top results
@@ -237,7 +242,9 @@ class InMemoryVectorStore(VectorStoreInterface):
             self.logger.error(f"Search failed: {e}")
             return []
 
-    def _matches_filters(self, document: VectorDocument, filters: Dict[str, Any]) -> bool:
+    def _matches_filters(
+        self, document: VectorDocument, filters: Dict[str, Any]
+    ) -> bool:
         """Check if document matches filters"""
         for key, value in filters.items():
             if key not in document.metadata:
@@ -289,7 +296,10 @@ class InMemoryVectorStore(VectorStoreInterface):
         return self.documents.get(document_id)
 
     async def list_documents(
-        self, offset: int = 0, limit: int = 100, filters: Optional[Dict[str, Any]] = None
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        filters: Optional[Dict[str, Any]] = None,
     ) -> List[VectorDocument]:
         """List documents with pagination"""
         all_docs = list(self.documents.values())
@@ -305,10 +315,14 @@ class InMemoryVectorStore(VectorStoreInterface):
         """Get store statistics"""
         return {
             "total_documents": len(self.documents),
-            "embedding_dimension": self.embeddings.shape[1] if self.embeddings.size > 0 else 0,
+            "embedding_dimension": (
+                self.embeddings.shape[1] if self.embeddings.size > 0 else 0
+            ),
             "store_type": "in_memory",
             "memory_usage_mb": (
-                self.embeddings.nbytes / (1024 * 1024) if self.embeddings.size > 0 else 0
+                self.embeddings.nbytes / (1024 * 1024)
+                if self.embeddings.size > 0
+                else 0
             ),
         }
 
@@ -334,7 +348,9 @@ class FAISSVectorStore(VectorStoreInterface):
 
     def __init__(self, config: VectorStoreConfig):
         if not FAISS_AVAILABLE:
-            raise ImportError("FAISS is not available. Install with: pip install faiss-cpu")
+            raise ImportError(
+                "FAISS is not available. Install with: pip install faiss-cpu"
+            )
 
         self.config = config
         self.index = None
@@ -352,7 +368,9 @@ class FAISSVectorStore(VectorStoreInterface):
             index_type = self.config.index_params.get("type", "flat")
 
             if index_type == "flat":
-                self.index = faiss.IndexFlatIP(dimension)  # Inner product for cosine similarity
+                self.index = faiss.IndexFlatIP(
+                    dimension
+                )  # Inner product for cosine similarity
             elif index_type == "ivf":
                 nlist = self.config.index_params.get("nlist", 100)
                 quantizer = faiss.IndexFlatIP(dimension)
@@ -461,7 +479,9 @@ class FAISSVectorStore(VectorStoreInterface):
             self.logger.error(f"FAISS search failed: {e}")
             return []
 
-    def _matches_filters(self, document: VectorDocument, filters: Dict[str, Any]) -> bool:
+    def _matches_filters(
+        self, document: VectorDocument, filters: Dict[str, Any]
+    ) -> bool:
         """Check if document matches filters"""
         for key, value in filters.items():
             if key not in document.metadata:
@@ -479,7 +499,9 @@ class FAISSVectorStore(VectorStoreInterface):
             # For FAISS, updates require rebuilding the index
             # This is a simplified implementation
             self.documents[document_id] = document
-            self.logger.warning("FAISS document update requires index rebuild for full effect")
+            self.logger.warning(
+                "FAISS document update requires index rebuild for full effect"
+            )
             return True
         except Exception as e:
             self.logger.error(f"Failed to update document in FAISS: {e}")
@@ -495,7 +517,9 @@ class FAISSVectorStore(VectorStoreInterface):
             if document_id in self.document_ids:
                 self.document_ids.remove(document_id)
 
-            self.logger.warning("FAISS document deletion requires index rebuild for full effect")
+            self.logger.warning(
+                "FAISS document deletion requires index rebuild for full effect"
+            )
             return True
         except Exception as e:
             self.logger.error(f"Failed to delete document from FAISS: {e}")
@@ -506,7 +530,10 @@ class FAISSVectorStore(VectorStoreInterface):
         return self.documents.get(document_id)
 
     async def list_documents(
-        self, offset: int = 0, limit: int = 100, filters: Optional[Dict[str, Any]] = None
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        filters: Optional[Dict[str, Any]] = None,
     ) -> List[VectorDocument]:
         """List documents with pagination"""
         all_docs = list(self.documents.values())
@@ -524,7 +551,9 @@ class FAISSVectorStore(VectorStoreInterface):
             "embedding_dimension": self.config.embedding_dimension,
             "store_type": "faiss",
             "index_type": type(self.index).__name__ if self.index else "none",
-            "is_trained": getattr(self.index, "is_trained", True) if self.index else False,
+            "is_trained": (
+                getattr(self.index, "is_trained", True) if self.index else False
+            ),
         }
 
     async def clear(self) -> bool:
@@ -558,7 +587,9 @@ class ChromaVectorStore(VectorStoreInterface):
 
     def __init__(self, config: VectorStoreConfig):
         if not CHROMA_AVAILABLE:
-            raise ImportError("Chroma is not available. Install with: pip install chromadb")
+            raise ImportError(
+                "Chroma is not available. Install with: pip install chromadb"
+            )
 
         self.config = config
         self.client = None
@@ -585,11 +616,14 @@ class ChromaVectorStore(VectorStoreInterface):
             except Exception:
                 # Collection doesn't exist, create it
                 self.collection = self.client.create_collection(
-                    name=collection_name, metadata={"description": "AiCan vector embeddings"}
+                    name=collection_name,
+                    metadata={"description": "AiCan vector embeddings"},
                 )
 
             self.initialized = True
-            self.logger.info(f"Chroma vector store initialized with collection '{collection_name}'")
+            self.logger.info(
+                f"Chroma vector store initialized with collection '{collection_name}'"
+            )
             return True
         except Exception as e:
             self.logger.error(f"Failed to initialize Chroma store: {e}")
@@ -618,7 +652,10 @@ class ChromaVectorStore(VectorStoreInterface):
 
             if ids:
                 self.collection.add(
-                    ids=ids, embeddings=embeddings, metadatas=metadatas, documents=contents
+                    ids=ids,
+                    embeddings=embeddings,
+                    metadatas=metadatas,
+                    documents=contents,
                 )
 
             self.logger.info(f"Added {len(ids)} documents to Chroma store")
@@ -672,7 +709,10 @@ class ChromaVectorStore(VectorStoreInterface):
                         document=document,
                         similarity_score=similarity,
                         rank=rank,
-                        search_metadata={"method": "chroma_search", "distance": distance},
+                        search_metadata={
+                            "method": "chroma_search",
+                            "distance": distance,
+                        },
                     )
                     search_results.append(result)
 
@@ -688,7 +728,9 @@ class ChromaVectorStore(VectorStoreInterface):
                 self.collection.update(
                     ids=[document_id],
                     embeddings=[document.embedding],
-                    metadatas=[{**document.metadata, "updated_at": datetime.now().isoformat()}],
+                    metadatas=[
+                        {**document.metadata, "updated_at": datetime.now().isoformat()}
+                    ],
                     documents=[document.content],
                 )
             return True
@@ -732,13 +774,18 @@ class ChromaVectorStore(VectorStoreInterface):
             return None
 
     async def list_documents(
-        self, offset: int = 0, limit: int = 100, filters: Optional[Dict[str, Any]] = None
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        filters: Optional[Dict[str, Any]] = None,
     ) -> List[VectorDocument]:
         """List documents from Chroma"""
         try:
             where_clause = filters if filters else None
 
-            results = self.collection.get(where=where_clause, offset=offset, limit=limit)
+            results = self.collection.get(
+                where=where_clause, offset=offset, limit=limit
+            )
 
             documents = []
             if results["ids"]:
@@ -803,7 +850,9 @@ class PgVectorStore(VectorStoreInterface):
 
     def __init__(self, config: VectorStoreConfig):
         if not PGVECTOR_AVAILABLE:
-            raise ImportError("pgvector is not available. Install with: pip install pgvector")
+            raise ImportError(
+                "pgvector is not available. Install with: pip install pgvector"
+            )
 
         self.config = config
         self.connection = None
@@ -936,7 +985,15 @@ class PgVectorStore(VectorStoreInterface):
 
                 results = []
                 for rank, row in enumerate(rows):
-                    doc_id, content, embedding, metadata, created_at, updated_at, similarity = row
+                    (
+                        doc_id,
+                        content,
+                        embedding,
+                        metadata,
+                        created_at,
+                        updated_at,
+                        similarity,
+                    ) = row
 
                     document = VectorDocument(
                         id=doc_id,
@@ -993,7 +1050,9 @@ class PgVectorStore(VectorStoreInterface):
             table_name = self.config.collection_name
 
             with self.connection.cursor() as cursor:
-                cursor.execute(f"DELETE FROM {table_name} WHERE id = %s", (document_id,))
+                cursor.execute(
+                    f"DELETE FROM {table_name} WHERE id = %s", (document_id,)
+                )
                 self.connection.commit()
 
                 return cursor.rowcount > 0
@@ -1034,7 +1093,10 @@ class PgVectorStore(VectorStoreInterface):
             return None
 
     async def list_documents(
-        self, offset: int = 0, limit: int = 100, filters: Optional[Dict[str, Any]] = None
+        self,
+        offset: int = 0,
+        limit: int = 100,
+        filters: Optional[Dict[str, Any]] = None,
     ) -> List[VectorDocument]:
         """List documents from PostgreSQL"""
         try:

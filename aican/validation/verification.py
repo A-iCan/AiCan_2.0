@@ -34,7 +34,14 @@ def verify_citations(result: Dict[str, Any], min_citations: int = 0) -> Dict[str
 
 
 def validate_phase_schema(phase_result: Dict[str, Any]) -> Dict[str, Any]:
-    required_keys = {"workflow_id", "phase", "status", "duration", "result", "performance_snapshot"}
+    required_keys = {
+        "workflow_id",
+        "phase",
+        "status",
+        "duration",
+        "result",
+        "performance_snapshot",
+    }
     missing = [k for k in required_keys if k not in phase_result]
     return {
         "schema_ok": len(missing) == 0,
@@ -48,7 +55,9 @@ def build_verification_report(
     allowed_domains: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     schema = validate_phase_schema(phase_result)
-    citations = verify_citations(phase_result.get("result", {}), min_citations=min_citations)
+    citations = verify_citations(
+        phase_result.get("result", {}), min_citations=min_citations
+    )
 
     def is_valid_citation(c: str) -> bool:
         c = c.strip()
@@ -74,7 +83,8 @@ def build_verification_report(
         "citations": citations,
         "fabricated_links_detected": len(fabricated) > 0,
         "fabricated_samples": fabricated[:5],
-        "ok": schema["schema_ok"] and citations["citations_ok"] and len(fabricated) == 0,
+        "ok": schema["schema_ok"]
+        and citations["citations_ok"]
+        and len(fabricated) == 0,
     }
     return report
-

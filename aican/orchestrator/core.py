@@ -30,47 +30,42 @@ try:
 except ImportError:
     # Fallback if error handling system is not available
     def with_correlation(**kwargs):
-        """Execute with_correlation operation
-        """
+        """Execute with_correlation operation"""
+
         def decorator(func):
-            """Execute decorator operation
-            """
+            """Execute decorator operation"""
             return func
 
         return decorator
 
     def with_error_handling(**kwargs):
-        """Execute with_error_handling operation
-        """
+        """Execute with_error_handling operation"""
+
         def decorator(func):
-            """Execute decorator operation
-            """
+            """Execute decorator operation"""
             return func
 
         return decorator
 
     class ErrorHandlingSystem:
-        """ErrorHandlingSystem class implementation
-        """
+        """ErrorHandlingSystem class implementation"""
+
         def __init__(self):
-            """Internal method: __init__
-            """
+            """Internal method: __init__"""
             pass
 
     def get_error_handler():
-        """Execute get_error_handler operation
-        """
+        """Execute get_error_handler operation"""
         return ErrorHandlingSystem()
 
     def setup_error_handling():
-        """Execute setup_error_handling operation
-        """
+        """Execute setup_error_handling operation"""
         return ErrorHandlingSystem()
 
 
 class BaseOrchestrator(ABC):
     """Base class for all orchestrators in the AiCan system with integrated error handling.
-    
+
     Provides common functionality for orchestration lifecycle management,
     error handling, and status reporting.
     """
@@ -86,7 +81,7 @@ class BaseOrchestrator(ABC):
     @abstractmethod
     async def initialize(self) -> None:
         """Initialize the orchestrator.
-        
+
         Raises:
             Exception: If initialization fails
         """
@@ -95,13 +90,13 @@ class BaseOrchestrator(ABC):
     @abstractmethod
     async def execute(self, config: Dict[str, Any]) -> Dict[str, Any]:
         """Execute orchestration logic.
-        
+
         Args:
             config: Configuration dictionary for execution
-            
+
         Returns:
             Dictionary containing execution results
-            
+
         Raises:
             Exception: If execution fails
         """
@@ -110,7 +105,7 @@ class BaseOrchestrator(ABC):
     @abstractmethod
     async def shutdown(self) -> None:
         """Shutdown the orchestrator gracefully.
-        
+
         Raises:
             Exception: If shutdown fails
         """
@@ -118,7 +113,7 @@ class BaseOrchestrator(ABC):
 
     async def get_status(self) -> Dict[str, Any]:
         """Get comprehensive orchestrator status.
-        
+
         Returns:
             Dictionary containing status information including initialization state,
             uptime, and health metrics
@@ -126,35 +121,39 @@ class BaseOrchestrator(ABC):
         uptime_seconds = 0
         if self.start_time:
             uptime_seconds = (datetime.now() - self.start_time).total_seconds()
-        
+
         return {
             "initialized": self.is_initialized,
             "start_time": self.start_time.isoformat() if self.start_time else None,
             "uptime_seconds": uptime_seconds,
             "shutdown_requested": self._shutdown_requested,
-            "health": "healthy" if self.is_initialized and not self._shutdown_requested else "unhealthy"
+            "health": (
+                "healthy"
+                if self.is_initialized and not self._shutdown_requested
+                else "unhealthy"
+            ),
         }
 
 
 class BaseAgent(ABC):
     """Base class for all agents in the AiCan system with integrated error handling.
-    
+
     Provides common functionality for agent lifecycle management, task processing,
     error handling, and capability reporting.
     """
 
     def __init__(self, agent_id: str) -> None:
         """Initialize base agent with ID validation and error handling.
-        
+
         Args:
             agent_id: Unique identifier for the agent
-            
+
         Raises:
             ValueError: If agent_id is empty or invalid
         """
         if not agent_id or not isinstance(agent_id, str):
             raise ValueError("Agent ID must be a non-empty string")
-        
+
         self.agent_id = agent_id
         self.logger = logging.getLogger(f"{self.__class__.__name__}_{agent_id}")
         self.is_active = False
@@ -166,7 +165,7 @@ class BaseAgent(ABC):
     @abstractmethod
     async def initialize(self) -> None:
         """Initialize the agent.
-        
+
         Raises:
             Exception: If initialization fails
         """
@@ -184,7 +183,7 @@ class BaseAgent(ABC):
     @abstractmethod
     async def get_capabilities(self) -> List[str]:
         """Get list of agent capabilities.
-        
+
         Returns:
             List of capability names this agent supports
         """
@@ -192,22 +191,24 @@ class BaseAgent(ABC):
 
     async def get_status(self) -> Dict[str, Any]:
         """Get comprehensive agent status.
-        
+
         Returns:
             Dictionary containing agent status information including ID,
             activity state, timing metrics, and task statistics
         """
         current_time = datetime.now()
         uptime_seconds = (current_time - self.creation_time).total_seconds()
-        
+
         return {
             "agent_id": self.agent_id,
             "active": self.is_active,
             "creation_time": self.creation_time.isoformat(),
             "uptime_seconds": uptime_seconds,
             "task_count": self._task_count,
-            "last_activity": self._last_activity.isoformat() if self._last_activity else None,
-            "class_name": self.__class__.__name__
+            "last_activity": (
+                self._last_activity.isoformat() if self._last_activity else None
+            ),
+            "class_name": self.__class__.__name__,
         }
 
 
@@ -215,8 +216,7 @@ class TaskManager:
     """Simple task management utilities"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.tasks = {}
         self.logger = logging.getLogger(__name__)
 
@@ -245,8 +245,7 @@ class WorkflowExecutor:
     """Enhanced workflow execution with sophisticated strategies"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
         self.execution_strategies = {
             "sequential": self._execute_sequential,
@@ -713,8 +712,7 @@ class SequentialStrategy(OrchestrationStrategy):
         }
 
     def get_strategy_name(self) -> str:
-        """Execute get_strategy_name operation
-        """
+        """Execute get_strategy_name operation"""
         return "sequential"
 
 
@@ -730,8 +728,7 @@ class ParallelStrategy(OrchestrationStrategy):
         }
 
     def get_strategy_name(self) -> str:
-        """Execute get_strategy_name operation
-        """
+        """Execute get_strategy_name operation"""
         return "parallel"
 
 
@@ -747,8 +744,7 @@ class ConditionalStrategy(OrchestrationStrategy):
         }
 
     def get_strategy_name(self) -> str:
-        """Execute get_strategy_name operation
-        """
+        """Execute get_strategy_name operation"""
         return "conditional"
 
 
@@ -764,8 +760,7 @@ class PipelineStrategy(OrchestrationStrategy):
         }
 
     def get_strategy_name(self) -> str:
-        """Execute get_strategy_name operation
-        """
+        """Execute get_strategy_name operation"""
         return "pipeline"
 
 
@@ -781,8 +776,7 @@ class AdaptiveStrategy(OrchestrationStrategy):
         }
 
     def get_strategy_name(self) -> str:
-        """Execute get_strategy_name operation
-        """
+        """Execute get_strategy_name operation"""
         return "adaptive"
 
 
@@ -790,8 +784,7 @@ class AiCanOrchestrator(BaseOrchestrator):
     """Main AiCan orchestrator implementing all execution strategies with agent management and error handling"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         super().__init__()
         # Setup error handling system
         self._error_handler = setup_error_handling()
@@ -882,8 +875,10 @@ class AiCanOrchestrator(BaseOrchestrator):
             )
 
             # Wait for approval response
-            approval_result = await self.tu_agent.get_approval_status(approval_request_id)
-            
+            approval_result = await self.tu_agent.get_approval_status(
+                approval_request_id
+            )
+
             # Handle case where approval is still pending
             if approval_result is None:
                 return {

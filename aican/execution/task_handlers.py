@@ -45,7 +45,9 @@ class ShellCommandHandler(BaseTaskHandler):
         """Check if this handler can process shell command tasks."""
         return task_type == "shell_command"
 
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute shell command task."""
         parameters = task_data.get("parameters", {})
         command = parameters.get("command")
@@ -90,7 +92,9 @@ class PythonScriptHandler(BaseTaskHandler):
         """Check if this handler can process Python script tasks."""
         return task_type == "python_script"
 
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute Python script task."""
         parameters = task_data.get("parameters", {})
         script = parameters.get("script")
@@ -140,7 +144,9 @@ class WaitHandler(BaseTaskHandler):
         """Check if this handler can process wait tasks."""
         return task_type == "wait"
 
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute wait task."""
         parameters = task_data.get("parameters", {})
         duration = parameters.get("duration", 1.0)
@@ -174,7 +180,9 @@ class ApiCallHandler(BaseTaskHandler):
         """Check if this handler can process API call tasks."""
         return task_type == "api_call"
 
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute API call task."""
         parameters = task_data.get("parameters", {})
         url = parameters.get("url")
@@ -216,7 +224,9 @@ class ConditionalHandler(BaseTaskHandler):
         """Check if this handler can process conditional tasks."""
         return task_type == "conditional"
 
-    async def execute(self, task_data: Dict[str, Any], context: Dict[str, Any]) -> Dict[str, Any]:
+    async def execute(
+        self, task_data: Dict[str, Any], context: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute conditional task."""
         parameters = task_data.get("parameters", {})
         condition = parameters.get("condition")
@@ -234,7 +244,9 @@ class ConditionalHandler(BaseTaskHandler):
                 "success": True,
                 "condition": condition,
                 "result": result,
-                "next_tasks": parameters.get("true_tasks" if result else "false_tasks", []),
+                "next_tasks": parameters.get(
+                    "true_tasks" if result else "false_tasks", []
+                ),
             }
 
         except Exception as e:

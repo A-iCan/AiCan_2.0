@@ -10,7 +10,9 @@ import yaml
 from dotenv import load_dotenv
 
 
-CONFIG_PATH = Path(__file__).resolve().parents[1] / "configs" / "aios_workflow_config.yaml"
+CONFIG_PATH = (
+    Path(__file__).resolve().parents[1] / "configs" / "aios_workflow_config.yaml"
+)
 
 
 def find_placeholders(text: str) -> Set[str]:
@@ -23,7 +25,9 @@ def collect_env_placeholders(cfg: Dict) -> Set[str]:
 
 
 def main(strict: bool = False) -> int:
-    load_dotenv(dotenv_path=Path(__file__).resolve().parents[2] / ".env", override=False)
+    load_dotenv(
+        dotenv_path=Path(__file__).resolve().parents[2] / ".env", override=False
+    )
 
     if not CONFIG_PATH.exists():
         print(f"Config not found: {CONFIG_PATH}")
@@ -39,10 +43,12 @@ def main(strict: bool = False) -> int:
 
     # Context-aware hints based on enabled integrations
     hints = []
-    integrations = (cfg.get("integrations") or {})
+    integrations = cfg.get("integrations") or {}
     if integrations.get("slack", {}).get("enabled"):
         if not os.environ.get("SLACK_WEBHOOK_URL"):
-            hints.append("SLACK_WEBHOOK_URL is required for Slack alerts (integrations.slack.enabled=true)")
+            hints.append(
+                "SLACK_WEBHOOK_URL is required for Slack alerts (integrations.slack.enabled=true)"
+            )
 
     if integrations.get("email", {}).get("enabled"):
         required_email = [
@@ -55,7 +61,9 @@ def main(strict: bool = False) -> int:
         ]
         for var in required_email:
             if not os.environ.get(var):
-                hints.append(f"{var} is required for Email alerts (integrations.email.enabled=true)")
+                hints.append(
+                    f"{var} is required for Email alerts (integrations.email.enabled=true)"
+                )
 
     # Print summary
     print("Preflight: Env placeholder scan for aios_workflow_config.yaml")
@@ -75,4 +83,3 @@ def main(strict: bool = False) -> int:
 
 if __name__ == "__main__":
     sys.exit(main(strict="--strict" in sys.argv))
-

@@ -9,16 +9,12 @@ import os
 from pathlib import Path
 import shutil
 
+
 def create_vscode_workspace():
     """Create VSCode workspace configuration"""
-    
+
     workspace_config = {
-        "folders": [
-            {
-                "name": "Vietnamese Lullaby Project",
-                "path": "."
-            }
-        ],
+        "folders": [{"name": "Vietnamese Lullaby Project", "path": "."}],
         "settings": {
             "python.defaultInterpreterPath": "/usr/bin/python3",
             "python.analysis.typeCheckingMode": "basic",
@@ -27,15 +23,11 @@ def create_vscode_workspace():
             "python.formatting.provider": "black",
             "python.testing.pytestEnabled": True,
             "python.testing.unittestEnabled": False,
-            "files.associations": {
-                "*.md": "markdown"
-            },
+            "files.associations": {"*.md": "markdown"},
             "editor.formatOnSave": True,
-            "editor.codeActionsOnSave": {
-                "source.organizeImports": True
-            },
+            "editor.codeActionsOnSave": {"source.organizeImports": True},
             "terminal.integrated.defaultProfile.osx": "zsh",
-            "terminal.integrated.defaultProfile.linux": "bash"
+            "terminal.integrated.defaultProfile.linux": "bash",
         },
         "extensions": {
             "recommendations": [
@@ -46,7 +38,7 @@ def create_vscode_workspace():
                 "ms-toolsai.jupyter",
                 "ms-vscode.vscode-json",
                 "bradlc.vscode-tailwindcss",
-                "streetsidesoftware.code-spell-checker"
+                "streetsidesoftware.code-spell-checker",
             ]
         },
         "launch": {
@@ -63,7 +55,7 @@ def create_vscode_workspace():
                     "args": [],
                     "justMyCode": True,
                     "stopOnEntry": False,
-                    "showReturnValue": True
+                    "showReturnValue": True,
                 },
                 {
                     "name": "🧪 Run Tests",
@@ -74,7 +66,7 @@ def create_vscode_workspace():
                     "cwd": "${workspaceFolder}",
                     "env": {},
                     "args": [],
-                    "justMyCode": True
+                    "justMyCode": True,
                 },
                 {
                     "name": "🚀 Deploy System",
@@ -84,7 +76,7 @@ def create_vscode_workspace():
                     "console": "integratedTerminal",
                     "cwd": "${workspaceFolder}",
                     "env": {},
-                    "args": []
+                    "args": [],
                 },
                 {
                     "name": "📊 Generate Templates",
@@ -94,9 +86,9 @@ def create_vscode_workspace():
                     "console": "integratedTerminal",
                     "cwd": "${workspaceFolder}",
                     "env": {},
-                    "args": []
-                }
-            ]
+                    "args": [],
+                },
+            ],
         },
         "tasks": {
             "version": "2.0.0",
@@ -106,21 +98,18 @@ def create_vscode_workspace():
                     "type": "shell",
                     "command": "python3",
                     "args": ["-m", "pip", "install", "-r", "requirements.txt"],
-                    "group": {
-                        "kind": "build",
-                        "isDefault": True
-                    },
+                    "group": {"kind": "build", "isDefault": True},
                     "presentation": {
                         "echo": True,
                         "reveal": "always",
                         "focus": False,
-                        "panel": "shared"
+                        "panel": "shared",
                     },
-                    "problemMatcher": []
+                    "problemMatcher": [],
                 },
                 {
                     "label": "🧪 Run All Tests",
-                    "type": "shell", 
+                    "type": "shell",
                     "command": "python3",
                     "args": ["test_notion_subpage_system.py"],
                     "group": "test",
@@ -128,21 +117,21 @@ def create_vscode_workspace():
                         "echo": True,
                         "reveal": "always",
                         "focus": True,
-                        "panel": "shared"
-                    }
+                        "panel": "shared",
+                    },
                 },
                 {
                     "label": "🚀 Deploy Notion System",
                     "type": "shell",
-                    "command": "python3", 
+                    "command": "python3",
                     "args": ["deploy_notion_subpage_system.py"],
                     "group": "build",
                     "presentation": {
                         "echo": True,
                         "reveal": "always",
                         "focus": True,
-                        "panel": "shared"
-                    }
+                        "panel": "shared",
+                    },
                 },
                 {
                     "label": "📝 Generate API Templates",
@@ -154,8 +143,8 @@ def create_vscode_workspace():
                         "echo": True,
                         "reveal": "always",
                         "focus": False,
-                        "panel": "shared"
-                    }
+                        "panel": "shared",
+                    },
                 },
                 {
                     "label": "🔍 Lint Code",
@@ -167,40 +156,44 @@ def create_vscode_workspace():
                         "echo": True,
                         "reveal": "silent",
                         "focus": False,
-                        "panel": "shared"
-                    }
+                        "panel": "shared",
+                    },
                 },
                 {
                     "label": "📊 Health Check",
                     "type": "shell",
                     "command": "python3",
-                    "args": ["-c", "from notion_subpage_organizer import *; print('✅ System Ready')"],
+                    "args": [
+                        "-c",
+                        "from notion_subpage_organizer import *; print('✅ System Ready')",
+                    ],
                     "group": "test",
                     "presentation": {
                         "echo": True,
                         "reveal": "always",
                         "focus": False,
-                        "panel": "shared"
-                    }
-                }
-            ]
-        }
+                        "panel": "shared",
+                    },
+                },
+            ],
+        },
     }
-    
+
     # Write workspace file
     workspace_file = Path("vietnamese-lullaby.code-workspace")
-    with open(workspace_file, 'w') as f:
+    with open(workspace_file, "w") as f:
         json.dump(workspace_config, f, indent=4)
-    
+
     print(f"✅ Created VSCode workspace: {workspace_file}")
     return workspace_file
 
+
 def create_vscode_settings():
     """Create .vscode directory with settings"""
-    
+
     vscode_dir = Path(".vscode")
     vscode_dir.mkdir(exist_ok=True)
-    
+
     # Settings
     settings = {
         "python.defaultInterpreterPath": "/usr/bin/python3",
@@ -213,16 +206,14 @@ def create_vscode_settings():
         "editor.wordWrap": "on",
         "files.trimTrailingWhitespace": True,
         "files.insertFinalNewline": True,
-        "python.testing.pytestArgs": [
-            "."
-        ],
+        "python.testing.pytestArgs": ["."],
         "python.testing.pytestEnabled": True,
-        "python.testing.unittestEnabled": False
+        "python.testing.unittestEnabled": False,
     }
-    
-    with open(vscode_dir / "settings.json", 'w') as f:
+
+    with open(vscode_dir / "settings.json", "w") as f:
         json.dump(settings, f, indent=4)
-    
+
     # Launch configurations
     launch_config = {
         "version": "0.2.0",
@@ -234,48 +225,48 @@ def create_vscode_settings():
                 "program": "${workspaceFolder}/notion_subpage_organizer.py",
                 "console": "integratedTerminal",
                 "stopOnEntry": False,
-                "env": {
-                    "PYTHONPATH": "${workspaceFolder}"
-                }
+                "env": {"PYTHONPATH": "${workspaceFolder}"},
             },
             {
                 "name": "🧪 Debug Tests",
                 "type": "python",
                 "request": "launch",
                 "program": "${workspaceFolder}/test_notion_subpage_system.py",
-                "console": "integratedTerminal"
-            }
-        ]
+                "console": "integratedTerminal",
+            },
+        ],
     }
-    
-    with open(vscode_dir / "launch.json", 'w') as f:
+
+    with open(vscode_dir / "launch.json", "w") as f:
         json.dump(launch_config, f, indent=4)
-    
+
     print(f"✅ Created .vscode settings directory")
     return vscode_dir
 
+
 def create_requirements_file():
     """Create requirements.txt for the project"""
-    
+
     requirements = [
         "aiohttp>=3.8.0",
-        "python-dotenv>=0.19.0", 
+        "python-dotenv>=0.19.0",
         "requests>=2.28.0",
         "asyncio-throttle>=1.0.0",
         "pytest>=7.0.0",
         "pytest-asyncio>=0.20.0",
         "black>=22.0.0",
-        "pylint>=2.15.0"
+        "pylint>=2.15.0",
     ]
-    
-    with open("requirements.txt", 'w') as f:
-        f.write('\n'.join(requirements))
-    
+
+    with open("requirements.txt", "w") as f:
+        f.write("\n".join(requirements))
+
     print("✅ Created requirements.txt")
+
 
 def create_env_template():
     """Create .env template with required variables"""
-    
+
     env_template = """# =============================================================================
 # NOTION SUBPAGE SYSTEM CONFIGURATION
 # =============================================================================
@@ -306,17 +297,18 @@ ENABLE_AI_SUMMARIES=true
 # 4. Optional: Add OpenAI key for AI-powered summaries
 # 5. Save this file as .env (remove .template)
 """
-    
+
     env_template_file = Path(".env.template")
-    with open(env_template_file, 'w') as f:
+    with open(env_template_file, "w") as f:
         f.write(env_template)
-    
+
     print("✅ Created .env.template")
     print("📝 Edit .env.template with your API keys and rename to .env")
 
+
 def create_readme():
     """Create comprehensive README for the project"""
-    
+
     readme_content = """# 🎵 Vietnamese Lullaby Notion Subpage System
 
 Intelligent content organization system that automatically creates Notion subpages for long research content and toggle summaries with AI-powered Vietnamese cultural expertise.
@@ -466,48 +458,52 @@ This system is specifically designed for Vietnamese cultural research with:
 
 Ready to organize your Vietnamese lullaby research with intelligent automation! 🎵
 """
-    
-    with open("README.md", 'w') as f:
+
+    with open("README.md", "w") as f:
         f.write(readme_content)
-    
+
     print("✅ Created comprehensive README.md")
+
 
 def main():
     """Set up complete VSCode integration"""
-    
+
     print("🎵 Setting up Vietnamese Lullaby VSCode Integration")
     print("=" * 60)
-    
+
     # Create all components
     workspace_file = create_vscode_workspace()
-    vscode_dir = create_vscode_settings() 
+    vscode_dir = create_vscode_settings()
     create_requirements_file()
     create_env_template()
     create_readme()
-    
+
     print("\n" + "=" * 60)
     print("🎉 VSCode Integration Setup Complete!")
     print("=" * 60)
-    
+
     print(f"\n📋 Next Steps:")
     print(f"1. Configure environment:")
     print(f"   • Copy .env.template to .env")
     print(f"   • Add your Notion API token and database ID")
     print(f"   • Optional: Add OpenAI API key")
-    
+
     print(f"\n2. Open in VSCode:")
     print(f"   code {workspace_file}")
-    
+
     print(f"\n3. Install dependencies:")
-    print(f"   • Press Ctrl+Shift+P → 'Tasks: Run Task' → '🎵 Setup Vietnamese Lullaby Environment'")
+    print(
+        f"   • Press Ctrl+Shift+P → 'Tasks: Run Task' → '🎵 Setup Vietnamese Lullaby Environment'"
+    )
     print(f"   • Or run: python3 -m pip install -r requirements.txt")
-    
+
     print(f"\n4. Start developing:")
     print(f"   • Press F5 to debug")
     print(f"   • Use tasks for testing and deployment")
     print(f"   • Check README.md for detailed usage")
-    
+
     print(f"\n🚀 Ready for Vietnamese Lullaby research automation!")
+
 
 if __name__ == "__main__":
     main()

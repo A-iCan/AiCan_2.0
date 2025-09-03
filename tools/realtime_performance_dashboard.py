@@ -453,7 +453,7 @@ DASHBOARD_HTML = """
 
 class PerformanceDashboard:
     """Real-time performance monitoring dashboard"""
-    
+
     def __init__(self):
         self.base_path = Path("/Users/nguythe/AiCan_2.0")
         self.app = web.Application()
@@ -461,93 +461,103 @@ class PerformanceDashboard:
         self.setup_cors()
         self.metrics_history = []
         self.memory_optimizations = []
-        
+
     def setup_routes(self):
         """Setup web routes"""
-        self.app.router.add_get('/', self.index_handler)
-        self.app.router.add_get('/api/metrics', self.metrics_handler)
-        
+        self.app.router.add_get("/", self.index_handler)
+        self.app.router.add_get("/api/metrics", self.metrics_handler)
+
     def setup_cors(self):
         """Setup CORS for API access"""
-        cors = aiohttp_cors.setup(self.app, defaults={
-            "*": aiohttp_cors.ResourceOptions(
-                allow_credentials=True,
-                expose_headers="*",
-                allow_headers="*"
-            )
-        })
-        
+        cors = aiohttp_cors.setup(
+            self.app,
+            defaults={
+                "*": aiohttp_cors.ResourceOptions(
+                    allow_credentials=True, expose_headers="*", allow_headers="*"
+                )
+            },
+        )
+
         for route in list(self.app.router.routes()):
             cors.add(route)
-    
+
     async def index_handler(self, request):
         """Serve the dashboard HTML"""
-        return web.Response(text=DASHBOARD_HTML, content_type='text/html')
-    
+        return web.Response(text=DASHBOARD_HTML, content_type="text/html")
+
     async def metrics_handler(self, request):
         """API endpoint for real-time metrics"""
         metrics = await self.collect_metrics()
         return web.json_response(metrics)
-    
+
     async def collect_metrics(self) -> Dict[str, Any]:
         """Collect all system metrics"""
         # Basic system metrics
         cpu_percent = psutil.cpu_percent(interval=0.1)
         memory = psutil.virtual_memory()
         disk = psutil.disk_usage(str(self.base_path))
-        
+
         # Read production status
         prod_status = {}
         status_file = self.base_path / "data" / "production_status.json"
         if status_file.exists():
-            with open(status_file, 'r') as f:
+            with open(status_file, "r") as f:
                 prod_status = json.load(f)
-        
+
         # Check processes
         process_status = self.check_processes()
-        
+
         # Read health metrics
         health_metrics = {}
-        health_file = self.base_path / "deployment" / "data" / "enhanced_health_metrics.json"
+        health_file = (
+            self.base_path / "deployment" / "data" / "enhanced_health_metrics.json"
+        )
         if health_file.exists():
             try:
-                with open(health_file, 'r') as f:
+                with open(health_file, "r") as f:
                     health_data = json.load(f)
-                    health_metrics = health_data.get('current', {})
+                    health_metrics = health_data.get("current", {})
             except:
                 pass
-        
+
         # Read memory manager stats
         memory_manager_stats = {}
         try:
             import sys
+
             sys.path.append(str(self.base_path))
             from aican.optimization.memory_manager import memory_manager
+
             memory_manager_stats = memory_manager.get_stats()
         except:
             pass
-        
+
         # Read workflow stats
         workflow_stats = {}
         workflow_file = self.base_path / "data" / "workflows" / "metrics_report.json"
         if workflow_file.exists():
             try:
-                with open(workflow_file, 'r') as f:
+                with open(workflow_file, "r") as f:
                     workflow_data = json.load(f)
                     workflow_stats = {
                         "active_workflows": workflow_data.get("active_workflows", 0),
-                        "total_runs": sum(m.get("total_runs", 0) for m in workflow_data.get("workflow_metrics", {}).values()),
-                        "success_rate": self.calculate_success_rate(workflow_data.get("workflow_metrics", {}))
+                        "total_runs": sum(
+                            m.get("total_runs", 0)
+                            for m in workflow_data.get("workflow_metrics", {}).values()
+                        ),
+                        "success_rate": self.calculate_success_rate(
+                            workflow_data.get("workflow_metrics", {})
+                        ),
                     }
             except:
                 pass
-        
+
         # Generate alerts
         alerts = self.generate_alerts(cpu_percent, memory.percent, process_status)
-        
+
         # Read recent memory optimizations
         self.update_memory_optimizations()
-        
+
         metrics = {
             "timestamp": datetime.datetime.now().isoformat(),
             "cpu_percent": cpu_percent,
@@ -555,29 +565,33 @@ class PerformanceDashboard:
                 "percent": memory.percent,
                 "total": memory.total,
                 "used": memory.used,
-                "available": memory.available
+                "available": memory.available,
             },
             "disk": {
                 "percent": disk.percent,
                 "total": disk.total,
                 "used": disk.used,
-                "free": disk.free
+                "free": disk.free,
             },
-            "health_score": prod_status.get("health_score", health_metrics.get("health_score", 0)),
-            "status": prod_status.get("system_status", health_metrics.get("status", "unknown")),
+            "health_score": prod_status.get(
+                "health_score", health_metrics.get("health_score", 0)
+            ),
+            "status": prod_status.get(
+                "system_status", health_metrics.get("status", "unknown")
+            ),
             "process_status": process_status,
             "alerts": alerts,
             "workflow_stats": workflow_stats,
             "memory_manager": memory_manager_stats,
-            "memory_optimizations": self.memory_optimizations[-10:]  # Last 10
+            "memory_optimizations": self.memory_optimizations[-10:],  # Last 10
         }
-        
+
         # Store in history
         self.metrics_history.append(metrics)
         self.metrics_history = self.metrics_history[-100:]  # Keep last 100
-        
+
         return metrics
-    
+
     def check_processes(self) -> Dict[str, Dict[str, Any]]:
         """Check status of critical processes"""
         processes = [
@@ -585,114 +599,125 @@ class PerformanceDashboard:
             "start_tu_agent_simple",
             "deploy_code_improver",
             "workflow_manager",
-            "task_processor"
+            "task_processor",
         ]
-        
+
         status = {}
         for proc_name in processes:
             found = False
             pid = None
-            
-            for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+
+            for proc in psutil.process_iter(["pid", "name", "cmdline"]):
                 try:
-                    cmdline = ' '.join(proc.info['cmdline'] or [])
+                    cmdline = " ".join(proc.info["cmdline"] or [])
                     if proc_name in cmdline:
                         found = True
-                        pid = proc.info['pid']
+                        pid = proc.info["pid"]
                         break
                 except:
                     continue
-            
-            status[proc_name] = {
-                "running": found,
-                "pid": pid
-            }
-        
+
+            status[proc_name] = {"running": found, "pid": pid}
+
         return status
-    
+
     def generate_alerts(self, cpu: float, memory: float, processes: Dict) -> List[Dict]:
         """Generate alerts based on current metrics"""
         alerts = []
-        
+
         if cpu > 80:
-            alerts.append({
-                "type": "cpu",
-                "severity": "warning",
-                "message": f"High CPU usage: {cpu:.1f}%"
-            })
-        
+            alerts.append(
+                {
+                    "type": "cpu",
+                    "severity": "warning",
+                    "message": f"High CPU usage: {cpu:.1f}%",
+                }
+            )
+
         if memory > 80:
-            alerts.append({
-                "type": "memory",
-                "severity": "critical" if memory > 85 else "warning",
-                "message": f"High memory usage: {memory:.1f}%"
-            })
-        
+            alerts.append(
+                {
+                    "type": "memory",
+                    "severity": "critical" if memory > 85 else "warning",
+                    "message": f"High memory usage: {memory:.1f}%",
+                }
+            )
+
         for name, status in processes.items():
-            if not status['running'] and name != "task_processor":  # task_processor is optional
-                alerts.append({
-                    "type": "process",
-                    "severity": "critical",
-                    "message": f"Process {name} is not running"
-                })
-        
+            if (
+                not status["running"] and name != "task_processor"
+            ):  # task_processor is optional
+                alerts.append(
+                    {
+                        "type": "process",
+                        "severity": "critical",
+                        "message": f"Process {name} is not running",
+                    }
+                )
+
         return alerts
-    
+
     def calculate_success_rate(self, workflow_metrics: Dict) -> float:
         """Calculate overall workflow success rate"""
-        total_success = sum(m.get("successful_runs", 0) for m in workflow_metrics.values())
+        total_success = sum(
+            m.get("successful_runs", 0) for m in workflow_metrics.values()
+        )
         total_runs = sum(m.get("total_runs", 0) for m in workflow_metrics.values())
-        
+
         if total_runs == 0:
             return 100.0
-        
+
         return round((total_success / total_runs) * 100, 1)
-    
+
     def update_memory_optimizations(self):
         """Read recent memory optimization events"""
-        log_file = self.base_path / "logs" / "monitoring" / "enhanced_health_monitor.log"
+        log_file = (
+            self.base_path / "logs" / "monitoring" / "enhanced_health_monitor.log"
+        )
         if not log_file.exists():
             return
-        
+
         # Read last 100 lines
         try:
-            with open(log_file, 'r') as f:
+            with open(log_file, "r") as f:
                 lines = f.readlines()[-100:]
-            
+
             for line in lines:
                 if "Memory optimization freed" in line and "INFO" in line:
                     parts = line.split(" - ")
                     if len(parts) >= 4:
                         timestamp_str = parts[0]
                         message = parts[-1]
-                        
+
                         # Extract MB freed
                         if "freed" in message:
                             mb_str = message.split("freed")[1].split("MB")[0].strip()
                             try:
                                 mb_freed = float(mb_str)
-                                self.memory_optimizations.append({
-                                    "timestamp": timestamp_str,
-                                    "memory_freed_mb": mb_freed
-                                })
+                                self.memory_optimizations.append(
+                                    {
+                                        "timestamp": timestamp_str,
+                                        "memory_freed_mb": mb_freed,
+                                    }
+                                )
                             except:
                                 pass
-            
+
             # Keep only last 20
             self.memory_optimizations = self.memory_optimizations[-20:]
         except:
             pass
-    
-    async def run(self, host='0.0.0.0', port=8080):
+
+    async def run(self, host="0.0.0.0", port=8080):
         """Run the dashboard server"""
         runner = web.AppRunner(self.app)
         await runner.setup()
         site = web.TCPSite(runner, host, port)
         await site.start()
-        
+
         print(f"Performance Dashboard running at http://localhost:{port}")
         print("Press Ctrl+C to stop")
-        
+
         # Keep running
         while True:
             await asyncio.sleep(3600)

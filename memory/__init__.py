@@ -2,12 +2,12 @@
 
 from .base import (
     CheckpointStore,
-    InMemoryCheckpointStore, 
+    InMemoryCheckpointStore,
     FileCheckpointStore,
 )
 
 __all__ = [
     "CheckpointStore",
     "InMemoryCheckpointStore",
-    "FileCheckpointStore", 
+    "FileCheckpointStore",
 ]

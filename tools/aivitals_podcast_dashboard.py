@@ -28,11 +28,23 @@ try:
     from flask_cors import CORS
     import socketio
     from socketio import AsyncServer
+
     FLASK_AVAILABLE = True
 except ImportError:
     import subprocess
     import sys
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "flask", "flask-cors", "python-socketio"])
+
+    subprocess.check_call(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "flask",
+            "flask-cors",
+            "python-socketio",
+        ]
+    )
     from flask import Flask, render_template_string, jsonify, request, abort
     from flask_cors import CORS
     import socketio
@@ -40,8 +52,11 @@ except ImportError:
 
 # Import podcast automation components
 from aivitals_podcast_automation import (
-    PodcastWorkflowOrchestrator, PodcastEpisode, DynamicSketch,
-    PodcastStage, DEFAULT_CONFIG
+    PodcastWorkflowOrchestrator,
+    PodcastEpisode,
+    DynamicSketch,
+    PodcastStage,
+    DEFAULT_CONFIG,
 )
 
 # Configure logging
@@ -711,20 +726,22 @@ DASHBOARD_HTML = """
 </html>
 """
 
+
 # API Routes
-@app.route('/')
+@app.route("/")
 def dashboard():
     """Main dashboard page"""
     return render_template_string(DASHBOARD_HTML)
 
-@app.route('/api/dashboard-data')
+
+@app.route("/api/dashboard-data")
 def get_dashboard_data():
     """Get current dashboard data"""
     try:
         # Get current episode status
         current_episode = None
         recent_episodes = []
-        
+
         if orchestrator:
             # In a real implementation, get from database
             current_episode = {
@@ -734,86 +751,99 @@ def get_dashboard_data():
                 "air_date": "2024-01-15T00:00:00Z",
                 "estimated_duration": 25,
                 "topics_count": 4,
-                "approval_status": "pending"
+                "approval_status": "pending",
             }
-            
+
             recent_episodes = [
                 {
                     "title": "AiVitals Daily AI/o - 2024-01-14",
                     "stage": "PUBLISHED",
-                    "air_date": "2024-01-14T00:00:00Z"
+                    "air_date": "2024-01-14T00:00:00Z",
                 },
                 {
-                    "title": "AiVitals Daily AI/o - 2024-01-13", 
+                    "title": "AiVitals Daily AI/o - 2024-01-13",
                     "stage": "PUBLISHED",
-                    "air_date": "2024-01-13T00:00:00Z"
-                }
+                    "air_date": "2024-01-13T00:00:00Z",
+                },
             ]
-        
-        return jsonify({
-            "current_episode": current_episode,
-            "recent_episodes": recent_episodes,
-            "workflow_progress": {
-                "current_stage": current_episode["stage"] if current_episode else "CONTENT_RESEARCH"
-            },
-            "system_metrics": {
-                "active_episodes": 1,
-                "today_progress": "60%",
-                "automation_enabled": True
+
+        return jsonify(
+            {
+                "current_episode": current_episode,
+                "recent_episodes": recent_episodes,
+                "workflow_progress": {
+                    "current_stage": (
+                        current_episode["stage"]
+                        if current_episode
+                        else "CONTENT_RESEARCH"
+                    )
+                },
+                "system_metrics": {
+                    "active_episodes": 1,
+                    "today_progress": "60%",
+                    "automation_enabled": True,
+                },
             }
-        })
-        
+        )
+
     except Exception as e:
         logger.error(f"Error getting dashboard data: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/trigger-daily-workflow', methods=['POST'])
+
+@app.route("/api/trigger-daily-workflow", methods=["POST"])
 def trigger_daily_workflow():
     """Trigger the daily workflow execution"""
     try:
         if not orchestrator:
-            return jsonify({
-                "success": False,
-                "error": "Orchestrator not initialized"
-            }), 500
-            
+            return (
+                jsonify({"success": False, "error": "Orchestrator not initialized"}),
+                500,
+            )
+
         # In a real implementation, this would be async
         # For now, return a mock success response
         result = {
             "success": True,
             "episode_id": f"episode_{int(datetime.now().timestamp())}",
             "episode_title": f"AiVitals Daily AI/o - {datetime.now().strftime('%Y-%m-%d')}",
-            "execution_time": datetime.now().isoformat()
+            "execution_time": datetime.now().isoformat(),
         }
-        
+
         # Emit real-time update
         if SOCKETIO_AVAILABLE and sio:
             try:
                 # Use synchronous emit for non-async context
                 import threading
+
                 loop = asyncio.new_event_loop()
+
                 def emit_update():
                     asyncio.set_event_loop(loop)
-                    loop.run_until_complete(sio.emit('workflow_progress', {
-                        "current_stage": "CONTENT_RESEARCH",
-                        "episode_id": result["episode_id"]
-                    }))
+                    loop.run_until_complete(
+                        sio.emit(
+                            "workflow_progress",
+                            {
+                                "current_stage": "CONTENT_RESEARCH",
+                                "episode_id": result["episode_id"],
+                            },
+                        )
+                    )
                     loop.close()
+
                 thread = threading.Thread(target=emit_update)
                 thread.start()
             except Exception as e:
                 logger.warning(f"Failed to emit real-time update: {e}")
-        
+
         return jsonify(result)
-        
+
     except Exception as e:
         logger.error(f"Error triggering daily workflow: {str(e)}")
-        return jsonify({
-            "success": False,
-            "error": str(e)
-        }), 500
+        return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route('/api/episodes')
+
+@app.route("/api/episodes")
 def get_episodes():
     """Get all episodes"""
     try:
@@ -825,45 +855,48 @@ def get_episodes():
                 "stage": "SKETCH_GENERATION",
                 "air_date": "2024-01-15T00:00:00Z",
                 "topics_count": 4,
-                "estimated_duration": 25
+                "estimated_duration": 25,
             }
         ]
-        
+
         return jsonify(episodes)
-        
+
     except Exception as e:
         logger.error(f"Error getting episodes: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
-@app.route('/api/episodes/<episode_id>')
+
+@app.route("/api/episodes/<episode_id>")
 def get_episode_details(episode_id):
     """Get detailed episode information"""
     try:
         if not orchestrator:
             return jsonify({"error": "Orchestrator not available"}), 500
-            
+
         episode_status = orchestrator.get_episode_status(episode_id)
-        
+
         if not episode_status:
             return jsonify({"error": "Episode not found"}), 404
-            
+
         return jsonify(episode_status)
-        
+
     except Exception as e:
         logger.error(f"Error getting episode details: {str(e)}")
         return jsonify({"error": str(e)}), 500
 
+
 # SocketIO Events
 if SOCKETIO_AVAILABLE and sio:
+
     @sio.event
     async def connect(sid, environ):
         """Handle client connection"""
         logger.info(f"Client {sid} connected")
-        await sio.emit('system_metrics', {
-            "active_episodes": 1,
-            "today_progress": "60%",
-            "automation_enabled": True
-        }, to=sid)
+        await sio.emit(
+            "system_metrics",
+            {"active_episodes": 1, "today_progress": "60%", "automation_enabled": True},
+            to=sid,
+        )
 
     @sio.event
     async def disconnect(sid):
@@ -875,80 +908,91 @@ if SOCKETIO_AVAILABLE and sio:
         """Handle update requests from clients"""
         try:
             # Send current system status
-            await sio.emit('episode_update', {
-                "episode_id": "episode_123",
-                "title": "AiVitals Daily AI/o - 2024-01-15",
-                "stage": "SKETCH_GENERATION",
-                "air_date": "2024-01-15T00:00:00Z",
-                "estimated_duration": 25,
-                "topics_count": 4
-            }, to=sid)
-            
+            await sio.emit(
+                "episode_update",
+                {
+                    "episode_id": "episode_123",
+                    "title": "AiVitals Daily AI/o - 2024-01-15",
+                    "stage": "SKETCH_GENERATION",
+                    "air_date": "2024-01-15T00:00:00Z",
+                    "estimated_duration": 25,
+                    "topics_count": 4,
+                },
+                to=sid,
+            )
+
         except Exception as e:
             logger.error(f"Error handling update request: {str(e)}")
+
 
 # Background task to simulate real-time updates
 async def background_updates():
     """Send periodic updates to connected clients"""
     if not (SOCKETIO_AVAILABLE and sio):
         return
-        
+
     while True:
         try:
             await asyncio.sleep(10)  # Update every 10 seconds
-            
+
             # Simulate workflow progress
-            await sio.emit('workflow_progress', {
-                "current_stage": "SKETCH_GENERATION",
-                "progress_percentage": 40,
-                "last_updated": datetime.now().isoformat()
-            })
-            
+            await sio.emit(
+                "workflow_progress",
+                {
+                    "current_stage": "SKETCH_GENERATION",
+                    "progress_percentage": 40,
+                    "last_updated": datetime.now().isoformat(),
+                },
+            )
+
         except Exception as e:
             logger.error(f"Error in background updates: {str(e)}")
+
 
 def create_app(config=None):
     """Create and configure the Flask application"""
     global orchestrator
-    
+
     if config is None:
         config = DEFAULT_CONFIG
-        
+
     # Initialize orchestrator
     orchestrator = PodcastWorkflowOrchestrator(config)
-    
+
     return app
 
-def run_dashboard(host='0.0.0.0', port=5000, debug=False):
+
+def run_dashboard(host="0.0.0.0", port=5000, debug=False):
     """Run the podcast dashboard"""
     logger.info(f"Starting AiVitals Podcast Dashboard on {host}:{port}")
-    
+
     # Start background updates in a separate thread
     import threading
-    
+
     def run_background():
         loop = asyncio.new_event_loop()
         asyncio.set_event_loop(loop)
         loop.run_until_complete(background_updates())
-        
+
     background_thread = threading.Thread(target=run_background, daemon=True)
     background_thread.start()
-    
+
     # Run the Flask app
     app.run(host=host, port=port, debug=debug)
 
+
 if __name__ == "__main__":
     import argparse
-    
-    parser = argparse.ArgumentParser(description='AiVitals Podcast Dashboard')
-    parser.add_argument('--host', default='0.0.0.0', help='Host to bind to')
-    parser.add_argument('--port', type=int, default=5000, help='Port to bind to')
-    parser.add_argument('--debug', action='store_true', help='Enable debug mode')
-    
+
+    parser = argparse.ArgumentParser(description="AiVitals Podcast Dashboard")
+    parser.add_argument("--host", default="0.0.0.0", help="Host to bind to")
+    parser.add_argument("--port", type=int, default=5000, help="Port to bind to")
+    parser.add_argument("--debug", action="store_true", help="Enable debug mode")
+
     args = parser.parse_args()
-    
+
     # Create app with default config
     app = create_app()
-    
+
     # Run dashboard
     run_dashboard(host=args.host, port=args.port, debug=args.debug)

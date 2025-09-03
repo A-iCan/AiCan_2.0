@@ -20,8 +20,7 @@ from dataclasses import dataclass, asdict, field
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -29,17 +28,19 @@ logger = logging.getLogger(__name__)
 @dataclass
 class DeploymentConfig:
     """Configuration for deployment targets"""
+
     name: str
     type: str  # 'vercel', 'n8n', 'docker', 'kubernetes'
     endpoint: str
     api_key: str
     project_id: Optional[str] = None
-    environment: str = 'production'
+    environment: str = "production"
 
 
 @dataclass
 class DeploymentResult:
     """Result of a deployment operation"""
+
     deployment_id: str
     status: str
     url: Optional[str] = None
@@ -67,20 +68,19 @@ class DeploymentAgent:
         simulate: Optional[bool] = None,
     ):
         self.config_path = (
-            config_path
-            or "/Users/nguythe/AiCan_2.0/config/deployment_config.json"
+            config_path or "/Users/nguythe/AiCan_2.0/config/deployment_config.json"
         )
         self.log_path = "/Users/nguythe/AiCan_2.0/logs/deployment/"
         self.configs: Dict[str, DeploymentConfig] = {}
         self.deployment_history: List[DeploymentResult] = []
         # Simulation mode: default to True locally unless explicitly disabled
-        simulate_env = (
-            os.getenv("DEPLOYMENT_SIMULATE", "true").lower()
-            in ("1", "true", "yes", "on")
+        simulate_env = os.getenv("DEPLOYMENT_SIMULATE", "true").lower() in (
+            "1",
+            "true",
+            "yes",
+            "on",
         )
-        self.simulate: bool = (
-            simulate if simulate is not None else simulate_env
-        )
+        self.simulate: bool = simulate if simulate is not None else simulate_env
 
         # Ensure log directory exists
         Path(self.log_path).mkdir(parents=True, exist_ok=True)
@@ -92,7 +92,7 @@ class DeploymentAgent:
         """Load deployment configurations"""
         try:
             if Path(self.config_path).exists():
-                with open(self.config_path, 'r', encoding='utf-8') as f:
+                with open(self.config_path, "r", encoding="utf-8") as f:
                     config_data = json.load(f)
                     for name, config in config_data.items():
                         self.configs[name] = DeploymentConfig(**config)
@@ -112,21 +112,21 @@ class DeploymentAgent:
                 "endpoint": "https://api.vercel.com/v1/deployments",
                 "api_key": os.getenv("VERCEL_API_KEY", ""),
                 "project_id": os.getenv("VERCEL_PROJECT_ID", ""),
-                "environment": "production"
+                "environment": "production",
             },
             "n8n_workflows": {
                 "name": "n8n_workflows",
                 "type": "n8n",
                 "endpoint": os.getenv("N8N_WEBHOOK_URL", ""),
                 "api_key": os.getenv("N8N_API_KEY", ""),
-                "environment": "production"
-            }
+                "environment": "production",
+            },
         }
 
         # Ensure config directory exists
         Path(self.config_path).parent.mkdir(parents=True, exist_ok=True)
 
-        with open(self.config_path, 'w', encoding='utf-8') as f:
+        with open(self.config_path, "w", encoding="utf-8") as f:
             json.dump(default_configs, f, indent=2)
 
         for name, config in default_configs.items():
@@ -137,21 +137,18 @@ class DeploymentAgent:
         try:
             # Check for workflow completion signal file
             signal_file = (
-                "/Users/nguythe/AiCan_2.0/logs/workflow/"
-                "deployment_approved.json"
+                "/Users/nguythe/AiCan_2.0/logs/workflow/" "deployment_approved.json"
             )
 
             if not Path(signal_file).exists():
                 logger.warning("No workflow agent approval found")
                 return False
 
-            with open(signal_file, 'r', encoding='utf-8') as f:
+            with open(signal_file, "r", encoding="utf-8") as f:
                 approval_data = json.load(f)
 
             # Check if approval is recent (within last hour)
-            approval_time = datetime.fromisoformat(
-                approval_data.get('timestamp', '')
-            )
+            approval_time = datetime.fromisoformat(approval_data.get("timestamp", ""))
             current_time = datetime.now(timezone.utc)
             time_diff = (current_time - approval_time).total_seconds()
 
@@ -159,7 +156,7 @@ class DeploymentAgent:
                 logger.warning("Workflow approval is stale")
                 return False
 
-            return approval_data.get('all_phases_complete', False)
+            return approval_data.get("all_phases_complete", False)
 
         except Exception as e:
             logger.error("Failed to check workflow approval: %s", e)
@@ -193,14 +190,14 @@ class DeploymentAgent:
                     "type": "vercel_rollback",
                     "previous_deployment": sim_id,
                     "rollback_command": f"vercel rollback {sim_id}",
-                    "project_id": config.project_id or "simulated-project"
+                    "project_id": config.project_id or "simulated-project",
                 }
                 result = DeploymentResult(
                     deployment_id=deployment_id,
                     status="success",
                     url=f"https://{sim_url}",
                     logs=logs,
-                    rollback_plan=rollback_plan
+                    rollback_plan=rollback_plan,
                 )
                 self._log_deployment(result)
                 return result
@@ -210,20 +207,16 @@ class DeploymentAgent:
                 "name": config.project_id,
                 "target": "production",
                 "source": "cli",
-                "gitSource": {
-                    "type": "github",
-                    "ref": "main"
-                }
+                "gitSource": {"type": "github", "ref": "main"},
             }
 
             headers = {
                 "Authorization": f"Bearer {config.api_key}",
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
 
             logs.append(
-                "Starting Vercel deployment for project: "
-                f"{config.project_id}"
+                "Starting Vercel deployment for project: " f"{config.project_id}"
             )
 
             # Make deployment request
@@ -233,22 +226,21 @@ class DeploymentAgent:
             response.raise_for_status()
 
             deployment_data = response.json()
-            deployment_url = deployment_data.get('url', '')
+            deployment_url = deployment_data.get("url", "")
 
             logs.append(
-                "Vercel deployment initiated: "
-                f"{deployment_data.get('id', '')}"
+                "Vercel deployment initiated: " f"{deployment_data.get('id', '')}"
             )
             logs.append(f"Deployment URL: https://{deployment_url}")
 
             # Create rollback plan
             rollback_plan = {
                 "type": "vercel_rollback",
-                "previous_deployment": deployment_data.get('id', ''),
+                "previous_deployment": deployment_data.get("id", ""),
                 "rollback_command": (
                     f"vercel rollback {deployment_data.get('id', '')}"
                 ),
-                "project_id": config.project_id
+                "project_id": config.project_id,
             }
 
             result = DeploymentResult(
@@ -256,7 +248,7 @@ class DeploymentAgent:
                 status="success",
                 url=f"https://{deployment_url}",
                 logs=logs,
-                rollback_plan=rollback_plan
+                rollback_plan=rollback_plan,
             )
 
             self._log_deployment(result)
@@ -265,35 +257,33 @@ class DeploymentAgent:
         except Exception as e:
             logs.append(f"Vercel deployment failed: {str(e)}")
             # Optional fallback to simulation on error
-            if (
-                os.getenv("DEPLOYMENT_FALLBACK_TO_SIMULATION", "true").lower()
-                in ("1", "true", "yes", "on")
+            if os.getenv("DEPLOYMENT_FALLBACK_TO_SIMULATION", "true").lower() in (
+                "1",
+                "true",
+                "yes",
+                "on",
             ):
                 sim_id = f"sim_{deployment_id}"
                 sim_url = "test-app.vercel.app"
-                logs.append(
-                    "Falling back to simulated Vercel deployment due to error."
-                )
+                logs.append("Falling back to simulated Vercel deployment due to error.")
                 rollback_plan = {
                     "type": "vercel_rollback",
                     "previous_deployment": sim_id,
                     "rollback_command": f"vercel rollback {sim_id}",
-                    "project_id": config.project_id or "simulated-project"
+                    "project_id": config.project_id or "simulated-project",
                 }
                 result = DeploymentResult(
                     deployment_id=deployment_id,
                     status="success",
                     url=f"https://{sim_url}",
                     logs=logs,
-                    rollback_plan=rollback_plan
+                    rollback_plan=rollback_plan,
                 )
                 self._log_deployment(result)
                 return result
             else:
                 result = DeploymentResult(
-                    deployment_id=deployment_id,
-                    status="failed",
-                    logs=logs
+                    deployment_id=deployment_id, status="failed", logs=logs
                 )
                 self._log_deployment(result)
                 raise
@@ -324,20 +314,20 @@ class DeploymentAgent:
                     "type": "n8n_rollback",
                     "workflow_id": sim_id,
                     "backup_data": workflow_data,
-                    "rollback_endpoint": config.endpoint or "simulated-endpoint"
+                    "rollback_endpoint": config.endpoint or "simulated-endpoint",
                 }
                 result = DeploymentResult(
                     deployment_id=deployment_id,
                     status="success",
                     logs=logs,
-                    rollback_plan=rollback_plan
+                    rollback_plan=rollback_plan,
                 )
                 self._log_deployment(result)
                 return result
 
             headers = {
                 "X-N8N-API-KEY": config.api_key,
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             }
 
             logs.append("Starting n8n workflow deployment")
@@ -355,16 +345,16 @@ class DeploymentAgent:
             # Create rollback plan
             rollback_plan = {
                 "type": "n8n_rollback",
-                "workflow_id": response_data.get('id', ''),
+                "workflow_id": response_data.get("id", ""),
                 "backup_data": workflow_data,
-                "rollback_endpoint": config.endpoint
+                "rollback_endpoint": config.endpoint,
             }
 
             result = DeploymentResult(
                 deployment_id=deployment_id,
                 status="success",
                 logs=logs,
-                rollback_plan=rollback_plan
+                rollback_plan=rollback_plan,
             )
 
             self._log_deployment(result)
@@ -373,33 +363,38 @@ class DeploymentAgent:
         except Exception as e:
             logs.append(f"n8n deployment failed: {str(e)}")
             # Optional fallback to simulation on error
-            if os.getenv("DEPLOYMENT_FALLBACK_TO_SIMULATION", "true").lower() in ("1", "true", "yes", "on"):
+            if os.getenv("DEPLOYMENT_FALLBACK_TO_SIMULATION", "true").lower() in (
+                "1",
+                "true",
+                "yes",
+                "on",
+            ):
                 sim_id = f"sim_{deployment_id}"
                 logs.append("Falling back to simulated n8n deployment due to error.")
                 rollback_plan = {
                     "type": "n8n_rollback",
                     "workflow_id": sim_id,
                     "backup_data": workflow_data,
-                    "rollback_endpoint": config.endpoint or "simulated-endpoint"
+                    "rollback_endpoint": config.endpoint or "simulated-endpoint",
                 }
                 result = DeploymentResult(
                     deployment_id=deployment_id,
                     status="success",
                     logs=logs,
-                    rollback_plan=rollback_plan
+                    rollback_plan=rollback_plan,
                 )
                 self._log_deployment(result)
                 return result
             else:
                 result = DeploymentResult(
-                    deployment_id=deployment_id,
-                    status="failed",
-                    logs=logs
+                    deployment_id=deployment_id, status="failed", logs=logs
                 )
                 self._log_deployment(result)
                 raise
 
-    async def deploy_all(self, deployment_request: Dict[str, Any]) -> List[DeploymentResult]:
+    async def deploy_all(
+        self, deployment_request: Dict[str, Any]
+    ) -> List[DeploymentResult]:
         """Deploy all project artifacts"""
         # Check workflow agent approval first
         if not await self.check_workflow_agent_approval():
@@ -410,7 +405,9 @@ class DeploymentAgent:
         try:
             # Deploy web assets to Vercel
             if deployment_request.get("deploy_web", True):
-                project_path = deployment_request.get("project_path", "/Users/nguythe/AiCan_2.0")
+                project_path = deployment_request.get(
+                    "project_path", "/Users/nguythe/AiCan_2.0"
+                )
                 vercel_result = await self.deploy_to_vercel(project_path)
                 results.append(vercel_result)
 
@@ -438,7 +435,7 @@ class DeploymentAgent:
         """Log deployment event"""
         log_file = Path(self.log_path) / f"deployment_{result.deployment_id}.json"
 
-        with open(log_file, 'w', encoding='utf-8') as f:
+        with open(log_file, "w", encoding="utf-8") as f:
             json.dump(asdict(result), f, indent=2)
 
         # Add to history
@@ -454,13 +451,13 @@ class DeploymentAgent:
             notification_data = {
                 "event": "deployment_complete",
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "results": [asdict(result) for result in results]
+                "results": [asdict(result) for result in results],
             }
 
             notification_file = "/Users/nguythe/AiCan_2.0/logs/orchestrator/deployment_notification.json"
             Path(notification_file).parent.mkdir(parents=True, exist_ok=True)
 
-            with open(notification_file, 'w') as f:
+            with open(notification_file, "w") as f:
                 json.dump(notification_data, f, indent=2)
 
             logger.info("Notified orchestrator of deployment completion")
@@ -478,16 +475,16 @@ class DeploymentAgent:
                     "total_deployments": len(results),
                     "successful": len([r for r in results if r.status == "success"]),
                     "failed": len([r for r in results if r.status == "failed"]),
-                    "urls": [r.url for r in results if r.url]
+                    "urls": [r.url for r in results if r.url],
                 },
-                "detailed_results": [asdict(result) for result in results]
+                "detailed_results": [asdict(result) for result in results],
             }
 
             # Save for Notion integration to pick up
             notion_file = "/Users/nguythe/AiCan_2.0/logs/notion/deployment_update.json"
             Path(notion_file).parent.mkdir(parents=True, exist_ok=True)
 
-            with open(notion_file, 'w', encoding='utf-8') as f:
+            with open(notion_file, "w", encoding="utf-8") as f:
                 json.dump(notion_data, f, indent=2)
 
             logger.info("Updated Notion with deployment information")
@@ -542,18 +539,12 @@ class DeploymentAgent:
             try:
                 if cfg.type == "vercel":
                     # Simulate Vercel rollback
-                    test_result["message"] = (
-                        "Vercel rollback simulation successful"
-                    )
+                    test_result["message"] = "Vercel rollback simulation successful"
                 elif cfg.type == "n8n":
                     # Simulate n8n rollback
-                    test_result["message"] = (
-                        "n8n rollback simulation successful"
-                    )
+                    test_result["message"] = "n8n rollback simulation successful"
                 else:
-                    test_result["message"] = (
-                        f"No rollback required for type {cfg.type}"
-                    )
+                    test_result["message"] = f"No rollback required for type {cfg.type}"
             except Exception as e:
                 test_result["status"] = "failed"
                 test_result["message"] = str(e)
@@ -587,25 +578,27 @@ class DeploymentAgent:
 
         for log_file in log_files:
             try:
-                with open(log_file, 'r', encoding='utf-8') as f:
+                with open(log_file, "r", encoding="utf-8") as f:
                     deployment_data = json.load(f)
                 total += 1
                 if deployment_data.get("status") == "success":
                     successful += 1
                 else:
                     failed += 1
-                    issues.append({
-                        "deployment_id": deployment_data.get("deployment_id"),
-                        "timestamp": deployment_data.get("timestamp"),
-                        "logs": deployment_data.get("logs", [])
-                    })
+                    issues.append(
+                        {
+                            "deployment_id": deployment_data.get("deployment_id"),
+                            "timestamp": deployment_data.get("timestamp"),
+                            "logs": deployment_data.get("logs", []),
+                        }
+                    )
 
             except Exception as e:
                 issues.append({"file": str(log_file), "error": str(e)})
 
         # Save audit results
         audit_file = Path(self.log_path) / "log_audit.json"
-        with open(audit_file, 'w', encoding='utf-8') as f:
+        with open(audit_file, "w", encoding="utf-8") as f:
             json.dump(
                 {
                     "timestamp": timestamp,
@@ -627,6 +620,7 @@ class DeploymentAgent:
             "issues": issues,
         }
 
+
 async def main():
     """Main deployment agent function"""
     agent = DeploymentAgent()
@@ -636,11 +630,7 @@ async def main():
         "deploy_web": True,
         "deploy_workflows": True,
         "project_path": "/Users/nguythe/AiCan_2.0",
-        "workflow_data": {
-            "name": "example_workflow",
-            "nodes": [],
-            "connections": {}
-        }
+        "workflow_data": {"name": "example_workflow", "nodes": [], "connections": {}},
     }
 
     try:
@@ -649,6 +639,7 @@ async def main():
 
     except Exception as e:
         logger.error("Deployment failed: %s", e)
+
 
 if __name__ == "__main__":
     asyncio.run(main())

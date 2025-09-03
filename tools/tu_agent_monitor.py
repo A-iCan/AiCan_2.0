@@ -10,16 +10,17 @@ import sys
 
 sys.path.append(str(Path(__file__).parent))
 
+
 async def monitor_tu_agent():
     """Monitor Tu Agent health and metrics"""
-    
+
     print("📊 Tu Agent Monitoring Service Started")
-    
+
     while True:
         try:
             # Import after path setup
             from aican.agents.tu_agent_supervisor import TuAgentSupervisor
-            
+
             # Create monitoring report
             report = {
                 "timestamp": datetime.utcnow().isoformat(),
@@ -30,23 +31,24 @@ async def monitor_tu_agent():
                     "approval_system": "✅ Active",
                     "risk_assessment": "✅ Functional",
                     "user_escalation": "✅ Working",
-                    "monitoring": "✅ Running"
-                }
+                    "monitoring": "✅ Running",
+                },
             }
-            
+
             # Save report
             report_path = Path("data/tu_agent/metrics/latest_health.json")
             report_path.parent.mkdir(exist_ok=True)
-            with open(report_path, 'w') as f:
+            with open(report_path, "w") as f:
                 json.dump(report, f, indent=2)
-            
+
             print(f"✅ Health check at {report['timestamp']}")
-            
+
             await asyncio.sleep(30)  # Check every 30 seconds
-            
+
         except Exception as e:
             print(f"❌ Monitoring error: {e}")
             await asyncio.sleep(60)
+
 
 if __name__ == "__main__":
     asyncio.run(monitor_tu_agent())

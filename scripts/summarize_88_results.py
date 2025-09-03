@@ -16,34 +16,39 @@ def load_json(path: Path):
 
 
 def main():
-    base = Path('.')
-    honest = load_json(base / '88_test_results.json')
-    ci = load_json(base / '88_test_results_ci.json')
+    base = Path(".")
+    honest = load_json(base / "88_test_results.json")
+    ci = load_json(base / "88_test_results_ci.json")
     now = datetime.now().isoformat()
 
-    print('=== Final 88 Validation Summary ===')
-    print(f'Timestamp: {now}')
+    print("=== Final 88 Validation Summary ===")
+    print(f"Timestamp: {now}")
     if honest:
-        print(f"Honest: {honest.get('passed')}/{honest.get('total_tests')} passed, "
-              f"failed={honest.get('failed')} ({honest.get('actual_percentage'):.1f}%)")
+        print(
+            f"Honest: {honest.get('passed')}/{honest.get('total_tests')} passed, "
+            f"failed={honest.get('failed')} ({honest.get('actual_percentage'):.1f}%)"
+        )
     else:
-        print('Honest: no results found (run make test-88-final)')
+        print("Honest: no results found (run make test-88-final)")
     if ci:
-        print(f"CI mode: {ci.get('passed')}/{ci.get('total_tests')} passed, "
-              f"failed={ci.get('failed')} ({ci.get('actual_percentage'):.1f}%)")
+        print(
+            f"CI mode: {ci.get('passed')}/{ci.get('total_tests')} passed, "
+            f"failed={ci.get('failed')} ({ci.get('actual_percentage'):.1f}%)"
+        )
     else:
-        print('CI mode: no results found (run make test-88-final-ci)')
+        print("CI mode: no results found (run make test-88-final-ci)")
 
     # Write HTML report for sharing
-    report_dir = base / 'reports'
+    report_dir = base / "reports"
     report_dir.mkdir(parents=True, exist_ok=True)
-    out = report_dir / '88_validation_report.html'
+    out = report_dir / "88_validation_report.html"
+
     def block(title: str, data: dict | None) -> str:
         if not data:
-            return f'<h3>{title}</h3><p>No data.</p>'
-        rows = ''.join(
+            return f"<h3>{title}</h3><p>No data.</p>"
+        rows = "".join(
             f"<tr><td>{i+1}</td><td>{t['test']}</td><td>{t['status']}</td></tr>"
-            for i, t in enumerate(data.get('test_results', [])[:50])
+            for i, t in enumerate(data.get("test_results", [])[:50])
         )
         meta = (
             f"<p><b>Passed:</b> {data.get('passed')} / {data.get('total_tests')}"
@@ -51,7 +56,7 @@ def main():
             f" &nbsp; <b>Percent:</b> {data.get('actual_percentage'):.1f}%</p>"
         )
         table = f'<table border="1" cellspacing="0" cellpadding="4"><tr><th>#</th><th>Test</th><th>Status</th></tr>{rows}</table>'
-        return f'<h3>{title}</h3>{meta}{table}'
+        return f"<h3>{title}</h3>{meta}{table}"
 
     html = f"""
 <!DOCTYPE html>
@@ -78,9 +83,8 @@ def main():
   </html>
 """
     out.write_text(html)
-    print(f'Wrote {out}')
+    print(f"Wrote {out}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
-

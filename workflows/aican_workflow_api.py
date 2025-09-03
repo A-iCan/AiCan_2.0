@@ -29,15 +29,30 @@ from uuid import uuid4
 
 # FastAPI and dependencies
 try:
-    from fastapi import FastAPI, HTTPException, Depends, Query, Path, Body, WebSocket, WebSocketDisconnect
+    from fastapi import (
+        FastAPI,
+        HTTPException,
+        Depends,
+        Query,
+        Path,
+        Body,
+        WebSocket,
+        WebSocketDisconnect,
+    )
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.middleware.gzip import GZipMiddleware
     from fastapi.responses import JSONResponse, FileResponse
     from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
     from fastapi.staticfiles import StaticFiles
     from pydantic import BaseModel, Field, validator
-    from starlette.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+    from starlette.status import (
+        HTTP_200_OK,
+        HTTP_201_CREATED,
+        HTTP_400_BAD_REQUEST,
+        HTTP_404_NOT_FOUND,
+    )
     import uvicorn
+
     FASTAPI_AVAILABLE = True
 except ImportError:
     # Fallback for development
@@ -52,13 +67,12 @@ from workflows.aican_workflow_engine import (
     WorkflowStatus,
     TaskType,
     TriggerType,
-    create_workflow_engine
+    create_workflow_engine,
 )
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -67,11 +81,15 @@ security = HTTPBearer() if FASTAPI_AVAILABLE else None
 
 # Pydantic models for API
 if FASTAPI_AVAILABLE:
+
     class WorkflowCreateRequest(BaseModel):
         """Request model for creating workflow"""
+
         name: str = Field(..., description="Workflow name")
         description: str = Field("", description="Workflow description")
-        definition_type: str = Field("yaml", regex="^(yaml|json)$", description="Definition format")
+        definition_type: str = Field(
+            "yaml", regex="^(yaml|json)$", description="Definition format"
+        )
         definition_content: str = Field(..., description="Workflow definition content")
         tags: List[str] = Field(default_factory=list, description="Workflow tags")
 
@@ -82,14 +100,19 @@ if FASTAPI_AVAILABLE:
                     "description": "Process karaoke videos from YouTube",
                     "definition_type": "yaml",
                     "definition_content": "id: sample\nname: Sample Workflow\ntasks: []",
-                    "tags": ["karaoke", "demo"]
+                    "tags": ["karaoke", "demo"],
                 }
             }
 
     class WorkflowExecuteRequest(BaseModel):
         """Request model for executing workflow"""
-        context: Dict[str, Any] = Field(default_factory=dict, description="Execution context")
-        variables: Dict[str, Any] = Field(default_factory=dict, description="Workflow variables")
+
+        context: Dict[str, Any] = Field(
+            default_factory=dict, description="Execution context"
+        )
+        variables: Dict[str, Any] = Field(
+            default_factory=dict, description="Workflow variables"
+        )
         priority: int = Field(5, ge=1, le=10, description="Execution priority")
 
         class Config:
@@ -97,20 +120,24 @@ if FASTAPI_AVAILABLE:
                 "example": {
                     "context": {"user_id": "user123", "source": "api"},
                     "variables": {"input_url": "https://youtube.com/watch?v=demo"},
-                    "priority": 7
+                    "priority": 7,
                 }
             }
 
     class WorkflowUpdateRequest(BaseModel):
         """Request model for updating workflow"""
+
         name: Optional[str] = Field(None, description="Workflow name")
         description: Optional[str] = Field(None, description="Workflow description")
-        definition_content: Optional[str] = Field(None, description="Updated definition")
+        definition_content: Optional[str] = Field(
+            None, description="Updated definition"
+        )
         tags: Optional[List[str]] = Field(None, description="Workflow tags")
         enabled: Optional[bool] = Field(None, description="Enable/disable workflow")
 
     class WorkflowResponse(BaseModel):
         """Response model for workflow"""
+
         id: str
         name: str
         description: str
@@ -123,7 +150,7 @@ if FASTAPI_AVAILABLE:
         task_count: int
         trigger_count: int
 
-        @validator('created_at', 'updated_at', pre=True)
+        @validator("created_at", "updated_at", pre=True)
         def parse_datetime(cls, v):
             if isinstance(v, str):
                 return datetime.fromisoformat(v)
@@ -131,6 +158,7 @@ if FASTAPI_AVAILABLE:
 
     class ExecutionResponse(BaseModel):
         """Response model for execution"""
+
         id: str
         workflow_id: str
         status: str
@@ -142,7 +170,7 @@ if FASTAPI_AVAILABLE:
         error: Optional[str] = None
         approval_status: str = "pending"
 
-        @validator('created_at', 'started_at', 'completed_at', pre=True)
+        @validator("created_at", "started_at", "completed_at", pre=True)
         def parse_datetime(cls, v):
             if isinstance(v, str) and v:
                 return datetime.fromisoformat(v)
@@ -150,6 +178,7 @@ if FASTAPI_AVAILABLE:
 
     class TaskLogResponse(BaseModel):
         """Response model for task logs"""
+
         task_id: str
         timestamp: datetime
         level: str
@@ -157,6 +186,7 @@ if FASTAPI_AVAILABLE:
 
     class StatisticsResponse(BaseModel):
         """Response model for statistics"""
+
         workflows: int
         active_executions: int
         total_executions: int
@@ -166,6 +196,7 @@ if FASTAPI_AVAILABLE:
 
     class HealthResponse(BaseModel):
         """Response model for health check"""
+
         status: str
         timestamp: datetime
         version: str
@@ -205,7 +236,7 @@ class WorkflowAPI:
             version="1.0.0",
             docs_url="/docs",
             redoc_url="/redoc",
-            openapi_url="/openapi.json"
+            openapi_url="/openapi.json",
         )
 
         # Middleware
@@ -237,7 +268,7 @@ class WorkflowAPI:
                 components = {
                     "workflow_engine": "healthy",
                     "database": "healthy",
-                    "api_server": "healthy"
+                    "api_server": "healthy",
                 }
 
                 # Check engine health
@@ -245,11 +276,15 @@ class WorkflowAPI:
                     components["workflow_engine"] = "unhealthy"
 
                 response = HealthResponse(
-                    status="healthy" if all(c == "healthy" for c in components.values()) else "degraded",
+                    status=(
+                        "healthy"
+                        if all(c == "healthy" for c in components.values())
+                        else "degraded"
+                    ),
                     timestamp=datetime.now(),
                     version="1.0.0",
                     components=components,
-                    uptime=stats.get("uptime", 0)
+                    uptime=stats.get("uptime", 0),
                 )
 
                 self.api_stats["requests_success"] += 1
@@ -278,7 +313,7 @@ class WorkflowAPI:
                     total_executions=stats["total_executions"],
                     success_rate=success_rate,
                     average_execution_time=0.0,  # Calculate from execution history
-                    uptime=stats["uptime"]
+                    uptime=stats["uptime"],
                 )
 
                 self.api_stats["requests_success"] += 1
@@ -290,21 +325,32 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to get statistics")
 
         # Workflow management endpoints
-        @app.post("/workflows", response_model=WorkflowResponse, status_code=HTTP_201_CREATED, tags=["Workflows"])
+        @app.post(
+            "/workflows",
+            response_model=WorkflowResponse,
+            status_code=HTTP_201_CREATED,
+            tags=["Workflows"],
+        )
         async def create_workflow(request: WorkflowCreateRequest):
             """Create new workflow from YAML/JSON definition"""
             self.api_stats["requests_total"] += 1
             try:
                 # Create workflow based on definition type
                 if request.definition_type == "yaml":
-                    workflow_id = await self.engine.create_workflow_from_yaml(request.definition_content)
+                    workflow_id = await self.engine.create_workflow_from_yaml(
+                        request.definition_content
+                    )
                 else:
-                    workflow_id = await self.engine.create_workflow_from_json(request.definition_content)
+                    workflow_id = await self.engine.create_workflow_from_json(
+                        request.definition_content
+                    )
 
                 # Get created workflow
                 workflow = self.engine.get_workflow(workflow_id)
                 if not workflow:
-                    raise HTTPException(status_code=500, detail="Failed to create workflow")
+                    raise HTTPException(
+                        status_code=500, detail="Failed to create workflow"
+                    )
 
                 # Update tags if provided
                 if request.tags:
@@ -314,7 +360,9 @@ class WorkflowAPI:
                 response = self._workflow_to_response(workflow)
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("workflow_created", {"workflow_id": workflow_id})
+                await self._broadcast_update(
+                    "workflow_created", {"workflow_id": workflow_id}
+                )
 
                 return response
 
@@ -323,11 +371,17 @@ class WorkflowAPI:
                 self.logger.error(f"Workflow creation failed: {e}")
                 raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail=str(e))
 
-        @app.get("/workflows", response_model=List[WorkflowResponse], tags=["Workflows"])
+        @app.get(
+            "/workflows", response_model=List[WorkflowResponse], tags=["Workflows"]
+        )
         async def list_workflows(
-            limit: int = Query(50, ge=1, le=1000, description="Maximum number of workflows to return"),
+            limit: int = Query(
+                50, ge=1, le=1000, description="Maximum number of workflows to return"
+            ),
             offset: int = Query(0, ge=0, description="Number of workflows to skip"),
-            tags: Optional[str] = Query(None, description="Filter by tags (comma-separated)")
+            tags: Optional[str] = Query(
+                None, description="Filter by tags (comma-separated)"
+            ),
         ):
             """List all workflows"""
             self.api_stats["requests_total"] += 1
@@ -338,13 +392,12 @@ class WorkflowAPI:
                 if tags:
                     tag_list = [tag.strip() for tag in tags.split(",")]
                     workflows = [
-                        w for w in workflows
-                        if any(tag in w.tags for tag in tag_list)
+                        w for w in workflows if any(tag in w.tags for tag in tag_list)
                     ]
 
                 # Apply pagination
                 total = len(workflows)
-                workflows = workflows[offset:offset + limit]
+                workflows = workflows[offset : offset + limit]
 
                 responses = [self._workflow_to_response(w) for w in workflows]
 
@@ -356,14 +409,20 @@ class WorkflowAPI:
                 self.logger.error(f"Workflow listing failed: {e}")
                 raise HTTPException(status_code=500, detail="Failed to list workflows")
 
-        @app.get("/workflows/{workflow_id}", response_model=WorkflowResponse, tags=["Workflows"])
+        @app.get(
+            "/workflows/{workflow_id}",
+            response_model=WorkflowResponse,
+            tags=["Workflows"],
+        )
         async def get_workflow(workflow_id: str = Path(..., description="Workflow ID")):
             """Get workflow by ID"""
             self.api_stats["requests_total"] += 1
             try:
                 workflow = self.engine.get_workflow(workflow_id)
                 if not workflow:
-                    raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Workflow not found")
+                    raise HTTPException(
+                        status_code=HTTP_404_NOT_FOUND, detail="Workflow not found"
+                    )
 
                 response = self._workflow_to_response(workflow)
 
@@ -377,17 +436,23 @@ class WorkflowAPI:
                 self.logger.error(f"Workflow retrieval failed: {e}")
                 raise HTTPException(status_code=500, detail="Failed to get workflow")
 
-        @app.put("/workflows/{workflow_id}", response_model=WorkflowResponse, tags=["Workflows"])
+        @app.put(
+            "/workflows/{workflow_id}",
+            response_model=WorkflowResponse,
+            tags=["Workflows"],
+        )
         async def update_workflow(
             workflow_id: str = Path(..., description="Workflow ID"),
-            request: WorkflowUpdateRequest = Body(...)
+            request: WorkflowUpdateRequest = Body(...),
         ):
             """Update workflow"""
             self.api_stats["requests_total"] += 1
             try:
                 workflow = self.engine.get_workflow(workflow_id)
                 if not workflow:
-                    raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Workflow not found")
+                    raise HTTPException(
+                        status_code=HTTP_404_NOT_FOUND, detail="Workflow not found"
+                    )
 
                 # Update fields
                 if request.name is not None:
@@ -409,7 +474,9 @@ class WorkflowAPI:
                 response = self._workflow_to_response(workflow)
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("workflow_updated", {"workflow_id": workflow_id})
+                await self._broadcast_update(
+                    "workflow_updated", {"workflow_id": workflow_id}
+                )
 
                 return response
 
@@ -421,24 +488,29 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to update workflow")
 
         @app.delete("/workflows/{workflow_id}", tags=["Workflows"])
-        async def delete_workflow(workflow_id: str = Path(..., description="Workflow ID")):
+        async def delete_workflow(
+            workflow_id: str = Path(..., description="Workflow ID")
+        ):
             """Delete workflow"""
             self.api_stats["requests_total"] += 1
             try:
                 workflow = self.engine.get_workflow(workflow_id)
                 if not workflow:
-                    raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Workflow not found")
+                    raise HTTPException(
+                        status_code=HTTP_404_NOT_FOUND, detail="Workflow not found"
+                    )
 
                 # Check for running executions
                 active_executions = [
-                    e for e in self.engine.list_executions(workflow_id)
+                    e
+                    for e in self.engine.list_executions(workflow_id)
                     if e.status == WorkflowStatus.RUNNING
                 ]
 
                 if active_executions:
                     raise HTTPException(
                         status_code=HTTP_400_BAD_REQUEST,
-                        detail=f"Cannot delete workflow with {len(active_executions)} running executions"
+                        detail=f"Cannot delete workflow with {len(active_executions)} running executions",
                     )
 
                 # Remove from memory (in production, mark as deleted in database)
@@ -446,7 +518,9 @@ class WorkflowAPI:
                     del self.engine.workflows[workflow_id]
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("workflow_deleted", {"workflow_id": workflow_id})
+                await self._broadcast_update(
+                    "workflow_deleted", {"workflow_id": workflow_id}
+                )
 
                 return {"message": "Workflow deleted successfully"}
 
@@ -458,36 +532,49 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to delete workflow")
 
         # Execution management endpoints
-        @app.post("/workflows/{workflow_id}/execute", response_model=ExecutionResponse, status_code=HTTP_201_CREATED, tags=["Executions"])
+        @app.post(
+            "/workflows/{workflow_id}/execute",
+            response_model=ExecutionResponse,
+            status_code=HTTP_201_CREATED,
+            tags=["Executions"],
+        )
         async def execute_workflow(
             workflow_id: str = Path(..., description="Workflow ID"),
-            request: WorkflowExecuteRequest = Body(...)
+            request: WorkflowExecuteRequest = Body(...),
         ):
             """Execute workflow"""
             self.api_stats["requests_total"] += 1
             try:
                 workflow = self.engine.get_workflow(workflow_id)
                 if not workflow:
-                    raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Workflow not found")
+                    raise HTTPException(
+                        status_code=HTTP_404_NOT_FOUND, detail="Workflow not found"
+                    )
 
                 # Start execution
                 execution_id = await self.engine.start_workflow(
                     workflow_id,
-                    context={**request.context, "api_request": True, "priority": request.priority}
+                    context={
+                        **request.context,
+                        "api_request": True,
+                        "priority": request.priority,
+                    },
                 )
 
                 # Get execution details
                 execution = self.engine.get_execution(execution_id)
                 if not execution:
-                    raise HTTPException(status_code=500, detail="Failed to create execution")
+                    raise HTTPException(
+                        status_code=500, detail="Failed to create execution"
+                    )
 
                 response = self._execution_to_response(execution)
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("execution_started", {
-                    "execution_id": execution_id,
-                    "workflow_id": workflow_id
-                })
+                await self._broadcast_update(
+                    "execution_started",
+                    {"execution_id": execution_id, "workflow_id": workflow_id},
+                )
 
                 return response
 
@@ -498,12 +585,18 @@ class WorkflowAPI:
                 self.logger.error(f"Workflow execution failed: {e}")
                 raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail=str(e))
 
-        @app.get("/executions", response_model=List[ExecutionResponse], tags=["Executions"])
+        @app.get(
+            "/executions", response_model=List[ExecutionResponse], tags=["Executions"]
+        )
         async def list_executions(
-            workflow_id: Optional[str] = Query(None, description="Filter by workflow ID"),
+            workflow_id: Optional[str] = Query(
+                None, description="Filter by workflow ID"
+            ),
             status: Optional[str] = Query(None, description="Filter by status"),
-            limit: int = Query(50, ge=1, le=1000, description="Maximum number of executions to return"),
-            offset: int = Query(0, ge=0, description="Number of executions to skip")
+            limit: int = Query(
+                50, ge=1, le=1000, description="Maximum number of executions to return"
+            ),
+            offset: int = Query(0, ge=0, description="Number of executions to skip"),
         ):
             """List executions"""
             self.api_stats["requests_total"] += 1
@@ -516,10 +609,13 @@ class WorkflowAPI:
                         status_enum = WorkflowStatus(status)
                         executions = [e for e in executions if e.status == status_enum]
                     except ValueError:
-                        raise HTTPException(status_code=HTTP_400_BAD_REQUEST, detail=f"Invalid status: {status}")
+                        raise HTTPException(
+                            status_code=HTTP_400_BAD_REQUEST,
+                            detail=f"Invalid status: {status}",
+                        )
 
                 # Apply pagination
-                executions = executions[offset:offset + limit]
+                executions = executions[offset : offset + limit]
 
                 responses = [self._execution_to_response(e) for e in executions]
 
@@ -533,14 +629,22 @@ class WorkflowAPI:
                 self.logger.error(f"Execution listing failed: {e}")
                 raise HTTPException(status_code=500, detail="Failed to list executions")
 
-        @app.get("/executions/{execution_id}", response_model=ExecutionResponse, tags=["Executions"])
-        async def get_execution(execution_id: str = Path(..., description="Execution ID")):
+        @app.get(
+            "/executions/{execution_id}",
+            response_model=ExecutionResponse,
+            tags=["Executions"],
+        )
+        async def get_execution(
+            execution_id: str = Path(..., description="Execution ID")
+        ):
             """Get execution by ID"""
             self.api_stats["requests_total"] += 1
             try:
                 execution = self.engine.get_execution(execution_id)
                 if not execution:
-                    raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Execution not found")
+                    raise HTTPException(
+                        status_code=HTTP_404_NOT_FOUND, detail="Execution not found"
+                    )
 
                 response = self._execution_to_response(execution)
 
@@ -555,7 +659,9 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to get execution")
 
         @app.post("/executions/{execution_id}/stop", tags=["Executions"])
-        async def stop_execution(execution_id: str = Path(..., description="Execution ID")):
+        async def stop_execution(
+            execution_id: str = Path(..., description="Execution ID")
+        ):
             """Stop running execution"""
             self.api_stats["requests_total"] += 1
             try:
@@ -563,11 +669,13 @@ class WorkflowAPI:
                 if not success:
                     raise HTTPException(
                         status_code=HTTP_400_BAD_REQUEST,
-                        detail="Execution not found or not running"
+                        detail="Execution not found or not running",
                     )
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("execution_stopped", {"execution_id": execution_id})
+                await self._broadcast_update(
+                    "execution_stopped", {"execution_id": execution_id}
+                )
 
                 return {"message": "Execution stopped successfully"}
 
@@ -579,7 +687,9 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to stop execution")
 
         @app.post("/executions/{execution_id}/pause", tags=["Executions"])
-        async def pause_execution(execution_id: str = Path(..., description="Execution ID")):
+        async def pause_execution(
+            execution_id: str = Path(..., description="Execution ID")
+        ):
             """Pause running execution"""
             self.api_stats["requests_total"] += 1
             try:
@@ -587,11 +697,13 @@ class WorkflowAPI:
                 if not success:
                     raise HTTPException(
                         status_code=HTTP_400_BAD_REQUEST,
-                        detail="Execution not found or not running"
+                        detail="Execution not found or not running",
                     )
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("execution_paused", {"execution_id": execution_id})
+                await self._broadcast_update(
+                    "execution_paused", {"execution_id": execution_id}
+                )
 
                 return {"message": "Execution paused successfully"}
 
@@ -603,7 +715,9 @@ class WorkflowAPI:
                 raise HTTPException(status_code=500, detail="Failed to pause execution")
 
         @app.post("/executions/{execution_id}/resume", tags=["Executions"])
-        async def resume_execution(execution_id: str = Path(..., description="Execution ID")):
+        async def resume_execution(
+            execution_id: str = Path(..., description="Execution ID")
+        ):
             """Resume paused execution"""
             self.api_stats["requests_total"] += 1
             try:
@@ -611,11 +725,13 @@ class WorkflowAPI:
                 if not success:
                     raise HTTPException(
                         status_code=HTTP_400_BAD_REQUEST,
-                        detail="Execution not found or not paused"
+                        detail="Execution not found or not paused",
                     )
 
                 self.api_stats["requests_success"] += 1
-                await self._broadcast_update("execution_resumed", {"execution_id": execution_id})
+                await self._broadcast_update(
+                    "execution_resumed", {"execution_id": execution_id}
+                )
 
                 return {"message": "Execution resumed successfully"}
 
@@ -624,7 +740,9 @@ class WorkflowAPI:
             except Exception as e:
                 self.api_stats["requests_error"] += 1
                 self.logger.error(f"Execution resume failed: {e}")
-                raise HTTPException(status_code=500, detail="Failed to resume execution")
+                raise HTTPException(
+                    status_code=500, detail="Failed to resume execution"
+                )
 
         # WebSocket endpoint for real-time updates
         @app.websocket("/ws")
@@ -637,34 +755,34 @@ class WorkflowAPI:
             try:
                 # Send initial status
                 stats = self.engine.get_statistics()
-                await websocket.send_json({
-                    "type": "initial_status",
-                    "data": stats
-                })
+                await websocket.send_json({"type": "initial_status", "data": stats})
 
                 # Keep connection alive and handle messages
                 while True:
                     try:
                         # Wait for client messages (ping, subscription requests, etc.)
-                        message = await asyncio.wait_for(websocket.receive_text(), timeout=30.0)
+                        message = await asyncio.wait_for(
+                            websocket.receive_text(), timeout=30.0
+                        )
                         data = json.loads(message)
 
                         if data.get("type") == "ping":
                             await websocket.send_json({"type": "pong"})
                         elif data.get("type") == "subscribe":
                             # Handle subscription requests
-                            await websocket.send_json({
-                                "type": "subscribed",
-                                "subscription": data.get("subscription")
-                            })
+                            await websocket.send_json(
+                                {
+                                    "type": "subscribed",
+                                    "subscription": data.get("subscription"),
+                                }
+                            )
 
                     except asyncio.TimeoutError:
                         # Send periodic updates
                         stats = self.engine.get_statistics()
-                        await websocket.send_json({
-                            "type": "status_update",
-                            "data": stats
-                        })
+                        await websocket.send_json(
+                            {"type": "status_update", "data": stats}
+                        )
 
             except WebSocketDisconnect:
                 pass
@@ -685,20 +803,20 @@ class WorkflowAPI:
                         "id": "karaoke_basic",
                         "name": "Basic Karaoke Processing",
                         "description": "Simple karaoke workflow for YouTube videos",
-                        "category": "karaoke"
+                        "category": "karaoke",
                     },
                     {
                         "id": "vietnamese_karaoke",
                         "name": "Vietnamese Karaoke",
                         "description": "Vietnamese karaoke with lyrics processing",
-                        "category": "karaoke"
+                        "category": "karaoke",
                     },
                     {
                         "id": "batch_processing",
                         "name": "Batch Processing",
                         "description": "Process multiple videos in parallel",
-                        "category": "batch"
-                    }
+                        "category": "batch",
+                    },
                 ]
             }
 
@@ -719,16 +837,18 @@ class WorkflowAPI:
                                 "id": "download",
                                 "name": "Download Audio",
                                 "type": "karaoke_process",
-                                "parameters": {"youtube_url": "${input.url}"}
+                                "parameters": {"youtube_url": "${input.url}"},
                             }
-                        ]
-                    }
+                        ],
+                    },
                 }
             }
 
             template = templates.get(template_id)
             if not template:
-                raise HTTPException(status_code=HTTP_404_NOT_FOUND, detail="Template not found")
+                raise HTTPException(
+                    status_code=HTTP_404_NOT_FOUND, detail="Template not found"
+                )
 
             return template
 
@@ -744,7 +864,7 @@ class WorkflowAPI:
             updated_at=workflow.updated_at,
             tags=workflow.tags,
             task_count=len(workflow.tasks),
-            trigger_count=len(workflow.triggers)
+            trigger_count=len(workflow.triggers),
         )
 
     def _execution_to_response(self, execution: WorkflowExecution) -> ExecutionResponse:
@@ -765,7 +885,7 @@ class WorkflowAPI:
             current_task=execution.current_task,
             progress=progress,
             error=execution.error,
-            approval_status=execution.approval_status
+            approval_status=execution.approval_status,
         )
 
     async def _broadcast_update(self, event_type: str, data: Dict[str, Any]):
@@ -776,7 +896,7 @@ class WorkflowAPI:
         message = {
             "type": event_type,
             "timestamp": datetime.now().isoformat(),
-            "data": data
+            "data": data,
         }
 
         # Send to all connected clients
@@ -798,7 +918,7 @@ async def create_api_server(
     workflow_engine: WorkflowEngine,
     host: str = "0.0.0.0",
     port: int = 8000,
-    config: Optional[Dict[str, Any]] = None
+    config: Optional[Dict[str, Any]] = None,
 ) -> Optional[WorkflowAPI]:
     """Create and configure API server"""
     if not FASTAPI_AVAILABLE:
@@ -823,7 +943,7 @@ async def run_api_server(
     workflow_engine: WorkflowEngine,
     host: str = "0.0.0.0",
     port: int = 8000,
-    config: Optional[Dict[str, Any]] = None
+    config: Optional[Dict[str, Any]] = None,
 ):
     """Run the API server"""
     if not FASTAPI_AVAILABLE:
@@ -843,7 +963,7 @@ async def run_api_server(
             port=port,
             log_level="info",
             access_log=True,
-            reload=False  # Set to True for development
+            reload=False,  # Set to True for development
         )
 
         # Run server
@@ -857,12 +977,12 @@ async def run_api_server(
 
 
 if __name__ == "__main__":
+
     async def main():
         # Create workflow engine
-        engine = await create_workflow_engine({
-            "database_path": "api_workflows.db",
-            "retention_days": 30
-        })
+        engine = await create_workflow_engine(
+            {"database_path": "api_workflows.db", "retention_days": 30}
+        )
 
         try:
             # Run API server

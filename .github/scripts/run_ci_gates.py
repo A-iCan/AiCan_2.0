@@ -11,6 +11,7 @@ try:
         TestType,
         GateStatus,
     )
+
     AICAN_AVAILABLE = True
 except ImportError:
     # Fallback if AiCan modules are not available
@@ -33,7 +34,9 @@ async def main():
             auto_advance=False,
         )
 
-        unit = TestSuite(id="unit", name="Unit Tests", parallel_execution=True, fail_fast=False)
+        unit = TestSuite(
+            id="unit", name="Unit Tests", parallel_execution=True, fail_fast=False
+        )
         unit.add_test(
             TestCase(
                 id="pytest",
@@ -67,19 +70,24 @@ async def main():
     else:
         # Fallback to simple implementation
         print("AiCan modules not available, using simplified CI gates")
-        
+
         # Run basic syntax checks
         tests = [
             ("pytest --collect-only -q", "Test Collection"),
-            ("python -m py_compile aican/policy/policy_engine.py", "Policy Engine Syntax"),
+            (
+                "python -m py_compile aican/policy/policy_engine.py",
+                "Policy Engine Syntax",
+            ),
         ]
-        
+
         passed = 0
         total = len(tests)
-        
+
         for command, name in tests:
             try:
-                result = subprocess.run(command, shell=True, capture_output=True, timeout=60)
+                result = subprocess.run(
+                    command, shell=True, capture_output=True, timeout=60
+                )
                 if result.returncode == 0:
                     passed += 1
                     print(f"✅ {name}: PASSED")
@@ -87,9 +95,9 @@ async def main():
                     print(f"❌ {name}: FAILED")
             except Exception as e:
                 print(f"❌ {name}: ERROR - {e}")
-        
+
         gate_status = "OPEN" if passed == total else "BLOCKED"
-        
+
         with open("gate_report.json", "w") as f:
             json.dump(
                 {
@@ -99,12 +107,12 @@ async def main():
                     "total": total,
                     "retry_attempts": 0,
                     "fallback_mode": True,
-                    "generated_at": datetime.now().isoformat()
+                    "generated_at": datetime.now().isoformat(),
                 },
                 f,
                 indent=2,
             )
-        
+
         if gate_status != "OPEN":
             raise SystemExit(f"CI Gates not open: {gate_status}")
 

@@ -39,6 +39,7 @@ warnings.warn(
 
 class WorkflowPhase(Enum):
     """Workflow execution phases"""
+
     PLANNING = auto()
     RESOURCE_ALLOCATION = auto()
     TOOL_ASSIGNMENT = auto()
@@ -52,6 +53,7 @@ class WorkflowPhase(Enum):
 @dataclass
 class WorkflowTask:
     """Task within a workflow"""
+
     task_id: str = field(default_factory=lambda: str(uuid4()))
     name: str = ""
     description: str = ""
@@ -71,10 +73,7 @@ class WorkflowPlanningAgent(BaseAgent):
 
     def __init__(self, agent_id: str):
         super().__init__(agent_id)
-        self.capabilities = [
-            AgentCapability.PLANNING,
-            AgentCapability.ANALYSIS
-        ]
+        self.capabilities = [AgentCapability.PLANNING, AgentCapability.ANALYSIS]
         self.specialization = "workflow_planning"
         self._workflow_plans = {}
 
@@ -104,7 +103,7 @@ class WorkflowPlanningAgent(BaseAgent):
                 name=f"task_{i}",
                 description=goal,
                 phase=self._determine_phase(goal),
-                required_tools=self._identify_required_tools(goal)
+                required_tools=self._identify_required_tools(goal),
             )
             tasks.append(workflow_task)
 
@@ -118,7 +117,7 @@ class WorkflowPlanningAgent(BaseAgent):
             "dependency_graph": dependency_graph,
             "estimated_duration": self._estimate_duration(tasks),
             "resource_requirements": self._estimate_resources(tasks),
-            "optimization_suggestions": self._generate_optimizations(tasks)
+            "optimization_suggestions": self._generate_optimizations(tasks),
         }
 
         # Store plan
@@ -128,21 +127,18 @@ class WorkflowPlanningAgent(BaseAgent):
         if self.memory_system:
             await self.memory_system.store_memory(
                 agent_id=self.agent_id,
-                content={
-                    "type": "workflow_plan",
-                    "plan": plan
-                },
+                content={"type": "workflow_plan", "plan": plan},
                 memory_type=MemoryType.SEMANTIC,
                 scope=MemoryScope.WORKFLOW,
                 priority=MemoryPriority.HIGH,
-                tags=["planning", "workflow", workflow_id]
+                tags=["planning", "workflow", workflow_id],
             )
 
         return {
             "status": "success",
             "plan": plan,
             "task_count": len(tasks),
-            "phases": list(set(t.phase.name for t in tasks))
+            "phases": list(set(t.phase.name for t in tasks)),
         }
 
     async def _optimize_plan(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -159,22 +155,26 @@ class WorkflowPlanningAgent(BaseAgent):
         # Identify parallelizable tasks
         parallel_groups = self._identify_parallel_tasks(plan["dependency_graph"])
         if parallel_groups:
-            optimizations.append({
-                "type": "parallelization",
-                "description": "Execute independent tasks in parallel",
-                "task_groups": parallel_groups,
-                "time_savings": "30-50%"
-            })
+            optimizations.append(
+                {
+                    "type": "parallelization",
+                    "description": "Execute independent tasks in parallel",
+                    "task_groups": parallel_groups,
+                    "time_savings": "30-50%",
+                }
+            )
 
         # Identify resource sharing opportunities
         resource_sharing = self._identify_resource_sharing(plan["tasks"])
         if resource_sharing:
-            optimizations.append({
-                "type": "resource_sharing",
-                "description": "Share resources between compatible tasks",
-                "opportunities": resource_sharing,
-                "efficiency_gain": "20-30%"
-            })
+            optimizations.append(
+                {
+                    "type": "resource_sharing",
+                    "description": "Share resources between compatible tasks",
+                    "opportunities": resource_sharing,
+                    "efficiency_gain": "20-30%",
+                }
+            )
 
         # Update plan with optimizations
         plan["optimizations"] = optimizations
@@ -183,7 +183,7 @@ class WorkflowPlanningAgent(BaseAgent):
         return {
             "status": "success",
             "optimizations": optimizations,
-            "estimated_improvement": self._calculate_improvement(optimizations)
+            "estimated_improvement": self._calculate_improvement(optimizations),
         }
 
     async def _validate_plan(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -194,11 +194,7 @@ class WorkflowPlanningAgent(BaseAgent):
         if not plan:
             return {"error": "Workflow plan not found"}
 
-        validation_results = {
-            "valid": True,
-            "issues": [],
-            "warnings": []
-        }
+        validation_results = {"valid": True, "issues": [], "warnings": []}
 
         # Check for circular dependencies
         if self._has_circular_dependencies(plan["dependency_graph"]):
@@ -206,20 +202,23 @@ class WorkflowPlanningAgent(BaseAgent):
             validation_results["issues"].append("Circular dependencies detected")
 
         # Check resource availability
-        resource_check = self._check_resource_availability(plan["resource_requirements"])
+        resource_check = self._check_resource_availability(
+            plan["resource_requirements"]
+        )
         if not resource_check["available"]:
-            validation_results["warnings"].append(f"Resource constraints: {resource_check['message']}")
+            validation_results["warnings"].append(
+                f"Resource constraints: {resource_check['message']}"
+            )
 
         # Check tool availability
         for task_data in plan["tasks"]:
             for tool in task_data.get("required_tools", []):
                 if not self._is_tool_available(tool):
-                    validation_results["warnings"].append(f"Tool '{tool}' may not be available")
+                    validation_results["warnings"].append(
+                        f"Tool '{tool}' may not be available"
+                    )
 
-        return {
-            "status": "success",
-            "validation": validation_results
-        }
+        return {"status": "success", "validation": validation_results}
 
     def _determine_phase(self, goal: str) -> WorkflowPhase:
         """Determine workflow phase based on goal"""
@@ -256,7 +255,9 @@ class WorkflowPlanningAgent(BaseAgent):
 
         return tools
 
-    def _create_dependency_graph(self, tasks: List[WorkflowTask]) -> Dict[str, List[str]]:
+    def _create_dependency_graph(
+        self, tasks: List[WorkflowTask]
+    ) -> Dict[str, List[str]]:
         """Create task dependency graph"""
         graph = {}
 
@@ -267,20 +268,26 @@ class WorkflowPlanningAgent(BaseAgent):
             WorkflowPhase.TOOL_ASSIGNMENT,
             WorkflowPhase.EXECUTION,
             WorkflowPhase.MONITORING,
-            WorkflowPhase.SYNTHESIS
+            WorkflowPhase.SYNTHESIS,
         ]
 
         for task in tasks:
             graph[task.task_id] = []
 
             # Add dependencies based on phase ordering
-            current_phase_index = phase_order.index(task.phase) if task.phase in phase_order else 3
+            current_phase_index = (
+                phase_order.index(task.phase) if task.phase in phase_order else 3
+            )
 
             for other_task in tasks:
                 if other_task.task_id == task.task_id:
                     continue
 
-                other_phase_index = phase_order.index(other_task.phase) if other_task.phase in phase_order else 3
+                other_phase_index = (
+                    phase_order.index(other_task.phase)
+                    if other_task.phase in phase_order
+                    else 3
+                )
 
                 if other_phase_index < current_phase_index:
                     graph[task.task_id].append(other_task.task_id)
@@ -296,7 +303,7 @@ class WorkflowPlanningAgent(BaseAgent):
             "phase": task.phase.name,
             "dependencies": task.dependencies,
             "required_tools": task.required_tools,
-            "status": task.status
+            "status": task.status,
         }
 
     def _estimate_duration(self, tasks: List[WorkflowTask]) -> float:
@@ -312,7 +319,9 @@ class WorkflowPlanningAgent(BaseAgent):
             "cpu_cores": min(4, len(tasks)),
             "memory_gb": 2 + (len(tasks) * 0.5),
             "storage_gb": 1 + (len(tasks) * 0.1),
-            "network_bandwidth_mbps": 10 if any("api" in str(t.required_tools) for t in tasks) else 1
+            "network_bandwidth_mbps": (
+                10 if any("api" in str(t.required_tools) for t in tasks) else 1
+            ),
         }
 
     def _generate_optimizations(self, tasks: List[WorkflowTask]) -> List[str]:
@@ -336,7 +345,9 @@ class WorkflowPlanningAgent(BaseAgent):
 
         return suggestions
 
-    def _identify_parallel_tasks(self, dependency_graph: Dict[str, List[str]]) -> List[List[str]]:
+    def _identify_parallel_tasks(
+        self, dependency_graph: Dict[str, List[str]]
+    ) -> List[List[str]]:
         """Identify tasks that can run in parallel"""
         parallel_groups = []
 
@@ -355,7 +366,9 @@ class WorkflowPlanningAgent(BaseAgent):
 
         return parallel_groups
 
-    def _identify_resource_sharing(self, tasks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _identify_resource_sharing(
+        self, tasks: List[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
         """Identify resource sharing opportunities"""
         opportunities = []
 
@@ -370,11 +383,9 @@ class WorkflowPlanningAgent(BaseAgent):
         # Find sharing opportunities
         for tool, task_ids in tool_groups.items():
             if len(task_ids) > 1:
-                opportunities.append({
-                    "tool": tool,
-                    "tasks": task_ids,
-                    "strategy": "batch_processing"
-                })
+                opportunities.append(
+                    {"tool": tool, "tasks": task_ids, "strategy": "batch_processing"}
+                )
 
         return opportunities
 
@@ -416,7 +427,9 @@ class WorkflowPlanningAgent(BaseAgent):
 
         return False
 
-    def _check_resource_availability(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
+    def _check_resource_availability(
+        self, requirements: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Check if required resources are available"""
         # In production, this would check actual resource availability
         import psutil
@@ -440,8 +453,12 @@ class WorkflowPlanningAgent(BaseAgent):
         """Check if a tool is available"""
         # In production, this would check the tool registry
         common_tools = [
-            "DataTransformer", "DataValidator", "CodeQualityAnalyzer",
-            "APIIntegrator", "SystemMonitor", "TestingFramework"
+            "DataTransformer",
+            "DataValidator",
+            "CodeQualityAnalyzer",
+            "APIIntegrator",
+            "SystemMonitor",
+            "TestingFramework",
         ]
         return tool_name in common_tools
 
@@ -451,10 +468,7 @@ class WorkflowExecutionAgent(BaseAgent):
 
     def __init__(self, agent_id: str):
         super().__init__(agent_id)
-        self.capabilities = [
-            AgentCapability.EXECUTION,
-            AgentCapability.COORDINATION
-        ]
+        self.capabilities = [AgentCapability.EXECUTION, AgentCapability.COORDINATION]
         self.specialization = "workflow_execution"
         self._active_executions = {}
 
@@ -481,7 +495,7 @@ class WorkflowExecutionAgent(BaseAgent):
         self._active_executions[execution_id] = {
             "task_id": task_id,
             "status": "running",
-            "start_time": datetime.now()
+            "start_time": datetime.now(),
         }
 
         try:
@@ -504,7 +518,9 @@ class WorkflowExecutionAgent(BaseAgent):
                 "task_id": task_id,
                 "result": aggregated_result,
                 "tool_executions": len(results),
-                "execution_time": (datetime.now() - self._active_executions[execution_id]["start_time"]).total_seconds()
+                "execution_time": (
+                    datetime.now() - self._active_executions[execution_id]["start_time"]
+                ).total_seconds(),
             }
 
         except Exception as e:
@@ -515,7 +531,7 @@ class WorkflowExecutionAgent(BaseAgent):
                 "status": "failed",
                 "execution_id": execution_id,
                 "task_id": task_id,
-                "error": str(e)
+                "error": str(e),
             }
 
     async def _execute_batch(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -532,15 +548,23 @@ class WorkflowExecutionAgent(BaseAgent):
             results = await asyncio.gather(*execution_tasks, return_exceptions=True)
 
             # Process results
-            successful = [r for r in results if isinstance(r, dict) and r.get("status") == "success"]
-            failed = [r for r in results if isinstance(r, dict) and r.get("status") == "failed"]
+            successful = [
+                r
+                for r in results
+                if isinstance(r, dict) and r.get("status") == "success"
+            ]
+            failed = [
+                r
+                for r in results
+                if isinstance(r, dict) and r.get("status") == "failed"
+            ]
 
             return {
                 "status": "success",
                 "total_tasks": len(tasks),
                 "successful": len(successful),
                 "failed": len(failed),
-                "results": results
+                "results": results,
             }
         else:
             # Execute tasks sequentially
@@ -550,7 +574,9 @@ class WorkflowExecutionAgent(BaseAgent):
                 results.append(result)
 
                 # Stop on failure if configured
-                if result.get("status") == "failed" and task.get("stop_on_failure", True):
+                if result.get("status") == "failed" and task.get(
+                    "stop_on_failure", True
+                ):
                     break
 
             successful = [r for r in results if r.get("status") == "success"]
@@ -561,7 +587,7 @@ class WorkflowExecutionAgent(BaseAgent):
                 "total_tasks": len(tasks),
                 "successful": len(successful),
                 "failed": len(failed),
-                "results": results
+                "results": results,
             }
 
     async def _coordinate_execution(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -586,10 +612,7 @@ class WorkflowExecutionAgent(BaseAgent):
                     sender_id=self.agent_id,
                     receiver_id=agent_id,
                     message_type="task_assignment",
-                    content={
-                        "workflow_id": workflow_id,
-                        "tasks": assigned_tasks
-                    }
+                    content={"workflow_id": workflow_id, "tasks": assigned_tasks},
                 )
                 coordination_results.append(result)
 
@@ -597,10 +620,12 @@ class WorkflowExecutionAgent(BaseAgent):
             "status": "success",
             "workflow_id": workflow_id,
             "assignments": assignments,
-            "coordination_results": coordination_results
+            "coordination_results": coordination_results,
         }
 
-    async def _execute_with_tool(self, tool_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
+    async def _execute_with_tool(
+        self, tool_id: str, config: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Execute task with specific tool"""
         # In production, this would use the actual tool executor
         await asyncio.sleep(0.1)  # Simulate execution
@@ -609,7 +634,7 @@ class WorkflowExecutionAgent(BaseAgent):
             "tool_id": tool_id,
             "status": "success",
             "result": {"data": "Tool execution result"},
-            "execution_time": 0.1
+            "execution_time": 0.1,
         }
 
     def _aggregate_results(self, results: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -619,8 +644,8 @@ class WorkflowExecutionAgent(BaseAgent):
             "summary": {
                 "total_executions": len(results),
                 "successful": sum(1 for r in results if r.get("status") == "success"),
-                "total_time": sum(r.get("execution_time", 0) for r in results)
-            }
+                "total_time": sum(r.get("execution_time", 0) for r in results),
+            },
         }
 
         for result in results:
@@ -629,7 +654,9 @@ class WorkflowExecutionAgent(BaseAgent):
 
         return aggregated
 
-    def _round_robin_assignment(self, tasks: List[Dict], agents: List[str]) -> Dict[str, List[Dict]]:
+    def _round_robin_assignment(
+        self, tasks: List[Dict], agents: List[str]
+    ) -> Dict[str, List[Dict]]:
         """Assign tasks using round-robin strategy"""
         assignments = {agent: [] for agent in agents}
 
@@ -639,7 +666,9 @@ class WorkflowExecutionAgent(BaseAgent):
 
         return assignments
 
-    def _load_balanced_assignment(self, tasks: List[Dict], agents: List[str]) -> Dict[str, List[Dict]]:
+    def _load_balanced_assignment(
+        self, tasks: List[Dict], agents: List[str]
+    ) -> Dict[str, List[Dict]]:
         """Assign tasks based on agent load"""
         # In production, this would check actual agent loads
         assignments = {agent: [] for agent in agents}
@@ -653,7 +682,9 @@ class WorkflowExecutionAgent(BaseAgent):
 
         return assignments
 
-    def _default_assignment(self, tasks: List[Dict], agents: List[str]) -> Dict[str, List[Dict]]:
+    def _default_assignment(
+        self, tasks: List[Dict], agents: List[str]
+    ) -> Dict[str, List[Dict]]:
         """Default task assignment strategy"""
         # Assign all tasks to first available agent
         if agents:
@@ -666,10 +697,7 @@ class WorkflowMonitoringAgent(BaseAgent):
 
     def __init__(self, agent_id: str):
         super().__init__(agent_id)
-        self.capabilities = [
-            AgentCapability.MONITORING,
-            AgentCapability.ANALYSIS
-        ]
+        self.capabilities = [AgentCapability.MONITORING, AgentCapability.ANALYSIS]
         self.specialization = "workflow_monitoring"
         self._monitored_workflows = {}
         self._alerts = []
@@ -700,10 +728,10 @@ class WorkflowMonitoringAgent(BaseAgent):
                 "task_completion_rate": 0.0,
                 "error_rate": 0.0,
                 "average_task_duration": 0.0,
-                "resource_utilization": {}
+                "resource_utilization": {},
             },
             "alerts": [],
-            "config": monitoring_config
+            "config": monitoring_config,
         }
 
         # Start monitoring loop
@@ -713,7 +741,9 @@ class WorkflowMonitoringAgent(BaseAgent):
             "status": "success",
             "workflow_id": workflow_id,
             "monitoring_status": "started",
-            "metrics_tracked": list(self._monitored_workflows[workflow_id]["metrics"].keys())
+            "metrics_tracked": list(
+                self._monitored_workflows[workflow_id]["metrics"].keys()
+            ),
         }
 
     async def _check_health(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -742,7 +772,11 @@ class WorkflowMonitoringAgent(BaseAgent):
             health_score -= 10
             issues.append("High CPU utilization")
 
-        health_status = "healthy" if health_score >= 80 else "degraded" if health_score >= 60 else "critical"
+        health_status = (
+            "healthy"
+            if health_score >= 80
+            else "degraded" if health_score >= 60 else "critical"
+        )
 
         return {
             "status": "success",
@@ -750,7 +784,7 @@ class WorkflowMonitoringAgent(BaseAgent):
             "health_status": health_status,
             "health_score": health_score,
             "issues": issues,
-            "metrics": metrics
+            "metrics": metrics,
         }
 
     async def _generate_report(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -779,22 +813,22 @@ class WorkflowMonitoringAgent(BaseAgent):
                 content={
                     "type": "monitoring_report",
                     "workflow_id": workflow_id,
-                    "report": report
+                    "report": report,
                 },
                 memory_type=MemoryType.SEMANTIC,
                 scope=MemoryScope.WORKFLOW,
                 priority=MemoryPriority.MEDIUM,
-                tags=["monitoring", "report", workflow_id]
+                tags=["monitoring", "report", workflow_id],
             )
 
-        return {
-            "status": "success",
-            "report": report
-        }
+        return {"status": "success", "report": report}
 
     async def _monitoring_loop(self, workflow_id: str) -> None:
         """Continuous monitoring loop for workflow"""
-        while workflow_id in self._monitored_workflows and self._monitored_workflows[workflow_id]["status"] == "active":
+        while (
+            workflow_id in self._monitored_workflows
+            and self._monitored_workflows[workflow_id]["status"] == "active"
+        ):
             try:
                 # Collect metrics
                 metrics = await self._collect_metrics(workflow_id)
@@ -825,11 +859,13 @@ class WorkflowMonitoringAgent(BaseAgent):
             "resource_utilization": {
                 "cpu": random.uniform(20, 95),
                 "memory": random.uniform(30, 80),
-                "network": random.uniform(10, 50)
-            }
+                "network": random.uniform(10, 50),
+            },
         }
 
-    def _check_thresholds(self, workflow_id: str, metrics: Dict[str, Any]) -> List[Dict[str, Any]]:
+    def _check_thresholds(
+        self, workflow_id: str, metrics: Dict[str, Any]
+    ) -> List[Dict[str, Any]]:
         """Check metrics against configured thresholds"""
         config = self._monitored_workflows[workflow_id]["config"]
         thresholds = config.get("alert_thresholds", {})
@@ -838,41 +874,46 @@ class WorkflowMonitoringAgent(BaseAgent):
         # Check error rate threshold
         error_threshold = thresholds.get("error_rate", 0.1)
         if metrics["error_rate"] > error_threshold:
-            alerts.append({
-                "type": "error_rate_high",
-                "severity": "warning",
-                "message": f"Error rate {metrics['error_rate']:.1%} exceeds threshold {error_threshold:.1%}",
-                "timestamp": datetime.now().isoformat()
-            })
+            alerts.append(
+                {
+                    "type": "error_rate_high",
+                    "severity": "warning",
+                    "message": f"Error rate {metrics['error_rate']:.1%} exceeds threshold {error_threshold:.1%}",
+                    "timestamp": datetime.now().isoformat(),
+                }
+            )
 
         # Check resource thresholds
         resource_thresholds = thresholds.get("resource_usage", {})
         for resource, usage in metrics.get("resource_utilization", {}).items():
             threshold = resource_thresholds.get(resource, 90)
             if usage > threshold:
-                alerts.append({
-                    "type": f"{resource}_usage_high",
-                    "severity": "warning" if usage < 95 else "critical",
-                    "message": f"{resource.upper()} usage {usage:.1f}% exceeds threshold {threshold}%",
-                    "timestamp": datetime.now().isoformat()
-                })
+                alerts.append(
+                    {
+                        "type": f"{resource}_usage_high",
+                        "severity": "warning" if usage < 95 else "critical",
+                        "message": f"{resource.upper()} usage {usage:.1f}% exceeds threshold {threshold}%",
+                        "timestamp": datetime.now().isoformat(),
+                    }
+                )
 
         return alerts
 
-    async def _send_alerts(self, workflow_id: str, alerts: List[Dict[str, Any]]) -> None:
+    async def _send_alerts(
+        self, workflow_id: str, alerts: List[Dict[str, Any]]
+    ) -> None:
         """Send alerts through communication layer"""
         if self.communication_layer:
             for alert in alerts:
                 await self.communication_layer.broadcast_message(
                     sender_id=self.agent_id,
                     message_type="workflow_alert",
-                    content={
-                        "workflow_id": workflow_id,
-                        "alert": alert
-                    }
+                    content={"workflow_id": workflow_id, "alert": alert},
                 )
 
-    def _generate_summary_report(self, workflow_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _generate_summary_report(
+        self, workflow_id: str, data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate summary report"""
         duration = (datetime.now() - data["start_time"]).total_seconds()
 
@@ -881,10 +922,12 @@ class WorkflowMonitoringAgent(BaseAgent):
             "monitoring_duration": duration,
             "current_metrics": data["metrics"],
             "total_alerts": len(data["alerts"]),
-            "alert_summary": self._summarize_alerts(data["alerts"])
+            "alert_summary": self._summarize_alerts(data["alerts"]),
         }
 
-    def _generate_detailed_report(self, workflow_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _generate_detailed_report(
+        self, workflow_id: str, data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate detailed report"""
         return {
             "workflow_id": workflow_id,
@@ -892,37 +935,46 @@ class WorkflowMonitoringAgent(BaseAgent):
             "current_status": data["status"],
             "metrics_history": data["metrics"],
             "all_alerts": data["alerts"],
-            "configuration": data["config"]
+            "configuration": data["config"],
         }
 
-    def _generate_performance_report(self, workflow_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    def _generate_performance_report(
+        self, workflow_id: str, data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate performance report"""
         metrics = data["metrics"]
 
         return {
             "workflow_id": workflow_id,
             "performance_metrics": {
-                "task_throughput": metrics["task_completion_rate"] * 100,  # tasks per minute estimate
+                "task_throughput": metrics["task_completion_rate"]
+                * 100,  # tasks per minute estimate
                 "error_percentage": metrics["error_rate"] * 100,
                 "average_latency": metrics["average_task_duration"],
-                "resource_efficiency": self._calculate_resource_efficiency(metrics["resource_utilization"])
+                "resource_efficiency": self._calculate_resource_efficiency(
+                    metrics["resource_utilization"]
+                ),
             },
             "performance_grade": self._calculate_performance_grade(metrics),
-            "optimization_suggestions": self._generate_optimization_suggestions(metrics)
+            "optimization_suggestions": self._generate_optimization_suggestions(
+                metrics
+            ),
         }
 
     def _summarize_alerts(self, alerts: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Summarize alerts by type and severity"""
         summary = {
             "by_severity": {"critical": 0, "warning": 0, "info": 0},
-            "by_type": {}
+            "by_type": {},
         }
 
         for alert in alerts:
             severity = alert.get("severity", "info")
             alert_type = alert.get("type", "unknown")
 
-            summary["by_severity"][severity] = summary["by_severity"].get(severity, 0) + 1
+            summary["by_severity"][severity] = (
+                summary["by_severity"].get(severity, 0) + 1
+            )
             summary["by_type"][alert_type] = summary["by_type"].get(alert_type, 0) + 1
 
         return summary
@@ -943,7 +995,9 @@ class WorkflowMonitoringAgent(BaseAgent):
 
             efficiency_scores.append(efficiency)
 
-        return sum(efficiency_scores) / len(efficiency_scores) if efficiency_scores else 0
+        return (
+            sum(efficiency_scores) / len(efficiency_scores) if efficiency_scores else 0
+        )
 
     def _calculate_performance_grade(self, metrics: Dict[str, Any]) -> str:
         """Calculate overall performance grade"""
@@ -951,11 +1005,17 @@ class WorkflowMonitoringAgent(BaseAgent):
 
         # Deduct points for poor metrics
         score -= metrics["error_rate"] * 100  # Up to -20 for 20% error rate
-        score -= (1 - metrics["task_completion_rate"]) * 50  # Up to -50 for 0% completion
-        score -= max(0, metrics["average_task_duration"] - 5) * 2  # -2 per second over 5s
+        score -= (
+            1 - metrics["task_completion_rate"]
+        ) * 50  # Up to -50 for 0% completion
+        score -= (
+            max(0, metrics["average_task_duration"] - 5) * 2
+        )  # -2 per second over 5s
 
         # Resource efficiency impact
-        efficiency = self._calculate_resource_efficiency(metrics.get("resource_utilization", {}))
+        efficiency = self._calculate_resource_efficiency(
+            metrics.get("resource_utilization", {})
+        )
         score *= efficiency
 
         if score >= 90:
@@ -984,7 +1044,9 @@ class WorkflowMonitoringAgent(BaseAgent):
 
         utilization = metrics.get("resource_utilization", {})
         if utilization.get("cpu", 0) > 80:
-            suggestions.append("Consider scaling up CPU resources or optimizing CPU-intensive tasks")
+            suggestions.append(
+                "Consider scaling up CPU resources or optimizing CPU-intensive tasks"
+            )
 
         if utilization.get("memory", 0) > 80:
             suggestions.append("Optimize memory usage or increase available memory")
@@ -997,10 +1059,7 @@ class WorkflowSynthesisAgent(BaseAgent):
 
     def __init__(self, agent_id: str):
         super().__init__(agent_id)
-        self.capabilities = [
-            AgentCapability.SYNTHESIS,
-            AgentCapability.ANALYSIS
-        ]
+        self.capabilities = [AgentCapability.SYNTHESIS, AgentCapability.ANALYSIS]
         self.specialization = "workflow_synthesis"
 
     async def execute(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -1028,7 +1087,7 @@ class WorkflowSynthesisAgent(BaseAgent):
             "phases_completed": list(phase_results.keys()),
             "aggregated_data": {},
             "key_findings": [],
-            "recommendations": []
+            "recommendations": [],
         }
 
         # Process each phase result
@@ -1045,10 +1104,7 @@ class WorkflowSynthesisAgent(BaseAgent):
         # Calculate success metrics
         synthesis["success_metrics"] = self._calculate_success_metrics(phase_results)
 
-        return {
-            "status": "success",
-            "synthesis": synthesis
-        }
+        return {"status": "success", "synthesis": synthesis}
 
     async def _generate_insights(self, task: Dict[str, Any]) -> Dict[str, Any]:
         """Generate insights from workflow execution"""
@@ -1058,13 +1114,10 @@ class WorkflowSynthesisAgent(BaseAgent):
             "performance_insights": self._analyze_performance(workflow_data),
             "efficiency_insights": self._analyze_efficiency(workflow_data),
             "quality_insights": self._analyze_quality(workflow_data),
-            "improvement_opportunities": self._identify_improvements(workflow_data)
+            "improvement_opportunities": self._identify_improvements(workflow_data),
         }
 
-        return {
-            "status": "success",
-            "insights": insights
-        }
+        return {"status": "success", "insights": insights}
 
     async def _create_summary(self, task: Dict[str, Any]) -> Dict[str, Any]:
         """Create executive summary of workflow results"""
@@ -1076,21 +1129,14 @@ class WorkflowSynthesisAgent(BaseAgent):
             "executive_summary": self._generate_executive_summary(synthesis),
             "key_achievements": self._extract_achievements(synthesis),
             "critical_issues": self._extract_issues(synthesis),
-            "next_steps": self._recommend_next_steps(synthesis)
+            "next_steps": self._recommend_next_steps(synthesis),
         }
 
-        return {
-            "status": "success",
-            "summary": summary
-        }
+        return {"status": "success", "summary": summary}
 
     def _synthesize_phase(self, phase: str, results: Dict[str, Any]) -> Dict[str, Any]:
         """Synthesize results from a single phase"""
-        synthesis = {
-            "data": {},
-            "findings": [],
-            "recommendations": []
-        }
+        synthesis = {"data": {}, "findings": [], "recommendations": []}
 
         # Extract key data points
         if "result" in results:
@@ -1099,39 +1145,55 @@ class WorkflowSynthesisAgent(BaseAgent):
         # Generate phase-specific findings
         if phase == "execution":
             if results.get("tool_executions", 0) > 0:
-                synthesis["findings"].append(f"Successfully executed {results['tool_executions']} tools")
+                synthesis["findings"].append(
+                    f"Successfully executed {results['tool_executions']} tools"
+                )
             if results.get("execution_time", 0) > 60:
-                synthesis["recommendations"].append("Consider optimizing execution time")
+                synthesis["recommendations"].append(
+                    "Consider optimizing execution time"
+                )
 
         elif phase == "monitoring":
             metrics = results.get("metrics", {})
             if metrics.get("error_rate", 0) > 0.05:
-                synthesis["findings"].append("Elevated error rate detected during execution")
-                synthesis["recommendations"].append("Implement additional error handling")
+                synthesis["findings"].append(
+                    "Elevated error rate detected during execution"
+                )
+                synthesis["recommendations"].append(
+                    "Implement additional error handling"
+                )
 
         return synthesis
 
-    def _generate_overall_insights(self, aggregated_data: Dict[str, Any]) -> Dict[str, Any]:
+    def _generate_overall_insights(
+        self, aggregated_data: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate overall insights from aggregated data"""
         insights = {
             "workflow_complexity": self._assess_complexity(aggregated_data),
             "execution_efficiency": self._assess_efficiency(aggregated_data),
             "data_quality": self._assess_data_quality(aggregated_data),
-            "resource_utilization": self._assess_resource_usage(aggregated_data)
+            "resource_utilization": self._assess_resource_usage(aggregated_data),
         }
 
         return insights
 
-    def _calculate_success_metrics(self, phase_results: Dict[str, Any]) -> Dict[str, Any]:
+    def _calculate_success_metrics(
+        self, phase_results: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Calculate overall success metrics"""
         total_phases = len(phase_results)
-        successful_phases = sum(1 for r in phase_results.values() if r.get("status") == "success")
+        successful_phases = sum(
+            1 for r in phase_results.values() if r.get("status") == "success"
+        )
 
         metrics = {
-            "overall_success_rate": successful_phases / total_phases if total_phases > 0 else 0,
+            "overall_success_rate": (
+                successful_phases / total_phases if total_phases > 0 else 0
+            ),
             "phases_completed": successful_phases,
             "phases_total": total_phases,
-            "execution_quality": self._calculate_quality_score(phase_results)
+            "execution_quality": self._calculate_quality_score(phase_results),
         }
 
         return metrics
@@ -1167,7 +1229,9 @@ class WorkflowSynthesisAgent(BaseAgent):
         if error_rate == 0:
             insights.append("Perfect execution with zero errors")
         elif error_rate > 0.1:
-            insights.append("Quality issues detected - error rate above acceptable threshold")
+            insights.append(
+                "Quality issues detected - error rate above acceptable threshold"
+            )
 
         return insights
 
@@ -1179,14 +1243,19 @@ class WorkflowSynthesisAgent(BaseAgent):
         if workflow_data.get("parallel_execution_possible", False):
             improvements.append("Enable parallel execution for independent tasks")
 
-        if workflow_data.get("cache_hits", 0) < workflow_data.get("total_operations", 1) * 0.3:
+        if (
+            workflow_data.get("cache_hits", 0)
+            < workflow_data.get("total_operations", 1) * 0.3
+        ):
             improvements.append("Implement caching to improve performance")
 
         return improvements
 
     def _generate_executive_summary(self, synthesis: Dict[str, Any]) -> str:
         """Generate executive summary"""
-        success_rate = synthesis.get("success_metrics", {}).get("overall_success_rate", 0)
+        success_rate = synthesis.get("success_metrics", {}).get(
+            "overall_success_rate", 0
+        )
         phases = len(synthesis.get("phases_completed", []))
 
         summary = f"Workflow completed with {success_rate:.0%} success rate across {phases} phases. "
@@ -1209,7 +1278,9 @@ class WorkflowSynthesisAgent(BaseAgent):
             achievements.append("Achieved exceptional success rate (95%+)")
 
         if synthesis.get("key_findings", []):
-            achievements.extend([f for f in synthesis["key_findings"] if "success" in f.lower()])
+            achievements.extend(
+                [f for f in synthesis["key_findings"] if "success" in f.lower()]
+            )
 
         return achievements
 
@@ -1221,7 +1292,13 @@ class WorkflowSynthesisAgent(BaseAgent):
             issues.append("Below-target success rate requires attention")
 
         if synthesis.get("key_findings", []):
-            issues.extend([f for f in synthesis["key_findings"] if any(word in f.lower() for word in ["error", "fail", "issue"])])
+            issues.extend(
+                [
+                    f
+                    for f in synthesis["key_findings"]
+                    if any(word in f.lower() for word in ["error", "fail", "issue"])
+                ]
+            )
 
         return issues
 
@@ -1230,10 +1307,14 @@ class WorkflowSynthesisAgent(BaseAgent):
         next_steps = []
 
         # Add recommendations from synthesis
-        next_steps.extend(synthesis.get("recommendations", [])[:3])  # Top 3 recommendations
+        next_steps.extend(
+            synthesis.get("recommendations", [])[:3]
+        )  # Top 3 recommendations
 
         # Add success-based recommendations
-        success_rate = synthesis.get("success_metrics", {}).get("overall_success_rate", 0)
+        success_rate = synthesis.get("success_metrics", {}).get(
+            "overall_success_rate", 0
+        )
         if success_rate < 0.9:
             next_steps.append("Investigate and address failure points")
         else:
@@ -1277,7 +1358,7 @@ class WorkflowSynthesisAgent(BaseAgent):
                 score = 0.8
 
                 # Bonus for fast execution
-                if results.get("execution_time", float('inf')) < 10:
+                if results.get("execution_time", float("inf")) < 10:
                     score += 0.1
 
                 # Bonus for no errors
@@ -1297,7 +1378,7 @@ async def register_workflow_agents(agent_system) -> int:
         WorkflowPlanningAgent("workflow_planning_agent"),
         WorkflowExecutionAgent("workflow_execution_agent"),
         WorkflowMonitoringAgent("workflow_monitoring_agent"),
-        WorkflowSynthesisAgent("workflow_synthesis_agent")
+        WorkflowSynthesisAgent("workflow_synthesis_agent"),
     ]
 
     registered = 0
@@ -1324,56 +1405,61 @@ async def demonstrate_workflow_agents():
 
     # Test planning
     logger.info("\n📋 Testing Planning Agent...")
-    plan_result = await planning_agent.execute({
-        "action": "plan_workflow",
-        "goals": [
-            "Load data from API",
-            "Transform data format",
-            "Analyze data patterns",
-            "Generate report"
-        ],
-        "constraints": {
-            "max_duration": 300,
-            "max_memory_gb": 4
+    plan_result = await planning_agent.execute(
+        {
+            "action": "plan_workflow",
+            "goals": [
+                "Load data from API",
+                "Transform data format",
+                "Analyze data patterns",
+                "Generate report",
+            ],
+            "constraints": {"max_duration": 300, "max_memory_gb": 4},
         }
-    })
+    )
     logger.info(f"  Created plan with {plan_result['task_count']} tasks")
 
     # Test execution
     logger.info("\n⚙️ Testing Execution Agent...")
-    exec_result = await execution_agent.execute({
-        "action": "execute_task",
-        "task_id": "test_task_1",
-        "task_config": {"operation": "test"},
-        "tools": ["DataTransformer"]
-    })
+    exec_result = await execution_agent.execute(
+        {
+            "action": "execute_task",
+            "task_id": "test_task_1",
+            "task_config": {"operation": "test"},
+            "tools": ["DataTransformer"],
+        }
+    )
     logger.info(f"  Execution status: {exec_result['status']}")
 
     # Test monitoring
     logger.info("\n📊 Testing Monitoring Agent...")
-    monitor_result = await monitoring_agent.execute({
-        "action": "monitor_workflow",
-        "workflow_id": "test_workflow",
-        "monitoring_config": {
-            "metrics_to_track": ["error_rate", "task_completion"],
-            "alert_thresholds": {"error_rate": 0.1}
+    monitor_result = await monitoring_agent.execute(
+        {
+            "action": "monitor_workflow",
+            "workflow_id": "test_workflow",
+            "monitoring_config": {
+                "metrics_to_track": ["error_rate", "task_completion"],
+                "alert_thresholds": {"error_rate": 0.1},
+            },
         }
-    })
+    )
     logger.info(f"  Monitoring status: {monitor_result['monitoring_status']}")
 
     # Test synthesis
     logger.info("\n🔄 Testing Synthesis Agent...")
-    synthesis_result = await synthesis_agent.execute({
-        "action": "synthesize_results",
-        "workflow_id": "test_workflow",
-        "phase_results": {
-            "execution": {
-                "status": "success",
-                "tool_executions": 3,
-                "execution_time": 45
-            }
+    synthesis_result = await synthesis_agent.execute(
+        {
+            "action": "synthesize_results",
+            "workflow_id": "test_workflow",
+            "phase_results": {
+                "execution": {
+                    "status": "success",
+                    "tool_executions": 3,
+                    "execution_time": 45,
+                }
+            },
         }
-    })
+    )
     logger.info(f"  Synthesis status: {synthesis_result['status']}")
 
     logger.info("\n✅ All workflow agents tested successfully!")

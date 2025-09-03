@@ -9,6 +9,7 @@ Notes:
 - Avoids external dependencies by using urllib.
 - Falls back to placeholder audio at call sites on exception.
 """
+
 from __future__ import annotations
 
 from typing import Optional, Tuple, List, Dict, Any
@@ -48,7 +49,9 @@ def synthesize_elevenlabs(
         if voice_name:
             voice_id = resolve_elevenlabs_voice_id_by_name(voice_name, api_key)
     if not voice_id:
-        raise RuntimeError("voice_id required for ElevenLabs TTS (set ELEVENLABS_VOICE_ID or ELEVENLABS_VOICE_NAME)")
+        raise RuntimeError(
+            "voice_id required for ElevenLabs TTS (set ELEVENLABS_VOICE_ID or ELEVENLABS_VOICE_NAME)"
+        )
 
     p = Path(outdir)
     p.mkdir(parents=True, exist_ok=True)
@@ -119,11 +122,13 @@ def list_elevenlabs_voices(api_key: Optional[str] = None) -> List[Dict[str, Any]
             # Normalize keys: id, name
             out: List[Dict[str, Any]] = []
             for v in voices:
-                out.append({
-                    "id": v.get("voice_id") or v.get("id"),
-                    "name": v.get("name"),
-                    "labels": v.get("labels", {}),
-                })
+                out.append(
+                    {
+                        "id": v.get("voice_id") or v.get("id"),
+                        "name": v.get("name"),
+                        "labels": v.get("labels", {}),
+                    }
+                )
             return out
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"ElevenLabs HTTP error: {e.code} {e.reason}")
@@ -131,7 +136,9 @@ def list_elevenlabs_voices(api_key: Optional[str] = None) -> List[Dict[str, Any]
         raise RuntimeError(f"ElevenLabs voices fetch failed: {e}")
 
 
-def resolve_elevenlabs_voice_id_by_name(name: str, api_key: Optional[str] = None) -> Optional[str]:
+def resolve_elevenlabs_voice_id_by_name(
+    name: str, api_key: Optional[str] = None
+) -> Optional[str]:
     """Resolve a voice ID by exact or case-insensitive name match."""
     if not name:
         return None

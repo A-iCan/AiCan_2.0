@@ -27,120 +27,126 @@ tu_agent = None
 code_improver = None
 
 
-@app.route('/')
+@app.route("/")
 def index():
     """Serve the main dashboard"""
-    return render_template('code_quality_dashboard.html')
+    return render_template("code_quality_dashboard.html")
 
 
-@app.route('/api/status')
+@app.route("/api/status")
 def get_status():
     """Get current system status"""
     if not code_improver:
         return jsonify({"error": "System not initialized"}), 503
-    
+
     status = code_improver.get_status()
-    
+
     # Add timestamp
-    status['timestamp'] = datetime.now().isoformat()
-    
+    status["timestamp"] = datetime.now().isoformat()
+
     # Add Tu Agent metrics
     if tu_agent:
         tu_metrics = tu_agent.get_approval_metrics()
-        status['tu_agent_metrics'] = tu_metrics
-    
+        status["tu_agent_metrics"] = tu_metrics
+
     return jsonify(status)
 
 
-@app.route('/api/metrics/<file_path>')
+@app.route("/api/metrics/<file_path>")
 def get_file_metrics(file_path):
     """Get metrics for a specific file"""
     if not code_improver:
         return jsonify({"error": "System not initialized"}), 503
-    
+
     # Decode file path
-    file_path = request.args.get('path', file_path)
-    
+    file_path = request.args.get("path", file_path)
+
     if file_path in code_improver.code_metrics:
         metrics = code_improver.code_metrics[file_path]
-        return jsonify({
-            "file_path": file_path,
-            "lines_of_code": metrics.lines_of_code,
-            "complexity": metrics.complexity,
-            "solid_scores": metrics.solid_scores,
-            "security_score": metrics.security_score,
-            "performance_score": metrics.performance_score,
-            "documentation_score": metrics.documentation_score,
-            "test_coverage": metrics.test_coverage,
-            "overall_score": metrics.overall_score,
-            "issues": metrics.issues,
-            "last_analyzed": metrics.last_analyzed.isoformat()
-        })
-    
+        return jsonify(
+            {
+                "file_path": file_path,
+                "lines_of_code": metrics.lines_of_code,
+                "complexity": metrics.complexity,
+                "solid_scores": metrics.solid_scores,
+                "security_score": metrics.security_score,
+                "performance_score": metrics.performance_score,
+                "documentation_score": metrics.documentation_score,
+                "test_coverage": metrics.test_coverage,
+                "overall_score": metrics.overall_score,
+                "issues": metrics.issues,
+                "last_analyzed": metrics.last_analyzed.isoformat(),
+            }
+        )
+
     return jsonify({"error": "File not found in metrics"}), 404
 
 
-@app.route('/api/improvements')
+@app.route("/api/improvements")
 def get_improvements():
     """Get list of improvements"""
     if not code_improver:
         return jsonify({"error": "System not initialized"}), 503
-    
+
     improvements = []
     for task_id, task in code_improver.improvement_tasks.items():
         improvements.append(task.to_dict())
-    
+
     # Sort by priority and creation time
     priority_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
-    improvements.sort(key=lambda x: (priority_order.get(x['priority'], 4), x['created_at']))
-    
+    improvements.sort(
+        key=lambda x: (priority_order.get(x["priority"], 4), x["created_at"])
+    )
+
     return jsonify(improvements)
 
 
-@app.route('/api/history')
+@app.route("/api/history")
 def get_history():
     """Get improvement history"""
     if not code_improver:
         return jsonify({"error": "System not initialized"}), 503
-    
+
     # Return last 100 improvements
     history = code_improver.improvement_history[-100:]
     return jsonify(history)
 
 
-@app.route('/api/scan', methods=['POST'])
+@app.route("/api/scan", methods=["POST"])
 def trigger_scan():
     """Manually trigger a code scan"""
     if not code_improver:
         return jsonify({"error": "System not initialized"}), 503
-    
+
     asyncio.create_task(code_improver._scan_codebase())
-    
-    return jsonify({"status": "Scan triggered", "timestamp": datetime.now().isoformat()})
+
+    return jsonify(
+        {"status": "Scan triggered", "timestamp": datetime.now().isoformat()}
+    )
 
 
 async def initialize_system():
     """Initialize the code improvement system"""
     global tu_agent, code_improver
-    
+
     logging.info("Initializing code improvement system...")
-    
+
     # Initialize Tu Agent
     tu_agent = create_tu_agent_supervisor()
     await tu_agent.initialize()
-    
+
     # Create Code Improver
     code_improver = AutonomousCodeImprover(tu_agent)
-    
+
     # Start monitoring the AiCan project
     await code_improver.start(["/Users/nguythe/AiCan_2.0"])
-    
+
     logging.info("Code improvement system initialized")
 
 
 def create_dashboard_html():
     """Create the dashboard HTML template"""
-    html_content = '''<!DOCTYPE html>
+    html_content = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -575,13 +581,14 @@ def create_dashboard_html():
         setInterval(updateDashboard, 10000); // Update every 10 seconds
     </script>
 </body>
-</html>'''
-    
+</html>"""
+
     # Create templates directory
     import os
-    os.makedirs('templates', exist_ok=True)
-    
-    with open('templates/code_quality_dashboard.html', 'w') as f:
+
+    os.makedirs("templates", exist_ok=True)
+
+    with open("templates/code_quality_dashboard.html", "w") as f:
         f.write(html_content)
 
 
@@ -589,14 +596,14 @@ async def run_dashboard():
     """Run the dashboard with system initialization"""
     # Create HTML template
     create_dashboard_html()
-    
+
     # Initialize system
     await initialize_system()
-    
+
     # Run Flask app
-    app.run(host='0.0.0.0', port=5555, debug=False)
+    app.run(host="0.0.0.0", port=5555, debug=False)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     asyncio.run(run_dashboard())

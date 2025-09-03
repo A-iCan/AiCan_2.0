@@ -163,7 +163,9 @@ class SqliteWorkflowRepository(IWorkflowRepository):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 # Check if workflow exists
-                cursor = conn.execute("SELECT COUNT(*) FROM workflows WHERE id = ?", (workflow_id,))
+                cursor = conn.execute(
+                    "SELECT COUNT(*) FROM workflows WHERE id = ?", (workflow_id,)
+                )
                 if cursor.fetchone()[0] == 0:
                     return False
 
@@ -173,7 +175,9 @@ class SqliteWorkflowRepository(IWorkflowRepository):
                     "(SELECT id FROM executions WHERE workflow_id = ?)",
                     (workflow_id,),
                 )
-                conn.execute("DELETE FROM executions WHERE workflow_id = ?", (workflow_id,))
+                conn.execute(
+                    "DELETE FROM executions WHERE workflow_id = ?", (workflow_id,)
+                )
 
                 # Delete workflow
                 conn.execute("DELETE FROM workflows WHERE id = ?", (workflow_id,))
@@ -217,7 +221,14 @@ class SqliteWorkflowRepository(IWorkflowRepository):
                     (id, workflow_id, status, execution_data, started_at, completed_at) 
                     VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                    (execution_id, workflow_id, status, execution_json, started_at, completed_at),
+                    (
+                        execution_id,
+                        workflow_id,
+                        status,
+                        execution_json,
+                        started_at,
+                        completed_at,
+                    ),
                 )
                 conn.commit()
 
@@ -233,7 +244,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
         try:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.execute(
-                    "SELECT execution_data FROM executions WHERE id = ?", (execution_id,)
+                    "SELECT execution_data FROM executions WHERE id = ?",
+                    (execution_id,),
                 )
                 row = cursor.fetchone()
 
@@ -245,7 +257,9 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             self.logger.error(f"Failed to get execution {execution_id}: {e}")
             raise
 
-    async def list_executions(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    async def list_executions(
+        self, workflow_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         """List workflow executions, optionally filtered by workflow ID."""
         try:
             with sqlite3.connect(self.db_path) as conn:
@@ -324,7 +338,12 @@ class SqliteWorkflowRepository(IWorkflowRepository):
                 logs = []
                 for row in cursor.fetchall():
                     logs.append(
-                        {"level": row[0], "message": row[1], "timestamp": row[2], "task_id": row[3]}
+                        {
+                            "level": row[0],
+                            "message": row[1],
+                            "timestamp": row[2],
+                            "task_id": row[3],
+                        }
                     )
 
                 return logs

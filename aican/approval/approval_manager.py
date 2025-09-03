@@ -50,7 +50,9 @@ class ApprovalManager(IApprovalManager):
             except Exception as e:
                 self.logger.warning(f"Failed to request Tu Agent approval: {e}")
 
-        self.logger.info(f"Created approval request {approval_id} for workflow {workflow_id}")
+        self.logger.info(
+            f"Created approval request {approval_id} for workflow {workflow_id}"
+        )
         return approval_id
 
     async def check_approval_status(self, approval_id: str) -> Dict[str, Any]:
@@ -66,7 +68,9 @@ class ApprovalManager(IApprovalManager):
             "execution_id": approval["execution_id"],
             "created_at": approval["created_at"].isoformat(),
             "approver": approval["approver"],
-            "approved_at": approval["approved_at"].isoformat() if approval["approved_at"] else None,
+            "approved_at": (
+                approval["approved_at"].isoformat() if approval["approved_at"] else None
+            ),
             "comments": approval["comments"],
             "rejection_reason": approval["rejection_reason"],
         }
@@ -89,7 +93,9 @@ class ApprovalManager(IApprovalManager):
         approval["approved_at"] = datetime.now()
         approval["comments"] = comments
 
-        self.logger.info(f"Approved workflow execution {approval['execution_id']} by {approver}")
+        self.logger.info(
+            f"Approved workflow execution {approval['execution_id']} by {approver}"
+        )
         return True
 
     async def reject(self, approval_id: str, approver: str, reason: str) -> bool:
@@ -113,7 +119,9 @@ class ApprovalManager(IApprovalManager):
         )
         return True
 
-    async def _request_tu_agent_approval(self, approval_request: Dict[str, Any]) -> None:
+    async def _request_tu_agent_approval(
+        self, approval_request: Dict[str, Any]
+    ) -> None:
         """Request approval through Tu Agent integration."""
         if not self.tu_agent:
             return
@@ -135,7 +143,9 @@ class ApprovalManager(IApprovalManager):
             self.logger.error(f"Failed to request Tu Agent approval: {e}")
             raise
 
-    async def auto_approve(self, approval_id: str, reason: str = "Auto-approved") -> bool:
+    async def auto_approve(
+        self, approval_id: str, reason: str = "Auto-approved"
+    ) -> bool:
         """Automatically approve a request (for non-critical workflows)."""
         return await self.approve(approval_id, "system", reason)
 

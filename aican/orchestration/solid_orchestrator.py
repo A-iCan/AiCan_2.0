@@ -119,7 +119,9 @@ class SOLIDWorkflowOrchestrator:
         # Validate workflow definition
         validation_errors = await self._validate_workflow(workflow_definition)
         if validation_errors:
-            raise ValueError(f"Workflow validation failed: {', '.join(validation_errors)}")
+            raise ValueError(
+                f"Workflow validation failed: {', '.join(validation_errors)}"
+            )
 
         # Save workflow
         workflow_id = await self.repository.save_workflow(workflow_definition)
@@ -165,7 +167,9 @@ class SOLIDWorkflowOrchestrator:
 
             # Check if auto-approval is enabled for this workflow
             if workflow_data.get("auto_approve", False):
-                await self.approval_manager.auto_approve(approval_id, "Auto-approved workflow")
+                await self.approval_manager.auto_approve(
+                    approval_id, "Auto-approved workflow"
+                )
                 execution_data["approval_status"] = "auto_approved"
         else:
             execution_data["approval_status"] = "not_required"
@@ -176,7 +180,9 @@ class SOLIDWorkflowOrchestrator:
         # Start execution if approved or approval not required
         if execution_data["approval_status"] in ["auto_approved", "not_required"]:
             # Start execution asynchronously
-            asyncio.create_task(self.executor.execute_workflow(workflow_id, execution_id, context))
+            asyncio.create_task(
+                self.executor.execute_workflow(workflow_id, execution_id, context)
+            )
 
         self.logger.info(f"Started workflow execution {execution_id}")
         return execution_id
@@ -205,7 +211,9 @@ class SOLIDWorkflowOrchestrator:
             # Start execution
             asyncio.create_task(
                 self.executor.execute_workflow(
-                    execution_data["workflow_id"], execution_id, execution_data.get("context", {})
+                    execution_data["workflow_id"],
+                    execution_id,
+                    execution_data.get("context", {}),
                 )
             )
 
@@ -248,7 +256,9 @@ class SOLIDWorkflowOrchestrator:
         """Get execution details."""
         return await self.repository.get_execution(execution_id)
 
-    async def list_executions(self, workflow_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    async def list_executions(
+        self, workflow_id: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
         """List executions."""
         return await self.repository.list_executions(workflow_id)
 
@@ -272,7 +282,9 @@ class SOLIDWorkflowOrchestrator:
         """Get list of supported task types."""
         return await self.task_registry.list_supported_types()
 
-    async def _validate_workflow(self, workflow_definition: Dict[str, Any]) -> List[str]:
+    async def _validate_workflow(
+        self, workflow_definition: Dict[str, Any]
+    ) -> List[str]:
         """Validate workflow definition."""
         errors = []
 
@@ -307,7 +319,9 @@ class SOLIDWorkflowOrchestrator:
         return {
             "initialized": self._initialized,
             "supported_task_types": await self.get_supported_task_types(),
-            "pending_approvals": len(await self.approval_manager.list_pending_approvals()),
+            "pending_approvals": len(
+                await self.approval_manager.list_pending_approvals()
+            ),
             "approval_counts": self.approval_manager.get_approval_count(),
             "handler_count": self.task_registry.get_handler_count(),
         }

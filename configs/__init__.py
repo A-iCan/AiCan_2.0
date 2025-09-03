@@ -10,6 +10,6 @@ from .settings import (
 __all__ = [
     "Settings",
     "settings",
-    "get_settings", 
+    "get_settings",
     "update_settings",
 ]

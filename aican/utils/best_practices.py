@@ -9,13 +9,16 @@ Checks:
 - Basic cyclomatic complexity estimate
 - Max line length threshold
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List
 import ast
 
 
-def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Dict[str, Any]:
+def analyze_python_best_practices(
+    code_text: str, max_line_len: int = 100
+) -> Dict[str, Any]:
     result: Dict[str, Any] = {
         "syntax_ok": False,
         "top_level_functions": [],
@@ -35,18 +38,23 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
         result["line_length_ok"] = result["max_line_length"] <= max_line_len
         return result
 
-    funcs: List[ast.FunctionDef] = [n for n in tree.body if isinstance(n, ast.FunctionDef)]
+    funcs: List[ast.FunctionDef] = [
+        n for n in tree.body if isinstance(n, ast.FunctionDef)
+    ]
     result["top_level_functions"] = [f.name for f in funcs]
 
     # Docstrings and type hints per function
     for f in funcs:
         ds = ast.get_docstring(f) or ""
-        hinted = all((arg.annotation is not None) for arg in f.args.args) and (f.returns is not None)
+        hinted = all((arg.annotation is not None) for arg in f.args.args) and (
+            f.returns is not None
+        )
         result["docstrings"][f.name] = bool(ds.strip())
         result["type_hints"][f.name] = bool(hinted)
 
     # Dangerous calls
     dangerous: List[str] = []
+
     class DangerVisitor(ast.NodeVisitor):
         def visit_Call(self, node: ast.Call):
             try:
@@ -61,25 +69,32 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
 
     # Complexity
     comp = {"if": 0, "for": 0, "while": 0, "try": 0, "and_or": 0, "total": 1}
+
     class ComplexityVisitor(ast.NodeVisitor):
         def visit_If(self, node: ast.If):
             comp["if"] += 1
             self.generic_visit(node)
+
         def visit_For(self, node: ast.For):
             comp["for"] += 1
             self.generic_visit(node)
+
         def visit_While(self, node: ast.While):
             comp["while"] += 1
             self.generic_visit(node)
+
         def visit_Try(self, node: ast.Try):
             comp["try"] += 1
             self.generic_visit(node)
+
         def visit_BoolOp(self, node: ast.BoolOp):
             comp["and_or"] += 1
             self.generic_visit(node)
 
     ComplexityVisitor().visit(tree)
-    comp["total"] += comp["if"] + comp["for"] + comp["while"] + comp["try"] + comp["and_or"]
+    comp["total"] += (
+        comp["if"] + comp["for"] + comp["while"] + comp["try"] + comp["and_or"]
+    )
     result["complexity"] = comp
 
     # Line length policy
@@ -94,12 +109,11 @@ def analyze_python_best_practices(code_text: str, max_line_len: int = 100) -> Di
     cx = result["complexity"].get("total", 1)
     cx_penalty = 0.0 if cx <= 5 else min(0.5, (cx - 5) * 0.05)
     score = (
-        (1.0 if syntax_ok else 0.0) * 0.3 +
-        (1.0 if fn_ok else 0.0) * 0.15 +
-        (1.0 if hints_ok else 0.0) * 0.25 +
-        (1.0 if sec_ok else 0.0) * 0.2 +
-        (1.0 if len_ok else 0.0) * 0.1
+        (1.0 if syntax_ok else 0.0) * 0.3
+        + (1.0 if fn_ok else 0.0) * 0.15
+        + (1.0 if hints_ok else 0.0) * 0.25
+        + (1.0 if sec_ok else 0.0) * 0.2
+        + (1.0 if len_ok else 0.0) * 0.1
     )
     result["score"] = max(0.0, round(score - cx_penalty, 3))
     return result
-

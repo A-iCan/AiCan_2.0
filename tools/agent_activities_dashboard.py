@@ -21,300 +21,339 @@ CORS(app)
 recent_activities = deque(maxlen=100)
 agent_metrics = {}
 
-@app.route('/')
-def index():
-    return render_template('agent_activities.html')
 
-@app.route('/api/agent_status')
+@app.route("/")
+def index():
+    return render_template("agent_activities.html")
+
+
+@app.route("/api/agent_status")
 def get_agent_status():
     """Get detailed status of all agents"""
     agents = {
-        'Autonomous Code Improver': {
-            'process_pattern': 'deploy_code_improver',
-            'log_file': 'logs/agents/code_improver_active.log',
-            'status': 'stopped',
-            'pid': None,
-            'activities': 0,
-            'last_activity': None
+        "Autonomous Code Improver": {
+            "process_pattern": "deploy_code_improver",
+            "log_file": "logs/agents/code_improver_active.log",
+            "status": "stopped",
+            "pid": None,
+            "activities": 0,
+            "last_activity": None,
         },
-        'Tu Agent Supervisor': {
-            'process_pattern': 'tu_agent',
-            'log_file': 'logs/agents/tu_supervisor.log',
-            'status': 'stopped',
-            'pid': None,
-            'activities': 0,
-            'last_activity': None
+        "Tu Agent Supervisor": {
+            "process_pattern": "tu_agent",
+            "log_file": "logs/agents/tu_supervisor.log",
+            "status": "stopped",
+            "pid": None,
+            "activities": 0,
+            "last_activity": None,
         },
-        'Workflow Manager': {
-            'process_pattern': 'workflow',
-            'log_file': 'logs/agents/workflow_manager.log',
-            'status': 'stopped',
-            'pid': None,
-            'activities': 0,
-            'last_activity': None
+        "Workflow Manager": {
+            "process_pattern": "workflow",
+            "log_file": "logs/agents/workflow_manager.log",
+            "status": "stopped",
+            "pid": None,
+            "activities": 0,
+            "last_activity": None,
         },
-        'Task Processor': {
-            'process_pattern': 'task_processor',
-            'log_file': 'logs/agents/task_processor.log',
-            'status': 'stopped',
-            'pid': None,
-            'activities': 0,
-            'last_activity': None
-        }
+        "Task Processor": {
+            "process_pattern": "task_processor",
+            "log_file": "logs/agents/task_processor.log",
+            "status": "stopped",
+            "pid": None,
+            "activities": 0,
+            "last_activity": None,
+        },
     }
-    
+
     # Check running processes
     try:
-        result = subprocess.run("ps aux | grep -E '(deploy_code|tu_agent|workflow|task_processor)' | grep -v grep", 
-                              shell=True, capture_output=True, text=True)
+        result = subprocess.run(
+            "ps aux | grep -E '(deploy_code|tu_agent|workflow|task_processor)' | grep -v grep",
+            shell=True,
+            capture_output=True,
+            text=True,
+        )
         if result.stdout:
-            for line in result.stdout.strip().split('\n'):
+            for line in result.stdout.strip().split("\n"):
                 parts = line.split()
                 if len(parts) > 1:
                     pid = parts[1]
-                    cmd = ' '.join(parts[10:])
-                    
+                    cmd = " ".join(parts[10:])
+
                     for agent_name, agent_info in agents.items():
-                        if agent_info['process_pattern'] in cmd:
-                            agent_info['status'] = 'running'
-                            agent_info['pid'] = pid
+                        if agent_info["process_pattern"] in cmd:
+                            agent_info["status"] = "running"
+                            agent_info["pid"] = pid
     except:
         pass
-    
+
     # Check log activities
     for agent_name, agent_info in agents.items():
-        if os.path.exists(agent_info['log_file']):
+        if os.path.exists(agent_info["log_file"]):
             try:
-                with open(agent_info['log_file'], 'r') as f:
+                with open(agent_info["log_file"], "r") as f:
                     lines = f.readlines()
                     if lines:
-                        agent_info['activities'] = len(lines)
+                        agent_info["activities"] = len(lines)
                         # Get last activity timestamp
                         for line in reversed(lines):
                             if line.strip():
-                                timestamp_match = re.match(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})', line)
+                                timestamp_match = re.match(
+                                    r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line
+                                )
                                 if timestamp_match:
-                                    agent_info['last_activity'] = timestamp_match.group(1)
+                                    agent_info["last_activity"] = timestamp_match.group(
+                                        1
+                                    )
                                     break
             except:
                 pass
-    
-    return jsonify({
-        'timestamp': datetime.now().isoformat(),
-        'agents': agents
-    })
 
-@app.route('/api/agent_interactions')
+    return jsonify({"timestamp": datetime.now().isoformat(), "agents": agents})
+
+
+@app.route("/api/agent_interactions")
 def get_agent_interactions():
     """Get recent agent interactions and communications"""
     interactions = []
-    
+
     # Parse the main log for interactions
     log_file = "logs/agents/code_improver_active.log"
     if os.path.exists(log_file):
         try:
-            with open(log_file, 'r') as f:
+            with open(log_file, "r") as f:
                 lines = f.readlines()
-                
+
                 for line in lines[-50:]:  # Last 50 lines
-                    if any(keyword in line for keyword in ['approved', 'rejected', 'request', 'Task']):
-                        timestamp_match = re.match(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})', line)
-                        timestamp = timestamp_match.group(1) if timestamp_match else 'Unknown'
-                        
+                    if any(
+                        keyword in line
+                        for keyword in ["approved", "rejected", "request", "Task"]
+                    ):
+                        timestamp_match = re.match(
+                            r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line
+                        )
+                        timestamp = (
+                            timestamp_match.group(1) if timestamp_match else "Unknown"
+                        )
+
                         # Determine interaction type
-                        if 'Approval request' in line:
-                            match = re.search(r'from (\w+).*Code improvement for ([^:]+)', line)
+                        if "Approval request" in line:
+                            match = re.search(
+                                r"from (\w+).*Code improvement for ([^:]+)", line
+                            )
                             if match:
-                                interactions.append({
-                                    'timestamp': timestamp,
-                                    'type': 'approval_request',
-                                    'from_agent': match.group(1),
-                                    'to_agent': 'tu_agent_supervisor',
-                                    'file': match.group(2),
-                                    'action': 'Code Improvement Request',
-                                    'status': 'pending'
-                                })
-                        
-                        elif 'Tu Agent decision' in line:
-                            if 'approved' in line:
-                                interactions.append({
-                                    'timestamp': timestamp,
-                                    'type': 'approval_response',
-                                    'from_agent': 'tu_agent_supervisor',
-                                    'to_agent': 'autonomous_code_improver',
-                                    'action': 'Approval Granted',
-                                    'status': 'approved'
-                                })
-                        
-                        elif 'approved by Tu Agent' in line:
-                            task_match = re.search(r'Task (\w+) approved', line)
+                                interactions.append(
+                                    {
+                                        "timestamp": timestamp,
+                                        "type": "approval_request",
+                                        "from_agent": match.group(1),
+                                        "to_agent": "tu_agent_supervisor",
+                                        "file": match.group(2),
+                                        "action": "Code Improvement Request",
+                                        "status": "pending",
+                                    }
+                                )
+
+                        elif "Tu Agent decision" in line:
+                            if "approved" in line:
+                                interactions.append(
+                                    {
+                                        "timestamp": timestamp,
+                                        "type": "approval_response",
+                                        "from_agent": "tu_agent_supervisor",
+                                        "to_agent": "autonomous_code_improver",
+                                        "action": "Approval Granted",
+                                        "status": "approved",
+                                    }
+                                )
+
+                        elif "approved by Tu Agent" in line:
+                            task_match = re.search(r"Task (\w+) approved", line)
                             if task_match:
-                                interactions.append({
-                                    'timestamp': timestamp,
-                                    'type': 'task_execution',
-                                    'from_agent': 'tu_agent_supervisor',
-                                    'to_agent': 'autonomous_code_improver',
-                                    'task_id': task_match.group(1),
-                                    'action': 'Task Execution Approved',
-                                    'status': 'executing'
-                                })
+                                interactions.append(
+                                    {
+                                        "timestamp": timestamp,
+                                        "type": "task_execution",
+                                        "from_agent": "tu_agent_supervisor",
+                                        "to_agent": "autonomous_code_improver",
+                                        "task_id": task_match.group(1),
+                                        "action": "Task Execution Approved",
+                                        "status": "executing",
+                                    }
+                                )
         except:
             pass
-    
-    return jsonify({
-        'interactions': interactions[-20:],  # Last 20 interactions
-        'total_interactions': len(interactions)
-    })
 
-@app.route('/api/workflow_status')
+    return jsonify(
+        {
+            "interactions": interactions[-20:],  # Last 20 interactions
+            "total_interactions": len(interactions),
+        }
+    )
+
+
+@app.route("/api/workflow_status")
 def get_workflow_status():
     """Get current workflow and task status"""
     workflow_data = {
-        'active_workflows': 0,
-        'pending_tasks': 0,
-        'completed_tasks': 0,
-        'failed_tasks': 0,
-        'current_tasks': []
+        "active_workflows": 0,
+        "pending_tasks": 0,
+        "completed_tasks": 0,
+        "failed_tasks": 0,
+        "current_tasks": [],
     }
-    
+
     # Check task directories
     task_dirs = {
-        'pending': 'tasks/pending',
-        'processed': 'tasks/processed', 
-        'approved': 'tasks/approved',
-        'rejected': 'tasks/rejected'
+        "pending": "tasks/pending",
+        "processed": "tasks/processed",
+        "approved": "tasks/approved",
+        "rejected": "tasks/rejected",
     }
-    
+
     for status, path in task_dirs.items():
         if os.path.exists(path):
             count = len(list(os.listdir(path)))
-            if status == 'pending':
-                workflow_data['pending_tasks'] = count
-            elif status in ['processed', 'approved']:
-                workflow_data['completed_tasks'] += count
-            elif status == 'rejected':
-                workflow_data['failed_tasks'] = count
-    
+            if status == "pending":
+                workflow_data["pending_tasks"] = count
+            elif status in ["processed", "approved"]:
+                workflow_data["completed_tasks"] += count
+            elif status == "rejected":
+                workflow_data["failed_tasks"] = count
+
     # Get current active tasks from logs
     log_file = "logs/agents/code_improver_active.log"
     if os.path.exists(log_file):
         try:
-            with open(log_file, 'r') as f:
+            with open(log_file, "r") as f:
                 content = f.read()
-                
+
                 # Find currently processing files
-                processing_pattern = r'File ([^n]+) needs improvement: score=([\d.]+)'
+                processing_pattern = r"File ([^n]+) needs improvement: score=([\d.]+)"
                 matches = re.findall(processing_pattern, content)
-                
+
                 current_tasks = []
                 for file_path, score in matches[-10:]:  # Last 10
-                    current_tasks.append({
-                        'file': file_path.strip(),
-                        'current_score': float(score),
-                        'target_score': 0.90,
-                        'status': 'processing'
-                    })
-                
-                workflow_data['current_tasks'] = current_tasks
-                workflow_data['active_workflows'] = len(current_tasks)
+                    current_tasks.append(
+                        {
+                            "file": file_path.strip(),
+                            "current_score": float(score),
+                            "target_score": 0.90,
+                            "status": "processing",
+                        }
+                    )
+
+                workflow_data["current_tasks"] = current_tasks
+                workflow_data["active_workflows"] = len(current_tasks)
         except:
             pass
-    
+
     return jsonify(workflow_data)
 
-@app.route('/api/performance_metrics')
+
+@app.route("/api/performance_metrics")
 def get_performance_metrics():
     """Get agent performance metrics"""
     metrics = {
-        'approval_rate': 100.0,
-        'avg_response_time': 0.5,
-        'throughput': 0,
-        'error_rate': 0.0,
-        'uptime': {},
-        'quality_improvements': []
+        "approval_rate": 100.0,
+        "avg_response_time": 0.5,
+        "throughput": 0,
+        "error_rate": 0.0,
+        "uptime": {},
+        "quality_improvements": [],
     }
-    
+
     log_file = "logs/agents/code_improver_active.log"
     if os.path.exists(log_file):
         try:
-            with open(log_file, 'r') as f:
+            with open(log_file, "r") as f:
                 content = f.read()
-                
+
                 # Calculate metrics
-                approvals = content.count('approved')
-                rejections = content.count('rejected')
+                approvals = content.count("approved")
+                rejections = content.count("rejected")
                 total_requests = approvals + rejections
-                
+
                 if total_requests > 0:
-                    metrics['approval_rate'] = (approvals / total_requests) * 100
-                
+                    metrics["approval_rate"] = (approvals / total_requests) * 100
+
                 # Find quality improvements
-                quality_pattern = r'from ([\d.]+) to ([\d.]+)'
+                quality_pattern = r"from ([\d.]+) to ([\d.]+)"
                 quality_matches = re.findall(quality_pattern, content)
-                
+
                 improvements = []
                 for from_score, to_score in quality_matches[-20:]:
                     improvement = float(to_score) - float(from_score)
-                    improvements.append({
-                        'from': float(from_score),
-                        'to': float(to_score),
-                        'improvement': round(improvement, 2)
-                    })
-                
-                metrics['quality_improvements'] = improvements
-                
+                    improvements.append(
+                        {
+                            "from": float(from_score),
+                            "to": float(to_score),
+                            "improvement": round(improvement, 2),
+                        }
+                    )
+
+                metrics["quality_improvements"] = improvements
+
                 if improvements:
-                    avg_improvement = sum(imp['improvement'] for imp in improvements) / len(improvements)
-                    metrics['avg_quality_gain'] = round(avg_improvement, 3)
+                    avg_improvement = sum(
+                        imp["improvement"] for imp in improvements
+                    ) / len(improvements)
+                    metrics["avg_quality_gain"] = round(avg_improvement, 3)
         except:
             pass
-    
+
     return jsonify(metrics)
 
-@app.route('/api/live_feed')
+
+@app.route("/api/live_feed")
 def get_live_feed():
     """Get live activity feed"""
     feed = []
-    
+
     log_file = "logs/agents/code_improver_active.log"
     if os.path.exists(log_file):
         try:
-            with open(log_file, 'r') as f:
+            with open(log_file, "r") as f:
                 lines = f.readlines()
-                
+
                 for line in lines[-15:]:  # Last 15 activities
                     if line.strip():
-                        timestamp_match = re.match(r'(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})', line)
-                        timestamp = timestamp_match.group(1) if timestamp_match else 'Unknown'
-                        
+                        timestamp_match = re.match(
+                            r"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})", line
+                        )
+                        timestamp = (
+                            timestamp_match.group(1) if timestamp_match else "Unknown"
+                        )
+
                         # Categorize activity
-                        activity_type = 'info'
-                        if 'approved' in line:
-                            activity_type = 'success'
-                        elif 'rejected' in line:
-                            activity_type = 'error'
-                        elif 'needs improvement' in line:
-                            activity_type = 'warning'
-                        elif 'Task' in line:
-                            activity_type = 'task'
-                        
-                        feed.append({
-                            'timestamp': timestamp,
-                            'type': activity_type,
-                            'message': line.strip()[:150] + ('...' if len(line.strip()) > 150 else ''),
-                            'full_message': line.strip()
-                        })
+                        activity_type = "info"
+                        if "approved" in line:
+                            activity_type = "success"
+                        elif "rejected" in line:
+                            activity_type = "error"
+                        elif "needs improvement" in line:
+                            activity_type = "warning"
+                        elif "Task" in line:
+                            activity_type = "task"
+
+                        feed.append(
+                            {
+                                "timestamp": timestamp,
+                                "type": activity_type,
+                                "message": line.strip()[:150]
+                                + ("..." if len(line.strip()) > 150 else ""),
+                                "full_message": line.strip(),
+                            }
+                        )
         except:
             pass
-    
-    return jsonify({
-        'feed': feed,
-        'last_update': datetime.now().isoformat()
-    })
+
+    return jsonify({"feed": feed, "last_update": datetime.now().isoformat()})
+
 
 def create_agent_activities_html():
     """Create the agent activities dashboard HTML"""
-    html_content = '''<!DOCTYPE html>
+    html_content = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -933,14 +972,15 @@ def create_agent_activities_html():
         document.addEventListener('DOMContentLoaded', startUpdates);
     </script>
 </body>
-</html>'''
-    
+</html>"""
+
     # Create templates directory
-    os.makedirs('templates', exist_ok=True)
-    with open('templates/agent_activities.html', 'w') as f:
+    os.makedirs("templates", exist_ok=True)
+    with open("templates/agent_activities.html", "w") as f:
         f.write(html_content)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     create_agent_activities_html()
     print("🤖 Starting Agent Activities Dashboard on http://localhost:5002")
-    app.run(host='0.0.0.0', port=5002, debug=False)
+    app.run(host="0.0.0.0", port=5002, debug=False)

@@ -24,36 +24,13 @@ class StrategyDecision:
 
 def _decide_strategy(description: str, default: str = "improve") -> StrategyDecision:
     d = description.lower()
-    if any(
-        k in d
-        for k in [
-            "vuln", "security", "xss", "csrf", "sast", "dependency"
-        ]
-    ):
-        return StrategyDecision(
-            "secure",
-            "Detected security-related keywords"
-        )
-    if any(
-        k in d
-        for k in ["hardening", "stability", "resilience", "robust"]
-    ):
-        return StrategyDecision(
-            "harden",
-            "Detected hardening/resilience focus"
-        )
-    if any(
-        k in d
-        for k in ["performance", "optimiz", "refactor", "improve"]
-    ):
-        return StrategyDecision(
-            "improve",
-            "Detected performance/refactor intent"
-        )
-    return StrategyDecision(
-        default,
-        "Default strategy applied"
-    )
+    if any(k in d for k in ["vuln", "security", "xss", "csrf", "sast", "dependency"]):
+        return StrategyDecision("secure", "Detected security-related keywords")
+    if any(k in d for k in ["hardening", "stability", "resilience", "robust"]):
+        return StrategyDecision("harden", "Detected hardening/resilience focus")
+    if any(k in d for k in ["performance", "optimiz", "refactor", "improve"]):
+        return StrategyDecision("improve", "Detected performance/refactor intent")
+    return StrategyDecision(default, "Default strategy applied")
 
 
 @register_agent(
@@ -107,8 +84,7 @@ class ProductionEngineeringAgent(BaseSpecializedAgent):
                         "success": True,
                         "strategy": decision.strategy,
                         "rationale": (
-                            decision.rationale
-                            + " (legacy import avoided during tests)"
+                            decision.rationale + " (legacy import avoided during tests)"
                         ),
                         "fixes_applied": [],
                         "fixed_code": code,
@@ -176,9 +152,7 @@ class ProductionEngineeringAgent(BaseSpecializedAgent):
                 "success": True,
                 "strategy": decision.strategy,
                 "rationale": decision.rationale,
-                "note": (
-                    "No code provided; returned strategy selection only."
-                ),
+                "note": ("No code provided; returned strategy selection only."),
                 "timestamp": datetime.now().isoformat(),
             }
         except Exception as e:

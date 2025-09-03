@@ -48,25 +48,22 @@ except ImportError:
     ADVANCED_FEATURES = False
 
     class MockVectorizer:
-        """MockVectorizer class implementation
-        """
+        """MockVectorizer class implementation"""
+
         def fit_transform(self, texts):
-            """Execute fit_transform operation
-            """
+            """Execute fit_transform operation"""
             return [[0.1] * 10 for _ in texts]
 
         def transform(self, texts):
-            """Execute transform operation
-            """
+            """Execute transform operation"""
             return [[0.1] * 10 for _ in texts]
 
     class MockSimilarity:
-        """MockSimilarity class implementation
-        """
+        """MockSimilarity class implementation"""
+
         @staticmethod
         def cosine_similarity(a, b):
-            """Execute cosine_similarity operation
-            """
+            """Execute cosine_similarity operation"""
             return [[0.8]]
 
     TfidfVectorizer = MockVectorizer
@@ -194,8 +191,7 @@ class WorkingMemoryLayer(BaseMemoryLayer):
     """Working memory for short-term active context"""
 
     def __init__(self, max_size: int = 1000):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.max_size = max_size
         self.entries: Dict[str, MemoryEntry] = {}
         self.access_order = deque()
@@ -311,8 +307,7 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
     """Episodic memory for experience and interaction history"""
 
     def __init__(self, db_path: str = "episodic_memory.db"):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.db_path = db_path
         self.vectorizer = (
             TfidfVectorizer(max_features=100) if ADVANCED_FEATURES else MockVectorizer()
@@ -614,32 +609,33 @@ class EpisodicMemoryLayer(BaseMemoryLayer):
 
 class VectorMemoryLayer(BaseMemoryLayer):
     """Vector database layer for semantic memory with hybrid retrieval."""
-    
-    def __init__(self, vector_db_type: str = "faiss", persistent_path: str = "vector_memory"):
-        """Internal method: __init__
-        """
+
+    def __init__(
+        self, vector_db_type: str = "faiss", persistent_path: str = "vector_memory"
+    ):
+        """Internal method: __init__"""
         self.vector_db_type = vector_db_type
         self.persistent_path = Path(persistent_path)
         self.persistent_path.mkdir(exist_ok=True)
-        
+
         # Initialize vector storage
         self.embeddings: Dict[str, List[float]] = {}
         self.metadata_store: Dict[str, Dict[str, Any]] = {}
         self.entries: Dict[str, MemoryEntry] = {}
-        
+
         # Vector search index (simplified - would use actual vector DB in production)
         self.vector_index: Optional[Any] = None
         self._initialize_vector_db()
-        
+
         # Hybrid retrieval configuration
         self.retrieval_config = {
             "semantic_weight": 0.6,
             "recency_weight": 0.2,
             "frequency_weight": 0.2,
             "similarity_threshold": 0.3,
-            "max_vector_results": 100
+            "max_vector_results": 100,
         }
-    
+
     def _initialize_vector_db(self):
         """Initialize vector database connection."""
         try:
@@ -647,28 +643,30 @@ class VectorMemoryLayer(BaseMemoryLayer):
                 # Initialize FAISS index for similarity search
                 dimension = 100  # Embedding dimension
                 self.vector_index = faiss.IndexFlatIP(dimension)
-                
+
                 # Try to load existing index
                 index_path = self.persistent_path / "vector_index.faiss"
                 if index_path.exists():
                     self.vector_index = faiss.read_index(str(index_path))
-                    logging.info(f"Loaded existing vector index with {self.vector_index.ntotal} vectors")
+                    logging.info(
+                        f"Loaded existing vector index with {self.vector_index.ntotal} vectors"
+                    )
             else:
                 # Fallback to in-memory storage
                 self.vector_index = None
                 logging.info("Using fallback vector storage")
-                
+
         except Exception as e:
             logging.error(f"Failed to initialize vector DB: {e}")
             self.vector_index = None
-    
+
     async def store(self, entry: MemoryEntry) -> bool:
         """Store entry with vector embedding."""
         try:
             # Generate embedding if needed
             if not entry.embedding and entry.content.get("text"):
                 entry.embedding = await self._generate_embedding(entry.content["text"])
-            
+
             # Store in memory
             self.entries[entry.id] = entry
             self.metadata_store[entry.id] = {
@@ -678,168 +676,187 @@ class VectorMemoryLayer(BaseMemoryLayer):
                 "access_count": entry.access_count,
                 "priority": entry.priority.value,
                 "tags": entry.tags,
-                "scope": entry.scope.value
+                "scope": entry.scope.value,
             }
-            
+
             # Add to vector index
             if entry.embedding and self.vector_index is not None:
                 vector = np.array([entry.embedding], dtype=np.float32)
                 self.vector_index.add(vector)
                 self.embeddings[entry.id] = entry.embedding
-            
+
             # Persist changes
             await self._persist_to_disk()
-            
+
             return True
-            
+
         except Exception as e:
             logging.error(f"Failed to store vector memory: {e}")
             return False
-    
+
     async def retrieve(self, query: MemoryQuery) -> List[MemoryEntry]:
         """Hybrid retrieval combining semantic, recency, and frequency."""
         try:
             # Semantic search
             semantic_results = await self._semantic_search(query)
-            
+
             # Temporal filtering
             temporal_results = await self._temporal_filter(semantic_results, query)
-            
+
             # Hybrid scoring and ranking
             ranked_results = await self._hybrid_ranking(temporal_results, query)
-            
+
             # Update access tracking
-            for entry in ranked_results[:query.max_results]:
+            for entry in ranked_results[: query.max_results]:
                 entry.last_accessed = datetime.now()
                 entry.access_count += 1
-            
-            return ranked_results[:query.max_results]
-            
+
+            return ranked_results[: query.max_results]
+
         except Exception as e:
             logging.error(f"Failed to retrieve vector memory: {e}")
             return []
-    
+
     async def _semantic_search(self, query: MemoryQuery) -> List[MemoryEntry]:
         """Perform semantic similarity search."""
         if not query.query_text:
             # Return all entries if no semantic query
             return list(self.entries.values())
-        
+
         try:
             # Generate query embedding
             query_embedding = await self._generate_embedding(query.query_text)
-            
+
             if self.vector_index is not None and query_embedding:
                 # Use FAISS for similarity search
                 query_vector = np.array([query_embedding], dtype=np.float32)
-                
-                k = min(self.retrieval_config["max_vector_results"], self.vector_index.ntotal)
+
+                k = min(
+                    self.retrieval_config["max_vector_results"],
+                    self.vector_index.ntotal,
+                )
                 if k > 0:
                     scores, indices = self.vector_index.search(query_vector, k)
-                    
+
                     # Map indices back to entries
                     results = []
                     entry_ids = list(self.entries.keys())
-                    
+
                     for i, (score, idx) in enumerate(zip(scores[0], indices[0])):
-                        if idx >= 0 and idx < len(entry_ids) and score >= query.similarity_threshold:
+                        if (
+                            idx >= 0
+                            and idx < len(entry_ids)
+                            and score >= query.similarity_threshold
+                        ):
                             entry_id = entry_ids[idx]
                             if entry_id in self.entries:
                                 entry = self.entries[entry_id]
                                 entry.metadata["similarity_score"] = float(score)
                                 results.append(entry)
-                    
+
                     return results
             else:
                 # Fallback to simple cosine similarity
                 results = []
                 for entry in self.entries.values():
                     if entry.embedding:
-                        similarity = self._cosine_similarity(query_embedding, entry.embedding)
+                        similarity = self._cosine_similarity(
+                            query_embedding, entry.embedding
+                        )
                         if similarity >= query.similarity_threshold:
                             entry.metadata["similarity_score"] = similarity
                             results.append(entry)
-                
+
                 # Sort by similarity
-                results.sort(key=lambda e: e.metadata.get("similarity_score", 0), reverse=True)
-                return results[:self.retrieval_config["max_vector_results"]]
-        
+                results.sort(
+                    key=lambda e: e.metadata.get("similarity_score", 0), reverse=True
+                )
+                return results[: self.retrieval_config["max_vector_results"]]
+
         except Exception as e:
             logging.error(f"Semantic search error: {e}")
-        
+
         # Fallback to keyword matching
         return self._keyword_search(query)
-    
-    async def _temporal_filter(self, entries: List[MemoryEntry], query: MemoryQuery) -> List[MemoryEntry]:
+
+    async def _temporal_filter(
+        self, entries: List[MemoryEntry], query: MemoryQuery
+    ) -> List[MemoryEntry]:
         """Apply temporal and scope filters."""
         filtered = []
-        
+
         for entry in entries:
             # Scope filtering
             if query.scope == MemoryScope.PRIVATE and entry.agent_id != query.agent_id:
                 continue
-            
+
             # Time range filtering
             if query.time_range:
                 start_time, end_time = query.time_range
                 if not (start_time <= entry.created_at <= end_time):
                     continue
-            
+
             # Tag filtering
             if query.tags and not any(tag in entry.tags for tag in query.tags):
                 continue
-            
+
             filtered.append(entry)
-        
+
         return filtered
-    
-    async def _hybrid_ranking(self, entries: List[MemoryEntry], query: MemoryQuery) -> List[MemoryEntry]:
+
+    async def _hybrid_ranking(
+        self, entries: List[MemoryEntry], query: MemoryQuery
+    ) -> List[MemoryEntry]:
         """Apply hybrid ranking combining multiple signals."""
-        
+
         def calculate_hybrid_score(entry: MemoryEntry) -> float:
             """Calculate hybrid score for ranking."""
-            
+
             # Semantic similarity score (0-1)
             semantic_score = entry.metadata.get("similarity_score", 0.0)
-            
+
             # Recency score (0-1, decay over time)
             now = datetime.now()
             hours_old = (now - entry.last_accessed).total_seconds() / 3600
             recency_score = max(0, 1 - (hours_old / 168))  # Decay over 1 week
-            
+
             # Frequency score (0-1, normalized)
-            frequency_score = min(1.0, entry.access_count / 20)  # Normalize to max 20 accesses
-            
+            frequency_score = min(
+                1.0, entry.access_count / 20
+            )  # Normalize to max 20 accesses
+
             # Priority score (0-1)
             priority_score = entry.priority.value / 5.0  # Max priority is 5
-            
+
             # Combine scores with weights
             config = self.retrieval_config
             hybrid_score = (
-                config["semantic_weight"] * semantic_score +
-                config["recency_weight"] * recency_score +
-                config["frequency_weight"] * frequency_score +
-                0.1 * priority_score  # Small priority boost
+                config["semantic_weight"] * semantic_score
+                + config["recency_weight"] * recency_score
+                + config["frequency_weight"] * frequency_score
+                + 0.1 * priority_score  # Small priority boost
             )
-            
+
             return hybrid_score
-        
+
         # Calculate scores and sort
         for entry in entries:
             entry.metadata["hybrid_score"] = calculate_hybrid_score(entry)
-        
-        return sorted(entries, key=lambda e: e.metadata.get("hybrid_score", 0), reverse=True)
-    
+
+        return sorted(
+            entries, key=lambda e: e.metadata.get("hybrid_score", 0), reverse=True
+        )
+
     def _keyword_search(self, query: MemoryQuery) -> List[MemoryEntry]:
         """Fallback keyword search when vector search fails."""
         results = []
         query_words = set(query.query_text.lower().split())
-        
+
         for entry in self.entries.values():
             # Search in content
             content_text = str(entry.content).lower()
             content_words = set(content_text.split())
-            
+
             # Calculate word overlap
             overlap = len(query_words & content_words)
             if overlap > 0:
@@ -847,9 +864,11 @@ class VectorMemoryLayer(BaseMemoryLayer):
                 if score >= 0.1:  # Minimum 10% word overlap
                     entry.metadata["similarity_score"] = score
                     results.append(entry)
-        
-        return sorted(results, key=lambda e: e.metadata.get("similarity_score", 0), reverse=True)
-    
+
+        return sorted(
+            results, key=lambda e: e.metadata.get("similarity_score", 0), reverse=True
+        )
+
     def _cosine_similarity(self, vec1: List[float], vec2: List[float]) -> float:
         """Calculate cosine similarity between two vectors."""
         try:
@@ -860,36 +879,41 @@ class VectorMemoryLayer(BaseMemoryLayer):
                 dot_product = sum(a * b for a, b in zip(vec1, vec2))
                 norm1 = sum(a * a for a in vec1) ** 0.5
                 norm2 = sum(b * b for b in vec2) ** 0.5
-                
+
                 if norm1 == 0 or norm2 == 0:
                     return 0.0
-                
+
                 return dot_product / (norm1 * norm2)
         except Exception:
             return 0.0
-    
+
     async def _generate_embedding(self, text: str) -> List[float]:
         """Generate embedding vector for text."""
         if not ADVANCED_FEATURES:
             # Mock embedding for testing
             hash_val = hashlib.md5(text.encode()).hexdigest()
-            return [float(int(hash_val[i:i+2], 16)) / 255.0 for i in range(0, min(20, len(hash_val)), 2)]
-        
+            return [
+                float(int(hash_val[i : i + 2], 16)) / 255.0
+                for i in range(0, min(20, len(hash_val)), 2)
+            ]
+
         try:
             # Use TF-IDF as a simple embedding
-            if not hasattr(self, '_vectorizer'):
-                self._vectorizer = TfidfVectorizer(max_features=100, stop_words='english')
+            if not hasattr(self, "_vectorizer"):
+                self._vectorizer = TfidfVectorizer(
+                    max_features=100, stop_words="english"
+                )
                 # Fit on some sample data
                 sample_texts = [text, "sample", "document", "text", "embedding"]
                 self._vectorizer.fit(sample_texts)
-            
+
             embedding_matrix = self._vectorizer.transform([text])
             return embedding_matrix.toarray()[0].tolist()
-            
+
         except Exception as e:
             logging.error(f"Embedding generation error: {e}")
             return [0.0] * 100
-    
+
     async def _persist_to_disk(self):
         """Persist vector index and metadata to disk."""
         try:
@@ -897,12 +921,12 @@ class VectorMemoryLayer(BaseMemoryLayer):
             if self.vector_index is not None and ADVANCED_FEATURES:
                 index_path = self.persistent_path / "vector_index.faiss"
                 faiss.write_index(self.vector_index, str(index_path))
-            
+
             # Save metadata
             metadata_path = self.persistent_path / "metadata.json"
             with open(metadata_path, "w") as f:
                 json.dump(self.metadata_store, f, indent=2, default=str)
-            
+
             # Save entries
             entries_path = self.persistent_path / "entries.json"
             entries_data = {}
@@ -920,80 +944,82 @@ class VectorMemoryLayer(BaseMemoryLayer):
                     "created_at": entry.created_at.isoformat(),
                     "last_accessed": entry.last_accessed.isoformat(),
                     "access_count": entry.access_count,
-                    "expiry_date": entry.expiry_date.isoformat() if entry.expiry_date else None
+                    "expiry_date": (
+                        entry.expiry_date.isoformat() if entry.expiry_date else None
+                    ),
                 }
-            
+
             with open(entries_path, "w") as f:
                 json.dump(entries_data, f, indent=2)
-            
+
         except Exception as e:
             logging.error(f"Failed to persist vector memory: {e}")
-    
+
     async def update(self, entry_id: str, content: Dict[str, Any]) -> bool:
         """Update memory entry and re-index if needed."""
         if entry_id not in self.entries:
             return False
-        
+
         try:
             entry = self.entries[entry_id]
             entry.content.update(content)
             entry.last_accessed = datetime.now()
-            
+
             # Re-generate embedding if text content changed
             if "text" in content:
                 entry.embedding = await self._generate_embedding(content["text"])
-                
+
                 # Update vector index (simplified - would need proper re-indexing)
                 if entry.embedding and self.vector_index is not None:
                     # For now, just add the new vector (not ideal but functional)
                     vector = np.array([entry.embedding], dtype=np.float32)
                     self.vector_index.add(vector)
-            
+
             await self._persist_to_disk()
             return True
-            
+
         except Exception as e:
             logging.error(f"Failed to update vector memory: {e}")
             return False
-    
+
     async def delete(self, entry_id: str) -> bool:
         """Delete memory entry and remove from index."""
         if entry_id not in self.entries:
             return False
-        
+
         try:
             del self.entries[entry_id]
             if entry_id in self.metadata_store:
                 del self.metadata_store[entry_id]
             if entry_id in self.embeddings:
                 del self.embeddings[entry_id]
-            
+
             # Note: FAISS doesn't support individual deletion easily
             # In production, you'd need to rebuild the index or use a different approach
-            
+
             await self._persist_to_disk()
             return True
-            
+
         except Exception as e:
             logging.error(f"Failed to delete vector memory: {e}")
             return False
-    
+
     async def cleanup(self) -> int:
         """Cleanup expired entries and optimize index."""
         try:
             current_time = datetime.now()
             expired_ids = []
-            
+
             for entry_id, entry in self.entries.items():
                 if entry.expiry_date and entry.expiry_date < current_time:
                     expired_ids.append(entry_id)
-            
+
             # Delete expired entries
             for entry_id in expired_ids:
                 await self.delete(entry_id)
-            
+
             return len(expired_ids)
-            
+
         except Exception as e:
             logging.error(f"Vector memory cleanup error: {e}")
             return 0
@@ -1003,8 +1029,7 @@ class SharedMemoryLayer(BaseMemoryLayer):
     """Shared memory for cross-agent knowledge sharing"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.shared_store: Dict[str, MemoryEntry] = {}
         self.access_permissions: Dict[str, List[str]] = {}  # entry_id -> [agent_ids]
         self.lock = threading.RLock()
@@ -1100,17 +1125,20 @@ class HybridMemorySystem:
     """
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
 
         # Initialize memory layers with enhanced vector support
         self.layers = {
             MemoryType.WORKING: WorkingMemoryLayer(max_size=1000),
             MemoryType.EPISODIC: EpisodicMemoryLayer(),
-            MemoryType.SEMANTIC: VectorMemoryLayer(vector_db_type="faiss", persistent_path="semantic_vectors"),
+            MemoryType.SEMANTIC: VectorMemoryLayer(
+                vector_db_type="faiss", persistent_path="semantic_vectors"
+            ),
             MemoryType.SHARED: SharedMemoryLayer(),
-            MemoryType.PERSISTENT: VectorMemoryLayer(vector_db_type="faiss", persistent_path="persistent_vectors"),
+            MemoryType.PERSISTENT: VectorMemoryLayer(
+                vector_db_type="faiss", persistent_path="persistent_vectors"
+            ),
         }
 
         # Memory system configuration
@@ -1527,8 +1555,7 @@ class HybridMemorySystem:
         """Apply hybrid ranking combining multiple factors"""
 
         def hybrid_score(entry: MemoryEntry) -> float:
-            """Execute hybrid_score operation
-            """
+            """Execute hybrid_score operation"""
             score = 0.0
 
             # Recency factor (0-1)

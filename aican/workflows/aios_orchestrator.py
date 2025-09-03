@@ -110,7 +110,9 @@ class AiOSOrchestrator:
             return {k: self._substitute_env_vars(v) for k, v in config.items()}
         elif isinstance(config, list):
             return [self._substitute_env_vars(item) for item in config]
-        elif isinstance(config, str) and config.startswith("${") and config.endswith("}"):
+        elif (
+            isinstance(config, str) and config.startswith("${") and config.endswith("}")
+        ):
             env_var = config[2:-1]
             return os.getenv(env_var, config)
         return config
@@ -122,7 +124,11 @@ class AiOSOrchestrator:
             self._init_n8n_client()
 
         # Initialize Azure AI Foundry client if enabled
-        if self.config.get("orchestration", {}).get("azure_ai_foundry", {}).get("enabled"):
+        if (
+            self.config.get("orchestration", {})
+            .get("azure_ai_foundry", {})
+            .get("enabled")
+        ):
             self._init_azure_client()
 
     def _init_n8n_client(self):
@@ -154,7 +160,11 @@ class AiOSOrchestrator:
         state = AiCanAgentState(
             execution_id=workflow_id,
             timestamp=datetime.now(),
-            metadata={"name": name, "description": description, "methodology": "10/80/10"},
+            metadata={
+                "name": name,
+                "description": description,
+                "methodology": "10/80/10",
+            },
         )
 
         # Create workflow context
@@ -169,7 +179,9 @@ class AiOSOrchestrator:
         self.active_workflows[workflow_id] = context
         return workflow_id
 
-    async def execute_phase(self, workflow_id: str, phase: WorkflowPhase) -> Dict[str, Any]:
+    async def execute_phase(
+        self, workflow_id: str, phase: WorkflowPhase
+    ) -> Dict[str, Any]:
         """Execute a specific workflow phase"""
         if workflow_id not in self.active_workflows:
             raise ValueError(f"Workflow {workflow_id} not found")
@@ -178,14 +190,18 @@ class AiOSOrchestrator:
         context.phase = phase
 
         # Get phase configuration
-        phase_config = self.config['workflow']['phases'].get(phase.value, {})
+        phase_config = self.config["workflow"]["phases"].get(phase.value, {})
         phase_config = self.config["workflow"]["phases"].get(phase.value, {})
 
         # Track phase start time
         start_time = datetime.now()
         try:
             log_event(
-                self.logger, logging.INFO, "phase_start", workflow_id=workflow_id, phase=phase.value
+                self.logger,
+                logging.INFO,
+                "phase_start",
+                workflow_id=workflow_id,
+                phase=phase.value,
             )
         except Exception:
             pass
@@ -203,7 +219,7 @@ class AiOSOrchestrator:
             elif phase == WorkflowPhase.MONITORING:
                 result = await self._execute_monitoring_phase(context)
             else:
-                result = {'status': 'unknown_phase'}
+                result = {"status": "unknown_phase"}
                 result = {"status": "unknown_phase"}
 
             # Track phase completion time
@@ -213,7 +229,11 @@ class AiOSOrchestrator:
             try:
                 if self.metrics_db:
                     self.metrics_db.record_phase(
-                        workflow_id, phase.value, duration, "completed", datetime.now().isoformat()
+                        workflow_id,
+                        phase.value,
+                        duration,
+                        "completed",
+                        datetime.now().isoformat(),
                     )
                 log_event(
                     self.logger,
@@ -230,70 +250,108 @@ class AiOSOrchestrator:
             top_level: Dict[str, Any] = {}
             # Bubble up verification summary for downstream checks
             try:
-                if isinstance(result, dict) and result.get('verification'):
-                    top_level['verification'] = result.get('verification')
+                if isinstance(result, dict) and result.get("verification"):
+                    top_level["verification"] = result.get("verification")
             except Exception:
                 pass
 
             # Lightweight performance snapshot to aid validation and monitoring
             try:
                 perf_snapshot = {
-                    'tools_used': list(context.metrics.tool_usage.keys()),
-                    'artifacts_count': len(context.artifacts),
-                    'errors_count': len(context.errors),
+                    "tools_used": list(context.metrics.tool_usage.keys()),
+                    "artifacts_count": len(context.artifacts),
+                    "errors_count": len(context.errors),
                 }
             except Exception:
-                perf_snapshot = {'tools_used': [], 'artifacts_count': 0, 'errors_count': 0}
+                perf_snapshot = {
+                    "tools_used": [],
+                    "artifacts_count": 0,
+                    "errors_count": 0,
+                }
 
             # Apply verification policy per-phase when configured
             should_hard_fail = False
             try:
-                policies = (self.config.get('hallucination_policies') or {}) if isinstance(self.config, dict) else {}
-                enforce = bool(policies.get('enforce', False))
-                min_cites_cfg = (policies.get('min_citations_by_phase') or {})
-                allowed_domains = list(policies.get('allowed_citation_domains') or [])
-                severity_by_phase = (policies.get('severity_by_phase') or {})
-                min_cites = int(min_cites_cfg.get(phase.value, 0)) if isinstance(min_cites_cfg, dict) else 0
+                policies = (
+                    (self.config.get("hallucination_policies") or {})
+                    if isinstance(self.config, dict)
+                    else {}
+                )
+                enforce = bool(policies.get("enforce", False))
+                min_cites_cfg = policies.get("min_citations_by_phase") or {}
+                allowed_domains = list(policies.get("allowed_citation_domains") or [])
+                severity_by_phase = policies.get("severity_by_phase") or {}
+                min_cites = (
+                    int(min_cites_cfg.get(phase.value, 0))
+                    if isinstance(min_cites_cfg, dict)
+                    else 0
+                )
                 # Build a verification report from current phase result
-                ver_report = build_verification_report({
-                    'workflow_id': workflow_id,
-                    'phase': phase.value,
-                    'status': 'completed',
-                    'duration': duration,
-                    'result': result,
-                    'performance_snapshot': perf_snapshot,
-                }, min_citations=min_cites, allowed_domains=allowed_domains)
-                top_level['verification'] = ver_report
+                ver_report = build_verification_report(
+                    {
+                        "workflow_id": workflow_id,
+                        "phase": phase.value,
+                        "status": "completed",
+                        "duration": duration,
+                        "result": result,
+                        "performance_snapshot": perf_snapshot,
+                    },
+                    min_citations=min_cites,
+                    allowed_domains=allowed_domains,
+                )
+                top_level["verification"] = ver_report
                 # If enforcement is enabled and violation severity is error, record non-breaking error entry
-                if enforce and not ver_report.get('ok', True):
-                    sev = str(severity_by_phase.get(phase.value, 'warning')).lower()
-                    if sev == 'error':
-                        context.errors.append({
-                            'phase': phase.value,
-                            'error': 'verification_violation',
-                            'details': {
-                                'reason': 'citations_or_schema',
-                                'report': {k: v for k, v in ver_report.items() if k != 'fabricated_samples'}
-                            },
-                            'timestamp': datetime.now().isoformat()
-                        })
+                if enforce and not ver_report.get("ok", True):
+                    sev = str(severity_by_phase.get(phase.value, "warning")).lower()
+                    if sev == "error":
+                        context.errors.append(
+                            {
+                                "phase": phase.value,
+                                "error": "verification_violation",
+                                "details": {
+                                    "reason": "citations_or_schema",
+                                    "report": {
+                                        k: v
+                                        for k, v in ver_report.items()
+                                        if k != "fabricated_samples"
+                                    },
+                                },
+                                "timestamp": datetime.now().isoformat(),
+                            }
+                        )
                         try:
-                            log_event(self.logger, logging.ERROR, 'verification_violation', workflow_id=workflow_id, phase=phase.value)
+                            log_event(
+                                self.logger,
+                                logging.ERROR,
+                                "verification_violation",
+                                workflow_id=workflow_id,
+                                phase=phase.value,
+                            )
                         except Exception:
                             pass
                         # Best-effort external notification via configured integrations
                         try:
-                            notify_verification_violation(self.config, workflow_id, phase.value, ver_report)
+                            notify_verification_violation(
+                                self.config, workflow_id, phase.value, ver_report
+                            )
                         except Exception:
                             pass
                         # Dispatch via production alerting channels
                         try:
-                            dispatch_verification_alert(self.config, workflow_id, phase.value, ver_report)
+                            dispatch_verification_alert(
+                                self.config, workflow_id, phase.value, ver_report
+                            )
                         except Exception:
                             pass
                         # Optional hard-fail execution if configured (deferred raise outside try)
                         try:
-                            hard_fail = bool((policies.get('hard_fail_execution') if isinstance(policies, dict) else False))
+                            hard_fail = bool(
+                                (
+                                    policies.get("hard_fail_execution")
+                                    if isinstance(policies, dict)
+                                    else False
+                                )
+                            )
                         except Exception:
                             hard_fail = False
                         if hard_fail and phase == WorkflowPhase.EXECUTION:
@@ -303,21 +361,25 @@ class AiOSOrchestrator:
                 pass
             # Raise outside the verification try/except to avoid swallowing
             if should_hard_fail:
-                raise RuntimeError('verification_violation')
+                raise RuntimeError("verification_violation")
 
             return {
-                'workflow_id': workflow_id,
-                'phase': phase.value,
-                'status': 'completed',
-                'duration': duration,
-                'result': result,
-                'performance_snapshot': perf_snapshot,
+                "workflow_id": workflow_id,
+                "phase": phase.value,
+                "status": "completed",
+                "duration": duration,
+                "result": result,
+                "performance_snapshot": perf_snapshot,
                 **top_level,
             }
 
         except Exception as e:
             context.errors.append(
-                {"phase": phase.value, "error": str(e), "timestamp": datetime.now().isoformat()}
+                {
+                    "phase": phase.value,
+                    "error": str(e),
+                    "timestamp": datetime.now().isoformat(),
+                }
             )
             try:
                 if self.metrics_db:
@@ -345,24 +407,29 @@ class AiOSOrchestrator:
                 "error": str(e),
             }
 
-    async def _execute_planning_phase(self, context: WorkflowContext, config: Dict) -> Dict:
+    async def _execute_planning_phase(
+        self, context: WorkflowContext, config: Dict
+    ) -> Dict:
         """Execute the planning phase (10% allocation)"""
         results = {}
 
         # Execute planning tools
-        for tool in config.get('tools', []):
-            tool_name = tool['name']
-            tool_mode = tool['mode']
+        for tool in config.get("tools", []):
+            tool_name = tool["name"]
+            tool_mode = tool["mode"]
 
             # Track tool usage
-            context.metrics.tool_usage[tool_name] = \
+            context.metrics.tool_usage[tool_name] = (
                 context.metrics.tool_usage.get(tool_name, 0) + 1
+            )
         for tool in config.get("tools", []):
             tool_name = tool["name"]
             tool["mode"]
 
             # Track tool usage
-            context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
+            context.metrics.tool_usage[tool_name] = (
+                context.metrics.tool_usage.get(tool_name, 0) + 1
+            )
 
             # Simulate tool execution
             if tool_name == "Perplexity":
@@ -372,7 +439,7 @@ class AiOSOrchestrator:
             elif tool_name == "v0":
                 results["ui_design"] = await self._simulate_v0_design()
             elif tool_name == "NotebookLM":
-                results['deep_research'] = await self._simulate_notebooklm_research()
+                results["deep_research"] = await self._simulate_notebooklm_research()
                 results["deep_research"] = await self._simulate_notebooklm_research()
 
         # Create planning artifacts (TypedDict-compatible)
@@ -392,7 +459,9 @@ class AiOSOrchestrator:
 
         return results
 
-    async def _execute_execution_phase(self, context: WorkflowContext, config: Dict) -> Dict:
+    async def _execute_execution_phase(
+        self, context: WorkflowContext, config: Dict
+    ) -> Dict:
         """Execute the main execution phase (80% allocation)"""
         results = {}
 
@@ -400,7 +469,9 @@ class AiOSOrchestrator:
         primary_tools = config.get("tools", {}).get("primary", [])
         for tool in primary_tools:
             tool_name = tool.get("name")
-            context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
+            context.metrics.tool_usage[tool_name] = (
+                context.metrics.tool_usage.get(tool_name, 0) + 1
+            )
 
             if tool_name == "Copilot":
                 results["code_generation"] = await self._simulate_copilot_generation()
@@ -416,15 +487,19 @@ class AiOSOrchestrator:
         if self.azure_client:
             results["ai_models"] = await self._execute_azure_models()
 
-    # BehalfNegotiationAgent (config/env or keyword-triggered)
+        # BehalfNegotiationAgent (config/env or keyword-triggered)
         try:
-            cfg = (self.config.get("agents", {}) or {}).get("behalf_negotiation", {}) or {}
+            cfg = (self.config.get("agents", {}) or {}).get(
+                "behalf_negotiation", {}
+            ) or {}
             raw = cfg.get("enabled", False)
             if isinstance(raw, str):
                 enabled = raw.strip().lower() in {"1", "true", "yes", "on"}
             else:
                 enabled = bool(raw)
-            desc = str(((context.state or {}).get("metadata") or {}).get("description", "")).lower()
+            desc = str(
+                ((context.state or {}).get("metadata") or {}).get("description", "")
+            ).lower()
             if enabled or ("tbt" in desc) or ("behalf" in desc):
                 context.state.setdefault("tasks", []).append(
                     {  # type: ignore[attr-defined]
@@ -437,7 +512,11 @@ class AiOSOrchestrator:
                 # Optional overrides
                 try:
                     ma = cfg.get("max_attempts")
-                    if isinstance(ma, int) and ma > 0 and hasattr(behalf, "max_attempts"):
+                    if (
+                        isinstance(ma, int)
+                        and ma > 0
+                        and hasattr(behalf, "max_attempts")
+                    ):
                         behalf.max_attempts = ma
                 except Exception:
                     pass
@@ -479,7 +558,7 @@ class AiOSOrchestrator:
                 "error": "behalf_agent_integration_failed",
             }
 
-    # Podcast production + feed handling (config-driven)
+        # Podcast production + feed handling (config-driven)
         try:
             podcast_cfg = (self.config.get("agents", {}) or {}).get("podcast", {}) or {}
             if bool(podcast_cfg.get("enabled", False)):
@@ -499,7 +578,9 @@ class AiOSOrchestrator:
                 pres = await agent.run(st)
                 citations = []
                 if pres.get("artifact") and isinstance(pres["artifact"], dict):
-                    citations = list((pres["artifact"].get("content") or {}).get("citations") or [])
+                    citations = list(
+                        (pres["artifact"].get("content") or {}).get("citations") or []
+                    )
                 pod = {
                     "success": bool(pres.get("success", False)),
                     "episode_title": pres.get("episode_title"),
@@ -510,19 +591,25 @@ class AiOSOrchestrator:
                     context.artifacts.append(pres["artifact"])  # type: ignore[arg-type]
                     # Feed preview and optional persistence
                     feed_cfg = (
-                        (podcast_cfg.get("feed", {}) or {}) if isinstance(podcast_cfg, dict) else {}
+                        (podcast_cfg.get("feed", {}) or {})
+                        if isinstance(podcast_cfg, dict)
+                        else {}
                     )
                     if bool(feed_cfg.get("enabled", True)):
                         ep = episode_from_artifact(pres["artifact"])  # type: ignore[arg-type]
                         feed_info = {
                             "title": feed_cfg.get("title", "AI Daily Podcast"),
                             "link": feed_cfg.get("link", "https://aican.ai/podcast"),
-                            "description": feed_cfg.get("description", "AI and healthcare updates"),
+                            "description": feed_cfg.get(
+                                "description", "AI and healthcare updates"
+                            ),
                             "language": feed_cfg.get("language", "en-US"),
                         }
                         # If persisting and audio enabled, generate enclosure
                         audio_cfg = (
-                            (feed_cfg.get("audio") or {}) if isinstance(feed_cfg, dict) else {}
+                            (feed_cfg.get("audio") or {})
+                            if isinstance(feed_cfg, dict)
+                            else {}
                         )
                         if bool(feed_cfg.get("persist", False)) and bool(
                             audio_cfg.get("enabled", False)
@@ -543,22 +630,36 @@ class AiOSOrchestrator:
                                     pres.get("artifact"), dict
                                 ):
                                     try:
-                                        content = (pres['artifact'].get('content') or {})
-                                        script = (content.get('script') or {})
-                                        sections = script.get('sections') or []
-                                        script_text = "\n\n".join(str(s.get('text', '')) for s in sections if isinstance(s, dict))
-                                        provider = str(tts_cfg.get('provider') or 'local').lower()
-                                        if provider == 'elevenlabs':
-                                            voice_id = os.getenv('ELEVENLABS_VOICE_ID') or tts_cfg.get('voice_id')
+                                        content = pres["artifact"].get("content") or {}
+                                        script = content.get("script") or {}
+                                        sections = script.get("sections") or []
+                                        script_text = "\n\n".join(
+                                            str(s.get("text", ""))
+                                            for s in sections
+                                            if isinstance(s, dict)
+                                        )
+                                        provider = str(
+                                            tts_cfg.get("provider") or "local"
+                                        ).lower()
+                                        if provider == "elevenlabs":
+                                            voice_id = os.getenv(
+                                                "ELEVENLABS_VOICE_ID"
+                                            ) or tts_cfg.get("voice_id")
                                             if not voice_id:
-                                                voice_name = os.getenv('ELEVENLABS_VOICE_NAME') or tts_cfg.get('voice_name')
+                                                voice_name = os.getenv(
+                                                    "ELEVENLABS_VOICE_NAME"
+                                                ) or tts_cfg.get("voice_name")
                                                 if voice_name:
                                                     try:
-                                                        voice_id = resolve_elevenlabs_voice_id_by_name(str(voice_name))
+                                                        voice_id = resolve_elevenlabs_voice_id_by_name(
+                                                            str(voice_name)
+                                                        )
                                                     except Exception:
                                                         voice_id = None
-                                            model_id = os.getenv('ELEVENLABS_MODEL_ID') or tts_cfg.get('model_id')
-                                            fmt = str(tts_cfg.get('format') or 'wav')
+                                            model_id = os.getenv(
+                                                "ELEVENLABS_MODEL_ID"
+                                            ) or tts_cfg.get("model_id")
+                                            fmt = str(tts_cfg.get("format") or "wav")
                                             wav_path, wav_size = synthesize_elevenlabs(
                                                 script_text,
                                                 str(audio_dir),
@@ -569,15 +670,26 @@ class AiOSOrchestrator:
                                             )
                                         else:
                                             # local provider
-                                            env_voice = os.getenv('PODCAST_TTS_VOICE')
-                                            env_rate = os.getenv('PODCAST_TTS_RATE')
-                                            voice = env_voice if env_voice else tts_cfg.get('voice')
+                                            env_voice = os.getenv("PODCAST_TTS_VOICE")
+                                            env_rate = os.getenv("PODCAST_TTS_RATE")
+                                            voice = (
+                                                env_voice
+                                                if env_voice
+                                                else tts_cfg.get("voice")
+                                            )
                                             try:
-                                                rate_val = int(env_rate) if env_rate and str(env_rate).isdigit() else None
+                                                rate_val = (
+                                                    int(env_rate)
+                                                    if env_rate
+                                                    and str(env_rate).isdigit()
+                                                    else None
+                                                )
                                             except Exception:
                                                 rate_val = None
-                                            if rate_val is None and isinstance(tts_cfg.get('rate'), int):
-                                                rate_val = tts_cfg.get('rate')
+                                            if rate_val is None and isinstance(
+                                                tts_cfg.get("rate"), int
+                                            ):
+                                                rate_val = tts_cfg.get("rate")
                                             wav_path, wav_size = generate_tts_wav(
                                                 script_text,
                                                 str(audio_dir),
@@ -616,12 +728,24 @@ class AiOSOrchestrator:
                                     wav_path, wav_size = generate_placeholder_wav(
                                         str(audio_dir),
                                         filename=fname,
-                                        duration_seconds=int(audio_cfg.get("duration_seconds", 3)),
+                                        duration_seconds=int(
+                                            audio_cfg.get("duration_seconds", 3)
+                                        ),
                                     )
-                                base_link = (os.getenv('PODCAST_PUBLIC_BASE_URL') or str(feed_cfg.get('public_base_url') or feed_info.get('link', 'https://aican.ai/podcast'))).rstrip('/')
-                                ep['enclosure_url'] = f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
-                                ep['enclosure_length'] = int(wav_size)
-                                ep['enclosure_type'] = 'audio/wav'
+                                base_link = (
+                                    os.getenv("PODCAST_PUBLIC_BASE_URL")
+                                    or str(
+                                        feed_cfg.get("public_base_url")
+                                        or feed_info.get(
+                                            "link", "https://aican.ai/podcast"
+                                        )
+                                    )
+                                ).rstrip("/")
+                                ep["enclosure_url"] = (
+                                    f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
+                                )
+                                ep["enclosure_length"] = int(wav_size)
+                                ep["enclosure_type"] = "audio/wav"
                                 base_link = str(
                                     feed_info.get("link", "https://aican.ai/podcast")
                                 ).rstrip("/")
@@ -655,12 +779,18 @@ class AiOSOrchestrator:
                                     "content_text": ep.get("description", ""),
                                     "date_published": ep.get("pubDate"),
                                 }
-                                if ep.get("enclosure_url") and ep.get("enclosure_length"):
+                                if ep.get("enclosure_url") and ep.get(
+                                    "enclosure_length"
+                                ):
                                     new_item["attachments"] = [
                                         {
                                             "url": ep["enclosure_url"],
-                                            "mime_type": ep.get("enclosure_type", "audio/wav"),
-                                            "size_in_bytes": int(ep["enclosure_length"]),
+                                            "mime_type": ep.get(
+                                                "enclosure_type", "audio/wav"
+                                            ),
+                                            "size_in_bytes": int(
+                                                ep["enclosure_length"]
+                                            ),
                                         }
                                     ]
                                 all_items = existing_items + [new_item]
@@ -675,33 +805,42 @@ class AiOSOrchestrator:
                                 full_rss = build_rss_feed(
                                     json_items_to_episodes(all_items), feed_info
                                 )
-                                rss_path, json_path = persist_feed(full_rss, full_json, outdir)
+                                rss_path, json_path = persist_feed(
+                                    full_rss, full_json, outdir
+                                )
                                 pod["feed_files"] = {"rss": rss_path, "json": json_path}
                             except Exception:
-                                pod['feed_files'] = {'error': 'persist_failed'}
-                results['podcast'] = pod
+                                pod["feed_files"] = {"error": "persist_failed"}
+                results["podcast"] = pod
                 # Minimal verification signals for downstream checks
                 try:
-                    citations = pod.get('citations') or []
-                    results['verification'] = {
-                        'schema': {'schema_ok': True},
-                        'citations': {'citations_ok': bool(citations)},
-                        'fabricated_links_detected': False,
+                    citations = pod.get("citations") or []
+                    results["verification"] = {
+                        "schema": {"schema_ok": True},
+                        "citations": {"citations_ok": bool(citations)},
+                        "fabricated_links_detected": False,
                     }
                 except Exception:
                     pass
         except Exception:
-            results["podcast"] = {"success": False, "error": "podcast_integration_failed"}
+            results["podcast"] = {
+                "success": False,
+                "error": "podcast_integration_failed",
+            }
 
         return results
 
-    async def _execute_refinement_phase(self, context: WorkflowContext, config: Dict) -> Dict:
+    async def _execute_refinement_phase(
+        self, context: WorkflowContext, config: Dict
+    ) -> Dict:
         """Execute the refinement phase (10% allocation)"""
         results = {}
 
         for tool in config.get("tools", []):
             tool_name = tool["name"]
-            context.metrics.tool_usage[tool_name] = context.metrics.tool_usage.get(tool_name, 0) + 1
+            context.metrics.tool_usage[tool_name] = (
+                context.metrics.tool_usage.get(tool_name, 0) + 1
+            )
 
             if tool_name == "SonataFlow":
                 results["scaling"] = await self._simulate_sonataflow_scaling()
@@ -762,7 +901,9 @@ class AiOSOrchestrator:
                     else None
                 )
                 status = (
-                    "approved" if approved else ("escalated_to_user" if escalated else "denied")
+                    "approved"
+                    if approved
+                    else ("escalated_to_user" if escalated else "denied")
                 )
                 # Persist approval
                 try:
@@ -822,7 +963,7 @@ class AiOSOrchestrator:
 
     async def _execute_monitoring_phase(self, context: WorkflowContext) -> Dict:
         """Execute monitoring phase"""
-        monitoring_config = self.config.get('monitoring', {})
+        monitoring_config = self.config.get("monitoring", {})
         monitoring_config = self.config.get("monitoring", {})
 
         return {
@@ -852,7 +993,13 @@ class AiOSOrchestrator:
                     "status": "simulated_execution",
                 }
                 try:
-                    log_event(self.logger, 20, "n8n_end", name=wf.get("name"), status="completed")
+                    log_event(
+                        self.logger,
+                        20,
+                        "n8n_end",
+                        name=wf.get("name"),
+                        status="completed",
+                    )
                 except Exception:
                     pass
 
@@ -881,7 +1028,11 @@ class AiOSOrchestrator:
                 }
                 try:
                     log_event(
-                        self.logger, 20, "azure_model_end", name=m.get("name"), status="completed"
+                        self.logger,
+                        20,
+                        "azure_model_end",
+                        name=m.get("name"),
+                        status="completed",
                     )
                 except Exception:
                     pass
@@ -893,67 +1044,97 @@ class AiOSOrchestrator:
     async def _simulate_perplexity_search(self) -> Dict:
         """Simulate Perplexity search"""
         await asyncio.sleep(0.1)
-        return {'search_results': ['result1', 'result2'], 'status': 'completed'}
+        return {"search_results": ["result1", "result2"], "status": "completed"}
         return {"search_results": ["result1", "result2"], "status": "completed"}
 
     async def _simulate_gpt4o_planning(self) -> Dict:
         """Simulate GPT-4o planning"""
         await asyncio.sleep(0.1)
-        return {'project_plan': 'Generated project plan', 'architecture': 'System architecture'}
-        return {"project_plan": "Generated project plan", "architecture": "System architecture"}
+        return {
+            "project_plan": "Generated project plan",
+            "architecture": "System architecture",
+        }
+        return {
+            "project_plan": "Generated project plan",
+            "architecture": "System architecture",
+        }
 
     async def _simulate_v0_design(self) -> Dict:
         """Simulate v0 UI design"""
         await asyncio.sleep(0.1)
-        return {'ui_mockups': ['mockup1.png', 'mockup2.png'], 'components': ['header', 'dashboard']}
-        return {"ui_mockups": ["mockup1.png", "mockup2.png"], "components": ["header", "dashboard"]}
+        return {
+            "ui_mockups": ["mockup1.png", "mockup2.png"],
+            "components": ["header", "dashboard"],
+        }
+        return {
+            "ui_mockups": ["mockup1.png", "mockup2.png"],
+            "components": ["header", "dashboard"],
+        }
 
     async def _simulate_notebooklm_research(self) -> Dict:
         """Simulate NotebookLM research"""
         await asyncio.sleep(0.1)
-        return {'research_summary': 'Deep research findings', 'references': ['ref1', 'ref2']}
-        return {"research_summary": "Deep research findings", "references": ["ref1", "ref2"]}
+        return {
+            "research_summary": "Deep research findings",
+            "references": ["ref1", "ref2"],
+        }
+        return {
+            "research_summary": "Deep research findings",
+            "references": ["ref1", "ref2"],
+        }
 
     async def _simulate_copilot_generation(self) -> Dict:
         """Simulate GitHub Copilot code generation"""
         await asyncio.sleep(0.1)
-        return {'generated_files': ['main.py', 'utils.py'], 'lines_generated': 500}
+        return {"generated_files": ["main.py", "utils.py"], "lines_generated": 500}
         return {"generated_files": ["main.py", "utils.py"], "lines_generated": 500}
 
     async def _simulate_claude_thinking(self) -> Dict:
         """Simulate Claude problem solving"""
         await asyncio.sleep(0.1)
-        return {'solutions': ['solution1', 'solution2'], 'complexity_handled': 'high'}
+        return {"solutions": ["solution1", "solution2"], "complexity_handled": "high"}
         return {"solutions": ["solution1", "solution2"], "complexity_handled": "high"}
 
     async def _simulate_cursor_development(self) -> Dict:
         """Simulate Cursor rapid development"""
         await asyncio.sleep(0.1)
-        return {'features_implemented': ['feature1', 'feature2'], 'development_speed': 'fast'}
-        return {"features_implemented": ["feature1", "feature2"], "development_speed": "fast"}
+        return {
+            "features_implemented": ["feature1", "feature2"],
+            "development_speed": "fast",
+        }
+        return {
+            "features_implemented": ["feature1", "feature2"],
+            "development_speed": "fast",
+        }
 
     async def _simulate_sonataflow_scaling(self) -> Dict:
         """Simulate SonataFlow scaling"""
         await asyncio.sleep(0.1)
-        return {'scaling_strategy': 'horizontal', 'instances': 5}
+        return {"scaling_strategy": "horizontal", "instances": 5}
         return {"scaling_strategy": "horizontal", "instances": 5}
 
     async def _simulate_mem0_tracking(self) -> Dict:
         """Simulate Mem0 progress tracking"""
         await asyncio.sleep(0.1)
-        return {'progress': 85, 'milestones_completed': ['m1', 'm2']}
+        return {"progress": 85, "milestones_completed": ["m1", "m2"]}
         return {"progress": 85, "milestones_completed": ["m1", "m2"]}
 
     async def _simulate_calcom_scheduling(self) -> Dict:
         """Simulate Cal.com scheduling"""
         await asyncio.sleep(0.1)
-        return {'scheduled_meetings': ['review', 'demo'], 'next_milestone': '2025-01-10'}
-        return {"scheduled_meetings": ["review", "demo"], "next_milestone": "2025-01-10"}
+        return {
+            "scheduled_meetings": ["review", "demo"],
+            "next_milestone": "2025-01-10",
+        }
+        return {
+            "scheduled_meetings": ["review", "demo"],
+            "next_milestone": "2025-01-10",
+        }
 
     async def get_workflow_status(self, workflow_id: str) -> Dict[str, Any]:
         """Get the current status of a workflow"""
         if workflow_id not in self.active_workflows:
-            return {'error': 'Workflow not found'}
+            return {"error": "Workflow not found"}
             return {"error": "Workflow not found"}
 
         context = self.active_workflows[workflow_id]
@@ -967,13 +1148,15 @@ class AiOSOrchestrator:
             },
             "artifacts_count": len(context.artifacts),
             "errors_count": len(context.errors),
-            "state": context.state.to_dict() if hasattr(context.state, "to_dict") else {},
+            "state": (
+                context.state.to_dict() if hasattr(context.state, "to_dict") else {}
+            ),
         }
 
     async def complete_workflow(self, workflow_id: str) -> Dict[str, Any]:
         """Complete and finalize a workflow"""
         if workflow_id not in self.active_workflows:
-            return {'error': 'Workflow not found'}
+            return {"error": "Workflow not found"}
             return {"error": "Workflow not found"}
 
         context = self.active_workflows[workflow_id]
@@ -1015,12 +1198,16 @@ async def create_and_run_workflow(name: str, description: str) -> Dict[str, Any]
 
     # Execute all phases
     results = {}
-    for phase in [WorkflowPhase.PLANNING, WorkflowPhase.EXECUTION, WorkflowPhase.REFINEMENT]:
+    for phase in [
+        WorkflowPhase.PLANNING,
+        WorkflowPhase.EXECUTION,
+        WorkflowPhase.REFINEMENT,
+    ]:
         results[phase.value] = await orchestrator.execute_phase(workflow_id, phase)
 
     # Complete workflow
     final_result = await orchestrator.complete_workflow(workflow_id)
-    final_result['phase_results'] = results
+    final_result["phase_results"] = results
     final_result["phase_results"] = results
 
     return final_result
@@ -1033,7 +1220,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run AiOS Orchestrator")
     parser.add_argument("--name", default="AiOS Development Pipeline")
     parser.add_argument(
-        "--description", default="Implement complete AiOS workflow with 10/80/10 methodology"
+        "--description",
+        default="Implement complete AiOS workflow with 10/80/10 methodology",
     )
     parser.add_argument(
         "--use-code-agent",
@@ -1070,10 +1258,16 @@ if __name__ == "__main__":
             exec_cfg["code_agent_variant"] = args.code_agent_variant
 
         wf_id = await orch.create_workflow(args.name, args.description)
-        phases = [WorkflowPhase.PLANNING, WorkflowPhase.EXECUTION, WorkflowPhase.REFINEMENT]
+        phases = [
+            WorkflowPhase.PLANNING,
+            WorkflowPhase.EXECUTION,
+            WorkflowPhase.REFINEMENT,
+        ]
         # Respect deployment/monitoring auto logic
         try:
-            envs = (orch.config.get("deployment", {}) or {}).get("environments", {}) or {}
+            envs = (orch.config.get("deployment", {}) or {}).get(
+                "environments", {}
+            ) or {}
             if any(bool(cfg.get("auto_deploy")) for cfg in envs.values()):
                 phases.append(WorkflowPhase.DEPLOYMENT)
         except Exception:

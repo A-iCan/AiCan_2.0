@@ -19,14 +19,13 @@ from aican.workflows import deployment_integration  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
         logging.FileHandler(
-            '/Users/nguythe/AiCan_2.0/logs/deployment/'
-            'deployment_service.log'
+            "/Users/nguythe/AiCan_2.0/logs/deployment/" "deployment_service.log"
         ),
-        logging.StreamHandler()
-    ]
+        logging.StreamHandler(),
+    ],
 )
 
 logger = logging.getLogger(__name__)
@@ -38,6 +37,7 @@ class DeploymentService:
     def __init__(self):
         self.agent = None
         self.running = False
+
     self._monitor_task = None
 
     async def start(self):
@@ -55,9 +55,7 @@ class DeploymentService:
             logger.info("Deployment Agent Service started successfully")
 
             # Start workflow signal monitor
-            integration = (
-                deployment_integration.DeploymentWorkflowIntegration()
-            )
+            integration = deployment_integration.DeploymentWorkflowIntegration()
             self._monitor_task = asyncio.create_task(
                 integration.monitor_workflow_signals()
             )
@@ -101,6 +99,7 @@ async def main():
         logger.error(f"Service error: {e}")
     finally:
         await service.stop()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -14,7 +14,7 @@ from .interfaces import (
 
 __all__ = [
     "IApprovalManager",
-    "IConfigurationManager", 
+    "IConfigurationManager",
     "IEventPublisher",
     "ITaskHandler",
     "ITaskHandlerRegistry",

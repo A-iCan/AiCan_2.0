@@ -13,8 +13,12 @@ def main():
     ap.add_argument("--label", required=True)
     args = ap.parse_args()
 
-    url = f"https://api.github.com/repos/{args.owner}/{args.repo}/issues/{args.pr}/labels"
-    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {os.environ.get('GH_TOKEN','')}"})
+    url = (
+        f"https://api.github.com/repos/{args.owner}/{args.repo}/issues/{args.pr}/labels"
+    )
+    req = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {os.environ.get('GH_TOKEN','')}"}
+    )
     with urllib.request.urlopen(req) as resp:
         labels = json.loads(resp.read().decode())
 

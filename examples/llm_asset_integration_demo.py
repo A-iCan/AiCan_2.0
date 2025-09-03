@@ -30,12 +30,12 @@ async def demo_complete_integration():
     """
     print("🎵 Vietnamese Lullaby Asset Integration Demo")
     print("=" * 50)
-    
+
     # Initialize components
     pipeline = LLMAssetPipeline()
     uploader = NotionFileUploader()
     webhook_handler = WebhookAssetHandler(uploader)
-    
+
     # Sample LLM output with multiple asset types
     llm_output = """
     # Vietnamese Lullaby Analysis: "Ru Con Ngủ Ngoan"
@@ -83,37 +83,39 @@ async def demo_complete_integration():
         E --> F[Final Report]
     ```
     """
-    
+
     print("\n1️⃣ Detecting Assets from LLM Output...")
-    
+
     # Process LLM output and detect assets
-    detected_assets = await pipeline.detector.detect_assets(llm_output, LLMSource.CLAUDE)
-    
+    detected_assets = await pipeline.detector.detect_assets(
+        llm_output, LLMSource.CLAUDE
+    )
+
     print(f"   Detected {len(detected_assets)} assets:")
     for asset in detected_assets:
         print(f"   - {asset.asset_type.value}: {asset.title}")
-    
+
     print("\n2️⃣ Processing and Uploading Assets...")
-    
+
     # Process each detected asset
     for i, asset in enumerate(detected_assets, 1):
         try:
             print(f"   Processing asset {i}/{len(detected_assets)}: {asset.title}")
-            
+
             # Process the asset (download, optimize, etc.)
             processed_asset = await pipeline.processor.process_asset(asset)
-            
+
             # Simulate integration (replace with actual page ID)
             if processed_asset.file_path and os.path.exists(processed_asset.file_path):
                 print(f"   ✅ Asset processed: {processed_asset.file_path}")
             else:
                 print(f"   ⚠️  Asset needs download: {processed_asset.url}")
-            
+
         except Exception as e:
             print(f"   ❌ Failed to process asset: {e}")
-    
+
     print("\n3️⃣ Demonstrating Webhook Integration...")
-    
+
     # Simulate webhook calls for different asset types
     webhook_examples = [
         {
@@ -124,8 +126,8 @@ async def demo_complete_integration():
                 "title": "Vietnamese Lullaby Analysis Infographic",
                 "description": "Visual analysis of cultural themes",
                 "source": "claude",
-                "tags": ["analysis", "visualization", "lullaby"]
-            }
+                "tags": ["analysis", "visualization", "lullaby"],
+            },
         },
         {
             "asset_type": "code",
@@ -135,8 +137,8 @@ async def demo_complete_integration():
                 "title": "Lullaby Analysis Implementation",
                 "description": "Python code for pattern analysis",
                 "source": "claude",
-                "tags": ["code", "python", "analysis"]
-            }
+                "tags": ["code", "python", "analysis"],
+            },
         },
         {
             "asset_type": "data",
@@ -146,34 +148,34 @@ async def demo_complete_integration():
                 "title": "Regional Analysis Data",
                 "description": "Statistical breakdown by region",
                 "source": "claude",
-                "tags": ["data", "statistics", "regional"]
-            }
-        }
+                "tags": ["data", "statistics", "regional"],
+            },
+        },
     ]
-    
+
     for webhook_data in webhook_examples:
         print(f"   📨 Processing webhook for {webhook_data['asset_type']}...")
-        
+
         try:
             result = await webhook_handler.handle_webhook(webhook_data)
-            
-            if result.get('success'):
+
+            if result.get("success"):
                 print(f"   ✅ Webhook processed successfully")
                 print(f"      Asset Type: {webhook_data['asset_type']}")
                 print(f"      Page ID: {webhook_data['page_id']}")
             else:
                 print(f"   ❌ Webhook failed: {result.get('error')}")
-                
+
         except Exception as e:
             print(f"   ❌ Webhook error: {e}")
-    
+
     print("\n4️⃣ Testing Direct File Upload...")
-    
+
     # Test direct file upload if sample file exists
     sample_infographic = Path("./infographics/Sample_Lullaby_20250807.png")
     if sample_infographic.exists():
         print(f"   📤 Uploading sample infographic: {sample_infographic}")
-        
+
         try:
             # This would upload to an actual Notion page in production
             # success = await uploader.integrate_llm_asset(
@@ -181,22 +183,22 @@ async def demo_complete_integration():
             #     "infographic",
             #     "your_actual_page_id_here"
             # )
-            # 
+            #
             # For demo, we'll simulate success
             success = True
-            
+
             if success:
                 print(f"   ✅ File upload simulation successful")
             else:
                 print(f"   ❌ File upload failed")
-                
+
         except Exception as e:
             print(f"   ❌ Upload error: {e}")
     else:
         print(f"   ⚠️  Sample infographic not found at {sample_infographic}")
-    
+
     print("\n5️⃣ Complete Integration Summary...")
-    
+
     # Summary of what the system can do
     capabilities = [
         "🔍 Auto-detect assets in LLM outputs (images, code, tables, diagrams)",
@@ -207,13 +209,13 @@ async def demo_complete_integration():
         "📊 Generate comprehensive infographics and visualizations",
         "🎵 Specialized support for Vietnamese Lullaby project",
         "🔄 Full integration with n8n workflow automation",
-        "📝 Audit logging and error handling"
+        "📝 Audit logging and error handling",
     ]
-    
+
     print("   System Capabilities:")
     for capability in capabilities:
         print(f"   {capability}")
-    
+
     print(f"\n🎉 Demo Complete! System is ready for production use.")
     print(f"📝 Next Steps:")
     print(f"   1. Set your actual Notion page IDs in the configuration")
@@ -228,58 +230,57 @@ async def demo_webhook_server():
     """
     from aiohttp import web
     import json
-    
+
     async def handle_webhook(request):
         """Handle incoming webhook requests"""
         try:
             data = await request.json()
-            
+
             print(f"📨 Webhook received:")
             print(f"   Asset Type: {data.get('asset_type')}")
             print(f"   File URL: {data.get('file_url')}")
             print(f"   Page ID: {data.get('page_id')}")
             print(f"   Metadata: {data.get('metadata')}")
-            
+
             # Process webhook
             uploader = NotionFileUploader()
             handler = WebhookAssetHandler(uploader)
             result = await handler.handle_webhook(data)
-            
+
             return web.json_response(result)
-            
+
         except Exception as e:
             logger.error(f"Webhook error: {e}")
-            return web.json_response({
-                "success": False,
-                "error": str(e)
-            }, status=500)
-    
+            return web.json_response({"success": False, "error": str(e)}, status=500)
+
     # Create web application
     app = web.Application()
-    app.router.add_post('/llm-assets', handle_webhook)
-    
+    app.router.add_post("/llm-assets", handle_webhook)
+
     # Add status endpoint
     async def health_check(request):
-        return web.json_response({
-            "status": "healthy",
-            "timestamp": datetime.now().isoformat(),
-            "service": "LLM Asset Integration Webhook"
-        })
-    
-    app.router.add_get('/health', health_check)
-    
+        return web.json_response(
+            {
+                "status": "healthy",
+                "timestamp": datetime.now().isoformat(),
+                "service": "LLM Asset Integration Webhook",
+            }
+        )
+
+    app.router.add_get("/health", health_check)
+
     print("🚀 Starting webhook server on http://localhost:8080")
     print("   Endpoints:")
     print("   - POST /llm-assets (webhook for asset integration)")
     print("   - GET /health (health check)")
-    
+
     runner = web.AppRunner(app)
     await runner.setup()
-    site = web.TCPSite(runner, 'localhost', 8080)
+    site = web.TCPSite(runner, "localhost", 8080)
     await site.start()
-    
+
     print("✅ Webhook server running! Press Ctrl+C to stop.")
-    
+
     try:
         await asyncio.Future()  # Run forever
     except KeyboardInterrupt:
@@ -289,7 +290,7 @@ async def demo_webhook_server():
 
 if __name__ == "__main__":
     import sys
-    
+
     if len(sys.argv) > 1 and sys.argv[1] == "server":
         # Run webhook server
         asyncio.run(demo_webhook_server())

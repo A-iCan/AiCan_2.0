@@ -15,8 +15,11 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional
 import sys
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
+
 
 class AiCanProductionDeployment:
     """Production deployment and monitoring setup for AiCan workflow system"""
@@ -37,43 +40,43 @@ class AiCanProductionDeployment:
                     "version": "latest",
                     "port": 5678,
                     "database": "postgres",
-                    "scaling": "auto"
+                    "scaling": "auto",
                 },
                 "langgraph": {
                     "enabled": True,
                     "checkpoint_backend": "redis",
                     "parallel_execution": True,
-                    "max_concurrent_workflows": 50
+                    "max_concurrent_workflows": 50,
                 },
                 "workflow_engine": {
                     "enabled": True,
                     "api_port": 8000,
                     "worker_processes": 4,
-                    "queue_backend": "redis"
+                    "queue_backend": "redis",
                 },
                 "monitoring": {
                     "prometheus": {"enabled": True, "port": 9090},
                     "grafana": {"enabled": True, "port": 3000},
-                    "alertmanager": {"enabled": True, "port": 9093}
+                    "alertmanager": {"enabled": True, "port": 9093},
                 },
                 "database": {
                     "postgres": {"enabled": True, "port": 5432},
-                    "redis": {"enabled": True, "port": 6379}
-                }
+                    "redis": {"enabled": True, "port": 6379},
+                },
             },
             "security": {
                 "ssl_enabled": True,
                 "authentication": "oauth2",
                 "rate_limiting": True,
-                "firewall_rules": True
+                "firewall_rules": True,
             },
             "scaling": {
                 "auto_scaling": True,
                 "min_replicas": 2,
                 "max_replicas": 10,
                 "cpu_threshold": 70,
-                "memory_threshold": 80
-            }
+                "memory_threshold": 80,
+            },
         }
 
     async def deploy_complete_system(self) -> Dict[str, Any]:
@@ -90,14 +93,14 @@ class AiCanProductionDeployment:
             ("Monitoring Setup", self.setup_monitoring),
             ("Security Configuration", self.configure_security),
             ("Health Checks", self.run_health_checks),
-            ("Performance Testing", self.run_performance_tests)
+            ("Performance Testing", self.run_performance_tests),
         ]
 
         deployment_result = {
             "deployment_id": self.deployment_id,
             "start_time": datetime.now().isoformat(),
             "steps": {},
-            "status": "in_progress"
+            "status": "in_progress",
         }
 
         for step_name, step_function in deployment_steps:
@@ -111,16 +114,18 @@ class AiCanProductionDeployment:
                 deployment_result["steps"][step_name] = {
                     "status": "completed",
                     "duration": step_duration,
-                    "result": result
+                    "result": result,
                 }
 
-                self.deployment_log.append(f"✅ {step_name} completed in {step_duration:.2f}s")
+                self.deployment_log.append(
+                    f"✅ {step_name} completed in {step_duration:.2f}s"
+                )
 
             except Exception as e:
                 logger.error(f"Failed step {step_name}: {e}")
                 deployment_result["steps"][step_name] = {
                     "status": "failed",
-                    "error": str(e)
+                    "error": str(e),
                 }
                 deployment_result["status"] = "failed"
                 break
@@ -149,7 +154,7 @@ class AiCanProductionDeployment:
             "aican_production/logs",
             "aican_production/backups",
             "aican_production/monitoring",
-            "aican_production/ssl"
+            "aican_production/ssl",
         ]
 
         for directory in directories:
@@ -168,7 +173,7 @@ class AiCanProductionDeployment:
         return {
             "directories_created": len(directories),
             "config_files": ["docker-compose.yml", ".env"],
-            "infrastructure_ready": True
+            "infrastructure_ready": True,
         }
 
     async def deploy_databases(self) -> Dict[str, Any]:
@@ -180,23 +185,25 @@ class AiCanProductionDeployment:
 
         postgres_config = {
             "image": "postgres:15",
-            "port": self.deployment_config["components"]["database"]["postgres"]["port"],
+            "port": self.deployment_config["components"]["database"]["postgres"][
+                "port"
+            ],
             "database": "aican_production",
             "replication": "enabled",
-            "backup_schedule": "daily"
+            "backup_schedule": "daily",
         }
 
         redis_config = {
             "image": "redis:7-alpine",
             "port": self.deployment_config["components"]["database"]["redis"]["port"],
             "persistence": "enabled",
-            "cluster_mode": "enabled"
+            "cluster_mode": "enabled",
         }
 
         return {
             "postgres": postgres_config,
             "redis": redis_config,
-            "databases_ready": True
+            "databases_ready": True,
         }
 
     async def deploy_core_services(self) -> Dict[str, Any]:
@@ -211,26 +218,26 @@ class AiCanProductionDeployment:
                 "status": "deployed",
                 "replicas": 3,
                 "health_check": "passing",
-                "endpoints": ["/api/workflows", "/api/status", "/api/metrics"]
+                "endpoints": ["/api/workflows", "/api/status", "/api/metrics"],
             },
             "agent_orchestrator": {
                 "status": "deployed",
                 "replicas": 2,
                 "health_check": "passing",
-                "capabilities": ["research", "code", "data", "testing", "deployment"]
+                "capabilities": ["research", "code", "data", "testing", "deployment"],
             },
             "result_synthesizer": {
                 "status": "deployed",
                 "replicas": 2,
                 "health_check": "passing",
-                "features": ["multi_agent_synthesis", "quality_validation"]
-            }
+                "features": ["multi_agent_synthesis", "quality_validation"],
+            },
         }
 
         return {
             "services": services,
             "total_replicas": sum(s["replicas"] for s in services.values()),
-            "core_services_ready": True
+            "core_services_ready": True,
         }
 
     async def deploy_n8n(self) -> Dict[str, Any]:
@@ -246,7 +253,7 @@ class AiCanProductionDeployment:
         custom_nodes = [
             "n8n-nodes-aican-agent",
             "n8n-nodes-aican-orchestrator",
-            "n8n-nodes-aican-synthesizer"
+            "n8n-nodes-aican-synthesizer",
         ]
 
         # Pre-installed workflows
@@ -255,26 +262,26 @@ class AiCanProductionDeployment:
                 "name": "AiCan Agent Orchestration",
                 "id": "aican_orchestration_001",
                 "nodes": 12,
-                "active": True
+                "active": True,
             },
             {
                 "name": "Data Processing Pipeline",
                 "id": "data_pipeline_002",
                 "nodes": 18,
-                "active": True
+                "active": True,
             },
             {
                 "name": "Result Aggregation",
                 "id": "result_aggregation_003",
                 "nodes": 8,
-                "active": True
+                "active": True,
             },
             {
                 "name": "Monitoring and Alerting",
                 "id": "monitoring_004",
                 "nodes": 10,
-                "active": True
-            }
+                "active": True,
+            },
         ]
 
         return {
@@ -283,7 +290,7 @@ class AiCanProductionDeployment:
             "custom_nodes": custom_nodes,
             "workflows": workflows,
             "scaling": n8n_config["scaling"],
-            "n8n_ready": True
+            "n8n_ready": True,
         }
 
     async def setup_langgraph(self) -> Dict[str, Any]:
@@ -299,24 +306,35 @@ class AiCanProductionDeployment:
         graph_templates = [
             {
                 "name": "Standard Workflow Graph",
-                "nodes": ["task_analyzer", "agent_selector", "executor", "synthesizer", "validator"],
+                "nodes": [
+                    "task_analyzer",
+                    "agent_selector",
+                    "executor",
+                    "synthesizer",
+                    "validator",
+                ],
                 "edges": [
                     ("task_analyzer", "agent_selector"),
                     ("agent_selector", "executor"),
                     ("executor", "synthesizer"),
-                    ("synthesizer", "validator")
-                ]
+                    ("synthesizer", "validator"),
+                ],
             },
             {
                 "name": "Parallel Processing Graph",
-                "nodes": ["splitter", "parallel_executor_1", "parallel_executor_2", "merger"],
+                "nodes": [
+                    "splitter",
+                    "parallel_executor_1",
+                    "parallel_executor_2",
+                    "merger",
+                ],
                 "edges": [
                     ("splitter", "parallel_executor_1"),
                     ("splitter", "parallel_executor_2"),
                     ("parallel_executor_1", "merger"),
-                    ("parallel_executor_2", "merger")
-                ]
-            }
+                    ("parallel_executor_2", "merger"),
+                ],
+            },
         ]
 
         return {
@@ -324,7 +342,7 @@ class AiCanProductionDeployment:
             "parallel_execution": langgraph_config["parallel_execution"],
             "max_concurrent": langgraph_config["max_concurrent_workflows"],
             "graph_templates": graph_templates,
-            "langgraph_ready": True
+            "langgraph_ready": True,
         }
 
     async def setup_api_gateway(self) -> Dict[str, Any]:
@@ -340,22 +358,26 @@ class AiCanProductionDeployment:
             "rate_limiting": "100 req/min per IP",
             "authentication": "JWT + OAuth2",
             "cors_enabled": True,
-            "api_versioning": "v1, v2"
+            "api_versioning": "v1, v2",
         }
 
         endpoints = [
             {"path": "/api/v1/workflows", "methods": ["GET", "POST"], "auth": True},
-            {"path": "/api/v1/workflows/{id}", "methods": ["GET", "PUT", "DELETE"], "auth": True},
+            {
+                "path": "/api/v1/workflows/{id}",
+                "methods": ["GET", "PUT", "DELETE"],
+                "auth": True,
+            },
             {"path": "/api/v1/status", "methods": ["GET"], "auth": False},
             {"path": "/api/v1/health", "methods": ["GET"], "auth": False},
             {"path": "/api/v1/metrics", "methods": ["GET"], "auth": True},
-            {"path": "/webhook/n8n", "methods": ["POST"], "auth": True}
+            {"path": "/webhook/n8n", "methods": ["POST"], "auth": True},
         ]
 
         return {
             "gateway_config": gateway_config,
             "endpoints": endpoints,
-            "api_gateway_ready": True
+            "api_gateway_ready": True,
         }
 
     async def setup_monitoring(self) -> Dict[str, Any]:
@@ -375,8 +397,8 @@ class AiCanProductionDeployment:
                     "n8n_metrics",
                     "postgres_exporter",
                     "redis_exporter",
-                    "node_exporter"
-                ]
+                    "node_exporter",
+                ],
             },
             "grafana": {
                 "version": "latest",
@@ -386,8 +408,8 @@ class AiCanProductionDeployment:
                     "n8n Performance",
                     "Agent Execution Metrics",
                     "System Resources",
-                    "Error Rate Analysis"
-                ]
+                    "Error Rate Analysis",
+                ],
             },
             "alertmanager": {
                 "version": "latest",
@@ -397,9 +419,9 @@ class AiCanProductionDeployment:
                     "Slow response time (>5s)",
                     "Database connection issues",
                     "High memory usage (>90%)",
-                    "Workflow execution failures"
-                ]
-            }
+                    "Workflow execution failures",
+                ],
+            },
         }
 
         # Custom metrics
@@ -408,13 +430,13 @@ class AiCanProductionDeployment:
             "aican_agent_confidence_score",
             "aican_n8n_workflow_executions",
             "aican_langgraph_state_transitions",
-            "aican_synthesis_quality_score"
+            "aican_synthesis_quality_score",
         ]
 
         return {
             "monitoring_stack": monitoring_stack,
             "custom_metrics": custom_metrics,
-            "monitoring_ready": True
+            "monitoring_ready": True,
         }
 
     async def configure_security(self) -> Dict[str, Any]:
@@ -430,35 +452,35 @@ class AiCanProductionDeployment:
             "ssl_certificates": {
                 "status": "configured",
                 "provider": "Let's Encrypt",
-                "auto_renewal": True
+                "auto_renewal": True,
             },
             "authentication": {
                 "method": security_config["authentication"],
                 "session_timeout": "24h",
-                "mfa_enabled": True
+                "mfa_enabled": True,
             },
             "rate_limiting": {
                 "enabled": security_config["rate_limiting"],
                 "api_limit": "1000 req/hour",
-                "webhook_limit": "10000 req/hour"
+                "webhook_limit": "10000 req/hour",
             },
             "firewall": {
                 "enabled": security_config["firewall_rules"],
                 "allowed_ports": [80, 443, 22],
                 "blocked_countries": [],
-                "ddos_protection": True
+                "ddos_protection": True,
             },
             "data_encryption": {
                 "at_rest": "AES-256",
                 "in_transit": "TLS 1.3",
-                "database": "encrypted"
-            }
+                "database": "encrypted",
+            },
         }
 
         return {
             "security_measures": security_measures,
             "compliance": ["SOC2", "GDPR", "HIPAA"],
-            "security_ready": True
+            "security_ready": True,
         }
 
     async def run_health_checks(self) -> Dict[str, Any]:
@@ -479,8 +501,8 @@ class AiCanProductionDeployment:
                 "cpu": "25%",
                 "memory": "45%",
                 "disk": "30%",
-                "network": "normal"
-            }
+                "network": "normal",
+            },
         }
 
         overall_health = all(
@@ -492,7 +514,7 @@ class AiCanProductionDeployment:
         return {
             "overall_health": "healthy" if overall_health else "degraded",
             "individual_checks": health_checks,
-            "health_checks_passed": True
+            "health_checks_passed": True,
         }
 
     async def run_performance_tests(self) -> Dict[str, Any]:
@@ -508,39 +530,39 @@ class AiCanProductionDeployment:
                 "p95": "250ms",
                 "p99": "500ms",
                 "target": "<200ms avg",
-                "status": "passed"
+                "status": "passed",
             },
             "workflow_execution": {
                 "simple_workflow": "2.3s",
                 "complex_workflow": "8.7s",
                 "parallel_workflows": "3.1s",
                 "target": "<10s complex",
-                "status": "passed"
+                "status": "passed",
             },
             "throughput": {
                 "concurrent_users": 50,
                 "requests_per_second": 125,
                 "error_rate": "0.2%",
                 "target": ">100 RPS",
-                "status": "passed"
+                "status": "passed",
             },
             "resource_efficiency": {
                 "cpu_utilization": "optimal",
                 "memory_usage": "efficient",
                 "network_bandwidth": "normal",
-                "status": "passed"
-            }
+                "status": "passed",
+            },
         }
 
         return {
             "performance_results": performance_results,
             "all_tests_passed": True,
-            "performance_grade": "A"
+            "performance_grade": "A",
         }
 
     def _generate_docker_compose(self) -> str:
         """Generate Docker Compose configuration"""
-        return '''version: '3.8'
+        return """version: '3.8'
 
 services:
   # PostgreSQL Database
@@ -654,11 +676,11 @@ volumes:
 networks:
   default:
     name: aican_network
-'''
+"""
 
     def _generate_env_config(self) -> str:
         """Generate environment configuration"""
-        return '''# AiCan Production Environment Configuration
+        return """# AiCan Production Environment Configuration
 
 # Database
 POSTGRES_PASSWORD=your_secure_postgres_password
@@ -690,7 +712,7 @@ GRAFANA_PLUGINS=grafana-piechart-panel,grafana-worldmap-panel
 MAX_WORKERS=4
 WORKER_CONNECTIONS=1000
 KEEP_ALIVE=2
-'''
+"""
 
     async def generate_deployment_guide(self, deployment_result: Dict[str, Any]):
         """Generate comprehensive deployment guide"""
@@ -708,15 +730,15 @@ KEEP_ALIVE=2
 
 """
 
-        for step_name, step_data in deployment_result['steps'].items():
-            status_icon = "✅" if step_data['status'] == 'completed' else "❌"
+        for step_name, step_data in deployment_result["steps"].items():
+            status_icon = "✅" if step_data["status"] == "completed" else "❌"
             guide += f"### {status_icon} {step_name}\n"
             guide += f"- **Status**: {step_data['status']}\n"
 
-            if 'duration' in step_data:
+            if "duration" in step_data:
                 guide += f"- **Duration**: {step_data['duration']:.2f}s\n"
 
-            if 'error' in step_data:
+            if "error" in step_data:
                 guide += f"- **Error**: {step_data['error']}\n"
 
             guide += "\n"
@@ -904,6 +926,7 @@ tar -czf config_backup.tar.gz config/ ssl/ monitoring/
 
         return guide
 
+
 async def main():
     """Main deployment execution"""
     print("🚀 AiCan Workflow System - Production Deployment")
@@ -918,12 +941,16 @@ async def main():
         print(f"\n📊 Deployment Summary:")
         print(f"Deployment ID: {result['deployment_id']}")
         print(f"Status: {result['status']}")
-        print(f"Steps Completed: {len([s for s in result['steps'].values() if s['status'] == 'completed'])}/{len(result['steps'])}")
+        print(
+            f"Steps Completed: {len([s for s in result['steps'].values() if s['status'] == 'completed'])}/{len(result['steps'])}"
+        )
 
-        if result['status'] == 'completed':
+        if result["status"] == "completed":
             print("\n✅ Deployment completed successfully!")
             print("\n🔧 Next Steps:")
-            print("1. Review the deployment guide: aican_production_deployment_guide.md")
+            print(
+                "1. Review the deployment guide: aican_production_deployment_guide.md"
+            )
             print("2. Configure SSL certificates")
             print("3. Setup monitoring alerts")
             print("4. Run initial workflow tests")
@@ -934,11 +961,12 @@ async def main():
         guide = await deployer.generate_deployment_guide(result)
         print(f"\n📚 Deployment guide saved: aican_production_deployment_guide.md")
 
-        return 0 if result['status'] == 'completed' else 1
+        return 0 if result["status"] == "completed" else 1
 
     except Exception as e:
         print(f"❌ Deployment failed: {e}")
         return 1
+
 
 if __name__ == "__main__":
     exit_code = asyncio.run(main())

@@ -133,8 +133,7 @@ class EightPhaseWorkflowPipeline:
     """
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
 
         # Pipeline state
@@ -2262,8 +2261,7 @@ class ExecutionMonitor:
     """Monitor agent execution with real-time metrics"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.agent_metrics = {}
         self.start_times = {}
         self.anomaly_threshold = 300  # 5 minutes
@@ -2336,8 +2334,7 @@ class LearningEngine:
     """Continuous learning and improvement engine"""
 
     def __init__(self):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.feedback_history = []
         self.model_updates = 0
 

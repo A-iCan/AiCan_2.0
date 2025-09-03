@@ -1,0 +1,115 @@
+name: Code Automation
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  pull_request:
+  workflow_dispatch:
+
+# Cancel superseded runs of the same branch/PR
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least privilege by default; PR step may need pull-requests: write
+permissions:
+  contents: read
+
+# Make every 'run:' use strict bash by default
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+env:
+  # Speed up Homebrew on CI
+  HOMEBREW_NO_AUTO_UPDATE: '1'
+  HOMEBREW_NO_INSTALL_CLEANUP: '1'
+  HOMEBREW_NO_ENV_HINTS: '1'
+  CI: 'true'
+  NO_COLOR: '1'
+
+jobs:
+  build_and_test:
+    runs-on: macos-14
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Optional: pin toolchains + enable caches
+      - name: Set up Python
+        if: hashFiles('requirements*.txt') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Set up Node
+        if: hashFiles('package-lock.json') != '' || hashFiles('pnpm-lock.yaml') != '' || hashFiles('yarn.lock') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: ${{ hashFiles('pnpm-lock.yaml') != '' && 'pnpm' || hashFiles('yarn.lock') != '' && 'yarn' || 'npm' }}
+
+      # Prefer Brewfile if present (more declarative), else targeted installs
+      - name: Install Brew dependencies (Brewfile)
+        if: hashFiles('Brewfile') != ''
+        run: |
+          brew bundle --no-lock --quiet
+
+      - name: Install Brew dependencies (explicit)
+        if: hashFiles('Brewfile') == ''
+        run: |
+          brew install coreutils gnu-sed shellcheck shfmt
+
+      - name: Install JS deps (if any)
+        if: hashFiles('package-lock.json') != ''
+        run: npm ci
+
+      - name: Install Python deps (if any)
+        if: hashFiles('requirements*.txt') != ''
+        run: pip install -r requirements.txt
+
+      - name: Lint
+        timeout-minutes: 10
+        run: scripts/dev.sh lint --ci
+
+      - name: Test
+        timeout-minutes: 15
+        run: scripts/dev.sh test --ci
+
+      # In CI, formatting must be CHECK-ONLY (non-mutating)
+      - name: Format (check only)
+        timeout-minutes: 5
+        run: scripts/dev.sh format --check
+
+      - name: Diagnostics (always)
+        if: ${{ always() }}
+        run: scripts/dev.sh diagnostics --ci || scripts/diagnostics.sh
+
+      # Upload reports if your scripts produce them (optional)
+      - name: Upload reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            reports/**
+            test-results/**
+            logs/**
+          if-no-files-found: ignore
+
+  pr_automation:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: macos-14
+    permissions:
+      contents: read
+      pull-requests: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/dev.sh pr --ci || echo "PR automation not yet implemented"

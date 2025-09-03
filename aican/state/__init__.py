@@ -12,14 +12,14 @@ from aican.state.models import (
     create_initial_state,
     update_state_metrics,
     add_task_to_state,
-    transition_phase
+    transition_phase,
 )
 
 __all__ = [
     "AiCanAgentState",
     "Task",
     "TaskPriority",
-    "TaskStatus", 
+    "TaskStatus",
     "AgentRole",
     "Artifact",
     "ArtifactType",
@@ -27,5 +27,5 @@ __all__ = [
     "create_initial_state",
     "update_state_metrics",
     "add_task_to_state",
-    "transition_phase"
+    "transition_phase",
 ]

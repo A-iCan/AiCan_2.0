@@ -106,8 +106,7 @@ class CompleteWorkflowSystem:
     """Complete integrated workflow system with all components"""
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
-        """Internal method: __init__
-        """
+        """Internal method: __init__"""
         self.logger = logging.getLogger(__name__)
         self.config = config or {}
 

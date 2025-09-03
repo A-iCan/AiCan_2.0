@@ -94,7 +94,9 @@ class OrchestratorMetricsDB:
                 "CREATE INDEX IF NOT EXISTS idx_approval_wf ON approval_events(workflow_id, environment, ts)"
             )
 
-    def record_phase(self, workflow_id: str, phase: str, duration: float, status: str, timestamp: str) -> None:
+    def record_phase(
+        self, workflow_id: str, phase: str, duration: float, status: str, timestamp: str
+    ) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO phase_metrics (workflow_id, phase, duration, status, ts) VALUES (?, ?, ?, ?, ?)",
@@ -119,11 +121,23 @@ class OrchestratorMetricsDB:
             )
             rows = cur.fetchall()
             return {
-                r[0]: {"count": r[1], "avg_s": r[2] or 0.0, "max_s": r[3] or 0.0, "min_s": r[4] or 0.0}
+                r[0]: {
+                    "count": r[1],
+                    "avg_s": r[2] or 0.0,
+                    "max_s": r[3] or 0.0,
+                    "min_s": r[4] or 0.0,
+                }
                 for r in rows
             }
 
-    def record_verification_event(self, workflow_id: str, phase: str, severity: str, violations: str, timestamp: str) -> None:
+    def record_verification_event(
+        self,
+        workflow_id: str,
+        phase: str,
+        severity: str,
+        violations: str,
+        timestamp: str,
+    ) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO verification_events (workflow_id, phase, severity, violations, ts) VALUES (?, ?, ?, ?, ?)",
@@ -147,9 +161,19 @@ class OrchestratorMetricsDB:
             rows = cur.fetchall()
             return {r[0]: {"events": r[1], "severe": r[2]} for r in rows}
 
-    def record_llm_cost(self, *, provider: str, family: str, model: str, phase: str,
-                         workflow_id: str, tokens_in: int, tokens_out: int,
-                         cost: float, timestamp: str) -> None:
+    def record_llm_cost(
+        self,
+        *,
+        provider: str,
+        family: str,
+        model: str,
+        phase: str,
+        workflow_id: str,
+        tokens_in: int,
+        tokens_out: int,
+        cost: float,
+        timestamp: str,
+    ) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
@@ -157,7 +181,17 @@ class OrchestratorMetricsDB:
                 (provider, family, model, phase, workflow_id, tokens_in, tokens_out, cost, ts)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (provider, family, model, phase, workflow_id, int(tokens_in), int(tokens_out), float(cost), timestamp),
+                (
+                    provider,
+                    family,
+                    model,
+                    phase,
+                    workflow_id,
+                    int(tokens_in),
+                    int(tokens_out),
+                    float(cost),
+                    timestamp,
+                ),
             )
 
     def cost_summary_last_days(self, days: int = 30) -> Dict[str, Any]:
@@ -178,8 +212,17 @@ class OrchestratorMetricsDB:
             out: Dict[str, Any] = {}
             for provider, family, model, uses, total_cost, total_in, total_out in rows:
                 key = provider
-                prov = out.setdefault(key, {"family": family, "models": {}, "total_cost": 0.0, "uses": 0,
-                                             "total_in": 0, "total_out": 0})
+                prov = out.setdefault(
+                    key,
+                    {
+                        "family": family,
+                        "models": {},
+                        "total_cost": 0.0,
+                        "uses": 0,
+                        "total_in": 0,
+                        "total_out": 0,
+                    },
+                )
                 prov["models"][model] = {
                     "uses": uses,
                     "total_cost": total_cost or 0.0,
@@ -192,11 +235,20 @@ class OrchestratorMetricsDB:
                 prov["total_out"] += int(total_out or 0)
             return out
 
-    def record_approval_event(self, *, workflow_id: str, environment: str,
-                               requires_approval: bool, approved: bool | None,
-                               escalated: bool | None, approved_by: str | None,
-                               status: str, timestamp: str,
-                               reason: str | None = None, score: float | None = None) -> None:
+    def record_approval_event(
+        self,
+        *,
+        workflow_id: str,
+        environment: str,
+        requires_approval: bool,
+        approved: bool | None,
+        escalated: bool | None,
+        approved_by: str | None,
+        status: str,
+        timestamp: str,
+        reason: str | None = None,
+        score: float | None = None,
+    ) -> None:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
@@ -246,12 +298,21 @@ class OrchestratorMetricsDB:
                 }
             return out
 
-    def approval_events_last_n(self, last_n: int = 100, env: str | None = None,
-                                status: str | None = None) -> list[dict[str, Any]]:
+    def approval_events_last_n(
+        self, last_n: int = 100, env: str | None = None, status: str | None = None
+    ) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             base_cols = [
-                "workflow_id", "environment", "requires_approval", "approved", "escalated",
-                "approved_by", "status", "reason", "score", "ts"
+                "workflow_id",
+                "environment",
+                "requires_approval",
+                "approved",
+                "escalated",
+                "approved_by",
+                "status",
+                "reason",
+                "score",
+                "ts",
             ]
             where = []
             params: list[Any] = []
@@ -272,24 +333,43 @@ class OrchestratorMetricsDB:
                 cur = conn.execute(base + order_limit, tuple(params))
                 rows = cur.fetchall()
                 out = []
-                for wf, environment, req, appr, esc, appr_by, st, reason, score, ts in rows:
-                    out.append({
-                        "workflow_id": wf,
-                        "environment": environment,
-                        "requires_approval": bool(req),
-                        "approved": None if appr is None else bool(appr),
-                        "escalated": None if esc is None else bool(esc),
-                        "approved_by": appr_by,
-                        "status": st,
-                        "reason": reason,
-                        "score": score,
-                        "timestamp": ts,
-                    })
+                for (
+                    wf,
+                    environment,
+                    req,
+                    appr,
+                    esc,
+                    appr_by,
+                    st,
+                    reason,
+                    score,
+                    ts,
+                ) in rows:
+                    out.append(
+                        {
+                            "workflow_id": wf,
+                            "environment": environment,
+                            "requires_approval": bool(req),
+                            "approved": None if appr is None else bool(appr),
+                            "escalated": None if esc is None else bool(esc),
+                            "approved_by": appr_by,
+                            "status": st,
+                            "reason": reason,
+                            "score": score,
+                            "timestamp": ts,
+                        }
+                    )
                 return out
             except sqlite3.OperationalError:
                 legacy_cols = [
-                    "workflow_id", "environment", "requires_approval", "approved", "escalated",
-                    "approved_by", "status", "ts"
+                    "workflow_id",
+                    "environment",
+                    "requires_approval",
+                    "approved",
+                    "escalated",
+                    "approved_by",
+                    "status",
+                    "ts",
                 ]
                 base = "SELECT " + ", ".join(legacy_cols) + " FROM approval_events"
                 if where:
@@ -298,18 +378,20 @@ class OrchestratorMetricsDB:
                 rows = cur.fetchall()
                 out = []
                 for wf, environment, req, appr, esc, appr_by, st, ts in rows:
-                    out.append({
-                        "workflow_id": wf,
-                        "environment": environment,
-                        "requires_approval": bool(req),
-                        "approved": None if appr is None else bool(appr),
-                        "escalated": None if esc is None else bool(esc),
-                        "approved_by": appr_by,
-                        "status": st,
-                        "reason": None,
-                        "score": None,
-                        "timestamp": ts,
-                    })
+                    out.append(
+                        {
+                            "workflow_id": wf,
+                            "environment": environment,
+                            "requires_approval": bool(req),
+                            "approved": None if appr is None else bool(appr),
+                            "escalated": None if esc is None else bool(esc),
+                            "approved_by": appr_by,
+                            "status": st,
+                            "reason": None,
+                            "score": None,
+                            "timestamp": ts,
+                        }
+                    )
                 return out
 
     def recent_approvals_with_phase(self, last_n: int = 50) -> list[dict[str, Any]]:
@@ -340,15 +422,17 @@ class OrchestratorMetricsDB:
                         "status": prow[2],
                         "timestamp": prow[3],
                     }
-                out.append({
-                    "workflow_id": wf,
-                    "environment": env,
-                    "requires_approval": bool(req),
-                    "approved": None if appr is None else bool(appr),
-                    "escalated": None if esc is None else bool(esc),
-                    "approved_by": appr_by,
-                    "status": st,
-                    "timestamp": ts,
-                    "latest_phase": phase_info,
-                })
+                out.append(
+                    {
+                        "workflow_id": wf,
+                        "environment": env,
+                        "requires_approval": bool(req),
+                        "approved": None if appr is None else bool(appr),
+                        "escalated": None if esc is None else bool(esc),
+                        "approved_by": appr_by,
+                        "status": st,
+                        "timestamp": ts,
+                        "latest_phase": phase_info,
+                    }
+                )
         return out

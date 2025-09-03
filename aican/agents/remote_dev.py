@@ -36,7 +36,7 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
             "tunnel_setup": 0.90,
             "extension_management": 0.88,
             "workspace_configuration": 0.93,
-            "platform_compatibility": 0.94
+            "platform_compatibility": 0.94,
         }
 
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
@@ -63,18 +63,18 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
                 "platform": platform_info,
                 "configuration": setup_config,
                 "scripts": scripts,
-                "extensions": self._get_recommended_extensions(requirements)
+                "extensions": self._get_recommended_extensions(requirements),
             },
             metadata={
                 "setup_type": "enterprise",
                 "security_level": "high",
-                "ai_integration": requirements.get("ai_integration", True)
+                "ai_integration": requirements.get("ai_integration", True),
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="ready",
-            confidence_score=0.92
+            confidence_score=0.92,
         )
 
         return {
@@ -85,8 +85,8 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
                 "platform": platform_info["os"],
                 "remote_types": setup_config["remote_types"],
                 "security_enabled": True,
-                "ai_enabled": requirements.get("ai_integration", True)
-            }
+                "ai_enabled": requirements.get("ai_integration", True),
+            },
         }
 
     def _detect_platform(self) -> Dict[str, Any]:
@@ -96,13 +96,15 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
             "architecture": platform.machine(),
             "python_version": platform.python_version(),
             "home_dir": str(Path.home()),
-            "vscode_installed": self._check_vscode_installed()
+            "vscode_installed": self._check_vscode_installed(),
         }
 
     def _check_vscode_installed(self) -> bool:
         """Check if VS Code is installed"""
         try:
-            result = subprocess.run(["code", "--version"], capture_output=True, text=True)
+            result = subprocess.run(
+                ["code", "--version"], capture_output=True, text=True
+            )
             return result.returncode == 0
         except:
             return False
@@ -116,7 +118,7 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
             "ai_integration": True,
             "security_hardening": True,
             "monitoring": True,
-            "multi_device": True
+            "multi_device": True,
         }
 
         # Check for specific requirements in description
@@ -127,8 +129,9 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
 
         return requirements
 
-    async def _generate_setup_config(self, platform_info: Dict[str, Any],
-                                   requirements: Dict[str, Any]) -> Dict[str, Any]:
+    async def _generate_setup_config(
+        self, platform_info: Dict[str, Any], requirements: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Generate setup configuration based on platform and requirements"""
         await asyncio.sleep(0.1)  # Simulate config generation
 
@@ -144,36 +147,37 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
                     "permit_root_login": "no",
                     "max_auth_tries": 3,
                     "client_alive_interval": 300,
-                    "client_alive_count_max": 2
-                }
+                    "client_alive_count_max": 2,
+                },
             },
             "vscode_settings": {
                 "remote.SSH.defaultExtensions": [
                     "ms-vscode-remote.remote-ssh",
                     "ms-vscode-remote.remote-ssh-edit",
-                    "ms-vscode.remote-explorer"
+                    "ms-vscode.remote-explorer",
                 ],
                 "remote.SSH.configFile": f"{platform_info['home_dir']}/.ssh/config",
                 "remote.SSH.showLoginTerminal": False,
                 "remote.SSH.useLocalServer": True,
-                "remote.SSH.remotePlatform": {}
+                "remote.SSH.remotePlatform": {},
             },
             "tunnel_config": {
                 "name_prefix": "dev-workstation",
                 "access_type": "private",
-                "authentication": "github"
+                "authentication": "github",
             },
             "security": {
                 "firewall_rules": [
                     {"port": 22, "protocol": "tcp", "source": "trusted_ips"},
-                    {"port": 443, "protocol": "tcp", "source": "any", "service": "tunnel"}
+                    {
+                        "port": 443,
+                        "protocol": "tcp",
+                        "source": "any",
+                        "service": "tunnel",
+                    },
                 ],
-                "fail2ban": {
-                    "enabled": True,
-                    "maxretry": 3,
-                    "bantime": 3600
-                }
-            }
+                "fail2ban": {"enabled": True, "maxretry": 3, "bantime": 3600},
+            },
         }
 
         if requirements.get("github_copilot"):
@@ -185,14 +189,11 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
                         "github.copilot.enable": {"*": True},
                         "github.copilot.advanced": {
                             "inlineSuggestCount": 3,
-                            "listCount": 10
-                        }
-                    }
+                            "listCount": 10,
+                        },
+                    },
                 },
-                "github_copilot_chat": {
-                    "enabled": True,
-                    "agent_mode": True
-                }
+                "github_copilot_chat": {"enabled": True, "agent_mode": True},
             }
 
         if requirements.get("codespaces"):
@@ -200,7 +201,7 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
             config["codespaces_config"] = {
                 "machine_type": "standardLinux32gb",
                 "dev_container": True,
-                "prebuild": True
+                "prebuild": True,
             }
 
         return config
@@ -210,7 +211,9 @@ class VSCodeRemoteAgent(BaseSpecializedAgent):
         scripts = {}
 
         # Main setup script
-        scripts["setup_vscode_remote.sh"] = f'''#!/bin/bash
+        scripts[
+            "setup_vscode_remote.sh"
+        ] = f"""#!/bin/bash
 # VS Code Remote Development Setup Script
 # Generated by AiCan Remote Development Agent
 
@@ -470,10 +473,12 @@ main() {{
 
 # Run main function
 main
-'''
+"""
 
         # Create connection helper script
-        scripts["connect_remote.sh"] = '''#!/bin/bash
+        scripts[
+            "connect_remote.sh"
+        ] = """#!/bin/bash
 # Quick connect to remote development environment
 
 REMOTE_HOST="${1:-}"
@@ -494,10 +499,12 @@ else
     echo "SSH connection failed. Starting tunnel..."
     code tunnel --name "$REMOTE_HOST-tunnel"
 fi
-'''
+"""
 
         # Security hardening script
-        scripts["harden_ssh_security.sh"] = '''#!/bin/bash
+        scripts[
+            "harden_ssh_security.sh"
+        ] = """#!/bin/bash
 # SSH Security Hardening Script
 
 echo "Hardening SSH security..."
@@ -529,33 +536,45 @@ EOF
 sudo systemctl restart sshd || sudo service ssh restart
 
 echo "SSH security hardened"
-'''
+"""
 
         return scripts
 
-    def _get_recommended_extensions(self, requirements: Dict[str, Any]) -> List[Dict[str, str]]:
+    def _get_recommended_extensions(
+        self, requirements: Dict[str, Any]
+    ) -> List[Dict[str, str]]:
         """Get recommended VS Code extensions based on requirements"""
         extensions = [
             {"id": "ms-vscode-remote.remote-ssh", "name": "Remote - SSH"},
             {"id": "ms-vscode-remote.remote-ssh-edit", "name": "Remote - SSH: Editing"},
             {"id": "ms-vscode.remote-explorer", "name": "Remote Explorer"},
-            {"id": "ms-vscode-remote.vscode-remote-extensionpack", "name": "Remote Development Pack"}
+            {
+                "id": "ms-vscode-remote.vscode-remote-extensionpack",
+                "name": "Remote Development Pack",
+            },
         ]
 
         if requirements.get("github_copilot"):
-            extensions.extend([
-                {"id": "GitHub.copilot", "name": "GitHub Copilot"},
-                {"id": "GitHub.copilot-chat", "name": "GitHub Copilot Chat"}
-            ])
+            extensions.extend(
+                [
+                    {"id": "GitHub.copilot", "name": "GitHub Copilot"},
+                    {"id": "GitHub.copilot-chat", "name": "GitHub Copilot Chat"},
+                ]
+            )
 
         if requirements.get("codespaces"):
             extensions.append({"id": "GitHub.codespaces", "name": "GitHub Codespaces"})
 
         if requirements.get("containers"):
-            extensions.extend([
-                {"id": "ms-vscode-remote.remote-containers", "name": "Dev Containers"},
-                {"id": "ms-azuretools.vscode-docker", "name": "Docker"}
-            ])
+            extensions.extend(
+                [
+                    {
+                        "id": "ms-vscode-remote.remote-containers",
+                        "name": "Dev Containers",
+                    },
+                    {"id": "ms-azuretools.vscode-docker", "name": "Docker"},
+                ]
+            )
 
         return extensions
 
@@ -570,7 +589,7 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
             "authentication_setup": 0.93,
             "intrusion_detection": 0.88,
             "audit_logging": 0.90,
-            "compliance_checking": 0.89
+            "compliance_checking": 0.89,
         }
 
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
@@ -596,18 +615,18 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
                 "security_level": security_level,
                 "configuration": security_config,
                 "artifacts": security_artifacts,
-                "compliance": self._check_compliance(security_config)
+                "compliance": self._check_compliance(security_config),
             },
             metadata={
                 "standards": ["NIST", "CISA", "CIS"],
                 "last_audit": datetime.now().isoformat(),
-                "encryption": "AES-256"
+                "encryption": "AES-256",
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="compliant",
-            confidence_score=0.93
+            confidence_score=0.93,
         )
 
         return {
@@ -618,8 +637,8 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
                 "level": security_level,
                 "mfa_enabled": True,
                 "encryption": "AES-256",
-                "compliance": "PASSED"
-            }
+                "compliance": "PASSED",
+            },
         }
 
     def _determine_security_level(self, description: str) -> str:
@@ -640,22 +659,33 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
                 "protocol_version": 2,
                 "key_algorithms": ["ssh-ed25519", "ecdsa-sha2-nistp256"],
                 "ciphers": ["chacha20-poly1305@openssh.com", "aes256-gcm@openssh.com"],
-                "macs": ["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"],
-                "kex_algorithms": ["curve25519-sha256@libssh.org", "ecdh-sha2-nistp521"],
+                "macs": [
+                    "hmac-sha2-512-etm@openssh.com",
+                    "hmac-sha2-256-etm@openssh.com",
+                ],
+                "kex_algorithms": [
+                    "curve25519-sha256@libssh.org",
+                    "ecdh-sha2-nistp521",
+                ],
                 "host_key_algorithms": ["ssh-ed25519", "ecdsa-sha2-nistp256"],
                 "session_timeout": 86400,  # 24 hours
-                "idle_timeout": 5400  # 90 minutes
+                "idle_timeout": 5400,  # 90 minutes
             },
             "firewall": {
                 "default_policy": "deny",
                 "allowed_ports": [
                     {"port": 22, "protocol": "tcp", "source": "trusted_networks"},
-                    {"port": 443, "protocol": "tcp", "source": "any", "service": "vscode-tunnel"}
+                    {
+                        "port": 443,
+                        "protocol": "tcp",
+                        "source": "any",
+                        "service": "vscode-tunnel",
+                    },
                 ],
                 "rate_limiting": {
                     "ssh": {"rate": "3/minute", "burst": 5},
-                    "https": {"rate": "100/minute", "burst": 200}
-                }
+                    "https": {"rate": "100/minute", "burst": 200},
+                },
             },
             "authentication": {
                 "methods": ["publickey"],
@@ -665,15 +695,15 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
                     "require_special": True,
                     "require_numbers": True,
                     "require_uppercase": True,
-                    "max_age_days": 90
-                }
+                    "max_age_days": 90,
+                },
             },
             "monitoring": {
                 "audit_logging": True,
                 "log_retention_days": 90,
                 "real_time_alerts": True,
-                "intrusion_detection": True
-            }
+                "intrusion_detection": True,
+            },
         }
 
         if security_level == "enterprise":
@@ -681,23 +711,27 @@ class RemoteSecurityAgent(BaseSpecializedAgent):
                 "frameworks": ["NIST-800-53", "CIS", "SOC2"],
                 "audit_frequency": "quarterly",
                 "vulnerability_scanning": "weekly",
-                "penetration_testing": "annually"
+                "penetration_testing": "annually",
             }
             base_config["advanced_security"] = {
                 "endpoint_detection": True,
                 "behavioral_analysis": True,
                 "zero_trust_network": True,
-                "privileged_access_management": True
+                "privileged_access_management": True,
             }
 
         return base_config
 
-    def _create_security_artifacts(self, security_config: Dict[str, Any]) -> Dict[str, str]:
+    def _create_security_artifacts(
+        self, security_config: Dict[str, Any]
+    ) -> Dict[str, str]:
         """Create security configuration scripts and policies"""
         artifacts = {}
 
         # SSH hardening script
-        artifacts["ssh_hardening.sh"] = f'''#!/bin/bash
+        artifacts[
+            "ssh_hardening.sh"
+        ] = f"""#!/bin/bash
 # Enterprise SSH Hardening Script
 # Implements NIST and CISA recommendations
 
@@ -776,10 +810,12 @@ sudo chmod 644 /etc/ssh/banner
 sudo systemctl restart sshd
 
 echo "SSH hardening complete"
-'''
+"""
 
         # Firewall configuration script
-        artifacts["configure_firewall.sh"] = '''#!/bin/bash
+        artifacts[
+            "configure_firewall.sh"
+        ] = """#!/bin/bash
 # Enterprise Firewall Configuration
 
 set -euo pipefail
@@ -845,10 +881,12 @@ else
 fi
 
 echo "Firewall configuration complete"
-'''
+"""
 
         # Intrusion detection setup
-        artifacts["setup_ids.sh"] = '''#!/bin/bash
+        artifacts[
+            "setup_ids.sh"
+        ] = """#!/bin/bash
 # Intrusion Detection System Setup
 
 set -euo pipefail
@@ -919,10 +957,12 @@ if command -v apt-get &> /dev/null; then
 fi
 
 echo "Intrusion detection setup complete"
-'''
+"""
 
         # Audit logging configuration
-        artifacts["configure_audit.sh"] = '''#!/bin/bash
+        artifacts[
+            "configure_audit.sh"
+        ] = """#!/bin/bash
 # Audit Logging Configuration
 
 set -euo pipefail
@@ -986,27 +1026,34 @@ sudo tee /etc/logrotate.d/vscode-remote << 'EOF'
 EOF
 
 echo "Audit logging configured"
-'''
+"""
 
         return artifacts
 
     def _check_compliance(self, security_config: Dict[str, Any]) -> Dict[str, bool]:
         """Check compliance with security standards"""
         return {
-            "ssh_hardened": all([
-                security_config["ssh"]["protocol_version"] == 2,
-                "ssh-ed25519" in security_config["ssh"]["key_algorithms"],
-                security_config["ssh"]["session_timeout"] <= 86400,
-                security_config["ssh"]["idle_timeout"] <= 5400
-            ]),
-            "firewall_configured": security_config["firewall"]["default_policy"] == "deny",
+            "ssh_hardened": all(
+                [
+                    security_config["ssh"]["protocol_version"] == 2,
+                    "ssh-ed25519" in security_config["ssh"]["key_algorithms"],
+                    security_config["ssh"]["session_timeout"] <= 86400,
+                    security_config["ssh"]["idle_timeout"] <= 5400,
+                ]
+            ),
+            "firewall_configured": security_config["firewall"]["default_policy"]
+            == "deny",
             "mfa_enabled": security_config["authentication"].get("mfa_required", False),
             "audit_logging": security_config["monitoring"]["audit_logging"],
-            "encryption_standards": all([
-                "aes256-gcm@openssh.com" in security_config["ssh"]["ciphers"],
-                "chacha20-poly1305@openssh.com" in security_config["ssh"]["ciphers"]
-            ]),
-            "access_controls": security_config["authentication"]["methods"] == ["publickey"]
+            "encryption_standards": all(
+                [
+                    "aes256-gcm@openssh.com" in security_config["ssh"]["ciphers"],
+                    "chacha20-poly1305@openssh.com"
+                    in security_config["ssh"]["ciphers"],
+                ]
+            ),
+            "access_controls": security_config["authentication"]["methods"]
+            == ["publickey"],
         }
 
 
@@ -1020,7 +1067,7 @@ class AIIntegrationAgent(BaseSpecializedAgent):
             "agent_mode_setup": 0.89,
             "context_optimization": 0.87,
             "workflow_automation": 0.90,
-            "performance_tuning": 0.86
+            "performance_tuning": 0.86,
         }
 
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
@@ -1046,18 +1093,18 @@ class AIIntegrationAgent(BaseSpecializedAgent):
                 "features": ai_features,
                 "configuration": ai_config,
                 "scripts": ai_scripts,
-                "optimization_settings": self._get_optimization_settings(ai_features)
+                "optimization_settings": self._get_optimization_settings(ai_features),
             },
             metadata={
                 "ai_providers": ["github_copilot", "copilot_chat"],
                 "context_aware": True,
-                "agent_mode": ai_features.get("agent_mode", False)
+                "agent_mode": ai_features.get("agent_mode", False),
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="configured",
-            confidence_score=0.91
+            confidence_score=0.91,
         )
 
         return {
@@ -1068,8 +1115,8 @@ class AIIntegrationAgent(BaseSpecializedAgent):
                 "copilot_enabled": True,
                 "chat_enabled": ai_features.get("copilot_chat", True),
                 "agent_mode": ai_features.get("agent_mode", False),
-                "productivity_boost": "40-65%"
-            }
+                "productivity_boost": "40-65%",
+            },
         }
 
     def _analyze_ai_requirements(self, description: str) -> Dict[str, bool]:
@@ -1077,13 +1124,14 @@ class AIIntegrationAgent(BaseSpecializedAgent):
         features = {
             "copilot": True,  # Always enable base Copilot
             "copilot_chat": True,
-            "agent_mode": "agent" in description.lower() or "autonomous" in description.lower(),
+            "agent_mode": "agent" in description.lower()
+            or "autonomous" in description.lower(),
             "code_completion": True,
             "code_explanation": True,
             "test_generation": True,
             "documentation": True,
             "refactoring": True,
-            "debugging_assistance": True
+            "debugging_assistance": True,
         }
 
         # Check for specific requirements
@@ -1103,33 +1151,33 @@ class AIIntegrationAgent(BaseSpecializedAgent):
                     "*": True,
                     "plaintext": False,
                     "markdown": True,
-                    "scminput": False
+                    "scminput": False,
                 },
                 "advanced": {
                     "inlineSuggestCount": 3,
                     "listCount": 10,
                     "secretScanning": True,
                     "certificateVerification": True,
-                    "proxy": None
+                    "proxy": None,
                 },
                 "editor": {
                     "enableAutoCompletions": True,
                     "delay": 100,
                     "filterKind": "all",
-                    "localModels": False
-                }
+                    "localModels": False,
+                },
             },
             "remote_settings": {
                 "syncSettings": True,
                 "forwardPorts": True,
-                "extensionSync": ["GitHub.copilot", "GitHub.copilot-chat"]
+                "extensionSync": ["GitHub.copilot", "GitHub.copilot-chat"],
             },
             "performance": {
                 "maxMemory": 2048,
                 "cacheSize": 500,
                 "parallelRequests": 3,
-                "timeout": 10000
-            }
+                "timeout": 10000,
+            },
         }
 
         if ai_features.get("copilot_chat"):
@@ -1142,8 +1190,8 @@ class AIIntegrationAgent(BaseSpecializedAgent):
                 "codeGeneration": {
                     "useWorkspaceContext": True,
                     "includeFilesContext": True,
-                    "maxContextFiles": 50
-                }
+                    "maxContextFiles": 50,
+                },
             }
 
         if ai_features.get("agent_mode"):
@@ -1154,11 +1202,11 @@ class AIIntegrationAgent(BaseSpecializedAgent):
                     "terminal_commands",
                     "code_analysis",
                     "test_execution",
-                    "documentation_generation"
+                    "documentation_generation",
                 ],
                 "autonomy_level": "supervised",
                 "confirmation_required": ["file_deletion", "system_commands"],
-                "workspace_access": "full"
+                "workspace_access": "full",
             }
 
         return config
@@ -1168,7 +1216,9 @@ class AIIntegrationAgent(BaseSpecializedAgent):
         scripts = {}
 
         # Main AI setup script
-        scripts["setup_ai_tools.sh"] = f'''#!/bin/bash
+        scripts[
+            "setup_ai_tools.sh"
+        ] = f"""#!/bin/bash
 # AI Tools Setup for VS Code Remote Development
 
 set -euo pipefail
@@ -1400,11 +1450,13 @@ echo "For remote development:"
 echo "- AI features will work in SSH and tunnel sessions"
 echo "- Use ~/.vscode-remote-ai-sync.sh to sync settings"
 echo "- Run ~/.copilot-context.sh in projects to optimize AI context"
-'''
+"""
 
         # Agent mode setup script
         if ai_config.get("agent_mode"):
-            scripts["setup_agent_mode.sh"] = '''#!/bin/bash
+            scripts[
+                "setup_agent_mode.sh"
+            ] = """#!/bin/bash
 # Setup Copilot Agent Mode for autonomous development
 
 echo "Setting up Copilot Agent Mode..."
@@ -1471,31 +1523,33 @@ chmod +x ~/agent-mode.sh
 
 echo "Agent Mode setup complete"
 echo "Launch with: ~/agent-mode.sh [workspace]"
-'''
+"""
 
         return scripts
 
-    def _get_optimization_settings(self, ai_features: Dict[str, bool]) -> Dict[str, Any]:
+    def _get_optimization_settings(
+        self, ai_features: Dict[str, bool]
+    ) -> Dict[str, Any]:
         """Get AI optimization settings"""
         settings = {
             "context_window": {
                 "max_files": 50,
                 "max_lines_per_file": 1000,
                 "prioritize_recent": True,
-                "include_related_files": True
+                "include_related_files": True,
             },
             "performance": {
                 "cache_suggestions": True,
                 "prefetch_completions": True,
                 "parallel_processing": True,
-                "gpu_acceleration": False
+                "gpu_acceleration": False,
             },
             "quality": {
                 "filter_low_confidence": True,
                 "confidence_threshold": 0.7,
                 "diversity_penalty": 0.3,
-                "temperature": 0.8
-            }
+                "temperature": 0.8,
+            },
         }
 
         if ai_features.get("agent_mode"):
@@ -1503,7 +1557,7 @@ echo "Launch with: ~/agent-mode.sh [workspace]"
                 "planning_depth": 3,
                 "execution_parallelism": 2,
                 "checkpoint_frequency": 5,
-                "error_recovery": "automatic"
+                "error_recovery": "automatic",
             }
 
         return settings
@@ -1519,13 +1573,14 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
             "resource_optimization": 0.87,
             "alert_configuration": 0.90,
             "log_analysis": 0.88,
-            "sla_compliance": 0.91
+            "sla_compliance": 0.91,
         }
 
     async def execute(self, state: Any) -> Dict[str, Any]:
         """Set up monitoring for remote development environments"""
         # Ensure minimum execution time
         import asyncio
+
         await asyncio.sleep(0.15)
         task = state["tasks"][-1]
 
@@ -1546,19 +1601,19 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
                 "scope": monitoring_scope,
                 "configuration": monitoring_config,
                 "artifacts": monitoring_artifacts,
-                "dashboards": self._generate_dashboards(monitoring_config)
+                "dashboards": self._generate_dashboards(monitoring_config),
             },
             metadata={
                 "monitoring_tools": ["prometheus", "grafana", "custom"],
                 "check_interval": 30,
                 "retention_days": 30,
-                "alert_channels": ["email", "slack", "webhook"]
+                "alert_channels": ["email", "slack", "webhook"],
             },
             created_by=self.agent_id,
             created_at=datetime.now(),
             version="1.0",
             validation_status="active",
-            confidence_score=0.90
+            confidence_score=0.90,
         )
 
         return {
@@ -1569,8 +1624,8 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
                 "health_checks": len(monitoring_config["health_checks"]),
                 "metrics": len(monitoring_config["metrics"]),
                 "alerts": len(monitoring_config["alerts"]),
-                "sla_target": "99.9%"
-            }
+                "sla_target": "99.9%",
+            },
         }
 
     def _analyze_monitoring_needs(self, description: str) -> Dict[str, bool]:
@@ -1581,11 +1636,15 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
             "resource_usage": True,
             "connection_tracking": True,
             "security_monitoring": "security" in description.lower(),
-            "cost_tracking": "cost" in description.lower() or "budget" in description.lower(),
-            "sla_monitoring": "enterprise" in description.lower() or "sla" in description.lower()
+            "cost_tracking": "cost" in description.lower()
+            or "budget" in description.lower(),
+            "sla_monitoring": "enterprise" in description.lower()
+            or "sla" in description.lower(),
         }
 
-    async def _generate_monitoring_config(self, scope: Dict[str, bool]) -> Dict[str, Any]:
+    async def _generate_monitoring_config(
+        self, scope: Dict[str, bool]
+    ) -> Dict[str, Any]:
         """Generate monitoring configuration"""
         await asyncio.sleep(0.1)
 
@@ -1596,76 +1655,76 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
                     "type": "tcp",
                     "target": "localhost:22",
                     "interval": 30,
-                    "timeout": 5
+                    "timeout": 5,
                 },
                 {
                     "name": "vscode_tunnel",
                     "type": "http",
                     "target": "https://localhost:443/health",
                     "interval": 60,
-                    "timeout": 10
+                    "timeout": 10,
                 },
                 {
                     "name": "disk_space",
                     "type": "system",
                     "threshold": 80,
-                    "interval": 300
+                    "interval": 300,
                 },
                 {
                     "name": "memory_usage",
                     "type": "system",
                     "threshold": 90,
-                    "interval": 60
-                }
+                    "interval": 60,
+                },
             ],
             "metrics": [
                 {
                     "name": "ssh_connections",
                     "type": "gauge",
-                    "query": "netstat -tn | grep :22 | grep ESTABLISHED | wc -l"
+                    "query": "netstat -tn | grep :22 | grep ESTABLISHED | wc -l",
                 },
                 {
                     "name": "cpu_usage",
                     "type": "gauge",
-                    "query": "top -bn1 | grep 'Cpu(s)' | awk '{print $2}' | cut -d'%' -f1"
+                    "query": "top -bn1 | grep 'Cpu(s)' | awk '{print $2}' | cut -d'%' -f1",
                 },
                 {
                     "name": "memory_usage",
                     "type": "gauge",
-                    "query": "free | grep Mem | awk '{print ($3/$2) * 100.0}'"
+                    "query": "free | grep Mem | awk '{print ($3/$2) * 100.0}'",
                 },
                 {
                     "name": "vscode_processes",
                     "type": "gauge",
-                    "query": "pgrep -f 'code|node' | wc -l"
-                }
+                    "query": "pgrep -f 'code|node' | wc -l",
+                },
             ],
             "alerts": [
                 {
                     "name": "high_cpu",
                     "condition": "cpu_usage > 80",
                     "duration": "5m",
-                    "severity": "warning"
+                    "severity": "warning",
                 },
                 {
                     "name": "high_memory",
                     "condition": "memory_usage > 90",
                     "duration": "5m",
-                    "severity": "critical"
+                    "severity": "critical",
                 },
                 {
                     "name": "ssh_down",
                     "condition": "ssh_connectivity == 0",
                     "duration": "1m",
-                    "severity": "critical"
+                    "severity": "critical",
                 },
                 {
                     "name": "disk_full",
                     "condition": "disk_usage > 90",
                     "duration": "1m",
-                    "severity": "critical"
-                }
-            ]
+                    "severity": "critical",
+                },
+            ],
         }
 
         if scope.get("security_monitoring"):
@@ -1673,13 +1732,13 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
                 {
                     "name": "failed_ssh_attempts",
                     "type": "counter",
-                    "query": "grep 'Failed password' /var/log/auth.log | wc -l"
+                    "query": "grep 'Failed password' /var/log/auth.log | wc -l",
                 },
                 {
                     "name": "unauthorized_access",
                     "type": "counter",
-                    "query": "grep 'POSSIBLE BREAK-IN ATTEMPT' /var/log/auth.log | wc -l"
-                }
+                    "query": "grep 'POSSIBLE BREAK-IN ATTEMPT' /var/log/auth.log | wc -l",
+                },
             ]
 
         if scope.get("sla_monitoring"):
@@ -1687,7 +1746,7 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
                 "uptime_target": 99.9,
                 "response_time_target": 100,
                 "error_rate_target": 0.1,
-                "measurement_window": 86400
+                "measurement_window": 86400,
             }
 
         return config
@@ -1697,7 +1756,9 @@ class RemoteMonitoringAgent(BaseSpecializedAgent):
         artifacts = {}
 
         # Main monitoring script
-        artifacts["remote_monitoring.sh"] = f'''#!/bin/bash
+        artifacts[
+            "remote_monitoring.sh"
+        ] = f"""#!/bin/bash
 # VS Code Remote Development Monitoring
 
 # Configuration
@@ -1879,10 +1940,12 @@ case "$1" in
         echo "  --json       Output latest metrics as JSON"
         ;;
 esac
-'''
+"""
 
         # Grafana dashboard configuration
-        artifacts["grafana_dashboard.json"] = '''{
+        artifacts[
+            "grafana_dashboard.json"
+        ] = """{
   "dashboard": {
     "title": "VS Code Remote Development",
     "panels": [
@@ -1944,10 +2007,12 @@ esac
       }
     ]
   }
-}'''
+}"""
 
         # Alerting configuration
-        artifacts["setup_alerting.sh"] = '''#!/bin/bash
+        artifacts[
+            "setup_alerting.sh"
+        ] = """#!/bin/bash
 # Setup alerting for VS Code remote monitoring
 
 echo "Setting up alerting..."
@@ -2038,7 +2103,7 @@ EOF
 chmod +x ~/.vscode-remote/handle-alerts.sh
 
 echo "Alerting setup complete"
-'''
+"""
 
         return artifacts
 
@@ -2049,26 +2114,85 @@ echo "Alerting setup complete"
                 "widgets": [
                     {"type": "status", "title": "SSH Status", "metric": "ssh_up"},
                     {"type": "status", "title": "Tunnel Status", "metric": "tunnel_up"},
-                    {"type": "gauge", "title": "CPU Usage", "metric": "cpu_usage", "max": 100},
-                    {"type": "gauge", "title": "Memory Usage", "metric": "memory_usage", "max": 100},
-                    {"type": "gauge", "title": "Disk Usage", "metric": "disk_usage", "max": 100},
-                    {"type": "counter", "title": "Active Connections", "metric": "ssh_connections"}
+                    {
+                        "type": "gauge",
+                        "title": "CPU Usage",
+                        "metric": "cpu_usage",
+                        "max": 100,
+                    },
+                    {
+                        "type": "gauge",
+                        "title": "Memory Usage",
+                        "metric": "memory_usage",
+                        "max": 100,
+                    },
+                    {
+                        "type": "gauge",
+                        "title": "Disk Usage",
+                        "metric": "disk_usage",
+                        "max": 100,
+                    },
+                    {
+                        "type": "counter",
+                        "title": "Active Connections",
+                        "metric": "ssh_connections",
+                    },
                 ]
             },
             "performance": {
                 "widgets": [
-                    {"type": "timeseries", "title": "CPU History", "metric": "cpu_usage", "period": "1h"},
-                    {"type": "timeseries", "title": "Memory History", "metric": "memory_usage", "period": "1h"},
-                    {"type": "timeseries", "title": "Connection Count", "metric": "ssh_connections", "period": "1h"},
-                    {"type": "heatmap", "title": "Response Times", "metric": "response_time", "period": "24h"}
+                    {
+                        "type": "timeseries",
+                        "title": "CPU History",
+                        "metric": "cpu_usage",
+                        "period": "1h",
+                    },
+                    {
+                        "type": "timeseries",
+                        "title": "Memory History",
+                        "metric": "memory_usage",
+                        "period": "1h",
+                    },
+                    {
+                        "type": "timeseries",
+                        "title": "Connection Count",
+                        "metric": "ssh_connections",
+                        "period": "1h",
+                    },
+                    {
+                        "type": "heatmap",
+                        "title": "Response Times",
+                        "metric": "response_time",
+                        "period": "24h",
+                    },
                 ]
             },
             "sla": {
                 "widgets": [
-                    {"type": "percentage", "title": "Uptime", "metric": "uptime_percentage", "target": 99.9},
-                    {"type": "percentage", "title": "Success Rate", "metric": "success_rate", "target": 99.5},
-                    {"type": "gauge", "title": "Error Budget", "metric": "error_budget_remaining", "max": 100},
-                    {"type": "table", "title": "SLA Violations", "metric": "sla_violations", "period": "30d"}
+                    {
+                        "type": "percentage",
+                        "title": "Uptime",
+                        "metric": "uptime_percentage",
+                        "target": 99.9,
+                    },
+                    {
+                        "type": "percentage",
+                        "title": "Success Rate",
+                        "metric": "success_rate",
+                        "target": 99.5,
+                    },
+                    {
+                        "type": "gauge",
+                        "title": "Error Budget",
+                        "metric": "error_budget_remaining",
+                        "max": 100,
+                    },
+                    {
+                        "type": "table",
+                        "title": "SLA Violations",
+                        "metric": "sla_violations",
+                        "period": "30d",
+                    },
                 ]
-            }
+            },
         }

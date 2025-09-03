@@ -14,6 +14,7 @@ from pathlib import Path
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+
 async def validate_deployment_infrastructure():
     """Validate deployment agent infrastructure"""
 
@@ -27,7 +28,7 @@ async def validate_deployment_infrastructure():
         "logs/orchestrator",
         "logs/notion",
         "config",
-        "scripts"
+        "scripts",
     ]
 
     print("\n📁 Directory Structure:")
@@ -41,10 +42,7 @@ async def validate_deployment_infrastructure():
             print(f"🔧 Created {dir_path}")
 
     # Check configuration files
-    config_files = [
-        "config/deployment_config.json",
-        ".env.deployment"
-    ]
+    config_files = ["config/deployment_config.json", ".env.deployment"]
 
     print("\n⚙️  Configuration Files:")
     for config_file in config_files:
@@ -58,7 +56,7 @@ async def validate_deployment_infrastructure():
     script_files = [
         "scripts/deployment_service.py",
         "scripts/start_deployment_agent.sh",
-        "scripts/stop_deployment_agent.sh"
+        "scripts/stop_deployment_agent.sh",
     ]
 
     print("\n🛠️  Script Files:")
@@ -67,7 +65,7 @@ async def validate_deployment_infrastructure():
         if path.exists():
             print(f"✅ {script_file}")
             # Check if executable
-            if script_file.endswith('.sh'):
+            if script_file.endswith(".sh"):
                 if path.stat().st_mode & 0o111:
                     print(f"   ✅ Executable")
                 else:
@@ -79,7 +77,7 @@ async def validate_deployment_infrastructure():
     agent_files = [
         "aican/agents/deployment_agent.py",
         "aican/workflows/deployment_integration.py",
-        "aican/orchestration/deployment_orchestrator.py"
+        "aican/orchestration/deployment_orchestrator.py",
     ]
 
     print("\n🤖 Agent Modules:")
@@ -96,7 +94,7 @@ async def validate_deployment_infrastructure():
     try:
         config_path = Path("config/deployment_config.json")
         if config_path.exists():
-            with open(config_path, 'r') as f:
+            with open(config_path, "r") as f:
                 config_data = json.load(f)
             print(f"✅ Configuration loaded: {len(config_data)} targets")
         else:
@@ -113,13 +111,13 @@ async def validate_deployment_infrastructure():
             "deployment_request": {
                 "deploy_web": True,
                 "deploy_workflows": True,
-                "project_path": str(Path.cwd())
+                "project_path": str(Path.cwd()),
             },
-            "processed": False
+            "processed": False,
         }
 
         signal_file = Path("logs/workflow/deployment_approved.json")
-        with open(signal_file, 'w') as f:
+        with open(signal_file, "w") as f:
             json.dump(signal_data, f, indent=2)
 
         print("✅ Workflow signal creation test passed")
@@ -137,12 +135,15 @@ async def validate_deployment_infrastructure():
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "rollback_plan": {
                 "type": "test_rollback",
-                "commands": ["echo 'test rollback'"]
-            }
+                "commands": ["echo 'test rollback'"],
+            },
         }
 
-        log_file = Path("logs/deployment") / f"deployment_{deployment_result['deployment_id']}.json"
-        with open(log_file, 'w') as f:
+        log_file = (
+            Path("logs/deployment")
+            / f"deployment_{deployment_result['deployment_id']}.json"
+        )
+        with open(log_file, "w") as f:
             json.dump(deployment_result, f, indent=2)
 
         print("✅ Deployment logging test passed")
@@ -156,11 +157,11 @@ async def validate_deployment_infrastructure():
             "event": "validation_test",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "status": "success",
-            "message": "Deployment agent validation completed"
+            "message": "Deployment agent validation completed",
         }
 
         notification_file = Path("logs/orchestrator/validation_notification.json")
-        with open(notification_file, 'w') as f:
+        with open(notification_file, "w") as f:
             json.dump(notification_data, f, indent=2)
 
         print("✅ Orchestrator notification test passed")
@@ -180,6 +181,7 @@ async def validate_deployment_infrastructure():
 
     return True
 
+
 async def test_deployment_workflow():
     """Test the deployment workflow"""
 
@@ -191,7 +193,7 @@ async def test_deployment_workflow():
         "deployment_type": "web",
         "project_path": str(Path.cwd()),
         "environment": "production",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
     print(f"📝 Created deployment request: {deployment_request['deployment_type']}")
@@ -202,11 +204,11 @@ async def test_deployment_workflow():
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "all_phases_complete": True,
         "deployment_request": deployment_request,
-        "processed": False
+        "processed": False,
     }
 
     approval_file = Path("logs/workflow/deployment_approved.json")
-    with open(approval_file, 'w') as f:
+    with open(approval_file, "w") as f:
         json.dump(approval_data, f, indent=2)
 
     print(f"✅ Workflow approval created: {approval_data['approval_id']}")
@@ -214,27 +216,30 @@ async def test_deployment_workflow():
     # Simulate deployment execution
     deployment_result = {
         "deployment_id": f"deploy_{int(datetime.now().timestamp())}",
-        "approval_id": approval_data['approval_id'],
+        "approval_id": approval_data["approval_id"],
         "status": "success",
         "url": "https://test-app.vercel.app",
         "logs": [
             "Deployment started",
             "Building application...",
             "Deploying to Vercel...",
-            "Deployment completed successfully"
+            "Deployment completed successfully",
         ],
         "started_at": datetime.now(timezone.utc).isoformat(),
         "completed_at": datetime.now(timezone.utc).isoformat(),
         "rollback_plan": {
             "type": "vercel_rollback",
             "previous_deployment": "prev_deploy_123",
-            "rollback_command": "vercel rollback prev_deploy_123"
-        }
+            "rollback_command": "vercel rollback prev_deploy_123",
+        },
     }
 
     # Save deployment result
-    result_file = Path("logs/deployment") / f"deployment_{deployment_result['deployment_id']}.json"
-    with open(result_file, 'w') as f:
+    result_file = (
+        Path("logs/deployment")
+        / f"deployment_{deployment_result['deployment_id']}.json"
+    )
+    with open(result_file, "w") as f:
         json.dump(deployment_result, f, indent=2)
 
     print(f"✅ Deployment executed: {deployment_result['deployment_id']}")
@@ -244,18 +249,14 @@ async def test_deployment_workflow():
     orchestrator_report = {
         "event": "deployment_completed",
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "deployment_id": deployment_result['deployment_id'],
-        "status": deployment_result['status'],
-        "url": deployment_result['url'],
-        "summary": {
-            "total_deployments": 1,
-            "successful": 1,
-            "failed": 0
-        }
+        "deployment_id": deployment_result["deployment_id"],
+        "status": deployment_result["status"],
+        "url": deployment_result["url"],
+        "summary": {"total_deployments": 1, "successful": 1, "failed": 0},
     }
 
     report_file = Path("logs/orchestrator/deployment_report.json")
-    with open(report_file, 'w') as f:
+    with open(report_file, "w") as f:
         json.dump(orchestrator_report, f, indent=2)
 
     print(f"✅ Orchestrator notified: deployment_completed")
@@ -265,15 +266,15 @@ async def test_deployment_workflow():
         "event": "deployment_update",
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "deployment_summary": {
-            "deployment_id": deployment_result['deployment_id'],
-            "status": deployment_result['status'],
-            "url": deployment_result['url'],
-            "environment": "production"
-        }
+            "deployment_id": deployment_result["deployment_id"],
+            "status": deployment_result["status"],
+            "url": deployment_result["url"],
+            "environment": "production",
+        },
     }
 
     notion_file = Path("logs/notion/deployment_update.json")
-    with open(notion_file, 'w') as f:
+    with open(notion_file, "w") as f:
         json.dump(notion_update, f, indent=2)
 
     print(f"✅ Notion updated with deployment info")
@@ -282,6 +283,7 @@ async def test_deployment_workflow():
     print("✅ All systems working correctly")
 
     return True
+
 
 async def main():
     """Main validation function"""
@@ -297,13 +299,16 @@ async def main():
         await test_deployment_workflow()
 
         print("\n🎊 VALIDATION SUCCESSFUL!")
-        print("The Deployment Agent system is fully operational and ready for production use.")
+        print(
+            "The Deployment Agent system is fully operational and ready for production use."
+        )
 
     except Exception as e:
         print(f"\n❌ VALIDATION FAILED: {e}")
         return False
 
     return True
+
 
 if __name__ == "__main__":
     asyncio.run(main())

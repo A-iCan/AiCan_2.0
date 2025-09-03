@@ -7,6 +7,7 @@ Reads Slack and Email settings from the main config dict structure under
 This module is intentionally defensive: all network operations are optional
 and failures are swallowed to avoid breaking orchestrations.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict
@@ -17,6 +18,7 @@ import socket
 def _post_slack(webhook_url: str, payload: Dict[str, Any]) -> None:
     try:
         import requests  # type: ignore
+
         headers = {"Content-Type": "application/json"}
         requests.post(
             webhook_url,
@@ -33,6 +35,7 @@ def _send_email(cfg: Dict[str, Any], subject: str, body: str) -> None:
     try:
         import smtplib
         from email.mime.text import MIMEText  # type: ignore
+
         host = cfg.get("smtp_host") or cfg.get("host") or "localhost"
         port = int(cfg.get("smtp_port") or cfg.get("port") or 587)
         username = cfg.get("username")
@@ -83,7 +86,7 @@ def notify_verification_violation(
 
     # Slack
     try:
-        slack = (integrations.get("slack") or {})
+        slack = integrations.get("slack") or {}
         if bool(slack.get("enabled", False)):
             webhook = slack.get("webhook_url")
             if webhook:
@@ -105,18 +108,22 @@ def notify_verification_violation(
 
     # Email
     try:
-        email = (integrations.get("email") or {})
+        email = integrations.get("email") or {}
         if bool(email.get("enabled", False)):
             subject_prefix = str(email.get("subject_prefix") or "[AiOS Alert]")
             subject = (
                 f"{subject_prefix} Verification violation in {phase} "
                 f"({workflow_id})"
             )
-            summary = json.dumps({
-                'schema_ok': bool((report.get('schema') or {}).get('schema_ok')),
-                'citations_ok': bool((report.get('citations') or {}).get('citations_ok')),
-                'fabricated_links': bool(report.get('fabricated_links_detected')),
-            })
+            summary = json.dumps(
+                {
+                    "schema_ok": bool((report.get("schema") or {}).get("schema_ok")),
+                    "citations_ok": bool(
+                        (report.get("citations") or {}).get("citations_ok")
+                    ),
+                    "fabricated_links": bool(report.get("fabricated_links_detected")),
+                }
+            )
             body = (
                 f"Workflow: {workflow_id}\n"
                 f"Phase: {phase}\n"
@@ -126,4 +133,3 @@ def notify_verification_violation(
             _send_email(email, subject, body)
     except Exception:
         pass
-

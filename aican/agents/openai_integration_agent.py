@@ -14,7 +14,10 @@ class OpenAIIntegrationAgent:
     """Agent for integrating OpenAI capabilities into AiCan workflows"""
 
     def __init__(
-        self, model: str = "gpt-4o-mini", temperature: float = 0.7, max_tokens: int = 4000
+        self,
+        model: str = "gpt-4o-mini",
+        temperature: float = 0.7,
+        max_tokens: int = 4000,
     ):
         self.name = "OpenAI Integration Agent"
         self.description = "Integrates OpenAI GPT models with AiCan workflows"
@@ -62,7 +65,9 @@ class OpenAIIntegrationAgent:
                     messages=[{"role": "user", "content": "Hello"}],
                     max_tokens=5,
                 )
-                self.logger.info(f"OpenAI client initialized successfully with model: {self.model}")
+                self.logger.info(
+                    f"OpenAI client initialized successfully with model: {self.model}"
+                )
                 return True
             except Exception as e:
                 self.logger.error(f"Failed to test OpenAI connection: {e}")
@@ -111,7 +116,9 @@ class OpenAIIntegrationAgent:
                 return response.choices[0].message.content
 
             except Exception as e:
-                self.logger.warning(f"OpenAI request failed (attempt {attempt + 1}/{retries}): {e}")
+                self.logger.warning(
+                    f"OpenAI request failed (attempt {attempt + 1}/{retries}): {e}"
+                )
                 if attempt == retries - 1:
                     raise e
                 await asyncio.sleep(2**attempt)  # Exponential backoff
@@ -138,7 +145,9 @@ Generate only the code without explanations unless specifically requested."""
 
         return await self._make_request(messages, model=model, temperature=0.3)
 
-    async def refactor_code(self, code: str, instructions: str, model: Optional[str] = None) -> str:
+    async def refactor_code(
+        self, code: str, instructions: str, model: Optional[str] = None
+    ) -> str:
         """Refactor code using OpenAI with analysis"""
         system_prompt = """You are a code refactoring expert. Analyze the provided code and refactor it according to the instructions.
 
@@ -335,7 +344,9 @@ Include:
                 )
             elif task_type == "analyze":
                 result = await self.analyze_code(
-                    task.get("code"), task.get("analysis_type", "comprehensive"), model=model
+                    task.get("code"),
+                    task.get("analysis_type", "comprehensive"),
+                    model=model,
                 )
             elif task_type == "generate_api_docs":
                 result = await self.generate_api_docs(

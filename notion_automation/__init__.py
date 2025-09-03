@@ -7,10 +7,18 @@ __version__ = "1.0.0"
 __author__ = "[A]iCan Development Team"
 
 from .database_schema import (
-    Project, Feature, Task, TeamMember, 
-    PodcastVideo, Transcript, AutomationLog,
-    ProjectStatus, TaskStatus, FeaturePhase, ContentStatus,
-    DatabaseSchemaManager
+    Project,
+    Feature,
+    Task,
+    TeamMember,
+    PodcastVideo,
+    Transcript,
+    AutomationLog,
+    ProjectStatus,
+    TaskStatus,
+    FeaturePhase,
+    ContentStatus,
+    DatabaseSchemaManager,
 )
 
 from .native_automations import (
@@ -20,7 +28,7 @@ from .native_automations import (
     ProjectKickoffAutomation,
     NewMediaProcessingAutomation,
     TranscriptCompletionAutomation,
-    AutomationManager
+    AutomationManager,
 )
 
 from .formula_automations import (
@@ -29,7 +37,7 @@ from .formula_automations import (
     DueDateAlertFormula,
     TeamWorkloadFormula,
     VelocityFormula,
-    FormulaAutomationManager
+    FormulaAutomationManager,
 )
 
 from .external_integrations import (
@@ -38,7 +46,7 @@ from .external_integrations import (
     MakeIntegration,
     GitHubIntegration,
     SpeechToTextIntegration,
-    ExternalIntegrationManager
+    ExternalIntegrationManager,
 )
 
 from .monitoring_system import (
@@ -48,16 +56,23 @@ from .monitoring_system import (
     AlertManager,
     AlertSeverity,
     MonitoringSystem,
-    InMemoryMetricStore
+    InMemoryMetricStore,
 )
 
 __all__ = [
     # Schema
-    "Project", "Feature", "Task", "TeamMember",
-    "PodcastVideo", "Transcript", "AutomationLog",
-    "ProjectStatus", "TaskStatus", "FeaturePhase", "ContentStatus",
+    "Project",
+    "Feature",
+    "Task",
+    "TeamMember",
+    "PodcastVideo",
+    "Transcript",
+    "AutomationLog",
+    "ProjectStatus",
+    "TaskStatus",
+    "FeaturePhase",
+    "ContentStatus",
     "DatabaseSchemaManager",
-    
     # Native Automations
     "NewTaskAssignmentAutomation",
     "TaskStatusChangeAutomation",
@@ -66,7 +81,6 @@ __all__ = [
     "NewMediaProcessingAutomation",
     "TranscriptCompletionAutomation",
     "AutomationManager",
-    
     # Formula Automations
     "ProgressCalculationFormula",
     "TimeTrackingFormula",
@@ -74,7 +88,6 @@ __all__ = [
     "TeamWorkloadFormula",
     "VelocityFormula",
     "FormulaAutomationManager",
-    
     # External Integrations
     "N8NIntegration",
     "ZapierIntegration",
@@ -82,7 +95,6 @@ __all__ = [
     "GitHubIntegration",
     "SpeechToTextIntegration",
     "ExternalIntegrationManager",
-    
     # Monitoring
     "PerformanceMonitor",
     "ResourceMonitor",
@@ -90,5 +102,5 @@ __all__ = [
     "AlertManager",
     "AlertSeverity",
     "MonitoringSystem",
-    "InMemoryMetricStore"
+    "InMemoryMetricStore",
 ]

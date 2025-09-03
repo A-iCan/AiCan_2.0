@@ -18,7 +18,9 @@ class PolicyEngine:
 
     def _run(self, cmd: str) -> tuple[int, str]:
         try:
-            out = subprocess.check_output(cmd, shell=True, stderr=subprocess.STDOUT, text=True)
+            out = subprocess.check_output(
+                cmd, shell=True, stderr=subprocess.STDOUT, text=True
+            )
             return 0, out
         except subprocess.CalledProcessError as e:
             return e.returncode, e.output
@@ -81,7 +83,10 @@ class PolicyEngine:
                 requires_adr = any(Path(p).exists() for p in rule.get("on_paths", []))
                 if requires_adr:
                     has_adr = any(
-                        (pp.name.lower().startswith("adr") and pp.suffix in {".md", ".rst"})
+                        (
+                            pp.name.lower().startswith("adr")
+                            and pp.suffix in {".md", ".rst"}
+                        )
                         for pp in Path("docs").glob("**/*")
                     )
                     ok = has_adr
@@ -101,7 +106,9 @@ if __name__ == "__main__":
     report = engine.evaluate()
     if report["violations"]:
         print(json.dumps(report, indent=2))
-        raise PolicyViolation(f"Policy violations present: {[v['id'] for v in report['violations']]}")
+        raise PolicyViolation(
+            f"Policy violations present: {[v['id'] for v in report['violations']]}"
+        )
     else:
         print(json.dumps(report, indent=2))
         sys.exit(0)

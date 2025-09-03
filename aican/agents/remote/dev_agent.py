@@ -61,9 +61,7 @@ class RemoteDevAgent(BaseSpecializedAgent):
         # behavior. To preserve DeprecationWarning capture in tests, avoid
         # importing legacy aican.agents.remote_dev unless explicitly enabled.
         try:
-            legacy_ok = os.getenv(
-                "AICAN_ENABLE_LEGACY_REMOTE_DEV", ""
-            ).lower() in {
+            legacy_ok = os.getenv("AICAN_ENABLE_LEGACY_REMOTE_DEV", "").lower() in {
                 "1",
                 "true",
                 "yes",
@@ -77,6 +75,7 @@ class RemoteDevAgent(BaseSpecializedAgent):
                 AIIntegrationAgent,
                 RemoteMonitoringAgent,
             )
+
             mapping: Dict[str, Any] = {
                 "ide": VSCodeRemoteAgent,
                 "security": RemoteSecurityAgent,

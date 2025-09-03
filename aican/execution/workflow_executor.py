@@ -39,7 +39,10 @@ class WorkflowExecutor(IWorkflowExecutor):
         self._running_executions: Dict[str, asyncio.Task] = {}
 
     async def execute_workflow(
-        self, workflow_id: str, execution_id: str, context: Optional[Dict[str, Any]] = None
+        self,
+        workflow_id: str,
+        execution_id: str,
+        context: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Execute a workflow and return execution results."""
         try:
@@ -71,7 +74,9 @@ class WorkflowExecutor(IWorkflowExecutor):
 
             # Update final execution status
             execution_data["status"] = (
-                WorkflowStatus.COMPLETED.value if result["success"] else WorkflowStatus.FAILED.value
+                WorkflowStatus.COMPLETED.value
+                if result["success"]
+                else WorkflowStatus.FAILED.value
             )
             execution_data["completed_at"] = datetime.now().isoformat()
             execution_data["output"] = result
@@ -108,7 +113,10 @@ class WorkflowExecutor(IWorkflowExecutor):
             raise
 
     async def _execute_workflow_tasks(
-        self, workflow_data: Dict[str, Any], execution_data: Dict[str, Any], context: Dict[str, Any]
+        self,
+        workflow_data: Dict[str, Any],
+        execution_data: Dict[str, Any],
+        context: Dict[str, Any],
     ) -> Dict[str, Any]:
         """Execute all tasks in a workflow."""
         tasks = workflow_data.get("tasks", [])
@@ -144,7 +152,9 @@ class WorkflowExecutor(IWorkflowExecutor):
                 # Validate task
                 validation_errors = await handler.validate(task)
                 if validation_errors:
-                    error_msg = f"Task validation failed: {', '.join(validation_errors)}"
+                    error_msg = (
+                        f"Task validation failed: {', '.join(validation_errors)}"
+                    )
                     self.logger.error(error_msg)
                     failed_tasks.append(task_id)
                     task_results[task_id] = {"success": False, "error": error_msg}
@@ -241,7 +251,9 @@ class WorkflowExecutor(IWorkflowExecutor):
             # Resume execution
             task = asyncio.create_task(
                 self.execute_workflow(
-                    execution_data["workflow_id"], execution_id, execution_data.get("context", {})
+                    execution_data["workflow_id"],
+                    execution_id,
+                    execution_data.get("context", {}),
                 )
             )
             self._running_executions[execution_id] = task

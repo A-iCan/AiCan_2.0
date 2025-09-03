@@ -15,58 +15,59 @@ from typing import Dict, Any, List
 from datetime import datetime, timedelta
 from aiohttp import web
 
+
 class VietnameseKaraokeMonitor:
     """Monitoring system for Vietnamese karaoke production server"""
-    
+
     def __init__(self):
         self.app = web.Application()
-        
+
         # Monitoring configuration
         self.karaoke_server_url = "http://localhost:8003"
         self.check_interval = 30  # seconds
         self.retention_hours = 24
-        
+
         # Metrics storage
         self.metrics_history = []
         self.alerts = []
         self.max_history_points = 2880  # 24 hours at 30s intervals
-        
+
         # Health thresholds
         self.thresholds = {
-            'response_time_ms': 5000,
-            'cpu_percent': 80,
-            'memory_percent': 85,
-            'disk_percent': 90,
-            'error_rate': 0.05
+            "response_time_ms": 5000,
+            "cpu_percent": 80,
+            "memory_percent": 85,
+            "disk_percent": 90,
+            "error_rate": 0.05,
         }
-        
+
         # Setup logging
         logging.basicConfig(level=logging.INFO)
         self.logger = logging.getLogger(__name__)
-        
+
         # Monitoring stats
         self.monitor_stats = {
-            'checks_performed': 0,
-            'alerts_triggered': 0,
-            'uptime_start': time.time(),
-            'last_check': None,
-            'system_status': 'starting'
+            "checks_performed": 0,
+            "alerts_triggered": 0,
+            "uptime_start": time.time(),
+            "last_check": None,
+            "system_status": "starting",
         }
-        
+
         self.setup_routes()
-    
+
     def setup_routes(self):
         """Setup monitoring dashboard routes"""
-        self.app.router.add_get('/', self.serve_dashboard)
-        self.app.router.add_get('/api/metrics', self.get_metrics)
-        self.app.router.add_get('/api/alerts', self.get_alerts)
-        self.app.router.add_get('/api/health', self.monitor_health)
-        self.app.router.add_post('/api/test-alert', self.test_alert)
-        self.app.router.add_get('/metrics', self.prometheus_metrics)
-    
+        self.app.router.add_get("/", self.serve_dashboard)
+        self.app.router.add_get("/api/metrics", self.get_metrics)
+        self.app.router.add_get("/api/alerts", self.get_alerts)
+        self.app.router.add_get("/api/health", self.monitor_health)
+        self.app.router.add_post("/api/test-alert", self.test_alert)
+        self.app.router.add_get("/metrics", self.prometheus_metrics)
+
     async def serve_dashboard(self, request):
         """Serve the monitoring dashboard interface"""
-        html = '''<!DOCTYPE html>
+        html = """<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -454,222 +455,257 @@ class VietnameseKaraokeMonitor:
         console.log('🇻🇳 Specialized monitoring for Vietnamese content processing');
     </script>
 </body>
-</html>'''
-        
-        return web.Response(text=html, content_type='text/html')
-    
+</html>"""
+
+        return web.Response(text=html, content_type="text/html")
+
     async def collect_metrics(self):
         """Collect metrics from the Vietnamese karaoke server and system"""
         metrics = {
-            'timestamp': time.time(),
-            'karaoke_server': await self.check_karaoke_server(),
-            'system': self.get_system_metrics(),
-            'monitor': self.monitor_stats.copy()
+            "timestamp": time.time(),
+            "karaoke_server": await self.check_karaoke_server(),
+            "system": self.get_system_metrics(),
+            "monitor": self.monitor_stats.copy(),
         }
-        
+
         # Store metrics
         self.metrics_history.append(metrics)
-        
+
         # Limit history size
         if len(self.metrics_history) > self.max_history_points:
-            self.metrics_history = self.metrics_history[-self.max_history_points:]
-        
+            self.metrics_history = self.metrics_history[-self.max_history_points :]
+
         # Check for alerts
         await self.check_alerts(metrics)
-        
-        self.monitor_stats['checks_performed'] += 1
-        self.monitor_stats['last_check'] = time.time()
-        
+
+        self.monitor_stats["checks_performed"] += 1
+        self.monitor_stats["last_check"] = time.time()
+
         return metrics
-    
+
     async def check_karaoke_server(self):
         """Check the Vietnamese karaoke server health"""
         try:
             start_time = time.time()
-            
+
             async with aiohttp.ClientSession() as session:
-                async with session.get(f"{self.karaoke_server_url}/health", 
-                                     timeout=aiohttp.ClientTimeout(total=10)) as response:
+                async with session.get(
+                    f"{self.karaoke_server_url}/health",
+                    timeout=aiohttp.ClientTimeout(total=10),
+                ) as response:
                     response_time_ms = (time.time() - start_time) * 1000
-                    
+
                     if response.status == 200:
                         health_data = await response.json()
-                        
+
                         return {
-                            'status': 'healthy',
-                            'response_time_ms': response_time_ms,
-                            'uptime_seconds': health_data.get('uptime_seconds', 0),
-                            'total_requests': health_data.get('stats', {}).get('total_requests', 0),
-                            'vietnamese_songs_processed': health_data.get('stats', {}).get('vietnamese_songs_processed', 0),
-                            'successful_processes': health_data.get('stats', {}).get('successful_processes', 0),
-                            'vietnamese_songs_in_db': health_data.get('vietnamese_songs_in_db', 0),
-                            'processing_accuracy': health_data.get('processing_accuracy', '95%+')
+                            "status": "healthy",
+                            "response_time_ms": response_time_ms,
+                            "uptime_seconds": health_data.get("uptime_seconds", 0),
+                            "total_requests": health_data.get("stats", {}).get(
+                                "total_requests", 0
+                            ),
+                            "vietnamese_songs_processed": health_data.get(
+                                "stats", {}
+                            ).get("vietnamese_songs_processed", 0),
+                            "successful_processes": health_data.get("stats", {}).get(
+                                "successful_processes", 0
+                            ),
+                            "vietnamese_songs_in_db": health_data.get(
+                                "vietnamese_songs_in_db", 0
+                            ),
+                            "processing_accuracy": health_data.get(
+                                "processing_accuracy", "95%+"
+                            ),
                         }
                     else:
                         return {
-                            'status': 'unhealthy',
-                            'response_time_ms': response_time_ms,
-                            'error': f"HTTP {response.status}"
+                            "status": "unhealthy",
+                            "response_time_ms": response_time_ms,
+                            "error": f"HTTP {response.status}",
                         }
-                        
+
         except Exception as e:
-            return {
-                'status': 'unreachable',
-                'error': str(e)
-            }
-    
+            return {"status": "unreachable", "error": str(e)}
+
     def get_system_metrics(self):
         """Get system resource metrics"""
         try:
             return {
-                'cpu_percent': psutil.cpu_percent(interval=1),
-                'memory_percent': psutil.virtual_memory().percent,
-                'disk_percent': psutil.disk_usage('/').percent,
-                'load_average': psutil.getloadavg()[0] if hasattr(psutil, 'getloadavg') else 0,
-                'network_connections': len(psutil.net_connections()),
-                'boot_time': psutil.boot_time()
+                "cpu_percent": psutil.cpu_percent(interval=1),
+                "memory_percent": psutil.virtual_memory().percent,
+                "disk_percent": psutil.disk_usage("/").percent,
+                "load_average": (
+                    psutil.getloadavg()[0] if hasattr(psutil, "getloadavg") else 0
+                ),
+                "network_connections": len(psutil.net_connections()),
+                "boot_time": psutil.boot_time(),
             }
         except Exception as e:
             self.logger.error(f"Failed to get system metrics: {e}")
             return {}
-    
+
     async def check_alerts(self, metrics):
         """Check metrics against thresholds and generate alerts"""
-        karaoke = metrics.get('karaoke_server', {})
-        system = metrics.get('system', {})
-        
+        karaoke = metrics.get("karaoke_server", {})
+        system = metrics.get("system", {})
+
         # Server health alerts
-        if karaoke.get('status') != 'healthy':
-            await self.add_alert('error', 'Vietnamese Karaoke Server Unhealthy', 
-                               f"Server status: {karaoke.get('status')}")
-        
+        if karaoke.get("status") != "healthy":
+            await self.add_alert(
+                "error",
+                "Vietnamese Karaoke Server Unhealthy",
+                f"Server status: {karaoke.get('status')}",
+            )
+
         # Response time alerts
-        response_time = karaoke.get('response_time_ms', 0)
-        if response_time > self.thresholds['response_time_ms']:
-            await self.add_alert('warning', 'High Response Time', 
-                               f"Response time: {response_time}ms")
-        
+        response_time = karaoke.get("response_time_ms", 0)
+        if response_time > self.thresholds["response_time_ms"]:
+            await self.add_alert(
+                "warning", "High Response Time", f"Response time: {response_time}ms"
+            )
+
         # System resource alerts
-        cpu_percent = system.get('cpu_percent', 0)
-        if cpu_percent > self.thresholds['cpu_percent']:
-            await self.add_alert('warning', 'High CPU Usage', 
-                               f"CPU usage: {cpu_percent}%")
-        
-        memory_percent = system.get('memory_percent', 0)
-        if memory_percent > self.thresholds['memory_percent']:
-            await self.add_alert('warning', 'High Memory Usage', 
-                               f"Memory usage: {memory_percent}%")
-        
-        disk_percent = system.get('disk_percent', 0)
-        if disk_percent > self.thresholds['disk_percent']:
-            await self.add_alert('error', 'High Disk Usage', 
-                               f"Disk usage: {disk_percent}%")
-    
+        cpu_percent = system.get("cpu_percent", 0)
+        if cpu_percent > self.thresholds["cpu_percent"]:
+            await self.add_alert(
+                "warning", "High CPU Usage", f"CPU usage: {cpu_percent}%"
+            )
+
+        memory_percent = system.get("memory_percent", 0)
+        if memory_percent > self.thresholds["memory_percent"]:
+            await self.add_alert(
+                "warning", "High Memory Usage", f"Memory usage: {memory_percent}%"
+            )
+
+        disk_percent = system.get("disk_percent", 0)
+        if disk_percent > self.thresholds["disk_percent"]:
+            await self.add_alert(
+                "error", "High Disk Usage", f"Disk usage: {disk_percent}%"
+            )
+
     async def add_alert(self, severity, title, message):
         """Add an alert to the system"""
         alert = {
-            'timestamp': time.time(),
-            'severity': severity,
-            'title': title,
-            'message': message,
-            'id': f"alert_{int(time.time() * 1000)}"
+            "timestamp": time.time(),
+            "severity": severity,
+            "title": title,
+            "message": message,
+            "id": f"alert_{int(time.time() * 1000)}",
         }
-        
+
         self.alerts.append(alert)
-        self.monitor_stats['alerts_triggered'] += 1
-        
+        self.monitor_stats["alerts_triggered"] += 1
+
         # Limit alerts history
         if len(self.alerts) > 100:
             self.alerts = self.alerts[-100:]
-        
+
         self.logger.warning(f"ALERT [{severity.upper()}] {title}: {message}")
-    
+
     async def get_metrics(self, request):
         """API endpoint to get metrics"""
         return web.json_response(self.metrics_history)
-    
+
     async def get_alerts(self, request):
         """API endpoint to get alerts"""
         return web.json_response(self.alerts)
-    
+
     async def monitor_health(self, request):
         """Monitor's own health check"""
-        uptime = time.time() - self.monitor_stats['uptime_start']
-        
-        return web.json_response({
-            'status': 'healthy',
-            'monitor_type': 'vietnamese_karaoke_monitor',
-            'uptime_seconds': uptime,
-            'stats': self.monitor_stats,
-            'karaoke_server_url': self.karaoke_server_url,
-            'last_metrics_count': len(self.metrics_history),
-            'total_alerts': len(self.alerts)
-        })
-    
+        uptime = time.time() - self.monitor_stats["uptime_start"]
+
+        return web.json_response(
+            {
+                "status": "healthy",
+                "monitor_type": "vietnamese_karaoke_monitor",
+                "uptime_seconds": uptime,
+                "stats": self.monitor_stats,
+                "karaoke_server_url": self.karaoke_server_url,
+                "last_metrics_count": len(self.metrics_history),
+                "total_alerts": len(self.alerts),
+            }
+        )
+
     async def test_alert(self, request):
         """Test alert system"""
-        await self.add_alert('info', 'Test Alert', 'This is a test alert from the monitoring system')
-        return web.json_response({'success': True, 'message': 'Test alert generated'})
-    
+        await self.add_alert(
+            "info", "Test Alert", "This is a test alert from the monitoring system"
+        )
+        return web.json_response({"success": True, "message": "Test alert generated"})
+
     async def prometheus_metrics(self, request):
         """Prometheus metrics endpoint"""
         metrics = []
-        
+
         if self.metrics_history:
             latest = self.metrics_history[-1]
-            karaoke = latest.get('karaoke_server', {})
-            system = latest.get('system', {})
-            
+            karaoke = latest.get("karaoke_server", {})
+            system = latest.get("system", {})
+
             # Karaoke server metrics
-            if karaoke.get('status') == 'healthy':
-                metrics.append('vietnamese_karaoke_up 1')
-                metrics.append(f'vietnamese_karaoke_response_time_ms {karaoke.get("response_time_ms", 0)}')
-                metrics.append(f'vietnamese_karaoke_total_requests {karaoke.get("total_requests", 0)}')
-                metrics.append(f'vietnamese_karaoke_vietnamese_songs_processed {karaoke.get("vietnamese_songs_processed", 0)}')
-                metrics.append(f'vietnamese_karaoke_uptime_seconds {karaoke.get("uptime_seconds", 0)}')
+            if karaoke.get("status") == "healthy":
+                metrics.append("vietnamese_karaoke_up 1")
+                metrics.append(
+                    f'vietnamese_karaoke_response_time_ms {karaoke.get("response_time_ms", 0)}'
+                )
+                metrics.append(
+                    f'vietnamese_karaoke_total_requests {karaoke.get("total_requests", 0)}'
+                )
+                metrics.append(
+                    f'vietnamese_karaoke_vietnamese_songs_processed {karaoke.get("vietnamese_songs_processed", 0)}'
+                )
+                metrics.append(
+                    f'vietnamese_karaoke_uptime_seconds {karaoke.get("uptime_seconds", 0)}'
+                )
             else:
-                metrics.append('vietnamese_karaoke_up 0')
-            
+                metrics.append("vietnamese_karaoke_up 0")
+
             # System metrics
             metrics.append(f'system_cpu_percent {system.get("cpu_percent", 0)}')
             metrics.append(f'system_memory_percent {system.get("memory_percent", 0)}')
             metrics.append(f'system_disk_percent {system.get("disk_percent", 0)}')
-            
+
             # Monitor metrics
-            metrics.append(f'monitor_checks_performed {self.monitor_stats["checks_performed"]}')
-            metrics.append(f'monitor_alerts_triggered {self.monitor_stats["alerts_triggered"]}')
-        
-        return web.Response(text='\n'.join(metrics), content_type='text/plain')
-    
+            metrics.append(
+                f'monitor_checks_performed {self.monitor_stats["checks_performed"]}'
+            )
+            metrics.append(
+                f'monitor_alerts_triggered {self.monitor_stats["alerts_triggered"]}'
+            )
+
+        return web.Response(text="\n".join(metrics), content_type="text/plain")
+
     async def start_monitoring_loop(self):
         """Start the continuous monitoring loop"""
         self.logger.info("Starting Vietnamese Karaoke monitoring loop...")
-        
+
         while True:
             try:
                 await self.collect_metrics()
-                self.monitor_stats['system_status'] = 'monitoring'
+                self.monitor_stats["system_status"] = "monitoring"
                 await asyncio.sleep(self.check_interval)
-                
+
             except Exception as e:
                 self.logger.error(f"Monitoring error: {e}")
-                await self.add_alert('error', 'Monitoring Error', str(e))
+                await self.add_alert("error", "Monitoring Error", str(e))
                 await asyncio.sleep(10)  # Shorter delay on error
+
 
 async def main():
     """Start the Vietnamese karaoke monitoring system"""
     monitor = VietnameseKaraokeMonitor()
-    
+
     # Start monitoring loop in background
     monitoring_task = asyncio.create_task(monitor.start_monitoring_loop())
-    
+
     # Start web server
     runner = web.AppRunner(monitor.app)
     await runner.setup()
-    
-    site = web.TCPSite(runner, '0.0.0.0', 9000)
+
+    site = web.TCPSite(runner, "0.0.0.0", 9000)
     await site.start()
-    
+
     print("🎵 Vietnamese Karaoke Monitoring System Started!")
     print("📊 Monitoring dashboard running on http://localhost:9000")
     print("📡 Monitoring Vietnamese Karaoke Server at http://localhost:8003")
@@ -677,12 +713,13 @@ async def main():
     print("🚨 Real-time alerts and health checks: ACTIVE")
     print("🇻🇳 Vietnamese-focused monitoring: ENABLED")
     print("🛑 Press Ctrl+C to stop")
-    
+
     try:
         await monitoring_task
     except KeyboardInterrupt:
         print("\n🛑 Monitoring system stopped")
         monitoring_task.cancel()
+
 
 if __name__ == "__main__":
     asyncio.run(main())

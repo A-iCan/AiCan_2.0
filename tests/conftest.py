@@ -18,8 +18,11 @@ from dataclasses import dataclass
 
 # Import AiCan modules
 from aican.orchestrator.core import (
-    AiCanOrchestrator, WorkflowExecutor, TaskManager, 
-    BaseOrchestrator, BaseAgent
+    AiCanOrchestrator,
+    WorkflowExecutor,
+    TaskManager,
+    BaseOrchestrator,
+    BaseAgent,
 )
 from aican.agents.tu_agent.core import TuAgent, create_tu_agent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
@@ -28,6 +31,7 @@ from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 @dataclass
 class TestEnvironment:
     """Test environment configuration"""
+
     name: str
     base_url: str
     timeout: int
@@ -38,21 +42,23 @@ class TestEnvironment:
 @dataclass
 class MockCredentials:
     """Mock credentials for testing"""
+
     notion_token: str = "test_notion_token"
     ssh_private_key: str = "test_ssh_key"
     api_keys: Dict[str, str] = None
-    
+
     def __post_init__(self):
         if self.api_keys is None:
             self.api_keys = {
                 "openai": "test_openai_key",
-                "anthropic": "test_anthropic_key"
+                "anthropic": "test_anthropic_key",
             }
 
 
 @dataclass
 class PerformanceMetrics:
     """Performance metrics for testing"""
+
     execution_time: float
     memory_usage: int
     cpu_usage: float
@@ -65,11 +71,11 @@ TEST_ENVIRONMENTS = {
     "unit": TestEnvironment("unit", "http://localhost", 5, 1),
     "integration": TestEnvironment("integration", "http://localhost:8000", 30, 4),
     "performance": TestEnvironment("performance", "http://localhost:8000", 120, 8),
-    "load": TestEnvironment("load", "http://localhost:8000", 300, 16)
+    "load": TestEnvironment("load", "http://localhost:8000", 300, 16),
 }
 
 # Global test configuration
-pytest_plugins = ['pytest_asyncio']
+pytest_plugins = ["pytest_asyncio"]
 
 
 @pytest.fixture(scope="session")
@@ -111,23 +117,24 @@ def test_logger():
     """Configure test logger"""
     logger = logging.getLogger("aican_test")
     logger.setLevel(logging.DEBUG)
-    
+
     # Clear existing handlers
     for handler in logger.handlers:
         logger.removeHandler(handler)
-    
+
     # Add console handler for test output
     handler = logging.StreamHandler()
     formatter = logging.Formatter(
-        '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
     )
     handler.setFormatter(formatter)
     logger.addHandler(handler)
-    
+
     return logger
 
 
 # Core Component Fixtures
+
 
 @pytest.fixture
 async def orchestrator():
@@ -169,38 +176,31 @@ def mock_agent_state() -> AiCanAgentState:
                 "id": "task_1",
                 "description": "Test workflow execution",
                 "priority": "normal",
-                "created_at": datetime.now().isoformat()
+                "created_at": datetime.now().isoformat(),
             }
         ],
         "messages": [
             {
                 "role": "user",
                 "content": "Execute comprehensive development workflow",
-                "timestamp": datetime.now().isoformat()
+                "timestamp": datetime.now().isoformat(),
             }
         ],
-        "context": {
-            "user_id": "test_user",
-            "project_type": "development"
-        }
+        "context": {"user_id": "test_user", "project_type": "development"},
     }
 
 
 # Mock External Services
+
 
 @pytest.fixture
 def mock_notion_api():
     """Mock Notion API for testing"""
     mock = AsyncMock()
     mock.pages.create.return_value = Mock(
-        id="test_page_id",
-        url="https://notion.so/test_page_id",
-        properties={}
+        id="test_page_id", url="https://notion.so/test_page_id", properties={}
     )
-    mock.databases.query.return_value = Mock(
-        results=[],
-        has_more=False
-    )
+    mock.databases.query.return_value = Mock(results=[], has_more=False)
     return mock
 
 
@@ -212,13 +212,13 @@ def mock_n8n_api():
     mock.workflows.create.return_value = {
         "id": "test_workflow_id",
         "name": "Test Workflow",
-        "active": True
+        "active": True,
     }
     mock.executions.create.return_value = {
         "id": "test_execution_id",
         "finished": True,
         "mode": "manual",
-        "data": {"resultData": {"runData": {}}}
+        "data": {"resultData": {"runData": {}}},
     }
     return mock
 
@@ -240,12 +240,13 @@ def mock_llm_model():
     mock.generate.return_value = {
         "content": "Test response from LLM",
         "usage": {"tokens": 100},
-        "model": "test-model"
+        "model": "test-model",
     }
     return mock
 
 
 # Test Data Generators
+
 
 @pytest.fixture
 def sample_workflow_config() -> Dict[str, Any]:
@@ -259,25 +260,25 @@ def sample_workflow_config() -> Dict[str, Any]:
                 "type": "data_processing",
                 "timeout": 10,
                 "retry_count": 2,
-                "dependencies": []
+                "dependencies": [],
             },
             {
                 "id": "step_2",
                 "type": "analysis",
                 "timeout": 15,
                 "retry_count": 1,
-                "dependencies": ["step_1"]
+                "dependencies": ["step_1"],
             },
             {
                 "id": "step_3",
                 "type": "code_generation",
                 "timeout": 20,
                 "retry_count": 3,
-                "dependencies": ["step_2"]
-            }
+                "dependencies": ["step_2"],
+            },
         ],
         "max_parallel_steps": 2,
-        "timeout": 120
+        "timeout": 120,
     }
 
 
@@ -293,21 +294,21 @@ def complex_workflow_config() -> Dict[str, Any]:
                 "type": "initialization",
                 "timeout": 5,
                 "dependencies": [],
-                "conditions": []
+                "conditions": [],
             },
             {
                 "id": "parallel_step_1",
                 "type": "data_processing",
                 "timeout": 30,
                 "dependencies": ["init_step"],
-                "estimated_time": 25
+                "estimated_time": 25,
             },
             {
                 "id": "parallel_step_2",
                 "type": "analysis",
                 "timeout": 30,
                 "dependencies": ["init_step"],
-                "estimated_time": 20
+                "estimated_time": 20,
             },
             {
                 "id": "conditional_step",
@@ -315,31 +316,25 @@ def complex_workflow_config() -> Dict[str, Any]:
                 "timeout": 45,
                 "dependencies": ["parallel_step_1", "parallel_step_2"],
                 "conditions": [
-                    {
-                        "type": "step_completed",
-                        "step_id": "parallel_step_1"
-                    },
+                    {"type": "step_completed", "step_id": "parallel_step_1"},
                     {
                         "type": "result_contains",
                         "step_id": "parallel_step_2",
                         "key": "confidence",
-                        "value": 0.8
-                    }
-                ]
+                        "value": 0.8,
+                    },
+                ],
             },
             {
                 "id": "final_step",
                 "type": "deployment",
                 "timeout": 60,
-                "dependencies": ["conditional_step"]
-            }
+                "dependencies": ["conditional_step"],
+            },
         ],
         "max_parallel_steps": 4,
         "timeout": 300,
-        "initial_data": {
-            "project_name": "test_project",
-            "version": "1.0.0"
-        }
+        "initial_data": {"project_name": "test_project", "version": "1.0.0"},
     }
 
 
@@ -353,9 +348,9 @@ def error_scenarios() -> List[Dict[str, Any]]:
                 "id": "timeout_step",
                 "type": "slow_operation",
                 "timeout": 0.1,  # Very short timeout
-                "retry_count": 0
+                "retry_count": 0,
             },
-            "expected_status": "timeout"
+            "expected_status": "timeout",
         },
         {
             "name": "dependency_error",
@@ -363,9 +358,9 @@ def error_scenarios() -> List[Dict[str, Any]]:
                 "id": "dependent_step",
                 "type": "dependent_operation",
                 "dependencies": ["missing_step"],
-                "timeout": 10
+                "timeout": 10,
             },
-            "expected_status": "blocked"
+            "expected_status": "blocked",
         },
         {
             "name": "execution_error",
@@ -373,14 +368,15 @@ def error_scenarios() -> List[Dict[str, Any]]:
                 "id": "error_step",
                 "type": "error_operation",
                 "timeout": 10,
-                "retry_count": 1
+                "retry_count": 1,
             },
-            "expected_status": "failed"
-        }
+            "expected_status": "failed",
+        },
     ]
 
 
 # Performance Testing Fixtures
+
 
 @pytest.fixture
 def performance_test_data() -> Dict[str, Any]:
@@ -391,7 +387,7 @@ def performance_test_data() -> Dict[str, Any]:
         "max_execution_time": 60,
         "expected_throughput": 100,  # operations per second
         "memory_limit_mb": 512,
-        "cpu_limit_percent": 80
+        "cpu_limit_percent": 80,
     }
 
 
@@ -403,24 +399,25 @@ def load_test_scenarios() -> List[Dict[str, Any]]:
             "name": "light_load",
             "concurrent_users": 5,
             "workflows_per_user": 2,
-            "duration_seconds": 30
+            "duration_seconds": 30,
         },
         {
             "name": "medium_load",
             "concurrent_users": 15,
             "workflows_per_user": 3,
-            "duration_seconds": 60
+            "duration_seconds": 60,
         },
         {
             "name": "heavy_load",
             "concurrent_users": 50,
             "workflows_per_user": 5,
-            "duration_seconds": 120
-        }
+            "duration_seconds": 120,
+        },
     ]
 
 
 # Security Testing Fixtures
+
 
 @pytest.fixture
 def security_test_cases() -> List[Dict[str, Any]]:
@@ -429,23 +426,23 @@ def security_test_cases() -> List[Dict[str, Any]]:
         {
             "name": "sql_injection",
             "input": "'; DROP TABLE users; --",
-            "expected_result": "sanitized"
+            "expected_result": "sanitized",
         },
         {
             "name": "xss_attempt",
             "input": "<script>alert('xss')</script>",
-            "expected_result": "escaped"
+            "expected_result": "escaped",
         },
         {
             "name": "path_traversal",
             "input": "../../../etc/passwd",
-            "expected_result": "blocked"
+            "expected_result": "blocked",
         },
         {
             "name": "command_injection",
             "input": "; rm -rf /",
-            "expected_result": "sanitized"
-        }
+            "expected_result": "sanitized",
+        },
     ]
 
 
@@ -453,31 +450,28 @@ def security_test_cases() -> List[Dict[str, Any]]:
 def mock_secure_credentials():
     """Mock secure credential storage"""
     credentials = {
-        "notion": {
-            "token": "encrypted_notion_token",
-            "workspace_id": "test_workspace"
-        },
-        "ssh": {
-            "private_key": "encrypted_ssh_key",
-            "public_key": "test_public_key"
-        },
+        "notion": {"token": "encrypted_notion_token", "workspace_id": "test_workspace"},
+        "ssh": {"private_key": "encrypted_ssh_key", "public_key": "test_public_key"},
         "api_keys": {
             "openai": "encrypted_openai_key",
-            "anthropic": "encrypted_anthropic_key"
-        }
+            "anthropic": "encrypted_anthropic_key",
+        },
     }
-    
+
     mock_manager = Mock()
     mock_manager.get_credentials.return_value = credentials
     mock_manager.store_credentials.return_value = True
     mock_manager.validate_access.return_value = True
-    
+
     return mock_manager
 
 
 # Utility Functions for Tests
 
-def create_test_artifact(artifact_type: ArtifactType = ArtifactType.CONFIGURATION) -> Artifact:
+
+def create_test_artifact(
+    artifact_type: ArtifactType = ArtifactType.CONFIGURATION,
+) -> Artifact:
     """Create test artifact"""
     return Artifact(
         id=f"test_artifact_{int(time.time())}",
@@ -488,7 +482,7 @@ def create_test_artifact(artifact_type: ArtifactType = ArtifactType.CONFIGURATIO
         created_at=datetime.now(),
         version="1.0.0",
         validation_status="valid",
-        confidence_score=0.95
+        confidence_score=0.95,
     )
 
 
@@ -497,43 +491,52 @@ def assert_workflow_result(result: Dict[str, Any], expected_status: str = "compl
     assert "status" in result
     assert "workflow_id" in result
     assert result["status"] == expected_status
-    
+
     if expected_status == "completed":
         assert "step_results" in result
         assert "total_steps" in result
         assert "completed_steps" in result
 
 
-def assert_performance_metrics(metrics: PerformanceMetrics, max_time: float, max_memory: int):
+def assert_performance_metrics(
+    metrics: PerformanceMetrics, max_time: float, max_memory: int
+):
     """Assert performance metrics meet requirements"""
-    assert metrics.execution_time <= max_time, f"Execution time {metrics.execution_time}s exceeds limit {max_time}s"
-    assert metrics.memory_usage <= max_memory, f"Memory usage {metrics.memory_usage}MB exceeds limit {max_memory}MB"
-    assert metrics.error_rate <= 0.05, f"Error rate {metrics.error_rate} exceeds 5% threshold"
+    assert (
+        metrics.execution_time <= max_time
+    ), f"Execution time {metrics.execution_time}s exceeds limit {max_time}s"
+    assert (
+        metrics.memory_usage <= max_memory
+    ), f"Memory usage {metrics.memory_usage}MB exceeds limit {max_memory}MB"
+    assert (
+        metrics.error_rate <= 0.05
+    ), f"Error rate {metrics.error_rate} exceeds 5% threshold"
 
 
-async def wait_for_workflow_completion(orchestrator: AiCanOrchestrator, 
-                                     workflow_id: str, 
-                                     timeout: float = 30.0) -> Dict[str, Any]:
+async def wait_for_workflow_completion(
+    orchestrator: AiCanOrchestrator, workflow_id: str, timeout: float = 30.0
+) -> Dict[str, Any]:
     """Wait for workflow completion with timeout"""
     start_time = time.time()
-    
+
     while time.time() - start_time < timeout:
         # In a real implementation, you would check workflow status
         # For testing, we'll simulate completion
         await asyncio.sleep(0.1)
-        
+
         # Mock completion check
         if time.time() - start_time > 1.0:  # Simulate 1 second execution
             return {
                 "workflow_id": workflow_id,
                 "status": "completed",
-                "execution_time": time.time() - start_time
+                "execution_time": time.time() - start_time,
             }
-    
+
     raise TimeoutError(f"Workflow {workflow_id} did not complete within {timeout}s")
 
 
 # Test Markers for Categorization
+
 
 def pytest_configure(config):
     """Configure custom pytest markers"""
@@ -546,6 +549,7 @@ def pytest_configure(config):
 
 
 # Cleanup Utilities
+
 
 @pytest.fixture(autouse=True)
 def cleanup_test_environment():

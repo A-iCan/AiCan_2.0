@@ -12,24 +12,26 @@ import subprocess
 import threading
 from pathlib import Path
 
+
 class AiKaraCompleteDeployment:
     def __init__(self):
         self.base_dir = Path(__file__).parent
         self.processes = {}
         self.deployed_components = []
-        
+
     def log(self, message: str, level: str = "INFO"):
         """Enhanced logging"""
         timestamp = time.strftime("%H:%M:%S")
         print(f"[{timestamp}] {level}: {message}")
-    
+
     def check_prerequisites(self) -> bool:
         """Check if all prerequisites are met"""
         self.log("Checking prerequisites...")
-        
+
         # Check if AiKara app is running
         try:
             import requests
+
             response = requests.get("http://localhost:3000", timeout=5)
             if response.status_code == 200:
                 self.log("✅ AiKara app is running on port 3000")
@@ -40,9 +42,9 @@ class AiKaraCompleteDeployment:
             self.log("❌ AiKara app is not running on port 3000", "ERROR")
             self.log("💡 Please start the karaoke app first", "INFO")
             return False
-        
+
         # Check Python dependencies
-        required_modules = ['requests', 'json', 'subprocess']
+        required_modules = ["requests", "json", "subprocess"]
         for module in required_modules:
             try:
                 __import__(module)
@@ -50,65 +52,59 @@ class AiKaraCompleteDeployment:
             except ImportError:
                 self.log(f"❌ {module} not available", "ERROR")
                 return False
-        
+
         return True
-    
+
     def deploy_automation_api(self):
         """Deploy the automation API in background"""
         self.log("Deploying automation API...")
-        
+
         try:
             # Start automation API in background
             cmd = [sys.executable, "aikara_automation.py", "start"]
             process = subprocess.Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                cwd=self.base_dir
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.base_dir
             )
-            
+
             self.processes["automation_api"] = process
             self.deployed_components.append("automation_api")
             self.log("✅ Automation API started")
-            
+
             # Give it time to start
             time.sleep(3)
-            
+
         except Exception as e:
             self.log(f"❌ Failed to start automation API: {str(e)}", "ERROR")
-    
+
     def deploy_monitoring_agent(self):
         """Deploy the monitoring agent"""
         self.log("Deploying monitoring agent...")
-        
+
         try:
             cmd = [sys.executable, "aikara_monitoring_agent.py", "start"]
             process = subprocess.Popen(
-                cmd,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                cwd=self.base_dir
+                cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=self.base_dir
             )
-            
+
             self.processes["monitoring_agent"] = process
             self.deployed_components.append("monitoring_agent")
             self.log("✅ Monitoring agent started")
-            
+
         except Exception as e:
             self.log(f"❌ Failed to start monitoring agent: {str(e)}", "ERROR")
-    
+
     def create_browser_integration(self):
         """Create and display browser integration instructions"""
         self.log("Setting up browser integration...")
-        
+
         # Read the automation script
         script_path = self.base_dir / "aikara_automation_enhanced.js"
         if script_path.exists():
-            with open(script_path, 'r') as f:
+            with open(script_path, "r") as f:
                 script_content = f.read()
-            
+
             self.log("✅ Browser automation script ready")
-            
+
             # Create a simplified integration file
             integration_html = f"""
 <!DOCTYPE html>
@@ -183,49 +179,45 @@ class AiKaraCompleteDeployment:
 </body>
 </html>
 """
-            
+
             integration_file = self.base_dir / "aikara_integration.html"
-            with open(integration_file, 'w') as f:
+            with open(integration_file, "w") as f:
                 f.write(integration_html)
-            
+
             self.log(f"✅ Browser integration guide created: {integration_file}")
             self.deployed_components.append("browser_integration")
-            
+
         else:
             self.log("❌ Automation script not found", "ERROR")
-    
+
     def test_system(self):
         """Test the deployed system"""
         self.log("Testing deployed system...")
-        
+
         # Test with a known Vietnamese song
         test_url = "https://www.youtube.com/watch?v=xypzmu5mMPY"
-        
+
         try:
             cmd = [sys.executable, "aikara_automation.py", "test", test_url]
             result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=30,
-                cwd=self.base_dir
+                cmd, capture_output=True, text=True, timeout=30, cwd=self.base_dir
             )
-            
+
             if "success" in result.stdout.lower():
                 self.log("✅ System test passed")
                 return True
             else:
                 self.log("⚠️ System test had issues but deployment continues", "WARNING")
                 return True
-                
+
         except Exception as e:
             self.log(f"⚠️ System test failed: {str(e)}", "WARNING")
             return True  # Continue deployment anyway
-    
+
     def create_status_dashboard(self):
         """Create a status dashboard"""
         self.log("Creating status dashboard...")
-        
+
         dashboard_script = """#!/usr/bin/env python3
 import json
 import time
@@ -256,42 +248,42 @@ if __name__ == "__main__":
     status = check_status()
     print(json.dumps(status, indent=2))
 """
-        
+
         dashboard_file = self.base_dir / "check_aikara_status.py"
-        with open(dashboard_file, 'w') as f:
+        with open(dashboard_file, "w") as f:
             f.write(dashboard_script)
-        
+
         os.chmod(dashboard_file, 0o755)  # Make executable
         self.log(f"✅ Status dashboard created: {dashboard_file}")
         self.deployed_components.append("status_dashboard")
-    
+
     def deploy_complete_system(self):
         """Deploy the complete Vietnamese karaoke automation system"""
         self.log("🚀 Starting complete AiKara deployment...")
-        
+
         # Check prerequisites
         if not self.check_prerequisites():
             self.log("❌ Prerequisites not met. Deployment aborted.", "ERROR")
             return False
-        
+
         # Deploy components
         self.deploy_automation_api()
         time.sleep(2)
-        
+
         self.deploy_monitoring_agent()
         time.sleep(2)
-        
+
         self.create_browser_integration()
         self.create_status_dashboard()
-        
+
         # Test system
         self.test_system()
-        
+
         # Show deployment summary
         self.show_deployment_summary()
-        
+
         return True
-    
+
     def show_deployment_summary(self):
         """Show deployment summary"""
         self.log("=" * 60)
@@ -300,32 +292,33 @@ if __name__ == "__main__":
         self.log(f"✅ Components deployed: {len(self.deployed_components)}")
         for component in self.deployed_components:
             self.log(f"   • {component.replace('_', ' ').title()}")
-        
+
         self.log("\n📋 ACTIVATION STEPS:")
         self.log("1. Open http://localhost:3000/enhanced in your browser")
         self.log("2. Open ./aikara_integration.html for complete instructions")
         self.log("3. Copy the automation script into browser console")
         self.log("4. Process Vietnamese YouTube videos!")
-        
+
         self.log("\n🔧 MANAGEMENT COMMANDS:")
         self.log("• Check status: python3 check_aikara_status.py")
         self.log("• View integration: open aikara_integration.html")
         self.log("• Monitor system: python3 aikara_monitoring_agent.py report")
-        
+
         self.log("\n🎯 ENHANCED FEATURES:")
         self.log("• Vietnamese lyrics database with 10+ popular songs")
         self.log("• Automatic song detection and matching")
         self.log("• Real-time performance monitoring")
         self.log("• Autonomous system improvements")
         self.log("• Visual notifications and feedback")
-        
+
         self.log("=" * 60)
         self.log("🚀 Vietnamese karaoke automation is now ACTIVE!")
         self.log("=" * 60)
 
+
 def main():
     deployment = AiKaraCompleteDeployment()
-    
+
     if len(sys.argv) > 1 and sys.argv[1] == "deploy":
         success = deployment.deploy_complete_system()
         if success:
@@ -336,6 +329,7 @@ def main():
     else:
         print("🎵 AiKara Complete Deployment System")
         print("Usage: python3 deploy_aikara_complete.py deploy")
+
 
 if __name__ == "__main__":
     main()
