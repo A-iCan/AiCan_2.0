@@ -4,6 +4,30 @@
 
 AiCan 2.0 implements a sophisticated multi-agent orchestration system based on research-backed patterns from industry leaders including OpenAI, Anthropic, Google, and Microsoft.
 
+## Architecture Principles
+
+AiCan follows cloud-native guidance drawn from the Google Cloud Architecture Framework, the AWS Well-Architected Framework, and Microsoft Azure design guidelines. Key principles include:
+
+- **Modular services** with clear API boundaries to enable independent deployment and scaling.
+- **Infrastructure as Code** (e.g., Terraform or CloudFormation) and immutable container images for reproducible environments.
+- **12-factor configuration** and stateless services to support horizontal scaling.
+- **Observability first**: logs, metrics, and traces feed SLO-based operations and error budgets.
+- **Security by default** with least-privilege access, encrypted communication, and automated secret rotation.
+- **Resilience and scalability** through health checks, auto-scaling, and automated rollbacks.
+- **Operational excellence** via trunk-based development, automated testing, and blameless postmortems.
+- **Cost and sustainability awareness** with rightsizing, usage dashboards, and carbon-aware scheduling.
+
+These principles map to shared pillars from the major cloud providers:
+
+| Pillar | Practices |
+| --- | --- |
+| Operational Excellence | runbooks, incident response, and continuous improvement |
+| Security | defense-in-depth, policy as code, and rotating credentials |
+| Reliability | SLOs, chaos experiments, automated recovery |
+| Performance Efficiency | autoscaling, load testing, hardware acceleration |
+| Cost Optimization | cost dashboards, quotas, spot/preemptible instances |
+| Sustainability | resource efficiency and carbon-aware workload placement |
+
 ## Production P0 Foundation
 
 This system targets production-grade multi-agent workflows with:
@@ -51,12 +75,20 @@ Selection logic:
 - Centralized in configs/settings.py (Pydantic BaseSettings)
 - .env layering; dev/staging/prod profiles
 - Fail fast on missing required config
+- Secrets managed via cloud secret stores (AWS Secrets Manager, GCP Secret Manager, Azure Key Vault)
 
 ### Testing and evaluation
 - Unit + integration + e2e
 - Fault injection for provider/tool failures
 - Golden traces (recorded provider cassettes) ensure regression safety
 - CI gate on pass rate and coverage
+
+### DevOps and delivery
+- Trunk-based development with mandatory code reviews and automated quality gates.
+- Continuous integration runs linting, type checks, tests, and security scans.
+- Container and dependency scanning produce SBOMs for supply-chain security.
+- GitOps promotion across dev → staging → prod with canary and blue/green strategies.
+- Ephemeral preview environments spin up per pull request for fast feedback.
 
 ## Production-Grade Infrastructure
 
@@ -159,6 +191,8 @@ Production-ready deployment and monitoring infrastructure.
 - **Docker Containers**: Multi-stage builds for optimization
 - **Kubernetes Support**: Scalable orchestration manifests
 - **CI/CD Pipeline**: Automated testing and deployment
+- **Infrastructure as Code**: Terraform modules and Kubernetes manifests versioned for reproducibility
+- **GitOps Pipeline**: Continuous delivery with canary and blue/green strategies
 - **Monitoring Stack**: Prometheus + Grafana + AlertManager
 
 ## Research Foundations
@@ -220,6 +254,7 @@ Production-ready deployment and monitoring infrastructure.
 - **TLS/SSL**: Encrypted communications
 - **Network Policies**: Kubernetes-native network isolation
 - **Rate Limiting**: DDoS protection and abuse prevention
+- **Zero Trust**: mTLS between services enforced via service mesh
 
 ## Deployment Patterns
 
