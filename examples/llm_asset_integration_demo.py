@@ -39,17 +39,17 @@ async def demo_complete_integration():
     # Sample LLM output with multiple asset types
     llm_output = """
     # Vietnamese Lullaby Analysis: "Ru Con Ngủ Ngoan"
-    
+
     Here's my comprehensive analysis of this traditional lullaby:
-    
+
     ## Visual Analysis
     ![Lullaby Sentiment Analysis](https://example.com/sentiment-chart.png)
-    
+
     The emotional pattern shows consistent soothing themes throughout.
-    
+
     ## Code Implementation
     Here's how to analyze the musical patterns:
-    
+
     ```python
     def analyze_lullaby_pattern(lyrics):
         themes = extract_themes(lyrics)
@@ -59,19 +59,19 @@ async def demo_complete_integration():
             'sentiment_score': sentiment,
             'cultural_markers': identify_cultural_elements(lyrics)
         }
-    
+
     # Example usage
     result = analyze_lullaby_pattern("Ru con ngủ ngoan, mẹ hát ru con...")
     print(f"Analysis: {result}")
     ```
-    
+
     ## Data Summary
     | Metric | Score | Region |
     |--------|-------|--------|
     | Sentiment | 0.85 | Northern Vietnam |
     | Complexity | 0.60 | Traditional |
     | Cultural Significance | 0.92 | Folk Heritage |
-    
+
     ## Mermaid Diagram
     ```mermaid
     graph TD
@@ -228,8 +228,9 @@ async def demo_webhook_server():
     """
     Simple webhook server for testing
     """
-    from aiohttp import web
     import json
+
+    from aiohttp import web
 
     async def handle_webhook(request):
         """Handle incoming webhook requests"""

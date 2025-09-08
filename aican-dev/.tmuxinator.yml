@@ -1,0 +1,131 @@
+name: aican-synergy-cockpit
+root: /Users/nguythe/AiCan_2.0/aican-dev
+
+# Optional tmux socket
+# socket_name: foo
+
+# Note that the pre and post options have been deprecated and will be replaced by
+# project hooks.
+
+# Project hooks
+
+# Runs on project start, always
+on_project_start: |
+  echo "🚀 Starting AiCan Synergy Cockpit..."
+  pm2 start platform/scripts/synergy_agents.json 2>/dev/null || echo "Synergy agents already running"
+
+# Run on project start, the first time
+# on_project_first_start: command
+
+# Run on project start, after the first time
+# on_project_restart: command
+
+# Run on project exit (detaching from tmux session)
+# on_project_exit: command
+
+# Run on project stop
+on_project_stop: |
+  echo "🛑 Stopping AiCan Synergy Cockpit..."
+
+# Runs in each window and pane before window/pane specific commands. Useful for setting up interpreter versions.
+# pre_window: rbenv shell 2.0.0-p247
+
+# Pass command line options to tmux. Useful for specifying a different tmux.conf.
+tmux_options: -f ~/.tmux.conf
+
+# Change the default command for new windows and panes.
+tmux_command: /bin/zsh
+
+windows:
+  - platform:
+      layout: tiled
+      # Synchronize all panes of this window, can be enabled before or after the pane commands run.
+      # 'before' represents legacy functionality and will be deprecated in a future release, in favour of 'after'
+      # synchronize: after
+      panes:
+        - hub_monitor: |
+            clear
+            echo "🏗️  AiCan Platform Hub Monitor"
+            echo "============================"
+            watch -n5 'echo "Agent Status:"; ps aux | grep -E "(code_quality|workflow|general_purpose|email_triage|notion_integration)" | grep python3 | grep -v grep | wc -l; echo; echo "Active PM2 Processes:"; pm2 status 2>/dev/null | grep -E "(online|stopped|errored)" | wc -l'
+        - fly_monitor: |
+            clear
+            echo "📱 AiCan Fly Application Monitor"
+            echo "=============================="
+            watch -n3 'echo "App Status:"; curl -s http://localhost:3000/api/health 2>/dev/null || echo "App offline"; echo; echo "Recent Activity:"; tail -3 apps/aican-fly/logs/*.log 2>/dev/null || echo "No recent logs"'
+        - synergy_hub: |
+            clear
+            echo "🌀 Synergy Hub Monitor"
+            echo "===================="
+            watch -n3 'echo "Synergy Hub Status:"; pm2 logs aican-hub --lines 5 2>/dev/null || echo "Hub offline"; echo; echo "Hub Health:"; curl -s http://localhost:8201/health 2>/dev/null | jq -r .status || echo "Health check failed"'
+        - synergy_collab: |
+            clear
+            echo "🤝 Synergy Collab Monitor"
+            echo "========================"
+            watch -n3 'echo "Collab Agents:"; pm2 logs aican-collab --lines 4 2>/dev/null || echo "Collab offline"; echo; echo "Active Sessions:"; curl -s http://localhost:8202/sessions 2>/dev/null | jq -r .count || echo "No sessions"'
+        - synergy_sidecars: |
+            clear
+            echo "🛰️  Synergy Sidecars Monitor"
+            echo "==========================="
+            watch -n3 'echo "Sidecar-1:"; pm2 logs aican-sidecar-1 --lines 3 2>/dev/null || echo "Sidecar-1 offline"; echo; echo "Sidecar-2:"; pm2 logs aican-sidecar-2 --lines 3 2>/dev/null || echo "Sidecar-2 offline"'
+        - resources: |
+            clear
+            echo "📊 Resource Monitor"
+            echo "=================="
+            if command -v nvidia-smi >/dev/null 2>&1; then
+              watch -n2 'echo "GPU Status:"; nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits 2>/dev/null || echo "No GPU detected"; echo; echo "CPU Status:"; top -l1 | grep "CPU usage" | head -1; echo; echo "Memory:"; top -l1 | grep PhysMem | head -1'
+            else
+              watch -n2 'echo "System Resources:"; echo "CPU Usage:"; top -l1 | grep "CPU usage" | head -1; echo; echo "Memory Usage:"; top -l1 | grep PhysMem | head -1; echo; echo "Load Average:"; uptime'
+            fi
+  - agents:
+      layout: even-horizontal
+      panes:
+        - development: |
+            clear
+            echo "🤖 Agent Development Environment"
+            echo "=============================="
+            echo "Available commands:"
+            echo "  python3 code_quality_researcher.py  # Test code quality agent"
+            echo "  python3 workflow_manager.py         # Test workflow manager"
+            echo "  python3 general_purpose.py          # Test general purpose agent"
+            echo ""
+            cd platform/agents
+        - health: |
+            clear
+            echo "🔍 Agent Health Monitor"
+            echo "====================="
+            watch -n10 'echo "Agent Health Check:"; for port in 8101 8102 8104 8105 8106; do echo -n "Port $port: "; curl -s --connect-timeout 3 "http://localhost:$port/health" >/dev/null && echo "✅ OK" || echo "❌ DOWN"; done; echo; echo "Synergy Health:"; for port in 8201 8202 8203; do echo -n "Synergy Port $port: "; curl -s --connect-timeout 3 "http://localhost:$port/health" >/dev/null && echo "✅ OK" || echo "❌ DOWN"; done'
+  - analytics:
+      panes:
+        - performance: |
+            clear
+            echo "📈 Performance Analytics Dashboard"
+            echo "================================"
+            cd platform/scripts
+            python3 performance_monitor.py
+        - ml_scheduler: |
+            clear
+            echo "🧠 ML Task Scheduler"
+            echo "=================="
+            cd platform/automation
+            python3 task_scheduler.py
+  - synergy_logs:
+      layout: even-vertical
+      panes:
+        - hub_logs: |
+            clear
+            echo "📋 Synergy Hub Logs"
+            echo "=================="
+            pm2 logs aican-hub --lines 50 --raw || echo "Hub logs unavailable"
+        - collab_logs: |
+            clear
+            echo "📋 Synergy Collab Logs"
+            echo "====================="
+            pm2 logs aican-collab --lines 50 --raw || echo "Collab logs unavailable"
+        - sidecar_logs: |
+            clear
+            echo "📋 Synergy Sidecar Logs"
+            echo "======================"
+            pm2 logs aican-sidecar-1 --lines 25 --raw || echo "Sidecar-1 logs unavailable"
+            echo "--- Sidecar-2 ---"
+            pm2 logs aican-sidecar-2 --lines 25 --raw || echo "Sidecar-2 logs unavailable"

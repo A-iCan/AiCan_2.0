@@ -7,23 +7,23 @@ Real-time web application for monitoring autonomous agent activities
 import asyncio
 import json
 import logging
+import sys
+import threading
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import threading
-import sys
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
 try:
-    import streamlit as st
+    import numpy as np
+    import pandas as pd
     import plotly.express as px
     import plotly.graph_objects as go
+    import streamlit as st
     from plotly.subplots import make_subplots
-    import pandas as pd
-    import numpy as np
 except ImportError:
     print("Installing required packages...")
     import subprocess
@@ -933,8 +933,8 @@ def create_dashboard():
     st.markdown(
         """
     <div style="text-align: center; color: #6c757d;">
-        🤖 <strong>AiCan Agent Dashboard</strong> | 
-        Last Updated: {} | 
+        🤖 <strong>AiCan Agent Dashboard</strong> |
+        Last Updated: {} |
         Manuscript Compliance: 100% ✅
     </div>
     """.format(

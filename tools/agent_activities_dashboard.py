@@ -4,15 +4,16 @@ Agent Activities Dashboard
 Real-time monitoring of all agent activities, interactions, and workflows
 """
 
+import json
 import os
 import re
-import json
 import subprocess
-from datetime import datetime, timedelta
-from flask import Flask, render_template, jsonify
-from flask_cors import CORS
-from collections import defaultdict, deque
 import time
+from collections import defaultdict, deque
+from datetime import datetime, timedelta
+
+from flask import Flask, jsonify, render_template
+from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
@@ -366,20 +367,20 @@ def create_agent_activities_html():
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #0a0a0a;
             color: #e0e0e0;
             line-height: 1.4;
         }
-        
+
         .dashboard {
             max-width: 1600px;
             margin: 0 auto;
             padding: 20px;
         }
-        
+
         .header {
             background: linear-gradient(135deg, #2196F3, #21CBF3);
             padding: 30px;
@@ -387,12 +388,12 @@ def create_agent_activities_html():
             margin-bottom: 30px;
             position: relative;
         }
-        
+
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
         }
-        
+
         .live-indicator {
             position: absolute;
             top: 20px;
@@ -404,26 +405,26 @@ def create_agent_activities_html():
             font-size: 0.9em;
             animation: pulse 2s infinite;
         }
-        
+
         @keyframes pulse {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.7; }
         }
-        
+
         .main-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
             margin-bottom: 30px;
         }
-        
+
         .agent-status-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
-        
+
         .card {
             background: #1a1a1a;
             border: 1px solid #333;
@@ -431,48 +432,48 @@ def create_agent_activities_html():
             padding: 25px;
             transition: transform 0.2s;
         }
-        
+
         .card:hover {
             transform: translateY(-2px);
         }
-        
+
         .card h3 {
             color: #64B5F6;
             margin-bottom: 20px;
             font-size: 1.2em;
         }
-        
+
         .agent-card {
             position: relative;
         }
-        
+
         .agent-status {
             display: flex;
             align-items: center;
             margin-bottom: 15px;
         }
-        
+
         .status-dot {
             width: 12px;
             height: 12px;
             border-radius: 50%;
             margin-right: 10px;
         }
-        
+
         .status-running {
             background: #4CAF50;
             animation: pulse 2s infinite;
         }
-        
+
         .status-stopped {
             background: #F44336;
         }
-        
+
         .agent-info {
             font-size: 0.9em;
             color: #bbb;
         }
-        
+
         .interaction-item {
             background: #262626;
             padding: 12px;
@@ -481,55 +482,55 @@ def create_agent_activities_html():
             border-left: 4px solid #2196F3;
             font-size: 0.9em;
         }
-        
+
         .interaction-approved {
             border-left-color: #4CAF50;
         }
-        
+
         .interaction-request {
             border-left-color: #FF9800;
         }
-        
+
         .interaction-task {
             border-left-color: #9C27B0;
         }
-        
+
         .interaction-time {
             color: #888;
             font-size: 0.8em;
         }
-        
+
         .workflow-stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 15px;
             margin-bottom: 20px;
         }
-        
+
         .stat-item {
             text-align: center;
             padding: 15px;
             background: #262626;
             border-radius: 5px;
         }
-        
+
         .stat-value {
             font-size: 1.8em;
             font-weight: bold;
             color: #4CAF50;
         }
-        
+
         .stat-label {
             font-size: 0.9em;
             color: #bbb;
             margin-top: 5px;
         }
-        
+
         .current-tasks {
             max-height: 300px;
             overflow-y: auto;
         }
-        
+
         .task-item {
             background: #262626;
             padding: 10px;
@@ -537,44 +538,44 @@ def create_agent_activities_html():
             border-radius: 5px;
             border-left: 3px solid #2196F3;
         }
-        
+
         .task-file {
             font-weight: bold;
             margin-bottom: 5px;
         }
-        
+
         .task-progress {
             display: flex;
             justify-content: space-between;
             font-size: 0.9em;
             color: #bbb;
         }
-        
+
         .performance-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
             margin-bottom: 20px;
         }
-        
+
         .metric-card {
             background: #262626;
             padding: 20px;
             border-radius: 8px;
             text-align: center;
         }
-        
+
         .metric-value {
             font-size: 2em;
             font-weight: bold;
             color: #4CAF50;
         }
-        
+
         .metric-label {
             color: #bbb;
             margin-top: 8px;
         }
-        
+
         .live-feed {
             height: 400px;
             overflow-y: auto;
@@ -583,7 +584,7 @@ def create_agent_activities_html():
             border-radius: 8px;
             padding: 15px;
         }
-        
+
         .feed-item {
             margin-bottom: 10px;
             padding: 8px;
@@ -591,56 +592,56 @@ def create_agent_activities_html():
             font-family: monospace;
             font-size: 0.85em;
         }
-        
+
         .feed-success {
             background: rgba(76, 175, 80, 0.1);
             border-left: 3px solid #4CAF50;
         }
-        
+
         .feed-error {
             background: rgba(244, 67, 54, 0.1);
             border-left: 3px solid #F44336;
         }
-        
+
         .feed-warning {
             background: rgba(255, 152, 0, 0.1);
             border-left: 3px solid #FF9800;
         }
-        
+
         .feed-task {
             background: rgba(156, 39, 176, 0.1);
             border-left: 3px solid #9C27B0;
         }
-        
+
         .feed-info {
             background: rgba(33, 150, 243, 0.1);
             border-left: 3px solid #2196F3;
         }
-        
+
         .feed-time {
             color: #666;
             font-size: 0.8em;
         }
-        
+
         .bottom-grid {
             display: grid;
             grid-template-columns: 2fr 1fr;
             gap: 20px;
         }
-        
+
         .scrollable {
             max-height: 350px;
             overflow-y: auto;
         }
-        
+
         .scrollable::-webkit-scrollbar {
             width: 6px;
         }
-        
+
         .scrollable::-webkit-scrollbar-track {
             background: #2a2a2a;
         }
-        
+
         .scrollable::-webkit-scrollbar-thumb {
             background: #555;
             border-radius: 3px;
@@ -654,7 +655,7 @@ def create_agent_activities_html():
             <p>Real-time monitoring of autonomous agent interactions and workflows</p>
             <div class="live-indicator" id="live-indicator">● LIVE</div>
         </div>
-        
+
         <!-- Agent Status Grid -->
         <div class="agent-status-grid">
             <div class="card agent-card">
@@ -669,7 +670,7 @@ def create_agent_activities_html():
                     <div>Last Activity: <span id="code-improver-last">Never</span></div>
                 </div>
             </div>
-            
+
             <div class="card agent-card">
                 <h3>🛡️ Tu Agent Supervisor</h3>
                 <div class="agent-status">
@@ -682,7 +683,7 @@ def create_agent_activities_html():
                     <div>Last Activity: <span id="tu-agent-last">Never</span></div>
                 </div>
             </div>
-            
+
             <div class="card agent-card">
                 <h3>⚡ Workflow Manager</h3>
                 <div class="agent-status">
@@ -695,7 +696,7 @@ def create_agent_activities_html():
                     <div>Last Activity: <span id="workflow-last">Never</span></div>
                 </div>
             </div>
-            
+
             <div class="card agent-card">
                 <h3>📋 Task Processor</h3>
                 <div class="agent-status">
@@ -709,7 +710,7 @@ def create_agent_activities_html():
                 </div>
             </div>
         </div>
-        
+
         <!-- Main Content Grid -->
         <div class="main-grid">
             <!-- Agent Interactions -->
@@ -719,7 +720,7 @@ def create_agent_activities_html():
                     <div class="interaction-item">Loading...</div>
                 </div>
             </div>
-            
+
             <!-- Performance Metrics -->
             <div class="card">
                 <h3>📊 Performance Metrics</h3>
@@ -743,7 +744,7 @@ def create_agent_activities_html():
                 </div>
             </div>
         </div>
-        
+
         <!-- Workflow Status -->
         <div class="card">
             <h3>🔄 Workflow Status</h3>
@@ -765,13 +766,13 @@ def create_agent_activities_html():
                     <div class="stat-label">Failed Tasks</div>
                 </div>
             </div>
-            
+
             <h4 style="color: #64B5F6; margin: 20px 0 10px 0;">Current Tasks</h4>
             <div class="current-tasks scrollable" id="current-tasks">
                 <div class="task-item">Loading current tasks...</div>
             </div>
         </div>
-        
+
         <!-- Bottom Grid -->
         <div class="bottom-grid">
             <!-- Live Activity Feed -->
@@ -781,7 +782,7 @@ def create_agent_activities_html():
                     <div class="feed-item feed-info">Connecting to live feed...</div>
                 </div>
             </div>
-            
+
             <!-- Quick Stats -->
             <div class="card">
                 <h3>⚡ Quick Stats</h3>
@@ -803,23 +804,23 @@ def create_agent_activities_html():
             </div>
         </div>
     </div>
-    
+
     <script>
         // Update functions
         async function updateAgentStatus() {
             try {
                 const response = await fetch('/api/agent_status');
                 const data = await response.json();
-                
+
                 Object.entries(data.agents).forEach(([name, agent]) => {
                     const safeName = name.toLowerCase().replace(/\s+/g, '-');
-                    
+
                     const statusDot = document.getElementById(`${safeName}-status`);
                     const nameSpan = document.getElementById(`${safeName}-name`);
                     const pidSpan = document.getElementById(`${safeName}-pid`);
                     const activitiesSpan = document.getElementById(`${safeName}-activities`);
                     const lastSpan = document.getElementById(`${safeName}-last`);
-                    
+
                     if (statusDot) {
                         statusDot.className = `status-dot status-${agent.status}`;
                     }
@@ -836,59 +837,59 @@ def create_agent_activities_html():
                         lastSpan.textContent = agent.last_activity || 'Never';
                     }
                 });
-                
+
             } catch (error) {
                 console.error('Error updating agent status:', error);
             }
         }
-        
+
         async function updateInteractions() {
             try {
                 const response = await fetch('/api/agent_interactions');
                 const data = await response.json();
-                
+
                 const container = document.getElementById('interactions-container');
                 container.innerHTML = '';
-                
+
                 data.interactions.forEach(interaction => {
                     const item = document.createElement('div');
                     item.className = `interaction-item interaction-${interaction.type}`;
-                    
+
                     item.innerHTML = `
                         <div>${interaction.action}</div>
                         <div class="interaction-time">${interaction.timestamp} | ${interaction.from_agent} → ${interaction.to_agent}</div>
                     `;
-                    
+
                     container.appendChild(item);
                 });
-                
+
                 document.getElementById('total-interactions').textContent = data.total_interactions;
-                
+
             } catch (error) {
                 console.error('Error updating interactions:', error);
             }
         }
-        
+
         async function updateWorkflowStatus() {
             try {
                 const response = await fetch('/api/workflow_status');
                 const data = await response.json();
-                
+
                 document.getElementById('active-workflows').textContent = data.active_workflows;
                 document.getElementById('pending-tasks').textContent = data.pending_tasks;
                 document.getElementById('completed-tasks').textContent = data.completed_tasks;
                 document.getElementById('failed-tasks').textContent = data.failed_tasks;
-                
+
                 const tasksContainer = document.getElementById('current-tasks');
                 tasksContainer.innerHTML = '';
-                
+
                 if (data.current_tasks.length === 0) {
                     tasksContainer.innerHTML = '<div class="task-item">No active tasks</div>';
                 } else {
                     data.current_tasks.forEach(task => {
                         const item = document.createElement('div');
                         item.className = 'task-item';
-                        
+
                         item.innerHTML = `
                             <div class="task-file">${task.file}</div>
                             <div class="task-progress">
@@ -896,62 +897,62 @@ def create_agent_activities_html():
                                 <span>${task.status}</span>
                             </div>
                         `;
-                        
+
                         tasksContainer.appendChild(item);
                     });
                 }
-                
+
             } catch (error) {
                 console.error('Error updating workflow status:', error);
             }
         }
-        
+
         async function updatePerformanceMetrics() {
             try {
                 const response = await fetch('/api/performance_metrics');
                 const data = await response.json();
-                
+
                 document.getElementById('approval-rate').textContent = data.approval_rate.toFixed(1) + '%';
                 document.getElementById('avg-response').textContent = data.avg_response_time + 's';
                 document.getElementById('error-rate').textContent = data.error_rate.toFixed(1) + '%';
-                
+
                 if (data.avg_quality_gain !== undefined) {
                     document.getElementById('quality-gain').textContent = '+' + data.avg_quality_gain.toFixed(2);
                 }
-                
+
             } catch (error) {
                 console.error('Error updating performance metrics:', error);
             }
         }
-        
+
         async function updateLiveFeed() {
             try {
                 const response = await fetch('/api/live_feed');
                 const data = await response.json();
-                
+
                 const feedContainer = document.getElementById('live-feed');
                 feedContainer.innerHTML = '';
-                
+
                 data.feed.forEach(item => {
                     const feedItem = document.createElement('div');
                     feedItem.className = `feed-item feed-${item.type}`;
-                    
+
                     feedItem.innerHTML = `
                         <div class="feed-time">${item.timestamp}</div>
                         <div>${item.message}</div>
                     `;
-                    
+
                     feedContainer.appendChild(feedItem);
                 });
-                
+
                 // Auto-scroll to bottom
                 feedContainer.scrollTop = feedContainer.scrollHeight;
-                
+
             } catch (error) {
                 console.error('Error updating live feed:', error);
             }
         }
-        
+
         // Initialize and start updates
         function startUpdates() {
             updateAgentStatus();
@@ -959,7 +960,7 @@ def create_agent_activities_html():
             updateWorkflowStatus();
             updatePerformanceMetrics();
             updateLiveFeed();
-            
+
             // Set up intervals
             setInterval(updateAgentStatus, 5000);
             setInterval(updateInteractions, 3000);
@@ -967,7 +968,7 @@ def create_agent_activities_html():
             setInterval(updatePerformanceMetrics, 15000);
             setInterval(updateLiveFeed, 2000);
         }
-        
+
         // Start when page loads
         document.addEventListener('DOMContentLoaded', startUpdates);
     </script>

@@ -20,7 +20,7 @@ log() { echo -e "${BLUE}[AUTO]${RESET} $*"; }
 success() { echo -e "${GREEN}[✓]${RESET} $*"; }
 warning() { echo -e "${YELLOW}[!]${RESET} $*"; }
 error() { echo -e "${RED}[✗]${RESET} $*"; }
-section() { 
+section() {
   echo ""
   echo -e "${CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${RESET}"
   echo -e "${CYAN}  $*${RESET}"
@@ -61,7 +61,7 @@ command -v go &>/dev/null && HAS_GO=true
 # ============================================================================
 auto_install_tools() {
   section "🔧 Auto-Installing All Required Tools"
-  
+
   # macOS Setup
   if [[ "$OS" == "Darwin" ]]; then
     # Install Homebrew if missing
@@ -71,7 +71,7 @@ auto_install_tools() {
       eval "$(/opt/homebrew/bin/brew shellenv)" 2>/dev/null || eval "$(/usr/local/bin/brew shellenv)"
       HAS_BREW=true
     fi
-    
+
     # Install all required tools
     log "Installing required tools via Homebrew..."
     local tools=(
@@ -93,14 +93,14 @@ auto_install_tools() {
       # Container tools
       docker docker-compose colima
     )
-    
+
     for tool in "${tools[@]}"; do
       if ! brew list --versions "$tool" &>/dev/null; then
         log "Installing $tool..."
         brew install "$tool" 2>/dev/null || warning "Failed to install $tool"
       fi
     done
-    
+
     # Start Docker if on macOS
     if [[ "$OS" == "Darwin" ]] && command -v colima &>/dev/null; then
       if ! colima status &>/dev/null; then
@@ -109,7 +109,7 @@ auto_install_tools() {
       fi
     fi
   fi
-  
+
   # Linux Setup
   if [[ "$OS" == "Linux" ]]; then
     if $HAS_APT; then
@@ -133,7 +133,7 @@ auto_install_tools() {
         docker docker-compose
     fi
   fi
-  
+
   # Python packages
   if $HAS_PIP; then
     log "Installing Python tools..."
@@ -147,7 +147,7 @@ auto_install_tools() {
       ruff \
       2>/dev/null || warning "Some Python packages failed to install"
   fi
-  
+
   # Node packages
   if $HAS_NPM; then
     log "Installing Node.js tools..."
@@ -159,7 +159,7 @@ auto_install_tools() {
       lighthouse \
       2>/dev/null || warning "Some Node packages failed to install"
   fi
-  
+
   # Go packages
   if $HAS_GO; then
     log "Installing Go tools..."
@@ -167,7 +167,7 @@ auto_install_tools() {
     go install github.com/securego/gosec/v2/cmd/gosec@latest 2>/dev/null || true
     go install golang.org/x/vuln/cmd/govulncheck@latest 2>/dev/null || true
   fi
-  
+
   success "All tools installed or verified!"
 }
 
@@ -176,9 +176,9 @@ auto_install_tools() {
 # ============================================================================
 auto_setup_project() {
   section "🚀 Auto-Setting Up Project"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # Git setup
   if [[ -d .git ]]; then
     log "Configuring Git..."
@@ -189,7 +189,7 @@ auto_setup_project() {
     git config --local diff.colorMoved zebra
     git config --local rerere.enabled true
   fi
-  
+
   # Create necessary directories
   log "Creating project structure..."
   mkdir -p \
@@ -200,7 +200,7 @@ auto_setup_project() {
     configs \
     .vscode \
     .idea
-  
+
   # Python setup
   if [[ -f requirements.txt ]] || [[ -f pyproject.toml ]]; then
     log "Setting up Python environment..."
@@ -209,14 +209,14 @@ auto_setup_project() {
     fi
     source .venv/bin/activate 2>/dev/null || true
     pip install --upgrade pip setuptools wheel
-    
+
     if [[ -f requirements.txt ]]; then
       pip install -r requirements.txt
     elif [[ -f pyproject.toml ]]; then
       pip install -e .
     fi
   fi
-  
+
   # Node.js setup
   if [[ -f package.json ]]; then
     log "Setting up Node.js environment..."
@@ -226,20 +226,20 @@ auto_setup_project() {
       npm ci 2>/dev/null || npm install
     fi
   fi
-  
+
   # Go setup
   if [[ -f go.mod ]]; then
     log "Setting up Go environment..."
     go mod download
     go mod tidy
   fi
-  
+
   # Rust setup
   if [[ -f Cargo.toml ]]; then
     log "Setting up Rust environment..."
     cargo fetch
   fi
-  
+
   success "Project setup complete!"
 }
 
@@ -248,18 +248,18 @@ auto_setup_project() {
 # ============================================================================
 auto_fix_everything() {
   section "🔨 Auto-Fixing All Issues"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # Format all code
   log "Auto-formatting all code..."
-  
+
   # Shell scripts
   if command -v shfmt &>/dev/null; then
     find . -type f -name "*.sh" -not -path "*/node_modules/*" -not -path "*/.git/*" \
       -exec shfmt -w -i 2 -ci -bn {} \; 2>/dev/null || true
   fi
-  
+
   # Python
   if command -v black &>/dev/null; then
     black . 2>/dev/null || true
@@ -270,7 +270,7 @@ auto_fix_everything() {
   if command -v autopep8 &>/dev/null; then
     autopep8 --in-place --aggressive --aggressive -r . 2>/dev/null || true
   fi
-  
+
   # JavaScript/TypeScript
   if [[ -f .prettierrc* ]] || [[ -f prettier.config.js ]]; then
     npx prettier --write . 2>/dev/null || true
@@ -278,46 +278,46 @@ auto_fix_everything() {
   if [[ -f .eslintrc* ]]; then
     npx eslint . --fix 2>/dev/null || true
   fi
-  
+
   # Go
   if command -v gofmt &>/dev/null && [[ -f go.mod ]]; then
     gofmt -w . 2>/dev/null || true
     go fmt ./... 2>/dev/null || true
   fi
-  
+
   # Rust
   if command -v rustfmt &>/dev/null && [[ -f Cargo.toml ]]; then
     cargo fmt 2>/dev/null || true
   fi
-  
+
   # YAML
   if command -v prettier &>/dev/null; then
     find . -type f \( -name "*.yml" -o -name "*.yaml" \) \
       -not -path "*/node_modules/*" -not -path "*/.git/*" \
       -exec prettier --write {} \; 2>/dev/null || true
   fi
-  
+
   # JSON
   find . -type f -name "*.json" -not -path "*/node_modules/*" -not -path "*/.git/*" \
     -not -name "package-lock.json" -exec sh -c 'jq . "$1" > "$1.tmp" && mv "$1.tmp" "$1"' _ {} \; 2>/dev/null || true
-  
+
   # Markdown
   if command -v markdownlint &>/dev/null; then
     markdownlint --fix "**/*.md" 2>/dev/null || true
   fi
-  
+
   # Fix permissions
   log "Fixing file permissions..."
   find . -type f -name "*.sh" -exec chmod +x {} \;
   find scripts -type f -exec chmod +x {} \; 2>/dev/null || true
-  
+
   # Clean up
   log "Cleaning up..."
   find . -type f -name "*.pyc" -delete 2>/dev/null || true
   find . -type d -name "__pycache__" -delete 2>/dev/null || true
   find . -type f -name ".DS_Store" -delete 2>/dev/null || true
   find . -type f -name "*.orig" -delete 2>/dev/null || true
-  
+
   success "All auto-fixable issues resolved!"
 }
 
@@ -326,16 +326,16 @@ auto_fix_everything() {
 # ============================================================================
 auto_update_deps() {
   section "📦 Auto-Updating Dependencies"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # Update Python dependencies
   if [[ -f requirements.txt ]]; then
     log "Updating Python dependencies..."
     pip list --outdated | tail -n +3 | awk '{print $1}' | xargs -n1 pip install -U 2>/dev/null || true
     pip freeze > requirements.txt
   fi
-  
+
   # Update Node dependencies
   if [[ -f package.json ]]; then
     log "Updating Node dependencies..."
@@ -346,20 +346,20 @@ auto_update_deps() {
       npm update
     fi
   fi
-  
+
   # Update Go dependencies
   if [[ -f go.mod ]]; then
     log "Updating Go dependencies..."
     go get -u ./...
     go mod tidy
   fi
-  
+
   # Update Rust dependencies
   if [[ -f Cargo.toml ]]; then
     log "Updating Rust dependencies..."
     cargo update
   fi
-  
+
   # Update Homebrew packages (macOS)
   if [[ "$OS" == "Darwin" ]] && $HAS_BREW; then
     log "Updating Homebrew packages..."
@@ -367,7 +367,7 @@ auto_update_deps() {
     brew upgrade
     brew cleanup
   fi
-  
+
   success "Dependencies updated!"
 }
 
@@ -376,39 +376,39 @@ auto_update_deps() {
 # ============================================================================
 auto_test() {
   section "🧪 Auto-Testing Everything (MANU Execution-First)"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # MANU COMPLIANCE: Check resource usage FIRST
   local cpu_usage=$(ps aux | awk '{sum+=$3} END {print int(sum)}')
   local mem_usage=$(ps aux | awk '{sum+=$4} END {print int(sum)}')
-  
+
   if [[ $cpu_usage -gt 85 ]]; then
     error "CPU usage too high ($cpu_usage%) - MANU resource protection triggered"
     return 1
   fi
-  
+
   if [[ $mem_usage -gt 85 ]]; then
     error "Memory usage too high ($mem_usage%) - MANU resource protection triggered"
     return 1
   fi
-  
+
   local all_passed=true
   local tests_run=0
   local tests_passed=0
-  
+
   # MANU: Test with REAL DATA execution
   log "Running MANU-compliant execution tests..."
-  
+
   # Create real test data
   local test_data_dir="/tmp/manu_test_$$"
   mkdir -p "$test_data_dir"
   echo "real test content" > "$test_data_dir/test.txt"
-  
+
   # Run all tests with REAL execution validation
   if [[ -f "$SCRIPT_DIR/dev.sh" ]]; then
     log "Running comprehensive tests with real data..."
-    
+
     # MANU: Verify actual execution, not just exit codes
     if "$SCRIPT_DIR/dev.sh" test --coverage > "$test_data_dir/test_output.log" 2>&1; then
       # Verify output contains real results
@@ -424,11 +424,11 @@ auto_test() {
     fi
     ((tests_run++))
   fi
-  
+
   # Python tests with REAL execution
   if command -v pytest &>/dev/null && [[ -f setup.py || -f pyproject.toml ]]; then
     log "Running Python tests with real execution..."
-    
+
     # Create test to verify real execution
     cat > "$test_data_dir/test_real_execution.py" << 'PYTEST'
 def test_real_execution():
@@ -442,7 +442,7 @@ def test_real_execution():
         assert f.read() == "real data"
     os.remove(test_file)
 PYTEST
-    
+
     if pytest "$test_data_dir/test_real_execution.py" --tb=short; then
       ((tests_passed++))
     else
@@ -450,11 +450,11 @@ PYTEST
     fi
     ((tests_run++))
   fi
-  
+
   # MANU: Verify NO phantom processes
   log "MANU check: Verifying no phantom processes..."
   local phantom_pids=0
-  
+
   if [[ -d "$HOME/.aican/pids" ]]; then
     for pidfile in "$HOME/.aican/pids"/*.pid; do
       if [[ -f "$pidfile" ]]; then
@@ -467,11 +467,11 @@ PYTEST
       fi
     done
   fi
-  
+
   if [[ $phantom_pids -gt 0 ]]; then
     warning "Found and cleaned $phantom_pids phantom PIDs"
   fi
-  
+
   # Security scan with REAL vulnerability check
   log "Running REAL security scan..."
   if command -v trivy &>/dev/null; then
@@ -484,21 +484,21 @@ PYTEST
       fi
     fi
   fi
-  
+
   # Clean up test data
   rm -rf "$test_data_dir"
-  
+
   # MANU compliance report
   section "MANU Compliance Report"
   echo "Tests Run: $tests_run"
   echo "Tests Passed: $tests_passed"
   echo "Resource Usage: CPU=$cpu_usage%, MEM=$mem_usage%"
   echo "Phantom PIDs Cleaned: $phantom_pids"
-  
+
   if [[ $tests_run -gt 0 ]]; then
     local pass_rate=$((tests_passed * 100 / tests_run))
     echo "Pass Rate: $pass_rate%"
-    
+
     # MANU: Only claim success if REAL tests passed
     if [[ $pass_rate -ge 88 ]]; then
       success "MANU COMPLIANT: $pass_rate% tests passed with real execution"
@@ -506,7 +506,7 @@ PYTEST
       warning "MANU WARNING: Only $pass_rate% real tests passed (need 88%)"
     fi
   fi
-  
+
   if $all_passed; then
     success "All REAL tests passed!"
   else
@@ -519,9 +519,9 @@ PYTEST
 # ============================================================================
 setup_git_hooks() {
   section "🪝 Setting Up Automated Git Hooks"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # Pre-commit hook (MANU COMPLIANT)
   cat > .git/hooks/pre-commit << 'HOOK'
 #!/usr/bin/env bash
@@ -578,7 +578,7 @@ git add -u
 
 echo "✅ MANU-compliant pre-commit checks complete!"
 HOOK
-  
+
   # Pre-push hook
   cat > .git/hooks/pre-push << 'HOOK'
 #!/usr/bin/env bash
@@ -598,7 +598,7 @@ fi
 
 echo "✅ Pre-push validation complete!"
 HOOK
-  
+
   # Post-merge hook (auto-update after pull)
   cat > .git/hooks/post-merge << 'HOOK'
 #!/usr/bin/env bash
@@ -621,14 +621,14 @@ fi
 
 echo "✅ Post-merge update complete!"
 HOOK
-  
+
   # Make hooks executable
   chmod +x .git/hooks/{pre-commit,pre-push,post-merge} 2>/dev/null || true
-  
+
   # Setup pre-commit framework if available
   if command -v pre-commit &>/dev/null; then
     log "Setting up pre-commit framework..."
-    
+
     if [[ ! -f .pre-commit-config.yaml ]]; then
       cat > .pre-commit-config.yaml << 'EOF'
 repos:
@@ -642,29 +642,29 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: detect-private-key
-      
+
   - repo: https://github.com/psf/black
     rev: 23.12.1
     hooks:
       - id: black
         language_version: python3
-        
+
   - repo: https://github.com/pycqa/isort
     rev: 5.13.2
     hooks:
       - id: isort
-        
+
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.9.0.6
     hooks:
       - id: shellcheck
 EOF
     fi
-    
+
     pre-commit install
     pre-commit install --hook-type pre-push
   fi
-  
+
   success "Git hooks configured!"
 }
 
@@ -673,7 +673,7 @@ EOF
 # ============================================================================
 setup_continuous_monitoring() {
   section "📊 Setting Up Continuous Monitoring"
-  
+
   # Create file watcher script
   cat > "$SCRIPT_DIR/auto-watch.sh" << 'WATCH'
 #!/usr/bin/env bash
@@ -687,9 +687,9 @@ while true; do
   # Find files modified in last 60 seconds
   find . -type f \( -name "*.py" -o -name "*.js" -o -name "*.ts" -o -name "*.sh" \) \
     -mmin -1 -not -path "*/node_modules/*" -not -path "*/.git/*" 2>/dev/null | while read -r file; do
-    
+
     echo "Auto-formatting: $file"
-    
+
     case "$file" in
       *.py)
         black "$file" 2>/dev/null || true
@@ -702,13 +702,13 @@ while true; do
         ;;
     esac
   done
-  
+
   sleep 5
 done
 WATCH
-  
+
   chmod +x "$SCRIPT_DIR/auto-watch.sh"
-  
+
   # Create auto-test runner
   cat > "$SCRIPT_DIR/auto-test.sh" << 'TEST'
 #!/usr/bin/env bash
@@ -730,21 +730,21 @@ else
     current=$(find . -type f \( -name "*.py" -o -name "*.js" -o -name "*.go" \) \
       -not -path "*/node_modules/*" -not -path "*/.git/*" \
       -exec stat -f %m {} \; 2>/dev/null | sort -n | tail -1)
-    
+
     if [[ "$current" != "$last_run" ]]; then
       clear
       echo "🔄 Changes detected - running tests..."
       ./scripts/dev.sh test
       last_run=$current
     fi
-    
+
     sleep 2
   done
 fi
 TEST
-  
+
   chmod +x "$SCRIPT_DIR/auto-test.sh"
-  
+
   success "Monitoring scripts created!"
 }
 
@@ -753,30 +753,30 @@ TEST
 # ============================================================================
 auto_smart_commit() {
   section "💡 Smart Auto-Commit"
-  
+
   cd "$PROJECT_ROOT"
-  
+
   # Check for changes
   if [[ -z $(git status --porcelain) ]]; then
     log "No changes to commit"
     return
   fi
-  
+
   # Auto-stage all changes
   git add -A
-  
+
   # Generate smart commit message
   local message=""
   local changed_files=$(git diff --cached --name-only)
   local file_count=$(echo "$changed_files" | wc -l)
-  
+
   # Analyze changes
   local has_feat=false
   local has_fix=false
   local has_docs=false
   local has_test=false
   local has_refactor=false
-  
+
   echo "$changed_files" | while read -r file; do
     case "$file" in
       *test*) has_test=true ;;
@@ -784,7 +784,7 @@ auto_smart_commit() {
       *fix*|*bug*) has_fix=true ;;
     esac
   done
-  
+
   # Determine commit type
   if $has_fix; then
     message="fix: "
@@ -797,26 +797,26 @@ auto_smart_commit() {
   else
     message="chore: "
   fi
-  
+
   # Add description
   if [[ $file_count -eq 1 ]]; then
     message+="update $(basename "$changed_files")"
   else
     message+="update $file_count files"
-    
+
     # Add details
     local details=""
     [[ $has_test == true ]] && details+=", add tests"
     [[ $has_docs == true ]] && details+=", update documentation"
     [[ $has_fix == true ]] && details+=", fix issues"
-    
+
     message+="$details"
   fi
-  
+
   # Commit
   log "Committing: $message"
   git commit -m "$message" --no-verify
-  
+
   success "Changes committed!"
 }
 
@@ -825,7 +825,7 @@ auto_smart_commit() {
 # ============================================================================
 setup_scheduled_automation() {
   section "⏰ Setting Up Scheduled Automation"
-  
+
   # Create daily maintenance script
   cat > "$SCRIPT_DIR/daily-maintenance.sh" << 'DAILY'
 #!/usr/bin/env bash
@@ -850,9 +850,9 @@ echo "Daily maintenance complete: $(date)" >> maintenance.log
 
 echo "✅ Daily maintenance finished!"
 DAILY
-  
+
   chmod +x "$SCRIPT_DIR/daily-maintenance.sh"
-  
+
   # Setup cron job (optional)
   if [[ "$1" == "--schedule" ]]; then
     log "Setting up cron job for daily maintenance..."
@@ -867,16 +867,16 @@ DAILY
 main() {
   echo -e "${MAGENTA}"
   cat << 'BANNER'
-   _   _   _ _____ ___       _____   _____ ______   _____ _   _ ___ _   _  _____ 
+   _   _   _ _____ ___       _____   _____ ______   _____ _   _ ___ _   _  _____
   /_\ | | | |_   _/ _ \     | __\ \ / / __| _ \ \ / |_   | | | |_ _| \ | |/ ____|
- / _ \| |_| | | || (_) |__  |  _|\ V /| _||   /\ V /  | || |_| || ||  \| | |  __ 
+ / _ \| |_| | | || (_) |__  |  _|\ V /| _||   /\ V /  | || |_| || ||  \| | |  __
 /_/ \_\\___/  |_| \___/____|_|____\_/_|___|_|_\_\_/   |_|_|___|_|___|_|\__|_____|
-                                                                                   
+
 BANNER
   echo -e "${RESET}"
-  
+
   section "🤖 FULL AUTOMATION SEQUENCE INITIATED"
-  
+
   # Parse arguments
   case "${1:-all}" in
     install)
@@ -919,11 +919,11 @@ BANNER
       setup_git_hooks
       setup_continuous_monitoring
       setup_scheduled_automation
-      
+
       section "🎉 COMPLETE AUTOMATION ACHIEVED!"
-      
+
       cat << 'COMPLETE'
-      
+
 ✅ Your development environment is now FULLY AUTOMATED!
 
 Available automation commands:
@@ -933,19 +933,19 @@ Available automation commands:
   ./scripts/auto-everything.sh test    # Run all tests
   ./scripts/auto-everything.sh watch   # Start file watcher
   ./scripts/auto-everything.sh commit  # Smart auto-commit
-  
+
 Continuous automation:
   ./scripts/auto-watch.sh     # Watch and auto-format files
   ./scripts/auto-test.sh      # Continuous test runner
-  
+
 Git hooks are active:
   - Pre-commit: Auto-format and lint
   - Pre-push: Auto-test and security scan
   - Post-merge: Auto-update dependencies
-  
+
 Daily maintenance can be scheduled with:
   ./scripts/auto-everything.sh schedule
-  
+
 🤖 Welcome to the future of development automation!
 COMPLETE
       ;;

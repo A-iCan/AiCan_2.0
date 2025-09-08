@@ -7,21 +7,22 @@ Chain of Command: All workflow operations follow Claude Code → Tu Agent → Us
 Tu Agent has primary approval authority for workflow orchestration and automation.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
 import asyncio
 import json
-from enum import Enum
 from dataclasses import dataclass, field
-from aican.agents.specialized import BaseSpecializedAgent
+from datetime import datetime
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
+
 from aican.agents.registry_utils import register_agent
+from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import (
     AiCanAgentState,
-    Task,
-    TaskStatus,
-    TaskPriority,
     Artifact,
     ArtifactType,
+    Task,
+    TaskPriority,
+    TaskStatus,
     update_state_metrics,
 )
 

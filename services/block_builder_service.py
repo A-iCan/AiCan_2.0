@@ -4,9 +4,10 @@ SOLID-Compliant Block Builder Service
 Single responsibility: Building Notion block structures
 """
 
-import re
 import logging
-from typing import List, Dict, Any, Optional
+import re
+from typing import Any, Dict, List, Optional
+
 from interfaces import BlockBuilderService, ContentAnalysis
 
 logger = logging.getLogger(__name__)

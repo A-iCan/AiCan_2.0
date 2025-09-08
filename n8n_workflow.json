@@ -1,0 +1,52 @@
+{
+  "name": "AiCan Pipeline Webhook",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "webhookId": "aican-{{phase}}",
+      "parameters": {
+        "path": "aican-{{phase}}",
+        "responseMode": "onReceived",
+        "responseData": "allEntries"
+      }
+    },
+    {
+      "name": "Update Notion",
+      "type": "n8n-nodes-base.notion",
+      "position": [450, 300],
+      "parameters": {
+        "operation": "update",
+        "databaseId": "={{$json.database_id}}",
+        "properties": {
+          "Status": "={{$json.phase}}_complete",
+          "Last Updated": "={{$now}}"
+        }
+      }
+    },
+    {
+      "name": "Trigger GitHub",
+      "type": "n8n-nodes-base.github",
+      "position": [650, 300],
+      "parameters": {
+        "operation": "createDispatch",
+        "owner": "teano-uTTu-9788",
+        "repository": "AiCan_2.0",
+        "eventType": "notion-update",
+        "clientPayload": {
+          "phase": "={{$json.phase}}",
+          "project": "={{$json.project}}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [[{"node": "Update Notion", "type": "main", "index": 0}]]
+    },
+    "Update Notion": {
+      "main": [[{"node": "Trigger GitHub", "type": "main", "index": 0}]]
+    }
+  }
+}

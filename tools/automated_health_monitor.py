@@ -4,17 +4,18 @@ Automated Health Monitoring System for AiCan 2.0
 Continuously monitors system health and sends alerts
 """
 
-import os
-import json
-import time
-import psutil
-import logging
-import smtplib
 import datetime
-from pathlib import Path
-from typing import Dict, List, Any
-from email.mime.text import MIMEText
+import json
+import logging
+import os
+import smtplib
+import time
 from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
+from typing import Any, Dict, List
+
+import psutil
 
 # Configure logging
 logging.basicConfig(
@@ -95,7 +96,9 @@ class HealthMonitor:
         metrics["status"] = (
             "healthy"
             if health_score >= 70
-            else "degraded" if health_score >= 40 else "critical"
+            else "degraded"
+            if health_score >= 40
+            else "critical"
         )
 
         return metrics

@@ -10,27 +10,29 @@ Tu Agent has primary approval authority for alerting configuration and escalatio
 
 import asyncio
 import json
-import time
 import logging
 import smtplib
-import requests
-from typing import Dict, List, Any, Optional, Callable, Union, Tuple
+import time
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from dataclasses import dataclass, field, asdict
 from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
+import requests
 
 # Handle Python 3.13 changes to email imports
 try:
-    from email.mime.text import MIMEText as MimeText
     from email.mime.multipart import MIMEMultipart as MimeMultipart
+    from email.mime.text import MIMEText as MimeText
 except ImportError:
     from email.mime.text import MimeText
     from email.mime.multipart import MimeMultipart
-from collections import defaultdict, deque
-import threading
+
 import hashlib
 import re
+import threading
 from abc import ABC, abstractmethod
+from collections import defaultdict, deque
 
 
 class AlertSeverity(Enum):
@@ -448,15 +450,14 @@ class AlertEvaluator:
                             or (now - rule_state["last_triggered"]).total_seconds()
                             >= rule.cooldown_seconds
                         ):
-
                             # Create new alert
                             alert = self._create_alert(rule, current_value)
 
                             # Update rule state
                             rule_state["last_triggered"] = now
-                            rule_state["condition_start_time"] = (
-                                None  # Reset for next occurrence
-                            )
+                            rule_state[
+                                "condition_start_time"
+                            ] = None  # Reset for next occurrence
                             self.rule_states[rule.rule_id] = rule_state
 
                             # Store active alert

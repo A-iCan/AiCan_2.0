@@ -6,20 +6,21 @@ Shows full chain of command and approval workflows in action
 
 import asyncio
 import json
+import random
+import sys
 from datetime import datetime
 from pathlib import Path
-import sys
-import random
 
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import (
-    TuAgentSupervisor,
-    OperationType,
-    ApprovalPriority,
-    ApprovalDecision,
-)
 from tu_agent_workflow_integration import TuAgentWorkflowIntegration
+
+from aican.agents.tu_agent_supervisor import (
+    ApprovalDecision,
+    ApprovalPriority,
+    OperationType,
+    TuAgentSupervisor,
+)
 
 
 async def demonstrate_chain_of_command():
@@ -211,7 +212,9 @@ async def demonstrate_chain_of_command():
         decision = (
             "APPROVED"
             if risk_score < 0.4
-            else "REQUIRES MODIFICATION" if risk_score < 0.8 else "REJECTED"
+            else "REQUIRES MODIFICATION"
+            if risk_score < 0.8
+            else "REJECTED"
         )
         print(f"{label} ({risk_score:.1f}): {operation} → {decision}")
 

@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import { 
-  MusicalNoteIcon, 
-  MicrophoneIcon, 
+import {
+  MusicalNoteIcon,
+  MicrophoneIcon,
   VideoCameraIcon,
   SparklesIcon,
   PlayIcon,
@@ -64,7 +64,7 @@ export default function Home() {
 
       if (data.success) {
         toast.success('Audio processing complete!', { id: 'process-toast' })
-        
+
         // Fetch Vietnamese lyrics if URL is provided
         let vietnameseLyrics = null
         if (url) {
@@ -109,9 +109,9 @@ export default function Home() {
         } else if (data.error?.includes('timeout')) {
           errorMessage = 'Processing took too long. Please try with a shorter video.'
         }
-        
+
         toast.error(errorMessage, { id: 'process-toast', duration: 8000 })
-        
+
         // Provide helpful suggestions
         if (data.error?.includes('timeout') || data.error?.includes('large')) {
           toast('💡 Tip: Try with a shorter video (under 5 minutes) for better results', {
@@ -122,25 +122,25 @@ export default function Home() {
       }
     } catch (error) {
       console.error('Processing error:', error)
-      
+
       // Network-specific error handling
       if (error instanceof TypeError && error.message.includes('fetch')) {
-        toast.error('Network error. Please check your connection and try again.', { 
+        toast.error('Network error. Please check your connection and try again.', {
           id: 'process-toast',
-          duration: 6000 
+          duration: 6000
         })
       } else if (error instanceof Error && error.message.includes('timeout')) {
-        toast.error('Request timed out. Please try again with a shorter video.', { 
+        toast.error('Request timed out. Please try again with a shorter video.', {
           id: 'process-toast',
-          duration: 6000 
+          duration: 6000
         })
       } else {
-        toast.error('An unexpected error occurred. Please try again.', { 
+        toast.error('An unexpected error occurred. Please try again.', {
           id: 'process-toast',
-          duration: 6000 
+          duration: 6000
         })
       }
-      
+
       // Show retry suggestion after error
       setTimeout(() => {
         toast('🔄 You can try again or contact support if the issue persists', {
@@ -167,7 +167,7 @@ export default function Home() {
       {/* Hero Section */}
       <div className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-purple-600/20 to-transparent" />
-        
+
         <div className="absolute top-4 right-4 z-20">
           {session ? (
             <Link href="/dashboard">
@@ -190,9 +190,9 @@ export default function Home() {
             <h1 className="text-5xl md:text-7xl font-bold mb-6">
               <span className="bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">AiKara</span>
             </h1>
-            
+
             <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
-              Keep your music video exactly as it is - only remove the main vocal track. 
+              Keep your music video exactly as it is - only remove the main vocal track.
               Original video, timing, and quality preserved 100%.
             </p>
 

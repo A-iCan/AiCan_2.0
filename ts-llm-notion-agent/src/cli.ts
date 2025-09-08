@@ -41,14 +41,14 @@ program
     const runAgent = async (input: string) => {
       agent.user(input);
       console.log(chalk.yellow("\n🔄 Processing..."));
-      
+
       try {
         const result = await agent.run({
           requireConfirm: options.confirm,
           goal: options.goal,
           repo: options.repo
         });
-        
+
         if (result.traceId) {
           const traceUrl = Tracer.traceUrl(result.traceId);
           if (traceUrl) {

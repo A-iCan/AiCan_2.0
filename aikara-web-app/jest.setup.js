@@ -34,11 +34,11 @@ if (typeof global.Request === 'undefined') {
       this.body = init.body
       this.headers = new Map(Object.entries(init.headers || {}))
     }
-    
+
     async json() {
       return JSON.parse(this.body || '{}')
     }
-    
+
     async text() {
       return this.body || ''
     }
@@ -53,18 +53,18 @@ if (typeof global.Response === 'undefined') {
       this.headers = new Map(Object.entries(init.headers || {}))
       this.ok = this.status >= 200 && this.status < 300
     }
-    
+
     static json(data, init = {}) {
       return new global.Response(JSON.stringify(data), {
         ...init,
         headers: { 'content-type': 'application/json', ...init.headers }
       })
     }
-    
+
     async json() {
       return JSON.parse(this.body || '{}')
     }
-    
+
     async text() {
       return this.body || ''
     }

@@ -1,0 +1,105 @@
+{
+  "apps": [
+    {
+      "name": "aican-hub",
+      "script": "platform/synergy/hub.py",
+      "cwd": "/Users/nguythe/AiCan_2.0/aican-dev",
+      "interpreter": "python3",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "500M",
+      "env": {
+        "NODE_ENV": "production",
+        "SYNERGY_ROLE": "hub",
+        "SYNERGY_PORT": "8201",
+        "SYNERGY_REDIS_URL": "redis://localhost:6379/1"
+      },
+      "error_file": "logs/synergy-hub-error.log",
+      "out_file": "logs/synergy-hub-out.log",
+      "log_file": "logs/synergy-hub.log",
+      "time": true,
+      "merge_logs": true,
+      "autorestart": true,
+      "max_restarts": 10,
+      "min_uptime": "10s"
+    },
+    {
+      "name": "aican-collab",
+      "script": "platform/synergy/collab_agent.py",
+      "cwd": "/Users/nguythe/AiCan_2.0/aican-dev",
+      "interpreter": "python3",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "300M",
+      "env": {
+        "NODE_ENV": "production",
+        "SYNERGY_ROLE": "collab",
+        "SYNERGY_PORT": "8202",
+        "SYNERGY_HUB_URL": "http://localhost:8201",
+        "SYNERGY_REDIS_URL": "redis://localhost:6379/1"
+      },
+      "error_file": "logs/synergy-collab-error.log",
+      "out_file": "logs/synergy-collab-out.log",
+      "log_file": "logs/synergy-collab.log",
+      "time": true,
+      "merge_logs": true,
+      "autorestart": true,
+      "max_restarts": 10,
+      "min_uptime": "10s"
+    },
+    {
+      "name": "aican-sidecar-1",
+      "script": "platform/synergy/sidecar.py",
+      "cwd": "/Users/nguythe/AiCan_2.0/aican-dev",
+      "interpreter": "python3",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "200M",
+      "env": {
+        "NODE_ENV": "production",
+        "SYNERGY_ROLE": "sidecar",
+        "SYNERGY_PORT": "8203",
+        "SYNERGY_HUB_URL": "http://localhost:8201",
+        "SYNERGY_SIDECAR_ID": "sidecar-1",
+        "SYNERGY_REDIS_URL": "redis://localhost:6379/1"
+      },
+      "error_file": "logs/synergy-sidecar-1-error.log",
+      "out_file": "logs/synergy-sidecar-1-out.log",
+      "log_file": "logs/synergy-sidecar-1.log",
+      "time": true,
+      "merge_logs": true,
+      "autorestart": true,
+      "max_restarts": 10,
+      "min_uptime": "10s"
+    },
+    {
+      "name": "aican-sidecar-2",
+      "script": "platform/synergy/sidecar.py",
+      "cwd": "/Users/nguythe/AiCan_2.0/aican-dev",
+      "interpreter": "python3",
+      "instances": 1,
+      "exec_mode": "fork",
+      "watch": false,
+      "max_memory_restart": "200M",
+      "env": {
+        "NODE_ENV": "production",
+        "SYNERGY_ROLE": "sidecar",
+        "SYNERGY_PORT": "8204",
+        "SYNERGY_HUB_URL": "http://localhost:8201",
+        "SYNERGY_SIDECAR_ID": "sidecar-2",
+        "SYNERGY_REDIS_URL": "redis://localhost:6379/1"
+      },
+      "error_file": "logs/synergy-sidecar-2-error.log",
+      "out_file": "logs/synergy-sidecar-2-out.log",
+      "log_file": "logs/synergy-sidecar-2.log",
+      "time": true,
+      "merge_logs": true,
+      "autorestart": true,
+      "max_restarts": 10,
+      "min_uptime": "10s"
+    }
+  ]
+}

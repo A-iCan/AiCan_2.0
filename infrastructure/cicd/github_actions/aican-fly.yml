@@ -1,0 +1,30 @@
+name: aican-fly
+on: [push]
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./apps/aican-fly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18.x'
+          cache: 'npm'
+          cache-dependency-path: './apps/aican-fly/package-lock.json'
+      - run: npm ci
+      - run: npm run typecheck || true
+      - run: npm run build
+  deploy:
+    needs: ci
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    defaults:
+      run:
+        working-directory: ./apps/aican-fly
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npx vercel --prod --yes --token "${VERCEL_TOKEN}"

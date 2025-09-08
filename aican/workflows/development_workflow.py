@@ -5,16 +5,16 @@ This module contains workflows for complete software development lifecycle inclu
 code generation, testing, deployment, and maintenance.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
 import asyncio
 import json
-from pathlib import Path
+from datetime import datetime
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-from aican.orchestrator.core import BaseOrchestrator
-from aican.state.models import AiCanAgentState, Task, TaskStatus, TaskPriority
 from aican.agents.registry import create_agent
+from aican.orchestrator.core import BaseOrchestrator
+from aican.state.models import AiCanAgentState, Task, TaskPriority, TaskStatus
 
 
 class DevelopmentPhase(Enum):
@@ -509,10 +509,10 @@ class DevelopmentWorkflow:
         """Execute fallback logic for development agents"""
         # Import development agents
         from aican.agents.development_agents import (
-            CodeGenerationAgent,
             CodeAnalysisAgent,
-            TestGenerationAgent,
+            CodeGenerationAgent,
             DocumentationAgent,
+            TestGenerationAgent,
         )
 
         agent_map = {

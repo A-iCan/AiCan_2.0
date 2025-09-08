@@ -7,14 +7,15 @@ Includes CPU, memory, process status, and workflow health visualization.
 """
 
 import asyncio
-import json
-import psutil
 import datetime
+import json
 import os
 from pathlib import Path
-from typing import Dict, List, Any
-from aiohttp import web
+from typing import Any, Dict, List
+
 import aiohttp_cors
+import psutil
+from aiohttp import web
 
 # HTML template for the dashboard
 DASHBOARD_HTML = """
@@ -128,32 +129,32 @@ DASHBOARD_HTML = """
 <body>
     <div class="container">
         <h1>AiCan 2.0 - Real-Time Performance Dashboard</h1>
-        
+
         <div id="alerts" class="alert-section" style="display: none;">
             <h3>Active Alerts</h3>
             <div id="alert-list"></div>
         </div>
-        
+
         <div class="metrics-grid">
             <div class="metric-card">
                 <h3>System Health</h3>
                 <div id="health-score" class="metric-value">--</div>
                 <div id="health-status">Loading...</div>
             </div>
-            
+
             <div class="metric-card">
                 <h3>CPU Usage</h3>
                 <div id="cpu-usage" class="metric-value">--%</div>
                 <canvas id="cpu-chart" width="300" height="100"></canvas>
             </div>
-            
+
             <div class="metric-card">
                 <h3>Memory Usage</h3>
                 <div id="memory-usage" class="metric-value">--%</div>
                 <div id="memory-details" style="font-size: 14px; color: #7f8c8d;"></div>
                 <canvas id="memory-chart" width="300" height="100"></canvas>
             </div>
-            
+
             <div class="metric-card">
                 <h3>Process Status</h3>
                 <ul id="process-list" class="process-list">
@@ -161,43 +162,43 @@ DASHBOARD_HTML = """
                 </ul>
             </div>
         </div>
-        
+
         <div class="charts-container">
             <div class="chart-card">
                 <h3>System Metrics History (Last 10 Minutes)</h3>
                 <canvas id="metrics-history-chart"></canvas>
             </div>
-            
+
             <div class="chart-card">
                 <h3>Memory Optimization Performance</h3>
                 <canvas id="memory-optimization-chart"></canvas>
             </div>
         </div>
-        
+
         <div class="metrics-grid">
             <div class="metric-card">
                 <h3>Workflow Health</h3>
                 <div id="workflow-stats">Loading...</div>
             </div>
-            
+
             <div class="metric-card">
                 <h3>Memory Manager Stats</h3>
                 <div id="memory-manager-stats">Loading...</div>
             </div>
         </div>
-        
+
         <div class="last-update">
             Last updated: <span id="last-update-time">Never</span>
         </div>
     </div>
-    
+
     <script>
         // Initialize charts
         const cpuCtx = document.getElementById('cpu-chart').getContext('2d');
         const memoryCtx = document.getElementById('memory-chart').getContext('2d');
         const historyCtx = document.getElementById('metrics-history-chart').getContext('2d');
         const optimizationCtx = document.getElementById('memory-optimization-chart').getContext('2d');
-        
+
         // CPU mini chart
         const cpuChart = new Chart(cpuCtx, {
             type: 'line',
@@ -222,7 +223,7 @@ DASHBOARD_HTML = """
                 }
             }
         });
-        
+
         // Memory mini chart
         const memoryChart = new Chart(memoryCtx, {
             type: 'line',
@@ -247,7 +248,7 @@ DASHBOARD_HTML = """
                 }
             }
         });
-        
+
         // History chart
         const historyChart = new Chart(historyCtx, {
             type: 'line',
@@ -288,7 +289,7 @@ DASHBOARD_HTML = """
                 }
             }
         });
-        
+
         // Memory optimization chart
         const optimizationChart = new Chart(optimizationCtx, {
             type: 'bar',
@@ -310,49 +311,49 @@ DASHBOARD_HTML = """
                 }
             }
         });
-        
+
         // Update functions
         function updateMetrics(data) {
             // Update health score
             const healthScore = data.health_score || 0;
             const healthElement = document.getElementById('health-score');
             healthElement.textContent = healthScore + '%';
-            healthElement.className = 'metric-value ' + 
-                (healthScore >= 70 ? 'status-healthy' : 
+            healthElement.className = 'metric-value ' +
+                (healthScore >= 70 ? 'status-healthy' :
                  healthScore >= 40 ? 'status-degraded' : 'status-critical');
-            
+
             document.getElementById('health-status').textContent = data.status || 'Unknown';
-            
+
             // Update CPU
             const cpuUsage = data.cpu_percent || 0;
             document.getElementById('cpu-usage').textContent = cpuUsage.toFixed(1) + '%';
-            
+
             // Update mini CPU chart
             cpuChart.data.datasets[0].data.push(cpuUsage);
             cpuChart.data.datasets[0].data.shift();
             cpuChart.update('none');
-            
+
             // Update Memory
             const memoryUsage = data.memory?.percent || 0;
             document.getElementById('memory-usage').textContent = memoryUsage.toFixed(1) + '%';
-            
+
             if (data.memory) {
                 const used = (data.memory.used / 1024 / 1024 / 1024).toFixed(1);
                 const total = (data.memory.total / 1024 / 1024 / 1024).toFixed(1);
-                document.getElementById('memory-details').textContent = 
+                document.getElementById('memory-details').textContent =
                     `${used} GB / ${total} GB`;
             }
-            
+
             // Update mini memory chart
             memoryChart.data.datasets[0].data.push(memoryUsage);
             memoryChart.data.datasets[0].data.shift();
             memoryChart.update('none');
-            
+
             // Update processes
             if (data.process_status) {
                 const processList = document.getElementById('process-list');
                 processList.innerHTML = '';
-                
+
                 Object.entries(data.process_status).forEach(([name, status]) => {
                     const li = document.createElement('li');
                     li.className = 'process-item';
@@ -366,37 +367,37 @@ DASHBOARD_HTML = """
                     processList.appendChild(li);
                 });
             }
-            
+
             // Update alerts
             if (data.alerts && data.alerts.length > 0) {
                 document.getElementById('alerts').style.display = 'block';
                 const alertList = document.getElementById('alert-list');
-                alertList.innerHTML = data.alerts.map(alert => 
+                alertList.innerHTML = data.alerts.map(alert =>
                     `<div class="alert-item">• ${alert.message}</div>`
                 ).join('');
             } else {
                 document.getElementById('alerts').style.display = 'none';
             }
-            
+
             // Update history chart
             const now = new Date().toLocaleTimeString();
             historyChart.data.labels.push(now);
             historyChart.data.datasets[0].data.push(cpuUsage);
             historyChart.data.datasets[1].data.push(memoryUsage);
             historyChart.data.datasets[2].data.push(healthScore);
-            
+
             // Keep only last 20 data points
             if (historyChart.data.labels.length > 20) {
                 historyChart.data.labels.shift();
                 historyChart.data.datasets.forEach(dataset => dataset.data.shift());
             }
             historyChart.update();
-            
+
             // Update last update time
-            document.getElementById('last-update-time').textContent = 
+            document.getElementById('last-update-time').textContent =
                 new Date().toLocaleString();
         }
-        
+
         function updateAdditionalStats(data) {
             // Update workflow stats
             if (data.workflow_stats) {
@@ -407,7 +408,7 @@ DASHBOARD_HTML = """
                 `;
                 document.getElementById('workflow-stats').innerHTML = workflowHtml;
             }
-            
+
             // Update memory manager stats
             if (data.memory_manager) {
                 const memManagerHtml = `
@@ -417,19 +418,19 @@ DASHBOARD_HTML = """
                 `;
                 document.getElementById('memory-manager-stats').innerHTML = memManagerHtml;
             }
-            
+
             // Update optimization chart
             if (data.memory_optimizations) {
-                optimizationChart.data.labels = data.memory_optimizations.map(opt => 
+                optimizationChart.data.labels = data.memory_optimizations.map(opt =>
                     new Date(opt.timestamp).toLocaleTimeString()
                 );
-                optimizationChart.data.datasets[0].data = data.memory_optimizations.map(opt => 
+                optimizationChart.data.datasets[0].data = data.memory_optimizations.map(opt =>
                     opt.memory_freed_mb || 0
                 );
                 optimizationChart.update();
             }
         }
-        
+
         // Fetch data periodically
         async function fetchMetrics() {
             try {
@@ -441,7 +442,7 @@ DASHBOARD_HTML = """
                 console.error('Error fetching metrics:', error);
             }
         }
-        
+
         // Update every 2 seconds
         setInterval(fetchMetrics, 2000);
         fetchMetrics(); // Initial fetch

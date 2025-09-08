@@ -355,13 +355,13 @@
             const button = document.querySelector('.refresh-button');
             button.textContent = 'Refreshing...';
             button.disabled = true;
-            
+
             // Simulate refresh
             setTimeout(() => {
                 updateTimestamp();
                 button.textContent = 'Refresh Status';
                 button.disabled = false;
-                
+
                 // Update some random values for demo
                 document.querySelector('.metric-value').textContent = (1 + Math.random() * 0.5).toFixed(2) + 's';
             }, 1000);
@@ -369,7 +369,7 @@
 
         // Initialize
         updateTimestamp();
-        
+
         // Auto-refresh every 30 seconds
         setInterval(updateTimestamp, 30000);
     </script>

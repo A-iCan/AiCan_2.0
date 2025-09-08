@@ -16,31 +16,31 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
 from workflows.aican_workflow_engine import (
-    WorkflowEngine,
-    WorkflowDefinition,
-    WorkflowExecution,
-    WorkflowStatus,
     TaskType,
     TriggerType,
+    WorkflowDefinition,
+    WorkflowEngine,
+    WorkflowExecution,
+    WorkflowStatus,
     WorkflowTask,
     WorkflowTrigger,
-    create_workflow_engine
+    create_workflow_engine,
 )
 
 logging.basicConfig(level=logging.ERROR)  # Suppress most logging
+
 
 class FocusedWorkflowTest(unittest.IsolatedAsyncioTestCase):
     """Focused test to identify specific failing patterns"""
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name,
-            'retention_days': 1
-        })
+        self.engine = await create_workflow_engine(
+            {"database_path": self.test_db.name, "retention_days": 1}
+        )
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -75,7 +75,10 @@ tasks:
                     await asyncio.sleep(0.01)
                     continue
 
-                if execution.status in [WorkflowStatus.COMPLETED, WorkflowStatus.FAILED]:
+                if execution.status in [
+                    WorkflowStatus.COMPLETED,
+                    WorkflowStatus.FAILED,
+                ]:
                     break
                 await asyncio.sleep(0.01)
 
@@ -128,5 +131,6 @@ tasks:
             print(f"Approval test failed with error: {e}")
             raise
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main(verbosity=2)

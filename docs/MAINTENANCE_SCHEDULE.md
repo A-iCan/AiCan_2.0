@@ -98,7 +98,7 @@ python3 production_maintenance_scheduler.py daily
 # Weekly maintenance
 python3 production_maintenance_scheduler.py weekly
 
-# Monthly maintenance  
+# Monthly maintenance
 python3 production_maintenance_scheduler.py monthly
 ```
 

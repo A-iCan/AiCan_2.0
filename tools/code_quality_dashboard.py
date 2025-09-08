@@ -6,18 +6,19 @@ Real-time monitoring dashboard for autonomous code improvements
 
 import asyncio
 import json
-from datetime import datetime
-from flask import Flask, render_template, jsonify, request
-from flask_cors import CORS
-import sys
-from pathlib import Path
 import logging
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from flask import Flask, jsonify, render_template, request
+from flask_cors import CORS
 
 # Add project to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
+from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 
 app = Flask(__name__)
 CORS(app)
@@ -159,20 +160,20 @@ def create_dashboard_html():
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #0a0a0a;
             color: #e0e0e0;
             line-height: 1.6;
         }
-        
+
         .dashboard {
             max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
         }
-        
+
         .header {
             background: linear-gradient(135deg, #1e3c72, #2a5298);
             padding: 30px;
@@ -180,24 +181,24 @@ def create_dashboard_html():
             margin-bottom: 30px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.3);
         }
-        
+
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
         }
-        
+
         .header p {
             opacity: 0.9;
             font-size: 1.1em;
         }
-        
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
-        
+
         .stat-card {
             background: #1a1a1a;
             padding: 25px;
@@ -205,69 +206,69 @@ def create_dashboard_html():
             border: 1px solid #333;
             transition: transform 0.2s, box-shadow 0.2s;
         }
-        
+
         .stat-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
-        
+
         .stat-card h3 {
             color: #64b5f6;
             font-size: 0.9em;
             text-transform: uppercase;
             margin-bottom: 10px;
         }
-        
+
         .stat-card .value {
             font-size: 2.5em;
             font-weight: bold;
             color: #fff;
         }
-        
+
         .stat-card .change {
             font-size: 0.9em;
             margin-top: 5px;
         }
-        
+
         .change.positive {
             color: #4caf50;
         }
-        
+
         .change.negative {
             color: #f44336;
         }
-        
+
         .charts-container {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
-        
+
         .chart-card {
             background: #1a1a1a;
             padding: 25px;
             border-radius: 10px;
             border: 1px solid #333;
         }
-        
+
         .chart-card h3 {
             margin-bottom: 20px;
             color: #64b5f6;
         }
-        
+
         .improvements-list {
             background: #1a1a1a;
             padding: 25px;
             border-radius: 10px;
             border: 1px solid #333;
         }
-        
+
         .improvements-list h3 {
             margin-bottom: 20px;
             color: #64b5f6;
         }
-        
+
         .improvement-item {
             background: #262626;
             padding: 15px;
@@ -276,38 +277,38 @@ def create_dashboard_html():
             border-left: 4px solid #64b5f6;
             transition: background 0.2s;
         }
-        
+
         .improvement-item:hover {
             background: #2f2f2f;
         }
-        
+
         .improvement-item .file {
             font-weight: bold;
             color: #fff;
             margin-bottom: 5px;
         }
-        
+
         .improvement-item .details {
             font-size: 0.9em;
             color: #bbb;
         }
-        
+
         .priority-critical {
             border-left-color: #f44336;
         }
-        
+
         .priority-high {
             border-left-color: #ff9800;
         }
-        
+
         .priority-medium {
             border-left-color: #ffc107;
         }
-        
+
         .priority-low {
             border-left-color: #4caf50;
         }
-        
+
         .status-badge {
             display: inline-block;
             padding: 3px 10px;
@@ -316,29 +317,29 @@ def create_dashboard_html():
             font-weight: bold;
             margin-left: 10px;
         }
-        
+
         .status-pending {
             background: #2196f3;
         }
-        
+
         .status-approved {
             background: #4caf50;
         }
-        
+
         .status-in_progress {
             background: #ff9800;
         }
-        
+
         .status-completed {
             background: #8bc34a;
         }
-        
+
         .controls {
             position: fixed;
             bottom: 20px;
             right: 20px;
         }
-        
+
         .btn {
             background: #2196f3;
             color: white;
@@ -349,11 +350,11 @@ def create_dashboard_html():
             font-size: 1em;
             transition: background 0.2s;
         }
-        
+
         .btn:hover {
             background: #1976d2;
         }
-        
+
         .refresh-indicator {
             position: fixed;
             top: 20px;
@@ -373,60 +374,60 @@ def create_dashboard_html():
             <h1>🤖 Code Quality Dashboard</h1>
             <p>Autonomous Code Improvement System - AiCan 2.0</p>
         </div>
-        
+
         <div class="stats-grid">
             <div class="stat-card">
                 <h3>Files Analyzed</h3>
                 <div class="value" id="files-analyzed">0</div>
             </div>
-            
+
             <div class="stat-card">
                 <h3>Average Quality Score</h3>
                 <div class="value" id="avg-quality">0.00</div>
                 <div class="change positive" id="quality-change"></div>
             </div>
-            
+
             <div class="stat-card">
                 <h3>Improvements Applied</h3>
                 <div class="value" id="improvements-applied">0</div>
             </div>
-            
+
             <div class="stat-card">
                 <h3>Security Score</h3>
                 <div class="value" id="security-score">0.00</div>
             </div>
         </div>
-        
+
         <div class="charts-container">
             <div class="chart-card">
                 <h3>Quality Score Distribution</h3>
                 <canvas id="qualityChart"></canvas>
             </div>
-            
+
             <div class="chart-card">
                 <h3>Improvement Types</h3>
                 <canvas id="improvementChart"></canvas>
             </div>
         </div>
-        
+
         <div class="improvements-list">
             <h3>Recent Improvements</h3>
             <div id="improvements-container"></div>
         </div>
-        
+
         <div class="controls">
             <button class="btn" onclick="triggerScan()">Manual Scan</button>
         </div>
-        
+
         <div class="refresh-indicator" id="refresh-indicator">
             Refreshing...
         </div>
     </div>
-    
+
     <script>
         let qualityChart = null;
         let improvementChart = null;
-        
+
         // Initialize charts
         function initCharts() {
             const ctx1 = document.getElementById('qualityChart').getContext('2d');
@@ -448,7 +449,7 @@ def create_dashboard_html():
                     }
                 }
             });
-            
+
             const ctx2 = document.getElementById('improvementChart').getContext('2d');
             improvementChart = new Chart(ctx2, {
                 type: 'bar',
@@ -481,58 +482,58 @@ def create_dashboard_html():
                 }
             });
         }
-        
+
         // Update dashboard
         async function updateDashboard() {
             document.getElementById('refresh-indicator').style.display = 'block';
-            
+
             try {
                 const response = await fetch('/api/status');
                 const data = await response.json();
-                
+
                 // Update stats
                 document.getElementById('files-analyzed').textContent = data.statistics.files_analyzed;
                 document.getElementById('improvements-applied').textContent = data.statistics.improvements_applied;
-                
+
                 if (data.code_quality_summary.total_files > 0) {
                     const avgQuality = data.code_quality_summary.average_quality_score;
                     document.getElementById('avg-quality').textContent = avgQuality.toFixed(2);
-                    document.getElementById('security-score').textContent = 
+                    document.getElementById('security-score').textContent =
                         data.code_quality_summary.average_security_score.toFixed(2);
-                    
+
                     // Update quality distribution
                     const excellent = data.code_quality_summary.total_files * 0.2; // Estimate
                     const good = data.code_quality_summary.total_files * 0.3;
                     const average = data.code_quality_summary.total_files * 0.3;
                     const poor = data.code_quality_summary.files_needing_improvement;
-                    
+
                     qualityChart.data.datasets[0].data = [excellent, good, average, poor];
                     qualityChart.update();
                 }
-                
+
                 // Update improvements
                 const improvementsResponse = await fetch('/api/improvements');
                 const improvements = await improvementsResponse.json();
-                
+
                 updateImprovementsList(improvements);
                 updateImprovementChart(improvements);
-                
+
             } catch (error) {
                 console.error('Error updating dashboard:', error);
             }
-            
+
             document.getElementById('refresh-indicator').style.display = 'none';
         }
-        
+
         // Update improvements list
         function updateImprovementsList(improvements) {
             const container = document.getElementById('improvements-container');
             container.innerHTML = '';
-            
+
             improvements.slice(0, 10).forEach(imp => {
                 const item = document.createElement('div');
                 item.className = `improvement-item priority-${imp.priority}`;
-                
+
                 item.innerHTML = `
                     <div class="file">${imp.file_path.split('/').pop()}</div>
                     <div class="details">
@@ -540,21 +541,21 @@ def create_dashboard_html():
                         <span class="status-badge status-${imp.status}">${imp.status}</span>
                     </div>
                 `;
-                
+
                 container.appendChild(item);
             });
         }
-        
+
         // Update improvement chart
         function updateImprovementChart(improvements) {
             const types = { refactor: 0, security: 0, optimization: 0, documentation: 0 };
-            
+
             improvements.forEach(imp => {
                 if (types.hasOwnProperty(imp.improvement_type)) {
                     types[imp.improvement_type]++;
                 }
             });
-            
+
             improvementChart.data.datasets[0].data = [
                 types.refactor,
                 types.security,
@@ -563,7 +564,7 @@ def create_dashboard_html():
             ];
             improvementChart.update();
         }
-        
+
         // Trigger manual scan
         async function triggerScan() {
             try {
@@ -574,7 +575,7 @@ def create_dashboard_html():
                 alert('Error triggering scan: ' + error.message);
             }
         }
-        
+
         // Initialize and start updates
         initCharts();
         updateDashboard();

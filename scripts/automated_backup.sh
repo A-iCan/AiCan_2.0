@@ -131,7 +131,7 @@ cat > "$BACKUP_REPORT" << EOF
     "archive_path": "$BACKUP_BASE_DIR/aican_backup_$TIMESTAMP.tar.gz",
     "archive_size": "$ARCHIVE_SIZE",
     "components_backed_up": [
-        "config", "scripts", "aican", "workflows", "data", 
+        "config", "scripts", "aican", "workflows", "data",
         "logs", "databases", "process_state", "metadata"
     ],
     "retention": {

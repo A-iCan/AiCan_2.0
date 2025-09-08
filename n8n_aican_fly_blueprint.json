@@ -1,0 +1,440 @@
+{
+  "name": "AiCan Fly - 80% AI Grind Workflow",
+  "description": "Enterprise AI workflow orchestration for AiCan Fly flight booking platform",
+  "version": "1.0.0",
+  "meta": {
+    "created_by": "AiCan Dev GPS",
+    "gps_context": "AICAN_DEV",
+    "workflow_type": "end_to_end_automation",
+    "industry_alignment": "Microsoft Azure Logic Apps, AWS Step Functions patterns"
+  },
+  "workflow_stages": {
+    "1_capture": {
+      "name": "Task Capture & Classification",
+      "description": "AI-powered task intake and intelligent routing",
+      "nodes": [
+        {
+          "id": "notion_trigger",
+          "type": "Notion Trigger",
+          "position": [20, 100],
+          "parameters": {
+            "resource": "databaseItem",
+            "event": "created",
+            "database_id": "${NOTION_TASK_DB}",
+            "filters": {
+              "status": "Ready"
+            }
+          }
+        },
+        {
+          "id": "openai_classifier",
+          "type": "OpenAI",
+          "position": [220, 100],
+          "parameters": {
+            "operation": "chat",
+            "model": "gpt-4o-mini",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Analyze this task and determine which agent should handle it: Research, Design, Build, QA, or Deploy. Consider complexity, dependencies, and deliverables needed."
+              },
+              {
+                "role": "user",
+                "content": "Task: {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\nDescription: {{$node[\"notion_trigger\"].json[\"properties\"][\"Description\"][\"rich_text\"][0][\"plain_text\"] || 'No description'}}"
+              }
+            ],
+            "temperature": 0.3
+          }
+        },
+        {
+          "id": "task_router",
+          "type": "Switch",
+          "position": [420, 100],
+          "parameters": {
+            "dataType": "string",
+            "value1": "={{$node[\"openai_classifier\"].json[\"choices\"][0][\"message\"][\"content\"].toLowerCase()}}",
+            "rules": {
+              "rules": [
+                {"operation": "contains", "value2": "research", "output": 1},
+                {"operation": "contains", "value2": "design", "output": 2},
+                {"operation": "contains", "value2": "build", "output": 3},
+                {"operation": "contains", "value2": "qa", "output": 4},
+                {"operation": "contains", "value2": "deploy", "output": 5}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "2_research": {
+      "name": "AI Research Agent Pipeline",
+      "description": "Autonomous research with web search and analysis",
+      "nodes": [
+        {
+          "id": "web_research",
+          "type": "HTTP Request",
+          "position": [620, 80],
+          "parameters": {
+            "method": "GET",
+            "url": "https://api.tavily.com/search",
+            "headers": {
+              "Authorization": "Bearer ${TAVILY_API_KEY}"
+            },
+            "body": {
+              "query": "={{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}",
+              "max_results": 10,
+              "include_domains": ["github.com", "stackoverflow.com", "docs.microsoft.com"]
+            }
+          }
+        },
+        {
+          "id": "research_analysis",
+          "type": "OpenAI",
+          "position": [820, 80],
+          "parameters": {
+            "operation": "chat",
+            "model": "gpt-4o",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a research analyst. Synthesize the search results into actionable insights and recommendations."
+              },
+              {
+                "role": "user",
+                "content": "Research Query: {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\n\nSearch Results: {{JSON.stringify($node[\"web_research\"].json)}}\n\nProvide: 1) Key findings, 2) Technical recommendations, 3) Implementation strategy"
+              }
+            ]
+          }
+        },
+        {
+          "id": "update_notion_research",
+          "type": "Notion",
+          "position": [1020, 80],
+          "parameters": {
+            "resource": "page",
+            "operation": "update",
+            "pageId": "={{$node[\"notion_trigger\"].json[\"id\"]}}",
+            "properties": {
+              "Research Results": {
+                "rich_text": [
+                  {
+                    "text": {
+                      "content": "={{$node[\"research_analysis\"].json[\"choices\"][0][\"message\"][\"content\"]}}"
+                    }
+                  }
+                ]
+              },
+              "Status": {
+                "select": {"name": "Research Complete"}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "3_build": {
+      "name": "AI Code Generation Pipeline",
+      "description": "Autonomous code generation with SOLID compliance",
+      "nodes": [
+        {
+          "id": "agentic_coder",
+          "type": "HTTP Request",
+          "position": [620, 200],
+          "parameters": {
+            "method": "POST",
+            "url": "http://localhost:8000/api/generate-code",
+            "headers": {
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "task_description": "={{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}",
+              "requirements": "={{$node[\"notion_trigger\"].json[\"properties\"][\"Description\"][\"rich_text\"][0][\"plain_text\"]}}",
+              "language": "typescript",
+              "framework": "nextjs",
+              "enforce_solid": true
+            }
+          }
+        },
+        {
+          "id": "code_review_ai",
+          "type": "OpenAI",
+          "position": [820, 200],
+          "parameters": {
+            "operation": "chat",
+            "model": "gpt-4o",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You are a senior code reviewer specializing in SOLID principles, security, and performance. Review this generated code for production readiness."
+              },
+              {
+                "role": "user",
+                "content": "Review this code:\n\n{{$node[\"agentic_coder\"].json[\"generated_code\"]}}\n\nCheck for: 1) SOLID compliance, 2) Security vulnerabilities, 3) Performance issues, 4) Best practices"
+              }
+            ]
+          }
+        },
+        {
+          "id": "git_commit",
+          "type": "Execute Command",
+          "position": [1020, 200],
+          "parameters": {
+            "command": "cd ${GPS_WORKSPACE} && git add . && git commit -m \"AI Generated: {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\n\n🤖 Generated with n8n AI Workflow\nCo-Authored-By: Claude <noreply@anthropic.com>\""
+          }
+        }
+      ]
+    },
+    "4_test": {
+      "name": "AI Quality Assurance Pipeline",
+      "description": "Automated testing and validation with 88/88 test suite",
+      "nodes": [
+        {
+          "id": "generate_tests",
+          "type": "OpenAI",
+          "position": [620, 320],
+          "parameters": {
+            "operation": "chat",
+            "model": "gpt-4o",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Generate comprehensive test suites following TDD principles. Include unit, integration, and E2E tests."
+              },
+              {
+                "role": "user",
+                "content": "Generate tests for: {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\n\nCode: {{$node[\"agentic_coder\"].json[\"generated_code\"]}}"
+              }
+            ]
+          }
+        },
+        {
+          "id": "run_test_suite",
+          "type": "Execute Command",
+          "position": [820, 320],
+          "parameters": {
+            "command": "cd ${GPS_WORKSPACE} && npm test -- --coverage --watchAll=false"
+          }
+        },
+        {
+          "id": "test_validation",
+          "type": "IF",
+          "position": [1020, 320],
+          "parameters": {
+            "conditions": {
+              "boolean": [
+                {
+                  "value1": "={{$node[\"run_test_suite\"].json[\"exitCode\"]}}",
+                  "operation": "equal",
+                  "value2": 0
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "5_deploy": {
+      "name": "AI Deployment Pipeline",
+      "description": "Automated deployment with monitoring and rollback",
+      "nodes": [
+        {
+          "id": "vercel_deploy",
+          "type": "HTTP Request",
+          "position": [620, 440],
+          "parameters": {
+            "method": "POST",
+            "url": "https://api.vercel.com/v1/deployments",
+            "headers": {
+              "Authorization": "Bearer ${VERCEL_TOKEN}",
+              "Content-Type": "application/json"
+            },
+            "body": {
+              "name": "aican-fly",
+              "gitSource": {
+                "type": "github",
+                "repo": "theanhbach/AiCan_2.0",
+                "ref": "main"
+              },
+              "env": {
+                "GPS_ID": "AICAN_FLY",
+                "NODE_ENV": "production"
+              }
+            }
+          }
+        },
+        {
+          "id": "deployment_monitor",
+          "type": "Wait",
+          "position": [820, 440],
+          "parameters": {
+            "amount": 2,
+            "unit": "minutes"
+          }
+        },
+        {
+          "id": "health_check",
+          "type": "HTTP Request",
+          "position": [1020, 440],
+          "parameters": {
+            "method": "GET",
+            "url": "={{$node[\"vercel_deploy\"].json[\"url\"]}}/api/health",
+            "options": {
+              "timeout": 10000
+            }
+          }
+        }
+      ]
+    },
+    "6_retrospective": {
+      "name": "AI Learning & Feedback Loop",
+      "description": "Automated retrospectives and continuous improvement",
+      "nodes": [
+        {
+          "id": "workflow_analysis",
+          "type": "OpenAI",
+          "position": [620, 560],
+          "parameters": {
+            "operation": "chat",
+            "model": "gpt-4o-mini",
+            "messages": [
+              {
+                "role": "system",
+                "content": "Analyze this completed workflow and generate insights for continuous improvement. Focus on efficiency, quality, and automation opportunities."
+              },
+              {
+                "role": "user",
+                "content": "Workflow Execution Summary:\n- Task: {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\n- Research: {{$node[\"research_analysis\"].json[\"choices\"][0][\"message\"][\"content\"] || 'Skipped'}}\n- Code Generated: {{$node[\"agentic_coder\"].json[\"generated_code\"] || 'None'}}\n- Tests Passed: {{$node[\"run_test_suite\"].json[\"exitCode\"] === 0 ? 'Yes' : 'No'}}\n- Deployment: {{$node[\"vercel_deploy\"].json[\"url\"] || 'Failed'}}\n\nProvide improvement recommendations."
+              }
+            ]
+          }
+        },
+        {
+          "id": "create_retrospective",
+          "type": "Notion",
+          "position": [820, 560],
+          "parameters": {
+            "resource": "page",
+            "operation": "create",
+            "databaseId": "${NOTION_RETRO_DB}",
+            "properties": {
+              "Title": {
+                "title": [
+                  {
+                    "text": {
+                      "content": "AI Workflow Retrospective - {{new Date().toISOString().split('T')[0]}}"
+                    }
+                  }
+                ]
+              },
+              "Original Task": {
+                "rich_text": [
+                  {
+                    "text": {
+                      "content": "={{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}"
+                    }
+                  }
+                ]
+              },
+              "AI Insights": {
+                "rich_text": [
+                  {
+                    "text": {
+                      "content": "={{$node[\"workflow_analysis\"].json[\"choices\"][0][\"message\"][\"content\"]}}"
+                    }
+                  }
+                ]
+              },
+              "Success Rate": {
+                "number": "={{$node[\"health_check\"].json[\"statusCode\"] === 200 ? 100 : 0}}"
+              }
+            }
+          }
+        },
+        {
+          "id": "slack_notification",
+          "type": "Slack",
+          "position": [1020, 560],
+          "parameters": {
+            "resource": "message",
+            "operation": "post",
+            "channel": "#aican-dev-updates",
+            "text": "🤖 AI Workflow Complete!\n\n*Task:* {{$node[\"notion_trigger\"].json[\"properties\"][\"Title\"][\"title\"][0][\"plain_text\"]}}\n*Status:* {{$node[\"health_check\"].json[\"statusCode\"] === 200 ? '✅ Success' : '❌ Failed'}}\n*Deployment:* {{$node[\"vercel_deploy\"].json[\"url\"] || 'Not deployed'}}\n*Insights:* {{$node[\"workflow_analysis\"].json[\"choices\"][0][\"message\"][\"content\"].substring(0, 200)}}..."
+          }
+        }
+      ]
+    }
+  },
+  "environment_variables": {
+    "required": [
+      "OPENAI_API_KEY",
+      "NOTION_API_KEY",
+      "NOTION_TASK_DB",
+      "NOTION_RETRO_DB",
+      "VERCEL_TOKEN",
+      "TAVILY_API_KEY",
+      "GPS_ID",
+      "GPS_WORKSPACE"
+    ],
+    "optional": [
+      "SLACK_WEBHOOK_URL",
+      "N8N_WEBHOOK_URL"
+    ]
+  },
+  "workflow_triggers": {
+    "primary": {
+      "type": "notion_database_trigger",
+      "database": "${NOTION_TASK_DB}",
+      "filter": {
+        "property": "Status",
+        "select": {
+          "equals": "Ready"
+        }
+      }
+    },
+    "secondary": {
+      "type": "webhook",
+      "url": "/webhook/aican-fly-task",
+      "method": "POST"
+    },
+    "scheduled": {
+      "type": "cron",
+      "schedule": "0 */2 * * *",
+      "description": "Check for pending tasks every 2 hours"
+    }
+  },
+  "error_handling": {
+    "retry_strategy": {
+      "max_attempts": 3,
+      "backoff": "exponential",
+      "base_delay": 1000
+    },
+    "fallback_actions": [
+      {
+        "condition": "api_timeout",
+        "action": "notify_slack_and_continue"
+      },
+      {
+        "condition": "deployment_failure",
+        "action": "rollback_and_alert"
+      }
+    ]
+  },
+  "monitoring": {
+    "metrics": [
+      "workflow_execution_time",
+      "success_rate",
+      "ai_decision_accuracy",
+      "deployment_frequency"
+    ],
+    "alerts": [
+      {
+        "condition": "success_rate < 80%",
+        "action": "notify_devops_team"
+      },
+      {
+        "condition": "execution_time > 15_minutes",
+        "action": "optimize_workflow_performance"
+      }
+    ]
+  }
+}

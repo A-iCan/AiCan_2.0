@@ -1,0 +1,75 @@
+# Azure Container Instance deployment for AiCan Fly agents
+# Use with Azure CLI: az container create --file azure-container-deploy.yml
+
+apiVersion: 2021-10-01
+location: eastus
+name: aican-fly-agents
+properties:
+  containers:
+  - name: aican-agents
+    properties:
+      image: node:20-alpine
+      resources:
+        requests:
+          cpu: 1
+          memoryInGb: 2
+      ports:
+      - port: 3001
+        protocol: TCP
+      - port: 3002
+        protocol: TCP
+      - port: 3005
+        protocol: TCP
+      - port: 3007
+        protocol: TCP
+      - port: 8081
+        protocol: TCP
+      - port: 8083
+        protocol: TCP
+      environmentVariables:
+      - name: NODE_ENV
+        value: production
+      - name: AICAN_ENV
+        value: azure
+      - name: GPS_ID
+        value: AICAN_AZURE
+      volumeMounts:
+      - name: aican-volume
+        mountPath: /app
+      command:
+      - /bin/sh
+      - -c
+      - |
+        cd /app &&
+        npm install -g pm2 &&
+        npm install &&
+        pm2 start ecosystem.config.js &&
+        pm2 logs --no-daemon
+  ipAddress:
+    type: Public
+    ports:
+    - protocol: TCP
+      port: 3000
+    - protocol: TCP
+      port: 3001
+    - protocol: TCP
+      port: 3005
+    - protocol: TCP
+      port: 3007
+    - protocol: TCP
+      port: 8081
+    - protocol: TCP
+      port: 8083
+    dnsNameLabel: aican-fly-agents
+  osType: Linux
+  restartPolicy: Always
+  volumes:
+  - name: aican-volume
+    azureFile:
+      shareName: aican-fly-share
+      storageAccountName: aicanflystorage
+      storageAccountKey: ${AZURE_STORAGE_KEY}
+tags:
+  project: aican-fly
+  environment: production
+  billing: student-account

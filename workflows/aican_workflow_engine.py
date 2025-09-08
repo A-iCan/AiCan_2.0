@@ -22,26 +22,29 @@ import logging
 import os
 import sqlite3
 import time
-import yaml
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from dataclasses import dataclass, field, asdict
 from enum import Enum, auto
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union, Callable
+from typing import Any, Callable, Dict, List, Optional, Union
 from uuid import uuid4
 
+import yaml
+
 try:
+    from aican.agents.tu_agent_integration import TuAgentIntegrationOrchestrator
+    from aican.orchestration.event_driven_engine import (
+        EventDrivenOrchestrationEngine,
+        EventPriority,
+        EventType,
+    )
     from aican.workflows.complete_workflow_system import (
         CompleteWorkflowSystem,
         WorkflowConfiguration,
+    )
+    from aican.workflows.complete_workflow_system import (
         WorkflowStatus as BaseWorkflowStatus,
     )
-    from aican.orchestration.event_driven_engine import (
-        EventDrivenOrchestrationEngine,
-        EventType,
-        EventPriority,
-    )
-    from aican.agents.tu_agent_integration import TuAgentIntegrationOrchestrator
 
     AICAN_AVAILABLE = True
 except ImportError:
@@ -234,7 +237,7 @@ class WorkflowEngine:
                         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         status TEXT DEFAULT 'active'
                     );
-                    
+
                     CREATE TABLE IF NOT EXISTS executions (
                         id TEXT PRIMARY KEY,
                         workflow_id TEXT NOT NULL,
@@ -245,7 +248,7 @@ class WorkflowEngine:
                         completed_at TIMESTAMP,
                         FOREIGN KEY (workflow_id) REFERENCES workflows (id)
                     );
-                    
+
                     CREATE TABLE IF NOT EXISTS task_logs (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         execution_id TEXT NOT NULL,
@@ -255,7 +258,7 @@ class WorkflowEngine:
                         message TEXT NOT NULL,
                         FOREIGN KEY (execution_id) REFERENCES executions (id)
                     );
-                    
+
                     CREATE TABLE IF NOT EXISTS approvals (
                         id TEXT PRIMARY KEY,
                         execution_id TEXT NOT NULL,
@@ -492,8 +495,8 @@ class WorkflowEngine:
                 definition_json = json.dumps(workflow_dict, default=str)
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO workflows 
-                    (id, name, definition, updated_at) 
+                    INSERT OR REPLACE INTO workflows
+                    (id, name, definition, updated_at)
                     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
                 """,
                     (workflow.id, workflow.name, definition_json),
@@ -1016,8 +1019,8 @@ class WorkflowEngine:
                     execution_json = json.dumps(execution_dict, default=str)
                     conn.execute(
                         """
-                        INSERT OR REPLACE INTO executions 
-                        (id, workflow_id, status, execution_data, started_at, completed_at) 
+                        INSERT OR REPLACE INTO executions
+                        (id, workflow_id, status, execution_data, started_at, completed_at)
                         VALUES (?, ?, ?, ?, ?, ?)
                     """,
                         (
@@ -1130,14 +1133,14 @@ class WorkflowEngine:
                 with sqlite3.connect(self.db_path) as conn:
                     conn.execute(
                         """
-                        DELETE FROM executions 
+                        DELETE FROM executions
                         WHERE created_at < ? AND status IN ('completed', 'failed', 'cancelled')
                     """,
                         (cutoff_time.isoformat(),),
                     )
                     conn.execute(
                         """
-                        DELETE FROM task_logs 
+                        DELETE FROM task_logs
                         WHERE timestamp < ?
                     """,
                         (cutoff_time.isoformat(),),
@@ -1303,7 +1306,7 @@ tasks:
       youtube_url: "https://youtube.com/watch?v=demo"
     timeout: 300
     max_retries: 2
-    
+
   - id: get_lyrics
     name: Get Vietnamese Lyrics
     type: vietnamese_lyrics
@@ -1312,7 +1315,7 @@ tasks:
       artist: "Demo Artist"
     dependencies: []
     timeout: 60
-    
+
   - id: separate_audio
     name: Separate Audio
     type: audio_separation
@@ -1320,7 +1323,7 @@ tasks:
       input_file: "${download_audio.result.audio_file}"
     dependencies: ["download_audio"]
     timeout: 180
-    
+
   - id: generate_video
     name: Generate Karaoke Video
     type: video_generation

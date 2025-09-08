@@ -6,12 +6,13 @@ Comprehensive monitoring and validation system to ensure 100% operational status
 """
 
 import asyncio
+import json
 import os
 import time
-import json
-import requests
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -391,7 +392,9 @@ class SystemHealthMonitor:
             "status": (
                 "healthy"
                 if overall_health >= 0.9
-                else "warning" if overall_health >= 0.7 else "critical"
+                else "warning"
+                if overall_health >= 0.7
+                else "critical"
             ),
             "total_check_time": total_time,
             "components": self.health_metrics,

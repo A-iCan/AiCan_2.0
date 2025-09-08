@@ -4,22 +4,22 @@ Manager API for coordinating autonomous agents
 """
 
 import asyncio
-import os
-import sys
 import json
 import logging
-from typing import Dict, List, Any, Optional
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.append("/app")
 
-from fastapi import FastAPI, HTTPException, BackgroundTasks
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
 import aioredis
 import uvicorn
+from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from aican.deployment.service_discovery import (
     RedisServiceRegistry,
@@ -27,7 +27,6 @@ from aican.deployment.service_discovery import (
     ServiceMesh,
 )
 from aican.orchestrator.core import AiCanOrchestrator
-
 
 # Configure logging
 logging.basicConfig(

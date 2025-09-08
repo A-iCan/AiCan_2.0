@@ -5,14 +5,15 @@ Real-time monitoring and health checks for production Vietnamese karaoke system
 """
 
 import asyncio
-import aiohttp
 import json
-import time
 import logging
-import psutil
-from pathlib import Path
-from typing import Dict, Any, List
+import time
 from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List
+
+import aiohttp
+import psutil
 from aiohttp import web
 
 
@@ -170,10 +171,10 @@ class VietnameseKaraokeMonitor:
 </head>
 <body>
     <button class="refresh-btn" onclick="refreshData()">🔄 Refresh</button>
-    
+
     <div class="container">
         <h1>🎵 Vietnamese Karaoke System Monitor</h1>
-        
+
         <div class="status-grid">
             <div class="status-card">
                 <h3>🎯 Vietnamese Karaoke Server</h3>
@@ -194,7 +195,7 @@ class VietnameseKaraokeMonitor:
                     <span id="accuracyValue">-</span>
                 </div>
             </div>
-            
+
             <div class="status-card">
                 <h3>💻 System Resources</h3>
                 <div class="metric" id="cpuUsage">
@@ -210,7 +211,7 @@ class VietnameseKaraokeMonitor:
                     <span id="diskUsageValue">-</span>
                 </div>
             </div>
-            
+
             <div class="status-card">
                 <h3>📊 Performance Metrics</h3>
                 <div class="metric" id="uptime">
@@ -227,7 +228,7 @@ class VietnameseKaraokeMonitor:
                 </div>
             </div>
         </div>
-        
+
         <div class="charts-container">
             <div class="chart-card">
                 <h3>📈 Response Time Trend</h3>
@@ -238,7 +239,7 @@ class VietnameseKaraokeMonitor:
                 <canvas id="vietnameseVolumeChart"></canvas>
             </div>
         </div>
-        
+
         <div class="alerts-section">
             <h3>🚨 System Alerts</h3>
             <div id="alertsList">
@@ -249,10 +250,10 @@ class VietnameseKaraokeMonitor:
             </div>
         </div>
     </div>
-    
+
     <script>
         let responseTimeChart, vietnameseVolumeChart;
-        
+
         // Initialize charts
         function initCharts() {
             const ctx1 = document.getElementById('responseTimeChart').getContext('2d');
@@ -277,7 +278,7 @@ class VietnameseKaraokeMonitor:
                     }
                 }
             });
-            
+
             const ctx2 = document.getElementById('vietnameseVolumeChart').getContext('2d');
             vietnameseVolumeChart = new Chart(ctx2, {
                 type: 'bar',
@@ -301,125 +302,125 @@ class VietnameseKaraokeMonitor:
                 }
             });
         }
-        
+
         // Refresh data
         async function refreshData() {
             try {
                 // Get metrics
                 const metricsResponse = await fetch('/api/metrics');
                 const metrics = await metricsResponse.json();
-                
+
                 updateStatusCards(metrics);
                 updateCharts(metrics);
-                
+
                 // Get alerts
                 const alertsResponse = await fetch('/api/alerts');
                 const alerts = await alertsResponse.json();
                 updateAlerts(alerts);
-                
+
             } catch (error) {
                 console.error('Failed to refresh data:', error);
                 addAlert('error', 'Data Refresh Failed', error.message);
             }
         }
-        
+
         function updateStatusCards(metrics) {
             const latest = metrics.length > 0 ? metrics[metrics.length - 1] : {};
-            
+
             // Server status
             const isHealthy = latest.karaoke_server?.status === 'healthy';
-            updateMetric('serverStatus', isHealthy ? 'healthy' : 'critical', 
+            updateMetric('serverStatus', isHealthy ? 'healthy' : 'critical',
                         isHealthy ? '✅ Healthy' : '❌ Unhealthy');
-            
-            updateMetric('responseTime', 
+
+            updateMetric('responseTime',
                         latest.karaoke_server?.response_time_ms < 2000 ? 'healthy' : 'warning',
                         `${latest.karaoke_server?.response_time_ms || 0}ms`);
-            
-            updateMetric('vietnameseSongs', 'healthy', 
+
+            updateMetric('vietnameseSongs', 'healthy',
                         latest.karaoke_server?.vietnamese_songs_processed || 0);
-            
+
             updateMetric('accuracy', 'healthy', '95%+');
-            
+
             // System resources
-            updateMetric('cpuUsage', 
+            updateMetric('cpuUsage',
                         latest.system?.cpu_percent < 70 ? 'healthy' : 'warning',
                         `${latest.system?.cpu_percent || 0}%`);
-            
+
             updateMetric('memoryUsage',
                         latest.system?.memory_percent < 80 ? 'healthy' : 'warning',
                         `${latest.system?.memory_percent || 0}%`);
-            
+
             updateMetric('diskUsage',
                         latest.system?.disk_percent < 85 ? 'healthy' : 'warning',
                         `${latest.system?.disk_percent || 0}%`);
-            
+
             // Performance
             const uptimeSeconds = latest.karaoke_server?.uptime_seconds || 0;
             const uptimeHours = Math.floor(uptimeSeconds / 3600);
             const uptimeMinutes = Math.floor((uptimeSeconds % 3600) / 60);
             updateMetric('uptime', 'healthy', `${uptimeHours}h ${uptimeMinutes}m`);
-            
-            updateMetric('totalRequests', 'healthy', 
+
+            updateMetric('totalRequests', 'healthy',
                         latest.karaoke_server?.total_requests || 0);
-            
+
             const successRate = latest.karaoke_server?.successful_processes || 0;
             const totalRequests = latest.karaoke_server?.total_requests || 1;
             const rate = ((successRate / totalRequests) * 100).toFixed(1);
             updateMetric('successRate', 'healthy', `${rate}%`);
         }
-        
+
         function updateMetric(id, status, value) {
             const element = document.getElementById(id);
             const valueElement = document.getElementById(id + 'Value');
-            
+
             element.className = `metric ${status}`;
             if (valueElement) valueElement.textContent = value;
         }
-        
+
         function updateCharts(metrics) {
             if (metrics.length === 0) return;
-            
+
             // Response time chart
             const labels = metrics.map(m => new Date(m.timestamp * 1000).toLocaleTimeString());
             const responseTimes = metrics.map(m => m.karaoke_server?.response_time_ms || 0);
-            
+
             responseTimeChart.data.labels = labels.slice(-20); // Last 20 points
             responseTimeChart.data.datasets[0].data = responseTimes.slice(-20);
             responseTimeChart.update();
-            
+
             // Vietnamese volume chart (hourly aggregation)
             const hourlyData = aggregateHourlyData(metrics);
             vietnameseVolumeChart.data.labels = hourlyData.labels;
             vietnameseVolumeChart.data.datasets[0].data = hourlyData.values;
             vietnameseVolumeChart.update();
         }
-        
+
         function aggregateHourlyData(metrics) {
             const hourlyVolume = {};
-            
+
             metrics.forEach(metric => {
                 const hour = new Date(metric.timestamp * 1000).getHours();
                 const vietnamese = metric.karaoke_server?.vietnamese_songs_processed || 0;
-                
+
                 if (!hourlyVolume[hour]) hourlyVolume[hour] = 0;
                 hourlyVolume[hour] = Math.max(hourlyVolume[hour], vietnamese);
             });
-            
+
             const labels = Object.keys(hourlyVolume).map(h => `${h}:00`);
             const values = Object.values(hourlyVolume);
-            
+
             return { labels, values };
         }
-        
+
         function updateAlerts(alerts) {
             const container = document.getElementById('alertsList');
             container.innerHTML = '';
-            
+
             if (alerts.length === 0) {
                 container.innerHTML = '<div class="alert info"><strong>No Alerts</strong><br>System is operating normally.</div>';
                 return;
             }
-            
+
             alerts.slice(-10).forEach(alert => {
                 const alertDiv = document.createElement('div');
                 alertDiv.className = `alert ${alert.severity}`;
@@ -431,7 +432,7 @@ class VietnameseKaraokeMonitor:
                 container.appendChild(alertDiv);
             });
         }
-        
+
         function addAlert(severity, title, message) {
             const container = document.getElementById('alertsList');
             const alertDiv = document.createElement('div');
@@ -443,14 +444,14 @@ class VietnameseKaraokeMonitor:
             `;
             container.insertBefore(alertDiv, container.firstChild);
         }
-        
+
         // Initialize
         initCharts();
         refreshData();
-        
+
         // Auto-refresh every 30 seconds
         setInterval(refreshData, 30000);
-        
+
         console.log('🎵 Vietnamese Karaoke Monitoring Dashboard Loaded');
         console.log('🇻🇳 Specialized monitoring for Vietnamese content processing');
     </script>

@@ -26,30 +26,31 @@ Chain of Command: All CI/CD operations follow Claude Code → Tu Agent → Imple
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import os
 import subprocess
+import tempfile
 import time
-import yaml
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 from uuid import uuid4
-import hashlib
-import tempfile
+
+import yaml
 
 # Import existing components
 try:
+    from aican_advanced_execution_engine import AdvancedExecutionEngine
     from aican_enhanced_workflow_system import (
-        WorkflowTask,
         TaskStatus,
         WorkflowExecution,
+        WorkflowTask,
     )
-    from aican_advanced_execution_engine import AdvancedExecutionEngine
-    from aican_state_manager import StateManager
     from aican_monitoring_system import MonitoringSystem
+    from aican_state_manager import StateManager
 
     WORKFLOW_COMPONENTS_AVAILABLE = True
 except ImportError:
@@ -58,9 +59,9 @@ except ImportError:
 
 try:
     from aican.agents.tu_agent_supervisor import (
-        TuAgentSupervisor,
-        OperationType,
         ApprovalPriority,
+        OperationType,
+        TuAgentSupervisor,
     )
 
     TU_AGENT_AVAILABLE = True

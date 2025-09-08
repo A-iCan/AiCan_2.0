@@ -1,0 +1,171 @@
+groups:
+  - name: aican_log_alerts
+    rules:
+
+    # Error Detection in Logs
+    - alert: HighErrorLogRate
+      expr: |
+        sum(rate({job="aican-logs"} |= "ERROR" [5m])) > 0.1
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High error log rate detected"
+        description: "Error log rate exceeds 0.1 errors/second"
+
+    - alert: CriticalErrorInLogs
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(fatal|critical|panic)" [1m])) > 0
+      for: 30s
+      labels:
+        severity: critical
+      annotations:
+        summary: "Critical error detected in logs"
+        description: "Fatal, critical, or panic messages found in logs"
+
+    # Agent-specific Log Alerts
+    - alert: AgentStartupFailure
+      expr: |
+        sum(rate({job="aican-agents"} |~ "(?i)(failed to start|startup error|initialization failed)" [2m])) > 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Agent startup failure detected"
+        description: "Agent startup failures detected in logs"
+
+    - alert: AgentConnectionErrors
+      expr: |
+        sum(rate({job="aican-agents"} |~ "(?i)(connection (refused|failed|timeout)|network error)" [5m])) > 0.05
+      for: 3m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Agent connection errors"
+        description: "Multiple agent connection errors detected"
+
+    # Security Alert Patterns
+    - alert: SecurityViolation
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(unauthorized|authentication failed|access denied|security violation)" [2m])) > 0
+      for: 30s
+      labels:
+        severity: critical
+      annotations:
+        summary: "Security violation detected"
+        description: "Unauthorized access or authentication failures detected"
+
+    - alert: SuspiciousActivity
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(brute force|suspicious|malicious|attack)" [5m])) > 0
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Suspicious activity in logs"
+        description: "Potentially malicious activity patterns detected"
+
+    # Database and Storage Alerts
+    - alert: DatabaseConnectionIssues
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(database (connection|error)|sql error|query failed)" [3m])) > 0.02
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Database connection issues"
+        description: "Database errors detected in application logs"
+
+    - alert: StorageErrors
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(disk (full|error)|storage (error|failure)|no space left)" [2m])) > 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Storage system errors"
+        description: "Storage or disk-related errors detected"
+
+    # Performance Degradation Patterns
+    - alert: SlowQueryPattern
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(slow query|timeout|performance warning)" [5m])) > 0.1
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Performance degradation detected"
+        description: "Slow queries or performance warnings in logs"
+
+    - alert: MemoryLeakPattern
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(memory leak|out of memory|oom)" [5m])) > 0
+      for: 2m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Memory issues detected"
+        description: "Memory leaks or out-of-memory conditions detected"
+
+    # API and Service Health
+    - alert: APIFailureSpike
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(api (error|failure)|500|503|timeout)" [3m])) > 0.5
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "API failure spike detected"
+        description: "High rate of API failures or timeouts"
+
+    - alert: ServiceDependencyFailure
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(service (unavailable|down)|dependency (failed|error))" [2m])) > 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Service dependency failure"
+        description: "Critical service dependencies are failing"
+
+    # Automated System Alerts
+    - alert: AutomationFailure
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(automation (failed|error)|workflow (failed|stopped))" [5m])) > 0
+      for: 3m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Automation system failure"
+        description: "Automated workflows or processes are failing"
+
+    - alert: ConfigurationError
+      expr: |
+        sum(rate({job="aican-logs"} |~ "(?i)(configuration (error|invalid)|config (failed|missing))" [2m])) > 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Configuration errors detected"
+        description: "System configuration errors found in logs"
+
+    # Log Volume Anomalies
+    - alert: LogVolumeSpike
+      expr: |
+        sum(rate({job="aican-logs"}[5m])) > 10
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Unusual log volume spike"
+        description: "Log volume significantly higher than normal"
+
+    - alert: LogVolumeDrop
+      expr: |
+        sum(rate({job="aican-logs"}[10m])) < 0.1
+      for: 10m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Unusual log volume drop"
+        description: "Log volume unusually low - possible logging system issue"

@@ -1,0 +1,83 @@
+version: '3.8'
+
+networks:
+  aican-production:
+    driver: bridge
+  aican-canary:
+    driver: bridge
+
+services:
+  # Main production services (stable)
+  api-gateway-main:
+    image: aican/api-gateway:stable
+    networks:
+      - aican-production
+    deploy:
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: rollback
+        monitor: 30s
+      rollback_config:
+        parallelism: 1
+        delay: 10s
+        failure_action: pause
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  # Canary deployment (testing new versions)
+  api-gateway-canary:
+    image: aican/api-gateway:canary
+    networks:
+      - aican-canary
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.labels.environment==canary
+      update_config:
+        parallelism: 1
+        delay: 5s
+        failure_action: rollback
+    environment:
+      - CANARY_MODE=true
+      - LOG_LEVEL=debug
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Load balancer for traffic splitting
+  traffic-splitter:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx-canary.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api-gateway-main
+      - api-gateway-canary
+    networks:
+      - aican-production
+      - aican-canary
+
+  # Monitoring and metrics collection
+  prometheus-canary:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus-canary.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9091:9090"
+    networks:
+      - aican-production
+      - aican-canary

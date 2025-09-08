@@ -15,11 +15,7 @@ from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
 
-from ..core.interfaces import (
-    ITaskHandler,
-    IWorkflowExecutor,
-    WorkflowStatus,
-)
+from ..core.interfaces import ITaskHandler, IWorkflowExecutor, WorkflowStatus
 
 
 class ExecutionStrategy(Enum):

@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-09-07T18:33:20Z",
+  "active_agents": 4,
+  "total_agents": 5,
+  "status": "degraded",
+  "agents": {
+    "code_quality_researcher": {"status": "online", "pid": 34671},
+    "workflow_manager": {"status": "online", "pid": 34834},
+    "general_purpose": {"status": "offline", "pid": null},
+    "email_triage_assessor": {"status": "online", "pid": 35193},
+    "notion_integration": {"status": "online", "pid": 35394}
+  }
+}

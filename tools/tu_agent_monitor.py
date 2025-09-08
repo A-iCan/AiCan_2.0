@@ -3,10 +3,10 @@
 
 import asyncio
 import json
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
-import sys
 
 sys.path.append(str(Path(__file__).parent))
 

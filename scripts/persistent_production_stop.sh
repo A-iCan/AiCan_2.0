@@ -9,15 +9,15 @@ echo "============================================================"
 stop_service() {
     local service_name=$1
     local pid_file=$2
-    
+
     if [ -f "$pid_file" ]; then
         local pid=$(cat "$pid_file")
         echo "🔄 Stopping $service_name (PID: $pid)..."
-        
+
         if ps -p "$pid" > /dev/null 2>&1; then
             # Send SIGTERM for graceful shutdown
             kill -TERM "$pid" 2>/dev/null
-            
+
             # Wait up to 10 seconds for graceful shutdown
             local count=0
             while [ $count -lt 10 ] && ps -p "$pid" > /dev/null 2>&1; do
@@ -25,7 +25,7 @@ stop_service() {
                 count=$((count + 1))
                 echo -n "."
             done
-            
+
             # If still running, force kill
             if ps -p "$pid" > /dev/null 2>&1; then
                 echo ""
@@ -33,7 +33,7 @@ stop_service() {
                 kill -KILL "$pid" 2>/dev/null
                 sleep 1
             fi
-            
+
             # Check final status
             if ps -p "$pid" > /dev/null 2>&1; then
                 echo "   ❌ Failed to stop $service_name"
@@ -85,7 +85,7 @@ done
 # Clean up any remaining Python processes for our services
 echo "   🐍 Cleaning up service processes..."
 pkill -f "persistent_integrated_workflow_server.py" 2>/dev/null || true
-pkill -f "persistent_langgraph_orchestrator_server.py" 2>/dev/null || true  
+pkill -f "persistent_langgraph_orchestrator_server.py" 2>/dev/null || true
 pkill -f "persistent_webhook_server.py" 2>/dev/null || true
 
 sleep 2
@@ -126,7 +126,7 @@ if [ $STILL_RUNNING -eq 0 ]; then
     echo "   • Ready for restart: ./persistent_production_start.sh"
     echo ""
     echo "✅ System shutdown completed successfully!"
-    
+
 else
     echo "   Overall Status: ⚠️  PARTIAL SHUTDOWN ($STILL_RUNNING ports still in use)"
     echo ""

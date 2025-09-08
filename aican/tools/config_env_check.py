@@ -14,7 +14,6 @@ import sys
 from pathlib import Path
 from typing import List, Tuple
 
-
 PLACEHOLDER = re.compile(r"\$\{([A-Z0-9_]+)\}")
 
 

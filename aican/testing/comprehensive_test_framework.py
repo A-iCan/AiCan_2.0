@@ -15,24 +15,26 @@ References:
 """
 
 import asyncio
-import pytest
-import logging
 import json
-import time
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Union
-from dataclasses import dataclass, asdict
-from pathlib import Path
+import logging
 import tempfile
-from unittest.mock import Mock, AsyncMock, patch
+import time
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Union
+from unittest.mock import AsyncMock, Mock, patch
+
+import pytest
 
 # Test configuration
 pytest_plugins = ["pytest_asyncio"]
 
-# Import AiCan components for testing
-from aican.state.models import AiCanAgentState, Task, TaskStatus, TaskPriority
-from aican.orchestration.supervisor_agent import SupervisorAgent, AgentCapability
 from aican.agents.workflow_configuration_agent import WorkflowConfigurationAgent
+from aican.orchestration.supervisor_agent import AgentCapability, SupervisorAgent
+
+# Import AiCan components for testing
+from aican.state.models import AiCanAgentState, Task, TaskPriority, TaskStatus
 from aican.workflows.enterprise_templates import EnterpriseWorkflowTemplates
 
 

@@ -1,7 +1,7 @@
 {
   "description": "Notion API Templates and Exact Payloads for Subpage and Toggle System",
   "version": "2022-06-28",
-  
+
   "subpage_creation": {
     "description": "Create a new subpage with structured content",
     "endpoint": "POST /pages",
@@ -35,7 +35,7 @@
           }
         },
         {
-          "object": "block", 
+          "object": "block",
           "type": "paragraph",
           "paragraph": {
             "rich_text": [{"type": "text", "text": {"content": "Detailed research content goes here..."}}]
@@ -65,7 +65,7 @@
               },
               {
                 "object": "block",
-                "type": "divider", 
+                "type": "divider",
                 "divider": {}
               },
               {
@@ -86,7 +86,7 @@
 
   "short_content_toggle": {
     "description": "Create toggle block with full content for shorter pieces",
-    "endpoint": "PATCH /blocks/PARENT_PAGE_ID/children", 
+    "endpoint": "PATCH /blocks/PARENT_PAGE_ID/children",
     "payload": {
       "children": [
         {
@@ -100,7 +100,7 @@
                 "type": "callout",
                 "callout": {
                   "rich_text": [{"type": "text", "text": {"content": "📝 **Summary**\n\nThis analysis explores the distinctive characteristics of Vietnamese lullabies, focusing on their cultural transmission role and musical structure. The research highlights how these traditional songs serve as vehicles for passing down cultural knowledge across generations while maintaining their primary soothing function."}}],
-                  "icon": {"emoji": "📝"}, 
+                  "icon": {"emoji": "📝"},
                   "color": "blue_background"
                 }
               },
@@ -118,7 +118,7 @@
               },
               {
                 "object": "block",
-                "type": "paragraph", 
+                "type": "paragraph",
                 "paragraph": {
                   "rich_text": [{"type": "text", "text": {"content": "📊 850 words • 4 min read • cultural • AI Research Assistant"}, "annotations": {"italic": true}}]
                 }
@@ -137,7 +137,7 @@
       "children": [
         {
           "object": "block",
-          "type": "toggle", 
+          "type": "toggle",
           "toggle": {
             "rich_text": [{"type": "text", "text": {"content": "🎵 Vietnamese Lullaby Complete Analysis"}}],
             "children": [
@@ -167,14 +167,14 @@
                 }
               },
               {
-                "object": "block", 
+                "object": "block",
                 "type": "toggle",
                 "toggle": {
                   "rich_text": [{"type": "text", "text": {"content": "🎼 Musical Analysis"}}],
                   "children": [
                     {
                       "object": "block",
-                      "type": "paragraph", 
+                      "type": "paragraph",
                       "paragraph": {
                         "rich_text": [{"type": "text", "text": {"content": "Pentatonic scales with characteristic melodic patterns..."}}]
                       }
@@ -197,7 +197,7 @@
                     },
                     {
                       "object": "block",
-                      "type": "bulleted_list_item", 
+                      "type": "bulleted_list_item",
                       "bulleted_list_item": {
                         "rich_text": [{"type": "text", "text": {"content": "**Mountain areas**: Ethnic minority musical elements"}}]
                       }
@@ -229,7 +229,7 @@
     "description": "Action callout with link to full content",
     "payload": {
       "object": "block",
-      "type": "callout", 
+      "type": "callout",
       "callout": {
         "rich_text": [{"type": "text", "text": {"content": "📖 **Read Full Analysis**\n\n📄 {word_count:,} words • ⏱️ ~{reading_time} min read\n\n[Open Detailed Analysis →]({subpage_url})"}}],
         "icon": {"emoji": "📖"},
@@ -246,7 +246,7 @@
       "callout": {
         "rich_text": [{"type": "text", "text": {"content": "🏷️ **Key Topics:** {topics_joined}"}}],
         "icon": {"emoji": "🏷️"},
-        "color": "yellow_background" 
+        "color": "yellow_background"
       }
     }
   },
@@ -256,7 +256,7 @@
     "payload": [
       {
         "object": "block",
-        "type": "heading_1", 
+        "type": "heading_1",
         "heading_1": {
           "rich_text": [{"type": "text", "text": {"content": "🎵 Vietnamese Lullaby Analysis"}}]
         }
@@ -288,7 +288,7 @@
       "page_not_found": {
         "status": 404,
         "response": {
-          "object": "error", 
+          "object": "error",
           "status": 404,
           "code": "object_not_found",
           "message": "Could not find page with ID: abc-123"
@@ -298,7 +298,7 @@
         "status": 429,
         "response": {
           "object": "error",
-          "status": 429, 
+          "status": 429,
           "code": "rate_limited",
           "message": "Rate limited"
         }
@@ -318,7 +318,7 @@
             "heading_2": {"rich_text": [{"type": "text", "text": {"content": "Section 1"}}]}
           },
           {
-            "object": "block", 
+            "object": "block",
             "type": "paragraph",
             "paragraph": {"rich_text": [{"type": "text", "text": {"content": "Content for section 1..."}}]}
           },
@@ -329,7 +329,7 @@
           },
           {
             "object": "block",
-            "type": "heading_2", 
+            "type": "heading_2",
             "heading_2": {"rich_text": [{"type": "text", "text": {"content": "Section 2"}}]}
           }
         ]
@@ -368,7 +368,7 @@
     "long_content_workflow": {
       "steps": [
         "1. POST /pages - Create subpage with structured content",
-        "2. PATCH /blocks/{parent_id}/children - Add toggle with summary to main page", 
+        "2. PATCH /blocks/{parent_id}/children - Add toggle with summary to main page",
         "3. Include link from toggle to subpage"
       ]
     },

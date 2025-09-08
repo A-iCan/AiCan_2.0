@@ -52,12 +52,12 @@ import asyncio
 async def hello_aican():
     """Your first AiCan 2.0 workflow"""
     tu = create_tu_agent()
-    
+
     result = await tu.execute(
         request="Create a simple todo app with Python Flask",
         workflow_type="comprehensive_development"
     )
-    
+
     print(f"✅ Workflow completed with {result.confidence_score:.0%} confidence")
     print(f"📄 Documentation: {result.notion_documentation}")
     return result
@@ -78,15 +78,15 @@ if __name__ == "__main__":
 # aican/agents/tu_notion_agent.py
 class TuAgent:
     """Master orchestrator with 16 specialized capabilities"""
-    
+
     def __init__(self):
         self.capabilities = [
             "multi_agent_coordination",
-            "workflow_management", 
+            "workflow_management",
             "task_decomposition",
             "real_time_documentation"
         ]
-    
+
     async def execute(self, request: str, workflow_type: str) -> WorkflowResult:
         """Main execution method with intelligent coordination"""
         pass
@@ -100,11 +100,11 @@ export class TerminalAgent {
      * TypeScript twin with OpenAI tool-calling, Langfuse tracing, and Notion sync
      * Provides safe shell/Kubernetes/GCloud/Git/Terraform operations
      */
-    
-    async run(opts?: { 
-        requireConfirm?: boolean; 
-        goal?: string; 
-        repo?: string | null 
+
+    async run(opts?: {
+        requireConfirm?: boolean;
+        goal?: string;
+        repo?: string | null
     }): Promise<{ messages: any[]; sessionDir: string | null; traceId: string | null }>
 }
 ```
@@ -122,13 +122,13 @@ npm run chat "help" # Single chat interaction
 # comprehensive_notion_workflow.py
 class ComprehensiveNotionWorkflow:
     """Advanced workflow execution with 7 template types"""
-    
+
     WORKFLOW_TEMPLATES = {
         "8_phase_workflow": EightPhaseWorkflow,
         "enterprise_remote_dev": EnterpriseRemoteDevWorkflow,
         "comprehensive_development": ComprehensiveDevelopmentWorkflow
     }
-    
+
     async def execute_workflow_from_notion(self, workflow_type: str, request: str):
         """Execute workflow with real Notion integration"""
         pass
@@ -139,7 +139,7 @@ class ComprehensiveNotionWorkflow:
 # performance_optimization_engine.py
 class PerformanceOptimizer:
     """Advanced performance monitoring and optimization"""
-    
+
     async def start_performance_optimization(self):
         """Start comprehensive performance monitoring"""
         pass
@@ -272,7 +272,7 @@ async def test_tu_agent_workflow_execution(tu_agent):
         request="Create a simple API",
         workflow_type="comprehensive_development"
     )
-    
+
     assert result.status == "success"
     assert result.confidence_score > 0.8
     assert result.notion_documentation
@@ -282,12 +282,12 @@ async def test_workflow_error_handling(tu_agent):
     """Test error handling in workflows"""
     with patch('aican.workflows.base.BaseWorkflow.execute') as mock_execute:
         mock_execute.side_effect = Exception("Test error")
-        
+
         result = await tu_agent.execute(
             request="Invalid request",
             workflow_type="invalid_workflow"
         )
-        
+
         assert result.status == "failed"
         assert "error" in result.details
 ```
@@ -304,42 +304,42 @@ from typing import Dict, Any, List
 
 class CustomDataAnalysisAgent(BaseAgent):
     """Custom agent for specialized data analysis"""
-    
+
     def __init__(self):
         super().__init__()
         self.name = "DataAnalysisAgent"
         self.capabilities = [
             "statistical_analysis",
-            "data_visualization", 
+            "data_visualization",
             "predictive_modeling",
             "report_generation"
         ]
-    
+
     async def execute_task(self, task: Dict[str, Any]) -> Dict[str, Any]:
         """Execute data analysis task"""
-        
+
         # 1. Data preparation
         data = await self._prepare_data(task.get("data_source"))
-        
+
         # 2. Analysis execution
         analysis_results = await self._perform_analysis(
-            data, 
+            data,
             task.get("analysis_type", "descriptive")
         )
-        
+
         # 3. Visualization generation
         visualizations = await self._create_visualizations(
             analysis_results,
             task.get("chart_types", ["line", "bar"])
         )
-        
+
         # 4. Report compilation
         report = await self._generate_report(
             analysis_results,
             visualizations,
             task.get("report_format", "notion")
         )
-        
+
         return {
             "status": "success",
             "analysis_results": analysis_results,
@@ -347,11 +347,11 @@ class CustomDataAnalysisAgent(BaseAgent):
             "report": report,
             "confidence": self._calculate_confidence(analysis_results)
         }
-    
+
     async def _prepare_data(self, data_source: str) -> pd.DataFrame:
         """Data preparation logic"""
         pass
-    
+
     async def _perform_analysis(self, data: pd.DataFrame, analysis_type: str) -> Dict:
         """Core analysis logic"""
         pass
@@ -375,13 +375,13 @@ class MLWorkflowConfig:
 
 class CustomMLWorkflow(BaseWorkflow):
     """Custom machine learning workflow"""
-    
+
     def __init__(self):
         super().__init__()
         self.name = "Custom ML Pipeline"
         self.phases = [
             "data_exploration",
-            "data_preprocessing", 
+            "data_preprocessing",
             "feature_engineering",
             "model_selection",
             "training",
@@ -389,22 +389,22 @@ class CustomMLWorkflow(BaseWorkflow):
             "deployment",
             "monitoring"
         ]
-    
+
     async def execute(self, config: MLWorkflowConfig) -> Dict[str, Any]:
         """Execute complete ML workflow"""
-        
+
         results = {}
-        
+
         for phase in self.phases:
             phase_method = getattr(self, f"_execute_{phase}")
             phase_result = await phase_method(config, results)
             results[phase] = phase_result
-            
+
             # Update progress
-            progress = (len([r for r in results.values() if r["status"] == "success"]) / 
+            progress = (len([r for r in results.values() if r["status"] == "success"]) /
                        len(self.phases)) * 100
             await self._update_progress(progress)
-        
+
         return {
             "status": "success" if all(r["status"] == "success" for r in results.values()) else "failed",
             "phases": results,
@@ -412,7 +412,7 @@ class CustomMLWorkflow(BaseWorkflow):
             "deployment_url": results.get("deployment", {}).get("endpoint"),
             "monitoring_dashboard": results.get("monitoring", {}).get("dashboard_url")
         }
-    
+
     async def _execute_data_exploration(self, config: MLWorkflowConfig, context: Dict) -> Dict:
         """Data exploration phase"""
         return {
@@ -432,16 +432,16 @@ from typing import Dict, Any
 
 class SlackIntegration(BaseIntegration):
     """Slack integration for notifications and collaboration"""
-    
+
     def __init__(self, webhook_url: str, channel: str = "#aican-updates"):
         super().__init__()
         self.webhook_url = webhook_url
         self.channel = channel
         self.name = "Slack Integration"
-    
+
     async def send_workflow_notification(self, workflow_result: Dict[str, Any]) -> bool:
         """Send workflow completion notification to Slack"""
-        
+
         message = {
             "channel": self.channel,
             "username": "AiCan Bot",
@@ -462,7 +462,7 @@ class SlackIntegration(BaseIntegration):
                             "short": True
                         },
                         {
-                            "title": "Duration", 
+                            "title": "Duration",
                             "value": workflow_result.get("duration", "Unknown"),
                             "short": True
                         },
@@ -475,7 +475,7 @@ class SlackIntegration(BaseIntegration):
                 }
             ]
         }
-        
+
         async with aiohttp.ClientSession() as session:
             async with session.post(self.webhook_url, json=message) as response:
                 return response.status == 200
@@ -501,17 +501,17 @@ def performance_monitor(func: Callable) -> Callable:
         try:
             result = await func(*args, **kwargs)
             execution_time = time.time() - start_time
-            
+
             # Log performance metrics
             print(f"⚡ {func.__name__} executed in {execution_time:.3f}s")
-            
+
             # Store metrics for analysis
             await store_performance_metric(
                 function_name=func.__name__,
                 execution_time=execution_time,
                 success=True
             )
-            
+
             return result
         except Exception as e:
             execution_time = time.time() - start_time
@@ -522,7 +522,7 @@ def performance_monitor(func: Callable) -> Callable:
                 error=str(e)
             )
             raise
-    
+
     return wrapper
 
 # Usage example
@@ -552,11 +552,11 @@ class CustomMetric:
 
 class CustomMetricsCollector:
     """Collect and export custom metrics"""
-    
+
     def __init__(self):
         self.metrics: List[CustomMetric] = []
         self.exporters = []
-    
+
     async def record_metric(self, name: str, value: float, tags: Dict[str, str] = None):
         """Record a custom metric"""
         metric = CustomMetric(
@@ -566,11 +566,11 @@ class CustomMetricsCollector:
             timestamp=time.time()
         )
         self.metrics.append(metric)
-        
+
         # Export to configured systems
         for exporter in self.exporters:
             await exporter.export_metric(metric)
-    
+
     def add_exporter(self, exporter):
         """Add metric exporter (Prometheus, DataDog, etc.)"""
         self.exporters.append(exporter)
@@ -584,11 +584,11 @@ async def workflow_with_metrics():
         1,
         tags={"workflow_type": "8_phase_workflow", "user_id": "user123"}
     )
-    
+
     # ... workflow logic ...
-    
+
     await metrics_collector.record_metric(
-        "workflow.execution.completed", 
+        "workflow.execution.completed",
         1,
         tags={"workflow_type": "8_phase_workflow", "success": "true"}
     )
@@ -607,11 +607,11 @@ from typing import Optional
 
 class SecureCredentialManager:
     """Secure credential management"""
-    
+
     def __init__(self):
         self.encryption_key = self._get_or_create_key()
         self.cipher = Fernet(self.encryption_key)
-    
+
     def _get_or_create_key(self) -> bytes:
         """Get encryption key from environment or create new one"""
         key = os.getenv("AICAN_ENCRYPTION_KEY")
@@ -619,21 +619,21 @@ class SecureCredentialManager:
             key = Fernet.generate_key()
             print(f"⚠️  New encryption key generated. Set AICAN_ENCRYPTION_KEY={key.decode()}")
         return key.encode() if isinstance(key, str) else key
-    
+
     def encrypt_credential(self, credential: str) -> str:
         """Encrypt sensitive credential"""
         return self.cipher.encrypt(credential.encode()).decode()
-    
+
     def decrypt_credential(self, encrypted_credential: str) -> str:
         """Decrypt credential for use"""
         return self.cipher.decrypt(encrypted_credential.encode()).decode()
-    
+
     def get_api_key(self, service: str) -> Optional[str]:
         """Securely retrieve API key"""
         encrypted_key = os.getenv(f"{service.upper()}_API_KEY_ENCRYPTED")
         if encrypted_key:
             return self.decrypt_credential(encrypted_key)
-        
+
         # Fallback to plain environment variable (less secure)
         return os.getenv(f"{service.upper()}_API_KEY")
 
@@ -655,18 +655,18 @@ class WorkflowRequest(BaseModel):
     request: str
     priority: str = "medium"
     options: Dict[str, Any] = {}
-    
+
     @validator('workflow_type')
     def validate_workflow_type(cls, v):
         allowed_types = [
             "8_phase_workflow",
-            "comprehensive_development", 
+            "comprehensive_development",
             "enterprise_remote_dev"
         ]
         if v not in allowed_types:
             raise ValueError(f"Invalid workflow type: {v}")
         return v
-    
+
     @validator('request')
     def validate_request(cls, v):
         # Check for SQL injection patterns
@@ -674,17 +674,17 @@ class WorkflowRequest(BaseModel):
             r"(\bUNION\b)|(\bSELECT\b)|(\bINSERT\b)|(\bUPDATE\b)|(\bDELETE\b)",
             r"(\bDROP\b)|(\bCREATE\b)|(\bALTER\b)"
         ]
-        
+
         for pattern in sql_patterns:
             if re.search(pattern, v, re.IGNORECASE):
                 raise ValueError("Request contains potentially harmful content")
-        
+
         # Length validation
         if len(v) > 10000:
             raise ValueError("Request too long")
-        
+
         return v
-    
+
     @validator('priority')
     def validate_priority(cls, v):
         if v not in ["low", "medium", "high", "critical"]:
@@ -825,37 +825,37 @@ jobs:
     strategy:
       matrix:
         python-version: [3.9, 3.10, 3.11]
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v3
       with:
         python-version: ${{ matrix.python-version }}
-    
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
         pip install -r requirements-dev.txt
-    
+
     - name: Run linting
       run: |
         black --check .
         flake8 .
         pylint aican/
-    
+
     - name: Run type checking
       run: mypy aican/
-    
+
     - name: Run tests
       run: |
         pytest tests/ --cov=aican --cov-report=xml
-    
+
     - name: Upload coverage
       uses: codecov/codecov-action@v3
-  
+
   security-scan:
     runs-on: ubuntu-latest
     steps:
@@ -865,26 +865,26 @@ jobs:
         pip install bandit safety
         bandit -r aican/
         safety check
-  
+
   build-and-deploy:
     needs: [test, security-scan]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Build Docker image
       run: |
         docker build -f Dockerfile.prod -t aican/aican-2-0:${{ github.sha }} .
         docker tag aican/aican-2-0:${{ github.sha }} aican/aican-2-0:latest
-    
+
     - name: Push to registry
       run: |
         echo ${{ secrets.DOCKER_PASSWORD }} | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
         docker push aican/aican-2-0:${{ github.sha }}
         docker push aican/aican-2-0:latest
-    
+
     - name: Deploy to production
       run: |
         kubectl set image deployment/aican-2-0 aican=aican/aican-2-0:${{ github.sha }}
@@ -908,11 +908,11 @@ def cli():
     pass
 
 @cli.command()
-@click.option('--workflow-type', '-w', default='8_phase_workflow', 
+@click.option('--workflow-type', '-w', default='8_phase_workflow',
               help='Workflow type to execute')
-@click.option('--request', '-r', required=True, 
+@click.option('--request', '-r', required=True,
               help='Workflow request description')
-@click.option('--notion-docs', is_flag=True, 
+@click.option('--notion-docs', is_flag=True,
               help='Create Notion documentation')
 def execute(workflow_type, request, notion_docs):
     """Execute a workflow"""
@@ -926,27 +926,27 @@ def execute(workflow_type, request, notion_docs):
         click.echo(f"✅ Workflow completed: {result.confidence_score:.0%} confidence")
         if result.notion_documentation:
             click.echo(f"📄 Documentation: {result.notion_documentation}")
-    
+
     asyncio.run(run_workflow())
 
 @cli.command()
 def health():
     """Check system health"""
     from system_health_monitor import SystemHealthMonitor
-    
+
     async def check_health():
         monitor = SystemHealthMonitor()
         health = await monitor.check_comprehensive_health()
-        
+
         if health["overall_health_score"] > 0.9:
             click.echo("🟢 System is healthy")
         else:
             click.echo("🔴 System has issues")
-        
+
         for component, status in health["component_health"].items():
             icon = "✅" if status["status"] == "healthy" else "❌"
             click.echo(f"  {icon} {component}: {status['status']}")
-    
+
     asyncio.run(check_health())
 
 @cli.command()
@@ -954,13 +954,13 @@ def health():
 def monitor(duration):
     """Start performance monitoring"""
     from performance_optimization_engine import PerformanceOptimizer
-    
+
     async def start_monitoring():
         optimizer = PerformanceOptimizer()
         click.echo(f"🔍 Starting monitoring for {duration} seconds...")
         await optimizer.start_performance_optimization(duration_seconds=duration)
         click.echo("📊 Monitoring completed")
-    
+
     asyncio.run(start_monitoring())
 
 if __name__ == '__main__':
@@ -987,7 +987,7 @@ def api_health():
     async def get_health():
         monitor = SystemHealthMonitor()
         return await monitor.check_comprehensive_health()
-    
+
     health = asyncio.run(get_health())
     return jsonify(health)
 
@@ -1052,7 +1052,7 @@ disallow_untyped_defs = true
 # pytest.ini
 [tool:pytest]
 minversion = 6.0
-addopts = 
+addopts =
     --cov=aican
     --cov-report=html
     --cov-report=term-missing
@@ -1111,6 +1111,6 @@ Any other relevant information
 
 **Ready to build the future with AiCan 2.0? Start developing today!** 🚀
 
-*🤖 Developer guide generated by Tu Agent v2.0*  
-*Last updated: 2025-08-02*  
+*🤖 Developer guide generated by Tu Agent v2.0*
+*Last updated: 2025-08-02*
 *Developer Tools: 🟢 PRODUCTION READY*

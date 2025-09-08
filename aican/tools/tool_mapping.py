@@ -14,18 +14,18 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
 
+from aican.agents.dynamic_agent_system import AgentProfile, AgentType
 from aican.tools.tool_registry import (
-    ToolRegistry,
     BaseTool,
-    ToolCategory,
-    ToolCapability,
-    ToolExecutionMode,
     ResourceRequirement,
+    ToolCapability,
+    ToolCategory,
+    ToolExecutionMode,
+    ToolRegistry,
 )
-from aican.agents.dynamic_agent_system import AgentType, AgentProfile
 
 # Configure logging
 logger = logging.getLogger(__name__)

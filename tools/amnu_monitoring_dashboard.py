@@ -9,10 +9,10 @@ Provides health checks, performance metrics, and operational insights.
 import asyncio
 import json
 import time
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List
 
 from amnu_unified_orchestrator import AmmuUnifiedOrchestrator, AmmuWorkflowConfig
 
@@ -246,7 +246,9 @@ class AmmuMonitoringDashboard:
             status_icon = (
                 "✅"
                 if health.status == "healthy"
-                else "⚠️" if health.status == "degraded" else "❌"
+                else "⚠️"
+                if health.status == "degraded"
+                else "❌"
             )
             print(
                 f"   {status_icon} {component}: {health.status} ({health.response_time:.3f}s)"

@@ -1,0 +1,309 @@
+#!/usr/bin/env bash
+# bin/tu - Tu Orchestrator Master Dispatcher
+# Google Shell Style Guide + Meta DevEx Standards
+# Zero business logic - pure dispatcher following architectural best practices
+
+set -euo pipefail
+
+# 1. Dynamic Path Definition (Ensures portability across environments)
+readonly TU_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly TU_ROOT_DIR="$(dirname "$TU_BIN_DIR")"
+readonly TU_LIB_DIR="${TU_ROOT_DIR}/lib"
+readonly TU_MODULES_DIR="${TU_ROOT_DIR}/modules"
+
+# Export paths for core library and modules
+export TU_ROOT_DIR TU_LIB_DIR TU_MODULES_DIR
+
+# 2. Load Core Libraries (Fail fast if missing)
+if [[ -f "${TU_LIB_DIR}/core.sh" ]]; then
+  source "${TU_LIB_DIR}/core.sh"
+else
+  # Fallback error handling if core library is missing
+  echo "FATAL: Core library not found at ${TU_LIB_DIR}/core.sh. Framework corrupted." >&2
+  exit 1
+fi
+
+# 3. Usage Function (DevEx: Comprehensive discoverability)
+usage() {
+  cat << 'EOF'
+Tu Automation Orchestrator v1.0
+===============================
+
+The master orchestrator for AiCan Dev platform automation.
+Built following Google Shell Style Guide and Meta DevEx standards.
+
+USAGE:
+  tu <command> [arguments...]
+
+COMMANDS:
+  setup                    Run the full machine provisioning workflow
+  run <module> [args...]   Execute a specific module
+  list                     List all available modules
+  status                   Show orchestrator and agent status
+  deploy <target>          Deploy to specified target (vercel/mobile/all)
+  test [module]            Run tests (all or specific module)
+  lint                     Run ShellCheck on framework codebase
+  health                   Perform comprehensive health check
+  logs [lines]             Show recent orchestrator logs
+  help                     Show this help message
+
+EXAMPLES:
+  tu setup                 # Full system provisioning
+  tu run bootstrap         # Execute bootstrap module only
+  tu run llm-orchestrator  # Start LLM orchestration agent
+  tu deploy vercel         # Deploy to Vercel platform
+  tu status                # Check all agent status
+  tu test bootstrap        # Test bootstrap module
+  tu health                # Run health checks
+
+ENVIRONMENT:
+  NOTION_WEBHOOK_URL      Webhook for Notion logging integration
+  TU_LOG_LEVEL           Logging level (DEBUG, INFO, WARN, ERROR)
+  TU_DRY_RUN             Set to 'true' for dry run mode
+
+AGENT INTEGRATION:
+  Tu orchestrator integrates with AiCan Dev platform agents:
+  - LLM Orchestrator (port 8110)   - 5-stage app generation
+  - General Purpose (port 8104)    - Tu agent proxy
+  - Workflow Manager (port 8103)   - Process coordination
+  - Code Quality (port 8101)       - SOLID compliance
+  - Email Triage (port 8105)       - Communication filtering
+
+For more information: https://github.com/aican-dev/tu-orchestrator
+EOF
+}
+
+# 4. Module Discovery and Validation
+discover_modules() {
+  log "INFO" "Discovering available modules..."
+  local modules
+  modules=$(list_available_modules)
+
+  if [[ -z "$modules" ]]; then
+    log "WARN" "No modules found in ${TU_MODULES_DIR}"
+    return 1
+  fi
+
+  log "SUCCESS" "Found $(echo "$modules" | wc -l) modules"
+  return 0
+}
+
+# 5. Dynamic Module Executor (The Core Dispatcher)
+execute_module() {
+  local module_name="$1"
+  shift # Remove module name, pass remaining args to module
+
+  local module_path="${TU_MODULES_DIR}/${module_name}/main.sh"
+
+  if ! module_exists "$module_name"; then
+    log "ERROR" "Module not found: ${module_name}"
+    log "INFO" "Available modules:"
+    list_available_modules | while read -r available_module; do
+      log "INFO" "  $available_module"
+    done
+    exit 1
+  fi
+
+  log "INFO" "Dispatching to module: ${module_name}"
+
+  # Load module configuration if it exists
+  load_module_config "$module_name" || true
+
+  # Source the module to load its functions
+  source "$module_path"
+
+  # Execute the standardized entry point function
+  if declare -f "module_execute" >/dev/null; then
+    log "DEBUG" "Executing module_execute function with args: $*"
+    module_execute "$@"
+  else
+    log "ERROR" "Module '${module_name}' lacks the standard 'module_execute' function"
+    log "INFO" "Each module must implement: module_execute() { ... }"
+    exit 1
+  fi
+}
+
+# 6. Orchestrated Workflows (Define execution sequences)
+setup_system() {
+  log "SYSTEM" "Starting full system setup workflow..."
+  log "INFO" "This will execute the complete AiCan Dev provisioning sequence"
+
+  # Initialize framework first
+  if ! initialize_framework; then
+    log "ERROR" "Framework initialization failed"
+    exit 1
+  fi
+
+  # Execute setup modules in dependency order
+  local setup_modules=(
+    "bootstrap"      # Install Homebrew, core utilities
+    "dependencies"   # Process Brewfile, install packages
+    "agents"         # Start platform agents
+    "configuration"  # Configure shell, environment
+    "validation"     # Validate setup completion
+  )
+
+  for module in "${setup_modules[@]}"; do
+    if module_exists "$module"; then
+      execute_module "$module"
+    else
+      log "WARN" "Setup module not found: $module (skipping)"
+    fi
+  done
+
+  log "SUCCESS" "System setup workflow completed"
+}
+
+# 7. Status Command (Integration with platform agents)
+show_status() {
+  log "SYSTEM" "Tu Orchestrator Status Report"
+  log "INFO" "Framework: $(show_framework_info)"
+
+  # Check platform agent status
+  local agents=(
+    "localhost:8110:LLM Orchestrator"
+    "localhost:8104:General Purpose (Tu Proxy)"
+    "localhost:8103:Workflow Manager"
+    "localhost:8101:Code Quality"
+    "localhost:8105:Email Triage"
+  )
+
+  log "INFO" "Platform Agent Status:"
+  for agent in "${agents[@]}"; do
+    IFS=':' read -r host port name <<< "$agent"
+    if curl -s --max-time 2 "http://${host}:${port}/health" >/dev/null 2>&1; then
+      log "SUCCESS" "  ✅ ${name} (${host}:${port})"
+    else
+      log "ERROR" "  ❌ ${name} (${host}:${port}) - Unreachable"
+    fi
+  done
+}
+
+# 8. Health Check Command
+health_check() {
+  log "SYSTEM" "Performing comprehensive health check..."
+
+  local health_status=0
+
+  # Framework health
+  if initialize_framework; then
+    log "SUCCESS" "✅ Framework: Healthy"
+  else
+    log "ERROR" "❌ Framework: Issues detected"
+    health_status=1
+  fi
+
+  # Module discovery
+  if discover_modules >/dev/null 2>&1; then
+    log "SUCCESS" "✅ Modules: $(list_available_modules | wc -l) available"
+  else
+    log "ERROR" "❌ Modules: Discovery failed"
+    health_status=1
+  fi
+
+  # Platform integration
+  log "INFO" "Platform Agent Health:"
+  show_status
+
+  if [[ $health_status -eq 0 ]]; then
+    log "SUCCESS" "🎉 Overall health: All systems operational"
+  else
+    log "ERROR" "⚠️  Overall health: Issues require attention"
+  fi
+
+  return $health_status
+}
+
+# 9. Main CLI Parser (Zero business logic, pure dispatching)
+main() {
+  # Handle no arguments
+  if [[ $# -eq 0 ]]; then
+      usage
+      exit 0
+  fi
+
+  # Parse and dispatch commands
+  case "$1" in
+    setup)
+      shift; setup_system "$@" ;;
+
+    run)
+      shift;
+      if [[ $# -eq 0 ]]; then
+        log "ERROR" "Missing module name for 'run' command"
+        log "INFO" "Usage: tu run <module_name> [args...]"
+        log "INFO" "Available modules:"
+        list_available_modules | while read -r module; do
+          log "INFO" "  $module"
+        done
+        exit 1
+      fi
+      execute_module "$@" ;;
+
+    list)
+      log "INFO" "Available modules:"
+      list_available_modules | while read -r module; do
+        log "INFO" "  📦 $module"
+      done ;;
+
+    status)
+      show_status ;;
+
+    deploy)
+      shift;
+      if [[ $# -eq 0 ]]; then
+        log "ERROR" "Missing deployment target"
+        log "INFO" "Usage: tu deploy <vercel|mobile|all>"
+        exit 1
+      fi
+      execute_module "deploy" "$@" ;;
+
+    test)
+      shift;
+      if [[ $# -eq 0 ]]; then
+        log "INFO" "Running all tests..."
+        execute_module "test"
+      else
+        log "INFO" "Running tests for module: $1"
+        execute_module "test" "$@"
+      fi ;;
+
+    lint)
+      log "INFO" "Running ShellCheck on framework..."
+      execute_module "lint" ;;
+
+    health)
+      health_check ;;
+
+    logs)
+      shift;
+      local lines="${1:-50}"
+      log "INFO" "Showing last $lines log entries:"
+      execute_module "logs" "$lines" ;;
+
+    help|--help|-h)
+      usage ;;
+
+    version|--version|-v)
+      log "INFO" "Tu Orchestrator v1.0 - AiCan Dev Platform"
+      log "INFO" "Architecture: Google Shell Style + Meta DevEx"
+      log "INFO" "Integration: 5-stage LLM orchestration ready" ;;
+
+    *)
+      log "ERROR" "Unknown command: $1"
+      log "INFO" "Run 'tu help' for usage information"
+      exit 1 ;;
+  esac
+}
+
+# 10. Framework Initialization and Execution
+log "DEBUG" "Tu orchestrator starting with args: $*"
+
+# Initialize the framework environment
+if ! initialize_framework; then
+  log "ERROR" "Failed to initialize Tu framework"
+  exit 1
+fi
+
+# Execute the main CLI dispatcher
+main "$@"

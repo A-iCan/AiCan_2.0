@@ -61,7 +61,7 @@ describe('Resource Manager', () => {
         // Mock Date.now to simulate time passage - need to create a new instance with mocked time
         const originalNow = Date.now
         const startTime = originalNow()
-        
+
         Date.now = jest.fn()
           .mockReturnValueOnce(startTime) // Constructor call
           .mockReturnValue(startTime + 30000) // 30 seconds later (exceeds 25s limit)
@@ -78,7 +78,7 @@ describe('Resource Manager', () => {
 
       it('should check storage availability', () => {
         const fileSize = 20 * 1024 * 1024 // 20MB
-        
+
         // First request should succeed
         const result1 = resourceManager.canProcessRequest(fileSize)
         expect(result1.allowed).toBe(true)
@@ -148,7 +148,7 @@ describe('Resource Manager', () => {
       it('should update peak memory correctly', () => {
         const fileSize = 2 * 1024 * 1024 // 2MB
         resourceManager.registerRequest('request1', fileSize)
-        
+
         let usage = resourceManager.getUsage()
         const expectedMemory = fileSize * 1.5 // 1.5x overhead
         expect(usage.currentMemory).toBe(expectedMemory)
@@ -177,10 +177,10 @@ describe('Resource Manager', () => {
         // We need to stay under 100% to be allowed but trigger the 80% threshold in isHighLoad
         const memoryLimit = resourceManager.getLimits().maxMemoryUsage
         const fileSize = Math.floor((memoryLimit * 0.6) / 1.5) // This will use 90% of memory after 1.5x overhead
-        
+
         const registered = resourceManager.registerRequest('heavy-request', fileSize)
         expect(registered).toBe(true) // Ensure registration succeeded
-        
+
         expect(resourceManager.isHighLoad()).toBe(true)
       })
 
@@ -203,10 +203,10 @@ describe('Resource Manager', () => {
         // Create high load condition - use 60% to get 90% memory usage after 1.5x overhead
         const memoryLimit = resourceManager.getLimits().maxMemoryUsage
         const fileSize = Math.floor((memoryLimit * 0.6) / 1.5)
-        
+
         const registered = resourceManager.registerRequest('heavy-request', fileSize)
         expect(registered).toBe(true) // Ensure registration succeeded
-        
+
         expect(resourceManager.getRecommendedQuality()).toBe('draft')
       })
 
@@ -214,10 +214,10 @@ describe('Resource Manager', () => {
         // Create moderate load condition (70% memory usage after 1.5x overhead)
         const memoryLimit = resourceManager.getLimits().maxMemoryUsage
         const fileSize = Math.floor((memoryLimit * 0.46) / 1.5) // This will use ~69% memory after overhead
-        
+
         const registered = resourceManager.registerRequest('moderate-request', fileSize)
         expect(registered).toBe(true) // Ensure registration succeeded
-        
+
         expect(resourceManager.getRecommendedQuality()).toBe('good')
       })
     })
@@ -236,10 +236,10 @@ describe('Resource Manager', () => {
         // Check approximate calculations
         // Draft: 180 * 128 * 1000 / 8 = 2,880,000 bytes
         expect(draftSize).toBeCloseTo(2880000, -3) // Within 1000 bytes
-        
+
         // Good: 180 * 192 * 1000 / 8 = 4,320,000 bytes
         expect(goodSize).toBeCloseTo(4320000, -3)
-        
+
         // Excellent: 180 * 320 * 1000 / 8 = 7,200,000 bytes
         expect(excellentSize).toBeCloseTo(7200000, -3)
       })
@@ -261,7 +261,7 @@ describe('Resource Manager', () => {
 
       it('should allow longer videos in draft quality', () => {
         const longDuration = 1800 // 30 minutes
-        
+
         const excellentResult = resourceManager.checkDuration(longDuration, 'excellent')
         const draftResult = resourceManager.checkDuration(longDuration, 'draft')
 
@@ -284,10 +284,10 @@ describe('Resource Manager', () => {
         // Create moderate load (75% memory usage after 1.5x overhead)
         const memoryLimit = resourceManager.getLimits().maxMemoryUsage
         const fileSize = Math.floor((memoryLimit * 0.5) / 1.5) // This will use 75% memory after overhead
-        
+
         const registered = resourceManager.registerRequest('moderate-request', fileSize)
         expect(registered).toBe(true) // Ensure registration succeeded
-        
+
         const report = resourceManager.getStatusReport()
 
         expect(report.status).toBe('warning')
@@ -298,10 +298,10 @@ describe('Resource Manager', () => {
         // Create critical load (95% memory usage after 1.5x overhead)
         const memoryLimit = resourceManager.getLimits().maxMemoryUsage
         const fileSize = Math.floor((memoryLimit * 0.63) / 1.5) // This will use ~95% memory after overhead
-        
+
         const registered = resourceManager.registerRequest('critical-request', fileSize)
         expect(registered).toBe(true) // Ensure registration succeeded
-        
+
         const report = resourceManager.getStatusReport()
 
         expect(report.status).toBe('critical')
@@ -346,7 +346,7 @@ describe('Resource Manager', () => {
         expect(usage.activeDownloads).toBe(1)
 
         unregisterDownload('test-download', 1024 * 1024)
-        
+
         const updatedUsage = getResourceUsage()
         expect(updatedUsage.activeDownloads).toBe(0)
       })
@@ -355,7 +355,7 @@ describe('Resource Manager', () => {
     describe('getSystemStatus', () => {
       it('should get system status', () => {
         const status = getSystemStatus()
-        
+
         expect(status).toHaveProperty('status')
         expect(status).toHaveProperty('usage')
         expect(status).toHaveProperty('limits')
@@ -404,7 +404,7 @@ describe('Resource Manager', () => {
       for (let i = 0; i < 10; i++) {
         const success = resourceManager.registerRequest(`rapid-${i}`, 1024)
         expect(success).toBe(true)
-        
+
         resourceManager.unregisterRequest(`rapid-${i}`, 1024)
       }
 

@@ -5,11 +5,11 @@ Each agent focuses on specific aspects of code quality
 """
 
 import ast
-import re
-import logging
-from typing import Dict, Any, List, Optional, Tuple
-from abc import ABC, abstractmethod
 import asyncio
+import logging
+import re
+from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 

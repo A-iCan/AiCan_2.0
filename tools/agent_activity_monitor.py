@@ -6,9 +6,10 @@ Continuously monitors agent activity and creates real-time reports
 
 import asyncio
 import json
-import psutil
 from datetime import datetime
 from pathlib import Path
+
+import psutil
 
 
 class AgentActivityMonitor:

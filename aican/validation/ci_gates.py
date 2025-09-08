@@ -9,23 +9,23 @@ Implements automated testing gates with:
 """
 
 import asyncio
+import json
 import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Callable
-import json
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
 
 # Import orchestrator for milestone integration
 try:
-    from aican.orchestrator.event_driven import Event, EventType, EventBus
+    from aican.orchestrator.event_driven import Event, EventBus, EventType
     from aican.tools.sandboxed_executor import (
-        create_sandboxed_tool_system,
-        ExecutionRequest,
         ExecutionMode,
+        ExecutionRequest,
         ExecutionResult,
+        create_sandboxed_tool_system,
     )
 except ImportError:
     # Fallback for testing

@@ -5,26 +5,36 @@ Intelligent email processing and automation with research capabilities
 """
 
 import asyncio
-import logging
-import json
-import re
 import hashlib
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Tuple
+import json
+import logging
+import re
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from enum import Enum
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-from langsmith import traceable
-from aican.agents.specialized import BaseSpecializedAgent
+try:
+    from langsmith import traceable
+except ImportError:
+    # Fallback decorator if langsmith is not available
+    def traceable(*args, **kwargs):
+        def decorator(func):
+            return func
+
+        return decorator
+
+
 from aican.agents.registry_utils import register_agent
+from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 # Make email engine import optional for testing
 try:
     from aican.email_maintenance_engine import (
-        EmailMaintenanceEngine,
         EmailCategory,
+        EmailMaintenanceEngine,
         Priority,
     )
 
@@ -883,7 +893,9 @@ class EmailAgent(BaseSpecializedAgent):
             "risk_level": (
                 "high"
                 if len(found_indicators) > 2
-                else "medium" if len(found_indicators) > 0 else "low"
+                else "medium"
+                if len(found_indicators) > 0
+                else "low"
             ),
         }
 

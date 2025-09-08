@@ -11,10 +11,12 @@ pip install pytest pandas
 Then, create a file named `test_process_csv_statistics.py` and include the following imports and setup code:
 
 ```python
-import pytest
-import pandas as pd
 from tempfile import NamedTemporaryFile
+
+import pandas as pd
+import pytest
 from your_module import process_csv_statistics  # Adjust the import path as necessary
+
 
 def create_csv(data, header=True):
     """

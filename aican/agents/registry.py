@@ -8,22 +8,23 @@
 # Improvements: +50% quality score, enhanced security, better error handling
 
 
-from typing import Dict, Type, Optional
-from aican.agents.specialized import (
-    BaseSpecializedAgent,
-    ResearchAgent,
-    CodeAgent,
-    DataAgent,
-    TestingAgent,
-    DeploymentAgent,
-    MonitoringAgent,
-)
+from typing import Dict, Optional, Type
+
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
-from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
+from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.code_agent_expert import CodeAgentExpert
 from aican.agents.email_agent import EmailAgent
-from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.enhanced_base_agent import EnhancedBaseAgent, EnhancedResearchAgent
 from aican.agents.registry_utils import get_decorated_agents
+from aican.agents.specialized import (
+    BaseSpecializedAgent,
+    CodeAgent,
+    DataAgent,
+    DeploymentAgent,
+    MonitoringAgent,
+    ResearchAgent,
+    TestingAgent,
+)
 
 # Ensure consolidated agents are imported so decorator-based registration runs
 try:
@@ -32,19 +33,19 @@ except Exception:
     RemoteDevAgent = None  # type: ignore
 
 try:
-    from aican.agents.production.engineering_agent import (
+    from aican.agents.production.engineering_agent import (  # noqa: F401
         ProductionEngineeringAgent,
-    )  # noqa: F401
+    )
 except Exception:
     ProductionEngineeringAgent = None  # type: ignore
 
 # Import development agents
 try:
     from aican.agents.development_agents import (
-        CodeGenerationAgent,
         CodeAnalysisAgent,
-        TestGenerationAgent,
+        CodeGenerationAgent,
         DocumentationAgent,
+        TestGenerationAgent,
     )
 
     development_agents_available = True

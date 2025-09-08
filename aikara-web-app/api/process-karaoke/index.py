@@ -3,10 +3,10 @@ Serverless API endpoint for karaoke processing
 Deployed on Vercel with Python runtime
 """
 
-import os
 import json
-import tempfile
+import os
 import subprocess
+import tempfile
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 

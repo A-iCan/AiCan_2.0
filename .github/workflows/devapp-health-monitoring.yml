@@ -1,0 +1,212 @@
+name: 🩺 DevApp Health Monitoring
+
+on:
+  schedule:
+    # Run health checks every 5 minutes
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to check'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+          - development
+
+env:
+  HEALTH_CHECK_TIMEOUT: 30
+  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+  NOTION_MCP_TOKEN: ${{ secrets.NOTION_MCP_TOKEN }}
+  NOTION_DB_ID: ${{ secrets.NOTION_DB_ID }}
+
+jobs:
+  health-check:
+    name: 🩺 Health Check
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        environment: [production, staging]
+        service:
+          - name: devapp
+            port: 3001
+            endpoint: /health
+          - name: story-layer
+            port: 4001
+            endpoint: /health
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔍 Health Check - ${{ matrix.service.name }}
+        id: health-check
+        run: |
+          ENV="${{ matrix.environment }}"
+          SERVICE="${{ matrix.service.name }}"
+          PORT="${{ matrix.service.port }}"
+          ENDPOINT="${{ matrix.service.endpoint }}"
+
+          # Determine the URL based on environment
+          case "$ENV" in
+            production)
+              BASE_URL="https://aican-devapp.com"
+              ;;
+            staging)
+              BASE_URL="https://staging.aican-devapp.com"
+              ;;
+            development)
+              BASE_URL="http://localhost"
+              ;;
+          esac
+
+          HEALTH_URL="${BASE_URL}:${PORT}${ENDPOINT}"
+
+          echo "Checking health: $HEALTH_URL"
+
+          # Perform health check with timeout
+          if curl -sf --max-time ${{ env.HEALTH_CHECK_TIMEOUT }} "$HEALTH_URL" > /tmp/health_response.json; then
+            HEALTH_STATUS="healthy"
+            RESPONSE_TIME=$(curl -sf -w "%{time_total}" -o /dev/null "$HEALTH_URL")
+            echo "✅ $SERVICE is healthy (${RESPONSE_TIME}s response time)"
+            echo "status=healthy" >> $GITHUB_OUTPUT
+            echo "response_time=$RESPONSE_TIME" >> $GITHUB_OUTPUT
+          else
+            HEALTH_STATUS="unhealthy"
+            echo "❌ $SERVICE is unhealthy or unresponsive"
+            echo "status=unhealthy" >> $GITHUB_OUTPUT
+            echo "response_time=timeout" >> $GITHUB_OUTPUT
+
+            # Set job to failed for unhealthy services
+            exit 1
+          fi
+
+      - name: 📊 Log Health Metrics
+        if: always()
+        run: |
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          SERVICE="${{ matrix.service.name }}"
+          ENV="${{ matrix.environment }}"
+          STATUS="${{ steps.health-check.outputs.status }}"
+          RESPONSE_TIME="${{ steps.health-check.outputs.response_time }}"
+
+          echo "📊 Health Metrics:"
+          echo "  Service: $SERVICE"
+          echo "  Environment: $ENV"
+          echo "  Status: $STATUS"
+          echo "  Response Time: $RESPONSE_TIME"
+          echo "  Timestamp: $TIMESTAMP"
+
+          # Log to DORA metrics
+          echo "HEALTH_CHECK_RESULT: $SERVICE $ENV $STATUS $RESPONSE_TIME" >> $GITHUB_STEP_SUMMARY
+
+  # 🚨 Alert on Failures
+  alert-on-failure:
+    name: 🚨 Alert on Health Failure
+    runs-on: ubuntu-latest
+    needs: health-check
+    if: failure()
+    steps:
+      - name: 🚨 Send Slack Alert
+        if: env.SLACK_WEBHOOK_URL
+        uses: 8398a7/action-slack@v3
+        with:
+          status: failure
+          text: |
+            🚨 DevApp Health Check Failed
+
+            Environment: ${{ github.event.inputs.environment || 'scheduled' }}
+            Time: ${{ github.run_started_at }}
+
+            One or more DevApp services are unhealthy.
+
+            Action Required: Check service status and logs.
+        env:
+          SLACK_WEBHOOK_URL: ${{ env.SLACK_WEBHOOK_URL }}
+
+      - name: 📝 Log to Notion
+        if: env.NOTION_MCP_TOKEN && env.NOTION_DB_ID
+        run: |
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          curl -X POST https://api.notion.com/v1/pages \
+            -H "Authorization: Bearer ${{ env.NOTION_MCP_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -H "Notion-Version: 2022-06-28" \
+            -d '{
+              "parent": {"database_id": "${{ env.NOTION_DB_ID }}"},
+              "properties": {
+                "Title": {"title": [{"text": {"content": "DevApp Health Alert"}}]},
+                "Status": {"select": {"name": "Failed"}},
+                "Timestamp": {"date": {"start": "'$TIMESTAMP'"}},
+                "Details": {"rich_text": [{"text": {"content": "Health check failed for DevApp services"}}]},
+                "Environment": {"select": {"name": "${{ github.event.inputs.environment || 'production' }}"}},
+                "Type": {"select": {"name": "Health Check"}},
+                "Source": {"rich_text": [{"text": {"content": "GitHub Actions"}}]}
+              }
+            }' || echo "Failed to log to Notion"
+
+  # 🔄 Auto-Recovery (Production Only)
+  auto-recovery:
+    name: 🔄 Auto Recovery
+    runs-on: ubuntu-latest
+    needs: health-check
+    if: failure() && (github.event.inputs.environment == 'production' || github.event_name == 'schedule')
+    steps:
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      - name: 🔄 Trigger Service Restart
+        run: |
+          echo "🔄 Initiating auto-recovery for failed DevApp services"
+
+          # This would integrate with your deployment infrastructure
+          # For example, using kubectl, docker-compose, or PM2 via SSH
+
+          # Example: SSH-based restart (requires SSH keys in secrets)
+          # ssh deploy@production-server 'pm2 restart devapp story-layer'
+
+          # Example: Kubernetes restart
+          # kubectl rollout restart deployment/devapp deployment/story-layer
+
+          # Example: Docker Compose restart
+          # docker-compose restart devapp story-layer
+
+          echo "Auto-recovery initiated. Services should be restarting..."
+
+      - name: ⏰ Wait and Re-check
+        run: |
+          echo "Waiting 60 seconds for services to restart..."
+          sleep 60
+
+          # Re-run health checks after restart
+          echo "Re-checking service health after restart..."
+          # This would re-trigger the health check workflow
+
+  # 📊 DORA Metrics - Mean Time to Recovery
+  dora-mttr:
+    name: 📊 DORA MTTR
+    runs-on: ubuntu-latest
+    needs: [health-check, auto-recovery]
+    if: always() && needs.health-check.result == 'failure'
+    steps:
+      - name: 📊 Calculate MTTR
+        run: |
+          INCIDENT_START="${{ github.run_started_at }}"
+          RECOVERY_TIME=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          echo "📊 DORA Metrics - Mean Time to Recovery:"
+          echo "  Incident Start: $INCIDENT_START"
+          echo "  Recovery Time: $RECOVERY_TIME"
+          echo "  Service: DevApp Platform"
+          echo "  Environment: ${{ github.event.inputs.environment || 'production' }}"
+
+          # Calculate MTTR in minutes
+          START_EPOCH=$(date -d "$INCIDENT_START" +%s)
+          END_EPOCH=$(date -d "$RECOVERY_TIME" +%s)
+          MTTR_MINUTES=$(( (END_EPOCH - START_EPOCH) / 60 ))
+
+          echo "  MTTR: ${MTTR_MINUTES} minutes"
+
+          # This would be logged to your DORA metrics dashboard

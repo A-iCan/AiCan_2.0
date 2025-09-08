@@ -10,16 +10,17 @@ Tu Agent has primary approval authority for deployment and infrastructure operat
 
 import asyncio
 import json
-import yaml
-import subprocess
-import shutil
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime, timedelta
-from pathlib import Path
-from dataclasses import dataclass, asdict
-from enum import Enum
-import tempfile
 import os
+import shutil
+import subprocess
+import tempfile
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import yaml
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType, Task, TaskStatus
@@ -101,7 +102,7 @@ class EnvironmentSetup:
 
 class DeploymentOrchestrationAgent(BaseSpecializedAgent):
     """Agent specialized in deployment orchestration and environment management"""
-    
+
     def _define_capabilities(self) -> Dict[str, float]:
         return {
             "deployment_pipeline_creation": 0.94,
@@ -113,27 +114,27 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "cloud_deployment": 0.87,
             "monitoring_integration": 0.88
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """Orchestrate deployment based on requirements"""
         task = state["tasks"][-1]
         deployment_requirements = self._analyze_deployment_requirements(task["description"])
-        
+
         # Create deployment pipeline
         pipeline = await self._create_deployment_pipeline(deployment_requirements)
-        
+
         # Setup environments
         environments = await self._setup_environments(deployment_requirements)
-        
+
         # Generate infrastructure code
         infrastructure_code = await self._generate_infrastructure_code(deployment_requirements, environments)
-        
+
         # Create CI/CD configurations
         cicd_configs = await self._create_cicd_configurations(pipeline, deployment_requirements)
-        
+
         # Generate monitoring and alerting
         monitoring_setup = await self._setup_deployment_monitoring(deployment_requirements)
-        
+
         # Create deployment artifact
         artifact = Artifact(
             id=f"deployment_orchestration_{datetime.now().timestamp()}",
@@ -159,7 +160,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             validation_status="configured",
             confidence_score=0.91
         )
-        
+
         return {
             "success": True,
             "artifact": artifact,
@@ -172,7 +173,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "monitoring_enabled": True
             }
         }
-    
+
     def _analyze_deployment_requirements(self, description: str) -> Dict[str, Any]:
         """Analyze deployment requirements from description"""
         requirements = {
@@ -185,9 +186,9 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "backup": True,
             "high_availability": False
         }
-        
+
         description_lower = description.lower()
-        
+
         # Detect infrastructure type
         if "kubernetes" in description_lower or "k8s" in description_lower:
             requirements["infrastructure"] = "kubernetes"
@@ -195,7 +196,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             requirements["infrastructure"] = "serverless"
         elif "vm" in description_lower or "virtual machine" in description_lower:
             requirements["infrastructure"] = "vm"
-        
+
         # Detect deployment strategy
         if "blue green" in description_lower or "blue-green" in description_lower:
             requirements["strategy"] = "blue_green"
@@ -203,35 +204,35 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             requirements["strategy"] = "canary"
         elif "immediate" in description_lower or "direct" in description_lower:
             requirements["strategy"] = "immediate"
-        
+
         # Detect environment requirements
         if "production only" in description_lower:
             requirements["environments"] = ["production"]
         elif "dev" in description_lower and "prod" not in description_lower:
             requirements["environments"] = ["development"]
-        
+
         # Detect high availability requirements
         if "high availability" in description_lower or "ha" in description_lower:
             requirements["high_availability"] = True
             requirements["strategy"] = "blue_green"
-        
+
         # Detect security requirements
         if "enterprise" in description_lower or "secure" in description_lower:
             requirements["security"] = "enterprise"
         elif "basic" in description_lower:
             requirements["security"] = "basic"
-        
+
         return requirements
-    
+
     async def _create_deployment_pipeline(self, requirements: Dict[str, Any]) -> DeploymentPipeline:
         """Create deployment pipeline configuration"""
         await asyncio.sleep(0.2)
-        
+
         pipeline_id = f"deployment_pipeline_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        
+
         # Build stages based on requirements
         stages = []
-        
+
         # 1. Build stage
         stages.append({
             "name": "build",
@@ -249,7 +250,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 },
                 {
                     "name": "run_tests",
-                    "type": "shell", 
+                    "type": "shell",
                     "config": {"command": "python -m pytest tests/ -v --cov=."}
                 },
                 {
@@ -262,7 +263,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "timeout": 300,
             "retry_attempts": 2
         })
-        
+
         # 2. Security scanning stage
         if requirements.get("security") in ["standard", "enterprise"]:
             stages.append({
@@ -276,7 +277,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                     },
                     {
                         "name": "code_scan",
-                        "type": "security", 
+                        "type": "security",
                         "config": {"tool": "bandit", "command": "bandit -r . -f json"}
                     }
                 ],
@@ -284,7 +285,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "timeout": 180,
                 "blocking": True
             })
-        
+
         # 3. Container build stage (if using Docker/Kubernetes)
         if requirements.get("infrastructure") in ["docker", "kubernetes"]:
             stages.append({
@@ -318,7 +319,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "artifacts": ["container_image", "image_scan_report"],
                 "timeout": 600
             })
-        
+
         # 4. Environment-specific deployment stages
         for env in requirements.get("environments", ["development", "staging", "production"]):
             deploy_stage = {
@@ -337,14 +338,14 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "rollback_enabled": env != "development",
                 "timeout": 900
             }
-            
+
             # Add approval for production
             if env == "production":
                 deploy_stage["approval_required"] = True
                 deploy_stage["approvers"] = ["tu_agent", "user"]
-            
+
             stages.append(deploy_stage)
-        
+
         # 5. Post-deployment verification
         stages.append({
             "name": "verification",
@@ -368,7 +369,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             ],
             "timeout": 300
         })
-        
+
         # Build triggers
         triggers = [
             {
@@ -387,7 +388,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "description": "Manual deployment trigger"
             }
         ]
-        
+
         # Build notifications
         notifications = [
             {
@@ -401,7 +402,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "url": "http://localhost:8000/webhooks/deployment"
             }
         ]
-        
+
         return DeploymentPipeline(
             id=pipeline_id,
             name="AiCan 2.0 Deployment Pipeline",
@@ -430,14 +431,14 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             },
             created_at=datetime.now()
         )
-    
+
     def _get_deployment_actions(self, environment: str, requirements: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Get deployment actions for specific environment"""
         infrastructure = requirements.get("infrastructure", "docker")
         strategy = requirements.get("strategy", "rolling")
-        
+
         actions = []
-        
+
         if infrastructure == "kubernetes":
             actions.extend([
                 {
@@ -447,7 +448,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 },
                 {
                     "name": "apply_secrets",
-                    "type": "kubectl", 
+                    "type": "kubectl",
                     "config": {"command": f"kubectl apply -f k8s/{environment}/secrets.yaml"}
                 },
                 {
@@ -481,16 +482,16 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                     "config": {"command": f"serverless deploy --stage {environment}"}
                 }
             ])
-        
+
         return actions
-    
+
     async def _setup_environments(self, requirements: Dict[str, Any]) -> List[EnvironmentSetup]:
         """Setup deployment environments"""
         await asyncio.sleep(0.15)
-        
+
         environments = []
         infrastructure = InfrastructureType(requirements.get("infrastructure", "docker"))
-        
+
         for env_name in requirements.get("environments", ["development", "staging", "production"]):
             env = EnvironmentSetup(
                 name=env_name,
@@ -502,9 +503,9 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 backup_config=self._get_backup_configuration(env_name, requirements)
             )
             environments.append(env)
-        
+
         return environments
-    
+
     def _get_environment_resources(self, environment: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Get resource configuration for environment"""
         base_resources = {
@@ -513,12 +514,12 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "storage": "10Gi",
             "replicas": 1
         }
-        
+
         if environment == "production":
             if requirements.get("high_availability"):
                 base_resources.update({
                     "cpu": "2000m",
-                    "memory": "4Gi", 
+                    "memory": "4Gi",
                     "storage": "50Gi",
                     "replicas": 3
                 })
@@ -526,7 +527,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 base_resources.update({
                     "cpu": "1500m",
                     "memory": "3Gi",
-                    "storage": "25Gi", 
+                    "storage": "25Gi",
                     "replicas": 2
                 })
         elif environment == "staging":
@@ -536,7 +537,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "storage": "15Gi",
                 "replicas": 1
             })
-        
+
         if requirements.get("auto_scaling"):
             base_resources["auto_scaling"] = {
                 "enabled": True,
@@ -545,9 +546,9 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "target_cpu": 70,
                 "target_memory": 80
             }
-        
+
         return base_resources
-    
+
     def _get_environment_configuration(self, environment: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Get environment-specific configuration"""
         config = {
@@ -558,7 +559,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "REDIS_HOST": f"redis.{environment}.aican.local",
             "API_BASE_URL": f"https://api.{environment}.aican.local"
         }
-        
+
         if environment == "development":
             config.update({
                 "HOT_RELOAD": "true",
@@ -570,20 +571,20 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "RATE_LIMITING_ENABLED": "true",
                 "CACHE_TTL": "3600"
             })
-        
+
         return config
-    
+
     def _get_security_configuration(self, environment: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Get security configuration for environment"""
         security_level = requirements.get("security", "standard")
-        
+
         base_security = {
             "network_policies": True,
             "pod_security_standards": "restricted" if environment == "production" else "baseline",
             "secrets_management": "kubernetes" if requirements.get("infrastructure") == "kubernetes" else "docker",
             "ssl_termination": True if environment != "development" else False
         }
-        
+
         if security_level == "enterprise":
             base_security.update({
                 "oauth_required": True,
@@ -597,9 +598,9 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "basic_auth": True,
                 "simple_logging": True
             })
-        
+
         return base_security
-    
+
     def _get_monitoring_configuration(self, environment: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Get monitoring configuration for environment"""
         monitoring = {
@@ -608,7 +609,7 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
             "health_checks": True,
             "alerting": environment == "production"
         }
-        
+
         if requirements.get("monitoring"):
             monitoring.update({
                 "prometheus": True,
@@ -617,21 +618,21 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "log_aggregation": True,
                 "custom_metrics": True
             })
-        
+
         return monitoring
-    
+
     def _get_backup_configuration(self, environment: str, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Get backup configuration for environment"""
         if not requirements.get("backup"):
             return {"enabled": False}
-        
+
         backup_config = {
             "enabled": True,
             "schedule": "0 2 * * *",  # Daily at 2 AM
             "retention_days": 7 if environment == "development" else 30,
             "compression": True
         }
-        
+
         if environment == "production":
             backup_config.update({
                 "schedule": "0 */6 * * *",  # Every 6 hours
@@ -639,36 +640,36 @@ class DeploymentOrchestrationAgent(BaseSpecializedAgent):
                 "offsite_backup": True,
                 "encryption": True
             })
-        
+
         return backup_config
-    
-    async def _generate_infrastructure_code(self, requirements: Dict[str, Any], 
+
+    async def _generate_infrastructure_code(self, requirements: Dict[str, Any],
                                           environments: List[EnvironmentSetup]) -> Dict[str, str]:
         """Generate infrastructure as code"""
         await asyncio.sleep(0.1)
-        
+
         infrastructure_code = {}
         infrastructure_type = requirements.get("infrastructure", "docker")
-        
+
         if infrastructure_type == "kubernetes":
             infrastructure_code.update(self._generate_kubernetes_manifests(environments))
         elif infrastructure_type == "docker":
             infrastructure_code.update(self._generate_docker_compose_files(environments))
         elif infrastructure_type == "serverless":
             infrastructure_code.update(self._generate_serverless_config(environments))
-        
+
         # Generate Terraform configuration
         infrastructure_code["terraform/main.tf"] = self._generate_terraform_config(requirements, environments)
-        
+
         return infrastructure_code
-    
+
     def _generate_kubernetes_manifests(self, environments: List[EnvironmentSetup]) -> Dict[str, str]:
         """Generate Kubernetes manifests"""
         manifests = {}
-        
+
         for env in environments:
             env_dir = f"k8s/{env.name}"
-            
+
             # Namespace
             manifests[f"{env_dir}/namespace.yaml"] = f"""apiVersion: v1
 kind: Namespace
@@ -678,7 +679,7 @@ metadata:
     environment: {env.name}
     app: aican
 """
-            
+
             # Deployment
             manifests[f"{env_dir}/deployment.yaml"] = f"""apiVersion: apps/v1
 kind: Deployment
@@ -728,7 +729,7 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 5
 """
-            
+
             # Service
             manifests[f"{env_dir}/service.yaml"] = f"""apiVersion: v1
 kind: Service
@@ -748,7 +749,7 @@ spec:
     protocol: TCP
   type: ClusterIP
 """
-            
+
             # Auto-scaling if enabled
             if env.resources.get("auto_scaling", {}).get("enabled"):
                 manifests[f"{env_dir}/hpa.yaml"] = f"""apiVersion: autoscaling/v2
@@ -777,13 +778,13 @@ spec:
         type: Utilization
         averageUtilization: {env.resources['auto_scaling']['target_memory']}
 """
-        
+
         return manifests
-    
+
     def _generate_docker_compose_files(self, environments: List[EnvironmentSetup]) -> Dict[str, str]:
         """Generate Docker Compose files"""
         compose_files = {}
-        
+
         for env in environments:
             compose_files[f"docker-compose.{env.name}.yml"] = f"""version: '3.8'
 
@@ -833,13 +834,13 @@ volumes:
   redis_data:
   postgres_data:
 """
-        
+
         return compose_files
-    
+
     def _generate_serverless_config(self, environments: List[EnvironmentSetup]) -> Dict[str, str]:
         """Generate serverless configuration"""
         serverless_configs = {}
-        
+
         for env in environments:
             serverless_configs[f"serverless.{env.name}.yml"] = f"""service: aican-{env.name}
 
@@ -871,10 +872,10 @@ custom:
   pythonRequirements:
     dockerizePip: true
 """
-        
+
         return serverless_configs
-    
-    def _generate_terraform_config(self, requirements: Dict[str, Any], 
+
+    def _generate_terraform_config(self, requirements: Dict[str, Any],
                                  environments: List[EnvironmentSetup]) -> str:
         """Generate Terraform configuration"""
         return f"""# AiCan 2.0 Infrastructure
@@ -1034,26 +1035,26 @@ output "private_subnet_ids" {{
   value       = aws_subnet.private[*].id
 }}
 """
-    
-    async def _create_cicd_configurations(self, pipeline: DeploymentPipeline, 
+
+    async def _create_cicd_configurations(self, pipeline: DeploymentPipeline,
                                         requirements: Dict[str, Any]) -> Dict[str, str]:
         """Create CI/CD pipeline configurations"""
         await asyncio.sleep(0.1)
-        
+
         configs = {}
-        
+
         # GitHub Actions
         configs[".github/workflows/deploy.yml"] = self._generate_github_actions_config(pipeline, requirements)
-        
+
         # GitLab CI
         configs[".gitlab-ci.yml"] = self._generate_gitlab_ci_config(pipeline, requirements)
-        
+
         # Jenkins pipeline
         configs["Jenkinsfile"] = self._generate_jenkins_config(pipeline, requirements)
-        
+
         return configs
-    
-    def _generate_github_actions_config(self, pipeline: DeploymentPipeline, 
+
+    def _generate_github_actions_config(self, pipeline: DeploymentPipeline,
                                       requirements: Dict[str, Any]) -> str:
         """Generate GitHub Actions workflow"""
         return f"""name: AiCan 2.0 Deployment Pipeline
@@ -1075,43 +1076,43 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image-tag: ${{{{ steps.meta.outputs.tags }}}}
-      
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-      
+
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.9'
-        
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
-        
+
     - name: Run tests
       run: |
         python -m pytest tests/ -v --cov=. --cov-report=xml
-        
+
     - name: Upload coverage reports
       uses: codecov/codecov-action@v3
       with:
         file: ./coverage.xml
-        
+
     - name: Security scan
       run: |
         pip install safety bandit
         safety check
         bandit -r . -f json -o bandit-report.json
-        
+
     - name: Log in to Container Registry
       uses: docker/login-action@v3
       with:
         registry: ${{{{ env.REGISTRY }}}}
         username: ${{{{ github.actor }}}}
         password: ${{{{ secrets.GITHUB_TOKEN }}}}
-        
+
     - name: Extract metadata
       id: meta
       uses: docker/metadata-action@v5
@@ -1121,7 +1122,7 @@ jobs:
           type=ref,event=branch
           type=ref,event=pr
           type=sha
-          
+
     - name: Build and push Docker image
       uses: docker/build-push-action@v5
       with:
@@ -1135,39 +1136,39 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     environment: development
-    
+
     steps:
     - name: Deploy to Development
       run: |
         echo "Deploying to development environment"
         # Add deployment commands here
-        
+
   deploy-staging:
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     environment: staging
-    
+
     steps:
     - name: Deploy to Staging
       run: |
         echo "Deploying to staging environment"
         # Add deployment commands here
-        
+
   deploy-prod:
     if: github.ref == 'refs/heads/main'
     needs: deploy-staging
     runs-on: ubuntu-latest
     environment: production
-    
+
     steps:
     - name: Deploy to Production
       run: |
         echo "Deploying to production environment"
         # Add deployment commands here
 """
-    
-    def _generate_gitlab_ci_config(self, pipeline: DeploymentPipeline, 
+
+    def _generate_gitlab_ci_config(self, pipeline: DeploymentPipeline,
                                   requirements: Dict[str, Any]) -> str:
         """Generate GitLab CI configuration"""
         return f"""# AiCan 2.0 GitLab CI Pipeline
@@ -1263,8 +1264,8 @@ deploy-prod:
   only:
     - main
 """
-    
-    def _generate_jenkins_config(self, pipeline: DeploymentPipeline, 
+
+    def _generate_jenkins_config(self, pipeline: DeploymentPipeline,
                                 requirements: Dict[str, Any]) -> str:
         """Generate Jenkins pipeline configuration"""
         return f"""// AiCan 2.0 Jenkins Pipeline
@@ -1272,20 +1273,20 @@ deploy-prod:
 
 pipeline {{
     agent any
-    
+
     environment {{
         DOCKER_REGISTRY = 'registry.local'
         IMAGE_NAME = 'aican'
         BUILD_NUMBER = "${{env.BUILD_NUMBER}}"
     }}
-    
+
     stages {{
         stage('Checkout') {{
             steps {{
                 checkout scm
             }}
         }}
-        
+
         stage('Build') {{
             steps {{
                 sh '''
@@ -1295,7 +1296,7 @@ pipeline {{
                 '''
             }}
         }}
-        
+
         stage('Test') {{
             steps {{
                 sh '''
@@ -1308,7 +1309,7 @@ pipeline {{
                 }}
             }}
         }}
-        
+
         stage('Security Scan') {{
             steps {{
                 sh """
@@ -1318,7 +1319,7 @@ pipeline {{
                 """
             }}
         }}
-        
+
         stage('Build Docker Image') {{
             steps {{
                 script {{
@@ -1326,7 +1327,7 @@ pipeline {{
                 }}
             }}
         }}
-        
+
         stage('Deploy to Development') {{
             when {{
                 branch 'develop'
@@ -1339,7 +1340,7 @@ pipeline {{
                 """
             }}
         }}
-        
+
         stage('Deploy to Staging') {{
             when {{
                 branch 'main'
@@ -1352,7 +1353,7 @@ pipeline {{
                 """
             }}
         }}
-        
+
         stage('Deploy to Production') {{
             when {{
                 branch 'main'
@@ -1367,7 +1368,7 @@ pipeline {{
             }}
         }}
     }}
-    
+
     post {{
         always {{
             cleanWs()
@@ -1389,11 +1390,11 @@ pipeline {{
     }}
 }}
 """
-    
+
     async def _setup_deployment_monitoring(self, requirements: Dict[str, Any]) -> Dict[str, Any]:
         """Setup deployment monitoring configuration"""
         await asyncio.sleep(0.05)
-        
+
         return {
             "prometheus": {
                 "enabled": True,
@@ -1443,12 +1444,12 @@ pipeline {{
                 "log_level": "INFO"
             }
         }
-    
-    def _generate_deployment_scripts(self, pipeline: DeploymentPipeline, 
+
+    def _generate_deployment_scripts(self, pipeline: DeploymentPipeline,
                                    environments: List[EnvironmentSetup]) -> Dict[str, str]:
         """Generate deployment scripts"""
         scripts = {}
-        
+
         # Main deployment script
         scripts["deploy.sh"] = f"""#!/bin/bash
 # AiCan 2.0 Deployment Script
@@ -1508,7 +1509,7 @@ python3 scripts/verify_deployment.py --environment $ENVIRONMENT --timeout 300
 
 echo "Deployment completed successfully!"
 """
-        
+
         # Rollback script
         scripts["rollback.sh"] = f"""#!/bin/bash
 # AiCan 2.0 Rollback Script
@@ -1545,7 +1546,7 @@ python3 scripts/verify_deployment.py --environment $ENVIRONMENT --timeout 180
 
 echo "Rollback completed successfully!"
 """
-        
+
         # Health check script
         scripts["health_check.py"] = '''#!/usr/bin/env python3
 """
@@ -1581,27 +1582,27 @@ def main():
     parser.add_argument("--environment", required=True, help="Environment to check")
     parser.add_argument("--timeout", type=int, default=10, help="Request timeout")
     parser.add_argument("--retries", type=int, default=3, help="Number of retries")
-    
+
     args = parser.parse_args()
-    
+
     # Environment-specific endpoints
     endpoints = {
         "development": ["http://localhost:8000/health"],
         "staging": ["http://localhost:8001/health"],
         "production": ["http://localhost:8002/health"]
     }
-    
+
     if args.environment not in endpoints:
         print(f"Unknown environment: {args.environment}")
         sys.exit(1)
-    
+
     print(f"Checking health for {args.environment} environment...")
-    
+
     all_healthy = True
     for endpoint in endpoints[args.environment]:
         for attempt in range(args.retries):
             result = check_endpoint(endpoint, args.timeout)
-            
+
             if result["healthy"]:
                 print(f"✓ {endpoint} - OK ({result['response_time']:.2f}s)")
                 break
@@ -1611,7 +1612,7 @@ def main():
                     time.sleep(5)
                 else:
                     all_healthy = False
-    
+
     if all_healthy:
         print("All health checks passed!")
         sys.exit(0)
@@ -1622,9 +1623,9 @@ def main():
 if __name__ == "__main__":
     main()
 '''
-        
+
         return scripts
-    
+
     def _generate_rollback_procedures(self, pipeline: DeploymentPipeline) -> Dict[str, Any]:
         """Generate rollback procedures"""
         return {

@@ -1,0 +1,17 @@
+{
+  "name": "health-monitor-gcf",
+  "version": "1.0.0",
+  "description": "Google Cloud Function for health monitoring - Ultra account",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.0.0",
+    "@google-cloud/firestore": "^7.0.0"
+  },
+  "scripts": {
+    "start": "npx functions-framework --target=healthCheck",
+    "deploy": "gcloud functions deploy health-monitor --runtime nodejs20 --trigger-http --allow-unauthenticated"
+  }
+}

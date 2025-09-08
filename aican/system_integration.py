@@ -18,34 +18,34 @@ import asyncio
 import json
 import logging
 from datetime import datetime
-from typing import Dict, List, Any, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
-from aican.orchestrator.core import AiCanOrchestrator, WorkflowExecutor
-from aican.workflows.eight_phase_pipeline import (
-    EightPhaseWorkflowPipeline,
-    create_eight_phase_pipeline,
+from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.agents.specialized_workflow_agents import (
+    SpecializedAgentRegistry,
+    create_code_evaluator_agent,
+    create_data_analysis_agent,
+    create_specialized_agent_system,
+    create_vietnamese_karaoke_agent,
 )
 from aican.agents.tu_agent_supervisor import (
     TuAgentSupervisor,
     create_tu_agent_supervisor,
     integrate_tu_agent_with_system,
 )
-from aican.agents.specialized_workflow_agents import (
-    SpecializedAgentRegistry,
-    create_specialized_agent_system,
-    create_code_evaluator_agent,
-    create_vietnamese_karaoke_agent,
-    create_data_analysis_agent,
-)
-from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
+from aican.memory.hybrid_memory_system import HybridMemorySystem
+from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
+from aican.orchestrator.core import AiCanOrchestrator, WorkflowExecutor
 from aican.tools.workflow_integration import (
     WorkflowToolIntegrator,
     create_workflow_tool_integrator,
 )
-from aican.memory.hybrid_memory_system import HybridMemorySystem
-from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
-from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
+from aican.workflows.eight_phase_pipeline import (
+    EightPhaseWorkflowPipeline,
+    create_eight_phase_pipeline,
+)
 
 
 class AiCanSystemIntegrator:
@@ -221,7 +221,7 @@ class AiCanSystemIntegrator:
             return False
 
         # Test approval request
-        from aican.agents.tu_agent_supervisor import OperationType, ApprovalPriority
+        from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType
 
         request_id = await self.tu_agent.request_approval(
             operation_type=OperationType.WORKFLOW_EXECUTION,

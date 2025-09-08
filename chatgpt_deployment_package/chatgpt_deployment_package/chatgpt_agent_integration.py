@@ -317,9 +317,7 @@ async def main():
                 result = await orchestrator.execute_agent_task(
                     agent_name, {"description": f"Test task for {agent_name}"}
                 )
-                print(
-                    f"✅ {agent_name}: {'Success' if result['success'] else 'Failed'}"
-                )
+                print(f"✅ {agent_name}: {'Success' if result['success'] else 'Failed'}")
 
             # Test workflow
             workflow_result = await example_workflow()

@@ -1,0 +1,33 @@
+# Dockerfile for AiCan Fly Webhooks - Google Cloud Run optimized
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install PM2 globally
+RUN npm install -g pm2
+
+# Copy package files
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy webhook and related scripts
+COPY aicanfly/scripts/aicanfly-webhooks.js ./
+COPY scripts/log-to-notion.sh ./scripts/
+COPY ecosystem.config.js ./
+
+# Create logs directory
+RUN mkdir -p logs && chmod +x scripts/log-to-notion.sh
+
+# Set environment variables
+ENV NODE_ENV=production
+ENV AICAN_WEBHOOK_PORT=8081
+ENV AICAN_ENV=cloudrun
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:8081/health || exit 1
+
+EXPOSE 8081
+
+# Start webhook service directly (no PM2 in container)
+CMD ["node", "aicanfly-webhooks.js"]

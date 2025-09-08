@@ -42,15 +42,15 @@ class WorkflowTemplateLibrary:
         # Karaoke processing templates
         self.templates["karaoke_basic"] = self._create_karaoke_basic_template()
         self.templates["karaoke_enhanced"] = self._create_karaoke_enhanced_template()
-        self.templates["vietnamese_karaoke"] = (
-            self._create_vietnamese_karaoke_template()
-        )
+        self.templates[
+            "vietnamese_karaoke"
+        ] = self._create_vietnamese_karaoke_template()
         self.templates["karaoke_batch"] = self._create_karaoke_batch_template()
 
         # System maintenance templates
-        self.templates["system_health_check"] = (
-            self._create_system_health_check_template()
-        )
+        self.templates[
+            "system_health_check"
+        ] = self._create_system_health_check_template()
         self.templates["data_backup"] = self._create_data_backup_template()
         self.templates["log_rotation"] = self._create_log_rotation_template()
 
@@ -698,7 +698,7 @@ results = {}
 
 for service in services:
     try:
-        result = subprocess.run(['systemctl', 'is-active', service], 
+        result = subprocess.run(['systemctl', 'is-active', service],
                               capture_output=True, text=True)
         results[service] = {
             'status': result.stdout.strip(),
@@ -733,23 +733,23 @@ health = {}
 try:
     # Check if database exists
     health['exists'] = os.path.exists(db_path)
-    
+
     if health['exists']:
         # Check database size
         health['size_mb'] = os.path.getsize(db_path) / (1024 * 1024)
-        
+
         # Check database connectivity
         with sqlite3.connect(db_path) as conn:
             cursor = conn.execute('SELECT COUNT(*) FROM workflows')
             health['workflow_count'] = cursor.fetchone()[0]
-            
+
             cursor = conn.execute('SELECT COUNT(*) FROM executions')
             health['execution_count'] = cursor.fetchone()[0]
-            
+
         health['status'] = 'healthy'
     else:
         health['status'] = 'missing'
-        
+
 except Exception as e:
     health['status'] = 'error'
     health['error'] = str(e)
@@ -1193,21 +1193,21 @@ coverage_threshold = ${input.coverage_threshold}
 if os.path.exists('coverage.xml'):
     tree = ET.parse('coverage.xml')
     root = tree.getroot()
-    
+
     # Get overall coverage
     coverage = float(root.attrib.get('line-rate', 0)) * 100
-    
+
     result = {
         'coverage_percent': coverage,
         'threshold': coverage_threshold,
         'passed': coverage >= coverage_threshold
     }
-    
+
     print(f'Code coverage: {coverage:.1f}% (threshold: {coverage_threshold}%)')
-    
+
     if not result['passed']:
         raise Exception(f'Coverage {coverage:.1f}% below threshold {coverage_threshold}%')
-    
+
     return result
 else:
     print('No coverage report found')
@@ -1316,12 +1316,12 @@ try:
     with sqlite3.connect(source_db) as conn:
         cursor = conn.execute('SELECT COUNT(*) FROM workflows')
         source_count = cursor.fetchone()[0]
-    
+
     # Test target connection
     with sqlite3.connect(target_db) as conn:
         cursor = conn.execute('SELECT name FROM sqlite_master WHERE type="table"')
         target_tables = [row[0] for row in cursor.fetchall()]
-    
+
     return {
         'source_records': source_count,
         'target_tables': target_tables,
@@ -1363,12 +1363,12 @@ try:
         # Get all workflows from source
         source_cursor = source_conn.execute('SELECT * FROM workflows')
         columns = [description[0] for description in source_cursor.description]
-        
+
         while True:
             rows = source_cursor.fetchmany(batch_size)
             if not rows:
                 break
-            
+
             # Insert into target
             placeholders = ','.join(['?' for _ in columns])
             target_conn.executemany(
@@ -1376,9 +1376,9 @@ try:
                 rows
             )
             target_conn.commit()
-            
+
             migrated_records += len(rows)
-    
+
     return {
         'migrated_records': migrated_records,
         'status': 'success'
@@ -1405,16 +1405,16 @@ with sqlite3.connect(source_db) as source_conn, sqlite3.connect(target_db) as ta
     # Count records in both databases
     source_count = source_conn.execute('SELECT COUNT(*) FROM workflows').fetchone()[0]
     target_count = target_conn.execute('SELECT COUNT(*) FROM workflows').fetchone()[0]
-    
+
     # Validate data integrity
     sample_records = source_conn.execute('SELECT id, name FROM workflows LIMIT 10').fetchall()
     validation_errors = 0
-    
+
     for record_id, name in sample_records:
         target_record = target_conn.execute('SELECT name FROM workflows WHERE id = ?', (record_id,)).fetchone()
         if not target_record or target_record[0] != name:
             validation_errors += 1
-    
+
     result = {
         'source_count': source_count,
         'target_count': target_count,
@@ -1422,10 +1422,10 @@ with sqlite3.connect(source_db) as source_conn, sqlite3.connect(target_db) as ta
         'validation_errors': validation_errors,
         'validation_passed': validation_errors == 0 and source_count == target_count
     }
-    
+
     if not result['validation_passed']:
         raise Exception(f'Migration validation failed: {validation_errors} errors, count mismatch: {source_count} vs {target_count}')
-    
+
     return result
                         """
                     },
@@ -1493,18 +1493,18 @@ with sqlite3.connect(db_path) as conn:
         'SELECT COUNT(*) FROM workflows WHERE created_at >= ?',
         (start_date.isoformat(),)
     ).fetchone()[0]
-    
+
     # Execution metrics
     executions_started = conn.execute(
         'SELECT COUNT(*) FROM executions WHERE created_at >= ?',
         (start_date.isoformat(),)
     ).fetchone()[0]
-    
+
     executions_completed = conn.execute(
         'SELECT COUNT(*) FROM executions WHERE created_at >= ? AND status = "completed"',
         (start_date.isoformat(),)
     ).fetchone()[0]
-    
+
     executions_failed = conn.execute(
         'SELECT COUNT(*) FROM executions WHERE created_at >= ? AND status = "failed"',
         (start_date.isoformat(),)

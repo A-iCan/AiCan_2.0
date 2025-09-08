@@ -5,43 +5,45 @@ Comprehensive deployment orchestration with full enterprise component integratio
 """
 
 import asyncio
-import logging
-import json
-import os
-import sys
-import time
-import subprocess
-import yaml
 import errno
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, List, Any, Optional, Union
-from dataclasses import dataclass, field
-from enum import Enum
+import json
+import logging
+import os
+import subprocess
+import sys
 import threading
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
+
 import psutil
-import docker
 import requests
+import yaml
+
+import docker
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
 # Import all enterprise components
 try:
-    from aican.core.memory_optimizer import get_memory_optimizer, MemoryOptimizer
-    from aican.security.constitutional_ai import get_constitutional_ai
-    from aican.security.nist_cisa_compliance import get_nist_cisa_framework
-    from aican.protocols.mcp_integration import get_mcp_server
+    from aican.core.memory_optimizer import MemoryOptimizer, get_memory_optimizer
     from aican.evaluation.agent_eval_system import get_evaluation_system
-    from aican.persistence.state_manager import (
-        get_state_manager,
-        PersistentStateManager,
-    )
+    from aican.execution.real_execution_engine import get_execution_engine
     from aican.orchestration.universal_framework import (
         get_universal_orchestrator,
         initialize_universal_framework,
     )
-    from aican.execution.real_execution_engine import get_execution_engine
+    from aican.persistence.state_manager import (
+        PersistentStateManager,
+        get_state_manager,
+    )
+    from aican.protocols.mcp_integration import get_mcp_server
+    from aican.security.constitutional_ai import get_constitutional_ai
+    from aican.security.nist_cisa_compliance import get_nist_cisa_framework
 except ImportError as e:
     logging.warning(f"Some enterprise components not available during deployment: {e}")
 
@@ -1088,7 +1090,9 @@ For issues or questions, review the deployment logs and system status.
             "overall_status": (
                 "success"
                 if not failed_results
-                else "partial" if successful_results else "failed"
+                else "partial"
+                if successful_results
+                else "failed"
             ),
             "results": [result.to_dict() for result in self.deployment_results],
             "system_status": {

@@ -8,11 +8,12 @@ import asyncio
 import json
 import logging
 import time
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import numpy as np
-from collections import defaultdict, deque
 
 logger = logging.getLogger(__name__)
 

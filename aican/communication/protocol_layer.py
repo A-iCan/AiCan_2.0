@@ -19,21 +19,22 @@ import json
 import logging
 import time
 import uuid
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Union
-from dataclasses import dataclass, asdict
-from enum import Enum
 import weakref
 from collections import defaultdict, deque
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Union
 
 # Protocol and communication imports
 try:
-    import websockets
+    import base64
+
     import aiohttp
+    import websockets
     from cryptography.fernet import Fernet
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-    import base64
 
     CRYPTO_AVAILABLE = True
 except ImportError:

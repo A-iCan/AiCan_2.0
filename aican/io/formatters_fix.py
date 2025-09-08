@@ -2,8 +2,8 @@
 Quick fix to add transform method to all formatters
 """
 
-import sys
 import re
+import sys
 
 # Read the file
 with open("aican/io/formatters.py", "r") as f:

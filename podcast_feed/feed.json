@@ -8040,6 +8040,20 @@
           "size_in_bytes": 96044
         }
       ]
+    },
+    {
+      "id": "podcast_episode_1757270266.492801",
+      "url": "https://aican.ai/podcast/podcast_episode_1757270266.492801",
+      "title": "AI Daily: AI and healthcare \u2014 Clinical Impact and Policy Watch",
+      "content_text": "Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.",
+      "date_published": "Sun, 07 Sep 2025 18:37:46 GMT",
+      "attachments": [
+        {
+          "url": "https://aican.ai/podcast/audio/podcast_episode_1757270266.492801.wav",
+          "mime_type": "audio/wav",
+          "size_in_bytes": 96044
+        }
+      ]
     }
   ]
 }

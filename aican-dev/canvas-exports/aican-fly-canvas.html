@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiCan Fly - AI-Powered Flight Search</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .flight-card { transition: transform 0.2s, box-shadow 0.2s; }
+        .flight-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <nav class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="text-2xl font-bold">✈️ AiCan Fly</div>
+                <div class="space-x-6">
+                    <a href="#search" class="hover:text-blue-200">Search</a>
+                    <a href="#features" class="hover:text-blue-200">Features</a>
+                    <a href="#about" class="hover:text-blue-200">About</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="container mx-auto px-6 py-16 text-center">
+            <h1 class="text-5xl font-bold mb-4">AI-Powered Flight Discovery</h1>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">Find the perfect flights with intelligent search, virtual interlining, and real-time optimization.</p>
+            <button class="bg-white text-purple-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition">Start Searching</button>
+        </div>
+    </header>
+
+    <!-- Search Section -->
+    <section id="search" class="py-16">
+        <div class="container mx-auto px-6">
+            <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg p-8">
+                <h2 class="text-3xl font-bold text-center mb-8">Intelligent Flight Search</h2>
+
+                <!-- Dual-Mode Toggle -->
+                <div class="flex justify-center mb-8">
+                    <div class="bg-gray-100 p-1 rounded-lg">
+                        <button class="px-6 py-2 rounded-md bg-purple-600 text-white">Departure Time</button>
+                        <button class="px-6 py-2 rounded-md text-gray-600 hover:text-purple-600">Arrival Time</button>
+                    </div>
+                </div>
+
+                <!-- Search Form -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">From</label>
+                        <input type="text" placeholder="SFO" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">To</label>
+                        <input type="text" placeholder="LAX" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Depart</label>
+                        <input type="date" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Return</label>
+                        <input type="date" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-purple-500">
+                    </div>
+                </div>
+
+                <button class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition">
+                    🔍 Search Flights with AI
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-16 bg-gray-100">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-12">AI-Powered Features</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Virtual Interlining -->
+                <div class="bg-white p-6 rounded-xl shadow-md flight-card">
+                    <div class="text-3xl mb-4">🔗</div>
+                    <h3 class="text-xl font-semibold mb-3">Virtual Interlining</h3>
+                    <p class="text-gray-600">Combine separate airlines for optimal routes and savings with AI-powered connection analysis.</p>
+                </div>
+
+                <!-- Smart Scheduling -->
+                <div class="bg-white p-6 rounded-xl shadow-md flight-card">
+                    <div class="text-3xl mb-4">🧠</div>
+                    <h3 class="text-xl font-semibold mb-3">Smart Scheduling</h3>
+                    <p class="text-gray-600">Search by arrival time or departure time with intelligent buffer management.</p>
+                </div>
+
+                <!-- Real-time Optimization -->
+                <div class="bg-white p-6 rounded-xl shadow-md flight-card">
+                    <div class="text-3xl mb-4">⚡</div>
+                    <h3 class="text-xl font-semibold mb-3">Real-time Optimization</h3>
+                    <p class="text-gray-600">ML-powered price tracking and route optimization for best deals.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sample Results -->
+    <section class="py-16">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-center mb-12">Flight Results</h2>
+
+            <div class="max-w-4xl mx-auto space-y-4">
+                <!-- Flight Result Card 1 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-4 mb-3">
+                                <div class="text-lg font-semibold">SFO → LAX</div>
+                                <div class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">Best Price</div>
+                            </div>
+                            <div class="text-gray-600 mb-2">United Airlines UA 1234 • Boeing 737</div>
+                            <div class="text-sm text-gray-500">Depart: 8:00 AM • Arrive: 9:30 AM • 1h 30m</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-green-600">$189</div>
+                            <button class="mt-2 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Select</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flight Result Card 2 -->
+                <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500">
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1">
+                            <div class="flex items-center space-x-4 mb-3">
+                                <div class="text-lg font-semibold">SFO → LAX</div>
+                                <div class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">Virtual Interline</div>
+                            </div>
+                            <div class="text-gray-600 mb-2">Southwest WN 5678 • Airbus A320</div>
+                            <div class="text-sm text-gray-500">Depart: 10:15 AM • Arrive: 11:45 AM • 1h 30m</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-2xl font-bold text-blue-600">$156</div>
+                            <button class="mt-2 bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Select</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="gradient-bg text-white py-12">
+        <div class="container mx-auto px-6 text-center">
+            <div class="text-2xl font-bold mb-4">✈️ AiCan Fly</div>
+            <p class="mb-4">AI-powered flight search with enterprise-grade reliability</p>
+            <div class="space-x-6">
+                <a href="#" class="hover:text-blue-200">Privacy</a>
+                <a href="#" class="hover:text-blue-200">Terms</a>
+                <a href="#" class="hover:text-blue-200">Support</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

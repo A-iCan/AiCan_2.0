@@ -252,7 +252,7 @@ def process_youtube_video(youtube_url):
         "Authorization": f"Bearer {API_KEY}",
         "Content-Type": "application/json"
     }
-    
+
     payload = {
         "url": youtube_url,
         "options": {
@@ -261,13 +261,13 @@ def process_youtube_video(youtube_url):
             "lyrics_sync": True
         }
     }
-    
+
     response = requests.post(
         f"{BASE_URL}/api/karaoke/process",
         json=payload,
         headers=headers
     )
-    
+
     if response.status_code == 200:
         return response.json()
     else:
@@ -300,11 +300,11 @@ async function processYouTubeVideo(youtubeUrl) {
       }
     })
   });
-  
+
   if (!response.ok) {
     throw new Error(`HTTP error! status: ${response.status}`);
   }
-  
+
   return await response.json();
 }
 

@@ -22,7 +22,7 @@ check_service_health() {
     local service=$1
     local port=$2
     echo "🔍 Checking $service on port $port..."
-    
+
     if curl -s http://localhost:$port/health > /dev/null 2>&1; then
         echo "   ✅ $service is healthy"
         return 0
@@ -35,18 +35,18 @@ check_service_health() {
 # Function to run tests
 run_tests() {
     echo "🧪 Running test suite..."
-    
+
     # Run the 88-test suite
     python3 test_enhanced_workflow_system.py 2>&1 | tee -a $DEPLOYMENT_LOG
-    
+
     # Check test results
     if [ -f test_results.json ]; then
         PASSED=$(python3 -c "import json; data = json.load(open('test_results.json')); print(data['passed'])")
         TOTAL=$(python3 -c "import json; data = json.load(open('test_results.json')); print(data['total_tests'])")
         SUCCESS_RATE=$(python3 -c "import json; data = json.load(open('test_results.json')); print(data['success_rate'])")
-        
+
         echo "   📊 Test Results: $PASSED/$TOTAL passed (${SUCCESS_RATE}%)"
-        
+
         # Require at least 85% pass rate for deployment
         if (( $(echo "$SUCCESS_RATE >= 85" | bc -l) )); then
             echo "   ✅ Tests passed with sufficient coverage"
@@ -64,15 +64,15 @@ run_tests() {
 # Function to validate deployment
 validate_deployment() {
     echo "🔎 Validating deployment..."
-    
+
     # Check all required services
     local all_healthy=true
-    
+
     # Check workflow server
     if ! check_service_health "Workflow Server" $WORKFLOW_SERVER_PORT; then
         all_healthy=false
     fi
-    
+
     # Check tool registry
     TOOL_COUNT=$(curl -s http://localhost:$WORKFLOW_SERVER_PORT/tools | python3 -c "import sys, json; print(json.load(sys.stdin)['total'])" 2>/dev/null || echo "0")
     if [ "$TOOL_COUNT" -eq "12" ]; then
@@ -81,7 +81,7 @@ validate_deployment() {
         echo "   ❌ Tool registration incomplete ($TOOL_COUNT/12)"
         all_healthy=false
     fi
-    
+
     # Check templates
     TEMPLATE_COUNT=$(curl -s http://localhost:$WORKFLOW_SERVER_PORT/templates | python3 -c "import sys, json; print(json.load(sys.stdin)['total'])" 2>/dev/null || echo "0")
     if [ "$TEMPLATE_COUNT" -eq "8" ]; then
@@ -90,7 +90,7 @@ validate_deployment() {
         echo "   ❌ Template configuration incomplete ($TEMPLATE_COUNT/8)"
         all_healthy=false
     fi
-    
+
     if $all_healthy; then
         echo "   ✅ Deployment validation successful"
         return 0
@@ -103,30 +103,30 @@ validate_deployment() {
 # Function to perform deployment
 deploy_services() {
     echo "🚢 Deploying services..."
-    
+
     # Stop existing services
     echo "   📛 Stopping existing services..."
     pkill -f "persistent_integrated_workflow_server_enhanced.py" 2>/dev/null || true
     pkill -f "production_monitoring_dashboard.py" 2>/dev/null || true
     sleep 2
-    
+
     # Start workflow server
     echo "   🌟 Starting Enhanced Workflow Server..."
     nohup python3 persistent_integrated_workflow_server_enhanced.py > logs/production/enhanced_workflow_server.log 2>&1 &
     WORKFLOW_PID=$!
     echo "   ✅ Workflow Server started (PID: $WORKFLOW_PID)"
-    
+
     # Wait for server initialization
     sleep 5
-    
+
     # Start monitoring dashboard
     echo "   📊 Starting Production Monitoring Dashboard..."
     nohup python3 production_monitoring_dashboard.py > logs/production/monitoring_dashboard.log 2>&1 &
     MONITOR_PID=$!
     echo "   ✅ Monitoring Dashboard started (PID: $MONITOR_PID)"
-    
+
     sleep 3
-    
+
     # Verify deployment
     if validate_deployment; then
         echo "   ✅ Services deployed successfully"
@@ -140,11 +140,11 @@ deploy_services() {
 # Function to perform rollback
 rollback_deployment() {
     echo "⏮️ Rolling back deployment..."
-    
+
     # Stop all services
     pkill -f "persistent_integrated_workflow_server_enhanced.py" 2>/dev/null || true
     pkill -f "production_monitoring_dashboard.py" 2>/dev/null || true
-    
+
     # Restore previous version (if backup exists)
     if [ -f "backup/last_stable_deployment.tar.gz" ]; then
         echo "   📦 Restoring previous stable version..."
@@ -158,9 +158,9 @@ rollback_deployment() {
 # Function to create backup
 create_backup() {
     echo "💾 Creating deployment backup..."
-    
+
     mkdir -p backup
-    
+
     # Backup critical files
     tar -czf backup/deployment_$(date +%Y%m%d_%H%M%S).tar.gz \
         persistent_integrated_workflow_server_enhanced.py \
@@ -168,10 +168,10 @@ create_backup() {
         aican/tools/*.py \
         test_enhanced_workflow_system.py \
         2>/dev/null
-    
+
     # Keep as last stable
     cp backup/deployment_$(date +%Y%m%d_%H%M%S).tar.gz backup/last_stable_deployment.tar.gz
-    
+
     echo "   ✅ Backup created"
 }
 
@@ -180,15 +180,15 @@ main() {
     echo "📋 DEPLOYMENT PIPELINE STARTED"
     echo "=============================="
     echo
-    
+
     # Step 1: Pre-deployment checks
     echo "1️⃣ Pre-deployment Checks"
     echo "--------------------------"
-    
+
     # Check Python version
     PYTHON_VERSION=$(python3 --version | cut -d' ' -f2)
     echo "   🐍 Python version: $PYTHON_VERSION"
-    
+
     # Check dependencies
     echo "   📦 Checking dependencies..."
     pip3 list | grep -E "(aiohttp|asyncio|pytest)" > /dev/null 2>&1
@@ -199,7 +199,7 @@ main() {
         exit 1
     fi
     echo
-    
+
     # Step 2: Run tests
     echo "2️⃣ Testing Phase"
     echo "----------------"
@@ -210,13 +210,13 @@ main() {
         exit 1
     fi
     echo
-    
+
     # Step 3: Create backup
     echo "3️⃣ Backup Creation"
     echo "------------------"
     create_backup
     echo
-    
+
     # Step 4: Deploy services
     echo "4️⃣ Service Deployment"
     echo "---------------------"
@@ -228,18 +228,18 @@ main() {
         exit 1
     fi
     echo
-    
+
     # Step 5: Post-deployment validation
     echo "5️⃣ Post-deployment Validation"
     echo "-----------------------------"
-    
+
     # Run smoke tests
     echo "   🔥 Running smoke tests..."
     curl -X POST http://localhost:$WORKFLOW_SERVER_PORT/workflow/execute \
         -H "Content-Type: application/json" \
         -d '{"name": "Smoke Test", "tools": [], "parameters": {}}' \
         > /dev/null 2>&1
-    
+
     if [ $? -eq 0 ]; then
         echo "   ✅ Smoke tests passed"
     else
@@ -248,11 +248,11 @@ main() {
         exit 1
     fi
     echo
-    
+
     # Step 6: Generate deployment report
     echo "6️⃣ Deployment Report"
     echo "-------------------"
-    
+
     DEPLOYMENT_REPORT="{
         \"timestamp\": \"$(date -Iseconds)\",
         \"status\": \"success\",
@@ -275,12 +275,12 @@ main() {
         },
         \"deployment_log\": \"$DEPLOYMENT_LOG\"
     }"
-    
+
     echo "$DEPLOYMENT_REPORT" | python3 -m json.tool > logs/deployment/deployment_report_$(date +%Y%m%d_%H%M%S).json
-    
+
     echo "   📄 Deployment report generated"
     echo
-    
+
     # Final summary
     echo "✨ DEPLOYMENT COMPLETED SUCCESSFULLY!"
     echo "====================================="

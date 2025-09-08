@@ -10,9 +10,9 @@ and failures are swallowed to avoid breaking orchestrations.
 
 from __future__ import annotations
 
-from typing import Any, Dict
 import json
 import socket
+from typing import Any, Dict
 
 
 def _post_slack(webhook_url: str, payload: Dict[str, Any]) -> None:

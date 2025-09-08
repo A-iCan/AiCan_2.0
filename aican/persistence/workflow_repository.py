@@ -95,8 +95,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO workflows 
-                    (id, name, definition, updated_at) 
+                    INSERT OR REPLACE INTO workflows
+                    (id, name, definition, updated_at)
                     VALUES (?, ?, ?, CURRENT_TIMESTAMP)
                 """,
                     (workflow_id, name, definition_json),
@@ -133,8 +133,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.execute(
                     """
-                    SELECT id, name, created_at, updated_at, version, status 
-                    FROM workflows 
+                    SELECT id, name, created_at, updated_at, version, status
+                    FROM workflows
                     ORDER BY updated_at DESC
                 """
                 )
@@ -217,8 +217,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO executions 
-                    (id, workflow_id, status, execution_data, started_at, completed_at) 
+                    INSERT OR REPLACE INTO executions
+                    (id, workflow_id, status, execution_data, started_at, completed_at)
                     VALUES (?, ?, ?, ?, ?, ?)
                 """,
                     (
@@ -266,8 +266,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
                 if workflow_id:
                     cursor = conn.execute(
                         """
-                        SELECT id, workflow_id, status, created_at, started_at, completed_at 
-                        FROM executions 
+                        SELECT id, workflow_id, status, created_at, started_at, completed_at
+                        FROM executions
                         WHERE workflow_id = ?
                         ORDER BY created_at DESC
                     """,
@@ -276,8 +276,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
                 else:
                     cursor = conn.execute(
                         """
-                        SELECT id, workflow_id, status, created_at, started_at, completed_at 
-                        FROM executions 
+                        SELECT id, workflow_id, status, created_at, started_at, completed_at
+                        FROM executions
                         ORDER BY created_at DESC
                     """
                     )
@@ -309,8 +309,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT INTO execution_logs 
-                    (execution_id, log_level, message, task_id) 
+                    INSERT INTO execution_logs
+                    (execution_id, log_level, message, task_id)
                     VALUES (?, ?, ?, ?)
                 """,
                     (execution_id, level, message, task_id),
@@ -327,8 +327,8 @@ class SqliteWorkflowRepository(IWorkflowRepository):
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.execute(
                     """
-                    SELECT log_level, message, timestamp, task_id 
-                    FROM execution_logs 
+                    SELECT log_level, message, timestamp, task_id
+                    FROM execution_logs
                     WHERE execution_id = ?
                     ORDER BY timestamp ASC
                 """,

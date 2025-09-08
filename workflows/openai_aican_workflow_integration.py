@@ -4,13 +4,13 @@ OpenAI + AiCan Workflow Integration
 Seamlessly integrates VS Code OpenAI extensions with AiCan workflow system
 """
 
-import json
 import asyncio
-from pathlib import Path
-from typing import Dict, Any, List, Optional
-from datetime import datetime
+import json
 import os
 import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -31,8 +31,8 @@ def load_env():
 # Load environment variables at module level
 load_env()
 
-from aican.agents.openai_integration_agent import OpenAIIntegrationAgent
 from aican.agents.enhanced_base_agent import EnhancedBaseAgent
+from aican.agents.openai_integration_agent import OpenAIIntegrationAgent
 
 
 class OpenAIAiCanIntegration:
@@ -258,7 +258,9 @@ Refactored:
                 if "python" in component_name
                 or "backend" in component_name
                 or "database" in component_name
-                else ".js" if "frontend" in component_name else ".md"
+                else ".js"
+                if "frontend" in component_name
+                else ".md"
             )
             with open(output_dir / f"{component_name}{ext}", "w") as f:
                 f.write(component_code)

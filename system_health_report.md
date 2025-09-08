@@ -1,6 +1,6 @@
 # AiCan 2.0 System Health Report
 
-**Generated**: 2025-08-09T13:39:00Z  
+**Generated**: 2025-08-09T13:39:00Z
 **Status**: ✅ OPERATIONAL
 
 ## Executive Summary

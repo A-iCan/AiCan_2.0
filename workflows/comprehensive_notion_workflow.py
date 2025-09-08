@@ -15,14 +15,15 @@ All integrated with Notion for real-time documentation and management.
 
 import asyncio
 import json
-from typing import Dict, List, Any, Optional
+from dataclasses import asdict, dataclass
 from datetime import datetime
-from dataclasses import dataclass, asdict
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+from aican_central_hub_notion_workflow import AiCanCentralHubArchitect
 
 from aican.agents.tu_notion_agent import TuAgent, create_tu_agent
-from aican.state.models import create_initial_state, AiCanAgentState
-from aican_central_hub_notion_workflow import AiCanCentralHubArchitect
+from aican.state.models import AiCanAgentState, create_initial_state
 
 
 class WorkflowType(Enum):

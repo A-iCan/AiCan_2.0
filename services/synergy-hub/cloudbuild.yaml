@@ -1,0 +1,46 @@
+# Cloud Build configuration for S³ Synergy Hub
+steps:
+# Build the container image
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'gcr.io/$PROJECT_ID/synergy-hub:$COMMIT_SHA', '.']
+  dir: 'services/synergy-hub'
+
+# Push the container image to Container Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'gcr.io/$PROJECT_ID/synergy-hub:$COMMIT_SHA']
+
+# Deploy container image to Cloud Run
+- name: 'gcr.io/cloud-builders/gcloud'
+  args:
+  - 'run'
+  - 'deploy'
+  - 'synergy-hub'
+  - '--image'
+  - 'gcr.io/$PROJECT_ID/synergy-hub:$COMMIT_SHA'
+  - '--region'
+  - 'us-central1'
+  - '--platform'
+  - 'managed'
+  - '--allow-unauthenticated'
+  - '--port'
+  - '8080'
+  - '--memory'
+  - '512Mi'
+  - '--cpu'
+  - '1'
+  - '--max-instances'
+  - '10'
+  - '--set-env-vars'
+  - 'NODE_ENV=production'
+  - '--set-env-vars'
+  - 'S3_REDIS_URL=redis://${_REDIS_HOST}:${_REDIS_PORT}'
+  - '--set-env-vars'
+  - 'NOTION_WEBHOOK_URL=${_NOTION_WEBHOOK_URL}'
+
+substitutions:
+  _REDIS_HOST: 'redis-instance'
+  _REDIS_PORT: '6379'
+  _NOTION_WEBHOOK_URL: 'https://hooks.zapier.com/hooks/catch/your-webhook-url'
+
+images:
+- 'gcr.io/$PROJECT_ID/synergy-hub:$COMMIT_SHA'

@@ -198,7 +198,7 @@ describe('YouTube Downloader Utilities', () => {
 
     it('should handle malformed duration strings', () => {
       const invalidDurations = ['invalid', '', 'abc']
-      
+
       invalidDurations.forEach(duration => {
         expect(parseDuration(duration)).toBe(0)
       })
@@ -319,8 +319,8 @@ describe('YouTube Downloader Utilities', () => {
     })
 
     it('should return success result for valid URL', async () => {
-      const result = await downloadYouTubeAudio('https://www.youtube.com/watch?v=dQw4w9WgXcQ', { 
-        quality: 'good' 
+      const result = await downloadYouTubeAudio('https://www.youtube.com/watch?v=dQw4w9WgXcQ', {
+        quality: 'good'
       })
 
       expect(result.success).toBe(true)
@@ -392,7 +392,7 @@ describe('YouTube Downloader Utilities', () => {
 
     it('should work without callback', () => {
       const trackerWithoutCallback = new StreamingDownloadTracker()
-      
+
       expect(() => {
         trackerWithoutCallback.updateProgress(500, 1000)
         trackerWithoutCallback.complete()

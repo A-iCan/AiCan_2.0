@@ -7,21 +7,21 @@ Chain of Command: All n8n operations follow Claude Code → Tu Agent → User ap
 Tu Agent has primary approval authority for workflow automation and integrations.
 """
 
-from typing import Dict, List, Any, Optional, Tuple
-from datetime import datetime
 import asyncio
 import json
-from enum import Enum
 from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Any, Dict, List, Optional, Tuple
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import (
     AiCanAgentState,
-    Task,
-    TaskStatus,
-    TaskPriority,
     Artifact,
     ArtifactType,
+    Task,
+    TaskPriority,
+    TaskStatus,
     update_state_metrics,
 )
 
@@ -575,7 +575,7 @@ class N8nAutomationAgent(BaseSpecializedAgent):
                 // Error handling logic
                 const error = items[0].error;
                 const retryCount = $node["Webhook"].context.retryCount || 0;
-                
+
                 if (retryCount < 3) {
                     // Retry logic
                     return [{
@@ -856,7 +856,7 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         # Timeouts for long-running workflows
         proxy_connect_timeout 600s;
         proxy_send_timeout 600s;
@@ -963,11 +963,11 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:5678']
     metrics_path: '/metrics'
-    
+
   - job_name: 'node_exporter'
     static_configs:
       - targets: ['localhost:9100']
-      
+
   - job_name: 'postgres_exporter'
     static_configs:
       - targets: ['localhost:9187']"""

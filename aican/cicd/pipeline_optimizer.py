@@ -9,21 +9,22 @@ Tu Agent has primary approval authority for CI/CD and deployment operations.
 """
 
 import asyncio
+import hashlib
 import json
-import yaml
-import subprocess
-import time
 import logging
 import os
 import shutil
-from typing import Dict, List, Any, Optional, Tuple, Union
+import subprocess
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from dataclasses import dataclass, field, asdict
 from enum import Enum
 from pathlib import Path
-import hashlib
-import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from typing import Any, Dict, List, Optional, Tuple, Union
+
+import yaml
 
 
 class PipelineStage(Enum):

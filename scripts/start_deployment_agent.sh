@@ -16,7 +16,7 @@ fi
 # Create necessary directories
 echo "📁 Creating deployment directories..."
 mkdir -p logs/deployment
-mkdir -p logs/workflow  
+mkdir -p logs/workflow
 mkdir -p logs/orchestrator
 mkdir -p logs/notion
 mkdir -p data/deployments

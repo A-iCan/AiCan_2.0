@@ -18,15 +18,15 @@ import asyncio
 import json
 import logging
 import os
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Union, Callable
-from dataclasses import dataclass, asdict
 from enum import Enum
-import yaml
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Union
 
-from openai import AsyncOpenAI
+import yaml
 from dotenv import load_dotenv
+from openai import AsyncOpenAI
 
 # Load environment variables
 load_dotenv()
@@ -167,11 +167,11 @@ class ChatGPT5WorkflowAgent:
         """Load specialized prompts for different ChatGPT-5 use cases"""
         prompts = {
             "workflow_analysis": """
-You are an advanced workflow analysis AI with deep expertise in process optimization, 
-system architecture, and operational efficiency. Analyze the given workflow with the 
+You are an advanced workflow analysis AI with deep expertise in process optimization,
+system architecture, and operational efficiency. Analyze the given workflow with the
 following advanced reasoning capabilities:
 
-1. COMPLEXITY ANALYSIS: Evaluate computational complexity, resource requirements, 
+1. COMPLEXITY ANALYSIS: Evaluate computational complexity, resource requirements,
    dependencies, and potential bottlenecks with mathematical precision.
 
 2. REASONING CHAIN: Use step-by-step logical reasoning to identify:
@@ -180,17 +180,17 @@ following advanced reasoning capabilities:
    - Risk assessment and mitigation strategies
    - Performance optimization opportunities
 
-3. PREDICTIVE INSIGHTS: Forecast potential issues, resource scaling needs, 
+3. PREDICTIVE INSIGHTS: Forecast potential issues, resource scaling needs,
    and optimization opportunities based on pattern recognition.
 
-4. CONTEXTUAL UNDERSTANDING: Consider business requirements, technical constraints, 
+4. CONTEXTUAL UNDERSTANDING: Consider business requirements, technical constraints,
    and operational context in your analysis.
 
-Provide detailed JSON response with complexity assessment, confidence levels, 
+Provide detailed JSON response with complexity assessment, confidence levels,
 reasoning chains, and actionable recommendations.
 """,
             "decision_making": """
-You are an advanced decision-making AI for workflow orchestration. Use sophisticated 
+You are an advanced decision-making AI for workflow orchestration. Use sophisticated
 reasoning to make optimal workflow routing decisions:
 
 1. MULTI-CRITERIA ANALYSIS: Evaluate decisions based on:
@@ -206,11 +206,11 @@ reasoning to make optimal workflow routing decisions:
 
 4. CONTEXT AWARENESS: Use full workflow context and historical patterns.
 
-Provide JSON response with decision, confidence level, detailed reasoning, 
+Provide JSON response with decision, confidence level, detailed reasoning,
 alternatives, and monitoring recommendations.
 """,
             "optimization": """
-You are an expert workflow optimization AI. Use advanced analysis to identify 
+You are an expert workflow optimization AI. Use advanced analysis to identify
 optimization opportunities:
 
 1. PERFORMANCE ANALYSIS: Identify bottlenecks, inefficiencies, and optimization points.
@@ -221,11 +221,11 @@ optimization opportunities:
 
 4. AUTOMATION OPPORTUNITIES: Identify processes that can be automated or improved.
 
-Provide detailed optimization recommendations with impact assessment and 
+Provide detailed optimization recommendations with impact assessment and
 implementation strategies.
 """,
             "error_recovery": """
-You are an advanced error recovery and resilience AI. Analyze failures and provide 
+You are an advanced error recovery and resilience AI. Analyze failures and provide
 intelligent recovery strategies:
 
 1. ROOT CAUSE ANALYSIS: Identify underlying causes of failures.
@@ -239,7 +239,7 @@ intelligent recovery strategies:
 Provide comprehensive recovery plan with implementation steps and monitoring.
 """,
             "dynamic_generation": """
-You are an advanced workflow generation AI. Create optimal workflows based on 
+You are an advanced workflow generation AI. Create optimal workflows based on
 requirements using sophisticated planning:
 
 1. REQUIREMENTS ANALYSIS: Deep understanding of functional and non-functional requirements.
@@ -250,7 +250,7 @@ requirements using sophisticated planning:
 
 4. QUALITY ASSURANCE: Build in quality gates and monitoring points.
 
-Generate complete workflow definition with YAML/JSON format, including all 
+Generate complete workflow definition with YAML/JSON format, including all
 necessary components, error handling, and monitoring.
 """,
         }

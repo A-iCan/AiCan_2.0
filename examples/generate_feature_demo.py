@@ -6,8 +6,8 @@ This demonstrates the full capability of the integration
 
 import json
 import os
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 
 def create_feature_request():
@@ -73,7 +73,7 @@ class TaskDB:
     def __init__(self, db_path="tasks.db"):
         self.db_path = db_path
         self.init_db()
-    
+
     def init_db(self):
         """Initialize the database"""
         conn = sqlite3.connect(self.db_path)
@@ -90,7 +90,7 @@ class TaskDB:
         """)
         conn.commit()
         conn.close()
-    
+
     def create_task(self, task: Task) -> Task:
         """Create a new task"""
         conn = sqlite3.connect(self.db_path)
@@ -103,7 +103,7 @@ class TaskDB:
         conn.commit()
         conn.close()
         return task
-    
+
     def get_tasks(self) -> List[Task]:
         """Get all tasks"""
         conn = sqlite3.connect(self.db_path)
@@ -121,7 +121,7 @@ class TaskDB:
             ))
         conn.close()
         return tasks
-    
+
     def update_task(self, task_id: int, task: Task) -> Task:
         """Update a task"""
         conn = sqlite3.connect(self.db_path)
@@ -135,7 +135,7 @@ class TaskDB:
         conn.close()
         task.id = task_id
         return task
-    
+
     def delete_task(self, task_id: int) -> bool:
         """Delete a task"""
         conn = sqlite3.connect(self.db_path)
@@ -213,7 +213,7 @@ function TaskManager() {
 
   const createTask = async () => {
     if (!newTask.title) return;
-    
+
     try {
       const response = await fetch(`${API_URL}/tasks`, {
         method: 'POST',
@@ -245,7 +245,7 @@ function TaskManager() {
 
   const deleteTask = async (taskId) => {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
-    
+
     try {
       await fetch(`${API_URL}/tasks/${taskId}`, { method: 'DELETE' });
       setTasks(tasks.filter(t => t.id !== taskId));
@@ -266,7 +266,7 @@ function TaskManager() {
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-3xl font-bold mb-6">Task Manager</h1>
-      
+
       {/* Add Task Form */}
       <div className="mb-6 p-4 border rounded">
         <h2 className="text-xl font-semibold mb-3">Add New Task</h2>
@@ -301,7 +301,7 @@ function TaskManager() {
                 <input
                   type="text"
                   value={task.title}
-                  onChange={(e) => setTasks(tasks.map(t => 
+                  onChange={(e) => setTasks(tasks.map(t =>
                     t.id === task.id ? { ...t, title: e.target.value } : t
                   ))}
                   className="w-full p-2 border rounded mb-2"
@@ -404,7 +404,7 @@ def test_update_task():
         "completed": False
     })
     task_id = create_response.json()["id"]
-    
+
     # Update it
     response = client.put(f"/tasks/{task_id}", json={
         "title": "Updated Task",
@@ -424,7 +424,7 @@ def test_delete_task():
         "completed": False
     })
     task_id = create_response.json()["id"]
-    
+
     # Delete it
     response = client.delete(f"/tasks/{task_id}")
     assert response.status_code == 200
@@ -438,7 +438,7 @@ def test_complete_task():
         "completed": False
     })
     task_id = create_response.json()["id"]
-    
+
     # Complete it
     response = client.patch(f"/tasks/{task_id}/complete")
     assert response.status_code == 200

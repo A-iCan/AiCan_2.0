@@ -6,11 +6,11 @@ Researches and implements cutting-edge workflow patterns from industry leaders
 
 import asyncio
 import json
-import time
-from datetime import datetime
-from typing import Dict, Any, List, Optional, Protocol
-from dataclasses import dataclass
 import logging
+import time
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Dict, List, Optional, Protocol
 
 logger = logging.getLogger(__name__)
 
@@ -19,24 +19,31 @@ logger = logging.getLogger(__name__)
 class IResearchSource(Protocol):
     """Interface for research data sources"""
 
-    async def fetch_latest_patterns(self) -> List[Dict[str, Any]]: ...
-    async def analyze_performance_data(self) -> Dict[str, Any]: ...
+    async def fetch_latest_patterns(self) -> List[Dict[str, Any]]:
+        ...
+
+    async def analyze_performance_data(self) -> Dict[str, Any]:
+        ...
 
 
 class IPatternAnalyzer(Protocol):
     """Interface for pattern analysis"""
 
-    async def evaluate_pattern(self, pattern: Dict[str, Any]) -> float: ...
-    async def compare_patterns(
-        self, patterns: List[Dict[str, Any]]
-    ) -> Dict[str, Any]: ...
+    async def evaluate_pattern(self, pattern: Dict[str, Any]) -> float:
+        ...
+
+    async def compare_patterns(self, patterns: List[Dict[str, Any]]) -> Dict[str, Any]:
+        ...
 
 
 class IImplementationEngine(Protocol):
     """Interface for pattern implementation"""
 
-    async def implement_pattern(self, pattern: Dict[str, Any]) -> bool: ...
-    async def validate_implementation(self, pattern_id: str) -> Dict[str, Any]: ...
+    async def implement_pattern(self, pattern: Dict[str, Any]) -> bool:
+        ...
+
+    async def validate_implementation(self, pattern_id: str) -> Dict[str, Any]:
+        ...
 
 
 @dataclass

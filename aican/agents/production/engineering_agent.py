@@ -7,13 +7,13 @@ registry usage.
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional
 import os
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any, Dict, Optional
 
-from aican.agents.specialized import BaseSpecializedAgent
 from aican.agents.registry_utils import register_agent
+from aican.agents.specialized import BaseSpecializedAgent
 
 
 @dataclass
@@ -109,9 +109,7 @@ class ProductionEngineeringAgent(BaseSpecializedAgent):
 
             if decision.strategy == "improve" and code:
                 # Quality-gated improvement
-                from aican.agents.production_improver import (
-                    ProductionCodeImprover,
-                )
+                from aican.agents.production_improver import ProductionCodeImprover
 
                 improver = ProductionCodeImprover()
                 ires = await improver.improve_code_with_quality_gates(
@@ -133,9 +131,7 @@ class ProductionEngineeringAgent(BaseSpecializedAgent):
             if decision.strategy == "harden" and code:
                 # Use production code agent analyzers as a proxy for
                 # hardening guidance
-                from aican.agents.production_code_agent import (
-                    ProductionCodeAgent,
-                )
+                from aican.agents.production_code_agent import ProductionCodeAgent
 
                 pca = ProductionCodeAgent()
                 analysis = await pca._analyze_code(code)

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export S2_PROJECT="${S2_PROJECT:-aican}"
+# Reuse s3ctl logic for now to avoid regressions
+export S3_PROJECT="${S2_PROJECT:-$S3_PROJECT}"
+exec ~/AiCan_2.0/bin/s3ctl "$@"

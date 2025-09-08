@@ -6,41 +6,41 @@ Deploys and tests the complete AI/O system with comprehensive progress tracking.
 """
 
 import asyncio
-import sys
-import os
-import time
 import json
+import logging
+import os
+import subprocess
+import sys
+import time
 from datetime import datetime
 from pathlib import Path
-import subprocess
-import logging
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 
 # Add parent directory to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 # Import AI/O system
 from aican.io import (
-    IOPipeline,
-    IOContext,
-    IOMetadata,
-    IOType,
-    IODirection,
-    TextProcessor,
-    JSONProcessor,
-    TextFormatter,
-    JSONFormatter,
+    HTTPAdapter,
     InputValidator,
+    IOContext,
+    IODirection,
+    IOMetadata,
+    IOPipeline,
+    IOType,
+    JSONFormatter,
+    JSONProcessor,
+    MCPAdapter,
+    ProtocolBridge,
     SecurityValidator,
     StreamReader,
     StreamWriter,
-    MCPAdapter,
-    HTTPAdapter,
-    ProtocolBridge,
+    TextFormatter,
+    TextProcessor,
 )
 
 # Import test suite
-from tests.test_aio_system import run_all_tests, TestProgress
+from tests.test_aio_system import TestProgress, run_all_tests
 
 # Configure logging
 logging.basicConfig(

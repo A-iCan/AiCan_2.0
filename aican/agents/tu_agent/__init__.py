@@ -22,25 +22,25 @@ Usage:
 
 # Import stub for testing compatibility
 try:
-    from typing import Dict, Any, Optional
+    from typing import Any, Dict, Optional
 
+    from .cache import CacheManager, create_cache_manager
+    from .config import TuAgentConfig, load_config, validate_config
     from .core import TuAgent, create_tu_agent
-    from .workflow import (
-        WorkflowOrchestrator,
-        WorkflowExecution,
-        PhaseExecution,
-        WorkflowStatus,
-        PhaseStatus,
-        create_workflow_orchestrator,
-    )
     from .notion_integration import (
         NotionIntegration,
         NotionSync,
         create_notion_integration,
     )
-    from .security import SecurityManager, CredentialManager, create_security_manager
-    from .cache import CacheManager, create_cache_manager
-    from .config import TuAgentConfig, load_config, validate_config
+    from .security import CredentialManager, SecurityManager, create_security_manager
+    from .workflow import (
+        PhaseExecution,
+        PhaseStatus,
+        WorkflowExecution,
+        WorkflowOrchestrator,
+        WorkflowStatus,
+        create_workflow_orchestrator,
+    )
 except ImportError:
     # Fallback for testing when modules don't exist
     class TuAgent:

@@ -1,0 +1,122 @@
+{
+  "test_results": {
+    "vault_operational": true,
+    "services_discovered": 5,
+    "credentials_available": 0,
+    "environment_vars_set": 2,
+    "auto_injection_working": false,
+    "integration_pattern_ready": true
+  },
+  "system_status": {
+    "timestamp": 1756971423.0039701,
+    "vault_status": "operational",
+    "services": {
+      "notion_integration": {
+        "credentials": {
+          "notion.api_token": "missing",
+          "notion.database_ids.retrospectives": "missing",
+          "notion.database_ids.workflows": "missing"
+        },
+        "environment_vars": {
+          "NOTION_API_KEY": "set",
+          "NOTION_TOKEN": "unset",
+          "NOTION_RETRO_DB_ID": "unset",
+          "NOTION_DB_WORKFLOW": "unset"
+        },
+        "status": "not_configured"
+      },
+      "openai_services": {
+        "credentials": {
+          "openai.api_key": "missing"
+        },
+        "environment_vars": {
+          "OPENAI_API_KEY": "set"
+        },
+        "status": "not_configured"
+      },
+      "anthropic_services": {
+        "credentials": {
+          "anthropic.api_key": "missing"
+        },
+        "environment_vars": {
+          "ANTHROPIC_API_KEY": "unset"
+        },
+        "status": "not_configured"
+      },
+      "github_integration": {
+        "credentials": {
+          "github.personal_access_token": "missing",
+          "github.webhook_secret": "missing"
+        },
+        "environment_vars": {
+          "GITHUB_TOKEN": "unset",
+          "GITHUB_WEBHOOK_SECRET": "unset"
+        },
+        "status": "not_configured"
+      },
+      "vercel_deployment": {
+        "credentials": {
+          "vercel.auth_token": "missing",
+          "vercel.team_id": "missing"
+        },
+        "environment_vars": {
+          "VERCEL_TOKEN": "unset",
+          "VERCEL_TEAM_ID": "unset"
+        },
+        "status": "not_configured"
+      },
+      "stripe_payments": {
+        "credentials": {
+          "stripe.secret_key": "missing",
+          "stripe.publishable_key": "missing",
+          "stripe.webhook_secret": "missing"
+        },
+        "environment_vars": {
+          "STRIPE_SECRET_KEY": "unset",
+          "STRIPE_PUBLISHABLE_KEY": "unset",
+          "STRIPE_WEBHOOK_SECRET": "unset"
+        },
+        "status": "not_configured"
+      },
+      "database_connections": {
+        "credentials": {
+          "databases.postgresql.host": "missing",
+          "databases.postgresql.password": "missing",
+          "databases.redis.host": "missing"
+        },
+        "environment_vars": {
+          "POSTGRES_HOST": "unset",
+          "POSTGRES_PASSWORD": "unset",
+          "REDIS_URL": "unset"
+        },
+        "status": "not_configured"
+      },
+      "webhook_services": {
+        "credentials": {
+          "webhooks.n8n_webhook_url": "missing",
+          "webhooks.discord_webhook": "missing",
+          "webhooks.slack_webhook": "missing"
+        },
+        "environment_vars": {
+          "N8N_WEBHOOK_URL": "unset",
+          "DISCORD_WEBHOOK": "unset",
+          "SLACK_WEBHOOK": "unset"
+        },
+        "status": "not_configured"
+      }
+    },
+    "summary": {
+      "total_services": 8,
+      "credentials_available": 0,
+      "credentials_missing": 19,
+      "environment_vars_set": 2
+    }
+  },
+  "health_percentage": 66.66666666666666,
+  "recommendations": [
+    "Add missing credentials using: python3 manage_vault_credentials.py setup-notion",
+    "Test Notion integration with: node check_notion_retro.js",
+    "Monitor system with: source load_vault_credentials.sh",
+    "View vault contents with: python3 manage_vault_credentials.py view"
+  ]
+}

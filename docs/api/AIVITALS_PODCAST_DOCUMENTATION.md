@@ -156,7 +156,7 @@ CREATE TABLE episodes (
     updated_at TEXT
 );
 
--- Sketches table  
+-- Sketches table
 CREATE TABLE sketches (
     id TEXT PRIMARY KEY,
     episode_id TEXT,

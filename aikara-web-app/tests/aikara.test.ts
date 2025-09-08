@@ -17,7 +17,7 @@ describe('AiKara Karaoke System Tests', () => {
     // Create test directories
     await fs.mkdir('./test-temp', { recursive: true })
   })
-  
+
   afterAll(async () => {
     // Cleanup
     await fs.rm('./test-temp', { recursive: true, force: true })
@@ -125,7 +125,7 @@ describe('AiKara Karaoke System Tests', () => {
         { input: 'ã', expected: 'ngã' },
         { input: 'ạ', expected: 'nặng' }
       ]
-      
+
       for (const test of testCases) {
         const tone = detectTone(test.input)
         expect(tone).toBe(test.expected)
@@ -230,7 +230,7 @@ describe('AiKara Karaoke System Tests', () => {
     it('4.3 Should validate YouTube URL format', async () => {
       const valid = validateYouTubeUrl(mockYouTubeUrl)
       expect(valid).toBe(true)
-      
+
       const invalid = validateYouTubeUrl('https://evil.com/hack')
       expect(invalid).toBe(false)
     })
@@ -277,7 +277,7 @@ describe('AiKara Karaoke System Tests', () => {
         { endpoint: '/correct-lyrics', method: 'GET', expected: 405 },
         { endpoint: '/correct-lyrics', body: 'invalid', expected: 400 }
       ]
-      
+
       for (const test of tests) {
         const result = await makeRequest(test.endpoint, test)
         expect(result.status).toBe(test.expected)
@@ -480,7 +480,7 @@ describe('AiKara Karaoke System Tests', () => {
     })
 
     it('8.2 Should handle concurrent requests', async () => {
-      const requests = Array(10).fill(0).map((_, i) => 
+      const requests = Array(10).fill(0).map((_, i) =>
         processAudio(`./test-${i}.wav`)
       )
       const results = await Promise.all(requests)
@@ -505,13 +505,13 @@ describe('AiKara Karaoke System Tests', () => {
     it('8.5 Should scale with file size linearly', async () => {
       const sizes = [10, 20, 40] // MB
       const times = []
-      
+
       for (const size of sizes) {
         const file = createAudioFile(size * 1024 * 1024)
         const time = await timeProcessing(file)
         times.push(time)
       }
-      
+
       // Check linear scaling
       const ratio1 = times[1] / times[0]
       const ratio2 = times[2] / times[1]

@@ -4,11 +4,12 @@ Automated Email Response System Setup
 Handles secure credential storage and automated email processing
 """
 
-import keyring
 import getpass
 import json
 import os
 from pathlib import Path
+
+import keyring
 
 
 class AutomatedEmailSetup:

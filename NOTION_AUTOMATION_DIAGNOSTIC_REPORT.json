@@ -1,0 +1,112 @@
+{
+  "test_start": "2025-09-04T13:33:46.368201",
+  "tests": {
+    "environment_config": {
+      "status": "WARNING",
+      "details": {
+        "env_file_exists": true,
+        "notion_token_defined": true,
+        "notion_db_defined": true,
+        "notion_token_populated": false,
+        "notion_db_populated": false
+      },
+      "issues": [
+        "Notion credentials appear to be empty"
+      ],
+      "recommendations": [
+        "Populate NOTION_TOKEN and NOTION_DB_WORKFLOW with actual values"
+      ]
+    },
+    "autonomous_agents": {
+      "status": "WARNING",
+      "details": {
+        "notion_agent_running": true,
+        "total_agents_found": 0,
+        "agents_found": []
+      },
+      "issues": [
+        "Only 0 agents found, expected 5"
+      ],
+      "recommendations": [
+        "Check autonomous agent startup process"
+      ]
+    },
+    "notion_endpoints": {
+      "status": "WARNING",
+      "details": {
+        "health_endpoint": "PASS",
+        "agent_status": "active",
+        "workspace_status": "unknown",
+        "workspace_endpoint": "FAIL"
+      },
+      "issues": [],
+      "recommendations": [
+        "Workspace endpoint needs attention"
+      ]
+    },
+    "process_verification": {
+      "status": "PASS",
+      "details": {
+        "pid_64780_exists": false,
+        "notion_processes": 2,
+        "notion_pids": [
+          "7088",
+          "22326"
+        ]
+      },
+      "issues": [
+        "Expected PID 64780 not found"
+      ],
+      "recommendations": []
+    },
+    "integration_pipeline": {
+      "status": "PASS",
+      "details": {
+        "task_submission": "SUCCESS",
+        "task_response": {
+          "status": "completed",
+          "agent": "notion_integration",
+          "result": "Task processed by notion_integration"
+        }
+      },
+      "issues": [],
+      "recommendations": []
+    },
+    "file_system_analysis": {
+      "status": "PASS",
+      "details": {
+        "package_json_exists": true,
+        "notion_dependencies": [],
+        "notion_files_found": 361,
+        "notion_files": [
+          "/Users/nguythe/AiCan_2.0/NOTION_EXECUTION_GUIDE.md",
+          "/Users/nguythe/AiCan_2.0/notion_check_access.py",
+          "/Users/nguythe/AiCan_2.0/notion_agent.py",
+          "/Users/nguythe/AiCan_2.0/notion_add_manual_trade_approved.py",
+          "/Users/nguythe/AiCan_2.0/NOTION_AI_OPS_PROMPTS.md"
+        ]
+      },
+      "issues": [
+        "No Notion NPM dependencies found"
+      ],
+      "recommendations": [
+        "Install @notionhq/client for JavaScript/Node.js integration"
+      ]
+    }
+  },
+  "overall_status": "GOOD",
+  "recommendations": [
+    "Install @notionhq/client for JavaScript/Node.js integration",
+    "Check autonomous agent startup process",
+    "Populate NOTION_TOKEN and NOTION_DB_WORKFLOW with actual values",
+    "Workspace endpoint needs attention"
+  ],
+  "test_summary": {
+    "total": 6,
+    "passed": 3,
+    "warned": 3,
+    "failed": 0,
+    "errors": 0
+  },
+  "test_end": "2025-09-04T13:33:49.422301"
+}

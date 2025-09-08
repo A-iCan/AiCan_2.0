@@ -1,0 +1,56 @@
+groups:
+  - name: AiCan Platform Alerts
+    rules:
+      - alert: HighCPUUsage
+        expr: aican_cpu_usage_percent > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is above 85% for more than 5 minutes: {{ $value }}%"
+
+      - alert: HighMemoryUsage
+        expr: aican_memory_usage_percent > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is above 90% for more than 5 minutes: {{ $value }}%"
+
+      - alert: AgentDown
+        expr: aican_agent_health_status == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Agent is down"
+          description: "Agent {{ $labels.agent_name }} has been down for more than 2 minutes"
+
+      - alert: PM2ProcessError
+        expr: aican_pm2_errored_processes > 5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Multiple PM2 processes errored"
+          description: "{{ $value }} PM2 processes are in error state"
+
+      - alert: LowHealthScore
+        expr: aican_health_score < 70
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "System health score low"
+          description: "Overall health score has dropped to {{ $value }}% for more than 3 minutes"
+
+      - alert: SynergyComponentsDown
+        expr: aican_synergy_healthy_components == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "All Synergy components down"
+          description: "No Synergy components (Hub, Collab, Sidecars) are responding"

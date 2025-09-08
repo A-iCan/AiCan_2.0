@@ -1,7 +1,7 @@
 # 🚀 AiCan 2.0 Operational Runbook
 
-**System Status:** ✅ VALIDATED (88/88 - 100%)  
-**Version:** 2.0.1  
+**System Status:** ✅ VALIDATED (88/88 - 100%)
+**Version:** 2.0.1
 **Last Updated:** August 7, 2025
 
 ---
@@ -124,7 +124,7 @@ curl http://localhost:8080/health/external
 
 #### Key Metrics to Monitor
 - **CPU Usage:** < 80% sustained
-- **Memory Usage:** < 85% sustained  
+- **Memory Usage:** < 85% sustained
 - **Disk Usage:** < 90% sustained
 - **Response Time:** < 500ms average
 - **Error Rate:** < 1% of requests
@@ -156,7 +156,7 @@ kubectl get pods -n aican-system
 
 # 3. Check logs
 docker-compose logs aican-core
-# or  
+# or
 kubectl logs deployment/aican-production -n aican-system
 
 # 4. Restart if necessary
@@ -323,7 +323,7 @@ docker-compose exec postgres psql -U aican -d postgres -c "DROP DATABASE IF EXIS
 docker-compose exec postgres psql -U aican -d postgres -c "CREATE DATABASE aican_prod;"
 docker-compose exec postgres pg_restore -U aican -d aican_prod /backups/postgres.sql
 
-# 3. Restart application  
+# 3. Restart application
 docker-compose start aican-core
 ```
 
@@ -337,9 +337,9 @@ docker-compose start aican-core
 ```bash
 # PostgreSQL performance analysis
 docker-compose exec postgres psql -U aican -d aican_prod -c "
-SELECT schemaname,tablename,attname,n_distinct,correlation 
-FROM pg_stats 
-WHERE schemaname = 'public' 
+SELECT schemaname,tablename,attname,n_distinct,correlation
+FROM pg_stats
+WHERE schemaname = 'public'
 ORDER BY n_distinct DESC LIMIT 10;"
 
 # Redis memory usage
@@ -502,8 +502,8 @@ This runbook should be updated whenever:
 - Incident response procedures are modified
 - Performance baselines change
 
-**Last Review Date:** August 7, 2025  
-**Next Review Due:** September 7, 2025  
+**Last Review Date:** August 7, 2025
+**Next Review Due:** September 7, 2025
 **Document Owner:** Operations Team
 
 ---

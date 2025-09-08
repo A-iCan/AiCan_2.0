@@ -7,19 +7,19 @@ Implements approval workflows for all AiCan 2.0 operations
 import asyncio
 import json
 import logging
-from datetime import datetime
-from typing import Dict, Any, List, Optional
-from pathlib import Path
 import sys
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
 from aican.agents.tu_agent_supervisor import (
-    TuAgentSupervisor,
-    OperationType,
-    ApprovalPriority,
     ApprovalDecision,
+    ApprovalPriority,
+    OperationType,
+    TuAgentSupervisor,
 )
 
 logger = logging.getLogger(__name__)

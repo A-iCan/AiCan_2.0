@@ -7,13 +7,13 @@ agent class.
 
 from __future__ import annotations
 
-from typing import Dict, Any, Optional, cast
 import os
 from datetime import datetime
+from typing import Any, Dict, Optional, cast
 
+from aican.agents.registry_utils import register_agent
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState
-from aican.agents.registry_utils import register_agent
 
 
 @register_agent(
@@ -70,10 +70,10 @@ class RemoteDevAgent(BaseSpecializedAgent):
                 raise ImportError("legacy remote_dev delegation disabled")
 
             from aican.agents.remote_dev import (
-                VSCodeRemoteAgent,
-                RemoteSecurityAgent,
                 AIIntegrationAgent,
                 RemoteMonitoringAgent,
+                RemoteSecurityAgent,
+                VSCodeRemoteAgent,
             )
 
             mapping: Dict[str, Any] = {

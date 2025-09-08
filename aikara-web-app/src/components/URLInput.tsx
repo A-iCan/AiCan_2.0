@@ -11,10 +11,10 @@ interface URLInputProps {
   placeholder?: string
 }
 
-export default function URLInput({ 
-  value, 
-  onChange, 
-  onSubmit, 
+export default function URLInput({
+  value,
+  onChange,
+  onSubmit,
   disabled = false,
   placeholder = "Enter YouTube URL"
 }: URLInputProps) {
@@ -31,7 +31,7 @@ export default function URLInput({
       <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
         <LinkIcon className={`h-5 w-5 transition-colors ${isFocused ? 'text-purple-400' : 'text-gray-400'}`} />
       </div>
-      
+
       <input
         type="url"
         value={value}
@@ -42,20 +42,20 @@ export default function URLInput({
         disabled={disabled}
         placeholder={placeholder}
         className={`
-          w-full pl-12 pr-4 py-4 
+          w-full pl-12 pr-4 py-4
           bg-gray-800/50 backdrop-blur-sm
           border-2 rounded-lg
           text-white placeholder-gray-400
           transition-all duration-300
-          ${isFocused 
-            ? 'border-purple-500 shadow-lg shadow-purple-500/20' 
+          ${isFocused
+            ? 'border-purple-500 shadow-lg shadow-purple-500/20'
             : 'border-gray-700 hover:border-gray-600'
           }
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
           focus:outline-none
         `}
       />
-      
+
       {value && !disabled && (
         <button
           onClick={() => onChange('')}

@@ -5,14 +5,14 @@ Applying Agent 2's high-scoring patterns system-wide
 """
 
 import asyncio
-import logging
-from abc import ABC, abstractmethod
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, TypeVar, Generic, Protocol
-from dataclasses import dataclass, field
-from enum import Enum
 import json
+import logging
 import time
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, Generic, List, Optional, Protocol, TypeVar
 
 # Type definitions
 T = TypeVar("T")

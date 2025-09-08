@@ -12,13 +12,14 @@ import sys
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.append("/Users/nguythe/AiCan_2.0")
 
-from aican.agents.deployment_agent import DeploymentAgent, DeploymentResult
 from agent_persistence_system import AgentPersistenceManager
+
+from aican.agents.deployment_agent import DeploymentAgent, DeploymentResult
 
 # Configure logging
 logging.basicConfig(

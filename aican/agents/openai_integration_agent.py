@@ -1,13 +1,14 @@
 """OpenAI Integration Agent for AiCan - Updated for OpenAI v1.99.1"""
 
-from typing import Dict, Any, Optional, List
 import asyncio
-from openai import AsyncOpenAI
-import os
 import logging
-from pathlib import Path
+import os
 import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 from dotenv import load_dotenv
+from openai import AsyncOpenAI
 
 
 class OpenAIIntegrationAgent:

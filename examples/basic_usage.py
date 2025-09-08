@@ -1,6 +1,7 @@
 """Basic usage example of AiCan Agent System"""
 
 import asyncio
+
 from aican import AiCanOrchestrator
 
 

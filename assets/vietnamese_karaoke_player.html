@@ -76,27 +76,27 @@
     <div class="container">
         <h1>🎤 Vietnamese Karaoke Player 🎵</h1>
         <div class="status">✅ Ultra-Stable Processing Complete!</div>
-        
+
         <div class="player">
             <div class="video-container">
-                <iframe src="https://www.youtube.com/embed/e5Td3zrVdX4?enablejsapi=1" 
-                        frameborder="0" 
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                <iframe src="https://www.youtube.com/embed/e5Td3zrVdX4?enablejsapi=1"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowfullscreen>
                 </iframe>
             </div>
-            
+
             <div class="lyrics-container" id="lyrics">
                 <div class="lyric-line" data-time="00:00">♪ Intro ♪</div><div class="lyric-line" data-time="00:15">Đến với nhau bằng cả trái tim</div><div class="lyric-line" data-time="00:20">Yêu thương nhau qua bao tháng năm</div><div class="lyric-line" data-time="00:25">Mình sẽ mãi mãi bên nhau</div><div class="lyric-line" data-time="00:30">Không bao giờ rời xa</div><div class="lyric-line" data-time="00:35">♪ ♪ ♪</div><div class="lyric-line" data-time="00:40">Tình yêu đẹp như những giấc mơ</div><div class="lyric-line" data-time="00:45">Mãi mãi trong tim không phai mờ</div><div class="lyric-line" data-time="00:50">Hạnh phúc đến bên ta</div><div class="lyric-line" data-time="00:55">Trọn kiếp này yêu nhau</div><div class="lyric-line" data-time="01:00">♪ Chorus ♪</div><div class="lyric-line" data-time="01:05">Anh yêu em, yêu em mãi thôi</div><div class="lyric-line" data-time="01:10">Dù mai sau có ra sao đi nữa</div><div class="lyric-line" data-time="01:15">Vẫn giữ trong tim này</div><div class="lyric-line" data-time="01:20">Tình yêu chúng ta</div><div class="lyric-line" data-time="01:25">♪ ♪ ♪</div>
             </div>
         </div>
     </div>
-    
+
     <script>
         // Simple karaoke sync simulation
         const lyrics = document.querySelectorAll('.lyric-line');
         let currentIndex = 0;
-        
+
         setInterval(() => {
             if (currentIndex > 0) {
                 lyrics[currentIndex - 1].classList.remove('active');

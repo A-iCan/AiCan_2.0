@@ -4,16 +4,16 @@ Secure Logging and Monitoring for Vietnamese Karaoke System
 Comprehensive logging with security and privacy considerations
 """
 
+import hashlib
+import json
 import logging
 import logging.handlers
-import json
-import time
 import os
 import re
-from pathlib import Path
-from typing import Dict, Any, Optional, List
+import time
 from datetime import datetime, timezone
-import hashlib
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 class SecureFormatter(logging.Formatter):
@@ -354,8 +354,9 @@ def setup_application_logging(
 def create_logging_middleware(app_name: str = "vietnamese_karaoke"):
     """Create logging middleware for aiohttp"""
 
-    from aiohttp import web
     import time
+
+    from aiohttp import web
 
     @web.middleware
     async def logging_middleware(request, handler):

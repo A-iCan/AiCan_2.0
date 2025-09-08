@@ -1,0 +1,84 @@
+name: Deploy AiCan Fly to Firebase
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install Python dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install pytest asyncio
+
+    - name: Install Node.js dependencies
+      run: |
+        npm install
+        cd functions && npm install
+
+    - name: Lint Functions
+      run: |
+        cd functions && npm run lint
+
+    - name: Build Functions
+      run: |
+        cd functions && npm run build
+
+    - name: Run comprehensive test suite
+      run: |
+        python3 comprehensive_88_integration_test_suite.py
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: |
+        npm install -g firebase-tools
+        npm install
+        cd functions && npm install
+
+    - name: Build Functions
+      run: |
+        cd functions && npm run build
+
+    - name: Deploy to Firebase
+      run: |
+        firebase deploy --only hosting,functions,firestore --token ${{ secrets.FIREBASE_TOKEN }}
+      env:
+        FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
+    - name: Post-deployment health check
+      run: |
+        sleep 30  # Wait for deployment to propagate
+        curl -f ${{ secrets.FIREBASE_HOSTING_URL }}/api/health || exit 1

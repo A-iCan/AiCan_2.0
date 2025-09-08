@@ -17,26 +17,26 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
-from typing import Dict, List, Any, Optional, Tuple
-from dataclasses import dataclass, field
 import traceback
+from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from aican.agents.tu_agent_supervisor import (
+    ApprovalPriority,
+    OperationType,
+    TuAgentSupervisor,
+)
+from aican.monitoring.metrics_exporter import MetricsExporter
+from aican.orchestrator.core import AiCanOrchestrator
 from aican.workflows.complete_workflow_system import (
     CompleteWorkflowSystem,
     WorkflowConfiguration,
 )
-from aican.orchestrator.core import AiCanOrchestrator
-from aican.agents.tu_agent_supervisor import (
-    TuAgentSupervisor,
-    OperationType,
-    ApprovalPriority,
-)
-from aican.monitoring.metrics_exporter import MetricsExporter
 
 # Configure logging
 logging.basicConfig(

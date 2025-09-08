@@ -44,11 +44,11 @@ from chatgpt_agent_integration import ChatGPTAgentOrchestrator
 
 async def analyze_code():
     orchestrator = ChatGPTAgentOrchestrator()
-    
+
     result = await orchestrator.execute_agent_task("code_quality", {
         "code": "def example(): return [i for i in range(100)]"
     })
-    
+
     return result
 ```
 
@@ -56,7 +56,7 @@ async def analyze_code():
 ```python
 async def run_workflow():
     orchestrator = ChatGPTAgentOrchestrator()
-    
+
     workflow = {
         "steps": [
             {"agent": "research", "task": {"query": "optimization"}},
@@ -64,7 +64,7 @@ async def run_workflow():
             {"agent": "workflow", "task": {"workflow_type": "deployment"}}
         ]
     }
-    
+
     return await orchestrator.execute_workflow(workflow)
 ```
 
@@ -87,7 +87,7 @@ python test_manu_agent_system_88.py
 class CustomAgent(ChatGPTAgent):
     def __init__(self):
         super().__init__("custom", "Custom functionality")
-    
+
     async def process_task(self, task_data):
         # Your custom logic here
         return {"custom_result": True}

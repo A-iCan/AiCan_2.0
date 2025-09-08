@@ -10,25 +10,25 @@ Shows how all the implemented components work together:
 """
 
 import asyncio
-import logging
 import json
-from datetime import datetime
-from pathlib import Path
+import logging
 
 # Import our custom modules
 import sys
+from datetime import datetime
+from pathlib import Path
 
 sys.path.append("/Users/nguythe/AiCan_2.0")
 from aican.optimization.memory_manager import (
-    memory_manager,
     initialize_memory_management,
+    memory_manager,
 )
 from aican.workflows.self_healing_workflow import (
+    DataProcessingWorkflow,
+    HealingStrategy,
     SelfHealingWorkflow,
     WorkflowStep,
-    HealingStrategy,
     workflow_monitor,
-    DataProcessingWorkflow,
 )
 
 # Configure logging

@@ -32,25 +32,24 @@ from typing import Any, Dict, List, Optional
 from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
+from aican_workflow_templates import WorkflowTemplateLibrary, get_template_library
+
 # Import system components
 from workflows.aican_workflow_engine import (
-    WorkflowEngine,
-    WorkflowDefinition,
-    WorkflowExecution,
-    WorkflowStatus,
     TaskType,
     TriggerType,
+    WorkflowDefinition,
+    WorkflowEngine,
+    WorkflowExecution,
+    WorkflowStatus,
     WorkflowTask,
     WorkflowTrigger,
-    create_workflow_engine
+    create_workflow_engine,
 )
-
-from aican_workflow_templates import WorkflowTemplateLibrary, get_template_library
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -60,13 +59,12 @@ class TestWorkflowEngine(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name,
-            'retention_days': 1
-        })
+        self.engine = await create_workflow_engine(
+            {"database_path": self.test_db.name, "retention_days": 1}
+        )
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -85,10 +83,12 @@ class TestWorkflowEngine(unittest.IsolatedAsyncioTestCase):
         """Test database schema creation"""
         with sqlite3.connect(self.test_db.name) as conn:
             # Check if all required tables exist
-            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            tables = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
             table_names = [table[0] for table in tables]
 
-            required_tables = ['workflows', 'executions', 'task_logs', 'approvals']
+            required_tables = ["workflows", "executions", "task_logs", "approvals"]
             for table in required_tables:
                 self.assertIn(table, table_names)
 
@@ -115,19 +115,21 @@ tasks:
 
     async def test_04_workflow_creation_json(self):
         """Test workflow creation from JSON"""
-        json_content = json.dumps({
-            "id": "test_json_workflow",
-            "name": "Test JSON Workflow",
-            "description": "Test workflow from JSON",
-            "tasks": [
-                {
-                    "id": "json_task",
-                    "name": "JSON Task",
-                    "type": "wait",
-                    "parameters": {"duration": 1}
-                }
-            ]
-        })
+        json_content = json.dumps(
+            {
+                "id": "test_json_workflow",
+                "name": "Test JSON Workflow",
+                "description": "Test workflow from JSON",
+                "tasks": [
+                    {
+                        "id": "json_task",
+                        "name": "JSON Task",
+                        "type": "wait",
+                        "parameters": {"duration": 1},
+                    }
+                ],
+            }
+        )
 
         workflow_id = await self.engine.create_workflow_from_json(json_content)
         self.assertIsNotNone(workflow_id)
@@ -153,7 +155,9 @@ tasks:
 
         # Verify stored in database
         with sqlite3.connect(self.test_db.name) as conn:
-            result = conn.execute("SELECT name FROM workflows WHERE id = ?", (workflow_id,)).fetchone()
+            result = conn.execute(
+                "SELECT name FROM workflows WHERE id = ?", (workflow_id,)
+            ).fetchone()
             self.assertIsNotNone(result)
             self.assertEqual(result[0], "Persistent Workflow")
 
@@ -192,7 +196,7 @@ tasks:
             TaskType.FILE_OPERATION,
             TaskType.AGENT_TASK,
             TaskType.CONDITIONAL,
-            TaskType.WAIT
+            TaskType.WAIT,
         ]
 
         for task_type in expected_handlers:
@@ -276,14 +280,14 @@ tasks:
 
         stats = self.engine.get_statistics()
 
-        self.assertIn('workflows', stats)
-        self.assertIn('active_executions', stats)
-        self.assertIn('total_executions', stats)
-        self.assertIn('stats', stats)
-        self.assertIn('uptime', stats)
+        self.assertIn("workflows", stats)
+        self.assertIn("active_executions", stats)
+        self.assertIn("total_executions", stats)
+        self.assertIn("stats", stats)
+        self.assertIn("uptime", stats)
 
-        self.assertGreaterEqual(stats['workflows'], 1)
-        self.assertGreaterEqual(stats['total_executions'], 1)
+        self.assertGreaterEqual(stats["workflows"], 1)
+        self.assertGreaterEqual(stats["total_executions"], 1)
 
 
 class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
@@ -291,12 +295,10 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name
-        })
+        self.engine = await create_workflow_engine({"database_path": self.test_db.name})
 
         # Create test execution context
         self.test_execution = WorkflowExecution(
@@ -304,7 +306,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             workflow_id=str(uuid4()),
             status=WorkflowStatus.RUNNING,
             context={"test": True},
-            variables={"test_var": "test_value"}
+            variables={"test_var": "test_value"},
         )
 
     async def asyncTearDown(self):
@@ -319,7 +321,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="wait_test",
             name="Wait Test",
             type=TaskType.WAIT,
-            parameters={"duration": 0.1}
+            parameters={"duration": 0.1},
         )
 
         start_time = time.time()
@@ -337,10 +339,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="api_test",
             name="API Test",
             type=TaskType.API_CALL,
-            parameters={
-                "url": "https://httpbin.org/get",
-                "method": "GET"
-            }
+            parameters={"url": "https://httpbin.org/get", "method": "GET"},
         )
 
         result = await self.engine._handle_api_call(self.test_execution, task)
@@ -355,7 +354,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="shell_test",
             name="Shell Test",
             type=TaskType.SHELL_COMMAND,
-            parameters={"command": "echo 'test'"}
+            parameters={"command": "echo 'test'"},
         )
 
         result = await self.engine._handle_shell_command(self.test_execution, task)
@@ -373,8 +372,8 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             parameters={
                 "operation": "copy",
                 "source": "/tmp/test.txt",
-                "destination": "/tmp/test_copy.txt"
-            }
+                "destination": "/tmp/test_copy.txt",
+            },
         )
 
         result = await self.engine._handle_file_operation(self.test_execution, task)
@@ -391,8 +390,8 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             type=TaskType.PYTHON_SCRIPT,
             parameters={
                 "script_content": "print('Hello from Python')",
-                "arguments": []
-            }
+                "arguments": [],
+            },
         )
 
         result = await self.engine._handle_python_script(self.test_execution, task)
@@ -410,8 +409,8 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             parameters={
                 "condition": "True",
                 "true_tasks": ["task1", "task2"],
-                "false_tasks": ["task3"]
-            }
+                "false_tasks": ["task3"],
+            },
         )
 
         result = await self.engine._handle_conditional(self.test_execution, task)
@@ -428,7 +427,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="karaoke_test",
             name="Karaoke Test",
             type=TaskType.KARAOKE_PROCESS,
-            parameters={"youtube_url": "https://youtube.com/watch?v=test"}
+            parameters={"youtube_url": "https://youtube.com/watch?v=test"},
         )
 
         result = await self.engine._handle_karaoke_process(self.test_execution, task)
@@ -444,10 +443,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="lyrics_test",
             name="Lyrics Test",
             type=TaskType.VIETNAMESE_LYRICS,
-            parameters={
-                "song_title": "Test Song",
-                "artist": "Test Artist"
-            }
+            parameters={"song_title": "Test Song", "artist": "Test Artist"},
         )
 
         result = await self.engine._handle_vietnamese_lyrics(self.test_execution, task)
@@ -464,7 +460,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="separation_test",
             name="Separation Test",
             type=TaskType.AUDIO_SEPARATION,
-            parameters={"input_file": "test_audio.wav"}
+            parameters={"input_file": "test_audio.wav"},
         )
 
         result = await self.engine._handle_audio_separation(self.test_execution, task)
@@ -480,7 +476,7 @@ class TestWorkflowTasks(unittest.IsolatedAsyncioTestCase):
             id="video_test",
             name="Video Test",
             type=TaskType.VIDEO_GENERATION,
-            parameters={"audio_file": "test_audio.wav"}
+            parameters={"audio_file": "test_audio.wav"},
         )
 
         result = await self.engine._handle_video_generation(self.test_execution, task)
@@ -496,12 +492,10 @@ class TestWorkflowExecution(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name
-        })
+        self.engine = await create_workflow_engine({"database_path": self.test_db.name})
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -858,7 +852,9 @@ tasks:
 
         # Parallel execution should be faster than sequential
         # 3 tasks of 0.1s each should complete in ~0.1s if parallel
-        self.assertLess(execution_time, 0.35)  # Allow some overhead for async operations
+        self.assertLess(
+            execution_time, 0.35
+        )  # Allow some overhead for async operations
 
 
 class TestWorkflowTemplates(unittest.TestCase):
@@ -953,7 +949,9 @@ class TestWorkflowTemplates(unittest.TestCase):
         template = self.template_library.get_template("system_health_check")
 
         self.assertEqual(template["category"], "maintenance")
-        self.assertFalse(template["requires_approval"])  # Health checks should be auto-approved
+        self.assertFalse(
+            template["requires_approval"]
+        )  # Health checks should be auto-approved
 
         # Verify health check tasks
         task_ids = [task["id"] for task in template["tasks"]]
@@ -967,10 +965,12 @@ class TestWorkflowTemplates(unittest.TestCase):
         template_id = "karaoke_basic"
         parameters = {
             "youtube_url": "https://youtube.com/watch?v=test123",
-            "quality": "high"
+            "quality": "high",
         }
 
-        workflow_def = self.template_library.create_workflow_from_template(template_id, parameters)
+        workflow_def = self.template_library.create_workflow_from_template(
+            template_id, parameters
+        )
 
         self.assertIsNotNone(workflow_def)
         self.assertIn("id", workflow_def)
@@ -1003,18 +1003,19 @@ class TestWorkflowAPI(unittest.IsolatedAsyncioTestCase):
         # Skip API tests if FastAPI not available
         try:
             from aican_workflow_api import WorkflowAPI, create_api_server
+
             self.api_available = True
         except ImportError:
             self.api_available = False
             self.skipTest("FastAPI not available")
 
         if self.api_available:
-            self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+            self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
             self.test_db.close()
 
-            self.engine = await create_workflow_engine({
-                'database_path': self.test_db.name
-            })
+            self.engine = await create_workflow_engine(
+                {"database_path": self.test_db.name}
+            )
 
             self.api = await create_api_server(self.engine)
 
@@ -1045,8 +1046,13 @@ class TestWorkflowAPI(unittest.IsolatedAsyncioTestCase):
         self.api.api_stats["requests_total"] += 1
         self.api.api_stats["requests_success"] += 1
 
-        self.assertEqual(self.api.api_stats["requests_total"], initial_stats["requests_total"] + 1)
-        self.assertEqual(self.api.api_stats["requests_success"], initial_stats["requests_success"] + 1)
+        self.assertEqual(
+            self.api.api_stats["requests_total"], initial_stats["requests_total"] + 1
+        )
+        self.assertEqual(
+            self.api.api_stats["requests_success"],
+            initial_stats["requests_success"] + 1,
+        )
 
     async def test_43_websocket_connection_management(self):
         """Test WebSocket connection management"""
@@ -1180,7 +1186,7 @@ tasks:
             "description": "Test description",
             "definition_type": "yaml",
             "definition_content": "id: test\nname: Test\ntasks: []",
-            "tags": ["test"]
+            "tags": ["test"],
         }
 
         request = WorkflowCreateRequest(**valid_request)
@@ -1196,7 +1202,7 @@ tasks:
         if not self.api_available:
             self.skipTest("FastAPI not available")
 
-        from aican_workflow_api import WorkflowResponse, ExecutionResponse
+        from aican_workflow_api import ExecutionResponse, WorkflowResponse
 
         # Test WorkflowResponse
         workflow_data = {
@@ -1209,7 +1215,7 @@ tasks:
             "updated_at": datetime.now(),
             "tags": ["test"],
             "task_count": 2,
-            "trigger_count": 1
+            "trigger_count": 1,
         }
 
         response = WorkflowResponse(**workflow_data)
@@ -1223,7 +1229,7 @@ tasks:
             "status": "running",
             "created_at": datetime.now(),
             "progress": 50.0,
-            "approval_status": "approved"
+            "approval_status": "approved",
         }
 
         exec_response = ExecutionResponse(**execution_data)
@@ -1245,9 +1251,9 @@ tasks:
             "components": {
                 "workflow_engine": "healthy",
                 "database": "healthy",
-                "api_server": "healthy"
+                "api_server": "healthy",
             },
-            "uptime": 3600.0
+            "uptime": 3600.0,
         }
 
         health_response = HealthResponse(**health_data)
@@ -1263,19 +1269,23 @@ class TestWorkflowDashboard(unittest.IsolatedAsyncioTestCase):
         """Set up test environment"""
         # Skip dashboard tests if web framework not available
         try:
-            from aican_workflow_dashboard import WorkflowDashboard, create_dashboard_server
+            from aican_workflow_dashboard import (
+                WorkflowDashboard,
+                create_dashboard_server,
+            )
+
             self.dashboard_available = True
         except ImportError:
             self.dashboard_available = False
             self.skipTest("Web framework not available")
 
         if self.dashboard_available:
-            self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+            self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
             self.test_db.close()
 
-            self.engine = await create_workflow_engine({
-                'database_path': self.test_db.name
-            })
+            self.engine = await create_workflow_engine(
+                {"database_path": self.test_db.name}
+            )
 
             self.dashboard = await create_dashboard_server(self.engine)
 
@@ -1308,7 +1318,7 @@ class TestWorkflowDashboard(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(
             self.dashboard.dashboard_stats["page_views"],
-            initial_stats["page_views"] + 1
+            initial_stats["page_views"] + 1,
         )
 
     async def test_53_dashboard_websocket_management(self):
@@ -1325,7 +1335,7 @@ class TestWorkflowDashboard(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(self.dashboard.websocket_connections), initial_count + 1)
         self.assertEqual(
             self.dashboard.dashboard_stats["active_connections"],
-            len(self.dashboard.websocket_connections)
+            len(self.dashboard.websocket_connections),
         )
 
     async def test_54_dashboard_broadcast_updates(self):
@@ -1340,7 +1350,9 @@ class TestWorkflowDashboard(unittest.IsolatedAsyncioTestCase):
         self.dashboard.websocket_connections = [mock_ws1, mock_ws2]
 
         # Test broadcast
-        await self.dashboard._broadcast_update("workflow_created", {"workflow_id": "test-123"})
+        await self.dashboard._broadcast_update(
+            "workflow_created", {"workflow_id": "test-123"}
+        )
 
         # Verify both connections received the message
         mock_ws1.send_json.assert_called_once()
@@ -1382,6 +1394,7 @@ class TestWorkflowDashboard(unittest.IsolatedAsyncioTestCase):
         finally:
             # Cleanup temp directories
             import shutil
+
             shutil.rmtree(templates_dir)
             shutil.rmtree(static_dir)
 
@@ -1472,7 +1485,9 @@ tasks:
         workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
 
         # Trigger update
-        await self.dashboard._broadcast_update("workflow_created", {"workflow_id": workflow_id})
+        await self.dashboard._broadcast_update(
+            "workflow_created", {"workflow_id": workflow_id}
+        )
 
         # Verify update was sent
         mock_websocket.send_json.assert_called_once()
@@ -1494,11 +1509,13 @@ tasks:
         # Add mock connection
         mock_websocket = MagicMock()
         self.dashboard.websocket_connections.append(mock_websocket)
-        self.dashboard.dashboard_stats["active_connections"] = len(self.dashboard.websocket_connections)
+        self.dashboard.dashboard_stats["active_connections"] = len(
+            self.dashboard.websocket_connections
+        )
 
         self.assertEqual(
             self.dashboard.dashboard_stats["active_connections"],
-            initial_connections + 1
+            initial_connections + 1,
         )
 
 
@@ -1507,12 +1524,10 @@ class TestWorkflowSecurity(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name
-        })
+        self.engine = await create_workflow_engine({"database_path": self.test_db.name})
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -1541,7 +1556,10 @@ tasks:
 
         # Should have execution object and approval status
         self.assertIsNotNone(execution, "Execution should not be None")
-        self.assertIn(execution.approval_status, ["pending", "approved", "auto_approved", "denied"])
+        self.assertIn(
+            execution.approval_status,
+            ["pending", "approved", "auto_approved", "denied"],
+        )
 
         if execution.approval_status == "denied":
             self.assertEqual(execution.status, WorkflowStatus.CANCELLED)
@@ -1592,7 +1610,9 @@ tasks:
 
         # Should have execution object and critical workflows should require manual approval or be denied
         self.assertIsNotNone(execution, "Execution should not be None")
-        self.assertIn(execution.approval_status, ["pending_manual", "denied", "approved"])
+        self.assertIn(
+            execution.approval_status, ["pending_manual", "denied", "approved"]
+        )
 
     async def test_64_approval_statistics_tracking(self):
         """Test approval statistics tracking"""
@@ -1616,7 +1636,7 @@ tasks:
         # Should increment approval statistics
         self.assertGreaterEqual(
             self.engine.stats["approvals_requested"],
-            initial_stats["approvals_requested"] + 1
+            initial_stats["approvals_requested"] + 1,
         )
 
     async def test_65_workflow_resource_limits(self):
@@ -1685,13 +1705,15 @@ tasks:
             workflow_id=str(uuid4()),
             status=WorkflowStatus.RUNNING,
             context={"test_value": 42},
-            variables={"var1": "hello"}
+            variables={"var1": "hello"},
         )
 
         # Safe conditions should work
         self.assertTrue(self.engine._evaluate_condition("True", test_execution))
         self.assertFalse(self.engine._evaluate_condition("False", test_execution))
-        self.assertTrue(self.engine._evaluate_condition("test_value == 42", test_execution))
+        self.assertTrue(
+            self.engine._evaluate_condition("test_value == 42", test_execution)
+        )
 
         # Unsafe conditions should be handled safely
         unsafe_condition = "__import__('os').system('echo hack')"
@@ -1769,10 +1791,12 @@ tasks:
         # Test database connection security
         with sqlite3.connect(self.test_db.name) as conn:
             # Verify database schema integrity
-            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            tables = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
             table_names = [table[0] for table in tables]
 
-            required_tables = ['workflows', 'executions', 'task_logs', 'approvals']
+            required_tables = ["workflows", "executions", "task_logs", "approvals"]
             for table in required_tables:
                 self.assertIn(table, table_names)
 
@@ -1796,13 +1820,12 @@ class TestWorkflowPerformance(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name,
-            'max_workers': 4
-        })
+        self.engine = await create_workflow_engine(
+            {"database_path": self.test_db.name, "max_workers": 4}
+        )
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -1828,7 +1851,9 @@ tasks:
     parameters:
       duration: 0.01
 """
-            task = asyncio.create_task(self.engine.create_workflow_from_yaml(yaml_content))
+            task = asyncio.create_task(
+                self.engine.create_workflow_from_yaml(yaml_content)
+            )
             tasks.append(task)
 
         workflow_ids = await asyncio.gather(*tasks)
@@ -1865,7 +1890,9 @@ tasks:
         # Start multiple executions concurrently
         tasks = []
         for i in range(5):
-            task = asyncio.create_task(self.engine.start_workflow(workflow_id, {"index": i}))
+            task = asyncio.create_task(
+                self.engine.start_workflow(workflow_id, {"index": i})
+            )
             tasks.append(task)
 
         execution_ids = await asyncio.gather(*tasks)
@@ -1875,7 +1902,10 @@ tasks:
             all_completed = True
             for execution_id in execution_ids:
                 execution = self.engine.get_execution(execution_id)
-                if execution.status not in [WorkflowStatus.COMPLETED, WorkflowStatus.FAILED]:
+                if execution.status not in [
+                    WorkflowStatus.COMPLETED,
+                    WorkflowStatus.FAILED,
+                ]:
                     all_completed = False
                     break
 
@@ -1938,8 +1968,9 @@ tasks:
 
     async def test_74_memory_usage_monitoring(self):
         """Test memory usage during workflow operations"""
-        import psutil
         import os
+
+        import psutil
 
         process = psutil.Process(os.getpid())
         initial_memory = process.memory_info().rss
@@ -2112,18 +2143,25 @@ tasks:
         start_time = time.time()
 
         # Process multiple templates
-        template_ids = ["karaoke_basic", "karaoke_enhanced", "vietnamese_karaoke", "system_health_check"]
+        template_ids = [
+            "karaoke_basic",
+            "karaoke_enhanced",
+            "vietnamese_karaoke",
+            "system_health_check",
+        ]
 
         for template_id in template_ids:
             for i in range(10):  # Create 10 workflows from each template
                 parameters = {
                     "youtube_url": f"https://youtube.com/watch?v=test{i}",
-                    "quality": "high" if template_id.startswith("karaoke") else None
+                    "quality": "high" if template_id.startswith("karaoke") else None,
                 }
                 # Remove None values
                 parameters = {k: v for k, v in parameters.items() if v is not None}
 
-                workflow_def = template_library.create_workflow_from_template(template_id, parameters)
+                workflow_def = template_library.create_workflow_from_template(
+                    template_id, parameters
+                )
                 self.assertIsNotNone(workflow_def)
 
         end_time = time.time()
@@ -2187,7 +2225,9 @@ tasks:
     parameters:
       duration: 0.05
 """
-            task = asyncio.create_task(self.engine.create_workflow_from_yaml(yaml_content))
+            task = asyncio.create_task(
+                self.engine.create_workflow_from_yaml(yaml_content)
+            )
             tasks.append(task)
 
         # Wait for workflow creation
@@ -2219,7 +2259,10 @@ tasks:
             all_done = True
             for execution_id in execution_ids:
                 execution = self.engine.get_execution(execution_id)
-                if execution.status not in [WorkflowStatus.COMPLETED, WorkflowStatus.FAILED]:
+                if execution.status not in [
+                    WorkflowStatus.COMPLETED,
+                    WorkflowStatus.FAILED,
+                ]:
                     all_done = False
                     break
             if all_done:
@@ -2248,12 +2291,10 @@ class TestWorkflowIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def asyncSetUp(self):
         """Set up test environment"""
-        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix='.db')
+        self.test_db = tempfile.NamedTemporaryFile(delete=False, suffix=".db")
         self.test_db.close()
 
-        self.engine = await create_workflow_engine({
-            'database_path': self.test_db.name
-        })
+        self.engine = await create_workflow_engine({"database_path": self.test_db.name})
 
     async def asyncTearDown(self):
         """Clean up test environment"""
@@ -2268,13 +2309,16 @@ class TestWorkflowIntegration(unittest.IsolatedAsyncioTestCase):
         # Create workflow from template
         parameters = {
             "youtube_url": "https://youtube.com/watch?v=dQw4w9WgXcQ",
-            "quality": "high"
+            "quality": "high",
         }
 
-        workflow_def = template_library.create_workflow_from_template("karaoke_basic", parameters)
+        workflow_def = template_library.create_workflow_from_template(
+            "karaoke_basic", parameters
+        )
 
         # Convert to YAML and create in engine
         import yaml
+
         yaml_content = yaml.dump(workflow_def)
         workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
 
@@ -2299,15 +2343,24 @@ class TestWorkflowIntegration(unittest.IsolatedAsyncioTestCase):
         # Test multiple templates
         test_cases = [
             ("system_health_check", {}),
-            ("karaoke_basic", {"youtube_url": "https://youtube.com/watch?v=test", "quality": "medium"})
+            (
+                "karaoke_basic",
+                {
+                    "youtube_url": "https://youtube.com/watch?v=test",
+                    "quality": "medium",
+                },
+            ),
         ]
 
         for template_id, parameters in test_cases:
             # Create from template
-            workflow_def = template_library.create_workflow_from_template(template_id, parameters)
+            workflow_def = template_library.create_workflow_from_template(
+                template_id, parameters
+            )
 
             # Convert and store
             import yaml
+
             yaml_content = yaml.dump(workflow_def)
             workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
 
@@ -2365,9 +2418,9 @@ tasks:
             await asyncio.sleep(0.1)
 
         # Start second workflow
-        execution_id_2 = await self.engine.start_workflow(workflow_id_2, {
-            "previous_execution": execution_id_1
-        })
+        execution_id_2 = await self.engine.start_workflow(
+            workflow_id_2, {"previous_execution": execution_id_1}
+        )
 
         # Both should exist
         execution_1 = self.engine.get_execution(execution_id_1)
@@ -2472,8 +2525,11 @@ tasks:
         self.assertIsNotNone(health_template)
 
         # 2. Convert to workflow
-        workflow_def = template_library.create_workflow_from_template("system_health_check", {})
+        workflow_def = template_library.create_workflow_from_template(
+            "system_health_check", {}
+        )
         import yaml
+
         yaml_content = yaml.dump(workflow_def)
         workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
 
@@ -2504,9 +2560,12 @@ tasks:
 
         # Test template-to-engine workflow creation
         parameters = {"youtube_url": "https://youtube.com/watch?v=test"}
-        workflow_def = template_library.create_workflow_from_template("karaoke_basic", parameters)
+        workflow_def = template_library.create_workflow_from_template(
+            "karaoke_basic", parameters
+        )
 
         import yaml
+
         yaml_content = yaml.dump(workflow_def)
         workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
 
@@ -2532,7 +2591,9 @@ tasks:
 
         # 1. Template system validation
         template_library = get_template_library()
-        self.assertGreaterEqual(len(template_library.templates), 10)  # Should have many templates
+        self.assertGreaterEqual(
+            len(template_library.templates), 10
+        )  # Should have many templates
 
         # Test each template category
         categories = template_library.get_template_categories()
@@ -2548,10 +2609,12 @@ tasks:
 
         # 3. Database integrity validation
         with sqlite3.connect(self.test_db.name) as conn:
-            tables = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            tables = conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            ).fetchall()
             table_names = [table[0] for table in tables]
 
-            required_tables = ['workflows', 'executions', 'task_logs', 'approvals']
+            required_tables = ["workflows", "executions", "task_logs", "approvals"]
             for table in required_tables:
                 self.assertIn(table, table_names)
 
@@ -2593,10 +2656,13 @@ tasks:
 """
 
         workflow_id = await self.engine.create_workflow_from_yaml(yaml_content)
-        execution_id = await self.engine.start_workflow(workflow_id, {
-            "production_test": True,
-            "validation_timestamp": datetime.now().isoformat()
-        })
+        execution_id = await self.engine.start_workflow(
+            workflow_id,
+            {
+                "production_test": True,
+                "validation_timestamp": datetime.now().isoformat(),
+            },
+        )
 
         # Wait for completion
         for _ in range(200):  # Wait up to 20 seconds
@@ -2641,16 +2707,20 @@ tasks:
         self.assertLess(stats["uptime"], 300)  # Should not take too long to run tests
 
         # 6. Resource usage validation
-        self.assertLess(len(self.engine.executions), 100)  # Should not accumulate too many
-        self.assertLess(len(self.engine.workflows), 100)   # Should not accumulate too many
+        self.assertLess(
+            len(self.engine.executions), 100
+        )  # Should not accumulate too many
+        self.assertLess(
+            len(self.engine.workflows), 100
+        )  # Should not accumulate too many
 
         logger.info("🎉 ALL 88 TESTS PASSED - SYSTEM IS PRODUCTION READY! 🎉")
 
 
 def run_comprehensive_tests():
     """Run all comprehensive tests and report results"""
-    import unittest
     import sys
+    import unittest
 
     # Configure test runner
     loader = unittest.TestLoader()
@@ -2666,7 +2736,7 @@ def run_comprehensive_tests():
         TestWorkflowDashboard,
         TestWorkflowSecurity,
         TestWorkflowPerformance,
-        TestWorkflowIntegration
+        TestWorkflowIntegration,
     ]
 
     for test_class in test_classes:
@@ -2709,7 +2779,7 @@ def run_comprehensive_tests():
 if __name__ == "__main__":
     print("Starting AiCan Workflow System Comprehensive Test Suite")
     print("Target: 88/88 tests passing for production readiness")
-    print("="*60)
+    print("=" * 60)
 
     success = run_comprehensive_tests()
 

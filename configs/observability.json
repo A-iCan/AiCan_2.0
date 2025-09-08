@@ -1,0 +1,22 @@
+{
+  "collection": {
+    "logs_interval": 30,
+    "metrics_interval": 15,
+    "traces_retention_days": 7
+  },
+  "services": [
+    "pm2",
+    "system",
+    "application"
+  ],
+  "metrics": {
+    "system_metrics": true,
+    "process_metrics": true,
+    "custom_metrics": true
+  },
+  "alerts": {
+    "enabled": true,
+    "error_threshold": 10,
+    "response_time_threshold": 5000
+  }
+}

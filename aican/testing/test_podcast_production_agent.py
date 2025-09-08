@@ -1,21 +1,25 @@
 import asyncio
-from typing import Dict, Any
+from typing import Any, Dict
 
 import pytest
 
 from aican.agents.podcast_production_agent import PodcastProductionAgent
-from aican.state.models import create_initial_state, ArtifactType
+from aican.state.models import ArtifactType, create_initial_state
 from aican.validation.verification import build_verification_report
 
 
 @pytest.mark.asyncio
 async def test_podcast_agent_produces_episode() -> None:
-    state = create_initial_state("wf_test", "Produce an AI Daily podcast on AI and healthcare")
-    state.setdefault("tasks", []).append({
-        "id": "task1",
-        "description": "produce podcast",
-        "params": {"topic": "AI and healthcare"},
-    })
+    state = create_initial_state(
+        "wf_test", "Produce an AI Daily podcast on AI and healthcare"
+    )
+    state.setdefault("tasks", []).append(
+        {
+            "id": "task1",
+            "description": "produce podcast",
+            "params": {"topic": "AI and healthcare"},
+        }
+    )
 
     agent = PodcastProductionAgent()
     await agent.initialize()
@@ -71,4 +75,3 @@ async def test_podcast_verification_ok() -> None:
     assert report["schema"]["schema_ok"] is True
     assert report["citations"]["citations_ok"] is True
     assert report["fabricated_links_detected"] is False
-

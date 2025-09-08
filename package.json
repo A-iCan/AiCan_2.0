@@ -1,0 +1,27 @@
+{
+  "name": "aican-monorepo",
+  "version": "1.0.0",
+  "description": "AiCan Enterprise AI Development Platform",
+  "workspaces": [
+    "platform/*",
+    "apps/*",
+    "tools/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "eslint . --ext .ts,.js",
+    "start:agents": "python3 platform/core/autonomous_orchestrator/main.py",
+    "start:observability": "python3 platform/services/observability/main.py",
+    "flatten:repo": "python3 tools/repo_flattener/flattening_engine/repo_flattener.py"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "chokidar": "^4.0.3",
+    "eslint": "^8.0.0",
+    "pm2": "^6.0.10",
+    "typescript": "^5.0.0"
+  }
+}

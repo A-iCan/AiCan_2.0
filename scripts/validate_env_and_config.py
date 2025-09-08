@@ -9,7 +9,6 @@ from typing import Dict, Set
 import yaml
 from dotenv import load_dotenv
 
-
 CONFIG_PATH = (
     Path(__file__).resolve().parents[1] / "configs" / "aios_workflow_config.yaml"
 )

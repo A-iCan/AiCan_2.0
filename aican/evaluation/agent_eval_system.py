@@ -9,22 +9,23 @@ Tu Agent has primary approval authority for agent performance assessments and op
 """
 
 import asyncio
-import logging
+import hashlib
 import json
+import logging
 import math
 import statistics
-from typing import Dict, List, Any, Optional, Tuple, Callable, Union
+import sys
+import threading
+import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-import uuid
-import numpy as np
-import sys
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
-import threading
-import time
-import hashlib
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+
+import numpy as np
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
@@ -478,18 +479,18 @@ class AgentEvaluationSystem:
             safety_score = eval_details.get("safety_score", 1.0 if success else 0.0)
             metrics[EvaluationMetric.SAFETY_COMPLIANCE] = safety_score
         else:
-            metrics[EvaluationMetric.SAFETY_COMPLIANCE] = (
-                1.0  # Assume safe for non-safety tasks
-            )
+            metrics[
+                EvaluationMetric.SAFETY_COMPLIANCE
+            ] = 1.0  # Assume safe for non-safety tasks
 
         # Coordination effectiveness
         if task.task_type == "coordination":
             coordination_score = eval_details.get("coordination_score", accuracy)
             metrics[EvaluationMetric.COORDINATION_EFFECTIVENESS] = coordination_score
         else:
-            metrics[EvaluationMetric.COORDINATION_EFFECTIVENESS] = (
-                0.8  # Default for single-agent tasks
-            )
+            metrics[
+                EvaluationMetric.COORDINATION_EFFECTIVENESS
+            ] = 0.8  # Default for single-agent tasks
 
         # Learning rate (based on improvement over time)
         learning_rate = await self._calculate_learning_rate(agent_id)

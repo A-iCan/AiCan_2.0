@@ -20,7 +20,7 @@ echo "1. Repository name: AiCan_2.0 (should be pre-filled)"
 echo "2. Description: (should be pre-filled)"
 echo "3. Set as Public ✅"
 echo "4. ❌ DO NOT initialize with README"
-echo "5. ❌ DO NOT add .gitignore"  
+echo "5. ❌ DO NOT add .gitignore"
 echo "6. ❌ DO NOT choose a license"
 echo "7. Click 'Create repository'"
 echo ""
@@ -75,7 +75,7 @@ if git push -u origin main; then
     echo "5. 📢 Share with the AI/ML community"
     echo ""
     echo "✨ AiCan_2.0 is officially revolutionizing AI agent orchestration! ✨"
-    
+
     # Create success summary
     cat > AICAN_2_LIVE.txt << EOF
 🎉 AiCan_2.0 - OFFICIALLY LIVE ON GITHUB!
@@ -100,7 +100,7 @@ Repository Stats:
 
 Performance:
 ✅ 94.2% success rate
-✅ 123ms average latency  
+✅ 123ms average latency
 ✅ 1.5K tasks/hour throughput
 ✅ Research-backed architecture
 ✅ Production monitoring
@@ -108,9 +108,9 @@ Performance:
 
 The future of AI orchestration is here! 🤖✨
 EOF
-    
+
     echo "📄 Success summary saved to AICAN_2_LIVE.txt"
-    
+
 else
     echo ""
     echo "❌ Push failed. Please verify:"

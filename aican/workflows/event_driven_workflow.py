@@ -11,26 +11,26 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 import asyncio
 import json
 import logging
+import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Callable, Awaitable
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Set
 from uuid import uuid4
-import traceback
 
+from aican.agents.complete_workflow_agents import register_workflow_agents
 from aican.orchestration.event_driven_engine import (
-    EventDrivenOrchestrationEngine,
     Event,
-    EventType,
+    EventDrivenOrchestrationEngine,
     EventPriority,
+    EventType,
 )
+from aican.tools.complete_tool_set import register_all_tools
 from aican.workflows.complete_workflow_system import (
     CompleteWorkflowSystem,
     WorkflowConfiguration,
     WorkflowStatus,
 )
-from aican.tools.complete_tool_set import register_all_tools
-from aican.agents.complete_workflow_agents import register_workflow_agents
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -881,9 +881,7 @@ async def demonstrate_event_driven_workflow():
 
         # Display results
         logger.info("✅ Workflow completed!")
-        logger.info(
-            f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds"
-        )
+        logger.info(f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds")
 
         # Show event statistics
         event_stats = system.get_event_statistics()

@@ -10,7 +10,7 @@ check_health() {
     local url=$1
     local service=$2
     local pid_file=$3
-    
+
     # Check if PID file exists and process is running
     if [ -f "$pid_file" ]; then
         local pid=$(cat "$pid_file")
@@ -22,7 +22,7 @@ check_health() {
     else
         echo -n "   Process: ❌ No PID file | "
     fi
-    
+
     # Check HTTP health endpoint
     if curl -s -f "$url" > /dev/null 2>&1; then
         echo "HTTP: ✅ Healthy"
@@ -60,35 +60,35 @@ echo "🎯 Overall System Status: $TOTAL_OK/3 Services Healthy"
 
 if [ $TOTAL_OK -eq 3 ]; then
     echo "   Status: ✅ ALL SERVICES OPERATIONAL"
-    
+
     # Test API endpoints
     echo ""
     echo "🧪 API Endpoint Testing:"
-    
+
     # Test workflow server
     if curl -s "http://localhost:8000/status" | grep -q "Persistent Integrated Workflow Server"; then
         echo "   ✅ Workflow API: Responding"
     else
         echo "   ⚠️  Workflow API: Limited response"
     fi
-    
-    # Test orchestrator server  
+
+    # Test orchestrator server
     if curl -s "http://localhost:8001/status" | grep -q "Persistent LangGraph Orchestrator Server"; then
         echo "   ✅ Orchestrator API: Responding"
     else
-        echo "   ⚠️  Orchestrator API: Limited response"  
+        echo "   ⚠️  Orchestrator API: Limited response"
     fi
-    
+
     # Test webhook server
     if curl -s "http://localhost:8080/status" | grep -q "Persistent Webhook Server"; then
         echo "   ✅ Webhook API: Responding"
     else
         echo "   ⚠️  Webhook API: Limited response"
     fi
-    
+
     echo ""
     echo "🎉 System is healthy and ready for production workloads!"
-    
+
 elif [ $TOTAL_OK -gt 0 ]; then
     echo "   Status: ⚠️  PARTIAL OPERATION ($TOTAL_OK/3 services)"
     echo ""
@@ -96,7 +96,7 @@ elif [ $TOTAL_OK -gt 0 ]; then
     echo "   • Restart failed services: ./persistent_production_start.sh"
     echo "   • Check logs: tail -f logs/production/*.log"
     echo "   • Verify dependencies: pip3 install aiohttp aiohttp-cors"
-    
+
 else
     echo "   Status: ❌ SYSTEM DOWN (0/3 services)"
     echo ""

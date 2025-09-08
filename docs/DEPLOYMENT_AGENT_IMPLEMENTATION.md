@@ -94,7 +94,7 @@ The Deployment Agent has been fully implemented according to the specification p
 # Rollback simulation (monthly)
 # Use VS Code task: "Rollback Simulation"
 
-# Log audit (weekly)  
+# Log audit (weekly)
 # Use VS Code task: "Deployment Log Audit"
 ```
 
@@ -115,7 +115,7 @@ N8N_API_KEY=your_n8n_api_key
 
 ### Deployment Targets (`config/deployment_config.json`)
 - Vercel web deployment configuration
-- n8n workflow deployment configuration  
+- n8n workflow deployment configuration
 - Docker and Kubernetes configurations (optional)
 
 ## 🔧 System Architecture

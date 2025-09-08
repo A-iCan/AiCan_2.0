@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="${ROOT:-$HOME/AiCan_2.0}"
+ASSUME_YES="${ASSUME_YES:-1}"   # non-interactive by default
+
+case "${1:-}" in
+  health)
+    echo "=== AiCan Fly Health Check ==="
+    for p in 3000 3001 8081; do
+      printf "Port %s: " "$p"
+      (curl -s -o /dev/null -w "%{http_code}" "http://localhost:${p}/api/health" --connect-timeout 3 || echo 000) | awk '{print ($1=="200"?"✅ OK":"❌ FAIL ("$1")")}'
+    done
+    ;;
+
+  deploy)
+    cd "$ROOT/apps/aican-fly"
+    npx vercel --prod
+    ;;
+
+  s3:bootstrap)
+    echo "Bootstrapping S³ Synergy..."
+    brew list tmux >/dev/null || brew install tmux
+    brew list redis >/dev/null || brew install redis
+    brew services start redis
+    cd "$ROOT/aicanfly"
+    npm i redis cross-spawn@7.0.3
+    echo "✅ S³ Synergy bootstrap complete"
+    ;;
+
+  s3:up)
+    "$ROOT/bin/fly-s3-up.sh"
+    ;;
+
+  s3:mesh)
+    "$ROOT/bin/s3ctl" mesh
+    ;;
+
+  s3:health)
+    node "$ROOT/scripts/s3-bus-pub.js" '{"type":"health.check"}'
+    ;;
+
+  s3:deploy)
+    node "$ROOT/scripts/s3-bus-pub.js" '{"type":"deploy.vercel"}'
+    ;;
+
+  s3:status)
+    echo "=== S³ Synergy Status ==="
+    echo "Redis: $(redis-cli ping 2>/dev/null || echo 'NOT RUNNING')"
+    echo "tmux: $(tmux list-sessions -f '#{session_name}: #{session_windows}' 2>/dev/null || echo 'No sessions')"
+    echo "Bus monitor:"
+    timeout 2s redis-cli MONITOR 2>/dev/null | head -3 || echo "  No activity"
+    ;;
+
+  *)
+    echo "Usage: fly {health|deploy|s3:bootstrap|s3:up|s3:mesh|s3:health|s3:deploy|s3:status}"
+    echo ""
+    echo "Standard commands:"
+    echo "  health    - Check service health endpoints"
+    echo "  deploy    - Deploy to Vercel production"
+    echo ""
+    echo "S³ Synergy commands:"
+    echo "  s3:bootstrap - Install deps and setup infrastructure"
+    echo "  s3:up        - Start 3-pane tmux cockpit (legacy)"
+    echo "  s3:mesh      - Smart session manager (tmuxp → tmuxinator → bash)"
+    echo "  s3:health    - Trigger health check via bus"
+    echo "  s3:deploy    - Trigger deploy via bus"
+    echo "  s3:status    - Show S³ system status"
+    exit 1
+    ;;
+esac

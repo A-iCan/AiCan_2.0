@@ -5,10 +5,10 @@ FAILS CI if code returns {'success': True} from an exception handler
 """
 
 import ast
-import sys
 import json
+import sys
 from pathlib import Path
-from typing import List, Dict, Tuple
+from typing import Dict, List, Tuple
 
 
 class WrappedSuccessDetector(ast.NodeVisitor):

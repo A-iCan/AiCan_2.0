@@ -28,23 +28,23 @@ import json
 import logging
 import tempfile
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 from uuid import uuid4
 
 # Import existing AiCan workflow components
 try:
+    from aican_advanced_execution_engine import AdvancedExecutionEngine
     from aican_enhanced_workflow_system import (
-        WorkflowTask,
+        EnhancedWorkflowSystem,
         TaskStatus,
         WorkflowExecution,
-        EnhancedWorkflowSystem,
         WorkflowStatus,
+        WorkflowTask,
     )
-    from aican_advanced_execution_engine import AdvancedExecutionEngine
-    from aican_state_manager import StateManager
     from aican_monitoring_system import MonitoringSystem
+    from aican_state_manager import StateManager
 
     WORKFLOW_COMPONENTS_AVAILABLE = True
 except ImportError:
@@ -53,18 +53,18 @@ except ImportError:
 
 # Import karaoke processing components
 try:
-    from karaoke_audio_processor import KaraokeAudioProcessor
     from aikara_karaoke_integration import (
-        LyricsProcessor,
         AiKaraIntegrationServer,
+        LyricsProcessor,
         SecurityValidator,
     )
     from aikara_professional_processor import (
-        ProfessionalVocalProcessor,
         ProcessingConfig,
         ProfessionalLyricSynchronizer,
+        ProfessionalVocalProcessor,
         TimingMarker,
     )
+    from karaoke_audio_processor import KaraokeAudioProcessor
 
     KARAOKE_COMPONENTS_AVAILABLE = True
 except ImportError:

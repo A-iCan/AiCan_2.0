@@ -1,7 +1,7 @@
 # Episode 1 Show Notes – "AI in Healthcare: The 24‑Hour Sprint"
 
-**Air date:** August 9, 2025  
-**Hosts:** Sage & Spark  
+**Air date:** August 9, 2025
+**Hosts:** Sage & Spark
 
 ### Episode summary
 This debut episode of **Ai/O** delivers the Car Talk–style laughs and memory‑palace learning. The hosts riff about a trio of fresh news items where artificial intelligence is reshaping medicine:

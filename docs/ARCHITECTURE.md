@@ -62,7 +62,7 @@ Six specialized agents each optimized for specific domain expertise:
 - **Use Cases**: Market research, competitive analysis, academic research
 - **Performance**: 87% confidence score average
 
-#### Code Agent  
+#### Code Agent
 - **Capabilities**: Generation (92%), analysis (88%), refactoring (85%)
 - **Use Cases**: Software development, code review, optimization
 - **Performance**: 88% confidence score average

@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
 
     // Validate processed lyrics quality
     const qualityCheck = vietnameseLyricsAPI.validateLyricsQuality(result.lyrics!)
-    
+
     // Add processing recommendations
     const recommendations = []
     if (result.processingStats && result.processingStats.confidence < 0.7) {
@@ -85,10 +85,10 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('[Vietnamese Lyrics Processing] Error:', error)
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: error instanceof Error ? error.message : 'Processing failed',
         troubleshooting: [
           'Ensure text is valid UTF-8 encoded Vietnamese',
@@ -118,7 +118,7 @@ export async function GET(request: NextRequest) {
     const isVietnamese = detectVietnameseContent(text)
     const textLength = text.length
     const estimatedSyllables = text.split(/\s+/).length * 1.5 // Rough estimate
-    
+
     const analysis = {
       isVietnamese,
       textLength,
@@ -149,11 +149,11 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('[Vietnamese Text Validation] Error:', error)
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Validation failed' 
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Validation failed'
       },
       { status: 500 }
     )

@@ -1,0 +1,6 @@
+{
+  "timestamp": "2025-09-04T11:27:53.862162",
+  "type": "agent_drop",
+  "message": "Active agents dropped from 8.0 to 3.0",
+  "severity": "critical"
+}

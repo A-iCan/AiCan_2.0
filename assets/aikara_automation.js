@@ -13,15 +13,15 @@ HTMLFormElement.prototype.submit = function() {
 document.addEventListener('click', function(e) {
     if (e.target.textContent.includes('Create') || e.target.textContent.includes('Process')) {
         console.log('🎵 Karaoke processing detected');
-        
+
         // Find YouTube URL input
-        const urlInput = document.querySelector('input[type="url"]') || 
+        const urlInput = document.querySelector('input[type="url"]') ||
                         document.querySelector('input[placeholder*="youtube"]') ||
                         document.querySelector('input[placeholder*="URL"]');
-        
+
         if (urlInput && urlInput.value.includes('youtube.com')) {
             console.log('🎯 YouTube URL found:', urlInput.value);
-            
+
             // Show processing notification
             const notification = document.createElement('div');
             notification.style.cssText = `
@@ -37,7 +37,7 @@ document.addEventListener('click', function(e) {
                 <small>Enhanced processing active</small>
             `;
             document.body.appendChild(notification);
-            
+
             setTimeout(() => notification.remove(), 4000);
         }
     }

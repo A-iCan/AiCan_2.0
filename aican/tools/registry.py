@@ -1,6 +1,6 @@
 """Lightweight registry for tools (extensible, testable)."""
 
-from typing import Callable, Dict, Type, Any
+from typing import Any, Callable, Dict, Type
 
 _REGISTRY: Dict[str, Any] = {}
 

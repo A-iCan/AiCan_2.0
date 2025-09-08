@@ -4,12 +4,12 @@ from datetime import timedelta
 
 try:
     from aican.validation.ci_gates import (
-        create_ci_gate_system,
-        Milestone,
-        TestSuite,
-        TestCase,
-        TestType,
         GateStatus,
+        Milestone,
+        TestCase,
+        TestSuite,
+        TestType,
+        create_ci_gate_system,
     )
 
     AICAN_AVAILABLE = True

@@ -1,0 +1,68 @@
+# Configuration for the Auto-Responder Agent.
+# Each rule defines a prompt to detect and a response to send.
+
+rules:
+  # Generic "yes/no" prompt with a 'y' default.
+  # Handles prompts like "(y/n)", "[Y/n]", etc. Case-insensitive.
+  # WARNING: This is very broad. Scope it to commands if needed.
+  - name: "Generic Yes/No"
+    prompt_regex: '(?i)\[y/n\]|\(y/n\)|Do you want to continue\?'
+    response: "y\n" # The '\n' simulates pressing Enter.
+    # commands: ["npm", "brew"] # Example: Uncomment to only apply to npm and brew
+
+  # Example for a specific tool: Homebrew update confirmation.
+  # Prompt: "Also uninstall not-up-to-date dependents? (y/N)"
+  - name: "Homebrew Update Dependents"
+    prompt_regex: 'uninstall not-up-to-date dependents\?'
+    response: "y\n"
+    commands: ["brew"] # Only applies when running a 'brew' command.
+
+  # Example for file overwrites. Use with caution.
+  # Prompt: "overwrite path/to/file.txt? (y/n [n])"
+  - name: "File Overwrite Confirmation"
+    prompt_regex: '(?i)overwrite.*\?|replace.*\?'
+    response: "y\n"
+    commands: ["cp", "mv"] # Only auto-overwrite for 'cp' and 'mv' commands.
+
+  # Example for SSH host key verification.
+  # Prompt: "Are you sure you want to continue connecting (yes/no/[fingerprint])?"
+  - name: "SSH Host Key"
+    prompt_regex: '(?i)continue connecting \(yes/no/\[fingerprint\]\)\?'
+    response: "yes\n"
+    commands: ["ssh", "git"]
+
+  # Git operations
+  - name: "Git Force Push"
+    prompt_regex: '(?i)force-push|force push'
+    response: "y\n"
+    commands: ["git"]
+
+  # NPM install confirmations
+  - name: "NPM Install Continue"
+    prompt_regex: '(?i)is this ok\?|continue installing\?'
+    response: "y\n"
+    commands: ["npm", "yarn", "pnpm"]
+
+  # Package manager updates
+  - name: "Package Update Confirmation"
+    prompt_regex: '(?i)proceed with.*update|update.*packages'
+    response: "y\n"
+    commands: ["apt", "yum", "brew", "npm"]
+
+  # Docker confirmations
+  - name: "Docker Remove Confirmation"
+    prompt_regex: '(?i)are you sure.*remove|delete.*container'
+    response: "y\n"
+    commands: ["docker"]
+
+  # General confirmation patterns
+  - name: "Proceed Confirmation"
+    prompt_regex: '(?i)proceed\?|continue\?|confirm'
+    response: "y\n"
+    # No commands restriction - applies globally
+
+  # Specific to installation scripts
+  - name: "Install Script Confirmation"
+    prompt_regex: '(?i)install.*\?|setup.*\?|configure.*\?'
+    response: "y\n"
+    commands: ["bash", "sh", "python", "python3"]

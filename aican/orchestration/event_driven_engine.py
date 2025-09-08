@@ -18,26 +18,26 @@ subject to Tu Agent oversight for system integrity and security.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
+import pickle
+import threading
 import time
 import uuid
-import hashlib
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Union, Tuple, Set
-from dataclasses import dataclass, asdict, field
-from enum import Enum
 import weakref
-from collections import defaultdict, deque
 from abc import ABC, abstractmethod
-import threading
-import pickle
+from collections import defaultdict, deque
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
 # Event processing imports
 try:
     import aiohttp
-    import websockets
     import asyncpg
+    import websockets
 
     # Handle aioredis Python 3.13 compatibility issue
     try:

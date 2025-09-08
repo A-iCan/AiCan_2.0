@@ -1,0 +1,59 @@
+[package]
+name = "aican-terminal"
+version = "1.0.0"
+edition = "2021"
+authors = ["AiCan Team <team@aican.io>"]
+description = "High-performance terminal automation framework with CI/CD integration"
+license = "MIT"
+repository = "https://github.com/aican-team/aican-terminal"
+documentation = "https://docs.aican.io/terminal"
+keywords = ["terminal", "automation", "cicd", "workflow", "cli"]
+categories = ["command-line-utilities", "development-tools", "automation"]
+
+[dependencies]
+tokio = { version = "1.0", features = ["full"] }
+async-trait = "0.1"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+thiserror = "1.0"
+clap = { version = "4.0", features = ["derive", "cargo"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1.0", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+reqwest = { version = "0.11", features = ["json"] }
+home = "0.5"
+dirs = "5.0"
+shellexpand = "3.0"
+regex = "1.0"
+crossterm = "0.27"
+
+# macOS-specific dependencies
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = "2.0"
+core-foundation = "0.9"
+
+# Performance optimization
+[profile.release]
+lto = true
+codegen-units = 1
+panic = "abort"
+
+# Development dependencies
+[dev-dependencies]
+tokio-test = "0.4"
+criterion = "0.5"
+tempfile = "3.0"
+
+[[bin]]
+name = "aican"
+path = "src/main.rs"
+
+[[bench]]
+name = "performance"
+harness = false
+
+[lib]
+name = "aican_terminal"
+path = "mod.rs"

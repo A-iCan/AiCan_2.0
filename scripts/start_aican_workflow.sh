@@ -21,7 +21,7 @@ fi
 # Repository variations to try
 REPO_VARIANTS=(
     "AiCan_2.0"
-    "aican_2.0" 
+    "aican_2.0"
     "AiCan-2.0"
     "aican-2.0"
     "AiCan2.0"
@@ -56,20 +56,20 @@ done
 if [ -z "$FOUND_REPO" ]; then
     echo -e "${YELLOW}⚠️  No existing repository found. Creating new one...${NC}"
     FOUND_REPO="AiCan_2.0"
-    
+
     # Auto-create repository using curl (GitHub API)
     echo -e "${BLUE}🚀 Creating repository automatically...${NC}"
-    
+
     # Try to get GitHub token from environment or git config
     GITHUB_TOKEN=$(git config --global github.token 2>/dev/null)
-    
+
     if [ -n "$GITHUB_TOKEN" ]; then
         # Create repo using GitHub API
         curl -s -H "Authorization: token $GITHUB_TOKEN" \
              -H "Accept: application/vnd.github.v3+json" \
              -d "{\"name\":\"$FOUND_REPO\",\"description\":\"AiCan 2.0 - Production-ready multi-agent orchestration system with research-backed patterns from OpenAI, Anthropic, Google, and Microsoft\",\"private\":false}" \
              https://api.github.com/user/repos > /dev/null
-        
+
         if [ $? -eq 0 ]; then
             echo -e "${GREEN}✅ Repository created automatically${NC}"
         else
@@ -88,14 +88,14 @@ echo -e "${BLUE}📤 Attempting automated push...${NC}"
 
 if git push -u origin main 2>/dev/null; then
     echo -e "${GREEN}🎉 AUTOMATED DEPLOYMENT SUCCESSFUL!${NC}"
-    
+
     # Auto-configure repository settings
     echo -e "${BLUE}⚙️  Auto-configuring repository settings...${NC}"
-    
+
     # Create repository info
     REPO_URL="https://github.com/$GITHUB_USER/$FOUND_REPO"
     DASHBOARD_URL="https://$GITHUB_USER.github.io/$FOUND_REPO/aican_enhanced_infographic.html"
-    
+
     cat > AUTOMATED_DEPLOYMENT_SUCCESS.txt << EOF
 🎉 AICAN 2.0 - AUTOMATED DEPLOYMENT SUCCESSFUL!
 
@@ -155,14 +155,14 @@ EOF
     echo "   • Status: ✅ FULLY AUTOMATED SUCCESS"
     echo ""
     echo -e "${GREEN}✨ AiCan 2.0 is now live and revolutionizing AI orchestration! ✨${NC}"
-    
+
 else
     echo -e "${YELLOW}⚠️  Direct push failed. Attempting recovery...${NC}"
-    
+
     # Try pulling first (in case repo has existing content)
     if git pull origin main --allow-unrelated-histories --no-edit 2>/dev/null; then
         echo -e "${BLUE}🔄 Merged existing content, pushing again...${NC}"
-        
+
         if git push origin main; then
             echo -e "${GREEN}✅ Recovery successful!${NC}"
         else
@@ -172,7 +172,7 @@ else
     else
         # Fallback: Open repository in browser with instructions
         echo -e "${YELLOW}⚠️  Automated push failed. Opening browser...${NC}"
-        
+
         # Create fallback instructions
         cat > MANUAL_COMPLETION.md << EOF
 # Manual Completion Required
@@ -213,9 +213,9 @@ Your AiCan 2.0 will be live with:
 Repository: https://github.com/$GITHUB_USER/$FOUND_REPO
 Dashboard: https://$GITHUB_USER.github.io/$FOUND_REPO/aican_enhanced_infographic.html
 EOF
-        
+
         echo -e "${BLUE}📖 Manual instructions saved to MANUAL_COMPLETION.md${NC}"
-        
+
         # Open repository page
         open "https://github.com/$GITHUB_USER/$FOUND_REPO"
     fi

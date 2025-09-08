@@ -12,16 +12,16 @@ mkdir -p "$ARCHIVE_DIR"
 rotate_logs() {
     local log_type=$1
     local dir="$LOG_DIR/$log_type"
-    
+
     if [ -d "$dir" ]; then
         echo "Rotating $log_type logs..."
-        
+
         # Find logs older than 1 day and compress
         find "$dir" -name "*.log" -type f -mtime +0 -exec gzip {} \;
-        
+
         # Move compressed logs to archive
         find "$dir" -name "*.log.gz" -exec mv {} "$ARCHIVE_DIR/" \;
-        
+
         # Delete archives older than retention period
         find "$ARCHIVE_DIR" -name "*.log.gz" -mtime +$RETENTION_DAYS -delete
     fi

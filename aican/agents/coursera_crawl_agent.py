@@ -7,9 +7,9 @@ Based on SOLID principles from Coursera course materials
 import asyncio
 import json
 import logging
-from typing import Dict, Any, List, Optional, Protocol
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Protocol
 
 from aican.agents.specialized import BaseSpecializedAgent
 
@@ -20,13 +20,15 @@ logger = logging.getLogger(__name__)
 class ICourseDownloader(Protocol):
     """Interface for course downloading"""
 
-    async def download(self, course_id: str) -> Dict[str, Any]: ...
+    async def download(self, course_id: str) -> Dict[str, Any]:
+        ...
 
 
 class ICourseAnalyzer(Protocol):
     """Interface for course analysis"""
 
-    async def analyze(self, course_path: Path) -> Dict[str, Any]: ...
+    async def analyze(self, course_path: Path) -> Dict[str, Any]:
+        ...
 
 
 class CourseraCrawlAgent(BaseSpecializedAgent):

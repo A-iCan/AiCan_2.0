@@ -13,14 +13,14 @@ interface ProcessingRequest {
 export async function POST(request: NextRequest) {
   try {
     const data = await request.json() as ProcessingRequest
-    
+
     if (!data.url && !data.file) {
       return NextResponse.json(
         { success: false, error: 'No URL or file provided' },
         { status: 400 }
       )
     }
-    
+
     // Check if it's a YouTube URL
     if (data.url && isValidYouTubeUrl(data.url)) {
       // Download YouTube audio first
@@ -28,29 +28,29 @@ export async function POST(request: NextRequest) {
         quality: data.quality || 'good',
         format: 'audio'
       })
-      
+
       if (!downloadResult.success) {
         return NextResponse.json(
           { success: false, error: downloadResult.error || 'YouTube download failed' },
           { status: 500 }
         )
       }
-      
+
       // Process the downloaded audio
       const result = await processKaraoke({
         ...data,
         audioUrl: downloadResult.audioUrl,
         metadata: downloadResult.metadata
       })
-      
+
       // YouTube metadata is already included via the processing data
-      
+
       return NextResponse.json(result)
     }
-    
+
     // For non-YouTube URLs or files, use regular processing
     const result = await simulateProcessing(data)
-    
+
     return NextResponse.json(result)
   } catch (error) {
     console.error('Processing error:', error)
@@ -66,16 +66,16 @@ async function processKaraoke(data: ProcessingRequest & { audioUrl?: string, met
     // If we have an audioUrl from YouTube download, process it
     if (data.audioUrl) {
       console.log('Processing audio from YouTube download:', data.audioUrl)
-      
+
       // In a real implementation, this would:
       // 1. Download the audio file locally
       // 2. Use Spleeter/Demucs to separate vocals
       // 3. Generate timing markers from lyrics
       // 4. Return processed karaoke audio
-      
+
       // For now, we'll return the YouTube audio URL with processing status
       const lyrics = data.language === 'vi' ? getVietnameseLyrics() : getEnglishLyrics()
-      
+
       return {
         success: true,
         audioUrl: data.audioUrl,
@@ -110,7 +110,7 @@ async function processKaraoke(data: ProcessingRequest & { audioUrl?: string, met
         }
       }
     }
-    
+
     // Fallback to demo processing for non-YouTube content
     return simulateProcessing(data)
   } catch (error) {
@@ -122,10 +122,10 @@ async function processKaraoke(data: ProcessingRequest & { audioUrl?: string, met
 async function simulateProcessing(data: ProcessingRequest & { audioUrl?: string, metadata?: any }) {
   // Simulate processing delay
   await new Promise(resolve => setTimeout(resolve, 2000))
-  
+
   // Generate Vietnamese lyrics based on language
   const lyrics = data.language === 'vi' ? getVietnameseLyrics() : getEnglishLyrics()
-  
+
   // Return simulated result with actual metrics
   return {
     success: true,
@@ -325,7 +325,7 @@ function getEnglishLyrics() {
 
 function generateTimingMarkers(lyrics: any[]) {
   const markers: any[] = []
-  
+
   lyrics.forEach((line, lineIndex) => {
     // Add onset marker at line start
     markers.push({
@@ -334,7 +334,7 @@ function generateTimingMarkers(lyrics: any[]) {
       confidence: 0.9,
       energy: 0.8
     })
-    
+
     // Add phoneme markers for each word
     line.words?.forEach((word: any, wordIndex: number) => {
       markers.push({
@@ -344,7 +344,7 @@ function generateTimingMarkers(lyrics: any[]) {
         phoneme: 'voiced'
       })
     })
-    
+
     // Add phrase end marker
     markers.push({
       time: line.start + line.duration,
@@ -352,6 +352,6 @@ function generateTimingMarkers(lyrics: any[]) {
       confidence: 0.85
     })
   })
-  
+
   return markers
 }

@@ -1,0 +1,32 @@
+{
+  "phase": "10_percent_strategy",
+  "tasks": {
+    "slos": {
+      "availability": "99.9%",
+      "latency_p95": "1.5s",
+      "error_budget": "0.1%"
+    },
+    "threats": [
+      "API key exposure",
+      "Price manipulation attacks",
+      "Rate limiting bypass",
+      "Data injection via flight parameters"
+    ],
+    "prototype": {
+      "model": "fallback_model",
+      "task": "arrival_time_optimization_ux",
+      "request": {
+        "from": "SFO",
+        "to": "NRT",
+        "arrive_by": "2025-09-05T14:00:00+09:00",
+        "mode": "arrival"
+      }
+    }
+  },
+  "chosen_model": "fallback_model",
+  "gates_passed": {
+    "slos_defined": true,
+    "threat_modeling_complete": true,
+    "prototype_approved": true
+  }
+}

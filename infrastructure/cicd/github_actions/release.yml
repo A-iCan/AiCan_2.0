@@ -1,0 +1,101 @@
+name: Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create demo package
+        run: |
+          mkdir -p AiCan_Demo_Package
+          cp -r app AiCan_Demo_Package/
+          cp requirements.txt AiCan_Demo_Package/
+          cp -r deploy/.streamlit AiCan_Demo_Package/
+
+          # Create README for the package
+          cat > AiCan_Demo_Package/README.md << 'EOF'
+          # AiCan 2.0 Demo Package
+
+          ## Quick Start
+
+          1. Install dependencies:
+          ```bash
+          pip install -r requirements.txt
+          ```
+
+          2. Run the demo:
+          ```bash
+          streamlit run app/app.py
+          ```
+
+          3. Open http://localhost:8501 in your browser
+
+          ## Configuration
+
+          Set your OpenAI API key (optional):
+          ```bash
+          export OPENAI_API_KEY="your-key-here"
+          ```
+
+          ## Support
+
+          - Documentation: https://docs.aican.io
+          - Support: support@aican.io
+          EOF
+
+          # Create zip package
+          zip -r AiCan_Demo_Package_${{ github.ref_name }}.zip AiCan_Demo_Package/
+
+      - name: Create Release
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ github.ref }}
+          release_name: Release ${{ github.ref }}
+          body: |
+            ## AiCan 2.0 Release ${{ github.ref_name }}
+
+            ### What's New
+            - AI-powered video generation
+            - Advanced analytics dashboard
+            - Batch processing capabilities
+            - Natural voice over generation
+
+            ### Download
+            Download the demo package below and follow the README instructions.
+
+            ### Deployment
+            - Streamlit Cloud: Use this repository directly
+            - Docker: `docker pull aican/demo:${{ github.ref_name }}`
+            - Render: One-click deploy with render.yaml
+          draft: false
+          prerelease: false
+
+      - name: Upload Release Asset
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./AiCan_Demo_Package_${{ github.ref_name }}.zip
+          asset_name: AiCan_Demo_Package_${{ github.ref_name }}.zip
+          asset_content_type: application/zip

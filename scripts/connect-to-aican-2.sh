@@ -55,7 +55,7 @@ if git push -u origin main; then
     echo "5. 🚀 Start building amazing AI agent workflows!"
     echo ""
     echo "✨ AiCan_2.0 is officially live and ready to revolutionize AI orchestration! ✨"
-    
+
     # Create repository info file
     cat > REPOSITORY_LIVE.txt << EOF
 🎉 AiCan_2.0 - OFFICIALLY LIVE!
@@ -89,9 +89,9 @@ Features:
 
 The future of AI agent orchestration is here! 🤖✨
 EOF
-    
+
     echo "📄 Repository info saved to REPOSITORY_LIVE.txt"
-    
+
 else
     echo ""
     echo "❌ Push failed. Please check:"

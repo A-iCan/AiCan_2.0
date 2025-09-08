@@ -6,12 +6,12 @@ Specialized agents for deep research, analysis, and workflow development
 
 import asyncio
 import json
+import logging
 import time
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-from dataclasses import dataclass, asdict
-import logging
+from typing import Any, Dict, List, Optional
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState

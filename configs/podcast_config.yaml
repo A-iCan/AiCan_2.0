@@ -16,7 +16,7 @@ content_sources:
       enabled: true
       priority: 2
       rate_limit: 50
-  
+
   research_papers:
     - name: "arxiv"
       enabled: true
@@ -26,7 +26,7 @@ content_sources:
       enabled: false
       priority: 3
       categories: ["ai", "machine learning"]
-  
+
   tech_blogs:
     - name: "techcrunch"
       enabled: true
@@ -44,11 +44,11 @@ podcast_settings:
   max_topics_per_episode: 5
   min_topics_per_episode: 2
   complexity_level: "medium"  # low, medium, high
-  
+
   episode_naming:
     pattern: "AiVitals Daily AI/o - {date}"
     date_format: "%Y-%m-%d"
-  
+
   sketch_templates:
     daily_ai_roundup:
       intro_duration: 2
@@ -56,7 +56,7 @@ podcast_settings:
       deep_dive_duration: 15
       industry_impact_duration: 8
       closing_duration: 2
-    
+
     ai_insights:
       topic_intro_duration: 3
       research_analysis_duration: 20
@@ -69,12 +69,12 @@ automation:
   timezone: "UTC"
   auto_publish: false
   approval_required: true
-  
+
   retry_policy:
     max_retries: 3
     retry_delay: 300  # 5 minutes
     exponential_backoff: true
-  
+
   notifications:
     email_enabled: false
     slack_enabled: false
@@ -86,7 +86,7 @@ quality_control:
     max_age_hours: 48
     duplicate_detection: true
     profanity_filter: true
-  
+
   sketch_validation:
     min_talking_points: 3
     max_talking_points: 7
@@ -98,13 +98,13 @@ dashboard:
   port: 5000
   debug: false
   auto_refresh_interval: 30  # seconds
-  
+
   features:
     real_time_updates: true
     episode_editing: true
     workflow_monitoring: true
     analytics_dashboard: true
-  
+
   security:
     cors_enabled: true
     rate_limiting: true
@@ -114,12 +114,12 @@ monitoring:
   metrics_enabled: true
   logging_level: "INFO"
   performance_tracking: true
-  
+
   alerts:
     workflow_failure: true
     content_quality_low: true
     system_performance: true
-  
+
   retention:
     logs_days: 30
     metrics_days: 90
@@ -129,16 +129,16 @@ integrations:
   aican_workflow_system:
     enabled: true
     fallback_mode: true
-  
+
   external_apis:
     openai:
       enabled: false
       model: "gpt-4"
-    
+
     google_news:
       enabled: false
       api_key_env: "GOOGLE_NEWS_API_KEY"
-    
+
     twitter:
       enabled: false
       api_key_env: "TWITTER_API_KEY"
@@ -148,12 +148,12 @@ advanced:
     enabled: true
     ttl: 3600  # 1 hour
     backend: "memory"  # memory, redis, file
-  
+
   performance:
     max_concurrent_requests: 10
     request_timeout: 30
     connection_pool_size: 20
-  
+
   storage:
     content_backup: true
     sketch_versioning: true

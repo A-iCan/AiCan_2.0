@@ -1,0 +1,241 @@
+{
+  "test_start": "2025-09-04T13:07:57.940715",
+  "total_categories": 10,
+  "category_results": {
+    "database_edge_cases": {
+      "status": "failed",
+      "execution_time": 1.136132001876831,
+      "tests_run": 5,
+      "tests_passed": 4,
+      "critical_issues": [
+        "Database corruption test failed: [Errno 2] No such file or directory: '/tmp/corrupt_test.db'"
+      ],
+      "warnings": [],
+      "details": {
+        "success": false,
+        "tests_run": 5,
+        "tests_passed": 4,
+        "critical_issues": [
+          "Database corruption test failed: [Errno 2] No such file or directory: '/tmp/corrupt_test.db'"
+        ],
+        "warnings": [],
+        "details": {}
+      }
+    },
+    "memory_stress_tests": {
+      "status": "failed",
+      "execution_time": 0.09685301780700684,
+      "tests_run": 2,
+      "tests_passed": 0,
+      "critical_issues": [
+        "Memory stress test failed: object Agent can't be used in 'await' expression"
+      ],
+      "warnings": [
+        "Large data structure test error: object Agent can't be used in 'await' expression"
+      ],
+      "details": {
+        "success": false,
+        "tests_run": 2,
+        "tests_passed": 0,
+        "critical_issues": [
+          "Memory stress test failed: object Agent can't be used in 'await' expression"
+        ],
+        "warnings": [
+          "Large data structure test error: object Agent can't be used in 'await' expression"
+        ],
+        "details": {}
+      }
+    },
+    "concurrent_operations": {
+      "status": "passed",
+      "execution_time": 0.11347603797912598,
+      "tests_run": 2,
+      "tests_passed": 0,
+      "critical_issues": [],
+      "warnings": [
+        "Low concurrent success rate: 0/20",
+        "Low reflection success rate: 1/15"
+      ],
+      "details": {
+        "success": true,
+        "tests_run": 2,
+        "tests_passed": 0,
+        "critical_issues": [],
+        "warnings": [
+          "Low concurrent success rate: 0/20",
+          "Low reflection success rate: 1/15"
+        ],
+        "details": {}
+      }
+    },
+    "malformed_data_handling": {
+      "status": "passed",
+      "execution_time": 0.007586956024169922,
+      "tests_run": 3,
+      "tests_passed": 2,
+      "critical_issues": [],
+      "warnings": [
+        "Malformed metrics test error: object NoneType can't be used in 'await' expression"
+      ],
+      "details": {
+        "success": true,
+        "tests_run": 3,
+        "tests_passed": 2,
+        "critical_issues": [],
+        "warnings": [
+          "Malformed metrics test error: object NoneType can't be used in 'await' expression"
+        ],
+        "details": {}
+      }
+    },
+    "resource_exhaustion": {
+      "status": "failed",
+      "execution_time": 0.3419981002807617,
+      "tests_run": 2,
+      "tests_passed": 1,
+      "critical_issues": [
+        "CPU intensive test failed: object NoneType can't be used in 'await' expression"
+      ],
+      "warnings": [],
+      "details": {
+        "success": false,
+        "tests_run": 2,
+        "tests_passed": 1,
+        "critical_issues": [
+          "CPU intensive test failed: object NoneType can't be used in 'await' expression"
+        ],
+        "warnings": [],
+        "details": {}
+      }
+    },
+    "recursive_loop_limits": {
+      "status": "passed",
+      "execution_time": 0.002089977264404297,
+      "tests_run": 2,
+      "tests_passed": 1,
+      "critical_issues": [],
+      "warnings": [
+        "Circular dependency test error: object NoneType can't be used in 'await' expression"
+      ],
+      "details": {
+        "success": true,
+        "tests_run": 2,
+        "tests_passed": 1,
+        "critical_issues": [],
+        "warnings": [
+          "Circular dependency test error: object NoneType can't be used in 'await' expression"
+        ],
+        "details": {}
+      }
+    },
+    "error_recovery": {
+      "status": "passed",
+      "execution_time": 1.001427173614502,
+      "tests_run": 2,
+      "tests_passed": 2,
+      "critical_issues": [],
+      "warnings": [],
+      "details": {
+        "success": true,
+        "tests_run": 2,
+        "tests_passed": 2,
+        "critical_issues": [],
+        "warnings": [],
+        "details": {}
+      }
+    },
+    "boundary_conditions": {
+      "status": "failed",
+      "execution_time": 0.011601924896240234,
+      "tests_run": 2,
+      "tests_passed": 0,
+      "critical_issues": [
+        "Zero values test failed: object NoneType can't be used in 'await' expression"
+      ],
+      "warnings": [
+        "Maximum values test error: object NoneType can't be used in 'await' expression"
+      ],
+      "details": {
+        "success": false,
+        "tests_run": 2,
+        "tests_passed": 0,
+        "critical_issues": [
+          "Zero values test failed: object NoneType can't be used in 'await' expression"
+        ],
+        "warnings": [
+          "Maximum values test error: object NoneType can't be used in 'await' expression"
+        ],
+        "details": {}
+      }
+    },
+    "performance_degradation": {
+      "status": "passed",
+      "execution_time": 0.11020112037658691,
+      "tests_run": 1,
+      "tests_passed": 0,
+      "critical_issues": [],
+      "warnings": [
+        "Performance degradation: 0/30 in 0.1s"
+      ],
+      "details": {
+        "success": true,
+        "tests_run": 1,
+        "tests_passed": 0,
+        "critical_issues": [],
+        "warnings": [
+          "Performance degradation: 0/30 in 0.1s"
+        ],
+        "details": {}
+      }
+    },
+    "data_corruption_scenarios": {
+      "status": "passed",
+      "execution_time": 0.0170748233795166,
+      "tests_run": 2,
+      "tests_passed": 0,
+      "critical_issues": [],
+      "warnings": [
+        "Corrupted JSON caused reading failure",
+        "Partial write test error: object NoneType can't be used in 'await' expression"
+      ],
+      "details": {
+        "success": true,
+        "tests_run": 2,
+        "tests_passed": 0,
+        "critical_issues": [],
+        "warnings": [
+          "Corrupted JSON caused reading failure",
+          "Partial write test error: object NoneType can't be used in 'await' expression"
+        ],
+        "details": {}
+      }
+    }
+  },
+  "critical_failures": [
+    "Database corruption test failed: [Errno 2] No such file or directory: '/tmp/corrupt_test.db'",
+    "Memory stress test failed: object Agent can't be used in 'await' expression",
+    "CPU intensive test failed: object NoneType can't be used in 'await' expression",
+    "Zero values test failed: object NoneType can't be used in 'await' expression"
+  ],
+  "warnings": [
+    "Large data structure test error: object Agent can't be used in 'await' expression",
+    "Low concurrent success rate: 0/20",
+    "Low reflection success rate: 1/15",
+    "Malformed metrics test error: object NoneType can't be used in 'await' expression",
+    "Circular dependency test error: object NoneType can't be used in 'await' expression",
+    "Maximum values test error: object NoneType can't be used in 'await' expression",
+    "Performance degradation: 0/30 in 0.1s",
+    "Corrupted JSON caused reading failure",
+    "Partial write test error: object NoneType can't be used in 'await' expression"
+  ],
+  "performance_metrics": {},
+  "test_end": "2025-09-04T13:08:00.780757",
+  "total_execution_time": 2.8384411334991455,
+  "success_rate": 60.0,
+  "overall_status": "FAILED",
+  "system_info": {
+    "python_version": "3.11.8 (main, Jul 16 2025, 23:39:50) [Clang 17.0.0 (clang-1700.0.13.5)]",
+    "platform": "darwin",
+    "test_database": "aican_memory.db"
+  }
+}

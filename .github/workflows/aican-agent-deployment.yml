@@ -1,0 +1,650 @@
+name: AiCan Agent Deployment Pipeline
+# Autonomous agent deployment with persistence system integration
+# Implements Tu Agent's research findings for specialized agent orchestration
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'aican/agents/**'
+      - 'aican/deployment/**'
+      - '.github/workflows/aican-agent-deployment.yml'
+  workflow_dispatch:
+    inputs:
+      agents_to_deploy:
+        description: 'Agents to deploy (comma-separated)'
+        required: false
+        default: 'flight-search,dev-workflow,macos-automation,security-compliance'
+        type: string
+      deployment_mode:
+        description: 'Deployment mode'
+        required: false
+        default: 'autonomous'
+        type: choice
+        options:
+        - autonomous
+        - supervised
+        - manual
+      environment:
+        description: 'Target environment'
+        required: false
+        default: 'production'
+        type: choice
+        options:
+        - development
+        - staging
+        - production
+
+env:
+  AGENT_PERSISTENCE_ENABLED: true
+  HEALTH_CHECK_INTERVAL: 30
+  MAX_RESTART_ATTEMPTS: 3
+  PERFORMANCE_MONITORING: true
+
+jobs:
+  # Agent Configuration Validation
+  validate-agent-configs:
+    name: Validate Agent Configurations
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    outputs:
+      agents-matrix: ${{ steps.generate-matrix.outputs.agents-matrix }}
+      deployment-strategy: ${{ steps.analyze-config.outputs.strategy }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install validation dependencies
+      run: |
+        pip install pydantic jsonschema pyyaml
+
+    - name: Validate agent configurations
+      run: |
+        python scripts/validate_agent_configs.py \
+          --agent-dir aican/agents \
+          --config-schema schemas/agent_config.schema.json \
+          --output validation-results.json
+
+    - name: Generate deployment matrix
+      id: generate-matrix
+      run: |
+        if [[ -n "${{ github.event.inputs.agents_to_deploy }}" ]]; then
+          AGENTS="${{ github.event.inputs.agents_to_deploy }}"
+        else
+          AGENTS="flight-search,dev-workflow,macos-automation,security-compliance"
+        fi
+
+        python scripts/generate_deployment_matrix.py \
+          --agents "$AGENTS" \
+          --mode "${{ github.event.inputs.deployment_mode || 'autonomous' }}" \
+          --environment "${{ github.event.inputs.environment || 'production' }}" \
+          --output matrix.json
+
+        echo "agents-matrix=$(cat matrix.json | jq -c .)" >> $GITHUB_OUTPUT
+
+    - name: Analyze deployment strategy
+      id: analyze-config
+      run: |
+        STRATEGY=$(python scripts/analyze_deployment_strategy.py \
+          --environment "${{ github.event.inputs.environment || 'production' }}" \
+          --mode "${{ github.event.inputs.deployment_mode || 'autonomous' }}")
+
+        echo "strategy=$STRATEGY" >> $GITHUB_OUTPUT
+
+    - name: Upload validation results
+      uses: actions/upload-artifact@v3
+      with:
+        name: agent-validation-results
+        path: |
+          validation-results.json
+          matrix.json
+        retention-days: 30
+
+  # Pre-deployment Health Checks
+  pre-deployment-checks:
+    name: Pre-deployment Health Checks
+    runs-on: ubuntu-latest
+    needs: validate-agent-configs
+    timeout-minutes: 15
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install aiohttp asyncio-mqtt redis
+
+    - name: Check system resources
+      run: |
+        python scripts/check_system_resources.py \
+          --min-memory 2048 \
+          --min-disk 5120 \
+          --check-ports 5432,6379,27017 \
+          --output resource-check.json
+
+    - name: Verify agent dependencies
+      run: |
+        python scripts/verify_agent_dependencies.py \
+          --agents-config matrix.json \
+          --check-apis \
+          --check-credentials \
+          --output dependency-check.json
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        HOMEBREW_TOKEN: ${{ secrets.HOMEBREW_TOKEN }}
+
+    - name: Test agent persistence system
+      run: |
+        python -m pytest tests/test_agent_persistence.py \
+          --persistence-mode \
+          --junit-xml persistence-test-results.xml \
+          -v
+
+    - name: Upload pre-deployment results
+      uses: actions/upload-artifact@v3
+      with:
+        name: pre-deployment-results
+        path: |
+          resource-check.json
+          dependency-check.json
+          persistence-test-results.xml
+        retention-days: 30
+
+  # Deploy Specialized Agents
+  deploy-agents:
+    name: Deploy ${{ matrix.agent.name }}
+    runs-on: ${{ matrix.agent.runner }}
+    needs: [validate-agent-configs, pre-deployment-checks]
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: ${{ fromJson(needs.validate-agent-configs.outputs.agents-matrix) }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Setup macOS-specific dependencies
+      if: matrix.agent.name == 'macos-automation' && runner.os == 'macOS'
+      run: |
+        # Install Homebrew if not present
+        which brew || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+        # Install required tools
+        brew install gh jq
+
+    - name: Install Python dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install supervisor psutil
+
+    - name: Prepare agent environment
+      run: |
+        mkdir -p ~/.aican/agents/${{ matrix.agent.name }}
+        mkdir -p ~/.aican/logs/${{ matrix.agent.name }}
+        mkdir -p ~/.aican/pids
+
+        # Create agent-specific configuration
+        python scripts/generate_agent_config.py \
+          --agent ${{ matrix.agent.name }} \
+          --environment ${{ github.event.inputs.environment || 'production' }} \
+          --output ~/.aican/agents/${{ matrix.agent.name }}/config.json
+      env:
+        AGENT_TYPE: ${{ matrix.agent.type }}
+        AGENT_CAPABILITIES: ${{ matrix.agent.capabilities }}
+        DEPLOYMENT_MODE: ${{ github.event.inputs.deployment_mode || 'autonomous' }}
+
+    - name: Deploy agent with persistence
+      id: deploy-agent
+      run: |
+        echo "Deploying ${{ matrix.agent.name }} agent..."
+
+        # Start agent with persistence system
+        python -m aican.deployment.agent_persistence \
+          --agent-type ${{ matrix.agent.name }} \
+          --config ~/.aican/agents/${{ matrix.agent.name }}/config.json \
+          --persistence-enabled \
+          --auto-restart \
+          --deploy
+
+        # Wait for agent to be fully active
+        sleep 5
+
+        # Verify deployment
+        AGENT_STATUS=$(python scripts/check_agent_status.py --agent ${{ matrix.agent.name }})
+
+        if [[ "$AGENT_STATUS" == "active" ]]; then
+          echo "agent-status=active" >> $GITHUB_OUTPUT
+          echo "agent-pid=$(cat ~/.aican/pids/${{ matrix.agent.name }}.pid)" >> $GITHUB_OUTPUT
+          echo "✅ Agent ${{ matrix.agent.name }} deployed successfully"
+        else
+          echo "agent-status=failed" >> $GITHUB_OUTPUT
+          echo "❌ Agent ${{ matrix.agent.name }} deployment failed"
+          exit 1
+        fi
+
+    - name: Configure agent monitoring
+      if: steps.deploy-agent.outputs.agent-status == 'active'
+      run: |
+        # Setup monitoring for the agent
+        python scripts/setup_agent_monitoring.py \
+          --agent ${{ matrix.agent.name }} \
+          --pid ${{ steps.deploy-agent.outputs.agent-pid }} \
+          --health-check-interval ${{ env.HEALTH_CHECK_INTERVAL }} \
+          --enable-metrics
+
+    - name: Run agent-specific tests
+      run: |
+        python -m pytest tests/agents/test_${{ matrix.agent.name }}_agent.py \
+          --agent-deployed \
+          --agent-pid ${{ steps.deploy-agent.outputs.agent-pid }} \
+          --junit-xml ${{ matrix.agent.name }}-deployment-test-results.xml \
+          --timeout 300 \
+          -v
+
+    - name: Generate agent deployment report
+      if: always()
+      run: |
+        python scripts/generate_agent_report.py \
+          --agent ${{ matrix.agent.name }} \
+          --status ${{ steps.deploy-agent.outputs.agent-status || 'failed' }} \
+          --pid ${{ steps.deploy-agent.outputs.agent-pid || 'none' }} \
+          --test-results ${{ matrix.agent.name }}-deployment-test-results.xml \
+          --output ${{ matrix.agent.name }}-deployment-report.json
+
+    - name: Upload agent deployment artifacts
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: ${{ matrix.agent.name }}-deployment-artifacts
+        path: |
+          ${{ matrix.agent.name }}-deployment-test-results.xml
+          ${{ matrix.agent.name }}-deployment-report.json
+          ~/.aican/logs/${{ matrix.agent.name }}/*.log
+        retention-days: 30
+
+  # Agent Integration Testing
+  agent-integration-tests:
+    name: Agent Integration Testing
+    runs-on: ubuntu-latest
+    needs: deploy-agents
+    timeout-minutes: 25
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pytest-asyncio pytest-timeout
+
+    - name: Download agent deployment reports
+      uses: actions/download-artifact@v3
+      with:
+        pattern: "*-deployment-artifacts"
+        path: deployment-artifacts
+
+    - name: Verify all agents are active
+      run: |
+        python scripts/verify_agent_ecosystem.py \
+          --deployment-artifacts-dir deployment-artifacts \
+          --required-agents flight-search,dev-workflow,macos-automation,security-compliance \
+          --output ecosystem-status.json
+
+    - name: Run inter-agent communication tests
+      run: |
+        python -m pytest tests/integration/test_agent_communication.py \
+          --integration \
+          --timeout 600 \
+          --junit-xml agent-integration-results.xml \
+          -v
+      env:
+        AGENT_ECOSYSTEM_ACTIVE: true
+
+    - name: Test workflow orchestration
+      run: |
+        python -m pytest tests/integration/test_workflow_orchestration.py \
+          --integration \
+          --timeout 900 \
+          --junit-xml workflow-orchestration-results.xml \
+          -v
+
+    - name: Test autonomous agent coordination
+      run: |
+        python scripts/test_autonomous_coordination.py \
+          --test-duration 300 \
+          --output autonomous-test-results.json
+
+    - name: Upload integration test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: agent-integration-results
+        path: |
+          ecosystem-status.json
+          agent-integration-results.xml
+          workflow-orchestration-results.xml
+          autonomous-test-results.json
+        retention-days: 30
+
+  # Performance and Load Testing
+  performance-testing:
+    name: Agent Performance Testing
+    runs-on: ubuntu-latest
+    needs: agent-integration-tests
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install performance testing tools
+      run: |
+        pip install -r requirements.txt
+        pip install locust pytest-benchmark psutil
+
+    - name: Run agent performance benchmarks
+      run: |
+        python -m pytest tests/performance/test_agent_performance.py \
+          --benchmark-only \
+          --benchmark-json=agent-performance-results.json \
+          --benchmark-disable-gc \
+          --benchmark-warmup=on
+
+    - name: Run load testing
+      run: |
+        locust -f tests/load/agent_load_test.py \
+          --headless \
+          --users 50 \
+          --spawn-rate 5 \
+          --run-time 300s \
+          --html load-test-report.html \
+          --csv load-test-results
+
+    - name: Analyze performance metrics
+      run: |
+        python scripts/analyze_agent_performance.py \
+          --benchmark-results agent-performance-results.json \
+          --load-results load-test-results_stats.csv \
+          --memory-threshold 512 \
+          --cpu-threshold 80 \
+          --response-time-threshold 1000 \
+          --output performance-analysis.json
+
+    - name: Upload performance results
+      uses: actions/upload-artifact@v3
+      with:
+        name: performance-test-results
+        path: |
+          agent-performance-results.json
+          load-test-report.html
+          load-test-results_stats.csv
+          load-test-results_failures.csv
+          performance-analysis.json
+        retention-days: 30
+
+  # Production Health Verification
+  production-health-check:
+    name: Production Health Verification
+    runs-on: ubuntu-latest
+    needs: performance-testing
+    if: github.event.inputs.environment == 'production' || (github.event.inputs.environment == '' && github.ref == 'refs/heads/main')
+    timeout-minutes: 15
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install health check dependencies
+      run: |
+        pip install requests aiohttp psutil
+
+    - name: Comprehensive health check
+      run: |
+        python scripts/comprehensive_health_check.py \
+          --check-agents flight-search,dev-workflow,macos-automation,security-compliance \
+          --check-persistence \
+          --check-monitoring \
+          --check-performance \
+          --timeout 300 \
+          --output health-check-results.json
+      env:
+        HEALTH_CHECK_ENDPOINTS: ${{ secrets.HEALTH_CHECK_ENDPOINTS }}
+
+    - name: Verify 88/88 system compliance
+      run: |
+        python scripts/verify_production_compliance.py \
+          --health-results health-check-results.json \
+          --required-tests 88 \
+          --compliance-threshold 100 \
+          --output compliance-verification.json
+
+    - name: Generate production status report
+      run: |
+        python scripts/generate_production_report.py \
+          --health-check health-check-results.json \
+          --compliance compliance-verification.json \
+          --deployment-artifacts deployment-artifacts \
+          --output production-status-report.html
+
+    - name: Upload production verification results
+      uses: actions/upload-artifact@v3
+      with:
+        name: production-health-results
+        path: |
+          health-check-results.json
+          compliance-verification.json
+          production-status-report.html
+        retention-days: 90
+
+    - name: Fail if production health check fails
+      run: |
+        HEALTH_STATUS=$(jq -r '.overall_status' health-check-results.json)
+        COMPLIANCE_STATUS=$(jq -r '.compliance_met' compliance-verification.json)
+
+        if [[ "$HEALTH_STATUS" != "healthy" ]] || [[ "$COMPLIANCE_STATUS" != "true" ]]; then
+          echo "❌ PRODUCTION HEALTH CHECK FAILED"
+          echo "Health Status: $HEALTH_STATUS"
+          echo "Compliance Status: $COMPLIANCE_STATUS"
+          exit 1
+        else
+          echo "✅ PRODUCTION HEALTH CHECK PASSED"
+          echo "All agents are healthy and compliant"
+        fi
+
+  # Deployment Notification and Rollback Setup
+  deployment-notification:
+    name: Deployment Notification
+    runs-on: ubuntu-latest
+    needs: [deploy-agents, agent-integration-tests, performance-testing, production-health-check]
+    if: always()
+
+    steps:
+    - name: Determine overall deployment status
+      id: deployment-status
+      run: |
+        DEPLOY_STATUS="${{ needs.deploy-agents.result }}"
+        INTEGRATION_STATUS="${{ needs.agent-integration-tests.result }}"
+        PERFORMANCE_STATUS="${{ needs.performance-testing.result }}"
+        HEALTH_STATUS="${{ needs.production-health-check.result }}"
+
+        if [[ "$DEPLOY_STATUS" == "success" && "$INTEGRATION_STATUS" == "success" && "$PERFORMANCE_STATUS" == "success" && ("$HEALTH_STATUS" == "success" || "$HEALTH_STATUS" == "skipped") ]]; then
+          echo "status=success" >> $GITHUB_OUTPUT
+          echo "message=All agents deployed successfully with full validation" >> $GITHUB_OUTPUT
+        else
+          echo "status=failure" >> $GITHUB_OUTPUT
+          echo "message=Deployment issues detected - review required" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Send success notification
+      if: steps.deployment-status.outputs.status == 'success'
+      run: |
+        curl -X POST ${{ secrets.SLACK_WEBHOOK_URL }} \
+          -H 'Content-type: application/json' \
+          --data '{
+            "text": "🤖 AiCan Agent Ecosystem Deployment Successful! 🚀",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Agent Deployment Complete* ✅\n\n*Environment:* ${{ github.event.inputs.environment || \"production\" }}\n*Agents Deployed:* ${{ github.event.inputs.agents_to_deploy || \"flight-search,dev-workflow,macos-automation,security-compliance\" }}\n*Mode:* ${{ github.event.inputs.deployment_mode || \"autonomous\" }}\n*Commit:* ${{ github.sha }}\n\n*Status:* All agents active with persistence system\n*Performance:* Within acceptable thresholds\n*Health Check:* All systems operational"
+                }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "View Deployment Report"
+                    },
+                    "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                  }
+                ]
+              }
+            ]
+          }'
+
+    - name: Send failure notification
+      if: steps.deployment-status.outputs.status == 'failure'
+      run: |
+        curl -X POST ${{ secrets.SLACK_WEBHOOK_URL }} \
+          -H 'Content-type: application/json' \
+          --data '{
+            "text": "⚠️ AiCan Agent Deployment Issues Detected",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Agent Deployment Issues* ❌\n\n*Environment:* ${{ github.event.inputs.environment || \"production\" }}\n*Agents:* ${{ github.event.inputs.agents_to_deploy || \"flight-search,dev-workflow,macos-automation,security-compliance\" }}\n*Commit:* ${{ github.sha }}\n\n*Deploy Status:* ${{ needs.deploy-agents.result }}\n*Integration Status:* ${{ needs.agent-integration-tests.result }}\n*Performance Status:* ${{ needs.performance-testing.result }}\n*Health Status:* ${{ needs.production-health-check.result }}\n\n*Action Required:* Review deployment logs and take corrective action"
+                }
+              },
+              {
+                "type": "actions",
+                "elements": [
+                  {
+                    "type": "button",
+                    "text": {
+                      "type": "plain_text",
+                      "text": "View Failure Report"
+                    },
+                    "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                  }
+                ]
+              }
+            ]
+          }'
+
+    - name: Setup rollback capability
+      if: steps.deployment-status.outputs.status == 'failure' && github.event.inputs.environment == 'production'
+      run: |
+        echo "Creating rollback package for production environment..."
+
+        # Create rollback script
+        cat > rollback_agents.sh << 'EOF'
+        #!/bin/bash
+        echo "🔄 Rolling back AiCan agents to previous stable version..."
+
+        # Stop current agents
+        python -m aican.deployment.agent_persistence --stop-all
+
+        # Restore from backup
+        python scripts/restore_agent_backup.py \
+          --backup-timestamp ${{ github.event.before }} \
+          --environment production
+
+        # Restart agents
+        python -m aican.deployment.agent_persistence --start-all
+
+        echo "✅ Rollback completed"
+        EOF
+
+        chmod +x rollback_agents.sh
+
+        echo "Rollback script created. To rollback, run: ./rollback_agents.sh"
+
+  # Deployment Summary
+  deployment-summary:
+    name: Deployment Summary
+    runs-on: ubuntu-latest
+    needs: [validate-agent-configs, pre-deployment-checks, deploy-agents, agent-integration-tests, performance-testing, production-health-check, deployment-notification]
+    if: always()
+
+    steps:
+    - name: Generate deployment summary
+      run: |
+        echo "## 🤖 AiCan Agent Deployment Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Deployment Details:**" >> $GITHUB_STEP_SUMMARY
+        echo "- **Environment:** ${{ github.event.inputs.environment || 'production' }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **Mode:** ${{ github.event.inputs.deployment_mode || 'autonomous' }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **Agents:** ${{ github.event.inputs.agents_to_deploy || 'flight-search,dev-workflow,macos-automation,security-compliance' }}" >> $GITHUB_STEP_SUMMARY
+        echo "- **Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| Stage | Status | Notes |" >> $GITHUB_STEP_SUMMARY
+        echo "|-------|--------|--------|" >> $GITHUB_STEP_SUMMARY
+        echo "| Config Validation | ${{ needs.validate-agent-configs.result == 'success' && '✅ Passed' || '❌ Failed' }} | Agent configurations validated |" >> $GITHUB_STEP_SUMMARY
+        echo "| Pre-deployment Checks | ${{ needs.pre-deployment-checks.result == 'success' && '✅ Passed' || '❌ Failed' }} | System resources and dependencies |" >> $GITHUB_STEP_SUMMARY
+        echo "| Agent Deployment | ${{ needs.deploy-agents.result == 'success' && '✅ Passed' || '❌ Failed' }} | Specialized agents with persistence |" >> $GITHUB_STEP_SUMMARY
+        echo "| Integration Tests | ${{ needs.agent-integration-tests.result == 'success' && '✅ Passed' || '❌ Failed' }} | Inter-agent communication verified |" >> $GITHUB_STEP_SUMMARY
+        echo "| Performance Tests | ${{ needs.performance-testing.result == 'success' && '✅ Passed' || '❌ Failed' }} | Load testing and benchmarks |" >> $GITHUB_STEP_SUMMARY
+        echo "| Health Verification | ${{ needs.production-health-check.result == 'success' && '✅ Passed' || needs.production-health-check.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} | Production readiness check |" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        OVERALL_STATUS="${{ (needs.deploy-agents.result == 'success' && needs.agent-integration-tests.result == 'success' && needs.performance-testing.result == 'success') && '🎉 DEPLOYMENT SUCCESSFUL' || '⚠️ DEPLOYMENT ISSUES' }}"
+        echo "**Overall Status:** $OVERALL_STATUS" >> $GITHUB_STEP_SUMMARY
+
+        if [[ "$OVERALL_STATUS" == "🎉 DEPLOYMENT SUCCESSFUL" ]]; then
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ **All agents are now active and operational with full autonomous capabilities**" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "❌ **Deployment completed with issues - manual review required**" >> $GITHUB_STEP_SUMMARY
+        fi

@@ -6,9 +6,9 @@ import WaveSurfer from 'wavesurfer.js'
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions'
 import TimelinePlugin from 'wavesurfer.js/dist/plugins/timeline'
 import SpectrogramPlugin from 'wavesurfer.js/dist/plugins/spectrogram'
-import { 
-  PlayIcon, 
-  PauseIcon, 
+import {
+  PlayIcon,
+  PauseIcon,
   ArrowDownTrayIcon,
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
@@ -85,7 +85,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
   const videoRef = useRef<HTMLVideoElement>(null)
   const lyricsContainerRef = useRef<HTMLDivElement>(null)
   const animationFrameRef = useRef<number>()
-  
+
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -104,18 +104,18 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
     if (wavesurfer.current && isPlaying) {
       const preciseTIme = wavesurfer.current.getCurrentTime()
       setCurrentTime(preciseTIme)
-      
+
       // Update lyric index with look-ahead for smooth transitions
       const lookAhead = 0.05 // 50ms look-ahead
       const currentLyric = data.lyrics.findIndex((lyric, index) => {
         const nextLyric = data.lyrics[index + 1]
-        return preciseTIme + lookAhead >= lyric.time && 
+        return preciseTIme + lookAhead >= lyric.time &&
                (!nextLyric || preciseTIme + lookAhead < nextLyric.time)
       })
-      
+
       if (currentLyric !== currentLyricIndex) {
         setCurrentLyricIndex(currentLyric)
-        
+
         // Auto-scroll to current lyric
         if (lyricsContainerRef.current && currentLyric >= 0) {
           const lyricElements = lyricsContainerRef.current.querySelectorAll('.lyric-line')
@@ -128,7 +128,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
           }
         }
       }
-      
+
       // Continue animation
       animationFrameRef.current = requestAnimationFrame(updateTimeTracking)
     }
@@ -178,7 +178,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
 
     // Add regions for verses/chorus
     const regions = wavesurfer.current.registerPlugin(RegionsPlugin.create())
-    
+
     // Mark chorus sections
     data.lyrics.forEach((lyric, index) => {
       if (lyric.isChorus) {
@@ -198,7 +198,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
     // Event handlers
     wavesurfer.current.on('ready', () => {
       setDuration(wavesurfer.current!.getDuration())
-      
+
       // Add spectrogram if enabled
       if (showSpectrogram && spectrogramRef.current) {
         wavesurfer.current!.registerPlugin(
@@ -228,7 +228,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
       setIsPlaying(true)
       animationFrameRef.current = requestAnimationFrame(updateTimeTracking)
     })
-    
+
     wavesurfer.current.on('pause', () => {
       setIsPlaying(false)
       if (animationFrameRef.current) {
@@ -260,7 +260,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
       } else {
         videoRef.current.pause()
       }
-      
+
       // Sync video time with small offset to compensate for processing delay
       const syncOffset = 0.02 // 20ms offset
       videoRef.current.currentTime = currentTime - syncOffset
@@ -270,10 +270,10 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
   // Calculate precise progress for current lyric
   const getCurrentLyricProgress = useCallback(() => {
     if (currentLyricIndex < 0 || currentLyricIndex >= data.lyrics.length) return { line: 0, syllables: [] }
-    
+
     const currentLyric = data.lyrics[currentLyricIndex]
     const lineProgress = (currentTime - currentLyric.time) / currentLyric.duration
-    
+
     // Calculate syllable progress if available
     let syllableProgress: number[] = []
     if (currentLyric.syllables && highlightMode === 'syllable') {
@@ -283,7 +283,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
         return (currentTime - syllable.start) / (syllable.end - syllable.start)
       })
     }
-    
+
     return {
       line: Math.min(Math.max(lineProgress, 0), 1),
       syllables: syllableProgress
@@ -299,11 +299,11 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
         </span>
       )
     }
-    
+
     if (highlightMode === 'word') {
       const words = lyric.text.split(' ')
       const wordsProgress = progress.line * words.length
-      
+
       return (
         <span className="relative z-10">
           {words.map((word, idx) => (
@@ -324,7 +324,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
         </span>
       )
     }
-    
+
     if (highlightMode === 'syllable' && lyric.syllables) {
       return (
         <span className="relative z-10">
@@ -348,7 +348,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
         </span>
       )
     }
-    
+
     // Karaoke mode - character by character
     const charProgress = progress.line * lyric.text.length
     return (
@@ -493,7 +493,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
       )}
 
       {/* Lyrics Display with Enhanced Highlighting */}
-      <div 
+      <div
         ref={lyricsContainerRef}
         className="relative h-80 overflow-y-auto glass rounded-lg p-6 scrollbar-thin scrollbar-thumb-purple-600"
       >
@@ -503,7 +503,7 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
               const isActive = index === currentLyricIndex
               const isPast = index < currentLyricIndex
               const isFuture = index > currentLyricIndex
-              
+
               return (
                 <motion.div
                   key={index}
@@ -511,8 +511,8 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
                     isActive ? 'scale-110' : isPast ? 'scale-95 opacity-50' : 'scale-100'
                   }`}
                   initial={{ opacity: 0, y: 20 }}
-                  animate={{ 
-                    opacity: 1, 
+                  animate={{
+                    opacity: 1,
                     y: 0,
                     filter: isActive ? 'brightness(1.2)' : 'brightness(1)'
                   }}
@@ -541,25 +541,25 @@ export default function KaraokePlayerEnhanced({ data }: KaraokePlayerEnhancedPro
                           />
                         </>
                       )}
-                      
+
                       {/* Lyric text */}
                       <p className={`relative inline-block ${
                         isActive ? 'text-2xl font-bold' : 'text-lg'
                       } ${isPast ? 'text-gray-500' : isFuture ? 'text-gray-400' : 'text-gray-300'}`}>
                         {renderLyricText(lyric, isActive, progress)}
-                        
+
                         {/* Confidence indicator */}
                         {lyric.confidence && lyric.confidence < 0.8 && (
                           <span className="ml-1 text-xs text-yellow-400 align-super">?</span>
                         )}
-                        
+
                         {/* Chorus indicator */}
                         {lyric.isChorus && (
                           <span className="ml-2 text-xs text-purple-400 align-super">
                             ♪♪
                           </span>
                         )}
-                        
+
                         {/* Breath indicator */}
                         {lyric.has_breath_after && (
                           <span className="ml-1 text-xs text-blue-400 align-super">

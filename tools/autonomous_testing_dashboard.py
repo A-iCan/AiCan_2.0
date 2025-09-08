@@ -4,20 +4,21 @@ Autonomous Testing Dashboard for AiKara
 Real-time monitoring dashboard for the autonomous testing agent
 """
 
+import json
 import os
 import sys
-import json
-import time
 import threading
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List
-import streamlit as st
+
 import pandas as pd
-import plotly.graph_objects as go
 import plotly.express as px
-from plotly.subplots import make_subplots
+import plotly.graph_objects as go
 import requests
+import streamlit as st
+from plotly.subplots import make_subplots
 
 
 class TestingDashboard:

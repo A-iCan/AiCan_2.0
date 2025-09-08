@@ -4,8 +4,8 @@ AiCan Workflow Templates
 Based on the comprehensive Notion framework with 10/80/10 strategic model
 """
 
-from typing import Dict, List, Any
 from enum import Enum
+from typing import Any, Dict, List
 
 
 class WorkflowPhase(Enum):

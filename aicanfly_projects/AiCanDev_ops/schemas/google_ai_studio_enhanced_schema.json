@@ -1,0 +1,221 @@
+{
+  "type": "object",
+  "properties": {
+    "searchPlan": {
+      "type": "object",
+      "description": "Arrival/departure windows and routing intent.",
+      "properties": {
+        "tripType": { "type": "string", "enum": ["oneway", "roundtrip", "openjaw"] },
+        "outbound": {
+          "type": "object",
+          "properties": {
+            "originCandidates": { "type": "array", "items": { "type": "string" } },
+            "destinationCandidates": { "type": "array", "items": { "type": "string" } },
+            "departWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string", "description": "ISO-8601 local, e.g. 2025-11-03T08:00" },
+                "latest_local":   { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "arrivalWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local":   { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "minBufferMinutes": { "type": "integer" }
+          },
+          "required": ["departWindow", "arrivalWindow"]
+        },
+        "return": {
+          "type": ["object", "null"],
+          "properties": {
+            "originCandidates": { "type": "array", "items": { "type": "string" } },
+            "destinationCandidates": { "type": "array", "items": { "type": "string" } },
+            "departWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local":   { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "arrivalWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local":   { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "minBufferMinutes": { "type": "integer" }
+          }
+        }
+      },
+      "required": ["tripType", "outbound"]
+    },
+
+    "healthAdvisory": { "type": ["string", "null"], "description": "Short advisory with pointer to CDC/Timatic." },
+
+    "consultantNotes": {
+      "type": "array",
+      "description": "High-impact expert insights for this query.",
+      "items": { "type": "string" }
+    },
+
+    "flights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fareKind": { "type": "string", "enum": ["published", "virtualInterline", "hiddenCityCandidate"] },
+
+          "airline": { "type": "string" },
+          "type": { "type": "string", "description": "nonstop | 1-stop | 2-stop" },
+          "price": { "type": "string", "description": "Illustrative only, e.g. \"$720\"" },
+
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "destination_name": { "type": "string" },
+
+          "departureTime": { "type": "string", "description": "OUTBOUND depart (ISO-8601 local)" },
+          "arrivalTime":   { "type": "string", "description": "OUTBOUND arrive (ISO-8601 local)" },
+          "duration": { "type": "string" },
+          "layover":  { "type": ["string", "null"] },
+
+          "return": {
+            "type": ["object", "null"],
+            "properties": {
+              "airline": { "type": "string" },
+              "type": { "type": "string" },
+              "origin": { "type": "string" },
+              "destination": { "type": "string" },
+              "departureTime": { "type": "string", "description": "RETURN depart (ISO-8601 local)" },
+              "arrivalTime":   { "type": "string", "description": "RETURN arrive (ISO-8601 local)" },
+              "duration": { "type": "string" },
+              "layover":  { "type": ["string", "null"] }
+            }
+          },
+
+          "mctOk": { "type": "boolean", "description": "All connections meet or exceed MCT (estimate)." },
+          "meetsWindows": { "type": "boolean", "description": "Fits ALL declared windows." },
+
+          "plays": {
+            "type": "array",
+            "description": "Concrete money-saving or comfort upgrades to try next.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string", "description": "e.g., 'Shift depart ±2h', 'Try nearby airport', 'Watch price', 'Freeze price 48h'" },
+                "expectedEffect": { "type": "string", "description": "Short why/impact." }
+              }
+            }
+          },
+
+          "hiddenCity": {
+            "type": ["object", "null"],
+            "properties": {
+              "exitAtLayoverCity": { "type": "string" },
+              "finalTicketedDestination": { "type": "string" },
+              "checkedBagsAllowed": { "type": "boolean" },
+              "roundTripSupported": { "type": "boolean" },
+              "riskFlags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "violatesAirlineContract",
+                    "returnAutoCanceled",
+                    "loyaltyPenaltyPossible",
+                    "rerouteExposure",
+                    "gateCheckRisk",
+                    "IRROPSReprotectionLoss"
+                  ]
+                }
+              }
+            }
+          },
+
+          "uiHints": {
+            "type": "object",
+            "properties": {
+              "priceWatchSuggested": { "type": "boolean" },
+              "watchReason": { "type": ["string", "null"] },
+              "priceFreezeSuggested": { "type": "boolean" }
+            }
+          },
+
+          "notes": { "type": ["string", "null"] }
+        },
+        "required": ["fareKind","airline","type","origin","destination","departureTime","arrivalTime","mctOk","meetsWindows"]
+      }
+    },
+
+    "ops": {
+      "type": "object",
+      "description": "Signals for Terminal/SRE + model router + testing.",
+      "properties": {
+        "router": {
+          "type": "object",
+          "properties": {
+            "usedRoute": { "type": "string", "description": "e.g., 'gpt5 → gemini_pro' or your internal label" },
+            "fallbackUsed": { "type": "boolean", "description": "True if unknown task type fell back to general_research" },
+            "stdoutNote": { "type": "string", "description": "If fallback, include ' (fallback to general_research)'" }
+          }
+        },
+        "tests": {
+          "type": "object",
+          "properties": {
+            "suite": { "type": "string", "description": "e.g., '88/88_edge_case_compliance'" },
+            "passed": { "type": "integer" },
+            "total": { "type": "integer" },
+            "timestamp": { "type": "string" }
+          }
+        },
+        "latencyMs": { "type": "integer", "description": "Planner latency estimate for this response" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "notion": {
+      "type": "object",
+      "description": "Downstream Notion actions and a mermaid diagram that renders.",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["normalizeQueue","createChangelogEntry","linkSourceApp","enrichBuildTask","appendAcceptanceCriteria","standupSummary"]
+          }
+        },
+        "db": {
+          "type": "object",
+          "properties": {
+            "builtAppsPageId": { "type": ["string","null"] },
+            "changelogDbId": { "type": ["string","null"] }
+          }
+        },
+        "mermaid": {
+          "type": "object",
+          "description": "Use 'flowchart TD' on one line; avoid raw newlines inside [labels]. Use <br/> for line breaks.",
+          "properties": {
+            "diagram": { "type": "string" },
+            "embedUrl": { "type": "string", "description": "mermaid.ink URL for the same diagram (PNG or SVG)" },
+            "lint": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "string", "enum": ["ok","error"] },
+                "message": { "type": ["string","null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["searchPlan","flights"]
+}

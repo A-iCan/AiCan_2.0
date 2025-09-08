@@ -67,7 +67,7 @@ The **Notion Integration Agent** is a dedicated, specialized agent that exclusiv
 
 ```python
 from aican.agents.notion_integration_agent import (
-    create_notion_integration_agent, 
+    create_notion_integration_agent,
     notion_integration_context
 )
 

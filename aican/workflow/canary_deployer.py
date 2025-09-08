@@ -5,13 +5,13 @@ Gradual rollout with automatic rollback capabilities
 """
 
 import asyncio
-import time
 import json
-from typing import Dict, Any, List, Optional, Callable
-from datetime import datetime, timedelta
-from pathlib import Path
 import logging
+import time
+from datetime import datetime, timedelta
 from enum import Enum
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +74,6 @@ class CanaryDeployer:
                 DeploymentStage.MAJORITY,
                 DeploymentStage.FULL,
             ]:
-
                 logger.info(f"Deployment {deployment_id} entering {stage.value} stage")
 
                 # Deploy to stage
@@ -285,9 +284,9 @@ class CanaryDeployer:
                 }
 
         if deployment["status"] == "failed":
-            report["failure_reason"] = (
-                f"Failed at {deployment.get('failure_stage', 'unknown')} stage"
-            )
+            report[
+                "failure_reason"
+            ] = f"Failed at {deployment.get('failure_stage', 'unknown')} stage"
         elif deployment["status"] == "error":
             report["error"] = deployment.get("error", "Unknown error")
 

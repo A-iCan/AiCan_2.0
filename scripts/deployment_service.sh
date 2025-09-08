@@ -54,52 +54,52 @@ start_scheduler() {
 # Function to stop all services
 stop_all() {
     echo "Stopping all deployment services..."
-    
+
     if [ -f /tmp/deployment_agent.pid ]; then
         kill $(cat /tmp/deployment_agent.pid) 2>/dev/null
         rm /tmp/deployment_agent.pid
     fi
-    
+
     if [ -f /tmp/deployment_monitor.pid ]; then
         kill $(cat /tmp/deployment_monitor.pid) 2>/dev/null
         rm /tmp/deployment_monitor.pid
     fi
-    
+
     if [ -f /tmp/deployment_webhook.pid ]; then
         kill $(cat /tmp/deployment_webhook.pid) 2>/dev/null
         rm /tmp/deployment_webhook.pid
     fi
-    
+
     if [ -f /tmp/deployment_scheduler.pid ]; then
         kill $(cat /tmp/deployment_scheduler.pid) 2>/dev/null
         rm /tmp/deployment_scheduler.pid
     fi
-    
+
     echo "All deployment services stopped"
 }
 
 # Function to check status
 status() {
     echo "Deployment Services Status:"
-    
+
     if [ -f /tmp/deployment_agent.pid ] && kill -0 $(cat /tmp/deployment_agent.pid) 2>/dev/null; then
         echo "  ✅ Deployment Agent: Running (PID: $(cat /tmp/deployment_agent.pid))"
     else
         echo "  ❌ Deployment Agent: Stopped"
     fi
-    
+
     if [ -f /tmp/deployment_monitor.pid ] && kill -0 $(cat /tmp/deployment_monitor.pid) 2>/dev/null; then
         echo "  ✅ Deployment Monitor: Running (PID: $(cat /tmp/deployment_monitor.pid))"
     else
         echo "  ❌ Deployment Monitor: Stopped"
     fi
-    
+
     if [ -f /tmp/deployment_webhook.pid ] && kill -0 $(cat /tmp/deployment_webhook.pid) 2>/dev/null; then
         echo "  ✅ Deployment Webhook: Running (PID: $(cat /tmp/deployment_webhook.pid))"
     else
         echo "  ❌ Deployment Webhook: Stopped"
     fi
-    
+
     if [ -f /tmp/deployment_scheduler.pid ] && kill -0 $(cat /tmp/deployment_scheduler.pid) 2>/dev/null; then
         echo "  ✅ Deployment Scheduler: Running (PID: $(cat /tmp/deployment_scheduler.pid))"
     else

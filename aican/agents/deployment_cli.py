@@ -4,10 +4,11 @@ Deployment CLI - Command line interface for the deployment agent.
 """
 
 import asyncio
-import click
 import json
 import sys
 from pathlib import Path
+
+import click
 
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))

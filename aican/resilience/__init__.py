@@ -4,12 +4,12 @@ Provides error recovery, rollback, and circuit breaker capabilities
 """
 
 from .error_recovery import (
+    CircuitBreaker,
     ErrorRecoverySystem,
-    RecoveryStrategy,
-    RecoveryConfig,
     OperationResult,
     OperationState,
-    CircuitBreaker,
+    RecoveryConfig,
+    RecoveryStrategy,
     TransactionManager,
     error_recovery_system,
     resilient,

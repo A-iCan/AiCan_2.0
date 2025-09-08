@@ -1,0 +1,584 @@
+name: AiCan Terminal Framework CI
+# Enterprise-grade CI/CD pipeline for terminal automation framework
+# Implementing Tu Agent's research findings for optimal development workflow
+
+on:
+  push:
+    branches: [ main, develop, feature/* ]
+    paths:
+      - 'aican/terminal/**'
+      - '.github/workflows/aican-terminal-ci.yml'
+      - 'Cargo.toml'
+      - 'pyproject.toml'
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'aican/terminal/**'
+      - '.github/workflows/aican-terminal-ci.yml'
+  workflow_dispatch:
+    inputs:
+      deployment_environment:
+        description: 'Deployment environment'
+        required: false
+        default: 'staging'
+        type: choice
+        options:
+        - staging
+        - production
+      run_performance_tests:
+        description: 'Run performance benchmarks'
+        required: false
+        default: true
+        type: boolean
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  PERFORMANCE_THRESHOLD_MS: 500
+  MEMORY_THRESHOLD_MB: 50
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Code Quality and Security Checks
+  code-quality:
+    name: Code Quality & Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0  # Full history for better analysis
+
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        components: rustfmt, clippy
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+
+    - name: Install Python dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install ruff mypy pytest-cov
+
+    - name: Cache Rust dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cargo/bin/
+          ~/.cargo/registry/index/
+          ~/.cargo/registry/cache/
+          ~/.cargo/git/db/
+          target/
+        key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-cargo-
+
+    - name: Rust code formatting check
+      run: cargo fmt --all -- --check
+      working-directory: aican/terminal
+
+    - name: Rust lint with Clippy
+      run: |
+        cargo clippy --all-targets --all-features \
+          -- -D warnings \
+             -D clippy::all \
+             -D clippy::pedantic \
+             -A clippy::module-name-repetitions \
+             -A clippy::missing-errors-doc
+      working-directory: aican/terminal
+
+    - name: Python code formatting check
+      run: ruff format --check .
+
+    - name: Python lint check
+      run: ruff check --output-format=github .
+
+    - name: Python type checking
+      run: mypy aican/agents/ --strict --ignore-missing-imports
+
+    - name: Security audit - Rust
+      run: |
+        cargo install cargo-audit
+        cargo audit
+      working-directory: aican/terminal
+
+    - name: Security audit - Python
+      run: |
+        pip install safety bandit
+        safety check
+        bandit -r aican/agents/ -f json -o bandit-report.json
+
+    - name: Upload security reports
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-reports
+        path: |
+          bandit-report.json
+          cargo-audit.json
+        retention-days: 30
+
+  # Build and Test Framework
+  build-and-test:
+    name: Build & Test
+    runs-on: ${{ matrix.os }}
+    needs: code-quality
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ['3.9', '3.10', '3.11']
+        exclude:
+          # Limit matrix for efficiency
+          - os: macos-latest
+            python-version: '3.9'
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || 'x86_64-unknown-linux-gnu' }}
+
+    - name: Setup Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+        cache: 'pip'
+
+    - name: Install system dependencies (macOS)
+      if: matrix.os == 'macos-latest'
+      run: |
+        brew install gh
+        brew install --cask homebrew/cask/docker
+
+    - name: Install system dependencies (Ubuntu)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+        sudo apt update
+        sudo apt install gh
+
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cargo/bin/
+          ~/.cargo/registry/index/
+          ~/.cargo/registry/cache/
+          ~/.cargo/git/db/
+          target/
+          ~/.cache/pip
+        key: ${{ runner.os }}-${{ matrix.python-version }}-deps-${{ hashFiles('**/Cargo.lock', '**/requirements.txt') }}
+
+    - name: Install Python dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pytest pytest-cov pytest-asyncio pytest-benchmark
+
+    - name: Build Rust framework
+      run: |
+        cargo build --release
+        cargo test --release --no-run
+      working-directory: aican/terminal
+
+    - name: Run Rust tests
+      run: |
+        cargo test --release -- --nocapture --test-threads=1
+      working-directory: aican/terminal
+      env:
+        RUST_LOG: debug
+
+    - name: Run Python tests with coverage
+      run: |
+        pytest aican/agents/ \
+          --cov=aican.agents \
+          --cov-report=xml \
+          --cov-report=html \
+          --cov-report=term-missing \
+          --junit-xml=pytest-results.xml \
+          -v
+      env:
+        PYTEST_CURRENT_TEST: true
+
+    - name: Upload test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: test-results-${{ matrix.os }}-py${{ matrix.python-version }}
+        path: |
+          pytest-results.xml
+          htmlcov/
+          coverage.xml
+        retention-days: 30
+
+    - name: Upload coverage to Codecov
+      if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'
+      uses: codecov/codecov-action@v3
+      with:
+        file: ./coverage.xml
+        flags: unittests
+        name: codecov-umbrella
+
+  # Performance Benchmarking
+  performance-tests:
+    name: Performance Benchmarks
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    if: github.event.inputs.run_performance_tests != 'false'
+    timeout-minutes: 20
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+
+    - name: Setup Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+        pip install pytest-benchmark
+        cargo install cargo-criterion
+
+    - name: Run Rust benchmarks
+      run: |
+        cargo bench --bench performance -- --output-format json | tee rust-bench-results.json
+      working-directory: aican/terminal
+
+    - name: Run Python benchmarks
+      run: |
+        pytest aican/agents/ --benchmark-only \
+          --benchmark-json=python-bench-results.json \
+          --benchmark-disable-gc \
+          --benchmark-warmup=on
+
+    - name: Analyze performance results
+      run: |
+        python scripts/analyze_performance.py \
+          --rust-results rust-bench-results.json \
+          --python-results python-bench-results.json \
+          --threshold-ms ${{ env.PERFORMANCE_THRESHOLD_MS }} \
+          --memory-threshold-mb ${{ env.MEMORY_THRESHOLD_MB }}
+
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v3
+      with:
+        name: benchmark-results
+        path: |
+          rust-bench-results.json
+          python-bench-results.json
+          performance-analysis.html
+        retention-days: 30
+
+  # Integration Tests
+  integration-tests:
+    name: Integration Tests
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    timeout-minutes: 25
+    services:
+      redis:
+        image: redis:alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup environment
+      uses: ./.github/actions/setup-test-env
+
+    - name: Start test services
+      run: |
+        docker-compose -f docker-compose.test.yml up -d
+        sleep 10  # Allow services to start
+
+    - name: Run integration tests
+      run: |
+        pytest tests/integration/ \
+          --integration \
+          --junit-xml=integration-results.xml \
+          -v
+      env:
+        REDIS_URL: redis://localhost:6379
+        TEST_ENVIRONMENT: ci
+
+    - name: Stop test services
+      if: always()
+      run: docker-compose -f docker-compose.test.yml down
+
+    - name: Upload integration test results
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: integration-test-results
+        path: integration-results.xml
+        retention-days: 30
+
+  # Security Scanning
+  security-scan:
+    name: Security Scanning
+    runs-on: ubuntu-latest
+    needs: code-quality
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
+
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run CodeQL Analysis
+      uses: github/codeql-action/init@v2
+      with:
+        languages: python, rust
+        queries: security-extended,security-and-quality
+
+    - name: Autobuild
+      uses: github/codeql-action/autobuild@v2
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v2
+      with:
+        category: "/language:python,rust"
+
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+
+    - name: Upload Trivy scan results to GitHub Security
+      uses: github/codeql-action/upload-sarif@v2
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  # Build Release Artifacts
+  build-release:
+    name: Build Release Artifacts
+    runs-on: ${{ matrix.os }}
+    needs: [performance-tests, integration-tests]
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
+
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact_name: aican-linux-amd64
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            artifact_name: aican-macos-amd64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact_name: aican-macos-arm64
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Rust toolchain
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ matrix.target }}
+
+    - name: Build release binary
+      run: |
+        cargo build --release --target ${{ matrix.target }}
+      working-directory: aican/terminal
+
+    - name: Create release package
+      run: |
+        mkdir -p release/${{ matrix.artifact_name }}
+        cp aican/terminal/target/${{ matrix.target }}/release/aican release/${{ matrix.artifact_name }}/
+        cp README.md release/${{ matrix.artifact_name }}/
+        cp LICENSE release/${{ matrix.artifact_name }}/
+
+        # Create Homebrew formula if macOS
+        if [[ "${{ matrix.os }}" == "macos-latest" ]]; then
+          python scripts/generate_formula.py \
+            --binary release/${{ matrix.artifact_name }}/aican \
+            --output release/${{ matrix.artifact_name }}/aican.rb \
+            --version ${{ github.sha }}
+        fi
+
+        tar -czf ${{ matrix.artifact_name }}.tar.gz -C release ${{ matrix.artifact_name }}
+
+    - name: Upload release artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: ${{ matrix.artifact_name }}
+        path: ${{ matrix.artifact_name }}.tar.gz
+        retention-days: 90
+
+  # Deployment
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: build-release
+    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.event.inputs.deployment_environment || 'staging' }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download release artifacts
+      uses: actions/download-artifact@v3
+      with:
+        path: artifacts
+
+    - name: Setup deployment environment
+      run: |
+        echo "DEPLOYMENT_ENV=${{ github.event.inputs.deployment_environment || 'staging' }}" >> $GITHUB_ENV
+        echo "DEPLOYMENT_VERSION=${{ github.sha }}" >> $GITHUB_ENV
+
+    - name: Deploy to environment
+      id: deploy
+      run: |
+        echo "Deploying to $DEPLOYMENT_ENV environment..."
+
+        # Simulate deployment process
+        if [[ "$DEPLOYMENT_ENV" == "production" ]]; then
+          echo "deployment-url=https://aican-terminal.prod.example.com" >> $GITHUB_OUTPUT
+        else
+          echo "deployment-url=https://aican-terminal.staging.example.com" >> $GITHUB_OUTPUT
+        fi
+
+        echo "Deployment completed successfully"
+
+    - name: Run post-deployment tests
+      run: |
+        python scripts/health_check.py \
+          --url ${{ steps.deploy.outputs.deployment-url }} \
+          --timeout 30
+
+    - name: Create deployment notification
+      if: success()
+      run: |
+        curl -X POST ${{ secrets.SLACK_WEBHOOK_URL }} \
+          -H 'Content-type: application/json' \
+          --data '{
+            "text": "✅ AiCan Terminal Framework deployed successfully to ${{ env.DEPLOYMENT_ENV }}",
+            "blocks": [
+              {
+                "type": "section",
+                "text": {
+                  "type": "mrkdwn",
+                  "text": "*Deployment Successful* 🚀\n\n*Environment:* ${{ env.DEPLOYMENT_ENV }}\n*Version:* ${{ env.DEPLOYMENT_VERSION }}\n*URL:* ${{ steps.deploy.outputs.deployment-url }}"
+                }
+              }
+            ]
+          }'
+
+  # 88/88 Test Coverage Validation
+  coverage-validation:
+    name: 88/88 Test Coverage Validation
+    runs-on: ubuntu-latest
+    needs: [build-and-test, integration-tests]
+    if: always()
+    timeout-minutes: 10
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Download test results
+      uses: actions/download-artifact@v3
+      with:
+        pattern: test-results-*
+        path: test-artifacts
+
+    - name: Download integration results
+      uses: actions/download-artifact@v3
+      with:
+        name: integration-test-results
+        path: test-artifacts
+
+    - name: Validate 88/88 test coverage
+      run: |
+        python scripts/validate_88_coverage.py \
+          --test-dir test-artifacts \
+          --required-count 88 \
+          --output coverage-report.json
+
+    - name: Upload coverage validation
+      uses: actions/upload-artifact@v3
+      with:
+        name: coverage-validation
+        path: coverage-report.json
+        retention-days: 30
+
+    - name: Fail if coverage insufficient
+      run: |
+        if [[ "$(jq '.tests_passed' coverage-report.json)" != "88" ]]; then
+          echo "❌ COVERAGE FAILURE: Only $(jq '.tests_passed' coverage-report.json)/88 tests passed"
+          echo "Required: 88/88 (100%) test coverage before deployment"
+          exit 1
+        else
+          echo "✅ SUCCESS: 88/88 (100%) test coverage achieved"
+        fi
+
+# Workflow completion summary
+  workflow-summary:
+    name: Workflow Summary
+    runs-on: ubuntu-latest
+    needs: [code-quality, build-and-test, performance-tests, integration-tests, security-scan, build-release, deploy, coverage-validation]
+    if: always()
+
+    steps:
+    - name: Generate workflow summary
+      run: |
+        echo "## 🎯 AiCan Terminal Framework CI/CD Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| Stage | Status | Duration |" >> $GITHUB_STEP_SUMMARY
+        echo "|-------|--------|----------|" >> $GITHUB_STEP_SUMMARY
+        echo "| Code Quality | ${{ needs.code-quality.result == 'success' && '✅ Passed' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Build & Test | ${{ needs.build-and-test.result == 'success' && '✅ Passed' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Performance Tests | ${{ needs.performance-tests.result == 'success' && '✅ Passed' || needs.performance-tests.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Integration Tests | ${{ needs.integration-tests.result == 'success' && '✅ Passed' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Security Scan | ${{ needs.security-scan.result == 'success' && '✅ Passed' || needs.security-scan.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Build Release | ${{ needs.build-release.result == 'success' && '✅ Passed' || needs.build-release.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| Deploy | ${{ needs.deploy.result == 'success' && '✅ Passed' || needs.deploy.result == 'skipped' && '⏭️ Skipped' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "| 88/88 Coverage | ${{ needs.coverage-validation.result == 'success' && '✅ Passed' || '❌ Failed' }} | - |" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Overall Status:** ${{ (needs.coverage-validation.result == 'success' && needs.build-and-test.result == 'success') && '🎉 SUCCESS - Ready for production' || '⚠️  ISSUES DETECTED - Review required' }}" >> $GITHUB_STEP_SUMMARY

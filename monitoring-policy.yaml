@@ -1,0 +1,108 @@
+# Google Cloud Monitoring Policy - Ultra Account
+# Comprehensive monitoring for all AiCan Fly services
+
+displayName: "AiCan Fly - Ultra Account Monitoring"
+documentation:
+  content: |
+    Comprehensive monitoring policy for AiCan Fly services across all platforms.
+    Monitors Cloud Run, Cloud Functions, and external services.
+
+    Alert conditions:
+    - Service response time > 2 seconds
+    - Error rate > 5%
+    - Service unavailable for > 1 minute
+
+combiner: OR
+conditions:
+  # Cloud Run service monitoring
+  - displayName: "Cloud Run High Response Time"
+    conditionThreshold:
+      filter: |
+        resource.type="cloud_run_revision"
+        resource.labels.service_name=~"aican-.*"
+        metric.type="run.googleapis.com/request_latencies"
+      comparison: COMPARISON_GREATER_THAN
+      thresholdValue: 2000  # 2 seconds
+      duration: 120s  # 2 minutes
+      aggregations:
+        - alignmentPeriod: 60s
+          perSeriesAligner: ALIGN_PERCENTILE_95
+          crossSeriesReducer: REDUCE_MEAN
+          groupByFields:
+            - resource.labels.service_name
+
+  - displayName: "Cloud Run Error Rate High"
+    conditionThreshold:
+      filter: |
+        resource.type="cloud_run_revision"
+        resource.labels.service_name=~"aican-.*"
+        metric.type="run.googleapis.com/request_count"
+      comparison: COMPARISON_GREATER_THAN
+      thresholdValue: 0.05  # 5% error rate
+      duration: 180s  # 3 minutes
+      aggregations:
+        - alignmentPeriod: 60s
+          perSeriesAligner: ALIGN_RATE
+          crossSeriesReducer: REDUCE_SUM
+          groupByFields:
+            - resource.labels.service_name
+            - metric.labels.response_code_class
+
+  # Cloud Function monitoring
+  - displayName: "Cloud Function Execution Time High"
+    conditionThreshold:
+      filter: |
+        resource.type="cloud_function"
+        resource.labels.function_name=~"(notion-logger|health-monitor)"
+        metric.type="cloudfunctions.googleapis.com/function/execution_time"
+      comparison: COMPARISON_GREATER_THAN
+      thresholdValue: 10000  # 10 seconds
+      duration: 120s
+      aggregations:
+        - alignmentPeriod: 60s
+          perSeriesAligner: ALIGN_PERCENTILE_95
+          crossSeriesReducer: REDUCE_MEAN
+          groupByFields:
+            - resource.labels.function_name
+
+  - displayName: "Cloud Function Error Rate High"
+    conditionThreshold:
+      filter: |
+        resource.type="cloud_function"
+        resource.labels.function_name=~"(notion-logger|health-monitor)"
+        metric.type="cloudfunctions.googleapis.com/function/executions"
+      comparison: COMPARISON_GREATER_THAN
+      thresholdValue: 0.1  # 10% error rate
+      duration: 300s  # 5 minutes
+      aggregations:
+        - alignmentPeriod: 60s
+          perSeriesAligner: ALIGN_RATE
+          crossSeriesReducer: REDUCE_SUM
+          groupByFields:
+            - resource.labels.function_name
+            - metric.labels.status
+
+  # Firestore monitoring
+  - displayName: "Firestore High Read/Write Latency"
+    conditionThreshold:
+      filter: |
+        resource.type="firestore_database"
+        metric.type="firestore.googleapis.com/document/read_count"
+      comparison: COMPARISON_GREATER_THAN
+      thresholdValue: 1000  # 1000 reads per minute
+      duration: 180s
+      aggregations:
+        - alignmentPeriod: 60s
+          perSeriesAligner: ALIGN_RATE
+          crossSeriesReducer: REDUCE_SUM
+
+# Notification channels (configure after deployment)
+notificationChannels: []
+
+# Alert policy settings
+alertStrategy:
+  autoClose: 86400s  # 24 hours
+
+# Enable incident creation
+incidentStrategy:
+  type: CREATE_NEW_INCIDENT

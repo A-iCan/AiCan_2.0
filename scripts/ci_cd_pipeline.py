@@ -6,13 +6,13 @@ Automated deployment, testing, and continuous integration
 
 import asyncio
 import json
-import subprocess
+import logging
 import os
+import subprocess
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import logging
+from typing import Any, Dict, List, Optional
 
 
 class CICDPipeline:

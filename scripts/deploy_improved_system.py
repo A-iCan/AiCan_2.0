@@ -7,13 +7,13 @@ Includes validation, initialization, and health checks.
 """
 
 import asyncio
-import logging
-import sys
-import os
 import json
+import logging
+import os
+import sys
 from datetime import datetime
-from typing import Dict, Any, List
 from pathlib import Path
+from typing import Any, Dict, List
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
@@ -127,7 +127,7 @@ class ImprovedSystemDeployer:
         logger.info("🛡️ Initializing error handling system...")
 
         try:
-            from aican.orchestrator.core import setup_error_handling, get_error_handler
+            from aican.orchestrator.core import get_error_handler, setup_error_handling
 
             # Setup enhanced error handling
             error_handler = setup_error_handling()

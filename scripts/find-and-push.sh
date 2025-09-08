@@ -34,7 +34,7 @@ if git ls-remote origin > /dev/null 2>&1; then
     echo "✅ Connection successful!"
     echo ""
     echo "📤 Pushing AiCan 2.0 code to your repository..."
-    
+
     if git push -u origin main; then
         echo ""
         echo "🎉 SUCCESS! AiCan 2.0 is now LIVE!"
@@ -71,7 +71,7 @@ if git ls-remote origin > /dev/null 2>&1; then
         echo "5. 📢 Share with the community!"
         echo ""
         echo "✨ AiCan 2.0 is officially revolutionizing AI orchestration! ✨"
-        
+
         # Create success file
         cat > AICAN_2_SUCCESS.txt << EOF
 🎉 AiCan 2.0 - DEPLOYMENT SUCCESSFUL!
@@ -98,7 +98,7 @@ Performance:
 
 Features:
 ✅ 6 specialized AI agents
-✅ Dynamic team formation  
+✅ Dynamic team formation
 ✅ Research-backed patterns
 ✅ Production monitoring
 ✅ CI/CD pipeline
@@ -108,9 +108,9 @@ Features:
 
 The future of AI agent orchestration is here! 🤖✨
 EOF
-        
+
         echo "📄 Success details saved to AICAN_2_SUCCESS.txt"
-        
+
     else
         echo ""
         echo "❌ Push failed. This might be because:"
@@ -123,7 +123,7 @@ EOF
         echo "2. Then: git push origin main"
         echo "3. Or create a new empty repository"
     fi
-    
+
 else
     echo "❌ Connection failed. Please check:"
     echo "1. Repository exists: https://github.com/$USERNAME/$REPO_NAME"

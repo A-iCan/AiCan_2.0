@@ -4,14 +4,14 @@ Prevents cascade failures and provides automatic recovery
 """
 
 import asyncio
+import json
 import logging
 import time
+from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Callable, Union
-from collections import deque
-import json
+from typing import Any, Callable, Dict, List, Optional, Union
 
 
 class CircuitBreakerState(Enum):

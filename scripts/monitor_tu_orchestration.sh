@@ -9,17 +9,17 @@ if [ -f tu_agent.pid ]; then
     PID=$(cat tu_agent.pid)
     if ps -p $PID > /dev/null; then
         echo "✅ Status: RUNNING (PID: $PID)"
-        
+
         # Show resource usage
         echo ""
         echo "📈 Resource Usage:"
         ps -p $PID -o pid,vsz,rss,pcpu,comm
-        
+
         # Show recent logs
         echo ""
         echo "📜 Recent Activity:"
         tail -n 20 logs/tu_agent/orchestration.log | grep -E "(✅|❌|🔄|📊)"
-        
+
         # Show approval metrics if available
         if [ -f data/tu_agent/metrics/latest.json ]; then
             echo ""

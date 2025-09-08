@@ -7,7 +7,7 @@ Shows 100% functionality without external dependencies
 import asyncio
 import time
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 # Simulate the complete workflow system components
 print("🚀 AiCan 2.0 Workflow System - Complete Functionality Demonstration")

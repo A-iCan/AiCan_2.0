@@ -62,7 +62,7 @@ async def main():
     agent = TuAgentSupervisor()
     await agent.initialize()
     print("Tu Agent Supervisor running...")
-    
+
     # Keep running
     while True:
         await asyncio.sleep(60)
@@ -85,14 +85,14 @@ sys.path.insert(0, str(Path('.').resolve()))
 
 try:
     from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
-    
+
     async def main():
         agent = AiOSWorkflowAgent()
         await agent.initialize()
         print("Workflow Manager running...")
         while True:
             await asyncio.sleep(60)
-    
+
     asyncio.run(main())
 except Exception as e:
     print(f"Workflow manager not available: {e}")
@@ -128,14 +128,14 @@ async def process_tasks():
                     # Move to processed (placeholder)
                     processed_dir = Path("tasks/processed")
                     processed_dir.mkdir(exist_ok=True)
-                    
+
                     # In real system, this would process the task
                     # For now, just mark as processed
                     task_file.rename(processed_dir / task_file.name)
-                    
+
         except Exception as e:
             print(f"Task processor error: {e}")
-        
+
         await asyncio.sleep(30)
 
 if __name__ == "__main__":
@@ -184,13 +184,13 @@ if [ "$ALL_GOOD" = true ]; then
     echo -e "  View logs: ${YELLOW}tail -f logs/agents/*.log${NC}"
     echo -e "  Check status: ${YELLOW}ps aux | grep -E '(deploy_code|tu_agent|workflow)'${NC}"
     echo -e "  Stop all: ${YELLOW}pkill -f 'python3.*(deploy_code|tu_agent|workflow)'${NC}"
-    
+
     # Save PIDs for management
     echo "$CODE_IMPROVER_PID" > .code_improver.pid
     echo "$TU_AGENT_PID" > .tu_agent.pid
     echo "$WORKFLOW_PID" > .workflow.pid
     echo "$TASK_PID" > .task_processor.pid
-    
+
     echo -e "\n${GREEN}✅ Autonomous system is operational!${NC}"
 else
     echo -e "\n${RED}❌ Some agents failed to deploy${NC}"

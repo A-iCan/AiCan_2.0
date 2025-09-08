@@ -4,20 +4,20 @@ Deploy Autonomous Code Improver
 Starts the continuous code quality improvement system
 """
 
-import asyncio
-import logging
-import sys
-import signal
-from pathlib import Path
 import argparse
+import asyncio
 import json
+import logging
+import signal
+import sys
 from datetime import datetime
+from pathlib import Path
 
 # Add project to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
+from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 
 # Global references for signal handling
 tu_agent = None

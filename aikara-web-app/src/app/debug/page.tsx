@@ -11,10 +11,10 @@ export default function DebugPage() {
           <p>✅ Tailwind CSS loaded</p>
           <p>✅ Next.js routing works</p>
           <p>✅ TypeScript compiling</p>
-          
+
           <div className="mt-8">
             <h3 className="text-xl mb-4">Test API Endpoints</h3>
-            <button 
+            <button
               onClick={async () => {
                 try {
                   const response = await fetch('/api/process-edge', {
@@ -34,8 +34,8 @@ export default function DebugPage() {
             >
               Test Process API
             </button>
-            
-            <button 
+
+            <button
               onClick={async () => {
                 try {
                   const response = await fetch('/api/youtube-download/status')

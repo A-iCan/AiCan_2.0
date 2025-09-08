@@ -1,0 +1,277 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# FlyOps CLI with Redis Streams Grind Agent support
+# Provides durable task queue with at-least-once delivery
+
+cd "$(dirname "$0")/.." || exit 1
+
+export S2_PROJECT="${S2_PROJECT:-aican}"
+export S2_GROUP="${S2_GROUP:-fly}"
+
+publisher() { node scripts/s2-bus-pub.js "$1"; }
+
+case "${1:-}" in
+  # Legacy S² commands
+  status)  bin/s2ctl status || true ;;
+  mesh)    bin/s2ctl mesh || true ;;
+  health)  publisher '{"type":"health.check"}' ;;
+  deploy)  publisher '{"type":"deploy.vercel"}' ;;
+  run)
+    role="${2:-web}"; shift 2 || true
+    cmd="$*"
+    if [ -z "$cmd" ]; then
+      echo "Usage: flyops run <role> <command>"
+      exit 1
+    fi
+    jq -nc --arg r "$role" --arg k "$cmd" '{type:"tmux.run",payload:{role:$r,keys:$k}}' | publisher "$(cat)"
+    ;;
+
+  # CPU management
+  cpu)
+    sub="${2:-}"; shift 2 || true
+    case "${sub}" in
+      conserve) publisher '{"type":"cpu.mode","mode":"conserve"}';;
+      normal)   publisher '{"type":"cpu.mode","mode":"normal"}';;
+      profile)  publisher '{"type":"cpu.profile"}';;
+      *) echo "Usage: flyops cpu {conserve|normal|profile}"; exit 1;;
+    esac
+    ;;
+
+  # Durable grind operations with Redis Streams
+  grind)
+    sub="${2:-}"; shift 2 || true
+    case "$sub" in
+      start)
+        echo "🚀 Starting FlyOps Grind Agent..."
+        if command -v pm2 >/dev/null 2>&1; then
+          pm2 start scripts/grind/flyops-grind-agent.js --name s2-grind-agent \
+            --env S2_PROJECT="$S2_PROJECT" \
+            --env S2_GROUP="$S2_GROUP" \
+            --env S2_REDIS_URL="${S2_REDIS_URL:-redis://127.0.0.1:6379}" \
+            --env HEALTH_URL="${HEALTH_URL:-http://localhost:3006/api/health}" \
+            --env FLY_PORT="${FLY_PORT:-3006}" \
+            --env FLYOPS_SIGNING_KEY="${FLYOPS_SIGNING_KEY:-}" \
+            --time || true
+          pm2 save
+          echo "✅ Grind Agent started and saved to PM2"
+        else
+          echo "❌ PM2 not found. Install with: npm install -g pm2"
+          exit 1
+        fi
+        ;;
+
+      enqueue)
+        task_type="${1:-smoke}"
+        if [ -z "$task_type" ]; then
+          echo "Usage: flyops grind enqueue {smoke|88|deploy|ecrm|env}"
+          exit 1
+        fi
+
+        echo "📥 Enqueuing task: $task_type"
+        # Handle different task namespaces
+        case "$task_type" in
+          ecrm)
+            TASK_NAME="ecrm.smoke"
+            ;;
+          env)
+            TASK_NAME="env.health"
+            ;;
+          *)
+            TASK_NAME="grind.$task_type"
+            ;;
+        esac
+
+        node -e "
+          const queue = require('./scripts/grind/s2-queue-v2');
+          queue.enqueue('$TASK_NAME', {}).then(id => {
+            console.log('✅ Task enqueued with ID:', id);
+          }).catch(err => {
+            console.error('❌ Failed to enqueue task:', err.message);
+            process.exit(1);
+          });
+        "
+        ;;
+
+      dlq)
+        action="${1:-start}"
+        if [ "$action" = "start" ]; then
+          echo "🏗️  Starting DLQ worker..."
+          pm2 start scripts/grind/dlq-worker.js --name s2-dlq-worker --time || true
+          pm2 save
+          echo "✅ DLQ worker started"
+        else
+          echo "Usage: flyops grind dlq start"
+          exit 1
+        fi
+        ;;
+
+      status)
+        echo "📊 Grind Agent Status:"
+        if command -v redis-cli >/dev/null 2>&1; then
+          echo "📈 Redis Streams info:"
+          redis-cli XINFO GROUPS s2:grind 2>/dev/null || echo "  No consumer groups found"
+
+          echo "📋 PM2 process status:"
+          pm2 list | grep -E "(s2-grind|flyops)" || echo "  No grind agents found"
+        else
+          echo "❌ redis-cli not found. Install Redis CLI tools."
+        fi
+        ;;
+
+      logs)
+        if command -v pm2 >/dev/null 2>&1; then
+          pm2 logs s2-grind-agent --lines "${1:-50}"
+        else
+          echo "❌ PM2 not found"
+          exit 1
+        fi
+        ;;
+
+      stop)
+        echo "🛑 Stopping Grind Agent..."
+        pm2 stop s2-grind-agent || true
+        pm2 delete s2-grind-agent || true
+        echo "✅ Grind Agent stopped"
+        ;;
+
+      restart)
+        echo "🔄 Restarting Grind Agent..."
+        pm2 restart s2-grind-agent --update-env || true
+        echo "✅ Grind Agent restarted"
+        ;;
+
+      *)
+        cat << 'EOF'
+Usage: flyops grind <command>
+
+Commands:
+  start           Start the Grind Agent (PM2)
+  enqueue <task>  Add task to queue (smoke|88|deploy|ecrm|env)
+  dlq start       Start DLQ worker for retry handling
+  status          Show agent and queue status
+  logs [lines]    Show agent logs (default: 50 lines)
+  stop            Stop the Grind Agent
+  restart         Restart the Grind Agent
+
+Examples:
+  flyops grind start
+  flyops grind dlq start
+  flyops grind enqueue 88
+  flyops grind enqueue smoke
+  flyops grind enqueue ecrm
+  flyops grind enqueue env
+  flyops grind status
+  flyops qstat
+EOF
+        exit 1
+        ;;
+    esac
+    ;;
+
+  # Environment and deployment helpers
+  env-pull)
+    echo "🔄 Syncing environment from Vercel..."
+    (cd "${APP_DIR:-apps/aican-fly}" && npx vercel pull .env.local || npx vercel env pull .env.local || true)
+    ;;
+
+  env-health)
+    echo "🏥 Environment health check..."
+    node scripts/env/model_check.js
+    ;;
+
+  qstat)
+    echo "📊 Queue Status:"
+    echo "→ Queue lengths"
+    redis-cli XLEN s2:grind 2>/dev/null || true
+    redis-cli XLEN s2:grind.dlq 2>/dev/null || true
+    echo "→ Pending (first 10)"
+    redis-cli XPENDING s2:grind flyops - + 10 2>/dev/null || true
+    ;;
+
+  # Key rotation with KID system
+  rotate-key)
+    echo "🔐 Rotating encryption keys..."
+    NEW_KID="k$(date +%Y%m%d%H%M%S)"
+    NEW_KEY="$(openssl rand -hex 32)"
+
+    export FLYOPS_KEYS="${FLYOPS_KEYS:+$FLYOPS_KEYS,}${NEW_KID}=${NEW_KEY}"
+    export FLYOPS_ACTIVE_KID="$NEW_KID"
+
+    # Update all S² agents
+    pm2 restart s2-grind-agent --update-env 2>/dev/null || true
+    pm2 restart s2-fly-agent --update-env 2>/dev/null || true
+    pm2 restart s2-dev-agent --update-env 2>/dev/null || true
+
+    echo "✅ Key rotation complete"
+    echo "🔑 Active KID: $FLYOPS_ACTIVE_KID"
+    echo "💡 Update your environment:"
+    echo "export FLYOPS_KEYS=\"$FLYOPS_KEYS\""
+    echo "export FLYOPS_ACTIVE_KID=\"$FLYOPS_ACTIVE_KID\""
+    ;;
+
+  # Quick access
+  chat)
+    (open "http://localhost:3006/chat" || xdg-open "http://localhost:3006/chat") >/dev/null 2>&1 || true
+    echo "🎭 Opening chat interface..."
+    ;;
+
+  checkout)
+    (open "http://localhost:3006/checkout" || xdg-open "http://localhost:3006/checkout") >/dev/null 2>&1 || true
+    echo "🛒 Opening checkout interface..."
+    ;;
+
+  restart-web)
+    echo "🔄 Restarting web services..."
+    bin/s2ctl run aican fly web "lsof -ti:3006 | xargs -r kill -9; pkill -f 'next dev' || true; npm run dev -- -p 3006" || true
+    ;;
+
+  # Help
+  help|--help|-h)
+    cat << 'EOF'
+🚀 FlyOps CLI - Redis Streams Grind Agent
+
+CORE OPERATIONS:
+  status          Show S² system status
+  mesh            Display agent mesh
+  health          Publish health check
+  env-health      Run comprehensive health check
+  env-pull        Sync environment from Vercel
+
+GRIND AGENT (Durable Tasks):
+  grind start     Start the autonomous grind agent
+  grind enqueue   Add tasks to queue (smoke|88|deploy|ecrm|env)
+  grind status    Show agent and queue status
+  grind logs      Show agent logs
+  grind stop      Stop the grind agent
+  grind restart   Restart the grind agent
+
+PROCESS CONTROL:
+  run <role> <cmd>    Execute command on specific role
+  restart-web         Restart web services
+  cpu <mode>          Set CPU mode (conserve|normal|profile)
+
+SECURITY:
+  rotate-key      Rotate encryption keys (KID system)
+
+QUICK ACCESS:
+  chat            Open chat interface
+  checkout        Open checkout interface
+
+EXAMPLES:
+  flyops grind start
+  flyops grind enqueue 88
+  flyops env-pull
+  flyops env-health
+  flyops rotate-key
+
+For legacy commands, most S² operations are supported.
+EOF
+    ;;
+
+  *)
+    echo "❌ Unknown command: ${1:-}"
+    echo "💡 Use: flyops help"
+    exit 1
+    ;;
+esac

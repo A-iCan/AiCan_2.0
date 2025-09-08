@@ -27,7 +27,7 @@ LINT_FAILED=false
 # ============================================================================
 lint::shell() {
   log::section "Shell Scripts"
-  
+
   # Find all shell scripts
   local shell_files=()
   while IFS= read -r -d '' file; do
@@ -40,14 +40,14 @@ lint::shell() {
     -not -path "*/vendor/*" \
     -not -path "*/.venv/*" \
     -print0)
-  
+
   if [[ ${#shell_files[@]} -eq 0 ]]; then
     log::info "No shell scripts found"
     return 0
   fi
-  
+
   log::info "Found ${#shell_files[@]} shell scripts"
-  
+
   # Run ShellCheck
   if util::command_exists shellcheck; then
     log::info "Running ShellCheck..."
@@ -60,7 +60,7 @@ lint::shell() {
   else
     log::warning "ShellCheck not installed (brew install shellcheck)"
   fi
-  
+
   # Run shfmt
   if util::command_exists shfmt; then
     log::info "Running shfmt..."
@@ -85,13 +85,13 @@ lint::shell() {
 # ============================================================================
 lint::python() {
   log::section "Python"
-  
+
   # Check if Python files exist
   if ! compgen -G "${PROJECT_ROOT}/**/*.py" > /dev/null 2>&1; then
     log::info "No Python files found"
     return 0
   fi
-  
+
   # Run Black
   if util::command_exists black; then
     log::info "Running Black..."
@@ -109,7 +109,7 @@ lint::python() {
   else
     log::debug "Black not installed"
   fi
-  
+
   # Run flake8
   if util::command_exists flake8; then
     log::info "Running flake8..."
@@ -122,7 +122,7 @@ lint::python() {
   else
     log::debug "flake8 not installed"
   fi
-  
+
   # Run mypy
   if util::command_exists mypy; then
     log::info "Running mypy..."
@@ -142,19 +142,19 @@ lint::python() {
 # ============================================================================
 lint::javascript() {
   log::section "JavaScript/TypeScript"
-  
+
   # Check for package.json
   if [[ ! -f "${PROJECT_ROOT}/package.json" ]]; then
     log::info "No package.json found"
     return 0
   fi
-  
+
   # Check if node_modules exists
   if [[ ! -d "${PROJECT_ROOT}/node_modules" ]]; then
     log::warning "node_modules not found - run 'npm install' first"
     return 0
   fi
-  
+
   # Run ESLint
   if [[ -f "${PROJECT_ROOT}/.eslintrc.json" ]] || [[ -f "${PROJECT_ROOT}/.eslintrc.js" ]]; then
     log::info "Running ESLint..."
@@ -172,7 +172,7 @@ lint::javascript() {
   else
     log::debug "ESLint configuration not found"
   fi
-  
+
   # Run Prettier
   if [[ -f "${PROJECT_ROOT}/.prettierrc" ]] || [[ -f "${PROJECT_ROOT}/.prettierrc.json" ]]; then
     log::info "Running Prettier..."
@@ -197,7 +197,7 @@ lint::javascript() {
 # ============================================================================
 lint::yaml() {
   log::section "YAML Files"
-  
+
   # Find YAML files
   local yaml_files=()
   while IFS= read -r -d '' file; do
@@ -209,14 +209,14 @@ lint::yaml() {
     -not -path "*/.git/*" \
     -not -path "*/vendor/*" \
     -print0)
-  
+
   if [[ ${#yaml_files[@]} -eq 0 ]]; then
     log::info "No YAML files found"
     return 0
   fi
-  
+
   log::info "Found ${#yaml_files[@]} YAML files"
-  
+
   # Run yamllint
   if util::command_exists yamllint; then
     log::info "Running yamllint..."
@@ -241,7 +241,7 @@ lint::yaml() {
 # ============================================================================
 lint::docker() {
   log::section "Dockerfiles"
-  
+
   # Find Dockerfiles
   local docker_files=()
   while IFS= read -r -d '' file; do
@@ -252,14 +252,14 @@ lint::docker() {
     -not -path "*/node_modules/*" \
     -not -path "*/.git/*" \
     -print0)
-  
+
   if [[ ${#docker_files[@]} -eq 0 ]]; then
     log::info "No Dockerfiles found"
     return 0
   fi
-  
+
   log::info "Found ${#docker_files[@]} Dockerfiles"
-  
+
   # Run hadolint
   if util::command_exists hadolint; then
     log::info "Running hadolint..."
@@ -270,7 +270,7 @@ lint::docker() {
         log::error "hadolint found issues in ${dockerfile}"
       fi
     done
-    
+
     if [[ "${failed}" == "false" ]]; then
       log::success "hadolint passed"
     else
@@ -286,7 +286,7 @@ lint::docker() {
 # ============================================================================
 lint::markdown() {
   log::section "Markdown Files"
-  
+
   # Find Markdown files
   local md_files=()
   while IFS= read -r -d '' file; do
@@ -298,14 +298,14 @@ lint::markdown() {
     -not -path "*/.git/*" \
     -not -path "*/vendor/*" \
     -print0)
-  
+
   if [[ ${#md_files[@]} -eq 0 ]]; then
     log::info "No Markdown files found"
     return 0
   fi
-  
+
   log::info "Found ${#md_files[@]} Markdown files"
-  
+
   # Run markdownlint
   if util::command_exists markdownlint; then
     log::info "Running markdownlint..."
@@ -330,7 +330,7 @@ lint::markdown() {
 # ============================================================================
 main() {
   log::info "Starting lint workflow..."
-  
+
   # Parse arguments
   local fix_flag=""
   for arg in "$@"; do
@@ -341,7 +341,7 @@ main() {
         ;;
     esac
   done
-  
+
   # Run all linters
   lint::shell
   lint::python
@@ -349,7 +349,7 @@ main() {
   lint::yaml
   lint::docker
   lint::markdown
-  
+
   # Report results
   echo ""
   if [[ "${LINT_FAILED}" == "true" ]]; then

@@ -6,17 +6,17 @@ edtech development scenarios with the 10/80/10 methodology.
 
 import asyncio
 from datetime import datetime
-from typing import Dict, Any
+from typing import Any, Dict
 
-from aican.orchestrator.core import AiCanOrchestrator
 from aican.agents.registry import create_agent
+from aican.orchestrator.core import AiCanOrchestrator
 from aican.state.models import (
     AiCanAgentState,
     Task,
     TaskPriority,
     TaskStatus,
-    create_initial_state,
     add_task_to_state,
+    create_initial_state,
 )
 
 

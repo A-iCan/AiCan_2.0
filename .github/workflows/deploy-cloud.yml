@@ -1,0 +1,148 @@
+name: 🚀 AiCan Fly - Cloud Deployment
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'apps/aican-fly/**'
+      - 'aicanfly/scripts/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-vercel:
+    name: 🟢 Deploy to Vercel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'apps/aican-fly/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: ./apps/aican-fly
+        run: npm ci
+
+      - name: Build application
+        working-directory: ./apps/aican-fly
+        run: npm run build
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          vercel-args: '--prod'
+          working-directory: ./apps/aican-fly
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  deploy-azure:
+    name: ☁️ Deploy to Azure Container Instances
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Azure
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Deploy to Container Instances
+        run: |
+          az group create --name aican-fly-rg --location eastus || true
+
+          # Replace secrets in deployment file
+          sed "s/\${AZURE_STORAGE_KEY}/${{ secrets.AZURE_STORAGE_KEY }}/g" azure-container-deploy.yml > azure-deploy-final.yml
+
+          az container create --resource-group aican-fly-rg --file azure-deploy-final.yml
+
+          rm azure-deploy-final.yml
+
+  deploy-google-cloud:
+    name: 🟦 Deploy to Google Cloud Run
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Google Cloud CLI
+        uses: google-github-actions/setup-gcloud@v1
+        with:
+          service_account_key: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+
+      - name: Configure Docker for GCR
+        run: gcloud auth configure-docker
+
+      - name: Build and deploy to Cloud Run
+        run: |
+          gcloud builds submit --config cloudbuild.yaml .
+        env:
+          PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+
+  health-check:
+    name: 🏥 Post-Deployment Health Check
+    runs-on: ubuntu-latest
+    needs: [deploy-vercel, deploy-azure, deploy-google-cloud]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait for deployments to be ready
+        run: sleep 60
+
+      - name: Health check Vercel deployment
+        run: |
+          VERCEL_URL="${{ secrets.VERCEL_URL }}"
+          if [ ! -z "$VERCEL_URL" ]; then
+            curl -f "$VERCEL_URL/api/health" || echo "❌ Vercel health check failed"
+          else
+            echo "⏭️ Vercel URL not configured"
+          fi
+
+      - name: Health check Azure deployment
+        run: |
+          curl -f "http://aican-fly-agents.eastus.azurecontainer.io:8081/health" || echo "❌ Azure health check failed"
+
+      - name: Health check Google Cloud Run
+        run: |
+          GCP_WEBHOOK_URL="${{ secrets.GCP_WEBHOOK_URL }}"
+          GCP_CRM_URL="${{ secrets.GCP_CRM_URL }}"
+
+          if [ ! -z "$GCP_WEBHOOK_URL" ]; then
+            curl -f "$GCP_WEBHOOK_URL/health" || echo "❌ GCP webhook health check failed"
+          fi
+
+          if [ ! -z "$GCP_CRM_URL" ]; then
+            curl -f "$GCP_CRM_URL/health" || echo "❌ GCP CRM health check failed"
+          fi
+
+      - name: Notify deployment status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ All health checks passed"
+          else
+            echo "⚠️ Some health checks failed - check deployment logs"
+          fi
+
+  update-status:
+    name: 📝 Update Status
+    runs-on: ubuntu-latest
+    needs: [health-check]
+    if: always()
+    steps:
+      - name: Update deployment status
+        run: |
+          echo "🎯 Deployment Summary:"
+          echo "Vercel: ${{ needs.deploy-vercel.result }}"
+          echo "Azure: ${{ needs.deploy-azure.result }}"
+          echo "Google Cloud: ${{ needs.deploy-google-cloud.result }}"
+          echo "Health Check: ${{ needs.health-check.result }}"

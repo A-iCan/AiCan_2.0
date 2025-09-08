@@ -6,27 +6,27 @@ echo "🚀 Quick Repository Cleanup"
 quick_clean() {
   local dir="$1"
   echo "🧹 Quick cleaning: $dir"
-  
+
   if [[ ! -d "$dir" ]]; then
     echo "  ⚠️  Directory not found, skipping..."
     return
   fi
-  
+
   cd "$dir" || return
-  
+
   # Count before
   BEFORE=$(find . -name '__pycache__' -o -name '*.pyc' -o -name '*.log' -o -name '.DS_Store' | wc -l)
-  
+
   # Quick cleanup
   find . -name '__pycache__' -type d -exec rm -rf {} + 2>/dev/null || true
   find . -name '*.pyc' -delete 2>/dev/null || true
   find . -name '*.log' -mtime +7 -delete 2>/dev/null || true
   find . -name '.DS_Store' -delete 2>/dev/null || true
-  
+
   # Count after
   AFTER=$(find . -name '__pycache__' -o -name '*.pyc' -o -name '*.log' -o -name '.DS_Store' | wc -l)
   CLEANED=$((BEFORE - AFTER))
-  
+
   echo "  ✨ Cleaned $CLEANED items"
 }
 

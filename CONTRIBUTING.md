@@ -144,15 +144,15 @@ def process_task(
     options: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """Process a single task within the agent system.
-    
+
     Args:
         state: Current agent state
         task_id: Unique identifier for the task
         options: Optional processing configuration
-        
+
     Returns:
         Dict containing processing results and metadata
-        
+
     Example:
         >>> state = create_initial_state("wf_001", "Build API")
         >>> result = process_task(state, "task_001")
@@ -174,16 +174,16 @@ from aican.orchestrator import AiCanOrchestrator
 
 class TestOrchestrator:
     """Test cases for AiCanOrchestrator"""
-    
+
     @pytest.fixture
     def orchestrator(self):
         """Create orchestrator instance for testing"""
         return AiCanOrchestrator()
-    
+
     async def test_simple_task(self, orchestrator):
         """Test orchestrator with simple task"""
         result = await orchestrator.run("Create hello world function")
-        
+
         assert result["success"] is True
         assert result["confidence"] > 0.8
         assert len(result["artifacts"]) > 0
@@ -204,7 +204,7 @@ To add a new specialized agent:
    class YourAgent(BaseSpecializedAgent):
        def _define_capabilities(self) -> Dict[str, float]:
            return {"capability": 0.9}
-       
+
        async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
            # Implementation
            pass

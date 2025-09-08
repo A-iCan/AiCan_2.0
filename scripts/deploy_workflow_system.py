@@ -5,13 +5,13 @@ Automated deployment script for production-ready workflow system
 """
 
 import asyncio
-import os
-import sys
 import json
+import logging
+import os
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
-import logging
 
 # Configure logging
 logging.basicConfig(
@@ -256,11 +256,11 @@ logger = logging.getLogger(__name__)
 async def start_services():
     """Start all workflow services"""
     logger.info("Starting AiCan 2.0 Workflow System Services...")
-    
+
     try:
         # Import workflow system
         from aican.workflows.event_driven_workflow import create_event_driven_workflow_system
-        
+
         # Create and initialize system
         logger.info("Initializing workflow system...")
         system = await create_event_driven_workflow_system({
@@ -268,10 +268,10 @@ async def start_services():
             "enable_monitoring": True,
             "auto_recovery": True
         })
-        
+
         logger.info("✅ Workflow system started successfully")
         logger.info("System is ready to process workflows")
-        
+
         # Keep service running
         logger.info("Press Ctrl+C to stop services")
         try:
@@ -279,11 +279,11 @@ async def start_services():
         except KeyboardInterrupt:
             logger.info("Shutting down services...")
             await system.shutdown()
-            
+
     except ImportError as e:
         logger.error(f"Failed to import workflow system: {e}")
         logger.info("Using simulation mode...")
-        
+
         # Simulation mode
         logger.info("✅ Workflow system started in simulation mode")
         await asyncio.sleep(2)

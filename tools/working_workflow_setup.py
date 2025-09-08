@@ -13,7 +13,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 
 # Configure logging
 logging.basicConfig(
@@ -96,11 +96,11 @@ class WorkingAiCanSystem:
         """Initialize memory system"""
         self.logger.info("  🧠 Initializing Memory System...")
 
-        from aican.memory.hybrid_memory_system import HybridMemorySystem
         from aican.memory.hybrid_memory_system import (
-            MemoryType,
-            MemoryScope,
+            HybridMemorySystem,
             MemoryPriority,
+            MemoryScope,
+            MemoryType,
         )
 
         self.components["memory"] = HybridMemorySystem()
@@ -176,9 +176,9 @@ class WorkingAiCanSystem:
 
             # Phase 2: Send coordination message
             from aican.communication.protocol_layer import (
-                ProtocolType,
-                MessageType,
                 MessagePriority,
+                MessageType,
+                ProtocolType,
             )
 
             await self.components["communication"].send_message(

@@ -8,14 +8,14 @@ Each template is optimized for specific use cases and can be customized.
 
 import asyncio
 import json
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional
 
 from amnu_unified_orchestrator import (
+    AmmuExecutionResult,
     AmmuUnifiedOrchestrator,
     AmmuWorkflowConfig,
-    AmmuExecutionResult,
 )
 
 
@@ -442,7 +442,9 @@ async def demo_workflow_templates():
             complexity_icon = (
                 "🟢"
                 if template.complexity == "low"
-                else "🟡" if template.complexity == "medium" else "🔴"
+                else "🟡"
+                if template.complexity == "medium"
+                else "🔴"
             )
             print(f"      {complexity_icon} {template.name}")
             print(f"         • {template.description}")

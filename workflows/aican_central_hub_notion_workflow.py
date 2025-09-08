@@ -9,16 +9,16 @@ Based on the AiCan Workflow Manuscript and latest repository patterns.
 
 import asyncio
 import json
-from typing import Dict, List, Any, Optional
+from dataclasses import asdict, dataclass
 from datetime import datetime
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional
 
 from aican.agents.tu_notion_agent import (
-    TuAgent,
     NotionIntegrationEngine,
+    TuAgent,
     create_tu_agent,
 )
-from aican.state.models import create_initial_state, AiCanAgentState
+from aican.state.models import AiCanAgentState, create_initial_state
 
 
 @dataclass

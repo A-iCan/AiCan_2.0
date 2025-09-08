@@ -32,7 +32,7 @@ HEALTH_CHECK=$(curl -s http://localhost:8000/health 2>/dev/null || echo "failed"
 
 if [[ $HEALTH_CHECK == *"healthy"* ]]; then
     echo "   ✅ Enhanced Server is healthy"
-    
+
     # Get tool count
     TOOLS_CHECK=$(curl -s http://localhost:8000/tools 2>/dev/null || echo "{}")
     if [[ $TOOLS_CHECK == *"tools"* ]]; then
@@ -40,7 +40,7 @@ if [[ $HEALTH_CHECK == *"healthy"* ]]; then
         TOOL_COUNT=$(echo $TOOLS_CHECK | python3 -c "import sys, json; data = json.load(sys.stdin); print(data.get('total', 0))" 2>/dev/null || echo "0")
         echo "   📊 Total tools registered: $TOOL_COUNT"
     fi
-    
+
     # Check categories
     CATEGORIES=$(curl -s http://localhost:8000/tools/categories 2>/dev/null || echo "{}")
     if [[ $CATEGORIES == *"categories"* ]]; then

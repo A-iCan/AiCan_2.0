@@ -1,7 +1,7 @@
 # 🚀 AiCan 2.0 Release Notes
 
-**Release Date:** August 7, 2025  
-**Version:** 2.0.0  
+**Release Date:** August 7, 2025
+**Version:** 2.0.0
 **Status:** ✅ VALIDATED (88/88 - 100% Pass Rate)
 
 ---

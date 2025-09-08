@@ -8,9 +8,10 @@ import re
 
 # import magic  # Commented out for compatibility
 from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
-from pydantic import BaseModel, validator, Field
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
+
+from pydantic import BaseModel, Field, validator
 
 
 class YouTubeProcessRequest(BaseModel):
@@ -269,10 +270,11 @@ def validate_vietnamese_text(text: str) -> Tuple[bool, float]:
     return is_vietnamese, confidence
 
 
+from collections import defaultdict
+
 # Rate limiting decorator
 from functools import wraps
 from time import time
-from collections import defaultdict
 
 _rate_limit_store = defaultdict(list)
 

@@ -6,9 +6,10 @@ Real-time monitoring for AiCan 2.0 autonomous agents
 
 import os
 import time
-import psutil
 from datetime import datetime
 from pathlib import Path
+
+import psutil
 
 
 def clear_screen():
@@ -88,7 +89,9 @@ def display_dashboard():
     mem_color = (
         "\033[92m"
         if memory.percent < 70
-        else "\033[93m" if memory.percent < 85 else "\033[91m"
+        else "\033[93m"
+        if memory.percent < 85
+        else "\033[91m"
     )
     cpu_color = "\033[92m" if cpu < 50 else "\033[93m" if cpu < 80 else "\033[91m"
 
@@ -117,12 +120,16 @@ def display_dashboard():
             mem_color = (
                 "\033[92m"
                 if proc["memory"] < 5
-                else "\033[93m" if proc["memory"] < 10 else "\033[91m"
+                else "\033[93m"
+                if proc["memory"] < 10
+                else "\033[91m"
             )
             cpu_color = (
                 "\033[92m"
                 if (proc["cpu"] or 0) < 20
-                else "\033[93m" if (proc["cpu"] or 0) < 50 else "\033[91m"
+                else "\033[93m"
+                if (proc["cpu"] or 0) < 50
+                else "\033[91m"
             )
 
             print(

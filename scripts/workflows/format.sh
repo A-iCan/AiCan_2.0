@@ -48,7 +48,7 @@ FILES_FORMATTED=0
 # ============================================================================
 format::shell() {
   log::section "Formatting Shell Scripts"
-  
+
   # Find all shell scripts
   local shell_files=()
   while IFS= read -r -d '' file; do
@@ -61,14 +61,14 @@ format::shell() {
     -not -path "*/vendor/*" \
     -not -path "*/.venv/*" \
     -print0)
-  
+
   if [[ ${#shell_files[@]} -eq 0 ]]; then
     log::info "No shell scripts found"
     return 0
   fi
-  
+
   log::info "Found ${#shell_files[@]} shell scripts"
-  
+
   # Format with shfmt
   if util::command_exists shfmt; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -98,15 +98,15 @@ format::shell() {
 # ============================================================================
 format::python() {
   log::section "Formatting Python Code"
-  
+
   # Check if Python files exist
   if ! compgen -G "${PROJECT_ROOT}/**/*.py" > /dev/null 2>&1; then
     log::info "No Python files found"
     return 0
   fi
-  
+
   local formatted=0
-  
+
   # Format with Black
   if util::command_exists black; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -128,7 +128,7 @@ format::python() {
   else
     log::debug "Black not installed (pip install black)"
   fi
-  
+
   # Sort imports with isort
   if util::command_exists isort; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -150,7 +150,7 @@ format::python() {
   else
     log::debug "isort not installed (pip install isort)"
   fi
-  
+
   # Apply autopep8 for additional fixes
   if util::command_exists autopep8; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -173,7 +173,7 @@ format::python() {
   else
     log::debug "autopep8 not installed (pip install autopep8)"
   fi
-  
+
   if [[ "${CHECK_ONLY}" != "true" ]] && [[ ${formatted} -gt 0 ]]; then
     ((FILES_FORMATTED++))
     log::success "Python formatting complete"
@@ -185,21 +185,21 @@ format::python() {
 # ============================================================================
 format::javascript() {
   log::section "Formatting JavaScript/TypeScript"
-  
+
   # Check for package.json
   if [[ ! -f "${PROJECT_ROOT}/package.json" ]]; then
     log::info "No package.json found"
     return 0
   fi
-  
+
   # Check if node_modules exists
   if [[ ! -d "${PROJECT_ROOT}/node_modules" ]]; then
     log::warning "node_modules not found - run 'npm install' first"
     return 0
   fi
-  
+
   local formatted=0
-  
+
   # Format with Prettier
   if [[ -f "${PROJECT_ROOT}/.prettierrc" ]] || [[ -f "${PROJECT_ROOT}/.prettierrc.json" ]]; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -221,7 +221,7 @@ format::javascript() {
   else
     log::debug "Prettier configuration not found"
   fi
-  
+
   # Format with ESLint
   if [[ -f "${PROJECT_ROOT}/.eslintrc.json" ]] || [[ -f "${PROJECT_ROOT}/.eslintrc.js" ]]; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -243,7 +243,7 @@ format::javascript() {
   else
     log::debug "ESLint configuration not found"
   fi
-  
+
   if [[ "${CHECK_ONLY}" != "true" ]] && [[ ${formatted} -gt 0 ]]; then
     ((FILES_FORMATTED++))
     log::success "JavaScript/TypeScript formatting complete"
@@ -255,29 +255,29 @@ format::javascript() {
 # ============================================================================
 format::go() {
   log::section "Formatting Go Code"
-  
+
   # Check for Go files
   if ! compgen -G "${PROJECT_ROOT}/**/*.go" > /dev/null 2>&1; then
     log::info "No Go files found"
     return 0
   fi
-  
+
   if ! util::command_exists go; then
     log::warning "Go not found - skipping Go formatting"
     return 0
   fi
-  
+
   if [[ "${CHECK_ONLY}" == "true" ]]; then
     log::info "Checking Go formatting (CI mode)..."
     local format_needed=false
-    
+
     # Check gofmt formatting
     if gofmt -d . 2>/dev/null | grep -q '^diff'; then
       log::error "Go files need gofmt formatting (run without --check to fix)"
       FORMAT_FAILED=true
       format_needed=true
     fi
-    
+
     # Check goimports if available
     if util::command_exists goimports; then
       if goimports -d . 2>/dev/null | grep -q '^diff'; then
@@ -286,7 +286,7 @@ format::go() {
         format_needed=true
       fi
     fi
-    
+
     if [[ "${format_needed}" != "true" ]]; then
       log::success "Go files properly formatted"
     fi
@@ -300,12 +300,12 @@ format::go() {
     log::info "Formatting Go code..."
     gofmt -w .
     go fmt ./...
-    
+
     # Run goimports if available
     if util::command_exists goimports; then
       goimports -w .
     fi
-    
+
     ((FILES_FORMATTED++))
     log::success "Go formatting complete"
   fi
@@ -316,7 +316,7 @@ format::go() {
 # ============================================================================
 format::yaml() {
   log::section "Formatting YAML Files"
-  
+
   # Find YAML files
   local yaml_files=()
   while IFS= read -r -d '' file; do
@@ -328,14 +328,14 @@ format::yaml() {
     -not -path "*/.git/*" \
     -not -path "*/vendor/*" \
     -print0)
-  
+
   if [[ ${#yaml_files[@]} -eq 0 ]]; then
     log::info "No YAML files found"
     return 0
   fi
-  
+
   log::info "Found ${#yaml_files[@]} YAML files"
-  
+
   # Format with prettier if available
   if util::command_exists prettier; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -365,7 +365,7 @@ format::yaml() {
 # ============================================================================
 format::markdown() {
   log::section "Formatting Markdown Files"
-  
+
   # Find Markdown files
   local md_files=()
   while IFS= read -r -d '' file; do
@@ -377,14 +377,14 @@ format::markdown() {
     -not -path "*/.git/*" \
     -not -path "*/vendor/*" \
     -print0)
-  
+
   if [[ ${#md_files[@]} -eq 0 ]]; then
     log::info "No Markdown files found"
     return 0
   fi
-  
+
   log::info "Found ${#md_files[@]} Markdown files"
-  
+
   # Format with prettier if available
   if util::command_exists prettier; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -432,7 +432,7 @@ format::markdown() {
 # ============================================================================
 format::json() {
   log::section "Formatting JSON Files"
-  
+
   # Find JSON files
   local json_files=()
   while IFS= read -r -d '' file; do
@@ -445,14 +445,14 @@ format::json() {
     -not -path "*/vendor/*" \
     -not -path "*/package-lock.json" \
     -print0)
-  
+
   if [[ ${#json_files[@]} -eq 0 ]]; then
     log::info "No JSON files found"
     return 0
   fi
-  
+
   log::info "Found ${#json_files[@]} JSON files"
-  
+
   # Format with jq
   if util::command_exists jq; then
     if [[ "${CHECK_ONLY}" == "true" ]]; then
@@ -466,7 +466,7 @@ format::json() {
           format_needed=true
         fi
       done
-      
+
       if [[ "${format_needed}" != "true" ]]; then
         log::success "JSON files properly formatted (${#json_files[@]} files)"
       fi
@@ -502,7 +502,7 @@ format::json() {
 # ============================================================================
 generate_report() {
   log::section "Format Summary"
-  
+
   cat <<EOF
 ${COLOR_CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${COLOR_RESET}
   Formatting Complete
@@ -510,7 +510,7 @@ ${COLOR_CYAN}━━━━━━━━━━━━━━━━━━━━━━�
 
   Files Formatted:     ${COLOR_GREEN}${FILES_FORMATTED}${COLOR_RESET}
   Dry Run:            ${DRY_RUN}
-  
+
 ${COLOR_CYAN}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${COLOR_RESET}
 EOF
 }
@@ -520,7 +520,7 @@ EOF
 # ============================================================================
 main() {
   log::info "Starting code formatting..."
-  
+
   # Parse arguments
   local dry_run=""
   for arg in "$@"; do
@@ -531,7 +531,7 @@ main() {
         ;;
     esac
   done
-  
+
   # Run all formatters
   format::shell
   format::python
@@ -540,10 +540,10 @@ main() {
   format::yaml
   format::markdown
   format::json
-  
+
   # Generate report
   generate_report
-  
+
   # Exit status
   if [[ "${FORMAT_FAILED}" == "true" ]]; then
     log::error "Some formatting operations failed"

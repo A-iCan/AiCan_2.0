@@ -1,0 +1,10 @@
+{
+  "projectName": "AiCan Fly",
+  "workflows": {
+    "capture":  {"script": "scripts/capture.js"},
+    "enrich":   {"script": "scripts/enrich.js"},
+    "research": {"script": "scripts/research.js"},
+    "build":    {"script": "scripts/build.js"},
+    "deploy":   {"script": "scripts/deploy.js"}
+  }
+}

@@ -1,0 +1,14 @@
+[
+ {"case":"PDX→HND evening arrival","origin":"PDX","destination":"HND","arriveByLocal":"2025-11-03T18:00","destinationTz":"Asia/Tokyo","minDurationMins":600,"maxDurationMins":780,"bufferMins":45,"prefs":{"minLayoverMins":75}},
+ {"case":"PDX→JFK morning","origin":"PDX","destination":"JFK","arriveByLocal":"2025-12-15T09:00","destinationTz":"America/New_York","minDurationMins":290,"maxDurationMins":420,"bufferMins":45},
+ {"case":"SEA→CDG early","origin":"SEA","destination":"CDG","arriveByLocal":"2025-10-21T07:30","destinationTz":"Europe/Paris","minDurationMins":600,"maxDurationMins":840},
+ {"case":"SFO→LHR noon","origin":"SFO","destination":"LHR","arriveByLocal":"2025-10-10T12:00","destinationTz":"Europe/London","minDurationMins":580,"maxDurationMins":800},
+ {"case":"LAX→NRT evening","origin":"LAX","destination":"NRT","arriveByLocal":"2025-11-19T19:00","destinationTz":"Asia/Tokyo","minDurationMins":620,"maxDurationMins":820},
+ {"case":"PDX→SFO tight","origin":"PDX","destination":"SFO","arriveByLocal":"2025-09-19T13:00","destinationTz":"America/Los_Angeles","minDurationMins":110,"maxDurationMins":210,"prefs":{"minLayoverMins":50}},
+ {"case":"PDX→IAD red-eye","origin":"PDX","destination":"IAD","arriveByLocal":"2025-09-25T08:00","destinationTz":"America/New_York","minDurationMins":300,"maxDurationMins":420},
+ {"case":"PDX→ICN morning","origin":"PDX","destination":"ICN","arriveByLocal":"2025-12-02T09:00","destinationTz":"Asia/Seoul","minDurationMins":650,"maxDurationMins":900},
+ {"case":"PDX→MEX eve","origin":"PDX","destination":"MEX","arriveByLocal":"2025-09-30T19:30","destinationTz":"America/Mexico_City","minDurationMins":420,"maxDurationMins":660},
+ {"case":"PDX→SGN festival","origin":"PDX","destination":"SGN","arriveByLocal":"2026-02-06T18:00","destinationTz":"Asia/Ho_Chi_Minh","minDurationMins":1100,"maxDurationMins":1500},
+ {"case":"PDX→FCO morning","origin":"PDX","destination":"FCO","arriveByLocal":"2025-10-05T08:30","destinationTz":"Europe/Rome","minDurationMins":840,"maxDurationMins":1080},
+ {"case":"PDX→SYD noon","origin":"PDX","destination":"SYD","arriveByLocal":"2025-12-20T12:00","destinationTz":"Australia/Sydney","minDurationMins":900,"maxDurationMins":1200}
+]

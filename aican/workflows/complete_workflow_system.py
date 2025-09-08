@@ -909,9 +909,7 @@ async def demonstrate_complete_workflow_system():
 
         # Display results
         logger.info("✅ Workflow completed successfully!")
-        logger.info(
-            f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds"
-        )
+        logger.info(f"📊 Execution time: {result['execution_time_seconds']:.2f} seconds")
         logger.info(
             f"🔧 Tool executions: {result['execution_metrics']['tool_executions']}"
         )

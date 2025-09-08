@@ -1,11 +1,11 @@
 """Production-level security fixer with AST manipulation"""
 
-import warnings
-import asyncio
-
 import ast
+import asyncio
+import warnings
+from typing import Any, Dict, List, Optional
+
 import astor
-from typing import List, Dict, Any, Optional
 
 warnings.warn(
     "aican.agents.production_security_fixer is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",

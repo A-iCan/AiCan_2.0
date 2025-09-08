@@ -6,9 +6,9 @@ This script launches the deployment agent as a service and manages its lifecycle
 """
 
 import asyncio
-import sys
-import signal
 import logging
+import signal
+import sys
 from pathlib import Path
 
 # Add the parent directory to the path so we can import aican modules

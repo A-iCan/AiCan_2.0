@@ -1,0 +1,113 @@
+# AiCan Fly Development Environment
+# Usage: tmuxinator start aican-fly
+
+name: aican-fly
+root: /Users/nguythe/AiCan_2.0
+
+# Optional tmux socket
+# socket_name: foo
+
+# Pre-execution commands
+pre_project:
+  - echo "🚀 Starting AiCan Fly Development Environment"
+  - echo "📍 Location: <%= @settings['root'] %>"
+
+# Runs before each window command
+pre_window:
+  - export AICAN_ENV=development
+  - export GPS_ID=AICAN_DEV
+  - export GPS_WORKSPACE=/Users/nguythe/AiCan_2.0
+
+# Post-execution commands
+post:
+  - echo "✅ AiCan Fly Development Environment Ready!"
+  - echo "🌐 Access points:"
+  - echo "   • Health Dashboard: http://localhost:8083"
+  - echo "   • CRM Endpoints:    http://localhost:3007/api/crm/*"
+  - echo "   • Fly App:          http://localhost:3000"
+
+windows:
+  - pm2-services:
+      layout: main-horizontal
+      panes:
+        - pm2-status:
+          - echo "📊 PM2 Service Status"
+          - pm2 status
+          - echo "🔄 Watching PM2 logs..."
+          - pm2 logs --lines 10
+        - system-monitor:
+          - echo "💻 System Resources"
+          - watch -n 5 "echo '🖥️  System Status:' && echo 'Memory:' && free -h 2>/dev/null || vm_stat | head -5 && echo 'CPU:' && top -l 1 -n 0 | head -10"
+
+  - development:
+      layout: main-vertical
+      panes:
+        - fly-dev:
+          - echo "🛫 Starting Fly Development Server"
+          - cd apps/aican-fly
+          - echo "📦 Installing dependencies..."
+          - npm install --silent
+          - echo "🚀 Starting development server on port 3000..."
+          - PORT=3000 npm run dev
+        - terminal:
+          - echo "💻 Development Terminal Ready"
+          - echo "🛠️  Available commands:"
+          - echo "   • ./scripts/fly-promote.sh     - Deploy to production"
+          - echo "   • ./scripts/log-to-notion.sh   - Log to Notion"
+          - echo "   • pm2 status                   - Check services"
+          - echo "   • curl localhost:3007/health   - Test CRM health"
+          - echo ""
+          - echo "🎯 Quick tests:"
+          - echo "   • Test CRM: curl -X POST localhost:3007/api/crm/triage"
+          - echo "   • Test Health: curl localhost:3007/health"
+
+  - monitoring:
+      layout: even-horizontal
+      panes:
+        - health-checks:
+          - echo "🏥 Continuous Health Monitoring"
+          - echo "🔄 Running health checks every 30 seconds..."
+          - echo "Port 3007: curl localhost:3007/health"
+        - notion-logs:
+          - echo "📝 Notion Integration Ready"
+          - echo "🔗 Log events with: ./scripts/log-to-notion.sh 'Your message'"
+          - echo "📊 Watching system events..."
+          - tail -f ~/.claude/notion-logs.jsonl 2>/dev/null || echo "📝 Notion logs will appear here when available"
+
+  - testing:
+      layout: tiled
+      panes:
+        - api-testing:
+          - echo "🧪 API Testing Console"
+          - echo "🎯 Quick API tests:"
+          - echo ""
+          - echo "# Test Fly Health"
+          - echo "curl http://localhost:3000/api/health"
+          - echo ""
+          - echo "# Test CRM Triage"
+          - echo "curl -X POST http://localhost:3007/api/crm/triage \\"
+          - echo "  -H 'Content-Type: application/json' \\"
+          - echo "  -d '{\"message\":\"I need help booking a flight\",\"sender\":\"test@example.com\"}'"
+          - echo ""
+          - echo "# Test arrivals (when Fly is running)"
+          - echo "curl -X POST http://localhost:3000/api/arrivals \\"
+          - echo "  -H 'Content-Type: application/json' \\"
+          - echo "  -d '{\"from\":\"LAX\",\"to\":\"NRT\",\"arriveBy\":\"2025-09-06T14:00:00Z\"}'"
+        - deployment:
+          - echo "🚀 Deployment Console"
+          - echo "📦 Ready to deploy with:"
+          - echo ""
+          - echo "# Full promotion pipeline"
+          - echo "./scripts/fly-promote.sh"
+          - echo ""
+          - echo "# Manual Vercel deploy"
+          - echo "cd apps/aican-fly && npx vercel --prod"
+          - echo ""
+          - echo "# Environment setup"
+          - echo "npx vercel env add GEMINI_API_KEY production"
+          - echo ""
+          - echo "💡 Pro tip: Set GEMINI_API_KEY before deploying!"
+
+# Optional: startup commands for the session
+startup_window: development
+startup_pane: terminal

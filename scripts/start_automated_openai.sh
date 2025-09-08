@@ -32,7 +32,7 @@ echo ""
 ensure_running() {
     local script=$1
     local name=$2
-    
+
     if ! pgrep -f "$script" > /dev/null; then
         echo "Starting $name..."
         python "$script" > /dev/null 2>&1 &
@@ -105,7 +105,7 @@ status = {
 
 with open('automated_status.json', 'w') as f:
     json.dump(status, f, indent=2)
-    
+
 print('✅ Status saved to automated_status.json')
 "
 
@@ -137,16 +137,16 @@ while true; do
     if ! pgrep -f "auto_capture_extension_output.py" > /dev/null; then
         python auto_capture_extension_output.py > /dev/null 2>&1 &
     fi
-    
+
     if ! pgrep -f "openai_aican_workflow_integration.py" > /dev/null; then
         python openai_aican_workflow_integration.py > /dev/null 2>&1 &
     fi
-    
+
     # Update status every 5 minutes
     sleep 300
-    
+
     # Quick health check
     python openai_integration_health_check.py --autofix > /dev/null 2>&1
-    
+
     echo "$(date): System check complete" >> automation.log
 done

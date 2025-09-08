@@ -7,9 +7,9 @@ Showcases the new efficiency optimization capabilities and improvements
 import asyncio
 import json
 import logging
+import sys
 import time
 from datetime import datetime
-import sys
 
 # Add current directory to path
 sys.path.append(".")
@@ -29,9 +29,8 @@ async def demonstrate_efficiency_improvements():
     print()
 
     # Import all new components
-    from aican.agents.intelligent_agent_consolidator import IntelligentAgentConsolidator
-    from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
     from aican.agents.efficiency_optimizer_agent import EfficiencyOptimizerAgent
+    from aican.agents.intelligent_agent_consolidator import IntelligentAgentConsolidator
     from aican.agents.intelligent_load_balancer_agent import (
         IntelligentLoadBalancerAgent,
         TaskRequest,
@@ -39,6 +38,7 @@ async def demonstrate_efficiency_improvements():
     from aican.monitoring.automated_efficiency_reporter import (
         AutomatedEfficiencyReporter,
     )
+    from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 
     # Phase 1: Current System Analysis
     print("📊 PHASE 1: Current System Analysis")

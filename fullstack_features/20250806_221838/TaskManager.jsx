@@ -24,7 +24,7 @@ function TaskManager() {
 
   const createTask = async () => {
     if (!newTask.title) return;
-    
+
     try {
       const response = await fetch(`${API_URL}/tasks`, {
         method: 'POST',
@@ -56,7 +56,7 @@ function TaskManager() {
 
   const deleteTask = async (taskId) => {
     if (!window.confirm('Are you sure you want to delete this task?')) return;
-    
+
     try {
       await fetch(`${API_URL}/tasks/${taskId}`, { method: 'DELETE' });
       setTasks(tasks.filter(t => t.id !== taskId));
@@ -77,7 +77,7 @@ function TaskManager() {
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-3xl font-bold mb-6">Task Manager</h1>
-      
+
       {/* Add Task Form */}
       <div className="mb-6 p-4 border rounded">
         <h2 className="text-xl font-semibold mb-3">Add New Task</h2>
@@ -112,7 +112,7 @@ function TaskManager() {
                 <input
                   type="text"
                   value={task.title}
-                  onChange={(e) => setTasks(tasks.map(t => 
+                  onChange={(e) => setTasks(tasks.map(t =>
                     t.id === task.id ? { ...t, title: e.target.value } : t
                   ))}
                   className="w-full p-2 border rounded mb-2"

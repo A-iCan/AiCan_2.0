@@ -340,11 +340,11 @@ from aican import AiCanOrchestrator
 
 async def main():
     orchestrator = AiCanOrchestrator()
-    
+
     result = await orchestrator.run(
         "Create a Python web scraper for e-commerce data"
     )
-    
+
     if result["success"]:
         print(f"Task completed with {result['confidence']:.1%} confidence")
         for artifact_id, artifact in result["artifacts"].items():
@@ -372,16 +372,16 @@ async def advanced_workflow():
             }
         }
     )
-    
+
     # Create custom initial state
     state = create_initial_state("custom_workflow", "Complex task")
-    
+
     # Execute with monitoring
     result = await orchestrator.run(
         "Build a complete MLOps pipeline with monitoring",
         workflow_id="mlops_pipeline_001"
     )
-    
+
     return result
 ```
 

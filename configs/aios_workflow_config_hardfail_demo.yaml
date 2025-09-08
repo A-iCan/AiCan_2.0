@@ -63,4 +63,3 @@ integrations:
     from: "${ALERT_EMAIL_FROM}"
     to: "${ALERT_EMAIL_TO}"
     subject_prefix: "[AiOS Alert]"
-

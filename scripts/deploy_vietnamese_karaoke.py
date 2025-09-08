@@ -4,12 +4,12 @@ Vietnamese Karaoke System Deployment Script
 Tu Agent Approved Deployment for Professional Karaoke Processing
 """
 
-import os
-import sys
-import subprocess
-import time
-import json
 import asyncio
+import json
+import os
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 
@@ -237,38 +237,38 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 try:
     from ultra_stable_karaoke_server import UltraStableKaraokeServer
-    
+
     async def main():
         print("🎵 Starting Vietnamese Karaoke System...")
         print("🛡️ Ultra-stable server initializing...")
-        
+
         server = UltraStableKaraokeServer(
-            host="{self.deployment_config['server_host']}", 
+            host="{self.deployment_config['server_host']}",
             port={self.deployment_config['server_port']}
         )
-        
+
         try:
             runner = await server.start_server()
-            
+
             print("\\n🎯 ACCESS YOUR VIETNAMESE KARAOKE SYSTEM:")
             print(f"   🌐 Web Interface: http://localhost:{self.deployment_config['server_port']}/enhanced")
             print(f"   📡 Health Check: http://localhost:{self.deployment_config['server_port']}/health")
             print(f"   📊 Server Stats: http://localhost:{self.deployment_config['server_port']}/stats")
             print("\\n🛑 Press Ctrl+C to stop the server")
-            
+
             # Keep server running
             while True:
                 await asyncio.sleep(1)
-                
+
         except KeyboardInterrupt:
             print("\\n🛑 Server stopped by user")
             await server.shutdown()
         except Exception as e:
             print(f"\\n❌ Server error: {{e}}")
-    
+
     if __name__ == "__main__":
         asyncio.run(main())
-        
+
 except ImportError as e:
     print(f"❌ Import error: {{e}}")
     print("Please run the deployment script first: python3 deploy_vietnamese_karaoke.py")

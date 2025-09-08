@@ -6,36 +6,36 @@ to build complete applications from specification to deployment.
 """
 
 import asyncio
-from typing import Dict, Any, List
 import json
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List
 
 # Import development components
 from aican.agents.development_agents import (
-    CodeGenerationAgent,
     CodeAnalysisAgent,
-    TestGenerationAgent,
+    CodeGenerationAgent,
     DocumentationAgent,
+    TestGenerationAgent,
 )
-from aican.workflows.development_workflow import (
-    DevelopmentWorkflow,
-    develop_from_spec,
-    create_rapid_prototype,
-    review_code,
-    fix_bug,
-    refactor_code,
-    develop_api,
-)
+from aican.orchestrator.core import AiCanOrchestrator
 from aican.tools.development_tools import (
+    CodeLanguage,
     CodeManipulationTools,
-    TestingTools,
     DeploymentTools,
     MonitoringTools,
     SecurityTools,
-    CodeLanguage,
+    TestingTools,
 )
-from aican.orchestrator.core import AiCanOrchestrator
+from aican.workflows.development_workflow import (
+    DevelopmentWorkflow,
+    create_rapid_prototype,
+    develop_api,
+    develop_from_spec,
+    fix_bug,
+    refactor_code,
+    review_code,
+)
 
 
 class DevelopmentExamples:
@@ -134,14 +134,14 @@ class DataFetcher:
     def __init__(self, api_key="my-secret-key"):
         self.api_key = api_key
         self.base_url = "https://api.example.com"
-    
+
     def fetch_data(self, endpoint):
         try:
             response = requests.get(f"{self.base_url}/{endpoint}")
             return response.json()
         except:
             return None
-    
+
     def process_data(self, data):
         results = []
         for item in data:

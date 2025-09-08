@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  tu-orchestrator:
+    build:
+      context: ..
+      dockerfile: cloud-deploy/Dockerfile
+    container_name: tu-orchestrator
+    restart: unless-stopped
+    ports:
+      - "8101:8101"  # Code Quality Agent
+      - "8103:8103"  # Workflow Manager
+      - "8104:8104"  # General Purpose (Tu Proxy)
+      - "8105:8105"  # Email Triage
+      - "8110:8110"  # LLM Orchestrator
+    environment:
+      - TU_LOG_LEVEL=INFO
+      - NODE_ENV=production
+      - NOTION_WEBHOOK_URL=${NOTION_WEBHOOK_URL:-}
+    volumes:
+      - tu_logs:/var/log/tu-orchestrator
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    healthcheck:
+      test: ["CMD", "./bin/tu", "health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - tu-network
+
+  # Redis for agent coordination
+  redis:
+    image: redis:7-alpine
+    container_name: tu-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - tu_redis:/data
+    networks:
+      - tu-network
+
+  # Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: tu-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - tu_ssl:/etc/ssl/certs
+    depends_on:
+      - tu-orchestrator
+    networks:
+      - tu-network
+
+volumes:
+  tu_logs:
+  tu_redis:
+  tu_ssl:
+
+networks:
+  tu-network:
+    driver: bridge

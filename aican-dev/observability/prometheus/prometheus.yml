@@ -1,0 +1,46 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "rules/*.yml"
+
+scrape_configs:
+  - job_name: 'aican-enterprise-monitor'
+    static_configs:
+      - targets: ['host.docker.internal:8889']  # Enterprise Health Monitor
+    scrape_interval: 5s
+    metrics_path: '/metrics'
+
+  - job_name: 'aican-prometheus-exporter'
+    static_configs:
+      - targets: ['host.docker.internal:8000']  # Prometheus Metrics Exporter
+    scrape_interval: 10s
+    metrics_path: '/metrics'
+
+  - job_name: 'aican-agents'
+    static_configs:
+      - targets:
+          - 'host.docker.internal:8102'  # code-quality-researcher
+          - 'host.docker.internal:8103'  # workflow-manager
+          - 'host.docker.internal:8104'  # general-purpose
+          - 'host.docker.internal:8105'  # email-triage-assessor
+          - 'host.docker.internal:8106'  # notion-integration
+    scrape_interval: 10s
+    metrics_path: '/health'
+
+  - job_name: 'aican-synergy'
+    static_configs:
+      - targets:
+          - 'host.docker.internal:8201'  # Synergy Hub
+          - 'host.docker.internal:8202'  # Synergy Collab
+          - 'host.docker.internal:8203'  # Synergy Sidecar-1
+          - 'host.docker.internal:8204'  # Synergy Sidecar-2
+    scrape_interval: 30s
+    metrics_path: '/health'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - 'alertmanager:9093'

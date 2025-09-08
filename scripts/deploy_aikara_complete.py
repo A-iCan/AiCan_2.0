@@ -4,12 +4,12 @@ Complete AiKara Vietnamese Karaoke Automation Deployment
 Autonomous deployment and management of the entire Vietnamese karaoke enhancement system
 """
 
-import os
-import sys
 import json
-import time
+import os
 import subprocess
+import sys
 import threading
+import time
 from pathlib import Path
 
 
@@ -125,12 +125,12 @@ class AiKaraCompleteDeployment:
 <body>
     <div class="container">
         <h1>🎵 AiKara Vietnamese Automation System</h1>
-        
+
         <div class="status">
             <h3>✅ System Deployed Successfully!</h3>
             <p>Vietnamese karaoke automation is now active and ready to enhance your karaoke experience.</p>
         </div>
-        
+
         <div class="instructions">
             <h3>📋 Activation Instructions:</h3>
             <ol>
@@ -141,13 +141,13 @@ class AiKaraCompleteDeployment:
                 <li>Process Vietnamese YouTube videos - lyrics will auto-correct!</li>
             </ol>
         </div>
-        
+
         <div class="script-box">
             <h3>🚀 Automation Script (Copy & Paste):</h3>
             <button onclick="copyScript()">📋 Copy Script</button>
             <pre id="script">{script_content}</pre>
         </div>
-        
+
         <div class="instructions">
             <h3>🎯 Features Active:</h3>
             <ul>
@@ -159,7 +159,7 @@ class AiKaraCompleteDeployment:
                 <li>✅ Continuous monitoring and improvement</li>
             </ul>
         </div>
-        
+
         <div class="instructions">
             <h3>🔧 System Status:</h3>
             <p><strong>Automation API:</strong> http://localhost:3002/correct-lyrics</p>
@@ -167,7 +167,7 @@ class AiKaraCompleteDeployment:
             <p><strong>Database:</strong> Enhanced Vietnamese lyrics collection</p>
         </div>
     </div>
-    
+
     <script>
         function copyScript() {{
             const script = document.getElementById('script').textContent;
@@ -207,7 +207,9 @@ class AiKaraCompleteDeployment:
                 self.log("✅ System test passed")
                 return True
             else:
-                self.log("⚠️ System test had issues but deployment continues", "WARNING")
+                self.log(
+                    "⚠️ System test had issues but deployment continues", "WARNING"
+                )
                 return True
 
         except Exception as e:
@@ -229,19 +231,19 @@ def check_status():
         "automation_api": False,
         "timestamp": time.time()
     }
-    
+
     try:
         response = requests.get("http://localhost:3000", timeout=5)
         status["aikara_app"] = response.status_code == 200
     except:
         pass
-    
+
     try:
         response = requests.get("http://localhost:3002/health", timeout=3)
         status["automation_api"] = response.status_code == 200
     except:
         pass
-    
+
     return status
 
 if __name__ == "__main__":

@@ -4,8 +4,9 @@ Quick credential setup for email automation
 Run this with your actual passwords as arguments
 """
 
-import keyring
 import sys
+
+import keyring
 
 
 def setup_credentials(gmail_password, ohsu_password):

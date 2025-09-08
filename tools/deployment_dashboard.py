@@ -8,9 +8,9 @@ import asyncio
 import json
 import os
 import sys
-from datetime import datetime, timedelta
-from typing import Dict, Any, List
 import time
+from datetime import datetime, timedelta
+from typing import Any, Dict, List
 
 # Add project root to path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -85,9 +85,9 @@ class DeploymentDashboard:
 
         try:
             # Test core imports
-            from aican.orchestrator.core import create_orchestrator
-            from aican.agents.execution_agent import ExecutionAgent
             from aican.agents.autonomous_code_improver import AutonomousCodeImprover
+            from aican.agents.execution_agent import ExecutionAgent
+            from aican.orchestrator.core import create_orchestrator
 
             health_data["components"]["imports"] = {
                 "status": "healthy",

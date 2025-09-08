@@ -8,13 +8,13 @@ allowing agents to find and communicate with each other dynamically.
 import asyncio
 import json
 import logging
-from typing import Dict, List, Optional, Any
-from datetime import datetime, timedelta
-import aioredis
-from consul import Consul
-import etcd3
 from abc import ABC, abstractmethod
+from datetime import datetime, timedelta
+from typing import Any, Dict, List, Optional
 
+import aioredis
+import etcd3
+from consul import Consul
 
 logger = logging.getLogger(__name__)
 

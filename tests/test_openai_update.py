@@ -7,6 +7,7 @@ import asyncio
 import os
 import sys
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 # Load environment variables from .env file
@@ -64,7 +65,9 @@ async def test_openai_integration():
 
         # Test code generation
         print("\n3️⃣ Testing code generation...")
-        test_prompt = "Create a simple Python function that calculates the factorial of a number"
+        test_prompt = (
+            "Create a simple Python function that calculates the factorial of a number"
+        )
         generated_code = await agent.generate_code(test_prompt, "python")
 
         if generated_code and len(generated_code) > 10:

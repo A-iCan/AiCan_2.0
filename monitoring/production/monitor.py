@@ -6,11 +6,12 @@ Production Monitoring Script for OpenAI Deployment System
 import asyncio
 import json
 import logging
-import psutil
 import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
+
+import psutil
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

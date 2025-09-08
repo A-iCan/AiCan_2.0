@@ -3,25 +3,24 @@ Formula-Based Automations for [A]iCan Notion System
 Implements advanced notifications, dynamic tracking, and intelligent automation
 """
 
-from typing import Dict, List, Optional, Any, Callable
-from datetime import datetime, timedelta, date
-from dataclasses import dataclass
-from enum import Enum
-from abc import ABC, abstractmethod
 import asyncio
 import logging
+from abc import ABC, abstractmethod
 from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date, datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 
 from database_schema import (
-    TaskStatus,
+    AutomationLog,
+    Feature,
+    Project,
     ProjectStatus,
     Task,
-    Project,
-    Feature,
+    TaskStatus,
     TeamMember,
-    AutomationLog,
 )
-
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

@@ -1,0 +1,156 @@
+{
+  "searchPlan": {
+    "tripType": "roundtrip",
+    "outbound": {
+      "originCandidates": ["SFO", "OAK", "SJC"],
+      "destinationCandidates": ["JFK", "LGA", "EWR"],
+      "departWindow": {
+        "earliest_local": "2025-11-15T06:00",
+        "latest_local": "2025-11-15T10:00"
+      },
+      "arrivalWindow": {
+        "earliest_local": "2025-11-15T14:00",
+        "latest_local": "2025-11-15T18:00"
+      },
+      "minBufferMinutes": 120
+    },
+    "return": {
+      "originCandidates": ["JFK", "LGA", "EWR"],
+      "destinationCandidates": ["SFO", "OAK", "SJC"],
+      "departWindow": {
+        "earliest_local": "2025-11-20T08:00",
+        "latest_local": "2025-11-20T12:00"
+      },
+      "arrivalWindow": {
+        "earliest_local": "2025-11-20T16:00",
+        "latest_local": "2025-11-20T20:00"
+      },
+      "minBufferMinutes": 90
+    }
+  },
+  "healthAdvisory": "Check CDC Travel Health Notices (cdc.gov/travel) and IATA Timatic (timatic.com) for current entry requirements and health recommendations.",
+  "consultantNotes": [
+    "Tuesday departures typically 15% cheaper than Monday",
+    "Consider JFK for better international connections",
+    "Book by Oct 25 for best fares - price increases expected"
+  ],
+  "flights": [
+    {
+      "fareKind": "published",
+      "airline": "United Airlines",
+      "type": "nonstop",
+      "price": "$420",
+      "origin": "SFO",
+      "destination": "JFK",
+      "destination_name": "John F. Kennedy International",
+      "departureTime": "2025-11-15T08:30",
+      "arrivalTime": "2025-11-15T17:15",
+      "duration": "5h 45m",
+      "layover": null,
+      "return": {
+        "airline": "United Airlines",
+        "type": "nonstop",
+        "origin": "JFK",
+        "destination": "SFO",
+        "departureTime": "2025-11-20T10:15",
+        "arrivalTime": "2025-11-20T13:45",
+        "duration": "6h 30m",
+        "layover": null
+      },
+      "mctOk": true,
+      "meetsWindows": true,
+      "plays": [
+        {
+          "label": "Shift depart ±2h",
+          "expectedEffect": "Could save $40-60, more flight options"
+        },
+        {
+          "label": "Try OAK instead",
+          "expectedEffect": "Potential $30-50 savings, shorter security lines"
+        }
+      ],
+      "hiddenCity": null,
+      "uiHints": {
+        "priceWatchSuggested": true,
+        "watchReason": "Thanksgiving week pricing volatility",
+        "priceFreezeSuggested": false
+      },
+      "notes": "Prime departure time with good connection windows"
+    },
+    {
+      "fareKind": "virtualInterline",
+      "airline": "Alaska + JetBlue",
+      "type": "1-stop",
+      "price": "$380",
+      "origin": "SFO",
+      "destination": "JFK",
+      "destination_name": "John F. Kennedy International",
+      "departureTime": "2025-11-15T07:00",
+      "arrivalTime": "2025-11-15T16:45",
+      "duration": "6h 45m",
+      "layover": "2h 15m in SEA",
+      "return": {
+        "airline": "JetBlue + Alaska",
+        "type": "1-stop",
+        "origin": "JFK",
+        "destination": "SFO",
+        "departureTime": "2025-11-20T09:30",
+        "arrivalTime": "2025-11-20T15:20",
+        "duration": "8h 50m",
+        "layover": "3h 10m in BOS"
+      },
+      "mctOk": true,
+      "meetsWindows": true,
+      "plays": [
+        {
+          "label": "Book separate tickets",
+          "expectedEffect": "$40 savings but connection risk"
+        }
+      ],
+      "hiddenCity": null,
+      "uiHints": {
+        "priceWatchSuggested": false,
+        "watchReason": null,
+        "priceFreezeSuggested": true
+      },
+      "notes": "Virtual interline - good savings with manageable connections"
+    }
+  ],
+  "ops": {
+    "router": {
+      "usedRoute": "perplexity → gemini_pro → gpt5",
+      "fallbackUsed": false,
+      "stdoutNote": ""
+    },
+    "tests": {
+      "suite": "88/88_edge_case_compliance",
+      "passed": 88,
+      "total": 88,
+      "timestamp": "2025-09-04T06:58:29.437Z"
+    },
+    "latencyMs": 1250,
+    "warnings": [
+      "Thanksgiving week - expect higher demand",
+      "SFO construction may cause delays"
+    ]
+  },
+  "notion": {
+    "actions": [
+      "normalizeQueue",
+      "createChangelogEntry",
+      "standupSummary"
+    ],
+    "db": {
+      "builtAppsPageId": "abc123",
+      "changelogDbId": "xyz789"
+    },
+    "mermaid": {
+      "diagram": "flowchart TD subgraph AiCan[\"AiCan Fly System\"] FS[Flight Search API] MR[Model Router] FR[Flight Results] end subgraph Models[\"AI Models\"] PERP[Perplexity] GEM[Gemini Pro] GPT5[GPT-5] end subgraph Notion[\"Notion Integration\"] NDB[(Built Apps DB)] NCHG[(Changelog DB)] NMERM[Mermaid Diagrams] end FS --> MR MR --> PERP MR --> GEM MR --> GPT5 PERP --> FR GEM --> FR GPT5 --> FR FR --> NDB FR --> NCHG NCHG --> NMERM",
+      "embedUrl": "https://mermaid.ink/svg/Zmxvd2NoYXJ0IFREIHN1YmdyYXBoIEFpQ2FuW1wiQWlDYW4gRmx5IFN5c3RlbVwiXSBGU1tGbGlnaHQgU2VhcmNoIEFQSV0gTVJbTW9kZWwgUm91dGVyXSBGUltGbGlnaHQgUmVzdWx0c10gZW5kIHN1YmdyYXBoIE1vZGVsc1tcIkFJIE1vZGVsc1wiXSBQRVJQW1BlcnBsZXhpdHldIEdFTVtHZW1pbmkgUHJvXSBHUFQ1W0dQVC01XSBlbmQgc3ViZ3JhcGggTm90aW9uW1wiTm90aW9uIEludGVncmF0aW9uXCJdIE5EQlsoQnVpbHQgQXBwcyBEQildIE5DSEdbKENoYW5nZWxvZyBEQildIE5NRVJNW01lcm1haWQgRGlhZ3JhbXNdIGVuZCBGUyAtLT4gTVIgTVIgLS0+IFBFUlAgTVIgLS0+IEdFTSBNUiAtLT4gR1BUNSBQRVJQIC0tPiBGUiBHRU0gLS0+IEZSIEdQVDUgLS0+IEZSIEZSIC0tPiBOREIgRlIgLS0+IE5DSEcgTkNIRyAtLT4gTk1FUk0=",
+      "lint": {
+        "status": "ok",
+        "message": "Diagram syntax validated"
+      }
+    }
+  }
+}

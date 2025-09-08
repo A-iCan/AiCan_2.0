@@ -4,10 +4,10 @@ Shows real-time status of all autonomous agents
 """
 
 import json
+import os
+import subprocess
 from datetime import datetime
 from pathlib import Path
-import subprocess
-import os
 
 
 def check_process_running(name_pattern):

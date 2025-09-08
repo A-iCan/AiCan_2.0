@@ -1,0 +1,29 @@
+flowchart TD
+  ENG(["AiCan Dev Engine"])
+  STRAT([Strategy · Notion])
+  CANVAS([Creative · Gemini Canvas])
+  CODE([Codegen · Claude + Ultra])
+  CI([CI/CD · GitHub Actions])
+  DEP([Deploy · Vercel Prebuilt])
+  DATA([Data/Auth · Supabase])
+  PAY([Commerce · Stripe Checkout])
+  OBS([Observability · Sentry · PostHog])
+  SYNC([Collab · Synergy 9 Workers])
+  FEED([Feedback · Notion Writeback])
+  ENG --- STRAT
+  ENG --- CANVAS
+  ENG --- CODE
+  ENG --- CI
+  ENG --- DEP
+  ENG --- DATA
+  ENG --- PAY
+  ENG --- OBS
+  ENG --- SYNC
+  STRAT --> CANVAS --> CODE --> CI --> DEP --> PAY
+  DEP --> OBS --> FEED --> STRAT
+  SYNC --> CI
+  SYNC --> DEP
+  classDef hub fill:#0b5fff,stroke:#0a49c4,color:#fff;
+  classDef spoke fill:#eef4ff,stroke:#0b5fff,color:#051937;
+  class ENG hub
+  class STRAT,CANVAS,CODE,CI,DEP,DATA,PAY,OBS,SYNC,FEED spoke

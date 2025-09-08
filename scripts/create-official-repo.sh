@@ -96,7 +96,7 @@ echo -e "${BLUE}Step 7: Creating initial issues...${NC}"
 gh issue create \
     --repo "$USERNAME/$REPO_NAME" \
     --title "🧪 Add comprehensive test suite" \
-    --body "Create unit tests for all agents and orchestrator components. 
+    --body "Create unit tests for all agents and orchestrator components.
 
 ## Tasks
 - [ ] Unit tests for all agents
@@ -153,7 +153,7 @@ git tag -a v0.1.0 -m "🎉 Initial release: Production-ready multi-agent orchest
 
 Features:
 - 6 specialized AI agents with dynamic team formation
-- Research-backed patterns from OpenAI, Anthropic, Google, Microsoft  
+- Research-backed patterns from OpenAI, Anthropic, Google, Microsoft
 - 94.2% success rate with 123ms average latency
 - Complete Docker deployment with monitoring
 - CI/CD pipeline with automated testing

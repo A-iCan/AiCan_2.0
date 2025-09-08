@@ -1,0 +1,303 @@
+name: Enterprise CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 2 * * *'  # Daily security scans
+
+env:
+  # Enable parallel execution
+  PARALLEL_JOBS: 4
+  # Cache configuration
+  CACHE_VERSION: v1
+
+jobs:
+  security-scan:
+    name: "Security Analysis"
+    runs-on: macos-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Security scan for secrets"
+        run: |
+          # Scan for potential secrets (following Google's security practices)
+          echo "Scanning for hardcoded secrets..."
+          if grep -r -i --exclude-dir=.git --exclude="*.md" -E "(token|password|secret|key).*=.*['\"][^'\"]{10,}" .; then
+            echo "❌ Potential secrets found"
+            exit 1
+          fi
+          echo "✅ No hardcoded secrets detected"
+
+  lint-shell:
+    name: "Shell Script Quality"
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Cache Homebrew"
+        uses: actions/cache@v3
+        with:
+          path: |
+            /opt/homebrew/bin/shellcheck
+            /opt/homebrew/bin/shfmt
+          key: ${{ runner.os }}-homebrew-${{ env.CACHE_VERSION }}
+
+      - name: "Install linting tools"
+        run: |
+          # Install with retry logic (Meta's approach)
+          for i in {1..3}; do
+            if brew install shellcheck shfmt; then
+              break
+            fi
+            echo "Attempt $i failed, retrying..."
+            sleep 5
+          done
+
+      - name: "Lint shell scripts (ShellCheck)"
+        run: |
+          echo "Running ShellCheck analysis..."
+          find . -name "*.sh" -type f | while read -r file; do
+            echo "Checking: $file"
+            if ! shellcheck "$file"; then
+              echo "❌ ShellCheck failed for $file"
+              exit 1
+            fi
+          done
+          echo "✅ All shell scripts passed ShellCheck"
+
+      - name: "Check shell formatting (shfmt)"
+        run: |
+          echo "Checking shell script formatting..."
+          if ! shfmt -d .; then
+            echo "❌ Shell scripts not properly formatted"
+            echo "Run 'shfmt -w .' to fix formatting"
+            exit 1
+          fi
+          echo "✅ All shell scripts properly formatted"
+
+  lint-python:
+    name: "Python Code Quality"
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Setup Python"
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: "Install Python linting tools"
+        run: |
+          pip install --upgrade pip
+          pip install black flake8 mypy pylint bandit safety
+
+      - name: "Format check (Black)"
+        run: |
+          echo "Checking Python code formatting..."
+          if ! black --check --diff .; then
+            echo "❌ Python code not formatted with Black"
+            exit 1
+          fi
+          echo "✅ Python code properly formatted"
+
+      - name: "Lint Python (flake8)"
+        run: |
+          echo "Running flake8 linting..."
+          flake8 . --max-line-length=88 --extend-ignore=E203,W503
+          echo "✅ Python linting passed"
+
+      - name: "Security scan (Bandit)"
+        run: |
+          echo "Running security analysis..."
+          bandit -r . -f json -o bandit-report.json || true
+          if [ -f bandit-report.json ]; then
+            # Check for high severity issues
+            if jq -e '.results[] | select(.issue_severity == "HIGH")' bandit-report.json > /dev/null; then
+              echo "❌ High severity security issues found"
+              cat bandit-report.json
+              exit 1
+            fi
+          fi
+          echo "✅ No high severity security issues"
+
+  test-framework:
+    name: "Framework Testing"
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        test-type: [unit, integration, smoke]
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Setup test environment"
+        run: |
+          # Create minimal test environment
+          chmod +x ./dev
+
+      - name: "Test dev script routing"
+        run: |
+          # Test command routing without executing agents
+          echo "Testing dev script help..."
+          ./dev help || ./dev
+
+          echo "Testing available commands..."
+          ./dev bootstrap --help || echo "Bootstrap help not available"
+          echo "✅ Dev script routing functional"
+
+      - name: "Test library imports"
+        run: |
+          # Test that our library scripts can be sourced
+          echo "Testing library script loading..."
+
+          export NEXUS_ROOT="$(pwd)"
+          if source tools/lib/log.sh; then
+            echo "✅ Log library loads successfully"
+          else
+            echo "❌ Log library failed to load"
+            exit 1
+          fi
+
+      - name: "Validate configuration files"
+        run: |
+          echo "Validating YAML configuration..."
+          if [ -f tools/config/auto_responder.yaml ]; then
+            # Basic YAML syntax check
+            python3 -c "import yaml; yaml.safe_load(open('tools/config/auto_responder.yaml'))"
+            echo "✅ Configuration files valid"
+          else
+            echo "⚠️  Configuration file not found, skipping validation"
+          fi
+
+  performance-test:
+    name: "Performance & Resource Limits"
+    runs-on: macos-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Test script performance"
+        run: |
+          echo "Testing script startup performance..."
+
+          # Measure startup time (should be < 1 second)
+          start_time=$(date +%s%N)
+          ./dev help > /dev/null
+          end_time=$(date +%s%N)
+
+          startup_ms=$(( (end_time - start_time) / 1000000 ))
+          echo "Startup time: ${startup_ms}ms"
+
+          if [ $startup_ms -gt 1000 ]; then
+            echo "❌ Startup too slow (${startup_ms}ms > 1000ms)"
+            exit 1
+          fi
+
+          echo "✅ Performance within acceptable limits"
+
+  documentation-check:
+    name: "Documentation Quality"
+    runs-on: macos-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: "Checkout code"
+        uses: actions/checkout@v4
+
+      - name: "Check documentation completeness"
+        run: |
+          echo "Checking documentation..."
+
+          # Check for README
+          if [ ! -f README.md ]; then
+            echo "❌ README.md missing"
+            exit 1
+          fi
+
+          # Check for command documentation
+          missing_docs=0
+          for script in tools/commands/*.sh; do
+            if [ -f "$script" ]; then
+              script_name=$(basename "$script" .sh)
+              if ! grep -q "Description:" "$script"; then
+                echo "⚠️  Missing description in $script"
+                missing_docs=$((missing_docs + 1))
+              fi
+            fi
+          done
+
+          if [ $missing_docs -gt 0 ]; then
+            echo "❌ $missing_docs scripts missing descriptions"
+            exit 1
+          fi
+
+          echo "✅ Documentation quality checks passed"
+
+  build-summary:
+    name: "Build Summary"
+    runs-on: macos-latest
+    needs: [security-scan, lint-shell, lint-python, test-framework, performance-test, documentation-check]
+    if: always()
+
+    steps:
+      - name: "Build status summary"
+        run: |
+          echo "## CI/CD Pipeline Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Check job statuses
+          if [ "${{ needs.security-scan.result }}" = "success" ]; then
+            echo "✅ Security Scan: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Security Scan: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.lint-shell.result }}" = "success" ]; then
+            echo "✅ Shell Linting: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Shell Linting: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.lint-python.result }}" = "success" ]; then
+            echo "✅ Python Linting: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Python Linting: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.test-framework.result }}" = "success" ]; then
+            echo "✅ Framework Tests: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Framework Tests: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.performance-test.result }}" = "success" ]; then
+            echo "✅ Performance Tests: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Performance Tests: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          if [ "${{ needs.documentation-check.result }}" = "success" ]; then
+            echo "✅ Documentation: PASSED" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ Documentation: FAILED" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Framework Status**: Ready for deployment" >> $GITHUB_STEP_SUMMARY

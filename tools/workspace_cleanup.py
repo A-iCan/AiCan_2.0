@@ -5,11 +5,11 @@ This script organizes the workspace by moving files into appropriate directories
 and creating a clean, structured project layout.
 """
 
+import json
 import os
 import shutil
-import json
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 
 class WorkspaceCleanup:

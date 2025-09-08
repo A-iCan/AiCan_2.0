@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+CMD="${1:-}"; shift || true
+case "$CMD" in
+  "/fly/tu")         node scripts/notion-fly-bridge.mjs & echo $! > .fly_bridge.pid; echo "→ bridge :8787";;
+  "/fly/stop-tu")    test -f .fly_bridge.pid && kill $(cat .fly_bridge.pid) || true; rm -f .fly_bridge.pid; echo "→ bridge stopped";;
+  "/fly/deploy")     vercel deploy --prod --cwd apps/aican-fly --token "${VERCEL_TOKEN:?}" --yes;;
+  "/fly/health")     set +e; echo "# local"; curl -fsS http://localhost:3000/api/health || echo "(local down)"; echo "# prod"; curl -fsS "${FLY_PROD_URL:?}/api/health" || echo "(prod down)"; set -e;;
+  "/fly/test")       (cd apps/aican-fly && npm run test --silent || true);;
+  "/dev/link-vercel") vercel link --cwd apps/aican-fly --token "${VERCEL_TOKEN:?}" --yes;;
+  "/dev/help"|*)     echo "Use: /fly/tu | /fly/stop-tu | /fly/deploy | /fly/health | /fly/test | /dev/link-vercel"; exit 0;;
+esac

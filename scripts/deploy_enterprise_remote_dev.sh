@@ -69,7 +69,7 @@ detect_os() {
         OS="unknown"
         PKG_MANAGER="unknown"
     fi
-    
+
     print_info "Detected OS: $OS (Package manager: $PKG_MANAGER)"
     log "Detected OS: $OS"
 }
@@ -77,7 +77,7 @@ detect_os() {
 # Install dependencies
 install_dependencies() {
     print_info "Installing dependencies..."
-    
+
     case $PKG_MANAGER in
         apt)
             sudo apt update
@@ -97,7 +97,7 @@ install_dependencies() {
             print_warning "Unknown package manager. Please install dependencies manually."
             ;;
     esac
-    
+
     print_status "Dependencies installed"
 }
 
@@ -107,9 +107,9 @@ install_vscode() {
         print_status "VS Code is already installed"
         return 0
     fi
-    
+
     print_info "Installing VS Code..."
-    
+
     case $OS in
         debian)
             wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
@@ -135,18 +135,18 @@ install_vscode() {
             exit 1
             ;;
     esac
-    
+
     print_status "VS Code installed successfully"
 }
 
 # Setup SSH configuration
 setup_ssh() {
     print_info "Configuring SSH..."
-    
+
     # Create SSH directory
     mkdir -p ~/.ssh
     chmod 700 ~/.ssh
-    
+
     # Generate SSH key if not exists
     if [[ ! -f ~/.ssh/id_ed25519 ]]; then
         print_info "Generating SSH key..."
@@ -157,7 +157,7 @@ setup_ssh() {
     else
         print_status "SSH key already exists"
     fi
-    
+
     # Create SSH config
     if [[ ! -f ~/.ssh/config ]]; then
         cat > ~/.ssh/config << 'EOF'
@@ -174,7 +174,7 @@ Host *
     StrictHostKeyChecking ask
     UserKnownHostsFile ~/.ssh/known_hosts
     IdentitiesOnly yes
-    
+
 # Example remote host configuration
 # Host my-dev-server
 #     HostName remote.example.com
@@ -197,7 +197,7 @@ EOF
     else
         print_status "SSH config already exists"
     fi
-    
+
     # Setup SSH server (if not Windows)
     if [[ "$OS" != "windows" ]]; then
         setup_ssh_server
@@ -207,12 +207,12 @@ EOF
 # Setup SSH server with security hardening
 setup_ssh_server() {
     print_info "Configuring SSH server..."
-    
+
     # Backup original sshd_config
     if [[ -f /etc/ssh/sshd_config ]] && [[ ! -f /etc/ssh/sshd_config.backup ]]; then
         sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.backup
     fi
-    
+
     # Create hardened SSH configuration
     sudo tee /etc/ssh/sshd_config.d/99-vscode-remote.conf > /dev/null << 'EOF'
 # VS Code Remote SSH Server Configuration
@@ -243,7 +243,7 @@ LogLevel VERBOSE
 # Subsystem
 Subsystem sftp /usr/lib/openssh/sftp-server
 EOF
-    
+
     # Restart SSH service
     if command -v systemctl &> /dev/null; then
         sudo systemctl restart sshd || sudo systemctl restart ssh
@@ -260,7 +260,7 @@ EOF
 # Install VS Code extensions
 install_vscode_extensions() {
     print_info "Installing VS Code extensions..."
-    
+
     EXTENSIONS=(
         "ms-vscode-remote.remote-ssh"
         "ms-vscode-remote.remote-ssh-edit"
@@ -273,19 +273,19 @@ install_vscode_extensions() {
         "GitHub.vscode-pull-request-github"
         "eamodio.gitlens"
     )
-    
+
     for ext in "${EXTENSIONS[@]}"; do
         print_info "Installing $ext..."
         code --install-extension "$ext" --force || print_warning "Failed to install $ext"
     done
-    
+
     print_status "VS Code extensions installed"
 }
 
 # Configure VS Code settings
 configure_vscode_settings() {
     print_info "Configuring VS Code settings..."
-    
+
     # Determine settings directory based on OS
     case $OS in
         macos)
@@ -298,9 +298,9 @@ configure_vscode_settings() {
             SETTINGS_DIR="$HOME/.config/Code/User"
             ;;
     esac
-    
+
     mkdir -p "$SETTINGS_DIR"
-    
+
     # Create settings.json
     cat > "$SETTINGS_DIR/settings.json" << 'EOF'
 {
@@ -314,7 +314,7 @@ configure_vscode_settings() {
     "remote.SSH.showLoginTerminal": false,
     "remote.SSH.useLocalServer": true,
     "remote.SSH.remotePlatform": {},
-    
+
     // GitHub Copilot Settings
     "github.copilot.enable": {
         "*": true,
@@ -328,12 +328,12 @@ configure_vscode_settings() {
         "secretScanning": true
     },
     "editor.inlineSuggest.enabled": true,
-    
+
     // Security Settings
     "remote.downloadExtensionsLocally": true,
     "security.workspace.trust.enabled": true,
     "security.workspace.trust.untrustedFiles": "prompt",
-    
+
     // Performance Settings
     "remote.SSH.connectTimeout": 30,
     "remote.SSH.maxReconnectionAttempts": 5,
@@ -341,14 +341,14 @@ configure_vscode_settings() {
     "remote.autoForwardPortsSource": "process"
 }
 EOF
-    
+
     print_status "VS Code settings configured"
 }
 
 # Setup VS Code tunnel
 setup_vscode_tunnel() {
     print_info "Setting up VS Code tunnel..."
-    
+
     # Download and install code CLI if needed
     if ! code tunnel --help &> /dev/null 2>&1; then
         print_info "Installing VS Code CLI..."
@@ -370,7 +370,7 @@ setup_vscode_tunnel() {
                 ;;
         esac
     fi
-    
+
     print_status "VS Code tunnel capability ready"
     print_info "To start a tunnel, run: code tunnel"
 }
@@ -378,7 +378,7 @@ setup_vscode_tunnel() {
 # Setup monitoring
 setup_monitoring() {
     print_info "Setting up monitoring..."
-    
+
     # Create monitoring script
     cat > "$HOME/vscode-remote-monitor.sh" << 'EOF'
 #!/bin/bash
@@ -460,10 +460,10 @@ case "${1:-}" in
         ;;
 esac
 EOF
-    
+
     chmod +x "$HOME/vscode-remote-monitor.sh"
     print_status "Monitoring script created"
-    
+
     # Start monitoring daemon
     nohup "$HOME/vscode-remote-monitor.sh" --daemon > /dev/null 2>&1 &
     print_status "Monitoring daemon started"
@@ -472,7 +472,7 @@ EOF
 # Setup firewall rules
 setup_firewall() {
     print_info "Configuring firewall..."
-    
+
     case $OS in
         debian|redhat|linux)
             if command -v ufw &> /dev/null; then
@@ -500,7 +500,7 @@ setup_firewall() {
 # Create helper scripts
 create_helper_scripts() {
     print_info "Creating helper scripts..."
-    
+
     # Quick connect script
     cat > "$HOME/connect-remote.sh" << 'EOF'
 #!/bin/bash
@@ -517,7 +517,7 @@ else
 fi
 EOF
     chmod +x "$HOME/connect-remote.sh"
-    
+
     # AI setup helper
     cat > "$HOME/setup-copilot.sh" << 'EOF'
 #!/bin/bash
@@ -530,7 +530,7 @@ if ! command -v gh &> /dev/null; then
     echo "Installing GitHub CLI..."
     case "$(uname -s)" in
         Darwin*) brew install gh ;;
-        Linux*) 
+        Linux*)
             curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
             echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
             sudo apt update && sudo apt install gh
@@ -546,14 +546,14 @@ echo "Copilot setup complete!"
 echo "Restart VS Code to activate Copilot features"
 EOF
     chmod +x "$HOME/setup-copilot.sh"
-    
+
     print_status "Helper scripts created"
 }
 
 # Generate deployment summary
 generate_summary() {
     SUMMARY_FILE="$DEPLOYMENT_DIR/deployment-summary.md"
-    
+
     cat > "$SUMMARY_FILE" << EOF
 # VS Code Remote Development Deployment Summary
 
@@ -656,7 +656,7 @@ Remember to:
 ---
 Deployment completed successfully!
 EOF
-    
+
     print_status "Deployment summary generated: $SUMMARY_FILE"
 }
 
@@ -666,17 +666,17 @@ main() {
     echo "Enterprise VS Code Remote Development Setup"
     echo "============================================"
     echo ""
-    
+
     # Create deployment directory
     mkdir -p "$DEPLOYMENT_DIR"
-    
+
     # Start logging
     log "Starting deployment"
-    
+
     # Pre-flight checks
     check_not_root
     detect_os
-    
+
     # Installation steps
     install_dependencies
     install_vscode
@@ -688,7 +688,7 @@ main() {
     setup_firewall
     create_helper_scripts
     generate_summary
-    
+
     # Display summary
     echo ""
     echo "============================================"
@@ -706,7 +706,7 @@ main() {
     echo ""
     echo "Setup Copilot with: ~/setup-copilot.sh"
     echo ""
-    
+
     log "Deployment completed successfully"
 }
 

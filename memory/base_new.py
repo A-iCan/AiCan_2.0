@@ -6,16 +6,22 @@ from typing import Any, Optional
 
 class CheckpointStore(ABC):
     @abstractmethod
-    async def load(self, run_id: str) -> Optional[dict[str, Any]]: ...
+    async def load(self, run_id: str) -> Optional[dict[str, Any]]:
+        ...
+
     @abstractmethod
-    async def save(self, run_id: str, data: dict[str, Any]) -> None: ...
+    async def save(self, run_id: str, data: dict[str, Any]) -> None:
+        ...
 
 
 class IdempotencyStore(ABC):
     @abstractmethod
-    async def exists(self, key: str) -> bool: ...
+    async def exists(self, key: str) -> bool:
+        ...
+
     @abstractmethod
-    async def put(self, key: str) -> None: ...
+    async def put(self, key: str) -> None:
+        ...
 
 
 class InMemoryCheckpoint(CheckpointStore):

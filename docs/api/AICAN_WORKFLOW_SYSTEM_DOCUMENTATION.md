@@ -407,12 +407,12 @@ tasks:
     name: string             # Task name
     type: enum               # Task type (see Task Types)
     description: string      # Task description
-    
+
     # Execution parameters
     parameters: object       # Task-specific parameters
     environment: object      # Environment variables
     working_directory: string # Working directory
-    
+
     # Dependencies
     dependencies:
       - task_id: string      # Dependent task ID
@@ -420,26 +420,26 @@ tasks:
         wait_for_completion: bool
         required_status: enum
         timeout: int
-    
+
     # Control flow
     condition: string        # Execution condition
     preconditions: [string]  # Pre-execution checks
     postconditions: [string] # Post-execution validations
-    
+
     # Error handling
     timeout: int            # Task timeout
     max_retries: int        # Maximum retries
     retry_delay: int        # Delay between retries
     retry_backoff: float    # Backoff multiplier
     ignore_failure: bool    # Continue on failure
-    
+
     # Resource requirements
     resources:
       cpu_cores: int        # Required CPU cores
       memory_mb: int        # Required memory (MB)
       disk_mb: int         # Required disk space (MB)
       gpu_count: int       # Required GPUs
-    
+
     # Callbacks
     on_start: [string]      # Start callbacks
     on_success: [string]    # Success callbacks
@@ -793,17 +793,17 @@ The workflow system seamlessly integrates with the existing AiKara karaoke proce
 # Task handler for karaoke processing
 async def handle_karaoke_process(execution, task, context):
     from existing_aikara_system import process_karaoke
-    
+
     youtube_url = task.parameters.get("youtube_url")
     quality = task.parameters.get("quality", "high")
-    
+
     # Use existing AiKara functionality
     result = await process_karaoke(
         url=youtube_url,
         quality=quality,
         output_dir=context.get("output_dir", "/tmp")
     )
-    
+
     return {
         "audio_file": result.audio_path,
         "karaoke_file": result.karaoke_path,
@@ -813,7 +813,7 @@ async def handle_karaoke_process(execution, task, context):
 
 # Register the handler
 workflow_engine.register_task_handler(
-    TaskType.KARAOKE_PROCESS, 
+    TaskType.KARAOKE_PROCESS,
     handle_karaoke_process
 )
 ```
@@ -824,11 +824,11 @@ workflow_engine.register_task_handler(
 # Vietnamese lyrics service integration
 async def handle_vietnamese_lyrics(execution, task, context):
     import aiohttp
-    
+
     song_title = task.parameters.get("song_title")
     artist = task.parameters.get("artist")
     dialect = task.parameters.get("dialect", "northern")
-    
+
     async with aiohttp.ClientSession() as session:
         async with session.post(
             "https://api.vietnamese-lyrics.com/search",
@@ -863,11 +863,11 @@ The system automatically integrates with Tu Agent for approval workflows:
 class TuAgentIntegration:
     def __init__(self, tu_agent):
         self.tu_agent = tu_agent
-    
+
     async def request_approval(self, workflow, execution, context):
         if not workflow.requires_approval:
             return True
-        
+
         approval_request = {
             "workflow_id": workflow.id,
             "workflow_name": workflow.name,
@@ -877,7 +877,7 @@ class TuAgentIntegration:
             "estimated_duration": workflow.timeout,
             "resource_requirements": self._calculate_resources(workflow)
         }
-        
+
         # Submit to Tu Agent
         approval_id = await self.tu_agent.request_approval(
             operation_type="workflow_execution",
@@ -885,12 +885,12 @@ class TuAgentIntegration:
             details=approval_request,
             requesting_agent="workflow_engine"
         )
-        
+
         # Wait for approval
         approval_response = await self.tu_agent.wait_for_approval(
             approval_id, timeout=300
         )
-        
+
         return approval_response.decision == "approved"
 ```
 
@@ -902,26 +902,26 @@ class ExternalSystemConnector:
     def __init__(self, system_config):
         self.config = system_config
         self.session = aiohttp.ClientSession()
-    
+
     async def call_external_api(self, endpoint, method="GET", data=None):
         url = f"{self.config['base_url']}/{endpoint.lstrip('/')}"
         headers = {
             "Authorization": f"Bearer {self.config['api_key']}",
             "Content-Type": "application/json"
         }
-        
+
         async with self.session.request(
             method, url, json=data, headers=headers
         ) as response:
             if response.status >= 400:
                 raise Exception(f"External API error: {response.status}")
             return await response.json()
-    
+
     async def handle_webhook(self, webhook_data):
         # Process incoming webhook
         return await self.call_external_api(
-            "/webhooks/process", 
-            method="POST", 
+            "/webhooks/process",
+            method="POST",
             data=webhook_data
         )
 
@@ -1182,17 +1182,17 @@ tasks:
     name: Download Audio
     type: karaoke_process
     # No dependencies - can start immediately
-    
+
   - id: get_lyrics
     name: Get Lyrics
     type: vietnamese_lyrics
     # Can run in parallel with download_audio
-    
+
   - id: process_audio
     name: Process Audio
     type: audio_separation
     dependencies: [download_audio]
-    
+
   - id: sync_lyrics
     name: Sync Lyrics
     type: lyrics_sync
@@ -1308,7 +1308,7 @@ def validate_workflow_definition(definition):
     for field in required_fields:
         if field not in definition:
             raise ValidationError(f"Missing required field: {field}")
-    
+
     # Validate task dependencies
     task_ids = {task["id"] for task in definition["tasks"]}
     for task in definition["tasks"]:
@@ -1329,7 +1329,7 @@ class SecureConfig:
     def __init__(self):
         self.encryption_key = os.environ.get("ENCRYPTION_KEY")
         self.cipher = Fernet(self.encryption_key) if self.encryption_key else None
-    
+
     def get_secret(self, key):
         encrypted_value = os.environ.get(key)
         if self.cipher and encrypted_value:
@@ -1351,7 +1351,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
 app.add_middleware(HTTPSRedirectMiddleware)
 app.add_middleware(
-    TrustedHostMiddleware, 
+    TrustedHostMiddleware,
     allowed_hosts=["localhost", "*.yourdomain.com"]
 )
 
@@ -1374,7 +1374,7 @@ app.add_middleware(
 #### 1. Workflow Execution Stuck
 
 **Symptoms**: Workflow shows "running" status but no progress
-**Causes**: 
+**Causes**:
 - Dependency deadlock
 - Resource exhaustion
 - Task timeout
@@ -1460,13 +1460,13 @@ async def debug_slow_workflow():
     profile_id = monitoring_system.start_performance_profile(
         "workflow_engine", "execute_workflow"
     )
-    
+
     # Execute workflow
     execution_id = await workflow_engine.start_workflow(workflow_id, context)
-    
+
     # End profiling
     profile = monitoring_system.end_performance_profile(profile_id)
-    
+
     print(f"Execution took {profile.duration:.2f}s")
     print(f"CPU usage: {profile.cpu_usage:.1f}%")
     print(f"Memory usage: {profile.memory_usage:.1f}MB")
@@ -1500,17 +1500,17 @@ async def debug_slow_workflow():
 async def test_karaoke_workflow():
     # Create test workflow
     workflow = create_test_workflow("karaoke_basic")
-    
+
     # Mock external dependencies
     with mock.patch('external_service.call') as mock_call:
         mock_call.return_value = {"status": "success"}
-        
+
         # Execute workflow
         execution_id = await workflow_engine.start_workflow(
-            workflow.id, 
+            workflow.id,
             {"youtube_url": "https://test.com/video"}
         )
-        
+
         # Verify results
         execution = workflow_engine.get_execution(execution_id)
         assert execution.status == WorkflowStatus.COMPLETED
@@ -1556,7 +1556,7 @@ services:
     depends_on:
       - db
       - redis
-  
+
   db:
     image: postgres:13
     environment:
@@ -1565,10 +1565,10 @@ services:
       POSTGRES_PASSWORD: password
     volumes:
       - postgres_data:/var/lib/postgresql/data
-  
+
   redis:
     image: redis:6-alpine
-  
+
 volumes:
   postgres_data:
 ```
@@ -1629,7 +1629,7 @@ async def auto_scale_monitor():
         elif queue_depth < 10:
             # Scale down
             await scale_workers(scale_factor=0.8)
-        
+
         await asyncio.sleep(60)
 ```
 
@@ -1637,7 +1637,7 @@ async def auto_scale_monitor():
 
 ## Conclusion
 
-The AiCan Enhanced Workflow Management System provides a comprehensive, production-ready platform for orchestrating complex workflows with advanced error handling, monitoring, and recovery capabilities. 
+The AiCan Enhanced Workflow Management System provides a comprehensive, production-ready platform for orchestrating complex workflows with advanced error handling, monitoring, and recovery capabilities.
 
 Key benefits:
 - **Scalability**: Handles high-volume workflow execution

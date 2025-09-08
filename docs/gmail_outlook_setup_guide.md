@@ -27,7 +27,7 @@
 ### Connection Settings
 - **IMAP Server**: outlook.office365.com
 - **IMAP Port**: 993 (SSL)
-- **SMTP Server**: smtp.office365.com  
+- **SMTP Server**: smtp.office365.com
 - **SMTP Port**: 587 (TLS)
 
 ## Troubleshooting

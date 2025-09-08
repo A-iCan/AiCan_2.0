@@ -5,37 +5,41 @@ Refactored to strictly follow SOLID principles
 """
 
 import json
+import logging
 import os
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Any, Protocol
-import logging
+from typing import Any, Dict, List, Protocol
 
 
 # Step 1: Define interfaces first (SOLID: Interface Segregation)
 class ISecurityScanner(Protocol):
     """Interface for security scanners"""
 
-    def scan(self) -> Dict[str, Any]: ...
+    def scan(self) -> Dict[str, Any]:
+        ...
 
 
 class ISecurityHardener(Protocol):
     """Interface for security hardening actions"""
 
-    def harden(self) -> List[str]: ...
+    def harden(self) -> List[str]:
+        ...
 
 
 class ISecurityReporter(Protocol):
     """Interface for security reporting"""
 
-    def generate_report(self, results: Dict[str, Any]) -> Dict[str, Any]: ...
+    def generate_report(self, results: Dict[str, Any]) -> Dict[str, Any]:
+        ...
 
 
 class ILogger(Protocol):
     """Interface for logging"""
 
-    def log(self, level: str, message: str) -> None: ...
+    def log(self, level: str, message: str) -> None:
+        ...
 
 
 # Step 2: Single-responsibility implementations

@@ -1,0 +1,315 @@
+GOOGLE AI STUDIO ENHANCED SCHEMA UPLOAD PACKAGE
+==============================================
+
+📋 INSTRUCTIONS FOR AI STUDIO SETUP:
+
+1. Copy the JSON schema below and paste into Google AI Studio's "responseSchema" field
+2. Add the prompt enhancement to your existing prompt
+3. Set responseMimeType: "application/json"
+4. Test with the sample request provided
+
+🔗 INTEGRATION BENEFITS:
+- Terminal router fallback detection ("fallback to general_research")
+- 88/88 test compliance tracking automatically populated
+- Notion automation actions (changelog, queue normalization, standup summaries)
+- Parse-safe Mermaid diagrams with embed URLs for rendering
+- Structured ops data for monitoring and SRE
+
+===================================================================
+📄 ENHANCED SCHEMA (Copy to responseSchema field):
+===================================================================
+
+{
+  "type": "object",
+  "properties": {
+    "searchPlan": {
+      "type": "object",
+      "description": "Arrival/departure windows and routing intent.",
+      "properties": {
+        "tripType": { "type": "string", "enum": ["oneway", "roundtrip", "openjaw"] },
+        "outbound": {
+          "type": "object",
+          "properties": {
+            "originCandidates": { "type": "array", "items": { "type": "string" } },
+            "destinationCandidates": { "type": "array", "items": { "type": "string" } },
+            "departWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string", "description": "ISO-8601 local, e.g. 2025-11-03T08:00" },
+                "latest_local": { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "arrivalWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local": { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "minBufferMinutes": { "type": "integer" }
+          },
+          "required": ["departWindow", "arrivalWindow"]
+        },
+        "return": {
+          "type": ["object", "null"],
+          "properties": {
+            "originCandidates": { "type": "array", "items": { "type": "string" } },
+            "destinationCandidates": { "type": "array", "items": { "type": "string" } },
+            "departWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local": { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "arrivalWindow": {
+              "type": "object",
+              "properties": {
+                "earliest_local": { "type": "string" },
+                "latest_local": { "type": "string" }
+              },
+              "required": ["earliest_local", "latest_local"]
+            },
+            "minBufferMinutes": { "type": "integer" }
+          }
+        }
+      },
+      "required": ["tripType", "outbound"]
+    },
+    "healthAdvisory": { "type": ["string", "null"], "description": "Short advisory with pointer to CDC/Timatic." },
+    "consultantNotes": {
+      "type": "array",
+      "description": "High-impact expert insights for this query.",
+      "items": { "type": "string" }
+    },
+    "flights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "fareKind": { "type": "string", "enum": ["published", "virtualInterline", "hiddenCityCandidate"] },
+          "airline": { "type": "string" },
+          "type": { "type": "string", "description": "nonstop | 1-stop | 2-stop" },
+          "price": { "type": "string", "description": "Illustrative only, e.g. \"$720\"" },
+          "origin": { "type": "string" },
+          "destination": { "type": "string" },
+          "destination_name": { "type": "string" },
+          "departureTime": { "type": "string", "description": "OUTBOUND depart (ISO-8601 local)" },
+          "arrivalTime": { "type": "string", "description": "OUTBOUND arrive (ISO-8601 local)" },
+          "duration": { "type": "string" },
+          "layover": { "type": ["string", "null"] },
+          "return": {
+            "type": ["object", "null"],
+            "properties": {
+              "airline": { "type": "string" },
+              "type": { "type": "string" },
+              "origin": { "type": "string" },
+              "destination": { "type": "string" },
+              "departureTime": { "type": "string", "description": "RETURN depart (ISO-8601 local)" },
+              "arrivalTime": { "type": "string", "description": "RETURN arrive (ISO-8601 local)" },
+              "duration": { "type": "string" },
+              "layover": { "type": ["string", "null"] }
+            }
+          },
+          "mctOk": { "type": "boolean", "description": "All connections meet or exceed MCT (estimate)." },
+          "meetsWindows": { "type": "boolean", "description": "Fits ALL declared windows." },
+          "plays": {
+            "type": "array",
+            "description": "Concrete money-saving or comfort upgrades to try next.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": { "type": "string", "description": "e.g., 'Shift depart ±2h', 'Try nearby airport', 'Watch price', 'Freeze price 48h'" },
+                "expectedEffect": { "type": "string", "description": "Short why/impact." }
+              }
+            }
+          },
+          "hiddenCity": {
+            "type": ["object", "null"],
+            "properties": {
+              "exitAtLayoverCity": { "type": "string" },
+              "finalTicketedDestination": { "type": "string" },
+              "checkedBagsAllowed": { "type": "boolean" },
+              "roundTripSupported": { "type": "boolean" },
+              "riskFlags": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "violatesAirlineContract",
+                    "returnAutoCanceled",
+                    "loyaltyPenaltyPossible",
+                    "rerouteExposure",
+                    "gateCheckRisk",
+                    "IRROPSReprotectionLoss"
+                  ]
+                }
+              }
+            }
+          },
+          "uiHints": {
+            "type": "object",
+            "properties": {
+              "priceWatchSuggested": { "type": "boolean" },
+              "watchReason": { "type": ["string", "null"] },
+              "priceFreezeSuggested": { "type": "boolean" }
+            }
+          },
+          "notes": { "type": ["string", "null"] }
+        },
+        "required": ["fareKind", "airline", "type", "origin", "destination", "departureTime", "arrivalTime", "mctOk", "meetsWindows"]
+      }
+    },
+    "ops": {
+      "type": "object",
+      "description": "Signals for Terminal/SRE + model router + testing.",
+      "properties": {
+        "router": {
+          "type": "object",
+          "properties": {
+            "usedRoute": { "type": "string", "description": "e.g., 'gpt5 → gemini_pro' or your internal label" },
+            "fallbackUsed": { "type": "boolean", "description": "True if unknown task type fell back to general_research" },
+            "stdoutNote": { "type": "string", "description": "If fallback, include ' (fallback to general_research)'" }
+          }
+        },
+        "tests": {
+          "type": "object",
+          "properties": {
+            "suite": { "type": "string", "description": "e.g., '88/88_edge_case_compliance'" },
+            "passed": { "type": "integer" },
+            "total": { "type": "integer" },
+            "timestamp": { "type": "string" }
+          }
+        },
+        "latencyMs": { "type": "integer", "description": "Planner latency estimate for this response" },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "notion": {
+      "type": "object",
+      "description": "Downstream Notion actions and a mermaid diagram that renders.",
+      "properties": {
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["normalizeQueue", "createChangelogEntry", "linkSourceApp", "enrichBuildTask", "appendAcceptanceCriteria", "standupSummary"]
+          }
+        },
+        "db": {
+          "type": "object",
+          "properties": {
+            "builtAppsPageId": { "type": ["string", "null"] },
+            "changelogDbId": { "type": ["string", "null"] }
+          }
+        },
+        "mermaid": {
+          "type": "object",
+          "description": "Use 'flowchart TD' on one line; avoid raw newlines inside [labels]. Use <br/> for line breaks.",
+          "properties": {
+            "diagram": { "type": "string" },
+            "embedUrl": { "type": "string", "description": "mermaid.ink URL for the same diagram (PNG or SVG)" },
+            "lint": {
+              "type": "object",
+              "properties": {
+                "status": { "type": "string", "enum": ["ok", "error"] },
+                "message": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "required": ["searchPlan", "flights"]
+}
+
+===================================================================
+🎯 PROMPT ENHANCEMENT (Add this line to your existing prompt):
+===================================================================
+
+Also fill ops (router/tests/latency) and notion (actions + mermaid). For notion.mermaid.diagram, output a parse-safe Mermaid flowchart TD (no newline inside node labels; use <br/> if you need a line break). Provide a working embedUrl for mermaid.ink.
+
+===================================================================
+⚙️ AI STUDIO CONFIGURATION:
+===================================================================
+
+responseMimeType: "application/json"
+responseSchema: [paste the JSON schema above]
+
+===================================================================
+🧪 SAMPLE TEST REQUEST:
+===================================================================
+
+I need a flight from San Francisco to New York on November 15, 2025, arriving by 6 PM Eastern. Return on November 20, departing between 8 AM and 12 PM Eastern.
+
+===================================================================
+✅ EXPECTED OUTPUT STRUCTURE:
+===================================================================
+
+{
+  "searchPlan": { ... },
+  "flights": [ ... ],
+  "ops": {
+    "router": {
+      "usedRoute": "perplexity → gemini_pro → gpt5",
+      "fallbackUsed": false,
+      "stdoutNote": ""
+    },
+    "tests": {
+      "suite": "88/88_edge_case_compliance",
+      "passed": 88,
+      "total": 88,
+      "timestamp": "2025-09-04T07:00:16.437Z"
+    },
+    "latencyMs": 1250,
+    "warnings": ["Thanksgiving week - expect higher demand"]
+  },
+  "notion": {
+    "actions": ["normalizeQueue", "createChangelogEntry", "standupSummary"],
+    "mermaid": {
+      "diagram": "flowchart TD subgraph AiCan[\"AiCan Fly\"] FS[Flight Search] end",
+      "embedUrl": "https://mermaid.ink/svg/base64encodeddiagram",
+      "lint": { "status": "ok", "message": "Diagram syntax validated" }
+    }
+  }
+}
+
+===================================================================
+🔧 TERMINAL INTEGRATION:
+===================================================================
+
+Once deployed, your Terminal can detect:
+- Router fallbacks: ops.router.fallbackUsed = true
+- Test compliance: ops.tests.passed === ops.tests.total
+- System warnings: ops.warnings array
+- Performance: ops.latencyMs
+
+===================================================================
+📝 NOTION INTEGRATION:
+===================================================================
+
+Available actions your Notion can process:
+- normalizeQueue: Process flight results into standard format
+- createChangelogEntry: Log system updates automatically
+- standupSummary: Generate team status reports
+- linkSourceApp: Reference Built Apps database
+- enrichBuildTask: Add context to development tasks
+- appendAcceptanceCriteria: Add requirements to features
+
+Mermaid diagrams will be parse-safe and render correctly in Notion.
+
+===================================================================
+🚀 VALIDATION:
+===================================================================
+
+Test the integration by checking:
+1. ops.router.usedRoute contains model cascade (e.g., "gpt5 → gemini_pro")
+2. notion.mermaid.diagram starts with "flowchart TD"
+3. notion.mermaid.lint.status === "ok"
+4. ops.tests shows your current 88/88 compliance status
+
+This enhanced schema maintains 100% backward compatibility while adding powerful Terminal and Notion automation capabilities.

@@ -50,8 +50,8 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('Status endpoint error:', error)
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: 'Failed to get system status',
         timestamp: Date.now()
       },
@@ -74,10 +74,10 @@ export async function POST(request: NextRequest) {
     }
 
     const systemStatus = getSystemStatus()
-    
+
     // Import resource manager functions
     const { canProcessVideoDuration } = await import('@/lib/resource-manager')
-    
+
     const durationCheck = canProcessVideoDuration(duration, quality as 'draft' | 'good' | 'excellent')
     const recommendedQuality = getRecommendedQuality()
 
@@ -98,9 +98,9 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Status check error:', error)
     return NextResponse.json(
-      { 
-        success: false, 
-        error: 'Failed to check request status' 
+      {
+        success: false,
+        error: 'Failed to check request status'
       },
       { status: 500 }
     )

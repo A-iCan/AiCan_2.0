@@ -6,24 +6,25 @@ for enterprise AI agent systems
 """
 
 import asyncio
-import logging
-import json
+import base64
 import hashlib
 import hmac
+import json
+import logging
+import os
+import re
 import secrets
-import base64
-import ssl
 import socket
-from typing import Dict, List, Any, Optional, Set, Tuple
+import ssl
+import subprocess
+import sys
+import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-import re
-import os
-import sys
 from pathlib import Path
-import uuid
-import subprocess
+from typing import Any, Dict, List, Optional, Set, Tuple
+
 import psutil
 
 # Add project root to path
@@ -974,7 +975,9 @@ async def main():
         status_icon = (
             "✅"
             if check["status"] == "pass"
-            else "❌" if check["status"] == "fail" else "⚠️"
+            else "❌"
+            if check["status"] == "fail"
+            else "⚠️"
         )
         print(f"  {status_icon} {check['name']}: {check['status']}")
 

@@ -6,14 +6,14 @@ setTimeout(() => {
     const downloadSection = document.getElementById('downloadSection');
     const statusTitle = document.getElementById('statusTitle');
     const statusText = document.getElementById('statusText');
-    
+
     if (downloadSection) {
         downloadSection.style.display = 'block';
         statusTitle.textContent = '✅ Processing Complete';
         statusText.textContent = '🎉 Your Vietnamese karaoke is ready for download!';
-        
+
         console.log('✅ Download buttons are now visible!');
-        
+
         // Add a notification
         const notification = document.createElement('div');
         notification.style.cssText = `
@@ -25,7 +25,7 @@ setTimeout(() => {
         `;
         notification.innerHTML = '📥 Download buttons are now visible below!';
         document.body.appendChild(notification);
-        
+
         setTimeout(() => notification.remove(), 4000);
     }
 }, 1000);

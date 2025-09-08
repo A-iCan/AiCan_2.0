@@ -3,8 +3,8 @@
 Simplified Production Deployment for Vietnamese Karaoke System
 """
 
-import os
 import json
+import os
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -66,11 +66,11 @@ http {
     upstream karaoke_backend {
         server vietnamese-karaoke:3000;
     }
-    
+
     server {
         listen 80;
         server_name karaoke.aican.app;
-        
+
         location / {
             proxy_pass http://karaoke_backend;
             proxy_set_header Host $host;
@@ -78,7 +78,7 @@ http {
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
             proxy_set_header X-Forwarded-Proto $scheme;
         }
-        
+
         location /health {
             access_log off;
             return 200 "healthy\\n";

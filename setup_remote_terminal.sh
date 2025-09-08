@@ -15,7 +15,7 @@ echo "🖥️  System info: $(uname -a)"
 # Option 1: SSH Setup
 setup_ssh() {
     echo "🔐 Setting up SSH access..."
-    
+
     # Check SSH service
     if command -v sshd &> /dev/null; then
         echo "✅ SSH daemon available"
@@ -23,7 +23,7 @@ setup_ssh() {
     else
         echo "❌ SSH daemon not found"
     fi
-    
+
     # Show current SSH config
     if [[ -f ~/.ssh/config ]]; then
         echo "📋 Current SSH config:"
@@ -31,16 +31,16 @@ setup_ssh() {
     fi
 }
 
-# Option 2: Web Terminal Setup  
+# Option 2: Web Terminal Setup
 setup_web_terminal() {
     echo "🌐 Setting up web-based terminal..."
-    
+
     # Check for existing web terminals
     if command -v ttyd &> /dev/null; then
         echo "✅ ttyd (web terminal) available"
         echo "   Start with: ttyd -p 8888 bash"
     elif command -v gotty &> /dev/null; then
-        echo "✅ gotty (web terminal) available" 
+        echo "✅ gotty (web terminal) available"
         echo "   Start with: gotty -p 8888 bash"
     else
         echo "📦 Installing web terminal (ttyd)..."
@@ -57,11 +57,11 @@ setup_web_terminal() {
 # Option 3: Port Forwarding Setup
 setup_port_forwarding() {
     echo "🔀 Setting up port forwarding..."
-    
+
     # Show current network setup
     echo "🌐 Network interfaces:"
     ifconfig | grep -E "inet|flags" | head -10
-    
+
     echo "🔍 Open ports:"
     netstat -an | grep LISTEN | head -10
 }
@@ -69,7 +69,7 @@ setup_port_forwarding() {
 # Option 4: Secure Tunnel Setup
 setup_secure_tunnel() {
     echo "🔒 Setting up secure tunnel..."
-    
+
     # Check for ngrok or similar
     if command -v ngrok &> /dev/null; then
         echo "✅ ngrok available for secure tunneling"
@@ -83,7 +83,7 @@ setup_secure_tunnel() {
 # Main setup menu
 echo "🚀 Choose setup option:"
 echo "1) SSH Access Setup"
-echo "2) Web Terminal Setup"  
+echo "2) Web Terminal Setup"
 echo "3) Port Forwarding Info"
 echo "4) Secure Tunnel Setup"
 echo "5) All Options"
@@ -95,7 +95,7 @@ case $choice in
     2) setup_web_terminal ;;
     3) setup_port_forwarding ;;
     4) setup_secure_tunnel ;;
-    5) 
+    5)
         setup_ssh
         setup_web_terminal
         setup_port_forwarding

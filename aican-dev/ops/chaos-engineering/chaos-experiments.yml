@@ -1,0 +1,50 @@
+# Chaos Engineering Experiments for AiCan Fly
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Experiment
+metadata:
+  name: aican-fly-resilience-test
+spec:
+  experiments:
+    - name: "api-gateway-pod-failure"
+      type: "pod-kill"
+      scope:
+        namespaceSelectors:
+          - "aican-production"
+        labelSelectors:
+          - "app=api-gateway"
+      schedule: "@weekly"
+      duration: "5m"
+
+    - name: "database-network-partition"
+      type: "network-partition"
+      scope:
+        namespaceSelectors:
+          - "aican-production"
+        labelSelectors:
+          - "app=postgres"
+      schedule: "@monthly"
+      duration: "2m"
+
+    - name: "memory-stress-test"
+      type: "stress-ng"
+      scope:
+        namespaceSelectors:
+          - "aican-production"
+      config:
+        memory: "80%"
+      schedule: "@weekly"
+      duration: "10m"
+
+  monitoring:
+    - sli: "availability"
+      threshold: 99.0
+    - sli: "latency"
+      threshold: 1.0
+    - sli: "error_rate"
+      threshold: 1.0
+
+  rollback:
+    automatic: true
+    conditions:
+      - "availability < 95%"
+      - "error_rate > 5%"

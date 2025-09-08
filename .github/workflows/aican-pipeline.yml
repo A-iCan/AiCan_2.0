@@ -1,0 +1,44 @@
+name: AiCan Pipeline
+on:
+  repository_dispatch:
+    types: [notion-update]
+  workflow_dispatch:
+  push:
+    branches: [main, develop]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: apps/aican-fly/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/aican-fly
+        run: npm ci
+
+      - name: Run TypeScript check
+        working-directory: apps/aican-fly
+        run: npx tsc --noEmit --skipLibCheck
+
+      - name: Run 88-test suite
+        working-directory: apps/aican-fly
+        run: python3 test_88_aican_fly.py
+
+      - name: Build application
+        working-directory: apps/aican-fly
+        run: npm run build
+
+      - name: Deploy to Vercel
+        if: github.ref == 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        working-directory: apps/aican-fly
+        run: |
+          npx vercel --prod --yes --token=$VERCEL_TOKEN

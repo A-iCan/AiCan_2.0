@@ -12,14 +12,14 @@ Notes:
 
 from __future__ import annotations
 
-from typing import Optional, Tuple, List, Dict, Any
-from pathlib import Path
 import json
 import os
-import urllib.request
+import time
 import urllib.error
 import urllib.parse
-import time
+import urllib.request
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 def synthesize_elevenlabs(

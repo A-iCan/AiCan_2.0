@@ -24,21 +24,23 @@ import logging
 import os
 import time
 from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 # Web framework imports
 try:
+    import uvicorn
     from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
     from fastapi.responses import HTMLResponse, JSONResponse
     from fastapi.staticfiles import StaticFiles
     from fastapi.templating import Jinja2Templates
-    import uvicorn
 
     WEB_AVAILABLE = True
 except ImportError:
     WEB_AVAILABLE = False
     logging.warning("Web framework not available - dashboard disabled")
+
+from aican_workflow_api import WorkflowAPI, create_api_server
 
 # Import workflow components
 from workflows.aican_workflow_engine import (
@@ -46,7 +48,6 @@ from workflows.aican_workflow_engine import (
     WorkflowStatus,
     create_workflow_engine,
 )
-from aican_workflow_api import WorkflowAPI, create_api_server
 
 # Configure logging
 logging.basicConfig(

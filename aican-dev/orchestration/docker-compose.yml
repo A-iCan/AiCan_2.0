@@ -1,0 +1,123 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: bitnami/zookeeper:latest
+    container_name: aican-zookeeper
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+    volumes:
+      - zookeeper_data:/bitnami/zookeeper
+    networks:
+      - aican-network
+
+  kafka:
+    image: bitnami/kafka:latest
+    container_name: aican-kafka
+    environment:
+      - KAFKA_ZOOKEEPER_CONNECT=zookeeper:2181
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka_data:/bitnami/kafka
+    depends_on:
+      - zookeeper
+    networks:
+      - aican-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: aican-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - aican-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: aican-postgres
+    environment:
+      - POSTGRES_DB=aican_agents
+      - POSTGRES_USER=aican
+      - POSTGRES_PASSWORD=aican_secure_2024
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql
+    networks:
+      - aican-network
+
+  agent-orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    container_name: aican-orchestrator
+    environment:
+      - KAFKA_BROKER=kafka:9092
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://aican:aican_secure_2024@postgres:5432/aican_agents
+      - PYTHONPATH=/app
+    ports:
+      - "8200:8200"
+    volumes:
+      - ../:/workspace:ro
+      - ./logs:/app/logs
+    depends_on:
+      - kafka
+      - redis
+      - postgres
+    restart: unless-stopped
+    networks:
+      - aican-network
+
+  agent-memory:
+    build:
+      context: .
+      dockerfile: Dockerfile.memory
+    container_name: aican-memory
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - DATABASE_URL=postgresql://aican:aican_secure_2024@postgres:5432/aican_agents
+    ports:
+      - "8201:8201"
+    depends_on:
+      - redis
+      - postgres
+    restart: unless-stopped
+    networks:
+      - aican-network
+
+  agent-monitor:
+    build:
+      context: .
+      dockerfile: Dockerfile.monitor
+    container_name: aican-monitor
+    environment:
+      - ORCHESTRATOR_URL=http://agent-orchestrator:8200
+      - MEMORY_URL=http://agent-memory:8201
+      - PROMETHEUS_URL=http://host.docker.internal:9090
+    ports:
+      - "8202:8202"
+    depends_on:
+      - agent-orchestrator
+      - agent-memory
+    restart: unless-stopped
+    networks:
+      - aican-network
+
+volumes:
+  zookeeper_data:
+  kafka_data:
+  redis_data:
+  postgres_data:
+
+networks:
+  aican-network:
+    driver: bridge

@@ -8,7 +8,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 
 class EnhancedSystemDeployment:
@@ -118,9 +118,7 @@ class EnhancedSystemDeployment:
         with open(f"deployment_report_{self.deployment_id}.json", "w") as f:
             json.dump(report, f, indent=2)
 
-        print(
-            f"💾 Deployment report saved: deployment_report_{self.deployment_id}.json"
-        )
+        print(f"💾 Deployment report saved: deployment_report_{self.deployment_id}.json")
 
         if success_count == total_count:
             print("\n🎉 Enhanced System Deployment COMPLETE!")

@@ -16,17 +16,17 @@ Features:
 
 import asyncio
 import json
+import logging
 import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import logging
+from typing import Any, Dict, List, Optional
 
 # Web framework imports
 try:
-    from flask import Flask, render_template_string, jsonify, request, abort
-    from flask_cors import CORS
     import socketio
+    from flask import Flask, abort, jsonify, render_template_string, request
+    from flask_cors import CORS
     from socketio import AsyncServer
 
     FLASK_AVAILABLE = True
@@ -45,18 +45,18 @@ except ImportError:
             "python-socketio",
         ]
     )
-    from flask import Flask, render_template_string, jsonify, request, abort
-    from flask_cors import CORS
     import socketio
+    from flask import Flask, abort, jsonify, render_template_string, request
+    from flask_cors import CORS
     from socketio import AsyncServer
 
 # Import podcast automation components
 from aivitals_podcast_automation import (
-    PodcastWorkflowOrchestrator,
-    PodcastEpisode,
-    DynamicSketch,
-    PodcastStage,
     DEFAULT_CONFIG,
+    DynamicSketch,
+    PodcastEpisode,
+    PodcastStage,
+    PodcastWorkflowOrchestrator,
 )
 
 # Configure logging
@@ -96,14 +96,14 @@ DASHBOARD_HTML = """
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: #333;
             min-height: 100vh;
         }
-        
+
         .header {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
@@ -113,32 +113,32 @@ DASHBOARD_HTML = """
             top: 0;
             z-index: 100;
         }
-        
+
         .header h1 {
             color: #4a5568;
             font-size: 1.8rem;
             font-weight: 700;
         }
-        
+
         .header .subtitle {
             color: #718096;
             font-size: 0.9rem;
             margin-top: 0.25rem;
         }
-        
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 2rem;
         }
-        
+
         .dashboard-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 1.5rem;
             margin-bottom: 2rem;
         }
-        
+
         .card {
             background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
@@ -147,27 +147,27 @@ DASHBOARD_HTML = """
             box-shadow: 0 4px 20px rgba(0,0,0,0.1);
             transition: transform 0.2s ease;
         }
-        
+
         .card:hover {
             transform: translateY(-2px);
         }
-        
+
         .card h3 {
             color: #2d3748;
             margin-bottom: 1rem;
             font-size: 1.1rem;
             font-weight: 600;
         }
-        
+
         .status-card {
             background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
             color: white;
         }
-        
+
         .status-card h3 {
             color: white;
         }
-        
+
         .metric {
             display: flex;
             justify-content: space-between;
@@ -175,16 +175,16 @@ DASHBOARD_HTML = """
             padding: 0.75rem 0;
             border-bottom: 1px solid #e2e8f0;
         }
-        
+
         .metric:last-child {
             border-bottom: none;
         }
-        
+
         .metric-value {
             font-weight: 600;
             color: #2d3748;
         }
-        
+
         .status-badge {
             display: inline-block;
             padding: 0.25rem 0.75rem;
@@ -193,35 +193,35 @@ DASHBOARD_HTML = """
             font-weight: 500;
             text-transform: uppercase;
         }
-        
+
         .status-research { background: #fed7d7; color: #c53030; }
         .status-sketch { background: #feebc8; color: #dd6b20; }
         .status-script { background: #d6f5d6; color: #2f855a; }
         .status-audio { background: #bee3f8; color: #2b6cb0; }
         .status-review { background: #e9d8fd; color: #805ad5; }
         .status-published { background: #c6f6d5; color: #22543d; }
-        
+
         .episode-card {
             border-left: 4px solid #4299e1;
         }
-        
+
         .episode-title {
             font-weight: 600;
             color: #2d3748;
             margin-bottom: 0.5rem;
         }
-        
+
         .episode-meta {
             color: #718096;
             font-size: 0.9rem;
             margin-bottom: 1rem;
         }
-        
+
         .topic-list {
             list-style: none;
             padding: 0;
         }
-        
+
         .topic-item {
             background: #f7fafc;
             padding: 0.5rem;
@@ -229,14 +229,14 @@ DASHBOARD_HTML = """
             border-radius: 6px;
             font-size: 0.9rem;
         }
-        
+
         .controls {
             display: flex;
             gap: 1rem;
             margin-top: 1rem;
             flex-wrap: wrap;
         }
-        
+
         .btn {
             padding: 0.75rem 1.5rem;
             border: none;
@@ -248,27 +248,27 @@ DASHBOARD_HTML = """
             display: inline-block;
             text-align: center;
         }
-        
+
         .btn-primary {
             background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
             color: white;
         }
-        
+
         .btn-secondary {
             background: #e2e8f0;
             color: #4a5568;
         }
-        
+
         .btn-success {
             background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
             color: white;
         }
-        
+
         .btn:hover {
             transform: translateY(-1px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        
+
         .progress-bar {
             width: 100%;
             height: 8px;
@@ -277,18 +277,18 @@ DASHBOARD_HTML = """
             overflow: hidden;
             margin: 1rem 0;
         }
-        
+
         .progress-fill {
             height: 100%;
             background: linear-gradient(90deg, #4299e1, #3182ce);
             transition: width 0.3s ease;
         }
-        
+
         .workflow-timeline {
             position: relative;
             padding-left: 2rem;
         }
-        
+
         .timeline-item {
             position: relative;
             padding: 1rem 0;
@@ -296,7 +296,7 @@ DASHBOARD_HTML = """
             margin-left: 1rem;
             padding-left: 2rem;
         }
-        
+
         .timeline-item::before {
             content: '';
             position: absolute;
@@ -307,15 +307,15 @@ DASHBOARD_HTML = """
             border-radius: 50%;
             background: #e2e8f0;
         }
-        
+
         .timeline-item.active::before {
             background: #4299e1;
         }
-        
+
         .timeline-item.completed::before {
             background: #48bb78;
         }
-        
+
         .connection-status {
             position: fixed;
             top: 1rem;
@@ -325,17 +325,17 @@ DASHBOARD_HTML = """
             font-size: 0.8rem;
             font-weight: 500;
         }
-        
+
         .connected {
             background: #c6f6d5;
             color: #22543d;
         }
-        
+
         .disconnected {
             background: #fed7d7;
             color: #c53030;
         }
-        
+
         .loading {
             display: inline-block;
             width: 20px;
@@ -345,18 +345,18 @@ DASHBOARD_HTML = """
             border-top-color: #4299e1;
             animation: spin 1s ease-in-out infinite;
         }
-        
+
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
-        
+
         .sketch-preview {
             background: #f8f9fa;
             border-radius: 8px;
             padding: 1rem;
             margin: 1rem 0;
         }
-        
+
         .flow-item {
             display: flex;
             align-items: center;
@@ -366,7 +366,7 @@ DASHBOARD_HTML = """
             border-radius: 6px;
             border-left: 3px solid #4299e1;
         }
-        
+
         .flow-duration {
             background: #4299e1;
             color: white;
@@ -377,20 +377,20 @@ DASHBOARD_HTML = """
             min-width: 3rem;
             text-align: center;
         }
-        
+
         @media (max-width: 768px) {
             .container {
                 padding: 1rem;
             }
-            
+
             .header {
                 padding: 1rem;
             }
-            
+
             .dashboard-grid {
                 grid-template-columns: 1fr;
             }
-            
+
             .controls {
                 flex-direction: column;
             }
@@ -402,11 +402,11 @@ DASHBOARD_HTML = """
         <h1>🎙️ AiVitals Podcast Dashboard</h1>
         <div class="subtitle">Daily AI/o Podcast Production Management</div>
     </div>
-    
+
     <div class="connection-status" id="connectionStatus">
         <span class="loading"></span> Connecting...
     </div>
-    
+
     <div class="container">
         <!-- Dashboard Overview -->
         <div class="dashboard-grid">
@@ -425,7 +425,7 @@ DASHBOARD_HTML = """
                     <span class="metric-value" id="automationStatus">-</span>
                 </div>
             </div>
-            
+
             <div class="card">
                 <h3>🚀 Quick Actions</h3>
                 <div class="controls">
@@ -437,13 +437,13 @@ DASHBOARD_HTML = """
                     </button>
                 </div>
             </div>
-            
+
             <div class="card">
                 <h3>📈 Production Metrics</h3>
                 <canvas id="metricsChart" width="300" height="200"></canvas>
             </div>
         </div>
-        
+
         <!-- Current Episode -->
         <div class="card episode-card" id="currentEpisode">
             <h3>📻 Current Episode</h3>
@@ -451,7 +451,7 @@ DASHBOARD_HTML = """
                 <p>Loading episode information...</p>
             </div>
         </div>
-        
+
         <!-- Workflow Timeline -->
         <div class="card">
             <h3>⏱️ Workflow Timeline</h3>
@@ -459,7 +459,7 @@ DASHBOARD_HTML = """
                 <!-- Timeline items will be populated by JavaScript -->
             </div>
         </div>
-        
+
         <!-- Recent Episodes -->
         <div class="card">
             <h3>📋 Recent Episodes</h3>
@@ -468,43 +468,43 @@ DASHBOARD_HTML = """
             </div>
         </div>
     </div>
-    
+
     <script>
         // Initialize Socket.IO connection
         const socket = io();
         let currentEpisodeData = null;
         let metricsChart = null;
-        
+
         // Connection status handling
         socket.on('connect', function() {
-            document.getElementById('connectionStatus').innerHTML = 
+            document.getElementById('connectionStatus').innerHTML =
                 '<span class="connected">🟢 Connected</span>';
             console.log('Connected to server');
             refreshData();
         });
-        
+
         socket.on('disconnect', function() {
-            document.getElementById('connectionStatus').innerHTML = 
+            document.getElementById('connectionStatus').innerHTML =
                 '<span class="disconnected">🔴 Disconnected</span>';
             console.log('Disconnected from server');
         });
-        
+
         // Data update handlers
         socket.on('episode_update', function(data) {
             console.log('Episode update received:', data);
             updateEpisodeDisplay(data);
         });
-        
+
         socket.on('workflow_progress', function(data) {
             console.log('Workflow progress:', data);
             updateWorkflowTimeline(data);
         });
-        
+
         socket.on('system_metrics', function(data) {
             console.log('System metrics:', data);
             updateSystemMetrics(data);
         });
-        
+
         // Initialize metrics chart
         function initMetricsChart() {
             const ctx = document.getElementById('metricsChart').getContext('2d');
@@ -537,32 +537,32 @@ DASHBOARD_HTML = """
                 }
             });
         }
-        
+
         // Update functions
         function updateEpisodeDisplay(episodeData) {
             currentEpisodeData = episodeData;
             const container = document.getElementById('episodeContent');
-            
+
             if (!episodeData) {
                 container.innerHTML = '<p>No active episode</p>';
                 return;
             }
-            
+
             const stageClass = `status-${episodeData.stage.toLowerCase()}`;
             const progressPercentage = getStageProgress(episodeData.stage);
-            
+
             container.innerHTML = `
                 <div class="episode-title">${episodeData.title}</div>
                 <div class="episode-meta">
-                    📅 ${new Date(episodeData.air_date).toLocaleDateString()} | 
+                    📅 ${new Date(episodeData.air_date).toLocaleDateString()} |
                     ⏱️ ${episodeData.estimated_duration || 0} minutes |
                     <span class="status-badge ${stageClass}">${episodeData.stage}</span>
                 </div>
-                
+
                 <div class="progress-bar">
                     <div class="progress-fill" style="width: ${progressPercentage}%"></div>
                 </div>
-                
+
                 ${episodeData.topics_count ? `
                     <div class="sketch-preview">
                         <strong>📝 Current Sketch:</strong>
@@ -571,7 +571,7 @@ DASHBOARD_HTML = """
                         </div>
                     </div>
                 ` : ''}
-                
+
                 <div class="controls">
                     <button class="btn btn-primary" onclick="viewEpisodeDetails('${episodeData.episode_id}')">
                         View Details
@@ -584,18 +584,18 @@ DASHBOARD_HTML = """
                 </div>
             `;
         }
-        
+
         function updateWorkflowTimeline(progressData) {
             const container = document.getElementById('workflowTimeline');
             const stages = [
                 'CONTENT_RESEARCH',
-                'SKETCH_GENERATION', 
+                'SKETCH_GENERATION',
                 'SCRIPT_CREATION',
                 'AUDIO_PRODUCTION',
                 'REVIEW_APPROVAL',
                 'PUBLISHING'
             ];
-            
+
             const stageNames = {
                 'CONTENT_RESEARCH': 'Content Research',
                 'SKETCH_GENERATION': 'Sketch Generation',
@@ -604,10 +604,10 @@ DASHBOARD_HTML = """
                 'REVIEW_APPROVAL': 'Review & Approval',
                 'PUBLISHING': 'Publishing'
             };
-            
+
             let currentStage = progressData.current_stage || 'CONTENT_RESEARCH';
             let currentIndex = stages.indexOf(currentStage);
-            
+
             container.innerHTML = stages.map((stage, index) => {
                 let className = 'timeline-item';
                 if (index < currentIndex) {
@@ -615,25 +615,25 @@ DASHBOARD_HTML = """
                 } else if (index === currentIndex) {
                     className += ' active';
                 }
-                
+
                 return `
                     <div class="${className}">
                         <strong>${stageNames[stage]}</strong>
                         <div style="color: #718096; font-size: 0.9rem;">
-                            ${index < currentIndex ? '✅ Completed' : 
+                            ${index < currentIndex ? '✅ Completed' :
                               index === currentIndex ? '🔄 In Progress' : '⏳ Pending'}
                         </div>
                     </div>
                 `;
             }).join('');
         }
-        
+
         function updateSystemMetrics(metrics) {
             document.getElementById('activeEpisodes').textContent = metrics.active_episodes || 0;
             document.getElementById('todayProgress').textContent = metrics.today_progress || '0%';
             document.getElementById('automationStatus').textContent = metrics.automation_enabled ? '🟢 Active' : '🔴 Inactive';
         }
-        
+
         function getStageProgress(stage) {
             const stageProgress = {
                 'CONTENT_RESEARCH': 20,
@@ -645,7 +645,7 @@ DASHBOARD_HTML = """
             };
             return stageProgress[stage] || 0;
         }
-        
+
         // Action functions
         async function triggerDailyWorkflow() {
             try {
@@ -655,9 +655,9 @@ DASHBOARD_HTML = """
                         'Content-Type': 'application/json'
                     }
                 });
-                
+
                 const result = await response.json();
-                
+
                 if (result.success) {
                     alert(`Daily workflow started successfully!\\nEpisode: ${result.episode_title}`);
                     refreshData();
@@ -668,56 +668,56 @@ DASHBOARD_HTML = """
                 alert(`Error triggering workflow: ${error.message}`);
             }
         }
-        
+
         async function refreshData() {
             try {
                 const response = await fetch('/api/dashboard-data');
                 const data = await response.json();
-                
+
                 updateEpisodeDisplay(data.current_episode);
                 updateWorkflowTimeline(data.workflow_progress);
                 updateSystemMetrics(data.system_metrics);
                 updateRecentEpisodes(data.recent_episodes);
-                
+
             } catch (error) {
                 console.error('Error refreshing data:', error);
             }
         }
-        
+
         function updateRecentEpisodes(episodes) {
             const container = document.getElementById('recentEpisodes');
-            
+
             if (!episodes || episodes.length === 0) {
                 container.innerHTML = '<p>No recent episodes found</p>';
                 return;
             }
-            
+
             container.innerHTML = episodes.map(episode => `
                 <div style="padding: 1rem; margin: 0.5rem 0; background: #f8f9fa; border-radius: 8px;">
                     <div style="font-weight: 600;">${episode.title}</div>
                     <div style="color: #718096; font-size: 0.9rem;">
-                        ${new Date(episode.air_date).toLocaleDateString()} | 
+                        ${new Date(episode.air_date).toLocaleDateString()} |
                         <span class="status-badge status-${episode.stage.toLowerCase()}">${episode.stage}</span>
                     </div>
                 </div>
             `).join('');
         }
-        
+
         function viewEpisodeDetails(episodeId) {
             // In a full implementation, this would open a detailed view
             alert(`Viewing details for episode: ${episodeId}`);
         }
-        
+
         function approveEpisode(episodeId) {
             // In a full implementation, this would trigger approval workflow
             alert(`Approving episode: ${episodeId}`);
         }
-        
+
         // Initialize dashboard
         document.addEventListener('DOMContentLoaded', function() {
             initMetricsChart();
             refreshData();
-            
+
             // Auto-refresh every 30 seconds
             setInterval(refreshData, 30000);
         });

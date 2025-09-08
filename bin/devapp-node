@@ -1,0 +1,317 @@
+#!/usr/bin/env node
+
+/**
+ * Enhanced DevApp CLI with SOLID Architecture
+ * Follows Google's gcloud CLI patterns and AWS CLI structure
+ * Integrates Claude Code CLI and CLAUDE.md context
+ * Complements the existing bash devapp CLI
+ */
+
+const fs = require('fs').promises;
+const path = require('path');
+const { DIContainer } = require('../lib/container/dependency-container');
+
+class DevAppCLI {
+  constructor() {
+    this.container = new DIContainer();
+    this.claudeContext = null;
+  }
+
+  async initialize() {
+    // Load CLAUDE.md context for AI-powered scaffolding
+    await this.loadClaudeContext();
+
+    // Initialize metrics collection
+    const metricsCollector = this.container.get('metricsCollector');
+    await metricsCollector.initialize();
+
+    console.log('🚀 DevApp Node CLI initialized with SOLID architecture');
+  }
+
+  async loadClaudeContext() {
+    try {
+      const claudePath = path.join(__dirname, '../CLAUDE.md');
+      const claudeContent = await fs.readFile(claudePath, 'utf8');
+
+      this.claudeContext = {
+        solidPrinciples: this.extractSOLIDPrinciples(claudeContent),
+        approvalChain: this.extractApprovalChain(claudeContent),
+        testRequirements: this.extract88TestRequirements(claudeContent),
+        v0Integration: this.extractV0Requirements(claudeContent)
+      };
+
+      console.log('📋 CLAUDE.md context loaded successfully');
+    } catch (error) {
+      console.warn('⚠️  Could not load CLAUDE.md context:', error.message);
+      this.claudeContext = this.getDefaultContext();
+    }
+  }
+
+  extractSOLIDPrinciples(content) {
+    return {
+      enforced: content.includes('SOLID PRINCIPLES - ZERO EXCEPTIONS'),
+      singleResponsibility: true,
+      openClosed: true,
+      liskovSubstitution: true,
+      interfaceSegregation: true,
+      dependencyInversion: true
+    };
+  }
+
+  extractApprovalChain(content) {
+    return {
+      required: content.includes('MANDATORY APPROVAL CHAIN'),
+      sequence: ['Claude Code', 'Code Assessment', 'Tu Approval', 'User'],
+      forbiddenPhrases: [
+        'production ready',
+        'deployment successful',
+        'system complete',
+        'ready for use'
+      ]
+    };
+  }
+
+  extract88TestRequirements(content) {
+    return {
+      mandatory: content.includes('88/88 TEST REQUIREMENT'),
+      threshold: 88,
+      coverage: '100%',
+      noExceptions: true
+    };
+  }
+
+  extractV0Requirements(content) {
+    return {
+      required: content.includes('V0 FRONTEND DEPLOYMENT WORKFLOW'),
+      vercelDeployment: true,
+      componentBased: true,
+      typeScript: true,
+      handoffProtocol: true
+    };
+  }
+
+  getDefaultContext() {
+    return {
+      solidPrinciples: { enforced: true },
+      approvalChain: { required: true },
+      testRequirements: { mandatory: true, threshold: 88 },
+      v0Integration: { required: true }
+    };
+  }
+
+  async executeCommand(commandName, args) {
+    try {
+      const command = this.container.createCommand(commandName);
+
+      // Validation
+      const validator = this.container.get('validator');
+      const validation = await validator.validate(args.projectName, {
+        required: true,
+        pattern: /^[a-z0-9-]+$/,
+        minLength: 3
+      });
+
+      if (!validation.valid) {
+        console.error('❌ Validation failed:', validation.errors);
+        return { success: false, errors: validation.errors };
+      }
+
+      // Add CLAUDE.md context to execution context
+      const context = {
+        claudeContext: this.claudeContext,
+        workingDir: process.cwd(),
+        timestamp: new Date().toISOString()
+      };
+
+      // Execute command with dependency injection
+      const result = await command.execute(args, context);
+
+      return result;
+
+    } catch (error) {
+      console.error('❌ Command execution failed:', error.message);
+      return { success: false, error: error.message };
+    }
+  }
+
+  printHelp() {
+    console.log(`
+🚀 DevApp Node CLI - Enterprise Scaffolding with AI Integration
+
+USAGE:
+  devapp-node <command> [options]
+
+COMMANDS:
+  scaffold <template> <project>  Create new project from golden-path template
+  templates                     List available templates
+  health                       Check system health and policy compliance
+  metrics                      Show DORA metrics dashboard
+  help                         Show this help message
+
+SCAFFOLDING:
+  devapp-node scaffold webapp my-app              Create React webapp with Day-2 ops
+  devapp-node scaffold microservice my-service    Create K8s microservice
+  devapp-node scaffold crm my-crm                Create CRM with Notion integration
+
+OPTIONS:
+  --claude-integration          Enable Claude Code CLI integration
+  --notion-logging             Enable Notion MCP audit logging
+  --policy-enforcement         Enable policy-as-code validation
+  --day2-operations            Include Day-2 operational templates
+
+EXAMPLES:
+  # AI-powered webapp with full stack
+  devapp-node scaffold webapp ecommerce --claude-integration --day2-operations
+
+  # Microservice with monitoring
+  devapp-node scaffold microservice payment-api --policy-enforcement
+
+  # Show DORA metrics
+  devapp-node metrics --timerange 30
+
+SOLID ARCHITECTURE:
+  ✅ Single Responsibility: Each component has one job
+  ✅ Open/Closed: Extensible via policy plugins
+  ✅ Liskov Substitution: All interfaces substitutable
+  ✅ Interface Segregation: Focused, specific interfaces
+  ✅ Dependency Inversion: Depends on abstractions
+
+POLICY COMPLIANCE:
+  - SOLID principles enforcement
+  - Security baseline validation
+  - Resource limits checking
+  - 88/88 test requirement
+  - Approval chain integration
+
+INTEGRATION WITH EXISTING DEVAPP:
+  - Complements bash devapp CLI
+  - Adds SOLID architecture patterns
+  - Provides policy-as-code validation
+  - Integrates Claude Code AI assistance
+
+For more information: https://github.com/aican/devapp-cli
+`);
+  }
+}
+
+// CLI Entry Point
+async function main() {
+  const [,, command, ...args] = process.argv;
+  const cli = new DevAppCLI();
+
+  await cli.initialize();
+
+  switch (command) {
+    case 'scaffold':
+      const [template, projectName] = args;
+      if (!template || !projectName) {
+        console.error('❌ Usage: devapp-node scaffold <template> <project-name>');
+        process.exit(1);
+      }
+
+      console.log(`🏗️  Scaffolding ${template} project: ${projectName}`);
+      const result = await cli.executeCommand('scaffold', {
+        template,
+        projectName,
+        options: parseOptions(args.slice(2))
+      });
+
+      if (result.success) {
+        console.log('✅ Scaffolding completed successfully');
+        console.log('📁 Project created at:', result.data.path);
+        console.log('🔧 Day-2 operations:', result.data.day2Operations);
+
+        if (result.data.template === 'webapp') {
+          console.log('\n📋 V0 Integration Next Steps:');
+          console.log('1. Deploy to Vercel: vercel --prod');
+          console.log('2. Create V0 project from deployment URL');
+          console.log('3. Continue development in V0 visual interface');
+        }
+      } else {
+        console.error('❌ Scaffolding failed:', result.error);
+        process.exit(1);
+      }
+      break;
+
+    case 'templates':
+      const scaffolder = cli.container.get('scaffolder');
+      const templates = await scaffolder.getAvailableTemplates();
+
+      console.log('📋 Available Templates:\n');
+      templates.forEach(template => {
+        console.log(`  ${template.name.padEnd(15)} ${template.description}`);
+        console.log(`  ${''.padEnd(15)} Features: ${template.features.join(', ')}\n`);
+      });
+      break;
+
+    case 'metrics':
+      const collector = cli.container.get('metricsCollector');
+      const metrics = await collector.getDORAMetrics();
+
+      console.log('📊 DORA Metrics Dashboard:\n');
+      console.log(`Deployment Frequency: ${metrics.deploymentFrequency?.classification || 'N/A'}`);
+      console.log(`Lead Time: ${metrics.leadTime?.classification || 'N/A'}`);
+      console.log(`MTTR: ${metrics.meanTimeToRecovery?.classification || 'N/A'}`);
+      console.log(`Change Failure Rate: ${metrics.changeFailureRate?.classification || 'N/A'}`);
+      console.log(`\nOverall Performance: ${metrics.overall}`);
+
+      if (metrics.recommendations?.length) {
+        console.log('\n💡 Recommendations:');
+        metrics.recommendations.forEach(rec => {
+          console.log(`  ${rec.priority.toUpperCase()}: ${rec.suggestion}`);
+        });
+      }
+      break;
+
+    case 'health':
+      const policyEngine = cli.container.get('policyEngine');
+      const systemConfig = {
+        security: { encryption: { enabled: true }, accessControl: { rbac: true } },
+        resources: { limits: { memory: '2Gi', cpu: '1.0' } },
+        codeStructure: {} // Would be populated from actual codebase analysis
+      };
+
+      const compliance = await policyEngine.validateCompliance(systemConfig);
+
+      console.log('🏥 System Health Check:\n');
+      if (compliance.compliant) {
+        console.log('✅ All policies compliant');
+      } else {
+        console.log(`❌ ${compliance.summary.total} policy violations found`);
+        console.log(`   Critical: ${compliance.summary.critical}`);
+        console.log(`   High: ${compliance.summary.high}`);
+        console.log(`   Medium: ${compliance.summary.medium}`);
+        console.log(`\n${compliance.summary.recommendation}`);
+      }
+      break;
+
+    case 'help':
+    case '--help':
+    case '-h':
+    default:
+      cli.printHelp();
+      break;
+  }
+}
+
+function parseOptions(args) {
+  const options = {};
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg.startsWith('--')) {
+      const key = arg.slice(2);
+      options[key] = true;
+    }
+  }
+  return options;
+}
+
+// Run CLI
+if (require.main === module) {
+  main().catch(error => {
+    console.error('❌ DevApp Node CLI error:', error.message);
+    process.exit(1);
+  });
+}
+
+module.exports = { DevAppCLI };

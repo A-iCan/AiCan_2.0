@@ -33,7 +33,7 @@ echo "✅ Created Tu CLI symlink: ~/.local/bin/tu -> $TU_CLI_PATH"
 # Update PATH in shell profiles
 SHELL_PROFILES=(
     ~/.bashrc
-    ~/.zshrc  
+    ~/.zshrc
     ~/.bash_profile
     ~/.profile
 )
@@ -62,21 +62,21 @@ export PATH="$HOME/.local/bin:$PATH"
 
 if command -v tu >/dev/null 2>&1; then
     echo "   ✅ Tu CLI is available on PATH"
-    
+
     # Test basic functionality
     if tu --help >/dev/null 2>&1; then
         echo "   ✅ Tu CLI help command works"
     else
         echo "   ⚠️  Tu CLI help command failed"
     fi
-    
+
     # Test status command
     if tu --json status >/dev/null 2>&1; then
         echo "   ✅ Tu CLI status command works"
     else
         echo "   ⚠️  Tu CLI status command failed"
     fi
-    
+
 else
     echo "   ❌ Tu CLI not found on PATH"
     echo "   Please restart your terminal or run: source ~/.bashrc"
@@ -87,7 +87,7 @@ fi
 if command -v osascript >/dev/null 2>&1; then
     echo ""
     echo "🖥️  Creating macOS Terminal shortcut for Tu CLI..."
-    
+
     SHORTCUT_PATH="$HOME/Desktop/Tu CLI Terminal.command"
     cat > "$SHORTCUT_PATH" << EOF
 #!/bin/bash
@@ -107,7 +107,7 @@ echo "  echo 'process data' | tu workflow"
 echo ""
 exec bash
 EOF
-    
+
     chmod +x "$SHORTCUT_PATH"
     echo "   ✅ Created desktop shortcut: $SHORTCUT_PATH"
 fi

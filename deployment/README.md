@@ -46,5 +46,5 @@ All code improvements require Tu Agent approval before implementation.
 
 ### Support:
 
-For issues or questions, check the logs first, then consult the 
+For issues or questions, check the logs first, then consult the
 deployment summary at: `/Users/nguythe/AiCan_2.0/deployment/deployment_summary.json`

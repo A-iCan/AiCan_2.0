@@ -8,39 +8,39 @@ Chain of Command: All code improvements follow Claude Code → Tu Agent → Impl
 Tu Agent has full authority over code quality decisions and improvement strategies
 """
 
+import ast
 import asyncio
+import hashlib
 import json
 import logging
 import os
-import sys
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set, Tuple
-from dataclasses import dataclass, field
-from pathlib import Path
-import hashlib
-import ast
 import subprocess
+import sys
 from collections import defaultdict
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 # Add parent directories to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 sys.path.append(str(Path(__file__).parent.parent.parent.parent))
 
+from aican.agents.git_pr_creator import GitIntegrationManager
+from aican.agents.multi_language_analyzer import get_multi_language_analyzer
+from aican.agents.production_code_agent import ProductionCodeAgent
+from aican.agents.production_improver import ImprovementResult, ProductionCodeImprover
+from aican.agents.specialized_improvers import get_improvement_orchestrator
 from aican.agents.tu_agent_supervisor import (
-    TuAgentSupervisor,
-    OperationType,
     ApprovalPriority,
+    OperationType,
+    TuAgentSupervisor,
 )
 from aican.evaluation.agent_eval_system import (
     AgentEvaluationSystem,
-    EvaluationTask,
     EvaluationContext,
+    EvaluationTask,
 )
-from aican.agents.production_code_agent import ProductionCodeAgent
-from aican.agents.production_improver import ProductionCodeImprover, ImprovementResult
-from aican.agents.git_pr_creator import GitIntegrationManager
-from aican.agents.specialized_improvers import get_improvement_orchestrator
-from aican.agents.multi_language_analyzer import get_multi_language_analyzer
 from aican.monitoring.metrics_collector import get_metrics_collector
 
 # Import the existing code quality scorer

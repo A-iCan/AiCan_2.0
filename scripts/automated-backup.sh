@@ -106,10 +106,10 @@ if pg_dump -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" \
     --verbose --clean --create --if-exists \
     --format=custom --compress=9 \
     > "$POSTGRES_BACKUP" 2>>"$LOG_FILE"; then
-    
+
     POSTGRES_SIZE=$(du -h "$POSTGRES_BACKUP" | cut -f1)
     success "PostgreSQL backup completed: $POSTGRES_SIZE"
-    
+
     # Validate backup
     if pg_restore --list "$POSTGRES_BACKUP" &>/dev/null; then
         success "PostgreSQL backup validated"
@@ -228,7 +228,7 @@ cat > "${BACKUP_DIR}/${BACKUP_NAME}/manifest.json" << EOF
       "compressed": true
     },
     "configuration": {
-      "file": "configuration.tar.gz", 
+      "file": "configuration.tar.gz",
       "size": "$(du -b "$CONFIG_BACKUP" 2>/dev/null | cut -f1 || echo 0)",
       "format": "tar.gz",
       "compressed": true
@@ -258,10 +258,10 @@ FINAL_BACKUP="${BACKUP_DIR}/${BACKUP_NAME}.tar.gz"
 if tar -czf "$FINAL_BACKUP" -C "$BACKUP_DIR" "$BACKUP_NAME" 2>>"$LOG_FILE"; then
     FINAL_SIZE=$(du -h "$FINAL_BACKUP" | cut -f1)
     success "Final backup archive created: $FINAL_SIZE"
-    
+
     # Remove uncompressed backup directory
     rm -rf "${BACKUP_DIR}/${BACKUP_NAME}"
-    
+
     # Create checksum
     if command -v sha256sum &>/dev/null; then
         CHECKSUM=$(sha256sum "$FINAL_BACKUP" | cut -d' ' -f1)
@@ -310,7 +310,7 @@ cat > "$BACKUP_REPORT" << EOF
   "status": "SUCCESS",
   "components_backed_up": [
     "postgresql",
-    "redis", 
+    "redis",
     "application_data",
     "configuration",
     "logs"

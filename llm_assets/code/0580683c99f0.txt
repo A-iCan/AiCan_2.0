@@ -5,4 +5,3 @@
         C --> E[Cultural Context]
         D --> E
         E --> F[Final Report]
-    

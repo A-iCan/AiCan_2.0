@@ -8,7 +8,7 @@ echo "🚂 Deploying n8n on Railway with Student Credits..."
 # Check if Railway CLI is installed
 if ! command -v railway &> /dev/null; then
     echo "📦 Installing Railway CLI..."
-    
+
     # Detect OS and install accordingly
     if [[ "$OSTYPE" == "darwin"* ]]; then
         # macOS

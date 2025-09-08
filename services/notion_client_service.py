@@ -7,7 +7,8 @@ Single responsibility: Notion API communication only
 import asyncio
 import json
 import logging
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import aiohttp
 from interfaces import NotionApiClient, NotionApiError
 

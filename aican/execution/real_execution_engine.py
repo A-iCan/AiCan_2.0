@@ -6,34 +6,34 @@ and enterprise-grade result processing following AiCan Workflow Manuscript patte
 """
 
 import asyncio
-import logging
+import hashlib
+import importlib.util
 import json
-import time
-import uuid
-import subprocess
-import tempfile
+import logging
 import os
-from typing import Dict, List, Any, Optional, Union, Callable, Type
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import traceback
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-import threading
-import hashlib
-import sys
 from pathlib import Path
-from concurrent.futures import ThreadPoolExecutor
-import importlib.util
-import traceback
+from typing import Any, Callable, Dict, List, Optional, Type, Union
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
 # Import our enterprise components
 from aican.core.memory_optimizer import get_memory_optimizer
-from aican.security.constitutional_ai import get_constitutional_ai
-from aican.protocols.mcp_integration import get_mcp_server
 from aican.evaluation.agent_eval_system import get_evaluation_system
 from aican.persistence.state_manager import get_state_manager
+from aican.protocols.mcp_integration import get_mcp_server
+from aican.security.constitutional_ai import get_constitutional_ai
 
 logger = logging.getLogger(__name__)
 
@@ -755,7 +755,7 @@ class LLMExecutor:
 
 2. **Data Sources**: I've analyzed multiple authoritative sources to provide comprehensive coverage.
 
-3. **Recommendations**: 
+3. **Recommendations**:
    - Implement the suggested approach with careful consideration of constraints
    - Monitor performance metrics closely
    - Consider iterative improvements based on feedback
@@ -1080,7 +1080,7 @@ class RealExecutionEngine:
 
         # Phase 1: LLM planning
         planning_prompt = f"""Analyze this task and create an execution plan:
-        
+
 Task Type: {context.task_type}
 Task Description: {task_data.get('description', '')}
 Input Data: {json.dumps(task_data.get('input', {}), indent=2)}

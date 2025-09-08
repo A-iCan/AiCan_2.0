@@ -3,12 +3,12 @@
 Comprehensive Timing Fix - Final wave for all remaining timing issues
 """
 
+import ast
 import asyncio
 import json
+import re
 import subprocess
 from pathlib import Path
-import re
-import ast
 
 
 class ComprehensiveTimingFixer:
@@ -140,7 +140,6 @@ class ComprehensiveTimingFixer:
                             and not line.strip().startswith("'''")
                             and not line.strip().startswith("#")
                         ):
-
                             # Get indentation from current line
                             indent = (
                                 len(line) - len(line.lstrip()) if line.strip() else 8

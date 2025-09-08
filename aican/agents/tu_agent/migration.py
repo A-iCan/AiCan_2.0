@@ -9,7 +9,8 @@ import os
 import shutil
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
+
 from .config import LoggerMixin
 
 
@@ -152,7 +153,7 @@ warnings.warn(
 # Maintain backward compatibility for main classes and functions
 __all__ = [
     "TuAgent",
-    "create_tu_agent", 
+    "create_tu_agent",
     "NotionIntegrationEngine",
     "SecureCredentialManager",
     "CacheManager",
@@ -161,7 +162,7 @@ __all__ = [
     "Config",
     "TuAgentError",
     "NotionAPIError",
-    "ValidationError", 
+    "ValidationError",
     "WorkflowError",
     "NotionPage",
     "WorkflowTemplate"

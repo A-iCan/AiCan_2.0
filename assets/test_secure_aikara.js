@@ -92,15 +92,15 @@ class AiKaraSecurityTests {
         let allPassed = true;
         maliciousInputs.forEach(input => {
             const sanitized = sanitizeHTML(input);
-            
+
             // Check if dangerous patterns are properly neutralized
-            const properlyEscaped = !sanitized.includes('<script>') && 
-                                  !sanitized.includes('<img') && 
+            const properlyEscaped = !sanitized.includes('<script>') &&
+                                  !sanitized.includes('<img') &&
                                   !sanitized.includes('onerror') &&
                                   !sanitized.includes('javascript:') &&
                                   !sanitized.includes('onload') &&
                                   !sanitized.includes('onclick');
-            
+
             if (!properlyEscaped) {
                 allPassed = false;
                 this.logTest(`Input sanitization for: ${input}`, false, 'Dangerous content not properly escaped');
@@ -175,7 +175,7 @@ class AiKaraSecurityTests {
         ];
 
         const validateCorrectionResult = (result) => {
-            return result && 
+            return result &&
                    typeof result.success === 'boolean' &&
                    typeof result.song_title === 'string' &&
                    typeof result.confidence === 'number' &&
@@ -216,7 +216,7 @@ class AiKaraSecurityTests {
         const tokenAlphanumeric = /^[a-z0-9]+$/.test(token1);
 
         const allPassed = tokensUnique && tokenLength && tokenAlphanumeric;
-        return this.logTest('CSRF Token Generation', allPassed, 
+        return this.logTest('CSRF Token Generation', allPassed,
             `Unique: ${tokensUnique}, Length: ${tokenLength}, Format: ${tokenAlphanumeric}`);
     }
 
@@ -253,7 +253,7 @@ class AiKaraSecurityTests {
         const newestKept = cache.has('key59') && cache.has('key50');
 
         const allPassed = sizeLimited && oldestRemoved && newestKept;
-        return this.logTest('Cache Security', allPassed, 
+        return this.logTest('Cache Security', allPassed,
             `Size limited: ${sizeLimited}, LRU eviction: ${oldestRemoved && newestKept}`);
     }
 
@@ -274,7 +274,7 @@ class AiKaraSecurityTests {
             try {
                 const consent = localStorage.getItem(consentKey);
                 if (!consent) return false;
-                
+
                 const data = JSON.parse(consent);
                 return data.granted && (Date.now() - data.timestamp) < consentExpiry;
             } catch {
@@ -306,9 +306,9 @@ class AiKaraSecurityTests {
         }));
         const deniedConsentRejected = !hasValidConsent();
 
-        const allPassed = noConsentInitially && validConsentAccepted && 
+        const allPassed = noConsentInitially && validConsentAccepted &&
                          expiredConsentRejected && deniedConsentRejected;
-        
+
         return this.logTest('Consent Management', allPassed,
             `No initial: ${noConsentInitially}, Valid accepted: ${validConsentAccepted}, Expired rejected: ${expiredConsentRejected}, Denied rejected: ${deniedConsentRejected}`);
     }
@@ -328,12 +328,12 @@ class AiKaraSecurityTests {
                 if (!url) throw new Error('URL is required');
                 if (typeof url !== 'string') throw new Error('URL must be string');
                 if (url.length === 0) throw new Error('URL cannot be empty');
-                
+
                 const urlObj = new URL(url);
                 if (!['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(urlObj.hostname)) {
                     throw new Error('Invalid YouTube URL');
                 }
-                
+
                 return { success: true };
             } catch (error) {
                 return { success: false, error: error.message };
@@ -344,10 +344,10 @@ class AiKaraSecurityTests {
         testCases.forEach(({ input, shouldError }, i) => {
             const result = processURL(input);
             const errorOccurred = !result.success;
-            
+
             if (shouldError !== errorOccurred) {
                 allPassed = false;
-                this.logTest(`Error handling case ${i + 1}`, false, 
+                this.logTest(`Error handling case ${i + 1}`, false,
                     `Expected error: ${shouldError}, Got error: ${errorOccurred}`);
             }
         });
@@ -358,7 +358,7 @@ class AiKaraSecurityTests {
     // Run all tests
     async runAllTests() {
         this.setupMockEnvironment();
-        
+
         this.console.log('\n🧪 Running AiKara Security Tests...\n');
 
         const tests = [
@@ -405,7 +405,7 @@ class AiKaraPerformanceTests {
     async testCachePerformance() {
         const cache = new Map();
         const iterations = 10000;
-        
+
         // Cache writes
         const writeStart = performance.now();
         for (let i = 0; i < iterations; i++) {
@@ -421,14 +421,14 @@ class AiKaraPerformanceTests {
         const readTime = performance.now() - readStart;
 
         this.console.log(`Cache Performance: ${iterations} writes in ${writeTime.toFixed(2)}ms, ${iterations} reads in ${readTime.toFixed(2)}ms`);
-        
+
         return writeTime < 100 && readTime < 50; // Performance thresholds
     }
 
     async testMemoryUsage() {
         const cache = new Map();
         const maxSize = 1000;
-        
+
         // Fill cache beyond limit
         for (let i = 0; i < maxSize * 2; i++) {
             if (cache.size >= maxSize) {
@@ -440,7 +440,7 @@ class AiKaraPerformanceTests {
 
         const withinLimit = cache.size <= maxSize;
         this.console.log(`Memory Management: Cache size ${cache.size} (limit: ${maxSize})`);
-        
+
         return withinLimit;
     }
 
@@ -461,19 +461,19 @@ class AiKaraPerformanceTests {
 // Main test runner
 async function runSecurityAudit() {
     console.log('🔒 AiKara Security Audit Starting...\n');
-    
+
     const securityTests = new AiKaraSecurityTests();
     const performanceTests = new AiKaraPerformanceTests();
-    
+
     const securityResults = await securityTests.runAllTests();
     const performanceResults = await performanceTests.runPerformanceTests();
-    
+
     const totalPassed = securityResults.passed + performanceResults.passed;
     const totalTests = securityResults.total + performanceResults.total;
     const overallPercentage = Math.round((totalPassed / totalTests) * 100);
-    
+
     console.log(`\n🏆 Overall Results: ${totalPassed}/${totalTests} tests passed (${overallPercentage}%)`);
-    
+
     if (overallPercentage >= 90) {
         console.log('✅ SECURITY AUDIT PASSED - Implementation meets security standards');
     } else if (overallPercentage >= 70) {
@@ -481,7 +481,7 @@ async function runSecurityAudit() {
     } else {
         console.log('❌ SECURITY AUDIT FAILED - Critical security issues found');
     }
-    
+
     return {
         security: securityResults,
         performance: performanceResults,

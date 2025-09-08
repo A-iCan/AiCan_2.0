@@ -8,24 +8,24 @@ performance analytics, and real-time monitoring of the workflow system.
 
 import asyncio
 import json
+import os
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import os
-import sys
+from typing import Any, Dict, List, Optional
 
 # Add rich for enhanced terminal UI
 try:
+    from rich import box
+    from rich.columns import Columns
     from rich.console import Console
-    from rich.table import Table
-    from rich.panel import Panel
     from rich.layout import Layout
     from rich.live import Live
+    from rich.panel import Panel
     from rich.progress import Progress, SpinnerColumn, TextColumn
-    from rich.columns import Columns
-    from rich import box
+    from rich.table import Table
     from rich.text import Text
 
     RICH_AVAILABLE = True
@@ -33,14 +33,14 @@ except ImportError:
     RICH_AVAILABLE = False
     print("Installing rich for enhanced dashboard display...")
     os.system(f"{sys.executable} -m pip install rich")
+    from rich import box
+    from rich.columns import Columns
     from rich.console import Console
-    from rich.table import Table
-    from rich.panel import Panel
     from rich.layout import Layout
     from rich.live import Live
+    from rich.panel import Panel
     from rich.progress import Progress, SpinnerColumn, TextColumn
-    from rich.columns import Columns
-    from rich import box
+    from rich.table import Table
     from rich.text import Text
 
 console = Console()
@@ -85,7 +85,7 @@ class AiCanActivityDashboard:
                 # Get execution stats
                 cursor = conn.execute(
                     """
-                    SELECT 
+                    SELECT
                         COUNT(*) as total,
                         COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
                         COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed,
@@ -188,7 +188,7 @@ class AiCanActivityDashboard:
         )
 
         summary_text = f"""[bold cyan]📊 SYSTEM OVERVIEW[/bold cyan]
-        
+
 🎯 Total Workflows: [bold green]{total_workflows}[/bold green]
 🔄 Total Executions: [bold blue]{total_executions}[/bold blue]
 ✅ Completed: [bold green]{total_completed}[/bold green]

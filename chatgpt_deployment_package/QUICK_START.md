@@ -16,7 +16,7 @@
 3. **Start using agents**
    ```python
    from chatgpt_agent_integration import ChatGPTAgentOrchestrator
-   
+
    orchestrator = ChatGPTAgentOrchestrator()
    result = await orchestrator.execute_agent_task("code_quality", {
        "code": "your_code_here"

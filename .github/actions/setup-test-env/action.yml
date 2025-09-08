@@ -1,0 +1,216 @@
+name: 'Setup AiCan Test Environment'
+description: 'Sets up the AiCan testing environment with all required dependencies and services'
+author: 'AiCan Team'
+
+inputs:
+  python-version:
+    description: 'Python version to use'
+    required: false
+    default: '3.11'
+  rust-toolchain:
+    description: 'Rust toolchain to install'
+    required: false
+    default: 'stable'
+  enable-performance-monitoring:
+    description: 'Enable performance monitoring tools'
+    required: false
+    default: 'true'
+  setup-homebrew:
+    description: 'Setup Homebrew for macOS testing'
+    required: false
+    default: 'false'
+
+outputs:
+  python-path:
+    description: 'Path to Python executable'
+    value: ${{ steps.setup-python.outputs.python-path }}
+  rust-version:
+    description: 'Installed Rust version'
+    value: ${{ steps.setup-rust.outputs.rustc-version }}
+  environment-ready:
+    description: 'Whether environment is ready for testing'
+    value: ${{ steps.verify-env.outputs.ready }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Python
+      id: setup-python
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ inputs.python-version }}
+        cache: 'pip'
+
+    - name: Setup Rust toolchain
+      id: setup-rust
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: ${{ inputs.rust-toolchain }}
+        components: rustfmt, clippy
+
+    - name: Setup Homebrew (macOS)
+      if: inputs.setup-homebrew == 'true' && runner.os == 'macOS'
+      shell: bash
+      run: |
+        # Install Homebrew if not present
+        which brew || /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+        # Install testing dependencies
+        brew install gh jq docker-compose redis
+
+        echo "HOMEBREW_AVAILABLE=true" >> $GITHUB_ENV
+
+    - name: Install system dependencies (Ubuntu)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          curl \
+          jq \
+          redis-server \
+          postgresql-client \
+          docker-compose
+
+    - name: Cache dependencies
+      uses: actions/cache@v3
+      with:
+        path: |
+          ~/.cargo/bin/
+          ~/.cargo/registry/index/
+          ~/.cargo/registry/cache/
+          ~/.cargo/git/db/
+          ~/.cache/pip
+          target/
+        key: ${{ runner.os }}-test-env-${{ inputs.python-version }}-${{ inputs.rust-toolchain }}-${{ hashFiles('**/Cargo.lock', '**/requirements.txt', '**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-test-env-${{ inputs.python-version }}-${{ inputs.rust-toolchain }}-
+          ${{ runner.os }}-test-env-
+
+    - name: Install Python dependencies
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install \
+          pytest \
+          pytest-cov \
+          pytest-asyncio \
+          pytest-benchmark \
+          pytest-timeout \
+          pytest-mock \
+          ruff \
+          mypy \
+          black
+
+    - name: Install performance monitoring tools
+      if: inputs.enable-performance-monitoring == 'true'
+      shell: bash
+      run: |
+        pip install \
+          psutil \
+          memory-profiler \
+          line-profiler \
+          py-spy \
+          locust
+
+        # Install Rust performance tools
+        cargo install cargo-criterion flamegraph
+
+    - name: Setup test directories
+      shell: bash
+      run: |
+        mkdir -p ~/.aican/test/{logs,data,config,temp}
+        mkdir -p test-results/{unit,integration,performance}
+
+        # Set permissions
+        chmod 755 ~/.aican/test
+        chmod 755 test-results
+
+    - name: Configure test environment
+      shell: bash
+      run: |
+        # Set test environment variables
+        echo "AICAN_TEST_MODE=true" >> $GITHUB_ENV
+        echo "AICAN_LOG_LEVEL=DEBUG" >> $GITHUB_ENV
+        echo "AICAN_TEST_DATA_DIR=$HOME/.aican/test/data" >> $GITHUB_ENV
+        echo "AICAN_TEST_LOG_DIR=$HOME/.aican/test/logs" >> $GITHUB_ENV
+        echo "PYTEST_CURRENT_TEST=true" >> $GITHUB_ENV
+
+        # Configure Python path
+        echo "PYTHONPATH=$GITHUB_WORKSPACE:$PYTHONPATH" >> $GITHUB_ENV
+
+    - name: Start test services
+      shell: bash
+      run: |
+        # Start Redis for caching tests
+        if command -v redis-server &> /dev/null; then
+          redis-server --daemonize yes --port 6379
+          echo "REDIS_URL=redis://localhost:6379" >> $GITHUB_ENV
+        fi
+
+        # Create test database
+        echo "TEST_DB_URL=sqlite:///$HOME/.aican/test/data/test.db" >> $GITHUB_ENV
+
+    - name: Verify environment
+      id: verify-env
+      shell: bash
+      run: |
+        echo "Verifying test environment..."
+
+        # Check Python
+        python --version
+        pip --version
+
+        # Check Rust
+        rustc --version
+        cargo --version
+
+        # Check essential packages
+        python -c "import pytest, asyncio, json, yaml" && echo "✅ Python packages OK"
+
+        # Check test directories
+        [[ -d ~/.aican/test ]] && echo "✅ Test directories OK"
+        [[ -d test-results ]] && echo "✅ Results directories OK"
+
+        # Check services
+        if [[ -n "$REDIS_URL" ]]; then
+          python -c "import redis; redis.Redis.from_url('$REDIS_URL').ping()" && echo "✅ Redis connection OK"
+        fi
+
+        echo "ready=true" >> $GITHUB_OUTPUT
+        echo "✅ Test environment is ready"
+
+    - name: Display environment summary
+      shell: bash
+      run: |
+        echo "## 🧪 Test Environment Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "| Component | Version | Status |" >> $GITHUB_STEP_SUMMARY
+        echo "|-----------|---------|---------|" >> $GITHUB_STEP_SUMMARY
+        echo "| Python | $(python --version | cut -d' ' -f2) | ✅ Ready |" >> $GITHUB_STEP_SUMMARY
+        echo "| Rust | $(rustc --version | cut -d' ' -f2) | ✅ Ready |" >> $GITHUB_STEP_SUMMARY
+        echo "| OS | ${{ runner.os }} | ✅ Ready |" >> $GITHUB_STEP_SUMMARY
+
+        if [[ -n "$REDIS_URL" ]]; then
+          echo "| Redis | 7.x | ✅ Running |" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if [[ "${{ inputs.setup-homebrew }}" == "true" && "${{ runner.os }}" == "macOS" ]]; then
+          echo "| Homebrew | $(brew --version | head -n1 | cut -d' ' -f2) | ✅ Ready |" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "**Environment Variables:**" >> $GITHUB_STEP_SUMMARY
+        echo "- AICAN_TEST_MODE: $AICAN_TEST_MODE" >> $GITHUB_STEP_SUMMARY
+        echo "- AICAN_LOG_LEVEL: $AICAN_LOG_LEVEL" >> $GITHUB_STEP_SUMMARY
+        echo "- TEST_DB_URL: $TEST_DB_URL" >> $GITHUB_STEP_SUMMARY
+
+        if [[ -n "$REDIS_URL" ]]; then
+          echo "- REDIS_URL: $REDIS_URL" >> $GITHUB_STEP_SUMMARY
+        fi
+
+branding:
+  icon: 'settings'
+  color: 'blue'

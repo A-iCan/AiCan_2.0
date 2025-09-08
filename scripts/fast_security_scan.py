@@ -4,12 +4,12 @@ Fast Security Scan
 Quick security check of essential components
 """
 
+import json
 import os
+import subprocess
 import sys
 import time
-import json
 from pathlib import Path
-import subprocess
 
 
 def log(message):

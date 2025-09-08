@@ -1,0 +1,62 @@
+# AiCan Fly Service Level Objectives
+service: aican-fly
+owner: sre-team
+environment: production
+
+# Service Level Indicators (SLIs)
+slis:
+  availability:
+    description: "Percentage of successful HTTP requests"
+    query: "sum(rate(http_requests_total{status!~'5..'}[5m])) / sum(rate(http_requests_total[5m]))"
+    unit: "ratio"
+
+  latency:
+    description: "95th percentile of request latency"
+    query: "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[5m])) by (le))"
+    unit: "seconds"
+
+  error_rate:
+    description: "Percentage of requests returning 5xx errors"
+    query: "sum(rate(http_requests_total{status=~'5..'}[5m])) / sum(rate(http_requests_total[5m]))"
+    unit: "ratio"
+
+# Service Level Objectives (SLOs)
+slos:
+  - name: "High Availability"
+    sli: availability
+    target: 99.9
+    window: "30d"
+
+  - name: "Fast Response"
+    sli: latency
+    target: 0.5
+    window: "30d"
+
+  - name: "Low Error Rate"
+    sli: error_rate
+    target: 0.1
+    window: "30d"
+
+# Error Budget Configuration
+error_budgets:
+  availability:
+    budget: 0.1  # 0.1% error budget (99.9% SLO)
+    burn_rate_threshold: 2.0
+
+  latency:
+    budget: 5.0  # 5% of requests can exceed 500ms
+    burn_rate_threshold: 3.0
+
+# Alerting thresholds
+alerts:
+  - name: "SLO Burn Rate High"
+    condition: "burn_rate > 2.0"
+    severity: "warning"
+
+  - name: "SLO Burn Rate Critical"
+    condition: "burn_rate > 5.0"
+    severity: "critical"
+
+  - name: "Error Budget Exhausted"
+    condition: "error_budget < 0.1"
+    severity: "critical"

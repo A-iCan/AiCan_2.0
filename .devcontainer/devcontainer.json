@@ -1,14 +1,22 @@
 {
-  "name": "AiCan",
+  "name": "AiCan Fly - Cloud Development",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "20" },
     "ghcr.io/devcontainers/features/python:1": { "version": "3.11" },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/azure-cli:1": {},
+    "ghcr.io/devcontainers/features/google-cloud-cli:1": {},
     "ghcr.io/devcontainers/features/go:1": { "version": "1.22" }
   },
-  "postCreateCommand": "bash .devcontainer/postCreate.sh",
+  "forwardPorts": [3000, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 8081, 8083],
+  "portsAttributes": {
+    "3000": { "label": "AiCan Fly App", "onAutoForward": "notify" },
+    "3007": { "label": "CRM Endpoints", "onAutoForward": "silent" },
+    "8081": { "label": "Main Webhook", "onAutoForward": "silent" }
+  },
+  "postCreateCommand": "bash .devcontainer/postCreate.sh && npm install && cd apps/aican-fly && npm install",
   "remoteUser": "vscode",
   "customizations": {
     "vscode": {

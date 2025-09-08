@@ -32,7 +32,7 @@ APPROVAL CHAIN ENFORCEMENT STATUS
 ==================================
 Installation Date: $(date)
 Hooks Installed: ✅ YES
-Pre-commit Check: ✅ ACTIVE  
+Pre-commit Check: ✅ ACTIVE
 Commit Message Validation: ✅ ACTIVE
 GitHub Workflow: ✅ CONFIGURED
 
@@ -76,7 +76,7 @@ echo "===================================================="
 echo ""
 echo "✅ Installed Components:"
 echo "   • Pre-commit message validation hook"
-echo "   • Commit message enforcement hook"  
+echo "   • Commit message enforcement hook"
 echo "   • GitHub workflow for PR checks"
 echo "   • Enforcement documentation"
 echo ""

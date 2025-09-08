@@ -1,7 +1,7 @@
 # AiCan 2.0 Pitch Deck
 
 ## Slide 1: Title
-**AiCan 2.0**  
+**AiCan 2.0**
 *AI-Powered Video Content Generation Platform*
 - Transform content creation with AI
 - Generate professional videos in minutes
@@ -24,7 +24,7 @@
 ## Slide 4: Solution
 **AiCan 2.0 - Complete AI Video Pipeline**
 - ✅ AI Script Generation
-- ✅ Natural Voice Synthesis  
+- ✅ Natural Voice Synthesis
 - ✅ Automated Visual Creation
 - ✅ Smart Editing & Effects
 - ✅ Analytics & Optimization
@@ -52,7 +52,7 @@
 - Basic templates
 - Standard quality
 
-**Pro**: $99/month  
+**Pro**: $99/month
 - 50 videos/month
 - Advanced AI features
 - HD quality + analytics
@@ -88,12 +88,12 @@
 - 500 paying customers
 - $25 average monthly revenue
 
-**Year 2**: $1.2M ARR  
+**Year 2**: $1.2M ARR
 - 4,000 customers
 - Enterprise tier launch
 
 **Year 3**: $5.8M ARR
-- 15,000 customers  
+- 15,000 customers
 - API marketplace revenue
 
 ## Slide 11: Funding
@@ -121,7 +121,7 @@
 ---
 
 ## Contact
-**Tu Nguyen**  
+**Tu Nguyen**
 - Email: tu@aican.io
-- Demo: https://demo.aican.io  
+- Demo: https://demo.aican.io
 - LinkedIn: [linkedin.com/in/tunguyentech](https://linkedin.com/in/tunguyentech)

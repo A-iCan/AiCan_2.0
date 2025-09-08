@@ -80,12 +80,12 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Processing error:', error)
-    
+
     // Cleanup on error
     try {
       await fs.rm(sessionDir, { recursive: true, force: true })
     } catch {}
-    
+
     return NextResponse.json(
       { success: false, error: error instanceof Error ? error.message : 'Processing failed' },
       { status: 500 }
@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
 async function downloadFromUrl(url: string, outputDir: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const outputPath = path.join(outputDir, 'input.mp4')
-    
+
     const ytdlp = spawn('yt-dlp', [
       '--extract-audio',
       '--audio-format', 'wav',
@@ -166,7 +166,7 @@ async function extractLyrics(source: string): Promise<string[]> {
   // 1. Use YouTube API to get captions
   // 2. Use speech recognition for audio files
   // 3. Query lyrics databases
-  
+
   // For now, return sample lyrics
   return [
     "Người theo hương hoa mây mù giăng lối",
@@ -194,39 +194,39 @@ async function synchronizeLyrics(
   // Professional synchronization logic
   const synchronizedLyrics = []
   let currentTime = 0
-  
+
   // Group markers by type
   const onsets = timingMarkers.filter(m => m.marker_type === 'onset')
   const phonemes = timingMarkers.filter(m => m.marker_type === 'phoneme')
   const phrases = timingMarkers.filter(m => m.marker_type === 'phrase_end')
-  
+
   for (let i = 0; i < lyrics.length; i++) {
     const line = lyrics[i]
-    
+
     if (!line.trim()) {
       currentTime += 0.5
       continue
     }
-    
+
     // Find matching onset
     const onset = onsets.find(o => o.time >= currentTime)
     const lineStart = onset ? onset.time : currentTime
-    
+
     // Find next phrase boundary
     const nextPhrase = phrases.find(p => p.time > lineStart)
-    const lineDuration = nextPhrase 
-      ? nextPhrase.time - lineStart 
+    const lineDuration = nextPhrase
+      ? nextPhrase.time - lineStart
       : Math.min(4, (duration - lineStart) / (lyrics.length - i))
-    
+
     // Split into words and create detailed timing
     const words = line.split(' ')
     const wordTimings = []
-    
+
     for (let w = 0; w < words.length; w++) {
       const word = words[w]
       const wordStart = lineStart + (w * lineDuration / words.length)
       const wordDuration = lineDuration / words.length
-      
+
       // Create syllable timings
       const syllables = splitIntoSyllables(word)
       const syllableTimings = syllables.map((syl, s) => ({
@@ -234,7 +234,7 @@ async function synchronizeLyrics(
         start: s * (wordDuration / syllables.length),
         duration: wordDuration / syllables.length
       }))
-      
+
       wordTimings.push({
         text: word,
         start: wordStart - lineStart,
@@ -242,7 +242,7 @@ async function synchronizeLyrics(
         syllables: syllableTimings
       })
     }
-    
+
     synchronizedLyrics.push({
       text: line,
       start: lineStart,
@@ -256,10 +256,10 @@ async function synchronizeLyrics(
         karaoke: true
       }
     })
-    
+
     currentTime = lineStart + lineDuration
   }
-  
+
   return synchronizedLyrics
 }
 
@@ -269,18 +269,18 @@ function splitIntoSyllables(word: string): string[] {
   const vowels = 'aeiouáàảãạăắằẳẵặâấầẩẫậéèẻẽẹêếềểễệíìỉĩịóòỏõọôốồổỗộơớờởỡợúùủũụưứừửữựýỳỷỹỵ'
   const syllables: string[] = []
   let current = ''
-  
+
   for (let i = 0; i < word.length; i++) {
     current += word[i]
-    
-    if (vowels.includes(word[i].toLowerCase()) && 
-        i < word.length - 1 && 
+
+    if (vowels.includes(word[i].toLowerCase()) &&
+        i < word.length - 1 &&
         !vowels.includes(word[i + 1].toLowerCase())) {
       syllables.push(current)
       current = ''
     }
   }
-  
+
   if (current) {
     if (syllables.length > 0) {
       syllables[syllables.length - 1] += current
@@ -288,6 +288,6 @@ function splitIntoSyllables(word: string): string[] {
       syllables.push(current)
     }
   }
-  
+
   return syllables.length > 0 ? syllables : [word]
 }

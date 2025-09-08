@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# DevTools Nexus Dispatcher
+
+# Determine and export the root directory
+NEXUS_DEV_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export NEXUS_ROOT="${NEXUS_DEV_DIR}"
+TOOLS_DIR="${NEXUS_ROOT}/tools"
+COMMANDS_DIR="${TOOLS_DIR}/commands"
+
+# Source initialization (Strict mode, Traps, .env, Mise activation, GNU Utils)
+source "${TOOLS_DIR}/lib/_init.sh"
+
+# Help function (Dynamic Discoverability)
+show_help() {
+    echo -e "\n${C_BLUE}DevTools Nexus CLI${C_RESET}"
+    echo -e "Usage: ./dev <command> [arguments]\n"
+    echo "Available commands:"
+    # Dynamically list available commands
+    for cmd_file in "${COMMANDS_DIR}"/*.sh; do
+        [ -f "$cmd_file" ] || continue
+        cmd_name=$(basename "$cmd_file" .sh)
+        # Read description from script header (Format: # Description: ...)
+        description=$(grep '^# Description:' "$cmd_file" | head -n 1 | cut -d' ' -f3- || true)
+        printf "  ${C_GREEN}%-15s${C_RESET} %s\n" "$cmd_name" "${description:-"N/A"}"
+    done
+}
+
+# Command Dispatch Logic
+COMMAND="${1:-}"
+if [[ -z "$COMMAND" ]] || [[ "$COMMAND" == "help" ]]; then
+    show_help; exit 0
+fi
+
+COMMAND_SCRIPT="${COMMANDS_DIR}/${COMMAND}.sh"
+if [[ -f "$COMMAND_SCRIPT" ]]; then
+    shift
+    # Execute the command script
+    exec "$COMMAND_SCRIPT" "$@"
+else
+    log::error "Unknown command: '$COMMAND'"
+    show_help; exit 1
+fi

@@ -50,12 +50,12 @@ function extractVideoId(url: string): string | null {
     /youtube\.com\/shorts\/([^&\n?#]+)/,
     /youtube\.com\/live\/([^&\n?#]+)/
   ]
-  
+
   for (const pattern of patterns) {
     const match = url.match(pattern)
     if (match) return match[1]
   }
-  
+
   return null
 }
 
@@ -89,7 +89,7 @@ function getQualityParams(quality: 'draft' | 'good' | 'excellent') {
 export async function POST(request: NextRequest) {
   try {
     const data = await request.json() as DownloadRequest
-    
+
     if (!data.url) {
       throw new YouTubeDownloadError({
         type: ErrorType.INVALID_URL,
@@ -99,14 +99,14 @@ export async function POST(request: NextRequest) {
         fallbackAvailable: false
       })
     }
-    
+
     // Comprehensive URL validation
     const urlValidation = validateYouTubeURL(data.url)
     if (!urlValidation.isValid) {
       const errorType = urlValidation.urlType === 'live' ? ErrorType.LIVE_STREAM :
                        urlValidation.urlType === 'playlist' ? ErrorType.UNSUPPORTED_FORMAT :
                        ErrorType.INVALID_URL
-      
+
       throw new YouTubeDownloadError({
         type: errorType,
         message: urlValidation.error || 'Invalid YouTube URL format',
@@ -116,17 +116,17 @@ export async function POST(request: NextRequest) {
         technicalDetails: `URL type: ${urlValidation.urlType}, Platform: ${urlValidation.platform}`
       })
     }
-    
+
     const videoId = urlValidation.videoId!
-    
+
     // Log warnings if any
     if (urlValidation.warnings && urlValidation.warnings.length > 0) {
       console.warn('URL validation warnings:', urlValidation.warnings)
     }
-    
+
     const quality = data.quality || 'good'
     const cacheKey = `${await getCacheKey(data.url)}_${quality}`
-    
+
     // Check resource availability
     const resourceCheck = checkResourceAvailability(undefined, cacheKey)
     if (!resourceCheck.allowed) {
@@ -139,10 +139,10 @@ export async function POST(request: NextRequest) {
         userMessage: resourceCheck.suggestedAction || 'Server is busy, please try again later'
       })
     }
-    
+
     // Create progress tracking session
     const session = progressManager.createSession(data.url, quality)
-    
+
     // Register download with resource manager
     if (!registerDownload(session.id)) {
       throw new YouTubeDownloadError({
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
         fallbackAvailable: true
       })
     }
-    
+
     // Check cache first
     if (hasCachedDownload(cacheKey)) {
       const cachedResult = getCachedDownload(cacheKey)
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
           progress: 100,
           stage: 'Retrieved from cache'
         })
-        
+
         return NextResponse.json({
           ...cachedResult,
           cacheHit: true,
@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
         })
       }
     }
-    
+
     // Attempt download with timeout and error handling
     const result = await errorHandler.retry(async () => {
       return await createTimeoutPromise(
@@ -181,21 +181,21 @@ export async function POST(request: NextRequest) {
         'Download operation timed out'
       )
     }, 2) // Max 2 retries
-    
+
     // Cache successful result
     setCachedDownload(cacheKey, result, 3600000) // Cache for 1 hour
-    
+
     return NextResponse.json(result)
-    
+
   } catch (error) {
     console.error('YouTube download error:', error)
-    
+
     // Handle error with fallback strategies
     const handlingResult = await errorHandler.handleError(error as Error, {
       url: (request as any).url,
       quality: (request as any).quality
     })
-    
+
     if (handlingResult.handled && handlingResult.fallbackResult) {
       // Try with fallback strategy
       try {
@@ -208,13 +208,13 @@ export async function POST(request: NextRequest) {
         console.error('Fallback strategy failed:', fallbackError)
       }
     }
-    
+
     // Return structured error response
     if (error instanceof YouTubeDownloadError) {
       const errorResponse = errorHandler.createErrorResponse(error)
       return NextResponse.json(errorResponse, { status: error.details.statusCode })
     }
-    
+
     // Handle unknown errors
     const unknownError = new YouTubeDownloadError({
       type: ErrorType.UNKNOWN_ERROR,
@@ -223,7 +223,7 @@ export async function POST(request: NextRequest) {
       retryable: true,
       fallbackAvailable: false
     })
-    
+
     const errorResponse = errorHandler.createErrorResponse(unknownError)
     return NextResponse.json(errorResponse, { status: 500 })
   }
@@ -243,7 +243,7 @@ async function attemptDownload(
       progress: 10,
       stage: 'Extracting video information...'
     })
-    
+
     // Primary: Use yt-dlp web API service
     const ytdlpResponse = await fetch('https://api.ytdlp.org/extract', {
       method: 'POST',
@@ -259,7 +259,7 @@ async function attemptDownload(
         quiet: true
       })
     })
-    
+
     if (!ytdlpResponse.ok) {
       if (ytdlpResponse.status === 429) {
         throw new YouTubeDownloadError({
@@ -270,7 +270,7 @@ async function attemptDownload(
           fallbackAvailable: true
         })
       }
-      
+
       if (ytdlpResponse.status >= 400 && ytdlpResponse.status < 500) {
         throw new YouTubeDownloadError({
           type: ErrorType.CONTENT_UNAVAILABLE,
@@ -280,18 +280,18 @@ async function attemptDownload(
           fallbackAvailable: true
         })
       }
-      
+
       throw new Error(`API request failed with status ${ytdlpResponse.status}`)
     }
-    
+
     const videoInfo = await ytdlpResponse.json()
-    
+
     // Update progress: Video info extracted
     progressManager.updateProgress(sessionId, {
       progress: 30,
       stage: 'Processing video metadata...'
     })
-    
+
     // Validate video info
     if (!videoInfo || videoInfo.error) {
       throw new YouTubeDownloadError({
@@ -301,7 +301,7 @@ async function attemptDownload(
         fallbackAvailable: true
       })
     }
-    
+
     // Check for restricted content
     if (videoInfo.age_limit && videoInfo.age_limit > 0) {
       throw new YouTubeDownloadError({
@@ -311,7 +311,7 @@ async function attemptDownload(
         fallbackAvailable: false
       })
     }
-    
+
     if (videoInfo.is_live) {
       throw new YouTubeDownloadError({
         type: ErrorType.LIVE_STREAM,
@@ -320,18 +320,18 @@ async function attemptDownload(
         fallbackAvailable: false
       })
     }
-    
+
     // Update progress: Finding audio format
     progressManager.updateProgress(sessionId, {
       progress: 60,
       stage: 'Finding best audio format...'
     })
-    
+
     // Find suitable audio format
-    const audioFormat = videoInfo.formats?.find((f: any) => 
+    const audioFormat = videoInfo.formats?.find((f: any) =>
       f.acodec && f.acodec !== 'none' && f.url
     )
-    
+
     if (!audioFormat) {
       throw new YouTubeDownloadError({
         type: ErrorType.UNSUPPORTED_FORMAT,
@@ -340,16 +340,16 @@ async function attemptDownload(
         fallbackAvailable: true
       })
     }
-    
+
     // Check file size limits using resource manager
     const estimatedSize = audioFormat.filesize || audioFormat.filesize_approx
     let finalEstimatedSize = estimatedSize
-    
+
     // If no size info from API, estimate based on duration and quality
     if (!estimatedSize && videoInfo.duration) {
       finalEstimatedSize = estimateVideoFileSize(videoInfo.duration, quality)
     }
-    
+
     if (finalEstimatedSize) {
       const sizeCheck = checkResourceAvailability(finalEstimatedSize, sessionId)
       if (!sizeCheck.allowed) {
@@ -361,7 +361,7 @@ async function attemptDownload(
           userMessage: sizeCheck.suggestedAction || 'File is too large for processing'
         })
       }
-      
+
       // Update resource manager with actual size estimate
       unregisterDownload(sessionId) // Remove initial registration
       if (!registerDownload(sessionId, finalEstimatedSize)) {
@@ -373,13 +373,13 @@ async function attemptDownload(
         })
       }
     }
-    
+
     // Update progress: Preparing download
     progressManager.updateProgress(sessionId, {
       progress: 80,
       stage: 'Preparing download stream...'
     })
-    
+
     // Return successful result
     const response: DownloadResponse = {
       success: true,
@@ -398,24 +398,24 @@ async function attemptDownload(
       },
       cacheHit: false
     }
-    
+
     // Update progress: Download ready
     progressManager.updateProgress(sessionId, {
       progress: 100,
       stage: 'Download ready',
       status: 'completed'
     })
-    
+
     return response
-    
+
   } catch (error) {
     // Clean up resources on error
     unregisterDownload(sessionId)
-    
+
     if (error instanceof YouTubeDownloadError) {
       throw error
     }
-    
+
     // Classify and re-throw as YouTube download error
     throw errorHandler.classifyError(error as Error, { videoId, quality })
   }
@@ -427,12 +427,12 @@ async function applyFallbackStrategy(
 ): Promise<DownloadResponse> {
   const data = await request.json() as DownloadRequest
   const videoId = extractVideoId(data.url)!
-  
+
   switch (fallbackResult.strategy) {
     case 'reduce_quality':
       // Retry with draft quality
       return attemptDownload(data.url, videoId, 'draft', await getCacheKey(data.url) + '_draft', 'fallback-' + videoId)
-      
+
     case 'alternative_extractor':
       // Use YouTube embed API fallback
       return {
@@ -449,12 +449,12 @@ async function applyFallbackStrategy(
         },
         cacheHit: false
       }
-      
+
     case 'bypass_cache':
       // Force fresh download without cache
       const freshCacheKey = `${await getCacheKey(data.url)}_${Date.now()}`
       return attemptDownload(data.url, videoId, data.quality || 'good', freshCacheKey, 'fresh-' + videoId)
-      
+
     default:
       throw new Error('Unknown fallback strategy')
   }
@@ -467,7 +467,7 @@ export async function GET(request: NextRequest) {
   const videoId = searchParams.get('v')
   const sessionId = searchParams.get('session')
   const quality = searchParams.get('q') as 'draft' | 'good' | 'excellent' || 'good'
-  
+
   try {
     if (audioUrl && sessionId) {
       // Stream from direct URL with progress tracking
@@ -475,7 +475,7 @@ export async function GET(request: NextRequest) {
         sessionId,
         decodeURIComponent(audioUrl)
       )
-      
+
       return new NextResponse(stream, {
         headers: {
           'Content-Type': 'audio/webm',
@@ -491,11 +491,11 @@ export async function GET(request: NextRequest) {
           'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
         }
       })
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch audio stream')
       }
-      
+
       return new NextResponse(response.body, {
         headers: {
           'Content-Type': response.headers.get('Content-Type') || 'audio/webm',
@@ -506,22 +506,22 @@ export async function GET(request: NextRequest) {
     } else if (videoId) {
       // Use YouTube embed audio extraction (limited quality)
       const embedUrl = `https://www.youtube.com/embed/${videoId}`
-      
+
       return NextResponse.json({
         success: true,
         audioUrl: embedUrl,
         message: 'Please use the enhanced processing endpoint for full quality'
       })
     }
-    
+
     return NextResponse.json(
       { success: false, error: 'No valid stream parameters' },
       { status: 400 }
     )
-    
+
   } catch (error) {
     console.error('Streaming error:', error)
-    
+
     // Update progress if session exists
     if (sessionId) {
       progressManager.updateProgress(sessionId, {
@@ -530,7 +530,7 @@ export async function GET(request: NextRequest) {
         stage: 'Stream error occurred'
       })
     }
-    
+
     return NextResponse.json(
       { success: false, error: 'Streaming failed' },
       { status: 500 }

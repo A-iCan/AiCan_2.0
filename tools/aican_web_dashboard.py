@@ -8,17 +8,17 @@ workflow activities, execution metrics, and performance analytics.
 
 import asyncio
 import json
+import os
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import os
-import sys
+from typing import Any, Dict, List, Optional
 
 # Web framework imports
 try:
-    from flask import Flask, render_template_string, jsonify
+    from flask import Flask, jsonify, render_template_string
     from flask_cors import CORS
 
     FLASK_AVAILABLE = True
@@ -26,7 +26,7 @@ except ImportError:
     FLASK_AVAILABLE = False
     print("Installing Flask for web dashboard...")
     os.system(f"{sys.executable} -m pip install flask flask-cors")
-    from flask import Flask, render_template_string, jsonify
+    from flask import Flask, jsonify, render_template_string
     from flask_cors import CORS
 
 app = Flask(__name__)
@@ -46,14 +46,14 @@ DASHBOARD_HTML = """
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #0f0f0f;
             color: #e0e0e0;
             line-height: 1.6;
         }
-        
+
         .header {
             background: linear-gradient(135deg, #1a1a2e, #16213e);
             padding: 20px;
@@ -61,27 +61,27 @@ DASHBOARD_HTML = """
             border-bottom: 2px solid #00d4ff;
             box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
         }
-        
+
         .header h1 {
             font-size: 2.5em;
             margin-bottom: 10px;
             color: #00d4ff;
             text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
         }
-        
+
         .container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 20px;
         }
-        
+
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 20px;
             margin-bottom: 30px;
         }
-        
+
         .stat-card {
             background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
             border: 1px solid #333;
@@ -91,13 +91,13 @@ DASHBOARD_HTML = """
             transition: all 0.3s ease;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
-        
+
         .stat-card:hover {
             transform: translateY(-5px);
             box-shadow: 0 8px 25px rgba(0, 212, 255, 0.2);
             border-color: #00d4ff;
         }
-        
+
         .stat-value {
             font-size: 3em;
             font-weight: bold;
@@ -105,14 +105,14 @@ DASHBOARD_HTML = """
             margin: 10px 0;
             text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
         }
-        
+
         .stat-label {
             font-size: 1.1em;
             color: #888;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
-        
+
         .section {
             background: #1a1a2e;
             border-radius: 12px;
@@ -121,7 +121,7 @@ DASHBOARD_HTML = """
             border: 1px solid #333;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
         }
-        
+
         .section h2 {
             color: #00d4ff;
             margin-bottom: 20px;
@@ -129,13 +129,13 @@ DASHBOARD_HTML = """
             border-bottom: 2px solid #333;
             padding-bottom: 10px;
         }
-        
+
         table {
             width: 100%;
             border-collapse: collapse;
             margin-top: 10px;
         }
-        
+
         th {
             background: #2a2a3e;
             color: #00d4ff;
@@ -146,16 +146,16 @@ DASHBOARD_HTML = """
             letter-spacing: 1px;
             font-size: 0.9em;
         }
-        
+
         td {
             padding: 12px;
             border-bottom: 1px solid #333;
         }
-        
+
         tr:hover {
             background: rgba(0, 212, 255, 0.05);
         }
-        
+
         .status-badge {
             display: inline-block;
             padding: 4px 12px;
@@ -164,31 +164,31 @@ DASHBOARD_HTML = """
             font-weight: 600;
             text-transform: uppercase;
         }
-        
+
         .status-completed {
             background: #00c853;
             color: #000;
             box-shadow: 0 0 10px rgba(0, 200, 83, 0.5);
         }
-        
+
         .status-running {
             background: #ffab00;
             color: #000;
             animation: pulse 2s infinite;
         }
-        
+
         .status-failed {
             background: #ff1744;
             color: #fff;
             box-shadow: 0 0 10px rgba(255, 23, 68, 0.5);
         }
-        
+
         @keyframes pulse {
             0% { opacity: 1; }
             50% { opacity: 0.6; }
             100% { opacity: 1; }
         }
-        
+
         .progress-bar {
             width: 100%;
             height: 8px;
@@ -197,14 +197,14 @@ DASHBOARD_HTML = """
             overflow: hidden;
             margin-top: 5px;
         }
-        
+
         .progress-fill {
             height: 100%;
             background: linear-gradient(90deg, #00d4ff, #00ff88);
             transition: width 0.3s ease;
             box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
         }
-        
+
         .refresh-indicator {
             position: fixed;
             top: 20px;
@@ -216,14 +216,14 @@ DASHBOARD_HTML = """
             font-size: 0.9em;
             box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
         }
-        
+
         .database-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 20px;
             margin-top: 20px;
         }
-        
+
         .database-card {
             background: #2a2a3e;
             border-radius: 8px;
@@ -231,17 +231,17 @@ DASHBOARD_HTML = """
             border: 1px solid #444;
             transition: all 0.3s ease;
         }
-        
+
         .database-card:hover {
             border-color: #00d4ff;
             box-shadow: 0 4px 20px rgba(0, 212, 255, 0.2);
         }
-        
+
         .database-card h3 {
             color: #00d4ff;
             margin-bottom: 15px;
         }
-        
+
         .metric {
             display: flex;
             justify-content: space-between;
@@ -249,16 +249,16 @@ DASHBOARD_HTML = """
             padding: 5px 0;
             border-bottom: 1px solid #333;
         }
-        
+
         .metric-label {
             color: #888;
         }
-        
+
         .metric-value {
             color: #e0e0e0;
             font-weight: 600;
         }
-        
+
         .chart-container {
             height: 300px;
             margin-top: 20px;
@@ -267,13 +267,13 @@ DASHBOARD_HTML = """
             padding: 20px;
             position: relative;
         }
-        
+
         .loading {
             text-align: center;
             padding: 50px;
             color: #888;
         }
-        
+
         .error {
             background: rgba(255, 23, 68, 0.1);
             border: 1px solid #ff1744;
@@ -282,37 +282,37 @@ DASHBOARD_HTML = """
             border-radius: 8px;
             margin: 20px 0;
         }
-        
+
         .workflow-capabilities {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
             gap: 15px;
             margin-top: 20px;
         }
-        
+
         .capability-card {
             background: #2a2a3e;
             padding: 15px;
             border-radius: 8px;
             border: 1px solid #444;
         }
-        
+
         .capability-card h4 {
             color: #00d4ff;
             margin-bottom: 10px;
         }
-        
+
         .capability-card ul {
             list-style: none;
             padding-left: 0;
         }
-        
+
         .capability-card li {
             padding: 3px 0;
             color: #ccc;
             font-size: 0.9em;
         }
-        
+
         .capability-card li:before {
             content: "▸ ";
             color: #00d4ff;
@@ -325,17 +325,17 @@ DASHBOARD_HTML = """
         <h1>🚀 AiCan Workflow System</h1>
         <p>Real-time Activity Dashboard</p>
     </div>
-    
+
     <div class="refresh-indicator">
         🔄 Auto-refresh: <span id="refresh-timer">2</span>s
     </div>
-    
+
     <div class="container">
         <!-- Summary Statistics -->
         <div class="stats-grid" id="stats-grid">
             <div class="loading">Loading statistics...</div>
         </div>
-        
+
         <!-- Database Activity -->
         <div class="section">
             <h2>📊 Database Activity</h2>
@@ -343,7 +343,7 @@ DASHBOARD_HTML = """
                 <div class="loading">Loading database metrics...</div>
             </div>
         </div>
-        
+
         <!-- Recent Executions -->
         <div class="section">
             <h2>🔄 Recent Workflow Executions</h2>
@@ -351,7 +351,7 @@ DASHBOARD_HTML = """
                 <div class="loading">Loading recent activity...</div>
             </div>
         </div>
-        
+
         <!-- Performance Chart -->
         <div class="section">
             <h2>📈 Performance Metrics</h2>
@@ -359,7 +359,7 @@ DASHBOARD_HTML = """
                 <canvas id="performanceChart"></canvas>
             </div>
         </div>
-        
+
         <!-- Workflow Capabilities -->
         <div class="section">
             <h2>🎯 Workflow Capabilities</h2>
@@ -403,11 +403,11 @@ DASHBOARD_HTML = """
             </div>
         </div>
     </div>
-    
+
     <script>
         let performanceChart = null;
         let refreshTimer = 2;
-        
+
         // Initialize performance chart
         function initChart() {
             const ctx = document.getElementById('performanceChart').getContext('2d');
@@ -447,31 +447,31 @@ DASHBOARD_HTML = """
                 }
             });
         }
-        
+
         // Fetch and update dashboard data
         async function updateDashboard() {
             try {
                 const response = await fetch('/api/dashboard-data');
                 const data = await response.json();
-                
+
                 // Update stats grid
                 updateStatsGrid(data.summary);
-                
+
                 // Update database grid
                 updateDatabaseGrid(data.databases);
-                
+
                 // Update recent executions
                 updateRecentExecutions(data.recent_activity);
-                
+
                 // Update performance chart
                 updatePerformanceChart(data.performance);
-                
+
             } catch (error) {
                 console.error('Error updating dashboard:', error);
                 showError('Failed to fetch dashboard data');
             }
         }
-        
+
         function updateStatsGrid(summary) {
             const html = `
                 <div class="stat-card">
@@ -505,7 +505,7 @@ DASHBOARD_HTML = """
             `;
             document.getElementById('stats-grid').innerHTML = html;
         }
-        
+
         function updateDatabaseGrid(databases) {
             let html = '';
             for (const [name, stats] of Object.entries(databases)) {
@@ -537,13 +537,13 @@ DASHBOARD_HTML = """
             }
             document.getElementById('database-grid').innerHTML = html;
         }
-        
+
         function updateRecentExecutions(activities) {
             let html = '<table><thead><tr>';
             html += '<th>Database</th><th>Workflow</th><th>Execution ID</th>';
             html += '<th>Status</th><th>Duration</th><th>Tasks</th>';
             html += '</tr></thead><tbody>';
-            
+
             activities.forEach(activity => {
                 const statusClass = `status-${activity.status}`;
                 html += `
@@ -557,35 +557,35 @@ DASHBOARD_HTML = """
                     </tr>
                 `;
             });
-            
+
             html += '</tbody></table>';
             document.getElementById('recent-executions').innerHTML = html;
         }
-        
+
         function updatePerformanceChart(performance) {
             if (!performanceChart) return;
-            
+
             const chart = performanceChart;
             const now = new Date().toLocaleTimeString();
-            
+
             // Add new data point
             chart.data.labels.push(now);
             chart.data.datasets[0].data.push(performance.current_rate);
-            
+
             // Keep only last 20 points
             if (chart.data.labels.length > 20) {
                 chart.data.labels.shift();
                 chart.data.datasets[0].data.shift();
             }
-            
+
             chart.update();
         }
-        
+
         function showError(message) {
             const errorHtml = `<div class="error">⚠️ ${message}</div>`;
             document.querySelector('.container').insertAdjacentHTML('afterbegin', errorHtml);
         }
-        
+
         // Refresh timer
         function updateRefreshTimer() {
             refreshTimer--;
@@ -595,7 +595,7 @@ DASHBOARD_HTML = """
             }
             document.getElementById('refresh-timer').textContent = refreshTimer;
         }
-        
+
         // Initialize
         document.addEventListener('DOMContentLoaded', () => {
             initChart();
@@ -652,7 +652,7 @@ class DashboardData:
                         # Count executions
                         cursor = conn.execute(
                             """
-                            SELECT 
+                            SELECT
                                 COUNT(*) as total,
                                 COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
                                 COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed,
@@ -703,7 +703,7 @@ class DashboardData:
                     with sqlite3.connect(str(db_path)) as conn:
                         cursor = conn.execute(
                             """
-                            SELECT 
+                            SELECT
                                 (SELECT COUNT(*) FROM workflows) as workflows,
                                 COUNT(*) as executions,
                                 COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,

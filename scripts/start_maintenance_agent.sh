@@ -56,7 +56,7 @@ stop_agent() {
         if ps -p "$PID" > /dev/null 2>&1; then
             log_info "Stopping maintenance agent (PID: $PID)..."
             kill "$PID"
-            
+
             # Wait for graceful shutdown
             for i in {1..10}; do
                 if ! ps -p "$PID" > /dev/null 2>&1; then
@@ -64,7 +64,7 @@ stop_agent() {
                 fi
                 sleep 1
             done
-            
+
             # Force kill if still running
             if ps -p "$PID" > /dev/null 2>&1; then
                 log_warn "Force killing maintenance agent..."
@@ -81,20 +81,20 @@ stop_agent() {
 # Install Python dependencies
 install_dependencies() {
     log_info "Checking Python dependencies..."
-    
+
     # Create virtual environment if it doesn't exist
     if [ ! -d "$VENV_PATH" ]; then
         log_info "Creating Python virtual environment..."
         python3 -m venv "$VENV_PATH"
     fi
-    
+
     # Activate virtual environment
     source "$VENV_PATH/bin/activate"
-    
+
     # Install/upgrade dependencies
     pip install --quiet --upgrade pip
     pip install --quiet requests psutil pyyaml asyncio
-    
+
     log_info "Dependencies installed successfully"
 }
 
@@ -104,25 +104,25 @@ start_agent() {
         log_warn "Maintenance agent is already running (PID: $(cat "$PID_FILE"))"
         return 0
     fi
-    
+
     log_info "Installing dependencies..."
     install_dependencies
-    
+
     log_info "Starting maintenance agent..."
-    
+
     # Activate virtual environment
     source "$VENV_PATH/bin/activate"
-    
+
     # Start the agent in background
     nohup python3 "$AGENT_SCRIPT" > "$LOG_FILE" 2>&1 &
     AGENT_PID=$!
-    
+
     # Save PID
     echo "$AGENT_PID" > "$PID_FILE"
-    
+
     # Wait a moment to check if it started successfully
     sleep 2
-    
+
     if ps -p "$AGENT_PID" > /dev/null 2>&1; then
         log_info "Maintenance agent started successfully (PID: $AGENT_PID)"
         log_info "Log file: $LOG_FILE"
@@ -146,24 +146,24 @@ restart_agent() {
 show_status() {
     echo -e "${BLUE}Maintenance Agent Status:${NC}"
     echo "========================="
-    
+
     if check_running; then
         PID=$(cat "$PID_FILE")
         echo -e "Status: ${GREEN}RUNNING${NC} (PID: $PID)"
-        
+
         # Show process info
         if command -v ps > /dev/null; then
             PS_INFO=$(ps -p "$PID" -o pid,ppid,pcpu,pmem,etime,cmd --no-headers 2>/dev/null || echo "Process info unavailable")
             echo "Process: $PS_INFO"
         fi
-        
+
         # Show recent log entries
         if [ -f "$LOG_FILE" ]; then
             echo -e "\nRecent Log Entries:"
             echo "==================="
             tail -10 "$LOG_FILE"
         fi
-        
+
         # Show status report if available
         if [ -f "/tmp/aikara_status_report.json" ]; then
             echo -e "\nLatest Status Report:"
@@ -183,11 +183,11 @@ except:
     print('Status report not available')
 " 2>/dev/null
         fi
-        
+
     else
         echo -e "Status: ${RED}NOT RUNNING${NC}"
     fi
-    
+
     echo -e "\nFiles:"
     echo "======"
     echo "PID File: $PID_FILE"
@@ -213,11 +213,11 @@ install_service() {
         log_error "systemctl not found. This function requires systemd."
         return 1
     fi
-    
+
     SERVICE_FILE="/etc/systemd/system/aikara-maintenance.service"
-    
+
     log_info "Installing systemd service..."
-    
+
     sudo tee "$SERVICE_FILE" > /dev/null <<EOF
 [Unit]
 Description=AiKara Autonomous Maintenance Agent
@@ -240,7 +240,7 @@ EOF
 
     sudo systemctl daemon-reload
     sudo systemctl enable aikara-maintenance.service
-    
+
     log_info "Service installed successfully"
     log_info "Use 'sudo systemctl start aikara-maintenance' to start"
     log_info "Use 'sudo systemctl status aikara-maintenance' to check status"

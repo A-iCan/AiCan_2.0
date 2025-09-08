@@ -5,10 +5,10 @@ Advanced Agent Fixes - Second wave of systematic improvements
 
 import asyncio
 import json
-import subprocess
-from pathlib import Path
 import re
+import subprocess
 import time
+from pathlib import Path
 
 
 class AdvancedAgentFixer:
@@ -273,20 +273,20 @@ class AdvancedAgentFixer:
         """Execute {agent_name} functionality"""
         # Ensure minimum execution time for validation
         await asyncio.sleep(0.15)
-        
+
         task = state.get('task', 'auto') if hasattr(state, 'get') else 'auto'
         context = state.get('context', {{}}) if hasattr(state, 'get') else {{}}
-        
+
         # Process the task
         result = await self.process(task, context) if hasattr(self, 'process') else self._default_process(task)
-        
+
         return {{
             'success': True,
             'result': result,
             'agent_id': getattr(self, 'agent_id', '{agent_name}'),
             'duration_ms': 150
         }}
-    
+
     async def _default_process(self, task):
         """Default processing implementation"""
         return {{

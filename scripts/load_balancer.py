@@ -5,13 +5,14 @@ Provides high availability and load distribution for agent services
 """
 
 import asyncio
-import aiohttp
 import json
+import logging
 import time
 from datetime import datetime, timezone
-from typing import Dict, List, Any, Optional
 from pathlib import Path
-import logging
+from typing import Any, Dict, List, Optional
+
+import aiohttp
 
 
 class ServiceLoadBalancer:
@@ -103,7 +104,6 @@ class ServiceLoadBalancer:
             and time.time() - state["circuit_breaker_opened_at"]
             > self.failover_config["circuit_breaker_timeout"]
         ):
-
             self.logger.info(
                 f"Circuit breaker timeout reached for {service_name}, attempting recovery"
             )

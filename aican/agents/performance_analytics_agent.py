@@ -2,26 +2,27 @@ from __future__ import annotations
 
 import asyncio
 import json
+import threading
 import time
 import uuid
-import numpy as np
-import pandas as pd
-from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Tuple, Union, Protocol
-from dataclasses import dataclass, field
-from enum import Enum
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
-import threading
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, Protocol, Tuple, Union
+
+import numpy as np
+import pandas as pd
 from scipy import stats
+from sklearn.cluster import KMeans
 from sklearn.ensemble import IsolationForest, RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans
 
 from .base import (
-    BaseAgent,
     AgentContext,
     AgentResponse,
+    BaseAgent,
     Message,
     ToolInvocation,
     ToolResult,

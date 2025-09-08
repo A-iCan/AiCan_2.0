@@ -157,13 +157,13 @@ data:
       ssl:
         enabled: true
         port: 8443
-    
+
     validation:
       test_suite_version: "88-tests-v1"
       required_pass_rate: 100
       last_validation: "2025-08-07"
       status: "PRODUCTION_READY"
-    
+
     agents:
       tu_agent:
         enabled: true
@@ -174,13 +174,13 @@ data:
       deployment_agent:
         enabled: true
         priority: "high"
-    
+
     monitoring:
       enabled: true
       metrics_port: 9090
       health_check_interval: 30
       log_level: "INFO"
-    
+
     security:
       mode: "strict"
       encryption: "required"
@@ -196,14 +196,14 @@ data:
   prometheus.yml: |
     global:
       scrape_interval: 15s
-    
+
     scrape_configs:
     - job_name: 'aican-core'
       static_configs:
       - targets: ['localhost:8080', 'localhost:9090']
       metrics_path: /metrics
       scrape_interval: 10s
-    
+
     - job_name: 'aican-health'
       static_configs:
       - targets: ['localhost:8080']

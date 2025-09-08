@@ -15,22 +15,23 @@ SOLID Principles:
 """
 
 import asyncio
+import base64
+import hashlib
 import json
 import logging
-import hashlib
+import os
 import secrets
-import jwt
-from datetime import datetime, timedelta, timezone
-from typing import Dict, Any, List, Optional, Protocol, Union
 from dataclasses import dataclass, field
-from pathlib import Path
+from datetime import datetime, timedelta, timezone
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Protocol, Union
+
 import aiofiles
+import jwt
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-import base64
-import os
 
 # from .base import BaseAgent
 from ..monitoring.enhanced_observability import ObservabilityMixin

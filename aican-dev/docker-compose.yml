@@ -1,0 +1,101 @@
+version: '3.8'
+
+networks:
+  aican-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+
+services:
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+    networks:
+      - aican-network
+    depends_on:
+      - ui
+      - search
+      - booking
+      - ai-gateway
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  ui:
+    build: ./services/ui
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=development
+      - API_URL=http://api-gateway:3000
+    networks:
+      - aican-network
+    volumes:
+      - ./services/ui:/app
+      - /app/node_modules
+
+  search:
+    build: ./services/search
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=development
+      - REDIS_URL=redis://redis:6379
+    networks:
+      - aican-network
+    depends_on:
+      - redis
+
+  booking:
+    build: ./services/booking
+    ports:
+      - "3003:3000"
+    environment:
+      - NODE_ENV=development
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-sk_test_123}
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/aicanfly
+    networks:
+      - aican-network
+    depends_on:
+      - postgres
+
+  ai-gateway:
+    build: ./services/ai-gateway
+    ports:
+      - "3004:3000"
+    environment:
+      - NODE_ENV=development
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    networks:
+      - aican-network
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - aican-network
+    command: redis-server --appendonly yes
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=aicanfly
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - aican-network

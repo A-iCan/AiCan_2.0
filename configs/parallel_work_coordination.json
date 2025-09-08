@@ -11,7 +11,7 @@
     "orchestrator_server": {
       "pid": 2158,
       "port": 8001,
-      "status": "running", 
+      "status": "running",
       "endpoint": "http://localhost:8001"
     },
     "webhook_server": {
@@ -26,7 +26,7 @@
     "secondary_claude": "monitoring_and_optimization_focus",
     "shared_resources": [
       "persistent_workflow_server.py",
-      "persistent_langgraph_orchestrator_server.py", 
+      "persistent_langgraph_orchestrator_server.py",
       "persistent_webhook_server.py"
     ],
     "coordination_method": "api_based_communication"

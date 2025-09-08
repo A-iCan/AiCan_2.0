@@ -8,19 +8,20 @@ import asyncio
 import json
 import logging
 import time
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set, Tuple, Callable
 from pathlib import Path
-import psutil
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+
 import numpy as np
-from collections import defaultdict
+import psutil
 
 from aican.tools.tool_registry import (
-    ToolRegistry,
     BaseTool,
-    ToolCategory,
     ToolCapability,
+    ToolCategory,
+    ToolRegistry,
 )
 
 logger = logging.getLogger(__name__)
@@ -372,7 +373,9 @@ class EnhancedToolDiscovery:
                 trend = (
                     "improving"
                     if recent_avg > older_avg
-                    else "declining" if recent_avg < older_avg else "stable"
+                    else "declining"
+                    if recent_avg < older_avg
+                    else "stable"
                 )
                 recent_trends[tool_name] = trend
 
@@ -398,7 +401,9 @@ class EnhancedToolDiscovery:
             "system_health": (
                 "excellent"
                 if avg_performance > 90
-                else "good" if avg_performance > 80 else "needs_attention"
+                else "good"
+                if avg_performance > 80
+                else "needs_attention"
             ),
         }
 

@@ -22,7 +22,7 @@ echo -e "${PURPLE}🚀 Starting automated deployment...${NC}"
 handle_error() {
     echo -e "${RED}❌ Error: $1${NC}"
     echo -e "${YELLOW}💡 Manual fallback instructions saved to MANUAL_DEPLOY.md${NC}"
-    
+
     cat > MANUAL_DEPLOY.md << 'EOF'
 # Manual Deployment Instructions
 
@@ -57,7 +57,7 @@ git push -u origin main
 
 Your repository is 100% ready for deployment!
 EOF
-    
+
     exit 1
 }
 
@@ -65,12 +65,12 @@ EOF
 echo -e "${BLUE}Step 1: Checking GitHub CLI availability...${NC}"
 if command -v gh &> /dev/null; then
     echo -e "${GREEN}✅ GitHub CLI found${NC}"
-    
+
     # Try to authenticate if not already
     if ! gh auth status &> /dev/null; then
         echo -e "${YELLOW}⚠️  GitHub CLI not authenticated${NC}"
         echo -e "${YELLOW}📱 Opening browser for authentication...${NC}"
-        
+
         # Try automated browser auth
         if gh auth login --web --git-protocol https --skip-ssh-key &> /dev/null; then
             echo -e "${GREEN}✅ Authentication successful${NC}"

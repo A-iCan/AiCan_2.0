@@ -4,16 +4,17 @@ AiCan 2.0 Agent Dashboard - Apple Design Language
 Clean, minimalist interface inspired by Apple's design principles
 """
 
-import streamlit as st
 import json
+import re
 import time
-import pandas as pd
-import plotly.graph_objects as go
+from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
-import re
-from collections import deque
+
+import pandas as pd
+import plotly.graph_objects as go
 import psutil
+import streamlit as st
 
 # Page configuration
 st.set_page_config(
@@ -29,30 +30,30 @@ st.markdown(
 <style>
     /* Import SF Pro font or fallback to system fonts */
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-    
+
     /* Global styles */
     * {
         font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', sans-serif;
     }
-    
+
     /* Hide Streamlit branding */
     #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     header {visibility: hidden;}
-    
+
     /* Main container */
     .main {
         padding: 0;
         max-width: 100%;
     }
-    
+
     /* Hero section */
     .hero-section {
         text-align: center;
         padding: 60px 20px 40px;
         background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.02) 100%);
     }
-    
+
     .hero-title {
         font-size: 56px;
         font-weight: 600;
@@ -63,7 +64,7 @@ st.markdown(
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
-    
+
     .hero-subtitle {
         font-size: 28px;
         font-weight: 400;
@@ -71,7 +72,7 @@ st.markdown(
         margin-top: 8px;
         letter-spacing: -0.01em;
     }
-    
+
     /* Tu Status Badge */
     .tu-badge {
         display: inline-flex;
@@ -86,7 +87,7 @@ st.markdown(
         margin: 32px auto;
         box-shadow: 0 4px 16px rgba(0,0,0,0.1);
     }
-    
+
     .tu-badge-icon {
         width: 24px;
         height: 24px;
@@ -96,7 +97,7 @@ st.markdown(
         align-items: center;
         justify-content: center;
     }
-    
+
     /* Agent cards - Apple Card style */
     .agent-grid {
         display: grid;
@@ -105,7 +106,7 @@ st.markdown(
         padding: 0 20px;
         margin-bottom: 60px;
     }
-    
+
     .agent-card {
         background: #ffffff;
         border-radius: 18px;
@@ -116,19 +117,19 @@ st.markdown(
         position: relative;
         overflow: hidden;
     }
-    
+
     .agent-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 12px 32px rgba(0,0,0,0.12);
     }
-    
+
     .agent-card-header {
         display: flex;
         align-items: center;
         gap: 16px;
         margin-bottom: 24px;
     }
-    
+
     .agent-icon {
         font-size: 40px;
         width: 64px;
@@ -139,14 +140,14 @@ st.markdown(
         background: #f5f5f7;
         border-radius: 16px;
     }
-    
+
     .agent-name {
         font-size: 24px;
         font-weight: 600;
         color: #1d1d1f;
         letter-spacing: -0.01em;
     }
-    
+
     .agent-status {
         display: inline-flex;
         align-items: center;
@@ -157,21 +158,21 @@ st.markdown(
         font-weight: 500;
         margin-top: 4px;
     }
-    
+
     .status-active {
         background: #34c759;
         color: white;
     }
-    
+
     .status-idle {
         background: #ff9500;
         color: white;
     }
-    
+
     .agent-metric {
         margin-top: 20px;
     }
-    
+
     .metric-label {
         font-size: 13px;
         font-weight: 500;
@@ -180,13 +181,13 @@ st.markdown(
         letter-spacing: 0.02em;
         margin-bottom: 4px;
     }
-    
+
     .metric-value {
         font-size: 21px;
         font-weight: 600;
         color: #1d1d1f;
     }
-    
+
     .agent-activity {
         margin-top: 20px;
         padding-top: 20px;
@@ -195,14 +196,14 @@ st.markdown(
         color: #515154;
         line-height: 1.5;
     }
-    
+
     /* Performance section */
     .performance-section {
         background: #f5f5f7;
         padding: 60px 20px;
         margin-top: 60px;
     }
-    
+
     .section-title {
         font-size: 40px;
         font-weight: 600;
@@ -211,7 +212,7 @@ st.markdown(
         color: #1d1d1f;
         letter-spacing: -0.01em;
     }
-    
+
     /* System metrics */
     .metrics-grid {
         display: grid;
@@ -220,19 +221,19 @@ st.markdown(
         max-width: 1200px;
         margin: 0 auto 40px;
     }
-    
+
     .metric-card {
         background: white;
         padding: 24px;
         border-radius: 12px;
         text-align: center;
     }
-    
+
     .metric-icon {
         font-size: 32px;
         margin-bottom: 12px;
     }
-    
+
     .metric-title {
         font-size: 13px;
         font-weight: 600;
@@ -241,64 +242,64 @@ st.markdown(
         letter-spacing: 0.02em;
         margin-bottom: 8px;
     }
-    
+
     .metric-main {
         font-size: 34px;
         font-weight: 600;
         color: #1d1d1f;
         line-height: 1;
     }
-    
+
     .metric-sub {
         font-size: 17px;
         color: #86868b;
         margin-top: 4px;
     }
-    
+
     /* Dark mode adjustments */
     @media (prefers-color-scheme: dark) {
         .hero-section {
             background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.02) 100%);
         }
-        
+
         .hero-title {
             background: linear-gradient(180deg, #f5f5f7 0%, #86868b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-        
+
         .agent-card, .metric-card {
             background: #1d1d1f;
             border-color: rgba(255,255,255,0.08);
         }
-        
+
         .agent-name, .metric-main {
             color: #f5f5f7;
         }
-        
+
         .agent-icon {
             background: #2c2c2e;
         }
-        
+
         .performance-section {
             background: #000000;
         }
-        
+
         .section-title {
             color: #f5f5f7;
         }
-        
+
         .agent-activity {
             color: #a1a1a6;
             border-top-color: #2c2c2e;
         }
     }
-    
+
     /* Smooth transitions */
     * {
         transition: background-color 0.3s ease, color 0.3s ease;
     }
-    
+
     /* Remove Streamlit's default padding */
     .block-container {
         padding: 0;
@@ -440,12 +441,12 @@ def main():
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="agent-metric">
                     <div class="metric-label">Interval</div>
                     <div class="metric-value">Every {agent_info['interval'] // 60} min</div>
                 </div>
-                
+
                 <div class="agent-activity">
                     {clean_message}
                     {f'<br><small style="color: #86868b;">Last run: {last_time.strftime("%H:%M:%S")}</small>' if last_time else ''}
@@ -480,21 +481,21 @@ def main():
             <div class="metric-main">{cpu:.0f}%</div>
             <div class="metric-sub">Usage</div>
         </div>
-        
+
         <div class="metric-card">
             <div class="metric-icon">🧠</div>
             <div class="metric-title">Memory</div>
             <div class="metric-main">{memory.percent:.0f}%</div>
             <div class="metric-sub">{memory.available / (1024**3):.1f}GB free</div>
         </div>
-        
+
         <div class="metric-card">
             <div class="metric-icon">💾</div>
             <div class="metric-title">Storage</div>
             <div class="metric-main">{disk.percent:.0f}%</div>
             <div class="metric-sub">Used</div>
         </div>
-        
+
         <div class="metric-card">
             <div class="metric-icon">⚡</div>
             <div class="metric-title">Agents</div>

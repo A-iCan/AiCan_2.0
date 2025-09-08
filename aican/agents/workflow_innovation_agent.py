@@ -2,19 +2,20 @@ from __future__ import annotations
 
 import asyncio
 import json
-import uuid
 import time
-from datetime import datetime, timedelta
-from typing import Any, Dict, List, Optional, Union, Protocol
-from dataclasses import dataclass, field
-from enum import Enum
-import networkx as nx
+import uuid
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Dict, List, Optional, Protocol, Union
+
+import networkx as nx
 
 from .base import (
-    BaseAgent,
     AgentContext,
     AgentResponse,
+    BaseAgent,
     Message,
     ToolInvocation,
     ToolResult,

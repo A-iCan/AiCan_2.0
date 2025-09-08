@@ -11,6 +11,7 @@ import os
 import sys
 from datetime import datetime
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 # Load environment variables
@@ -19,13 +20,14 @@ load_dotenv()
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_notion_agent import (
-    TuAgent,
-    NotionIntegrationEngine,
-    create_tu_agent,
-)
 from aican_central_hub_notion_workflow import AiCanCentralHubArchitect
 from comprehensive_notion_workflow import ComprehensiveNotionWorkflow
+
+from aican.agents.tu_notion_agent import (
+    NotionIntegrationEngine,
+    TuAgent,
+    create_tu_agent,
+)
 
 
 class RealNotionIntegration:

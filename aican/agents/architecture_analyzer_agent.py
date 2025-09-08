@@ -6,10 +6,12 @@ Analyzes model architectures for efficiency, performance, and best practices
 import asyncio
 import json
 import logging
-from typing import Dict, Any, List, Optional, Protocol, Tuple
 from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Protocol, Tuple
+
 import numpy as np
+
 from aican.agents.specialized import BaseSpecializedAgent
 
 logger = logging.getLogger(__name__)
@@ -18,13 +20,15 @@ logger = logging.getLogger(__name__)
 class IArchitectureAnalyzer(Protocol):
     """Interface for architecture analysis"""
 
-    def analyze(self, architecture: Dict) -> Dict[str, Any]: ...
+    def analyze(self, architecture: Dict) -> Dict[str, Any]:
+        ...
 
 
 class IOptimizationRecommender(Protocol):
     """Interface for optimization recommendations"""
 
-    def recommend(self, analysis: Dict) -> List[str]: ...
+    def recommend(self, analysis: Dict) -> List[str]:
+        ...
 
 
 class NeuralNetworkAnalyzer:

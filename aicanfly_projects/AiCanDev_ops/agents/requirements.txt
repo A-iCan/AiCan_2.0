@@ -1,0 +1,82 @@
+# Tu Agent - Specialized Agents Dependencies
+# Requirements for Architecture Compliance, Integration, and Performance Agents
+
+# Core Python dependencies
+asyncio>=3.4.3
+aiohttp>=3.8.0
+aiofiles>=22.1.0
+requests>=2.28.0
+
+# Data processing and analysis
+pandas>=1.5.0
+numpy>=1.21.0
+psutil>=5.9.0
+
+# Redis and caching
+redis>=4.3.0
+hiredis>=2.0.0
+
+# Database connections
+psycopg2-binary>=2.9.0
+pymongo>=4.2.0
+sqlalchemy>=1.4.0
+
+# Testing and quality analysis
+pytest>=7.1.0
+pytest-asyncio>=0.19.0
+pytest-cov>=3.0.0
+coverage>=6.4.0
+
+# Code analysis tools
+ast-tools>=0.2.0
+astpretty>=3.0.0
+flake8>=5.0.0
+pylint>=2.15.0
+mypy>=0.971
+
+# Monitoring and observability
+prometheus-client>=0.14.0
+opentelemetry-api>=1.12.0
+opentelemetry-sdk>=1.12.0
+opentelemetry-instrumentation>=0.33b0
+
+# JSON and data serialization
+orjson>=3.8.0
+pydantic>=1.10.0
+dataclasses-json>=0.5.0
+
+# Logging and debugging
+structlog>=22.1.0
+rich>=12.5.0
+colorama>=0.4.5
+
+# Security and validation
+cryptography>=37.0.0
+pyjwt>=2.4.0
+bcrypt>=3.2.0
+
+# Network and HTTP utilities
+httpx>=0.23.0
+urllib3>=1.26.0
+certifi>=2022.6.0
+
+# Development and testing utilities
+black>=22.6.0
+isort>=5.10.0
+pre-commit>=2.20.0
+
+# Performance monitoring
+memory-profiler>=0.60.0
+py-spy>=0.3.12
+
+# Date and time utilities
+python-dateutil>=2.8.0
+pytz>=2022.1
+
+# Configuration management
+python-dotenv>=0.20.0
+pyyaml>=6.0
+
+# Async utilities
+asyncio-mqtt>=0.11.0
+aioredis>=2.0.0

@@ -11,16 +11,16 @@ Implements deterministic graph + events orchestration pattern with:
 import asyncio
 import logging
 import uuid
+import weakref
+from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional, Callable, Set
-import weakref
-from collections import defaultdict
+from typing import Any, Callable, Dict, List, Optional, Set
 
 # Import provider system for LLM routing
 try:
-    from providers import TaskType, RiskLevel, get_provider_registry
+    from providers import RiskLevel, TaskType, get_provider_registry
 except ImportError:
     # Fallback for testing
     class TaskType(str, Enum):

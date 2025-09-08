@@ -9,11 +9,11 @@ import asyncio
 import json
 import logging
 import time
-from datetime import datetime
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
-from pathlib import Path
 import traceback
+from dataclasses import asdict, dataclass
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 # Configure logging
 logging.basicConfig(
@@ -974,7 +974,9 @@ class AiCanWorkflowDemo:
         report += (
             "✅ **Quality Assurance**: Comprehensive validation and recommendations\n"
         )
-        report += "✅ **Enterprise Scalability**: Handled complex enterprise-level scenarios\n"
+        report += (
+            "✅ **Enterprise Scalability**: Handled complex enterprise-level scenarios\n"
+        )
 
         report += "\n## Recommendations for Production\n\n"
         report += "1. **Deploy with Confidence**: System demonstrates high reliability and performance\n"

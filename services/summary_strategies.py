@@ -7,7 +7,8 @@ Each strategy handles specific type of summary generation
 import asyncio
 import json
 import logging
-from typing import Dict, Optional, Any
+from typing import Any, Dict, Optional
+
 import aiohttp
 from interfaces import SummaryStrategy
 
@@ -71,9 +72,9 @@ class VietnameseCulturalSummaryStrategy(BaseSummaryStrategy):
     ) -> str:
         """Generate culturally-aware Vietnamese summary"""
 
-        system_prompt = """You are an expert ethnomusicologist specializing in Vietnamese cultural traditions. 
-        Create a comprehensive summary that captures the cultural significance, historical context, 
-        and ethnomusicological importance of Vietnamese lullaby traditions. Focus on cultural transmission, 
+        system_prompt = """You are an expert ethnomusicologist specializing in Vietnamese cultural traditions.
+        Create a comprehensive summary that captures the cultural significance, historical context,
+        and ethnomusicological importance of Vietnamese lullaby traditions. Focus on cultural transmission,
         regional variations, and the role of these traditions in Vietnamese family structures."""
 
         user_prompt = f"""Analyze and summarize this Vietnamese cultural content:
@@ -153,8 +154,8 @@ class TechnicalMethodologySummaryStrategy(BaseSummaryStrategy):
     ) -> str:
         """Generate technical methodology summary"""
 
-        system_prompt = """You are a technical writer specializing in methodology documentation. 
-        Create clear, structured summaries that capture the systematic approach, key processes, 
+        system_prompt = """You are a technical writer specializing in methodology documentation.
+        Create clear, structured summaries that capture the systematic approach, key processes,
         and implementation details of technical content."""
 
         user_prompt = f"""Analyze and summarize this technical content:
@@ -225,7 +226,7 @@ class ResearchAnalysisSummaryStrategy(BaseSummaryStrategy):
     ) -> str:
         """Generate research-focused summary"""
 
-        system_prompt = """You are an academic researcher creating summaries of scholarly work. 
+        system_prompt = """You are an academic researcher creating summaries of scholarly work.
         Focus on research objectives, methodology, key findings, and academic contributions."""
 
         user_prompt = f"""Analyze and summarize this research content:
@@ -297,7 +298,7 @@ class GeneralSummaryStrategy(BaseSummaryStrategy):
     ) -> str:
         """Generate general purpose summary"""
 
-        system_prompt = """You are a professional content summarizer. Create clear, 
+        system_prompt = """You are a professional content summarizer. Create clear,
         concise summaries that capture the main points and key information."""
 
         user_prompt = f"""Summarize this content:

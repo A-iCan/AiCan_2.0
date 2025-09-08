@@ -25,24 +25,24 @@ def validate_credit_card_number(card_number: str) -> bool:
 
     Args:
         card_number (str): The credit card number as a string.
-    
+
     Returns:
         bool: True if the card number is valid according to the Luhn algorithm, False otherwise.
-    
+
     Raises:
         ValueError: If the card_number is not a digit-only string.
     """
     if not isinstance(card_number, str) or not card_number.isdigit():
         raise ValueError("Card number must be a digit-only string")
-    
+
     if not 13 <= len(card_number) <= 19:
         return False
-    
+
     digits = [int(d) for d in card_number][::-1]
     doubled_second_digits = [d if i % 2 == 0 else d*2 for i, d in enumerate(digits)]
     adjusted_digits = [d if d < 9 else d - 9 for d in doubled_second_digits]
     total = sum(adjusted_digits)
-    
+
     return total % 10 == 0
 ```
 

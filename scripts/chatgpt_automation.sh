@@ -17,16 +17,16 @@ echo "======================================"
 # Function to open ChatGPT and VS Code together
 start_ai_coding() {
     echo -e "${GREEN}Starting AI-powered coding environment...${NC}"
-    
+
     # Open VS Code with project
     code "${1:-.}" &
-    
+
     # Give VS Code time to start
     sleep 2
-    
+
     # Open ChatGPT
     open -a ChatGPT &
-    
+
     echo -e "${GREEN}✅ Environment ready! Press Option+Space to activate ChatGPT${NC}"
 }
 
@@ -34,13 +34,13 @@ start_ai_coding() {
 create_ai_project() {
     PROJECT_NAME="${1:-ai_project}"
     echo -e "${YELLOW}Creating AI-optimized project: $PROJECT_NAME${NC}"
-    
+
     mkdir -p "$PROJECT_NAME"
     cd "$PROJECT_NAME"
-    
+
     # Create project structure
     mkdir -p src tests docs .vscode
-    
+
     # Create AI instruction file
     cat > .ai-instructions.md << 'EOF'
 # AI Coding Instructions
@@ -147,12 +147,12 @@ from main import process_data, calculate_metrics
 
 class TestMain(unittest.TestCase):
     # TODO: AI - Add more test cases with edge cases
-    
+
     def test_process_data(self):
         """Test data processing."""
         result = process_data([1, 2, 3])
         self.assertEqual(result, [2, 4, 6])
-    
+
     def test_calculate_metrics(self):
         """Test metrics calculation."""
         result = calculate_metrics([10, 20, 30])
@@ -171,7 +171,7 @@ EOF
 # Function to setup code review workflow
 setup_code_review() {
     echo -e "${YELLOW}Setting up AI code review workflow...${NC}"
-    
+
     cat > .vscode/ai_review_template.md << 'EOF'
 # AI Code Review Checklist
 
@@ -216,9 +216,9 @@ EOF
 # Function to create AI snippets
 create_ai_snippets() {
     echo -e "${YELLOW}Creating AI-powered code snippets...${NC}"
-    
+
     mkdir -p ~/.config/Code/User/snippets
-    
+
     cat > ~/.config/Code/User/snippets/ai_snippets.code-snippets << 'EOF'
 {
     "AI Optimize": {
@@ -300,13 +300,13 @@ case "${1:-menu}" in
             read -p "Enter choice [1-6]: " choice
             case $choice in
                 1) start_ai_coding; break;;
-                2) 
+                2)
                     read -p "Enter project name: " proj_name
                     create_ai_project "$proj_name"
                     break;;
                 3) setup_code_review; break;;
                 4) create_ai_snippets; break;;
-                5) 
+                5)
                     create_ai_snippets
                     setup_code_review
                     break;;

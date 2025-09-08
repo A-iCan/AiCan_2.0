@@ -6,17 +6,18 @@ Implements SOLID principles with 5-10x performance improvements
 """
 
 import asyncio
+import json
+import logging
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Protocol, Union
+
 import numpy as np
 import pandas as pd
-from typing import Dict, Any, List, Optional, Protocol, Union
-from datetime import datetime
-import logging
-from pathlib import Path
-from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler
-from sklearn.feature_selection import SelectKBest, f_classif, mutual_info_classif
 from sklearn.decomposition import PCA, TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
-import json
+from sklearn.feature_selection import SelectKBest, f_classif, mutual_info_classif
+from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 
 from aican.agents.specialized import BaseSpecializedAgent
 
@@ -27,19 +28,22 @@ logger = logging.getLogger(__name__)
 class IFeatureExtractor(Protocol):
     """Interface for feature extraction"""
 
-    def extract(self, data: Any) -> np.ndarray: ...
+    def extract(self, data: Any) -> np.ndarray:
+        ...
 
 
 class IFeatureScaler(Protocol):
     """Interface for feature scaling"""
 
-    def scale(self, features: np.ndarray) -> np.ndarray: ...
+    def scale(self, features: np.ndarray) -> np.ndarray:
+        ...
 
 
 class IFeatureSelector(Protocol):
     """Interface for feature selection"""
 
-    def select(self, features: np.ndarray, target: np.ndarray) -> np.ndarray: ...
+    def select(self, features: np.ndarray, target: np.ndarray) -> np.ndarray:
+        ...
 
 
 # SOLID: Single Responsibility - Each class has one job

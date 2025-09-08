@@ -6,7 +6,7 @@ This package provides a production-ready MANU-compliant agent system specificall
 ## 🎯 What's Included
 
 ✅ **ChatGPT Agent Integration** - Simplified system for ChatGPT environments
-✅ **MANU Compliance** - Follows Multi-Agent Network Universe standards  
+✅ **MANU Compliance** - Follows Multi-Agent Network Universe standards
 ✅ **Easy Deployment** - Single-file installation with no dependencies
 ✅ **Full Documentation** - Complete setup and usage guides
 

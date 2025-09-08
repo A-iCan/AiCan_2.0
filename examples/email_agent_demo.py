@@ -7,7 +7,7 @@ Demonstrates the full capabilities of the Email Agent system
 import asyncio
 import json
 from datetime import datetime
-from typing import Dict, List, Any
+from typing import Any, Dict, List
 
 
 async def mock_dependencies():

@@ -32,20 +32,20 @@ EOF
 # Check prerequisites
 check_prerequisites() {
     log "Checking prerequisites..."
-    
+
     local missing=()
-    
+
     # Check required commands
     for cmd in git curl jq; do
         if ! command -v "$cmd" &> /dev/null; then
             missing+=("$cmd")
         fi
     done
-    
+
     if [ ${#missing[@]} -ne 0 ]; then
         log "Missing required tools: ${missing[*]}"
         log "Installing missing dependencies..."
-        
+
         if [[ "$OSTYPE" == "darwin"* ]]; then
             brew install "${missing[@]}"
         elif command -v apt-get &> /dev/null; then
@@ -55,7 +55,7 @@ check_prerequisites() {
             exit 1
         fi
     fi
-    
+
     log "✓ Prerequisites satisfied"
 }
 
@@ -65,9 +65,9 @@ install_vscode_quick() {
         log "✓ VS Code already installed"
         return 0
     fi
-    
+
     log "Installing VS Code..."
-    
+
     if [[ "$OSTYPE" == "darwin"* ]]; then
         brew install --cask visual-studio-code
     elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
@@ -80,24 +80,24 @@ install_vscode_quick() {
             sudo apt update && sudo apt install code
         }
     fi
-    
+
     log "✓ VS Code installed"
 }
 
 # Setup SSH with optimized config
 setup_ssh_optimized() {
     log "Setting up optimized SSH configuration..."
-    
+
     # Create SSH directory
     mkdir -p ~/.ssh
     chmod 700 ~/.ssh
-    
+
     # Generate key if needed
     if [[ ! -f ~/.ssh/id_ed25519 ]]; then
         ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N "" -C "vscode-ai@$(hostname)"
         log "✓ SSH key generated"
     fi
-    
+
     # Optimized SSH config for VS Code
     cat > ~/.ssh/config << 'EOF'
 # Optimized VS Code Remote SSH Configuration
@@ -111,16 +111,16 @@ Host *
     ControlPersist 10m
     ServerAliveInterval 60
     ServerAliveCountMax 3
-    
+
     # Performance settings
     Compression yes
     TCPKeepAlive yes
-    
+
     # Security
     Protocol 2
     StrictHostKeyChecking ask
     IdentitiesOnly yes
-    
+
     # VS Code specific
     RemoteForward /tmp/vscode-ssh-auth-sock $SSH_AUTH_SOCK
     ForwardAgent yes
@@ -144,7 +144,7 @@ Host localhost local
 #     RemoteCommand cd ~/projects && exec $SHELL
 #     RequestTTY yes
 EOF
-    
+
     chmod 600 ~/.ssh/config
     log "✓ SSH configuration optimized"
 }
@@ -152,7 +152,7 @@ EOF
 # Install and configure AI extensions
 setup_ai_extensions() {
     log "Installing AI-powered extensions..."
-    
+
     # Core AI extensions
     local ai_extensions=(
         "GitHub.copilot"
@@ -160,7 +160,7 @@ setup_ai_extensions() {
         "GitHub.copilot-labs"
         "GitHub.vscode-pull-request-github"
     )
-    
+
     # Remote development extensions
     local remote_extensions=(
         "ms-vscode-remote.remote-ssh"
@@ -169,7 +169,7 @@ setup_ai_extensions() {
         "ms-vscode-remote.vscode-remote-extensionpack"
         "ms-vscode.remote-repositories"
     )
-    
+
     # Productivity extensions
     local productivity_extensions=(
         "eamodio.gitlens"
@@ -178,20 +178,20 @@ setup_ai_extensions() {
         "wayou.vscode-todo-highlight"
         "gruntfuggly.todo-tree"
     )
-    
+
     # Install all extensions
     for ext in "${ai_extensions[@]}" "${remote_extensions[@]}" "${productivity_extensions[@]}"; do
         log "Installing $ext..."
         code --install-extension "$ext" --force 2>/dev/null || log "Warning: Failed to install $ext"
     done
-    
+
     log "✓ AI extensions installed"
 }
 
 # Configure AI-optimized VS Code settings
 configure_ai_settings() {
     log "Configuring AI-optimized settings..."
-    
+
     # Determine settings path
     local settings_dir
     if [[ "$OSTYPE" == "darwin"* ]]; then
@@ -199,9 +199,9 @@ configure_ai_settings() {
     else
         settings_dir="$HOME/.config/Code/User"
     fi
-    
+
     mkdir -p "$settings_dir"
-    
+
     # Create AI-optimized settings
     cat > "$settings_dir/settings.json" << 'EOF'
 {
@@ -213,7 +213,7 @@ configure_ai_settings() {
         "markdown": true,
         "scminput": false
     },
-    
+
     // Copilot Advanced Configuration
     "github.copilot.advanced": {
         "inlineSuggestCount": 5,
@@ -226,11 +226,11 @@ configure_ai_settings() {
             "*": ["\n\n\n", "\r\n\r\n\r\n"]
         }
     },
-    
+
     // Copilot Chat Settings
     "github.copilot.chat.welcomeMessage": "onStart",
     "github.copilot.chat.localeOverride": "en-US",
-    
+
     // Editor AI Integration
     "editor.inlineSuggest.enabled": true,
     "editor.suggestSelection": "first",
@@ -241,7 +241,7 @@ configure_ai_settings() {
         "comments": true,
         "strings": true
     },
-    
+
     // Remote Development Optimization
     "remote.SSH.defaultExtensions": [
         "GitHub.copilot",
@@ -255,7 +255,7 @@ configure_ai_settings() {
     "remote.SSH.enableDynamicForwarding": true,
     "remote.SSH.enableX11Forwarding": false,
     "remote.SSH.enableAgentForwarding": true,
-    
+
     // Performance Settings
     "remote.SSH.maxReconnectionAttempts": 5,
     "remote.SSH.reconnectInterval": 5000,
@@ -263,12 +263,12 @@ configure_ai_settings() {
     "remote.restoreForwardedPorts": true,
     "remote.autoForwardPorts": true,
     "remote.autoForwardPortsSource": "process",
-    
+
     // Security
     "security.workspace.trust.enabled": true,
     "security.workspace.trust.startupPrompt": "always",
     "security.workspace.trust.untrustedFiles": "prompt",
-    
+
     // Terminal Integration
     "terminal.integrated.defaultProfile.linux": "bash",
     "terminal.integrated.defaultProfile.osx": "zsh",
@@ -276,7 +276,7 @@ configure_ai_settings() {
     "terminal.integrated.env.linux": {
         "VSCODE_REMOTE": "true"
     },
-    
+
     // File Watcher Optimization
     "files.watcherExclude": {
         "**/.git/objects/**": true,
@@ -287,7 +287,7 @@ configure_ai_settings() {
         "**/dist/**": true,
         "**/build/**": true
     },
-    
+
     // Search Optimization
     "search.exclude": {
         "**/node_modules": true,
@@ -297,7 +297,7 @@ configure_ai_settings() {
         "**/.git": true,
         "**/.venv": true
     },
-    
+
     // Workspace Settings
     "workbench.startupEditor": "none",
     "workbench.tips.enabled": false,
@@ -305,14 +305,14 @@ configure_ai_settings() {
     "workbench.iconTheme": "vscode-icons"
 }
 EOF
-    
+
     log "✓ AI-optimized settings configured"
 }
 
 # Setup GitHub authentication for Copilot
 setup_github_auth() {
     log "Setting up GitHub authentication..."
-    
+
     # Install GitHub CLI if needed
     if ! command -v gh &> /dev/null; then
         log "Installing GitHub CLI..."
@@ -324,7 +324,7 @@ setup_github_auth() {
             sudo apt update && sudo apt install gh
         fi
     fi
-    
+
     # Check authentication status
     if ! gh auth status &> /dev/null; then
         log "Please authenticate with GitHub to enable Copilot:"
@@ -337,7 +337,7 @@ setup_github_auth() {
 # Create AI-enhanced productivity scripts
 create_ai_scripts() {
     log "Creating AI productivity scripts..."
-    
+
     # Copilot optimization script
     cat > "${CONFIG_DIR}/optimize-copilot.sh" << 'EOF'
 #!/bin/bash
@@ -423,7 +423,7 @@ case "${1:-help}" in
 esac
 EOF
     chmod +x "${CONFIG_DIR}/optimize-copilot.sh"
-    
+
     # Remote development helper
     cat > "${CONFIG_DIR}/remote-dev.sh" << 'EOF'
 #!/bin/bash
@@ -437,13 +437,13 @@ case "${1:-help}" in
             --enable-proposed-api GitHub.copilot \
             --enable-proposed-api GitHub.copilot-chat
         ;;
-    
+
     tunnel)
         NAME="${2:-$(hostname)}"
         echo "Starting secure tunnel: $NAME"
         code tunnel --name "$NAME" --accept-server-license-terms
         ;;
-    
+
     sync)
         HOST="${2}"
         if [[ -z "$HOST" ]]; then
@@ -454,7 +454,7 @@ case "${1:-help}" in
         scp ~/.config/Code/User/settings.json "$HOST:.config/Code/User/"
         echo "✓ Settings synced"
         ;;
-    
+
     status)
         echo "=== Remote Development Status ==="
         echo "SSH Connections:"
@@ -466,7 +466,7 @@ case "${1:-help}" in
         echo "Copilot Status:"
         gh copilot status 2>/dev/null || echo "Not authenticated"
         ;;
-    
+
     *)
         echo "AI-Enhanced Remote Development Helper"
         echo "Usage: $0 [command] [args]"
@@ -480,7 +480,7 @@ case "${1:-help}" in
 esac
 EOF
     chmod +x "${CONFIG_DIR}/remote-dev.sh"
-    
+
     # Create global aliases
     cat > "${CONFIG_DIR}/aliases.sh" << EOF
 # AI-Enhanced VS Code Remote Development Aliases
@@ -494,14 +494,14 @@ alias copilot-init='${CONFIG_DIR}/optimize-copilot.sh init'
 alias vsr-monitor='${USER_HOME}/vscode-remote-monitor.sh --dashboard'
 alias vsr-logs='tail -f ${USER_HOME}/.vscode-remote/logs/*.log'
 EOF
-    
+
     log "✓ AI productivity scripts created"
 }
 
 # Setup VS Code tunnel service
 setup_tunnel_service() {
     log "Setting up VS Code tunnel service..."
-    
+
     # Create systemd service (Linux only)
     if [[ "$OSTYPE" == "linux-gnu"* ]] && command -v systemctl &> /dev/null; then
         cat > "${CONFIG_DIR}/vscode-tunnel.service" << EOF
@@ -521,13 +521,13 @@ Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 [Install]
 WantedBy=multi-user.target
 EOF
-        
+
         log "To install tunnel service:"
         log "  sudo cp ${CONFIG_DIR}/vscode-tunnel.service /etc/systemd/system/"
         log "  sudo systemctl enable vscode-tunnel"
         log "  sudo systemctl start vscode-tunnel"
     fi
-    
+
     # Create launchd plist (macOS only)
     if [[ "$OSTYPE" == "darwin"* ]]; then
         cat > "${CONFIG_DIR}/com.vscode.tunnel.plist" << EOF
@@ -556,7 +556,7 @@ EOF
 </dict>
 </plist>
 EOF
-        
+
         log "To install tunnel service:"
         log "  cp ${CONFIG_DIR}/com.vscode.tunnel.plist ~/Library/LaunchAgents/"
         log "  launchctl load ~/Library/LaunchAgents/com.vscode.tunnel.plist"
@@ -566,7 +566,7 @@ EOF
 # Create monitoring dashboard
 setup_monitoring_dashboard() {
     log "Setting up monitoring dashboard..."
-    
+
     cat > "${USER_HOME}/vscode-remote-monitor.sh" << 'EOF'
 #!/bin/bash
 # Enhanced VS Code Remote Monitoring with AI Metrics
@@ -585,7 +585,7 @@ collect_system_metrics() {
     local cpu_usage=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d'%' -f1)
     local memory_usage=$(free | grep Mem | awk '{print int(($3/$2) * 100.0)}')
     local vscode_processes=$(pgrep -f 'code|node' | wc -l)
-    
+
     cat > "$METRICS_FILE" << JSON
 {
     "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
@@ -605,7 +605,7 @@ JSON
 collect_ai_metrics() {
     local copilot_active=$(code --list-extensions | grep -q "GitHub.copilot" && echo "true" || echo "false")
     local copilot_version=$(code --list-extensions --show-versions | grep "GitHub.copilot" | cut -d'@' -f2 || echo "unknown")
-    
+
     cat > "$AI_METRICS_FILE" << JSON
 {
     "timestamp": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
@@ -625,7 +625,7 @@ show_dashboard() {
     echo "║          VS Code Remote Development Monitor (AI-Enhanced)      ║"
     echo "╚═══════════════════════════════════════════════════════════════╝"
     echo ""
-    
+
     if [[ -f "$METRICS_FILE" ]]; then
         echo "System Metrics:"
         jq -r '
@@ -637,9 +637,9 @@ show_dashboard() {
             "  VS Code Procs:    " + (.system.vscode_processes|tostring)
         ' "$METRICS_FILE" 2>/dev/null || cat "$METRICS_FILE"
     fi
-    
+
     echo ""
-    
+
     if [[ -f "$AI_METRICS_FILE" ]]; then
         echo "AI Features:"
         jq -r '
@@ -648,7 +648,7 @@ show_dashboard() {
             "  GitHub Auth:      " + (if .ai_features.github_authenticated then "✓ Connected" else "✗ Not Connected" end)
         ' "$AI_METRICS_FILE" 2>/dev/null || cat "$AI_METRICS_FILE"
     fi
-    
+
     echo ""
     echo "Last Update: $(date)"
 }
@@ -683,28 +683,28 @@ case "${1:-dashboard}" in
 esac
 EOF
     chmod +x "${USER_HOME}/vscode-remote-monitor.sh"
-    
+
     log "✓ Monitoring dashboard created"
 }
 
 # Quick setup mode
 quick_setup() {
     log "Running quick setup..."
-    
+
     check_prerequisites
     install_vscode_quick
     setup_ssh_optimized
-    
+
     # Install only essential extensions
     local essential_extensions=(
         "ms-vscode-remote.remote-ssh"
         "GitHub.copilot"
     )
-    
+
     for ext in "${essential_extensions[@]}"; do
         code --install-extension "$ext" --force 2>/dev/null || true
     done
-    
+
     log "✓ Quick setup complete"
     log "Run 'code tunnel' to start remote access"
 }
@@ -712,13 +712,13 @@ quick_setup() {
 # AI-only setup
 ai_only_setup() {
     log "Setting up AI features only..."
-    
+
     check_prerequisites
     setup_github_auth
     setup_ai_extensions
     configure_ai_settings
     create_ai_scripts
-    
+
     log "✓ AI setup complete"
     log "Restart VS Code to activate AI features"
 }
@@ -726,9 +726,9 @@ ai_only_setup() {
 # Security-only setup
 security_only_setup() {
     log "Setting up security features only..."
-    
+
     setup_ssh_optimized
-    
+
     # Create security monitoring script
     cat > "${CONFIG_DIR}/security-monitor.sh" << 'EOF'
 #!/bin/bash
@@ -737,13 +737,13 @@ security_only_setup() {
 check_ssh_security() {
     echo "SSH Security Check:"
     echo "=================="
-    
+
     # Check SSH config permissions
     stat -c "%a %n" ~/.ssh/config 2>/dev/null || stat -f "%Lp %N" ~/.ssh/config
-    
+
     # Check for password authentication
     grep -i "PasswordAuthentication" /etc/ssh/sshd_config 2>/dev/null
-    
+
     # Check failed login attempts
     echo ""
     echo "Recent failed SSH attempts:"
@@ -755,14 +755,14 @@ check_ssh_security() {
 check_ssh_security
 EOF
     chmod +x "${CONFIG_DIR}/security-monitor.sh"
-    
+
     log "✓ Security setup complete"
 }
 
 # Full setup
 full_setup() {
     log "Running full setup..."
-    
+
     check_prerequisites
     install_vscode_quick
     setup_ssh_optimized
@@ -772,7 +772,7 @@ full_setup() {
     create_ai_scripts
     setup_tunnel_service
     setup_monitoring_dashboard
-    
+
     # Add aliases to shell profile
     local shell_profile=""
     if [[ -f "$HOME/.zshrc" ]]; then
@@ -780,14 +780,14 @@ full_setup() {
     elif [[ -f "$HOME/.bashrc" ]]; then
         shell_profile="$HOME/.bashrc"
     fi
-    
+
     if [[ -n "$shell_profile" ]]; then
         echo "" >> "$shell_profile"
         echo "# VS Code Remote AI Development" >> "$shell_profile"
         echo "source ${CONFIG_DIR}/aliases.sh" >> "$shell_profile"
         log "✓ Shell aliases added to $shell_profile"
     fi
-    
+
     log "✓ Full setup complete"
 }
 
@@ -804,12 +804,12 @@ Quick Start Commands:
   Start tunnel:     code tunnel
   Connect remote:   ${CONFIG_DIR}/remote-dev.sh connect <host>
   Monitor:          ~/vscode-remote-monitor.sh --dashboard
-  
+
 AI Features:
 ────────────
   Setup Copilot:    gh auth login --scopes copilot
   Optimize workspace: ${CONFIG_DIR}/optimize-copilot.sh init
-  
+
 Configuration:
 ──────────────
   Settings:         ~/.config/Code/User/settings.json
@@ -828,7 +828,7 @@ EOF
 # Main execution
 main() {
     print_banner
-    
+
     case "$SETUP_MODE" in
         quick)
             quick_setup
@@ -843,7 +843,7 @@ main() {
             full_setup
             ;;
     esac
-    
+
     show_instructions
     log "Setup completed in mode: $SETUP_MODE"
 }

@@ -7,8 +7,8 @@ Establishes chain of command: Claude Code → Tu Agent → User
 import asyncio
 import json
 from datetime import datetime
-from typing import Dict, Any, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 
 class KaraokeTuIntegration:

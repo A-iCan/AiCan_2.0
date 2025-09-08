@@ -25,7 +25,7 @@ WEBHOOK_PID=$!
 
 # Store PIDs for monitoring
 echo "$INTEGRATED_PID" > integrated_workflow.pid
-echo "$LANGGRAPH_PID" > langgraph_orchestrator.pid  
+echo "$LANGGRAPH_PID" > langgraph_orchestrator.pid
 echo "$WEBHOOK_PID" > webhook_server.pid
 
 echo "All services started successfully"

@@ -4,17 +4,18 @@ Production Analytics and Logging System
 Comprehensive logging, metrics collection, and real-time analytics
 """
 
+import asyncio
 import json
 import logging
-import asyncio
-import psutil
+import sqlite3
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, List, Any
+from typing import Any, Dict, List
+
+import psutil
 import requests
-import sqlite3
-import threading
 
 
 class ProductionAnalytics:
@@ -154,8 +155,8 @@ class ProductionAnalytics:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT INTO system_metrics 
-                    (cpu_percent, memory_percent, memory_used_gb, disk_percent, 
+                    INSERT INTO system_metrics
+                    (cpu_percent, memory_percent, memory_used_gb, disk_percent,
                      disk_used_gb, python_processes, active_connections)
                     VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -204,7 +205,7 @@ class ProductionAnalytics:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
-                INSERT INTO service_metrics 
+                INSERT INTO service_metrics
                 (service_name, status, response_time_ms, uptime_seconds, error_message)
                 VALUES (?, ?, ?, ?, ?)
             """,
@@ -257,14 +258,14 @@ class ProductionAnalytics:
                 # System metrics summary (last hour)
                 system_summary = conn.execute(
                     """
-                    SELECT 
+                    SELECT
                         AVG(cpu_percent) as avg_cpu,
                         MAX(cpu_percent) as max_cpu,
                         AVG(memory_percent) as avg_memory,
                         MAX(memory_percent) as max_memory,
                         AVG(python_processes) as avg_processes,
                         MAX(python_processes) as max_processes
-                    FROM system_metrics 
+                    FROM system_metrics
                     WHERE timestamp > datetime('now', '-1 hour')
                 """
                 ).fetchone()
@@ -272,12 +273,12 @@ class ProductionAnalytics:
                 # Service health summary
                 service_summary = conn.execute(
                     """
-                    SELECT 
+                    SELECT
                         service_name,
                         status,
                         AVG(response_time_ms) as avg_response_time,
                         COUNT(*) as check_count
-                    FROM service_metrics 
+                    FROM service_metrics
                     WHERE timestamp > datetime('now', '-1 hour')
                     GROUP BY service_name, status
                     ORDER BY service_name

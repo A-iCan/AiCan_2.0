@@ -5,23 +5,24 @@ Generates comprehensive efficiency reports and recommendations for system optimi
 """
 
 import asyncio
+import base64
 import json
 import logging
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set
-import numpy as np
-from pathlib import Path
-import matplotlib.pyplot as plt
-import seaborn as sns
 from io import BytesIO
-import base64
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
 
 from aican.agents.efficiency_optimizer_agent import EfficiencyOptimizerAgent
 from aican.agents.intelligent_load_balancer_agent import IntelligentLoadBalancerAgent
-from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 
 logger = logging.getLogger(__name__)
 
@@ -113,9 +114,7 @@ class AutomatedEfficiencyReporter:
             # Start automated reporting
             asyncio.create_task(self._automated_reporting_loop())
 
-            self.logger.info(
-                "✅ Automated Efficiency Reporter initialized successfully"
-            )
+            self.logger.info("✅ Automated Efficiency Reporter initialized successfully")
             return True
 
         except Exception as e:
@@ -216,7 +215,9 @@ class AutomatedEfficiencyReporter:
                 recent_trend = (
                     "improving"
                     if values[-1] > values[-2]
-                    else "declining" if values[-1] < values[-2] else "stable"
+                    else "declining"
+                    if values[-1] < values[-2]
+                    else "stable"
                 )
                 trend_indicators[metric] = recent_trend
 
@@ -236,7 +237,9 @@ class AutomatedEfficiencyReporter:
             "system_health": (
                 "excellent"
                 if overall_score > 90
-                else "good" if overall_score > 80 else "needs_attention"
+                else "good"
+                if overall_score > 80
+                else "needs_attention"
             ),
             "reports_generated": len(self.report_history),
             "efficiency_targets": self.efficiency_targets,
@@ -682,21 +685,21 @@ class AutomatedEfficiencyReporter:
 
         summary = f"""
         EXECUTIVE SUMMARY - SYSTEM EFFICIENCY REPORT
-        
+
         Overall Efficiency Score: {overall_score:.1f}% ({status})
-        
+
         {status_desc}
-        
+
         Key Findings:
         • {len(metrics)} efficiency metrics monitored
         • {high_priority_count} high-priority optimization opportunities identified
         • Estimated potential improvement: 15-25% efficiency gain
         • Projected annual cost savings: $18,000 - $30,000
-        
+
         Immediate Actions Required:
         {f'• {recommendations[0]["title"]}' if recommendations else '• No immediate actions required'}
         {f'• {recommendations[1]["title"]}' if len(recommendations) > 1 else ''}
-        
+
         Next Review: Recommended within 1 week for continuous improvement tracking.
         """
 
@@ -825,16 +828,16 @@ class AutomatedEfficiencyReporter:
                 <p><strong>Generated:</strong> {report.generated_at.strftime('%Y-%m-%d %H:%M:%S')}</p>
                 <p><strong>Overall Efficiency Score:</strong> {report.overall_efficiency_score:.1f}%</p>
             </div>
-            
+
             <h2>Executive Summary</h2>
             <pre>{report.executive_summary}</pre>
-            
+
             <h2>Key Metrics</h2>
             {''.join([f'<div class="metric"><strong>{m.name}:</strong> {m.current_value:.1f}{m.unit} (Target: {m.target_value:.1f}{m.unit}, Trend: {m.trend})</div>' for m in report.key_metrics])}
-            
+
             <h2>Recommendations</h2>
             {''.join([f'<div class="recommendation"><strong>{r["title"]}:</strong> {r["description"]} (Priority: {r["priority"]})</div>' for r in report.recommendations])}
-            
+
             <div class="chart">
                 <h2>Performance Visualization</h2>
                 <img src="data:image/png;base64,{chart_data}" alt="Efficiency Charts" style="max-width: 100%;">

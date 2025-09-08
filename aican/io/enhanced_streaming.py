@@ -6,19 +6,18 @@ error recovery, and performance monitoring.
 """
 
 import asyncio
-import time
-from typing import AsyncIterator, Any, Optional, Callable, List, Union, TypeVar
-from dataclasses import dataclass, field
-from collections import deque
 import logging
-from contextlib import asynccontextmanager
+import time
 from abc import ABC, abstractmethod
+from collections import deque
+from contextlib import asynccontextmanager
+from dataclasses import dataclass, field
+from typing import Any, AsyncIterator, Callable, List, Optional, TypeVar, Union
 
 # Import core components
 from .core import IOContext, IOType, StreamHandler
-from .streaming import StreamMetrics, BufferedStream
-from .improvements import ProcessingError, CircuitBreaker, async_retry
-
+from .improvements import CircuitBreaker, ProcessingError, async_retry
+from .streaming import BufferedStream, StreamMetrics
 
 T = TypeVar("T")
 

@@ -1,43 +1,51 @@
-# Brewfile - Reproducible tooling for development
-# Install with: brew bundle
+# AiCan Dev Platform - Enterprise Homebrew Configuration
+# Usage: brew bundle install
 
-# Core GNU tools for macOS
-brew "coreutils"
-brew "gnu-sed"
-brew "grep"
-brew "findutils"
-brew "gawk"
+# Homebrew Taps (Enterprise-vetted sources)
+tap 'homebrew/core'
+tap 'homebrew/cask'
+tap 'homebrew/services'
 
-# Shell development
-brew "shellcheck"
-brew "shfmt"
-brew "bats-core"
+# Essential Development Tools
+brew 'git'                    # Version control
+brew 'node'                   # JavaScript runtime for n8n, agents
+brew 'python@3.11'            # Python for AI agents
+brew 'redis'                  # Data store for coordination
+brew 'postgresql'             # Database for production workflows
 
-# Development tools
-brew "git"
-brew "gh"
-brew "jq"
-brew "yq"
-brew "curl"
-brew "wget"
+# Terminal & Shell Enhancement
+brew 'tmux'                   # Terminal multiplexing for GPS sessions
+brew 'fzf'                    # Fuzzy finder for enhanced CLI
+brew 'htop'                   # System monitoring
+brew 'tree'                   # Directory visualization
+brew 'jq'                     # JSON processing for PM2/n8n
+brew 'wget'                   # File downloads
+brew 'curl'                   # API testing and webhooks
 
-# Language tools
-brew "python@3.11"
-brew "node@20"
-brew "go"
+# Development Productivity
+brew 'stow'                   # Dotfiles management
+brew 'gh'                     # GitHub CLI for automation
+brew 'docker'                 # Containerization for enterprise deployment
+brew 'docker-compose'         # Multi-container orchestration
 
-# Linters
-brew "yamllint"
-brew "hadolint"
-brew "markdownlint-cli"
+# AI & Automation Tools
+brew 'openssl'                # Security for API keys
+brew 'libffi'                 # Python AI library dependencies
+brew 'pkg-config'             # Package configuration
 
-# Security tools (optional)
-# brew "trufflesecurity/trufflehog/trufflehog"
-# brew "gitleaks"
-# brew "trivy"
-# brew "semgrep"
+# Monitoring & Observability
+brew 'netdata'                # Real-time monitoring
+brew 'grafana'                # Metrics visualization
+brew 'prometheus'             # Metrics collection
 
-# Performance tools
-brew "hyperfine"
-brew "tokei"
-brew "cloc"
+# macOS Applications (Casks)
+cask 'visual-studio-code'     # Primary IDE
+cask 'iterm2'                 # Enhanced terminal
+cask 'notion'                 # Task management integration
+cask 'docker'                 # Docker Desktop
+cask 'postgres-unofficial'    # PostgreSQL GUI
+
+# Development Utilities
+brew 'mas'                    # Mac App Store CLI
+brew 'mackup'                 # Application settings backup
+brew 'duti'                   # Default application setter

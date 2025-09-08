@@ -11,21 +11,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
+import yaml
+
 from aican.agents.aios_workflow_agent import (
     AiOSWorkflowAgent,
     WorkflowMetrics,
     WorkflowPhase,
 )
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
-from aican.agents.registry import create_agent
-import yaml
-
 from aican.agents.podcast_production_agent import PodcastProductionAgent
+from aican.agents.registry import create_agent
+from aican.alerting.alert_dispatcher import dispatch_verification_alert
+from aican.alerting.verification_notifier import notify_verification_violation
 from aican.communication.podcast_audio import generate_placeholder_wav, generate_tts_wav
-from aican.communication.tts_elevenlabs import (
-    synthesize_elevenlabs,
-    resolve_elevenlabs_voice_id_by_name,
-)
 from aican.communication.podcast_feed import (
     build_json_feed,
     build_rss_feed,
@@ -34,6 +32,10 @@ from aican.communication.podcast_feed import (
     load_existing_json_items,
     persist_feed,
 )
+from aican.communication.tts_elevenlabs import (
+    resolve_elevenlabs_voice_id_by_name,
+    synthesize_elevenlabs,
+)
 from aican.integration.tu_agent_integration import (
     ApprovalLevel,
     ApprovalRequest,
@@ -41,9 +43,6 @@ from aican.integration.tu_agent_integration import (
     TuAgentApprovalManager,
 )
 from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
-from aican.alerting.verification_notifier import notify_verification_violation
-from aican.alerting.alert_dispatcher import dispatch_verification_alert
-from aican.validation.verification import build_verification_report
 from aican.state.models import (
     AiCanAgentState,
     Artifact,
@@ -51,6 +50,7 @@ from aican.state.models import (
     create_initial_state,
 )
 from aican.utils.logging_setup import get_json_logger, log_event
+from aican.validation.verification import build_verification_report
 
 
 @dataclass
@@ -741,17 +741,17 @@ class AiOSOrchestrator:
                                         )
                                     )
                                 ).rstrip("/")
-                                ep["enclosure_url"] = (
-                                    f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
-                                )
+                                ep[
+                                    "enclosure_url"
+                                ] = f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
                                 ep["enclosure_length"] = int(wav_size)
                                 ep["enclosure_type"] = "audio/wav"
                                 base_link = str(
                                     feed_info.get("link", "https://aican.ai/podcast")
                                 ).rstrip("/")
-                                ep["enclosure_url"] = (
-                                    f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
-                                )
+                                ep[
+                                    "enclosure_url"
+                                ] = f"{base_link}/{audio_subdir}/{Path(wav_path).name}"
                                 ep["enclosure_length"] = int(wav_size)
                                 ep["enclosure_type"] = "audio/wav"
                             except Exception:

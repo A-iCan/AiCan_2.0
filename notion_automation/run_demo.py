@@ -8,25 +8,25 @@ import asyncio
 import json
 from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import AsyncMock
 
 # Import our components
 from database_schema import (
-    Project,
     Feature,
-    Task,
-    ProjectStatus,
-    TaskStatus,
     FeaturePhase,
+    Project,
+    ProjectStatus,
+    Task,
+    TaskStatus,
 )
-from native_automations import AutomationManager
 from formula_automations import FormulaAutomationManager
 from monitoring_system import (
-    MonitoringSystem,
     AlertManager,
-    InMemoryMetricStore,
     AlertSeverity,
+    InMemoryMetricStore,
+    MonitoringSystem,
 )
-from unittest.mock import AsyncMock
+from native_automations import AutomationManager
 
 
 async def run_demo():

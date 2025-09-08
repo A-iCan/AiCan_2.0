@@ -1,0 +1,114 @@
+{
+  "name": "AiCan Fly Arrival Search Evaluation Dataset",
+  "version": "1.0.0",
+  "description": "Test cases for arrival-time flight planning",
+  "test_cases": [
+    {
+      "id": "pdx-hnd-evening",
+      "description": "PDX to Tokyo Haneda - evening arrival",
+      "input": {
+        "origin": "PDX",
+        "destination": "HND",
+        "arriveByLocal": "2025-11-03T18:00:00+09:00",
+        "prefs": {
+          "minLayoverMins": 75,
+          "maxStops": 2
+        }
+      },
+      "expected_outcomes": {
+        "should_have_segments": ">=2",
+        "total_duration_max": "20h",
+        "warnings_should_include": ["timezone"],
+        "departure_before": "2025-11-02T23:00:00-08:00"
+      }
+    },
+    {
+      "id": "lax-lhr-tight-arrival",
+      "description": "LAX to London - tight business arrival",
+      "input": {
+        "origin": "LAX",
+        "destination": "LHR",
+        "arriveByLocal": "2025-11-15T09:00:00+00:00",
+        "prefs": {
+          "minLayoverMins": 90,
+          "maxStops": 1
+        }
+      },
+      "expected_outcomes": {
+        "should_have_segments": "<=2",
+        "warnings_should_include": ["tight", "early arrival"],
+        "departure_after": "2025-11-14T12:00:00-08:00"
+      }
+    },
+    {
+      "id": "jfk-nrt-redeye",
+      "description": "JFK to Tokyo - red-eye consideration",
+      "input": {
+        "origin": "JFK",
+        "destination": "NRT",
+        "arriveByLocal": "2025-12-20T14:00:00+09:00",
+        "prefs": {
+          "minLayoverMins": 120,
+          "maxStops": 1
+        }
+      },
+      "expected_outcomes": {
+        "should_have_segments": "<=2",
+        "warnings_should_include": ["red-eye"],
+        "total_duration_max": "18h"
+      }
+    },
+    {
+      "id": "sea-cdg-layover-warning",
+      "description": "SEA to Paris - risky layover test",
+      "input": {
+        "origin": "SEA",
+        "destination": "CDG",
+        "arriveByLocal": "2025-10-12T08:30:00+02:00",
+        "prefs": {
+          "minLayoverMins": 60,
+          "maxStops": 2
+        }
+      },
+      "expected_outcomes": {
+        "warnings_should_include": ["risky", "60min", "connection"],
+        "should_suggest_alternatives": true
+      }
+    },
+    {
+      "id": "dfw-syd-international-connection",
+      "description": "DFW to Sydney - international connection requirements",
+      "input": {
+        "origin": "DFW",
+        "destination": "SYD",
+        "arriveByLocal": "2025-09-25T16:00:00+10:00",
+        "prefs": {
+          "minLayoverMins": 90,
+          "maxStops": 2
+        }
+      },
+      "expected_outcomes": {
+        "should_have_segments": ">=2",
+        "warnings_should_include": ["international"],
+        "layover_mins_min": 90
+      }
+    }
+  ],
+  "performance_targets": {
+    "p95_latency_ms": 1500,
+    "success_rate_percent": 95,
+    "json_parse_success_percent": 90,
+    "warning_detection_accuracy": 85
+  },
+  "test_instructions": {
+    "run_command": "curl -s http://localhost:3000/api/arrivals -H 'Content-Type: application/json' -d @test_case.json",
+    "validation_script": "node test/validate-arrivals-eval.js",
+    "metrics_to_track": [
+      "response_time_ms",
+      "json_parse_success",
+      "segments_count",
+      "warnings_detected",
+      "reasoning_quality"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+# AiCan Framework Configuration
+framework:
+  name: aican-automation
+  version: 1.0.0
+  environment: production
+
+plugins:
+  directories:
+    - ~/.aican/plugins
+    - /usr/local/lib/aican/plugins
+  enabled:
+    - shell_command
+    - git_operations
+
+security:
+  provider: enterprise
+  rbac_enabled: true
+  audit_logging: true
+
+performance:
+  cache_ttl: 300
+  max_workers: 10
+  timeout: 30
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  handlers:
+    - console
+    - file
+
+homebrew:
+  formulas:
+    aican:
+      homepage: https://github.com/aican/framework
+      description: AiCan Terminal Automation Framework
+      license: MIT
+      dependencies:
+        - python@3.11
+  repository_url: https://github.com/aican/homebrew-tap

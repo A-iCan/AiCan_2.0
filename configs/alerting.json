@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "channels": {
+    "console": {
+      "enabled": true,
+      "level": "WARNING"
+    },
+    "file": {
+      "enabled": true,
+      "path": "logs/alerts.log"
+    },
+    "email": {
+      "enabled": false,
+      "smtp_server": "localhost"
+    }
+  },
+  "rules": [
+    {
+      "name": "high_cpu",
+      "condition": "cpu_percent > 80",
+      "severity": "WARNING",
+      "cooldown_minutes": 5
+    },
+    {
+      "name": "high_memory",
+      "condition": "memory_percent > 85",
+      "severity": "CRITICAL",
+      "cooldown_minutes": 2
+    },
+    {
+      "name": "process_down",
+      "condition": "process_status != 'online'",
+      "severity": "CRITICAL",
+      "cooldown_minutes": 1
+    }
+  ]
+}

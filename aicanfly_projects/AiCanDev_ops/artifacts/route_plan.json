@@ -1,0 +1,27 @@
+{
+  "task": {
+    "type": "unknown_task_type",
+    "query": "test enhanced schema"
+  },
+  "chosen": [
+    "gpt5",
+    "gemini_pro"
+  ],
+  "availability": {
+    "gpt5": true,
+    "gemini_pro": true,
+    "gemini_ultra": true,
+    "perplexity": false,
+    "grok": false,
+    "claude": false
+  },
+  "fallback_used": "general_research",
+  "ops": {
+    "router": {
+      "usedRoute": "gpt5 → gemini_pro",
+      "fallbackUsed": true,
+      "stdoutNote": " (fallback to general_research)"
+    },
+    "timestamp": "2025-09-04T06:58:29.437Z"
+  }
+}

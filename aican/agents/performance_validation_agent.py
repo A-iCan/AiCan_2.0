@@ -17,19 +17,20 @@ SOLID Principles:
 import asyncio
 import json
 import logging
-import time
-import statistics
-import psutil
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Protocol, Callable, Union
-from dataclasses import dataclass, field
-from pathlib import Path
-from enum import Enum
-import aiohttp
 import math
-from concurrent.futures import ThreadPoolExecutor, as_completed
-import subprocess
 import resource
+import statistics
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Protocol, Union
+
+import aiohttp
+import psutil
 
 # from .base import BaseAgent
 from ..monitoring.enhanced_observability import ObservabilityMixin
@@ -1329,7 +1330,9 @@ class PerformanceValidationAgent(ObservabilityMixin):
                         "direction": (
                             "improving"
                             if slope < 0
-                            else "degrading" if slope > 0 else "stable"
+                            else "degrading"
+                            if slope > 0
+                            else "stable"
                         ),
                         "slope": slope,
                         "latest_value": values[-1],

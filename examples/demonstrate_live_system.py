@@ -10,6 +10,7 @@ import asyncio
 import json
 import time
 from datetime import datetime
+
 from aican_workflow_final import create_production_workflow_engine
 
 
@@ -54,7 +55,7 @@ tasks:
     parameters:
       youtube_url: "https://youtube.com/watch?v=live_demo"
     timeout: 60
-    
+
   - id: get_vietnamese_lyrics
     name: Get Vietnamese Lyrics
     type: vietnamese_lyrics
@@ -62,7 +63,7 @@ tasks:
       song_title: "Live Demo Song"
       artist: "AiCan Demo"
     timeout: 30
-    
+
   - id: process_audio
     name: Process Audio
     type: audio_separation

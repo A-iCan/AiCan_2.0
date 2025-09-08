@@ -17,25 +17,25 @@ approval for resource allocation and security compliance.
 """
 
 import asyncio
+import hashlib
+import importlib
+import inspect
 import json
 import logging
 import time
 import uuid
-import hashlib
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Union, Tuple, Set
-from dataclasses import dataclass, asdict, field
-from enum import Enum
 import weakref
-from collections import defaultdict, deque
 from abc import ABC, abstractmethod
-import importlib
-import inspect
+from collections import defaultdict, deque
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 
 # Agent and system imports
 try:
-    import psutil
     import numpy as np
+    import psutil
     from sklearn.cluster import KMeans
     from sklearn.preprocessing import StandardScaler
 
@@ -1401,7 +1401,6 @@ class DynamicAgentSelectionSystem:
             and best_strategy != self.config["selection_strategy"]
             and best_performance > 0.85
         ):  # High performance threshold
-
             self.logger.info(
                 f"Switching to better strategy: {best_strategy} ({best_performance:.2%})"
             )

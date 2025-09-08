@@ -7,14 +7,15 @@ Real-time health monitoring with automated alerts and remediation
 import asyncio
 import json
 import logging
+import os
 import smtplib
-import psutil
+import subprocess
+from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-from collections import deque
-import subprocess
-import os
+from typing import Any, Dict, List, Optional
+
+import psutil
 
 # Configure logging
 logging.basicConfig(

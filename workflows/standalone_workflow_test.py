@@ -7,10 +7,10 @@ Tests n8n and LangGraph integration without external dependencies
 import asyncio
 import json
 import logging
-from datetime import datetime
-from typing import Dict, List, Any
 import time
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List
 
 # Configure logging
 logging.basicConfig(

@@ -1,0 +1,33 @@
+{
+  "name": "@aican/dev-platform",
+  "version": "2.0.0",
+  "description": "AiCan Dev - AI-Powered Development Platform",
+  "main": "index.js",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "platform/*",
+    "shared/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace=apps/aican-fly\" \"npm run monitor:platform\"",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
+    "type-check": "tsc --noEmit",
+    "monitor:platform": "node platform/scripts/tmux-cockpit.js",
+    "agents:start": "bash platform/scripts/start_autonomous_agents.sh",
+    "agents:check": "bash platform/scripts/check_autonomous_agents.sh",
+    "deploy:fly": "npm run deploy --workspace=apps/aican-fly"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "concurrently": "^8.2.2",
+    "eslint": "^8.57.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

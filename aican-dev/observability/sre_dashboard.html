@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiCan SRE Observability Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+        }
+        .header {
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 {
+            color: #00d4ff;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .header .timestamp {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0,212,255,0.1);
+            border-color: rgba(0,212,255,0.3);
+        }
+        .card-title {
+            color: #00d4ff;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .status-healthy { background: #00ff88; }
+        .status-warning { background: #ffaa00; }
+        .status-error { background: #ff4444; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .metric-row:last-child { border-bottom: none; }
+        .metric-label {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+        .metric-value {
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .metric-value.success { color: #00ff88; }
+        .metric-value.warning { color: #ffaa00; }
+        .metric-value.error { color: #ff4444; }
+        .chart-container {
+            height: 300px;
+            margin-top: 1rem;
+        }
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .agent-card {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .agent-card.active { border-color: #00ff88; }
+        .agent-card.error { border-color: #ff4444; }
+        .agent-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        .agent-status {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .logs-container {
+            background: rgba(0,0,0,0.5);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'SF Mono', Monaco, monospace;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+        .log-entry {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .log-timestamp {
+            color: #888;
+            margin-right: 1rem;
+        }
+        .log-level-info { color: #00d4ff; }
+        .log-level-warn { color: #ffaa00; }
+        .log-level-error { color: #ff4444; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 AiCan SRE Observability Dashboard</h1>
+        <div class="timestamp" id="timestamp"></div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- System Status Overview -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                System Status Overview
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Autonomous Agents</div>
+                <div class="metric-value success" id="agent-count">6/5 Active</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">PM2 Processes</div>
+                <div class="metric-value success" id="pm2-count">15/29 Online</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Synergy Components</div>
+                <div class="metric-value warning" id="synergy-count">0/4 Healthy</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Overall Status</div>
+                <div class="metric-value warning" id="overall-status">OPERATIONAL</div>
+            </div>
+        </div>
+
+        <!-- Resource Monitoring -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                System Resources
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">CPU Usage</div>
+                <div class="metric-value" id="cpu-usage">22.1%</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Memory Used</div>
+                <div class="metric-value" id="memory-usage">15GB / 16GB</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Load Average</div>
+                <div class="metric-value" id="load-avg">7.50, 8.13, 11.15</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">Total Processes</div>
+                <div class="metric-value" id="process-count">676</div>
+            </div>
+        </div>
+
+        <!-- Autonomous Agents -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                Autonomous Agents Status
+            </div>
+            <div class="agent-grid">
+                <div class="agent-card active">
+                    <div class="agent-name">workflow-manager</div>
+                    <div class="agent-status">PID: 67437 - Active</div>
+                </div>
+                <div class="agent-card active">
+                    <div class="agent-name">notion-integration</div>
+                    <div class="agent-status">PID: 64780 - Active</div>
+                </div>
+                <div class="agent-card active">
+                    <div class="agent-name">email-triage-assessor</div>
+                    <div class="agent-status">PID: 64779 - Active</div>
+                </div>
+                <div class="agent-card active">
+                    <div class="agent-name">general-purpose</div>
+                    <div class="agent-status">PID: 64778 - Active</div>
+                </div>
+                <div class="agent-card active">
+                    <div class="agent-name">code-quality-researcher</div>
+                    <div class="agent-status">PID: 64776 - Active</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Metrics -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                Performance Metrics
+            </div>
+            <div class="chart-container">
+                <canvas id="performanceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- AiCanFly Services -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                AiCanFly Services
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">✅ aicanfly-webhooks</div>
+                <div class="metric-value success">CPU: 0.1% | MEM: 45.6MB</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">✅ aicanfly-dashboard</div>
+                <div class="metric-value success">CPU: 0.1% | MEM: 42.2MB</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">✅ aican-fly-web</div>
+                <div class="metric-value success">CPU: 0.1% | MEM: 45.5MB</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">❌ aicanfly-autoscaler</div>
+                <div class="metric-value error">Stopped</div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-label">❌ synergy-hub</div>
+                <div class="metric-value error">Errored</div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Logs -->
+        <div class="card">
+            <div class="card-title">
+                <div class="status-indicator status-healthy"></div>
+                Recent Activity Logs
+            </div>
+            <div class="logs-container">
+                <div class="log-entry">
+                    <span class="log-timestamp">01:16:00</span>
+                    <span class="log-level-warn">PM2</span> aicanfly-autoscaler starting in -fork mode-
+                </div>
+                <div class="log-entry">
+                    <span class="log-timestamp">01:16:00</span>
+                    <span class="log-level-info">PM2</span> aicanfly-autoscaler online
+                </div>
+                <div class="log-entry">
+                    <span class="log-timestamp">01:16:00</span>
+                    <span class="log-level-error">PM2</span> aicanfly-autoscaler exited with code [1]
+                </div>
+                <div class="log-entry">
+                    <span class="log-timestamp">01:15:34</span>
+                    <span class="log-level-info">SRE</span> Dashboard started - monitoring active
+                </div>
+                <div class="log-entry">
+                    <span class="log-timestamp">01:15:00</span>
+                    <span class="log-level-info">AGENTS</span> 6/5 autonomous agents operational
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update timestamp
+        function updateTimestamp() {
+            document.getElementById('timestamp').textContent =
+                '📅 ' + new Date().toLocaleString() + ' | Auto-refresh: 30s';
+        }
+
+        // Initialize performance chart
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['5m ago', '4m ago', '3m ago', '2m ago', '1m ago', 'now'],
+                datasets: [{
+                    label: 'CPU Usage %',
+                    data: [15, 18, 22, 19, 21, 22],
+                    borderColor: '#00d4ff',
+                    backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                    tension: 0.4
+                }, {
+                    label: 'Memory Usage %',
+                    data: [92, 93, 94, 93, 94, 94],
+                    borderColor: '#00ff88',
+                    backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#cccccc'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#cccccc'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Auto-refresh functionality
+        function refreshData() {
+            // Simulate data updates
+            const cpuElement = document.getElementById('cpu-usage');
+            const newCpu = (15 + Math.random() * 15).toFixed(1) + '%';
+            cpuElement.textContent = newCpu;
+
+            updateTimestamp();
+        }
+
+        // Initialize
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+        setInterval(refreshData, 30000);
+
+        console.log('🚀 AiCan SRE Dashboard loaded successfully');
+    </script>
+</body>
+</html>

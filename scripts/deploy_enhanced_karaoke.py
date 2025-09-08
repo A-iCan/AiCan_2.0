@@ -5,12 +5,12 @@ Installs dependencies and starts the WebSocket-enabled server
 """
 
 import asyncio
+import json
+import logging
+import os
 import subprocess
 import sys
-import os
-import json
 from pathlib import Path
-import logging
 
 
 class EnhancedKaraokeDeployer:
@@ -116,7 +116,9 @@ class EnhancedKaraokeDeployer:
 
             except FileNotFoundError:
                 available_deps[dep] = False
-                self.logger.warning(f"⚠️ {dep} not found - some features may be limited")
+                self.logger.warning(
+                    f"⚠️ {dep} not found - some features may be limited"
+                )
 
         # Provide installation hints for missing dependencies
         if not available_deps.get("ffmpeg", False):
@@ -211,8 +213,8 @@ class EnhancedKaraokeDeployer:
             sys.path.insert(0, str(self.project_dir))
 
             # Import the server module
-            from websocket_karaoke_server import WebSocketKaraokeServer
             from aiohttp import web
+            from websocket_karaoke_server import WebSocketKaraokeServer
 
             # Create and start server
             server = WebSocketKaraokeServer()

@@ -6,8 +6,8 @@ Creates complete VSCode workspace with F5 debugging, task automation, and Python
 
 import json
 import os
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 
 def create_vscode_workspace():
@@ -363,7 +363,7 @@ code vietnamese-lullaby.code-workspace
 
 ### Available Tasks (Ctrl+Shift+P → Tasks)
 - **🎵 Setup Vietnamese Lullaby Environment**: Install dependencies
-- **🧪 Run All Tests**: Execute comprehensive test suite  
+- **🧪 Run All Tests**: Execute comprehensive test suite
 - **🚀 Deploy Notion System**: Deploy system components
 - **📝 Generate API Templates**: Create Notion API templates
 - **🔍 Lint Code**: Check code quality
@@ -380,7 +380,7 @@ organizer = NotionSubpageOrganizer()
 # Long cultural analysis (>1500 words)
 result = await organizer.process_long_content_integration(
     content=long_research_content,
-    title="Vietnamese Lullaby Regional Analysis", 
+    title="Vietnamese Lullaby Regional Analysis",
     main_page_id="your_notion_page_id"
 )
 # → Creates subpage + toggle summary with AI analysis
@@ -388,7 +388,7 @@ result = await organizer.process_long_content_integration(
 
 ### Processing Short Content
 ```python
-# Short content (<1500 words)  
+# Short content (<1500 words)
 result = await organizer.process_long_content_integration(
     content=short_analysis,
     title="Quick Cultural Notes",
@@ -444,7 +444,7 @@ Or use VSCode tasks for integrated testing experience.
 ## 📚 Documentation
 
 - **API Templates**: See `notion_api_payloads.json` for exact Notion API structures
-- **Integration Guide**: Step-by-step implementation in `notion_integration_guide.md`  
+- **Integration Guide**: Step-by-step implementation in `notion_integration_guide.md`
 - **Examples**: Sample implementations in `claude_integration_example.py`
 
 ## 🎯 Perfect for Vietnamese Lullaby Research

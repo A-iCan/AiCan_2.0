@@ -51,4 +51,3 @@ Notes
 - Property names/types assumed in the Trades DB:
   - Name (title), Symbol (rich_text), Side (select: Buy/Sell), Quantity (number), Price (number), Date (date), Notes (rich_text)
 - Adjust the Set node payload if your property names differ.
-

@@ -1,0 +1,28 @@
+[
+  {
+    "id": 1,
+    "origin": "SFO",
+    "destination": "JFK",
+    "departureTime": "2025-11-15T08:30",
+    "arrivalTime": "2025-11-15T17:15",
+    "price": "$420",
+    "airline": "United Airlines",
+    "type": "nonstop",
+    "meetsWindows": true,
+    "mctOk": true,
+    "fareKind": "published"
+  },
+  {
+    "id": 2,
+    "origin": "SFO",
+    "destination": "JFK",
+    "departureTime": "2025-11-15T07:00",
+    "arrivalTime": "2025-11-15T16:45",
+    "price": "$380",
+    "airline": "Alaska + JetBlue",
+    "type": "1-stop",
+    "meetsWindows": true,
+    "mctOk": true,
+    "fareKind": "virtualInterline"
+  }
+]

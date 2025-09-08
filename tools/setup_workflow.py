@@ -17,7 +17,7 @@ import asyncio
 import json
 import logging
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
+from typing import Any, Dict, List, Optional
 
 # Configure logging
 logging.basicConfig(
@@ -112,9 +112,9 @@ class AiCanWorkflowSystem:
             create_production_communication_layer,
         )
 
-        self.system_components["communication"] = (
-            create_production_communication_layer()
-        )
+        self.system_components[
+            "communication"
+        ] = create_production_communication_layer()
 
         # Register system agents
         await self._register_system_agents()
@@ -162,9 +162,9 @@ class AiCanWorkflowSystem:
             create_production_agent_selection_system,
         )
 
-        self.system_components["agent_selection"] = (
-            create_production_agent_selection_system()
-        )
+        self.system_components[
+            "agent_selection"
+        ] = create_production_agent_selection_system()
 
         # Create initial system agents
         await self._create_initial_agents()
@@ -213,7 +213,9 @@ class AiCanWorkflowSystem:
                 self.logger.info("    ✅ Workflow agent created and registered")
 
         except Exception as e:
-            self.logger.warning(f"    ⚠️ Initial agent creation encountered issues: {e}")
+            self.logger.warning(
+                f"    ⚠️ Initial agent creation encountered issues: {e}"
+            )
             self.logger.info("    📝 Agents will be created on-demand")
 
     async def _initialize_event_orchestration(self):
@@ -457,8 +459,8 @@ class AiCanWorkflowSystem:
             # Emit workflow start event
             if "events" in self.system_components:
                 from aican.orchestration.event_driven_engine import (
-                    EventType,
                     EventPriority,
+                    EventType,
                 )
 
                 await self.system_components["events"].emit_event(
@@ -566,8 +568,8 @@ class AiCanWorkflowSystem:
             # Emit phase completion event
             if "events" in self.system_components:
                 from aican.orchestration.event_driven_engine import (
-                    EventType,
                     EventPriority,
+                    EventType,
                 )
 
                 await self.system_components["events"].emit_event(

@@ -1,0 +1,105 @@
+{
+  "latest_models": {
+    "chatgpt5_agent_mode": {
+      "provider": "OpenAI",
+      "release_date": "July 2025",
+      "specific_mode": "Agent Mode",
+      "capabilities": [
+        "autonomous_task_execution",
+        "web_browsing",
+        "email_management",
+        "spreadsheet_creation",
+        "code_execution",
+        "research_automation"
+      ],
+      "use_cases": [
+        "autonomous_coding",
+        "task_automation",
+        "research_assistance",
+        "administrative_tasks"
+      ]
+    },
+    "perplexity_research_mode": {
+      "provider": "Perplexity AI",
+      "release_date": "February 2025",
+      "specific_mode": "Research Mode",
+      "capabilities": [
+        "multi_search_analysis",
+        "structured_report_generation",
+        "expert_level_analysis",
+        "comprehensive_source_synthesis",
+        "real_time_fact_checking"
+      ],
+      "use_cases": [
+        "deep_research",
+        "expert_analysis",
+        "fact_checking",
+        "report_generation"
+      ]
+    },
+    "gemini_2_flash": {
+      "provider": "Google",
+      "release_date": "2025",
+      "specific_mode": "Flash Mode",
+      "capabilities": [
+        "ultra_fast_reasoning",
+        "multimodal_planning",
+        "real_time_analysis",
+        "context_aware_planning"
+      ],
+      "use_cases": [
+        "fast_planning",
+        "real_time_analysis",
+        "multimodal_tasks",
+        "optimization"
+      ]
+    },
+    "claude_3_5_sonnet": {
+      "provider": "Anthropic",
+      "release_date": "2024",
+      "specific_mode": "Sonnet Mode",
+      "capabilities": [
+        "advanced_reasoning",
+        "architecture_design",
+        "complex_problem_solving",
+        "strategic_planning"
+      ],
+      "use_cases": [
+        "complex_reasoning",
+        "architecture_design",
+        "strategic_planning",
+        "code_review"
+      ]
+    }
+  },
+  "google_drive_integration": {
+    "aican_dev_folder": "/Users/nguythe/Library/CloudStorage/GoogleDrive-theanhbach.6594@gmail.com/My Drive/[A]iCan/Dev",
+    "backup_scripts": [
+      "scripts/save-to-drive-dev.sh",
+      "scripts/auto-upload-to-drive.sh"
+    ],
+    "schema_files": [
+      "aicanfly_projects/AiCanDev_ops/schemas/google_ai_studio_enhanced_schema.json"
+    ],
+    "capabilities": [
+      "automated_backup",
+      "schema_validation",
+      "report_storage",
+      "collaboration"
+    ]
+  },
+  "cursor_integration": {
+    "latest_extensions": [
+      "chatgpt5_agent_extension",
+      "perplexity_research_extension",
+      "gemini_flash_extension",
+      "claude_sonnet_extension"
+    ],
+    "new_features": [
+      "agent_automation",
+      "autonomous_coding",
+      "research_panel",
+      "real_time_collaboration"
+    ]
+  }
+}

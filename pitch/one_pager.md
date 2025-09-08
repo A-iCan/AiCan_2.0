@@ -26,7 +26,7 @@ AiCan 2.0 is an AI-powered video content generation platform that transforms tex
 ## 💰 **Business Model & Traction**
 **Subscription Tiers:**
 - **Starter**: $29/month (10 videos)
-- **Pro**: $99/month (50 videos) 
+- **Pro**: $99/month (50 videos)
 - **Enterprise**: Custom pricing (unlimited)
 
 **Current Traction:**
@@ -51,7 +51,7 @@ AiCan 2.0 is an AI-powered video content generation platform that transforms tex
 ## 💵 **Funding Request**
 **Seeking $500K Seed Round:**
 - 60% Product development & AI infrastructure
-- 25% Marketing & customer acquisition  
+- 25% Marketing & customer acquisition
 - 15% Team expansion & operations
 
 ## 👤 **Team**

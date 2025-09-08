@@ -15,32 +15,32 @@ Key Enhancements:
 
 import asyncio
 import json
-import uuid
-import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Set, AsyncIterator
-from dataclasses import dataclass, field
-from enum import Enum
 import logging
+import time
+import uuid
 from contextlib import asynccontextmanager
-
-# FastAPI and modern web frameworks
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, BackgroundTasks
-from fastapi.middleware.cors import CORSMiddleware
-import strawberry
-from strawberry.fastapi import GraphQLRouter
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, AsyncIterator, Dict, List, Optional, Set
 
 # Redis for event streaming and caching
 import redis.asyncio as redis
-from redis.asyncio import Redis
+import strawberry
+import structlog
+import yaml
+
+# FastAPI and modern web frameworks
+from fastapi import BackgroundTasks, FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+
+# Monitoring
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
 
 # Pydantic for validation
 from pydantic import BaseModel, Field, validator
-import yaml
-
-# Monitoring
-from prometheus_client import Counter, Histogram, Gauge, generate_latest
-import structlog
+from redis.asyncio import Redis
+from strawberry.fastapi import GraphQLRouter
 
 # Configure structured logging
 structlog.configure(

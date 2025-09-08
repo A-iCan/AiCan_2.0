@@ -9,22 +9,23 @@ alerts, and comprehensive system insights.
 import asyncio
 import json
 import logging
+import sqlite3
 import time
+import uuid
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import sqlite3
-from dataclasses import dataclass, asdict
-import uuid
-from aiohttp import web, WSMsgType
+from typing import Any, Dict, List, Optional
+
 import aiohttp_jinja2
 import jinja2
-import socketio
-import plotly.graph_objects as go
-import plotly.express as px
-from plotly.utils import PlotlyJSONEncoder
-import pandas as pd
 import numpy as np
+import pandas as pd
+import plotly.express as px
+import plotly.graph_objects as go
+import socketio
+from aiohttp import WSMsgType, web
+from plotly.utils import PlotlyJSONEncoder
 
 
 @dataclass
@@ -563,7 +564,7 @@ class AmmuEnterpriseDashboard:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO metrics_history 
+                INSERT INTO metrics_history
                 (id, metric_name, value, unit, threshold_warning, threshold_critical, timestamp, source)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -586,7 +587,7 @@ class AmmuEnterpriseDashboard:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                INSERT INTO alerts 
+                INSERT INTO alerts
                 (id, rule_id, metric_name, severity, message, created_at)
                 VALUES (?, ?, ?, ?, ?, ?)
             """,
@@ -742,10 +743,10 @@ class AmmuEnterpriseDashboard:
         with sqlite3.connect(self.db_path) as conn:
             df = pd.read_sql_query(
                 """
-                SELECT timestamp, value 
-                FROM metrics_history 
-                WHERE metric_name = 'system_cpu' 
-                ORDER BY timestamp DESC 
+                SELECT timestamp, value
+                FROM metrics_history
+                WHERE metric_name = 'system_cpu'
+                ORDER BY timestamp DESC
                 LIMIT 100
             """,
                 conn,
@@ -782,10 +783,10 @@ class AmmuEnterpriseDashboard:
         with sqlite3.connect(self.db_path) as conn:
             df = pd.read_sql_query(
                 """
-                SELECT timestamp, value 
-                FROM metrics_history 
-                WHERE metric_name = 'system_memory' 
-                ORDER BY timestamp DESC 
+                SELECT timestamp, value
+                FROM metrics_history
+                WHERE metric_name = 'system_memory'
+                ORDER BY timestamp DESC
                 LIMIT 100
             """,
                 conn,
@@ -907,7 +908,7 @@ class AmmuEnterpriseDashboard:
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         body { background-color: #1a1a1a; color: #ffffff; }
-        .metric-card { 
+        .metric-card {
             background: linear-gradient(135deg, #2d3748, #4a5568);
             border: 1px solid #4a5568;
             border-radius: 10px;
@@ -943,7 +944,7 @@ class AmmuEnterpriseDashboard:
             </div>
         </div>
     </nav>
-    
+
     <div class="container-fluid mt-4">
         <div class="row">
             <!-- System Metrics -->
@@ -971,12 +972,12 @@ class AmmuEnterpriseDashboard:
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Charts -->
                 <div class="chart-container">
                     <div id="overview-chart"></div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-6">
                         <div class="chart-container">
@@ -990,7 +991,7 @@ class AmmuEnterpriseDashboard:
                     </div>
                 </div>
             </div>
-            
+
             <!-- Alerts and Status -->
             <div class="col-md-4">
                 <div class="card bg-dark">
@@ -1001,7 +1002,7 @@ class AmmuEnterpriseDashboard:
                         <p class="text-muted">No active alerts</p>
                     </div>
                 </div>
-                
+
                 <div class="card bg-dark mt-3">
                     <div class="card-header">
                         <h6><i class="fas fa-info-circle"></i> System Status</h6>
@@ -1024,59 +1025,59 @@ class AmmuEnterpriseDashboard:
             </div>
         </div>
     </div>
-    
+
     <script>
         const socket = io();
         let dashboardData = {};
-        
+
         socket.on('dashboard_connected', (data) => {
             console.log('Connected to dashboard:', data.client_id);
             updateStatus('last-update', new Date().toLocaleString());
         });
-        
+
         socket.on('metrics_update', (data) => {
             dashboardData = data;
             updateMetrics(data);
             updateSystemHealth(data.system_health);
         });
-        
+
         socket.on('alerts_update', (data) => {
             updateAlerts(data.alerts);
         });
-        
+
         socket.on('visualization_update', (data) => {
             updateVisualization(data.chart_type, data.visualization);
         });
-        
+
         function updateMetrics(data) {
             const metrics = data.metrics;
-            
+
             // Update CPU
             if (metrics.system_cpu) {
                 updateMetric('cpu', metrics.system_cpu);
             }
-            
+
             // Update Memory
             if (metrics.system_memory) {
                 updateMetric('memory', metrics.system_memory);
             }
-            
+
             // Update Workflows
             if (metrics.active_workflows) {
                 updateMetric('workflows', metrics.active_workflows);
             }
-            
+
             updateStatus('last-update', new Date().toLocaleString());
         }
-        
+
         function updateMetric(type, metric) {
             const valueEl = document.getElementById(`${type}-value`);
             const trendEl = document.getElementById(`${type}-trend`);
-            
+
             if (valueEl) {
                 valueEl.textContent = `${metric.value}${metric.unit}`;
             }
-            
+
             if (trendEl) {
                 const iconClass = metric.trend === 'up' ? 'fa-arrow-up trend-up' :
                                 metric.trend === 'down' ? 'fa-arrow-down trend-down' :
@@ -1084,7 +1085,7 @@ class AmmuEnterpriseDashboard:
                 trendEl.innerHTML = `<i class="fas ${iconClass}"></i> ${metric.trend}`;
             }
         }
-        
+
         function updateSystemHealth(health) {
             const healthEl = document.getElementById('system-health');
             if (healthEl) {
@@ -1093,52 +1094,52 @@ class AmmuEnterpriseDashboard:
                                   health === 'warning' ? 'text-warning' : 'text-success';
             }
         }
-        
+
         function updateAlerts(alerts) {
             const container = document.getElementById('alerts-container');
             const countEl = document.getElementById('alert-count');
-            
+
             if (!alerts || alerts.length === 0) {
                 container.innerHTML = '<p class="text-muted">No active alerts</p>';
                 countEl.textContent = '0';
                 return;
             }
-            
+
             countEl.textContent = alerts.length;
-            
+
             const alertsHtml = alerts.map(alert => `
-                <div class="alert alert-${alert.severity === 'critical' ? 'danger' : 
+                <div class="alert alert-${alert.severity === 'critical' ? 'danger' :
                                         alert.severity === 'warning' ? 'warning' : 'info'} alert-dismissible">
                     <h6>${alert.rule_name}</h6>
                     <small>${alert.message}</small>
                     <button type="button" class="btn-close" onclick="acknowledgeAlert('${alert.id}')"></button>
                 </div>
             `).join('');
-            
+
             container.innerHTML = alertsHtml;
         }
-        
+
         function updateVisualization(chartType, visualization) {
             const containerId = `${chartType.replace('_', '-')}-chart`;
             const plotData = JSON.parse(visualization);
             Plotly.newPlot(containerId, plotData.data, plotData.layout, {responsive: true});
         }
-        
+
         function updateStatus(elementId, value) {
             const el = document.getElementById(elementId);
             if (el) el.textContent = value;
         }
-        
+
         function acknowledgeAlert(alertId) {
             socket.emit('acknowledge_alert', {alert_id: alertId});
         }
-        
+
         // Request initial data
         socket.emit('request_metrics');
         socket.emit('request_visualization', {chart_type: 'overview'});
         socket.emit('request_visualization', {chart_type: 'cpu_history'});
         socket.emit('request_visualization', {chart_type: 'memory_history'});
-        
+
         // Auto-refresh
         setInterval(() => {
             socket.emit('request_metrics');
@@ -1242,9 +1243,9 @@ class AmmuEnterpriseDashboard:
             cursor = conn.cursor()
             cursor.execute(
                 """
-                SELECT timestamp, value FROM metrics_history 
-                WHERE metric_name = ? 
-                ORDER BY timestamp DESC 
+                SELECT timestamp, value FROM metrics_history
+                WHERE metric_name = ?
+                ORDER BY timestamp DESC
                 LIMIT 1000
             """,
                 (metric_name,),
@@ -1266,8 +1267,8 @@ class AmmuEnterpriseDashboard:
                     cursor = conn.cursor()
                     cursor.execute(
                         """
-                        UPDATE alerts 
-                        SET acknowledged = TRUE, acknowledged_at = CURRENT_TIMESTAMP 
+                        UPDATE alerts
+                        SET acknowledged = TRUE, acknowledged_at = CURRENT_TIMESTAMP
                         WHERE id = ?
                     """,
                         (alert_id,),
@@ -1289,7 +1290,7 @@ class AmmuEnterpriseDashboard:
                     # Clean old metrics
                     cursor.execute(
                         """
-                        DELETE FROM metrics_history 
+                        DELETE FROM metrics_history
                         WHERE timestamp < ?
                     """,
                         (cutoff_date,),
@@ -1298,7 +1299,7 @@ class AmmuEnterpriseDashboard:
                     # Clean old alerts
                     cursor.execute(
                         """
-                        DELETE FROM alerts 
+                        DELETE FROM alerts
                         WHERE created_at < ? AND resolved = TRUE
                     """,
                         (cutoff_date,),

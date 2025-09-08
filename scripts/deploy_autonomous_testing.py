@@ -4,15 +4,16 @@ Deploy Autonomous Testing System for AiKara
 Comprehensive deployment script for the autonomous testing infrastructure
 """
 
-import os
-import sys
 import json
-import time
-import subprocess
-import threading
+import os
 import signal
-from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
 from datetime import datetime
+from pathlib import Path
+
 import requests
 
 
@@ -311,10 +312,10 @@ try:
     def open_browser():
         time.sleep(3)
         webbrowser.open("http://localhost:8501")
-    
+
     import threading
     threading.Thread(target=open_browser, daemon=True).start()
-    
+
     # Start Streamlit
     subprocess.run([
         sys.executable, "-m", "streamlit", "run",
@@ -322,7 +323,7 @@ try:
         "--server.port=8501",
         "--server.address=localhost"
     ])
-    
+
 except KeyboardInterrupt:
     print("\\n🛑 Dashboard stopped")
 except Exception as e:

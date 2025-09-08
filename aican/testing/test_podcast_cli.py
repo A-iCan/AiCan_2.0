@@ -6,7 +6,9 @@ import pytest
 
 # Skip these CLI tests when coverage is enforced to avoid fail-under noise in partial runs
 if os.getenv("PYTEST_ADDOPTS", "").find("--cov") != -1 or os.getenv("COVERAGE_FILE"):
-    pytest.skip("Skipping CLI tests under coverage-enabled runs", allow_module_level=True)
+    pytest.skip(
+        "Skipping CLI tests under coverage-enabled runs", allow_module_level=True
+    )
 
 from aican.tools.podcast_cli import generate_podcast
 
@@ -27,7 +29,10 @@ def test_cli_persist_and_numbering(tmp_path: Path) -> None:
     assert res1["success"] is True
     assert res1.get("feed_files")  # files created
     n1 = res1.get("episode_number")
-    assert n1 in (1, None)  # None allowed if agent did not embed; subsequent run ensures increment
+    assert n1 in (
+        1,
+        None,
+    )  # None allowed if agent did not embed; subsequent run ensures increment
 
     # Second persist should increment number when auto
     res2 = generate_podcast("AI and healthcare", persist=True, outdir=str(tmp_path))

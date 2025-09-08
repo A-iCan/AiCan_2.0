@@ -1,6 +1,6 @@
 """Provider registry abstraction for multi-vendor LLM support."""
 
-from typing import Dict, Any, Callable
+from typing import Any, Callable, Dict
 
 _REGISTRY: Dict[str, Callable[..., Any]] = {}
 

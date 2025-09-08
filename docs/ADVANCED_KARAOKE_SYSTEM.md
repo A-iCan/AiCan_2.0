@@ -385,10 +385,10 @@ Pre-loaded with popular artists:
    ```bash
    # macOS
    brew install ffmpeg
-   
+
    # Ubuntu/Debian
    sudo apt-get install ffmpeg
-   
+
    # Docker builds include FFmpeg
    ```
 

@@ -6,7 +6,7 @@ N8N_BASE_URL: "http://localhost:5678"
 N8N_WEBHOOK_URL: "http://localhost:5678/webhook"
 N8N_API_KEY: "${N8N_API_KEY}"
 
-# LangGraph Configuration  
+# LangGraph Configuration
 LANGGRAPH_API_URL: "http://localhost:8123"
 LANGGRAPH_API_KEY: "${LANGGRAPH_API_KEY}"
 
@@ -210,17 +210,17 @@ integrations:
     data_agent: "data_processing_workflow"
     test_agent: "testing_workflow"
     deployment_agent: "deployment_workflow"
-    
+
   # Capability to Agent Mappings
   capability_agent_map:
     research: ["research_agent", "data_agent"]
     coding: ["code_agent", "test_agent"]
     analysis: ["data_agent", "research_agent"]
     deployment: ["deployment_agent", "test_agent"]
-    
+
   # Priority Levels
   priority_levels:
-    critical: 
+    critical:
       sla: 300  # 5 minutes
       agents: 5
     high:
@@ -241,20 +241,20 @@ monitoring:
     - agent_utilization
     - error_rate
     - throughput
-    
+
   alerts:
     - type: threshold
       metric: error_rate
       operator: ">"
       value: 0.1
       action: notify_admin
-      
+
     - type: threshold
       metric: workflow_execution_time
       operator: ">"
       value: 3600
       action: escalate
-      
+
   dashboards:
     - name: "Workflow Overview"
       widgets:
@@ -265,13 +265,13 @@ monitoring:
           metric: workflow_success_rate
         - type: counter
           metric: total_executions
-          
+
 # Security Configuration
 security:
   authentication:
     enabled: true
     type: "api_key"
-    
+
   authorization:
     enabled: true
     roles:
@@ -283,11 +283,11 @@ security:
       viewer:
         - "read:metrics"
         - "read:logs"
-        
+
   encryption:
     enabled: true
     algorithm: "AES-256-GCM"
-    
+
   rate_limiting:
     enabled: true
     requests_per_minute: 100

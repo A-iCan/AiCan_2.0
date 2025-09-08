@@ -13,8 +13,8 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).parent))
 
 from aican.agents.production_code_agent import ProductionCodeAgent
-from aican.agents.production_security_fixer import ProductionSecurityFixer
 from aican.agents.production_improver import ProductionCodeImprover
+from aican.agents.production_security_fixer import ProductionSecurityFixer
 
 # Configure logging
 logging.basicConfig(

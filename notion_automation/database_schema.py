@@ -3,11 +3,11 @@ Notion Database Schema Definitions for [A]iCan Automation System
 Implements SOLID principles for database structure and relations
 """
 
-from typing import Dict, List, Optional, Any
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from abc import ABC, abstractmethod
+from typing import Any, Dict, List, Optional
 
 
 # Interface Segregation: Specific interfaces for different database operations

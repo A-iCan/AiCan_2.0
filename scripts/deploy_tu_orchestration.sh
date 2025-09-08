@@ -98,7 +98,7 @@ echo "✅ Service configuration created"
 # Create systemd service file (if on Linux/systemd)
 if command -v systemctl &> /dev/null; then
     echo "🔧 Creating systemd service..."
-    
+
     SERVICE_FILE="/tmp/tu-agent-orchestrator.service"
     cat > $SERVICE_FILE << EOF
 [Unit]
@@ -118,7 +118,7 @@ RestartSec=10
 [Install]
 WantedBy=multi-user.target
 EOF
-    
+
     echo "✅ Systemd service file created (copy to /etc/systemd/system/ to install)"
 fi
 
@@ -177,7 +177,7 @@ if [ -f tu_agent.pid ]; then
     if ps -p $PID > /dev/null; then
         kill -SIGTERM $PID
         echo "✅ Sent termination signal to Tu Agent (PID: $PID)"
-        
+
         # Wait for graceful shutdown
         for i in {1..10}; do
             if ! ps -p $PID > /dev/null; then
@@ -187,7 +187,7 @@ if [ -f tu_agent.pid ]; then
             fi
             sleep 1
         done
-        
+
         # Force kill if still running
         kill -SIGKILL $PID 2>/dev/null
         echo "⚠️  Tu Agent Orchestration force stopped"
@@ -197,7 +197,7 @@ if [ -f tu_agent.pid ]; then
     rm -f tu_agent.pid
 else
     echo "❌ Tu Agent PID file not found"
-    
+
     # Try to find and kill by process name
     pkill -f "activate_tu_orchestration.py"
     echo "✅ Attempted to stop Tu Agent by process name"
@@ -220,17 +220,17 @@ if [ -f tu_agent.pid ]; then
     PID=$(cat tu_agent.pid)
     if ps -p $PID > /dev/null; then
         echo "✅ Status: RUNNING (PID: $PID)"
-        
+
         # Show resource usage
         echo ""
         echo "📈 Resource Usage:"
         ps -p $PID -o pid,vsz,rss,pcpu,comm
-        
+
         # Show recent logs
         echo ""
         echo "📜 Recent Activity:"
         tail -n 20 logs/tu_agent/orchestration.log | grep -E "(✅|❌|🔄|📊)"
-        
+
         # Show approval metrics if available
         if [ -f data/tu_agent/metrics/latest.json ]; then
             echo ""

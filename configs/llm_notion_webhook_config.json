@@ -12,7 +12,7 @@
       "backoff_multiplier": 2
     }
   },
-  
+
   "asset_routing_rules": {
     "infographic": {
       "target_database": "${LULLABY_DATABASE_ID}",
@@ -45,10 +45,10 @@
       "convert_to_notion_table": true
     }
   },
-  
+
   "llm_prompts": {
     "asset_generation_instruction": "After generating any asset (image, chart, infographic, data table), automatically call the webhook with the following JSON structure:\n{\n  \"asset_type\": \"[type]\",\n  \"file_url\": \"[generated_asset_url]\",\n  \"page_id\": \"[notion_page_id]\",\n  \"metadata\": {\n    \"title\": \"[asset_title]\",\n    \"description\": \"[brief_description]\",\n    \"source\": \"[llm_source]\",\n    \"tags\": [\"relevant\", \"tags\"]\n  }\n}",
-    
+
     "example_calls": [
       {
         "scenario": "After generating an infographic",
@@ -80,7 +80,7 @@
       }
     ]
   },
-  
+
   "n8n_workflow": {
     "trigger": {
       "type": "webhook",
@@ -145,13 +145,13 @@
       }
     }
   },
-  
+
   "api_endpoints": {
     "notion_file_upload": "https://api.notion.com/v1/files",
     "notion_blocks": "https://api.notion.com/v1/blocks",
     "webhook_status": "https://your-domain.com/webhook/status"
   },
-  
+
   "environment_variables": {
     "ASSET_WEBHOOK_URL": "https://your-webhook-endpoint.com/llm-assets",
     "WEBHOOK_SECRET": "your-webhook-secret-key",

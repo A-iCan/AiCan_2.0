@@ -10,7 +10,7 @@ import sys
 import time
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Dict, Any, Optional, Callable
+from typing import Any, Callable, Dict, Optional
 
 
 class BaseExecutor(ABC):

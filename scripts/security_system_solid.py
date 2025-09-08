@@ -4,35 +4,39 @@ SOLID-Compliant Security System
 Strictly follows CLAUDE.md SOLID template
 """
 
-from typing import Protocol, Any, Dict, List
-from pathlib import Path
 import json
 import logging
+from pathlib import Path
+from typing import Any, Dict, List, Protocol
 
 
 # Step 1: Define interfaces first (MANDATORY SOLID template)
 class ISecurityScanner(Protocol):
     """Interface for security scanning"""
 
-    def scan(self, data: Any) -> Any: ...
+    def scan(self, data: Any) -> Any:
+        ...
 
 
 class ISecurityHardener(Protocol):
     """Interface for security hardening"""
 
-    def harden(self, data: Any) -> Any: ...
+    def harden(self, data: Any) -> Any:
+        ...
 
 
 class ISecurityReporter(Protocol):
     """Interface for security reporting"""
 
-    def generate_report(self, data: Any) -> Any: ...
+    def generate_report(self, data: Any) -> Any:
+        ...
 
 
 class ILogger(Protocol):
     """Interface for logging"""
 
-    def log(self, message: str) -> None: ...
+    def log(self, message: str) -> None:
+        ...
 
 
 # Step 2: Single-responsibility implementation

@@ -6,16 +6,17 @@ Integrates all enterprise components with Tu Agent oversight and comprehensive a
 """
 
 import asyncio
-import logging
 import json
-import time
+import logging
+import os
 import sys
+import threading
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import threading
+from typing import Any, Dict, List, Optional
+
 import psutil
-import os
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
@@ -23,16 +24,16 @@ sys.path.append(str(Path(__file__).parent))
 # Import all enterprise components
 try:
     from aican.core.memory_optimizer import get_memory_optimizer
-    from aican.security.constitutional_ai import get_constitutional_ai
-    from aican.security.nist_cisa_compliance import get_nist_cisa_framework
-    from aican.protocols.mcp_integration import get_mcp_server
     from aican.evaluation.agent_eval_system import get_evaluation_system
-    from aican.persistence.state_manager import get_state_manager
+    from aican.execution.real_execution_engine import get_execution_engine
     from aican.orchestration.universal_framework import (
         get_universal_orchestrator,
         initialize_universal_framework,
     )
-    from aican.execution.real_execution_engine import get_execution_engine
+    from aican.persistence.state_manager import get_state_manager
+    from aican.protocols.mcp_integration import get_mcp_server
+    from aican.security.constitutional_ai import get_constitutional_ai
+    from aican.security.nist_cisa_compliance import get_nist_cisa_framework
 except ImportError as e:
     print(f"Warning: Some enterprise components not available: {e}")
     # Fallback for demo mode
@@ -46,12 +47,12 @@ except ImportError as e:
     get_execution_engine = lambda: None
 
 try:
-    import streamlit as st
+    import numpy as np
+    import pandas as pd
     import plotly.express as px
     import plotly.graph_objects as go
+    import streamlit as st
     from plotly.subplots import make_subplots
-    import pandas as pd
-    import numpy as np
 except ImportError:
     print("Installing required packages...")
     import subprocess
@@ -68,12 +69,12 @@ except ImportError:
             "numpy",
         ]
     )
-    import streamlit as st
+    import numpy as np
+    import pandas as pd
     import plotly.express as px
     import plotly.graph_objects as go
+    import streamlit as st
     from plotly.subplots import make_subplots
-    import pandas as pd
-    import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -697,7 +698,9 @@ def display_technical_detailed(status: Dict[str, Any]):
             status_icon = (
                 "✅"
                 if comp_status == "active"
-                else "❌" if comp_status == "error" else "⚠️"
+                else "❌"
+                if comp_status == "error"
+                else "⚠️"
             )
 
             st.markdown(

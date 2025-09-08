@@ -8,19 +8,21 @@ Capabilities: security_analysis, vulnerability_scanning, code_review, compliance
 import asyncio
 import json
 import logging
+import os
+import sys
 from datetime import datetime
+
+import uvicorn
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-import uvicorn
-import sys
-import os
 
 # Add parent directory to path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from aican.execution.real_execution_engine import ToolExecutor
+
 # Import AiCan components
 from aican.security.constitutional_ai import SafetyConstraintEngine
-from aican.execution.real_execution_engine import ToolExecutor
 
 app = FastAPI(
     title="claude-security",

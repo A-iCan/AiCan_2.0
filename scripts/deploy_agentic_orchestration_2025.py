@@ -6,13 +6,14 @@ Features: Multi-Agent Coordination, A2A Protocol, Adaptive Learning, Predictive 
 """
 
 import asyncio
-import logging
 import json
+import logging
 import sys
 import time
-import numpy as np
 from datetime import datetime, timedelta
 from pathlib import Path
+
+import numpy as np
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
@@ -43,11 +44,11 @@ async def deploy_agentic_orchestration():
         logger.info("🚀 Phase 1: Initializing Next-Generation Components")
 
         # Import agentic orchestrator
-        from aican.orchestrator.agentic_orchestrator_2025 import (
-            create_agentic_orchestrator,
-        )
         from aican.monitoring.agentic_monitoring_2025 import (
             create_agentic_monitoring_system,
+        )
+        from aican.orchestrator.agentic_orchestrator_2025 import (
+            create_agentic_orchestrator,
         )
 
         # Create agentic orchestrator
@@ -397,10 +398,10 @@ async def run_performance_benchmark():
 
     logger.info("🔄 Starting agentic orchestration performance benchmark...")
 
-    from aican.orchestrator.agentic_orchestrator_2025 import create_agentic_orchestrator
     from aican.monitoring.agentic_monitoring_2025 import (
         create_agentic_monitoring_system,
     )
+    from aican.orchestrator.agentic_orchestrator_2025 import create_agentic_orchestrator
 
     # Initialize systems
     orchestrator = create_agentic_orchestrator()

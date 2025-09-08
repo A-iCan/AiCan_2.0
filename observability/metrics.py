@@ -1,9 +1,10 @@
 from __future__ import annotations
-from prometheus_client import Counter, Histogram, Gauge, start_http_server
-import time
-import functools
-from typing import Callable, Any
 
+import functools
+import time
+from typing import Any, Callable
+
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 # Core metrics
 TOKENS = Counter("aican_tokens_total", "Tokens used", ["direction", "model"])

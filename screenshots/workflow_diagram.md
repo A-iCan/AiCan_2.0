@@ -50,6 +50,6 @@ Modes:
 
 Features:
 • Real-time progress tracking
-• Detailed step results  
+• Detailed step results
 • JSON export for analysis
 • Run history management

@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import WaveSurfer from 'wavesurfer.js'
-import { 
-  PlayIcon, 
-  PauseIcon, 
+import {
+  PlayIcon,
+  PauseIcon,
   ArrowDownTrayIcon,
   SpeakerWaveIcon,
   SpeakerXMarkIcon,
@@ -41,7 +41,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   const waveformRef = useRef<HTMLDivElement>(null)
   const wavesurfer = useRef<WaveSurfer | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
-  
+
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -225,7 +225,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
               const isActive = index === currentLyricIndex
               const isPast = index < currentLyricIndex
               const progress = isActive ? getCurrentLyricProgress() : 0
-              
+
               return (
                 <div
                   key={index}

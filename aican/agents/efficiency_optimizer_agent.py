@@ -10,13 +10,14 @@ import logging
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set, Tuple
-import numpy as np
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import numpy as np
 
 from aican.agents.intelligent_agent_consolidator import IntelligentAgentConsolidator
-from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.enhanced_tool_discovery import EnhancedToolDiscovery
 
 logger = logging.getLogger(__name__)
 

@@ -1,0 +1,28 @@
+{
+  "monitoring": {
+    "collection_interval": 15,
+    "display_refresh": 2,
+    "alert_check_interval": 30
+  },
+  "security": {
+    "session_timeout": 1800,
+    "audit_logging": true,
+    "auto_lock": true
+  },
+  "alerts": {
+    "cpu_threshold": 80,
+    "memory_threshold": 85,
+    "disk_threshold": 90,
+    "process_threshold": 3
+  },
+  "tmux": {
+    "session_name": "enterprise-monitoring",
+    "windows": [
+      "hub",
+      "metrics",
+      "pm2monitor",
+      "agents",
+      "security"
+    ]
+  }
+}

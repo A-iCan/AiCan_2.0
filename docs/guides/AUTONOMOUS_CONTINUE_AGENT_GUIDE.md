@@ -45,7 +45,7 @@ Edit `.env.continue_agent` to add your API keys:
 # OpenAI API (for GPT models)
 OPENAI_API_KEY=your_openai_api_key_here
 
-# Claude API (for Claude models) 
+# Claude API (for Claude models)
 CLAUDE_API_KEY=your_claude_api_key_here
 ANTHROPIC_API_KEY=your_anthropic_api_key_here
 ```
@@ -246,7 +246,7 @@ python autonomous_continue_agent.py
 
 ### Common Issues
 
-#### "Agent not initialized" 
+#### "Agent not initialized"
 - Check API keys in environment
 - Verify network connectivity
 - Review log files for errors
@@ -362,7 +362,7 @@ class CustomAPIHandler(BaseContinueHandler):
     async def send_initial_prompt(self, prompt: str) -> str:
         # Custom implementation
         pass
-    
+
     async def send_continue(self, continue_phrase: str) -> str:
         # Custom implementation
         pass

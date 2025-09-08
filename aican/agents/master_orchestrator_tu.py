@@ -14,12 +14,12 @@ Key Features:
 """
 
 import asyncio
-import logging
 import json
+import logging
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Dict, Any, Optional, List, Union
-from dataclasses import dataclass, asdict
+from typing import Any, Dict, List, Optional, Union
 
 
 class CEOTaskType(Enum):
@@ -322,7 +322,9 @@ class MasterOrchestratorTu:
             "complexity_level": (
                 "high"
                 if len(task.stakeholders) > 5
-                else "medium" if len(task.stakeholders) > 2 else "low"
+                else "medium"
+                if len(task.stakeholders) > 2
+                else "low"
             ),
             "communication_strategy": (
                 "multi_channel" if len(task.stakeholders) > 3 else "direct"
@@ -356,7 +358,9 @@ class MasterOrchestratorTu:
             "risk_level": (
                 "high"
                 if len(risk_factors) > 2
-                else "medium" if len(risk_factors) > 0 else "low"
+                else "medium"
+                if len(risk_factors) > 0
+                else "low"
             ),
             "mitigation_score": mitigation_score,
             "mitigation_strategies": self._generate_mitigation_strategies(risk_factors),
@@ -547,7 +551,7 @@ class MasterOrchestratorTu:
         - Complexity Score: {analysis['complexity_score']:.2f}
         - Strategic Impact: {analysis['strategic_impact']['scope']}
         - Decision: {decision_type.value}
-        
+
         This decision optimizes for strategic value while managing risk and resource constraints.
         """
 

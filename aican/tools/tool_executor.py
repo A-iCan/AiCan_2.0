@@ -11,29 +11,29 @@ Chain of Command: All executions maintain Tu Agent oversight for sensitive opera
 import asyncio
 import json
 import logging
+import traceback
 from abc import ABC, abstractmethod
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Callable, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
-from concurrent.futures import ThreadPoolExecutor
-import traceback
 
-from aican.tools.tool_registry import ToolRegistry, BaseTool, ToolStatus
-from aican.tools.tool_mapping import ToolAssignment, ToolAgentMapper
 from aican.communication.protocol_layer import (
+    MessagePriority,
+    MessageType,
     ProtocolBasedCommunicationLayer,
     ProtocolType,
-    MessageType,
-    MessagePriority,
 )
 from aican.memory.hybrid_memory_system import (
     HybridMemorySystem,
-    MemoryType,
-    MemoryScope,
     MemoryPriority,
+    MemoryScope,
+    MemoryType,
 )
+from aican.tools.tool_mapping import ToolAgentMapper, ToolAssignment
+from aican.tools.tool_registry import BaseTool, ToolRegistry, ToolStatus
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -493,7 +493,6 @@ class ToolExecutor:
                 and request.retry_strategy != RetryStrategy.NO_RETRY
                 and result.retry_count < request.max_retries
             ):
-
                 result.retry_count += 1
                 await self._handle_retry(request, result)
             else:

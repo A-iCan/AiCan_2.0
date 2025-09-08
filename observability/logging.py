@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import logging
 import os
-import structlog
 from typing import Any, Dict
+
+import structlog
 
 
 def _configure_stdlib(level: str = "INFO") -> None:

@@ -7,7 +7,7 @@ This document describes the organized directory structure of the AiCan 2.0 repos
 The root directory contains only essential project files:
 
 - `README.md` - Project overview and quick start guide
-- `LICENSE` - Project license 
+- `LICENSE` - Project license
 - `pyproject.toml` - Python project configuration and dependencies
 - `Makefile` - Build and development commands
 - `CONTRIBUTING.md` - Contribution guidelines
@@ -29,7 +29,7 @@ The root directory contains only essential project files:
 ### Documentation
 - `docs/` - All project documentation
   - `guides/` - User and developer guides
-  - `api/` - API documentation  
+  - `api/` - API documentation
   - `deployment/` - Deployment guides
   - `architecture/` - System architecture documentation
   - `reports/` - Analysis and performance reports

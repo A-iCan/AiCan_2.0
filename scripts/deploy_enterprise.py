@@ -4,21 +4,21 @@ AiCan 2.0 Enterprise Deployment CLI
 Command-line interface for deploying the complete enterprise system
 """
 
-import asyncio
 import argparse
-import logging
+import asyncio
 import json
+import logging
 import sys
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent))
 
 try:
     from aican.deployment.enterprise_deployer import (
-        deploy_enterprise_system,
         DEPLOYMENT_CONFIGS,
+        deploy_enterprise_system,
     )
 except ImportError as e:
     print(f"Error importing deployment modules: {e}")
@@ -131,7 +131,9 @@ async def run_deployment(mode: str, verbose: bool = False):
         status_emoji = (
             "✅"
             if report["overall_status"] == "success"
-            else "⚠️" if report["overall_status"] == "partial" else "❌"
+            else "⚠️"
+            if report["overall_status"] == "partial"
+            else "❌"
         )
         print(f"\n{status_emoji} Overall Status: {report['overall_status'].upper()}")
         print(f"⏱️  Duration: {report['duration_seconds']:.1f} seconds")

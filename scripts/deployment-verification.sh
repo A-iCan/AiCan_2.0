@@ -124,7 +124,7 @@ if command -v docker &> /dev/null; then
     if docker --version &> /dev/null; then
         DOCKER_VERSION=$(docker --version)
         test_passed "Docker available: $DOCKER_VERSION"
-        
+
         # Test Docker Compose
         if command -v docker-compose &> /dev/null || docker compose version &> /dev/null; then
             test_passed "Docker Compose available"
@@ -144,7 +144,7 @@ echo -e "\n${BLUE}☸️  Testing Kubernetes Environment...${NC}"
 if command -v kubectl &> /dev/null; then
     if kubectl cluster-info &> /dev/null; then
         test_passed "Kubernetes cluster accessible"
-        
+
         # Test namespace creation
         if kubectl create namespace aican-system --dry-run=client &> /dev/null; then
             test_passed "Can create aican-system namespace"
@@ -164,7 +164,7 @@ echo -e "\n${BLUE}🔌 Testing Port Availability...${NC}"
 check_port() {
     local port=$1
     local service=$2
-    
+
     if lsof -i ":$port" &> /dev/null; then
         test_warning "Port $port ($service) is already in use"
     else
@@ -199,14 +199,14 @@ echo -e "\n${BLUE}🔒 Testing Security Configuration...${NC}"
 
 if [[ -f "$PROJECT_ROOT/.env.template" ]]; then
     test_passed "Environment template exists"
-    
+
     # Check for security-related configurations
     if grep -q "DB_PASSWORD" "$PROJECT_ROOT/.env.template"; then
         test_passed "Database password configuration present"
     else
         test_warning "Database password configuration missing"
     fi
-    
+
     if grep -q "REDIS_PASSWORD" "$PROJECT_ROOT/.env.template"; then
         test_passed "Redis password configuration present"
     else
@@ -237,7 +237,7 @@ scrape_configs:
       - targets: ['localhost:8080']
     metrics_path: '/metrics'
     scrape_interval: 10s
-    
+
   - job_name: 'aican-health'
     static_configs:
       - targets: ['localhost:8080']
@@ -252,14 +252,14 @@ echo -e "\n${BLUE}📝 Testing Git Repository Status...${NC}"
 
 if git status &> /dev/null; then
     test_passed "Git repository initialized"
-    
+
     # Check for recent commits
     if git log --oneline -n 1 | grep -q "feat: Complete 88/88 system validation"; then
         test_passed "Latest validation commit present"
     else
         test_info "Latest commit: $(git log --oneline -n 1)"
     fi
-    
+
     # Check for tags
     if git tag | grep -q "v2.0"; then
         test_passed "Version tags present"
@@ -297,7 +297,7 @@ DATABASE_URL=postgresql://aican:\${DB_PASSWORD}@postgres:5432/aican_prod
 DB_PASSWORD=REPLACE_WITH_SECURE_PASSWORD
 DB_MAX_CONNECTIONS=20
 
-# Redis Configuration  
+# Redis Configuration
 REDIS_URL=redis://:\${REDIS_PASSWORD}@redis:6379/0
 REDIS_PASSWORD=REPLACE_WITH_SECURE_PASSWORD
 

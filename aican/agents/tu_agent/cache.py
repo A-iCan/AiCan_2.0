@@ -5,12 +5,12 @@ This module provides intelligent caching capabilities with TTL support,
 performance metrics, and configurable eviction policies.
 """
 
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, List, Callable
-from dataclasses import dataclass, field
 import json
 import threading
 from collections import OrderedDict
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Callable, Dict, List, Optional
 
 from .config import Config, LoggerMixin, generate_cache_key
 
@@ -324,7 +324,6 @@ class CacheManager(LoggerMixin):
             self.stats.total_size_bytes > target_size
             or self.stats.entry_count > target_count
         ) and self._cache:
-
             # Remove least recently used (first in OrderedDict)
             oldest_key = next(iter(self._cache))
             self._remove_entry(oldest_key, reason="lru_eviction")

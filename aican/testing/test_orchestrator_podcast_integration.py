@@ -5,7 +5,9 @@ from aican.workflows.aios_orchestrator import create_and_run_workflow
 
 @pytest.mark.asyncio
 async def test_orchestrator_includes_podcast_and_verifies_ok():
-    result = await create_and_run_workflow("AiOS Dev", "AI Daily podcast on AI and healthcare")
+    result = await create_and_run_workflow(
+        "AiOS Dev", "AI Daily podcast on AI and healthcare"
+    )
 
     # Ensure execution phase exists and contains podcast section
     execution = result["phase_results"]["execution"]
@@ -21,4 +23,3 @@ async def test_orchestrator_includes_podcast_and_verifies_ok():
     assert verification.get("schema", {}).get("schema_ok") is True
     assert verification.get("citations", {}).get("citations_ok") is True
     assert verification.get("fabricated_links_detected") is False
-

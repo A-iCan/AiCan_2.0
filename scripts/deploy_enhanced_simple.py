@@ -4,14 +4,14 @@ Deploy Enhanced AiCan Workflow System v2.0 (Simplified)
 Works without Redis - uses in-memory event store
 """
 
-import os
-import sys
-import subprocess
 import json
-import time
-from pathlib import Path
-from datetime import datetime
 import logging
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
 
 # Configure logging
 logging.basicConfig(
@@ -115,10 +115,10 @@ class InMemoryEventStore:
     """Simple in-memory event store"""
     def __init__(self):
         self.events = []
-        
+
     async def append(self, event: Dict[str, Any]):
         self.events.append(event)
-        
+
     async def get_events(self, workflow_id: str) -> List[Dict[str, Any]]:
         return [e for e in self.events if e.get("workflow_id") == workflow_id]
 
@@ -126,17 +126,17 @@ class InMemoryEventStore:
 class ConnectionManager:
     def __init__(self):
         self.active_connections: Dict[str, Set[WebSocket]] = {}
-        
+
     async def connect(self, websocket: WebSocket, workflow_id: str):
         await websocket.accept()
         if workflow_id not in self.active_connections:
             self.active_connections[workflow_id] = set()
         self.active_connections[workflow_id].add(websocket)
-        
+
     def disconnect(self, websocket: WebSocket, workflow_id: str):
         if workflow_id in self.active_connections:
             self.active_connections[workflow_id].discard(websocket)
-            
+
     async def broadcast(self, workflow_id: str, message: dict):
         if workflow_id in self.active_connections:
             for connection in self.active_connections[workflow_id]:
@@ -151,23 +151,23 @@ class SimplifiedWorkflowEngine:
         self.event_store = InMemoryEventStore()
         self.connection_manager = ConnectionManager()
         self.workflows = {}
-        
+
     async def execute_workflow(self, workflow_def: Dict[str, Any]) -> Dict[str, Any]:
         workflow_id = workflow_def.get("workflow_id", str(uuid.uuid4()))
-        
+
         # Emit start event
         await self.emit_event({
             "event_type": EventType.WORKFLOW_STARTED,
             "workflow_id": workflow_id,
             "timestamp": datetime.now().isoformat()
         })
-        
+
         active_workflows.inc()
-        
+
         try:
             # Execute based on strategy
             strategy = workflow_def.get("execution_strategy", "sequential")
-            
+
             if strategy == "sequential":
                 results = await self._execute_sequential(workflow_id, workflow_def["steps"])
             elif strategy == "parallel":
@@ -176,22 +176,22 @@ class SimplifiedWorkflowEngine:
                 results = await self._execute_dag(workflow_id, workflow_def["steps"])
             else:
                 results = []
-                
+
             # Emit completion event
             await self.emit_event({
                 "event_type": EventType.WORKFLOW_COMPLETED,
                 "workflow_id": workflow_id,
                 "timestamp": datetime.now().isoformat()
             })
-            
+
             workflow_counter.labels(status="completed").inc()
-            
+
             return {
                 "workflow_id": workflow_id,
                 "status": "completed",
                 "results": results
             }
-            
+
         except Exception as e:
             await self.emit_event({
                 "event_type": EventType.WORKFLOW_FAILED,
@@ -199,36 +199,36 @@ class SimplifiedWorkflowEngine:
                 "timestamp": datetime.now().isoformat(),
                 "error": str(e)
             })
-            
+
             workflow_counter.labels(status="failed").inc()
             raise
-            
+
         finally:
             active_workflows.dec()
-            
+
     async def emit_event(self, event: Dict[str, Any]):
         await self.event_store.append(event)
         workflow_id = event.get("workflow_id")
         if workflow_id:
             await self.connection_manager.broadcast(workflow_id, event)
-            
+
     async def _execute_sequential(self, workflow_id: str, steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         results = []
         for step in steps:
             await asyncio.sleep(0.1)  # Simulate work
             results.append({"step_id": step.get("id"), "status": "completed"})
         return results
-        
+
     async def _execute_parallel(self, workflow_id: str, steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         tasks = [asyncio.create_task(asyncio.sleep(0.1)) for _ in steps]
         await asyncio.gather(*tasks)
         return [{"step_id": step.get("id"), "status": "completed"} for step in steps]
-        
+
     async def _execute_dag(self, workflow_id: str, steps: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         # Simplified DAG execution
         results = []
         completed = set()
-        
+
         while len(completed) < len(steps):
             # Find steps ready to execute
             ready = []
@@ -238,14 +238,14 @@ class SimplifiedWorkflowEngine:
                     deps = set(step.get("dependencies", []))
                     if deps.issubset(completed):
                         ready.append(step)
-                        
+
             # Execute ready steps
             for step in ready:
                 await asyncio.sleep(0.1)
                 step_id = step.get("id")
                 completed.add(step_id)
                 results.append({"step_id": step_id, "status": "completed"})
-                
+
         return results
 
 # GraphQL schema

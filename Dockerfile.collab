@@ -1,0 +1,23 @@
+FROM node:20-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Copy the worker script
+COPY scripts/collab-worker-http.js /app/collab-worker-http.js
+
+# Make it executable
+RUN chmod +x /app/collab-worker-http.js
+
+# Expose port 8080 (Cloud Run standard)
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD node -e "const http=require('http'); \
+    http.get('http://localhost:8080/health', (res) => { \
+      process.exit(res.statusCode === 200 ? 0 : 1); \
+    }).on('error', () => process.exit(1));"
+
+# Run the worker
+CMD ["node", "/app/collab-worker-http.js"]

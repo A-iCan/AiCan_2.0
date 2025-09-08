@@ -1,5 +1,5 @@
 # Agent Analysis Report
-    
+
 ## Summary
 - **Total Agents Found**: 71
 - **Overlapping Groups**: 12

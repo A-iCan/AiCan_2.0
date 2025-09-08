@@ -11,12 +11,11 @@ import json
 import logging
 import subprocess
 import time
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
 from typing import Dict, Optional, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
-
 
 # Setup logging
 logging.basicConfig(
@@ -109,9 +108,7 @@ class UsageLimitMonitor:
 
                 # Log status periodically
                 if len(self.usage_history) % 10 == 0:  # Every 10 minutes
-                    self.logger.info(
-                        f"📊 Current status: {usage_snapshot.status.value}"
-                    )
+                    self.logger.info(f"📊 Current status: {usage_snapshot.status.value}")
 
                 # Sleep until next check
                 await asyncio.sleep(self.check_interval)

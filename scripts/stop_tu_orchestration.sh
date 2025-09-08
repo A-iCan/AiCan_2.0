@@ -8,7 +8,7 @@ if [ -f tu_agent.pid ]; then
     if ps -p $PID > /dev/null; then
         kill -SIGTERM $PID
         echo "✅ Sent termination signal to Tu Agent (PID: $PID)"
-        
+
         # Wait for graceful shutdown
         for i in {1..10}; do
             if ! ps -p $PID > /dev/null; then
@@ -18,7 +18,7 @@ if [ -f tu_agent.pid ]; then
             fi
             sleep 1
         done
-        
+
         # Force kill if still running
         kill -SIGKILL $PID 2>/dev/null
         echo "⚠️  Tu Agent Orchestration force stopped"
@@ -28,7 +28,7 @@ if [ -f tu_agent.pid ]; then
     rm -f tu_agent.pid
 else
     echo "❌ Tu Agent PID file not found"
-    
+
     # Try to find and kill by process name
     pkill -f "activate_tu_orchestration.py"
     echo "✅ Attempted to stop Tu Agent by process name"

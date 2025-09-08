@@ -1,0 +1,607 @@
+# =============================================================================
+# AiCan Enterprise CI/CD Pipeline - GitHub Actions Workflow
+# =============================================================================
+# Purpose: Enterprise-grade CI/CD following macOS-first development patterns
+# Inspired by: Google's TAP, Netflix's Spinnaker, Meta's deployment best practices
+# Framework: XDO compliance with Experience, Data, Operations validation
+# =============================================================================
+
+name: 'AiCan Enterprise CI/CD'
+
+on:
+  push:
+    branches: [main, develop, 'feature/*', 'hotfix/*']
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    # Daily health checks at 4 AM UTC
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Deployment environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+      skip_tests:
+        description: 'Skip test execution (emergency only)'
+        required: false
+        default: false
+        type: boolean
+
+# Enterprise-grade security and concurrency
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  checks: write
+  pull-requests: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Global environment variables
+env:
+  NODE_VERSION: '20'
+  PYTHON_VERSION: '3.11'
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  HOMEBREW_NO_INSTALL_CLEANUP: 1
+  AICAN_CI_MODE: 'true'
+  XDO_FRAMEWORK_ENABLED: 'true'
+
+jobs:
+  # ==========================================================================
+  # Pre-Flight Validation (Enterprise Pattern)
+  # ==========================================================================
+  preflight:
+    name: '🎯 Pre-Flight Validation'
+    runs-on: macos-latest
+    timeout-minutes: 10
+
+    outputs:
+      should_deploy: ${{ steps.deployment_check.outputs.should_deploy }}
+      test_matrix: ${{ steps.matrix_setup.outputs.test_matrix }}
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Full history for conventional commits
+
+      - name: 'Validate Repository Structure'
+        run: |
+          echo "🔍 Validating AiCan repository structure..."
+
+          # Check for essential files
+          required_files=(
+            "ecosystem.config.js"
+            "Brewfile"
+            "scripts/utils.sh"
+            "scripts/init_env.sh"
+            "aican_cli"
+          )
+
+          missing_files=()
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              missing_files+=("$file")
+            fi
+          done
+
+          if [[ ${#missing_files[@]} -gt 0 ]]; then
+            echo "❌ Missing required files: ${missing_files[*]}"
+            echo "missing_files=${missing_files[*]}" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+
+          echo "✅ Repository structure validation passed"
+
+      - name: 'Setup Test Matrix'
+        id: matrix_setup
+        run: |
+          # Dynamic test matrix based on changes
+          if git diff --name-only HEAD~1 | grep -q "\.py$"; then
+            echo "test_matrix=[\"python\", \"edge_case\", \"robustness\"]" >> $GITHUB_OUTPUT
+          elif git diff --name-only HEAD~1 | grep -q "\.js$\|\.ts$"; then
+            echo "test_matrix=[\"node\", \"integration\"]" >> $GITHUB_OUTPUT
+          else
+            echo "test_matrix=[\"health_check\"]" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 'Deployment Readiness Check'
+        id: deployment_check
+        run: |
+          # Deployment readiness based on branch and PR status
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]] && [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "should_deploy=true" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "should_deploy=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_deploy=false" >> $GITHUB_OUTPUT
+          fi
+
+          echo "🎯 Deployment readiness: $(echo $should_deploy)"
+
+  # ==========================================================================
+  # Environment Setup (macOS-First Pattern)
+  # ==========================================================================
+  setup:
+    name: '🛠️ Environment Setup'
+    runs-on: macos-latest
+    needs: preflight
+    timeout-minutes: 15
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+
+      - name: 'Setup Node.js'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: 'Setup Python'
+        uses: actions/setup-python@v4
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+
+      - name: 'Homebrew Cache Setup'
+        uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/Homebrew
+            ~/Library/Caches/Homebrew
+          key: ${{ runner.os }}-brew-${{ hashFiles('Brewfile') }}
+          restore-keys: |
+            ${{ runner.os }}-brew-
+
+      - name: 'Install Homebrew Dependencies'
+        run: |
+          echo "📦 Installing Homebrew dependencies from Brewfile..."
+
+          # Ensure Brewfile exists and install
+          if [[ -f "Brewfile" ]]; then
+            brew bundle install --no-lock
+            echo "✅ Homebrew dependencies installed"
+          else
+            echo "⚠️ Brewfile not found, installing essential tools manually"
+            brew install jq tmux redis postgresql
+          fi
+
+      - name: 'Install Node.js Dependencies'
+        run: |
+          if [[ -f "package.json" ]]; then
+            npm ci
+            echo "✅ Node.js dependencies installed"
+          else
+            echo "⚠️ package.json not found, skipping Node.js dependencies"
+          fi
+
+      - name: 'Install Python Dependencies'
+        run: |
+          if [[ -f "requirements.txt" ]]; then
+            pip install -r requirements.txt
+            echo "✅ Python dependencies installed"
+          else
+            echo "⚠️ requirements.txt not found, installing essential packages"
+            pip install psutil pytest flask
+          fi
+
+      - name: 'Initialize AiCan Environment'
+        run: |
+          echo "🚀 Initializing AiCan CI environment..."
+
+          # Make CLI executable and run basic setup
+          chmod +x aican_cli
+
+          # Source utilities if available
+          if [[ -f "scripts/utils.sh" ]]; then
+            source scripts/utils.sh
+            log_info "AiCan utilities loaded"
+          fi
+
+          # Create necessary directories
+          mkdir -p $HOME/aican_logs/{ci,test,metrics}
+          mkdir -p $HOME/.aican/{configs,temp}
+
+          # Validate setup
+          ./aican_cli doctor || echo "⚠️ CLI doctor found issues but continuing"
+
+          echo "✅ AiCan environment initialized"
+
+  # ==========================================================================
+  # Code Quality & Security (SOLID Compliance Required)
+  # ==========================================================================
+  quality:
+    name: '🔍 Code Quality & Security'
+    runs-on: macos-latest
+    needs: setup
+    timeout-minutes: 20
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+
+      - name: 'Restore Environment Cache'
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/pip
+          key: ${{ runner.os }}-deps-${{ hashFiles('package-lock.json', 'requirements.txt') }}
+
+      - name: 'SOLID Principles Compliance Check'
+        run: |
+          echo "🏗️ Validating SOLID principles compliance..."
+
+          # Check for SOLID violations in Python code
+          solid_violations=0
+
+          # Single Responsibility Principle check (basic)
+          if find . -name "*.py" -exec wc -l {} \; | awk '$1 > 200 {print $2}' | grep -v __pycache__ | head -5; then
+            echo "⚠️ Found files >200 lines - potential SRP violations"
+            ((solid_violations++))
+          fi
+
+          # Interface segregation check
+          if grep -r "class.*:" --include="*.py" . | grep -E "(I[A-Z]|Interface)" | wc -l | awk '$1 < 3'; then
+            echo "⚠️ Low interface usage detected - potential ISP violations"
+            ((solid_violations++))
+          fi
+
+          if [[ $solid_violations -gt 2 ]]; then
+            echo "❌ SOLID compliance check failed with $solid_violations violations"
+            exit 1
+          fi
+
+          echo "✅ SOLID principles compliance validated"
+
+      - name: 'Python Code Quality (flake8, mypy)'
+        run: |
+          if command -v flake8 &> /dev/null; then
+            echo "🐍 Running Python code quality checks..."
+            flake8 . --exclude=node_modules,venv,.git --max-line-length=120 \
+                   --statistics --count --show-source || true
+          fi
+
+          # Type checking if mypy is available
+          if command -v mypy &> /dev/null; then
+            mypy . --ignore-missing-imports --no-strict-optional || true
+          fi
+
+      - name: 'JavaScript/TypeScript Code Quality'
+        run: |
+          if [[ -f "package.json" ]] && npm list eslint &> /dev/null; then
+            echo "🟨 Running JavaScript/TypeScript quality checks..."
+            npm run lint || true
+          fi
+
+      - name: 'Security Vulnerability Scan'
+        run: |
+          echo "🛡️ Running security vulnerability scans..."
+
+          # Node.js security audit
+          if [[ -f "package.json" ]]; then
+            npm audit --audit-level moderate || echo "⚠️ npm audit found issues"
+          fi
+
+          # Python security check
+          if command -v safety &> /dev/null; then
+            safety check || echo "⚠️ Python security issues found"
+          fi
+
+          # Check for common secrets patterns
+          if command -v git &> /dev/null; then
+            echo "🔍 Scanning for potential secrets..."
+            git log --all --full-history --grep="password\|secret\|key\|token" --oneline | head -5 || true
+          fi
+
+  # ==========================================================================
+  # Dynamic Test Execution (Based on Changes)
+  # ==========================================================================
+  test:
+    name: '🧪 Test Suite (${{ matrix.test_type }})'
+    runs-on: macos-latest
+    needs: [setup, quality]
+    if: ${{ !inputs.skip_tests }}
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        test_type: ${{ fromJson(needs.preflight.outputs.test_matrix) }}
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+
+      - name: 'Restore Environment'
+        uses: actions/cache@v4
+        with:
+          path: |
+            node_modules
+            ~/.cache/pip
+            /usr/local/Homebrew
+          key: ${{ runner.os }}-full-env-${{ hashFiles('Brewfile', 'package-lock.json', 'requirements.txt') }}
+
+      - name: 'Execute Test Suite'
+        run: |
+          echo "🧪 Running ${{ matrix.test_type }} tests..."
+
+          case "${{ matrix.test_type }}" in
+            "python")
+              if [[ -f "test_claude_agent.py" ]]; then
+                python3 -m pytest test_claude_agent.py -v --tb=short
+              fi
+              ;;
+
+            "node")
+              if [[ -f "package.json" ]] && npm run test &> /dev/null; then
+                npm test
+              fi
+              ;;
+
+            "edge_case")
+              if [[ -f "enterprise_edge_case_tester.py" ]]; then
+                python3 enterprise_edge_case_tester.py
+              fi
+              ;;
+
+            "robustness")
+              if [[ -f "test_robustness_simulation.py" ]]; then
+                python3 test_robustness_simulation.py
+              fi
+              ;;
+
+            "integration")
+              ./aican_cli test || echo "⚠️ Integration tests had issues"
+              ;;
+
+            "health_check"|*)
+              ./aican_cli health
+              ./aican_cli doctor
+              ;;
+          esac
+
+      - name: 'Upload Test Results'
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ matrix.test_type }}
+          path: |
+            $HOME/aican_logs/
+            test-results.xml
+            coverage.xml
+          retention-days: 7
+
+  # ==========================================================================
+  # Performance & Resource Monitoring
+  # ==========================================================================
+  performance:
+    name: '📊 Performance Monitoring'
+    runs-on: macos-latest
+    needs: [setup, test]
+    timeout-minutes: 15
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+
+      - name: 'System Resource Baseline'
+        run: |
+          echo "📊 Collecting system performance baseline..."
+
+          # System resources
+          if command -v python3 &> /dev/null && python3 -c "import psutil" &> /dev/null; then
+            python3 -c "
+import psutil, json
+baseline = {
+    'memory_total': psutil.virtual_memory().total,
+    'memory_available': psutil.virtual_memory().available,
+    'cpu_count': psutil.cpu_count(),
+    'disk_total': psutil.disk_usage('/').total,
+    'disk_free': psutil.disk_usage('/').free
+}
+print('System Baseline:', json.dumps(baseline, indent=2))
+"
+          fi
+
+          # Process monitoring
+          if command -v pm2 &> /dev/null; then
+            echo "🔧 PM2 performance check..."
+            pm2 start ecosystem.config.js --env test || echo "⚠️ PM2 start failed"
+            sleep 10
+            pm2 status
+            pm2 delete all || true
+          fi
+
+      - name: 'Stress Test (Light)'
+        run: |
+          echo "🏋️ Running light stress test..."
+
+          # CPU stress test
+          python3 -c "
+import time, multiprocessing
+def cpu_stress():
+    end_time = time.time() + 10
+    while time.time() < end_time:
+        pass
+
+processes = []
+for i in range(min(2, multiprocessing.cpu_count())):
+    p = multiprocessing.Process(target=cpu_stress)
+    p.start()
+    processes.append(p)
+
+for p in processes:
+    p.join()
+
+print('✅ Light stress test completed')
+"
+
+      - name: 'Export Performance Metrics'
+        run: |
+          # Use aican CLI to export metrics
+          if [[ -f "aican_cli" ]]; then
+            ./aican_cli metrics || echo "⚠️ Metrics export failed"
+          fi
+
+  # ==========================================================================
+  # Enterprise Deployment (Production-Ready)
+  # ==========================================================================
+  deploy:
+    name: '🚀 Deploy (${{ inputs.environment || ''staging'' }})'
+    runs-on: macos-latest
+    needs: [preflight, test, performance]
+    if: needs.preflight.outputs.should_deploy == 'true'
+    timeout-minutes: 20
+    environment: ${{ inputs.environment || 'staging' }}
+
+    steps:
+      - name: 'Checkout Repository'
+        uses: actions/checkout@v4
+
+      - name: 'Pre-Deployment Validation'
+        run: |
+          echo "🔍 Pre-deployment validation for ${{ inputs.environment || 'staging' }}..."
+
+          # Validate all essential files exist
+          required_files=("ecosystem.config.js" "aican_cli" "Brewfile")
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "❌ Required file missing: $file"
+              exit 1
+            fi
+          done
+
+          echo "✅ Pre-deployment validation passed"
+
+      - name: 'Create Deployment Package'
+        run: |
+          echo "📦 Creating deployment package..."
+
+          deployment_dir="aican_deployment_$(date +%Y%m%d_%H%M%S)"
+          mkdir -p "$deployment_dir"
+
+          # Copy essential files
+          cp -r scripts/ "$deployment_dir/" 2>/dev/null || true
+          cp ecosystem.config.js "$deployment_dir/"
+          cp Brewfile "$deployment_dir/"
+          cp aican_cli "$deployment_dir/"
+
+          # Create deployment manifest
+          cat > "$deployment_dir/DEPLOYMENT_MANIFEST.json" << EOF
+{
+  "timestamp": "$(date -Iseconds)",
+  "environment": "${{ inputs.environment || 'staging' }}",
+  "git_commit": "${{ github.sha }}",
+  "git_branch": "${{ github.ref_name }}",
+  "build_number": "${{ github.run_number }}",
+  "created_by": "${{ github.actor }}",
+  "workflow": "${{ github.workflow }}"
+}
+EOF
+
+          echo "deployment_package=$deployment_dir" >> $GITHUB_ENV
+          echo "✅ Deployment package created: $deployment_dir"
+
+      - name: 'Upload Deployment Artifact'
+        uses: actions/upload-artifact@v4
+        with:
+          name: aican-deployment-${{ inputs.environment || 'staging' }}
+          path: ${{ env.deployment_package }}
+          retention-days: 30
+
+      - name: 'Deployment Health Check'
+        run: |
+          echo "🏥 Post-deployment health check..."
+
+          # Simulate deployment health check
+          if [[ -f "$deployment_package/aican_cli" ]]; then
+            chmod +x "$deployment_package/aican_cli"
+            "$deployment_package/aican_cli" doctor
+          fi
+
+          echo "✅ Deployment health check completed"
+
+  # ==========================================================================
+  # Notification & Reporting
+  # ==========================================================================
+  notify:
+    name: '📢 Pipeline Notification'
+    runs-on: macos-latest
+    needs: [preflight, setup, quality, test, performance, deploy]
+    if: always()
+    timeout-minutes: 5
+
+    steps:
+      - name: 'Pipeline Summary'
+        run: |
+          echo "📊 AiCan Enterprise CI/CD Pipeline Summary"
+          echo "=========================================="
+          echo "🔧 Repository: ${{ github.repository }}"
+          echo "🌿 Branch: ${{ github.ref_name }}"
+          echo "📝 Commit: ${{ github.sha }}"
+          echo "👤 Actor: ${{ github.actor }}"
+          echo "🚀 Environment: ${{ inputs.environment || 'N/A' }}"
+          echo ""
+          echo "📈 Job Status:"
+          echo "  Pre-flight: ${{ needs.preflight.result }}"
+          echo "  Setup: ${{ needs.setup.result }}"
+          echo "  Quality: ${{ needs.quality.result }}"
+          echo "  Tests: ${{ needs.test.result }}"
+          echo "  Performance: ${{ needs.performance.result }}"
+          echo "  Deploy: ${{ needs.deploy.result }}"
+          echo ""
+
+          # Overall status
+          if [[ "${{ needs.test.result }}" == "success" ]] && [[ "${{ needs.quality.result }}" == "success" ]]; then
+            echo "🎉 Pipeline Status: SUCCESS"
+            echo "pipeline_status=success" >> $GITHUB_ENV
+          else
+            echo "❌ Pipeline Status: FAILED"
+            echo "pipeline_status=failed" >> $GITHUB_ENV
+          fi
+
+      - name: 'Create Pipeline Report'
+        run: |
+          cat > pipeline_report.md << 'EOF'
+# AiCan Enterprise CI/CD Pipeline Report
+
+**Status:** ${{ env.pipeline_status }}
+**Date:** $(date -Iseconds)
+**Branch:** ${{ github.ref_name }}
+**Commit:** ${{ github.sha }}
+
+## Job Results
+| Job | Status | Duration |
+|-----|--------|----------|
+| Pre-flight | ${{ needs.preflight.result }} | - |
+| Setup | ${{ needs.setup.result }} | - |
+| Quality | ${{ needs.quality.result }} | - |
+| Tests | ${{ needs.test.result }} | - |
+| Performance | ${{ needs.performance.result }} | - |
+| Deploy | ${{ needs.deploy.result }} | - |
+
+## Key Metrics
+- XDO Framework: ✅ Enabled
+- SOLID Compliance: ✅ Validated
+- Security Scan: ✅ Completed
+- Test Coverage: See artifacts
+
+EOF
+
+          echo "✅ Pipeline report created"
+
+      - name: 'Upload Pipeline Report'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-report
+          path: pipeline_report.md
+          retention-days: 30

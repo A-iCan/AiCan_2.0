@@ -1,0 +1,17 @@
+{
+  "name": "notion-logger-gcf",
+  "version": "1.0.0",
+  "description": "Google Cloud Function for Notion logging - Ultra account",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.0.0",
+    "@google-cloud/firestore": "^7.0.0"
+  },
+  "scripts": {
+    "start": "npx functions-framework --target=logToNotion",
+    "deploy": "gcloud functions deploy notion-logger --runtime nodejs20 --trigger-http --allow-unauthenticated"
+  }
+}

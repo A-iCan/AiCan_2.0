@@ -20,19 +20,19 @@ import os
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 try:
+    from chatgpt5_aican_integration import ChatGPT5WorkflowIntegrator
     from chatgpt5_workflow_agent import (
         ChatGPT5WorkflowAgent,
-        WorkflowComplexity,
         DecisionConfidence,
+        WorkflowComplexity,
     )
-    from chatgpt5_aican_integration import ChatGPT5WorkflowIntegrator
     from chatgpt5_workflow_optimizer import (
         ChatGPT5WorkflowOptimizer,
-        PerformanceData,
         OptimizationType,
+        PerformanceData,
     )
 
     CHATGPT5_AVAILABLE = True

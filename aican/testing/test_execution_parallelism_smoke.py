@@ -27,13 +27,17 @@ def test_execution_phase_runs_in_parallel(monkeypatch):
     monkeypatch.setattr(AiOSOrchestrator, "_simulate_cursor_development", slow_cursor)
 
     # Force 3-way concurrency
-    orchestrator.config.setdefault("workflow", {}).setdefault("phases", {}).setdefault("execution", {})["concurrency"] = {"max_concurrency": 3}
+    orchestrator.config.setdefault("workflow", {}).setdefault("phases", {}).setdefault(
+        "execution", {}
+    )["concurrency"] = {"max_concurrency": 3}
 
     async def run():
         wf = await orchestrator.create_workflow("Parallel Exec", "smoke")
         res = await orchestrator.execute_phase(wf, WorkflowPhase.EXECUTION)
         assert res["status"] == "completed"
         out = res["result"]
-        assert "code_generation" in out and "problem_solving" in out and "rapid_dev" in out
+        assert (
+            "code_generation" in out and "problem_solving" in out and "rapid_dev" in out
+        )
 
     asyncio.run(run())

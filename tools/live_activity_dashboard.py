@@ -4,18 +4,19 @@ Live Activity Dashboard for AiCan Autonomous System
 Shows real-time agent activities, metrics, and system performance
 """
 
-import os
-import json
-import time
 import datetime
+import json
+import os
+import time
+from pathlib import Path
+
 import psutil
 from rich.console import Console
-from rich.table import Table
-from rich.panel import Panel
 from rich.layout import Layout
 from rich.live import Live
+from rich.panel import Panel
+from rich.table import Table
 from rich.text import Text
-from pathlib import Path
 
 console = Console()
 

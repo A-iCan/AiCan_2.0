@@ -1,14 +1,14 @@
 """Remote Development Workflow Orchestration"""
 
-from typing import Dict, List, Any, Optional
-from datetime import datetime
 import asyncio
 import json
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
-from aican.orchestrator.core import BaseOrchestrator
-from aican.state.models import AiCanAgentState, Task, TaskStatus, TaskPriority
 from aican.agents.registry import create_agent
+from aican.orchestrator.core import BaseOrchestrator
+from aican.state.models import AiCanAgentState, Task, TaskPriority, TaskStatus
 
 
 class RemoteDevelopmentWorkflow:
@@ -345,16 +345,16 @@ echo ""
 run_script() {{
     local script_name=$1
     local script_path=$2
-    
+
     echo -e "${{YELLOW}}Running: $script_name${{NC}}"
-    
+
     if bash "$script_path"; then
         echo -e "${{GREEN}}✓ $script_name completed successfully${{NC}}"
     else
         echo -e "${{RED}}✗ $script_name failed${{NC}}"
         exit 1
     fi
-    
+
     echo ""
 }}
 
@@ -391,7 +391,7 @@ if [[ -f "$DEPLOY_DIR/remote_monitoring.sh" ]]; then
     echo -e "${{YELLOW}}Setting up monitoring...${{NC}}"
     cp "$DEPLOY_DIR/remote_monitoring.sh" "$HOME/vscode-remote-monitor.sh"
     chmod +x "$HOME/vscode-remote-monitor.sh"
-    
+
     # Start monitoring daemon
     nohup "$HOME/vscode-remote-monitor.sh" --daemon > /dev/null 2>&1 &
     echo -e "${{GREEN}}✓ Monitoring daemon started${{NC}}"
@@ -456,7 +456,7 @@ This deployment package provides a complete VS Code remote development environme
    ```bash
    # SSH connection
    code --remote ssh-remote+hostname
-   
+
    # VS Code tunnel
    code tunnel --name my-dev-machine
    ```
@@ -562,9 +562,7 @@ Deployment package created by AiCan Remote Development Workflow
 
         formatted = ""
         for phase_name, phase_results in results.items():
-            status = (
-                "✅ Success" if phase_results.get("success", False) else "❌ Failed"
-            )
+            status = "✅ Success" if phase_results.get("success", False) else "❌ Failed"
             formatted += f"\n- **{phase_name}**: {status}"
             if phase_results.get("artifacts"):
                 formatted += f" ({len(phase_results['artifacts'])} artifacts created)"

@@ -53,7 +53,7 @@ export default function SimplePage() {
             AiKara Simple
           </span>
         </h1>
-        
+
         <div className="bg-gray-800 rounded-2xl p-8 mb-8">
           <h2 className="text-2xl font-semibold mb-6 text-white">
             Create Your Karaoke
@@ -90,7 +90,7 @@ export default function SimplePage() {
         {result && !isProcessing && (
           <div className="bg-gray-800 rounded-2xl p-8">
             <h3 className="text-2xl font-semibold mb-6 text-white">Karaoke Ready!</h3>
-            
+
             {result.audioUrl && (
               <div className="mb-6">
                 <p className="text-gray-300 mb-2">Audio:</p>

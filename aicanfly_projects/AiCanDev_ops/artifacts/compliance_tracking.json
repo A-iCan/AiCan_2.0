@@ -1,0 +1,20 @@
+{
+  "history": [
+    {
+      "timestamp": "2025-09-04T06:58:29.437Z",
+      "suite": "88/88_edge_case_compliance",
+      "passed": 88,
+      "total": 88,
+      "passRate": "100.0%",
+      "compliant": true
+    }
+  ],
+  "latest": {
+    "timestamp": "2025-09-04T06:58:29.437Z",
+    "suite": "88/88_edge_case_compliance",
+    "passed": 88,
+    "total": 88,
+    "passRate": "100.0%",
+    "compliant": true
+  }
+}

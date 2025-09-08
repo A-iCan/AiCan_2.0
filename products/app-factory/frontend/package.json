@@ -1,0 +1,78 @@
+{
+  "name": "aican-fly",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=18.20.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "jest",
+    "test:security": "jest tests/security.test.js",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "test:88": "ts-node scripts/run-88-tests.ts development",
+    "test:88:background": "ts-node scripts/run-88-tests.ts background",
+    "test:88:ci": "ts-node scripts/run-88-tests.ts ci",
+    "test:88:production": "ts-node scripts/run-88-tests.ts production",
+    "evals": "node evals/run-search-evals.mjs",
+    "health": "curl -s localhost:3000/api/health | jq || curl -s localhost:3000/api/health",
+    "search:test": "curl -s localhost:3000/api/search -H 'Content-Type: application/json' -d '{\"origin\":\"PDX\",\"destination\":\"HND\",\"arriveByLocal\":\"2025-11-03T18:00\",\"destinationTz\":\"Asia/Tokyo\",\"minDurationMins\":600,\"maxDurationMins\":780}' | jq || echo 'jq not available'",
+    "security:check": "npm audit && npm run test:security",
+    "deploy:production": "npm run security:check && npm run build && vercel --prod",
+    "health:check": "curl -f http://localhost:3000/api/monitoring/health || exit 1"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@opentelemetry/api": "^1.7.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.40.3",
+    "@opentelemetry/exporter-trace-otlp-proto": "^0.45.1",
+    "@opentelemetry/sdk-node": "^0.45.1",
+    "@stripe/stripe-js": "^7.9.0",
+    "ioredis": "^5.3.2",
+    "lucide-react": "^0.427.0",
+    "luxon": "^3.4.4",
+    "nanoid": "^5.0.7",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "stripe": "^16.6.0",
+    "zustand": "^4.5.4"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "@types/luxon": "^3.3.7",
+    "@types/node": "^20.14.10",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.19",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.5",
+    "jest": "^29.7.0",
+    "jest-environment-node": "^29.7.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.4",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.5.4"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/**/*.{js,ts,tsx}",
+      "!src/**/*.d.ts",
+      "!src/**/*.test.{js,ts,tsx}"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 80,
+        "lines": 80,
+        "statements": 80
+      }
+    }
+  },
+  "type": "module"
+}

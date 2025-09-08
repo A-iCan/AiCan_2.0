@@ -5,10 +5,10 @@ Final Comprehensive Fixes - Target remaining specific issues
 
 import asyncio
 import json
-import subprocess
-from pathlib import Path
 import re
+import subprocess
 import time
+from pathlib import Path
 
 
 class FinalComprehensiveFixer:
@@ -148,7 +148,6 @@ class FinalComprehensiveFixer:
                             and not line.strip().startswith("'''")
                             and not line.strip().startswith("#")
                         ):
-
                             # Insert timing before first real statement
                             indent = (
                                 len(line) - len(line.lstrip()) if line.strip() else 8

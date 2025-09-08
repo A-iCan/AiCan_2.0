@@ -3,19 +3,18 @@
 Production Hardening Agent
 Provides enterprise-grade reliability, security, and performance enhancements
 """
-import warnings
-
 import asyncio
-import logging
+import hashlib
 import json
+import logging
+import sqlite3
+import time
+import warnings
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, Any, List, Optional
-import sqlite3
-import hashlib
-import time
+from typing import Any, Dict, List, Optional
 
-from .tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
+from .tu_agent_supervisor import ApprovalPriority, OperationType, TuAgentSupervisor
 
 warnings.warn(
     "aican.agents.production_hardening_agent is consolidated into ProductionEngineeringAgent (aican.agents.production.engineering_agent).",
@@ -118,7 +117,7 @@ class ApprovalPersistence:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO approvals 
+                INSERT OR REPLACE INTO approvals
                 (id, timestamp, operation_type, description, requesting_agent, decision, reasoning, details)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -141,8 +140,8 @@ class ApprovalPersistence:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
                 """
-                SELECT * FROM approvals 
-                WHERE timestamp > ? 
+                SELECT * FROM approvals
+                WHERE timestamp > ?
                 ORDER BY timestamp DESC
             """,
                 (since_date,),

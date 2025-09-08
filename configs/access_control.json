@@ -1,0 +1,41 @@
+{
+  "rbac_enabled": true,
+  "roles": {
+    "admin": {
+      "permissions": [
+        "read",
+        "write",
+        "execute",
+        "deploy",
+        "monitor"
+      ],
+      "resources": [
+        "all"
+      ]
+    },
+    "operator": {
+      "permissions": [
+        "read",
+        "monitor",
+        "restart"
+      ],
+      "resources": [
+        "monitoring",
+        "processes"
+      ]
+    },
+    "viewer": {
+      "permissions": [
+        "read",
+        "monitor"
+      ],
+      "resources": [
+        "monitoring",
+        "logs"
+      ]
+    }
+  },
+  "default_role": "viewer",
+  "permission_inheritance": true,
+  "audit_all_access": true
+}

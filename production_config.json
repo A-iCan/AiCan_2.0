@@ -1,0 +1,88 @@
+{
+  "environment": "production",
+  "deployment_strategy": "blue_green",
+  "version": "1.0.0",
+  "database": {
+    "type": "sqlite",
+    "path": "production_aican.db",
+    "backup_enabled": true,
+    "backup_interval": 3600,
+    "ssl_required": false
+  },
+  "redis": {
+    "host": "localhost",
+    "port": 6379,
+    "ssl_required": false,
+    "max_connections": 100
+  },
+  "services": {
+    "orchestrator": {
+      "replicas": 2,
+      "port": 8200,
+      "health_check": "/health",
+      "max_concurrent_tasks": 50,
+      "request_timeout": 30
+    },
+    "api_gateway": {
+      "replicas": 1,
+      "port": 8080,
+      "health_check": "/health",
+      "rate_limit": 1000
+    }
+  },
+  "agents": {
+    "max_concurrent_per_agent": 10,
+    "health_check_interval": 60,
+    "circuit_breaker_threshold": 5,
+    "retry_attempts": 3
+  },
+  "monitoring": {
+    "prometheus": {
+      "enabled": true,
+      "port": 9090,
+      "metrics_path": "/metrics"
+    },
+    "grafana": {
+      "enabled": true,
+      "port": 3000,
+      "admin_password": "secure_grafana_password"
+    },
+    "alerts": {
+      "email_enabled": true,
+      "webhook_enabled": true,
+      "alert_thresholds": {
+        "cpu_percent": 80,
+        "memory_percent": 85,
+        "error_rate_percent": 5,
+        "response_time_ms": 1000
+      }
+    },
+    "logging": {
+      "level": "INFO",
+      "max_file_size_mb": 100,
+      "max_files": 10,
+      "structured_logging": true
+    }
+  },
+  "security": {
+    "tls_enabled": false,
+    "jwt_expiry_hours": 24,
+    "api_rate_limit": 1000,
+    "cors_origins": ["https://api.aican.ai"],
+    "security_headers": true,
+    "input_validation": true
+  },
+  "performance": {
+    "worker_processes": 4,
+    "max_connections": 1000,
+    "keepalive_timeout": 65,
+    "client_body_timeout": 60,
+    "send_timeout": 60
+  },
+  "backup": {
+    "enabled": true,
+    "schedule": "0 2 * * *",
+    "retention_days": 30,
+    "compression": true
+  }
+}

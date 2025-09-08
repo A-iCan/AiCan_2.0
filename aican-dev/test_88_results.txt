@@ -1,0 +1,104 @@
+Tu Orchestrator Framework - 88/88 Test Suite Results
+====================================================
+Generated: Fri Sep  5 19:31:08 +07 2025
+Duration: 62s
+Framework: /Users/nguythe/AiCan_2.0/aican-dev
+
+SUMMARY:
+  Total Tests: 88
+  Passed: 82
+  Failed: 0
+  Skipped: 6
+  Success Rate: 93%
+
+❌ RESULT: TESTS FAILED - NOT READY FOR PRODUCTION
+
+DETAILED RESULTS:
+  [PASS] core_log_function
+  [PASS] core_validate_environment
+  [PASS] core_list_modules
+  [PASS] core_module_exists
+  [PASS] core_prerequisites
+  [PASS] tu_executable_exists
+  [PASS] tu_help_command
+  [PASS] tu_list_command
+  [PASS] tu_version_command
+  [PASS] tu_invalid_command_handling
+  [PASS] root_directory_exists
+  [PASS] lib_directory_exists
+  [PASS] modules_directory_exists
+  [PASS] bin_directory_exists
+  [PASS] core_lib_exists
+  [PASS] error_trap_active
+  [PASS] cleanup_on_exit
+  [PASS] handle_missing_module
+  [PASS] handle_invalid_args
+  [PASS] graceful_shutdown
+  [PASS] module_agents_main_exists
+  [PASS] module_agents_has_execute
+  [PASS] module_agents_syntax_valid
+  [PASS] module_bootstrap_main_exists
+  [PASS] module_bootstrap_has_execute
+  [PASS] module_bootstrap_syntax_valid
+  [PASS] module_deploy_main_exists
+  [PASS] module_deploy_has_execute
+  [PASS] module_deploy_syntax_valid
+  [PASS] module_test_main_exists
+  [PASS] module_test_has_execute
+  [PASS] module_test_syntax_valid
+  [PASS] module_validation_main_exists
+  [PASS] module_validation_has_execute
+  [PASS] module_validation_syntax_valid
+  [PASS] solid_syntax_code_quality_agent_solid
+  [PASS] solid_interfaces_code_quality_agent_solid
+  [PASS] solid_dependency_injection_code_quality_agent_solid
+  [PASS] solid_syntax_interfaces
+  [PASS] solid_interfaces_interfaces
+  [PASS] solid_dependency_injection_interfaces
+  [SKIP] solid_compliance_6
+  [SKIP] solid_compliance_7
+  [SKIP] solid_compliance_8
+  [SKIP] solid_compliance_9
+  [SKIP] solid_compliance_10
+  [SKIP] solid_compliance_11
+  [PASS] security_agent_name_sanitization
+  [PASS] security_port_validation
+  [PASS] security_path_validation
+  [PASS] security_no_eval_usage
+  [PASS] security_no_hardcoded_secrets
+  [PASS] security_ulimit_memory
+  [PASS] security_ulimit_files
+  [PASS] security_process_isolation
+  [PASS] security_tmp_permissions
+  [PASS] security_log_permissions
+  [PASS] performance_module_list_speed
+  [PASS] performance_validation_speed
+  [PASS] performance_help_response
+  [PASS] performance_memory_usage
+  [PASS] performance_concurrent_modules
+  [PASS] performance_agent_health_check
+  [PASS] performance_parallel_operations
+  [PASS] performance_startup_time
+  [PASS] integration_validation_with_agents
+  [PASS] integration_test_framework
+  [PASS] integration_agent_status
+  [PASS] integration_health_check
+  [PASS] integration_error_handling
+  [PASS] integration_config_loading
+  [PASS] integration_module_dependencies
+  [PASS] integration_retry_mechanisms
+  [PASS] integration_circuit_breaker
+  [PASS] integration_full_workflow
+  [PASS] error_bash_errexit
+  [PASS] error_undefined_variable
+  [PASS] error_pipeline_failure
+  [PASS] error_retry_logic
+  [PASS] error_circuit_breaker_open
+  [PASS] error_timeout_handling
+  [PASS] error_missing_optional_dependency
+  [PASS] error_recovery_mechanisms
+  [PASS] resource_memory_limits
+  [PASS] resource_file_limits
+  [PASS] resource_cpu_limits
+  [PASS] resource_process_nice
+  [PASS] resource_deadlock_detection

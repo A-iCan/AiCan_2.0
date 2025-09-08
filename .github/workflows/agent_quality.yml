@@ -18,20 +18,20 @@ jobs:
   lint-wrapped-success:
     name: No Wrapped Success Linter
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-    
+
     - name: Run No-Wrapped-Success Linter
       run: |
         python tools/linters/no_wrapped_success.py aican/agents --fail-on-violation
       continue-on-error: false  # Fail the build on violations
-    
+
     - name: Upload Linter Report
       if: always()
       uses: actions/upload-artifact@v3
@@ -45,42 +45,42 @@ jobs:
     name: Agent Smoke Tests
     runs-on: ubuntu-latest
     needs: lint-wrapped-success  # Only run if linting passes
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-    
+
     - name: Install dependencies
       run: |
         pip install -r requirements.txt
         pip install pytest pytest-asyncio
-    
+
     - name: Run Agent Smoke Tests
       run: |
         python tools/health/agent_smoke.py
-    
+
     - name: Validate Core Agents
       run: |
         python -c "
         import json
         with open('tools/health/agent_smoke_report.json') as f:
             report = json.load(f)
-        
+
         core = ['research', 'code', 'data', 'testing', 'deployment']
         for agent in core:
             result = next((r for r in report['results'] if r['agent'] == agent), None)
             if not result or not result.get('success'):
                 print(f'FAIL: Core agent {agent} not working')
                 exit(1)
-        
+
         print('All core agents passing')
         print(f\"Total: {report['summary']['passed']}/{report['summary']['total']} agents passing\")
         "
-    
+
     - name: Upload Smoke Test Report
       if: always()
       uses: actions/upload-artifact@v3
@@ -92,24 +92,24 @@ jobs:
     name: Agent Behavior Tests
     runs-on: ubuntu-latest
     needs: lint-wrapped-success
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-    
+
     - name: Install dependencies
       run: |
         pip install -r requirements.txt
         pip install pytest pytest-asyncio pytest-cov
-    
+
     - name: Run Behavior Tests
       run: |
         pytest tests/test_agent_behaviors.py -v --cov=aican/agents --cov-report=xml
-    
+
     - name: Upload Coverage Report
       uses: codecov/codecov-action@v3
       with:
@@ -121,55 +121,55 @@ jobs:
     name: Quality Gate Check
     runs-on: ubuntu-latest
     needs: [smoke-test, behavior-tests]
-    
+
     steps:
     - uses: actions/checkout@v3
-    
+
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
         python-version: '3.11'
-    
+
     - name: Download artifacts
       uses: actions/download-artifact@v3
-    
+
     - name: Quality Gate Validation
       run: |
         python -c "
         import json
         import sys
-        
+
         # Check smoke test results
         with open('smoke-test-report/agent_smoke_report.json') as f:
             report = json.load(f)
-        
+
         total = report['summary']['total']
         passed = report['summary']['passed']
         percentage = (passed / total) * 100
-        
+
         print(f'Agent Success Rate: {percentage:.1f}% ({passed}/{total})')
-        
+
         # Quality gates
         MIN_PERCENTAGE = 20  # Minimum 20% of agents must work
         CORE_AGENTS = ['research', 'code', 'data', 'testing', 'deployment']
-        
+
         # Check minimum percentage
         if percentage < MIN_PERCENTAGE:
             print(f'FAIL: Success rate {percentage:.1f}% below minimum {MIN_PERCENTAGE}%')
             sys.exit(1)
-        
+
         # Check all core agents work
         for agent in CORE_AGENTS:
             result = next((r for r in report['results'] if r['agent'] == agent), None)
             if not result or not result.get('success'):
                 print(f'FAIL: Core agent {agent} not working')
                 sys.exit(1)
-        
+
         print('✅ Quality gate passed!')
         print(f'  - {percentage:.1f}% agents functional (minimum: {MIN_PERCENTAGE}%)')
         print(f'  - All {len(CORE_AGENTS)} core agents operational')
         "
-    
+
     - name: Comment PR with Results
       if: github.event_name == 'pull_request'
       uses: actions/github-script@v6
@@ -177,29 +177,29 @@ jobs:
         script: |
           const fs = require('fs');
           const report = JSON.parse(fs.readFileSync('smoke-test-report/agent_smoke_report.json', 'utf8'));
-          
+
           const total = report.summary.total;
           const passed = report.summary.passed;
           const percentage = ((passed / total) * 100).toFixed(1);
-          
+
           const comment = `## 🤖 Agent Quality Report
-          
+
           **Agent Success Rate:** ${percentage}% (${passed}/${total})
-          
+
           ### Core Agents Status:
           - ✅ research
-          - ✅ code  
+          - ✅ code
           - ✅ data
           - ✅ testing
           - ✅ deployment
-          
+
           ### Quality Gates:
           - ✅ No wrapped success patterns found
           - ✅ Minimum agent functionality (>20%)
           - ✅ All core agents operational
-          
+
           _Generated by Agent Quality Assurance workflow_`;
-          
+
           github.rest.issues.createComment({
             issue_number: context.issue.number,
             owner: context.repo.owner,

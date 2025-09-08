@@ -1,8 +1,18 @@
-from typing import Dict, List, Any, Optional
-from datetime import datetime
-from abc import ABC, abstractmethod
 import asyncio
-from langsmith import traceable
+from abc import ABC, abstractmethod
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+try:
+    from langsmith import traceable
+except ImportError:
+    # Fallback decorator if langsmith is not available
+    def traceable(*args, **kwargs):
+        def decorator(func):
+            return func
+
+        return decorator
+
 
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
@@ -209,12 +219,12 @@ class CodeAgent(BaseSpecializedAgent):
     """Process task based on requirements"""
     # Implementation based on task description
     results = []
-    
+
     for item in data:
         # Process each item
         processed = transform(item)
         results.append(processed)
-    
+
     return results
 
 def transform(item):
@@ -249,47 +259,47 @@ class ProcessingResult:
 
 class OptimizedProcessor:
     """Processor implementing research-backed best practices"""
-    
+
     def __init__(self):
         self.cache = {}
         self.metrics = {"processed": 0, "cached": 0}
-    
+
     async def process_batch(self, items: List[Any]) -> List[ProcessingResult]:
         """Process items with optimizations from research"""
         tasks = []
-        
+
         for item in items:
             if self._is_cached(item):
                 self.metrics["cached"] += 1
                 tasks.append(self._get_cached(item))
             else:
                 tasks.append(self._process_item(item))
-        
+
         results = await asyncio.gather(*tasks)
         return results
-    
+
     async def _process_item(self, item: Any) -> ProcessingResult:
         """Process individual item with best practices"""
         # Implement processing logic
         await asyncio.sleep(0.01)  # Simulate processing
-        
+
         result = ProcessingResult(
             data={"processed": item},
             confidence=0.9,
             metadata={"method": "optimized", "version": "2.0"}
         )
-        
+
         self._cache_result(item, result)
         self.metrics["processed"] += 1
-        
+
         return result
-    
+
     def _is_cached(self, item: Any) -> bool:
         return str(item) in self.cache
-    
+
     async def _get_cached(self, item: Any) -> ProcessingResult:
         return self.cache[str(item)]
-    
+
     def _cache_result(self, item: Any, result: ProcessingResult):
         self.cache[str(item)] = result
 ''',

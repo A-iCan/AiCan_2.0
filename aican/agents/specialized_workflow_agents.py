@@ -18,24 +18,24 @@ import logging
 import subprocess
 import tempfile
 import time
+import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
 from pathlib import Path
-from typing import Dict, List, Any, Optional, Union, Callable
-import warnings
+from typing import Any, Callable, Dict, List, Optional, Union
 from uuid import uuid4
 
-from aican.orchestrator.core import BaseAgent
-from aican.agents.tu_agent_supervisor import (
-    TuAgentSupervisor,
-    OperationType,
-    ApprovalPriority,
-)
 from aican.agents.specialized import (
     BaseSpecializedAgent as CanonicalBaseSpecializedAgent,
 )
+from aican.agents.tu_agent_supervisor import (
+    ApprovalPriority,
+    OperationType,
+    TuAgentSupervisor,
+)
+from aican.orchestrator.core import BaseAgent
 
 # Deprecation: this module contains legacy/duplicate implementations.
 # Prefer canonical bases/agents in `aican.agents.specialized` and dedicated

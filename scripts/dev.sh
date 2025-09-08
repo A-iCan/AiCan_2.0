@@ -42,27 +42,27 @@ ${COLOR_YELLOW}COMMANDS:${COLOR_RESET}
     test [--coverage]   Run test suite
     build              Build project artifacts
     deploy [env]       Deploy to specified environment
-    
+
   ${COLOR_GREEN}Code Quality:${COLOR_RESET}
     format             Auto-format all code
     analyze            Run static analysis
     security           Security scanning
-    
+
   ${COLOR_GREEN}Development:${COLOR_RESET}
     setup              Setup development environment
     clean              Clean build artifacts
     deps               Install/update dependencies
-    
+
   ${COLOR_GREEN}CI/CD:${COLOR_RESET}
     ci                 Run full CI pipeline locally
     pr                 Pre-flight checks for PRs
     release [version]  Create a new release
-    
+
   ${COLOR_GREEN}Utilities:${COLOR_RESET}
     doctor             Diagnose environment issues
     benchmark          Run performance benchmarks
     docs               Generate documentation
-    
+
   ${COLOR_GREEN}Meta:${COLOR_RESET}
     help               Show this help message
     version            Show CLI version
@@ -104,7 +104,7 @@ show_version() {
 main() {
   local command="${1:-help}"
   shift || true
-  
+
   # Handle flags that should bypass command routing
   case "${command}" in
     -h|--help)
@@ -116,7 +116,7 @@ main() {
       exit 0
       ;;
   esac
-  
+
   # Route to appropriate workflow script or function
   case "${command}" in
     # Core workflows
@@ -132,7 +132,7 @@ main() {
     deploy)
       exec "${SCRIPTS_DIR}/workflows/deploy.sh" "$@"
       ;;
-    
+
     # Code quality
     format)
       exec "${SCRIPTS_DIR}/workflows/format.sh" "$@"
@@ -143,7 +143,7 @@ main() {
     security)
       exec "${SCRIPTS_DIR}/workflows/security.sh" "$@"
       ;;
-    
+
     # Development
     setup)
       exec "${SCRIPTS_DIR}/workflows/setup.sh" "$@"
@@ -154,7 +154,7 @@ main() {
     deps)
       exec "${SCRIPTS_DIR}/workflows/deps.sh" "$@"
       ;;
-    
+
     # CI/CD
     ci)
       exec "${SCRIPTS_DIR}/workflows/ci.sh" "$@"
@@ -165,7 +165,7 @@ main() {
     release)
       exec "${SCRIPTS_DIR}/workflows/release.sh" "$@"
       ;;
-    
+
     # Utilities
     doctor)
       exec "${SCRIPTS_DIR}/workflows/doctor.sh" "$@"
@@ -176,7 +176,7 @@ main() {
     docs)
       exec "${SCRIPTS_DIR}/workflows/docs.sh" "$@"
       ;;
-    
+
     # Meta commands
     help)
       show_help
@@ -189,7 +189,7 @@ main() {
     update)
       exec "${SCRIPTS_DIR}/workflows/update.sh" "$@"
       ;;
-    
+
     # Unknown command
     *)
       log::error "Unknown command: ${command}"

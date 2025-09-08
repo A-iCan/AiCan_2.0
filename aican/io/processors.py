@@ -6,13 +6,13 @@ binary, images, audio, video, markdown, and code.
 """
 
 import asyncio
-import json
 import base64
-import mimetypes
 import hashlib
-from typing import Any, Dict, List, Optional, Union
-from pathlib import Path
+import json
+import mimetypes
 import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
 
 # Import core components
 from .core import (
@@ -20,25 +20,26 @@ from .core import (
     IOContext,
     IOResult,
     IOType,
-    ValidationResult,
     ProcessingMode,
+    ValidationResult,
 )
 
 # from ..validation.input_validation import ValidationResult as ValResult
 
 # Optional imports for advanced processing
 try:
+    import io
+
     import numpy as np
     from PIL import Image
-    import io
 
     IMAGING_AVAILABLE = True
 except ImportError:
     IMAGING_AVAILABLE = False
 
 try:
-    import soundfile as sf
     import librosa
+    import soundfile as sf
 
     AUDIO_AVAILABLE = True
 except ImportError:
@@ -54,8 +55,8 @@ except ImportError:
 try:
     import markdown
     import pygments
-    from pygments.lexers import get_lexer_by_name
     from pygments.formatters import HtmlFormatter
+    from pygments.lexers import get_lexer_by_name
 
     ADVANCED_TEXT_AVAILABLE = True
 except ImportError:

@@ -5,10 +5,10 @@ Implements concurrent task execution for independent workflows
 """
 
 import asyncio
-import time
-from typing import List, Dict, Any, Callable
-from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
 import logging
+import time
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from typing import Any, Callable, Dict, List
 
 logger = logging.getLogger(__name__)
 

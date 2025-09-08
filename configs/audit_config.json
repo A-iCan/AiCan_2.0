@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "log_level": "INFO",
+  "retention_days": 90,
+  "categories": {
+    "authentication": true,
+    "authorization": true,
+    "system_changes": true,
+    "process_monitoring": true,
+    "network_activity": true
+  },
+  "destinations": [
+    "/Users/nguythe/AiCan_2.0/logs/security/audit.log",
+    "/Users/nguythe/AiCan_2.0/logs/security/access.log"
+  ]
+}

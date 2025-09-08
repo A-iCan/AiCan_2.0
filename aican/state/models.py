@@ -1,7 +1,12 @@
-from typing import Dict, List, Optional, Any, TypedDict
 from datetime import datetime
 from enum import Enum
-from langgraph.graph import StateGraph
+from typing import Any, Dict, List, Optional, TypedDict
+
+try:
+    from langgraph.graph import StateGraph
+except ImportError:
+    # Fallback if langgraph is not available
+    StateGraph = None
 
 
 class TaskPriority(Enum):

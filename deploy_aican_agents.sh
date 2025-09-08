@@ -43,55 +43,55 @@ kill_zombies() {
 # Function to stop existing agents
 stop_existing() {
     echo -e "${YELLOW}Stopping existing agents...${NC}"
-    
+
     # Kill any existing AiCan agents
     pkill -f "aican.*agent" 2>/dev/null
-    
+
     # Kill specific agent processes
     pkill -f "code-quality-researcher" 2>/dev/null
     pkill -f "workflow-manager" 2>/dev/null
     pkill -f "general-purpose" 2>/dev/null
     pkill -f "email-triage" 2>/dev/null
     pkill -f "notion-integration" 2>/dev/null
-    
+
     echo -e "${GREEN}✅ Existing agents stopped${NC}"
 }
 
 # Function to deploy agents
 deploy_agents() {
     echo -e "${YELLOW}Deploying AiCan autonomous agents...${NC}"
-    
+
     cd "$AICAN_DIR"
-    
+
     # Start the main agent system
     echo "Starting AiCan Agent Persistence Manager..."
     nohup python3 aican_autonomous_agents.py > "$LOG_DIR/aican_agents.log" 2>&1 &
     local main_pid=$!
     echo $main_pid > "$PID_DIR/aican_main.pid"
-    
+
     # Wait for initialization
     sleep 3
-    
+
     if check_process $main_pid; then
         echo -e "${GREEN}✅ Agent Persistence Manager started (PID: $main_pid)${NC}"
     else
         echo -e "${RED}❌ Failed to start Agent Persistence Manager${NC}"
         return 1
     fi
-    
+
     return 0
 }
 
 # Function to verify deployment
 verify_deployment() {
     echo -e "${YELLOW}Verifying deployment...${NC}"
-    
+
     sleep 5  # Give agents time to initialize
-    
+
     # Check registry
     if [ -f "/var/tmp/aican_agent_registry.json" ]; then
         echo -e "${GREEN}✅ Agent registry created${NC}"
-        
+
         # Count active agents
         agent_count=$(python3 -c "
 import json
@@ -102,7 +102,7 @@ try:
 except:
     print(0)
 ")
-        
+
         if [ "$agent_count" -eq 5 ]; then
             echo -e "${GREEN}✅ All 5 agents registered successfully${NC}"
         else
@@ -111,14 +111,14 @@ except:
     else
         echo -e "${RED}❌ Agent registry not found${NC}"
     fi
-    
+
     # Check processes
     echo ""
     echo "Active AiCan Processes:"
     ps aux | grep -E "aican.*agent" | grep -v grep | while read line; do
         echo "  ✅ $line" | cut -c1-100
     done
-    
+
     return 0
 }
 
@@ -128,7 +128,7 @@ show_status() {
     echo "════════════════════════════════════════════════════════════════"
     echo "                    DEPLOYMENT STATUS"
     echo "════════════════════════════════════════════════════════════════"
-    
+
     python3 aican_workflow_monitor.py 2>/dev/null || echo "Monitor not available"
 }
 
@@ -136,21 +136,21 @@ show_status() {
 main() {
     echo "Step 1: Cleaning environment..."
     kill_zombies
-    
+
     echo ""
     echo "Step 2: Stopping existing agents..."
     stop_existing
-    
+
     echo ""
     echo "Step 3: Deploying new agents..."
     if deploy_agents; then
         echo ""
         echo "Step 4: Verifying deployment..."
         verify_deployment
-        
+
         echo ""
         show_status
-        
+
         echo ""
         echo "════════════════════════════════════════════════════════════════"
         echo -e "${GREEN}           DEPLOYMENT SUCCESSFUL!${NC}"

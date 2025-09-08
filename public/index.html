@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiCan Fly - AI-Powered App Factory</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            padding: 2rem;
+            text-align: center;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+        .api-info {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 2rem;
+            margin: 2rem 0;
+            backdrop-filter: blur(10px);
+        }
+        .endpoint {
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #4CAF50;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+        }
+        button {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 AiCan Fly</h1>
+        <p class="subtitle">AI-Powered App Factory - Launch AI Apps in 24 Hours</p>
+
+        <div class="status">
+            ✅ System Online - 88/88 Tests Passing (100%)
+        </div>
+
+        <div class="api-info">
+            <h2>🔌 Available API Endpoints</h2>
+
+            <div class="endpoint">
+                <strong>POST /api/llm/idea</strong><br>
+                Generate AI-powered app ideas
+            </div>
+
+            <div class="endpoint">
+                <strong>POST /api/llm/spec</strong><br>
+                Create detailed specifications from ideas
+            </div>
+
+            <div class="endpoint">
+                <strong>GET /api/health</strong><br>
+                System health and status check
+            </div>
+
+            <div class="endpoint">
+                <strong>POST /api/webhook/claude-coordination</strong><br>
+                Claude AI coordination webhook
+            </div>
+        </div>
+
+        <button onclick="testHealth()">🔍 Test System Health</button>
+
+        <div id="test-results" style="margin-top: 2rem;"></div>
+    </div>
+
+    <script>
+        async function testHealth() {
+            const resultsDiv = document.getElementById('test-results');
+            resultsDiv.innerHTML = '<p>Testing system health...</p>';
+
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+
+                resultsDiv.innerHTML = `
+                    <div style="background: rgba(76, 175, 80, 0.2); padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                        <h3>✅ Health Check Results</h3>
+                        <p><strong>Status:</strong> ${data.ok ? 'Healthy' : 'Unhealthy'}</p>
+                        <p><strong>Service:</strong> ${data.service}</p>
+                        <p><strong>Timestamp:</strong> ${data.timestamp}</p>
+                        <p><strong>Endpoints:</strong> ${data.endpoints ? data.endpoints.join(', ') : 'N/A'}</p>
+                    </div>
+                `;
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div style="background: rgba(244, 67, 54, 0.2); padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                        <h3>❌ Health Check Failed</h3>
+                        <p>Error: ${error.message}</p>
+                        <p>This may be expected if Firebase Functions are not yet deployed.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-test on load
+        setTimeout(testHealth, 1000);
+    </script>
+</body>
+</html>

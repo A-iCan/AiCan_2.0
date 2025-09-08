@@ -28,24 +28,24 @@ Options:
     --help      - Show help message
 """
 
-import sys
-import json
-import asyncio
 import argparse
+import asyncio
+import json
 import logging
 import os
-from typing import Dict, Any, Optional
-from datetime import datetime
+import sys
 import traceback
+from datetime import datetime
+from typing import Any, Dict, Optional
 
 # Import the Tu Agent integration system
 sys.path.append("/Users/nguythe/AiCan_2.0")
 try:
     from aican.integration.tu_agent_integration import (
+        ApprovalLevel,
+        ApprovalRequest,
         EnhancedWorkflowOrchestrator,
         OperationType,
-        ApprovalRequest,
-        ApprovalLevel,
     )
 
     INTEGRATION_AVAILABLE = True
@@ -689,7 +689,7 @@ Examples:
     tu delegate "create new feature branch"           - Delegate to Claude
     tu server                                          - Start orchestration server
     tu server 8080                                     - Start server on port 8080
-    
+
 Non-interactive JSON mode:
     tu --json workflow "automated task"               - JSON output only
     tu --json --timeout 30 status                    - With timeout

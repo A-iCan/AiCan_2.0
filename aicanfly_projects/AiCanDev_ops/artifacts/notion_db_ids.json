@@ -1,0 +1,7 @@
+{
+  "subs_db": "",
+  "research_db": "",
+  "benchmarks_db": "",
+  "flight_tasks_db": "",
+  "status": "Skipping DB creation - Set NOTION_PARENT_PAGE_ID to enable"
+}

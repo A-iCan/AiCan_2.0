@@ -4,14 +4,14 @@ Continuous Improvement Monitor for AiCan 2.0
 Tracks improvement metrics and suggests optimizations
 """
 
-import os
 import json
-import time
 import logging
+import os
 import sqlite3
-from pathlib import Path
+import time
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
@@ -35,7 +35,7 @@ class ContinuousImprovementMonitor:
             # Get improvement statistics
             cursor.execute(
                 """
-                SELECT 
+                SELECT
                     COUNT(*) as total_improvements,
                     AVG(quality_improvement) as avg_improvement,
                     MAX(quality_improvement) as max_improvement,
@@ -50,7 +50,7 @@ class ContinuousImprovementMonitor:
             # Get top improved files
             cursor.execute(
                 """
-                SELECT file_path, COUNT(*) as improvement_count, 
+                SELECT file_path, COUNT(*) as improvement_count,
                        AVG(quality_improvement) as avg_improvement
                 FROM code_improvements
                 WHERE timestamp > datetime('now', '-7 days')

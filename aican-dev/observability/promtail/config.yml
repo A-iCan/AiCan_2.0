@@ -1,0 +1,34 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: aican-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: aican-platform
+          __path__: /var/log/aican/*.log
+
+  - job_name: pm2-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: pm2
+          __path__: /Users/nguythe/.pm2/logs/*.log
+
+  - job_name: agent-logs
+    static_configs:
+      - targets:
+          - localhost
+        labels:
+          job: autonomous-agents
+          __path__: /Users/nguythe/aaa_system/logs/*.log

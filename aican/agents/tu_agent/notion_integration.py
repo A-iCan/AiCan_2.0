@@ -7,32 +7,32 @@ caching, rate limiting, and real-time synchronization capabilities.
 
 import asyncio
 import json
-from datetime import datetime
-from typing import Dict, List, Any, Optional
 from dataclasses import asdict
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
 import aiohttp
-from aiohttp import ClientTimeout, ClientError
+from aiohttp import ClientError, ClientTimeout
 from tenacity import (
     retry,
+    retry_if_exception_type,
     stop_after_attempt,
     wait_exponential,
-    retry_if_exception_type,
 )
 
+from .cache import CacheManager
 from .config import (
     Config,
-    NotionPage,
-    NotionAPIError,
-    ValidationError,
-    TuAgentError,
     LoggerMixin,
+    NotionAPIError,
+    NotionPage,
+    TuAgentError,
+    ValidationError,
     rate_limit,
     sanitize_text,
     truncate_content,
 )
 from .security import SecureCredentialManager
-from .cache import CacheManager
 
 
 class NotionIntegrationEngine(LoggerMixin):

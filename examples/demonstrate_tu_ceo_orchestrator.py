@@ -18,8 +18,8 @@ logging.basicConfig(
 
 # Import from our standalone implementation
 from standalone_test_master_tu import (
-    StandaloneMasterOrchestratorTu,
     CEOTaskType,
+    StandaloneMasterOrchestratorTu,
     TaskPriority,
     create_ceo_task,
 )

@@ -1,0 +1,31 @@
+# Dockerfile for AiCan CRM Services - Google Cloud Run optimized
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies
+RUN apk add --no-cache curl
+
+# Copy package files
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy CRM webhook service (the optimized version)
+COPY aicanfly/scripts/aicanfly-webhooks.js ./aicanfly-crm.js
+
+# Create a CRM-specific version
+RUN sed 's/8081/3007/g' aicanfly-crm.js > aicanfly-crm-3007.js
+
+# Set environment for CRM service
+ENV NODE_ENV=production
+ENV AICAN_WEBHOOK_PORT=3007
+ENV AICAN_ENV=cloudrun-crm
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD curl -f http://localhost:3007/health || exit 1
+
+EXPOSE 3007
+
+# Start CRM service
+CMD ["node", "aicanfly-crm-3007.js"]

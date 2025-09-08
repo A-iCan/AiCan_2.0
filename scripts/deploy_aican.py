@@ -15,10 +15,10 @@ Deploys the entire AiCan 2.0 system including:
 import asyncio
 import json
 import logging
-import sys
 import os
+import sys
 from datetime import datetime
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
 # Configure logging
 logging.basicConfig(
@@ -240,11 +240,11 @@ class AiCanDeployment:
             self.logger.info("⏭️ Memory system disabled in config")
             return
 
-        from aican.memory.hybrid_memory_system import HybridMemorySystem
         from aican.memory.hybrid_memory_system import (
-            MemoryType,
-            MemoryScope,
+            HybridMemorySystem,
             MemoryPriority,
+            MemoryScope,
+            MemoryType,
         )
 
         self.components["memory"] = HybridMemorySystem()
@@ -323,12 +323,12 @@ class AiCanDeployment:
             self.logger.info("⏭️ Tool system disabled in config")
             return
 
-        from aican.tools.tool_registry import create_tool_registry
-        from aican.tools.tool_mapping import create_tool_agent_mapper
         from aican.tools.tool_executor import create_tool_executor
+        from aican.tools.tool_mapping import create_tool_agent_mapper
+        from aican.tools.tool_registry import create_tool_registry
         from aican.tools.workflow_integration import (
-            WorkflowToolIntegrator,
             ToolIntegrationConfig,
+            WorkflowToolIntegrator,
         )
 
         # Create tool components
@@ -433,9 +433,9 @@ class AiCanDeployment:
         # Log startup in memory
         if "memory" in self.components:
             from aican.memory.hybrid_memory_system import (
-                MemoryType,
-                MemoryScope,
                 MemoryPriority,
+                MemoryScope,
+                MemoryType,
             )
 
             await self.components["memory"].store_memory(
@@ -507,9 +507,9 @@ class AiCanDeployment:
         # Store in memory if available
         if "memory" in self.components:
             from aican.memory.hybrid_memory_system import (
-                MemoryType,
-                MemoryScope,
                 MemoryPriority,
+                MemoryScope,
+                MemoryType,
             )
 
             await self.components["memory"].store_memory(

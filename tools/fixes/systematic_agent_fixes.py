@@ -5,9 +5,9 @@ Systematic Agent Fixes - Apply fixes based on failure pattern analysis
 
 import asyncio
 import json
+import re
 import subprocess
 from pathlib import Path
-import re
 
 
 class SystematicAgentFixer:
@@ -232,7 +232,7 @@ except ImportError:
         if not code_artifacts:
             sample_artifact = {
                 "id": f"sample_code_{int(time.time())}",
-                "type": "CODE", 
+                "type": "CODE",
                 "content": {"code": "# Sample code implementation\\npass", "language": "python"},
                 "created_by": "fallback"
             }

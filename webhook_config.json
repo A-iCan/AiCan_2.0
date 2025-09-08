@@ -1,0 +1,25 @@
+{
+  "project": "AiCan_Fly",
+  "repository": "https://github.com/teano-uTTu-9788/AiCan_2.0.git",
+  "notion": {
+    "api_key": "ntn_H94992156032MA96HoEpoXWyePuL4jFQMREI0hrl3Lhg5D",
+    "database_id": "2332363286f380a2a38be99d392490d1"
+  },
+  "phases": [
+    "capture",
+    "enrich",
+    "research",
+    "build",
+    "deploy"
+  ],
+  "webhooks": {
+    "n8n_base_url": "http://localhost:5678",
+    "endpoints": {
+      "capture": "/webhook/aican-capture",
+      "enrich": "/webhook/aican-enrich",
+      "research": "/webhook/aican-research",
+      "build": "/webhook/aican-build",
+      "deploy": "/webhook/aican-deploy"
+    }
+  }
+}

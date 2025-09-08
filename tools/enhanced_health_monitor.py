@@ -4,29 +4,30 @@ Enhanced Health Monitoring System with Memory Optimization
 Integrates automated memory management and self-healing capabilities
 """
 
-import os
-import json
-import time
-import psutil
-import logging
-import smtplib
-import datetime
 import asyncio
+import datetime
+import json
+import logging
+import os
+import smtplib
 import subprocess
-from pathlib import Path
-from typing import Dict, List, Any, Optional
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 
 # Import memory optimization module and intelligent health scoring
 import sys
+import time
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import psutil
 
 sys.path.append("/Users/nguythe/AiCan_2.0")
-from aican.optimization.memory_manager import (
-    memory_manager,
-    initialize_memory_management,
-)
 from aican.monitoring.intelligent_health_scorer import IntelligentHealthScorer
+from aican.optimization.memory_manager import (
+    initialize_memory_management,
+    memory_manager,
+)
 
 # Configure logging
 logging.basicConfig(
@@ -188,7 +189,9 @@ class EnhancedHealthMonitor:
             metrics["status"] = (
                 "healthy"
                 if health_score >= 70
-                else "degraded" if health_score >= 40 else "critical"
+                else "degraded"
+                if health_score >= 40
+                else "critical"
             )
 
         return metrics
@@ -543,14 +546,14 @@ class EnhancedHealthMonitor:
                     with open(status_file, "r") as f:
                         status_data = json.load(f)
 
-                    status_data["last_health_check"] = (
-                        datetime.datetime.now().isoformat()
-                    )
+                    status_data[
+                        "last_health_check"
+                    ] = datetime.datetime.now().isoformat()
                     status_data["health_score"] = metrics["health_score"]
                     status_data["system_status"] = metrics["status"]
-                    status_data["memory_optimization_enabled"] = (
-                        self.memory_manager_initialized
-                    )
+                    status_data[
+                        "memory_optimization_enabled"
+                    ] = self.memory_manager_initialized
 
                     with open(status_file, "w") as f:
                         json.dump(status_data, f, indent=2)

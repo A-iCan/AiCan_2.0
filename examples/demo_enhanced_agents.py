@@ -43,13 +43,13 @@ import os
 def vulnerable_function(user_input):
     # SECURITY ISSUE: Never use eval with user input!
     result = eval(user_input)
-    
+
     # SECURITY ISSUE: pickle.loads is dangerous
     data = pickle.loads(user_input)
-    
+
     # SECURITY ISSUE: shell=True with user input
     subprocess.run(user_input, shell=True)
-    
+
     return result
 
 def poor_performance():
@@ -101,7 +101,7 @@ def overly_complex_function(a, b, c, d, e, f, g):
             return "b too small"
     else:
         return "a too small"
-    
+
     return "complex logic completed"
 ''',
     }
@@ -407,16 +407,16 @@ import subprocess
 
 def problematic_function(user_data, file_path):
     """This function has multiple issues that need improvement."""
-    
+
     # Security issue: eval with user input
     result = eval(user_data)
-    
+
     # Security issue: pickle deserialization
     obj = pickle.loads(user_data)
-    
+
     # Security issue: shell injection
     subprocess.run(f"cat {file_path}", shell=True)
-    
+
     # Performance issue: nested loops
     matrix = []
     for i in range(100):
@@ -426,7 +426,7 @@ def problematic_function(user_data, file_path):
                 value = i * j * k
                 row.append(value)
         matrix.append(row)
-    
+
     # Code quality issue: too many nested conditions
     if result > 0:
         if result < 100:

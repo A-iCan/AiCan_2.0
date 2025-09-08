@@ -1,0 +1,45 @@
+# AiCan Framework Dependencies
+pyyaml>=6.0
+jsonschema>=4.0
+jinja2>=3.1
+pytest>=7.0
+pytest-asyncio>=0.21
+pytest-cov>=4.0
+
+# Enterprise Multi-Agent Orchestration
+langgraph>=0.1.0
+langchain>=0.1.0
+langchain-community>=0.1.0
+langsmith>=0.1.0
+
+# Shared Memory and State Management
+redis>=5.0.0
+aiosqlite>=0.19.0
+sqlalchemy>=2.0.0
+alembic>=1.13.0
+
+# Enterprise Communication
+grpcio>=1.60.0
+grpcio-tools>=1.60.0
+websockets>=12.0
+aiohttp>=3.9.0
+fastapi>=0.110.0
+uvicorn>=0.27.0
+
+# Security and Compliance
+cryptography>=42.0.0
+pyjwt>=2.8.0
+bcrypt>=4.1.0
+passlib>=1.7.4
+
+# Monitoring and Observability
+prometheus_client>=0.20.0
+opentelemetry-api>=1.22.0
+opentelemetry-sdk>=1.22.0
+structlog>=24.1.0
+
+# Enterprise Features
+celery>=5.3.0
+flower>=2.0.1
+pydantic>=2.6.0
+httpx>=0.27.0

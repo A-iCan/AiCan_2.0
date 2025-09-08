@@ -139,12 +139,16 @@ class RealtimeMonitor:
             cpu_status = (
                 "🟢"
                 if resources.get("cpu", 0) < 80
-                else "🟡" if resources.get("cpu", 0) < 90 else "🔴"
+                else "🟡"
+                if resources.get("cpu", 0) < 90
+                else "🔴"
             )
             mem_status = (
                 "🟢"
                 if resources.get("memory", 0) < 80
-                else "🟡" if resources.get("memory", 0) < 90 else "🔴"
+                else "🟡"
+                if resources.get("memory", 0) < 90
+                else "🔴"
             )
             print(f"   Status: CPU {cpu_status} Memory {mem_status}")
 

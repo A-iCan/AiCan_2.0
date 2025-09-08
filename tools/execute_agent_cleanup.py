@@ -4,14 +4,14 @@ Execute Agent Cleanup - Remove redundant and underperforming agents
 Based on comprehensive analysis results
 """
 
-import os
-import sys
 import json
 import logging
+import os
 import shutil
-from pathlib import Path
-from typing import List, Dict, Any
+import sys
 from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List
 
 # Setup logging
 logging.basicConfig(
@@ -300,9 +300,7 @@ def main():
         if args.execute:
             logger.info("✅ Agent cleanup completed successfully!")
         else:
-            logger.info(
-                "✅ Dry run completed. Use --execute to perform actual cleanup."
-            )
+            logger.info("✅ Dry run completed. Use --execute to perform actual cleanup.")
     else:
         logger.error("❌ Cleanup failed")
         return 1

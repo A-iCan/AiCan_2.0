@@ -351,9 +351,9 @@ async def develop_project():
             }
         }
     }
-    
+
     result = await develop_from_spec(spec)
-    
+
     if result["success"]:
         print(f"Project developed! Deliverables: {result['deliverables']}")
 
@@ -368,7 +368,7 @@ from aican.workflows.development_workflow import create_rapid_prototype
 async def quick_prototype():
     idea = "A CLI tool that generates README files from code"
     result = await create_rapid_prototype(idea)
-    
+
     if result["success"]:
         print(f"Prototype ready in {result['time_taken']} seconds!")
 
@@ -383,10 +383,10 @@ from aican.tools.development_tools import CodeManipulationTools, SecurityTools
 async def check_code_quality(code):
     # Lint code
     lint_result = await CodeManipulationTools.lint_code(code, CodeLanguage.PYTHON)
-    
+
     # Security scan
     security_result = await SecurityTools.scan_for_secrets(code)
-    
+
     print(f"Issues found: {lint_result.data['total']}")
     print(f"Security status: {'Secure' if security_result.data['secure'] else 'Issues found'}")
 
@@ -400,26 +400,26 @@ from aican.tools.development_tools import DeploymentTools
 
 async def setup_deployment():
     # Generate all deployment artifacts
-    
+
     # 1. Dockerfile
     dockerfile = await DeploymentTools.generate_dockerfile(
         CodeLanguage.PYTHON,
         ["fastapi", "psycopg2", "redis"],
         "app.py"
     )
-    
+
     # 2. Kubernetes manifests
     k8s = await DeploymentTools.generate_kubernetes_manifests(
         "my-api",
         "registry.io/my-api:v1.0"
     )
-    
+
     # 3. CI/CD pipeline
     pipeline = await DeploymentTools.generate_ci_cd_pipeline(
         "github",
         CodeLanguage.PYTHON
     )
-    
+
     print("✅ Deployment artifacts generated!")
 
 asyncio.run(setup_deployment())
@@ -437,7 +437,7 @@ spec = {
     "requirements": {
         "features": [
             "User CRUD operations",
-            "JWT authentication", 
+            "JWT authentication",
             "Role-based access control",
             "Password reset flow"
         ],
@@ -485,14 +485,14 @@ if review["overall_score"] > 0.7:
 # Set up quality gates
 async def quality_gate(code):
     analysis = await CodeAnalysisAgent().execute({"code": code})
-    
+
     if analysis["security_score"] < 0.8:
         raise SecurityException("Security standards not met")
-    
+
     if analysis["maintainability"] < 60:
         refactor = await refactor_code([code], ["improve maintainability"])
         return refactor["improved_code"]
-    
+
     return code
 ```
 

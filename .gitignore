@@ -213,6 +213,13 @@ test_restart_cycle.sh
 *accuracy_validation_results_*.json
 reports/improvements/*_[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_*.json
 
+# Large database files
+*.db
+*.sqlite
+*.sqlite3
+aican_memory.db
+production_aican.db
+
 # Environment variables
 .env
 .env.local
@@ -241,3 +248,5 @@ tmp_*
 *_backup_*
 *_old_*
 *_deprecated_*
+.vercel
+.aican/security/credentials.json

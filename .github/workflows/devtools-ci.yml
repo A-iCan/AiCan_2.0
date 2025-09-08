@@ -1,0 +1,51 @@
+name: DevTools CI
+
+on:
+  push:
+    paths: ['tools/**', 'Brewfile', '.mise.toml', 'dev', '.github/workflows/devtools-ci.yml']
+  pull_request:
+
+jobs:
+  validate-framework:
+    name: Validate Framework (macOS)
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Ensure scripts are executable
+      run: |
+        chmod +x ./dev
+        chmod +x tools/commands/*.sh
+
+    # --- Optimization: Caching ---
+    # Cache Homebrew installations to speed up macOS runners
+    - name: Cache Homebrew
+      uses: actions/cache@v4
+      with:
+        path: |
+          /usr/local/Cellar
+          /usr/local/Homebrew
+        key: ${{ runner.os }}-brew-${{ hashFiles('Brewfile') }}
+        restore-keys: ${{ runner.os }}-brew-
+
+    # Cache Mise Runtimes
+    - name: Cache Mise Runtimes
+      uses: actions/cache@v4
+      with:
+        # Default Mise data directory
+        path: ~/.local/share/mise
+        key: ${{ runner.os }}-mise-${{ hashFiles('.mise.toml') }}
+        restore-keys: ${{ runner.os }}-mise-
+    # -----------------------------
+
+    - name: Bootstrap Environment
+      # Test the bootstrap process itself
+      run: ./dev bootstrap
+
+    - name: Run Linting Checks
+      run: ./dev lint
+
+    - name: Run Unit/Functional Tests (Bats)
+      run: ./dev test

@@ -1,0 +1,8 @@
+[
+  {
+    "timestamp": "2025-09-04T07:00:16.395Z",
+    "usedRoute": "perplexity → gemini_pro → gpt5",
+    "fallbackUsed": false,
+    "stdoutNote": ""
+  }
+]

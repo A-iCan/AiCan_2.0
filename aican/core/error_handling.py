@@ -5,14 +5,14 @@ Provides intelligent error recovery, circuit breakers, and resilience patterns.
 """
 
 import asyncio
+import functools
 import logging
 import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, Optional, Callable, List, Type
-from dataclasses import dataclass, field
-from enum import Enum
 import traceback
-import functools
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional, Type
 
 logger = logging.getLogger(__name__)
 

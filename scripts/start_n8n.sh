@@ -35,7 +35,7 @@ sleep 5
 if lsof -i :5678 > /dev/null 2>&1; then
     echo "✅ n8n is running on http://localhost:5678"
     echo "✅ Workflows are active and data provider is initialized"
-    
+
     # Test the API
     if curl -s http://localhost:5678/healthz > /dev/null 2>&1; then
         echo "✅ n8n API is responsive"

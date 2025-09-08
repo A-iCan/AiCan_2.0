@@ -42,16 +42,16 @@
    ```python
    # MANDATORY STRUCTURE:
    from typing import Protocol
-   
+
    # 1. Interface first
    class INewComponent(Protocol):
        def primary_action(self, input: Any) -> Any: pass
-   
+
    # 2. Single-purpose implementation
    class NewComponent:
        def __init__(self, dependency: IDependency):  # Inject, don't instantiate
            self._dependency = dependency
-   
+
    # 3. Factory pattern
    class ComponentFactory:
        @staticmethod

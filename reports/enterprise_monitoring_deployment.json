@@ -1,0 +1,76 @@
+{
+  "deployment_results": {
+    "security_hardening": {
+      "success": true,
+      "deployment_time": 0.0016341209411621094,
+      "timestamp": "2025-09-04T00:14:17.168199"
+    },
+    "tmux_dashboard": {
+      "success": false,
+      "deployment_time": 0.1139068603515625,
+      "timestamp": "2025-09-04T00:14:18.282577"
+    },
+    "pm2_integration": {
+      "success": true,
+      "deployment_time": 0.4492950439453125,
+      "timestamp": "2025-09-04T00:14:19.733064"
+    },
+    "observability_layers": {
+      "success": true,
+      "deployment_time": 0.03160667419433594,
+      "timestamp": "2025-09-04T00:14:20.765842"
+    },
+    "alerting_system": {
+      "success": true,
+      "deployment_time": 0.000675201416015625,
+      "timestamp": "2025-09-04T00:14:21.767659"
+    }
+  },
+  "verification_status": {
+    "timestamp": "2025-09-04T00:14:24.769945",
+    "overall_status": "degraded",
+    "components": {
+      "security_hardening": {
+        "status": "error",
+        "message": "Unknown component: security_hardening"
+      },
+      "tmux_dashboard": {
+        "status": "failed",
+        "component": "tmux_dashboard",
+        "timestamp": "2025-09-04T00:14:24.782982",
+        "verified": false
+      },
+      "pm2_integration": {
+        "status": "success",
+        "component": "pm2_integration",
+        "timestamp": "2025-09-04T00:14:25.148149",
+        "verified": true
+      },
+      "observability_layers": {
+        "status": "success",
+        "component": "observability_layers",
+        "timestamp": "2025-09-04T00:14:25.148314",
+        "verified": true
+      },
+      "alerting_system": {
+        "status": "success",
+        "component": "alerting_system",
+        "timestamp": "2025-09-04T00:14:25.158974",
+        "verified": true
+      }
+    },
+    "summary": {
+      "deployed": 3,
+      "verified": 3,
+      "failed": 2,
+      "total": 5
+    }
+  },
+  "deployment_timestamp": "2025-09-04T00:14:25.159090",
+  "sre_compliance": {
+    "observability_layers": true,
+    "security_hardening": false,
+    "monitoring_integration": true,
+    "dashboard_availability": false
+  }
+}

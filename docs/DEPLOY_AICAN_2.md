@@ -6,7 +6,7 @@
 2. **Repository name**: `AiCan_2.0`
 3. **Description**: `AiCan 2.0 - Production-ready multi-agent orchestration system with research-backed patterns from OpenAI, Anthropic, Google, and Microsoft`
 4. **Visibility**: Public ✅
-5. **Initialize**: 
+5. **Initialize**:
    - ❌ DO NOT add README
    - ❌ DO NOT add .gitignore
    - ❌ DO NOT choose license
@@ -36,7 +36,7 @@ Replace `YOUR_USERNAME` with your actual GitHub username.
 ### Enable Features
 Go to **Settings → General → Features**:
 - ✅ Issues
-- ✅ Projects  
+- ✅ Projects
 - ✅ Wiki
 - ✅ Discussions
 

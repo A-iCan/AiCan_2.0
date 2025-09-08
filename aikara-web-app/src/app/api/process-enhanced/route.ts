@@ -78,11 +78,11 @@ export async function POST(request: NextRequest) {
 
     // Validate quality metrics
     const qualityValidation = validateQualityMetrics(processingResult.qualityMetrics)
-    
+
     if (qualityValidation.needsReprocessing && quality === 'maximum') {
       // Log quality issues
       console.warn('Quality issues detected:', qualityValidation.issues)
-      
+
       // Optionally retry with different settings
       // processingResult = await reprocessWithAdjustments(...)
     }
@@ -122,15 +122,15 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('Enhanced processing error:', error)
-    
+
     // Cleanup on error
     try {
       await fs.rm(sessionDir, { recursive: true, force: true })
     } catch {}
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
+      {
+        success: false,
         error: error instanceof Error ? error.message : 'Processing failed',
         details: process.env.NODE_ENV === 'development' ? error : undefined
       },
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
 async function downloadFromUrl(url: string, outputDir: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const outputPath = path.join(outputDir, 'input.wav')
-    
+
     const ytdlp = spawn('yt-dlp', [
       '--extract-audio',
       '--audio-format', 'wav',
@@ -238,24 +238,24 @@ function validateQualityMetrics(metrics: any): {
   issues: string[]
 } {
   const issues: string[] = []
-  
+
   // Based on research thresholds
   if (metrics.sdr_db < 7.0) {
     issues.push(`Low SDR: ${metrics.sdr_db.toFixed(1)} dB (target: ≥7.0)`)
   }
-  
+
   if (metrics.snr_db < 20.0) {
     issues.push(`Low SNR: ${metrics.snr_db.toFixed(1)} dB (target: ≥20.0)`)
   }
-  
+
   if (metrics.vocal_suppression_db > -20) {
     issues.push(`Insufficient vocal suppression: ${metrics.vocal_suppression_db.toFixed(1)} dB`)
   }
-  
+
   if (metrics.confidence_score < 0.6) {
     issues.push(`Low confidence: ${(metrics.confidence_score * 100).toFixed(0)}%`)
   }
-  
+
   return {
     isAcceptable: issues.length === 0,
     needsReprocessing: issues.length > 2,
@@ -276,7 +276,7 @@ async function extractOrFetchLyrics(source: string, language: string): Promise<s
       console.warn('Failed to fetch YouTube captions:', e)
     }
   }
-  
+
   // Try speech recognition for Vietnamese
   if (language === 'vi') {
     try {
@@ -288,7 +288,7 @@ async function extractOrFetchLyrics(source: string, language: string): Promise<s
       console.warn('Failed to transcribe audio:', e)
     }
   }
-  
+
   // Return sample lyrics as fallback
   return getSampleLyrics(language)
 }
@@ -315,7 +315,7 @@ function getSampleLyrics(language: string): string[] {
       "Ngăn giọt lệ ngày chia xa"
     ]
   }
-  
+
   return [
     "Sample lyrics for karaoke",
     "These would be replaced with actual lyrics",
@@ -332,51 +332,51 @@ async function synchronizeLyricsEnhanced(
   // Enhanced synchronization with language awareness
   const synchronizedLyrics = []
   let currentTime = 0
-  
+
   // Group markers
   const onsets = timingMarkers.filter(m => m.marker_type === 'onset')
   const toneChanges = timingMarkers.filter(m => m.marker_type === 'tone_change')
-  
+
   for (let i = 0; i < lyrics.length; i++) {
     const line = lyrics[i]
-    
+
     if (!line.trim()) {
       currentTime += 0.5
       continue
     }
-    
+
     // Find matching onset
     const onset = onsets.find(o => o.time >= currentTime)
     const lineStart = onset ? onset.time : currentTime
-    
+
     // Calculate line duration
     const nextOnset = onsets.find(o => o.time > lineStart + 0.5)
-    const lineDuration = nextOnset 
+    const lineDuration = nextOnset
       ? Math.min(nextOnset.time - lineStart, 4.0)
       : Math.min(4, (duration - lineStart) / (lyrics.length - i))
-    
+
     // Process words with language awareness
     const words = line.split(' ')
     const wordTimings = []
-    
+
     for (let w = 0; w < words.length; w++) {
       const word = words[w]
       const wordStart = lineStart + (w * lineDuration / words.length)
       const wordDuration = lineDuration / words.length
-      
+
       // For Vietnamese, adjust timing based on tone changes
       let adjustedDuration = wordDuration
       if (language === 'vi') {
         const relevantToneChanges = toneChanges.filter(
           tc => tc.time >= wordStart && tc.time < wordStart + wordDuration
         )
-        
+
         if (relevantToneChanges.length > 0) {
           // Adjust duration based on tone complexity
           adjustedDuration *= (1 + relevantToneChanges.length * 0.1)
         }
       }
-      
+
       wordTimings.push({
         text: word,
         start: wordStart - lineStart,
@@ -384,7 +384,7 @@ async function synchronizeLyricsEnhanced(
         syllables: createSyllableTimings(word, adjustedDuration, language)
       })
     }
-    
+
     synchronizedLyrics.push({
       text: line,
       start: lineStart,
@@ -400,10 +400,10 @@ async function synchronizeLyricsEnhanced(
         tone_aware: language === 'vi'
       }
     })
-    
+
     currentTime = lineStart + lineDuration
   }
-  
+
   return synchronizedLyrics
 }
 
@@ -417,7 +417,7 @@ function createSyllableTimings(word: string, duration: number, language: string)
       tone: syl.tone
     }))
   }
-  
+
   // Basic syllabification for other languages
   const syllables = basicSyllabify(word)
   return syllables.map((syl, i) => ({
@@ -438,17 +438,17 @@ function syllabifyVietnamese(word: string): Array<{text: string, tone?: string}>
     'ù': 'huyền', 'ú': 'sắc', 'ủ': 'hỏi', 'ũ': 'ngã', 'ụ': 'nặng',
     'ỳ': 'huyền', 'ý': 'sắc', 'ỷ': 'hỏi', 'ỹ': 'ngã', 'ỵ': 'nặng',
   }
-  
+
   // Vietnamese words are typically monosyllabic
   let tone = 'ngang' // default tone
-  
+
   for (const char of word) {
     if (vietnameseTones[char]) {
       tone = vietnameseTones[char]
       break
     }
   }
-  
+
   return [{ text: word, tone }]
 }
 
@@ -456,18 +456,18 @@ function basicSyllabify(word: string): string[] {
   const vowels = 'aeiouAEIOU'
   const syllables: string[] = []
   let current = ''
-  
+
   for (let i = 0; i < word.length; i++) {
     current += word[i]
-    
-    if (vowels.includes(word[i]) && 
-        i < word.length - 1 && 
+
+    if (vowels.includes(word[i]) &&
+        i < word.length - 1 &&
         !vowels.includes(word[i + 1])) {
       syllables.push(current)
       current = ''
     }
   }
-  
+
   if (current) {
     if (syllables.length > 0) {
       syllables[syllables.length - 1] += current
@@ -475,7 +475,7 @@ function basicSyllabify(word: string): string[] {
       syllables.push(current)
     }
   }
-  
+
   return syllables.length > 0 ? syllables : [word]
 }
 
@@ -494,23 +494,23 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const sessionId = searchParams.get('session')
   const file = searchParams.get('file')
-  
+
   if (!sessionId || !file) {
     return NextResponse.json(
       { error: 'Missing session or file parameter' },
       { status: 400 }
     )
   }
-  
+
   try {
     const filePath = path.join(process.cwd(), 'temp', sessionId, file)
     const fileBuffer = await fs.readFile(filePath)
-    
+
     // Determine content type
     const contentType = file.endsWith('.flac') ? 'audio/flac' :
                        file.endsWith('.mp4') ? 'video/mp4' :
                        'application/octet-stream'
-    
+
     return new NextResponse(fileBuffer, {
       headers: {
         'Content-Type': contentType,

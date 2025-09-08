@@ -8,17 +8,17 @@ and long-term context management across distributed agent systems
 import asyncio
 import json
 import logging
-import uuid
+import sys
+import threading
 import time
-from typing import Dict, List, Any, Optional, Union, Callable, AsyncIterator, Set
+import uuid
+import weakref
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-import weakref
-import threading
-from concurrent.futures import ThreadPoolExecutor
-import sys
 from pathlib import Path
+from typing import Any, AsyncIterator, Callable, Dict, List, Optional, Set, Union
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent.parent))

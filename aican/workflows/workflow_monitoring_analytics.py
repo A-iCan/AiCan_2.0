@@ -11,18 +11,19 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 import asyncio
 import json
 import logging
+import statistics
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Tuple
-from collections import defaultdict, deque
-import statistics
-import numpy as np
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
 
-from aican.monitoring.metrics_exporter import MetricsExporter
+import numpy as np
+
 from aican.monitoring.dashboard import MonitoringDashboard
-from aican.workflows.event_driven_workflow import WorkflowEventType, WorkflowEvent
+from aican.monitoring.metrics_exporter import MetricsExporter
+from aican.workflows.event_driven_workflow import WorkflowEvent, WorkflowEventType
 
 # Configure logging
 logger = logging.getLogger(__name__)

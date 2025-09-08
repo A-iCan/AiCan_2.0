@@ -1,0 +1,31 @@
+{
+  "test_start": "2025-09-04T13:10:02.111614",
+  "critical_tests": {
+    "recursive_stability": {
+      "status": "PASSED",
+      "details": "Recursive patterns stable with 3 patterns"
+    },
+    "database_integrity": {
+      "status": "PASSED",
+      "details": "Database integrity maintained: 20/20 operations successful"
+    },
+    "memory_management": {
+      "status": "WARNING",
+      "details": "Memory test error (non-critical): object NoneType can't be used in 'await' expression"
+    },
+    "error_recovery": {
+      "status": "FAILED",
+      "error": "cannot access local variable 'sqlite3' where it is not associated with a value"
+    },
+    "convergence_detection": {
+      "status": "WARNING",
+      "details": "Convergence not detected (may be expected with limited history)"
+    }
+  },
+  "overall_status": "ACCEPTABLE",
+  "critical_failures": 1,
+  "total_tests": 5,
+  "test_end": "2025-09-04T13:10:02.199800",
+  "tests_passed": 2,
+  "tests_warned": 2
+}

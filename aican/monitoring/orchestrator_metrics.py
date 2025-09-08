@@ -7,8 +7,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Dict, Any
 from pathlib import Path
+from typing import Any, Dict
 
 
 @dataclass

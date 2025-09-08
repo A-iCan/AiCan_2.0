@@ -9,16 +9,16 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 """
 
 import json
-from dataclasses import dataclass, field
-from datetime import datetime
-from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set
-from pathlib import Path
-
-from aican.workflows.complete_workflow_system import WorkflowConfiguration
 
 # Configure logging
 import logging
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum, auto
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set
+
+from aican.workflows.complete_workflow_system import WorkflowConfiguration
 
 logger = logging.getLogger(__name__)
 

@@ -6,13 +6,14 @@ Implements OpenTelemetry, Prometheus metrics, distributed tracing, and logging
 
 import asyncio
 import json
-import time
-import psutil
-from datetime import datetime, UTC
-from typing import Dict, Any, List, Optional, Protocol
-from dataclasses import dataclass, field
-from collections import deque
 import logging
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any, Dict, List, Optional, Protocol
+
+import psutil
 
 logger = logging.getLogger(__name__)
 
@@ -21,32 +22,44 @@ logger = logging.getLogger(__name__)
 class IMetricsCollector(Protocol):
     """Interface for metrics collection"""
 
-    async def collect_metrics(self) -> Dict[str, Any]: ...
-    async def export_metrics(self, format: str) -> str: ...
+    async def collect_metrics(self) -> Dict[str, Any]:
+        ...
+
+    async def export_metrics(self, format: str) -> str:
+        ...
 
 
 class ITraceCollector(Protocol):
     """Interface for distributed tracing"""
 
-    async def start_span(self, name: str) -> str: ...
-    async def end_span(self, span_id: str) -> None: ...
-    async def get_trace(self, trace_id: str) -> Dict[str, Any]: ...
+    async def start_span(self, name: str) -> str:
+        ...
+
+    async def end_span(self, span_id: str) -> None:
+        ...
+
+    async def get_trace(self, trace_id: str) -> Dict[str, Any]:
+        ...
 
 
 class ILogAggregator(Protocol):
     """Interface for log aggregation"""
 
-    async def collect_logs(self) -> List[Dict[str, Any]]: ...
-    async def analyze_logs(self) -> Dict[str, Any]: ...
+    async def collect_logs(self) -> List[Dict[str, Any]]:
+        ...
+
+    async def analyze_logs(self) -> Dict[str, Any]:
+        ...
 
 
 class IAlertManager(Protocol):
     """Interface for alerting"""
 
-    async def check_thresholds(
-        self, metrics: Dict[str, Any]
-    ) -> List[Dict[str, Any]]: ...
-    async def send_alert(self, alert: Dict[str, Any]) -> bool: ...
+    async def check_thresholds(self, metrics: Dict[str, Any]) -> List[Dict[str, Any]]:
+        ...
+
+    async def send_alert(self, alert: Dict[str, Any]) -> bool:
+        ...
 
 
 @dataclass

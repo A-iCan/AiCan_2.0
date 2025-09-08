@@ -5,6 +5,7 @@ Here's a comprehensive function:
 ```python
 import re
 
+
 def validate_email(email):
     # Define the result dictionary
     result = {
@@ -30,19 +31,19 @@ def validate_email(email):
     # Local part length check (max 64 characters)
     if len(local_part) > 64:
         result["errors"].append("Local part of the email is too long.")
-    
+
     # Domain length check (max 255 characters)
     if len(domain) > 255:
         result["errors"].append("Domain of the email is too long.")
-    
+
     # Check if domain part contains at least one dot
     if '.' not in domain:
         result["errors"].append("Domain must contain at least one dot.")
-    
+
     # Validate characters in local part
     if not re.match(r"^[a-zA-Z0-9_.+-]+$", local_part):
         result["errors"].append("Local part contains invalid characters.")
-    
+
     # Validate characters in domain
     if not re.match(r"^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", domain):
         result["errors"].append("Domain contains invalid characters or format.")

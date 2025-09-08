@@ -1,11 +1,12 @@
-import streamlit as st
+import json
+import os
+import random
+from datetime import datetime, timedelta
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-from datetime import datetime, timedelta
-import random
-import json
-import os
+import streamlit as st
 
 # Page config
 st.set_page_config(

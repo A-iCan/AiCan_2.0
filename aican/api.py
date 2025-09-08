@@ -3,22 +3,24 @@ FastAPI application for AiCan workflow system
 Production-ready API with comprehensive endpoints
 """
 
-from fastapi import FastAPI, HTTPException, Depends, BackgroundTasks
+import asyncio
+import json
+import logging
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
+
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
-from typing import Dict, Any, List, Optional, Union
-import asyncio
-import time
-import json
-import logging
-from datetime import datetime
-from pathlib import Path
+
+from aican.monitoring.metrics_collector import MetricsCollector
 
 # Import AiCan components
 from aican.orchestrator.core import AiCanOrchestrator, create_orchestrator
 from aican.state.models import AiCanAgentState
-from aican.monitoring.metrics_collector import MetricsCollector
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)

@@ -8,8 +8,8 @@ expected by production alerting classes and sends notifications best-effort.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
 from datetime import datetime
+from typing import Any, Dict, List
 
 from .production_alerting import (
     Alert,

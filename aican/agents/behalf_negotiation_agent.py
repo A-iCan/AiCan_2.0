@@ -5,10 +5,12 @@ when the goal is reached or a max attempt threshold is hit.
 """
 
 from __future__ import annotations
+
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import ArtifactType
 
@@ -22,7 +24,6 @@ class Message:
 
 
 class BehalfNegotiationAgent(BaseSpecializedAgent):
-
     def __init__(
         self, agent_id: str = "behalf_negotiation", llm_model: Any | None = None
     ):

@@ -4,15 +4,15 @@ AiCan 2.0 Complete System Deployment Script
 Deploys all components with Tu Agent supervision and monitoring
 """
 
-import os
-import sys
-import subprocess
+import asyncio
 import json
 import logging
-import asyncio
-from pathlib import Path
-from datetime import datetime
+import os
 import shutil
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
 
 # Configure logging
 log_dir = Path(__file__).parent / "logs" / "deployment"
@@ -308,7 +308,7 @@ class SystemMonitor:
             "memory_percent": 85,
             "disk_percent": 90
         }
-    
+
     def collect_metrics(self):
         metrics = {
             "timestamp": datetime.now().isoformat(),
@@ -318,13 +318,13 @@ class SystemMonitor:
             "processes": self.check_processes()
         }
         return metrics
-    
+
     def check_processes(self):
         expected_processes = {
             "code_improver": "deploy_code_improver.py",
             "dashboard": "code_quality_dashboard.py"
         }
-        
+
         running = {}
         for name, pattern in expected_processes.items():
             running[name] = any(
@@ -332,42 +332,42 @@ class SystemMonitor:
                 for proc in psutil.process_iter(['pid', 'name', 'cmdline'])
             )
         return running
-    
+
     def check_alerts(self, metrics):
         alerts = []
-        
+
         if metrics["cpu_percent"] > self.alert_threshold["cpu_percent"]:
             alerts.append(f"High CPU usage: {metrics['cpu_percent']}%")
-        
+
         if metrics["memory"]["percent"] > self.alert_threshold["memory_percent"]:
             alerts.append(f"High memory usage: {metrics['memory']['percent']}%")
-        
+
         if metrics["disk"]["percent"] > self.alert_threshold["disk_percent"]:
             alerts.append(f"High disk usage: {metrics['disk']['percent']}%")
-        
+
         for process, running in metrics["processes"].items():
             if not running:
                 alerts.append(f"Process not running: {process}")
-        
+
         return alerts
-    
+
     def run(self):
         while True:
             try:
                 metrics = self.collect_metrics()
                 alerts = self.check_alerts(metrics)
-                
+
                 # Save metrics
                 with open(self.metrics_file, 'w') as f:
                     json.dump(metrics, f, indent=2)
-                
+
                 # Log alerts
                 if alerts:
                     for alert in alerts:
                         logging.warning(alert)
-                
+
                 time.sleep(60)  # Check every minute
-                
+
             except KeyboardInterrupt:
                 break
             except Exception as e:
@@ -609,7 +609,7 @@ All code improvements require Tu Agent approval before implementation.
 
 ### Support:
 
-For issues or questions, check the logs first, then consult the 
+For issues or questions, check the logs first, then consult the
 deployment summary at: `{self.deployment_dir}/deployment_summary.json`
 """
 

@@ -93,7 +93,7 @@ global.fetch = mockFetch
 describe('YouTube Download API Integration Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    
+
     // Default mock for yt-dlp API
     mockFetch.mockResolvedValue({
       ok: true,

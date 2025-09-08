@@ -7,7 +7,7 @@ The AiCan Remote Development workflow provides a complete, enterprise-ready solu
 Based on extensive research of industry best practices, this implementation delivers:
 
 - **40-65% productivity improvement** through AI-powered development
-- **Enterprise-grade security** following NIST/CISA guidelines  
+- **Enterprise-grade security** following NIST/CISA guidelines
 - **Cross-platform access** via SSH, tunnels, and cloud environments
 - **Real-time monitoring** with health checks and alerts
 - **Automated deployment** in under 30 minutes
@@ -186,14 +186,14 @@ async def main():
         "monitoring": True,
         "compliance": ["NIST", "CISA", "SOC2"]
     }
-    
+
     result = await setup_enterprise_remote_dev(requirements=requirements)
-    
+
     if result['success']:
         # Access deployment package
         package = result['deployment_package']
         scripts = package['scripts']
-        
+
         # Deploy using generated scripts
         print(f"Run: bash {scripts['deploy_all.sh']}")
 

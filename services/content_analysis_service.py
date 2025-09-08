@@ -4,15 +4,17 @@ SOLID-Compliant Content Analysis Service
 Single responsibility: Analyze content to determine organization strategy
 """
 
-import math
 import logging
+import math
 from typing import Dict, List, Optional
-from interfaces import ContentAnalysisService, ContentAnalysis, ContentTypeStrategy
+
+from interfaces import ContentAnalysis, ContentAnalysisService, ContentTypeStrategy
+
 from services.content_strategies import (
     CulturalContentStrategy,
-    TechnicalContentStrategy,
-    ResearchContentStrategy,
     GeneralContentStrategy,
+    ResearchContentStrategy,
+    TechnicalContentStrategy,
 )
 
 logger = logging.getLogger(__name__)

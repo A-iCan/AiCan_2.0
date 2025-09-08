@@ -17,12 +17,12 @@
 <body>
     <div class="container">
         <h1>🎵 AiKara Vietnamese Automation System</h1>
-        
+
         <div class="status">
             <h3>✅ System Deployed Successfully!</h3>
             <p>Vietnamese karaoke automation is now active and ready to enhance your karaoke experience.</p>
         </div>
-        
+
         <div class="instructions">
             <h3>📋 Activation Instructions:</h3>
             <ol>
@@ -33,7 +33,7 @@
                 <li>Process Vietnamese YouTube videos - lyrics will auto-correct!</li>
             </ol>
         </div>
-        
+
         <div class="script-box">
             <h3>🚀 Automation Script (Copy & Paste):</h3>
             <button onclick="copyScript()">📋 Copy Script</button>
@@ -41,25 +41,25 @@
 // AiKara Automation Enhancement
 (function() {
     console.log('🎵 AiKara Auto-Correction Loaded');
-    
+
     // Enhanced Vietnamese lyrics correction
     const originalFetch = window.fetch;
     window.fetch = function(...args) {
         const [url, options] = args;
-        
+
         // Intercept karaoke processing requests
         if (url.includes('/api/process') || url.includes('process')) {
             console.log('🔍 Intercepting karaoke request for auto-correction');
-            
+
             // Extract YouTube URL from request
             if (options && options.body) {
                 try {
                     const data = JSON.parse(options.body);
                     const youtubeUrl = data.videoUrl || data.url;
-                    
+
                     if (youtubeUrl && youtubeUrl.includes('youtube.com')) {
                         console.log('🎯 YouTube URL detected:', youtubeUrl);
-                        
+
                         // Auto-correct lyrics before processing
                         return fetch('http://localhost:3002/correct-lyrics', {
                             method: 'POST',
@@ -69,7 +69,7 @@
                         .then(response => response.json())
                         .then(correctionResult => {
                             console.log('✅ Auto-correction result:', correctionResult);
-                            
+
                             if (correctionResult.success) {
                                 // Show success message
                                 const notification = document.createElement('div');
@@ -87,9 +87,9 @@
                                     <small>Confidence: ${(correctionResult.confidence * 100).toFixed(0)}%</small>
                                 `;
                                 document.body.appendChild(notification);
-                                
+
                                 setTimeout(() => notification.remove(), 5000);
-                                
+
                                 // Enhance the original request with corrected data
                                 if (options.body) {
                                     const originalData = JSON.parse(options.body);
@@ -97,7 +97,7 @@
                                     options.body = JSON.stringify(originalData);
                                 }
                             }
-                            
+
                             // Continue with original request
                             return originalFetch.apply(this, args);
                         })
@@ -112,10 +112,10 @@
                 }
             }
         }
-        
+
         return originalFetch.apply(this, args);
     };
-    
+
     // Add CSS animations
     const style = document.createElement('style');
     style.textContent = `
@@ -128,7 +128,7 @@
 })();
 </pre>
         </div>
-        
+
         <div class="instructions">
             <h3>🎯 Features Active:</h3>
             <ul>
@@ -140,7 +140,7 @@
                 <li>✅ Continuous monitoring and improvement</li>
             </ul>
         </div>
-        
+
         <div class="instructions">
             <h3>🔧 System Status:</h3>
             <p><strong>Automation API:</strong> http://localhost:3002/correct-lyrics</p>
@@ -148,7 +148,7 @@
             <p><strong>Database:</strong> Enhanced Vietnamese lyrics collection</p>
         </div>
     </div>
-    
+
     <script>
         function copyScript() {
             const script = document.getElementById('script').textContent;

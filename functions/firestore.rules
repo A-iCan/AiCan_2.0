@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write access to webhook_events collection
+    match /webhook_events/{document} {
+      allow read, write: if true;
+    }
+
+    // Allow read/write access to system_health collection
+    match /system_health/{document} {
+      allow read, write: if true;
+    }
+
+    // Default deny for other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

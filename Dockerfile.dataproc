@@ -1,0 +1,47 @@
+# Dockerfile for AiCan Data Processing - Google Cloud Run Ultra
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install system dependencies for data processing
+RUN apk add --no-cache \
+    python3 \
+    py3-pip \
+    curl \
+    jq \
+    && rm -rf /var/cache/apk/*
+
+# Copy package files
+COPY package*.json ./
+RUN npm ci --only=production
+
+# Copy data processing scripts
+COPY aicanfly/scripts/data-prep-agent.js ./
+COPY scripts/ ./scripts/
+
+# Create directories
+RUN mkdir -p logs data temp && \
+    chmod +x scripts/*.sh
+
+# Install Python packages for advanced data processing
+RUN pip3 install --no-cache-dir \
+    pandas \
+    numpy \
+    requests \
+    google-cloud-firestore \
+    google-cloud-storage
+
+# Set environment variables
+ENV NODE_ENV=production
+ENV DATA_PREP_PORT=3006
+ENV AICAN_ENV=cloudrun-dataproc
+ENV GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT}
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:3006/health || exit 1
+
+EXPOSE 3006
+
+# Start data processing service
+CMD ["node", "data-prep-agent.js"]

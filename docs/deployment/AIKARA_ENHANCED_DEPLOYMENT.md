@@ -13,7 +13,7 @@
 - ✅ **Vietnamese NLP Support**: Tone-aware processing and encoding fixes
 - ✅ **Professional Audio Pipeline**: 48kHz/24-bit FLAC processing
 - ✅ **Quality Metrics Monitoring**: Real-time SNR, SDR, SIR, SAR tracking
-- ✅ **Enhanced API Routes**: 
+- ✅ **Enhanced API Routes**:
   - `/api/process-enhanced` - Main enhanced processing endpoint
   - `/api/process-professional` - Professional-grade processing
   - `/api/process-karaoke-enhanced` - Enhanced karaoke generation
@@ -50,7 +50,7 @@
 ### 4. Quality Metrics Dashboard
 The system now monitors and displays:
 - **SNR (Signal-to-Noise Ratio)**: Target ≥20 dB
-- **SDR (Signal-to-Distortion Ratio)**: Target ≥9.0 dB  
+- **SDR (Signal-to-Distortion Ratio)**: Target ≥9.0 dB
 - **SIR (Source-to-Interference Ratio)**: Target ≥10 dB
 - **SAR (Source-to-Artifacts Ratio)**: Target ≥10 dB
 - **Frequency Correlation**: Target ≥0.8

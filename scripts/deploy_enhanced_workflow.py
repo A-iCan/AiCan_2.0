@@ -4,14 +4,14 @@ Deploy Enhanced AiCan Workflow System v2.0
 Implements research-based improvements
 """
 
-import os
-import sys
-import subprocess
 import json
-import time
-from pathlib import Path
-from datetime import datetime
 import logging
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
 
 # Configure logging
 logging.basicConfig(

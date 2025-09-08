@@ -5,19 +5,20 @@ Manages different levels of email automation and approval processes
 """
 
 import json
-import smtplib
 import logging
-from datetime import datetime, timedelta
-from pathlib import Path
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from typing import Dict, List, Optional, Tuple
-from enum import Enum
-import keyring
+import smtplib
 import sqlite3
 import threading
-from queue import Queue, Empty
 import time
+from datetime import datetime, timedelta
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from enum import Enum
+from pathlib import Path
+from queue import Empty, Queue
+from typing import Dict, List, Optional, Tuple
+
+import keyring
 
 
 class ApprovalStatus(Enum):
@@ -240,9 +241,9 @@ class EmailApprovalWorkflow:
         with self.db_lock:
             cursor = self.conn.execute(
                 """
-                SELECT rule_name, conditions, action, priority 
-                FROM approval_rules 
-                WHERE enabled = TRUE 
+                SELECT rule_name, conditions, action, priority
+                FROM approval_rules
+                WHERE enabled = TRUE
                 ORDER BY priority ASC
             """
             )
@@ -363,8 +364,8 @@ class EmailApprovalWorkflow:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO email_approvals 
-                (draft_id, account_type, recipient, subject, body, priority, category, 
+                INSERT INTO email_approvals
+                (draft_id, account_type, recipient, subject, body, priority, category,
                  automation_level, status, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
             """,
@@ -410,8 +411,8 @@ class EmailApprovalWorkflow:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO email_approvals 
-                (draft_id, account_type, recipient, subject, body, priority, category, 
+                INSERT INTO email_approvals
+                (draft_id, account_type, recipient, subject, body, priority, category,
                  automation_level, status, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)
             """,
@@ -528,7 +529,7 @@ class EmailApprovalWorkflow:
                     # Find expired items
                     cursor = self.conn.execute(
                         """
-                        SELECT draft_id, account_type FROM email_approvals 
+                        SELECT draft_id, account_type FROM email_approvals
                         WHERE status = 'pending' AND expires_at < ?
                     """,
                         (now,),
@@ -539,8 +540,8 @@ class EmailApprovalWorkflow:
                     # Mark as expired
                     self.conn.execute(
                         """
-                        UPDATE email_approvals 
-                        SET status = 'expired' 
+                        UPDATE email_approvals
+                        SET status = 'expired'
                         WHERE status = 'pending' AND expires_at < ?
                     """,
                         (now,),
@@ -622,8 +623,8 @@ class EmailApprovalWorkflow:
         with self.db_lock:
             self.conn.execute(
                 """
-                UPDATE email_approvals 
-                SET status = 'sent', sent_at = CURRENT_TIMESTAMP 
+                UPDATE email_approvals
+                SET status = 'sent', sent_at = CURRENT_TIMESTAMP
                 WHERE draft_id = ?
             """,
                 (draft_id,),
@@ -645,7 +646,7 @@ class EmailApprovalWorkflow:
                 # Update database
                 self.conn.execute(
                     """
-                    UPDATE email_approvals 
+                    UPDATE email_approvals
                     SET status = 'approved', approved_at = CURRENT_TIMESTAMP, approver = ?
                     WHERE draft_id = ? AND status = 'pending'
                 """,
@@ -686,7 +687,7 @@ class EmailApprovalWorkflow:
             with self.db_lock:
                 self.conn.execute(
                     """
-                    UPDATE email_approvals 
+                    UPDATE email_approvals
                     SET status = 'rejected', rejection_reason = ?
                     WHERE draft_id = ? AND status = 'pending'
                 """,
@@ -712,9 +713,9 @@ class EmailApprovalWorkflow:
         with self.db_lock:
             cursor = self.conn.execute(
                 """
-                SELECT draft_id, account_type, recipient, subject, priority, 
+                SELECT draft_id, account_type, recipient, subject, priority,
                        category, created_at, expires_at
-                FROM email_approvals 
+                FROM email_approvals
                 WHERE status = 'pending'
                 ORDER BY priority DESC, created_at ASC
             """
@@ -743,8 +744,8 @@ class EmailApprovalWorkflow:
             # Total counts by status
             cursor = self.conn.execute(
                 """
-                SELECT status, COUNT(*) 
-                FROM email_approvals 
+                SELECT status, COUNT(*)
+                FROM email_approvals
                 GROUP BY status
             """
             )
@@ -753,7 +754,7 @@ class EmailApprovalWorkflow:
             # Recent activity (last 24 hours)
             cursor = self.conn.execute(
                 """
-                SELECT COUNT(*) FROM email_approvals 
+                SELECT COUNT(*) FROM email_approvals
                 WHERE created_at > datetime('now', '-1 day')
             """
             )
@@ -763,7 +764,7 @@ class EmailApprovalWorkflow:
             cursor = self.conn.execute(
                 """
                 SELECT AVG(julianday(sent_at) - julianday(created_at)) * 24 * 60
-                FROM email_approvals 
+                FROM email_approvals
                 WHERE status = 'sent' AND sent_at IS NOT NULL
             """
             )

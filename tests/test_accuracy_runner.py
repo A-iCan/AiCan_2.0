@@ -2,22 +2,22 @@
 """Test runner to verify accuracy of code improvements"""
 
 import asyncio
-import sys
-from pathlib import Path
-import time
 import json
+import sys
+import time
+from pathlib import Path
 
 # Add project to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
+from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 
 
 async def analyze_test_file():
     """Analyze the test file before improvement"""
     print("🔍 ACCURACY TEST: Analyzing test file before improvement")
-    print("="*60)
+    print("=" * 60)
 
     # Create Tu Agent and improver
     tu_agent = create_tu_agent_supervisor()
@@ -26,7 +26,7 @@ async def analyze_test_file():
     test_file = "/Users/nguythe/AiCan_2.0/accuracy_test_file.py"
 
     # Read the file
-    with open(test_file, 'r') as f:
+    with open(test_file, "r") as f:
         original_code = f.read()
 
     print(f"📁 File: {test_file}")
@@ -43,7 +43,9 @@ async def analyze_test_file():
 
     # Check specific issues
     security_issues = await improver.code_agent._check_security(original_code, "python")
-    performance_issues = await improver.code_agent._check_performance(original_code, "python")
+    performance_issues = await improver.code_agent._check_performance(
+        original_code, "python"
+    )
 
     print(f"\n🛡️  SECURITY ISSUES FOUND: {len(security_issues)}")
     for i, issue in enumerate(security_issues, 1):
@@ -54,9 +56,17 @@ async def analyze_test_file():
         print(f"   {i}. {issue['issue']}")
 
     # Count functions without docstrings
-    functions_without_docs = len([line for line in original_code.split('\n')
-                                if line.strip().startswith('def ') and
-                                '"""' not in original_code[original_code.find(line):original_code.find(line)+200]])
+    functions_without_docs = len(
+        [
+            line
+            for line in original_code.split("\n")
+            if line.strip().startswith("def ")
+            and '"""'
+            not in original_code[
+                original_code.find(line) : original_code.find(line) + 200
+            ]
+        ]
+    )
 
     print(f"\n📝 DOCUMENTATION ISSUES:")
     print(f"   Functions without docstrings: {functions_without_docs}")
@@ -73,7 +83,7 @@ async def analyze_test_file():
         "security_issues": len(security_issues),
         "performance_issues": len(performance_issues),
         "functions_without_docs": functions_without_docs,
-        "original_code": original_code
+        "original_code": original_code,
     }
 
 
@@ -102,7 +112,7 @@ async def wait_for_improvements():
 async def analyze_improvements():
     """Analyze the improvements made to the test file"""
     print(f"\n🔍 ANALYZING IMPROVEMENTS")
-    print("="*60)
+    print("=" * 60)
 
     test_file = "/Users/nguythe/AiCan_2.0/accuracy_test_file.py"
     backup_files = list(Path(".").glob("accuracy_test_file.py.backup_*"))
@@ -118,10 +128,10 @@ async def analyze_improvements():
     print(f"📁 Improved file: {test_file}")
 
     # Read both files
-    with open(latest_backup, 'r') as f:
+    with open(latest_backup, "r") as f:
         original_code = f.read()
 
-    with open(test_file, 'r') as f:
+    with open(test_file, "r") as f:
         improved_code = f.read()
 
     print(f"\n📊 FILE SIZE COMPARISON:")
@@ -147,10 +157,16 @@ async def analyze_improvements():
     original_docstrings = original_code.count('"""')
     improved_docstrings = improved_code.count('"""')
     if improved_docstrings > original_docstrings:
-        improvements_found.append(f"✅ Added {improved_docstrings - original_docstrings} docstrings")
+        improvements_found.append(
+            f"✅ Added {improved_docstrings - original_docstrings} docstrings"
+        )
 
     # Type hints improvements
-    if "def " in original_code and " -> " in improved_code and " -> " not in original_code:
+    if (
+        "def " in original_code
+        and " -> " in improved_code
+        and " -> " not in original_code
+    ):
         improvements_found.append("✅ Added type hints")
 
     print(f"\n🎯 IMPROVEMENTS DETECTED:")
@@ -164,13 +180,17 @@ async def analyze_improvements():
     tu_agent = create_tu_agent_supervisor()
     improver = AutonomousCodeImprover(tu_agent)
 
-    original_metrics = await improver._calculate_metrics(test_file + ".backup", original_code)
+    original_metrics = await improver._calculate_metrics(
+        test_file + ".backup", original_code
+    )
     improved_metrics = await improver._calculate_metrics(test_file, improved_code)
 
     print(f"\n📈 QUALITY SCORE COMPARISON:")
     print(f"   Original Score: {original_metrics.overall_score:.3f}")
     print(f"   Improved Score: {improved_metrics.overall_score:.3f}")
-    print(f"   Improvement: {improved_metrics.overall_score - original_metrics.overall_score:+.3f}")
+    print(
+        f"   Improvement: {improved_metrics.overall_score - original_metrics.overall_score:+.3f}"
+    )
 
     if improved_metrics.overall_score > original_metrics.overall_score:
         print("   ✅ Quality improved!")
@@ -183,14 +203,15 @@ async def analyze_improvements():
         "improvements_found": improvements_found,
         "original_score": original_metrics.overall_score,
         "improved_score": improved_metrics.overall_score,
-        "improvement_delta": improved_metrics.overall_score - original_metrics.overall_score
+        "improvement_delta": improved_metrics.overall_score
+        - original_metrics.overall_score,
     }
 
 
 async def main():
     """Run the comprehensive accuracy test"""
     print("🚀 STARTING COMPREHENSIVE ACCURACY TEST")
-    print("="*60)
+    print("=" * 60)
 
     # Step 1: Analyze original file
     original_analysis = await analyze_test_file()
@@ -207,13 +228,17 @@ async def main():
 
     if improvement_analysis:
         print(f"\n🏆 ACCURACY TEST RESULTS:")
-        print("="*60)
+        print("=" * 60)
         print(f"✅ Test file processed successfully")
         print(f"✅ Backup created (safety check passed)")
-        print(f"✅ Improvements applied: {len(improvement_analysis['improvements_found'])}")
-        print(f"✅ Quality score change: {improvement_analysis['improvement_delta']:+.3f}")
+        print(
+            f"✅ Improvements applied: {len(improvement_analysis['improvements_found'])}"
+        )
+        print(
+            f"✅ Quality score change: {improvement_analysis['improvement_delta']:+.3f}"
+        )
 
-        if improvement_analysis['improvement_delta'] > 0:
+        if improvement_analysis["improvement_delta"] > 0:
             print("🎉 ACCURACY TEST PASSED - Code quality improved!")
         else:
             print("⚠️  ACCURACY TEST MARGINAL - No quality improvement detected")

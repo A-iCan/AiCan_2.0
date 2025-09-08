@@ -309,7 +309,7 @@ python deploy_aios_workflow.py
 The AiOS Workflow Management Agent successfully addresses the 30-40% underutilization of available tools by:
 
 1. **Integrating n8n** for workflow automation (previously unused)
-2. **Leveraging Azure AI Foundry** for agent orchestration (previously unused)  
+2. **Leveraging Azure AI Foundry** for agent orchestration (previously unused)
 3. **Maximizing student tools** for $50-100/month savings
 4. **Implementing 10/80/10 methodology** for optimal efficiency
 5. **Providing compliance features** for edtech requirements

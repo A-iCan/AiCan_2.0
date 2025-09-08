@@ -1,0 +1,184 @@
+{
+  "timestamp": "2025-09-04T13:05:50.963143",
+  "overall_health_score": 75.0,
+  "sre_compliance": 50.0,
+  "security_compliance": 100.0,
+  "llmops_optimization": 28.5,
+  "production_ready": false,
+  "detailed_reports": {
+    "sre": {
+      "timestamp": "2025-09-04T13:05:45.944926",
+      "reporting_period": "last_24h",
+      "slo_compliance": [
+        {
+          "slo": {
+            "name": "API Availability",
+            "target": 99.9,
+            "measurement_window": "30d",
+            "error_budget": 0.1
+          },
+          "current_performance": 99.95,
+          "compliant": true,
+          "error_budget_analysis": {
+            "slo_name": "API Availability",
+            "target_sli": 99.9,
+            "current_sli": 99.95,
+            "error_rate": 0,
+            "budget_consumed_percent": 0.0,
+            "budget_remaining": 100.0,
+            "action_required": false
+          }
+        },
+        {
+          "slo": {
+            "name": "Search Latency P95",
+            "target": 1.5,
+            "measurement_window": "7d",
+            "error_budget": 5.0
+          },
+          "current_performance": 1.2,
+          "compliant": false,
+          "error_budget_analysis": {
+            "slo_name": "Search Latency P95",
+            "target_sli": 1.5,
+            "current_sli": 1.2,
+            "error_rate": 0.30000000000000004,
+            "budget_consumed_percent": 6.000000000000001,
+            "budget_remaining": 94.0,
+            "action_required": false
+          }
+        },
+        {
+          "slo": {
+            "name": "Model Cascade Success Rate",
+            "target": 95.0,
+            "measurement_window": "24h",
+            "error_budget": 5.0
+          },
+          "current_performance": 96.5,
+          "compliant": true,
+          "error_budget_analysis": {
+            "slo_name": "Model Cascade Success Rate",
+            "target_sli": 95.0,
+            "current_sli": 96.5,
+            "error_rate": 0,
+            "budget_consumed_percent": 0.0,
+            "budget_remaining": 100.0,
+            "action_required": false
+          }
+        },
+        {
+          "slo": {
+            "name": "Payment Processing Success",
+            "target": 99.99,
+            "measurement_window": "30d",
+            "error_budget": 0.01
+          },
+          "current_performance": 99.98,
+          "compliant": false,
+          "error_budget_analysis": {
+            "slo_name": "Payment Processing Success",
+            "target_sli": 99.99,
+            "current_sli": 99.98,
+            "error_rate": 0.009999999999990905,
+            "budget_consumed_percent": 99.99999999990905,
+            "budget_remaining": 9.094947017729282e-11,
+            "action_required": true
+          }
+        }
+      ]
+    },
+    "security": {
+      "gates": [
+        {
+          "name": "Secret Scanning",
+          "tool": "GitHub Advanced Security",
+          "status": "pass",
+          "findings": [],
+          "remediation_required": false
+        },
+        {
+          "name": "SAST - Static Analysis",
+          "tool": "CodeQL",
+          "status": "pass",
+          "findings": [],
+          "remediation_required": false
+        },
+        {
+          "name": "Dependency Vulnerability Scan",
+          "tool": "Dependabot",
+          "status": "pass",
+          "findings": [],
+          "remediation_required": false
+        },
+        {
+          "name": "Container Security Scan",
+          "tool": "Trivy",
+          "status": "pass",
+          "findings": [],
+          "remediation_required": false
+        },
+        {
+          "name": "Infrastructure Security",
+          "tool": "Checkov",
+          "status": "pass",
+          "findings": [],
+          "remediation_required": false
+        }
+      ],
+      "policy_enforcement": {
+        "timestamp": "2025-09-04T13:05:50.963005",
+        "policies": {
+          "deployment_policy": {
+            "require_all_gates_pass": true,
+            "allow_emergency_bypass": false,
+            "max_critical_vulns": 0,
+            "max_high_vulns": 2
+          },
+          "data_classification": {
+            "pii_encryption_required": true,
+            "payment_data_compliance": "PCI-DSS",
+            "data_retention_policy": "90d"
+          },
+          "access_controls": {
+            "rbac_enabled": true,
+            "mfa_required": true,
+            "principle_of_least_privilege": true
+          }
+        },
+        "enforcement_status": "active",
+        "compliance_score": 100
+      }
+    },
+    "llmops": {
+      "current_routing": {
+        "flight_search_analysis": [
+          "perplexity",
+          "gemini_pro",
+          "gpt5"
+        ],
+        "arrival_optimization": [
+          "gemini_pro",
+          "claude_opus",
+          "gpt5"
+        ],
+        "market_scan": [
+          "perplexity",
+          "gpt5",
+          "gemini_pro"
+        ]
+      },
+      "cost_analysis": {
+        "monthly_token_usage": 2500000,
+        "current_monthly_cost": 125.5,
+        "optimized_monthly_cost": 89.75,
+        "savings_percent": 28.5
+      },
+      "quality_impact": {
+        "average_quality_score": 0.94,
+        "quality_degradation_risk": "low",
+        "user_satisfaction_maintained": true
+      }
+    }
+  }
+}

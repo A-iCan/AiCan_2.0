@@ -46,7 +46,7 @@ class CustomAgent(BaseSpecializedAgent):
             "capability_1": 0.95,
             "capability_2": 0.88
         }
-    
+
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         # Agent logic implementation
         pass
@@ -76,10 +76,10 @@ from aican.state.models import create_initial_state
 async def deploy_individual_agent():
     # Create specific agent
     agent = create_agent("code_generation")
-    
+
     # Initialize state
     state = create_initial_state("workflow_001", "Generate a REST API")
-    
+
     # Execute agent
     result = await agent.run(state)
     return result
@@ -98,7 +98,7 @@ from aican.orchestrator.core import AiCanOrchestrator
 
 async def deploy_orchestrated():
     orchestrator = AiCanOrchestrator()
-    
+
     # Run multi-agent workflow
     result = await orchestrator.run(
         "Build a complete API with testing and deployment",
@@ -137,7 +137,7 @@ agent:
   resources:
     memory_limit: "1Gi"
     cpu_limit: "500m"
-  
+
 llm:
   provider: "openai"
   model: "gpt-4"
@@ -170,7 +170,7 @@ class AgentConfig:
     health_check_port: int = 9090
     max_concurrent_tasks: int = 10
     timeout_seconds: int = 300
-    
+
     @classmethod
     def from_env(cls):
         import os
@@ -205,7 +205,7 @@ async def main():
     # Create and run agent locally
     agent = create_agent("research")
     state = create_initial_state("local_001", "Research latest AI trends")
-    
+
     result = await agent.run(state)
     print(f"Agent execution result: {result}")
 
@@ -253,7 +253,7 @@ from aican.agents.api import AgentAPI
 async def main():
     agent_type = os.getenv("AGENT_TYPE", "code")
     agent = create_agent(agent_type)
-    
+
     # Start agent API server
     api = AgentAPI(agent)
     await api.start()
@@ -537,7 +537,7 @@ class AgentRegistry:
     def __init__(self, redis_url: str = "redis://localhost:6379"):
         self.redis = redis.from_url(redis_url)
         self.registry_key = "aican:agents"
-    
+
     async def register_agent(self, agent_info: Dict[str, Any]):
         """Register an agent in the registry"""
         agent_id = agent_info["id"]
@@ -546,28 +546,28 @@ class AgentRegistry:
             agent_id,
             json.dumps(agent_info)
         )
-        
+
         # Set TTL for health checking
         await self.redis.expire(f"{self.registry_key}:{agent_id}", 60)
-    
+
     async def discover_agents(self, agent_type: Optional[str] = None) -> List[Dict]:
         """Discover available agents"""
         agents = await self.redis.hgetall(self.registry_key)
         agent_list = []
-        
+
         for agent_id, agent_data in agents.items():
             agent_info = json.loads(agent_data)
-            
+
             if agent_type is None or agent_info.get("type") == agent_type:
                 agent_list.append(agent_info)
-        
+
         return agent_list
-    
+
     async def get_agent(self, agent_id: str) -> Optional[Dict]:
         """Get specific agent information"""
         agent_data = await self.redis.hget(self.registry_key, agent_id)
         return json.loads(agent_data) if agent_data else None
-    
+
     async def unregister_agent(self, agent_id: str):
         """Remove agent from registry"""
         await self.redis.hdel(self.registry_key, agent_id)
@@ -576,7 +576,7 @@ class AgentRegistry:
 # Agent registration on startup
 async def register_on_startup():
     registry = AgentRegistry()
-    
+
     agent_info = {
         "id": f"code-agent-{os.getpid()}",
         "type": "code_generation",
@@ -588,7 +588,7 @@ async def register_on_startup():
         "status": "healthy",
         "last_heartbeat": datetime.now().isoformat()
     }
-    
+
     await registry.register_agent(agent_info)
 ```
 
@@ -602,11 +602,11 @@ from typing import Dict, List
 class ConsulAgentDiscovery:
     def __init__(self, consul_host: str = "localhost", consul_port: int = 8500):
         self.consul = consul.Consul(host=consul_host, port=consul_port)
-    
+
     def register_agent(self, agent_info: Dict[str, Any]):
         """Register agent with Consul"""
         service_name = f"aican-{agent_info['type']}"
-        
+
         self.consul.agent.service.register(
             name=service_name,
             service_id=agent_info["id"],
@@ -618,12 +618,12 @@ class ConsulAgentDiscovery:
                 interval="10s"
             )
         )
-    
+
     def discover_agents(self, agent_type: str) -> List[Dict]:
         """Discover agents by type"""
         service_name = f"aican-{agent_type}"
         _, services = self.consul.health.service(service_name, passing=True)
-        
+
         agents = []
         for service in services:
             agents.append({
@@ -633,7 +633,7 @@ class ConsulAgentDiscovery:
                 "type": agent_type,
                 "status": "healthy"
             })
-        
+
         return agents
 ```
 
@@ -655,7 +655,7 @@ class AgentManager:
         self.running = False
         self.tasks = set()
         self.registry = AgentRegistry(config.redis_url)
-    
+
     @asynccontextmanager
     async def lifecycle(self):
         """Manage agent lifecycle"""
@@ -664,44 +664,44 @@ class AgentManager:
             yield self
         finally:
             await self.shutdown()
-    
+
     async def startup(self):
         """Initialize agent and dependencies"""
         print(f"Starting {self.config.agent_type} agent...")
-        
+
         # Register with service discovery
         await self.register_agent()
-        
+
         # Start health check
         health_task = asyncio.create_task(self.health_check_loop())
         self.tasks.add(health_task)
-        
+
         # Start heartbeat
         heartbeat_task = asyncio.create_task(self.heartbeat_loop())
         self.tasks.add(heartbeat_task)
-        
+
         self.running = True
         print(f"Agent {self.config.agent_type} started successfully")
-    
+
     async def shutdown(self):
         """Graceful shutdown"""
         print(f"Shutting down {self.config.agent_type} agent...")
-        
+
         self.running = False
-        
+
         # Cancel all tasks
         for task in self.tasks:
             task.cancel()
-        
+
         # Wait for tasks to complete
         if self.tasks:
             await asyncio.gather(*self.tasks, return_exceptions=True)
-        
+
         # Unregister from service discovery
         await self.unregister_agent()
-        
+
         print("Agent shutdown complete")
-    
+
     async def register_agent(self):
         """Register agent with discovery service"""
         agent_info = {
@@ -712,31 +712,31 @@ class AgentManager:
             "status": "healthy",
             "last_heartbeat": datetime.now().isoformat()
         }
-        
+
         await self.registry.register_agent(agent_info)
-    
+
     async def unregister_agent(self):
         """Unregister agent"""
         agent_id = f"{self.config.agent_type}-{os.getpid()}"
         await self.registry.unregister_agent(agent_id)
-    
+
     async def health_check_loop(self):
         """Periodic health check"""
         while self.running:
             try:
                 # Perform health check
                 health_status = await self.perform_health_check()
-                
+
                 if not health_status:
                     print("Health check failed - agent may be unhealthy")
-                
+
                 await asyncio.sleep(30)  # Check every 30 seconds
             except asyncio.CancelledError:
                 break
             except Exception as e:
                 print(f"Health check error: {e}")
                 await asyncio.sleep(30)
-    
+
     async def heartbeat_loop(self):
         """Send periodic heartbeat"""
         while self.running:
@@ -753,22 +753,22 @@ class AgentManager:
             except Exception as e:
                 print(f"Heartbeat error: {e}")
                 await asyncio.sleep(30)
-    
+
     async def perform_health_check(self) -> bool:
         """Perform agent health check"""
         try:
             # Check agent capabilities
             if not self.agent.capabilities:
                 return False
-            
+
             # Check Redis connectivity
             await self.registry.redis.ping()
-            
+
             # Check LLM connectivity (if applicable)
             if hasattr(self.agent, 'llm') and self.agent.llm:
                 # Perform a simple LLM test
                 pass
-            
+
             return True
         except Exception:
             return False
@@ -777,17 +777,17 @@ class AgentManager:
 async def run_agent():
     config = AgentConfig.from_env()
     agent = create_agent(config.agent_type)
-    
+
     manager = AgentManager(agent, config)
-    
+
     # Setup signal handlers
     def signal_handler(signum, frame):
         print(f"Received signal {signum}")
         manager.running = False
-    
+
     signal.signal(signal.SIGINT, signal_handler)
     signal.signal(signal.SIGTERM, signal_handler)
-    
+
     async with manager.lifecycle() as running_manager:
         # Keep agent running
         while manager.running:
@@ -815,13 +815,13 @@ def execute_agent_task(agent_type: str, task_data: Dict[str, Any]) -> Dict[str, 
     """Execute agent task via Celery"""
     try:
         agent = create_agent(agent_type)
-        
+
         # Convert task data to state
         state = create_state_from_task_data(task_data)
-        
+
         # Execute agent (synchronous version)
         result = asyncio.run(agent.run(state))
-        
+
         return {
             "success": True,
             "result": result,
@@ -840,11 +840,11 @@ class RedisTaskQueue:
         self.redis = redis.from_url(redis_url)
         self.queue_key = "aican:tasks"
         self.result_key = "aican:results"
-    
+
     async def enqueue_task(self, agent_type: str, task_data: Dict[str, Any]) -> str:
         """Enqueue a task for processing"""
         task_id = f"task_{datetime.now().timestamp()}"
-        
+
         task = {
             "id": task_id,
             "agent_type": agent_type,
@@ -852,18 +852,18 @@ class RedisTaskQueue:
             "created_at": datetime.now().isoformat(),
             "status": "pending"
         }
-        
+
         await self.redis.lpush(self.queue_key, json.dumps(task))
         return task_id
-    
+
     async def dequeue_task(self) -> Optional[Dict[str, Any]]:
         """Dequeue a task for processing"""
         task_data = await self.redis.brpop(self.queue_key, timeout=30)
-        
+
         if task_data:
             return json.loads(task_data[1])
         return None
-    
+
     async def store_result(self, task_id: str, result: Dict[str, Any]):
         """Store task result"""
         await self.redis.set(
@@ -871,7 +871,7 @@ class RedisTaskQueue:
             json.dumps(result),
             ex=3600  # 1 hour TTL
         )
-    
+
     async def get_result(self, task_id: str) -> Optional[Dict[str, Any]]:
         """Get task result"""
         result_data = await self.redis.get(f"{self.result_key}:{task_id}")
@@ -884,40 +884,40 @@ class TaskWorker:
         self.queue = queue
         self.agent = create_agent(agent_type)
         self.running = False
-    
+
     async def start(self):
         """Start processing tasks"""
         self.running = True
-        
+
         while self.running:
             try:
                 task = await self.queue.dequeue_task()
-                
+
                 if task and task["agent_type"] == self.agent_type:
                     await self.process_task(task)
-                
+
             except Exception as e:
                 print(f"Task processing error: {e}")
                 await asyncio.sleep(5)
-    
+
     async def process_task(self, task: Dict[str, Any]):
         """Process individual task"""
         task_id = task["id"]
-        
+
         try:
             # Create state from task data
             state = create_state_from_task_data(task["data"])
-            
+
             # Execute agent
             result = await self.agent.run(state)
-            
+
             # Store result
             await self.queue.store_result(task_id, {
                 "success": True,
                 "result": result,
                 "completed_at": datetime.now().isoformat()
             })
-            
+
         except Exception as e:
             await self.queue.store_result(task_id, {
                 "success": False,
@@ -966,11 +966,11 @@ agent_manager = None
 @app.on_event("startup")
 async def startup_event():
     global agent_manager
-    
+
     config = AgentConfig.from_env()
     agent = create_agent(config.agent_type)
     agent_manager = AgentManager(agent, config)
-    
+
     await agent_manager.startup()
 
 @app.on_event("shutdown")
@@ -983,9 +983,9 @@ async def health_check():
     """Health check endpoint"""
     if not agent_manager:
         raise HTTPException(status_code=503, detail="Agent not initialized")
-    
+
     health_status = await agent_manager.perform_health_check()
-    
+
     return HealthResponse(
         status="healthy" if health_status else "unhealthy",
         agent_type=agent_manager.config.agent_type,
@@ -998,30 +998,30 @@ async def readiness_check():
     """Readiness check for Kubernetes"""
     if not agent_manager or not agent_manager.running:
         raise HTTPException(status_code=503, detail="Agent not ready")
-    
+
     return {"status": "ready"}
 
 @app.post("/tasks", response_model=TaskResponse)
 async def create_task(task_request: TaskRequest, background_tasks: BackgroundTasks):
     """Create and execute a new task"""
     task_id = str(uuid.uuid4())
-    
+
     # Create initial response
     response = TaskResponse(
         task_id=task_id,
         status="accepted"
     )
-    
+
     # Store task
     active_tasks[task_id] = {
         "status": "pending",
         "request": task_request,
         "created_at": datetime.now()
     }
-    
+
     # Execute task in background
     background_tasks.add_task(execute_task_background, task_id, task_request)
-    
+
     return response
 
 @app.get("/tasks/{task_id}", response_model=TaskResponse)
@@ -1029,9 +1029,9 @@ async def get_task_status(task_id: str):
     """Get task status and results"""
     if task_id not in active_tasks:
         raise HTTPException(status_code=404, detail="Task not found")
-    
+
     task = active_tasks[task_id]
-    
+
     return TaskResponse(
         task_id=task_id,
         status=task["status"],
@@ -1044,9 +1044,9 @@ async def cancel_task(task_id: str):
     """Cancel a running task"""
     if task_id not in active_tasks:
         raise HTTPException(status_code=404, detail="Task not found")
-    
+
     task = active_tasks[task_id]
-    
+
     if task["status"] in ["pending", "running"]:
         task["status"] = "cancelled"
         return {"message": "Task cancelled"}
@@ -1057,20 +1057,20 @@ async def cancel_task(task_id: str):
 async def get_metrics():
     """Prometheus metrics endpoint"""
     metrics = []
-    
+
     # Agent metrics
     metrics.append(f'agent_uptime_seconds {time.time() - agent_manager.start_time}')
     metrics.append(f'agent_tasks_total {len(active_tasks)}')
-    
+
     # Task status metrics
     for status in ["pending", "running", "completed", "failed", "cancelled"]:
         count = sum(1 for task in active_tasks.values() if task["status"] == status)
         metrics.append(f'agent_tasks_by_status{{status="{status}"}} {count}')
-    
+
     # Capability metrics
     for capability, score in agent_manager.agent.capabilities.items():
         metrics.append(f'agent_capability_score{{capability="{capability}"}} {score}')
-    
+
     return "\n".join(metrics)
 
 async def execute_task_background(task_id: str, task_request: TaskRequest):
@@ -1078,23 +1078,23 @@ async def execute_task_background(task_id: str, task_request: TaskRequest):
     try:
         # Update status
         active_tasks[task_id]["status"] = "running"
-        
+
         # Create state
         state = create_initial_state(f"api_task_{task_id}", task_request.description)
-        
+
         if task_request.context:
             state["context"].update(task_request.context)
-        
+
         # Execute agent
         result = await agent_manager.agent.run(state)
-        
+
         # Store result
         active_tasks[task_id].update({
             "status": "completed",
             "result": result,
             "completed_at": datetime.now()
         })
-        
+
     except Exception as e:
         active_tasks[task_id].update({
             "status": "failed",
@@ -1125,13 +1125,13 @@ class AgentClient:
         self.base_url = base_url.rstrip('/')
         self.timeout = timeout
         self.client = httpx.AsyncClient(timeout=timeout)
-    
+
     async def health_check(self) -> Dict[str, Any]:
         """Check agent health"""
         response = await self.client.get(f"{self.base_url}/health")
         response.raise_for_status()
         return response.json()
-    
+
     async def execute_task(self, description: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Execute a task and wait for completion"""
         # Create task
@@ -1145,18 +1145,18 @@ class AgentClient:
         task_response.raise_for_status()
         task_data = task_response.json()
         task_id = task_data["task_id"]
-        
+
         # Poll for completion
         while True:
             status_response = await self.client.get(f"{self.base_url}/tasks/{task_id}")
             status_response.raise_for_status()
             status_data = status_response.json()
-            
+
             if status_data["status"] in ["completed", "failed", "cancelled"]:
                 return status_data
-            
+
             await asyncio.sleep(1)  # Poll every second
-    
+
     async def create_task_async(self, description: str, context: Optional[Dict[str, Any]] = None) -> str:
         """Create a task without waiting for completion"""
         response = await self.client.post(
@@ -1168,19 +1168,19 @@ class AgentClient:
         )
         response.raise_for_status()
         return response.json()["task_id"]
-    
+
     async def get_task_status(self, task_id: str) -> Dict[str, Any]:
         """Get task status"""
         response = await self.client.get(f"{self.base_url}/tasks/{task_id}")
         response.raise_for_status()
         return response.json()
-    
+
     async def cancel_task(self, task_id: str) -> Dict[str, Any]:
         """Cancel a task"""
         response = await self.client.delete(f"{self.base_url}/tasks/{task_id}")
         response.raise_for_status()
         return response.json()
-    
+
     async def close(self):
         """Close the client"""
         await self.client.aclose()
@@ -1190,41 +1190,41 @@ class MultiAgentClient:
     def __init__(self):
         self.agents = {}
         self.registry = AgentRegistry()
-    
+
     async def discover_agents(self):
         """Discover available agents"""
         agents = await self.registry.discover_agents()
-        
+
         for agent_info in agents:
             agent_type = agent_info["type"]
             endpoint = agent_info["endpoint"]
-            
+
             if agent_type not in self.agents:
                 self.agents[agent_type] = AgentClient(endpoint)
-    
+
     async def execute_workflow(self, tasks: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Execute a multi-agent workflow"""
         results = {}
-        
+
         for task in tasks:
             agent_type = task["agent_type"]
             description = task["description"]
             context = task.get("context", {})
-            
+
             # Add previous results to context
             context["previous_results"] = results
-            
+
             if agent_type not in self.agents:
                 await self.discover_agents()
-            
+
             if agent_type in self.agents:
                 result = await self.agents[agent_type].execute_task(description, context)
                 results[agent_type] = result
             else:
                 results[agent_type] = {"error": f"Agent {agent_type} not available"}
-        
+
         return results
-    
+
     async def close(self):
         """Close all agent clients"""
         for client in self.agents.values():
@@ -1234,19 +1234,19 @@ class MultiAgentClient:
 async def main():
     # Single agent usage
     client = AgentClient("http://localhost:8002")  # Code agent
-    
+
     result = await client.execute_task(
         "Generate a REST API for user management",
         context={"language": "python", "framework": "fastapi"}
     )
-    
+
     print(f"Code generation result: {result}")
-    
+
     await client.close()
-    
+
     # Multi-agent workflow
     multi_client = MultiAgentClient()
-    
+
     workflow_tasks = [
         {
             "agent_type": "research",
@@ -1261,10 +1261,10 @@ async def main():
             "description": "Generate comprehensive tests for the API"
         }
     ]
-    
+
     workflow_results = await multi_client.execute_workflow(workflow_tasks)
     print(f"Workflow results: {workflow_results}")
-    
+
     await multi_client.close()
 
 if __name__ == "__main__":
@@ -1296,42 +1296,42 @@ def track_metrics(agent_type: str):
         async def wrapper(*args, **kwargs):
             start_time = time.time()
             ACTIVE_TASKS.labels(agent_type=agent_type).inc()
-            
+
             try:
                 result = await func(*args, **kwargs)
-                
+
                 # Track success
                 TASK_COUNTER.labels(agent_type=agent_type, status='success').inc()
-                
+
                 return result
-            
+
             except Exception as e:
                 # Track failure
                 TASK_COUNTER.labels(agent_type=agent_type, status='failure').inc()
                 raise
-            
+
             finally:
                 # Track duration and active tasks
                 duration = time.time() - start_time
                 TASK_DURATION.labels(agent_type=agent_type).observe(duration)
                 ACTIVE_TASKS.labels(agent_type=agent_type).dec()
-        
+
         return wrapper
     return decorator
 
 class MetricsCollector:
     def __init__(self, agent_type: str):
         self.agent_type = agent_type
-    
+
     def update_health_status(self, is_healthy: bool):
         """Update health status metric"""
         AGENT_HEALTH.labels(agent_type=self.agent_type).set(1 if is_healthy else 0)
-    
+
     def track_llm_request(self, model: str, latency: float):
         """Track LLM request metrics"""
         LLM_REQUESTS.labels(agent_type=self.agent_type, model=model).inc()
         LLM_LATENCY.labels(agent_type=self.agent_type, model=model).observe(latency)
-    
+
     def get_metrics(self) -> str:
         """Get Prometheus metrics in text format"""
         return generate_latest()
@@ -1353,7 +1353,7 @@ class HealthChecker:
         self.config = config
         self.checks = []
         self._setup_checks()
-    
+
     def _setup_checks(self):
         """Setup health check functions"""
         self.checks = [
@@ -1363,41 +1363,41 @@ class HealthChecker:
             ("disk_space", self._check_disk_space),
             ("llm_connection", self._check_llm_connection)
         ]
-    
+
     async def perform_health_check(self) -> Dict[str, Any]:
         """Perform comprehensive health check"""
         results = {}
         overall_healthy = True
-        
+
         for check_name, check_func in self.checks:
             try:
                 result = await check_func()
                 results[check_name] = result
-                
+
                 if not result.get("healthy", False):
                     overall_healthy = False
-                    
+
             except Exception as e:
                 results[check_name] = {
                     "healthy": False,
                     "error": str(e)
                 }
                 overall_healthy = False
-        
+
         return {
             "overall_healthy": overall_healthy,
             "timestamp": datetime.now().isoformat(),
             "checks": results
         }
-    
+
     async def _check_agent_capabilities(self) -> Dict[str, Any]:
         """Check agent capabilities"""
         try:
             capabilities = getattr(self.agent, 'capabilities', {})
-            
+
             if not capabilities:
                 return {"healthy": False, "reason": "No capabilities defined"}
-            
+
             # Check if all capabilities are within valid range
             for capability, score in capabilities.items():
                 if not (0 <= score <= 1):
@@ -1405,49 +1405,49 @@ class HealthChecker:
                         "healthy": False,
                         "reason": f"Invalid capability score for {capability}: {score}"
                     }
-            
+
             return {
                 "healthy": True,
                 "capabilities": capabilities,
                 "capability_count": len(capabilities)
             }
-        
+
         except Exception as e:
             return {"healthy": False, "error": str(e)}
-    
+
     async def _check_redis_connection(self) -> Dict[str, Any]:
         """Check Redis connectivity"""
         try:
             redis_client = redis.from_url(self.config.redis_url)
-            
+
             # Test ping
             await redis_client.ping()
-            
+
             # Test basic operations
             test_key = "health_check_test"
             await redis_client.set(test_key, "test_value", ex=10)
             value = await redis_client.get(test_key)
             await redis_client.delete(test_key)
-            
+
             if value != b"test_value":
                 return {"healthy": False, "reason": "Redis read/write test failed"}
-            
+
             return {"healthy": True, "redis_url": self.config.redis_url}
-        
+
         except Exception as e:
             return {"healthy": False, "error": str(e)}
-    
+
     async def _check_memory_usage(self) -> Dict[str, Any]:
         """Check memory usage"""
         try:
             process = psutil.Process()
             memory_info = process.memory_info()
             memory_percent = process.memory_percent()
-            
+
             # Check if memory usage is above threshold (80%)
             memory_threshold = 80
             is_healthy = memory_percent < memory_threshold
-            
+
             return {
                 "healthy": is_healthy,
                 "memory_percent": memory_percent,
@@ -1455,20 +1455,20 @@ class HealthChecker:
                 "memory_vms": memory_info.vms,
                 "threshold": memory_threshold
             }
-        
+
         except Exception as e:
             return {"healthy": False, "error": str(e)}
-    
+
     async def _check_disk_space(self) -> Dict[str, Any]:
         """Check disk space"""
         try:
             disk_usage = psutil.disk_usage('/')
             disk_percent = (disk_usage.used / disk_usage.total) * 100
-            
+
             # Check if disk usage is above threshold (90%)
             disk_threshold = 90
             is_healthy = disk_percent < disk_threshold
-            
+
             return {
                 "healthy": is_healthy,
                 "disk_percent": disk_percent,
@@ -1476,33 +1476,33 @@ class HealthChecker:
                 "disk_total_gb": disk_usage.total / (1024**3),
                 "threshold": disk_threshold
             }
-        
+
         except Exception as e:
             return {"healthy": False, "error": str(e)}
-    
+
     async def _check_llm_connection(self) -> Dict[str, Any]:
         """Check LLM connectivity"""
         try:
             if not hasattr(self.agent, 'llm') or not self.agent.llm:
                 return {"healthy": True, "reason": "No LLM configured"}
-            
+
             # Perform a simple test request
             start_time = time.time()
-            
+
             # This would be replaced with actual LLM test
             test_response = await self._test_llm_connection()
-            
+
             latency = time.time() - start_time
-            
+
             return {
                 "healthy": True,
                 "latency_seconds": latency,
                 "test_response": test_response
             }
-        
+
         except Exception as e:
             return {"healthy": False, "error": str(e)}
-    
+
     async def _test_llm_connection(self) -> str:
         """Test LLM connection with simple request"""
         # Mock implementation - replace with actual LLM test
@@ -1523,7 +1523,7 @@ import structlog
 # Structured logging setup
 def setup_logging(service_name: str, level: str = "INFO"):
     """Setup structured logging"""
-    
+
     # Configure structlog
     structlog.configure(
         processors=[
@@ -1542,17 +1542,17 @@ def setup_logging(service_name: str, level: str = "INFO"):
         wrapper_class=structlog.stdlib.BoundLogger,
         cache_logger_on_first_use=True,
     )
-    
+
     # Configure standard logging
     logging.basicConfig(
         format="%(message)s",
         level=getattr(logging, level.upper()),
         handlers=[logging.StreamHandler()]
     )
-    
+
     # Create logger
     logger = structlog.get_logger(service_name)
-    
+
     return logger
 
 # Agent logger wrapper
@@ -1561,7 +1561,7 @@ class AgentLogger:
         self.logger = setup_logging(f"aican.agent.{agent_type}")
         self.agent_type = agent_type
         self.agent_id = agent_id
-    
+
     def log_task_start(self, task_id: str, description: str):
         """Log task start"""
         self.logger.info(
@@ -1571,7 +1571,7 @@ class AgentLogger:
             agent_id=self.agent_id,
             description=description
         )
-    
+
     def log_task_complete(self, task_id: str, result: Dict[str, Any], duration: float):
         """Log task completion"""
         self.logger.info(
@@ -1583,7 +1583,7 @@ class AgentLogger:
             confidence=result.get("confidence", 0),
             duration_seconds=duration
         )
-    
+
     def log_task_error(self, task_id: str, error: str, duration: float):
         """Log task error"""
         self.logger.error(
@@ -1594,7 +1594,7 @@ class AgentLogger:
             error=error,
             duration_seconds=duration
         )
-    
+
     def log_health_check(self, health_status: Dict[str, Any]):
         """Log health check results"""
         self.logger.info(
@@ -1604,7 +1604,7 @@ class AgentLogger:
             healthy=health_status["overall_healthy"],
             checks=health_status["checks"]
         )
-    
+
     def log_agent_startup(self):
         """Log agent startup"""
         self.logger.info(
@@ -1612,7 +1612,7 @@ class AgentLogger:
             agent_type=self.agent_type,
             agent_id=self.agent_id
         )
-    
+
     def log_agent_shutdown(self):
         """Log agent shutdown"""
         self.logger.info(
@@ -1733,12 +1733,12 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         # Health check
         proxy_connect_timeout 5s;
         proxy_send_timeout 60s;
         proxy_read_timeout 60s;
-        
+
         # Retry logic
         proxy_next_upstream error timeout invalid_header http_500 http_502 http_503;
         proxy_next_upstream_tries 3;
@@ -1751,11 +1751,11 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         proxy_connect_timeout 5s;
         proxy_send_timeout 60s;
         proxy_read_timeout 60s;
-        
+
         proxy_next_upstream error timeout invalid_header http_500 http_502 http_503;
         proxy_next_upstream_tries 3;
     }
@@ -1796,42 +1796,42 @@ class CircuitBreaker:
         self.failure_count = 0
         self.last_failure_time = None
         self.state = CircuitState.CLOSED
-    
+
     async def call(self, func: Callable, *args, **kwargs) -> Any:
         """Execute function with circuit breaker protection"""
-        
+
         if self.state == CircuitState.OPEN:
             if self._should_attempt_reset():
                 self.state = CircuitState.HALF_OPEN
             else:
                 raise Exception("Circuit breaker is OPEN")
-        
+
         try:
             result = await func(*args, **kwargs)
             self._on_success()
             return result
-        
+
         except self.config.expected_exception as e:
             self._on_failure()
             raise e
-    
+
     def _should_attempt_reset(self) -> bool:
         """Check if enough time has passed to attempt reset"""
         return (
             self.last_failure_time is not None and
             time.time() - self.last_failure_time >= self.config.recovery_timeout
         )
-    
+
     def _on_success(self):
         """Handle successful call"""
         self.failure_count = 0
         self.state = CircuitState.CLOSED
-    
+
     def _on_failure(self):
         """Handle failed call"""
         self.failure_count += 1
         self.last_failure_time = time.time()
-        
+
         if self.failure_count >= self.config.failure_threshold:
             self.state = CircuitState.OPEN
 
@@ -1840,27 +1840,27 @@ class ResilientAgentClient:
     def __init__(self, base_url: str):
         self.base_url = base_url
         self.client = httpx.AsyncClient()
-        
+
         # Circuit breaker for different operations
         self.circuit_breakers = {
             "health": CircuitBreaker(CircuitBreakerConfig(failure_threshold=3, recovery_timeout=30)),
             "tasks": CircuitBreaker(CircuitBreakerConfig(failure_threshold=5, recovery_timeout=60))
         }
-    
+
     async def health_check_with_breaker(self) -> Dict[str, Any]:
         """Health check with circuit breaker"""
         return await self.circuit_breakers["health"].call(self._health_check)
-    
+
     async def execute_task_with_breaker(self, description: str) -> Dict[str, Any]:
         """Execute task with circuit breaker"""
         return await self.circuit_breakers["tasks"].call(self._execute_task, description)
-    
+
     async def _health_check(self) -> Dict[str, Any]:
         """Internal health check"""
         response = await self.client.get(f"{self.base_url}/health")
         response.raise_for_status()
         return response.json()
-    
+
     async def _execute_task(self, description: str) -> Dict[str, Any]:
         """Internal task execution"""
         response = await self.client.post(
@@ -1890,21 +1890,21 @@ class AuthManager:
     def __init__(self, secret_key: str, algorithm: str = "HS256"):
         self.secret_key = secret_key
         self.algorithm = algorithm
-    
+
     def create_access_token(self, data: Dict[str, Any], expires_delta: Optional[timedelta] = None) -> str:
         """Create JWT access token"""
         to_encode = data.copy()
-        
+
         if expires_delta:
             expire = datetime.utcnow() + expires_delta
         else:
             expire = datetime.utcnow() + timedelta(hours=1)
-        
+
         to_encode.update({"exp": expire})
-        
+
         encoded_jwt = jwt.encode(to_encode, self.secret_key, algorithm=self.algorithm)
         return encoded_jwt
-    
+
     def verify_token(self, token: str) -> Dict[str, Any]:
         """Verify JWT token"""
         try:
@@ -1920,11 +1920,11 @@ class AuthManager:
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid token"
             )
-    
+
     def hash_password(self, password: str) -> str:
         """Hash password"""
         return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
-    
+
     def verify_password(self, password: str, hashed: str) -> bool:
         """Verify password against hash"""
         return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
@@ -1933,19 +1933,19 @@ class AuthManager:
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, Any]:
     """Get current authenticated user"""
     auth_manager = AuthManager(os.getenv("SECRET_KEY", "your-secret-key"))
-    
+
     try:
         payload = auth_manager.verify_token(credentials.credentials)
         user_id = payload.get("sub")
-        
+
         if user_id is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid authentication credentials"
             )
-        
+
         return {"user_id": user_id, "permissions": payload.get("permissions", [])}
-    
+
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -1959,13 +1959,13 @@ def require_permission(permission: str):
         @wraps(func)
         async def wrapper(*args, current_user: Dict[str, Any] = Depends(get_current_user), **kwargs):
             user_permissions = current_user.get("permissions", [])
-            
+
             if permission not in user_permissions and "admin" not in user_permissions:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Insufficient permissions"
                 )
-            
+
             return await func(*args, current_user=current_user, **kwargs)
         return wrapper
     return decorator
@@ -1981,7 +1981,7 @@ async def create_secure_task(
     # Add user context to task
     task_request.context = task_request.context or {}
     task_request.context["user_id"] = current_user["user_id"]
-    
+
     # Execute task
     return await create_task(task_request)
 ```
@@ -2000,7 +2000,7 @@ class SecureTaskRequest(BaseModel):
     timeout: int = Field(300, ge=30, le=3600)  # 30 seconds to 1 hour
     context: Optional[Dict[str, Any]] = Field(default_factory=dict)
     allowed_domains: Optional[List[str]] = Field(default_factory=list)
-    
+
     @validator('description')
     def validate_description(cls, v):
         """Validate and sanitize description"""
@@ -2019,26 +2019,26 @@ class SecureTaskRequest(BaseModel):
             r'import\s+os',
             r'__import__'
         ]
-        
+
         for pattern in dangerous_patterns:
             if re.search(pattern, v, re.IGNORECASE):
                 raise ValueError(f"Description contains potentially dangerous content")
-        
+
         return v.strip()
-    
+
     @validator('context')
     def validate_context(cls, v):
         """Validate context dictionary"""
         if not v:
             return {}
-        
+
         # Limit context size
         if len(str(v)) > 50000:  # 50KB limit
             raise ValueError("Context too large")
-        
+
         # Check for dangerous keys
         dangerous_keys = ['__class__', '__module__', '__globals__', 'eval', 'exec']
-        
+
         def check_dict_recursive(d):
             if isinstance(d, dict):
                 for key, value in d.items():
@@ -2048,22 +2048,22 @@ class SecureTaskRequest(BaseModel):
             elif isinstance(d, list):
                 for item in d:
                     check_dict_recursive(item)
-        
+
         check_dict_recursive(v)
         return v
-    
+
     @validator('allowed_domains')
     def validate_domains(cls, v):
         """Validate allowed domains"""
         if not v:
             return []
-        
+
         domain_pattern = r'^[a-zA-Z0-9][a-zA-Z0-9-]*[a-zA-Z0-9]*\.([a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$'
-        
+
         for domain in v:
             if not re.match(domain_pattern, domain):
                 raise ValueError(f"Invalid domain format: {domain}")
-        
+
         return v
 
 # Input sanitizer
@@ -2073,33 +2073,33 @@ class InputSanitizer:
         """Sanitize text input"""
         # Remove null bytes
         text = text.replace('\x00', '')
-        
+
         # Normalize whitespace
         text = re.sub(r'\s+', ' ', text)
-        
+
         # Remove control characters except newlines and tabs
         text = ''.join(char for char in text if ord(char) >= 32 or char in '\n\t')
-        
+
         return text.strip()
-    
+
     @staticmethod
     def sanitize_filename(filename: str) -> str:
         """Sanitize filename"""
         # Remove path traversal attempts
         filename = filename.replace('..', '').replace('/', '').replace('\\', '')
-        
+
         # Allow only alphanumeric, dots, dashes, and underscores
         filename = re.sub(r'[^a-zA-Z0-9._-]', '', filename)
-        
+
         # Limit length
         return filename[:255]
-    
+
     @staticmethod
     def validate_json_depth(obj: Any, max_depth: int = 10, current_depth: int = 0) -> bool:
         """Validate JSON object depth to prevent nested attacks"""
         if current_depth > max_depth:
             return False
-        
+
         if isinstance(obj, dict):
             return all(
                 InputSanitizer.validate_json_depth(value, max_depth, current_depth + 1)
@@ -2110,7 +2110,7 @@ class InputSanitizer:
                 InputSanitizer.validate_json_depth(item, max_depth, current_depth + 1)
                 for item in obj
             )
-        
+
         return True
 ```
 
@@ -2130,17 +2130,17 @@ class RateLimiter:
         self.requests_per_minute = requests_per_minute
         self.burst_size = burst_size
         self.clients = defaultdict(lambda: deque())
-    
+
     async def is_allowed(self, client_id: str) -> Tuple[bool, Dict[str, Any]]:
         """Check if request is allowed"""
         now = time.time()
         minute_ago = now - 60
-        
+
         # Clean old requests
         client_requests = self.clients[client_id]
         while client_requests and client_requests[0] < minute_ago:
             client_requests.popleft()
-        
+
         # Check rate limit
         if len(client_requests) >= self.requests_per_minute:
             return False, {
@@ -2148,21 +2148,21 @@ class RateLimiter:
                 "requests_per_minute": self.requests_per_minute,
                 "reset_time": int(client_requests[0] + 60)
             }
-        
+
         # Check burst limit
         burst_start = now - 10  # 10 seconds
         recent_requests = sum(1 for req_time in client_requests if req_time > burst_start)
-        
+
         if recent_requests >= self.burst_size:
             return False, {
                 "error": "Burst limit exceeded",
                 "burst_size": self.burst_size,
                 "retry_after": 10
             }
-        
+
         # Add current request
         client_requests.append(now)
-        
+
         return True, {
             "requests_remaining": self.requests_per_minute - len(client_requests),
             "reset_time": int(minute_ago + 60)
@@ -2172,39 +2172,39 @@ class RedisRateLimiter:
     def __init__(self, redis_url: str, requests_per_minute: int = 60):
         self.redis = redis.from_url(redis_url)
         self.requests_per_minute = requests_per_minute
-    
+
     async def is_allowed(self, client_id: str) -> Tuple[bool, Dict[str, Any]]:
         """Check if request is allowed using Redis"""
         key = f"rate_limit:{client_id}"
         now = time.time()
-        
+
         # Use Redis pipeline for atomic operations
         pipe = self.redis.pipeline()
-        
+
         # Remove expired entries
         pipe.zremrangebyscore(key, 0, now - 60)
-        
+
         # Count current requests
         pipe.zcard(key)
-        
+
         # Add current request
         pipe.zadd(key, {str(now): now})
-        
+
         # Set expiration
         pipe.expire(key, 60)
-        
+
         results = await pipe.execute()
         current_requests = results[1]
-        
+
         if current_requests >= self.requests_per_minute:
             # Remove the request we just added
             await self.redis.zrem(key, str(now))
-            
+
             return False, {
                 "error": "Rate limit exceeded",
                 "requests_per_minute": self.requests_per_minute
             }
-        
+
         return True, {
             "requests_remaining": self.requests_per_minute - current_requests - 1
         }
@@ -2215,25 +2215,25 @@ async def rate_limit_middleware(request: Request, call_next):
     client_ip = request.client.host
     user_agent = request.headers.get("user-agent", "unknown")
     client_id = f"{client_ip}:{hash(user_agent)}"
-    
+
     rate_limiter = RateLimiter(requests_per_minute=100, burst_size=20)
-    
+
     allowed, info = await rate_limiter.is_allowed(client_id)
-    
+
     if not allowed:
         raise HTTPException(
             status_code=429,
             detail=info,
             headers={"Retry-After": str(info.get("retry_after", 60))}
         )
-    
+
     response = await call_next(request)
-    
+
     # Add rate limit headers
     response.headers["X-RateLimit-Limit"] = str(rate_limiter.requests_per_minute)
     response.headers["X-RateLimit-Remaining"] = str(info.get("requests_remaining", 0))
     response.headers["X-RateLimit-Reset"] = str(info.get("reset_time", 0))
-    
+
     return response
 ```
 
@@ -2253,20 +2253,20 @@ class SecretsManager:
         self.encryption_key = encryption_key or os.getenv("ENCRYPTION_KEY")
         if self.encryption_key:
             self.cipher = Fernet(self.encryption_key.encode())
-    
+
     def encrypt_secret(self, secret: str) -> str:
         """Encrypt a secret"""
         if not self.cipher:
             raise ValueError("No encryption key configured")
-        
+
         encrypted = self.cipher.encrypt(secret.encode())
         return base64.b64encode(encrypted).decode()
-    
+
     def decrypt_secret(self, encrypted_secret: str) -> str:
         """Decrypt a secret"""
         if not self.cipher:
             raise ValueError("No encryption key configured")
-        
+
         encrypted_bytes = base64.b64decode(encrypted_secret.encode())
         decrypted = self.cipher.decrypt(encrypted_bytes)
         return decrypted.decode()
@@ -2274,7 +2274,7 @@ class SecretsManager:
 class AWSSecretsManager:
     def __init__(self, region_name: str = "us-west-2"):
         self.client = boto3.client('secretsmanager', region_name=region_name)
-    
+
     def get_secret(self, secret_name: str) -> Dict[str, Any]:
         """Get secret from AWS Secrets Manager"""
         try:
@@ -2282,7 +2282,7 @@ class AWSSecretsManager:
             return json.loads(response['SecretString'])
         except Exception as e:
             raise ValueError(f"Failed to retrieve secret {secret_name}: {e}")
-    
+
     def update_secret(self, secret_name: str, secret_value: Dict[str, Any]):
         """Update secret in AWS Secrets Manager"""
         try:
@@ -2296,21 +2296,21 @@ class AWSSecretsManager:
 class KubernetesSecretsManager:
     def __init__(self, namespace: str = "default"):
         self.namespace = namespace
-    
+
     def get_secret_from_env(self, secret_name: str) -> str:
         """Get secret from Kubernetes environment variables"""
         env_var = f"{secret_name.upper().replace('-', '_')}"
         secret_value = os.getenv(env_var)
-        
+
         if not secret_value:
             raise ValueError(f"Secret {secret_name} not found in environment")
-        
+
         return secret_value
-    
+
     def get_secret_from_file(self, secret_name: str) -> str:
         """Get secret from Kubernetes mounted file"""
         secret_path = f"/var/secrets/{secret_name}"
-        
+
         try:
             with open(secret_path, 'r') as f:
                 return f.read().strip()
@@ -2323,7 +2323,7 @@ class ConfigManager:
         self.aws_secrets = AWSSecretsManager() if self._aws_available() else None
         self.k8s_secrets = KubernetesSecretsManager()
         self.local_secrets = SecretsManager()
-    
+
     def _aws_available(self) -> bool:
         """Check if AWS credentials are available"""
         try:
@@ -2331,7 +2331,7 @@ class ConfigManager:
             return True
         except:
             return False
-    
+
     def get_secret(self, secret_name: str, source: str = "auto") -> str:
         """Get secret from specified source"""
         if source == "auto":
@@ -2339,7 +2339,7 @@ class ConfigManager:
             sources = ["k8s_env", "k8s_file", "aws", "local"]
         else:
             sources = [source]
-        
+
         for src in sources:
             try:
                 if src == "k8s_env":
@@ -2353,9 +2353,9 @@ class ConfigManager:
                     return os.getenv(secret_name, "")
             except:
                 continue
-        
+
         raise ValueError(f"Secret {secret_name} not found in any source")
-    
+
     def get_agent_config(self) -> Dict[str, Any]:
         """Get complete agent configuration with secrets"""
         return {
@@ -2370,10 +2370,10 @@ class ConfigManager:
 def initialize_secure_agent():
     """Initialize agent with secure configuration"""
     config_manager = ConfigManager()
-    
+
     # Get secure configuration
     secure_config = config_manager.get_agent_config()
-    
+
     # Initialize agent with secrets
     agent_config = AgentConfig(
         agent_type=os.getenv("AGENT_TYPE", "code"),
@@ -2382,10 +2382,10 @@ def initialize_secure_agent():
         # Don't log sensitive values
         metrics_enabled=True
     )
-    
+
     # Set LLM API key securely
     os.environ["OPENAI_API_KEY"] = secure_config["openai_api_key"]
-    
+
     return create_agent(agent_config.agent_type), agent_config
 ```
 
@@ -2409,7 +2409,7 @@ from aican.state.models import create_initial_state
 
 async def deploy_research_agent():
     """Deploy research agent with full production setup"""
-    
+
     # Configuration
     config = {
         "agent_type": "research",
@@ -2418,35 +2418,35 @@ async def deploy_research_agent():
         "metrics_port": int(os.getenv("METRICS_PORT", "9091")),
         "log_level": os.getenv("LOG_LEVEL", "INFO")
     }
-    
+
     # Initialize logger
     logger = setup_logging("research_agent", config["log_level"])
     logger.info("Starting research agent deployment", config=config)
-    
+
     try:
         # Create agent
         agent = create_agent(config["agent_type"])
         logger.info("Research agent created", capabilities=agent.capabilities)
-        
+
         # Setup management
         agent_config = AgentConfig.from_env()
         manager = AgentManager(agent, agent_config)
-        
+
         # Start API server
         api = AgentAPI(agent, config["port"])
-        
+
         async with manager.lifecycle():
             logger.info("Research agent started successfully")
-            
+
             # Example research task
             state = create_initial_state("research_demo", "Research latest AI safety developments")
             result = await agent.run(state)
-            
+
             logger.info("Demo research completed", result=result)
-            
+
             # Keep running
             await api.serve()
-    
+
     except Exception as e:
         logger.error("Research agent deployment failed", error=str(e))
         raise
@@ -2519,49 +2519,49 @@ class ScalableCodeAgent:
         self.task_queue = RedisTaskQueue(self.config.redis_url)
         self.workers = []
         self.running = False
-    
+
     async def start(self, num_workers: int = None):
         """Start agent with multiple workers"""
         # Auto-detect number of workers based on CPU cores
         if num_workers is None:
             num_workers = min(os.cpu_count(), 4)
-        
+
         self.running = True
-        
+
         # Start task workers
         for i in range(num_workers):
             worker = TaskWorker("code_generation", self.task_queue)
             worker_task = asyncio.create_task(worker.start())
             self.workers.append((worker, worker_task))
-        
+
         print(f"Started {num_workers} code generation workers")
-        
+
         # Setup graceful shutdown
         def signal_handler(signum, frame):
             print(f"Received signal {signum}, shutting down...")
             self.running = False
-        
+
         signal.signal(signal.SIGINT, signal_handler)
         signal.signal(signal.SIGTERM, signal_handler)
-        
+
         # Keep running until signal
         while self.running:
             await asyncio.sleep(1)
-        
+
         await self.stop()
-    
+
     async def stop(self):
         """Stop all workers gracefully"""
         print("Stopping workers...")
-        
+
         for worker, task in self.workers:
             worker.running = False
             task.cancel()
-        
+
         # Wait for workers to stop
         await asyncio.gather(*[task for _, task in self.workers], return_exceptions=True)
         print("All workers stopped")
-    
+
     async def submit_task(self, description: str, context: Dict[str, Any] = None) -> str:
         """Submit a task to the queue"""
         task_data = {
@@ -2569,23 +2569,23 @@ class ScalableCodeAgent:
             "context": context or {},
             "timestamp": datetime.now().isoformat()
         }
-        
+
         task_id = await self.task_queue.enqueue_task("code_generation", task_data)
         return task_id
-    
+
     async def get_result(self, task_id: str) -> Dict[str, Any]:
         """Get task result"""
         return await self.task_queue.get_result(task_id)
 
 async def main():
     agent = ScalableCodeAgent()
-    
+
     # Start in background
     start_task = asyncio.create_task(agent.start(num_workers=3))
-    
+
     # Example usage
     await asyncio.sleep(2)  # Wait for workers to start
-    
+
     # Submit test tasks
     task_ids = []
     for i in range(5):
@@ -2595,7 +2595,7 @@ async def main():
         )
         task_ids.append(task_id)
         print(f"Submitted task {i}: {task_id}")
-    
+
     # Wait for results
     for task_id in task_ids:
         while True:
@@ -2604,7 +2604,7 @@ async def main():
                 print(f"Task {task_id} completed: {result['success']}")
                 break
             await asyncio.sleep(1)
-    
+
     # Stop agent
     agent.running = False
     await start_task
@@ -2698,10 +2698,10 @@ class ProductionWorkflow:
     def __init__(self):
         self.orchestrator = AiCanOrchestrator()
         self.client = MultiAgentClient()
-    
+
     async def deploy_full_stack_app(self, requirements: str) -> Dict[str, Any]:
         """Deploy a complete full-stack application"""
-        
+
         workflow_tasks = [
             {
                 "agent_type": "research",
@@ -2734,20 +2734,20 @@ class ProductionWorkflow:
                 "depends_on": ["test_generation"]
             }
         ]
-        
+
         # Execute workflow
         results = await self.orchestrator.run(
             f"Build complete application: {requirements}",
             workflow_id=f"fullstack_{int(time.time())}"
         )
-        
+
         return results
-    
+
     async def deploy_microservice(self, service_spec: Dict[str, Any]) -> Dict[str, Any]:
         """Deploy a microservice with full CI/CD"""
-        
+
         service_name = service_spec["name"]
-        
+
         workflow = [
             {
                 "agent_type": "code_generation",
@@ -2770,22 +2770,22 @@ class ProductionWorkflow:
                 "depends_on": ["deployment"]
             }
         ]
-        
+
         return await self.client.execute_workflow(workflow)
 
 # Example deployment script
 async def deploy_production_system():
     """Deploy complete production system"""
-    
+
     workflow = ProductionWorkflow()
-    
+
     # Deploy main application
     app_result = await workflow.deploy_full_stack_app(
         "E-commerce platform with user management, product catalog, and payment processing"
     )
-    
+
     print(f"Main application deployment: {app_result['success']}")
-    
+
     # Deploy supporting microservices
     microservices = [
         {
@@ -2808,13 +2808,13 @@ async def deploy_production_system():
             "features": ["email", "sms", "push-notifications"]
         }
     ]
-    
+
     microservice_results = []
     for service_spec in microservices:
         result = await workflow.deploy_microservice(service_spec)
         microservice_results.append(result)
         print(f"Microservice {service_spec['name']}: {result.get('success', False)}")
-    
+
     return {
         "main_app": app_result,
         "microservices": microservice_results
@@ -2839,12 +2839,12 @@ from typing import Dict, Any
 
 class EdgeAgent:
     """Lightweight agent for edge deployment"""
-    
+
     def __init__(self, agent_type: str):
         self.agent_type = agent_type
         self.capabilities = self._get_edge_capabilities()
         self.cache = {}
-    
+
     def _get_edge_capabilities(self) -> Dict[str, float]:
         """Reduced capabilities for edge deployment"""
         if self.agent_type == "code_generation":
@@ -2860,18 +2860,18 @@ class EdgeAgent:
                 "data_transformation": 0.8
             }
         return {}
-    
+
     async def execute(self, task: str, context: Dict[str, Any] = None) -> Dict[str, Any]:
         """Execute task with caching for edge performance"""
-        
+
         # Check cache first
         cache_key = f"{self.agent_type}:{hash(task)}"
         if cache_key in self.cache:
             return self.cache[cache_key]
-        
+
         # Simulate lightweight processing
         await asyncio.sleep(0.1)
-        
+
         result = {
             "success": True,
             "agent_type": self.agent_type,
@@ -2880,21 +2880,21 @@ class EdgeAgent:
             "capabilities_used": list(self.capabilities.keys()),
             "edge_optimized": True
         }
-        
+
         # Cache result
         self.cache[cache_key] = result
-        
+
         return result
 
 # Edge deployment with minimal dependencies
 async def deploy_edge_agents():
     """Deploy multiple agents for edge computing"""
-    
+
     agents = {
         "code": EdgeAgent("code_generation"),
         "data": EdgeAgent("data")
     }
-    
+
     # Example edge tasks
     tasks = [
         ("code", "Generate simple validation function"),
@@ -2902,13 +2902,13 @@ async def deploy_edge_agents():
         ("code", "Format Python code snippet"),
         ("data", "Transform CSV to JSON")
     ]
-    
+
     results = []
     for agent_type, task in tasks:
         result = await agents[agent_type].execute(task)
         results.append(result)
         print(f"Edge task completed: {task} -> {result['success']}")
-    
+
     return results
 
 # Lightweight edge server
@@ -2920,16 +2920,16 @@ class EdgeAgentHandler(BaseHTTPRequestHandler):
         "code": EdgeAgent("code_generation"),
         "data": EdgeAgent("data")
     }
-    
+
     def do_POST(self):
         content_length = int(self.headers['Content-Length'])
         post_data = self.rfile.read(content_length)
-        
+
         try:
             request_data = json.loads(post_data.decode('utf-8'))
             agent_type = request_data.get("agent_type")
             task = request_data.get("task")
-            
+
             if agent_type in self.agents:
                 # Run async task in sync context
                 loop = asyncio.new_event_loop()
@@ -2938,23 +2938,23 @@ class EdgeAgentHandler(BaseHTTPRequestHandler):
                     self.agents[agent_type].execute(task)
                 )
                 loop.close()
-                
+
                 self.send_response(200)
                 self.send_header('Content-type', 'application/json')
                 self.end_headers()
                 self.wfile.write(json.dumps(result).encode())
             else:
                 self.send_error(400, "Invalid agent type")
-        
+
         except Exception as e:
             self.send_error(500, str(e))
-    
+
     def do_GET(self):
         if self.path == "/health":
             self.send_response(200)
             self.send_header('Content-type', 'application/json')
             self.end_headers()
-            
+
             health = {
                 "status": "healthy",
                 "agents": list(self.agents.keys()),

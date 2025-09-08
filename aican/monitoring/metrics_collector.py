@@ -6,16 +6,17 @@ Collects and reports code quality metrics across the organization
 
 import asyncio
 import json
-import sqlite3
 import logging
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass, asdict
 import os
+import sqlite3
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Any, Dict, List, Optional
+
 import matplotlib.pyplot as plt
 import pandas as pd
-from collections import defaultdict
 
 logger = logging.getLogger(__name__)
 
@@ -153,7 +154,7 @@ class MetricsDatabase:
             # Latest metrics
             latest = conn.execute(
                 """
-                SELECT 
+                SELECT
                     COUNT(DISTINCT file_path) as total_files,
                     AVG(overall_score) as avg_quality,
                     AVG(security_score) as avg_security,
@@ -167,7 +168,7 @@ class MetricsDatabase:
             # Improvement trends
             improvements = conn.execute(
                 """
-                SELECT 
+                SELECT
                     COUNT(*) as total_improvements,
                     AVG(after_score - before_score) as avg_improvement
                 FROM improvement_history
@@ -361,7 +362,7 @@ class MetricsReporter:
             # Quality trend over past week
             trend_data = conn.execute(
                 """
-                SELECT 
+                SELECT
                     DATE(timestamp) as date,
                     AVG(overall_score) as avg_score
                 FROM metric_snapshots
@@ -378,7 +379,7 @@ class MetricsReporter:
             # Top improved files
             top_improved = conn.execute(
                 """
-                SELECT 
+                SELECT
                     file_path,
                     SUM(after_score - before_score) as total_improvement,
                     COUNT(*) as improvement_count
@@ -398,7 +399,7 @@ class MetricsReporter:
             # Language distribution
             lang_dist = conn.execute(
                 """
-                SELECT 
+                SELECT
                     language,
                     COUNT(DISTINCT file_path) as file_count,
                     AVG(overall_score) as avg_score

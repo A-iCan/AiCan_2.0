@@ -4,13 +4,17 @@
 Honest agent smoke: instantiate, execute real task, validate behavior.
 Writes report to tools/health/agent_smoke_report.json
 """
-import json, os, asyncio, importlib, sys
+import asyncio
+import importlib
+import json
+import os
+import sys
 from pathlib import Path
 
 # Add parent to path
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from aican.core.execution_contracts import run_guarded, normalize_state
+from aican.core.execution_contracts import normalize_state, run_guarded
 
 REPORT = Path(__file__).parent / "agent_smoke_report.json"
 

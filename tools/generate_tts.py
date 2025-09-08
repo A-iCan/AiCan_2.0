@@ -1,6 +1,12 @@
-import os, sys, re, base64, json, time
-import requests
+import base64
+import json
+import os
+import re
+import sys
+import time
 from pathlib import Path
+
+import requests
 
 SAGE_TAG = "SAGE:"
 PLAY_TAG = "PLAYFUL:"

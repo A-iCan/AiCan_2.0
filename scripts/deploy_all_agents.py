@@ -5,14 +5,14 @@ Deploys all agents to run autonomously
 """
 
 import asyncio
-import sys
-import os
-import subprocess
-import signal
-from pathlib import Path
-from datetime import datetime
 import json
 import logging
+import os
+import signal
+import subprocess
+import sys
+from datetime import datetime
+from pathlib import Path
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -113,9 +113,9 @@ class AgentDeployer:
 
         try:
             from aican.agents.complete_workflow_agents import (
+                TaskExecutor,
                 WorkflowManager,
                 WorkflowOrchestrator,
-                TaskExecutor,
             )
 
             # Initialize workflow agents

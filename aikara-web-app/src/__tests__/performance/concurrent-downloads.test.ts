@@ -48,7 +48,7 @@ const maxMemory = 100 * 1024 * 1024 // 100MB
 jest.mock('../../lib/resource-manager', () => ({
   default: {
     canProcessRequest: jest.fn((estimatedSize = 0) => {
-      const allowed = activeDownloads < maxConcurrent && 
+      const allowed = activeDownloads < maxConcurrent &&
                      memoryUsed + estimatedSize < maxMemory
       return {
         allowed,
@@ -85,7 +85,7 @@ jest.mock('../../lib/resource-manager', () => ({
     }))
   },
   checkResourceAvailability: jest.fn((estimatedSize = 0) => {
-    const allowed = activeDownloads < maxConcurrent && 
+    const allowed = activeDownloads < maxConcurrent &&
                    memoryUsed + estimatedSize < maxMemory
     return {
       allowed,
@@ -116,7 +116,7 @@ jest.mock('../../lib/resource-manager', () => ({
 const mockFetch = jest.fn().mockImplementation(async () => {
   // Simulate network delay
   await new Promise(resolve => setTimeout(resolve, Math.random() * 100 + 50))
-  
+
   return {
     ok: true,
     json: async () => ({
@@ -151,14 +151,14 @@ describe('Performance Tests: Concurrent Downloads', () => {
   describe('Concurrent Request Handling', () => {
     it('should handle multiple concurrent downloads within limits', async () => {
       const concurrentRequests = 4 // Within limit of 5
-      const testUrls = Array.from({ length: concurrentRequests }, (_, i) => 
+      const testUrls = Array.from({ length: concurrentRequests }, (_, i) =>
         `https://www.youtube.com/watch?v=test${i}`
       )
 
       const startTime = Date.now()
-      
+
       // Create concurrent requests
-      const requests = testUrls.map(url => 
+      const requests = testUrls.map(url =>
         new NextRequest('http://localhost:3000/api/youtube-download', {
           method: 'POST',
           body: JSON.stringify({
@@ -205,11 +205,11 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
     it('should reject requests when concurrent limit exceeded', async () => {
       const excessiveRequests = 7 // Exceeds limit of 5
-      const testUrls = Array.from({ length: excessiveRequests }, (_, i) => 
+      const testUrls = Array.from({ length: excessiveRequests }, (_, i) =>
         `https://www.youtube.com/watch?v=excess${i}`
       )
 
-      const requests = testUrls.map(url => 
+      const requests = testUrls.map(url =>
         new NextRequest('http://localhost:3000/api/youtube-download', {
           method: 'POST',
           body: JSON.stringify({
@@ -256,7 +256,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
       for (let i = 0; i < sequentialRequests; i++) {
         const startTime = Date.now()
-        
+
         const request = new NextRequest('http://localhost:3000/api/youtube-download', {
           method: 'POST',
           body: JSON.stringify({
@@ -270,7 +270,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
         const response = await downloadPOST(request)
         const result = await response.json()
-        
+
         const processingTime = Date.now() - startTime
         times.push(processingTime)
         results.push(result)
@@ -307,7 +307,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
     it('should properly manage memory under load', async () => {
       const largeRequests = 3
       const largeFileSize = 15 * 1024 * 1024 // 15MB each
-      
+
       // Mock larger file sizes
       mockFetch.mockImplementation(async () => {
         await new Promise(resolve => setTimeout(resolve, 100))
@@ -328,7 +328,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
         }
       })
 
-      const requests = Array.from({ length: largeRequests }, (_, i) => 
+      const requests = Array.from({ length: largeRequests }, (_, i) =>
         new NextRequest('http://localhost:3000/api/youtube-download', {
           method: 'POST',
           body: JSON.stringify({
@@ -355,7 +355,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
       // At least some should succeed, but may hit memory limits
       expect(successes.length).toBeGreaterThan(0)
-      
+
       if (failures.length > 0) {
         failures.forEach(failure => {
           expect(['MEMORY_LIMIT', 'FILE_TOO_LARGE']).toContain(failure.error.type)
@@ -380,7 +380,7 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
       // Make requests
       const testRequests = 3
-      const requests = Array.from({ length: testRequests }, (_, i) => 
+      const requests = Array.from({ length: testRequests }, (_, i) =>
         new NextRequest('http://localhost:3000/api/youtube-download', {
           method: 'POST',
           body: JSON.stringify({
@@ -448,8 +448,8 @@ describe('Performance Tests: Concurrent Downloads', () => {
 
       for (const test of benchmarkTests) {
         const startTime = Date.now()
-        
-        const requests = Array.from({ length: test.concurrent }, (_, i) => 
+
+        const requests = Array.from({ length: test.concurrent }, (_, i) =>
           new NextRequest('http://localhost:3000/api/youtube-download', {
             method: 'POST',
             body: JSON.stringify({
@@ -493,20 +493,20 @@ describe('Performance Tests: Concurrent Downloads', () => {
     it('should handle burst traffic patterns', async () => {
       const burstSize = 8
       const burstDelay = 50 // ms between requests in burst
-      
+
       const results = []
-      
+
       // Simulate burst traffic
       for (let burst = 0; burst < 2; burst++) {
         const burstPromises = []
-        
+
         for (let i = 0; i < burstSize; i++) {
           // Stagger requests slightly to simulate real traffic
           const delay = i * burstDelay
-          
+
           const promise = new Promise(async (resolve) => {
             await new Promise(r => setTimeout(r, delay))
-            
+
             const request = new NextRequest('http://localhost:3000/api/youtube-download', {
               method: 'POST',
               body: JSON.stringify({
@@ -522,13 +522,13 @@ describe('Performance Tests: Concurrent Downloads', () => {
             const result = await response.json()
             resolve(result)
           })
-          
+
           burstPromises.push(promise)
         }
-        
+
         const burstResults = await Promise.all(burstPromises)
         results.push(...burstResults)
-        
+
         // Brief pause between bursts
         await new Promise(resolve => setTimeout(resolve, 200))
       }
@@ -548,12 +548,12 @@ describe('Performance Tests: Concurrent Downloads', () => {
       // Should handle burst gracefully
       expect(successRate).toBeGreaterThan(0.6) // 60% success rate under burst
       expect(successes).toBeGreaterThan(0) // At least some succeed
-      
+
       // Failed requests should be due to resource limits, not errors
-      const resourceFailures = results.filter(r => 
+      const resourceFailures = results.filter(r =>
         !r.success && r.error && r.error.type === 'MEMORY_LIMIT'
       ).length
-      
+
       expect(resourceFailures).toBe(failures) // All failures should be resource-related
     })
   })

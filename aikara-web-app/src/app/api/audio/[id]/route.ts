@@ -6,7 +6,7 @@ export async function GET(
 ) {
   // In production, this would serve the actual processed audio file
   // For demo, we'll return a placeholder response
-  
+
   return new NextResponse('Mock audio data for session: ' + params.id, {
     status: 200,
     headers: {

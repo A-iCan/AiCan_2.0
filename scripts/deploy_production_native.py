@@ -4,14 +4,14 @@ Production deployment script for AiCan workflow system without Docker
 Deploys using native Python virtual environments and system services
 """
 
-import os
-import sys
-import subprocess
 import json
-import time
-from pathlib import Path
-from datetime import datetime
 import logging
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
 
 # Configure logging
 logging.basicConfig(

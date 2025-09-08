@@ -7,15 +7,15 @@ Consolidated common functionality from multiple karaoke server implementations
 import http.server
 import json
 import os
-import time
-import threading
 import signal
 import sys
 import tempfile
+import threading
+import time
 import uuid
-from urllib.parse import urlparse, parse_qs
 from pathlib import Path
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, urlparse
 
 
 class BaseKaraokeHandler(http.server.SimpleHTTPRequestHandler):

@@ -47,42 +47,42 @@ print_header() {
 
 check_prerequisites() {
     print_info "Checking prerequisites..."
-    
+
     # Check Python
     if ! command -v python3 &> /dev/null; then
         print_error "Python 3 is required but not installed"
         exit 1
     fi
-    
+
     # Check required Python packages
     python3 -c "import fastapi, uvicorn, aiohttp, psutil" 2>/dev/null || {
         print_warning "Installing required Python packages..."
         pip3 install fastapi uvicorn aiohttp psutil pydantic
     }
-    
+
     # Check configuration file
     if [[ ! -f "$CONFIG_FILE" ]]; then
         print_error "Configuration file not found: $CONFIG_FILE"
         exit 1
     fi
-    
+
     # Check deployer script
     if [[ ! -f "$DEPLOYER_SCRIPT" ]]; then
         print_error "Deployer script not found: $DEPLOYER_SCRIPT"
         exit 1
     fi
-    
+
     print_status "Prerequisites check passed"
 }
 
 show_configuration() {
     print_info "Loading configuration..."
-    
+
     # Extract key information from config
     local total_agents=$(python3 -c "import json; config=json.load(open('$CONFIG_FILE')); print(len(config['claude_instances']))")
     local max_parallel=$(python3 -c "import json; config=json.load(open('$CONFIG_FILE')); print(config['execution_settings']['max_parallel_tasks'])")
     local security_level=$(python3 -c "import json; config=json.load(open('$CONFIG_FILE')); print(config['orchestrator_config']['security_level'])")
-    
+
     echo ""
     echo "📋 Deployment Configuration:"
     echo "   • Total Agents: $total_agents"
@@ -90,7 +90,7 @@ show_configuration() {
     echo "   • Security Level: $security_level"
     echo "   • Constitutional AI: Enabled"
     echo ""
-    
+
     # Show agent details
     print_info "Agent Configuration:"
     python3 -c "
@@ -105,11 +105,11 @@ for agent in config['claude_instances']:
 deploy_agents() {
     print_info "Starting agent deployment..."
     echo ""
-    
+
     # Run the Python deployer
     python3 "$DEPLOYER_SCRIPT"
     local exit_code=$?
-    
+
     if [[ $exit_code -eq 0 ]]; then
         print_status "Agent deployment completed successfully"
         return 0
@@ -122,17 +122,17 @@ deploy_agents() {
 show_post_deployment_info() {
     print_info "Post-deployment information:"
     echo ""
-    
+
     # Find the latest deployment directory
     local latest_deployment=$(find deployments -name "multi_claude_*" -type d | sort | tail -1)
-    
+
     if [[ -n "$latest_deployment" && -d "$latest_deployment" ]]; then
         echo "📄 Deployment files:"
         echo "   • Deployment directory: $latest_deployment"
         echo "   • Deployment report: $latest_deployment/deployment_report.md"
         echo "   • Monitoring config: $latest_deployment/monitoring_config.json"
         echo ""
-        
+
         # Show agent endpoints if available
         if [[ -f "$latest_deployment/monitoring_config.json" ]]; then
             print_info "Agent Endpoints:"
@@ -151,13 +151,13 @@ except:
 "
         fi
     fi
-    
+
     echo "🔧 Management Commands:"
     echo "   • Check status: curl http://localhost:8001/health"
     echo "   • Execute task: curl -X POST http://localhost:8001/execute -H 'Content-Type: application/json' -d '{\"task_id\":\"test\",\"description\":\"Hello World\"}'"
     echo "   • Stop all agents: pkill -f 'claude.*agent'"
     echo ""
-    
+
     print_info "Monitoring & Management:"
     echo "   • View logs: tail -f multi_claude_deployment.log"
     echo "   • Monitor processes: ps aux | grep claude"
@@ -167,7 +167,7 @@ except:
 
 cleanup_existing() {
     print_warning "Checking for existing agent processes..."
-    
+
     # Kill existing agent processes
     local existing_procs=$(pgrep -f "claude.*agent" || true)
     if [[ -n "$existing_procs" ]]; then
@@ -180,16 +180,16 @@ cleanup_existing() {
 
 main() {
     print_header
-    
+
     # Parse command line arguments
     local command="${1:-deploy}"
-    
+
     case "$command" in
         "deploy")
             check_prerequisites
             show_configuration
             cleanup_existing
-            
+
             read -p "Proceed with deployment? (y/N): " -n 1 -r
             echo
             if [[ $REPLY =~ ^[Yy]$ ]]; then
@@ -201,7 +201,7 @@ main() {
                 print_info "Deployment cancelled by user"
             fi
             ;;
-        
+
         "status")
             print_info "Checking agent status..."
             local latest_deployment=$(find deployments -name "multi_claude_*" -type d | sort | tail -1)
@@ -214,7 +214,7 @@ try:
     for agent_id, agent_info in config['agents'].items():
         port = agent_info['port']
         try:
-            result = subprocess.run(['curl', '-s', f'http://localhost:{port}/health'], 
+            result = subprocess.run(['curl', '-s', f'http://localhost:{port}/health'],
                                   capture_output=True, timeout=5)
             if result.returncode == 0:
                 print(f'   ✅ {agent_info[\"name\"]} (port {port}) - HEALTHY')
@@ -230,13 +230,13 @@ except Exception as e:
                 print_error "No deployment found. Run './deploy_multi_claude.sh deploy' first."
             fi
             ;;
-        
+
         "stop")
             print_warning "Stopping all Claude agents..."
             pkill -f "claude.*agent" || true
             print_status "All agents stopped"
             ;;
-        
+
         "clean")
             print_warning "Cleaning up all deployments..."
             pkill -f "claude.*agent" || true
@@ -244,7 +244,7 @@ except Exception as e:
             rm -f multi_claude_deployment.log
             print_status "Cleanup completed"
             ;;
-        
+
         "help"|*)
             echo "Usage: $0 [command]"
             echo ""

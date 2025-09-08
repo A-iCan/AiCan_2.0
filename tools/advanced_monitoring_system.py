@@ -12,7 +12,7 @@ import statistics
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 
 class AdvancedMonitoringSystem:
@@ -47,7 +47,7 @@ class AdvancedMonitoringSystem:
                     memory_usage REAL,
                     cpu_usage REAL
                 );
-                
+
                 CREATE TABLE IF NOT EXISTS predictive_alerts (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp TEXT NOT NULL,
@@ -57,7 +57,7 @@ class AdvancedMonitoringSystem:
                     recommended_action TEXT,
                     severity TEXT
                 );
-                
+
                 CREATE TABLE IF NOT EXISTS system_trends (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp TEXT NOT NULL,
@@ -67,7 +67,7 @@ class AdvancedMonitoringSystem:
                     forecast_value REAL,
                     time_horizon TEXT
                 );
-                
+
                 CREATE INDEX IF NOT EXISTS idx_metrics_timestamp ON system_metrics(timestamp);
                 CREATE INDEX IF NOT EXISTS idx_alerts_timestamp ON predictive_alerts(timestamp);
             """
@@ -148,8 +148,8 @@ class AdvancedMonitoringSystem:
         with sqlite3.connect(self.monitoring_db) as conn:
             conn.execute(
                 """
-                INSERT INTO system_metrics 
-                (timestamp, health_score, response_time, confidence_score, circuit_state, 
+                INSERT INTO system_metrics
+                (timestamp, health_score, response_time, confidence_score, circuit_state,
                  active_processes, memory_usage, cpu_usage)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -176,8 +176,8 @@ class AdvancedMonitoringSystem:
             # Health score trend
             cursor = conn.execute(
                 """
-                SELECT timestamp, health_score FROM system_metrics 
-                WHERE timestamp > ? AND health_score IS NOT NULL 
+                SELECT timestamp, health_score FROM system_metrics
+                WHERE timestamp > ? AND health_score IS NOT NULL
                 ORDER BY timestamp DESC LIMIT 50
             """,
                 (since,),
@@ -201,8 +201,8 @@ class AdvancedMonitoringSystem:
             # Response time trend
             cursor = conn.execute(
                 """
-                SELECT timestamp, response_time FROM system_metrics 
-                WHERE timestamp > ? AND response_time > 0 
+                SELECT timestamp, response_time FROM system_metrics
+                WHERE timestamp > ? AND response_time > 0
                 ORDER BY timestamp DESC LIMIT 50
             """,
                 (since,),
@@ -226,8 +226,8 @@ class AdvancedMonitoringSystem:
             # Confidence score trend
             cursor = conn.execute(
                 """
-                SELECT timestamp, confidence_score FROM system_metrics 
-                WHERE timestamp > ? AND confidence_score > 0 
+                SELECT timestamp, confidence_score FROM system_metrics
+                WHERE timestamp > ? AND confidence_score > 0
                 ORDER BY timestamp DESC LIMIT 50
             """,
                 (since,),
@@ -365,7 +365,7 @@ class AdvancedMonitoringSystem:
             for alert in alerts:
                 conn.execute(
                     """
-                    INSERT INTO predictive_alerts 
+                    INSERT INTO predictive_alerts
                     (timestamp, alert_type, prediction, confidence, recommended_action, severity)
                     VALUES (?, ?, ?, ?, ?, ?)
                 """,

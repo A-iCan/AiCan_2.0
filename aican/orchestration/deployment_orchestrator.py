@@ -11,7 +11,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -268,9 +268,9 @@ class DeploymentOrchestrator:
 
         if result["active_deployments"]:
             result["has_conflicts"] = True
-            result["message"] = (
-                f"Found {len(result['active_deployments'])} active deployments"
-            )
+            result[
+                "message"
+            ] = f"Found {len(result['active_deployments'])} active deployments"
 
         return result
 

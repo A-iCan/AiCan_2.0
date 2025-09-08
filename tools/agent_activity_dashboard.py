@@ -4,16 +4,17 @@ AiCan 2.0 Real-Time Agent Activity Dashboard
 Shows what each autonomous agent is doing in real-time
 """
 
-import streamlit as st
 import json
+import re
 import time
-import pandas as pd
-import plotly.graph_objects as go
+from collections import deque
 from datetime import datetime, timedelta
 from pathlib import Path
-import re
-from collections import deque
+
+import pandas as pd
+import plotly.graph_objects as go
 import psutil
+import streamlit as st
 
 # Page configuration
 st.set_page_config(
@@ -402,15 +403,15 @@ def main():
     st.sidebar.markdown(
         """
     ### 🤖 Agent Guide
-    
+
     - **📚 ResearchAgent**: AI research
     - **⚡ OptimizationAgent**: Performance tuning
     - **📊 MonitoringAgent**: System tracking
     - **🛡️ SecurityAgent**: Security scans
     - **🎯 CoordinationAgent**: Tu coordination
-    
+
     ### 📊 Status Indicators
-    
+
     - **🟢 Active**: Recently executed
     - **🟡 Idle**: Waiting for next run
     - **⚫ Unknown**: No recent data

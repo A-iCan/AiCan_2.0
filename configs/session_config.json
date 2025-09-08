@@ -1,0 +1,9 @@
+{
+  "timeout_minutes": 30,
+  "max_concurrent_sessions": 5,
+  "session_tracking": true,
+  "idle_detection": true,
+  "auto_lock": true,
+  "session_encryption": true,
+  "access_logging": true
+}

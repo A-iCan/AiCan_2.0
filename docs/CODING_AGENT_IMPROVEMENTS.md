@@ -238,7 +238,7 @@ agents:
     enabled: true
     priority: 9
     analysis_depth: "full"
-  
+
   enhanced_autonomous_code_improver:
     enabled: true
     scan_interval: 300

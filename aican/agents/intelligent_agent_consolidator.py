@@ -4,19 +4,19 @@ Intelligent Agent Consolidation System
 Automatically identifies, merges, and optimizes redundant agents for maximum efficiency
 """
 
+import ast
 import asyncio
+import hashlib
+import importlib.util
 import json
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Set, Tuple
 from pathlib import Path
-import importlib.util
-import ast
-import hashlib
+from typing import Any, Dict, List, Optional, Set, Tuple
 
-from aican.tools.tool_registry import ToolRegistry, BaseTool
 from aican.monitoring.performance_tracker import PerformanceTracker
+from aican.tools.tool_registry import BaseTool, ToolRegistry
 
 logger = logging.getLogger(__name__)
 
@@ -428,12 +428,12 @@ class {spec['name']}:
     Consolidated agent combining capabilities from:
     {', '.join(spec['source_agents'])}
     """
-    
+
     def __init__(self):
         self.logger = logging.getLogger(f"{{self.__class__.__name__}}")
         self.performance_metrics = {{}}
         self.source_agents = {spec['source_agents']}
-    
+
     async def initialize(self):
         """Initialize the consolidated agent"""
         self.logger.info(f"Initializing {{self.__class__.__name__}}")

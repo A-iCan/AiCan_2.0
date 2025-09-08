@@ -3,28 +3,27 @@ Native Notion Automations for [A]iCan
 Implements task management, project tracking, and content processing automations
 """
 
-from typing import Dict, List, Optional, Any, Callable
-from datetime import datetime, timedelta
-from dataclasses import dataclass
-from enum import Enum
-from abc import ABC, abstractmethod
 import asyncio
 import logging
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 
 from database_schema import (
-    TaskStatus,
-    ProjectStatus,
-    FeaturePhase,
-    ContentStatus,
-    Task,
-    Project,
-    Feature,
-    PodcastVideo,
-    Transcript,
     AutomationLog,
+    ContentStatus,
+    Feature,
+    FeaturePhase,
+    PodcastVideo,
+    Project,
+    ProjectStatus,
+    Task,
+    TaskStatus,
     TeamMember,
+    Transcript,
 )
-
 
 # Set up logging
 logging.basicConfig(level=logging.INFO)

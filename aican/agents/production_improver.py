@@ -1,19 +1,14 @@
 """Production-level code improver with quality gates and validation"""
 
-import warnings
-
 import ast
+import asyncio
 import logging
-from typing import Dict, Any, List, Optional, Tuple
+import warnings
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any, Dict, List, Optional, Tuple
 
-import asyncio
-from .production_code_agent import (
-    ProductionCodeAgent,
-    SecurityIssue,
-    PerformanceIssue,
-)
+from .production_code_agent import PerformanceIssue, ProductionCodeAgent, SecurityIssue
 
 logger = logging.getLogger(__name__)
 
@@ -386,9 +381,7 @@ class ProductionCodeImprover:
         """Apply security fixes using production security fixer"""
         # Lazy import to avoid early DeprecationWarning consumption which
         # interferes with tests that assert on first import.
-        from .production_security_fixer import (
-            fix_security_issues_production,
-        )
+        from .production_security_fixer import fix_security_issues_production
 
         return fix_security_issues_production(code)
 

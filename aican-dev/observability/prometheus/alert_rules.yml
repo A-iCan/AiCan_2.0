@@ -1,0 +1,155 @@
+groups:
+- name: aican_alerts
+  rules:
+
+  # System Health Alerts
+  - alert: AiCanHealthCritical
+    expr: aican_health_score < 70
+    for: 2m
+    labels:
+      severity: critical
+    annotations:
+      summary: "AiCan system health critical"
+      description: "System health score is {{ $value }}% (below 70%)"
+
+  - alert: AiCanHealthWarning
+    expr: aican_health_score < 85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "AiCan system health degraded"
+      description: "System health score is {{ $value }}% (below 85%)"
+
+  # CPU Alerts
+  - alert: HighCPUUsage
+    expr: aican_cpu_usage > 90
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High CPU usage detected"
+      description: "CPU usage is {{ $value }}% for more than 5 minutes"
+
+  - alert: ElevatedCPUUsage
+    expr: aican_cpu_usage > 80
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Elevated CPU usage"
+      description: "CPU usage is {{ $value }}% for more than 10 minutes"
+
+  # Memory Alerts
+  - alert: HighMemoryUsage
+    expr: aican_memory_usage > 90
+    for: 5m
+    labels:
+      severity: critical
+    annotations:
+      summary: "High memory usage detected"
+      description: "Memory usage is {{ $value }}% for more than 5 minutes"
+
+  - alert: ElevatedMemoryUsage
+    expr: aican_memory_usage > 85
+    for: 10m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Elevated memory usage"
+      description: "Memory usage is {{ $value }}% for more than 10 minutes"
+
+  # Agent Alerts
+  - alert: AgentDown
+    expr: aican_agent_health == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "AiCan agent is down"
+      description: "Agent {{ $labels.agent }} is not responding"
+
+  - alert: LowAgentCount
+    expr: aican_active_agents < 4
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Low active agent count"
+      description: "Only {{ $value }} agents are active (expected 5)"
+
+  - alert: NoActiveAgents
+    expr: aican_active_agents == 0
+    for: 30s
+    labels:
+      severity: critical
+    annotations:
+      summary: "No active agents"
+      description: "All autonomous agents are offline"
+
+  # PM2 Process Alerts
+  - alert: PM2ProcessesDown
+    expr: aican_pm2_processes{status="online"} < 10
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Low PM2 process count"
+      description: "Only {{ $value }} PM2 processes are online"
+
+  - alert: PM2CriticalProcesses
+    expr: aican_pm2_processes{status="errored"} > 5
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Multiple PM2 processes in error state"
+      description: "{{ $value }} PM2 processes are in error state"
+
+  # Disk Space Alerts
+  - alert: DiskSpaceCritical
+    expr: aican_disk_usage > 95
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Critical disk space"
+      description: "Disk usage is {{ $value }}%"
+
+  - alert: DiskSpaceWarning
+    expr: aican_disk_usage > 85
+    for: 5m
+    labels:
+      severity: warning
+    annotations:
+      summary: "Low disk space"
+      description: "Disk usage is {{ $value }}%"
+
+  # Response Time Alerts
+  - alert: HighResponseTime
+    expr: histogram_quantile(0.95, rate(aican_response_time_seconds_bucket[5m])) > 5
+    for: 3m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High response times detected"
+      description: "95th percentile response time is {{ $value }}s"
+
+  # Error Rate Alerts
+  - alert: HighErrorRate
+    expr: rate(aican_errors_total[5m]) > 0.1
+    for: 2m
+    labels:
+      severity: warning
+    annotations:
+      summary: "High error rate detected"
+      description: "Error rate is {{ $value }} errors/second"
+
+  - alert: CriticalErrorRate
+    expr: rate(aican_errors_total[5m]) > 0.5
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "Critical error rate"
+      description: "Error rate is {{ $value }} errors/second"

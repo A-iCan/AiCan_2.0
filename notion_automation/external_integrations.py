@@ -3,28 +3,27 @@ External Integrations for [A]iCan Notion Automation
 Implements n8n, Zapier, Make, and API integrations
 """
 
-from typing import Dict, List, Optional, Any, Callable
-from datetime import datetime, timedelta
-from dataclasses import dataclass
-from enum import Enum
-from abc import ABC, abstractmethod
 import asyncio
-import aiohttp
 import json
 import logging
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import urljoin
 
+import aiohttp
 from database_schema import (
-    Task,
-    Project,
+    AutomationLog,
+    ContentStatus,
     Feature,
     PodcastVideo,
-    Transcript,
+    Project,
+    Task,
     TaskStatus,
-    ContentStatus,
-    AutomationLog,
+    Transcript,
 )
-
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

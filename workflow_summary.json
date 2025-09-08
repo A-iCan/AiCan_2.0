@@ -1,0 +1,113 @@
+{
+  "workflow_name": "AiCan 2.0 Detailed Automation Workflow",
+  "methodology": "10/80/10 (Planning/Execution/Refinement)",
+  "total_phases": 3,
+  "cursor_integration": {
+    "cursor_features": {
+      "real_time_collaboration": "Live editing with multiple users",
+      "ai_code_completion": "Intelligent code suggestions",
+      "integrated_terminal": "Built-in terminal access",
+      "ai_code_review": "Automated code review and suggestions",
+      "live_debugging": "Real-time debugging assistance",
+      "performance_profiling": "Code performance analysis"
+    },
+    "cursor_extensions": [
+      "claude_code_cli",
+      "perplexity_extension",
+      "notion_extension",
+      "github_copilot",
+      "azure_extension",
+      "n8n_extension",
+      "prometheus_extension",
+      "grafana_extension",
+      "cal_com_extension"
+    ],
+    "llm_models_integrated": [
+      "Claude-3.5-Sonnet",
+      "GPT-4o",
+      "Claude-3-Haiku",
+      "Perplexity Pro",
+      "Gemini Pro",
+      "v0 (Vercel AI)",
+      "GitHub Copilot"
+    ],
+    "workflow_integration": {
+      "planning": "Simultaneous editing with AI assistance",
+      "execution": "Continuous development with AI assistance",
+      "refinement": "Continuous optimization and monitoring"
+    }
+  },
+  "platforms": {
+    "primary_platforms": [
+      "Cursor IDE",
+      "Claude Code CLI",
+      "GitHub",
+      "Notion"
+    ],
+    "ai_platforms": [
+      "Perplexity AI",
+      "OpenAI (GPT-4o)",
+      "Anthropic (Claude)",
+      "Google (Gemini Pro)",
+      "Vercel AI (v0)"
+    ],
+    "automation_platforms": [
+      "n8n",
+      "Azure AI Foundry",
+      "SonataFlow",
+      "Mem0",
+      "Cal.com"
+    ],
+    "deployment_platforms": [
+      "Fly.io",
+      "Vercel",
+      "Railway",
+      "Kubernetes"
+    ],
+    "monitoring_platforms": [
+      "Prometheus",
+      "Grafana",
+      "DataDog"
+    ]
+  },
+  "agents": {
+    "research_agent": {
+      "purpose": "Conduct comprehensive research",
+      "llm_model": "Claude-3.5-Sonnet",
+      "phase": "Planning Phase (10%)"
+    },
+    "planning_agent": {
+      "purpose": "Create detailed project plans",
+      "llm_model": "GPT-4o",
+      "phase": "Planning Phase (10%)"
+    },
+    "code_agent": {
+      "purpose": "Generate and maintain code",
+      "llm_model": "Claude-3.5-Sonnet",
+      "phase": "Execution Phase (80%)"
+    },
+    "automation_agent": {
+      "purpose": "Create and manage automation workflows",
+      "llm_model": "GPT-4o",
+      "phase": "Execution Phase (80%)"
+    },
+    "deployment_agent": {
+      "purpose": "Handle deployment and scaling",
+      "llm_model": "Claude-3-Haiku",
+      "phase": "Execution Phase (80%)"
+    },
+    "optimization_agent": {
+      "purpose": "Optimize performance and scalability",
+      "llm_model": "Claude-3.5-Sonnet",
+      "phase": "Refinement Phase (10%)"
+    },
+    "monitoring_agent": {
+      "purpose": "Set up monitoring and alerting",
+      "llm_model": "GPT-4o",
+      "phase": "Refinement Phase (10%)"
+    }
+  },
+  "total_agents": 7,
+  "total_platforms": 14,
+  "generated_at": "2025-09-08T01:57:26.852280"
+}

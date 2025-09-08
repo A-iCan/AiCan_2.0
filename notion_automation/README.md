@@ -185,7 +185,7 @@ class MyAutomation(IAutomation):
     async def trigger(self, event):
         # Trigger logic
         pass
-    
+
     async def execute(self, event):
         # Execution logic
         pass

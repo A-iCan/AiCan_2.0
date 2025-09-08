@@ -1,0 +1,31 @@
+{
+  "products": {
+    "app-factory": {
+      "frontend": 3000,
+      "backend": 3001,
+      "websocket": 3002
+    },
+    "flight-portal": {
+      "frontend": 3100,
+      "backend": 3101,  
+      "websocket": 3102
+    },
+    "enterprise-suite": {
+      "orchestration": 3200,
+      "monitoring": 3201,
+      "integration": 3202
+    }
+  },
+  "platform": {
+    "infrastructure": 3300,
+    "security": 3301,
+    "observability": 3302,
+    "data": 3303
+  },
+  "shared": {
+    "proxy": 3400,
+    "cache": 3401,
+    "message-queue": 3402,
+    "dev-tools": 3403
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "meta": {
+    "when": "2025-09-04T05:44:55.572Z",
+    "providers": [
+      "gemini_pro",
+      "gpt5"
+    ],
+    "availability": {
+      "gpt5": true,
+      "gemini_pro": true,
+      "gemini_ultra": true,
+      "perplexity": false,
+      "grok": false,
+      "claude": false
+    }
+  },
+  "task": {
+    "type": "flight_search_analysis",
+    "query": "Competitive analysis: AI flight booking assistants focusing on trust, automated layover planning, and health/visa integration (Q3 2025)."
+  },
+  "findings": [
+    {
+      "source": "gemini_pro",
+      "status": "planned",
+      "summary": "Execution plan: gemini_pro → gpt5"
+    }
+  ]
+}

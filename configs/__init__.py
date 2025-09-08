@@ -1,11 +1,6 @@
 """Configuration management module."""
 
-from .settings import (
-    Settings,
-    settings,
-    get_settings,
-    update_settings,
-)
+from .settings import Settings, get_settings, settings, update_settings
 
 __all__ = [
     "Settings",

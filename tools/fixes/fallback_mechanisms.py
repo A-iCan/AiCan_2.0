@@ -6,9 +6,9 @@ Implement fallback mechanisms for agents with missing resources errors
 import asyncio
 import json
 import subprocess
-from pathlib import Path
 import time
 from datetime import datetime
+from pathlib import Path
 
 
 class FallbackMechanismImplementer:
@@ -126,7 +126,7 @@ class FallbackMechanismImplementer:
             # Add fallback for missing artifacts to document
             if "No artifacts found to document" in content:
                 fallback_code = """
-        # Fallback: Create documentation template when no artifacts found  
+        # Fallback: Create documentation template when no artifacts found
         if not artifacts:
             template_doc = {
                 "id": f"fallback_doc_{int(time.time())}",
@@ -139,7 +139,7 @@ class FallbackMechanismImplementer:
                             "content": f"This is a documentation template for {task}. Content will be generated when artifacts are available."
                         },
                         {
-                            "heading": "Usage", 
+                            "heading": "Usage",
                             "content": "Usage instructions will be added when implementation artifacts are provided."
                         },
                         {

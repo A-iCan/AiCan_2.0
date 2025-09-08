@@ -3,9 +3,10 @@
 Health check script for autonomous agents
 """
 
-import sys
-import requests
 import os
+import sys
+
+import requests
 
 
 def check_health():

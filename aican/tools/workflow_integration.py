@@ -14,39 +14,39 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
 
-from aican.tools.tool_registry import (
-    ToolRegistry,
-    ToolCategory,
-    ToolCapability,
-    create_tool_registry,
-)
-from aican.tools.tool_mapping import (
-    ToolAgentMapper,
-    ToolRequirement,
-    MappingStrategy,
-    ToolAssignment,
-    create_tool_agent_mapper,
-)
-from aican.tools.tool_executor import (
-    ToolExecutor,
-    ExecutionRequest,
-    ExecutionContext,
-    ExecutionPriority,
-    ExecutionResult,
-    create_tool_executor,
-)
-from aican.workflows.eight_phase_pipeline import EightPhaseWorkflowPipeline
 from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
 from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
 from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.orchestration.event_driven_engine import (
     EventDrivenOrchestrationEngine,
-    EventType,
     EventPriority,
+    EventType,
 )
+from aican.tools.tool_executor import (
+    ExecutionContext,
+    ExecutionPriority,
+    ExecutionRequest,
+    ExecutionResult,
+    ToolExecutor,
+    create_tool_executor,
+)
+from aican.tools.tool_mapping import (
+    MappingStrategy,
+    ToolAgentMapper,
+    ToolAssignment,
+    ToolRequirement,
+    create_tool_agent_mapper,
+)
+from aican.tools.tool_registry import (
+    ToolCapability,
+    ToolCategory,
+    ToolRegistry,
+    create_tool_registry,
+)
+from aican.workflows.eight_phase_pipeline import EightPhaseWorkflowPipeline
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -178,7 +178,7 @@ class WorkflowToolIntegrator:
         # In production, this would load from tool directory
         # For now, we'll register some example tools
 
-        from aican.tools.tool_registry import DataProcessingTool, CodeAnalysisTool
+        from aican.tools.tool_registry import CodeAnalysisTool, DataProcessingTool
 
         # Register data processing tool
         await self.tool_registry.register_tool(
@@ -473,9 +473,9 @@ class WorkflowToolIntegrator:
         # Store in memory if available
         if self.memory_system:
             from aican.memory.hybrid_memory_system import (
-                MemoryType,
-                MemoryScope,
                 MemoryPriority,
+                MemoryScope,
+                MemoryType,
             )
 
             await self.memory_system.store_memory(

@@ -25,7 +25,7 @@
             <p id="resource-usage">Resources: Loading...</p>
         </div>
     </div>
-    
+
     <div id="agents">
         <h2>Agent Details</h2>
         <table id="agent-table">
@@ -37,23 +37,23 @@
             </tr>
         </table>
     </div>
-    
+
     <script>
         function updateStatus() {
             fetch('/api/status')
                 .then(response => response.json())
                 .then(data => {
                     document.getElementById('timestamp').textContent = new Date().toLocaleString();
-                    document.getElementById('agent-count').textContent = 
+                    document.getElementById('agent-count').textContent =
                         `Agents: ${data.running}/${data.total_agents} running`;
-                    
+
                     // Update agent table
                     const table = document.getElementById('agent-table');
                     // Clear existing rows except header
                     while(table.rows.length > 1) {
                         table.deleteRow(1);
                     }
-                    
+
                     // Add agent rows
                     Object.entries(data.agents || {}).forEach(([name, info]) => {
                         const row = table.insertRow();
@@ -61,7 +61,7 @@
                         row.insertCell(1).textContent = info.pid || 'N/A';
                         row.insertCell(2).textContent = info.status || 'Unknown';
                         row.insertCell(3).textContent = info.deployed_at || 'N/A';
-                        
+
                         if (info.status === 'running') {
                             row.className = 'running';
                         } else {
@@ -73,7 +73,7 @@
                     console.error('Status update failed:', error);
                 });
         }
-        
+
         // Update every 30 seconds
         setInterval(updateStatus, 30000);
         updateStatus(); // Initial load

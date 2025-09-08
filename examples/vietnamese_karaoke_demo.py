@@ -5,10 +5,10 @@ Demonstrates the comprehensive Vietnamese karaoke processing capabilities
 Tu Agent Approved Professional System
 """
 
-import os
-import json
-import time
 import asyncio
+import json
+import os
+import time
 from pathlib import Path
 from typing import Dict, Optional
 

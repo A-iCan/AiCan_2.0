@@ -6,13 +6,14 @@ Deployment Monitor - Monitors deployment health and performs automated checks.
 import asyncio
 import json
 import logging
-import schedule
-import time
-from datetime import datetime, timezone, timedelta
-from pathlib import Path
-from typing import Dict, List, Any
-import requests
 import sys
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Dict, List
+
+import requests
+import schedule
 
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))

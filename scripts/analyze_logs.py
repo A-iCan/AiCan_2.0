@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Log analyzer for production monitoring"""
 
-import re
 import json
+import re
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path

@@ -3,25 +3,25 @@ Prometheus Metrics Exporter for AiCan 2.0
 Provides comprehensive metrics export for monitoring and observability
 """
 
+import json
 import logging
+import threading
 import time
 from abc import ABC, abstractmethod
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Callable, Union, Set
-import threading
-import json
-from collections import defaultdict, deque
+from typing import Any, Callable, Dict, List, Optional, Set, Union
 
 # Optional Prometheus integration
 try:
     from prometheus_client import (
-        Counter,
-        Histogram,
-        Gauge,
-        Info,
         CollectorRegistry,
+        Counter,
+        Gauge,
+        Histogram,
+        Info,
         generate_latest,
     )
 
@@ -586,7 +586,6 @@ class PrometheusMetricsExporter:
         with self.lock:
             for metric_def in collector.get_metric_definitions():
                 if metric_def.name not in self.prometheus_metrics:
-
                     if metric_def.metric_type == MetricType.COUNTER:
                         self.prometheus_metrics[metric_def.name] = Counter(
                             metric_def.name,

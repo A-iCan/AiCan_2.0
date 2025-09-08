@@ -10,8 +10,8 @@ import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Dict, List, Optional
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -894,7 +894,7 @@ class PgVectorStore(VectorStoreInterface):
             cursor.execute(
                 f"""
                 CREATE EXTENSION IF NOT EXISTS vector;
-                
+
                 CREATE TABLE IF NOT EXISTS {table_name} (
                     id TEXT PRIMARY KEY,
                     content TEXT,
@@ -903,8 +903,8 @@ class PgVectorStore(VectorStoreInterface):
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 );
-                
-                CREATE INDEX IF NOT EXISTS {table_name}_embedding_idx 
+
+                CREATE INDEX IF NOT EXISTS {table_name}_embedding_idx
                 ON {table_name} USING ivfflat (embedding vector_cosine_ops);
             """
             )

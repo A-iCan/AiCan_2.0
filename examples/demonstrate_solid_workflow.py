@@ -7,16 +7,17 @@ It shows how the system is more maintainable, testable, and extensible.
 """
 
 import asyncio
+import os
 import sys
 import tempfile
-import os
 
 # Add current directory to path
 sys.path.insert(0, "/home/runner/work/AiCan_2.0/AiCan_2.0")
 
-from aican.orchestration.solid_orchestrator import SOLIDWorkflowOrchestrator
+from typing import Any, Dict, List
+
 from aican.core.interfaces import ITaskHandler
-from typing import Dict, Any, List
+from aican.orchestration.solid_orchestrator import SOLIDWorkflowOrchestrator
 
 
 class CustomEmailHandler(ITaskHandler):

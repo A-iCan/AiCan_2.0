@@ -9,18 +9,18 @@ Chain of Command: All tool operations maintain Tu Agent oversight.
 """
 
 import asyncio
+import importlib
+import inspect
 import json
 import logging
+import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Callable, Type, Tuple
-from uuid import uuid4
-import inspect
-import importlib
-import os
 from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Type
+from uuid import uuid4
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -533,7 +533,6 @@ class ToolRegistry:
                         and issubclass(obj, BaseTool)
                         and obj != BaseTool
                     ):
-
                         # Register tool
                         await self.register_tool(obj)
                         loaded_count += 1

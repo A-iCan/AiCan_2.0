@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0; url=sre_dashboard.html">
+    <title>Redirecting to SRE Dashboard...</title>
+    <style>
+        body {
+            background: #0f0f0f;
+            color: #00d4ff;
+            font-family: monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .loading {
+            text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading">
+        <h1>🚀 Loading AiCan SRE Dashboard...</h1>
+        <p>Redirecting to monitoring interface...</p>
+    </div>
+    <script>
+        // Fallback redirect
+        setTimeout(() => {
+            window.location.href = 'sre_dashboard.html';
+        }, 1000);
+    </script>
+</body>
+</html>

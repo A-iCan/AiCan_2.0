@@ -18,18 +18,18 @@ import asyncio
 import json
 import logging
 import os
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
 import statistics
-import numpy as np
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
 from chatgpt5_workflow_agent import (
     ChatGPT5WorkflowAgent,
-    WorkflowComplexity,
     DecisionConfidence,
+    WorkflowComplexity,
 )
 
 # Configure logging
@@ -144,7 +144,7 @@ class ChatGPT5WorkflowOptimizer:
         return {
             "performance_analysis": """
 You are an expert workflow performance analyst with deep expertise in system optimization,
-bottleneck identification, and performance engineering. Analyze the provided workflow 
+bottleneck identification, and performance engineering. Analyze the provided workflow
 performance data using advanced analytical techniques:
 
 1. PERFORMANCE PATTERN ANALYSIS:
@@ -547,7 +547,7 @@ For each bottleneck, provide detailed analysis and solutions in JSON format:
             resource_stats = self._calculate_resource_statistics(performance_data)
 
             resource_prompt = f"""
-Analyze the current resource allocation and usage patterns to provide optimal 
+Analyze the current resource allocation and usage patterns to provide optimal
 resource configuration recommendations:
 
 CURRENT RESOURCE ALLOCATION:
@@ -569,7 +569,7 @@ Provide optimized resource allocation in JSON format:
         }},
         "memory": {{
             "current": "8GB",
-            "recommended": "6GB", 
+            "recommended": "6GB",
             "justification": "Average usage only 60%, can reduce allocation"
         }},
         "storage": {{

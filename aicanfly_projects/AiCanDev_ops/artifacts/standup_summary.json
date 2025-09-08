@@ -1,0 +1,18 @@
+{
+  "timestamp": "2025-09-04T07:00:16.436Z",
+  "system_status": {
+    "router": "perplexity → gemini_pro → gpt5",
+    "tests": "88/88",
+    "latency": "1250ms"
+  },
+  "flights": {
+    "total": 2,
+    "published": 1,
+    "virtualInterline": 1
+  },
+  "actions_completed": 3,
+  "warnings": [
+    "Thanksgiving week - expect higher demand",
+    "SFO construction may cause delays"
+  ]
+}

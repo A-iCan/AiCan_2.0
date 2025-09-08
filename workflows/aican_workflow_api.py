@@ -29,20 +29,21 @@ from uuid import uuid4
 
 # FastAPI and dependencies
 try:
+    import uvicorn
     from fastapi import (
+        Body,
+        Depends,
         FastAPI,
         HTTPException,
-        Depends,
-        Query,
         Path,
-        Body,
+        Query,
         WebSocket,
         WebSocketDisconnect,
     )
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.middleware.gzip import GZipMiddleware
-    from fastapi.responses import JSONResponse, FileResponse
-    from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+    from fastapi.responses import FileResponse, JSONResponse
+    from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
     from fastapi.staticfiles import StaticFiles
     from pydantic import BaseModel, Field, validator
     from starlette.status import (
@@ -51,7 +52,6 @@ try:
         HTTP_400_BAD_REQUEST,
         HTTP_404_NOT_FOUND,
     )
-    import uvicorn
 
     FASTAPI_AVAILABLE = True
 except ImportError:
@@ -61,12 +61,12 @@ except ImportError:
 
 # Import workflow engine
 from workflows.aican_workflow_engine import (
-    WorkflowEngine,
-    WorkflowDefinition,
-    WorkflowExecution,
-    WorkflowStatus,
     TaskType,
     TriggerType,
+    WorkflowDefinition,
+    WorkflowEngine,
+    WorkflowExecution,
+    WorkflowStatus,
     create_workflow_engine,
 )
 

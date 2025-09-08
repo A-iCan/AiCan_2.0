@@ -1,0 +1,25 @@
+[tools]
+python = "3.11"
+node = "20"
+
+[env]
+# Python configuration
+PYTHON_VERSION = "3.11"
+PYTHONPATH = "."
+PYTHONDONTWRITEBYTECODE = "1"
+
+# Node.js configuration
+NODE_VERSION = "20"
+NODE_ENV = "development"
+
+# Development environment
+NEXUS_ENV = "development"
+NEXUS_LOG_LEVEL = "INFO"
+
+# Security settings
+MISE_EXPERIMENTAL = "1"
+MISE_VERBOSE = "0"
+
+[plugins]
+python = "https://github.com/asdf-community/asdf-python.git"
+node = "https://github.com/asdf-vm/asdf-nodejs.git"

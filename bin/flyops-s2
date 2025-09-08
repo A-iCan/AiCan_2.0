@@ -1,0 +1,280 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# S² (Synergy System) Operations CLI - Production Ready
+# This finishes S² wiring, adds production-ready /api/arrivals (Gemini),
+# turns on Story → Notion, installs single flyops CLI, rotates keys safely
+
+export S2_PROJECT="${S2_PROJECT:-aican}"
+export S2_GROUP="${S2_GROUP:-fly}"
+
+publisher() { node ~/AiCan_2.0/scripts/s2-bus-pub.js "$1"; }
+
+# Color output functions
+red() { echo -e "\033[31m$1\033[0m"; }
+green() { echo -e "\033[32m$1\033[0m"; }
+yellow() { echo -e "\033[33m$1\033[0m"; }
+blue() { echo -e "\033[34m$1\033[0m"; }
+
+log_action() { echo "$(date '+%Y-%m-%d %H:%M:%S') [flyops-s2] $1"; }
+
+case "${1:-}" in
+  # Core operations
+  status)
+    log_action "Checking S² system status..."
+    ~/AiCan_2.0/bin/s2ctl status
+    ;;
+
+  mesh)
+    log_action "Showing S² mesh network..."
+    ~/AiCan_2.0/bin/s2ctl mesh
+    ;;
+
+  health)
+    log_action "Publishing health check to S² bus..."
+    publisher '{"type":"health.check"}'
+    green "✅ Health check published"
+    ;;
+
+  # CPU management
+  cpu)
+    sub="${2:-}"; shift 2 || true
+    case "${sub}" in
+      conserve)
+        log_action "Setting CPU to conserve mode..."
+        publisher '{"type":"cpu.mode","mode":"conserve"}'
+        green "✅ CPU conserve mode activated"
+        ;;
+      normal)
+        log_action "Setting CPU to normal mode..."
+        publisher '{"type":"cpu.mode","mode":"normal"}'
+        green "✅ CPU normal mode activated"
+        ;;
+      profile)
+        log_action "Starting CPU profiling..."
+        publisher '{"type":"cpu.profile"}'
+        green "✅ CPU profiling started"
+        ;;
+      *) red "❌ Usage: flyops-s2 cpu {conserve|normal|profile}"; exit 1;;
+    esac
+    ;;
+
+  # Deployment operations
+  deploy)
+    log_action "Triggering Vercel deployment..."
+    publisher '{"type":"deploy.vercel"}'
+    green "✅ Deployment triggered"
+    ;;
+
+  # Process management
+  run)
+    role="${2:-web}"; shift 2 || true
+    cmd="$*"
+    if [ -z "$cmd" ]; then
+      red "❌ Usage: flyops-s2 run <role> <command>"
+      exit 1
+    fi
+    log_action "Running command on role '$role': $cmd"
+    jq -nc --arg r "$role" --arg k "$cmd" '{type:"tmux.run",payload:{role:$r,keys:$k}}' | publisher "$(cat)"
+    green "✅ Command sent to role '$role'"
+    ;;
+
+  restart-web)
+    log_action "Restarting web services..."
+    ~/AiCan_2.0/bin/s2ctl run "$S2_PROJECT" "$S2_GROUP" web "lsof -ti:3006 | xargs -r kill -9; pkill -f 'next dev' || true; npm run dev -- -p 3006"
+    green "✅ Web restart initiated"
+    ;;
+
+  # Quick access
+  chat)
+    log_action "Opening chat interface..."
+    (open "http://localhost:3006/chat" || xdg-open "http://localhost:3006/chat") >/dev/null 2>&1 || true
+    green "✅ Chat opened"
+    ;;
+
+  checkout)
+    log_action "Opening checkout interface..."
+    (open "http://localhost:3006/checkout" || xdg-open "http://localhost:3006/checkout") >/dev/null 2>&1 || true
+    green "✅ Checkout opened"
+    ;;
+
+  # Key rotation with KID system
+  rotate-key)
+    log_action "Rotating encryption keys with KID system..."
+    NEW_KID="k$(date +%Y%m%d%H%M%S)"
+    NEW_KEY="$(openssl rand -hex 32)"
+
+    # Update environment with new key
+    export FLYOPS_KEYS="${FLYOPS_KEYS:+$FLYOPS_KEYS,}${NEW_KID}=${NEW_KEY}"
+    export FLYOPS_ACTIVE_KID="$NEW_KID"
+
+    # Restart services with new keys
+    log_action "Restarting services with new keys..."
+    pm2 restart flyops-fly --update-env || true
+    pm2 restart flyops-dev --update-env || true
+
+    green "✅ Key rotation complete"
+    blue "Active KID: $FLYOPS_ACTIVE_KID"
+    yellow "⚠️  Update your environment variables:"
+    echo "export FLYOPS_KEYS=\"$FLYOPS_KEYS\""
+    echo "export FLYOPS_ACTIVE_KID=\"$FLYOPS_ACTIVE_KID\""
+    ;;
+
+  # Notion Story integration
+  story)
+    text="${2:-}"
+    if [ -z "$text" ]; then
+      read -p "Story text: " text
+    fi
+    if [ -n "$text" ]; then
+      log_action "Publishing story to Notion..."
+      publisher "{\"type\":\"notion.post\",\"payload\":{\"text\":\"$text\"}}"
+      green "✅ Story published to Notion"
+    else
+      red "❌ No story text provided"
+      exit 1
+    fi
+    ;;
+
+  # Environment sync
+  env-pull)
+    log_action "Pulling environment from Vercel..."
+    cd ~/AiCan_2.0/apps/aican-fly || { red "❌ Can't find aican-fly directory"; exit 1; }
+
+    if command -v vercel >/dev/null 2>&1; then
+      vercel env pull .env.local --yes
+      green "✅ Environment synced from Vercel"
+    else
+      yellow "⚠️  Vercel CLI not found, skipping env pull"
+      echo "Install with: npm i -g vercel"
+    fi
+    ;;
+
+  # System maintenance
+  smoke-test)
+    log_action "Running S² smoke tests..."
+
+    # Test S² bus
+    echo "Testing S² message bus..."
+    if publisher '{"type":"health.check"}'; then
+      green "✅ S² bus operational"
+    else
+      red "❌ S² bus failed"
+      exit 1
+    fi
+
+    # Test API endpoints
+    echo "Testing API endpoints..."
+    PORT_CHECK=$(curl -s "http://localhost:3007/api/health" | jq -r '.ok' 2>/dev/null || echo "false")
+    if [ "$PORT_CHECK" = "true" ]; then
+      green "✅ API endpoints responding"
+    else
+      red "❌ API endpoints failed"
+      exit 1
+    fi
+
+    # Test agent connectivity
+    echo "Testing agent mesh..."
+    MESH_COUNT=$(~/AiCan_2.0/bin/s2ctl mesh 2>/dev/null | grep -c "role:" || echo "0")
+    if [ "$MESH_COUNT" -gt "0" ]; then
+      green "✅ Agent mesh active ($MESH_COUNT nodes)"
+    else
+      yellow "⚠️  Agent mesh empty"
+    fi
+
+    green "🎉 S² smoke tests complete"
+    ;;
+
+  # Agent management
+  agents)
+    sub="${2:-list}"
+    case "$sub" in
+      list|status)
+        log_action "Listing S² agents..."
+        pm2 list | grep -E "(flyops|s2)" || echo "No S² agents found"
+        ;;
+      start)
+        log_action "Starting all S² agents..."
+        pm2 start ecosystem.config.js --only s2-agents 2>/dev/null || {
+          yellow "⚠️  No ecosystem config found, starting manually..."
+          export FLYOPS_SIGNING_KEY="${FLYOPS_SIGNING_KEY:-$(openssl rand -hex 32)}"
+          export S2_PROJECT="$S2_PROJECT" S2_GROUP="$S2_GROUP"
+          pm2 start "node scripts/collab-agent.js" --name s2-fly-agent
+          pm2 start "node scripts/s2-registry.js" --name s2-registry
+        }
+        green "✅ S² agents started"
+        ;;
+      stop)
+        log_action "Stopping S² agents..."
+        pm2 stop all || true
+        green "✅ S² agents stopped"
+        ;;
+      restart)
+        log_action "Restarting S² agents..."
+        pm2 restart all || true
+        green "✅ S² agents restarted"
+        ;;
+      *)
+        red "❌ Usage: flyops-s2 agents {list|start|stop|restart}"
+        exit 1
+        ;;
+    esac
+    ;;
+
+  # Help and usage
+  help|--help|-h)
+    cat << 'EOF'
+🚀 FlyOps S² (Synergy System) - Production Operations CLI
+
+CORE OPERATIONS:
+  status          Show S² system status
+  mesh            Display agent mesh network
+  health          Publish health check
+  smoke-test      Run comprehensive system tests
+
+CPU MANAGEMENT:
+  cpu conserve    Set CPU to power-saving mode
+  cpu normal      Set CPU to normal performance
+  cpu profile     Start CPU profiling
+
+DEPLOYMENT:
+  deploy          Trigger Vercel deployment
+  restart-web     Restart web services
+  env-pull        Sync environment from Vercel
+
+PROCESS CONTROL:
+  run <role> <cmd>    Execute command on specific role
+  agents {list|start|stop|restart}    Manage S² agents
+
+SECURITY:
+  rotate-key      Rotate encryption keys with KID system
+
+INTEGRATIONS:
+  story [text]    Publish story to Notion
+  chat            Open chat interface
+  checkout        Open checkout interface
+
+EXAMPLES:
+  flyops-s2 health
+  flyops-s2 cpu conserve
+  flyops-s2 run web "npm start"
+  flyops-s2 story "Deployed new features"
+  flyops-s2 smoke-test
+
+For legacy S³ compatibility, use: flyops
+EOF
+    ;;
+
+  # Legacy fallback warning
+  *)
+    red "❌ Unknown command: ${1:-}"
+    echo ""
+    yellow "💡 Available commands:"
+    echo "  flyops-s2 help    - Show full command reference"
+    echo "  flyops-s2 status  - Check system status"
+    echo "  flyops-s2 health  - Run health check"
+    echo ""
+    blue "For legacy S³ commands, use: flyops"
+    exit 1
+    ;;
+esac

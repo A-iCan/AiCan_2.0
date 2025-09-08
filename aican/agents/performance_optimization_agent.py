@@ -5,16 +5,16 @@ This agent follows the Notion PerformanceImprover specification with SOLID princ
 and enterprise-grade performance optimization capabilities.
 """
 
-from typing import Dict, List, Any, Optional, Protocol
-from datetime import datetime
-from abc import ABC, abstractmethod
 import asyncio
 import json
 import logging
 import time
-from dataclasses import dataclass, asdict
+from abc import ABC, abstractmethod
+from dataclasses import asdict, dataclass
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Protocol
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType

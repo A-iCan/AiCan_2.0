@@ -49,9 +49,7 @@ class ProductionDashboard:
         # System Health
         health = self.get_system_health()
         health_score = health.get("health_score", 0)
-        health_status = (
-            "🟢" if health_score > 80 else "🟡" if health_score > 60 else "🔴"
-        )
+        health_status = "🟢" if health_score > 80 else "🟡" if health_score > 60 else "🔴"
 
         print("\n📊 SYSTEM HEALTH")
         print("-" * 40)

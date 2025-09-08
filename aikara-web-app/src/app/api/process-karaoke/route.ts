@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     // Generate unique session ID
     const sessionId = crypto.randomBytes(16).toString('hex')
-    
+
     // Merge with default configuration
     const defaults: ProcessingConfig = {
       preserveQuality: true,
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
       preserveBackingVocals: true,
       highlightMode: 'line'
     }
-    
+
     const processingConfig: ProcessingConfig = {
       ...defaults,
       ...config // User config overrides defaults

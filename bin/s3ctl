@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+proj="${S3_PROJECT:-aican}"
+
+json_get(){ redis-cli GET "$1" 2>/dev/null | sed '1d' || true; }
+hgetall(){ redis-cli HGETALL "$1" 2>/dev/null | sed '1d' || true; }
+
+case "${1:-}" in
+  mesh)
+    tmux has-session -t s3 2>/dev/null || tmux new-session -d -s s3 -n fly
+    tmux select-window -t s3:fly || tmux new-window -t s3 -n fly
+    tmux kill-pane -a -t s3:fly || true
+    tmux send-keys -t s3:fly.0 'export S3_PROJECT=aican S3_GROUP=fly S3_ROLE=web;  source ~/.s3/s3-gps.sh; cd ~/AiCan_2.0/apps/aican-fly || cd apps/aican-fly; npm run dev -- -p ${FLY_PORT:-3006}' C-m
+    tmux split-window -h -t s3:fly
+    tmux send-keys -t s3:fly.1 'export S3_PROJECT=aican S3_GROUP=fly S3_ROLE=agent; source ~/.s3/s3-gps.sh; node ~/AiCan_2.0/scripts/collab-agent.js' C-m
+    tmux split-window -v -t s3:fly.1
+    tmux send-keys -t s3:fly.2 'export S3_PROJECT=aican S3_GROUP=fly S3_ROLE=logs;  source ~/.s3/s3-gps.sh; redis-cli MONITOR' C-m
+    tmux select-layout -t s3:fly tiled
+    tmux new-window -t s3 -n dev
+    tmux send-keys -t s3:dev.0 'export S3_PROJECT=aican S3_GROUP=dev S3_ROLE=builder; source ~/.s3/s3-gps.sh; pnpm -w build || npm run -w apps/aican-fly build' C-m
+    tmux split-window -h -t s3:dev
+    tmux send-keys -t s3:dev.1 'export S3_PROJECT=aican S3_GROUP=dev S3_ROLE=agent;   source ~/.s3/s3-gps.sh; node ~/AiCan_2.0/scripts/collab-agent.js' C-m
+    tmux split-window -v -t s3:dev.1
+    tmux send-keys -t s3:dev.2 'export S3_PROJECT=aican S3_GROUP=dev S3_ROLE=logs;    source ~/.s3/s3-gps.sh; tail -f /var/log/system.log' C-m
+    tmux select-layout -t s3:dev tiled
+    tmux attach -t s3 ;;
+  focus)   p="${2:-$proj}"; g="${3:-fly}"; r="${4:-web}";
+           v="$(json_get "s3:${p}:group:${g}:role:${r}")"; [ -z "$v" ] && { echo "No live pane for $p/$g/$r"; exit 1; }
+           addr="$(python - <<PY
+import sys, json; print((json.loads(sys.stdin.read() or '{}') or {}).get('pane_addr',''))
+PY
+<<<"$v")"
+           tmux select-pane -t "$addr" 2>/dev/null || { echo "Pane $addr not on this host/session"; exit 2; } ;;
+  run)     p="${2:-$proj}"; g="${3:-fly}"; r="${4:-web}"; shift 4; cmd="$*";
+           "$0" focus "$p" "$g" "$r"; tmux send-keys -t "$(tmux display -p '#{pane_id}')" "$cmd" C-m ;;
+  status)  echo "Pointers:"; for g in fly dev; do for r in web agent logs builder; do
+             k="s3:${proj}:group:${g}:role:${r}"; v="$(json_get "$k")"; [ -n "$v" ] && echo "$k -> $v";
+           done; done
+           echo "Metrics (fly): $(hgetall "s3:metrics:${proj}:fly")"
+           echo "Metrics (dev): $(hgetall "s3:metrics:${proj}:dev")" ;;
+  *) echo "Usage: s3ctl {mesh|focus <proj> <group> <role>|run <proj> <group> <role> <cmd>|status}"; exit 1;;
+esac

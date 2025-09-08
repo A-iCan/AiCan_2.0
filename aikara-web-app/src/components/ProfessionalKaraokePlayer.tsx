@@ -78,7 +78,7 @@ export default function ProfessionalKaraokePlayer({
   const videoRef = useRef<HTMLVideoElement>(null)
   const animationRef = useRef<number>()
   const lyricsContainerRef = useRef<HTMLDivElement>(null)
-  
+
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
@@ -87,7 +87,7 @@ export default function ProfessionalKaraokePlayer({
   const [microphoneEnabled, setMicrophoneEnabled] = useState(false)
   const [pitchShift, setPitchShift] = useState(0)
   const [tempo, setTempo] = useState(1.0)
-  
+
   // Current lyric state
   const [currentLineIndex, setCurrentLineIndex] = useState(-1)
   const [currentWordIndex, setCurrentWordIndex] = useState(-1)
@@ -152,7 +152,7 @@ export default function ProfessionalKaraokePlayer({
 
     wavesurfer.current.on('ready', () => {
       setDuration(wavesurfer.current!.getDuration())
-      
+
       // Add timing markers as regions
       timingMarkers.forEach((marker) => {
         const color = {
@@ -161,7 +161,7 @@ export default function ProfessionalKaraokePlayer({
           breath: 'rgba(236, 72, 153, 0.2)',
           phrase_end: 'rgba(59, 130, 246, 0.3)',
         }[marker.marker_type]
-        
+
         // Add region for timing marker
         regionsPlugin.addRegion({
           start: marker.time,
@@ -196,25 +196,25 @@ export default function ProfessionalKaraokePlayer({
       if (wavesurfer.current && isPlaying) {
         const time = wavesurfer.current.getCurrentTime()
         setCurrentTime(time)
-        
+
         // Update lyric indices
         updateLyricIndices(time)
-        
+
         // Sync video if present
         if (videoRef.current && Math.abs(videoRef.current.currentTime - time) > 0.1) {
           videoRef.current.currentTime = time
         }
       }
-      
+
       animationRef.current = requestAnimationFrame(updateTime)
     }
-    
+
     if (isPlaying) {
       animationRef.current = requestAnimationFrame(updateTime)
     } else {
       cancelAnimationFrame(animationRef.current!)
     }
-    
+
     return () => cancelAnimationFrame(animationRef.current!)
   }, [isPlaying])
 
@@ -225,22 +225,22 @@ export default function ProfessionalKaraokePlayer({
       return time >= line.start && (!nextLine || time < nextLine.start)
     })
     setCurrentLineIndex(lineIndex)
-    
+
     if (lineIndex >= 0) {
       const line = lyrics[lineIndex]
       const lineTime = time - line.start
-      
+
       // Find current word
       const wordIndex = line.words.findIndex((word, index) => {
         const nextWord = line.words[index + 1]
         return lineTime >= word.start && (!nextWord || lineTime < nextWord.start)
       })
       setCurrentWordIndex(wordIndex)
-      
+
       if (wordIndex >= 0) {
         const word = line.words[wordIndex]
         const wordTime = lineTime - word.start
-        
+
         // Find current syllable
         const syllableIndex = word.syllables.findIndex((syllable, index) => {
           const nextSyllable = word.syllables[index + 1]
@@ -248,7 +248,7 @@ export default function ProfessionalKaraokePlayer({
         })
         setCurrentSyllableIndex(syllableIndex)
       }
-      
+
       // Auto-scroll to current line
       if (lyricsContainerRef.current && lineIndex >= 0) {
         const lineElement = lyricsContainerRef.current.children[lineIndex] as HTMLElement
@@ -271,19 +271,19 @@ export default function ProfessionalKaraokePlayer({
     if (lineIndex !== currentLineIndex) {
       return { lineProgress: 0, wordProgress: 0, syllableProgress: 0 }
     }
-    
+
     const lineTime = currentTime - line.start
     const lineProgress = Math.min(Math.max(lineTime / line.duration, 0), 1)
-    
+
     let wordProgress = 0
     let syllableProgress = 0
-    
+
     if (wordIndex >= 0 && wordIndex < line.words.length) {
       const word = line.words[wordIndex]
       if (wordIndex === currentWordIndex) {
         const wordTime = lineTime - word.start
         wordProgress = Math.min(Math.max(wordTime / word.duration, 0), 1)
-        
+
         if (syllableIndex >= 0 && syllableIndex < word.syllables.length) {
           const syllable = word.syllables[syllableIndex]
           if (syllableIndex === currentSyllableIndex) {
@@ -293,7 +293,7 @@ export default function ProfessionalKaraokePlayer({
         }
       }
     }
-    
+
     return { lineProgress, wordProgress, syllableProgress }
   }, [currentTime, currentLineIndex, currentWordIndex, currentSyllableIndex])
 
@@ -301,7 +301,7 @@ export default function ProfessionalKaraokePlayer({
     const isCurrentLine = lineIndex === currentLineIndex
     const isPastLine = lineIndex < currentLineIndex
     const { lineProgress } = getHighlightProgress(line, lineIndex, 0, 0)
-    
+
     return (
       <motion.div
         key={lineIndex}
@@ -325,7 +325,7 @@ export default function ProfessionalKaraokePlayer({
             {line.words.map((word, wordIndex) => {
               const isCurrentWord = isCurrentLine && wordIndex === currentWordIndex
               const isPastWord = isCurrentLine && wordIndex < currentWordIndex
-              
+
               return (
                 <span
                   key={wordIndex}
@@ -344,16 +344,16 @@ export default function ProfessionalKaraokePlayer({
           <p className="text-2xl font-bold">
             {line.words.map((word, wordIndex) => {
               const isCurrentWord = isCurrentLine && wordIndex <= currentWordIndex
-              
+
               return (
                 <span key={wordIndex}>
                   {word.syllables.map((syllable, syllableIndex) => {
-                    const isCurrentSyllable = isCurrentLine && 
-                      wordIndex === currentWordIndex && 
+                    const isCurrentSyllable = isCurrentLine &&
+                      wordIndex === currentWordIndex &&
                       syllableIndex === currentSyllableIndex
                     const isPastSyllable = (isCurrentLine && wordIndex < currentWordIndex) ||
                       (isCurrentLine && wordIndex === currentWordIndex && syllableIndex < currentSyllableIndex)
-                    
+
                     return (
                       <span
                         key={`${wordIndex}-${syllableIndex}`}
@@ -389,7 +389,7 @@ export default function ProfessionalKaraokePlayer({
             )}
           </div>
         )}
-        
+
         {/* Confidence indicator */}
         {line.confidence < 0.8 && (
           <span className="text-xs text-yellow-500 ml-2">
@@ -469,7 +469,7 @@ export default function ProfessionalKaraokePlayer({
       )}
 
       {/* Lyrics Display */}
-      <div 
+      <div
         ref={lyricsContainerRef}
         className="h-80 overflow-y-auto glass rounded-lg p-8 scroll-smooth"
       >

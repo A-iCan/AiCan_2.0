@@ -4,20 +4,20 @@ Production Deployment Configuration for Vietnamese Karaoke System
 Integrates with AiCan 2.0 and Tu Agent Workflow
 """
 
-import os
-import sys
-import json
 import asyncio
+import json
+import os
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 # Add AiCan to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_notion_agent import TuNotionAgent
 from aican.agents.deployment_orchestration_agent import DeploymentOrchestrationAgent
+from aican.agents.tu_notion_agent import TuNotionAgent
 from aican.agents.workflow_configuration_agent import WorkflowConfigurationAgent
 
 
@@ -307,11 +307,11 @@ scrape_configs:
     static_configs:
       - targets: ['karaoke-app:8000']
     metrics_path: '/metrics'
-    
+
   - job_name: 'tu-agent-monitor'
     static_configs:
       - targets: ['tu-agent:9100']
-    
+
 rule_files:
   - 'alerts.yml'
 

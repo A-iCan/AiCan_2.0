@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
 
     // Validate lyrics quality
     const qualityCheck = vietnameseLyricsAPI.validateLyricsQuality(result.lyrics!)
-    
+
     return NextResponse.json({
       success: true,
       lyrics: result.lyrics,
@@ -49,11 +49,11 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     console.error('[Vietnamese Lyrics API] Error:', error)
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Internal server error' 
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Internal server error'
       },
       { status: 500 }
     )
@@ -73,7 +73,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const result = await vietnameseLyricsAPI.searchLyrics({ videoId })
-    
+
     return NextResponse.json({
       success: true,
       lyrics: result.lyrics,
@@ -82,11 +82,11 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error('[Vietnamese Lyrics API] Error:', error)
-    
+
     return NextResponse.json(
-      { 
-        success: false, 
-        error: error instanceof Error ? error.message : 'Internal server error' 
+      {
+        success: false,
+        error: error instanceof Error ? error.message : 'Internal server error'
       },
       { status: 500 }
     )

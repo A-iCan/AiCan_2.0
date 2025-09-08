@@ -5,22 +5,23 @@ Deploys ALL available agents to work autonomously with comprehensive monitoring
 """
 
 import asyncio
+import importlib.util
 import json
 import logging
-import signal
-import sys
 import os
+import signal
 import subprocess
-import time
-import psutil
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, List, Any, Optional, Set, Tuple
-from dataclasses import dataclass, field
+import sys
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-import importlib.util
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+import psutil
 
 # Setup comprehensive logging
 log_dir = Path("logs")
@@ -695,7 +696,9 @@ class AutonomousAgentOrchestrator:
             status_icon = (
                 "🟢"
                 if status.status == "running"
-                else "🔴" if status.status == "failed" else "🟡"
+                else "🔴"
+                if status.status == "failed"
+                else "🟡"
             )
             print(
                 f"  {status_icon} {agent.name:<25} | {status.status:<8} | Tasks: {status.task_count:>3} | Errors: {status.error_count}"

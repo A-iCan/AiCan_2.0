@@ -8,8 +8,8 @@ Follows SOLID principles for clean integration.
 
 import logging
 import time
-from typing import Dict, Any, Optional
 from abc import ABC, abstractmethod
+from typing import Any, Dict, Optional
 
 
 class ObservabilityMixin:

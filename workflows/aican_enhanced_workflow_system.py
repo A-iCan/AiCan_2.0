@@ -24,28 +24,29 @@ Chain of Command: All operations follow Claude Code → Tu Agent → User approv
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import sqlite3
+import threading
 import time
-import yaml
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
-from dataclasses import dataclass, field, asdict
 from enum import Enum, auto
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union, Callable, Set
+from typing import Any, Callable, Dict, List, Optional, Set, Union
 from uuid import uuid4
-import threading
-from concurrent.futures import ThreadPoolExecutor
-import hashlib
+
+import yaml
 
 # Try to import existing AiCan components
 try:
-    from aican.workflows.complete_workflow_system import CompleteWorkflowSystem
-    from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
     from aican.agents.tu_agent_integration import TuAgentIntegrationOrchestrator
     from aican.monitoring.metrics_exporter import MetricsExporter
     from aican.optimization.error_recovery import ErrorRecoverySystem
+    from aican.orchestration.event_driven_engine import EventDrivenOrchestrationEngine
+    from aican.workflows.complete_workflow_system import CompleteWorkflowSystem
 
     AICAN_COMPONENTS_AVAILABLE = True
 except ImportError:
@@ -471,7 +472,7 @@ class EnhancedWorkflowEngine:
                         success_count INTEGER DEFAULT 0,
                         failure_count INTEGER DEFAULT 0
                     );
-                    
+
                     -- Executions table
                     CREATE TABLE IF NOT EXISTS executions (
                         id TEXT PRIMARY KEY,
@@ -489,7 +490,7 @@ class EnhancedWorkflowEngine:
                         resource_usage TEXT,
                         FOREIGN KEY (workflow_id) REFERENCES workflows (id)
                     );
-                    
+
                     -- Task executions table
                     CREATE TABLE IF NOT EXISTS task_executions (
                         id TEXT PRIMARY KEY,
@@ -507,7 +508,7 @@ class EnhancedWorkflowEngine:
                         resource_usage TEXT,
                         FOREIGN KEY (execution_id) REFERENCES executions (id)
                     );
-                    
+
                     -- Execution logs table
                     CREATE TABLE IF NOT EXISTS execution_logs (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -519,7 +520,7 @@ class EnhancedWorkflowEngine:
                         metadata TEXT,
                         FOREIGN KEY (execution_id) REFERENCES executions (id)
                     );
-                    
+
                     -- Approvals table
                     CREATE TABLE IF NOT EXISTS approvals (
                         id TEXT PRIMARY KEY,
@@ -533,7 +534,7 @@ class EnhancedWorkflowEngine:
                         conditions TEXT,
                         FOREIGN KEY (execution_id) REFERENCES executions (id)
                     );
-                    
+
                     -- Metrics table
                     CREATE TABLE IF NOT EXISTS metrics (
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -545,7 +546,7 @@ class EnhancedWorkflowEngine:
                         execution_id TEXT,
                         workflow_id TEXT
                     );
-                    
+
                     -- Triggers table
                     CREATE TABLE IF NOT EXISTS triggers (
                         id TEXT PRIMARY KEY,
@@ -557,7 +558,7 @@ class EnhancedWorkflowEngine:
                         execution_count INTEGER DEFAULT 0,
                         FOREIGN KEY (workflow_id) REFERENCES workflows (id)
                     );
-                    
+
                     -- Create indexes for performance
                     CREATE INDEX IF NOT EXISTS idx_executions_workflow_id ON executions(workflow_id);
                     CREATE INDEX IF NOT EXISTS idx_executions_status ON executions(status);
@@ -630,9 +631,9 @@ class EnhancedWorkflowEngine:
             with sqlite3.connect(self.db_path) as conn:
                 cursor = conn.execute(
                     """
-                    SELECT id, name, version, definition, checksum, execution_count, 
-                           success_count, failure_count 
-                    FROM workflows 
+                    SELECT id, name, version, definition, checksum, execution_count,
+                           success_count, failure_count
+                    FROM workflows
                     WHERE status = 'active'
                 """
                 )

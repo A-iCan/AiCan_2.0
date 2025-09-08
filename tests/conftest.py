@@ -6,25 +6,27 @@ for comprehensive testing of the AiCan 2.0 orchestration system.
 """
 
 import asyncio
-import pytest
+import json
 import logging
 import tempfile
-import json
 import time
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Generator, AsyncGenerator
-from unittest.mock import Mock, AsyncMock, MagicMock, patch
 from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any, AsyncGenerator, Dict, Generator, List, Optional
+from unittest.mock import AsyncMock, MagicMock, Mock, patch
+
+import pytest
+
+from aican.agents.tu_agent.core import TuAgent, create_tu_agent
 
 # Import AiCan modules
 from aican.orchestrator.core import (
     AiCanOrchestrator,
-    WorkflowExecutor,
-    TaskManager,
-    BaseOrchestrator,
     BaseAgent,
+    BaseOrchestrator,
+    TaskManager,
+    WorkflowExecutor,
 )
-from aican.agents.tu_agent.core import TuAgent, create_tu_agent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 

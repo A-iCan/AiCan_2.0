@@ -4,14 +4,14 @@ monitoring:
   check_interval: 300  # 5 minutes between health checks
   timeout: 30         # Request timeout in seconds
   max_retries: 3      # Maximum retry attempts
-  
+
 endpoints:
   main_app: 'https://aikara-web-ky3r5akxa-theanhbach-6594s-projects.vercel.app'
   api_health: '/api/health'
   vietnamese_lyrics: '/api/vietnamese-lyrics'
   process_edge: '/api/process-edge'
   youtube_download: '/api/youtube-download'
-  
+
 thresholds:
   response_time_warning: 5.0   # Warning threshold in seconds
   response_time_critical: 10.0  # Critical threshold in seconds
@@ -30,14 +30,14 @@ maintenance:
   backup_frequency: 24        # Backup frequency in hours
   log_retention: 7            # Log retention in days
   cleanup_temp_files: true    # Cleanup temporary files
-  
+
 testing:
   run_tests: true
   test_command: 'npm test -- --passWithNoTests --silent'
   test_frequency: 6           # Run tests every 6 hours
   performance_tests: true
   load_tests: false           # Disable load tests by default
-  
+
 alerting:
   enabled: true
   channels:
@@ -45,33 +45,33 @@ alerting:
     # - slack                 # Uncomment and configure for Slack alerts
     # - email                 # Uncomment and configure for email alerts
     # - webhook               # Uncomment and configure for webhook alerts
-  
+
   # Slack configuration (uncomment to enable)
   # slack:
   #   webhook_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
   #   channel: '#alerts'
   #   username: 'AiKara Maintenance Bot'
-  
-  # Email configuration (uncomment to enable)  
+
+  # Email configuration (uncomment to enable)
   # email:
   #   smtp_server: 'smtp.gmail.com'
   #   smtp_port: 587
   #   username: 'your-email@gmail.com'
   #   password: 'your-app-password'
   #   to_addresses: ['admin@example.com']
-  
+
 advanced:
   parallel_checks: true       # Run health checks in parallel
   detailed_logging: true      # Enable detailed logging
   metrics_retention: 30       # Keep metrics for 30 days
   auto_scaling: false         # Auto-scaling (if supported by platform)
-  
+
 # Vietnamese lyrics specific monitoring
 vietnamese_lyrics:
   validate_tones: true        # Validate tone detection accuracy
   test_dialects: ['north', 'central', 'south']  # Test all dialects
   quality_threshold: 0.8      # Minimum quality threshold
-  
+
 # Performance monitoring
 performance:
   monitor_response_times: true

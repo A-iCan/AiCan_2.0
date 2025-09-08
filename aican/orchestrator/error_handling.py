@@ -10,25 +10,24 @@ Tu Agent has primary approval authority for error handling operations.
 
 import asyncio
 import contextvars
+import hashlib
+import inspect
 import json
 import logging
+import sys
+import threading
 import time
 import traceback
 import uuid
+import weakref
 from abc import ABC, abstractmethod
 from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
 from functools import wraps
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
-import threading
-import weakref
-import hashlib
-import inspect
-import sys
-from concurrent.futures import ThreadPoolExecutor
-
 
 # Correlation context variable for request tracking
 correlation_id_context: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar(
@@ -869,9 +868,11 @@ class ErrorHandlingSystem:
         # Convert to AiCan exception if needed
         if not isinstance(exception, AiCanException):
             # Classify the exception
-            category, severity, recovery_strategies = (
-                self.error_classifier.classify_error(exception)
-            )
+            (
+                category,
+                severity,
+                recovery_strategies,
+            ) = self.error_classifier.classify_error(exception)
 
             # Create AiCan exception
             aican_exception = AiCanException(
@@ -995,7 +996,11 @@ class ErrorHandlingSystem:
         health_grade = (
             "A"
             if health_score >= 90
-            else "B" if health_score >= 80 else "C" if health_score >= 70 else "D"
+            else "B"
+            if health_score >= 80
+            else "C"
+            if health_score >= 70
+            else "D"
         )
 
         return {
@@ -1007,7 +1012,9 @@ class ErrorHandlingSystem:
             "system_status": (
                 "healthy"
                 if health_score >= 80
-                else "degraded" if health_score >= 60 else "critical"
+                else "degraded"
+                if health_score >= 60
+                else "critical"
             ),
         }
 
@@ -1112,9 +1119,11 @@ def with_error_handling(
                     if isinstance(e, AiCanException):
                         structured_exception = e.to_structured_exception()
                     else:
-                        category, severity, strategies = (
-                            error_handler.error_classifier.classify_error(e)
-                        )
+                        (
+                            category,
+                            severity,
+                            strategies,
+                        ) = error_handler.error_classifier.classify_error(e)
                         structured_exception = StructuredException(
                             error_id=str(uuid.uuid4()),
                             correlation_id=correlation_id_context.get()

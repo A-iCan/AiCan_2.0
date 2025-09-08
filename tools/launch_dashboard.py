@@ -4,9 +4,9 @@ AiCan Dashboard Launcher
 Simplified launcher for the agent activity dashboard
 """
 
+import os
 import subprocess
 import sys
-import os
 from pathlib import Path
 
 

@@ -11,16 +11,16 @@ Chain of Command: All agents follow Claude Code → Tu Agent → User approval f
 import asyncio
 import json
 import logging
+import warnings
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum, auto
-from typing import Dict, List, Any, Optional, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
-import warnings
 
-from aican.agents.base import BaseAgent, AgentCapability
+from aican.agents.base import AgentCapability, BaseAgent
+from aican.memory.hybrid_memory_system import MemoryPriority, MemoryScope, MemoryType
 from aican.tools.tool_registry import ToolCategory
-from aican.memory.hybrid_memory_system import MemoryType, MemoryScope, MemoryPriority
 
 # Configure logging
 logger = logging.getLogger(__name__)
@@ -775,7 +775,9 @@ class WorkflowMonitoringAgent(BaseAgent):
         health_status = (
             "healthy"
             if health_score >= 80
-            else "degraded" if health_score >= 60 else "critical"
+            else "degraded"
+            if health_score >= 60
+            else "critical"
         )
 
         return {

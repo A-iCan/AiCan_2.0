@@ -285,7 +285,7 @@ describe('YouTube URL Validator', () => {
     describe('validateYouTubeURL', () => {
       it('should validate YouTube URLs', () => {
         const result = validateYouTubeURL('https://www.youtube.com/watch?v=dQw4w9WgXcQ')
-        
+
         expect(result.isValid).toBe(true)
         expect(result.videoId).toBe('dQw4w9WgXcQ')
       })

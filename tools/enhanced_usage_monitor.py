@@ -10,21 +10,21 @@ Based on 2024 industry best practices:
 """
 
 import asyncio
+import hashlib
 import json
 import logging
-import subprocess
-import time
-import hashlib
-import statistics
 import os
 import re
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, Optional, List, Tuple, Any
-from dataclasses import dataclass, asdict, field
-from enum import Enum
-from collections import deque
+import statistics
+import subprocess
+import time
 import uuid
+from collections import deque
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 
 # Enhanced logging with structured format

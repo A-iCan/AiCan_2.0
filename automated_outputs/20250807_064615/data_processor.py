@@ -10,8 +10,9 @@ For simplicity, this example will not handle date or string-specific operations 
 
 ```python
 import csv
-from statistics import mean, stdev
 import os
+from statistics import mean, stdev
+
 
 def is_numeric(value):
     """Check if the value can be converted to a float."""

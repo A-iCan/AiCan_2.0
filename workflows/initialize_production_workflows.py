@@ -9,16 +9,17 @@ and demonstrate full operational capability.
 import asyncio
 import json
 import os
-from datetime import datetime
-from typing import Dict, List, Any, Optional
-from dataclasses import dataclass
 import sys
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Dict, List, Optional
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from aican.agents.tu_notion_agent import create_tu_agent
 from comprehensive_notion_workflow import ComprehensiveNotionWorkflow
+
+from aican.agents.tu_notion_agent import create_tu_agent
 
 
 @dataclass
@@ -355,7 +356,9 @@ class ProductionWorkflowInitializer:
                 "confidence_level": (
                     "high"
                     if avg_confidence > 0.9
-                    else "medium" if avg_confidence > 0.8 else "low"
+                    else "medium"
+                    if avg_confidence > 0.8
+                    else "low"
                 ),
                 "recommendation": self._get_recommendation(
                     successful, total_workflows, avg_confidence

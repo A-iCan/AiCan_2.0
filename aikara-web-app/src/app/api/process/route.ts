@@ -19,17 +19,17 @@ export async function POST(request: NextRequest) {
 
     // Generate unique session ID
     const sessionId = crypto.randomBytes(16).toString('hex')
-    
+
     // Apply Vietnamese correction if YouTube URL
     let correctionResult = null
     if (url && url.includes('youtube.com')) {
       correctionResult = await vietnameseCorrector.correctLyrics(url)
     }
-    
+
     // For demo purposes, returning mock data
     // In production, this would integrate with the Python backend
     const mockLyrics = generateMockLyrics()
-    
+
     // Apply local corrections to lyrics if Vietnamese detected
     const processedLyrics = await Promise.all(mockLyrics.map(async (lyric) => {
       const isVietnamese = await vietnameseCorrector.detectVietnamese(lyric.text)
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
         text: isVietnamese ? vietnameseCorrector.applyLocalCorrections(lyric.text) : lyric.text
       }
     }))
-    
+
     const mockResponse = {
       success: true,
       sessionId,

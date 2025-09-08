@@ -10,21 +10,21 @@ jobs:
   approval-chain-check:
     name: Verify Approval Chain Compliance
     runs-on: ubuntu-latest
-    
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
       with:
         fetch-depth: 0
-        
+
     - name: Check Commit Messages for Violations
       run: |
         echo "🔍 Scanning commit messages for approval chain violations..."
-        
+
         # Define forbidden phrases
         FORBIDDEN_PHRASES=(
           "production ready"
-          "ready for production" 
+          "ready for production"
           "production-ready"
           "deployment successful"
           "deployed successfully"
@@ -36,19 +36,19 @@ jobs:
           "fully functional"
           "fully operational"
         )
-        
+
         # Get commit messages from this PR/push
         COMMITS=$(git log --format="%H %s" origin/main..HEAD)
-        
+
         VIOLATIONS_FOUND=false
-        
+
         while IFS= read -r commit_line; do
           COMMIT_HASH=$(echo "$commit_line" | cut -d' ' -f1)
           COMMIT_MSG=$(echo "$commit_line" | cut -d' ' -f2-)
-          
+
           # Convert to lowercase for comparison
           COMMIT_MSG_LOWER=$(echo "$COMMIT_MSG" | tr '[:upper:]' '[:lower:]')
-          
+
           for phrase in "${FORBIDDEN_PHRASES[@]}"; do
             if echo "$COMMIT_MSG_LOWER" | grep -q "$phrase"; then
               echo "❌ VIOLATION FOUND in commit $COMMIT_HASH"
@@ -60,7 +60,7 @@ jobs:
             fi
           done
         done <<< "$COMMITS"
-        
+
         if [ "$VIOLATIONS_FOUND" = true ]; then
           echo "🚫 APPROVAL CHAIN VIOLATIONS DETECTED!"
           echo ""
@@ -75,32 +75,32 @@ jobs:
         else
           echo "✅ No approval chain violations found"
         fi
-    
+
     - name: Check for SOLID Compliance Documentation
       run: |
         echo "🔍 Checking for SOLID compliance documentation..."
-        
+
         # Look for new Python files
         NEW_PY_FILES=$(git diff --name-only --diff-filter=A origin/main..HEAD | grep '\.py$' || true)
-        
+
         if [ ! -z "$NEW_PY_FILES" ]; then
           echo "📝 New Python files detected:"
           echo "$NEW_PY_FILES"
           echo ""
-          
+
           # Check if there's evidence of Code Agent assessment
           if ! git log --format="%s %b" origin/main..HEAD | grep -qi "code agent"; then
             echo "⚠️  WARNING: New Python code without Code Agent assessment evidence"
             echo "   Consider adding Code Agent technical review documentation"
           fi
-          
+
           # Check for SOLID principle mentions
           if ! git log --format="%s %b" origin/main..HEAD | grep -qi "solid"; then
             echo "⚠️  WARNING: No SOLID compliance documentation found"
             echo "   SOLID principles assessment may be required"
           fi
         fi
-    
+
     - name: Generate Compliance Report
       if: always()
       run: |
@@ -115,9 +115,9 @@ jobs:
         echo "" >> compliance-report.txt
         echo "Process reminder:" >> compliance-report.txt
         echo "Claude Code → Code Agent (Technical Review) → Tu Agent (Approval) → User" >> compliance-report.txt
-        
+
         cat compliance-report.txt
-    
+
     - name: Upload Compliance Report
       if: always()
       uses: actions/upload-artifact@v3

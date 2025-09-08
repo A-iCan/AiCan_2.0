@@ -4,21 +4,22 @@ Email Security Monitor
 Advanced security monitoring, threat detection, and audit logging for email maintenance system
 """
 
+import hashlib
 import json
 import logging
-import hashlib
 import re
-import time
-import threading
-from datetime import datetime, timedelta
-from pathlib import Path
-from typing import Dict, List, Optional, Set, Tuple, Any
-from urllib.parse import urlparse
 import sqlite3
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 from enum import Enum
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+from urllib.parse import urlparse
+
 import dns.resolver
 import requests
-from concurrent.futures import ThreadPoolExecutor
 
 
 class ThreatLevel(Enum):
@@ -307,7 +308,7 @@ class EmailSecurityMonitor:
                 try:
                     self.conn.execute(
                         """
-                        INSERT OR IGNORE INTO threat_intelligence 
+                        INSERT OR IGNORE INTO threat_intelligence
                         (indicator_type, indicator_value, threat_type, confidence_score, source, description)
                         VALUES (?, ?, ?, ?, ?, ?)
                     """,
@@ -396,10 +397,10 @@ class EmailSecurityMonitor:
             security_analysis["action_required"] = action_required.value
 
             # Generate recommendations
-            security_analysis["recommendations"] = (
-                self.generate_security_recommendations(
-                    security_analysis["detailed_analysis"]
-                )
+            security_analysis[
+                "recommendations"
+            ] = self.generate_security_recommendations(
+                security_analysis["detailed_analysis"]
             )
 
             # Log security incident if necessary
@@ -930,7 +931,7 @@ class EmailSecurityMonitor:
                 with self.db_lock:
                     self.conn.execute(
                         """
-                        INSERT OR REPLACE INTO domain_reputation 
+                        INSERT OR REPLACE INTO domain_reputation
                         (domain, reputation_score, category)
                         VALUES (?, ?, ?)
                     """,
@@ -1125,8 +1126,8 @@ class EmailSecurityMonitor:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO quarantine_emails 
-                (quarantine_id, message_id, sender, recipient, subject, 
+                INSERT INTO quarantine_emails
+                (quarantine_id, message_id, sender, recipient, subject,
                  quarantine_reason, threat_score, quarantine_file)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -1173,8 +1174,8 @@ class EmailSecurityMonitor:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO security_incidents 
-                (incident_id, incident_type, threat_level, message_id, sender, 
+                INSERT INTO security_incidents
+                (incident_id, incident_type, threat_level, message_id, sender,
                  recipient, subject, description, indicators, action_taken)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -1210,7 +1211,7 @@ class EmailSecurityMonitor:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO security_audit_log 
+                INSERT INTO security_audit_log
                 (event_type, actor_id, target_resource, action, outcome, details)
                 VALUES (?, ?, ?, ?, ?, ?)
             """,
@@ -1253,7 +1254,7 @@ class EmailSecurityMonitor:
 
                     self.conn.execute(
                         """
-                        UPDATE domain_reputation 
+                        UPDATE domain_reputation
                         SET reputation_score = ?, check_count = ?, malicious_count = ?, last_checked = CURRENT_TIMESTAMP
                         WHERE domain = ?
                     """,
@@ -1269,7 +1270,7 @@ class EmailSecurityMonitor:
                     initial_reputation = 0.2 if malicious else 0.7
                     self.conn.execute(
                         """
-                        INSERT INTO domain_reputation 
+                        INSERT INTO domain_reputation
                         (domain, reputation_score, check_count, malicious_count)
                         VALUES (?, ?, 1, ?)
                     """,
@@ -1301,8 +1302,8 @@ class EmailSecurityMonitor:
             with self.db_lock:
                 cursor = self.conn.execute(
                     """
-                    SELECT indicator_value, threat_type, confidence_score, description 
-                    FROM threat_intelligence 
+                    SELECT indicator_value, threat_type, confidence_score, description
+                    FROM threat_intelligence
                     WHERE active = TRUE AND indicator_type = 'keyword'
                 """
                 )
@@ -1331,7 +1332,7 @@ class EmailSecurityMonitor:
             with self.db_lock:
                 self.conn.execute(
                     """
-                    INSERT OR REPLACE INTO url_analysis 
+                    INSERT OR REPLACE INTO url_analysis
                     (url_hash, original_url, safety_score, categories, threat_types, scan_results)
                     VALUES (?, ?, ?, ?, ?, ?)
                 """,
@@ -1365,8 +1366,8 @@ class EmailSecurityMonitor:
                 # Threat level summary
                 cursor = self.conn.execute(
                     """
-                    SELECT threat_level, COUNT(*) 
-                    FROM security_incidents 
+                    SELECT threat_level, COUNT(*)
+                    FROM security_incidents
                     WHERE created_at > datetime('now', '-7 days')
                     GROUP BY threat_level
                 """
@@ -1377,9 +1378,9 @@ class EmailSecurityMonitor:
                 cursor = self.conn.execute(
                     """
                     SELECT incident_id, incident_type, threat_level, sender, subject, created_at
-                    FROM security_incidents 
+                    FROM security_incidents
                     WHERE created_at > datetime('now', '-24 hours')
-                    ORDER BY created_at DESC 
+                    ORDER BY created_at DESC
                     LIMIT 10
                 """
                 )
@@ -1399,7 +1400,7 @@ class EmailSecurityMonitor:
                 # Quarantine status
                 cursor = self.conn.execute(
                     """
-                    SELECT 
+                    SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN reviewed = 0 THEN 1 ELSE 0 END) as pending_review,
                         SUM(CASE WHEN released = 1 THEN 1 ELSE 0 END) as released,

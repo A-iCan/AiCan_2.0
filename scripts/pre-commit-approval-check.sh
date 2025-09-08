@@ -19,7 +19,7 @@ FORBIDDEN_PHRASES=(
     "production ready"
     "ready for production"
     "production-ready"
-    "deployment successful" 
+    "deployment successful"
     "deployed successfully"
     "successfully deployed"
     "system complete"
@@ -78,7 +78,7 @@ if [ "$VIOLATIONS_FOUND" = true ]; then
     echo ""
     echo "📋 REQUIRED PROCESS:"
     echo "1. Use Task tool with 'code-quality-researcher' for Code Agent assessment"
-    echo "2. Wait for Code Agent technical review completion"  
+    echo "2. Wait for Code Agent technical review completion"
     echo "3. Get Tu Agent final approval"
     echo "4. ONLY THEN make completion/deployment claims"
     echo ""
@@ -104,13 +104,13 @@ fi
 if git diff --cached --name-only | grep -q '\.py$'; then
     echo ""
     echo "🐍 Python code detected in commit"
-    
+
     # Look for Code Agent assessment evidence
     if ! echo "$COMMIT_MSG" | grep -qi "code agent"; then
         echo "⚠️  RECOMMENDATION: Consider Code Agent technical assessment for new Python code"
         echo "   Use: Task tool with 'code-quality-researcher' subagent"
     fi
-    
+
     # Check for SOLID compliance mentions
     if ! echo "$COMMIT_MSG" | grep -qi "solid"; then
         echo "⚠️  REMINDER: SOLID principles compliance assessment may be required"

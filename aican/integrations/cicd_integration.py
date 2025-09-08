@@ -4,21 +4,21 @@ CI/CD Integration for Autonomous Code Improver
 Provides hooks and APIs for CI/CD pipeline integration
 """
 
-import os
-import json
-import logging
 import argparse
 import asyncio
-from typing import Dict, List, Any, Optional
-from datetime import datetime
+import json
+import logging
+import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
 
-from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
+from aican.agents.tu_agent_supervisor import create_tu_agent_supervisor
 from aican.monitoring.metrics_collector import get_metrics_reporter
 
 logger = logging.getLogger(__name__)

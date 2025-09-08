@@ -27,7 +27,7 @@ echo ""
 # Function to check prerequisites
 check_prerequisites() {
     echo -e "${BLUE}Checking prerequisites...${NC}"
-    
+
     # Check Docker
     if [[ "$DEPLOYMENT_MODE" == "docker" ]] || [[ "$DEPLOYMENT_MODE" == "kubernetes" ]]; then
         if ! command -v docker &> /dev/null; then
@@ -36,7 +36,7 @@ check_prerequisites() {
         fi
         echo -e "${GREEN}✓ Docker found${NC}"
     fi
-    
+
     # Check Docker Compose
     if [[ "$DEPLOYMENT_MODE" == "docker" ]]; then
         if ! command -v docker-compose &> /dev/null; then
@@ -45,7 +45,7 @@ check_prerequisites() {
         fi
         echo -e "${GREEN}✓ Docker Compose found${NC}"
     fi
-    
+
     # Check Python
     if [[ "$DEPLOYMENT_MODE" == "local" ]]; then
         if ! command -v python3 &> /dev/null; then
@@ -59,28 +59,28 @@ check_prerequisites() {
 # Function to build Docker images
 build_docker_images() {
     echo -e "\n${BLUE}Building Docker images...${NC}"
-    
+
     # Build agent image
     echo -e "${YELLOW}Building agent image...${NC}"
     docker build -t aican/agent:latest -f docker/Dockerfile.agent .
-    
+
     # Build manager image
     echo -e "${YELLOW}Building manager image...${NC}"
     docker build -t aican/manager:latest -f docker/Dockerfile.manager .
-    
+
     echo -e "${GREEN}✓ Docker images built successfully${NC}"
 }
 
 # Function to deploy with Docker Compose
 deploy_docker() {
     echo -e "\n${BLUE}Deploying with Docker Compose...${NC}"
-    
+
     # Build images
     build_docker_images
-    
+
     # Set up environment
     export COMPOSE_PROJECT_NAME=aican-agents
-    
+
     # Deploy based on profile
     if [[ "$MONITORING" == "enabled" ]]; then
         echo -e "${YELLOW}Starting agents with monitoring...${NC}"
@@ -89,28 +89,28 @@ deploy_docker() {
         echo -e "${YELLOW}Starting agents...${NC}"
         docker-compose -f docker-compose.autonomous.yml up -d
     fi
-    
+
     # Wait for services to be ready
     echo -e "${YELLOW}Waiting for services to be ready...${NC}"
     sleep 15
-    
+
     # Check health
     check_docker_health
-    
+
     echo -e "${GREEN}✓ Docker deployment complete${NC}"
 }
 
 # Function to check Docker deployment health
 check_docker_health() {
     echo -e "\n${BLUE}Checking service health...${NC}"
-    
+
     # Check Redis
     if docker-compose -f docker-compose.autonomous.yml exec -T redis redis-cli ping &> /dev/null; then
         echo -e "${GREEN}✓ Redis is healthy${NC}"
     else
         echo -e "${YELLOW}⚠️  Redis not ready yet${NC}"
     fi
-    
+
     # Check key services
     for port in 8000 8001 8002 8003; do
         if curl -s -f http://localhost:$port/health > /dev/null 2>&1; then
@@ -124,11 +124,11 @@ check_docker_health() {
 # Function to deploy locally
 deploy_local() {
     echo -e "\n${BLUE}Deploying locally...${NC}"
-    
+
     # Install dependencies
     echo -e "${YELLOW}Installing dependencies...${NC}"
     pip install aioredis fastapi uvicorn psutil prometheus-client
-    
+
     # Start Redis if available
     if command -v redis-server &> /dev/null; then
         if ! pgrep -x "redis-server" > /dev/null; then
@@ -138,11 +138,11 @@ deploy_local() {
     else
         echo -e "${YELLOW}Redis not found, agents will use in-memory storage${NC}"
     fi
-    
+
     # Start agent manager
     echo -e "${YELLOW}Starting agents locally...${NC}"
     python scripts/start-agents.py --agents research code data testing &
-    
+
     echo -e "${GREEN}✓ Local deployment started${NC}"
     echo -e "${YELLOW}Agents are running in background${NC}"
 }
@@ -151,7 +151,7 @@ deploy_local() {
 show_deployment_info() {
     echo -e "\n${BLUE}Deployment Information${NC}"
     echo -e "${BLUE}=====================${NC}"
-    
+
     if [[ "$DEPLOYMENT_MODE" == "docker" ]]; then
         echo -e "\n${GREEN}Services available at:${NC}"
         echo -e "  Agent Manager API: ${YELLOW}http://localhost:8000${NC}"
@@ -159,25 +159,25 @@ show_deployment_info() {
         echo -e "  Code Agent: ${YELLOW}http://localhost:8002${NC}"
         echo -e "  Data Agent: ${YELLOW}http://localhost:8003${NC}"
         echo -e "  Testing Agent: ${YELLOW}http://localhost:8004${NC}"
-        
+
         if [[ "$MONITORING" == "enabled" ]]; then
             echo -e "\n${GREEN}Monitoring:${NC}"
             echo -e "  Prometheus: ${YELLOW}http://localhost:9090${NC}"
             echo -e "  Grafana: ${YELLOW}http://localhost:3000${NC} (admin/admin)"
         fi
-        
+
         echo -e "\n${GREEN}Useful commands:${NC}"
         echo -e "  View logs: ${YELLOW}docker-compose -f docker-compose.autonomous.yml logs -f${NC}"
         echo -e "  Stop all: ${YELLOW}docker-compose -f docker-compose.autonomous.yml down${NC}"
         echo -e "  Check status: ${YELLOW}python scripts/agent-cli.py status${NC}"
-        
+
     elif [[ "$DEPLOYMENT_MODE" == "local" ]]; then
         echo -e "\n${GREEN}Local deployment:${NC}"
         echo -e "  Agents running in background"
         echo -e "  Check status: ${YELLOW}python scripts/agent-cli.py status${NC}"
         echo -e "  Stop agents: ${YELLOW}pkill -f start-agents${NC}"
     fi
-    
+
     echo -e "\n${GREEN}Quick test:${NC}"
     echo -e "  ${YELLOW}python scripts/agent-cli.py status${NC}"
     echo -e "  ${YELLOW}python scripts/agent-cli.py task research 'Test task'${NC}"
@@ -186,10 +186,10 @@ show_deployment_info() {
 # Main deployment flow
 main() {
     echo -e "${BLUE}Starting AiCan Autonomous Agent Deployment...${NC}\n"
-    
+
     # Check prerequisites
     check_prerequisites
-    
+
     # Deploy based on mode
     case $DEPLOYMENT_MODE in
         docker)
@@ -204,10 +204,10 @@ main() {
             exit 1
             ;;
     esac
-    
+
     # Show deployment information
     show_deployment_info
-    
+
     echo -e "\n${GREEN}🎉 AiCan Autonomous Agents deployed successfully!${NC}"
 }
 

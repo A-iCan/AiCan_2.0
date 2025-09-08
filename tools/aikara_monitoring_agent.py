@@ -4,16 +4,17 @@ AiKara Monitoring Agent - Autonomous monitoring and improvement system
 Continuously monitors the Vietnamese karaoke system and applies improvements.
 """
 
-import os
-import sys
 import json
-import time
-import requests
-import threading
-from datetime import datetime
-from typing import Dict, List, Optional
+import os
 import subprocess
+import sys
+import threading
+import time
+from datetime import datetime
 from pathlib import Path
+from typing import Dict, List, Optional
+
+import requests
 
 
 class AiKaraMonitoringAgent:

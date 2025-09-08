@@ -20,24 +20,24 @@ mkdir -p "$LOG_DIR"
 # Function to check dependencies
 check_dependencies() {
     echo "Checking dependencies..."
-    
+
     # Check Python
     if ! command -v python3 &> /dev/null; then
         echo "❌ Python3 not found"
         exit 1
     fi
-    
+
     # Check for required files
     if [ ! -f "$SCRIPT_DIR/agent_persistence_system.py" ]; then
         echo "❌ Agent persistence system not found"
         exit 1
     fi
-    
+
     if [ ! -f "$SCRIPT_DIR/deploy_openai_system.py" ]; then
         echo "❌ OpenAI deployment system not found"
         exit 1
     fi
-    
+
     echo "✅ All dependencies found"
 }
 
@@ -53,17 +53,17 @@ stop_existing() {
 verify_deployment() {
     echo ""
     echo "Verifying deployment..."
-    
+
     # Count actual running processes
     RUNNING=$(ps aux | grep -E "openai.*integration|vscode_openai" | grep -v grep | wc -l)
     echo "Actual running processes: $RUNNING"
-    
+
     # Check status file
     if [ -f "$STATUS_FILE" ]; then
         echo "Status file contents:"
         cat "$STATUS_FILE" | python3 -m json.tool | head -20
     fi
-    
+
     # Return success if at least one agent is running
     if [ "$RUNNING" -gt 0 ]; then
         echo "✅ Deployment verified: $RUNNING agents running"
@@ -77,21 +77,21 @@ verify_deployment() {
 # Main deployment
 main() {
     check_dependencies
-    
+
     # Ask user about stopping existing
     read -p "Stop existing agents? (y/n): " -n 1 -r
     echo
     if [[ $REPLY =~ ^[Yy]$ ]]; then
         stop_existing
     fi
-    
+
     echo ""
     echo "Starting OpenAI deployment..."
-    
+
     # Run deployment
     cd "$SCRIPT_DIR"
     python3 deploy_openai_system.py 2>&1 | tee "$LOG_DIR/deployment_$(date +%Y%m%d_%H%M%S).log"
-    
+
     # Verify deployment
     sleep 3
     if verify_deployment; then
@@ -99,7 +99,7 @@ main() {
         echo "========================================="
         echo "✅ OpenAI Deployment Successful"
         echo "========================================="
-        
+
         # Show monitoring command
         echo ""
         echo "To monitor agents:"

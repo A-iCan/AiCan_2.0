@@ -5,16 +5,17 @@ Single responsibility: Page creation and organization logic
 """
 
 import logging
-from typing import Dict, Any, Optional
 from datetime import datetime
+from typing import Any, Dict, Optional
+
 from interfaces import (
-    PageCreationService,
-    PageCreationResult,
-    ContentRequest,
-    ContentAnalysis,
-    NotionApiClient,
     BlockBuilderService,
+    ContentAnalysis,
+    ContentRequest,
+    NotionApiClient,
     NotionApiError,
+    PageCreationResult,
+    PageCreationService,
 )
 
 logger = logging.getLogger(__name__)

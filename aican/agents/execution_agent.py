@@ -9,34 +9,34 @@ Chain of Command: All critical operations require Agent Tu approval.
 """
 
 import asyncio
+import hashlib
 import json
 import logging
 import time
 import traceback
-from datetime import datetime, timedelta
-from typing import Dict, List, Any, Optional, Callable, Union, Set, Tuple
-from dataclasses import dataclass, field
-from enum import Enum, auto
-from collections import defaultdict, deque
-import hashlib
 import uuid
 from abc import ABC, abstractmethod
-import pandas as pd
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from enum import Enum, auto
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+
 import numpy as np
+import pandas as pd
+
 from aican.agents.dynamic_agent_system import (
-    AgentProfile,
-    AgentType,
-    AgentState,
     AgentCapability,
+    AgentProfile,
+    AgentState,
+    AgentType,
     ResourceType,
-    TaskRequirement,
     TaskComplexity,
+    TaskRequirement,
 )
+from aican.tools.tool_executor import ExecutionContext as ToolExecutionContext
+from aican.tools.tool_executor import ExecutionRequest
 from aican.tools.tool_mapping import ToolAgentMapper, ToolAssignment
-from aican.tools.tool_executor import (
-    ExecutionRequest,
-    ExecutionContext as ToolExecutionContext,
-)
 
 
 class ExecutionMode(Enum):

@@ -49,7 +49,7 @@ N8N_PORT=5678
 WEBHOOK_URL=http://localhost:5678
 N8N_ENCRYPTION_KEY=$(openssl rand -hex 32)
 
-# Database Configuration  
+# Database Configuration
 POSTGRES_USER=n8n
 POSTGRES_PASSWORD=$(openssl rand -base64 32)
 

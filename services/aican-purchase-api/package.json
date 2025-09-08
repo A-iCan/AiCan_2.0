@@ -1,0 +1,36 @@
+{
+  "name": "aican-purchase-api",
+  "version": "1.0.0",
+  "description": "AiCan Fly Purchase Processing Service",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --inspect server.js",
+    "test": "node test.js",
+    "health": "curl -f http://localhost:3090/health || exit 1"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "nanoid": "^5.0.7",
+    "stripe": "^16.6.0",
+    "dotenv": "^16.4.5",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "payments",
+    "stripe",
+    "api",
+    "microservice"
+  ],
+  "author": "AiCan Team",
+  "license": "MIT"
+}

@@ -1,5 +1,9 @@
-import os, sys, json, requests
+import json
+import os
+import sys
 from pathlib import Path
+
+import requests
 
 NOTION_API = "https://api.notion.com/v1/"
 HEADERS = {

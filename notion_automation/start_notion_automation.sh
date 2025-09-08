@@ -8,7 +8,7 @@ echo "============================================================"
 echo ""
 
 # Change to the script directory
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit
 
 # Check if config exists
 if [ ! -f "config.json" ]; then

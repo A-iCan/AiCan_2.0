@@ -5,10 +5,10 @@ Execution contracts & guards for honest agent runs.
 - Enforce behavioral validation (min runtime, required fields)
 - Never convert exceptions into success
 """
-from dataclasses import dataclass, field, asdict
-from typing import Any, Dict, Optional, Tuple
-import time
 import asyncio
+import time
+from dataclasses import asdict, dataclass, field
+from typing import Any, Dict, Optional, Tuple
 
 
 @dataclass

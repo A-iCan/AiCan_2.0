@@ -1,7 +1,7 @@
 # Investor Email Template
 
 ## Subject Lines (Choose one):
-- "AiCan 2.0: 10x faster video creation with AI - $500K seed"  
+- "AiCan 2.0: 10x faster video creation with AI - $500K seed"
 - "Demo: Generate professional videos in 3 minutes (Seed round)"
 - "AI video platform achieving 85% cost reduction - Seeking $500K"
 
@@ -42,10 +42,10 @@ Thank you for your time, and I look forward to hearing from you.
 
 Best regards,
 
-**Tu Nguyen**  
-Founder & CEO, AiCan 2.0  
-Email: tu@aican.io  
-Phone: [Your phone number]  
+**Tu Nguyen**
+Founder & CEO, AiCan 2.0
+Email: tu@aican.io
+Phone: [Your phone number]
 LinkedIn: [Your LinkedIn profile]
 
 P.S. - Our beta users are already asking about API access for integration into their existing workflows. The demand signal is strong.
@@ -68,7 +68,7 @@ Since we last connected, we've had some exciting developments:
 I know you get many pitches, so let me make this simple:
 
 **3-minute demo** = See the future of content creation
-**15-minute call** = Understand the market opportunity  
+**15-minute call** = Understand the market opportunity
 **30-minute meeting** = Deep dive on business model and traction
 
 Which would be most valuable for you?
@@ -94,7 +94,7 @@ I've been following your investments in [specific relevant portfolio company] an
 
 **Why reach out to you specifically:** Your thesis on [mention something from their website/portfolio] aligns perfectly with our vision of democratizing professional content creation through AI.
 
-**The opportunity:** 
+**The opportunity:**
 - $5.6B video marketing industry with massive production bottlenecks
 - Our solution achieves 85% cost reduction and 10x speed improvement
 - Raising $500K seed to scale proven product with strong early traction
@@ -107,8 +107,8 @@ Thanks for considering, and I hope to hear from you soon.
 
 Best regards,
 
-**Tu Nguyen**  
-Founder, AiCan 2.0  
+**Tu Nguyen**
+Founder, AiCan 2.0
 tu@aican.io
 
 ---
@@ -116,7 +116,7 @@ tu@aican.io
 ## Key Email Tips:
 
 1. **Keep it concise** - Investors get 100+ emails/day
-2. **Lead with traction** - Specific numbers grab attention  
+2. **Lead with traction** - Specific numbers grab attention
 3. **Make the demo easy** - Provide multiple ways to experience the product
 4. **Research the investor** - Mention relevant portfolio companies or thesis
 5. **Clear call-to-action** - Ask for something specific and time-bound

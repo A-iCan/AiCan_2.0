@@ -57,10 +57,10 @@ export function LyricsDisplay({
 
     for (let i = 0; i < lyrics.lyrics.length; i++) {
       const line = lyrics.lyrics[i]
-      
+
       if (currentTime >= line.startTime && currentTime < line.endTime) {
         newActiveLine = i
-        
+
         // Find active syllable within the line
         for (let j = 0; j < line.syllables.length; j++) {
           const syllable = line.syllables[j]
@@ -82,7 +82,7 @@ export function LyricsDisplay({
     if (activeLineRef.current && containerRef.current) {
       const container = containerRef.current
       const activeElement = activeLineRef.current
-      
+
       const containerTop = container.scrollTop
       const containerBottom = containerTop + container.clientHeight
       const elementTop = activeElement.offsetTop
@@ -130,7 +130,7 @@ export function LyricsDisplay({
         <div className="flex items-center justify-center gap-4 text-sm text-gray-500">
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 bg-blue-500 rounded-full"></span>
-            {lyrics.metadata.dialect === 'north' ? 'Bắc' : 
+            {lyrics.metadata.dialect === 'north' ? 'Bắc' :
              lyrics.metadata.dialect === 'south' ? 'Nam' : 'Trung'}
           </span>
           <span>{lyrics.metadata.syllableCount} syllables</span>
@@ -144,7 +144,7 @@ export function LyricsDisplay({
       </div>
 
       {/* Lyrics content */}
-      <div 
+      <div
         ref={containerRef}
         className="lyrics-content max-h-96 overflow-y-auto space-y-3 px-2"
       >
@@ -231,7 +231,7 @@ export function LyricsDisplay({
               <span>Show phonetics</span>
             </label>
           </div>
-          
+
           <div className="text-gray-500">
             {lyrics.metadata.language} • {lyrics.metadata.toneMarking}
           </div>

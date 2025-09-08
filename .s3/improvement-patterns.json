@@ -1,0 +1,15 @@
+[
+  {
+    "pattern_id": "s3_layer_effectiveness",
+    "type": "s3_analysis",
+    "effectiveness": {
+      "streets": 1,
+      "story": 0,
+      "stewardship": 1
+    },
+    "total_lessons": 1,
+    "recommendations": [
+      "Strengthen Story layer: Better Notion integration"
+    ]
+  }
+]

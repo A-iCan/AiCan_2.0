@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-09-04T07:00:16.465Z",
+  "response_structure": {
+    "has_search_plan": true,
+    "has_flights": true,
+    "has_ops": true,
+    "has_notion": true
+  },
+  "flight_data": {
+    "total_flights": 2,
+    "trip_type": "roundtrip",
+    "origin_candidates": 3,
+    "destination_candidates": 3
+  },
+  "ops_data": {
+    "router_route": "perplexity → gemini_pro → gpt5",
+    "router_fallback": false,
+    "test_compliance": true,
+    "latency_ms": 1250
+  },
+  "notion_data": {
+    "actions_count": 3,
+    "has_mermaid": true,
+    "mermaid_valid": true
+  }
+}

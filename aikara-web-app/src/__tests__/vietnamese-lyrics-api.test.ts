@@ -91,7 +91,7 @@ describe('Vietnamese Lyrics API', () => {
 
         expect(result.success).toBe(true)
         const syllables = result.lyrics?.lyrics[0]?.syllables || []
-        
+
         // Check that tones are detected
         const tonesDetected = syllables.some(s => s.tone !== 6)
         expect(tonesDetected).toBe(true)
@@ -103,7 +103,7 @@ describe('Vietnamese Lyrics API', () => {
 
         expect(result.success).toBe(true)
         const syllables = result.lyrics?.lyrics[0]?.syllables || []
-        
+
         // Check phonetic mapping
         syllables.forEach(syllable => {
           expect(syllable.phonetic).toBeDefined()
@@ -117,7 +117,7 @@ describe('Vietnamese Lyrics API', () => {
 
         expect(result.success).toBe(true)
         expect(result.lyrics?.lyrics[0]?.confidence).toBeGreaterThan(0)
-        
+
         const syllables = result.lyrics?.lyrics[0]?.syllables || []
         syllables.forEach(syllable => {
           expect(syllable.confidence).toBeGreaterThan(0)
@@ -132,31 +132,31 @@ describe('Vietnamese Lyrics API', () => {
           'Lý cây bông lý cây bông\nBông bông bông lá bông bông\nĐưa tay hái lá bông xanh',
           'test-video'
         )
-        
+
         expect(result.success).toBe(true)
         const validation = api.validateLyricsQuality(result.lyrics!)
-        
+
         expect(validation.isValid).toBe(true)
         expect(validation.issues.length).toBe(0)
       })
 
       it('should detect low syllable count issues', async () => {
         const result = await api.processLyricsText('Xin chào', 'test-video')
-        
+
         expect(result.success).toBe(true)
         const validation = api.validateLyricsQuality(result.lyrics!)
-        
+
         expect(validation.isValid).toBe(false)
         expect(validation.issues).toContain('Insufficient syllable count for quality karaoke')
       })
 
       it('should detect timing issues', async () => {
         const result = await api.processLyricsText('Test lyrics', 'test-video')
-        
+
         if (result.success && result.lyrics) {
           // Manually create invalid timing
           result.lyrics.lyrics[0].endTime = result.lyrics.lyrics[0].startTime - 1000
-          
+
           const validation = api.validateLyricsQuality(result.lyrics)
           expect(validation.isValid).toBe(false)
           expect(validation.issues).toContain('Timing inconsistencies detected')
@@ -172,7 +172,7 @@ describe('Vietnamese Lyrics API', () => {
         expect(dialects.map(d => d.code)).toContain('north')
         expect(dialects.map(d => d.code)).toContain('central')
         expect(dialects.map(d => d.code)).toContain('south')
-        
+
         dialects.forEach(dialect => {
           expect(dialect.name).toBeDefined()
           expect(dialect.description).toBeDefined()
@@ -274,7 +274,7 @@ describe('Vietnamese Lyrics API', () => {
         for (const example of toneExamples) {
           const result = await processVietnameseLyrics(example, 'test')
           expect(result.success).toBe(true)
-          
+
           const syllable = result.lyrics?.lyrics[0]?.syllables[0]
           expect(syllable?.tone).toBeGreaterThanOrEqual(1)
           expect(syllable?.tone).toBeLessThanOrEqual(6)
@@ -289,7 +289,7 @@ describe('Vietnamese Lyrics API', () => {
 
         expect(result.success).toBe(true)
         const syllables = result.lyrics?.lyrics[0]?.syllables || []
-        
+
         expect(syllables.length).toBe(4) // "Tôi", "yêu", "Việt", "Nam"
         expect(syllables.map(s => s.text)).toEqual(['Tôi', 'yêu', 'Việt', 'Nam'])
       })
@@ -303,7 +303,7 @@ describe('Vietnamese Lyrics API', () => {
 
         for (const sound of commonSounds) {
           const result = await processVietnameseLyrics(sound, 'test')
-          
+
           if (result.success) {
             const phonetic = result.lyrics?.lyrics[0]?.syllables[0]?.phonetic
             expect(phonetic).toBeDefined()
@@ -337,7 +337,7 @@ describe('Vietnamese Lyrics API', () => {
       // Validate quality
       const api = new VietnameseLyricsAPI()
       const validation = api.validateLyricsQuality(result.lyrics!)
-      
+
       expect(validation.isValid).toBe(true)
       expect(result.lyrics?.metadata.syllableCount).toBeGreaterThan(15)
 
@@ -366,7 +366,7 @@ describe('Vietnamese Lyrics API', () => {
 
       for (const testCase of edgeCases) {
         const result = await processVietnameseLyrics(testCase, 'edge-test')
-        
+
         if (testCase === '' || testCase === '   ') {
           expect(result.success).toBe(false)
         } else {
@@ -381,17 +381,17 @@ describe('Vietnamese Lyrics API', () => {
     it('should process lyrics within reasonable time', async () => {
       const longText = 'Lý cây bông lý cây bông '.repeat(10)
       const startTime = Date.now()
-      
+
       const result = await processVietnameseLyrics(longText, 'perf-test')
       const processingTime = Date.now() - startTime
-      
+
       expect(result.success).toBe(true)
       expect(processingTime).toBeLessThan(5000) // Should complete within 5 seconds
     })
 
     it('should maintain consistent results', async () => {
       const text = 'Xin chào các bạn'
-      
+
       const results = await Promise.all([
         processVietnameseLyrics(text, 'consistency-1'),
         processVietnameseLyrics(text, 'consistency-2'),

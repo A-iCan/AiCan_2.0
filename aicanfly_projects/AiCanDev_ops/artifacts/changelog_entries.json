@@ -1,0 +1,9 @@
+[
+  {
+    "timestamp": "2025-09-04T07:00:16.399Z",
+    "title": "Flight Search Update - 9/4/2025",
+    "flights": 2,
+    "router": "perplexity → gemini_pro → gpt5",
+    "tests": "88/88"
+  }
+]

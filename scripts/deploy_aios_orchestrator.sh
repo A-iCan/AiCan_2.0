@@ -50,14 +50,14 @@ mkdir -p artifacts/aios
 # Function to run the orchestrator
 run_orchestrator() {
     echo -e "\n${GREEN}Starting AiOS Orchestrator...${NC}"
-    
+
     # Check if config file exists
     if [ ! -f "configs/aios_workflow_config.yaml" ]; then
         echo -e "${RED}Error: Configuration file not found!${NC}"
         echo "Please ensure configs/aios_workflow_config.yaml exists"
         exit 1
     fi
-    
+
     # Run the orchestrator
     python3 -c "
 import asyncio
@@ -67,29 +67,29 @@ from aican.workflows.aios_orchestrator import AiOSOrchestrator, WorkflowPhase
 async def main():
     print('Initializing AiOS Orchestrator...')
     orchestrator = AiOSOrchestrator()
-    
+
     # Create a sample workflow
     workflow_id = await orchestrator.create_workflow(
         name='AiOS Development Pipeline',
         description='Automated workflow with 10/80/10 methodology'
     )
     print(f'Created workflow: {workflow_id}')
-    
+
     # Execute planning phase (10%)
     print('\\nExecuting Planning Phase (10%)...')
     planning_result = await orchestrator.execute_phase(workflow_id, WorkflowPhase.PLANNING)
     print(f'Planning phase completed in {planning_result.get(\"duration\", 0):.2f} seconds')
-    
+
     # Execute execution phase (80%)
     print('\\nExecuting Execution Phase (80%)...')
     execution_result = await orchestrator.execute_phase(workflow_id, WorkflowPhase.EXECUTION)
     print(f'Execution phase completed in {execution_result.get(\"duration\", 0):.2f} seconds')
-    
+
     # Execute refinement phase (10%)
     print('\\nExecuting Refinement Phase (10%)...')
     refinement_result = await orchestrator.execute_phase(workflow_id, WorkflowPhase.REFINEMENT)
     print(f'Refinement phase completed in {refinement_result.get(\"duration\", 0):.2f} seconds')
-    
+
     # Get workflow status
     status = await orchestrator.get_workflow_status(workflow_id)
     print('\\n========== Workflow Status ==========')
@@ -97,10 +97,10 @@ async def main():
     print(f'Tools Used: {list(status[\"metrics\"][\"tool_usage\"].keys())}')
     print(f'Artifacts Created: {status[\"artifacts_count\"]}')
     print(f'Errors: {status[\"errors_count\"]}')
-    
+
     # Complete workflow
     final_result = await orchestrator.complete_workflow(workflow_id)
-    
+
     # Display final metrics
     print('\\n========== Final Metrics ==========')
     print(f'Total Time: {final_result[\"total_time\"]:.2f} seconds')
@@ -108,14 +108,14 @@ async def main():
     print(f'Student Savings: \${final_result[\"metrics\"][\"student_savings\"]:.2f}')
     print(f'Scalability Score: {final_result[\"metrics\"][\"scalability_score\"]:.2f}')
     print(f'Compliance Score: {final_result[\"metrics\"][\"compliance_score\"]:.2f}')
-    
+
     # Save results to file
     with open('logs/aios/workflow_result.json', 'w') as f:
         json.dump(final_result, f, indent=2, default=str)
-    
+
     print('\\n✅ Workflow completed successfully!')
     print('Results saved to logs/aios/workflow_result.json')
-    
+
     return final_result
 
 if __name__ == '__main__':
@@ -126,7 +126,7 @@ if __name__ == '__main__':
 # Function to test n8n integration
 test_n8n_integration() {
     echo -e "\n${YELLOW}Testing n8n integration...${NC}"
-    
+
     # Check if n8n is accessible
     if curl -s -o /dev/null -w "%{http_code}" "$N8N_BASE_URL/healthz" | grep -q "200"; then
         echo -e "${GREEN}✓ n8n is accessible at $N8N_BASE_URL${NC}"
@@ -139,7 +139,7 @@ test_n8n_integration() {
 # Function to test Azure integration
 test_azure_integration() {
     echo -e "\n${YELLOW}Testing Azure AI Foundry integration...${NC}"
-    
+
     # Check if Azure credentials are configured
     if [ "$AZURE_SUBSCRIPTION_ID" = "your-subscription-id" ]; then
         echo -e "${YELLOW}⚠ Azure credentials not configured${NC}"
@@ -157,13 +157,13 @@ test_azure_integration() {
 # Function to display tool status
 display_tool_status() {
     echo -e "\n${GREEN}========== Tool Status ===========${NC}"
-    
+
     # Planning Phase Tools (10%)
     echo -e "\n${YELLOW}Planning Phase Tools (10%):${NC}"
     echo "  • Perplexity Pro - Search & Research"
     echo "  • Notion AI - Planning & Organization"
     echo "  • Figma - UI/UX Design"
-    
+
     # Execution Phase Tools (80%)
     echo -e "\n${YELLOW}Execution Phase Tools (80%):${NC}"
     echo "  • ChatGPT - Deep Analysis"
@@ -174,7 +174,7 @@ display_tool_status() {
     echo "  • Streamlit - Interactive Demos"
     echo "  • n8n - Workflow Automation"
     echo "  • Azure AI Foundry - Scaling & Orchestration"
-    
+
     # Refinement Phase Tools (10%)
     echo -e "\n${YELLOW}Refinement Phase Tools (10%):${NC}"
     echo "  • MLflow - Metrics Tracking"
@@ -196,7 +196,7 @@ show_student_benefits() {
 # Function to monitor workflow
 monitor_workflow() {
     echo -e "\n${GREEN}========== Workflow Monitor ===========${NC}"
-    
+
     while true; do
         if [ -f "logs/aios/workflow_result.json" ]; then
             echo -e "\n${YELLOW}Latest Workflow Metrics:${NC}"
@@ -211,7 +211,7 @@ with open('logs/aios/workflow_result.json', 'r') as f:
     print(f'  Student Savings: \${metrics.get(\"student_savings\", 0):.2f}')
 "
         fi
-        
+
         echo -e "\n${YELLOW}Press Ctrl+C to stop monitoring${NC}"
         sleep 5
     done
@@ -230,7 +230,7 @@ main_menu() {
         echo "7) Exit"
         echo -n "Select option: "
         read option
-        
+
         case $option in
             1)
                 run_orchestrator

@@ -4,11 +4,12 @@ Command-line interface for interacting with autonomous agents
 """
 
 import asyncio
-import sys
 import json
-import aiohttp
-from typing import Dict, Any, Optional
+import sys
 from pathlib import Path
+from typing import Any, Dict, Optional
+
+import aiohttp
 
 
 class AgentCLI:

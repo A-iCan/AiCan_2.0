@@ -7,14 +7,16 @@ Single responsibility: Generate AI-powered summaries
 import asyncio
 import json
 import logging
-from typing import Dict, Optional, List
+from typing import Dict, List, Optional
+
 import aiohttp
-from interfaces import SummaryService, SummaryRequest, SummaryStrategy
+from interfaces import SummaryRequest, SummaryService, SummaryStrategy
+
 from services.summary_strategies import (
-    VietnameseCulturalSummaryStrategy,
-    TechnicalMethodologySummaryStrategy,
-    ResearchAnalysisSummaryStrategy,
     GeneralSummaryStrategy,
+    ResearchAnalysisSummaryStrategy,
+    TechnicalMethodologySummaryStrategy,
+    VietnameseCulturalSummaryStrategy,
 )
 
 logger = logging.getLogger(__name__)

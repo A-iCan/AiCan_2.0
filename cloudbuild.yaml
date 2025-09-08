@@ -1,0 +1,71 @@
+# Google Cloud Build configuration for AiCan Fly
+# Deploys webhooks and CRM services to Cloud Run
+
+steps:
+  # Build webhook service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    - 'build'
+    - '-t'
+    - 'gcr.io/$PROJECT_ID/aican-webhooks:$COMMIT_SHA'
+    - '-f'
+    - 'Dockerfile.webhooks'
+    - '.'
+
+  # Build CRM service
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+    - 'build'
+    - '-t'
+    - 'gcr.io/$PROJECT_ID/aican-crm:$COMMIT_SHA'
+    - '-f'
+    - 'Dockerfile.crm'
+    - '.'
+
+  # Push webhook image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/aican-webhooks:$COMMIT_SHA']
+
+  # Push CRM image
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/aican-crm:$COMMIT_SHA']
+
+  # Deploy webhook service to Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+    - 'run'
+    - 'deploy'
+    - 'aican-webhooks'
+    - '--image=gcr.io/$PROJECT_ID/aican-webhooks:$COMMIT_SHA'
+    - '--region=us-central1'
+    - '--platform=managed'
+    - '--allow-unauthenticated'
+    - '--port=8081'
+    - '--memory=512Mi'
+    - '--cpu=1'
+    - '--max-instances=10'
+    - '--set-env-vars=NODE_ENV=production,AICAN_ENV=cloudrun'
+
+  # Deploy CRM service to Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
+    args:
+    - 'run'
+    - 'deploy'
+    - 'aican-crm'
+    - '--image=gcr.io/$PROJECT_ID/aican-crm:$COMMIT_SHA'
+    - '--region=us-central1'
+    - '--platform=managed'
+    - '--allow-unauthenticated'
+    - '--port=3007'
+    - '--memory=512Mi'
+    - '--cpu=1'
+    - '--max-instances=5'
+    - '--set-env-vars=NODE_ENV=production,AICAN_ENV=cloudrun'
+
+images:
+- 'gcr.io/$PROJECT_ID/aican-webhooks:$COMMIT_SHA'
+- 'gcr.io/$PROJECT_ID/aican-crm:$COMMIT_SHA'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'

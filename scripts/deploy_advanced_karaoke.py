@@ -5,14 +5,14 @@ Automated deployment and management for production Vietnamese karaoke system
 """
 
 import asyncio
+import json
+import logging
+import os
 import subprocess
 import sys
-import os
-import json
 import time
-import logging
 from pathlib import Path
-from typing import Dict, Any, List
+from typing import Any, Dict, List
 
 
 class AdvancedKaraokeDeployer:
@@ -266,8 +266,8 @@ class AdvancedKaraokeDeployer:
 
         try:
             # Check main application
-            import urllib.request
             import json
+            import urllib.request
 
             health_url = f"http://localhost:{self.deployment_config['containers']['advanced-karaoke']['port']}/health"
             with urllib.request.urlopen(health_url, timeout=10) as response:
