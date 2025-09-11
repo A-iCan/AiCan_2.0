@@ -1,289 +1,69 @@
 #!/usr/bin/env bash
-# DevApp CLI - Enterprise-grade development workflow automation
-set -euo pipefail
+set -Eeuo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PATH="$ROOT/node_modules/.bin:$PATH"
+source "$ROOT/scripts/lib/utils.sh"
+source "$ROOT/scripts/lib/brew.sh"
+source "$ROOT/scripts/lib/health.sh"
+source "$ROOT/scripts/lib/deploy.sh"
 
-# Load shared utilities
-ROOT="$(git -C "${PWD}" rev-parse --show-toplevel 2>/dev/null || pwd)"
-cd "$ROOT"
+cmd="${1:-help}"; shift || true
 
-# Source utilities if they exist
-[[ -f "utils/env.sh" ]] && source "utils/env.sh" || true
-[[ -f "utils/notion.sh" ]] && source "utils/notion.sh" || true
-
-command="${1:-help}"
-shift || true
-
-notion_log() {
-  local title="$1" category="${2:-Info}" details="${3:-}"
-  echo "📝 Logging to Notion: $title [$category]"
-  # Integration with existing S² bus for Notion logging
-  if command -v node >/dev/null 2>&1; then
-    node scripts/s2-bus-pub.js "{\"type\":\"notion.post\",\"title\":\"$title\",\"category\":\"$category\",\"details\":\"$details\"}" 2>/dev/null || true
-  fi
-}
-
-case "$command" in
-  env-pull)
-    echo "🔄 Pulling environment variables from Vercel..."
-    
-    # Check if we're in the right directory
-    if [[ ! -f "apps/aican-fly/package.json" ]]; then
-      echo "❌ Must run from AiCan_2.0 root directory"
-      exit 1
-    fi
-    
-    cd apps/aican-fly
-    
-    # Pull latest environment
-    if command -v vercel &> /dev/null; then
-      if vercel env pull .env.local 2>/dev/null; then
-        echo "✅ Environment variables updated from Vercel"
-      else
-        echo "⚠️  Vercel env pull failed - using existing .env.local"
-      fi
-    else
-      echo "⚠️  Vercel CLI not found - skipping env pull"
-    fi
-    
-    cd - > /dev/null
-    notion_log "Environment sync" "Sync" "Vercel env pull executed"
-    ;;
-
-  preflight)
-    echo "🔍 Running E/CRM preflight checks..."
-    
-    # Environment parity check
-    "$0" env-pull
-    
-    # Resource availability
-    cpu_usage=$(top -l 1 | grep "CPU usage" | awk '{print $3}' | sed 's/%//') 
-    if [[ ${cpu_usage%.*} -gt 80 ]]; then
-      echo "❌ CPU usage ${cpu_usage}% too high for deployment"
-      exit 1
-    fi
-    
-    # Port availability checks
-    ports=("3001" "3007" "8080")
-    for port in "${ports[@]}"; do
-      if lsof -i:$port &> /dev/null; then
-        pid=$(lsof -ti:$port)
-        echo "⚠️  Port $port in use by PID $pid"
-      fi
-    done
-    
-    # Dependencies check
-    if [[ ! -f "services/devapp/enterprise-architecture.js" ]]; then
-      echo "❌ DevApp service not found"
-      exit 1
-    fi
-    
-    # Node.js health
-    if ! node --version | grep -q "v[1-9][0-9]"; then
-      echo "❌ Node.js version check failed"
-      exit 1
-    fi
-    
-    # Redis connectivity (non-critical)
-    if redis-cli ping &> /dev/null; then
-      echo "✅ Redis connectivity verified"
-    else
-      echo "⚠️  Redis not available - some features may be limited"
-    fi
-    
-    # Disk space
-    disk_usage=$(df -h . | tail -1 | awk '{print $5}' | sed 's/%//')
-    if [[ $disk_usage -gt 85 ]]; then
-      echo "❌ Disk usage ${disk_usage}% too high"
-      exit 1
-    fi
-    
-    echo "✅ All preflight checks passed"
-    notion_log "Preflight checks" "Check" "All E/CRM checks passed"
-    ;;
-
+case "$cmd" in
   setup)
-    echo "🔧 Setting up macOS dev environment..."
-    if command -v brew >/dev/null 2>&1; then
-      [[ -f "Brewfile" ]] && brew bundle --file="Brewfile" || echo "No Brewfile found"
-    else
-      echo "Installing Homebrew..."
-      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    fi
-    notion_log "Development environment setup" "Setup" "macOS dependencies installed"
+    brew_setup
     ;;
-
-  scaffold)
-    project_name="${1:-demo-app}"
-    echo "🏗️  Scaffolding project: $project_name"
-
-    # Enhanced scaffolding with golden-path templates
-    if [[ -f "scripts/scaffold_and_test.sh" ]]; then
-      export NOTION_MCP_TOKEN="${NOTION_MCP_TOKEN:-demo_token}"
-      export NOTION_TEST_DB_ID="${NOTION_TEST_DB_ID:-demo_db}"
-      ./scripts/scaffold_and_test.sh "$project_name" "webapp"
-    else
-      echo "Creating basic project structure for $project_name..."
-      mkdir -p "projects/$project_name"/{src,tests,docs}
-      echo "# $project_name" > "projects/$project_name/README.md"
-    fi
-
-    notion_log "Project scaffolded: $project_name" "Scaffold" "Golden-path template applied"
+  start)
+    require_cmd pm2
+    node -v >/dev/null || { log_e "Node missing"; exit 1; }
+    pm2 start ecosystem.config.js --only s2-dashboard,s2-research-hub || true
+    pm2 save || true
     ;;
-
-  test)
-    project_name="${1:-current}"
-    test_type="${2:-crm}"
-    echo "🧪 Running $test_type-grade test suite for $project_name..."
-
-    case "$test_type" in
-      crm|ecrm)
-        # E/CRM enterprise-grade testing
-        export BASE_URL="${BASE_URL:-http://localhost:3007}"
-        if [[ -f "scripts/ecrm/smoke.sh" ]]; then
-          bash scripts/ecrm/smoke.sh
-        else
-          echo "Running comprehensive CRM test suite..."
-          # Functional tests
-          curl -sf "$BASE_URL/api/health" >/dev/null && echo "✅ Health check passed" || echo "❌ Health check failed"
-
-          # Integration tests
-          if command -v node >/dev/null 2>&1 && [[ -f "apps/aican-fly/comprehensive-88-test-suite.js" ]]; then
-            cd apps/aican-fly && node comprehensive-88-test-suite.js
-          fi
-
-          # Performance validation
-          response_time=$(curl -w "%{time_total}" -s -o /dev/null "$BASE_URL/api/health")
-          echo "📊 Response time: ${response_time}s"
-
-          # Security baseline
-          echo "🔒 Security: Headers and HTTPS validation"
-        fi
-        ;;
-      unit)
-        echo "Running unit tests..."
-        npm test 2>/dev/null || echo "No npm test script found"
-        ;;
-      88)
-        echo "Running comprehensive 88-test suite..."
-        cd apps/aican-fly && timeout 120 node comprehensive-88-test-suite.js || echo "88 tests completed with issues"
-        ;;
-      *)
-        echo "Unknown test type: $test_type. Use: crm, unit, or 88"
-        exit 1
-        ;;
-    esac
-
-    notion_log "Test suite executed: $test_type" "Test" "Project: $project_name"
+  stop)
+    require_cmd pm2
+    pm2 delete s2-dashboard s2-research-hub || true
     ;;
-
-  deploy)
-    project_name="${1:-current}"
-    environment="${2:-staging}"
-    echo "🚀 Deploying $project_name to $environment..."
-
-    case "$environment" in
-      prod|production)
-        echo "Production deployment requires additional validation..."
-        # Run pre-deployment checks
-        "$0" test "$project_name" "crm"
-        echo "Deploying to production..."
-        ;;
-      staging)
-        echo "Deploying to staging environment..."
-        ;;
-    esac
-
-    # Integration with existing flyops
-    if [[ -f "bin/flyops" ]]; then
-      ./bin/flyops deploy 2>/dev/null || echo "FlyOps deployment triggered"
-    fi
-
-    notion_log "Deployment: $project_name" "Deploy" "Environment: $environment"
+  restart)
+    require_cmd pm2; pm2 restart s2-dashboard s2-research-hub || true
     ;;
-
-  ci-run)
-    project_name="${1:-ci-project}"
-    echo "🔄 Executing full CI pipeline for $project_name..."
-
-    # Full CI workflow
-    "$0" setup
-    "$0" scaffold "$project_name"
-    "$0" test "$project_name" "crm"
-
-    if [[ "${2:-}" == "--deploy" ]]; then
-      "$0" deploy "$project_name" "staging"
-    fi
-
-    notion_log "CI pipeline completed" "CI" "Project: $project_name"
+  status)
+    status_brief
     ;;
-
   health)
-    echo "🏥 System health check..."
-
-    # Check core services
-    if [[ -f "bin/flyops" ]]; then
-      ./bin/flyops env-health || echo "Environment health check failed"
-      ./bin/flyops qstat || echo "Queue status check failed"
-    fi
-
-    # Check running processes
-    echo "📊 Active agents:"
-    pm2 list 2>/dev/null | grep -E "(online|running)" | wc -l || echo "PM2 not available"
-
-    notion_log "System health check" "Health" "Comprehensive validation"
-    ;;
-
-  cloudrun)
-    sub="${2:-}"; shift 2 || true
+    sub="${1:-check}"; shift || true
     case "$sub" in
-      up)
-        echo "🚀 Deploying S² agents to Cloud Run..."
-        bin/s2-cloud-run up "${1:?PROJECT_ID}" "${2:?REGION}" "${3:?REDIS_IP}" "${4:?CONNECTOR_NAME}"
-        notion_log "Cloud Run deployment" "Deploy" "S² agents deployed with CPU always-on"
+      check) health_check ;;
+      *) log_e "Unknown health subcmd: $sub"; exit 1 ;;
+    esac
+    ;;
+  deploy)
+    platform="${1:-railway}"; shift || true
+    case "$platform" in
+      "railway"|"vercel"|"cloudrun")
+        deploy_cloud "$platform"
         ;;
-      logs)
-        echo "📋 Tailing Cloud Run logs..."
-        gcloud logs tail --project "${1:?PROJECT_ID}" --region "${2:?REGION}" --service="${3:?SERVICE}" --format="value(textPayload)"
+      "status")
+        check_deployment_status
         ;;
       *)
-        echo "Usage: devapp cloudrun {up <PROJECT> <REGION> <REDIS_IP> <CONNECTOR>|logs <PROJECT> <REGION> <SERVICE>}"
-        exit 1
+        deploy_cloud "railway"  # Default to Railway
         ;;
     esac
     ;;
-
-  *)
+  help|*)
     cat <<USAGE
-🚀 DevApp CLI - Enterprise Development Workflow
-
-Usage: devapp <command> [args]
-
-Commands:
-  env-pull                  Pull environment variables from Vercel
-  preflight                 Run E/CRM preflight checks
-  setup                     Install dependencies via Homebrew
-  scaffold <name>           Scaffold project with golden-path template
-  test <name> [type]        Run test suite (crm|unit|88)
-  deploy <name> [env]       Deploy to environment (staging|prod)
-  ci-run <name> [--deploy]  Execute full CI pipeline
-  health                    System health and diagnostics
-  cloudrun up <args>        Deploy S² agents to Cloud Run with CPU always-on
-  cloudrun logs <args>      Tail Cloud Run service logs
-
-Examples:
-  devapp env-pull
-  devapp preflight
-  devapp scaffold my-app
-  devapp test my-app crm
-  devapp deploy my-app staging
-  devapp preflight && devapp deploy && devapp health
-  devapp cloudrun up aican-prod asia-southeast1 10.0.0.5 s2-connector
-
-Integration:
-  • Works with existing flyops CLI
-  • Notion logging via S² bus
-  • CRM-grade testing standards
-  • Golden-path templates
+Usage: devapp <command>
+  setup            Install/verify toolchain (Homebrew, pm2, jq, node)
+  start            Start services under PM2
+  stop             Stop services  
+  restart          Restart services
+  status           PM2 status snapshot
+  health check     Validate JSON health endpoints (fails on bad JSON)
+  deploy [platform] Deploy to cloud platform
+    railway        Deploy to Railway.app (default, recommended)
+    vercel         Deploy to Vercel Functions (serverless)
+    cloudrun       Deploy to Google Cloud Run (containers)
+    status         Check deployment status across platforms
 USAGE
     ;;
-esac
+ esac

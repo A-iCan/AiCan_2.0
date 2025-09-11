@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+
+source "$SCRIPT_DIR/lib/utils.sh"
+source "$SCRIPT_DIR/lib/brew.sh"
+source "$SCRIPT_DIR/lib/node.sh"
+source "$SCRIPT_DIR/lib/test.sh"
+source "$SCRIPT_DIR/lib/deploy.sh"
+source "$SCRIPT_DIR/lib/health.sh"
+
+usage(){ cat <<'EOF'
+DevApp CLI - Enterprise-grade development automation
+
+Commands:
+  ci-setup     Install Homebrew + Node/pnpm and prime workspace
+  start        Start Next.js (aican-fly) on ${PORT:-3007}
+  test         Run unit/integration tests (Vitest) and export JUnit
+  health       Check /api/health and print golden signals
+  deploy       Build & deploy (Vercel) with env-only secrets
+  verify       Comprehensive system verification
+  status       Show current development environment status
+
+Examples:
+  ./scripts/devapp ci-setup  # Bootstrap development environment
+  ./scripts/devapp start     # Start development server
+  PORT=3008 ./scripts/devapp start  # Start on custom port
+
+EOF
+}
+
+cmd_ci_setup(){ 
+  ensure_homebrew
+  brew_install_if_missing jq node pnpm
+  node_env_setup
+  session_log "ci_setup_completed"
+}
+
+cmd_start(){ 
+  node_env_setup
+  PORT="${PORT:-3007}" pnpm --filter aican-fly dev --port "$PORT"
+}
+
+cmd_test(){ 
+  node_env_setup
+  run_vitest
+}
+
+cmd_health(){ 
+  service_health "http://localhost:${PORT:-3007}"
+}
+
+cmd_deploy(){ 
+  node_env_setup
+  deploy_vercel "apps/aican-fly"
+}
+
+cmd_verify(){ 
+  info "🔍 Comprehensive system verification..."
+  local errors=0
+  
+  # Node environment check
+  node_env_setup || ((errors++))
+  
+  # Build verification
+  verify_build || ((errors++))
+  
+  # Quality checks
+  run_quality_check || ((errors++))
+  
+  # Health verification (if server running)
+  if lsof -ti:${PORT:-3007} >/dev/null 2>&1; then
+    service_health "http://localhost:${PORT:-3007}" || ((errors++))
+  else
+    info "Development server not running - skipping health check"
+  fi
+  
+  # DevApp CLI verification
+  verify_devapp_cli || ((errors++))
+  
+  if [[ $errors -eq 0 ]]; then
+    ok "✅ All system verifications passed"
+    session_log "system_verification_success"
+    return 0
+  else
+    err "❌ $errors verification(s) failed"
+    session_log "system_verification_failure errors:$errors"
+    return 1
+  fi
+}
+
+cmd_status(){ 
+  show_dev_status
+  show_devapp_status
+}
+
+case "${1:-}" in
+  ci-setup) shift; cmd_ci_setup "$@";;
+  start) shift; cmd_start "$@";;
+  test) shift; cmd_test "$@";;
+  health) shift; cmd_health "$@";;
+  deploy) shift; cmd_deploy "$@";;
+  verify) shift; cmd_verify "$@";;
+  status) shift; cmd_status "$@";;
+  *) usage; exit 1;;
+esac
