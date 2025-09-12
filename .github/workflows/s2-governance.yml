@@ -48,7 +48,7 @@ jobs:
           restore-keys: npm-${{ runner.os }}-
 
       - name: Generate SBOM (CycloneDX)
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@v0.16.0
         with:
           format: cyclonedx-json
           output-file: sbom.cdx.json
@@ -95,6 +95,15 @@ jobs:
     needs: build_scan_analyze
     steps:
       - uses: actions/checkout@v4
+
+      - name: Setup Python for smoke test
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies
+        run: |
+          pip install fastapi uvicorn prometheus-client
 
       - name: Find latest generated app
         id: app
