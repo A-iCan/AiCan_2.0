@@ -1,31 +1,34 @@
 package blueprint
 
-deny contains msg if {
+deny[msg] {
   input.appName == ""
   msg := "appName must be non-empty"
 }
 
-deny contains msg if {
+deny[msg] {
   not re_match("^[a-z0-9]+(-[a-z0-9]+)*$", input.appName)
   msg := "appName must be kebab-case"
 }
 
-deny contains msg if {
+deny[msg] {
   not input.sreRequirements.endpoints
   msg := "sreRequirements.endpoints missing"
 }
 
-deny contains msg if {
-  not contains(input.sreRequirements.endpoints, "/live")
+deny[msg] {
+  input.sreRequirements.endpoints
+  not "/live" in input.sreRequirements.endpoints
   msg := "must expose /live"
 }
 
-deny contains msg if {
-  not contains(input.sreRequirements.endpoints, "/ready")
+deny[msg] {
+  input.sreRequirements.endpoints
+  not "/ready" in input.sreRequirements.endpoints
   msg := "must expose /ready"
 }
 
-deny contains msg if {
-  not contains(input.sreRequirements.endpoints, "/metrics")
+deny[msg] {
+  input.sreRequirements.endpoints
+  not "/metrics" in input.sreRequirements.endpoints
   msg := "must expose /metrics"
 }
