@@ -1,0 +1,123 @@
+name: S² CI (Build/Test/SBOM/Security/Deploy)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+
+jobs:
+  build-test:
+    name: Build & Test (matrix)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [node, python, go]
+    steps:
+      - uses: actions/checkout@v4
+
+      # Blueprint contract check (if schema + blueprints exist)
+      - name: Contract check (AJV)
+        run: |
+          if ls schemas/blueprint.schema.json >/dev/null 2>&1 && ls blueprints/*.json >/dev/null 2>&1; then
+            npm -g i ajv-cli ajv-formats >/dev/null 2>&1
+            ajv validate -s schemas/blueprint.schema.json -d "blueprints/*.json" --strict=false -r ajv-formats
+          else
+            echo "No blueprints/schema found; skipping."
+          fi
+
+      - name: Setup Node
+        if: matrix.lang == 'node'
+        uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Node smoke
+        if: matrix.lang == 'node'
+        run: |
+          node -v
+          if [ -f apps/*/index.js ]; then node -e "console.log('node ok')" ; fi
+
+      - name: Setup Python
+        if: matrix.lang == 'python'
+        uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Python smoke
+        if: matrix.lang == 'python'
+        run: |
+          python -V
+          if [ -f apps/*/main.py ]; then python -m py_compile apps/*/main.py ; fi
+
+      - name: Setup Go
+        if: matrix.lang == 'go'
+        uses: actions/setup-go@v5
+        with: { go-version: '1.22' }
+      - name: Go smoke
+        if: matrix.lang == 'go'
+        run: |
+          go version
+          if [ -f apps/*/main.go ]; then (cd apps/* && go build ./...) ; fi
+
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: anchore/sbom-action@v0
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+  trivy:
+    name: Trivy FS scan
+    runs-on: ubuntu-latest
+    needs: sbom
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          format: sarif
+          output: trivy.sarif
+          severity: HIGH,CRITICAL
+          exit-code: '0'   # start permissive; tighten after baseline
+      - uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: trivy.sarif }
+
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    needs: build-test
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'javascript-typescript', 'python', 'go' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+      - uses: github/codeql-action/analyze@v3
+
+  deploy-gated:
+    name: Deploy (protected env)
+    runs-on: ubuntu-latest
+    needs: [codeql, trivy]
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: production
+      url: https://example.invalid  # replace after wiring cloud
+    steps:
+      - name: OIDC dry-run (cloud deploy placeholder)
+        run: |
+          echo "Using OIDC to assume cloud role (configure provider in repo settings)"
+          echo "Deployment gated by GitHub Environment 'production' required reviewers."
