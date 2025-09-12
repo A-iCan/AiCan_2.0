@@ -11,15 +11,15 @@ APP="app-$(date +%s)"
 echo "▶️  Smoke for: $APP — $PROMPT"
 
 # T2 plan
-if ! bin/tu route "2.DevArch" "bin/tu devarch plan '$APP' \"$PROMPT\""; then
+if ! bin/tu route "2.DevArch" "bin/tu devarch plan $APP \"$PROMPT\""; then
   echo "❌ T2 plan failed"; exit 2; fi
 
 # T3 generate
-if ! bin/tu route "3.DevAge" "bin/tu devage generate 'blueprints/${APP}.json'"; then
+if ! bin/tu route "3.DevAge" "bin/tu devage generate blueprints/${APP}.json"; then
   echo "❌ T3 generate failed"; exit 3; fi
 
 # T3 smoke test (will start ephemeral service if needed)
-if ! bin/tu route "3.DevAge" "scripts/test/mandatory_smoke.sh 'apps/${APP}'"; then
+if ! bin/tu route "3.DevAge" "scripts/test/mandatory_smoke.sh apps/${APP}"; then
   echo "❌ T3 smoke failed"; exit 4; fi
 
 # Optional CI push if git remote exists

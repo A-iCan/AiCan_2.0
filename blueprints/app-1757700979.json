@@ -1,0 +1,15 @@
+{
+  "appName": "app-1757700979",
+  "version": "v7.7",
+  "description": "\"Build a Python FastAPI service with /live /ready /metrics\"",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}
