@@ -1,79 +1,81 @@
 #!/usr/bin/env node
+// S² DevAge Orchestrator (runnable skeletons)
 import fs from "fs";
 import path from "path";
 
+function aw(dir){ fs.mkdirSync(path.dirname(dir), { recursive:true }); return dir; }
+function atomicWrite(dest, content){ const tmp = `${dest}.tmp.${process.pid}`; fs.writeFileSync(tmp, content); fs.renameSync(tmp, dest); }
+
 const bpPath = process.argv[2];
-if (!bpPath) { console.error("usage: node .../index.js <blueprint.json>"); process.exit(64); }
-const bp = JSON.parse(fs.readFileSync(bpPath, "utf8"));
+if(!bpPath){ console.error("usage: devage <blueprint.json>"); process.exit(2); }
 
-const app = bp.appName || "app-unknown";
-const lang = (bp.parameters && bp.parameters.language) || "node";
-const appDir = path.join("apps", app);
-fs.mkdirSync(appDir, { recursive: true });
+try{
+  const bp = JSON.parse(fs.readFileSync(bpPath,"utf8"));
+  const appDir = path.join("apps", bp.appName);
+  fs.mkdirSync(appDir, { recursive: true });
 
-function w(p, s){ fs.mkdirSync(path.dirname(p), {recursive:true}); fs.writeFileSync(p, s); }
+  const lang = (bp.parameters?.language || "python").toLowerCase();
+  const fw   = (bp.parameters?.framework || "").toLowerCase();
 
-if (lang === "python") {
-  // minimal FastAPI with /live /ready /metrics
-  w(path.join(appDir, "pyproject.toml"), `
-[project]
-name = "${app}"
-version = "0.1.0"
-requires-python = ">=3.10"
-dependencies = ["fastapi>=0.111", "uvicorn>=0.30"]
-  `.trimStart());
-  w(path.join(appDir, "app", "main.py"), `
-from fastapi import FastAPI, Response
+  if(lang === "python"){
+    const req = "fastapi\nuvicorn\nprometheus-client\n";
+    atomicWrite(aw(path.join(appDir,"requirements.txt")), req);
+    const py = `
+from fastapi import FastAPI
+from prometheus_client import CollectorRegistry, Counter, generate_latest, CONTENT_TYPE_LATEST
+from starlette.responses import Response
 app = FastAPI()
-@app.get("/live")  # k8s liveness
-def live():  return {"status":"live"}
-@app.get("/ready") # k8s readiness
-def ready(): return {"status":"ready"}
+reg = CollectorRegistry()
+hits = Counter("http_hits_total","HTTP hits", registry=reg)
+@app.get("/live")
+def live(): hits.inc(); return {"status":"ok","component":"${bp.appName}"}
+@app.get("/ready")
+def ready(): hits.inc(); return {"status":"ok","framework":"${fw || 'fastapi'}"}
 @app.get("/metrics")
-def metrics():
-    body = "# HELP app_info Application info\\n# TYPE app_info gauge\\napp_info{version=\\"v7.5\\"} 1\\n"
-    return Response(content=body, media_type="text/plain")
-  `.trimStart());
-  w(path.join(appDir, "start.sh"), `
-#!/usr/bin/env bash
+def metrics(): return Response(content=generate_latest(reg), media_type=CONTENT_TYPE_LATEST)
+`;
+    atomicWrite(aw(path.join(appDir,"main.py")), py.trimStart());
+    const run = `#!/usr/bin/env bash
 set -Eeuo pipefail
-cd "$(dirname "$0")"
-python3 -m pip -q install --upgrade pip build >/dev/null 2>&1 || true
-python3 -m pip -q install fastapi uvicorn >/dev/null 2>&1
-exec python3 -m uvicorn app.main:app --host 127.0.0.1 --port "\${PORT:-3000}"
-  `.trimStart());
-  fs.chmodSync(path.join(appDir,"start.sh"), 0o755);
-} else if (lang === "go") {
-  w(path.join(appDir, "go.mod"), `module ${app}\n\ngo 1.21\n`);
-  w(path.join(appDir, "main.go"), `
-package main
-import ("github.com/gin-gonic/gin")
-func main(){
-  r := gin.Default()
-  r.GET("/live", func(c){ c.JSON(200, gin.H{"status":"live"}) })
-  r.GET("/ready",func(c){ c.JSON(200, gin.H{"status":"ready"}) })
-  r.GET("/metrics",func(c){ c.Header("Content-Type","text/plain"); c.String(200, "# HELP app_info Application info\\n# TYPE app_info gauge\\napp_info{version=\\"v7.5\\"} 1\\n") })
-  r.Run(":3000")
-}
-  `.trimStart());
-} else { // node
-  fs.mkdirSync(path.join(appDir,'src'), {recursive:true});
-  const pkg = {
-    name: app, private: true, version: "0.1.0",
-    type: "module",
-    scripts: { start: "node src/server.js" },
-    dependencies: { express: "^4.19.2" }
-  };
-  const srv = `
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="${PYTHON_BIN:-python3}"
+if [[ ! -x "$DIR/.venv/bin/python" ]]; then
+  "$PY" -m venv "$DIR/.venv"
+  "$DIR/.venv/bin/pip" -q install --upgrade pip
+  "$DIR/.venv/bin/pip" -q install -r "$DIR/requirements.txt"
+fi
+"$DIR/.venv/bin/python" -m uvicorn main:app --app-dir "$DIR" --host 127.0.0.1 --port "\${PORT:-8787}"
+`;
+    atomicWrite(aw(path.join(appDir,"run.sh")), run); fs.chmodSync(path.join(appDir,"run.sh"),0o755);
+  } else if(lang === "node"){
+    const pkg = {
+      name: bp.appName, private: true, type: "module",
+      scripts: { start: "node server.js" },
+      dependencies: { express: "^4.19.2", "prom-client": "^15.1.3" }
+    };
+    atomicWrite(aw(path.join(appDir,"package.json")), JSON.stringify(pkg,null,2));
+    const js = `
 import express from "express";
+import client from "prom-client";
 const app = express();
-app.get("/live",  (req,res)=>res.json({status:"live"}));
-app.get("/ready", (req,res)=>res.json({status:"ready"}));
-app.get("/metrics",(req,res)=>res.type("text/plain").send("# HELP app_info Application info\\n# TYPE app_info gauge\\napp_info{version=\\"v7.5\\"} 1\\n"));
-const PORT = process.env.PORT || 3000;
+const register = new client.Registry();
+register.setDefaultLabels({ app: "${bp.appName}" });
+client.collectDefaultMetrics({ register });
+app.get("/live", (req,res)=>res.json({status:"ok"}));
+app.get("/ready",(req,res)=>res.json({status:"ok"}));
+app.get("/metrics", async (req,res)=>{ res.set("Content-Type", register.contentType); res.end(await register.metrics()); });
+const PORT = process.env.PORT || 8787;
 app.listen(PORT, ()=>console.log("up on", PORT));
-  `;
-  w(path.join(appDir,'package.json'), JSON.stringify(pkg,null,2));
-  w(path.join(appDir,'src','server.js'), srv.trimStart());
+`;
+    atomicWrite(aw(path.join(appDir,"server.js")), js.trimStart());
+  } else {
+    // Fallback: drop a README to explain unsupported lang for smoke
+    const rd = `# ${bp.appName}
+Language '${lang}' not yet auto-wired for runnable smoke; please adapt.`;
+    atomicWrite(aw(path.join(appDir,"README.md")), rd);
+  }
+
+  console.log(`✅ [DevAge] Runnable skeleton emitted for ${bp.appName} (lang=${lang})`);
+} catch(e){
+  console.error(`❌ [DevAge] Failed: ${e.message}`); process.exit(1);
 }
-console.log(`✅ T3: generated ${app} (${lang}) with /live,/ready,/metrics`);

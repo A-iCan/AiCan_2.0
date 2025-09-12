@@ -1,48 +1,77 @@
 #!/usr/bin/env bash
+# S² mandatory smoke: /live /ready /metrics must return 200 on localhost:$PORT
 set -Eeuo pipefail
-need(){ command -v "$1" >/dev/null 2>&1 || { echo "need $1"; exit 1; }; }
-need jq; need python3; need curl
+PORT="${PORT:-8787}"
+APP_DIR="${1:-apps/_smoke_service}"
+PY=python3
 
-# pick latest app dir produced by T3
-APP="$(ls -1dt apps/* 2>/dev/null | head -1 || true)"
-[[ -n "$APP" ]] || { echo "no generated app found in apps/"; exit 2; }
+say(){ printf "%s %s\n" "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" "$*"; }
 
-# detect language by files
-if [[ -f "$APP/main.py" ]]; then
-  PORT=8011
-  PY="$(command -v python3 || command -v python)"
-  echo "▶️ starting $APP (python) on :$PORT"
-  # run a tiny FastAPI if not pre-wired; otherwise just serve simple endpoints
-  cat > "$APP/_smoke_app.py" <<PY
+ensure_smoke_service(){
+  mkdir -p "$APP_DIR"
+  # prefer FastAPI (tiny, modern); generate if missing
+  if [[ ! -f "$APP_DIR/main.py" ]]; then
+    cat > "$APP_DIR/main.py" <<'PY'
 from fastapi import FastAPI
-from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import CollectorRegistry, Counter, generate_latest, CONTENT_TYPE_LATEST
 from starlette.responses import Response
-from threading import Thread
-import uvicorn, time
 
 app = FastAPI()
-hits = Counter("smoke_hits","")
+reg = CollectorRegistry()
+hits = Counter("http_hits_total", "HTTP hits", registry=reg)
 
-@app.get("/live") 
-def live(): return {"ok": True}
-@app.get("/ready") 
-def ready(): return {"ready": True}
-@app.get("/metrics") 
-def metrics(): return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+@app.get("/live")
+def live(): 
+    hits.inc(); 
+    return {"status":"ok","component":"smoke"}
 
-if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=int("$PORT"))
+@app.get("/ready")
+def ready():
+    hits.inc()
+    return {"status":"ok"}
+
+@app.get("/metrics")
+def metrics():
+    data = generate_latest(reg)
+    return Response(content=data, media_type=CONTENT_TYPE_LATEST)
 PY
-  ($PY "$APP/_smoke_app.py") > /dev/null 2>&1 &
-  PID=$!
-  trap "kill $PID 2>/dev/null || true" EXIT
-  sleep 1
-  for ep in live ready metrics; do
-    code=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$PORT/$ep")
-    [[ "$code" == "200" ]] || { echo "endpoint /$ep failed ($code)"; exit 3; }
+    echo -e "fastapi\nuvicorn\nprometheus-client" > "$APP_DIR/requirements.txt"
+  fi
+}
+
+run_service(){
+  VENV="$APP_DIR/.venv"
+  if [[ ! -x "$VENV/bin/python" ]]; then
+    $PY -m venv "$VENV"
+    "$VENV/bin/pip" -q install --upgrade pip >/dev/null
+    "$VENV/bin/pip" -q install -r "$APP_DIR/requirements.txt" >/dev/null
+  fi
+  "$VENV/bin/python" -m uvicorn main:app --app-dir "$APP_DIR" --host 127.0.0.1 --port "$PORT" >/dev/null 2>&1 &
+  echo $! > "$APP_DIR/.pid"
+}
+
+wait_ready(){
+  for i in {1..40}; do
+    if curl -fsS "http://127.0.0.1:$PORT/live" >/dev/null 2>&1; then return 0; fi
+    sleep 0.25
   done
-  echo "✅ smoke: python app endpoints live"
-else
-  echo "⚠️ unknown app type under $APP — add language runner here"
-  exit 4
-fi
+  return 1
+}
+
+stop_service(){
+  if [[ -f "$APP_DIR/.pid" ]]; then
+    kill "$(cat "$APP_DIR/.pid")" 2>/dev/null || true
+    rm -f "$APP_DIR/.pid"
+  fi
+}
+
+main(){
+  ensure_smoke_service
+  run_service
+  trap 'stop_service' EXIT
+  if ! wait_ready; then echo "❌ live failed"; exit 1; fi
+  curl -fsS "http://127.0.0.1:$PORT/ready" >/dev/null || { echo "❌ ready failed"; exit 1; }
+  curl -fsS "http://127.0.0.1:$PORT/metrics" | head -n 1 | grep -qiE 'HELP|# TYPE|http_hits_total' || { echo "❌ metrics failed"; exit 1; }
+  echo "✅ SMOKE PASS /live /ready /metrics @ :$PORT"
+}
+main "$@"

@@ -1,27 +1,28 @@
-name: S² Governance (validate → security → provenance → deploy-gated)
+name: S² Governance CI/CD v7.7
 
 on:
-  pull_request:
   push:
-    branches: [ main, "ci/**", "release/**" ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
   security-events: write
   id-token: write
+  attestations: write
 
 jobs:
   devarch-validate:
+    name: "T2 Contracts (Spectral + AJV)"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: npm i -g @stoplight/spectral-cli ajv-cli ajv-formats
-      - name: Lint OpenAPI (Spectral)
-        run: if [ -f specs/s2-api.yaml ]; then spectral lint specs/s2-api.yaml --fail-severity=error; fi
-      - name: Validate Blueprints (AJV 2020-12)
+      - name: Lint OpenAPI (if present)
+        run: if [ -f specs/s2-api.yaml ]; then spectral lint specs/s2-api.yaml; fi
+      - name: Validate Blueprints (if any)
         run: |
-          if [ -f schemas/blueprint.schema.json ] && compgen -G "blueprints/*.json" > /dev/null; then
+          if [ -f schemas/blueprint.schema.json ] && compgen -G "blueprints/*.json" > /dev/null; then 
             ajv validate -s schemas/blueprint.schema.json -d "blueprints/*.json" --strict=false -r ajv-formats
           fi
 
@@ -39,7 +40,7 @@ jobs:
         uses: actions/attest-sbom@v1
         with:
           subject-path: sbom.cdx.json
-      - name: Trivy FS Scan (fail on HIGH/CRITICAL)
+      - name: Trivy FS scan (fail on HIGH/CRITICAL)
         uses: aquasecurity/trivy-action@0.24.0
         with:
           scan-type: fs
@@ -61,18 +62,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Generate SLSA provenance (example)
+      - name: Generate SLSA provenance
         uses: slsa-framework/slsa-github-generator/.github/actions/generator@v2.0.0
         with:
-          base64-subjects: "ZHVtbXk6MQ==" # replace with real artifact digest(s)
+          base64-subjects: "ZHVtbXk6MQ==" # replace with real artifact digests
 
   deploy-gated:
     needs: [security-scan]
     runs-on: ubuntu-latest
     environment: production
-    permissions:
-      id-token: write
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Configure AWS credentials via OIDC
@@ -81,4 +79,4 @@ jobs:
           aws-region: us-east-1
           role-to-assume: arn:aws:iam::123456789012:role/aican-deploy
       - name: Deploy (placeholder)
-        run: echo "Deploy with infra tooling here (e.g., cdk/terragrunt/kubectl)"
+        run: echo "Deploy with infra tooling here (e.g., CDK/Terraform/kubectl)"

@@ -36,6 +36,42 @@ class TuOrchestrator:
         self.services_path.mkdir(exist_ok=True)
         self.logs_path.mkdir(exist_ok=True)
         
+    def trigger_devarch_plan(self, app_name: str, prompt: str):
+        """Generate DevArch blueprint from prompt"""
+        print(f"🏗️ Tu DevArch: Planning {app_name} - {prompt}")
+        
+        # Create simple blueprint structure
+        blueprint_dir = self.base_path / "blueprints"
+        blueprint_dir.mkdir(exist_ok=True)
+        
+        blueprint_file = blueprint_dir / f"{app_name}.json"
+        
+        # Generate basic blueprint from prompt
+        blueprint = {
+            "appName": app_name,
+            "version": "v7.7", 
+            "description": prompt,
+            "parameters": {
+                "language": "python",  # Default to Python
+                "framework": "fastapi"  # Default to FastAPI
+            },
+            "components": [
+                {"name": "api", "purpose": "SRE endpoints (/live, /ready, /metrics)"}
+            ]
+        }
+        
+        try:
+            import json
+            with open(blueprint_file, 'w') as f:
+                json.dump(blueprint, f, indent=2)
+            
+            print(f"✅ Blueprint created: {blueprint_file}")
+            return True
+            
+        except Exception as e:
+            print(f"❌ DevArch plan failed: {e}")
+            return False
+
     def trigger_devage(self, command: str, *args):
         """Trigger DevAge Factory/Auto-execution pipeline"""
         print(f"🔄 Tu → DevAge: {command}")
@@ -44,6 +80,8 @@ class TuOrchestrator:
             return self._devage_research(args[0] if args else "")
         elif command == "blueprint":
             return self._devage_blueprint(args[0] if args else "")
+        elif command == "generate":
+            return self._devage_generate(args[0] if args else "")
         elif command == "implement":
             return self._devage_implement(args[0] if args else "")
         
@@ -152,6 +190,38 @@ class TuOrchestrator:
         blueprint_path.write_text(json.dumps(blueprint_data, indent=2))
         return True
         
+    def _devage_generate(self, blueprint_path: str):
+        """DevAge generate runnable application from blueprint"""
+        print(f"⚙️  DevAge Generate: {blueprint_path}")
+        
+        # Check if DevAge orchestrator exists
+        devage_script = self.base_path / "services" / "devage-orchestrator" / "index.js"
+        if not devage_script.exists():
+            print("❌ DevAge orchestrator not found")
+            return False
+            
+        try:
+            import subprocess
+            result = subprocess.run([
+                "node", str(devage_script), blueprint_path
+            ], cwd=self.base_path, capture_output=True, text=True, timeout=60)
+            
+            if result.returncode == 0:
+                print(result.stdout)
+                print("✅ DevAge generation completed")
+                return True
+            else:
+                print(result.stdout)
+                print(f"❌ DevAge generation failed: {result.stderr.strip()}")
+                return False
+                
+        except subprocess.TimeoutExpired:
+            print("❌ DevAge generation timeout")
+            return False
+        except Exception as e:
+            print(f"❌ DevAge generation error: {e}")
+            return False
+
     def _devage_implement(self, topic: str):
         """DevAge implementation phase"""
         print(f"⚙️  DevAge Implementation: {topic}")
@@ -518,6 +588,14 @@ def main():
         else:
             print("Usage: tu orchestrate <task>")
             success = False
+    elif args.command == "devarch":
+        if len(args.args) >= 3 and args.args[0] == "plan":
+            app_name = args.args[1]
+            prompt = " ".join(args.args[2:])
+            success = tu.trigger_devarch_plan(app_name, prompt)
+        else:
+            print("Usage: tu devarch plan <app_name> \"<prompt>\"")
+            success = False
     elif args.command == "devage":
         success = tu.trigger_devage(args.args[0], *args.args[1:]) if args.args else False
     elif args.command == "devmon":
@@ -582,7 +660,7 @@ def main():
         success = True
     else:
         print(f"Unknown Tu command: {args.command}")
-        print("Available commands: orchestrate, devage, devmon, devapp, devops, test, prompt, start, route, agent, smoke, status")
+        print("Available commands: orchestrate, devarch, devage, devmon, devapp, devops, test, prompt, start, route, agent, smoke, status")
         success = False
         
     sys.exit(0 if success else 1)
