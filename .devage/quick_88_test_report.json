@@ -1,11 +1,11 @@
 {
   "test_execution": {
-    "timestamp": "2025-09-13 01:26:36",
+    "timestamp": "2025-09-13 01:27:50",
     "total_tests": 88,
     "passed_tests": 85,
     "failed_tests": 3,
     "pass_rate": 96.5909090909091,
-    "duration_seconds": 5.598996877670288,
+    "duration_seconds": 7.3654680252075195,
     "status": "FAIL",
     "enterprise_ready": true
   },
