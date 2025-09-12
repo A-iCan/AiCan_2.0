@@ -345,6 +345,69 @@ class TuOrchestrator:
             print(f"❌ Error sending request to n8n: {e}")
             return False
 
+    def route_command(self, lane: str, command: str):
+        """Route command to specific lane"""
+        print(f"🎯 Tu Route: {lane} -> {command}")
+        
+        # For now, just execute the command directly
+        # In a full implementation, this would route to the appropriate terminal/lane
+        try:
+            if command.endswith('.sh'):
+                result = subprocess.run([
+                    "bash", command
+                ], cwd=self.base_path, capture_output=True, text=True, timeout=120)
+            else:
+                result = subprocess.run(
+                    command.split(), 
+                    cwd=self.base_path, capture_output=True, text=True, timeout=120
+                )
+            
+            if result.returncode == 0:
+                print(result.stdout)
+                print(f"✅ Lane {lane} command completed")
+                return True
+            else:
+                print(result.stdout)
+                print(f"❌ Lane {lane} command failed: {result.stderr.strip()}")
+                return False
+                
+        except subprocess.TimeoutExpired:
+            print(f"❌ Lane {lane} command timeout")
+            return False
+        except Exception as e:
+            print(f"❌ Lane {lane} command error: {e}")
+            return False
+
+    def run_smoke_orchestrator(self, prompt_text: str):
+        """Run the smoke orchestrator: T1→T3→T4 pipeline"""
+        print(f"🚀 Tu Smoke Orchestrator: {prompt_text}")
+        
+        smoke_script = self.base_path / "scripts" / "orch" / "smoke_orchestrator.sh"
+        if not smoke_script.exists():
+            print("❌ Smoke orchestrator not found. Run T1 bootstrap first.")
+            return False
+            
+        try:
+            result = subprocess.run([
+                "bash", str(smoke_script), prompt_text
+            ], cwd=self.base_path, capture_output=True, text=True, timeout=300)
+            
+            if result.returncode == 0:
+                print(result.stdout)
+                print("✅ Smoke orchestration completed successfully")
+                return True
+            else:
+                print(result.stdout)
+                print(f"❌ Smoke orchestration failed: {result.stderr.strip()}")
+                return False
+                
+        except subprocess.TimeoutExpired:
+            print("❌ Smoke orchestration timeout (5 minutes)")
+            return False
+        except Exception as e:
+            print(f"❌ Smoke orchestration execution error: {e}")
+            return False
+
     def run_tests(self, test_type: str = "all"):
         """Run S² test suite"""
         try:
@@ -477,6 +540,21 @@ def main():
         else:
             print("Usage: tu prompt broadcast \"<your prompt>\"")
             success = False
+    elif args.command == "start":
+        if args.args:
+            prompt_file = args.args[0]
+            success = tu.agent_run_flow(prompt_file)
+        else:
+            print("Usage: tu start <prompt_file_path>")
+            success = False
+    elif args.command == "route":
+        if len(args.args) >= 2:
+            lane = args.args[0]
+            command = " ".join(args.args[1:])
+            success = tu.route_command(lane, command)
+        else:
+            print("Usage: tu route <lane> <command>")
+            success = False
     elif args.command == "agent":
         if args.args and args.args[0] == "run-flow":
             if len(args.args) > 1:
@@ -488,6 +566,13 @@ def main():
         else:
             print("Usage: tu agent run-flow <prompt_file_path>")
             success = False
+    elif args.command == "smoke":
+        if args.args:
+            prompt_text = " ".join(args.args)
+            success = tu.run_smoke_orchestrator(prompt_text)
+        else:
+            print("Usage: tu smoke '<prompt text>'")
+            success = False
     elif args.command == "status":
         print("🎯 Tu Orchestrator Status:")
         print("  DevAge: Research → Blueprint → Code")
@@ -497,7 +582,7 @@ def main():
         success = True
     else:
         print(f"Unknown Tu command: {args.command}")
-        print("Available commands: orchestrate, devage, devmon, devapp, devops, test, prompt, agent, status")
+        print("Available commands: orchestrate, devage, devmon, devapp, devops, test, prompt, start, route, agent, smoke, status")
         success = False
         
     sys.exit(0 if success else 1)

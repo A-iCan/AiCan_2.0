@@ -1,16 +1,15 @@
-name: S² Governance CI/CD
+name: S² Governance (validate → security → provenance → deploy-gated)
+
 on:
   pull_request:
-    branches: [ main ]
   push:
-    branches: [ main ]
+    branches: [ main, "ci/**", "release/**" ]
   workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
   security-events: write
-  attestations: write
+  id-token: write
 
 jobs:
   devarch-validate:
@@ -21,7 +20,10 @@ jobs:
       - name: Lint OpenAPI (Spectral)
         run: if [ -f specs/s2-api.yaml ]; then spectral lint specs/s2-api.yaml --fail-severity=error; fi
       - name: Validate Blueprints (AJV 2020-12)
-        run: if [ -f schemas/blueprint.schema.json ]; then ajv validate -s schemas/blueprint.schema.json -d "blueprints/*.json" --strict=false -r ajv-formats; fi
+        run: |
+          if [ -f schemas/blueprint.schema.json ] && compgen -G "blueprints/*.json" > /dev/null; then
+            ajv validate -s schemas/blueprint.schema.json -d "blueprints/*.json" --strict=false -r ajv-formats
+          fi
 
   security-scan:
     needs: devarch-validate
