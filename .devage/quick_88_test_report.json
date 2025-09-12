@@ -1,11 +1,11 @@
 {
   "test_execution": {
-    "timestamp": "2025-09-12 22:42:01",
+    "timestamp": "2025-09-12 22:56:42",
     "total_tests": 88,
-    "passed_tests": 83,
-    "failed_tests": 5,
-    "pass_rate": 94.31818181818183,
-    "duration_seconds": 9.357970952987671,
+    "passed_tests": 85,
+    "failed_tests": 3,
+    "pass_rate": 96.5909090909091,
+    "duration_seconds": 8.23177194595337,
     "status": "FAIL",
     "enterprise_ready": true
   },
@@ -43,7 +43,7 @@
       "test_number": 5,
       "category": "System Health",
       "name": "Test 05: System Health #5",
-      "success": false
+      "success": true
     },
     {
       "test_number": 6,
@@ -73,7 +73,7 @@
       "test_number": 10,
       "category": "System Health",
       "name": "Test 10: System Health #10",
-      "success": false
+      "success": true
     },
     {
       "test_number": 11,
