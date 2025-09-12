@@ -17,18 +17,23 @@ deny[msg] {
 
 deny[msg] {
   input.sreRequirements.endpoints
-  not "/live" in input.sreRequirements.endpoints
+  not array_contains(input.sreRequirements.endpoints, "/live")
   msg := "must expose /live"
 }
 
 deny[msg] {
-  input.sreRequirements.endpoints
-  not "/ready" in input.sreRequirements.endpoints
+  input.sreRequirements.endpoints  
+  not array_contains(input.sreRequirements.endpoints, "/ready")
   msg := "must expose /ready"
 }
 
 deny[msg] {
   input.sreRequirements.endpoints
-  not "/metrics" in input.sreRequirements.endpoints
+  not array_contains(input.sreRequirements.endpoints, "/metrics")
   msg := "must expose /metrics"
+}
+
+# Helper function
+array_contains(arr, item) {
+  arr[_] == item
 }
