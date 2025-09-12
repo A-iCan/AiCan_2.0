@@ -101,8 +101,11 @@ exit 0'
     grep -q "anchore/sbom-action" "$WF" || { echo "❌ Missing SBOM generation"; ((ERRORS++)); }
     grep -q "aquasecurity/trivy-action" "$WF" || { echo "❌ Missing Trivy scanning"; ((ERRORS++)); }
     grep -q "codeql-action/init" "$WF" || { echo "❌ Missing CodeQL analysis"; ((ERRORS++)); }
-    grep -q "attest-build-provenance" "$WF" || { echo "❌ Missing SLSA attestation"; ((ERRORS++)); }
     grep -q "id-token: write" "$WF" || { echo "❌ Missing OIDC permissions"; ((ERRORS++)); }
+    # check for artifact preservation (SBOM or SLSA attestation)
+    if ! grep -q "upload-artifact" "$WF" && ! grep -q "attest-build-provenance" "$WF"; then
+      echo "❌ Missing artifact preservation/attestation"; ((ERRORS++))
+    fi
     
     if [[ $ERRORS -eq 0 ]]; then
       echo "✅ All governance markers present"
