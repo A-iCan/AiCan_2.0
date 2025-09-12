@@ -1,0 +1,17 @@
+{
+  "type":"object",
+  "title":"S² App Factory Blueprint v4-Enhanced",
+  "required":["appName", "parameters"],
+  "properties":{
+    "appName":{"type":"string", "minLength": 1},
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "language":{"type":"string", "enum": ["python", "node", "go", "react"]},
+        "framework":{"type":"string"},
+        "deployment":{"type":"string", "enum": ["vercel", "aws", "gcp"]}
+      },
+      "required": ["language"]
+    }
+  }
+}

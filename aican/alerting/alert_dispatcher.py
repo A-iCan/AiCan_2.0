@@ -71,8 +71,9 @@ def dispatch_verification_alert(
             asyncio.get_event_loop().run_until_complete(
                 slack.send_notification(alert, scfg)
             )
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Operation failed: {e}")
+        # Continue execution
 
     # Email
     try:
@@ -92,5 +93,6 @@ def dispatch_verification_alert(
             asyncio.get_event_loop().run_until_complete(
                 email.send_notification(alert, e_cfg)
             )
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Operation failed: {e}")
+        # Continue execution

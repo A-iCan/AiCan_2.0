@@ -1,0 +1,67 @@
+# OIDC Configuration Template for GitHub Actions
+# Enables short-lived, secure credentials for cloud deployments
+
+name: OIDC Setup Template
+
+# Azure OIDC Configuration
+azure:
+  # Configure in Azure Portal > Azure Active Directory > App registrations
+  client_id: "${{ secrets.AZURE_CLIENT_ID }}"
+  tenant_id: "${{ secrets.AZURE_TENANT_ID }}" 
+  subscription_id: "${{ secrets.AZURE_SUBSCRIPTION_ID }}"
+  
+  # Federated credentials configuration
+  federated_credential:
+    issuer: "https://token.actions.githubusercontent.com"
+    subject: "repo:OWNER/REPO:environment:production"
+    audiences: ["api://AzureADTokenExchange"]
+
+# AWS OIDC Configuration  
+aws:
+  role_arn: "${{ secrets.AWS_ROLE_ARN }}"
+  region: "us-east-1"
+  
+  # Trust policy for GitHub Actions
+  trust_policy:
+    Version: "2012-10-17"
+    Statement:
+      - Effect: "Allow"
+        Principal:
+          Federated: "arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com"
+        Action: "sts:AssumeRoleWithWebIdentity"
+        Condition:
+          StringEquals:
+            "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+            "token.actions.githubusercontent.com:sub": "repo:OWNER/REPO:environment:production"
+
+# GCP OIDC Configuration
+gcp:
+  workload_identity_provider: "${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}"
+  service_account: "${{ secrets.GCP_SERVICE_ACCOUNT }}"
+  project_id: "${{ secrets.GCP_PROJECT_ID }}"
+  
+  # Workload Identity configuration
+  pool_id: "github-actions-pool"
+  provider_id: "github-actions-provider"
+  attribute_mapping:
+    "google.subject": "assertion.sub"
+    "attribute.repository": "assertion.repository"
+    "attribute.environment": "assertion.environment"
+
+# GitHub Environment Permissions
+permissions:
+  id-token: write   # Required for OIDC token
+  contents: read    # Required to checkout code
+  packages: write   # Required for container registry
+  deployments: write # Required for deployment status
+
+# Security Best Practices
+security:
+  - name: "Least Privilege"
+    description: "Grant minimal permissions needed for deployment"
+  - name: "Environment Segregation"
+    description: "Use different credentials for staging vs production"
+  - name: "Audit Logging"
+    description: "Enable CloudTrail/Activity Log for all OIDC actions"
+  - name: "Short-lived Tokens"
+    description: "OIDC tokens expire automatically (15 minutes max)"

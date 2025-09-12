@@ -1,0 +1,17 @@
+{
+  "timestamp": "2025-09-12T07:12:19+07:00",
+  "app": "flight-arrival-search",
+  "compliance_pct": 87,
+  "checks_passed": 7,
+  "violations": 1,
+  "status": "NON_COMPLIANT",
+  "sre_endpoints": {
+    "live": true,
+    "ready": true,
+    "metrics": true
+  },
+  "governance_files": {
+    "cursorrules": true,
+    "readme": true
+  }
+}

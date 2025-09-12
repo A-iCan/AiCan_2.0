@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info: 
+  title: S² API
+  version: 1.0.0
+  description: AiCan S² App Factory API
+servers:
+  - url: http://localhost:5678
+    description: Development server
+tags:
+  - name: health
+    description: Health check endpoints
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      description: Returns system health status
+      operationId: getHealth
+      tags:
+        - health
+      responses:
+        "200": 
+          description: System is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: [ok]

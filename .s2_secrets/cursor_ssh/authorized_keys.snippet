@@ -1,0 +1,4 @@
+# Drop this into the remote host's ~/.ssh/authorized_keys with ForceCommand:
+# command="/usr/local/bin/cursor-server --stdio",no-agent-forwarding,no-port-forwarding,no-pty <PASTE_PUBLIC_KEY_HERE>
+# Optionally wrap with a policy shim:
+# command="/usr/local/bin/aican-allowed-commands.sh cursor-server --stdio",no-*,restrict <KEY>

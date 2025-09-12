@@ -1,0 +1,37 @@
+{
+  "pipeline": {
+    "research_stage": {
+      "model": "gemini-pro",
+      "timeout_seconds": 120,
+      "retry_attempts": 3,
+      "fallback_model": "local-llama"
+    },
+    "blueprint_stage": {
+      "model": "claude-3.5-sonnet",
+      "timeout_seconds": 180,
+      "retry_attempts": 2,
+      "fallback_model": "gpt-4o"
+    },
+    "implementation_stage": {
+      "model": "claude-3.5-sonnet",
+      "timeout_seconds": 300,
+      "retry_attempts": 2,
+      "fallback_model": "local-llama"
+    }
+  },
+  "notion": {
+    "enabled": false,
+    "rate_limit_per_minute": 10,
+    "circuit_breaker_threshold": 5,
+    "database_ids": {
+      "ideas": "NOTION_IDEAS_DB_ID",
+      "research": "NOTION_RESEARCH_DB_ID",
+      "blueprints": "NOTION_BLUEPRINTS_DB_ID"
+    }
+  },
+  "monitoring": {
+    "metrics_enabled": true,
+    "trace_sampling_rate": 1.0,
+    "health_check_interval": 30
+  }
+}

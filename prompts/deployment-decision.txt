@@ -1,0 +1,23 @@
+Based on the analysis reports and deployment readiness assessment, make a deployment decision:
+
+## Deployment Decision Framework
+
+Analyze the following factors:
+1. **Code Quality**: Are quality standards met?
+2. **Security**: Any security vulnerabilities present?
+3. **Performance**: Any performance regressions?
+4. **Test Coverage**: Adequate testing in place?
+5. **Risk Assessment**: What could go wrong?
+
+## Decision
+Provide a clear decision in this format:
+
+**DEPLOY: [YES/NO]**
+
+**Reasoning**: [Detailed explanation of decision]
+
+**Conditions**: [Any conditions that must be met]
+
+**Rollback Plan**: [If deploying, what's the rollback strategy]
+
+Be conservative - when in doubt, recommend additional validation.

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Work With Apps Context Preparation
+# Optimizes terminal output for ChatGPT context sharing
+
+echo "🤝 CHATGPT WORK WITH APPS - CONTEXT READY"
+echo "========================================"
+echo "Current System Status:"
+echo ""
+
+# Show current working directory and context
+pwd
+echo ""
+
+# Show recent command history (last 10 commands)
+echo "📜 Recent Commands:"
+history | tail -10
+echo ""
+
+# Show system status
+if [ -x "./bin/aican-s2" ]; then
+    echo "🚀 S² System Status:"
+    ./bin/aican-s2 status
+else
+    echo "⚠️  S² system not found in current directory"
+fi
+echo ""
+
+# Show available commands
+echo "💡 Available Commands:"
+echo "  aican-production golden-path    # Execute validated pipeline"  
+echo "  aican-s2 orchestrate <idea>     # Multi-model LLM pipeline"
+echo "  aican-chatgpt integration-demo  # ChatGPT integration test"
+echo ""
+
+echo "✅ Context prepared for ChatGPT analysis"
+echo "📱 Press Option+Space to invoke ChatGPT"

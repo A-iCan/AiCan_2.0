@@ -1,0 +1,11 @@
+{
+  "remote.SSH.keepAliveInterval": 60,
+  "remote.SSH.enableTCPForwarding": true,
+  "editor.experimental.largeWorkspaceOptimization": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/apps/*/build": true,
+    "**/apps/*/dist": true
+  }
+}

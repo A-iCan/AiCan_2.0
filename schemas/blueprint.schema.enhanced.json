@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "required": ["idea_id", "findings"],
+  "properties": {
+    "idea_id": {"type": "string", "pattern": "^[a-zA-Z0-9-_]+$"},
+    "findings": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 10},
+      "minItems": 1
+    },
+    "concept": {"type": "string", "minLength": 10, "maxLength": 200},
+    "target_persona": {"type": "string", "minLength": 5, "maxLength": 100},
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "technical": {"type": "array", "items": {"type": "string"}},
+        "business": {"type": "array", "items": {"type": "string"}},
+        "timeline": {"type": "string", "pattern": "^[0-9]+ (days|weeks|months)$"}
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1
+    }
+  },
+  "additionalProperties": false
+}

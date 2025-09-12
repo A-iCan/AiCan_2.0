@@ -1,0 +1,9 @@
+{
+  "appName": "todo-management-app-with-user-au",
+  "stack": {"runtime":"node","framework":"nextjs","language":"ts"},
+  "features": ["todo management app with user authentication"],
+  "sre": {"endpoints": ["/live","/ready","/metrics"]},
+  "ci": {"lint": true, "test": true},
+  "remote": {"mode":"ssh","host":"<placeholder>", "path":"/workspace/todo-management-app-with-user-au"},
+  "notes": "Generated app for: todo management app with user authentication"
+}

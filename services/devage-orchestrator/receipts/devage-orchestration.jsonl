@@ -1,0 +1,1 @@
+{"ts":"2025-09-12T06:55:39.755Z","trace":"TEST-DEBUG-001","kind":"devage-error","lane":"3.DevAge","inputs":{"blueprint_name":"ai-chat-app"},"outputs":{"error_message":"ENOENT: no such file or directory, open '/tmp/devage-generated-TEST-DEBUG-001.js'","execution_time_ms":5,"workflow_phase":"evaluation"}}

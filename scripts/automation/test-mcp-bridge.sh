@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Test MCP bridge functionality
+set -euo pipefail
+
+echo "🔍 Testing MCP Bridge Connectivity..."
+echo ""
+echo "Manual Test Commands for Claude Desktop:"
+echo "========================================"
+echo ""
+echo "1. Test basic terminal write:"
+echo "   write_to_terminal cd ~/AiCan_2.0 && pwd"
+echo ""
+echo "2. Test S² Enhanced health check:"
+echo "   write_to_terminal cd ~/AiCan_2.0 && ./bin/aican-enhanced health"
+echo ""  
+echo "3. Test metrics collection:"
+echo "   write_to_terminal cd ~/AiCan_2.0 && ./bin/aican-enhanced metrics | head -10"
+echo ""
+echo "4. Read terminal output:"
+echo "   read_terminal_output 20"
+echo ""
+echo "5. Test cost cockpit:"
+echo "   write_to_terminal cd ~/AiCan_2.0 && ./bin/aican-optimized-cockpit health"
+echo ""
+echo "If these work, MCP bridge is operational!"

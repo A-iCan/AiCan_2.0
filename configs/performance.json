@@ -1,0 +1,21 @@
+{
+  "lazy_loading": {
+    "enabled": true,
+    "max_loaded_agents": 50
+  },
+  "caching": {
+    "enabled": true,
+    "max_size": 1000,
+    "ttl": 3600
+  },
+  "connection_pooling": {
+    "enabled": true,
+    "max_connections": 10,
+    "max_idle_time": 300
+  },
+  "memory_optimization": {
+    "enabled": true,
+    "gc_threshold": 0.8,
+    "auto_cleanup": true
+  }
+}

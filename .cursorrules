@@ -1,0 +1,216 @@
+# AiCan S² Enterprise Platform - Cursor IDE Governance Rules
+# Based on research of Google, Microsoft, AWS, Vercel enterprise patterns
+# Enforces SOLID principles, security, and enterprise standards
+
+## Core Development Principles
+
+### SOLID Principles (MANDATORY - Zero Exceptions)
+- **Single Responsibility**: Each class/module has exactly ONE reason to change
+- **Open/Closed**: Code must be open for extension, closed for modification
+- **Liskov Substitution**: Subtypes must be perfectly substitutable for base types
+- **Interface Segregation**: Many specific interfaces, never fat interfaces
+- **Dependency Inversion**: Depend on abstractions, NEVER on concretions
+
+### Architecture Standards (AWS/Google SRE Pattern)
+- All services MUST implement health endpoints: `/api/enterprise/health`, `/api/enterprise/ready`, `/api/enterprise/metrics`
+- Use modular, layered architecture: Controllers → Services → Repositories
+- Event-driven communication between services
+- API-first design with OpenAPI specifications
+- Microservices with clear boundaries and contracts
+
+### Security Requirements (Microsoft Enterprise Pattern)
+- NEVER hardcode secrets, API keys, or passwords in code
+- All inputs MUST be validated and sanitized
+- Use environment variables for configuration
+- Implement proper authentication and authorization
+- Follow OWASP Top 10 security practices
+- All database queries MUST use parameterized statements
+
+## Technology Stack Standards
+
+### Frontend (React/Next.js - Vercel Pattern)
+- Use Next.js 14+ with App Router
+- TypeScript with strict mode enabled
+- Tailwind CSS for styling, shadcn/ui for components  
+- Implement proper error boundaries
+- Use React Server Components where appropriate
+- Ensure accessibility (WCAG 2.1 AA compliance)
+- Responsive design for all screen sizes
+
+### Backend (Node.js/Express - AWS Pattern)
+- Use Express.js or NestJS framework
+- TypeScript with strict typing
+- Implement proper middleware for logging, auth, validation
+- Use dependency injection pattern
+- Implement circuit breaker pattern for external calls
+- Proper error handling with meaningful error codes
+
+### Database (Enterprise Pattern)
+- Use connection pooling
+- Implement proper transaction management
+- Database migrations must be reversible
+- Use indexes for performance optimization
+- Implement soft deletes where appropriate
+
+## Code Quality Standards
+
+### TypeScript Requirements
+- Use strict mode: `"strict": true`
+- All functions must have explicit return types
+- Use proper generic constraints
+- Implement proper type guards for runtime checks
+- Use branded types for domain-specific values
+
+### Error Handling (Google SRE Pattern)
+- Never use bare `catch` blocks without proper error handling
+- Use custom error classes with proper error codes
+- Implement proper logging with correlation IDs
+- Use structured logging (JSON format)
+- Implement proper retry mechanisms with exponential backoff
+
+### Performance Standards
+- Implement proper caching strategies
+- Use pagination for large data sets  
+- Optimize database queries (N+1 prevention)
+- Implement proper loading states and error states
+- Use React.memo and useMemo appropriately
+
+### Testing Requirements
+- Unit test coverage > 80%
+- Integration tests for all API endpoints
+- E2E tests for critical user workflows
+- Mock external dependencies properly
+- Use proper test data factories
+
+## AI Code Generation Rules (Cursor-Specific)
+
+### When Using Cursor Agent Mode:
+1. **Always start with interfaces and types** - Define contracts first
+2. **Generate tests alongside implementation** - TDD approach
+3. **Include comprehensive JSDoc comments** - Explain business logic
+4. **Implement proper error handling** - No silent failures
+5. **Add logging with correlation IDs** - Traceability
+6. **Include performance considerations** - Async/await patterns
+
+### Code Generation Prompts Should Include:
+- "Follow SOLID principles strictly"
+- "Add comprehensive error handling"
+- "Include TypeScript interfaces"
+- "Add JSDoc documentation"
+- "Implement proper logging"
+- "Add unit tests"
+- "Consider performance implications"
+
+## Enterprise Governance Rules
+
+### Code Review Requirements
+- All AI-generated code MUST be reviewed by human developer
+- Check for SOLID principle violations
+- Verify security best practices
+- Ensure performance considerations
+- Validate test coverage requirements
+
+### Deployment Standards
+- All code must pass enterprise health checks
+- Governance validation must pass before deployment  
+- Security scanning must complete successfully
+- Performance benchmarks must meet SLA requirements
+
+### Compliance Requirements
+- All code changes must include trace ID for audit trail
+- Maintain complete change documentation
+- Follow enterprise change management process
+- Ensure proper access controls and permissions
+
+## File Organization Standards
+
+### Project Structure (AWS Amplify Gen 2 Pattern)
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── api/
+│   │   └── enterprise/     # Health endpoints
+│   └── (routes)/           # Page routes
+├── components/             # Reusable React components
+│   ├── ui/                 # shadcn/ui components
+│   └── enterprise/         # Business components
+├── lib/                    # Utility functions
+├── types/                  # TypeScript type definitions
+├── services/               # Business logic layer
+└── hooks/                  # Custom React hooks
+```
+
+### Naming Conventions
+- Components: PascalCase (`UserDashboard.tsx`)
+- Hooks: camelCase starting with 'use' (`useUserData.ts`)
+- Utilities: camelCase (`formatCurrency.ts`)
+- Constants: SCREAMING_SNAKE_CASE (`API_BASE_URL`)
+- Interfaces: PascalCase with 'I' prefix (`IUserRepository`)
+
+## Integration Standards
+
+### API Design (RESTful - Google Pattern)
+- Use proper HTTP methods (GET, POST, PUT, DELETE)
+- Implement proper HTTP status codes
+- Use consistent error response format
+- Include API versioning strategy
+- Implement proper rate limiting
+
+### Event Handling (AWS Event-Driven Pattern)
+- Use event-driven architecture for loose coupling
+- Implement proper event versioning
+- Use correlation IDs for distributed tracing
+- Implement idempotency for event processing
+
+## Monitoring and Observability (SRE Pattern)
+
+### Golden Signals Implementation
+- **Latency**: Track request/response times
+- **Traffic**: Monitor request rates
+- **Errors**: Track error rates and types  
+- **Saturation**: Monitor resource utilization
+
+### Logging Standards
+- Use structured logging (JSON format)
+- Include correlation IDs in all logs
+- Log business events for audit trails
+- Implement proper log levels (error, warn, info, debug)
+
+## When Generating New Features:
+
+1. **Start with the interface/contract definition**
+2. **Implement comprehensive error handling**
+3. **Add enterprise health endpoints if it's a service**
+4. **Include proper TypeScript types and interfaces**
+5. **Add JSDoc documentation explaining business logic**
+6. **Implement proper testing (unit + integration)**
+7. **Add monitoring and logging with correlation IDs**
+8. **Consider security implications and implement safeguards**
+9. **Follow SOLID principles throughout implementation**
+10. **Add proper CI/CD configuration if needed**
+
+## Cursor Agent Instructions:
+
+When I request code generation, follow this checklist:
+- ✅ SOLID principles compliance verified
+- ✅ Enterprise security patterns implemented
+- ✅ Health endpoints included (for services)
+- ✅ Proper TypeScript typing
+- ✅ Comprehensive error handling
+- ✅ Unit tests generated
+- ✅ Documentation added
+- ✅ Performance considerations addressed
+- ✅ Audit trail metadata included
+
+## Rejection Criteria:
+
+Refuse to generate code that:
+- Violates SOLID principles
+- Contains hardcoded secrets or credentials
+- Lacks proper error handling
+- Missing TypeScript types
+- No test coverage
+- Security vulnerabilities present
+- Performance anti-patterns
+
+Remember: We stand on the shoulders of giants - Google, Microsoft, AWS, Vercel. Every piece of code should reflect enterprise-grade quality and practices derived from industry leaders.

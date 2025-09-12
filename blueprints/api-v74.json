@@ -1,0 +1,13 @@
+{
+  "appName": "api-v74",
+  "version": "1.0.0",
+  "description": "API app generated with v7.4 DevAge",
+  "parameters": {
+    "language": "node",
+    "framework": "express"
+  },
+  "components": [
+    {"name": "server", "purpose": "HTTP server"},
+    {"name": "routes", "purpose": "API routing"}
+  ]
+}

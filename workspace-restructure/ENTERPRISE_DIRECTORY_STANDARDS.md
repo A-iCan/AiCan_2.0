@@ -18,7 +18,7 @@
 ```
 /Users/nguythe/AiCan_2.0/
 ├── applications/
-│   ├── aican-app-factory/          # v2.0 - PWA App Factory  
+│   ├── aican-app-factory/          # v2.0 - PWA App Factory
 │   ├── aican-flight-booking/       # v1.0 - Flight Booking
 │   └── aican-purchase-portal/      # Payment system
 ├── services/
@@ -41,7 +41,7 @@
 ├── domains/
 │   ├── app-factory/              # App creation domain
 │   │   ├── frontend/            # PWA application
-│   │   ├── backend/             # API services  
+│   │   ├── backend/             # API services
 │   │   └── infrastructure/      # Deployment configs
 │   ├── flight-booking/          # Travel domain
 │   │   ├── booking-engine/      # Core booking logic
@@ -68,7 +68,7 @@
 │   ├── app-factory-ui/          # Frontend service
 │   ├── app-factory-api/         # Backend API
 │   ├── flight-booking-ui/       # Flight frontend
-│   ├── flight-booking-api/      # Flight backend  
+│   ├── flight-booking-api/      # Flight backend
 │   ├── payment-processor/       # Payment service
 │   ├── notification-hub/        # Notification service
 │   ├── user-management/         # Auth service
@@ -94,7 +94,7 @@
 │   │   ├── frontend/           # PWA application (current /apps/aican-fly/)
 │   │   ├── backend/            # API services
 │   │   └── docs/               # Product documentation
-│   ├── flight-portal/          # Flight Booking Product  
+│   ├── flight-portal/          # Flight Booking Product
 │   │   ├── frontend/           # Flight booking UI (current /aicanfly/)
 │   │   ├── backend/            # Flight APIs
 │   │   └── docs/               # Travel domain docs
@@ -123,7 +123,7 @@
 ### **Consistent Port Ranges by Product:**
 ```
 products/app-factory/     → 3000-3099
-products/flight-portal/   → 3100-3199  
+products/flight-portal/   → 3100-3199
 products/enterprise-suite/ → 3200-3299
 platform/infrastructure/ → 3300-3399
 shared/services/         → 3400-3499
@@ -132,7 +132,7 @@ shared/services/         → 3400-3499
 ## **🔧 IMPLEMENTATION STEPS**
 
 1. **Kill conflicting processes**
-2. **Create new directory structure** 
+2. **Create new directory structure**
 3. **Move applications to appropriate domains**
 4. **Update port configurations**
 5. **Test isolated deployment**
@@ -141,7 +141,7 @@ shared/services/         → 3400-3499
 ## **💡 ENTERPRISE BENEFITS**
 
 - ✅ **Clear Separation of Concerns** (Single Responsibility)
-- ✅ **No Naming Conflicts** (Unique product domains)  
+- ✅ **No Naming Conflicts** (Unique product domains)
 - ✅ **Scalable Architecture** (Independent deployment)
 - ✅ **Team Ownership** (Clear boundaries)
 - ✅ **Port Management** (Systematic allocation)

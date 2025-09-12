@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. "$(dirname "$0")/_env-check"
+need DUFFEL_ACCESS_TOKEN
+OID="${1:-${ORDER_ID:-}}"
+[ -n "${OID:-}" ] || { echo "Usage: claude run /fly/order-get ord_xxx"; exit 2; }
+curl -sS "https://api.duffel.com/air/orders/${OID}" \
+  -H "Authorization: Bearer $DUFFEL_ACCESS_TOKEN" \
+  -H "Duffel-Version: v2" -H "Accept: application/json" | python3 -m json.tool

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+source "scripts/lib/enterprise_utils.sh"
+source "scripts/lib/hybrid_tmux.sh"
+
+case "${1:-help}" in
+  setup)
+    elog "SETUP" "Installing hybrid tmux backend..."
+    ensure_tmux_backend
+    elog "SETUP" "Hybrid architecture ready"
+    ;;
+  assess)
+    assess_hybrid
+    ;;
+  route)
+    [[ $# -ge 3 ]] || efail "ROUTE" "Usage: bin/s2 route <Lane> \"<command>\""
+    enterprise_route "$2" "$3"
+    ;;
+  backend)
+    lane="${2:-Tu}"
+    session_name="s2-${lane,,}"
+    elog "ATTACH" "Attaching to $lane backend session"
+    exec tmux attach-session -t "$session_name"
+    ;;
+  *)
+    elog "USAGE" "S² Hybrid Enterprise CLI"
+    echo "
+Commands:
+  setup              Install hybrid tmux backend (preserves existing services)
+  assess             Check health of hybrid architecture  
+  route <Lane> \"<cmd>\" Send command with enterprise verification
+  backend <Lane>     Attach to tmux backend session
+  
+Lanes: Tu, DevAge, DevMon, DevApp, DevOps
+"
+    ;;
+esac

@@ -1,0 +1,26 @@
+{
+  "zero_trust_auth": {
+    "enabled": true,
+    "jwt_secret": "enterprise-secret-key",
+    "token_expiry": 3600,
+    "refresh_expiry": 86400
+  },
+  "multi_tenant": {
+    "enabled": true,
+    "tenant_isolation": true,
+    "resource_limits": {
+      "max_agents_per_tenant": 100,
+      "max_workflows_per_tenant": 1000
+    }
+  },
+  "compliance": {
+    "nist_cisa": true,
+    "gdpr": true,
+    "audit_logging": true
+  },
+  "monitoring": {
+    "prometheus": true,
+    "grafana": true,
+    "jaeger_tracing": true
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "instanceId": "local"
+  },
+  "name": "S² Automation Webhook",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "s2-automation",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "S² Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "webhookId": "s2-automation"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "trace_id",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "name": "source",
+              "value": "={{ $json.source }}"
+            },
+            {
+              "name": "prompt_preview",
+              "value": "={{ $json.data.substring(0, 100) }}..."
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "process-data",
+      "name": "Process CloudEvents Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineAll",
+        "options": {}
+      },
+      "id": "response-merge",
+      "name": "Prepare Response",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        680,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "S² Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Process CloudEvents Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process CloudEvents Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {},
+  "versionId": "s2-automation-v1",
+  "id": "s2-automation"
+}

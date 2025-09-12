@@ -1,0 +1,10 @@
+{
+  "devage.evaluations.total": 1,
+  "devage.evaluations.pass_rate": 0,
+  "devage.evaluations.pass_at_1": 0,
+  "devage.evaluations.pass_at_5": 0,
+  "devage.evaluations.pass_at_10": 0,
+  "devage.evaluations.avg_quality_score": 0,
+  "devage.evaluations.avg_execution_time": 0,
+  "devage.evaluations.error_rate": 0
+}

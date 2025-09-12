@@ -1,0 +1,25 @@
+Please analyze all the code review and analysis reports and create a comprehensive CI summary with:
+
+## CI Pipeline Summary
+
+### Code Quality Overview
+- Overall code quality assessment across all analyzed files
+- Number of high/medium/low priority issues found
+- Trends in code quality (improving/declining)
+
+### Key Findings
+- Most critical issues that need immediate attention
+- Security vulnerabilities discovered
+- Performance concerns identified
+
+### Recommendations
+- Priority actions for the development team
+- Suggested improvements for CI pipeline
+- Code quality goals for next iteration
+
+### Deployment Readiness
+- Assessment of whether code is ready for deployment
+- Any blocking issues that must be resolved
+- Confidence level in current codebase quality
+
+Please be specific and actionable in your recommendations.

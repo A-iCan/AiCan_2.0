@@ -1,0 +1,171 @@
+{
+  "description": "Performance-optimized 6-LLM routing system based on December 2025 benchmarks",
+  "meta": {
+    "created": "2025-09-12T06:45:00Z",
+    "benchmarked": "December 2025",
+    "optimized_for": "solo_developer_efficiency"
+  },
+  "routing_strategy": {
+    "primary": "task_specific_performance",
+    "fallback": "cost_efficiency", 
+    "speed_priority": "ultra_fast_feedback"
+  },
+  "models": {
+    "grok_code_fast_1": {
+      "provider": "xai",
+      "model": "grok-code-fast-1",
+      "cost_per_1m_tokens": {"input": 0.20, "output": 1.50},
+      "speed_tokens_per_sec": 92,
+      "context_window": 256000,
+      "strengths": ["ultra_fast_coding", "agentic_workflows", "rapid_prototyping"],
+      "benchmarks": {
+        "swe_bench": "70.8%",
+        "humaneval_python": "85.2%",
+        "speed_rank": 1
+      }
+    },
+    "claude_sonnet_4": {
+      "provider": "anthropic",
+      "model": "claude-3-5-sonnet-20241022",
+      "cost_per_1m_tokens": {"input": 3.00, "output": 15.00},
+      "context_window": 200000,
+      "strengths": ["reasoning_depth", "code_review", "architecture_design"],
+      "benchmarks": {
+        "swe_bench": "72.7%",
+        "quality_rank": 1,
+        "reasoning_depth": "excellent"
+      }
+    },
+    "gpt_5": {
+      "provider": "openai",
+      "model": "gpt-5",
+      "cost_per_1m_tokens": {"input": 1.25, "output": 10.00},
+      "context_window": 128000,
+      "strengths": ["mathematical_reasoning", "complex_analysis", "balanced_performance"],
+      "benchmarks": {
+        "aime_2025": "100%",
+        "gpqa_diamond": "87.3%",
+        "swe_bench": "74.9%"
+      }
+    },
+    "gemini_2_5_pro": {
+      "provider": "google",
+      "model": "gemini-2.5-pro",
+      "cost_per_1m_tokens": {"input": 1.25, "output": 5.00},
+      "context_window": 1000000,
+      "strengths": ["document_analysis", "multimodal", "large_context"],
+      "benchmarks": {
+        "gpqa_diamond": "86.4%",
+        "document_analysis": "best_in_class",
+        "context_length": "1M_tokens"
+      }
+    },
+    "openai_o3": {
+      "provider": "openai", 
+      "model": "o3-mini",
+      "cost_per_1m_tokens": {"input": 0.50, "output": 2.00},
+      "context_window": 128000,
+      "strengths": ["reasoning_tasks", "agent_workflows", "cost_effective"],
+      "benchmarks": {
+        "gpqa_diamond": "83.3%",
+        "aime_2025": "98.4%",
+        "reasoning_focused": true
+      }
+    },
+    "grok_4": {
+      "provider": "xai",
+      "model": "grok-4",
+      "cost_per_1m_tokens": {"input": 2.50, "output": 12.00},
+      "context_window": 512000,
+      "strengths": ["top_reasoning", "real_time_data", "twitter_integration"],
+      "benchmarks": {
+        "gpqa_diamond": "87.5%",
+        "swe_bench": "75%",
+        "reasoning_rank": 1
+      }
+    }
+  },
+  "task_routing": {
+    "rapid_prototyping": {
+      "primary": "grok_code_fast_1",
+      "reason": "92 tokens/sec speed, 84% cost reduction, optimized for flow state"
+    },
+    "code_generation": {
+      "primary": "grok_code_fast_1", 
+      "secondary": "claude_sonnet_4",
+      "reason": "Speed for iteration, Claude for complex architecture"
+    },
+    "code_review": {
+      "primary": "claude_sonnet_4",
+      "reason": "Best reasoning depth, walks through logic, debugging excellence"
+    },
+    "mathematical_analysis": {
+      "primary": "gpt_5",
+      "secondary": "openai_o3",
+      "reason": "100% AIME performance, proven math reasoning"
+    },
+    "document_processing": {
+      "primary": "gemini_2_5_pro",
+      "reason": "1M token context, best document analysis capabilities"
+    },
+    "complex_reasoning": {
+      "primary": "grok_4",
+      "secondary": "gpt_5",
+      "reason": "Top reasoning benchmarks (87.5% GPQA), real-time data access"
+    },
+    "agent_workflows": {
+      "primary": "grok_code_fast_1",
+      "secondary": "openai_o3", 
+      "reason": "Built for agentic coding, ultra-fast response times"
+    },
+    "research_tasks": {
+      "primary": "grok_4",
+      "secondary": "gemini_2_5_pro",
+      "reason": "Real-time web access, social sentiment analysis"
+    },
+    "cost_sensitive": {
+      "primary": "grok_code_fast_1",
+      "secondary": "openai_o3",
+      "reason": "Lowest cost per token, maintained performance"
+    }
+  },
+  "efficiency_optimizations": {
+    "parallel_processing": {
+      "enabled": true,
+      "max_concurrent": 3,
+      "strategy": "task_specific_routing"
+    },
+    "caching": {
+      "enabled": true,
+      "ttl": 3600,
+      "cache_key": "task_type_content_hash"
+    },
+    "fallback_chain": [
+      "grok_code_fast_1",
+      "openai_o3", 
+      "claude_sonnet_4"
+    ],
+    "cost_monitoring": {
+      "daily_limit": 50.0,
+      "alert_threshold": 40.0,
+      "optimization_mode": "speed_vs_cost_balanced"
+    }
+  },
+  "solo_developer_presets": {
+    "rapid_iteration": {
+      "models": ["grok_code_fast_1", "openai_o3"],
+      "focus": "speed_and_cost",
+      "use_case": "quick_fixes_prototyping"
+    },
+    "deep_work": {
+      "models": ["claude_sonnet_4", "gpt_5", "grok_4"],
+      "focus": "quality_and_reasoning", 
+      "use_case": "architecture_complex_features"
+    },
+    "research_mode": {
+      "models": ["grok_4", "gemini_2_5_pro", "gpt_5"],
+      "focus": "comprehensive_analysis",
+      "use_case": "learning_new_technologies"
+    }
+  }
+}

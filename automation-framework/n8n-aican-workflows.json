@@ -1,0 +1,341 @@
+{
+  "name": "AiCan Cloud Relay Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aican-trigger",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "aican-webhook",
+      "name": "AiCan Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"action\"]}}",
+              "operation": "equal",
+              "value2": "scaffold"
+            }
+          ]
+        }
+      },
+      "id": "route-scaffold",
+      "name": "Route: Scaffold",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"action\"]}}",
+              "operation": "equal",
+              "value2": "deploy"
+            }
+          ]
+        }
+      },
+      "id": "route-deploy",
+      "name": "Route: Deploy",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 400]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8888/aican/scaffold",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "params",
+              "value": "={{$json[\"params\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "execute-scaffold",
+      "name": "Execute Scaffold",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8888/aican/deploy",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "params",
+              "value": "={{$json[\"params\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "execute-deploy",
+      "name": "Execute Deploy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 400]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  \"status\": \"success\",\n  \"action\": $json[\"workflow\"] || $json[\"action\"],\n  \"result\": $json,\n  \"timestamp\": new Date().toISOString()\n} }}"
+      },
+      "id": "respond-success",
+      "name": "Respond Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"action\"]}}",
+              "operation": "equal",
+              "value2": "test"
+            }
+          ]
+        }
+      },
+      "id": "route-test",
+      "name": "Route: Test",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 600]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8888/aican/test",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "params",
+              "value": "={{$json[\"params\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "execute-test",
+      "name": "Execute Test",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 600]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:8888/execute",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "command",
+              "value": "={{$json[\"command\"]}}"
+            },
+            {
+              "name": "options",
+              "value": "={{$json[\"options\"] || {}}}"
+            }
+          ]
+        }
+      },
+      "id": "execute-custom",
+      "name": "Execute Custom Command",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 800]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"command\"]}}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "route-custom",
+      "name": "Route: Custom Command",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [460, 800]
+    }
+  ],
+  "connections": {
+    "aican-webhook": {
+      "main": [
+        [
+          {
+            "node": "route-scaffold",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "route-deploy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "route-test",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "route-custom",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route-scaffold": {
+      "main": [
+        [
+          {
+            "node": "execute-scaffold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route-deploy": {
+      "main": [
+        [
+          {
+            "node": "execute-deploy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route-test": {
+      "main": [
+        [
+          {
+            "node": "execute-test",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "route-custom": {
+      "main": [
+        [
+          {
+            "node": "execute-custom",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute-scaffold": {
+      "main": [
+        [
+          {
+            "node": "respond-success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute-deploy": {
+      "main": [
+        [
+          {
+            "node": "respond-success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute-test": {
+      "main": [
+        [
+          {
+            "node": "respond-success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "execute-custom": {
+      "main": [
+        [
+          {
+            "node": "respond-success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 0,
+  "updatedAt": "2024-09-10T10:00:00.000Z",
+  "versionId": "aican-automation-v1"
+}

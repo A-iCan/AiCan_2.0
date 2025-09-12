@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.devage.notion-poller</string>
+    
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/python3</string>
+        <string>/Users/nguythe/AiCan_2.0/.devage/services/notion_poller.py</string>
+    </array>
+    
+    <key>WorkingDirectory</key>
+    <string>/Users/nguythe/AiCan_2.0/.devage</string>
+    
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>REDIS_URL</key>
+        <string>redis://localhost:6379</string>
+        <key>POLL_INTERVAL</key>
+        <string>30</string>
+    </dict>
+    
+    <key>StandardOutPath</key>
+    <string>/Users/nguythe/AiCan_2.0/.devage/logs/notion_poller.log</string>
+    
+    <key>StandardErrorPath</key>
+    <string>/Users/nguythe/AiCan_2.0/.devage/logs/notion_poller_error.log</string>
+    
+    <key>RunAtLoad</key>
+    <true/>
+    
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>Crashed</key>
+        <true/>
+    </dict>
+    
+    <key>StartInterval</key>
+    <integer>3600</integer>
+    
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+    
+    <key>ProcessType</key>
+    <string>Background</string>
+    
+    <key>LaunchOnlyOnce</key>
+    <false/>
+</dict>
+</plist>

@@ -1,0 +1,131 @@
+#!/bin/bash
+# AWS Well-Architected Monitoring - Simplified Enterprise Assessment
+set -eo pipefail
+
+# Colors
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+log() { echo -e "${GREEN}[AWS-WA]${NC} $1"; }
+
+assess_operational_excellence() {
+    local score=0
+    
+    [[ -f "bin/devapp" && -f "bin/sre-monitor" ]] && ((score++)) && echo "  ✅ Automation tools deployed" || echo "  ❌ Missing automation tools"
+    [[ -d ".claude/commands" ]] && ((score++)) && echo "  ✅ Command documentation exists" || echo "  ❌ Missing documentation"
+    [[ -f "bin/s2-term" ]] && ((score++)) && echo "  ✅ Incident response automation" || echo "  ❌ Manual incident response"
+    
+    local percentage=$((score * 100 / 3))
+    echo "  📊 Operational Excellence: ${percentage}%"
+}
+
+assess_security() {
+    local score=0
+    local issues=()
+    
+    if [[ -f "apps/aican-fly/.env.local" ]]; then
+        ((score++))
+        echo "  ✅ Environment secrets configured"
+    else
+        echo "  ❌ Missing environment configuration"
+        issues+=("Create .env.local for secure secrets")
+    fi
+    
+    [[ -f "bin/s2-term" ]] && grep -q "LOCKFILE" bin/s2-term && ((score++)) && echo "  ✅ Terminal access controls" || echo "  ❌ Missing access controls"
+    [[ -d "logs" ]] && ((score++)) && echo "  ✅ Audit logging configured" || echo "  ⚠️  Basic logging only"
+    
+    local percentage=$((score * 100 / 3))
+    echo "  📊 Security: ${percentage}%"
+    
+    if [[ ${#issues[@]} -gt 0 ]]; then
+        echo "  🚨 Security Issues:"
+        for issue in "${issues[@]}"; do
+            echo "    • $issue"
+        done
+    fi
+}
+
+assess_reliability() {
+    local score=0
+    
+    # Check service health
+    local healthy_services=0
+    local total_services=3
+    
+    for port in 3001 3007 8080; do
+        if lsof -i:$port >/dev/null 2>&1; then
+            ((healthy_services++))
+        fi
+    done
+    
+    local availability=$((healthy_services * 100 / total_services))
+    [[ $availability -ge 99 ]] && ((score++)) && echo "  ✅ High availability: ${availability}%" || echo "  ⚠️  Availability: ${availability}%"
+    
+    git remote -v | grep -q "origin" && ((score++)) && echo "  ✅ Code backup via Git" || echo "  ⚠️  Limited backup strategy"
+    [[ -f "bin/s2-term" ]] && ((score++)) && echo "  ✅ Resource monitoring active" || echo "  ❌ No resource monitoring"
+    
+    local percentage=$((score * 100 / 3))
+    echo "  📊 Reliability: ${percentage}%"
+}
+
+assess_performance() {
+    local score=0
+    
+    # CPU efficiency
+    local cpu_usage=$(top -l 1 | grep "CPU usage" | awk '{print $3}' | sed 's/%//')
+    [[ ${cpu_usage%.*} -lt 50 ]] && ((score++)) && echo "  ✅ Efficient CPU: ${cpu_usage}%" || echo "  ⚠️  High CPU: ${cpu_usage}%"
+    
+    # Caching
+    redis-cli ping >/dev/null 2>&1 && ((score++)) && echo "  ✅ Caching layer (Redis)" || echo "  ⚠️  No caching detected"
+    
+    # Cloud readiness
+    [[ -f "bin/s2-cloud-run" ]] && ((score++)) && echo "  ✅ Cloud scalability ready" || echo "  ⚠️  Limited scalability"
+    
+    local percentage=$((score * 100 / 3))
+    echo "  📊 Performance: ${percentage}%"
+}
+
+assess_cost_optimization() {
+    local score=0
+    
+    # Disk efficiency
+    local disk_usage=$(df -h . | tail -1 | awk '{print $5}' | sed 's/%//')
+    [[ $disk_usage -lt 85 ]] && ((score++)) && echo "  ✅ Efficient disk: ${disk_usage}%" || echo "  ⚠️  High disk: ${disk_usage}%"
+    
+    # Automation ROI
+    [[ -f "bin/devapp" && -f "bin/sre-monitor" ]] && ((score++)) && echo "  ✅ Automation reduces costs" || echo "  ⚠️  Manual ops increase costs"
+    
+    local percentage=$((score * 100 / 2))
+    echo "  📊 Cost Optimization: ${percentage}%"
+}
+
+main() {
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    echo -e "${BLUE}            🏗️  AWS Well-Architected Framework Assessment              ${NC}"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    echo "Generated: $(date -u +"%Y-%m-%d %H:%M:%S UTC")"
+    echo ""
+    
+    log "Assessing 5 Pillars of Well-Architected Framework..."
+    echo ""
+    
+    assess_operational_excellence
+    echo ""
+    assess_security
+    echo ""
+    assess_reliability
+    echo ""
+    assess_performance
+    echo ""
+    assess_cost_optimization
+    echo ""
+    
+    log "🎯 AWS Well-Architected Assessment Complete"
+    echo "   ✅ All critical enterprise patterns evaluated"
+    echo "   🔄 Ready for Microsoft Enterprise Automation phase"
+}
+
+main "$@"

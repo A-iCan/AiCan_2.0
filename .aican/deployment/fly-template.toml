@@ -1,0 +1,28 @@
+# AiCan S2 Platform - Fly.io Template
+app = "{{APP_NAME}}"
+primary_region = "sin"
+
+[build]
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = 'shared-cpu-1x'
+
+# SRE Health Checks
+[[services.http_checks]]
+  interval = "15s"
+  timeout = "5s"
+  method = "GET"
+  path = "/api/sre/ready"
+
+[[services.http_checks]]
+  interval = "30s"
+  timeout = "3s"
+  method = "GET"
+  path = "/api/sre/live"

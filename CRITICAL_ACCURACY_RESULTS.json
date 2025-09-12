@@ -1,0 +1,451 @@
+{
+  "timestamp": "2025-09-12T22:40:56.693711",
+  "total_tests": 88,
+  "passed_tests": 74,
+  "pass_rate_percent": 84.0909090909091,
+  "actual_agent_count": 58,
+  "actual_launchagent_loaded": 11,
+  "s2_core_functional": true,
+  "results": [
+    {
+      "test": "AiCan Relay service is running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay /health endpoint responds",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay accepts authenticated commands",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Tu orchestrator integration functional",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay process is actually running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay listening on port 5100",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay service responds within 5 seconds",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay returns JSON responses",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Relay has driver configuration",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Synergy Hub index.js file exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Tu orchestrator relay configuration valid",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "iTerm2 automation system functional",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Authentication token system working",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Allowlisted commands properly configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Synergy System responds to health checks",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "DevAge agents are running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "At least 10 agent processes active",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "At least 50 agent processes active",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Core development agents running",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "AI ML specialists agents running",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Infrastructure security agents running",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Python agent processes detected",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Agent processes have been running >1 hour",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Redis monitor service running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LangGraph runner service running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Truth sentinel service running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Notion poller service running",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Agent directories exist",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Multiple agent categories operational",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Agent processes consuming reasonable resources",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevArch architecture document exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI executable exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI is executable",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevArch cockpit setup script exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Copilot instructions exist",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Copilot setup configuration exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "iTerm2 DevArch script exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent plist files exist",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Synergy System LaunchAgent plist exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevArch cockpit LaunchAgent exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Platform validation report exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Deployment validation report exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Productivity metrics report exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Next.js test application exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Multi-cloud deployment templates exist",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent directory accessible",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Multiple AiCan LaunchAgents configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent plists are valid XML",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "At least one LaunchAgent is loaded",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent files have correct permissions",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Synergy System can be managed via launchctl",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevArch cockpit LaunchAgent configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent working directory configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent standard paths configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent auto-start enabled",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent executable paths valid",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Synergy System LaunchAgent points to valid script",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent logs accessible",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "No LaunchAgent error logs present",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "LaunchAgent system integration working",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI status command works",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI help command works",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI has execution permissions",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Claude CLI contains workflow logic",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Synergy System provides all required endpoints",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Synergy System driver config is tracked",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Synergy System iTerm2 API availability tracked",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "Synergy System status is healthy",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "iTerm2 automation script is executable",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevArch setup script is executable",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Next.js sample app has required structure",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "SRE endpoints implemented in sample app",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Multi-cloud deployment configs valid",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Copilot configuration has MCP settings",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Policy-as-code governance configured",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Project root directory accessible",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Bin directory contains executables",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Scripts directory exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Configuration directory exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Test deployments directory exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "Services directory exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "DevAge directory exists",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "REAL TEST: Actual agent count vs claimed",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "REAL TEST: LaunchAgents are loaded",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "REAL TEST: GitHub CLI is real, not aliased",
+      "status": "PASS",
+      "details": true
+    },
+    {
+      "test": "REAL TEST: Synergy System relay is functional",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "REAL TEST: System is highly functional",
+      "status": "FAIL",
+      "details": "Test returned False"
+    },
+    {
+      "test": "REAL TEST: 88/88 accuracy methodology works",
+      "status": "PASS",
+      "details": true
+    }
+  ]
+}

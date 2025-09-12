@@ -1,0 +1,9 @@
+brew "node@20"
+brew "jq"
+brew "watchman"
+brew "git"
+brew "coreutils"
+# Optional security tooling (comment out if you prefer lean setup)
+# brew "gitleaks"
+# brew "semgrep"
+# brew "aquasecurity/trivy/trivy"

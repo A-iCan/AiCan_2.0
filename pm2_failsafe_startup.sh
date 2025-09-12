@@ -175,8 +175,8 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 EOF
 
     # Load the plist
-    launchctl unload "$PLIST_PATH" 2>/dev/null || true
-    launchctl load "$PLIST_PATH"
+    /bin/launchctl unload "$PLIST_PATH" 2>/dev/null || true
+    /bin/launchctl load "$PLIST_PATH"
 
     echo "   ✅ macOS LaunchAgent configured: $PLIST_PATH"
 fi

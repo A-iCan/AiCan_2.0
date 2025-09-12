@@ -1,0 +1,28 @@
+{
+  "design_principles": [
+    "perform_operations_as_code",
+    "make_frequent_small_reversible_changes",
+    "refine_operations_procedures_frequently",
+    "anticipate_failure",
+    "learn_from_all_operational_failures"
+  ],
+  "automation_tools": [
+    "infrastructure_as_code",
+    "ci_cd_pipeline",
+    "monitoring_automation",
+    "deployment_automation",
+    "rollback_automation"
+  ],
+  "monitoring_strategy": {
+    "application_monitoring": true,
+    "infrastructure_monitoring": true,
+    "user_experience_monitoring": true,
+    "business_metrics_monitoring": true
+  },
+  "incident_management": {
+    "runbooks_available": true,
+    "escalation_procedures": true,
+    "post_incident_reviews": true,
+    "knowledge_management": true
+  }
+}

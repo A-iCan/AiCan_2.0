@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# AiCan S2 Local Llama CLI interface
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/scripts/llm"
+exec node "$SCRIPT_DIR/ollama-adapter.js" "$@"

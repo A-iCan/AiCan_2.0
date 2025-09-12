@@ -1,0 +1,44 @@
+{
+  "metrics": {
+    "prometheus": {
+      "enabled": true,
+      "port": 9090,
+      "scrape_interval": "15s"
+    },
+    "custom_metrics": {
+      "agent_performance": true,
+      "workflow_metrics": true,
+      "resource_usage": true
+    }
+  },
+  "logging": {
+    "structured": true,
+    "level": "INFO",
+    "format": "json",
+    "outputs": [
+      "console",
+      "file",
+      "elasticsearch"
+    ]
+  },
+  "tracing": {
+    "jaeger": {
+      "enabled": true,
+      "endpoint": "http://jaeger:14268/api/traces"
+    },
+    "sampling_rate": 0.1
+  },
+  "alerting": {
+    "enabled": true,
+    "channels": [
+      "email",
+      "slack",
+      "webhook"
+    ],
+    "rules": {
+      "high_cpu": 80,
+      "high_memory": 85,
+      "error_rate": 5
+    }
+  }
+}

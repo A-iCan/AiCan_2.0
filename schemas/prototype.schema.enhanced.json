@@ -1,0 +1,31 @@
+{
+  "type": "object", 
+  "required": ["idea_id", "blueprint"],
+  "properties": {
+    "idea_id": {"type": "string", "pattern": "^[a-zA-Z0-9-_]+$"},
+    "blueprint": {"type": "object"},
+    "tech_stack": {
+      "type": "object",
+      "properties": {
+        "frontend": {"enum": ["react", "vue", "svelte", "next"]},
+        "backend": {"enum": ["node", "python", "go", "rust"]},
+        "database": {"enum": ["postgres", "mongodb", "redis", "sqlite"]},
+        "deployment": {"enum": ["vercel", "fly", "aws", "gcp"]}
+      }
+    },
+    "quality_gates": {
+      "type": "object",
+      "properties": {
+        "test_coverage": {"type": "number", "minimum": 0, "maximum": 100},
+        "performance_budget": {
+          "type": "object",
+          "properties": {
+            "lcp_ms": {"type": "number", "maximum": 2500},
+            "fcp_ms": {"type": "number", "maximum": 1800}
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

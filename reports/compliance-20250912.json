@@ -1,0 +1,12 @@
+{
+  "timestamp": "2025-09-12T10:56:33+07:00",
+  "score": {
+    "passed": 16,
+    "total": 20,
+    "percentage": 80
+  },
+  "grade": "BUSINESS",
+  "recommendations": [
+    "Implement missing governance controls"
+  ]
+}

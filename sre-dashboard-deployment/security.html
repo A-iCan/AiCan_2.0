@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security & Infrastructure - AiCan SRE Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .security-card {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #00d4aa;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 212, 170, 0.1);
+        }
+        
+        .threat-level {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .threat-low { background: #28a745; color: white; }
+        .threat-medium { background: #ffc107; color: black; }
+        .threat-high { background: #dc3545; color: white; }
+        
+        .vulnerability-list {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .vulnerability-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .vulnerability-item:last-child {
+            border-bottom: none;
+        }
+        
+        .compliance-meter {
+            background: rgba(255, 255, 255, 0.1);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .compliance-fill {
+            background: linear-gradient(90deg, #00d4aa, #00ff88);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🛡️ Security & Infrastructure Department</h1>
+            <nav class="breadcrumb">
+                <a href="agents.html">← Back to All Agents</a>
+            </nav>
+        </header>
+
+        <main class="dashboard">
+            <section class="security-grid">
+                <div class="security-card">
+                    <h3>🔐 Infrastructure Security Agent</h3>
+                    <div class="metric-value">ACTIVE</div>
+                    <div class="threat-level threat-low">LOW THREAT</div>
+                    
+                    <div class="agent-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Security Scans:</span>
+                            <span class="stat-value">147/150 (98%)</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Threats Mitigated:</span>
+                            <span class="stat-value">23 today</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Last Scan:</span>
+                            <span class="stat-value" id="last-security-scan">22:22:45</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <h3>📊 Compliance Monitoring</h3>
+                    <div class="compliance-section">
+                        <div class="compliance-item">
+                            <span>SOC 2 Compliance</span>
+                            <div class="compliance-meter">
+                                <div class="compliance-fill" style="width: 95%"></div>
+                            </div>
+                            <span>95%</span>
+                        </div>
+                        <div class="compliance-item">
+                            <span>GDPR Compliance</span>
+                            <div class="compliance-meter">
+                                <div class="compliance-fill" style="width: 98%"></div>
+                            </div>
+                            <span>98%</span>
+                        </div>
+                        <div class="compliance-item">
+                            <span>AWS Security Standards</span>
+                            <div class="compliance-meter">
+                                <div class="compliance-fill" style="width: 92%"></div>
+                            </div>
+                            <span>92%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="security-card">
+                    <h3>⚠️ Active Vulnerabilities</h3>
+                    <div class="vulnerability-list">
+                        <div class="vulnerability-item">
+                            <span>🟡 Outdated dependency: axios@0.27.2</span>
+                            <span class="threat-level threat-medium">MEDIUM</span>
+                        </div>
+                        <div class="vulnerability-item">
+                            <span>🟢 SSL certificate expires in 45 days</span>
+                            <span class="threat-level threat-low">LOW</span>
+                        </div>
+                        <div class="vulnerability-item">
+                            <span>🟡 Unused IAM role detected</span>
+                            <span class="threat-level threat-medium">MEDIUM</span>
+                        </div>
+                    </div>
+                    
+                    <div class="security-actions">
+                        <button class="control-btn" onclick="runSecurityScan()">🔍 Full Security Scan</button>
+                        <button class="control-btn" onclick="updateDependencies()">🔄 Update Dependencies</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="task-tracking">
+                <div class="task-section">
+                    <h2>🔄 Current Security Tasks</h2>
+                    <div class="task-grid">
+                        <div class="task-item active">
+                            <div class="task-header">
+                                <span class="task-title">Vulnerability Assessment</span>
+                                <span class="task-status running">SCANNING</span>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 78%"></div>
+                                </div>
+                                <span class="progress-text">78% complete</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Target: Production infrastructure</span>
+                                <span>ETA: 5 minutes</span>
+                            </div>
+                        </div>
+
+                        <div class="task-item active">
+                            <div class="task-header">
+                                <span class="task-title">Access Review</span>
+                                <span class="task-status running">IN PROGRESS</span>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 34%"></div>
+                                </div>
+                                <span class="progress-text">34% complete</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Reviewing 247 user permissions</span>
+                                <span>ETA: 12 minutes</span>
+                            </div>
+                        </div>
+
+                        <div class="task-item">
+                            <div class="task-header">
+                                <span class="task-title">Certificate Renewal</span>
+                                <span class="task-status pending">QUEUED</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Scheduled for tomorrow 2:00 AM</span>
+                                <span>Auto-renewal enabled</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-section">
+                    <h2>✅ Completed Security Tasks (Last 24h)</h2>
+                    <div class="completed-tasks">
+                        <div class="completed-item">
+                            <span class="completed-time">22:15:30</span>
+                            <span class="completed-task">Patched 3 critical security vulnerabilities</span>
+                            <span class="completed-status success">✅ SUCCESS</span>
+                        </div>
+                        <div class="completed-item">
+                            <span class="completed-time">21:45:15</span>
+                            <span class="completed-task">Updated firewall rules for new deployment</span>
+                            <span class="completed-status success">✅ SUCCESS</span>
+                        </div>
+                        <div class="completed-item">
+                            <span class="completed-time">20:30:00</span>
+                            <span class="completed-task">Completed compliance audit scan</span>
+                            <span class="completed-status success">✅ SUCCESS</span>
+                        </div>
+                        <div class="completed-item">
+                            <span class="completed-time">19:15:45</span>
+                            <span class="completed-task">Rotated API keys for external services</span>
+                            <span class="completed-status success">✅ SUCCESS</span>
+                        </div>
+                        <div class="completed-item">
+                            <span class="completed-time">18:00:12</span>
+                            <span class="completed-task">Backup encryption verification</span>
+                            <span class="completed-status success">✅ SUCCESS</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="security-metrics">
+                <h2>📈 Security Metrics & Analytics</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>🛡️ Threat Detection Rate</h3>
+                        <div class="metric-value">99.2%</div>
+                        <div class="metric-trend positive">↗ +0.3% from yesterday</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>⏱️ Mean Time to Remediation</h3>
+                        <div class="metric-value">12 min</div>
+                        <div class="metric-trend positive">↗ -3 min improvement</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>🔒 Security Incidents</h3>
+                        <div class="metric-value">0</div>
+                        <div class="metric-trend positive">→ 47 days incident-free</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>🔑 Access Anomalies</h3>
+                        <div class="metric-value">2</div>
+                        <div class="metric-trend neutral">→ Under investigation</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function runSecurityScan() {
+            alert('🔍 Initiating comprehensive security scan...');
+        }
+
+        function updateDependencies() {
+            alert('🔄 Updating vulnerable dependencies...');
+        }
+
+        // Update timestamps
+        function updateTimestamps() {
+            const now = new Date();
+            document.getElementById('last-security-scan').textContent = now.toTimeString().slice(0, 8);
+        }
+
+        // Update every 30 seconds
+        setInterval(updateTimestamps, 30000);
+        updateTimestamps();
+    </script>
+</body>
+</html>

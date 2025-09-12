@@ -1,0 +1,13 @@
+name: DevAge CI
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: |
+          echo "[gate] UTF-8 sanitation"
+          bash scripts/tools/fix_utf8_repo.sh
+      - run: echo "[gate] OK"

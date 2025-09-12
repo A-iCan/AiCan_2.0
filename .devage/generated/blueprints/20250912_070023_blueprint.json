@@ -1,0 +1,9 @@
+{
+  "appName": "flight-search-app-that-helps-use",
+  "stack": {"runtime":"node","framework":"nextjs","language":"ts"},
+  "features": ["flight search app that helps users find best deals on flights"],
+  "sre": {"endpoints": ["/live","/ready","/metrics"]},
+  "ci": {"lint": true, "test": true},
+  "remote": {"mode":"ssh","host":"<placeholder>", "path":"/workspace/flight-search-app-that-helps-use"},
+  "notes": "Generated app for: flight search app that helps users find best deals on flights"
+}

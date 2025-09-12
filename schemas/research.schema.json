@@ -1,0 +1,39 @@
+{
+  "type": "object",
+  "required": ["idea_id", "corpus_refs", "questions"],
+  "properties": {
+    "idea_id": {
+      "type": "string",
+      "description": "Unique identifier for the research idea"
+    },
+    "corpus_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of reference documents or data sources"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Research questions to investigate"
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["market", "technical", "competitive", "regulatory"]
+      },
+      "description": "Research domains to explore",
+      "default": ["market"]
+    },
+    "depth": {
+      "type": "string",
+      "enum": ["shallow", "deep", "comprehensive"],
+      "description": "Depth of research analysis",
+      "default": "deep"
+    }
+  }
+}

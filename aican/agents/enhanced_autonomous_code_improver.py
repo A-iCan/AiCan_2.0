@@ -588,7 +588,7 @@ class EnhancedAutonomousCodeImprover:
         improvement_type = kwargs["improvement_type"]
 
         # Generate unique task ID
-        task_id = hashlib.md5(
+        task_id = hashlib.sha256(
             f"{file_path}:{improvement_type}:{datetime.now().isoformat()}".encode()
         ).hexdigest()[:16]
 

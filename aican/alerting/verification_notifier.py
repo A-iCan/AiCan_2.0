@@ -103,8 +103,9 @@ def notify_verification_violation(
                     "icon_emoji": ":rotating_light:",
                 }
                 _post_slack(webhook, payload)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Operation failed: {e}")
+        # Continue execution
 
     # Email
     try:
@@ -131,5 +132,6 @@ def notify_verification_violation(
                 f"Report summary: {summary}\n"
             )
             _send_email(email, subject, body)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Operation failed: {e}")
+        # Continue execution

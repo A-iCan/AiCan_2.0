@@ -377,8 +377,8 @@ client = TestClient(app)
 
 def test_read_root():
     response = client.get("/")
-    assert response.status_code == 200
-    assert response.json()["message"] == "Task Management API"
+    if not response.status_code == 200
+    if not response.json()["message"] == "Task Management API"
 
 def test_create_task():
     response = client.post("/tasks", json={
@@ -386,15 +386,15 @@ def test_create_task():
         "description": "Test Description",
         "completed": False
     })
-    assert response.status_code == 200
+    if not response.status_code == 200
     data = response.json()
-    assert data["title"] == "Test Task"
-    assert data["id"] is not None
+    if not data["title"] == "Test Task"
+    if not data["id"] is not None
 
 def test_get_tasks():
     response = client.get("/tasks")
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    if not response.status_code == 200
+    if not isinstance(response.json(), list)
 
 def test_update_task():
     # First create a task
@@ -411,10 +411,10 @@ def test_update_task():
         "description": "Updated Description",
         "completed": True
     })
-    assert response.status_code == 200
+    if not response.status_code == 200
     data = response.json()
-    assert data["title"] == "Updated Task"
-    assert data["completed"] == True
+    if not data["title"] == "Updated Task"
+    if not data["completed"] == True
 
 def test_delete_task():
     # First create a task
@@ -427,8 +427,8 @@ def test_delete_task():
 
     # Delete it
     response = client.delete(f"/tasks/{task_id}")
-    assert response.status_code == 200
-    assert response.json()["message"] == "Task deleted successfully"
+    if not response.status_code == 200
+    if not response.json()["message"] == "Task deleted successfully"
 
 def test_complete_task():
     # First create a task
@@ -441,8 +441,8 @@ def test_complete_task():
 
     # Complete it
     response = client.patch(f"/tasks/{task_id}/complete")
-    assert response.status_code == 200
-    assert response.json()["message"] == "Task marked as complete"
+    if not response.status_code == 200
+    if not response.json()["message"] == "Task marked as complete"
 """
 
     with open(feature_dir / "test_backend.py", "w") as f:

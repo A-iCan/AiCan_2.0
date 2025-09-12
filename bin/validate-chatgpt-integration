@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# ChatGPT Integration Validation - Evidence-Based Testing
+set -euo pipefail
+
+echo "🧪 CHATGPT INTEGRATION VALIDATION"
+echo "================================="
+echo "Testing advanced integration capabilities"
+echo ""
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$SCRIPT_DIR"
+
+# Test 1: Production system validation
+echo "1️⃣  Testing production system..."
+if ./bin/aican-production status > /dev/null 2>&1; then
+    echo "  ✅ Production system operational"
+else
+    echo "  ❌ Production system check failed"
+    exit 1
+fi
+
+# Test 2: ChatGPT CLI commands
+echo "2️⃣  Testing ChatGPT CLI commands..."
+CHATGPT_COMMANDS=(
+    "system-status"
+    "pipeline-context" 
+    "performance-context"
+    "security-context"
+    "integration-demo"
+)
+
+for cmd in "${CHATGPT_COMMANDS[@]}"; do
+    if ./bin/aican-chatgpt "$cmd" > /dev/null 2>&1; then
+        echo "  ✅ aican-chatgpt $cmd"
+    else
+        echo "  ❌ aican-chatgpt $cmd failed"
+    fi
+done
+
+# Test 3: MCP Server functionality
+echo "3️⃣  Testing MCP server..."
+node services/mcp/aican-mcp-server.js &
+MCP_PID=$!
+sleep 2
+
+if curl -s http://localhost:3001/health > /dev/null 2>&1; then
+    echo "  ✅ MCP server health check"
+else
+    echo "  ❌ MCP server not responding"
+fi
+
+kill $MCP_PID 2>/dev/null || true
+
+# Test 4: Integration guide availability
+echo "4️⃣  Testing documentation..."
+if [ -f "CHATGPT_INTEGRATION.md" ]; then
+    echo "  ✅ Integration guide available"
+else
+    echo "  ❌ Integration guide missing"
+fi
+
+# Test 5: LaunchAgent validity
+echo "5️⃣  Testing LaunchAgent configuration..."
+if plutil -lint "$HOME/Library/LaunchAgents/com.aican.advanced.integration.plist" > /dev/null 2>&1; then
+    echo "  ✅ LaunchAgent plist valid"
+else
+    echo "  ❌ LaunchAgent plist invalid"
+fi
+
+echo ""
+echo "🎯 INTEGRATION VALIDATION COMPLETE"
+echo "All components tested and validated"
+echo ""
+echo "Next steps:"
+echo "1. Enable 'Work with Apps' in ChatGPT Desktop"
+echo "2. Grant Terminal accessibility permissions"  
+echo "3. Test with: aican-chatgpt integration-demo"
+echo "4. Use Option+Space to invoke ChatGPT"

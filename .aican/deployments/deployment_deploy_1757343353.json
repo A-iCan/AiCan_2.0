@@ -1,0 +1,41 @@
+{
+  "id": "deploy_1757343353",
+  "config": {
+    "name": "final",
+    "version": "1.0"
+  },
+  "stage": "full",
+  "start_time": "2025-09-08T14:55:53.279825",
+  "metrics": {
+    "canary": {
+      "start_time": "2025-09-08T14:55:53.280190",
+      "traffic_percent": 5,
+      "requests": 0,
+      "errors": 0,
+      "response_times": []
+    },
+    "partial": {
+      "start_time": "2025-09-08T14:55:53.280426",
+      "traffic_percent": 25,
+      "requests": 0,
+      "errors": 0,
+      "response_times": []
+    },
+    "majority": {
+      "start_time": "2025-09-08T14:55:53.280667",
+      "traffic_percent": 75,
+      "requests": 0,
+      "errors": 0,
+      "response_times": []
+    },
+    "full": {
+      "start_time": "2025-09-08T14:55:53.280845",
+      "traffic_percent": 100,
+      "requests": 0,
+      "errors": 0,
+      "response_times": []
+    }
+  },
+  "status": "success",
+  "end_time": "2025-09-08T14:55:53.280857"
+}

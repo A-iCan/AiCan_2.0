@@ -1,0 +1,355 @@
+#!/bin/bash
+# DevAge Enterprise CLI
+# Comprehensive command-line interface for DevAge system management
+
+set -eo pipefail
+
+# Configuration
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DEVAGE_ROOT="$(dirname "$SCRIPT_DIR")"
+export DEVAGE_ROOT
+
+# Source utilities
+source "${DEVAGE_ROOT}/lib/shell_utils.sh"
+
+# Version and metadata
+DEVAGE_VERSION="2.0.0-enterprise"
+DEVAGE_BUILD="$(date +%Y%m%d-%H%M%S)"
+
+# Commands mapping
+SERVICES_CMD="${DEVAGE_ROOT}/lib/service_manager.sh"
+AGENTS_CMD="${DEVAGE_ROOT}/bin/devage-launchagents"
+TEST_CMD="${DEVAGE_ROOT}/enterprise_88_test_suite.py"
+
+# Display DevAge banner
+show_banner() {
+    cat << 'EOF'
+╔══════════════════════════════════════════════════════════════╗
+║                    🚀 DevAge Enterprise                      ║
+║              Redis + LaunchAgent Architecture                ║
+╚══════════════════════════════════════════════════════════════╝
+EOF
+    echo "Version: $DEVAGE_VERSION (Build: $DEVAGE_BUILD)"
+    echo "Root: $DEVAGE_ROOT"
+    echo
+}
+
+# System status overview
+devage_status() {
+    show_banner
+    
+    log_info "DevAge Enterprise System Status"
+    echo "================================="
+    
+    # Redis status
+    if redis_ping; then
+        echo -e "📡 Redis: ${GREEN}Running${NC}"
+    else
+        echo -e "📡 Redis: ${RED}Stopped${NC}"
+    fi
+    
+    # Services status
+    echo
+    log_info "Services Status:"
+    "$SERVICES_CMD" status | tail -n +2
+    
+    # LaunchAgents status
+    echo
+    log_info "LaunchAgents Status:"
+    "$AGENTS_CMD" status | tail -n +2
+    
+    # System resources
+    echo
+    log_info "System Resources:"
+    echo "  Memory: $(get_memory_usage)%"
+    echo "  CPU: $(get_cpu_usage)%"  
+    echo "  Disk: $(get_disk_usage)%"
+    
+    echo
+}
+
+# Comprehensive health check
+devage_health() {
+    log_info "DevAge Enterprise Health Check"
+    echo "==============================="
+    
+    local health_score=0
+    local total_checks=0
+    
+    # Check 1: Redis connectivity
+    ((total_checks++))
+    if redis_ping; then
+        echo -e "  ${GREEN}✓${NC} Redis connectivity"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} Redis connectivity"
+    fi
+    
+    # Check 2: Service manager
+    ((total_checks++))
+    if "$SERVICES_CMD" health > /dev/null 2>&1; then
+        echo -e "  ${GREEN}✓${NC} Service manager functional"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} Service manager issues detected"
+    fi
+    
+    # Check 3: LaunchAgents installation
+    ((total_checks++))
+    if "$AGENTS_CMD" status | grep -q "installed"; then
+        echo -e "  ${GREEN}✓${NC} LaunchAgents configured"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} LaunchAgents not configured"
+    fi
+    
+    # Check 4: Directory structure
+    ((total_checks++))
+    if [[ -d "$DEVAGE_ROOT/services" && -d "$DEVAGE_ROOT/logs" ]]; then
+        echo -e "  ${GREEN}✓${NC} Directory structure intact"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} Directory structure issues"
+    fi
+    
+    # Check 5: Python dependencies
+    ((total_checks++))
+    if python3 -c "import redis" 2>/dev/null; then
+        echo -e "  ${GREEN}✓${NC} Python dependencies available"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} Python dependencies missing"
+    fi
+    
+    # Check 6: Executable permissions
+    ((total_checks++))
+    if [[ -x "$SERVICES_CMD" && -x "$AGENTS_CMD" ]]; then
+        echo -e "  ${GREEN}✓${NC} Script permissions correct"
+        ((health_score++))
+    else
+        echo -e "  ${RED}✗${NC} Script permission issues"
+    fi
+    
+    # Calculate health percentage
+    local health_percent=$((health_score * 100 / total_checks))
+    
+    echo
+    echo "==============================="
+    if [[ $health_percent -ge 80 ]]; then
+        echo -e "Overall Health: ${GREEN}$health_percent% ($health_score/$total_checks)${NC} - HEALTHY"
+    elif [[ $health_percent -ge 60 ]]; then
+        echo -e "Overall Health: ${YELLOW}$health_percent% ($health_score/$total_checks)${NC} - WARNING"
+    else
+        echo -e "Overall Health: ${RED}$health_percent% ($health_score/$total_checks)${NC} - CRITICAL"
+    fi
+    
+    return $((total_checks - health_score))
+}
+
+# View logs
+devage_logs() {
+    local service="${1:-}"
+    local lines="${2:-50}"
+    
+    if [[ -z "$service" ]]; then
+        log_info "Available logs:"
+        ls -la "$DEVAGE_ROOT/logs/" 2>/dev/null || echo "No log files found"
+        echo
+        echo "Usage: devage logs <service> [lines]"
+        echo "Services: notion_poller, langgraph_runner, truth_sentinel, redis_monitor"
+        return 1
+    fi
+    
+    local log_file="$DEVAGE_ROOT/logs/${service}.log"
+    if [[ -f "$log_file" ]]; then
+        log_info "Showing last $lines lines of $service logs:"
+        tail -n "$lines" "$log_file"
+    else
+        log_error "Log file not found: $log_file"
+        return 1
+    fi
+}
+
+# System monitoring
+devage_monitor() {
+    log_info "DevAge Enterprise Monitor (Press Ctrl+C to stop)"
+    echo "=================================================="
+    
+    while true; do
+        clear
+        devage_status
+        echo
+        echo "Last updated: $(date)"
+        echo "Press Ctrl+C to stop monitoring..."
+        sleep 10
+    done
+}
+
+# Full deployment
+devage_deploy() {
+    local deployment_type="${1:-standard}"
+    
+    show_banner
+    log_info "DevAge Enterprise Deployment ($deployment_type)"
+    echo "==============================================="
+    
+    case "$deployment_type" in
+        "standard"|"")
+            log_info "Phase 1: Installing LaunchAgents..."
+            "$AGENTS_CMD" install
+            
+            log_info "Phase 2: Starting LaunchAgents..."
+            "$AGENTS_CMD" start
+            
+            log_info "Phase 3: Health check..."
+            if devage_health > /dev/null; then
+                log_info "✅ Standard deployment completed successfully"
+            else
+                log_warn "⚠️ Deployment completed with warnings"
+            fi
+            ;;
+            
+        "production")
+            log_info "Phase 1: Installing LaunchAgents..."
+            "$AGENTS_CMD" install
+            
+            log_info "Phase 2: Starting LaunchAgents..."
+            "$AGENTS_CMD" start
+            
+            log_info "Phase 3: Running 88/88 test suite..."
+            if python3 "$TEST_CMD" run; then
+                log_info "Phase 4: Production validation..."
+                if devage_health > /dev/null; then
+                    log_info "✅ Production deployment completed successfully"
+                else
+                    log_error "❌ Production deployment failed health checks"
+                    return 1
+                fi
+            else
+                log_error "❌ Production deployment failed 88/88 tests"
+                return 1
+            fi
+            ;;
+            
+        "test")
+            log_info "Phase 1: Test deployment only..."
+            "$SERVICES_CMD" start redis_monitor
+            sleep 2
+            if "$SERVICES_CMD" status | grep -q "redis_monitor: running"; then
+                log_info "✅ Test deployment successful"
+                "$SERVICES_CMD" stop redis_monitor
+            else
+                log_error "❌ Test deployment failed"
+                return 1
+            fi
+            ;;
+            
+        *)
+            log_error "Unknown deployment type: $deployment_type"
+            echo "Available types: standard, production, test"
+            return 1
+            ;;
+    esac
+}
+
+# Show help
+show_help() {
+    show_banner
+    cat << EOF
+DevAge Enterprise CLI - Comprehensive system management
+
+USAGE:
+  devage <command> [options]
+
+CORE COMMANDS:
+  status                    Show complete system status
+  health                    Run comprehensive health check
+  deploy [type]            Deploy system (standard|production|test)
+  monitor                  Real-time system monitoring
+  logs <service> [lines]   View service logs
+
+SERVICE MANAGEMENT:
+  services <cmd>           Manage DevAge services
+                          (start|stop|restart|status|health)
+  agents <cmd>             Manage LaunchAgents  
+                          (install|start|stop|status|deploy)
+
+TEST & VALIDATION:
+  test                     Run 88/88 enterprise test suite
+  
+EXAMPLES:
+  devage status            # Full system overview
+  devage deploy production # Production deployment with 88/88 tests
+  devage services start    # Start all DevAge services
+  devage agents deploy     # Install and start LaunchAgents
+  devage logs redis_monitor 100  # View last 100 log lines
+  devage monitor           # Real-time monitoring
+  devage health            # Comprehensive health check
+
+SYSTEM INFO:
+  Version: $DEVAGE_VERSION
+  Build: $DEVAGE_BUILD
+  Root: $DEVAGE_ROOT
+
+For detailed command help:
+  devage services help     # Service management help
+  devage agents help       # LaunchAgent management help
+EOF
+}
+
+# Main command dispatcher
+main() {
+    local command="${1:-help}"
+    shift || true
+    
+    case "$command" in
+        "status")
+            devage_status "$@"
+            ;;
+        "health")
+            devage_health "$@"
+            ;;
+        "deploy")
+            devage_deploy "$@"
+            ;;
+        "monitor")
+            devage_monitor "$@"
+            ;;
+        "logs")
+            devage_logs "$@"
+            ;;
+        "services")
+            "$SERVICES_CMD" "$@"
+            ;;
+        "agents")
+            "$AGENTS_CMD" "$@"
+            ;;
+        "test")
+            if [[ -f "$TEST_CMD" ]]; then
+                python3 "$TEST_CMD" "$@"
+            else
+                log_error "Test suite not found: $TEST_CMD"
+                return 1
+            fi
+            ;;
+        "version")
+            echo "DevAge Enterprise $DEVAGE_VERSION (Build: $DEVAGE_BUILD)"
+            ;;
+        "help"|"-h"|"--help"|"")
+            show_help
+            ;;
+        *)
+            log_error "Unknown command: $command"
+            echo "Use 'devage help' for usage information"
+            return 1
+            ;;
+    esac
+}
+
+# Handle Ctrl+C gracefully
+trap 'echo -e "\n\nDevAge CLI interrupted. Goodbye!"; exit 0' INT
+
+# Execute main function
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

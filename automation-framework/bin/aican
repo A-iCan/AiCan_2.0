@@ -1,0 +1,679 @@
+#!/usr/bin/env bash
+# AiCan Terminal Automation Framework - CLI Entry Point
+# Single Responsibility: User-facing CLI interface with developer experience features
+# Follows Google CLI design patterns and GitHub CLI user experience principles
+
+set -euo pipefail
+
+# CLI Constants
+readonly CLI_VERSION="1.0.0"
+readonly CLI_NAME="aican"
+readonly FRAMEWORK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly CORE_DIR="${FRAMEWORK_DIR}/core"
+
+# Load framework core
+source "${CORE_DIR}/framework.sh" 2>/dev/null || {
+    echo "❌ Error: Failed to load framework core" >&2
+    echo "   Make sure you're running from the correct directory" >&2
+    exit 1
+}
+
+# CLI State
+declare -g CLI_VERBOSE=false
+declare -g CLI_DEBUG=false
+declare -g CLI_NO_COLOR=false
+declare -g CLI_OUTPUT_FORMAT="text"
+
+# Color definitions (following GitHub CLI patterns)
+declare -r COLOR_RED='\033[0;31m'
+declare -r COLOR_GREEN='\033[0;32m'
+declare -r COLOR_YELLOW='\033[0;33m'
+declare -r COLOR_BLUE='\033[0;34m'
+declare -r COLOR_PURPLE='\033[0;35m'
+declare -r COLOR_CYAN='\033[0;36m'
+declare -r COLOR_WHITE='\033[0;37m'
+declare -r COLOR_BOLD='\033[1m'
+declare -r COLOR_DIM='\033[2m'
+declare -r COLOR_RESET='\033[0m'
+
+# CLI Output Functions (Interface Segregation)
+cli_print() {
+    local message="$1"
+    local color="${2:-}"
+    
+    if [[ "$CLI_NO_COLOR" == "false" ]] && [[ -n "$color" ]] && [[ -t 1 ]]; then
+        echo -e "${color}${message}${COLOR_RESET}"
+    else
+        echo "$message"
+    fi
+}
+
+cli_success() {
+    cli_print "✅ $1" "$COLOR_GREEN"
+}
+
+cli_error() {
+    cli_print "❌ $1" "$COLOR_RED" >&2
+}
+
+cli_warning() {
+    cli_print "⚠️  $1" "$COLOR_YELLOW" >&2
+}
+
+cli_info() {
+    cli_print "ℹ️  $1" "$COLOR_BLUE"
+}
+
+cli_debug() {
+    if [[ "$CLI_DEBUG" == "true" ]]; then
+        cli_print "🔍 DEBUG: $1" "$COLOR_DIM" >&2
+    fi
+}
+
+cli_verbose() {
+    if [[ "$CLI_VERBOSE" == "true" ]]; then
+        cli_print "$1" "$COLOR_DIM"
+    fi
+}
+
+# Progress indication (following modern CLI patterns)
+cli_spinner() {
+    local message="$1"
+    local pid="$2"
+    local delay=0.1
+    local spinchars="⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+    
+    if [[ "$CLI_NO_COLOR" == "true" ]] || [[ ! -t 1 ]]; then
+        echo "$message..."
+        return 0
+    fi
+    
+    local i=0
+    while kill -0 "$pid" 2>/dev/null; do
+        local char="${spinchars:$i:1}"
+        printf "\r%s %s" "$char" "$message"
+        sleep $delay
+        i=$(( (i + 1) % ${#spinchars} ))
+    done
+    
+    printf "\r✅ %s\n" "$message"
+}
+
+# Command help system (Single Responsibility)
+show_help() {
+    local command="${1:-}"
+    
+    case "$command" in
+        "")
+            show_main_help
+            ;;
+        "init")
+            show_init_help
+            ;;
+        "build")
+            show_build_help
+            ;;
+        "test")
+            show_test_help
+            ;;
+        "deploy")
+            show_deploy_help
+            ;;
+        "module")
+            show_module_help
+            ;;
+        "plugin")
+            show_plugin_help
+            ;;
+        *)
+            cli_error "Unknown command: $command"
+            echo ""
+            show_main_help
+            return 1
+            ;;
+    esac
+}
+
+show_main_help() {
+    cat << EOF
+${COLOR_BOLD}AiCan Terminal Automation Framework${COLOR_RESET} v${CLI_VERSION}
+${COLOR_DIM}Build and deploy CI/CD-compatible automation with enterprise patterns${COLOR_RESET}
+
+${COLOR_BOLD}USAGE${COLOR_RESET}
+  ${CLI_NAME} [command] [options] [arguments]
+
+${COLOR_BOLD}CORE COMMANDS${COLOR_RESET}
+  ${COLOR_GREEN}init${COLOR_RESET}      Initialize new automation project
+  ${COLOR_GREEN}build${COLOR_RESET}     Build automation scripts and workflows
+  ${COLOR_GREEN}test${COLOR_RESET}      Run automated tests and validation
+  ${COLOR_GREEN}deploy${COLOR_RESET}    Deploy to GitHub Actions or CI/CD platform
+
+${COLOR_BOLD}MANAGEMENT COMMANDS${COLOR_RESET}
+  ${COLOR_CYAN}status${COLOR_RESET}    Show framework and project status
+  ${COLOR_CYAN}health${COLOR_RESET}    Run comprehensive health check
+  ${COLOR_CYAN}config${COLOR_RESET}    Manage configuration settings
+  ${COLOR_CYAN}module${COLOR_RESET}    Manage framework modules
+  ${COLOR_CYAN}plugin${COLOR_RESET}    Manage framework plugins
+
+${COLOR_BOLD}UTILITY COMMANDS${COLOR_RESET}
+  ${COLOR_PURPLE}brew${COLOR_RESET}      Manage Homebrew dependencies
+  ${COLOR_PURPLE}github${COLOR_RESET}   GitHub Actions and repository management
+  ${COLOR_PURPLE}security${COLOR_RESET} Security scanning and compliance
+
+${COLOR_BOLD}OPTIONS${COLOR_RESET}
+  -h, --help       Show help information
+  -v, --verbose    Enable verbose output
+  -d, --debug      Enable debug mode
+  -q, --quiet      Suppress non-essential output
+      --no-color   Disable color output
+      --format     Output format (text|json|yaml)
+
+${COLOR_BOLD}EXAMPLES${COLOR_RESET}
+  ${COLOR_DIM}# Initialize a new project${COLOR_RESET}
+  ${CLI_NAME} init my-automation-project
+
+  ${COLOR_DIM}# Build and test${COLOR_RESET}
+  ${CLI_NAME} build --validate
+  ${CLI_NAME} test --coverage
+
+  ${COLOR_DIM}# Deploy to GitHub Actions${COLOR_RESET}
+  ${CLI_NAME} deploy github --workflow=.github/workflows/ci.yml
+
+  ${COLOR_DIM}# Check framework status${COLOR_RESET}
+  ${CLI_NAME} status --format=json
+
+${COLOR_DIM}For detailed command help: ${CLI_NAME} [command] --help${COLOR_RESET}
+${COLOR_DIM}Documentation: https://github.com/aican/automation-framework${COLOR_RESET}
+EOF
+}
+
+show_init_help() {
+    cat << EOF
+${COLOR_BOLD}Initialize new automation project${COLOR_RESET}
+
+${COLOR_BOLD}USAGE${COLOR_RESET}
+  ${CLI_NAME} init [project-name] [options]
+
+${COLOR_BOLD}OPTIONS${COLOR_RESET}
+  -t, --template TYPE    Project template (basic|advanced|enterprise)
+  -d, --dir PATH         Target directory (default: ./project-name)
+      --github           Initialize GitHub repository
+      --homebrew         Include Homebrew dependency management
+      --ci PLATFORM      Setup CI/CD (github|gitlab|azure)
+
+${COLOR_BOLD}TEMPLATES${COLOR_RESET}
+  ${COLOR_GREEN}basic${COLOR_RESET}       Simple shell script automation
+  ${COLOR_GREEN}advanced${COLOR_RESET}    Multi-module automation with plugins
+  ${COLOR_GREEN}enterprise${COLOR_RESET} Full enterprise patterns with monitoring
+
+${COLOR_BOLD}EXAMPLES${COLOR_RESET}
+  ${CLI_NAME} init my-project --template=advanced --github
+  ${CLI_NAME} init deploy-automation --template=enterprise --ci=github
+EOF
+}
+
+show_build_help() {
+    cat << EOF
+${COLOR_BOLD}Build automation scripts and workflows${COLOR_RESET}
+
+${COLOR_BOLD}USAGE${COLOR_RESET}
+  ${CLI_NAME} build [options]
+
+${COLOR_BOLD}OPTIONS${COLOR_RESET}
+  -v, --validate     Validate scripts and configuration
+  -o, --optimize     Enable performance optimizations
+  -p, --parallel     Build components in parallel
+  -c, --clean        Clean build artifacts first
+      --target TYPE  Build target (local|github|docker)
+
+${COLOR_BOLD}EXAMPLES${COLOR_RESET}
+  ${CLI_NAME} build --validate --optimize
+  ${CLI_NAME} build --target=github --parallel
+EOF
+}
+
+# Command parsing and validation
+parse_global_options() {
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            -v|--verbose)
+                CLI_VERBOSE=true
+                shift
+                ;;
+            -d|--debug)
+                CLI_DEBUG=true
+                CLI_VERBOSE=true
+                shift
+                ;;
+            -q|--quiet)
+                CLI_VERBOSE=false
+                shift
+                ;;
+            --no-color)
+                CLI_NO_COLOR=true
+                shift
+                ;;
+            --format)
+                CLI_OUTPUT_FORMAT="$2"
+                shift 2
+                ;;
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            --version)
+                echo "${CLI_NAME} v${CLI_VERSION}"
+                exit 0
+                ;;
+            *)
+                # Return remaining arguments
+                break
+                ;;
+        esac
+    done
+    
+    # Pass remaining arguments back
+    printf '%s\n' "$@"
+}
+
+# Command execution with error handling
+execute_command() {
+    local command="$1"
+    shift
+    local args=("$@")
+    
+    cli_debug "Executing command: $command with args: ${args[*]}"
+    
+    # Ensure framework is initialized for most commands
+    case "$command" in
+        "init"|"help"|"version")
+            # These commands don't require framework initialization
+            ;;
+        *)
+            if [[ "${FRAMEWORK_STATE[initialized]:-false}" != "true" ]]; then
+                cli_verbose "Initializing framework..."
+                if ! init_framework; then
+                    cli_error "Framework initialization failed"
+                    return 1
+                fi
+            fi
+            ;;
+    esac
+    
+    # Route to appropriate command handler
+    case "$command" in
+        "init")
+            cmd_init "${args[@]}"
+            ;;
+        "build")
+            cmd_build "${args[@]}"
+            ;;
+        "test")
+            cmd_test "${args[@]}"
+            ;;
+        "deploy")
+            cmd_deploy "${args[@]}"
+            ;;
+        "status")
+            cmd_status "${args[@]}"
+            ;;
+        "health")
+            cmd_health "${args[@]}"
+            ;;
+        "config")
+            cmd_config "${args[@]}"
+            ;;
+        "module")
+            cmd_module "${args[@]}"
+            ;;
+        "plugin")
+            cmd_plugin "${args[@]}"
+            ;;
+        "brew")
+            cmd_brew "${args[@]}"
+            ;;
+        "github")
+            cmd_github "${args[@]}"
+            ;;
+        "security")
+            cmd_security "${args[@]}"
+            ;;
+        *)
+            # Try to execute as framework command
+            if execute_framework_command "$command" "${args[@]}"; then
+                return 0
+            else
+                cli_error "Unknown command: $command"
+                echo ""
+                show_help
+                return 1
+            fi
+            ;;
+    esac
+}
+
+# Command implementations (Single Responsibility per command)
+cmd_init() {
+    local project_name="${1:-}"
+    local template="basic"
+    local target_dir=""
+    local enable_github=false
+    local enable_homebrew=true
+    local ci_platform=""
+    
+    # Parse init-specific options
+    shift || true
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            -t|--template)
+                template="$2"
+                shift 2
+                ;;
+            -d|--dir)
+                target_dir="$2"
+                shift 2
+                ;;
+            --github)
+                enable_github=true
+                shift
+                ;;
+            --homebrew)
+                enable_homebrew=true
+                shift
+                ;;
+            --ci)
+                ci_platform="$2"
+                shift 2
+                ;;
+            -h|--help)
+                show_init_help
+                return 0
+                ;;
+            *)
+                cli_error "Unknown init option: $1"
+                return 1
+                ;;
+        esac
+    done
+    
+    # Validate project name
+    if [[ -z "$project_name" ]]; then
+        cli_error "Project name is required"
+        echo "Usage: ${CLI_NAME} init <project-name> [options]"
+        return 1
+    fi
+    
+    validate_string "$project_name" 50 "^[a-zA-Z0-9_-]+$" "project_name" || {
+        cli_error "Invalid project name: $project_name"
+        return 1
+    }
+    
+    # Set target directory
+    if [[ -z "$target_dir" ]]; then
+        target_dir="./$project_name"
+    fi
+    
+    cli_info "Initializing project: $project_name"
+    cli_verbose "Template: $template"
+    cli_verbose "Target directory: $target_dir"
+    cli_verbose "GitHub integration: $enable_github"
+    cli_verbose "CI platform: ${ci_platform:-none}"
+    
+    # Create project structure
+    if [[ -d "$target_dir" ]]; then
+        cli_error "Directory already exists: $target_dir"
+        return 1
+    fi
+    
+    mkdir -p "$target_dir" || {
+        cli_error "Failed to create directory: $target_dir"
+        return 1
+    }
+    
+    # Initialize project based on template
+    case "$template" in
+        "basic"|"advanced"|"enterprise")
+            if init_project_template "$template" "$target_dir" "$project_name"; then
+                cli_success "Project initialized successfully"
+            else
+                cli_error "Project initialization failed"
+                return 1
+            fi
+            ;;
+        *)
+            cli_error "Unknown template: $template"
+            return 1
+            ;;
+    esac
+    
+    # Optional GitHub initialization
+    if [[ "$enable_github" == "true" ]]; then
+        cli_verbose "Initializing GitHub repository..."
+        init_github_repo "$target_dir" "$project_name" || {
+            cli_warning "GitHub initialization failed - continuing without it"
+        }
+    fi
+    
+    cli_success "Project '$project_name' created at: $target_dir"
+    cli_info "Next steps:"
+    cli_info "  cd $target_dir"
+    cli_info "  ${CLI_NAME} build --validate"
+    cli_info "  ${CLI_NAME} test"
+}
+
+cmd_status() {
+    local format="${CLI_OUTPUT_FORMAT}"
+    
+    # Parse status-specific options
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --format)
+                format="$2"
+                shift 2
+                ;;
+            -h|--help)
+                echo "Usage: ${CLI_NAME} status [--format=text|json|yaml]"
+                return 0
+                ;;
+            *)
+                cli_error "Unknown status option: $1"
+                return 1
+                ;;
+        esac
+    done
+    
+    case "$format" in
+        "json")
+            get_framework_status
+            ;;
+        "yaml")
+            get_framework_status | yq eval -P '.'
+            ;;
+        *)
+            # Text format (default)
+            cli_info "Framework Status"
+            echo "=================="
+            
+            local status_json
+            status_json=$(get_framework_status)
+            
+            local framework_name version initialized ready
+            framework_name=$(echo "$status_json" | jq -r '.framework.name')
+            version=$(echo "$status_json" | jq -r '.framework.version')
+            initialized=$(echo "$status_json" | jq -r '.framework.initialized')
+            ready=$(echo "$status_json" | jq -r '.framework.ready')
+            
+            echo "Framework: $framework_name v$version"
+            echo "Initialized: $initialized"
+            echo "Ready: $ready"
+            echo ""
+            
+            local modules_loaded plugins_loaded
+            modules_loaded=$(echo "$status_json" | jq -r '.components.modules.loaded')
+            plugins_loaded=$(echo "$status_json" | jq -r '.components.plugins.loaded')
+            
+            echo "Components:"
+            echo "  Modules loaded: $modules_loaded"
+            echo "  Plugins loaded: $plugins_loaded"
+            echo ""
+            
+            local uptime
+            uptime=$(echo "$status_json" | jq -r '.uptime')
+            echo "Uptime: ${uptime} seconds"
+            ;;
+    esac
+}
+
+cmd_health() {
+    cli_info "Running framework health check..."
+    
+    if health_check; then
+        cli_success "Framework health check passed"
+        return 0
+    else
+        cli_error "Framework health check failed"
+        return 1
+    fi
+}
+
+# Project template initialization
+init_project_template() {
+    local template="$1"
+    local target_dir="$2"
+    local project_name="$3"
+    
+    cli_verbose "Creating project template: $template"
+    
+    # Create basic directory structure
+    mkdir -p "$target_dir"/{src,tests,config,scripts,.github/workflows}
+    
+    # Create basic files based on template
+    case "$template" in
+        "basic")
+            create_basic_template "$target_dir" "$project_name"
+            ;;
+        "advanced") 
+            create_advanced_template "$target_dir" "$project_name"
+            ;;
+        "enterprise")
+            create_enterprise_template "$target_dir" "$project_name"
+            ;;
+    esac
+    
+    return 0
+}
+
+create_basic_template() {
+    local target_dir="$1"
+    local project_name="$2"
+    
+    # Create main automation script
+    cat > "$target_dir/src/main.sh" << EOF
+#!/usr/bin/env bash
+# ${project_name} - Basic Automation Script
+# Generated by AiCan Terminal Automation Framework
+
+set -euo pipefail
+
+echo "🚀 Running ${project_name} automation..."
+
+# Add your automation logic here
+
+echo "✅ ${project_name} completed successfully"
+EOF
+    
+    chmod +x "$target_dir/src/main.sh"
+    
+    # Create basic README
+    cat > "$target_dir/README.md" << EOF
+# ${project_name}
+
+Basic automation project generated by AiCan Terminal Automation Framework.
+
+## Usage
+
+\`\`\`bash
+./src/main.sh
+\`\`\`
+
+## Development
+
+\`\`\`bash
+# Test the automation
+${CLI_NAME} test
+
+# Build for deployment
+${CLI_NAME} build --validate
+\`\`\`
+EOF
+}
+
+# Initialize GitHub repository
+init_github_repo() {
+    local target_dir="$1"
+    local project_name="$2"
+    
+    if ! command -v gh &> /dev/null; then
+        cli_warning "GitHub CLI not found - skipping GitHub integration"
+        return 1
+    fi
+    
+    cd "$target_dir"
+    git init
+    git add .
+    git commit -m "Initial commit - AiCan automation project"
+    
+    gh repo create "$project_name" --private --source=. --push || {
+        cli_warning "Failed to create GitHub repository"
+        return 1
+    }
+    
+    cli_success "GitHub repository created: $project_name"
+    return 0
+}
+
+# Main CLI entry point
+main() {
+    # Parse global options first
+    local remaining_args
+    readarray -t remaining_args < <(parse_global_options "$@")
+    
+    # Check for empty command
+    if [[ ${#remaining_args[@]} -eq 0 ]]; then
+        show_help
+        return 0
+    fi
+    
+    local command="${remaining_args[0]}"
+    local args=("${remaining_args[@]:1}")
+    
+    cli_debug "CLI started with command: $command"
+    
+    # Execute the command
+    if execute_command "$command" "${args[@]}"; then
+        cli_debug "Command completed successfully"
+        return 0
+    else
+        cli_debug "Command failed with exit code: $?"
+        return 1
+    fi
+}
+
+# Set up error handling
+handle_error() {
+    local exit_code=$?
+    cli_debug "CLI exiting with code: $exit_code"
+    
+    if [[ $exit_code -ne 0 ]] && [[ "$CLI_DEBUG" == "true" ]]; then
+        cli_error "Command failed - check logs for details"
+    fi
+    
+    exit $exit_code
+}
+
+trap handle_error EXIT
+
+# Run main function if script is executed directly
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

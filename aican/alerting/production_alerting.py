@@ -537,7 +537,7 @@ class AlertEvaluator:
 
     def _create_alert(self, rule: AlertRule, current_value: Optional[float]) -> Alert:
         """Create new alert instance"""
-        alert_id = hashlib.md5(f"{rule.rule_id}_{time.time()}".encode()).hexdigest()[
+        alert_id = hashlib.sha256(f"{rule.rule_id}_{time.time()}".encode()).hexdigest()[
             :16
         ]
 

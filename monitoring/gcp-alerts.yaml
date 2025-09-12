@@ -1,0 +1,69 @@
+# Google Cloud Monitoring Alert Policies for S² Dashboard
+# Student-optimized monitoring with essential alerts
+
+displayName: "S² Dashboard - Error Rate Alert"
+documentation:
+  content: "Alert when S² Dashboard error rate exceeds 5%"
+  mimeType: "text/markdown"
+conditions:
+- displayName: "Error rate too high"
+  conditionThreshold:
+    filter: 'resource.type="cloud_run_revision" AND resource.labels.service_name="s2-dashboard"'
+    comparison: COMPARISON_GREATER_THAN
+    thresholdValue: 5.0
+    duration: 300s
+    aggregations:
+    - alignmentPeriod: 60s
+      perSeriesAligner: ALIGN_RATE
+      crossSeriesReducer: REDUCE_MEAN
+      groupByFields:
+      - "resource.label.service_name"
+enabled: true
+alertStrategy:
+  autoClose: 86400s
+
+---
+
+displayName: "S² Dashboard - High Latency Alert" 
+documentation:
+  content: "Alert when S² Dashboard 95th percentile latency exceeds 1000ms"
+  mimeType: "text/markdown"
+conditions:
+- displayName: "Latency too high"
+  conditionThreshold:
+    filter: 'resource.type="cloud_run_revision" AND resource.labels.service_name="s2-dashboard"'
+    comparison: COMPARISON_GREATER_THAN
+    thresholdValue: 1000.0
+    duration: 300s
+    aggregations:
+    - alignmentPeriod: 60s
+      perSeriesAligner: ALIGN_PERCENTILE_95
+      crossSeriesReducer: REDUCE_MEAN
+      groupByFields:
+      - "resource.label.service_name"
+enabled: true
+alertStrategy:
+  autoClose: 86400s
+
+---
+
+displayName: "S² Dashboard - Low Availability Alert"
+documentation:
+  content: "Alert when S² Dashboard availability drops below 99%"
+  mimeType: "text/markdown" 
+conditions:
+- displayName: "Availability too low"
+  conditionThreshold:
+    filter: 'resource.type="cloud_run_revision" AND resource.labels.service_name="s2-dashboard"'
+    comparison: COMPARISON_LESS_THAN
+    thresholdValue: 0.99
+    duration: 300s
+    aggregations:
+    - alignmentPeriod: 300s
+      perSeriesAligner: ALIGN_MEAN
+      crossSeriesReducer: REDUCE_MEAN
+      groupByFields:
+      - "resource.label.service_name"
+enabled: true
+alertStrategy:
+  autoClose: 86400s

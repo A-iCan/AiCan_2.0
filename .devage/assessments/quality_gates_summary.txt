@@ -1,0 +1,41 @@
+
+AZURE DEVOPS QUALITY GATES REPORT
+================================
+Generated: 2025-09-08T16:19:26.755176
+Overall Status: FAILED
+Overall Score: 69.8%
+
+GATE RESULTS:
+--------------------------------------------------
+✅ Code Quality (BLOCKING): 100.0%
+   Analyzed 859 files, 0/770 complex methods
+❌ Test Coverage (BLOCKING): 41.0%
+   149 test files for 710 source files
+   ACTION: Increase test coverage by adding more comprehensive test cases
+❌ Security Scan (BLOCKING): 0.0%
+   Found 160 security issues across 859 files
+   ACTION: Fix all security vulnerabilities and implement security best practices
+⚠️ Performance Check (NON_BLOCKING): 0.0%
+   CPU: 97.0%, Memory: 74.4%, 19 perf issues
+   ACTION: Optimize resource usage and fix performance bottlenecks
+✅ Dependency Scan (NON_BLOCKING): 100.0%
+   Python deps: 25, Lock file: True, Issues: 0
+✅ Build Verification (BLOCKING): 100.0%
+   Build script exists; Test script exists; Python project with 133 files; Critical files: 3/3
+❌ Deployment Readiness (BLOCKING): 75.0%
+   Readiness score: 75, Missing: ['Missing: docker-compose.yml', 'Missing: Dockerfile']
+   ACTION: Complete deployment configuration and monitoring setup
+✅ Documentation Quality (NON_BLOCKING): 94.9%
+   Docstring coverage: 87.3%; Required docs: 3/3
+✅ SOLID Compliance (BLOCKING): 100.0%
+   Classes: 2731, Violations: 357, Score: 100.0
+✅ Anti-Hallucination (BLOCKING): 81.0%
+   Anti-hallucination protocol exists; Verification systems: 3/3; Verification patterns: 450/859 files
+
+TOP RECOMMENDATIONS:
+--------------------------------------------------
+1. CRITICAL: Increase test coverage by adding more comprehensive test cases
+2. CRITICAL: Fix all security vulnerabilities and implement security best practices
+3. CRITICAL: Complete deployment configuration and monitoring setup
+4. WARNING: Optimize resource usage and fix performance bottlenecks
+5. IMPROVEMENT: Implement comprehensive verification systems and anti-hallucination protocols

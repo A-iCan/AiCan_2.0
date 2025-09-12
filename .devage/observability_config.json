@@ -1,0 +1,34 @@
+{
+  "metrics": {
+    "collection_interval_seconds": 30,
+    "retention_days": 7,
+    "golden_signals": [
+      "latency",
+      "traffic",
+      "errors",
+      "saturation"
+    ]
+  },
+  "tracing": {
+    "enabled": true,
+    "sampling_rate": 1.0,
+    "trace_retention_hours": 24
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "structured",
+    "outputs": [
+      "file",
+      "stdout"
+    ]
+  },
+  "alerting": {
+    "enabled": true,
+    "thresholds": {
+      "error_rate_percent": 5.0,
+      "latency_p95_ms": 1000,
+      "cpu_percent": 80,
+      "memory_percent": 85
+    }
+  }
+}

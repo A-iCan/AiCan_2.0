@@ -1,0 +1,531 @@
+#!/usr/bin/env bash
+# Tu + iTerm2 + Multi-Model LLM Orchestration
+# Evidence-based automation following security best practices
+set -euo pipefail
+
+# Configuration (following 12-factor app principles)
+readonly TU_VERSION="3.0-enhanced"
+readonly CONFIG_DIR="${HOME}/.config/tu-orchestrator"
+readonly ITERM_SCRIPTS_DIR="${HOME}/Library/Application Support/iTerm2/Scripts"
+readonly LOG_DIR="${HOME}/Library/Logs/tu-orchestrator"
+
+# Security-first configuration
+readonly MAX_PROMPT_SIZE=8192
+readonly ALLOWED_MODELS=("claude-3.5-sonnet" "gpt-4o" "gemini-pro" "llama-3.1-70b" "code-llama-34b")
+
+# Logging with security redaction
+log_secure() {
+    local level="$1"
+    shift
+    local message="$*"
+    
+    # Redact sensitive information
+    message=$(echo "$message" | sed -E 's/(api[_-]?key|token|password)=[^[:space:]]*/\1=***REDACTED***/gi')
+    
+    echo "[$(date -Iseconds)] [$level] $message" | tee -a "${LOG_DIR}/tu-orchestrator.log"
+}
+
+log_info() { log_secure "INFO" "$@"; }
+log_warn() { log_secure "WARN" "$@"; }
+log_error() { log_secure "ERROR" "$@" >&2; }
+
+# Input validation (OWASP compliant)
+validate_input() {
+    local input="$1"
+    local type="${2:-general}"
+    
+    case "$type" in
+        "model_name")
+            [[ "$input" =~ ^[a-zA-Z0-9._-]+$ ]] || {
+                log_error "Invalid model name: $input"
+                return 1
+            }
+            ;;
+        "prompt")
+            local length=${#input}
+            [[ $length -le $MAX_PROMPT_SIZE ]] || {
+                log_error "Prompt too long: $length characters (max: $MAX_PROMPT_SIZE)"
+                return 1
+            }
+            ;;
+        "file_path")
+            [[ "$input" =~ ^[a-zA-Z0-9/_.-]+$ ]] || {
+                log_error "Invalid file path: $input"
+                return 1
+            }
+            ;;
+    esac
+    
+    return 0
+}
+
+# Multi-model routing engine (evidence-based)
+select_optimal_model() {
+    local task_type="$1"
+    local complexity="${2:-medium}"
+    
+    case "$task_type" in
+        "research")
+            case "$complexity" in
+                "high") echo "claude-3.5-sonnet" ;;
+                "medium") echo "gpt-4o" ;;
+                "low") echo "gemini-pro" ;;
+            esac
+            ;;
+        "code_generation"|"prototype")
+            case "$complexity" in
+                "high") echo "code-llama-34b" ;;
+                "medium") echo "claude-3.5-sonnet" ;;
+                "low") echo "code-llama-34b" ;;
+            esac
+            ;;
+        "analysis"|"evaluation")
+            case "$complexity" in
+                "high") echo "claude-3.5-sonnet" ;;
+                *) echo "gpt-4o" ;;
+            esac
+            ;;
+        *)
+            echo "claude-3.5-sonnet"  # Default fallback
+            ;;
+    esac
+}
+
+# Secure iTerm2 AppleScript execution
+execute_iterm_script() {
+    local script_content="$1"
+    local session_name="${2:-tu-orchestration}"
+    
+    log_info "Executing iTerm2 automation for session: $session_name"
+    
+    # Create secure temporary script
+    local temp_script
+    temp_script=$(mktemp -t tu-iterm-XXXXXX.scpt)
+    chmod 600 "$temp_script"  # Secure permissions
+    
+    cat > "$temp_script" << EOF
+tell application "iTerm2"
+    try
+        activate
+        delay 0.3
+        
+        -- Create new window with secure profile
+        set newWindow to (create window with default profile)
+        tell current session of newWindow
+            set name to "$session_name"
+            $script_content
+        end tell
+        
+    on error errMsg number errNum
+        display dialog "iTerm2 Automation Error: " & errMsg & " (" & errNum & ")"
+    end try
+end tell
+EOF
+    
+    # Execute with error handling
+    if osascript "$temp_script"; then
+        log_info "iTerm2 script executed successfully"
+    else
+        log_error "iTerm2 script execution failed"
+        return 1
+    fi
+    
+    # Secure cleanup
+    rm -f "$temp_script"
+}
+
+# Multi-model orchestration with iTerm2 integration
+orchestrate_with_iterm() {
+    local workflow_type="$1"
+    local prompt="$2"
+    local trace_id="${3:-$(uuidgen | cut -d'-' -f1)}"
+    
+    # Validate inputs
+    validate_input "$workflow_type" "model_name" || return 1
+    validate_input "$prompt" "prompt" || return 1
+    
+    log_info "Starting orchestration: $workflow_type (trace: $trace_id)"
+    
+    # Dynamic model selection
+    local primary_model
+    primary_model=$(select_optimal_model "$workflow_type" "high")
+    log_info "Selected model: $primary_model"
+    
+    # Prepare iTerm2 session
+    local iterm_script
+    read -r -d '' iterm_script << 'ESCRIPT' || true
+-- Split into orchestration panes
+split horizontally with default profile
+
+-- Main orchestration pane
+write text "echo 'Tu Orchestration Session Started'"
+write text "export TU_TRACE_ID='$trace_id'"
+write text "export TU_MODEL='$primary_model'"
+
+-- Monitor pane
+tell second session of current tab
+    set name to "Monitor"
+    write text "tail -f '$LOG_DIR/tu-orchestrator.log'"
+end tell
+ESCRIPT
+    
+    execute_iterm_script "$iterm_script" "tu-orch-$trace_id"
+    
+    # Execute model-specific workflow
+    case "$workflow_type" in
+        "research")
+            orchestrate_research "$prompt" "$primary_model" "$trace_id"
+            ;;
+        "code_generation")
+            orchestrate_code_generation "$prompt" "$primary_model" "$trace_id"
+            ;;
+        "full_pipeline")
+            orchestrate_full_pipeline "$prompt" "$trace_id"
+            ;;
+        *)
+            log_error "Unknown workflow type: $workflow_type"
+            return 1
+            ;;
+    esac
+}
+
+# Research orchestration with multi-model consensus
+orchestrate_research() {
+    local prompt="$1"
+    local model="$2"
+    local trace_id="$3"
+    
+    log_info "Research orchestration started (model: $model, trace: $trace_id)"
+    
+    # Primary research with main model
+    local research_output="research-$trace_id.json"
+    
+    # Execute research command securely
+    local cmd=(
+        "claude"
+        "--model" "$model"
+        "--output" "$research_output"
+        "--trace-id" "$trace_id"
+        "--max-tokens" "4000"
+    )
+    
+    log_info "Executing research command"
+    if "${cmd[@]}" <<< "$prompt"; then
+        log_info "Research completed: $research_output"
+    else
+        log_error "Research command failed"
+        return 1
+    fi
+    
+    # Consensus validation with secondary model
+    local validation_model
+    validation_model=$(select_optimal_model "analysis" "medium")
+    
+    if [[ "$validation_model" != "$model" ]]; then
+        log_info "Running consensus validation with $validation_model"
+        
+        local validation_prompt="Validate and improve the following research output:\n$(cat "$research_output")"
+        local validation_output="validation-$trace_id.json"
+        
+        local validation_cmd=(
+            "claude"
+            "--model" "$validation_model"
+            "--output" "$validation_output"
+            "--trace-id" "$trace_id-validation"
+        )
+        
+        "${validation_cmd[@]}" <<< "$validation_prompt"
+        
+        # Merge results (simplified - in production would use sophisticated merging)
+        log_info "Research validation completed"
+    fi
+    
+    # Update iTerm2 with results
+    local result_script="write text 'Research completed: $research_output'"
+    execute_iterm_script "$result_script" "tu-orch-$trace_id"
+}
+
+# Code generation orchestration with Code-Llama specialization
+orchestrate_code_generation() {
+    local prompt="$1"
+    local model="$2"
+    local trace_id="$3"
+    
+    log_info "Code generation orchestration (model: $model, trace: $trace_id)"
+    
+    # Use Code-Llama for code generation if available
+    if [[ "$model" == "code-llama-34b" ]] || command -v ollama &>/dev/null; then
+        log_info "Using specialized code generation with Code-Llama"
+        
+        local code_output="code-$trace_id.py"
+        
+        # Enhanced prompt for code generation
+        local enhanced_prompt="Generate production-ready Python code following SOLID principles:\n$prompt\n\nRequirements:\n- Include comprehensive docstrings\n- Add type hints\n- Include error handling\n- Write unit tests\n- Follow PEP 8 standards"
+        
+        # Execute code generation
+        local cmd=(
+            "ollama" "run" "code-llama:34b"
+        )
+        
+        if "${cmd[@]}" <<< "$enhanced_prompt" > "$code_output"; then
+            log_info "Code generation completed: $code_output"
+            
+            # Automated code review with Claude
+            local review_prompt="Review the following Python code for SOLID principles compliance, security issues, and quality improvements:\n$(cat "$code_output")"
+            
+            claude --model "claude-3.5-sonnet" \
+                   --output "review-$trace_id.md" \
+                   --trace-id "$trace_id-review" \
+                   <<< "$review_prompt"
+            
+            log_info "Automated code review completed"
+        else
+            log_error "Code generation failed"
+            return 1
+        fi
+    else
+        # Fallback to Claude for code generation
+        log_info "Using Claude fallback for code generation"
+        
+        local cmd=(
+            "claude"
+            "--model" "$model"
+            "--output" "code-$trace_id.py"
+            "--trace-id" "$trace_id"
+        )
+        
+        "${cmd[@]}" <<< "$prompt"
+    fi
+    
+    # Update iTerm2 with results
+    local result_script="write text 'Code generation completed: code-$trace_id.py'"
+    execute_iterm_script "$result_script" "tu-orch-$trace_id"
+}
+
+# Full pipeline orchestration (Research → Blueprint → Code → Evaluation)
+orchestrate_full_pipeline() {
+    local initial_prompt="$1"
+    local trace_id="$2"
+    
+    log_info "Full pipeline orchestration started (trace: $trace_id)"
+    
+    # Create pipeline monitoring in iTerm2
+    local pipeline_script
+    read -r -d '' pipeline_script << 'ESCRIPT' || true
+-- Create 4-pane layout for pipeline stages
+split horizontally with default profile
+split vertically with default profile
+tell previous session
+    split vertically with default profile
+end tell
+
+-- Research pane
+tell first session of current tab
+    set name to "Research"
+    write text "echo 'Research Stage - Starting...'"
+end tell
+
+-- Blueprint pane
+tell second session of current tab
+    set name to "Blueprint"
+    write text "echo 'Blueprint Stage - Waiting...'"
+end tell
+
+-- Code pane
+tell third session of current tab
+    set name to "Code"
+    write text "echo 'Code Stage - Waiting...'"
+end tell
+
+-- Evaluation pane
+tell fourth session of current tab
+    set name to "Evaluation"
+    write text "echo 'Evaluation Stage - Waiting...'"
+end tell
+ESCRIPT
+    
+    execute_iterm_script "$pipeline_script" "tu-pipeline-$trace_id"
+    
+    # Execute pipeline stages
+    local research_result
+    if research_result=$(orchestrate_research "$initial_prompt" "claude-3.5-sonnet" "$trace_id"); then
+        log_info "Pipeline: Research stage completed"
+        
+        # Blueprint stage
+        local blueprint_prompt="Create technical blueprint based on research: $(cat "research-$trace_id.json")"
+        if orchestrate_research "$blueprint_prompt" "gpt-4o" "$trace_id-blueprint"; then
+            log_info "Pipeline: Blueprint stage completed"
+            
+            # Code generation stage
+            local code_prompt="Implement prototype based on blueprint: $(cat "research-$trace_id-blueprint.json")"
+            if orchestrate_code_generation "$code_prompt" "code-llama-34b" "$trace_id-code"; then
+                log_info "Pipeline: Code generation completed"
+                
+                # Evaluation stage
+                local eval_prompt="Evaluate implementation: $(cat "code-$trace_id-code.py")"
+                orchestrate_research "$eval_prompt" "claude-3.5-sonnet" "$trace_id-eval"
+                
+                log_info "Full pipeline orchestration completed successfully"
+            fi
+        fi
+    fi
+}
+
+# LaunchAgent management (secure)
+install_launch_agent() {
+    local agent_name="com.aican.tu-orchestrator"
+    local plist_path="$HOME/Library/LaunchAgents/$agent_name.plist"
+    
+    log_info "Installing LaunchAgent: $agent_name"
+    
+    cat > "$plist_path" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>$agent_name</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>$0</string>
+        <string>daemon</string>
+    </array>
+    <key>WatchPaths</key>
+    <array>
+        <string>$HOME/.tu-orchestrator/triggers</string>
+    </array>
+    <key>StandardOutPath</key>
+    <string>$LOG_DIR/launchagent.log</string>
+    <key>StandardErrorPath</key>
+    <string>$LOG_DIR/launchagent.error</string>
+</dict>
+</plist>
+EOF
+    
+    # Secure permissions
+    chmod 644 "$plist_path"
+    
+    # Load the agent
+    if launchctl load "$plist_path"; then
+        log_info "LaunchAgent installed and loaded successfully"
+    else
+        log_error "Failed to load LaunchAgent"
+        return 1
+    fi
+}
+
+# Daemon mode for LaunchAgent
+daemon_mode() {
+    local trigger_file="$HOME/.tu-orchestrator/triggers/workflow.trigger"
+    
+    if [[ -f "$trigger_file" ]]; then
+        log_info "Processing workflow trigger"
+        
+        # Read trigger content
+        local workflow_type
+        local prompt
+        
+        workflow_type=$(head -n1 "$trigger_file")
+        prompt=$(tail -n+2 "$trigger_file")
+        
+        # Execute workflow
+        orchestrate_with_iterm "$workflow_type" "$prompt"
+        
+        # Clean up trigger
+        rm -f "$trigger_file"
+    fi
+}
+
+# Security initialization
+init_security() {
+    # Create secure directories
+    mkdir -p "$CONFIG_DIR" "$LOG_DIR" "$HOME/.tu-orchestrator/triggers"
+    chmod 700 "$CONFIG_DIR" "$LOG_DIR" "$HOME/.tu-orchestrator"
+    
+    # Initialize config if not exists
+    local config_file="$CONFIG_DIR/config.json"
+    if [[ ! -f "$config_file" ]]; then
+        cat > "$config_file" << EOF
+{
+    "version": "$TU_VERSION",
+    "security": {
+        "max_prompt_size": $MAX_PROMPT_SIZE,
+        "allowed_models": $(printf '%s\n' "${ALLOWED_MODELS[@]}" | jq -R . | jq -s .)
+    },
+    "models": {
+        "primary": "claude-3.5-sonnet",
+        "code_specialist": "code-llama-34b",
+        "analysis": "gpt-4o"
+    }
+}
+EOF
+        chmod 600 "$config_file"
+        log_info "Configuration initialized: $config_file"
+    fi
+}
+
+# CLI interface
+main() {
+    local command="${1:-help}"
+    
+    # Initialize security first
+    init_security
+    
+    case "$command" in
+        "orchestrate")
+            shift
+            local workflow_type="${1:-full_pipeline}"
+            local prompt="${2:-}"
+            
+            if [[ -z "$prompt" ]]; then
+                log_error "Usage: tu-iterm-orchestrator orchestrate <workflow_type> <prompt>"
+                exit 1
+            fi
+            
+            orchestrate_with_iterm "$workflow_type" "$prompt"
+            ;;
+        "install-agent")
+            install_launch_agent
+            ;;
+        "daemon")
+            daemon_mode
+            ;;
+        "status")
+            echo "Tu iTerm2 Multi-Model Orchestrator"
+            echo "Version: $TU_VERSION"
+            echo "Models: ${ALLOWED_MODELS[*]}"
+            echo "Config: $CONFIG_DIR"
+            echo "Logs: $LOG_DIR"
+            
+            # Check iTerm2 availability
+            if osascript -e 'tell application "iTerm2" to version' &>/dev/null; then
+                echo "iTerm2: Available"
+            else
+                echo "iTerm2: Not found"
+            fi
+            ;;
+        "help"|*)
+            echo "Tu iTerm2 Multi-Model LLM Orchestrator"
+            echo "======================================"
+            echo ""
+            echo "Commands:"
+            echo "  orchestrate <type> <prompt>  Run orchestrated workflow with iTerm2"
+            echo "  install-agent               Install LaunchAgent for automation"
+            echo "  daemon                      Run in daemon mode (for LaunchAgent)"
+            echo "  status                      Show system status"
+            echo ""
+            echo "Workflow Types:"
+            echo "  research                    Research and analysis"
+            echo "  code_generation             Code generation with Code-Llama"
+            echo "  full_pipeline               Complete R&D pipeline"
+            echo ""
+            echo "Examples:"
+            echo "  tu-iterm-orchestrator orchestrate research 'Market analysis for AI tools'"
+            echo "  tu-iterm-orchestrator orchestrate code_generation 'Build REST API'"
+            echo "  tu-iterm-orchestrator orchestrate full_pipeline 'AI-powered fitness app'"
+            ;;
+    esac
+}
+
+# Execute main with all arguments
+main "$@"

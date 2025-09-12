@@ -1,51 +1,51 @@
-# AiCan Dev Platform - Enterprise Homebrew Configuration
-# Usage: brew bundle install
+# Enterprise DevTools Nexus - Homebrew Dependencies
+# Following macOS development best practices
 
-# Homebrew Taps (Enterprise-vetted sources)
-tap 'homebrew/core'
-tap 'homebrew/cask'
-tap 'homebrew/services'
+# Core development tools
+brew "mise"              # Runtime version manager
+brew "git"               # Version control
+brew "gh"                # GitHub CLI
 
-# Essential Development Tools
-brew 'git'                    # Version control
-brew 'node'                   # JavaScript runtime for n8n, agents
-brew 'python@3.11'            # Python for AI agents
-brew 'redis'                  # Data store for coordination
-brew 'postgresql'             # Database for production workflows
+# Shell scripting and automation
+brew "shellcheck"        # Shell script linter
+brew "shfmt"            # Shell script formatter
+brew "bats-core"        # Bash testing framework
 
-# Terminal & Shell Enhancement
-brew 'tmux'                   # Terminal multiplexing for GPS sessions
-brew 'fzf'                    # Fuzzy finder for enhanced CLI
-brew 'htop'                   # System monitoring
-brew 'tree'                   # Directory visualization
-brew 'jq'                     # JSON processing for PM2/n8n
-brew 'wget'                   # File downloads
-brew 'curl'                   # API testing and webhooks
+# Data processing and configuration
+brew "jq"               # JSON processor
+brew "yq"               # YAML processor
 
-# Development Productivity
-brew 'stow'                   # Dotfiles management
-brew 'gh'                     # GitHub CLI for automation
-brew 'docker'                 # Containerization for enterprise deployment
-brew 'docker-compose'         # Multi-container orchestration
+# Security and quality tools
+brew "gpg"              # Encryption for secrets
+brew "openssl"          # SSL/TLS toolkit
 
-# AI & Automation Tools
-brew 'openssl'                # Security for API keys
-brew 'libffi'                 # Python AI library dependencies
-brew 'pkg-config'             # Package configuration
+# Python development
+brew "python@3.11"     # Python runtime
 
-# Monitoring & Observability
-brew 'netdata'                # Real-time monitoring
-brew 'grafana'                # Metrics visualization
-brew 'prometheus'             # Metrics collection
+# Node.js development
+brew "node@20"          # Node.js runtime
+brew "npm"              # Package manager
 
-# macOS Applications (Casks)
-cask 'visual-studio-code'     # Primary IDE
-cask 'iterm2'                 # Enhanced terminal
-cask 'notion'                 # Task management integration
-cask 'docker'                 # Docker Desktop
-cask 'postgres-unofficial'    # PostgreSQL GUI
+# Optional but recommended tools
+brew "tmux"             # Terminal multiplexer
+brew "htop"             # System monitor
+brew "tree"             # Directory visualization
+brew "curl"             # HTTP client
+brew "wget"             # File downloader
 
-# Development Utilities
-brew 'mas'                    # Mac App Store CLI
-brew 'mackup'                 # Application settings backup
-brew 'duti'                   # Default application setter
+# macOS-specific tools
+brew "pbcopy"           # Copy to clipboard
+brew "pbpaste"          # Paste from clipboard
+
+# Optional: Database tools (uncomment if needed)
+# brew "postgresql@15"
+# brew "redis"
+
+# Optional: Containerization (uncomment if needed)
+# brew "docker"
+# brew "docker-compose"
+
+# GUI Applications (optional)
+# cask "visual-studio-code"
+# cask "docker"
+# cask "iterm2"

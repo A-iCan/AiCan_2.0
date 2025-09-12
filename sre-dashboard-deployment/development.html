@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Development Department - Agent Task Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .agent-detailed-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid #333;
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .agent-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .agent-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .agent-icon {
+            font-size: 2em;
+        }
+        
+        .agent-info h3 {
+            color: #00d4ff;
+            margin: 0;
+        }
+        
+        .agent-info .agent-meta {
+            color: #888;
+            font-size: 0.9em;
+            margin: 5px 0 0 0;
+        }
+        
+        .agent-status-badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        
+        .status-active { background: #28a745; color: white; }
+        .status-busy { background: #ffc107; color: black; }
+        .status-critical { background: #dc3545; color: white; }
+        
+        .task-sections {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        
+        .task-section {
+            padding: 20px;
+        }
+        
+        .task-section:first-child {
+            border-right: 1px solid #333;
+        }
+        
+        .section-title {
+            color: #00d4ff;
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .task-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+        }
+        
+        .status-completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .status-in-progress {
+            background: #ffc107;
+            color: black;
+        }
+        
+        .status-pending {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .status-failed {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-name {
+            color: #fff;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        
+        .task-details {
+            color: #888;
+            font-size: 0.8em;
+        }
+        
+        .task-time {
+            color: #666;
+            font-size: 0.7em;
+            margin-left: auto;
+            padding-left: 10px;
+        }
+        
+        .performance-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid #333;
+        }
+        
+        .metric {
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .metric-label {
+            color: #888;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        .progress-success { background: #28a745; }
+        .progress-warning { background: #ffc107; }
+        .progress-danger { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔧 Development Department</h1>
+            <div class="system-status">
+                <div class="status-indicator operational">
+                    <span class="status-dot"></span>
+                    <span>2 Dev Agents Active</span>
+                </div>
+                <div class="last-updated">
+                    Last updated: <span id="update-time">22:20:34</span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <a href="index.html" class="nav-tab">🏠 Dashboard</a>
+            <a href="agents.html" class="nav-tab">🤖 Agents</a>
+            <a href="development.html" class="nav-tab active">🔧 Development</a>
+            <a href="security.html" class="nav-tab">🔒 Security</a>
+            <a href="operations.html" class="nav-tab">⚙️ Operations</a>
+            <a href="analytics.html" class="nav-tab">📊 Analytics</a>
+        </nav>
+
+        <main class="dashboard">
+            <!-- Core Development Agent -->
+            <div class="agent-detailed-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <div class="agent-icon">🔧</div>
+                        <div class="agent-info">
+                            <h3>Core Development Agent</h3>
+                            <div class="agent-meta">Priority: HIGH | Cycle: 2 | Uptime: 2:31</div>
+                        </div>
+                    </div>
+                    <div class="agent-status-badge status-active">ACTIVE</div>
+                </div>
+                
+                <div class="task-sections">
+                    <div class="task-section">
+                        <h4 class="section-title">🔄 Current Tasks</h4>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <div class="task-status status-in-progress">⚡</div>
+                                <div class="task-content">
+                                    <div class="task-name">Fix Failing Tests</div>
+                                    <div class="task-details">Analyzing 5 failed tests - Test 04, 05, 10, 38, 67</div>
+                                </div>
+                                <div class="task-time">2min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-in-progress">🔍</div>
+                                <div class="task-content">
+                                    <div class="task-name">Code Quality Review</div>
+                                    <div class="task-details">SOLID compliance check in progress</div>
+                                </div>
+                                <div class="task-time">5min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-pending">⏳</div>
+                                <div class="task-content">
+                                    <div class="task-name">Performance Optimization</div>
+                                    <div class="task-details">Bottleneck analysis queued</div>
+                                </div>
+                                <div class="task-time">Queued</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-pending">📝</div>
+                                <div class="task-content">
+                                    <div class="task-name">Feature Implementation</div>
+                                    <div class="task-details">Missing features from requirements</div>
+                                </div>
+                                <div class="task-time">Queued</div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="task-section">
+                        <h4 class="section-title">✅ Completed Tasks</h4>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">Test Suite Analysis</div>
+                                    <div class="task-details">Identified 5 failing tests for remediation</div>
+                                </div>
+                                <div class="task-time">1min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">System Health Check</div>
+                                    <div class="task-details">CPU: 45%, Memory: 62% - Normal range</div>
+                                </div>
+                                <div class="task-time">3min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">Agent Initialization</div>
+                                    <div class="task-details">Enhanced Core Dev Agent deployed successfully</div>
+                                </div>
+                                <div class="task-time">2min ago</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <div class="metric-value">83/88</div>
+                        <div class="metric-label">Tests Passing</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-warning" style="width: 94.3%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">2</div>
+                        <div class="metric-label">Active Tasks</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">60s</div>
+                        <div class="metric-label">Cycle Time</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">HIGH</div>
+                        <div class="metric-label">Priority</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-warning" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planner Agent -->
+            <div class="agent-detailed-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <div class="agent-icon">📋</div>
+                        <div class="agent-info">
+                            <h3>Planner Agent</h3>
+                            <div class="agent-meta">Priority: HIGH | Cycle: 1 | Uptime: 2:45</div>
+                        </div>
+                    </div>
+                    <div class="agent-status-badge status-active">PLANNING</div>
+                </div>
+                
+                <div class="task-sections">
+                    <div class="task-section">
+                        <h4 class="section-title">🎯 Current Tasks</h4>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <div class="task-status status-in-progress">📊</div>
+                                <div class="task-content">
+                                    <div class="task-name">System Assessment</div>
+                                    <div class="task-details">Analyzing current system performance metrics</div>
+                                </div>
+                                <div class="task-time">1min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-in-progress">🤝</div>
+                                <div class="task-content">
+                                    <div class="task-name">Agent Coordination</div>
+                                    <div class="task-details">Coordinating tasks across 16 active agents</div>
+                                </div>
+                                <div class="task-time">3min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-pending">🗺️</div>
+                                <div class="task-content">
+                                    <div class="task-name">Roadmap Generation</div>
+                                    <div class="task-details">Development roadmap for Q4 improvements</div>
+                                </div>
+                                <div class="task-time">Queued</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-pending">💡</div>
+                                <div class="task-content">
+                                    <div class="task-name">Optimization Opportunities</div>
+                                    <div class="task-details">Identify areas for system improvements</div>
+                                </div>
+                                <div class="task-time">Queued</div>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="task-section">
+                        <h4 class="section-title">✅ Completed Tasks</h4>
+                        <ul class="task-list">
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">Agent Fleet Analysis</div>
+                                    <div class="task-details">Mapped all 16 active agents by department</div>
+                                </div>
+                                <div class="task-time">5min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">Priority Assessment</div>
+                                    <div class="task-details">Set task priorities across all departments</div>
+                                </div>
+                                <div class="task-time">8min ago</div>
+                            </li>
+                            <li class="task-item">
+                                <div class="task-status status-completed">✓</div>
+                                <div class="task-content">
+                                    <div class="task-name">Resource Allocation</div>
+                                    <div class="task-details">Optimized CPU/memory allocation per agent</div>
+                                </div>
+                                <div class="task-time">10min ago</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <div class="metric-value">16</div>
+                        <div class="metric-label">Agents Coordinated</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">2</div>
+                        <div class="metric-label">Active Plans</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">180s</div>
+                        <div class="metric-label">Cycle Time</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 60%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">HIGH</div>
+                        <div class="metric-label">Priority</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-warning" style="width: 75%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Department Summary -->
+            <div class="agent-detailed-card">
+                <div class="agent-header">
+                    <div class="agent-title">
+                        <div class="agent-icon">📊</div>
+                        <div class="agent-info">
+                            <h3>Development Department Summary</h3>
+                            <div class="agent-meta">Real-time overview of all development activities</div>
+                        </div>
+                    </div>
+                    <div class="agent-status-badge status-active">OPERATIONAL</div>
+                </div>
+                
+                <div class="performance-metrics">
+                    <div class="metric">
+                        <div class="metric-value">94.3%</div>
+                        <div class="metric-label">Overall Success Rate</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-warning" style="width: 94.3%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">4</div>
+                        <div class="metric-label">Active Tasks</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 67%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">6</div>
+                        <div class="metric-label">Completed Tasks</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-success" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">2</div>
+                        <div class="metric-label">Failed Tasks</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill progress-danger" style="width: 20%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            const updateTime = document.getElementById('update-time');
+            if (updateTime) {
+                updateTime.textContent = new Date().toTimeString().slice(0, 8);
+            }
+        }, 30000);
+
+        // Simulate real-time task updates
+        setInterval(() => {
+            // Update progress bars randomly to simulate activity
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                if (Math.random() > 0.8) {
+                    const currentWidth = parseInt(bar.style.width) || 50;
+                    const newWidth = Math.max(10, Math.min(100, currentWidth + (Math.random() - 0.5) * 10));
+                    bar.style.width = newWidth + '%';
+                }
+            });
+        }, 10000);
+    </script>
+</body>
+</html>

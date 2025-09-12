@@ -18,10 +18,10 @@ __version__ = "1.0.0"
 __author__ = "AiCan Development Team"
 __email__ = "dev@aican.com"
 
-from .cli import CommandLineInterface, CommandDiscovery
+from .cli import CommandDiscovery, CommandLineInterface
 from .config import ConfigurationManager, SchemaValidator
-from .core import FrameworkCore, TaskEngine, PluginManager
-from .interfaces import IPlugin, ITaskRunner, IConfiguration, ISecurityProvider
+from .core import FrameworkCore, PluginManager, TaskEngine
+from .interfaces import IConfiguration, IPlugin, ISecurityProvider, ITaskRunner
 from .plugins import BasePlugin, PluginLoader, PluginRegistry
 
 __all__ = [

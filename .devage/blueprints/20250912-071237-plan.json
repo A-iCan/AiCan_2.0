@@ -1,0 +1,30 @@
+{
+  "appName": "golden-signals-dashboard",
+  "stack": {
+    "runtime": "node",
+    "framework": "nextjs",
+    "language": "ts"
+  },
+  "features": [
+    "real-time-metrics",
+    "golden-signals-monitoring",
+    "dashboard-visualization"
+  ],
+  "sre": {
+    "endpoints": [
+      "/live",
+      "/ready",
+      "/metrics"
+    ]
+  },
+  "ci": {
+    "lint": true,
+    "test": true
+  },
+  "remote": {
+    "mode": "ssh",
+    "host": "<placeholder>",
+    "path": "/workspace/golden-signals-dashboard"
+  },
+  "notes": "Real-time dashboard for monitoring SRE golden signals with live visualization."
+}

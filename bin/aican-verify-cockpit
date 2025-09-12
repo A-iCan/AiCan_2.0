@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# bin/aican-verify-cockpit - Safe Runner for S² iTerm2 Cockpit Verification
+set -Eeuo pipefail
+
+echo "🔎 Verifying S² iTerm2 Cockpit..."
+
+# Change to project directory
+cd "$(dirname "$0")/.."
+
+# 1. Infra Status (iTerm2 Tu tab)
+echo "--- Step 1: Infra Status ---"
+if [ -f "./bin/aican" ]; then
+    ./bin/aican infra:status || { echo "❌ Infra check failed"; exit 1; }
+else
+    echo "ℹ️ ./bin/aican not found - checking S2-Core directly"
+    curl -s http://localhost:9004/live | jq . || { echo "❌ S2-Core not responding"; exit 1; }
+fi
+
+# 2. Health checks (iTerm2 Tu tab)
+echo "--- Step 2: Health ---"
+if [ -f "./bin/aican" ]; then
+    ./bin/aican health || { echo "❌ Health check failed"; exit 1; }
+else
+    curl -s http://localhost:9004/ready | jq . || { echo "❌ Health check failed"; exit 1; }
+    curl -s http://localhost:9005/ready | jq . || echo "⚠️ S2-Orchestrator not ready"
+fi
+
+# 3. DevAge Orchestration (iTerm2 DevAge tab)
+echo "--- Step 3: Orchestration ---"
+if [ -f "./bin/aican" ]; then
+    echo "Testing orchestration capability..."
+    ./bin/aican orchestrate test-idea-001 || echo "⚠️ Orchestration test failed (expected if not configured)"
+else
+    echo "ℹ️ ./bin/aican not found - skipping orchestration test"
+fi
+
+# 4. Metrics (iTerm2 DevOps tab)
+echo "--- Step 4: Metrics ---"
+echo "S2-Core metrics:"
+curl -s http://localhost:9004/metrics | jq . || { echo "❌ Metrics check failed"; exit 1; }
+
+echo ""
+echo "S2-Orchestrator health:"
+curl -s http://localhost:9005/ready | jq . || echo "⚠️ S2-Orchestrator metrics unavailable"
+
+# 5. LaunchAgent Status
+echo "--- Step 5: LaunchAgent Status ---"
+COCKPIT_STATUS=$(/bin/launchctl list | grep com.aican.iterm.cockpit | awk '{print $1}')
+if [ "$COCKPIT_STATUS" != "-" ] && [ -n "$COCKPIT_STATUS" ]; then
+    echo "✅ iTerm2 Cockpit LaunchAgent running (PID: $COCKPIT_STATUS)"
+else
+    echo "⚠️ iTerm2 Cockpit LaunchAgent not running"
+fi
+
+# 6. Dynamic Profile Status
+echo "--- Step 6: Dynamic Profiles ---"
+PROFILE_PATH="$HOME/Library/Application Support/iTerm2/DynamicProfiles/AiCanTu.json"
+if [ -f "$PROFILE_PATH" ]; then
+    echo "✅ iTerm2 Dynamic Profile exists"
+    # Validate JSON
+    if python3 -m json.tool "$PROFILE_PATH" > /dev/null 2>&1; then
+        echo "✅ Dynamic Profile JSON is valid"
+    else
+        echo "❌ Dynamic Profile JSON is invalid"
+        exit 1
+    fi
+else
+    echo "❌ iTerm2 Dynamic Profile missing"
+    exit 1
+fi
+
+# 7. Service Endpoint Health Summary
+echo "--- Step 7: Service Summary ---"
+ENDPOINTS=("9004" "9005")
+HEALTHY=0
+
+for port in "${ENDPOINTS[@]}"; do
+    if curl -s "http://localhost:${port}/live" >/dev/null 2>&1 || curl -s "http://localhost:${port}/ready" >/dev/null 2>&1; then
+        echo "✅ Port $port: Responding"
+        ((HEALTHY++))
+    else
+        echo "❌ Port $port: Not responding"
+    fi
+done
+
+echo ""
+echo "📊 COCKPIT VERIFICATION RESULTS:"
+echo "Services healthy: $HEALTHY/${#ENDPOINTS[@]}"
+
+# 8. Lint + LLM Review (cross-check governance)
+echo "--- Step 8: Governance Checks ---"
+if command -v shellcheck >/dev/null 2>&1; then
+    echo "Running ShellCheck on this script:"
+    shellcheck "$0" || echo "⚠️ ShellCheck found issues (non-blocking)"
+else
+    echo "ℹ️ ShellCheck not installed - skipping lint check"
+fi
+
+if [ -f "./bin/aican" ]; then
+    echo "--- AI Review ---"
+    ./bin/aican llm:review bin/aican 2>/dev/null || echo "ℹ️ AI review unavailable"
+else
+    echo "ℹ️ AI review skipped - ./bin/aican not found"
+fi
+
+# Final Status
+if [ $HEALTHY -eq ${#ENDPOINTS[@]} ]; then
+    echo ""
+    echo "✅ COCKPIT VERIFIED: Tu orchestration live in iTerm2"
+    echo "🚀 Ready for 88/88 validation test"
+    exit 0
+else
+    echo ""
+    echo "⚠️ COCKPIT PARTIALLY FUNCTIONAL: Some services not responding"
+    echo "🔧 Review service logs and configuration"
+    exit 1
+fi

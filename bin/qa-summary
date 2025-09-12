@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+latest=$(ls -t .devage/reports/*.log 2>/dev/null | head -1 || true)
+if [[ -z "$latest" ]]; then echo "No QA logs yet."; exit 0; fi
+grep -E "PASS|FAIL" -n .devage/reports/*.log | tail -20 || true

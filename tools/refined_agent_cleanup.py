@@ -115,7 +115,7 @@ class RefinedAgentCleanup:
             try:
                 if py_file.stat().st_size > 100:  # Skip tiny files
                     with open(py_file, "rb") as f:
-                        file_hash = hashlib.md5(f.read()).hexdigest()
+                        file_hash = hashlib.sha256(f.read()).hexdigest()
 
                     if file_hash in file_hashes:
                         # Found duplicate

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Tu Bash CLI - Integration layer for S² automation
+# Routes to Python orchestrator for main functionality
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+cmd="$1"; shift || true
+
+case "$cmd" in
+  # New automated flow commands
+  start)
+    shift; scripts/orch/start.sh "$@" ;;
+  devarch)
+    shift; bash scripts/lib/devarch.sh "$@" ;;
+  devagegen)
+    shift; scripts/lib/devage_gate.sh "$@" ;;
+  
+  # Route to Python Tu for other commands  
+  orchestrate|devage|devmon|devapp|devops|test|prompt|agent|status)
+    python3 bin/tu "$cmd" "$@" ;;
+  
+  *)
+    echo "Tu Bash CLI v1.0"
+    echo "Commands:"
+    echo "  start <prompt_file>     - Start automated T1→T2→T3→T4 flow"
+    echo "  devarch plan|validate   - T2 contract-first development"
+    echo "  devagegen <blueprint>   - T3 code generation with T2 gate"
+    echo ""
+    echo "Legacy commands (route to Python Tu):"
+    echo "  orchestrate, devage, devmon, devapp, devops, test, prompt, agent, status"
+    exit 1
+    ;;
+esac

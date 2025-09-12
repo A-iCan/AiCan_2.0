@@ -1,0 +1,35 @@
+extends: ["spectral:oas"]
+rules:
+  operation-operationId: true
+  operation-description: true
+  operation-tags: true
+  oas3-api-servers: true
+  oas3-examples-value-or-externalValue: true
+  info-description: true
+  info-contact: true
+  tag-description: true
+  no-$ref-siblings: true
+  typed-enum: true
+  oas3-schema: true
+  oas3-valid-media-example: true
+  openapi-tags: true
+  operation-singular-tag: true
+  no-eval-in-markdown: true
+  no-script-tags-in-markdown: true
+  
+  # Custom enterprise rules
+  sre-endpoints-required:
+    description: "All APIs must implement SRE endpoints"
+    message: "Missing required SRE endpoints: /api/sre/{live,ready,metrics}"
+    given: "$.paths"
+    then:
+      function: pattern
+      functionOptions:
+        match: ".*(/api/sre/(live|ready|metrics)).*"
+        
+  golden-signals-metrics:
+    description: "Metrics endpoint must expose golden signals"
+    message: "Metrics endpoint must include latency, traffic, errors, saturation"
+    given: "$.paths['/api/sre/metrics']"
+    then:
+      function: truthy

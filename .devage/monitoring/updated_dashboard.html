@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AiCan 2.0 Updated Enterprise Dashboard - Latest LLM Models</title>
+    <meta http-equiv="refresh" content="30">
+    <style>
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; 
+            padding: 30px; 
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        .metrics-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); 
+            gap: 20px; 
+            padding: 20px;
+        }
+        .metric-card { 
+            background: white; 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+        .llm-card { border-left-color: #4ECDC4; }
+        .integration-card { border-left-color: #FF6B6B; }
+        .system-card { border-left-color: #45B7D1; }
+        
+        .metric-title { 
+            font-weight: bold; 
+            color: #2c3e50; 
+            margin-bottom: 15px; 
+            font-size: 1.3em;
+        }
+        .metric-value { 
+            font-size: 2.5em; 
+            margin-bottom: 10px; 
+            font-weight: bold;
+        }
+        .healthy { color: #27ae60; }
+        .degraded { color: #f39c12; }
+        .critical { color: #e74c3c; }
+        .down { color: #95a5a6; }
+        
+        .model-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .model-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .model-mode {
+            font-size: 0.9em;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        .model-capabilities {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+        .capability {
+            background: #e8f4f8;
+            color: #2c3e50;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+        }
+        
+        .integration-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+        .integration-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .integration-details {
+            font-size: 0.9em;
+            color: #7f8c8d;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .status-healthy { background: #d5f4e6; color: #27ae60; }
+        .status-degraded { background: #fef5e7; color: #f39c12; }
+        .status-critical { background: #fadbd8; color: #e74c3c; }
+        .status-down { background: #ebf3fd; color: #95a5a6; }
+        
+        .timestamp { 
+            color: #7f8c8d; 
+            font-size: 0.9em; 
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #3498db;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AiCan 2.0 Updated Enterprise Dashboard</h1>
+            <p>Latest LLM Models & Enterprise Integration Status</p>
+            <p>Last updated: 2025-09-09 00:21:42</p>
+        </div>
+        
+        <div class="summary-stats">
+            <div class="stat-item">
+                <div class="stat-number">0/6</div>
+                <div class="stat-label">LLM Models Active</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">2/4</div>
+                <div class="stat-label">Integrations Healthy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">0</div>
+                <div class="stat-label">Total Model Usage</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">35</div>
+                <div class="stat-label">Data Synced</div>
+            </div>
+        </div>
+        
+        <div class="metrics-grid">
+            <!-- Latest LLM Models -->
+            <div class="metric-card llm-card">
+                <div class="metric-title">🤖 Latest LLM Models & Specific Modes</div>
+                <div class="metric-value"><span class="healthy">0</span>/<span>6</span> Models Active</div>
+                
+            <div class="model-item">
+                <div class="model-name">
+                    ChatGPT-5 Agent Mode
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Agent Mode - Autonomous task execution, web browsing, email management</div>
+                <div class="model-capabilities">
+                    <span class="capability">Autonomous Task Execution</span><span class="capability">Web Browsing</span><span class="capability">Email Management</span><span class="capability">Spreadsheet Creation</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            <div class="model-item">
+                <div class="model-name">
+                    Perplexity Research Mode
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Research Mode - Multi-search analysis, expert-level analysis, comprehensive source synthesis</div>
+                <div class="model-capabilities">
+                    <span class="capability">Multi Search Analysis</span><span class="capability">Structured Report Generation</span><span class="capability">Expert Level Analysis</span><span class="capability">Comprehensive Source Synthesis</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            <div class="model-item">
+                <div class="model-name">
+                    Gemini 2.0 Flash
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Flash Mode - Ultra-fast reasoning, multimodal planning, real-time analysis</div>
+                <div class="model-capabilities">
+                    <span class="capability">Ultra Fast Reasoning</span><span class="capability">Multimodal Planning</span><span class="capability">Real Time Analysis</span><span class="capability">Context Aware Planning</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            <div class="model-item">
+                <div class="model-name">
+                    Claude 3.5 Sonnet
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Sonnet Mode - Advanced reasoning, architecture design, strategic planning</div>
+                <div class="model-capabilities">
+                    <span class="capability">Advanced Reasoning</span><span class="capability">Architecture Design</span><span class="capability">Complex Problem Solving</span><span class="capability">Strategic Planning</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            <div class="model-item">
+                <div class="model-name">
+                    Claude-3-Haiku
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Haiku Mode - Fast responses, simple tasks, cost-effective</div>
+                <div class="model-capabilities">
+                    <span class="capability">Fast Responses</span><span class="capability">Simple Tasks</span><span class="capability">Cost Effective Processing</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            <div class="model-item">
+                <div class="model-name">
+                    GitHub Copilot
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="model-mode">Copilot Mode - AI-powered code suggestions and completions</div>
+                <div class="model-capabilities">
+                    <span class="capability">Code Completion</span><span class="capability">Function Generation</span><span class="capability">Test Generation</span><span class="capability">Code Review</span>
+                </div>
+                <div style="font-size: 0.8em; color: #7f8c8d; margin-top: 5px;">
+                    Usage: 0 | Last used: 17:21:20
+                </div>
+            </div>
+            
+            </div>
+            
+            <!-- Integrations Status -->
+            <div class="metric-card integration-card">
+                <div class="metric-title">🔗 Enterprise Integrations</div>
+                <div class="metric-value"><span class="healthy">2</span>/<span>4</span> Integrations Healthy</div>
+                
+            <div class="integration-item">
+                <div class="integration-name">
+                    Notion Integration
+                    <span class="status-badge status-down">DOWN</span>
+                </div>
+                <div class="integration-details">
+                    Type: API + Agent | 
+                    Data: 0 | 
+                    Last sync: 00:21:42
+                </div>
+            </div>
+            
+            <div class="integration-item">
+                <div class="integration-name">
+                    Google Drive AiCan Dev
+                    <span class="status-badge status-healthy">HEALTHY</span>
+                </div>
+                <div class="integration-details">
+                    Type: File System + Backup Scripts | 
+                    Data: 30 | 
+                    Last sync: 00:21:42
+                </div>
+            </div>
+            
+            <div class="integration-item">
+                <div class="integration-name">
+                    Cursor IDE
+                    <span class="status-badge status-healthy">HEALTHY</span>
+                </div>
+                <div class="integration-details">
+                    Type: Native Integration | 
+                    Data: 3 | 
+                    Last sync: 00:21:42
+                </div>
+            </div>
+            
+            <div class="integration-item">
+                <div class="integration-name">
+                    Enterprise Coordination Hub
+                    <span class="status-badge status-degraded">DEGRADED</span>
+                </div>
+                <div class="integration-details">
+                    Type: Terminal Coordination | 
+                    Data: 2 | 
+                    Last sync: 00:21:42
+                </div>
+            </div>
+            
+            </div>
+            
+            <!-- System Overview -->
+            <div class="metric-card system-card">
+                <div class="metric-title">📊 System Overview</div>
+                
+            <div style="margin-bottom: 15px;">
+                <strong>CPU:</strong> 37.5%
+                <div style="width: 100%; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 37.5%; background-color: #27ae60;"></div>
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <strong>Memory:</strong> 78.2%
+                <div style="width: 100%; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 78.2%; background-color: #f39c12;"></div>
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <strong>Disk:</strong> 2.3%
+                <div style="width: 100%; height: 8px; background: #ecf0f1; border-radius: 4px; overflow: hidden;">
+                    <div style="height: 100%; width: 2.274666406206963%; background-color: #27ae60;"></div>
+                </div>
+            </div>
+            <p><strong>Processes:</strong> 542</p>
+            <p><strong>Load Average:</strong> 6.43</p>
+            
+            </div>
+            
+            <!-- Enterprise Coordination -->
+            <div class="metric-card system-card">
+                <div class="metric-title">🏢 Enterprise Coordination Hub</div>
+                <p><strong>Enterprise Hub:</strong> ❌ (0 processes)</p><p><strong>DevApp:</strong> ❌ (0 processes)</p><p><strong>Notion Agent:</strong> ❌ (0 processes)</p><p><strong>Monitoring:</strong> ✅ (2 processes)</p>
+            </div>
+        </div>
+        
+        <div class="timestamp">
+            Dashboard auto-refreshes every 30 seconds | Generated by Updated Enterprise Dashboard
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "design_principles": [
+    "automatically_recover_from_failure",
+    "test_recovery_procedures",
+    "scale_horizontally_to_increase_aggregate_workload_availability",
+    "stop_guessing_capacity",
+    "manage_change_in_automation"
+  ],
+  "foundations": {
+    "service_quotas_management": true,
+    "network_topology": "multi_az",
+    "service_architecture": "microservices"
+  },
+  "workload_architecture": {
+    "fault_tolerance": "multi_region",
+    "graceful_degradation": true,
+    "circuit_breakers": true,
+    "retry_logic": true
+  },
+  "change_management": {
+    "deployment_pipeline": true,
+    "automated_testing": true,
+    "rollback_capability": true,
+    "blue_green_deployment": true
+  },
+  "failure_management": {
+    "backup_strategy": "3-2-1",
+    "disaster_recovery_plan": true,
+    "rto_minutes": 5.0,
+    "rpo_minutes": 1.0
+  }
+}

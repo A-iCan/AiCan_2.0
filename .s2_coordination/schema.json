@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "lanes": {
+    "1.Tu": {"role": "controller", "priority": 1},
+    "2.DevArch": {"role": "architect", "priority": 2},
+    "3.DevAge": {"role": "factory", "priority": 3},
+    "4.DevOps": {"role": "operations", "priority": 4},
+    "5.DevApp": {"role": "delivery", "priority": 5}
+  },
+  "communication": {
+    "protocol": "file_based",
+    "heartbeat_interval": 30,
+    "trace_enabled": true
+  }
+}

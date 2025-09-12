@@ -1,0 +1,8 @@
+brew "node@20"
+brew "python@3.12"
+brew "tmux"
+brew "jq"
+brew "coreutils"
+brew "ripgrep"
+brew "shellcheck"
+cask "iterm2"

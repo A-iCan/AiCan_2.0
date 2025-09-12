@@ -1,0 +1,20 @@
+# T1 (Tu) Master Control Plane - Terminal Configuration
+# Hardwired configuration for Terminal 1 (Tu)
+
+export AICAN_LANE="1.Tu"
+export TERMINAL_ROLE="master_controller"
+export LANE_PRIORITY="1" 
+export COORDINATION_AUTHORITY="full"
+
+# S² Coordination Aliases
+alias s2-start='./s2_master_coordinator.sh'
+alias s2-status='find .s2_coordination -name "status_*.json" -exec cat {} \;'
+alias s2-controller='echo "🎯 T1 (Tu) Master Controller Status:" && ps aux | grep s2_master_coordinator'
+alias tu-coordinate='AICAN_LANE=1.Tu ./s2_master_coordinator.sh'
+
+# Terminal Identification
+echo "🎯 T1 (Tu) Master Control Plane - ACTIVE"
+echo "   Lane: $AICAN_LANE"
+echo "   Role: $TERMINAL_ROLE"
+echo "   Authority: $COORDINATION_AUTHORITY"
+echo "   S² Coordination: Ready"

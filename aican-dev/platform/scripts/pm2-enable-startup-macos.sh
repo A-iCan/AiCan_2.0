@@ -68,7 +68,7 @@ fi
 
 # Step 5: Load the launchd service
 echo -e "${BLUE}5) Loading PM2 service into launchd...${NC}"
-launchctl load "$PLIST_PATH" 2>/dev/null || echo -e "${YELLOW}Service may already be loaded${NC}"
+/bin/launchctl load "$PLIST_PATH" 2>/dev/null || echo -e "${YELLOW}Service may already be loaded${NC}"
 
 # Step 6: Verification
 echo -e "${BLUE}6) Verification...${NC}"
@@ -76,7 +76,7 @@ echo -e "${YELLOW}Current PM2 processes:${NC}"
 pm2 list
 
 echo -e "${YELLOW}LaunchAgent status:${NC}"
-launchctl list | grep pm2 || echo "No PM2 services found in launchctl"
+/bin/launchctl list | grep pm2 || echo "No PM2 services found in launchctl"
 
 echo
 echo -e "${GREEN}✅ PM2 Enterprise Startup Configuration Complete!${NC}"
@@ -90,7 +90,7 @@ echo
 echo -e "${BLUE}Testing commands:${NC}"
 echo -e "  ${YELLOW}pm2 list${NC}                    # Check current processes"
 echo -e "  ${YELLOW}sudo reboot now${NC}             # Test auto-restart (careful!)"
-echo -e "  ${YELLOW}launchctl list | grep pm2${NC}   # Verify launchd registration"
+echo -e "  ${YELLOW}/bin/launchctl list | grep pm2${NC}   # Verify launchd registration"
 echo
 echo -e "${BLUE}Troubleshooting:${NC}"
 echo -e "  • If processes don't start: ${YELLOW}pm2 resurrect${NC}"

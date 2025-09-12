@@ -1,0 +1,41 @@
+{
+  "design_principles": [
+    "understand_your_impact",
+    "establish_sustainability_goals",
+    "maximize_utilization",
+    "anticipate_and_adopt_new_more_efficient_hardware_and_software_offerings",
+    "use_managed_services",
+    "reduce_the_downstream_impact_of_your_cloud_workloads"
+  ],
+  "region_selection": {
+    "renewable_energy_sources": true,
+    "carbon_efficient_regions": true,
+    "proximity_to_users": true
+  },
+  "user_behavior_patterns": {
+    "sustainable_usage_patterns": true,
+    "efficient_data_transfer": true,
+    "client_side_optimization": true
+  },
+  "software_and_architecture_patterns": {
+    "efficient_algorithms": true,
+    "data_management_lifecycle": true,
+    "efficient_programming_languages": true
+  },
+  "data_patterns": {
+    "data_classification": true,
+    "data_lifecycle_management": true,
+    "efficient_data_formats": true,
+    "data_compression": true
+  },
+  "hardware_patterns": {
+    "instance_rightsizing": true,
+    "efficient_hardware": true,
+    "managed_services_adoption": true
+  },
+  "development_and_deployment_process": {
+    "efficient_ci_cd": true,
+    "infrastructure_as_code": true,
+    "sustainable_testing": true
+  }
+}

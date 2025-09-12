@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tmp="$(mktemp)"
+python3 "$(dirname "$0")/utf8_sanitize.py" > "$tmp"
+python3 - "$tmp" <<'PY'
+import sys
+p = open(sys.argv[1], "r", encoding="utf-8", errors="ignore").read()
+MAX = 80000
+if len(p) > MAX: p = p[:MAX] + "
+
+[...truncated for transport...]"
+print(p, end="")
+PY
+arg="$(cat "$tmp")"
+claude -p "$arg"
+rm -f "$tmp"

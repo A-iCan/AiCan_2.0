@@ -185,8 +185,9 @@ def create_agent(agent_type: str, llm_model=None) -> BaseSpecializedAgent:
         decorated = get_decorated_agents()
         if decorated:
             AGENT_REGISTRY.update(decorated)
-    except Exception:
-        pass
+    except Exception as e:
+        logger.warning(f"Operation failed: {e}")
+        # Continue execution
 
     if agent_type not in AGENT_REGISTRY:
         raise ValueError(

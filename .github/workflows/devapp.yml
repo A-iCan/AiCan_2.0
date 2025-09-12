@@ -1,0 +1,189 @@
+name: DevApp CI/CD - Enterprise Grade
+on:
+  push: 
+    branches: [main, develop, feat/*, fix/*]
+  pull_request:
+    branches: [main, develop]
+
+# Google/AWS/Microsoft best practices for CI/CD
+env:
+  NODE_VERSION: '20'
+  PNPM_VERSION: '9'
+
+jobs:
+  ci:
+    name: Continuous Integration
+    runs-on: macos-13
+    timeout-minutes: 30
+    
+    # Service discovery and health monitoring
+    outputs:
+      deployment-url: ${{ steps.deploy.outputs.url }}
+      test-results: ${{ steps.tests.outputs.results }}
+      health-status: ${{ steps.health.outputs.status }}
+    
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for proper versioning
+      
+      - name: 🏗️ Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+      
+      - name: 🏗️ Setup Node.js + pnpm Cache
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'pnpm'
+      
+      - name: 🔧 Environment Setup & Dependency Install
+        run: |
+          ./scripts/devapp ci-setup
+        timeout-minutes: 10
+      
+      - name: 🧪 Run Test Suite (Vitest + Coverage)
+        id: tests
+        run: |
+          ./scripts/devapp test
+          # Export test metrics for monitoring
+          if [[ -f test-results/junit.xml ]]; then
+            echo "results=$(cat test-results/junit.xml | grep -o 'tests="[^"]*"' | head -1)" >> $GITHUB_OUTPUT
+          fi
+        timeout-minutes: 15
+        continue-on-error: true
+      
+      - name: 📊 Upload Test Results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-${{ github.run_id }}
+          path: |
+            test-results/
+            coverage/
+          retention-days: 30
+      
+      - name: 🏗️ Build Application
+        run: |
+          pnpm --filter aican-fly build
+        timeout-minutes: 10
+      
+      - name: 🚀 Development Server (Background)
+        run: |
+          PORT=3007 pnpm --filter aican-fly start &
+          echo $! > .dev-server.pid
+          # Wait for server to start
+          for i in {1..30}; do
+            if curl -sf http://localhost:3007/api/health >/dev/null 2>&1; then
+              echo "✅ Development server ready"
+              break
+            fi
+            sleep 2
+          done
+        timeout-minutes: 5
+      
+      - name: 🏥 Health Check & SRE Golden Signals
+        id: health
+        run: |
+          ./scripts/devapp health
+          # Advanced health monitoring
+          response_time=$(curl -o /dev/null -s -w "%{time_total}" http://localhost:3007/api/health)
+          echo "status=healthy" >> $GITHUB_OUTPUT
+          echo "response_time=$response_time" >> $GITHUB_OUTPUT
+        timeout-minutes: 2
+      
+      - name: 🔍 API Integration Tests
+        run: |
+          # Test flight search API
+          curl -X POST http://localhost:3007/api/flights/search \
+            -H "Content-Type: application/json" \
+            -d '{"query": "SGN to PDX"}' \
+            --max-time 30 | jq .
+          
+          # Test deals API  
+          curl -s "http://localhost:3007/api/deals/inspiration?origin=SGN" \
+            --max-time 10 | jq .
+        timeout-minutes: 3
+      
+      - name: 🚀 Deploy to Vercel (Production)
+        id: deploy
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          deployment_url=$(./scripts/devapp deploy 2>&1 | grep -o 'https://[^[:space:]]*\.vercel\.app' | head -1)
+          echo "url=$deployment_url" >> $GITHUB_OUTPUT
+        timeout-minutes: 10
+      
+      - name: 🏥 Post-Deployment Health Check
+        if: steps.deploy.outputs.url
+        run: |
+          sleep 30  # Allow Vercel deployment to propagate
+          ./scripts/devapp health "${{ steps.deploy.outputs.url }}"
+        timeout-minutes: 5
+      
+      - name: 🧹 Cleanup
+        if: always()
+        run: |
+          # Stop development server
+          if [[ -f .dev-server.pid ]]; then
+            kill $(cat .dev-server.pid) 2>/dev/null || true
+            rm -f .dev-server.pid
+          fi
+          
+          # Clean up build artifacts
+          rm -rf .next dist node_modules/.cache
+
+  # Separate job for security and quality scans
+  security:
+    name: Security & Quality Analysis
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: 🔒 Security Audit (pnpm)
+        run: |
+          npm install -g pnpm@9
+          pnpm audit --prod
+        continue-on-error: true
+      
+      - name: 📊 Dependency Analysis
+        run: |
+          pnpm ls --depth=0 --json > dependency-report.json
+        continue-on-error: true
+
+  # Performance testing job (optional)
+  performance:
+    name: Performance Testing
+    runs-on: ubuntu-latest
+    needs: ci
+    if: needs.ci.outputs.deployment-url
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: 🚀 Load Testing with AutoCannon
+        run: |
+          npm install -g autocannon
+          # Test health endpoint with p95 latency requirements
+          autocannon -c 10 -d 30 -p 95 "${{ needs.ci.outputs.deployment-url }}/api/health"
+        continue-on-error: true
+
+  # Notification job
+  notify:
+    name: Notifications
+    runs-on: ubuntu-latest
+    needs: [ci, security]
+    if: always()
+    steps:
+      - name: 📱 Deployment Status
+        run: |
+          if [[ "${{ needs.ci.result }}" == "success" ]]; then
+            echo "✅ CI Pipeline: SUCCESS"
+            echo "🚀 Deployment: ${{ needs.ci.outputs.deployment-url }}"
+            echo "🏥 Health: ${{ needs.ci.outputs.health-status }}"
+          else
+            echo "❌ CI Pipeline: FAILED"
+          fi

@@ -1,0 +1,424 @@
+name: Enterprise CI/CD Pipeline
+
+# Trigger on multiple events with environment-specific logic
+on:
+  push:
+    branches: [ main, develop, 'release/*', 'hotfix/*' ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Daily security scans at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target Environment'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+        - development
+        - staging
+        - production
+      deploy_type:
+        description: 'Deployment Type'
+        required: true
+        default: 'progressive'
+        type: choice
+        options:
+        - progressive
+        - blue_green
+        - canary
+        - hotfix
+
+# Global environment variables
+env:
+  NODE_VERSION: '20'
+  APP_DIR: 'apps/aican-fly'
+  SECURITY_SCAN_ENABLED: 'true'
+  MONITORING_ENABLED: 'true'
+
+jobs:
+  # Environment Detection & Setup
+  setup:
+    name: 🚀 Pipeline Setup
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.env-detection.outputs.environment }}
+      deploy-type: ${{ steps.env-detection.outputs.deploy-type }}
+      security-required: ${{ steps.env-detection.outputs.security-required }}
+      performance-tests: ${{ steps.env-detection.outputs.performance-tests }}
+    steps:
+      - name: Detect Environment & Strategy
+        id: env-detection
+        run: |
+          # Environment detection logic
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+            echo "deploy-type=${{ github.event.inputs.deploy_type }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+            echo "deploy-type=progressive" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == "refs/heads/develop" ]]; then
+            echo "environment=staging" >> $GITHUB_OUTPUT
+            echo "deploy-type=blue_green" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == refs/heads/release/* ]]; then
+            echo "environment=staging" >> $GITHUB_OUTPUT
+            echo "deploy-type=canary" >> $GITHUB_OUTPUT
+          else
+            echo "environment=development" >> $GITHUB_OUTPUT
+            echo "deploy-type=standard" >> $GITHUB_OUTPUT
+          fi
+          
+          # Security scanning requirements
+          if [[ "${{ github.event_name }}" == "schedule" ]] || [[ "${{ github.ref }}" == "refs/heads/main" ]]; then
+            echo "security-required=true" >> $GITHUB_OUTPUT
+          else
+            echo "security-required=false" >> $GITHUB_OUTPUT
+          fi
+          
+          # Performance testing requirements
+          if [[ "${{ github.ref }}" == "refs/heads/main" ]] || [[ "${{ github.ref }}" == refs/heads/release/* ]]; then
+            echo "performance-tests=true" >> $GITHUB_OUTPUT
+          else
+            echo "performance-tests=false" >> $GITHUB_OUTPUT
+          fi
+
+  # Code Quality & Security Gate
+  quality-gate:
+    name: 🛡️ Quality & Security Gate
+    runs-on: ubuntu-latest
+    needs: setup
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for better analysis
+          
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: Install Dependencies
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm ci --prefer-offline
+          
+      - name: Install Security Tools
+        run: |
+          # Install security scanning tools
+          npm install -g snyk
+          # Install GitLeaks
+          curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/scripts/install.sh | sh -s -- -b /usr/local/bin
+          # Install Semgrep
+          pip install semgrep
+          
+      - name: Code Quality Checks
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm run lint
+          npm run type-check
+          
+      - name: Runtime Guard Check
+        run: bash scripts/runtime_guard.sh
+        
+      - name: Security Scanning
+        if: needs.setup.outputs.security-required == 'true'
+        run: |
+          bash scripts/security/comprehensive_scan.sh
+          
+      - name: Upload Security Reports
+        if: needs.setup.outputs.security-required == 'true'
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-reports
+          path: /tmp/security-reports/
+          retention-days: 30
+
+  # Unit & Integration Tests
+  test-suite:
+    name: 🧪 Test Suite
+    runs-on: ubuntu-latest
+    needs: [setup, quality-gate]
+    strategy:
+      matrix:
+        test-type: [unit, integration, e2e]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Test Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: Install Dependencies
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm ci
+          
+      - name: Run ${{ matrix.test-type }} Tests
+        run: |
+          cd ${{ env.APP_DIR }}
+          case "${{ matrix.test-type }}" in
+            "unit")
+              npm run test:unit -- --coverage
+              ;;
+            "integration")
+              npm run test:integration
+              ;;
+            "e2e")
+              npm run test:e2e
+              ;;
+          esac
+          
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-results-${{ matrix.test-type }}
+          path: ${{ env.APP_DIR }}/test-results/
+
+  # Performance Testing
+  performance-tests:
+    name: ⚡ Performance Tests
+    runs-on: ubuntu-latest
+    needs: [setup, test-suite]
+    if: needs.setup.outputs.performance-tests == 'true'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Performance Testing
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          
+      - name: Install Load Testing Tools
+        run: |
+          npm install -g artillery lighthouse
+          
+      - name: Start Application
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm ci
+          npm run build
+          npm start &
+          sleep 30  # Wait for app to start
+          
+      - name: Run Performance Tests
+        run: |
+          # Load testing with Artillery
+          artillery run tests/performance/load-test.yml
+          
+          # Lighthouse performance audit
+          lighthouse http://localhost:3000 --output json --output-path lighthouse-report.json
+          
+      - name: Upload Performance Reports
+        uses: actions/upload-artifact@v3
+        with:
+          name: performance-reports
+          path: |
+            artillery-report.json
+            lighthouse-report.json
+
+  # Build & Package
+  build:
+    name: 📌 Build & Package
+    runs-on: ubuntu-latest
+    needs: [setup, quality-gate, test-suite]
+    outputs:
+      build-version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Build Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: Generate Build Version
+        id: version
+        run: |
+          VERSION="${{ needs.setup.outputs.environment }}-$(date +%Y%m%d-%H%M%S)-${GITHUB_SHA:0:8}"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "BUILD_VERSION=$VERSION" >> $GITHUB_ENV
+          
+      - name: Install Dependencies
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm ci
+          
+      - name: Build Application
+        run: |
+          cd ${{ env.APP_DIR }}
+          npm run build
+          
+      - name: Package Application
+        run: |
+          cd ${{ env.APP_DIR }}
+          tar -czf "../aican-fly-${{ steps.version.outputs.version }}.tar.gz" \
+            .next/ public/ package.json package-lock.json
+            
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: build-artifacts
+          path: aican-fly-${{ steps.version.outputs.version }}.tar.gz
+
+  # Progressive Deployment
+  deploy:
+    name: 🚀 Deploy to ${{ needs.setup.outputs.environment }}
+    runs-on: ubuntu-latest
+    needs: [setup, build]
+    environment: 
+      name: ${{ needs.setup.outputs.environment }}
+      url: ${{ steps.deploy.outputs.deployment-url }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@v3
+        with:
+          name: build-artifacts
+          
+      - name: Setup Deployment Environment
+        run: |
+          npm install -g vercel
+          # Install feature flag tools
+          case "${{ needs.setup.outputs.deploy-type }}" in
+            "progressive"|"canary")
+              echo "Installing progressive deployment tools..."
+              ;;
+          esac
+          
+      - name: Deploy Application
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          LAUNCHDARKLY_API_TOKEN: ${{ secrets.LAUNCHDARKLY_API_TOKEN }}
+        run: |
+          case "${{ needs.setup.outputs.deploy-type }}" in
+            "progressive")
+              bash scripts/deployment/progressive_deploy.sh "new-deployment" "${{ needs.setup.outputs.environment }}"
+              ;;
+            "blue_green")
+              bash scripts/deploy_prod.sh
+              ;;
+            "canary")
+              CANARY_PERCENTAGE=10 bash scripts/deployment/progressive_deploy.sh "canary-release" "${{ needs.setup.outputs.environment }}"
+              ;;
+            "hotfix")
+              bash scripts/deploy_prod.sh
+              ;;
+            *)
+              bash scripts/deploy_prod.sh
+              ;;
+          esac
+          
+          # Capture deployment URL
+          cd ${{ env.APP_DIR }}
+          if [[ -f .last_deploy_url.txt ]]; then
+            DEPLOY_URL=$(cat .last_deploy_url.txt)
+            echo "deployment-url=$DEPLOY_URL" >> $GITHUB_OUTPUT
+          fi
+
+  # Post-Deployment Monitoring
+  post-deploy-monitoring:
+    name: 📊 Post-Deploy Monitoring
+    runs-on: ubuntu-latest
+    needs: [setup, deploy]
+    if: always() && needs.deploy.result == 'success'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Setup Monitoring
+        run: |
+          # Install monitoring tools
+          curl -L https://github.com/stedolan/jq/releases/download/jq-1.6/jq-linux64 -o /usr/local/bin/jq
+          chmod +x /usr/local/bin/jq
+          
+      - name: Golden Signals Monitoring
+        env:
+          DEPLOYMENT_URL: ${{ needs.deploy.outputs.deployment-url }}
+        run: |
+          if [[ -n "$DEPLOYMENT_URL" ]]; then
+            # Wait for deployment to stabilize
+            sleep 60
+            
+            # Run golden signals monitoring
+            PORT=443 DEPLOYMENT_URL="$DEPLOYMENT_URL" \
+              bash scripts/observability/golden_signals.sh
+          fi
+          
+      - name: Upload Monitoring Reports
+        uses: actions/upload-artifact@v3
+        with:
+          name: monitoring-reports
+          path: /tmp/golden_signals.json
+
+  # Rollback Strategy
+  rollback:
+    name: ⏪ Rollback on Failure
+    runs-on: ubuntu-latest
+    needs: [setup, deploy, post-deploy-monitoring]
+    if: failure() && needs.setup.outputs.environment == 'production'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        
+      - name: Execute Emergency Rollback
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          LAUNCHDARKLY_API_TOKEN: ${{ secrets.LAUNCHDARKLY_API_TOKEN }}
+        run: |
+          echo "🚨 Emergency rollback initiated for production"
+          
+          # Disable feature flags immediately
+          if [[ -n "$LAUNCHDARKLY_API_TOKEN" ]]; then
+            echo "Disabling feature flags..."
+            # Add LaunchDarkly rollback logic here
+          fi
+          
+          # Rollback deployment
+          cd ${{ env.APP_DIR }}
+          vercel rollback --token "$VERCEL_TOKEN"
+          
+      - name: Send Rollback Alert
+        if: always()
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        run: |
+          if [[ -n "$SLACK_WEBHOOK" ]]; then
+            curl -X POST "$SLACK_WEBHOOK" \
+              -H 'Content-type: application/json' \
+              --data '{
+                "text": "🚨 PRODUCTION ROLLBACK EXECUTED\nReason: Pipeline failure\nTime: '$(date)'\nCommit: ${{ github.sha }}"
+              }'
+          fi
+
+  # Cleanup
+  cleanup:
+    name: 🧽 Cleanup
+    runs-on: ubuntu-latest
+    needs: [setup, deploy]
+    if: always()
+    steps:
+      - name: Cleanup Temporary Resources
+        run: |
+          echo "Cleaning up temporary resources..."
+          # Add cleanup logic for temporary environments, caches, etc.
+          
+      - name: Update Deployment Status
+        run: |
+          echo "Pipeline completed for ${{ needs.setup.outputs.environment }}"
+          echo "Deployment type: ${{ needs.setup.outputs.deploy-type }}"
+          echo "Status: ${{ job.status }}"

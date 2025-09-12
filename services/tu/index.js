@@ -1,0 +1,10 @@
+const express = require('express'); const app = express(); app.use(express.json());
+const LANES=(process.env.LANES||'').split(' ').filter(Boolean);
+let counters={routes:0,errors:0}; const hist=[];
+app.get('/live',(_,res)=>res.json({live:true, ts:new Date().toISOString()}));
+app.get('/ready',(_,res)=>res.json({ready:true, lanes:LANES}));
+app.get('/metrics',(_,res)=>res.json({routes:counters.routes, errors:counters.errors, history:hist.slice(-50)}));
+app.post('/event',(req,res)=>{ hist.push({ts:Date.now(), evt:req.body}); res.json({received:true}); });
+app.post('/routed',(_,res)=>{ counters.routes++; res.json({ok:true}); });
+app.use((err,_,res,__)=>(counters.errors++,res.status(500).json({ok:false,err:String(err)})));
+const PORT=process.env.PORT||9101; app.listen(PORT,()=>console.log(`tu-health :${PORT}`));

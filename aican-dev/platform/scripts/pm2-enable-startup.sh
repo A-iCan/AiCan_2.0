@@ -122,10 +122,10 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
 
         # Reload the launch agent
         echo -e "${YELLOW}🔄 Reloading launch agent...${NC}"
-        launchctl unload "$PLIST_PATH" 2>/dev/null || true
-        launchctl load "$PLIST_PATH"
+        /bin/launchctl unload "$PLIST_PATH" 2>/dev/null || true
+        /bin/launchctl load "$PLIST_PATH"
 
-        if launchctl list | grep -q pm2; then
+        if /bin/launchctl list | grep -q pm2; then
             echo -e "${GREEN}✅ Launch agent reloaded successfully${NC}"
             log_action "PM2 launch agent reloaded successfully"
         else

@@ -1,0 +1,18 @@
+{
+  "host": "localhost",
+  "port": 6380,
+  "password": "devage_enterprise_secure_2024_tls",
+  "ssl": true,
+  "ssl_cert_reqs": "required",
+  "ssl_ca_certs": "/Users/nguythe/AiCan_2.0/.devage/certs/ca.crt",
+  "ssl_check_hostname": false,
+  "decode_responses": true,
+  "socket_connect_timeout": 10,
+  "socket_timeout": 10,
+  "socket_keepalive": true,
+  "socket_keepalive_options": {},
+  "health_check_interval": 30,
+  "retry_on_timeout": true,
+  "connection_pool_max_connections": 50,
+  "description": "DevAge Enterprise Redis TLS Configuration - Working CA-only authentication"
+}

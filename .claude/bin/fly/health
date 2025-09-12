@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PORT="${FLY_PORT:-3007}"
+curl -s "http://localhost:${PORT}/api/health" | jq .

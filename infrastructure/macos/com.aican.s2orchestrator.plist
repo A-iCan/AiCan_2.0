@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.aican.s2orchestrator</string>
+  <key>ProgramArguments</key><array>
+    <string>/opt/homebrew/opt/node@20/bin/node</string><string>/Users/nguythe/AiCan_2.0/services/s2-orchestrator/index.js</string>
+  </array>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+  <key>WorkingDirectory</key><string>/Users/nguythe/AiCan_2.0/services/s2-orchestrator</string>
+  <key>StandardOutPath</key><string>/Users/nguythe/AiCan_2.0/logs/s2-orchestrator.launchagent.log</string>
+  <key>StandardErrorPath</key><string>/Users/nguythe/AiCan_2.0/logs/s2-orchestrator.launchagent.error.log</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>PORT</key><string>9005</string>
+    <key>S2_CORE_URL</key><string>http://localhost:9004</string>
+    <key>NODE_ENV</key><string>production</string>
+  </dict>
+</dict></plist>

@@ -1,0 +1,89 @@
+{
+  "timestamp": 1757413068.23951,
+  "cycle_performance": {
+    "completed_initiatives": 190,
+    "active_initiatives": 0,
+    "improvement_velocity": 27.142857142857142
+  },
+  "metrics_summary": {
+    "cycle_time": {
+      "current": 179.27743504256307,
+      "target": 180.0,
+      "progress_to_target": 99.59857502364615,
+      "trend": "improving"
+    },
+    "lead_time": {
+      "current": 1206.6362952971526,
+      "target": 1200.0,
+      "progress_to_target": 99.44697539190395,
+      "trend": "improving"
+    },
+    "defect_rate": {
+      "current": 1.1369670981682618,
+      "target": 1.0,
+      "progress_to_target": 86.30329018317381,
+      "trend": "improving"
+    },
+    "customer_satisfaction": {
+      "current": 95.80086903010124,
+      "target": 95.0,
+      "progress_to_target": 99.15697996831449,
+      "trend": "improving"
+    },
+    "team_velocity": {
+      "current": 60.37703267691317,
+      "target": 60.0,
+      "progress_to_target": 99.37161220514471,
+      "trend": "improving"
+    }
+  },
+  "waste_elimination": {
+    "waiting": {
+      "identified": 12,
+      "eliminated": 12,
+      "elimination_rate": 100.0,
+      "impact_score": 7.5
+    },
+    "overprocessing": {
+      "identified": 5,
+      "eliminated": 5,
+      "elimination_rate": 100.0,
+      "impact_score": 6.0
+    },
+    "transportation": {
+      "identified": 3,
+      "eliminated": 3,
+      "elimination_rate": 100.0,
+      "impact_score": 4.2
+    },
+    "inventory": {
+      "identified": 8,
+      "eliminated": 8,
+      "elimination_rate": 100.0,
+      "impact_score": 5.8
+    },
+    "motion": {
+      "identified": 4,
+      "eliminated": 4,
+      "elimination_rate": 100.0,
+      "impact_score": 3.5
+    },
+    "overproduction": {
+      "identified": 2,
+      "eliminated": 2,
+      "elimination_rate": 100.0,
+      "impact_score": 8.0
+    },
+    "defects": {
+      "identified": 6,
+      "eliminated": 6,
+      "elimination_rate": 100.0,
+      "impact_score": 9.2
+    }
+  },
+  "knowledge_base": {
+    "lessons_learned": 50,
+    "best_practices": 190
+  },
+  "overall_kaizen_score": 98.7
+}

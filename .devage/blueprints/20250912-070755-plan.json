@@ -1,0 +1,28 @@
+{
+  "appName": "flight-arrival-search",
+  "stack": {
+    "runtime": "node",
+    "framework": "nextjs",
+    "language": "ts"
+  },
+  "features": [
+    "arrival-search"
+  ],
+  "sre": {
+    "endpoints": [
+      "/live",
+      "/ready",
+      "/metrics"
+    ]
+  },
+  "ci": {
+    "lint": true,
+    "test": true
+  },
+  "remote": {
+    "mode": "ssh",
+    "host": "<placeholder>",
+    "path": "/workspace/flight-arrival-search"
+  },
+  "notes": "Next.js app for searching flights by arrival time with real-time data integration."
+}

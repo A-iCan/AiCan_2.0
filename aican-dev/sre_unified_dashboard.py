@@ -8,6 +8,7 @@ Following Google/AWS/Microsoft SRE best practices
 import asyncio
 import json
 import logging
+import os
 import time
 from datetime import datetime
 
@@ -633,17 +634,31 @@ class SREUnifiedDashboard:
         except Exception as e:
             return web.json_response({"ok": False, "error": str(e)})
 
+    async def html_dashboard_handler(self, request):
+        """Serve the HTML dashboard file"""
+        try:
+            html_content = open("sre_dashboard.html", "r").read()
+            return web.Response(text=html_content, content_type="text/html")
+        except FileNotFoundError:
+            return web.Response(
+                text="<h1>SRE Dashboard HTML file not found</h1>", status=404
+            )
+
     async def start_server(self):
         """Start the unified dashboard server"""
         app = web.Application()
-        app.router.add_get("/", self.dashboard_handler)
+        app.router.add_get("/", self.html_dashboard_handler)
+        app.router.add_get("/dashboard", self.dashboard_handler)
         app.router.add_get("/api/status", self.api_status_handler)
         app.router.add_get("/api/pm2", self.api_pm2_handler)
         app.router.add_get("/metrics", self.metrics_handler)
 
+        # Get port from environment or use default
+        port = int(os.environ.get("PORT", self.port))
+
         runner = web.AppRunner(app)
         await runner.setup()
-        site = web.TCPSite(runner, "localhost", self.port)
+        site = web.TCPSite(runner, "0.0.0.0", port)
 
         logger.info(f"🚀 AiCan SRE Unified Dashboard starting on port {self.port}")
         logger.info(f"🌐 Dashboard: http://localhost:{self.port}")

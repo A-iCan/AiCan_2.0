@@ -1,0 +1,61 @@
+{
+  "timestamp": "2025-09-08T20:09:49.883212",
+  "report_type": "unified_truth_verification",
+  "agents": {
+    "timestamp": "2025-09-08T20:09:49.806696",
+    "scan_method": "psutil_process_verification",
+    "agents": {
+      "0bs_agent": {
+        "name": "0bs_agent",
+        "pid": 78421,
+        "status": "running",
+        "cpu_percent": 0.0,
+        "memory_percent": 0.14495849609375,
+        "cmdline": "/Users/nguythe/.pyenv/versions/3.11.8/bin/python3 .devage/0bs_agent.py",
+        "type": "observability",
+        "description": "0 Bullshit Agent - Real-time monitoring and truth verification"
+      },
+      "continuous_verification_agent": {
+        "name": "continuous_verification_agent",
+        "pid": 80584,
+        "status": "running",
+        "cpu_percent": 0.0,
+        "memory_percent": 0.152587890625,
+        "cmdline": "/Users/nguythe/.pyenv/versions/3.11.8/bin/python3 .aican/continuous_verification_agent.py",
+        "type": "anti_hallucination",
+        "description": "Continuous verification and hallucination detection"
+      },
+      "tu_master_orchestrator": {
+        "name": "tu_master_orchestrator",
+        "pid": null,
+        "status": "not_running",
+        "type": "orchestration",
+        "description": "Tu Master Orchestrator for command authority"
+      }
+    },
+    "summary": {
+      "total_running": 3,
+      "total_registered": 3,
+      "discrepancies_detected": [
+        "Persistence reports 0 agents, actual count is 3"
+      ]
+    }
+  },
+  "services": {
+    "s2_dashboard": {
+      "status": "healthy",
+      "port": 9004,
+      "response_available": true
+    },
+    "s2_research_hub": {
+      "status": "healthy",
+      "port": 9014,
+      "response_available": true
+    }
+  },
+  "system_health": {
+    "memory_percent": 79.8,
+    "cpu_percent": 0.0,
+    "disk_percent": 17.4
+  }
+}

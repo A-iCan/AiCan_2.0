@@ -1,0 +1,13 @@
+{
+  "appName": "demo-node",
+  "version": "1.0.0",
+  "description": "Demo Node.js app with v8 DevAge testing",
+  "parameters": {
+    "language": "node",
+    "framework": "express"
+  },
+  "components": [
+    {"name": "server", "purpose": "HTTP server"},
+    {"name": "routes", "purpose": "API routing"}
+  ]
+}

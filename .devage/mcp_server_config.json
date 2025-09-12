@@ -1,0 +1,78 @@
+{
+  "server": {
+    "host": "localhost",
+    "port": 8080,
+    "protocol": "http",
+    "version": "2024-11-05"
+  },
+  "capabilities": {
+    "exec_cmd": {
+      "description": "Execute shell command with governance",
+      "params": {
+        "command": "string",
+        "timeout": "integer"
+      },
+      "permissions": [
+        "supervisor_agent",
+        "code_worker"
+      ],
+      "security_level": "high"
+    },
+    "fetch_data": {
+      "description": "Fetch data from authenticated sources",
+      "params": {
+        "source": "string",
+        "query": "object"
+      },
+      "permissions": [
+        "data_worker",
+        "search_worker"
+      ],
+      "security_level": "medium"
+    },
+    "generate_code": {
+      "description": "Generate code with SOLID compliance",
+      "params": {
+        "language": "string",
+        "requirements": "object"
+      },
+      "permissions": [
+        "code_worker"
+      ],
+      "security_level": "high"
+    },
+    "log_event": {
+      "description": "Log event in orchestration system",
+      "params": {
+        "level": "string",
+        "message": "string",
+        "context": "object"
+      },
+      "permissions": [
+        "any_agent"
+      ],
+      "security_level": "low"
+    },
+    "notify_completion": {
+      "description": "Notify task completion with trace validation",
+      "params": {
+        "task_id": "string",
+        "result": "object",
+        "trace_token": "object"
+      },
+      "permissions": [
+        "any_agent"
+      ],
+      "security_level": "medium"
+    }
+  },
+  "governance": {
+    "policy_enforcement": true,
+    "audit_logging": true,
+    "trace_validation": true,
+    "rate_limiting": {
+      "requests_per_minute": 100,
+      "concurrent_requests": 10
+    }
+  }
+}

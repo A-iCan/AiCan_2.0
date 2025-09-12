@@ -1,0 +1,39 @@
+{
+  "services": [
+    {
+      "name": "s2-dashboard",
+      "port": 9004,
+      "cmd": "node services/s2-dashboard-enhanced.js",
+      "workdir": "~/AiCan_2.0",
+      "pidfile": "~/.devage/pids/s2-dashboard.pid"
+    },
+    {
+      "name": "s2-research-hub",
+      "port": 9014,
+      "cmd": "node services/s2-research-hub.js",
+      "workdir": "~/AiCan_2.0", 
+      "pidfile": "~/.devage/pids/s2-research-hub.pid"
+    },
+    {
+      "name": "aican-fly",
+      "port": 3007,
+      "cmd": "PORT=3007 npm run dev",
+      "workdir": "~/AiCan_2.0/apps/aican-fly",
+      "pidfile": "~/.devage/pids/aican-fly.pid"
+    },
+    {
+      "name": "devage-webhook",
+      "port": 8899,
+      "cmd": "python3 -m http.server 8899",
+      "workdir": "~/AiCan_2.0",
+      "pidfile": "~/.devage/pids/devage-webhook.pid"
+    },
+    {
+      "name": "integration-hub",
+      "port": 8080,
+      "cmd": "node services/integration-hub/devage-s2-bridge.js",
+      "workdir": "~/AiCan_2.0",
+      "pidfile": "~/.devage/pids/integration-hub.pid"
+    }
+  ]
+}

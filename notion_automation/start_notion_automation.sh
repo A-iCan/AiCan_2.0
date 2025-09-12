@@ -3,7 +3,7 @@
 # [A]iCan Notion Automation System Startup Script
 
 echo "============================================================"
-echo "🚀 Starting [A]iCan Notion Automation System"
+echo " Starting [A]iCan Notion Automation System"
 echo "============================================================"
 echo ""
 
@@ -31,12 +31,12 @@ fi
 echo "✅ Python version: $python_version"
 
 # Install dependencies if needed
-echo "📦 Checking dependencies..."
+echo " Checking dependencies..."
 pip3 install -q aiohttp psutil 2>/dev/null || true
 
 # Start the system
 echo ""
-echo "🔧 Starting Notion Automation System..."
+echo " Starting Notion Automation System..."
 echo "   Environment: $(grep '"environment"' config.json | cut -d'"' -f4)"
 echo "   Dashboard: http://localhost:8080/dashboard"
 echo "   Health: http://localhost:8080/health"

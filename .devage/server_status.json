@@ -1,0 +1,9 @@
+{
+  "timestamp": "2025-09-08T21:39:51.080857",
+  "uptime_seconds": 2840.1034030914307,
+  "servers_managed": 5,
+  "healthy_servers": 2,
+  "deployments_completed": 2,
+  "auto_restarts": 0,
+  "agent_status": "running"
+}

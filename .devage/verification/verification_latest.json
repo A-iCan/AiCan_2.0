@@ -1,0 +1,384 @@
+{
+  "timestamp": "2025-09-08T21:39:47.385817",
+  "verification_period": "continuous",
+  "total_alerts": 1028,
+  "alerts_by_level": {
+    "critical": 0,
+    "error": 887,
+    "warning": 141,
+    "info": 0
+  },
+  "alerts_by_type": {
+    "UNVERIFIED_STATUS_REPORT": 121,
+    "FALSE_COMPLETION_CLAIM": 839,
+    "FAKE_TEST_RESULTS": 48,
+    "PHANTOM_PROCESS_COUNT": 3,
+    "MISLEADING_SUCCESS_MESSAGE": 17
+  },
+  "system_status": {
+    "cpu_percent": 53.3,
+    "memory_percent": 78.2,
+    "disk_percent": 2.274666406206963,
+    "process_count": 514,
+    "verification_agent_running": true,
+    "timestamp": "2025-09-08T21:39:47.386361"
+  },
+  "recent_alerts": [
+    {
+      "timestamp": "2025-09-08T21:39:26.230532",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:416",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 50.9,
+        "memory_percent": 77.9,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:26.301915"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:27.375383",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:417",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 54.2,
+        "memory_percent": 77.9,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:27.448627"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:28.515202",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:418",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 48.3,
+        "memory_percent": 78.0,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:28.588644"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:29.671856",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:419",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 52.6,
+        "memory_percent": 78.0,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:29.739717"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:30.819443",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:420",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 50.0,
+        "memory_percent": 78.6,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:30.900819"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:31.985634",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:421",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 518,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 85.4,
+        "memory_percent": 78.4,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:32.209712"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:33.300401",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:422",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 518,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 56.5,
+        "memory_percent": 78.5,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:33.388505"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:34.460083",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:423",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 519,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 81.3,
+        "memory_percent": 78.5,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:34.559360"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:35.644048",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:424",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 516,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 71.2,
+        "memory_percent": 78.1,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:35.711193"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:35.894901",
+      "level": "WARNING",
+      "type": "UNVERIFIED_STATUS_REPORT",
+      "location": "recent_logs",
+      "description": "Claim verification failed: Claimed 2025 agents but only 30 found",
+      "evidence": {
+        "cpu_percent": 51.9,
+        "memory_percent": 78.2,
+        "disk_percent": 2.274666406206963,
+        "total_processes": 517,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "persistence_running_agents": 0,
+        "persistence_total_agents": 1,
+        "timestamp": "2025-09-08T21:39:35.825843"
+      },
+      "remediation": "Verify agent_count with actual system data before reporting"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:36.783903",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:425",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 54.1,
+        "memory_percent": 78.2,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:36.855206"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:38.061234",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:426",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 47.5,
+        "memory_percent": 77.9,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:38.132929"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:39.354881",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:427",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 61.3,
+        "memory_percent": 78.1,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:39.436069"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:40.518871",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:428",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 44.8,
+        "memory_percent": 77.8,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:40.588578"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:41.674565",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:429",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 51.0,
+        "memory_percent": 77.6,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:41.737849"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:42.813888",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:430",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 51.7,
+        "memory_percent": 77.8,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:42.885944"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:43.967870",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:431",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 56.9,
+        "memory_percent": 77.8,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:44.041677"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:45.129445",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:432",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 73.3,
+        "memory_percent": 78.0,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:45.208022"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:46.311288",
+      "level": "ERROR",
+      "type": "FALSE_COMPLETION_CLAIM",
+      "location": "obs_agent.log:433",
+      "description": "Detected FALSE_COMPLETION_CLAIM: '\"system complete\",...'",
+      "evidence": {
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "cpu_percent": 60.3,
+        "memory_percent": 77.8,
+        "disk_percent": 2.274666406206963,
+        "verification_timestamp": "2025-09-08T21:39:46.389976"
+      },
+      "remediation": "Verify system completeness with actual process counts (ps aux) and service health checks before making completion claims"
+    },
+    {
+      "timestamp": "2025-09-08T21:39:47.290640",
+      "level": "WARNING",
+      "type": "UNVERIFIED_STATUS_REPORT",
+      "location": "recent_logs",
+      "description": "Claim verification failed: Claimed 2025 agents but only 30 found",
+      "evidence": {
+        "cpu_percent": 62.1,
+        "memory_percent": 78.2,
+        "disk_percent": 2.274666406206963,
+        "total_processes": 514,
+        "devage_processes": 30,
+        "python_processes": 44,
+        "persistence_running_agents": 0,
+        "persistence_total_agents": 1,
+        "timestamp": "2025-09-08T21:39:47.221697"
+      },
+      "remediation": "Verify agent_count with actual system data before reporting"
+    }
+  ],
+  "verification_stats": {
+    "files_monitored": 0,
+    "verification_uptime": "continuous",
+    "last_git_check": "2025-09-08T21:39:47.386460",
+    "thresholds": {
+      "max_cpu_for_claim": 50.0,
+      "min_processes_for_88_agents": 80,
+      "max_error_rate_for_success": 0.1,
+      "min_test_runtime_for_88": 30,
+      "max_memory_for_healthy": 85.0
+    }
+  }
+}

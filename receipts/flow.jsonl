@@ -1,0 +1,91 @@
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757663767-4766",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757663783-18473",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757663815-31233",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757664154-20803",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757664176-32035",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757664195-2806",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757664215-28267",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757664307-1610",
+  "datacontenttype": "text/plain",
+  "data": "Build a modern React chat application with real-time messaging"
+}
+{"ts":"2025-09-12T15:31:42+07:00","lane":"T2","event":"plan","app":"TestApp"}
+{"ts":"2025-09-12T15:32:57+07:00","lane":"T2","event":"plan","app":"TestApp"}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757666183-16973",
+  "datacontenttype": "text/plain",
+  "data": "AI-powered task management system with enterprise monitoring"
+}
+{"ts":"2025-09-12T15:36:33+07:00","lane":"T2","event":"plan","app":"test-api"}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "tu",
+  "id": "TRACE-1757666238-6826",
+  "datacontenttype": "text/plain",
+  "data": "AI-powered task management system with enterprise monitoring"
+}
+{"ts":"2025-09-12T16:51:23+07:00","lane":"T2","event":"plan","app":"ChatApp"}
+{"ts":"2025-09-12T16:51:29+07:00","lane":"T2","event":"scaffold","app":"ChatApp"}
+{"ts":"2025-09-12T16:59:30+07:00","lane":"T2","event":"plan","app":"EnhancedApp"}
+{"ts":"2025-09-12T17:02:09+07:00","lane":"T2","event":"plan","app":"MyApp"}
+{"ts":"2025-09-12T17:02:09+07:00","lane":"T2","event":"scaffold","app":"MyApp"}
+{"ts":"2025-09-12T17:12:22+07:00","lane":"T2","event":"plan","app":"PythonMLApp","language":"python"}
+{"ts":"2025-09-12T17:14:41+07:00","lane":"T2","event":"plan","app":"ReactApp","language":"react"}
+{"ts":"2025-09-12T17:30:44+07:00","lane":"T2","event":"plan","app":"TestEnhancedApp","language":"react"}

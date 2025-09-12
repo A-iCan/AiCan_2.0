@@ -1,0 +1,51 @@
+Please conduct a comprehensive code quality analysis of the provided code and deliver a structured report with the following sections:
+
+## Code Quality Assessment
+
+### 1. Overall Quality Score (1-10)
+Provide an overall quality rating with justification.
+
+### 2. Strengths
+- List positive aspects of the code
+- Highlight good practices observed
+- Note well-structured components
+
+### 3. Issues & Improvements
+#### High Priority
+- Critical issues that must be addressed
+- Security vulnerabilities
+- Performance bottlenecks
+
+#### Medium Priority  
+- Code maintainability improvements
+- Design pattern opportunities
+- Documentation gaps
+
+#### Low Priority
+- Style and formatting suggestions
+- Minor optimizations
+- Nice-to-have enhancements
+
+### 4. Specific Recommendations
+For each issue, provide:
+- **Issue**: Clear description
+- **Impact**: Why it matters
+- **Solution**: Specific code example or approach
+- **Effort**: Estimated implementation effort (Low/Medium/High)
+
+### 5. Best Practices Compliance
+Evaluate adherence to:
+- SOLID principles
+- Language-specific conventions
+- Security best practices
+- Performance guidelines
+
+### 6. Testing Recommendations
+- Current test coverage assessment
+- Suggested test cases
+- Testing strategy improvements
+
+### 7. Next Steps
+Prioritized action items for improvement.
+
+Please analyze the code thoughtfully and provide actionable, specific guidance.

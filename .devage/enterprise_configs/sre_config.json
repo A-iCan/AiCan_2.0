@@ -1,0 +1,8 @@
+{
+  "availability_sli": "successful_requests / total_requests",
+  "latency_sli": "p95(request_duration)",
+  "error_rate_sli": "error_requests / total_requests",
+  "availability_slo": "99.9%",
+  "latency_slo": "200.0ms",
+  "error_budget": "0.09999999999998899%"
+}

@@ -1,0 +1,36 @@
+{
+  "design_principles": [
+    "democratize_advanced_technologies",
+    "go_global_in_minutes",
+    "use_serverless_architectures",
+    "experiment_more_often",
+    "consider_mechanical_sympathy"
+  ],
+  "selection": {
+    "compute_selection": "optimized_instances",
+    "storage_selection": "appropriate_storage_types",
+    "database_selection": "managed_databases",
+    "network_selection": "content_delivery_network"
+  },
+  "review": {
+    "performance_testing": true,
+    "load_testing": true,
+    "monitoring_enabled": true,
+    "alerting_configured": true
+  },
+  "monitoring": {
+    "key_performance_indicators": [
+      "response_time",
+      "throughput",
+      "utilization",
+      "availability"
+    ],
+    "real_time_monitoring": true,
+    "performance_budgets": true
+  },
+  "tradeoffs": {
+    "consistency_vs_availability": "eventual_consistency",
+    "time_vs_space": "optimized_for_time",
+    "latency_vs_throughput": "balanced"
+  }
+}

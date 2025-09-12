@@ -1,0 +1,21 @@
+{
+  "name": "@devage/core",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./agents/orchestrator.js",
+  "types": "./agents/orchestrator.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest",
+    "dev": "tsc --watch"
+  },
+  "dependencies": {
+    "zod": "^3.23.8",
+    "execa": "^9.4.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.1",
+    "@types/node": "^22"
+  }
+}

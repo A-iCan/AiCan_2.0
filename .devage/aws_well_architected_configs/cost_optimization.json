@@ -1,0 +1,40 @@
+{
+  "design_principles": [
+    "implement_cloud_financial_management",
+    "adopt_consumption_model",
+    "measure_overall_efficiency",
+    "stop_spending_money_on_undifferentiated_heavy_lifting",
+    "analyze_and_attribute_expenditure"
+  ],
+  "practice_cloud_financial_management": {
+    "cost_governance": true,
+    "cost_monitoring": true,
+    "budget_controls": true,
+    "cost_optimization_team": true
+  },
+  "expenditure_and_usage_awareness": {
+    "cost_allocation_tags": true,
+    "cost_and_usage_reports": true,
+    "billing_alerts": true,
+    "cost_anomaly_detection": true
+  },
+  "cost_effective_resources": {
+    "rightsizing": true,
+    "purchasing_options": [
+      "reserved_instances",
+      "spot_instances"
+    ],
+    "managed_services": true,
+    "appropriate_regions": true
+  },
+  "manage_demand_and_supply": {
+    "demand_based_approach": true,
+    "supply_based_approach": true,
+    "dynamic_approach": true
+  },
+  "optimize_over_time": {
+    "regular_reviews": true,
+    "automated_optimization": true,
+    "cost_optimization_recommendations": true
+  }
+}

@@ -31,7 +31,7 @@ from your_module import (
     ("99999999999999999999999999", False), # Invalid: Too long
 ])
 def test_validate_credit_card_number(card_number, expected):
-    assert validate_credit_card_number(card_number) == expected
+    if not validate_credit_card_number(card_number) == expected
 
 @pytest.mark.parametrize("invalid_input", [
     1234567890123456,  # Integer

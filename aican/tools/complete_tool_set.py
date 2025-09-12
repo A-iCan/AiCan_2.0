@@ -589,7 +589,7 @@ class MLModelTool(BaseTool):
         # Simulate training
         await asyncio.sleep(1.0)
 
-        model_id = f"model_{hashlib.md5(str(time.time()).encode()).hexdigest()[:8]}"
+        model_id = f"model_{hashlib.sha256(str(time.time()).encode()).hexdigest()[:8]}"
         self._models[model_id] = {"type": model_type, "trained": True}
 
         return {
@@ -1139,7 +1139,7 @@ class DeploymentTool(BaseTool):
         await asyncio.sleep(1.0)
 
         deployment_str = f"{application}{version}{time.time()}"
-        deployment_id = f"deploy_{hashlib.md5(deployment_str.encode()).hexdigest()[:8]}"
+        deployment_id = f"deploy_{hashlib.sha256(deployment_str.encode()).hexdigest()[:8]}"
 
         return {
             "deployment_id": deployment_id,

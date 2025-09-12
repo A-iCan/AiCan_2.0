@@ -97,8 +97,8 @@ def synthesize_elevenlabs(
         except Exception as e:
             last_err = RuntimeError(f"ElevenLabs synthesis failed: {e}")
         time.sleep(1.5 * (i + 1))
-    assert last_err is not None
-    raise last_err
+    if last_err is not None:
+        raise last_err
 
 
 def list_elevenlabs_voices(api_key: Optional[str] = None) -> List[Dict[str, Any]]:

@@ -1,0 +1,100 @@
+name: "S² DevOps: Validate → Test → Secure → Gate"
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  id-token: write         # OIDC for cloud deploys (no long-lived secrets)
+  security-events: write  # CodeQL + SARIF uploads
+  attestations: write
+
+jobs:
+  validate-contracts:
+    name: "T2 Contracts (Spectral + AJV)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - run: npm i -g @stoplight/spectral-cli ajv-cli ajv-formats
+      - name: Lint OpenAPI (best effort)
+        run: if [ -f specs/s2-api.yaml ]; then spectral lint specs/s2-api.yaml || true; fi
+      - name: Validate Blueprints
+        run: |
+          if [ -f schemas/blueprint.schema.json ] && compgen -G "blueprints/*.json" > /dev/null; then
+            ajv validate -s schemas/blueprint.schema.json -d "blueprints/*.json" --strict=false -r ajv-formats
+          else
+            echo "No blueprints found; skipping."
+          fi
+
+  build-and-test:
+    name: "T3 Mandatory Tests"
+    runs-on: ubuntu-latest
+    needs: validate-contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22' }
+      - name: Run smoke tests
+        run: |
+          chmod +x scripts/test/mandatory_smoke.sh || true
+          ./scripts/test/mandatory_smoke.sh
+
+  security-and-sbom:
+    name: "SBOM + Trivy + Attest"
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    steps:
+      - uses: actions/checkout@v4
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with: { format: cyclonedx-json, output-file: sbom.cdx.json }
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v1
+        with: { subject-path: sbom.cdx.json }
+      - name: Trivy Scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: 'sarif'
+          output: 'trivy.sarif'
+      - name: Upload Trivy SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: trivy.sarif }
+
+  codeql:
+    name: "CodeQL"
+    runs-on: ubuntu-latest
+    needs: build-and-test
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'javascript-typescript', 'python', 'go' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: { languages: ${{ matrix.language }} }
+      - uses: github/codeql-action/autobuild@v3
+      - uses: github/codeql-action/analyze@v3
+
+  deploy-gated:
+    name: "Deploy (gated by security)"
+    runs-on: ubuntu-latest
+    needs: [security-and-sbom, codeql]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - run: echo "All gates passed. Add OIDC cloud deploy here."

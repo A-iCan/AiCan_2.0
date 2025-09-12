@@ -1,1 +1,10 @@
-{ "headers": [ { "source": "/api/(.*)", "headers": [ { "key": "Cache-Control", "value": "no-store" } ] } ] }
+{
+  "version": 2,
+  "builds": [
+    { "src": "api/**/*.js", "use": "@vercel/node" }
+  ],
+  "routes": [
+    { "src": "/health", "dest": "/api/dashboard" },
+    { "src": "/api/dashboard", "dest": "/api/dashboard" }
+  ]
+}

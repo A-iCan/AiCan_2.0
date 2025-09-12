@@ -1,0 +1,28 @@
+{
+  "timestamp": 1757349929.5062451,
+  "services": {
+    "obs_agent": {
+      "pid": 0,
+      "status": "failed",
+      "last_update": 1757350589.492197,
+      "port": 9001
+    },
+    "server_agent": {
+      "pid": 0,
+      "status": "failed",
+      "last_update": 1757350594.547921,
+      "port": 9002
+    },
+    "integration_agent": {
+      "pid": 0,
+      "status": "failed",
+      "last_update": 1757350599.661282,
+      "port": 9003
+    }
+  },
+  "metadata": {
+    "registry_version": "2.0",
+    "truth_based": true,
+    "manager": "python"
+  }
+}

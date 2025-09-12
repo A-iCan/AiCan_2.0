@@ -1,0 +1,10 @@
+{
+  "timestamp": "2025-09-08T21:39:06.235730",
+  "uptime_seconds": 2649.3913950920105,
+  "total_integrations": 7,
+  "healthy_integrations": 2,
+  "active_webhooks": 4,
+  "success_rate": 28.57142857142857,
+  "total_requests": 308,
+  "agent_status": "running"
+}

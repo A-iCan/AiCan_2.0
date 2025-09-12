@@ -1,0 +1,35 @@
+{
+  "type": "object",
+  "required": ["idea_id", "corpus_refs", "questions"],
+  "properties": {
+    "idea_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-_]+$",
+      "minLength": 3,
+      "maxLength": 50
+    },
+    "corpus_refs": {
+      "type": "array",
+      "items": {"type": "string"},
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "questions": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 5},
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "domains": {
+      "type": "array",
+      "items": {"enum": ["market", "technical", "competitive", "regulatory"]},
+      "default": ["market"]
+    },
+    "depth": {
+      "type": "string", 
+      "enum": ["shallow", "deep", "comprehensive"],
+      "default": "deep"
+    }
+  },
+  "additionalProperties": true
+}

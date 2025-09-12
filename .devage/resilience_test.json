@@ -1,0 +1,33 @@
+{
+  "test_id": "resilience_test_1757321256",
+  "scenarios": [
+    {
+      "name": "agent_failure_simulation",
+      "description": "Simulate agent process termination",
+      "expected_recovery_time": 300,
+      "auto_restart": true
+    },
+    {
+      "name": "resource_exhaustion",
+      "description": "Test behavior under high resource usage",
+      "memory_threshold": 85,
+      "cpu_threshold": 90,
+      "protective_actions": [
+        "throttle",
+        "prioritize_critical"
+      ]
+    },
+    {
+      "name": "coordination_failure",
+      "description": "Test multi-agent coordination resilience",
+      "expected_failover": true,
+      "backup_coordination": true
+    }
+  ],
+  "success_criteria": {
+    "auto_recovery": true,
+    "data_integrity": true,
+    "service_continuity": true,
+    "performance_degradation": "<20%"
+  }
+}

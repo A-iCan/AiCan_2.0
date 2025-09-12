@@ -1,8 +1,7 @@
 'use client'
 
-import React from 'react'
+import { ArrowRight, Globe, Plane, Shield, Users, Zap } from 'lucide-react'
 import Link from 'next/link'
-import { Plane, Zap, Shield, Globe, Users, ArrowRight } from 'lucide-react'
 
 export default function HomePage() {
   return (
@@ -49,6 +48,14 @@ export default function HomePage() {
             >
               <Shield className="mr-2 h-5 w-5" />
               System Health
+            </Link>
+            
+            <Link 
+              href="/dashboard" 
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-4 rounded-lg font-semibold flex items-center transition-colors duration-200"
+            >
+              <Shield className="mr-2 h-5 w-5" />
+              Unified Dashboard
             </Link>
           </div>
         </div>

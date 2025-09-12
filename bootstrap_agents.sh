@@ -246,7 +246,7 @@ setup_startup_persistence() {
 EOF
 
         # Load the launch agent
-        if launchctl load "$plist_path" 2>/dev/null; then
+        if /bin/launchctl load "$plist_path" 2>/dev/null; then
             log_info "✅ LaunchAgent loaded successfully"
         else
             log_info "⚠️  LaunchAgent created but may need manual loading"

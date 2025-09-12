@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiCan Enhanced SRE Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🌟 AiCan Enhanced SRE Dashboard</h1>
+            <div class="system-status">
+                <div class="status-indicator operational" id="system-status">
+                    <span class="status-dot"></span>
+                    <span>System Operational</span>
+                </div>
+                <div class="last-updated" id="last-updated">
+                    Last updated: <span id="update-time">--:--:--</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="dashboard">
+            <section class="metrics-grid">
+                <div class="metric-card">
+                    <h3>🎯 Test Accuracy</h3>
+                    <div class="metric-value" id="test-accuracy">95.5%</div>
+                    <div class="metric-trend positive">↗ Stable</div>
+                    <div class="metric-detail">84/88 tests passing</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>🚀 S² Enhanced</h3>
+                    <div class="metric-value" id="s2-status">OPERATIONAL</div>
+                    <div class="metric-trend positive">↗ 9.38% error rate</div>
+                    <div class="metric-detail">Down from 59.38%</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>🤖 Active Agents</h3>
+                    <div class="metric-value" id="agent-count">30</div>
+                    <div class="metric-trend positive">→ Optimized Agent Fleet</div>
+                    <div class="metric-detail">Reduced from ~50+ for efficiency</div>
+                </div>
+
+                <div class="metric-card">
+                    <h3>🔌 Claude Code CLI</h3>
+                    <div class="metric-value" id="mcp-status">ACTIVE</div>
+                    <div class="metric-trend positive">→ Terminal integrated</div>
+                    <div class="metric-detail">66 active sessions</div>
+                </div>
+            </section>
+
+            <section class="automation-panel">
+                <div class="panel-header">
+                    <h2>🎮 AiCan Automation Control</h2>
+                    <div class="automation-status">
+                        <span class="status-badge operational">Tu Approved</span>
+                    </div>
+                </div>
+
+                <div class="automation-controls">
+                    <div class="control-group">
+                        <h3>System Health</h3>
+                        <button class="control-btn" onclick="executeCommand('health')">
+                            🔍 Run Health Check
+                        </button>
+                        <button class="control-btn" onclick="executeCommand('metrics')">
+                            📊 Get Metrics
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Orchestration</h3>
+                        <button class="control-btn" onclick="executeCommand('orchestrate')">
+                            🧠 Start Orchestration
+                        </button>
+                        <button class="control-btn" onclick="executeCommand('cost-report')">
+                            💰 Cost Report
+                        </button>
+                    </div>
+
+                    <div class="control-group">
+                        <h3>Testing</h3>
+                        <button class="control-btn primary" onclick="executeCommand('test')">
+                            🎯 Run 88/88 Tests
+                        </button>
+                        <button class="control-btn" onclick="executeCommand('validate')">
+                            ✅ Validate Deployment
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="live-feed">
+                <div class="panel-header">
+                    <h2>📡 Live System Feed</h2>
+                    <button class="refresh-btn" onclick="refreshFeed()">🔄 Refresh</button>
+                </div>
+                <div class="feed-content" id="live-feed">
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:40:40</span><span class="message">🔄 S² Auto-sync: 30 agents, 95.5% tests</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:07:30</span>
+                        <span class="message">🤖 Full agent fleet operational: 8 DevAge + 3 Relay + 3 Monitor</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">21:57:35</span>
+                        <span class="message">📊 SLO compliance: 99.95% availability, 85.5ms latency</span>
+                    </div>
+                    <div class="feed-item warning">
+                        <span class="timestamp">21:55:00</span>
+                        <span class="message">⚠️ 4 tests still failing - requires investigation</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="command-interface">
+                <div class="panel-header">
+                    <h2>💻 Natural Language Commands</h2>
+                    <div class="interface-status">
+                        <span class="status-badge operational">Claude Code CLI</span>
+                    </div>
+                </div>
+                
+                <div class="command-input-area">
+                    <input type="text" id="command-input" placeholder="Enter command: 'run health check', 'start orchestration', 'show metrics'..." />
+                    <button class="execute-btn" onclick="executeNaturalCommand()">🚀 Execute</button>
+                </div>
+
+                <div class="command-output" id="command-output">
+                    <div class="output-placeholder">
+                        Ready for commands. Try: "run health check" or "show system status"
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="google-sre-framework.js"></script>
+    <script src="aws-well-architected.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

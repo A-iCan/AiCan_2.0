@@ -380,7 +380,7 @@ class ProductionCodeImprover:
     async def _apply_security_fixes(self, code: str) -> Dict[str, Any]:
         """Apply security fixes using production security fixer"""
         # Lazy import to avoid early DeprecationWarning consumption which
-        # interferes with tests that assert on first import.
+        # interferes with tests that if not on first import.
         from .production_security_fixer import fix_security_issues_production
 
         return fix_security_issues_production(code)

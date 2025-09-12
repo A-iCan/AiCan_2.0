@@ -1,0 +1,452 @@
+#!/bin/bash
+# AWS Well-Architected Framework Monitoring - 6 Pillars Implementation
+# Implements: Operational Excellence, Security, Reliability, Performance, Cost Optimization, Sustainability
+
+set -eo pipefail
+
+# AWS Well-Architected Configuration
+METRICS_NAMESPACE="AiCan/Enterprise"
+COST_THRESHOLD=100      # Daily cost threshold (USD)
+PERFORMANCE_BASELINE=500 # Latency baseline (ms)
+SECURITY_SCAN_INTERVAL=3600 # Security scan interval (1 hour)
+
+# Colors
+GREEN='\033[0;32m'
+RED='\033[0;31m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+PURPLE='\033[0;35m'
+CYAN='\033[0;36m'
+NC='\033[0m'
+
+log() { echo -e "${GREEN}[AWS-WA]${NC} $1"; }
+warn() { echo -e "${YELLOW}[AWS-WA-WARN]${NC} $1"; }
+error() { echo -e "${RED}[AWS-WA-ERROR]${NC} $1"; }
+security() { echo -e "${RED}[AWS-SECURITY]${NC} $1"; }
+cost() { echo -e "${CYAN}[AWS-COST]${NC} $1"; }
+performance() { echo -e "${PURPLE}[AWS-PERF]${NC} $1"; }
+
+# Pillar 1: Operational Excellence
+assess_operational_excellence() {
+    log "Assessing Operational Excellence Pillar..."
+    
+    local score=0
+    local max_score=5
+    
+    # Automation level check
+    if [[ -f "bin/devapp" && -f "bin/sre-monitor" ]]; then
+        ((score++))
+        echo "  ✅ Automation tools deployed"
+    else
+        echo "  ❌ Missing automation tools"
+    fi
+    
+    # Monitoring coverage
+    if bin/sre-monitor | grep -q "100%"; then
+        ((score++))
+        echo "  ✅ Complete monitoring coverage"
+    else
+        echo "  ⚠️  Partial monitoring coverage"
+    fi
+    
+    # Documentation
+    if [[ -d ".claude/commands" ]]; then
+        ((score++))
+        echo "  ✅ Command documentation exists"
+    else
+        echo "  ❌ Missing command documentation"
+    fi
+    
+    # Change management
+    if git log --oneline -n 5 | grep -q "feat\|fix\|docs"; then
+        ((score++))
+        echo "  ✅ Structured change management"
+    else
+        echo "  ⚠️  Basic change management"
+    fi
+    
+    # Incident response
+    if [[ -f "bin/s2-term" ]]; then
+        ((score++))
+        echo "  ✅ Incident response automation"
+    else
+        echo "  ❌ Manual incident response"
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Operational Excellence Score: ${percentage}% (${score}/${max_score})"
+    echo "$percentage"
+}
+
+# Pillar 2: Security
+assess_security() {
+    log "Assessing Security Pillar..."
+    
+    local score=0
+    local max_score=6
+    local issues=()
+    
+    # Environment variable security
+    if [[ -f "apps/aican-fly/.env.local" ]]; then
+        if grep -q "API_KEY\|SECRET\|TOKEN" "apps/aican-fly/.env.local" 2>/dev/null; then
+            ((score++))
+            echo "  ✅ Environment secrets configured"
+        else
+            echo "  ⚠️  Limited environment secrets"
+            issues+=("Consider adding API key management")
+        fi
+    else
+        echo "  ❌ Missing environment configuration"
+        issues+=("Create .env.local for secure secrets")
+    fi
+    
+    # HTTPS enforcement
+    if grep -r "https://" apps/ 2>/dev/null | grep -q "localhost"; then
+        echo "  ⚠️  Mixed HTTP/HTTPS usage"
+        issues+=("Enforce HTTPS in production")
+    else
+        ((score++))
+        echo "  ✅ Secure protocol usage"
+    fi
+    
+    # Access controls
+    if [[ -f "bin/s2-term" ]] && grep -q "LOCKFILE" bin/s2-term; then
+        ((score++))
+        echo "  ✅ Terminal access controls"
+    else
+        echo "  ❌ Missing access controls"
+        issues+=("Implement terminal access controls")
+    fi
+    
+    # Resource isolation
+    if bin/sre-monitor | grep -q "3001\|3007\|8080"; then
+        ((score++))
+        echo "  ✅ Service isolation (port-based)"
+    else
+        echo "  ❌ Services not properly isolated"
+        issues+=("Implement proper service isolation")
+    fi
+    
+    # Input validation
+    if grep -r "sanitize\|validate\|escape" apps/ >/dev/null 2>&1; then
+        ((score++))
+        echo "  ✅ Input validation present"
+    else
+        echo "  ⚠️  Limited input validation"
+        issues+=("Add comprehensive input validation")
+    fi
+    
+    # Logging and auditing
+    if [[ -d "logs" ]] && find logs -name "*.log" 2>/dev/null | head -1 | grep -q "log"; then
+        ((score++))
+        echo "  ✅ Audit logging configured"
+    else
+        echo "  ⚠️  Basic logging only"
+        issues+=("Enhance audit logging")
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Security Score: ${percentage}% (${score}/${max_score})"
+    
+    if [[ ${#issues[@]} -gt 0 ]]; then
+        security "Security Issues Identified:"
+        for issue in "${issues[@]}"; do
+            echo "    • $issue"
+        done
+    fi
+    
+    echo "$percentage"
+}
+
+# Pillar 3: Reliability 
+assess_reliability() {
+    log "Assessing Reliability Pillar..."
+    
+    local score=0
+    local max_score=5
+    
+    # Service availability
+    local health_output=$(bin/sre-monitor 2>/dev/null | grep "Overall System Health" | grep -o "[0-9]\+%")
+    local health_pct=${health_output%\%}
+    
+    if [[ $health_pct -ge 99 ]]; then
+        ((score++))
+        echo "  ✅ High availability: ${health_pct}%"
+    else
+        echo "  ⚠️  Availability concerns: ${health_pct}%"
+    fi
+    
+    # Error handling
+    if grep -r "try.*catch\|error" apps/ >/dev/null 2>&1; then
+        ((score++))
+        echo "  ✅ Error handling implemented"
+    else
+        echo "  ❌ Limited error handling"
+    fi
+    
+    # Resource monitoring
+    if [[ -f "bin/s2-term" ]] && grep -q "resource" bin/s2-term; then
+        ((score++))
+        echo "  ✅ Resource monitoring active"
+    else
+        echo "  ❌ No resource monitoring"
+    fi
+    
+    # Backup/recovery capability
+    if git remote -v | grep -q "origin"; then
+        ((score++))
+        echo "  ✅ Code backup via Git"
+    else
+        echo "  ⚠️  Limited backup strategy"
+    fi
+    
+    # Circuit breakers/fault tolerance
+    if [[ -f "bin/sre-reliability-engine" ]] && grep -q "circuit" bin/sre-reliability-engine; then
+        ((score++))
+        echo "  ✅ Circuit breaker patterns"
+    else
+        echo "  ⚠️  Basic fault tolerance"
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Reliability Score: ${percentage}% (${score}/${max_score})"
+    echo "$percentage"
+}
+
+# Pillar 4: Performance Efficiency
+assess_performance() {
+    log "Assessing Performance Efficiency Pillar..."
+    
+    local score=0
+    local max_score=5
+    local metrics=()
+    
+    # Response time measurement
+    local avg_latency=0
+    local service_count=0
+    
+    for service in "devapp:3001:/health" "aican-fly:3007:/api/health" "synergy-hub:8080:/health"; do
+        local name=${service%%:*}
+        local port=$(echo "$service" | cut -d: -f2)
+        local endpoint=$(echo "$service" | cut -d: -f3-)
+        local url="http://localhost:${port}${endpoint}"
+        
+        local latency=$(curl -w "%{time_total}" -s -o /dev/null --max-time 2 "$url" 2>/dev/null || echo "timeout")
+        
+        if [[ "$latency" != "timeout" ]]; then
+            latency_ms=$(echo "$latency * 1000" | bc -l | cut -d. -f1)
+            avg_latency=$((avg_latency + latency_ms))
+            ((service_count++))
+            metrics+=("$name: ${latency_ms}ms")
+        fi
+    done
+    
+    if [[ $service_count -gt 0 ]]; then
+        avg_latency=$((avg_latency / service_count))
+        
+        if [[ $avg_latency -lt $PERFORMANCE_BASELINE ]]; then
+            ((score++))
+            echo "  ✅ Average latency: ${avg_latency}ms (< ${PERFORMANCE_BASELINE}ms)"
+        else
+            echo "  ⚠️  Average latency: ${avg_latency}ms (> ${PERFORMANCE_BASELINE}ms)"
+        fi
+    fi
+    
+    # Resource utilization
+    local cpu_usage=$(top -l 1 | grep "CPU usage" | awk '{print $3}' | sed 's/%//')
+    if [[ ${cpu_usage%.*} -lt 50 ]]; then
+        ((score++))
+        echo "  ✅ Efficient CPU usage: ${cpu_usage}%"
+    else
+        echo "  ⚠️  High CPU usage: ${cpu_usage}%"
+    fi
+    
+    # Caching strategy
+    if redis-cli ping >/dev/null 2>&1; then
+        ((score++))
+        echo "  ✅ Caching layer available (Redis)"
+    else
+        echo "  ⚠️  No caching layer detected"
+    fi
+    
+    # Code optimization
+    if find apps/ -name "*.js" -o -name "*.ts" | xargs grep -l "async\|await\|Promise" | head -1 >/dev/null 2>&1; then
+        ((score++))
+        echo "  ✅ Asynchronous code patterns"
+    else
+        echo "  ⚠️  Limited async optimization"
+    fi
+    
+    # Scalability patterns
+    if [[ -f "bin/s2-cloud-run" ]]; then
+        ((score++))
+        echo "  ✅ Cloud scalability configured"
+    else
+        echo "  ⚠️  Limited scalability options"
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Performance Score: ${percentage}% (${score}/${max_score})"
+    
+    performance "Performance Metrics:"
+    for metric in "${metrics[@]}"; do
+        echo "    • $metric"
+    done
+    
+    echo "$percentage"
+}
+
+# Pillar 5: Cost Optimization
+assess_cost_optimization() {
+    log "Assessing Cost Optimization Pillar..."
+    
+    local score=0
+    local max_score=4
+    local recommendations=()
+    
+    # Resource efficiency
+    local disk_usage=$(df -h . | tail -1 | awk '{print $5}' | sed 's/%//')
+    if [[ $disk_usage -lt 85 ]]; then
+        ((score++))
+        echo "  ✅ Efficient disk usage: ${disk_usage}%"
+    else
+        echo "  ⚠️  High disk usage: ${disk_usage}%"
+        recommendations+=("Consider disk cleanup or expansion")
+    fi
+    
+    # Development efficiency
+    if [[ -f "bin/devapp" ]] && [[ -f "bin/sre-monitor" ]]; then
+        ((score++))
+        echo "  ✅ Automation reduces operational costs"
+    else
+        echo "  ⚠️  Manual operations increase costs"
+        recommendations+=("Implement more automation tools")
+    fi
+    
+    # Cloud adoption readiness
+    if [[ -f "bin/s2-cloud-run" ]]; then
+        ((score++))
+        echo "  ✅ Cloud-native deployment ready"
+    else
+        echo "  ⚠️  Limited cloud adoption"
+        recommendations+=("Prepare for cloud migration")
+    fi
+    
+    # Monitoring efficiency
+    if bin/sre-monitor | grep -q "100%"; then
+        ((score++))
+        echo "  ✅ Efficient monitoring (prevents costly outages)"
+    else
+        echo "  ⚠️  Monitoring gaps may cause expensive incidents"
+        recommendations+=("Improve monitoring coverage")
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Cost Optimization Score: ${percentage}% (${score}/${max_score})"
+    
+    if [[ ${#recommendations[@]} -gt 0 ]]; then
+        cost "Cost Optimization Recommendations:"
+        for rec in "${recommendations[@]}"; do
+            echo "    • $rec"
+        done
+    fi
+    
+    echo "$percentage"
+}
+
+# Pillar 6: Sustainability
+assess_sustainability() {
+    log "Assessing Sustainability Pillar..."
+    
+    local score=0
+    local max_score=3
+    
+    # Efficient resource usage
+    local cpu_idle=$(top -l 1 | grep "CPU usage" | awk '{print $7}' | sed 's/%//')
+    if [[ ${cpu_idle%.*} -gt 50 ]]; then
+        ((score++))
+        echo "  ✅ Low CPU utilization promotes sustainability"
+    else
+        echo "  ⚠️  High CPU usage impacts sustainability"
+    fi
+    
+    # Cloud readiness (reduces physical hardware needs)
+    if [[ -f "bin/s2-cloud-run" ]]; then
+        ((score++))
+        echo "  ✅ Cloud migration readiness (shared infrastructure)"
+    else
+        echo "  ⚠️  Dependent on dedicated hardware"
+    fi
+    
+    # Automation efficiency
+    if [[ -f "bin/devapp" ]] && grep -q "automated" bin/devapp; then
+        ((score++))
+        echo "  ✅ Automated processes reduce manual effort"
+    else
+        echo "  ⚠️  Manual processes are less sustainable"
+    fi
+    
+    local percentage=$((score * 100 / max_score))
+    echo "  📊 Sustainability Score: ${percentage}% (${score}/${max_score})"
+    echo "$percentage"
+}
+
+# Main AWS Well-Architected Assessment
+main() {
+    local timestamp=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
+    
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    echo -e "${BLUE}            🏗️  AWS Well-Architected Framework Assessment              ${NC}"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    echo -e "Generated: $timestamp"
+    echo ""
+    
+    # Assess all 6 pillars
+    local operational_score=$(assess_operational_excellence)
+    echo ""
+    local security_score=$(assess_security)
+    echo ""
+    local reliability_score=$(assess_reliability)
+    echo ""
+    local performance_score=$(assess_performance)
+    echo ""
+    local cost_score=$(assess_cost_optimization)
+    echo ""
+    local sustainability_score=$(assess_sustainability)
+    echo ""
+    
+    # Overall Well-Architected Score
+    local total_score=$((operational_score + security_score + reliability_score + performance_score + cost_score + sustainability_score))
+    local overall_score=$((total_score / 6))
+    
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    echo -e "${BLUE}                        📊 Overall Assessment                           ${NC}"
+    echo -e "${BLUE}═══════════════════════════════════════════════════════════════════════${NC}"
+    
+    printf "  🎯 %-25s: %3d%%\n" "Operational Excellence" "$operational_score"
+    printf "  🔒 %-25s: %3d%%\n" "Security" "$security_score"
+    printf "  🛡️  %-25s: %3d%%\n" "Reliability" "$reliability_score"
+    printf "  ⚡ %-25s: %3d%%\n" "Performance Efficiency" "$performance_score"
+    printf "  💰 %-25s: %3d%%\n" "Cost Optimization" "$cost_score"
+    printf "  🌱 %-25s: %3d%%\n" "Sustainability" "$sustainability_score"
+    echo ""
+    printf "  🏆 %-25s: %3d%%\n" "Overall WAF Score" "$overall_score"
+    
+    # Well-Architected Compliance Status
+    if [[ $overall_score -ge 80 ]]; then
+        echo -e "\n${GREEN}✅ Well-Architected Compliance: EXCELLENT${NC}"
+        echo "   Ready for enterprise production deployment"
+    elif [[ $overall_score -ge 70 ]]; then
+        echo -e "\n${YELLOW}⚠️  Well-Architected Compliance: GOOD${NC}"
+        echo "   Minor improvements recommended before production"
+    else
+        echo -e "\n${RED}❌ Well-Architected Compliance: NEEDS IMPROVEMENT${NC}"
+        echo "   Significant improvements required before production"
+    fi
+    
+    echo ""
+    log "AWS Well-Architected Assessment Complete"
+    echo "   Next: Implement Microsoft Enterprise Automation Workflows"
+}
+
+main "$@"

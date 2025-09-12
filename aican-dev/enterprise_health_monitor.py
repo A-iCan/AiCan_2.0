@@ -378,9 +378,7 @@ class EnterpriseHealthDashboard:
                     f"    {status_icon} {proc['name']:<20} {proc['status']:<8} CPU:{proc['cpu_percent']}% MEM:{proc['memory_mb']}MB"
                 )
         else:
-            print(
-                f"  ❌ Error checking PM2: {pm2_status.get('error', 'Unknown error')}"
-            )
+            print(f"  ❌ Error checking PM2: {pm2_status.get('error', 'Unknown error')}")
         print()
 
         # Synergy System Section
@@ -419,8 +417,7 @@ class EnterpriseHealthDashboard:
         print("🎯 OPERATIONAL SUMMARY")
         print("-" * 60)
         print(
-            f"  🏥 Health Score:        {health_score}% "
-            f"({health_status.split()[1]})"
+            f"  🏥 Health Score:        {health_score}% " f"({health_status.split()[1]})"
         )
         print(
             f"  🤖 Autonomous Agents:   "

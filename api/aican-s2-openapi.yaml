@@ -1,0 +1,361 @@
+openapi: 3.0.3
+info:
+  title: AiCan S² Core API
+  description: Production-grade AI orchestration platform with multi-model routing and enterprise observability
+  version: "2.0.0"
+  contact:
+    name: AiCan S² Platform
+    email: platform@aican.ai
+
+servers:
+  - url: http://localhost:9004
+    description: Local development S² Core
+  - url: https://s2-core.aican.ai
+    description: Production S² Core
+
+paths:
+  /api/research:
+    post:
+      summary: Multi-source intelligence gathering
+      description: Execute comprehensive research using Gemini 2.5 Pro for long-context analysis
+      operationId: executeResearch
+      tags: ["Research Orchestrator"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["query", "domains"]
+              properties:
+                query:
+                  type: string
+                  description: Research query or problem statement
+                  example: "Market analysis for AI-powered CRM solutions"
+                domains:
+                  type: array
+                  items:
+                    type: string
+                    enum: ["market", "competitor", "technical", "regulatory"]
+                  description: Research domains to explore
+                depth:
+                  type: string
+                  enum: ["shallow", "deep", "comprehensive"]
+                  default: "deep"
+                models:
+                  type: array
+                  items:
+                    type: string
+                    enum: ["gemini-2.5-pro", "perplexity", "grok"]
+                  default: ["gemini-2.5-pro"]
+      responses:
+        "202":
+          description: Research task accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+
+  /api/blueprint:
+    post:
+      summary: Creative ideation and UX specification
+      description: Generate comprehensive product blueprints using Claude Opus 4.1
+      operationId: createBlueprint
+      tags: ["Creative Orchestrator"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["concept", "target_persona"]
+              properties:
+                concept:
+                  type: string
+                  description: Product or feature concept
+                target_persona:
+                  type: string
+                  description: Target user persona
+                research_context:
+                  type: string
+                  description: Context from research phase
+                constraints:
+                  type: object
+                  properties:
+                    technical:
+                      type: array
+                      items:
+                        type: string
+                    business:
+                      type: array
+                      items:
+                        type: string
+                    timeline:
+                      type: string
+      responses:
+        "202":
+          description: Blueprint generation accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+
+  /api/prototype:
+    post:
+      summary: Code generation and implementation
+      description: Build functional prototypes using GPT-5 Pro and Codex
+      operationId: buildPrototype
+      tags: ["Dev Orchestrator"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["blueprint_id", "tech_stack"]
+              properties:
+                blueprint_id:
+                  type: string
+                  description: Reference to approved blueprint
+                tech_stack:
+                  type: object
+                  properties:
+                    frontend:
+                      type: string
+                      enum: ["react", "vue", "svelte", "next"]
+                    backend:
+                      type: string
+                      enum: ["node", "python", "go", "rust"]
+                    database:
+                      type: string
+                      enum: ["postgres", "mongodb", "redis", "sqlite"]
+                    deployment:
+                      type: string
+                      enum: ["vercel", "fly", "aws", "gcp"]
+                quality_gates:
+                  type: object
+                  properties:
+                    test_coverage:
+                      type: number
+                      minimum: 80
+                      default: 85
+                    performance_budget:
+                      type: object
+                      properties:
+                        lcp_ms:
+                          type: number
+                          default: 2500
+                        fcp_ms:
+                          type: number
+                          default: 1800
+      responses:
+        "202":
+          description: Prototype build accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+
+  /api/evals/run:
+    post:
+      summary: Comprehensive quality evaluation
+      description: Execute multi-dimensional evaluation harness
+      operationId: runEvaluations
+      tags: ["QA Orchestrator"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["artifact_id", "eval_types"]
+              properties:
+                artifact_id:
+                  type: string
+                  description: ID of prototype or artifact to evaluate
+                eval_types:
+                  type: array
+                  items:
+                    type: string
+                    enum: ["functional", "performance", "security", "usability", "compliance"]
+                quality_threshold:
+                  type: number
+                  minimum: 0
+                  maximum: 100
+                  default: 85
+                budget_constraints:
+                  type: object
+                  properties:
+                    max_cost_usd:
+                      type: number
+                    max_latency_ms:
+                      type: number
+                    max_duration_minutes:
+                      type: number
+      responses:
+        "202":
+          description: Evaluation suite started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskResponse"
+
+  /api/promote:
+    post:
+      summary: Promotion gate with objective criteria
+      description: Evaluate artifact against promotion criteria and advance through pipeline
+      operationId: promoteArtifact
+      tags: ["Ops Orchestrator"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["artifact_id", "target_stage"]
+              properties:
+                artifact_id:
+                  type: string
+                target_stage:
+                  type: string
+                  enum: ["canvas", "ai-studio", "vercel", "production"]
+                criteria:
+                  type: object
+                  properties:
+                    quality_score:
+                      type: number
+                      minimum: 0
+                      maximum: 100
+                    performance_metrics:
+                      type: object
+                      properties:
+                        p95_latency:
+                          type: number
+                        error_rate:
+                          type: number
+                        availability:
+                          type: number
+                    compliance_checks:
+                      type: array
+                      items:
+                        type: string
+      responses:
+        "200":
+          description: Promotion decision made
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  promoted:
+                    type: boolean
+                  stage:
+                    type: string
+                  reason:
+                    type: string
+                  next_actions:
+                    type: array
+                    items:
+                      type: string
+
+  /api/health:
+    get:
+      summary: System health and SRE metrics
+      description: Comprehensive health check with Golden Signals
+      operationId: getSystemHealth
+      tags: ["SRE"]
+      responses:
+        "200":
+          description: System health status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum: ["healthy", "degraded", "critical"]
+                  golden_signals:
+                    type: object
+                    properties:
+                      traffic_rps:
+                        type: number
+                      error_rate_percent:
+                        type: number
+                      latency_p95_ms:
+                        type: number
+                      saturation_percent:
+                        type: number
+                  orchestrators:
+                    type: object
+                    properties:
+                      research:
+                        $ref: "#/components/schemas/OrchestratorHealth"
+                      creative:
+                        $ref: "#/components/schemas/OrchestratorHealth"
+                      dev:
+                        $ref: "#/components/schemas/OrchestratorHealth"
+                      qa:
+                        $ref: "#/components/schemas/OrchestratorHealth"
+                      ops:
+                        $ref: "#/components/schemas/OrchestratorHealth"
+
+components:
+  schemas:
+    TaskResponse:
+      type: object
+      properties:
+        task_id:
+          type: string
+          description: Unique task identifier
+        status:
+          type: string
+          enum: ["accepted", "queued", "processing", "completed", "failed"]
+        estimated_duration_minutes:
+          type: number
+        trace_id:
+          type: string
+          description: Distributed tracing identifier
+        cost_estimate_usd:
+          type: number
+
+    OrchestratorHealth:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: ["online", "degraded", "offline"]
+        active_tasks:
+          type: number
+        queue_depth:
+          type: number
+        average_latency_ms:
+          type: number
+        error_rate_1h:
+          type: number
+
+  responses:
+    BadRequest:
+      description: Invalid request parameters
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: string
+              details:
+                type: array
+                items:
+                  type: string
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+security:
+  - BearerAuth: []

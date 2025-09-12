@@ -1,0 +1,13 @@
+{
+  "agent_name": "core_dev_agent",
+  "tasks": [
+    "Monitor failing tests and fix them",
+    "Review and improve code quality",
+    "Implement missing features from requirements",
+    "Optimize performance bottlenecks"
+  ],
+  "interval": 60,
+  "priority": "high",
+  "created_at": "2025-09-12T22:17:29.483434",
+  "status": "pending_deployment"
+}

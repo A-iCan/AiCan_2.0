@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Ollama setup for AiCan S2 integration
+set -euo pipefail
+
+echo "Setting up Ollama for AiCan S2 local LLM integration..."
+
+if ! command -v ollama >/dev/null 2>&1; then
+    echo "Installing Ollama..."
+    if command -v brew >/dev/null 2>&1; then
+        brew install ollama
+    else
+        echo "Please install Ollama from https://ollama.com"
+        exit 1
+    fi
+fi
+
+echo "Starting Ollama server..."
+if ! pgrep -f "ollama serve" > /dev/null; then
+    nohup ollama serve > /tmp/ollama.log 2>&1 &
+    sleep 2
+fi
+
+echo "Pulling recommended model..."
+ollama pull ${OLLAMA_MODEL:-llama3}
+
+echo "Testing local LLM integration..."
+./aican-llama health
+
+echo "Ollama setup complete for AiCan S2!"

@@ -1,0 +1,35 @@
+{
+  "design_principles": [
+    "implement_strong_identity_foundation",
+    "apply_security_at_all_layers",
+    "enable_traceability",
+    "automate_security_best_practices",
+    "protect_data_in_transit_and_at_rest",
+    "keep_people_away_from_data",
+    "prepare_for_security_events"
+  ],
+  "identity_and_access_management": {
+    "multi_factor_authentication": true,
+    "least_privilege_access": true,
+    "role_based_access_control": true,
+    "centralized_identity_provider": true
+  },
+  "detective_controls": {
+    "logging_enabled": true,
+    "monitoring_enabled": true,
+    "alerting_configured": true,
+    "audit_trails": true
+  },
+  "infrastructure_protection": {
+    "network_segmentation": true,
+    "boundary_protection": true,
+    "compute_protection": true,
+    "vulnerability_management": true
+  },
+  "data_protection": {
+    "data_classification": true,
+    "encryption_at_rest": true,
+    "encryption_in_transit": true,
+    "key_management": true
+  }
+}

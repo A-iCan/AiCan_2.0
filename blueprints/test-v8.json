@@ -1,0 +1,13 @@
+{
+  "appName": "test-v8",
+  "version": "1.0.0",
+  "description": "Test app for v8 DevAge with QA integration",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {"name": "api", "purpose": "Handle HTTP requests"},
+    {"name": "auth", "purpose": "Authentication service"}
+  ]
+}

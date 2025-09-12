@@ -1,0 +1,32 @@
+name: Fly CI
+on: { push: { branches: [ main ] }, pull_request: { branches: [ main ] } }
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: 'npm' }
+      - name: Install deps
+        run: |
+          cd apps/aican-fly
+          npm ci || npm install
+      - name: Type check & lint
+        run: |
+          cd apps/aican-fly
+          npm run type-check
+          npm run lint --if-present
+      - name: Runtime guard
+        run: bash scripts/runtime_guard.sh
+      - name: Build
+        run: |
+          cd apps/aican-fly
+          npm run build
+      - name: Deploy (main)
+        if: github.ref == 'refs/heads/main'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DUFFEL_TOKEN: ${{ secrets.DUFFEL_TOKEN }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+        run: bash scripts/fly.sh deploy

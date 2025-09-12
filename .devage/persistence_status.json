@@ -1,0 +1,20 @@
+{
+  "timestamp": "2025-09-08T21:12:05.026747",
+  "persistence_manager": "ACTIVE",
+  "tu_orchestrator": "ACTIVE",
+  "total_agents": 1,
+  "running_agents": 0,
+  "system_resources": {
+    "memory": 73.8,
+    "cpu": 0.0,
+    "disk": 16.9
+  },
+  "agent_summary": {
+    "tu_master_orchestrator": {
+      "status": "registered",
+      "pid": null,
+      "restart_count": 0,
+      "last_heartbeat": null
+    }
+  }
+}

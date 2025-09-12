@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication & Relay - AiCan SRE Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .communication-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .communication-card {
+            background: linear-gradient(135deg, #2a1a2e 0%, #3a2f3f 100%);
+            border: 1px solid #e74c3c;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(231, 76, 60, 0.1);
+        }
+        
+        .relay-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        
+        .status-active { background: #28a745; color: white; }
+        .status-connecting { background: #ffc107; color: black; }
+        .status-offline { background: #dc3545; color: white; }
+        
+        .message-flow {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .message-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 12px;
+        }
+        
+        .message-item:last-child {
+            border-bottom: none;
+        }
+        
+        .message-type {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+        
+        .type-request { background: #007bff; color: white; }
+        .type-response { background: #28a745; color: white; }
+        .type-error { background: #dc3545; color: white; }
+        .type-heartbeat { background: #6c757d; color: white; }
+        
+        .connection-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .connection-node {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #e74c3c;
+            border-radius: 6px;
+            padding: 8px;
+            text-align: center;
+            font-size: 11px;
+        }
+        
+        .node-active {
+            background: rgba(40, 167, 69, 0.2);
+            border-color: #28a745;
+        }
+        
+        .throughput-meter {
+            background: rgba(255, 255, 255, 0.1);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .throughput-fill {
+            background: linear-gradient(90deg, #e74c3c, #ff6b6b);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📡 Communication & Relay Department</h1>
+            <nav class="breadcrumb">
+                <a href="agents.html">← Back to All Agents</a>
+            </nav>
+        </header>
+
+        <main class="dashboard">
+            <section class="communication-grid">
+                <div class="communication-card">
+                    <h3>🔄 Tu Relay Service</h3>
+                    <div class="metric-value">ACTIVE</div>
+                    <div class="relay-status status-active">PORT 5100</div>
+                    
+                    <div class="agent-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Messages Processed:</span>
+                            <span class="stat-value">47,382 today</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Active Connections:</span>
+                            <span class="stat-value">29 agents</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Response Time:</span>
+                            <span class="stat-value">12ms avg</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Uptime:</span>
+                            <span class="stat-value">4h 49m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="communication-card">
+                    <h3>📊 Message Throughput</h3>
+                    <div class="throughput-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Current Load:</span>
+                            <span class="stat-value">234 msg/sec</span>
+                        </div>
+                        <div class="throughput-meter">
+                            <div class="throughput-fill" style="width: 67%"></div>
+                        </div>
+                        <div class="stat-text">67% of capacity</div>
+                    </div>
+                    
+                    <div class="message-breakdown">
+                        <div class="stat-item">
+                            <span class="stat-label">Requests:</span>
+                            <span class="stat-value">18,429 (39%)</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Responses:</span>
+                            <span class="stat-value">18,201 (38%)</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Heartbeats:</span>
+                            <span class="stat-value">10,752 (23%)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="communication-card">
+                    <h3>🌐 Connection Map</h3>
+                    <div class="connection-map">
+                        <div class="connection-node node-active">
+                            <div>Core Dev</div>
+                            <div>✅ 3 agents</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>AI/ML</div>
+                            <div>✅ 2 agents</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>Security</div>
+                            <div>✅ 4 agents</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>Operations</div>
+                            <div>✅ 3 agents</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>Monitoring</div>
+                            <div>✅ 5 agents</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>S² Services</div>
+                            <div>✅ 4 services</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>Tu CLI</div>
+                            <div>✅ 3 processes</div>
+                        </div>
+                        <div class="connection-node node-active">
+                            <div>External</div>
+                            <div>✅ 5 APIs</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="message-tracking">
+                <div class="task-section">
+                    <h2>📨 Live Message Flow</h2>
+                    <div class="message-flow">
+                        <div class="message-item">
+                            <span>22:27:15 - Core Dev Agent → Tu Relay</span>
+                            <span class="message-type type-request">REQUEST</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:15 - Tu Relay → Supervisor Agent</span>
+                            <span class="message-type type-response">RESPONSE</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:12 - Planner Agent → Tu Relay</span>
+                            <span class="message-type type-heartbeat">HEARTBEAT</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:10 - AI/ML Agent → Tu Relay</span>
+                            <span class="message-type type-request">REQUEST</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:08 - Tu Relay → SRE Monitor</span>
+                            <span class="message-type type-response">RESPONSE</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:05 - Security Agent → Tu Relay</span>
+                            <span class="message-type type-request">REQUEST</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:03 - Tu Relay → All Agents</span>
+                            <span class="message-type type-heartbeat">BROADCAST</span>
+                        </div>
+                        <div class="message-item">
+                            <span>22:27:00 - Redis Monitor → Tu Relay</span>
+                            <span class="message-type type-error">ERROR</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="task-section">
+                    <h2>🔄 Current Communication Tasks</h2>
+                    <div class="task-grid">
+                        <div class="task-item active">
+                            <div class="task-header">
+                                <span class="task-title">Agent Orchestration</span>
+                                <span class="task-status running">COORDINATING</span>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 100%"></div>
+                                </div>
+                                <span class="progress-text">Continuous</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Managing 29 agent connections</span>
+                                <span>234 messages/second</span>
+                            </div>
+                        </div>
+
+                        <div class="task-item active">
+                            <div class="task-header">
+                                <span class="task-title">Load Balancing</span>
+                                <span class="task-status running">OPTIMIZING</span>
+                            </div>
+                            <div class="task-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: 78%"></div>
+                                </div>
+                                <span class="progress-text">78% efficiency</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Distributing workload across agents</span>
+                                <span>Target: 85% efficiency</span>
+                            </div>
+                        </div>
+
+                        <div class="task-item">
+                            <div class="task-header">
+                                <span class="task-title">Connection Health Check</span>
+                                <span class="task-status pending">SCHEDULED</span>
+                            </div>
+                            <div class="task-details">
+                                <span>Next check: 22:30:00</span>
+                                <span>Full connection audit</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="communication-metrics">
+                <h2>📊 Communication Metrics</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <h3>📡 Message Rate</h3>
+                        <div class="metric-value">234/sec</div>
+                        <div class="metric-trend positive">↗ +23% peak load</div>
+                        <div class="metric-detail">67% of max capacity</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>⚡ Latency</h3>
+                        <div class="metric-value">12ms</div>
+                        <div class="metric-trend positive">↗ -3ms improvement</div>
+                        <div class="metric-detail">Average response time</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>🔗 Connections</h3>
+                        <div class="metric-value">29</div>
+                        <div class="metric-trend positive">→ All agents connected</div>
+                        <div class="metric-detail">Optimized from 50+</div>
+                    </div>
+                    <div class="metric-card">
+                        <h3>✅ Success Rate</h3>
+                        <div class="metric-value">99.7%</div>
+                        <div class="metric-trend positive">↗ +0.2% reliability</div>
+                        <div class="metric-detail">Message delivery success</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="network-health">
+                <h2>🌐 Network Health & Status</h2>
+                <div class="health-grid">
+                    <div class="health-card">
+                        <h3>🔄 Relay Services</h3>
+                        <div class="service-list">
+                            <div class="service-item">
+                                <span class="service-name">Tu Relay Primary</span>
+                                <span class="service-port">:5100</span>
+                                <span class="service-status active">✅ ACTIVE</span>
+                            </div>
+                            <div class="service-item">
+                                <span class="service-name">S² Orchestrator</span>
+                                <span class="service-port">:3001</span>
+                                <span class="service-status active">✅ ACTIVE</span>
+                            </div>
+                            <div class="service-item">
+                                <span class="service-name">S² Core Service</span>
+                                <span class="service-port">:3002</span>
+                                <span class="service-status active">✅ ACTIVE</span>
+                            </div>
+                            <div class="service-item">
+                                <span class="service-name">Tu Service</span>
+                                <span class="service-port">:3000</span>
+                                <span class="service-status active">✅ ACTIVE</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="health-card">
+                        <h3>⚠️ System Alerts</h3>
+                        <div class="alert-list">
+                            <div class="alert-item">
+                                <span class="alert-level info">ℹ️</span>
+                                <span>High throughput detected - performance optimal</span>
+                            </div>
+                            <div class="alert-item">
+                                <span class="alert-level success">✅</span>
+                                <span>All 29 agents responding within SLA</span>
+                            </div>
+                            <div class="alert-item">
+                                <span class="alert-level warning">⚠️</span>
+                                <span>Redis connection timeout - auto-recovering</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Simulate real-time message flow updates
+        function updateMessageFlow() {
+            const messageFlow = document.querySelector('.message-flow');
+            const now = new Date();
+            const timeStr = now.toTimeString().slice(0, 8);
+            
+            // Add new message at top
+            const agents = ['Core Dev Agent', 'Planner Agent', 'AI/ML Agent', 'Security Agent', 'SRE Monitor'];
+            const types = ['REQUEST', 'RESPONSE', 'HEARTBEAT'];
+            const agent = agents[Math.floor(Math.random() * agents.length)];
+            const type = types[Math.floor(Math.random() * types.length)];
+            
+            const newMessage = document.createElement('div');
+            newMessage.className = 'message-item';
+            newMessage.innerHTML = `
+                <span>${timeStr} - ${agent} → Tu Relay</span>
+                <span class="message-type type-${type.toLowerCase()}">${type}</span>
+            `;
+            
+            // Insert at top and remove oldest
+            const messages = messageFlow.querySelectorAll('.message-item');
+            if (messages.length >= 8) {
+                messageFlow.removeChild(messages[messages.length - 1]);
+            }
+            messageFlow.insertBefore(newMessage, messageFlow.firstChild);
+            
+            // Update throughput
+            const throughputFill = document.querySelector('.throughput-fill');
+            const currentWidth = parseInt(throughputFill.style.width);
+            const variance = Math.floor(Math.random() * 10) - 5; // +/-5%
+            const newWidth = Math.max(50, Math.min(90, currentWidth + variance));
+            throughputFill.style.width = newWidth + '%';
+            
+            const throughputText = throughputFill.parentElement.nextElementSibling;
+            throughputText.textContent = newWidth + '% of capacity';
+        }
+
+        // Update every 3 seconds for active feel
+        setInterval(updateMessageFlow, 3000);
+        
+        // Update throughput display
+        function updateThroughput() {
+            const msgRate = 200 + Math.floor(Math.random() * 50);
+            document.querySelector('.metric-value').textContent = msgRate + '/sec';
+        }
+        
+        setInterval(updateThroughput, 5000);
+    </script>
+</body>
+</html>

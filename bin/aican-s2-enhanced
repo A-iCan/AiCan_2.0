@@ -1,0 +1,535 @@
+#!/usr/bin/env bash
+# AiCan S² Enhanced Platform - Research-Validated Implementation
+# Integrating: GitHub Copilot Enterprise, LaunchAgent patterns, Multi-model routing
+# Based on: GitHub Copilot 2024 research, Apple LaunchAgent docs, Google SRE practices
+
+set -euo pipefail
+
+readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly CONFIG_DIR="$SCRIPT_DIR/.aican"
+readonly LOG_DIR="$SCRIPT_DIR/logs"
+readonly SERVICES_DIR="$SCRIPT_DIR/services"
+readonly INFRA_DIR="$SCRIPT_DIR/infrastructure/macos"
+
+# Enterprise logging with correlation IDs
+readonly TRACE_ID="${TRACE_ID:-$(uuidgen | cut -d'-' -f1)}"
+log_info() { echo "[$(date -Iseconds)] [S2] [INFO] [trace:$TRACE_ID] $*" | tee -a "$LOG_DIR/s2-platform.log"; }
+log_success() { echo "[$(date -Iseconds)] [S2] [OK] [trace:$TRACE_ID] $*" | tee -a "$LOG_DIR/s2-platform.log"; }
+log_warn() { echo "[$(date -Iseconds)] [S2] [WARN] [trace:$TRACE_ID] $*" | tee -a "$LOG_DIR/s2-platform.log"; }
+log_error() { echo "[$(date -Iseconds)] [S2] [ERROR] [trace:$TRACE_ID] $*" | tee -a "$LOG_DIR/s2-platform.log" >&2; }
+
+# Initialize platform environment
+init_s2_platform() {
+    mkdir -p "$CONFIG_DIR/copilot" "$LOG_DIR" "$SERVICES_DIR" "$INFRA_DIR"
+    
+    # Create GitHub Copilot integration configuration
+    if [[ ! -f "$CONFIG_DIR/copilot/config.json" ]]; then
+        cat > "$CONFIG_DIR/copilot/config.json" << 'CONFIG'
+{
+  "copilot_integration": {
+    "enabled": true,
+    "enterprise_features": {
+      "coding_agent": true,
+      "mcp_servers": [
+        "github://repository-context",
+        "playwright://web-validation"
+      ],
+      "multi_model_routing": {
+        "claude-3.5-sonnet": "complex_reasoning",
+        "gemini-1.5-pro": "research_analysis", 
+        "gpt-4o": "code_generation",
+        "ollama-local": "cost_optimization"
+      }
+    },
+    "security_gates": {
+      "human_approval_required": true,
+      "branch_protection": true,
+      "controlled_internet": true
+    },
+    "workflow_patterns": {
+      "issue_to_pr": "autonomous",
+      "code_review": "assisted", 
+      "deployment": "supervised"
+    }
+  },
+  "platform_config": {
+    "sre_endpoints": ["live", "ready", "metrics"],
+    "golden_signals": ["latency", "traffic", "errors", "saturation"],
+    "deployment_targets": ["vercel", "fly"],
+    "ai_routing": "hybrid"
+  }
+}
+CONFIG
+        log_info "Created GitHub Copilot integration configuration"
+    fi
+}
+
+# Research-validated LaunchAgent management
+manage_launchagents() {
+    local action="$1"
+    local launch_agents_dir="$HOME/Library/LaunchAgents"
+    
+    log_info "Managing LaunchAgents (action: $action)"
+    
+    case "$action" in
+        "install")
+            install_launchagents "$launch_agents_dir"
+            ;;
+        "uninstall")
+            uninstall_launchagents "$launch_agents_dir"
+            ;;
+        "status")
+            check_launchagents_status
+            ;;
+        "logs")
+            tail_launchagents_logs
+            ;;
+        *)
+            log_error "Unknown LaunchAgent action: $action"
+            return 1
+            ;;
+    esac
+}
+
+install_launchagents() {
+    local launch_agents_dir="$1"
+    
+    # Ensure Node.js path is available (critical for LaunchAgents)
+    local node_path
+    if command -v node >/dev/null 2>&1; then
+        node_path=$(command -v node)
+    else
+        log_error "Node.js not found - run setup first"
+        return 1
+    fi
+    
+    mkdir -p "$launch_agents_dir"
+    
+    # Generate S2 Core LaunchAgent
+    cat > "$INFRA_DIR/com.aican.s2.core.plist" << PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.aican.s2.core</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>$node_path</string>
+        <string>$SERVICES_DIR/s2-core/index.js</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>WorkingDirectory</key>
+    <string>$SERVICES_DIR/s2-core</string>
+    <key>StandardOutPath</key>
+    <string>$LOG_DIR/s2-core.launchagent.log</string>
+    <key>StandardErrorPath</key>
+    <string>$LOG_DIR/s2-core.error.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PORT</key>
+        <string>9004</string>
+        <key>NODE_ENV</key>
+        <string>production</string>
+        <key>TRACE_ID</key>
+        <string>$TRACE_ID</string>
+    </dict>
+</dict>
+</plist>
+PLIST
+    
+    # Install LaunchAgents using modern bootstrap command
+    for plist_file in "$INFRA_DIR"/*.plist; do
+        if [[ -f "$plist_file" ]]; then
+            local plist_name=$(basename "$plist_file")
+            local target_plist="$launch_agents_dir/$plist_name"
+            
+            log_info "Installing LaunchAgent: $plist_name"
+            cp "$plist_file" "$target_plist"
+            
+            # Use modern bootstrap command for user services
+            if launchctl bootstrap gui/$UID "$target_plist" 2>/dev/null; then
+                log_success "Installed $plist_name"
+            else
+                log_warn "$plist_name may already be loaded"
+            fi
+        fi
+    done
+}
+
+uninstall_launchagents() {
+    local launch_agents_dir="$1"
+    
+    for plist_file in "$launch_agents_dir"/com.aican.s2.*.plist; do
+        if [[ -f "$plist_file" ]]; then
+            local plist_name=$(basename "$plist_file")
+            
+            log_info "Uninstalling LaunchAgent: $plist_name"
+            
+            # Use modern bootout command
+            if launchctl bootout gui/$UID "$plist_file" 2>/dev/null; then
+                log_success "Unloaded $plist_name"
+            else
+                log_warn "$plist_name was not running"
+            fi
+            
+            rm "$plist_file"
+        fi
+    done
+}
+
+check_launchagents_status() {
+    log_info "Checking LaunchAgents status"
+    
+    local services=("com.aican.s2.core" "com.aican.s2.devage" "com.aican.s2.aiops")
+    
+    for service in "${services[@]}"; do
+        if launchctl list | grep -q "$service"; then
+            log_success "$service is running"
+        else
+            log_warn "$service is not running"
+        fi
+    done
+}
+
+tail_launchagents_logs() {
+    log_info "Tailing LaunchAgent logs (Press Ctrl+C to exit)"
+    
+    local log_files=(
+        "$LOG_DIR/s2-core.launchagent.log"
+        "$LOG_DIR/s2-devage.launchagent.log"
+        "$LOG_DIR/s2-aiops.launchagent.log"
+    )
+    
+    # Only tail existing log files
+    local existing_logs=()
+    for log_file in "${log_files[@]}"; do
+        [[ -f "$log_file" ]] && existing_logs+=("$log_file")
+    done
+    
+    if [[ ${#existing_logs[@]} -gt 0 ]]; then
+        tail -f "${existing_logs[@]}"
+    else
+        log_warn "No LaunchAgent log files found"
+    fi
+}
+
+# GitHub Copilot workflow integration
+integrate_copilot_workflows() {
+    log_info "Setting up GitHub Copilot workflow integration"
+    
+    # Create MCP server configuration for repository context
+    cat > "$CONFIG_DIR/copilot/mcp-servers.json" << 'MCP'
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+      }
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/Users/nguythe/AiCan_2.0"]
+    }
+  }
+}
+MCP
+    
+    # Create Copilot workflow templates
+    mkdir -p "$CONFIG_DIR/copilot/workflows"
+    
+    cat > "$CONFIG_DIR/copilot/workflows/code-review.md" << 'WORKFLOW'
+# Copilot Code Review Workflow
+
+## Issue Assignment Pattern
+When assigning issues to GitHub Copilot coding agent:
+
+1. **Label Requirements**: Add labels `copilot-review` or `ai-assisted`
+2. **Security Gates**: Ensure branch protection rules are enabled
+3. **Human Approval**: All Copilot PRs require human review before merge
+
+## Custom Instructions
+- Follow SOLID principles strictly
+- Implement SRE health endpoints (/live, /ready, /metrics)
+- Add comprehensive error handling
+- Include trace IDs in all log statements
+- Use TypeScript with strict mode enabled
+
+## Model Selection Strategy
+- **Claude 3.5 Sonnet**: Complex architectural decisions
+- **GPT-4o**: Standard code generation and refactoring
+- **Gemini 1.5 Pro**: Research and documentation tasks
+- **Local Llama**: Cost-optimized simple tasks
+WORKFLOW
+    
+    log_success "GitHub Copilot workflows configured"
+}
+
+# Multi-cloud deployment with IaC patterns
+setup_deployment_targets() {
+    log_info "Configuring multi-cloud deployment targets"
+    
+    mkdir -p "$CONFIG_DIR/deployment"
+    
+    # Fly.io deployment configuration
+    cat > "$CONFIG_DIR/deployment/fly-template.toml" << 'FLYTOML'
+# AiCan S2 Platform - Fly.io Template
+app = "{{APP_NAME}}"
+primary_region = "sin"
+
+[build]
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[vm]]
+  size = 'shared-cpu-1x'
+
+# SRE Health Checks
+[[services.http_checks]]
+  interval = "15s"
+  timeout = "5s"
+  method = "GET"
+  path = "/api/sre/ready"
+
+[[services.http_checks]]
+  interval = "30s"
+  timeout = "3s"
+  method = "GET"
+  path = "/api/sre/live"
+FLYTOML
+    
+    # Vercel configuration
+    cat > "$CONFIG_DIR/deployment/vercel.json" << 'VERCEL'
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/sre/(.*)",
+      "dest": "/api/sre/$1"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "x-platform",
+          "value": "aican-s2"
+        }
+      ]
+    }
+  ]
+}
+VERCEL
+    
+    log_success "Deployment targets configured"
+}
+
+# Research-validated 4-lane iTerm2 setup (not 9-lane)
+setup_iterm_workspace() {
+    log_info "Setting up research-validated 4-lane iTerm2 workspace"
+    
+    # Create AppleScript for optimal 4-lane setup
+    cat > "$CONFIG_DIR/iterm-workspace.scpt" << 'APPLESCRIPT'
+#!/usr/bin/env osascript
+-- AiCan S2 4-Lane Workspace (Research-validated for cognitive load)
+-- Based on Miller's Rule: 7±2 optimal working memory capacity
+
+tell application "iTerm2"
+    activate
+    
+    set mainWindow to (create window with default profile)
+    
+    tell mainWindow
+        -- Lane 1: Control Plane (Tu/S2 Core)
+        tell current session
+            set name to "S2-Control"
+            write text "cd ~/AiCan_2.0 && echo '=== S2 Control Plane ===' && ./bin/aican-s2-enhanced status"
+        end tell
+        
+        -- Lane 2: Development/Copilot
+        create tab with default profile
+        tell current session of second tab
+            set name to "Development"
+            write text "cd ~/AiCan_2.0 && echo '=== Development + Copilot ===' && code ."
+        end tell
+        
+        -- Lane 3: SRE Monitoring
+        create tab with default profile
+        tell current session of third tab
+            set name to "SRE-Monitor"
+            write text "cd ~/AiCan_2.0 && echo '=== SRE Golden Signals ===' && ./scripts/monitoring/health-monitor.sh"
+        end tell
+        
+        -- Lane 4: AI/LLM Operations
+        create tab with default profile
+        tell current session of fourth tab
+            set name to "AI-Ops"
+            write text "cd ~/AiCan_2.0 && echo '=== AI Operations ===' && ./bin/aican-llama health"
+        end tell
+        
+        select first tab
+    end tell
+end tell
+APPLESCRIPT
+    
+    chmod +x "$CONFIG_DIR/iterm-workspace.scpt"
+    log_success "iTerm2 4-lane workspace configured"
+}
+
+# Health checks with SRE golden signals
+perform_health_checks() {
+    log_info "Performing SRE health checks"
+    
+    local health_status=0
+    
+    # Check core services
+    local services=("http://localhost:9004/live" "http://localhost:9005/live")
+    
+    for service in "${services[@]}"; do
+        if curl -s -f "$service" >/dev/null 2>&1; then
+            log_success "Service healthy: $service"
+        else
+            log_error "Service unhealthy: $service"
+            health_status=1
+        fi
+    done
+    
+    # Check GitHub Copilot integration
+    if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+        log_success "GitHub token configured for Copilot integration"
+    else
+        log_warn "GitHub token not configured - Copilot MCP limited"
+    fi
+    
+    # Check local LLM availability
+    if curl -s -f "http://localhost:11434/" >/dev/null 2>&1; then
+        log_success "Local LLM (Ollama) available"
+    else
+        log_warn "Local LLM not available - run setup-ollama"
+    fi
+    
+    return $health_status
+}
+
+# Main CLI interface
+main() {
+    local command="${1:-help}"
+    
+    init_s2_platform
+    
+    case "$command" in
+        "setup")
+            log_info "Setting up AiCan S2 Enhanced Platform"
+            integrate_copilot_workflows
+            setup_deployment_targets
+            setup_iterm_workspace
+            log_success "Platform setup complete"
+            ;;
+            
+        "infra:install")
+            manage_launchagents "install"
+            ;;
+            
+        "infra:uninstall")
+            manage_launchagents "uninstall"
+            ;;
+            
+        "infra:status")
+            manage_launchagents "status"
+            ;;
+            
+        "infra:logs")
+            manage_launchagents "logs"
+            ;;
+            
+        "health")
+            perform_health_checks
+            ;;
+            
+        "copilot:setup")
+            integrate_copilot_workflows
+            ;;
+            
+        "workspace")
+            osascript "$CONFIG_DIR/iterm-workspace.scpt"
+            ;;
+            
+        "deploy")
+            local target="${2:-auto}"
+            log_info "Deploying to $target (implementation pending)"
+            ;;
+            
+        "status")
+            log_info "AiCan S2 Enhanced Platform Status:"
+            echo "Trace ID: $TRACE_ID"
+            echo "Config: $CONFIG_DIR"
+            echo "Logs: $LOG_DIR"
+            echo ""
+            
+            perform_health_checks
+            
+            echo ""
+            log_info "GitHub Copilot Integration:"
+            if [[ -f "$CONFIG_DIR/copilot/config.json" ]]; then
+                echo "  ✓ Configuration present"
+            else
+                echo "  ✗ Configuration missing"
+            fi
+            
+            if [[ -n "${GITHUB_TOKEN:-}" ]]; then
+                echo "  ✓ GitHub token configured"
+            else
+                echo "  ✗ GitHub token missing"
+            fi
+            ;;
+            
+        "help"|*)
+            cat << 'HELP'
+AiCan S2 Enhanced Platform - Research-Validated Implementation
+
+Commands:
+  setup                     Initialize platform with Copilot integration
+  infra:install            Install LaunchAgents for service persistence  
+  infra:uninstall          Remove LaunchAgents
+  infra:status             Check LaunchAgent status
+  infra:logs               Tail LaunchAgent logs
+  health                   Run SRE health checks
+  copilot:setup            Configure GitHub Copilot workflows
+  workspace                Launch 4-lane iTerm2 workspace
+  deploy [target]          Deploy to cloud (vercel|fly|auto)
+  status                   Show platform status
+  help                     Show this help
+
+Research Sources:
+• GitHub Copilot Enterprise 2024 documentation
+• Apple LaunchAgent best practices
+• Google SRE golden signals methodology
+• Miller's Rule for cognitive load optimization
+
+Environment Variables:
+  GITHUB_TOKEN             GitHub personal access token for Copilot MCP
+  TRACE_ID                 Custom trace ID for request correlation
+HELP
+            ;;
+    esac
+}
+
+# Execute main function
+main "$@"

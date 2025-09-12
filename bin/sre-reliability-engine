@@ -5,7 +5,7 @@
 set -euo pipefail
 
 # SRE Configuration (Google Standards)
-SLO_AVAILABILITY=99.9          # 99.9% availability SLO (8.76 hours downtime/year)  
+SLO_AVAILABILITY=99.9          # 99.9% availability SLO (8.76 hours downtime/year)
 SLO_LATENCY_P50=200           # 50th percentile latency target: 200ms
 SLO_LATENCY_P95=500           # 95th percentile latency target: 500ms
 SLO_ERROR_RATE=0.1            # Error rate budget: 0.1%
@@ -16,7 +16,7 @@ HEALTH_CHECK_INTERVAL=30       # Health check interval: 30 seconds
 # Service registry (microservices)
 declare -A SERVICES=(
     ["devapp"]="3001:/health"
-    ["aican-fly"]="3007:/api/health"  
+    ["aican-fly"]="3007:/api/health"
     ["synergy-hub"]="8080:/health"
 )
 
@@ -54,21 +54,21 @@ measure_service_sli() {
     local port="${SERVICES[$service]%:*}"
     local endpoint="${SERVICES[$service]#*:}"
     local url="http://localhost:${port}${endpoint}"
-    
+
     # Availability check
     local available=0
     if curl -sf "$url" >/dev/null 2>&1; then
         available=1
     fi
-    
+
     # Latency measurement (3 samples for accuracy)
     local latency_sum=0
     local latency_count=0
     local error_count=0
-    
+
     for i in {1..3}; do
         local response_time=$(curl -w "%{time_total}" -s -o /dev/null --max-time 2 "$url" 2>/dev/null || echo "timeout")
-        
+
         if [[ "$response_time" != "timeout" ]]; then
             latency_sum=$(echo "$latency_sum + $response_time" | bc -l)
             ((latency_count++))
@@ -76,14 +76,14 @@ measure_service_sli() {
             ((error_count++))
         fi
     done
-    
+
     local avg_latency=0
     if [[ $latency_count -gt 0 ]]; then
         avg_latency=$(echo "scale=3; $latency_sum / $latency_count * 1000" | bc -l)  # Convert to ms
     fi
-    
+
     local error_rate=$(echo "scale=2; $error_count / 3 * 100" | bc -l)
-    
+
     echo "${service}:${available}:${avg_latency}:${error_rate}"
 }
 
@@ -92,21 +92,21 @@ check_circuit_breaker() {
     local service="$1"
     local error_rate="$2"
     local circuit_state_file="/tmp/circuit_${service}"
-    
+
     # Check current circuit state
     local circuit_state="closed"
     local failure_count=0
-    
+
     if [[ -f "$circuit_state_file" ]]; then
         local state_data=$(cat "$circuit_state_file")
         circuit_state="${state_data%:*}"
         failure_count="${state_data#*:}"
     fi
-    
+
     # Circuit breaker logic
     if [[ $(echo "$error_rate > 10" | bc -l) -eq 1 ]]; then
         ((failure_count++))
-        
+
         if [[ $failure_count -ge $CIRCUIT_BREAKER_THRESHOLD ]]; then
             circuit_state="open"
             incident "Circuit breaker OPEN for $service (failure count: $failure_count)"
@@ -123,10 +123,10 @@ check_circuit_breaker() {
             log "Circuit breaker CLOSED for $service (recovered)"
         fi
     fi
-    
+
     # Save circuit state
     echo "${circuit_state}:${failure_count}" > "$circuit_state_file"
-    
+
     echo "$circuit_state"
 }
 
@@ -136,40 +136,40 @@ calculate_error_budget() {
     local availability="$2"
     local current_time=$(date +%s)
     local budget_file="/tmp/error_budget_${service}"
-    
+
     # Initialize error budget if not exists
     if [[ ! -f "$budget_file" ]]; then
         local initial_budget=$(echo "scale=4; (100 - $SLO_AVAILABILITY) / 100" | bc -l)
         echo "${current_time}:${initial_budget}:${initial_budget}" > "$budget_file"
     fi
-    
+
     # Read current error budget
     local budget_data=$(cat "$budget_file")
     local last_check="${budget_data%%:*}"
     local remaining_budget="${budget_data#*:}"; remaining_budget="${remaining_budget%:*}"
     local initial_budget="${budget_data##*:}"
-    
+
     # Calculate error budget consumption
     local time_window=$(( current_time - last_check ))
     local downtime=0
-    
+
     if [[ "$availability" == "0" ]]; then
         downtime=$time_window
     fi
-    
+
     # Update error budget (simplified calculation)
     if [[ $downtime -gt 0 ]]; then
         local budget_consumed=$(echo "scale=6; $downtime / $ERROR_BUDGET_WINDOW * 0.001" | bc -l)
         remaining_budget=$(echo "scale=6; $remaining_budget - $budget_consumed" | bc -l)
-        
+
         if [[ $(echo "$remaining_budget < 0" | bc -l) -eq 1 ]]; then
             remaining_budget="0"
         fi
     fi
-    
+
     # Save updated budget
     echo "${current_time}:${remaining_budget}:${initial_budget}" > "$budget_file"
-    
+
     # Calculate budget percentage
     local budget_percentage=$(echo "scale=2; $remaining_budget / $initial_budget * 100" | bc -l)
     echo "$budget_percentage"
@@ -180,24 +180,24 @@ trigger_incident_response() {
     local service="$1"
     local incident_type="$2"
     local severity="$3"
-    
+
     incident "INCIDENT DETECTED: $service - $incident_type (Severity: $severity)"
-    
+
     case "$severity" in
         "P0"|"P1")
             # Critical incidents: Immediate automated response
             log "Executing P0/P1 incident response for $service"
-            
+
             # Auto-restart service
             local port="${SERVICES[$service]%:*}"
             local pid=$(lsof -ti:$port 2>/dev/null || echo "")
-            
+
             if [[ -n "$pid" ]]; then
                 warn "Restarting $service (PID: $pid)"
                 kill -TERM "$pid" 2>/dev/null || true
                 sleep 2
             fi
-            
+
             # Trigger service restart via devapp
             if [[ "$service" == "devapp" ]]; then
                 nohup bin/devapp restart >/dev/null 2>&1 &
@@ -208,7 +208,7 @@ trigger_incident_response() {
             log "Monitoring P2/P3 incident for $service"
             ;;
     esac
-    
+
     # Post to Notion (if available)
     if [[ -f "bin/devapp" ]]; then
         bin/devapp health >/dev/null 2>&1 || true
@@ -218,7 +218,7 @@ trigger_incident_response() {
 # SLO/SLI monitoring dashboard
 generate_sre_dashboard() {
     local timestamp=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-    
+
     cat << DASHBOARD
 
 ${BLUE}═══════════════════════════════════════════════════════════${NC}
@@ -229,7 +229,7 @@ ${GREEN}Generated: ${timestamp}${NC}
 📊 Service Level Objectives (SLO):
   • Availability: ${SLO_AVAILABILITY}% (${GREEN}✓ Target${NC})
   • Latency P50: <${SLO_LATENCY_P50}ms (${GREEN}✓ Target${NC})
-  • Latency P95: <${SLO_LATENCY_P95}ms (${GREEN}✓ Target${NC})  
+  • Latency P95: <${SLO_LATENCY_P95}ms (${GREEN}✓ Target${NC})
   • Error Rate: <${SLO_ERROR_RATE}% (${GREEN}✓ Target${NC})
 
 🎯 Current Service Status:
@@ -238,47 +238,47 @@ DASHBOARD
     # Monitor all services
     local overall_health=0
     local total_services=${#SERVICES[@]}
-    
+
     for service in "${!SERVICES[@]}"; do
         log "Measuring SLI for $service..."
         local sli_data=$(measure_service_sli "$service")
-        
+
         local availability="${sli_data#*:}"; availability="${availability%%:*}"
         local latency="${sli_data#*:*:}"; latency="${latency%:*}"
         local error_rate="${sli_data##*:}"
-        
+
         # Circuit breaker check
         local circuit_state=$(check_circuit_breaker "$service" "$error_rate")
-        
-        # Error budget calculation  
+
+        # Error budget calculation
         local error_budget=$(calculate_error_budget "$service" "$availability")
-        
+
         # Status determination
         local status_icon="🔴"
         local status_text="CRITICAL"
-        
+
         if [[ "$availability" == "1" && $(echo "$latency < $SLO_LATENCY_P95" | bc -l 2>/dev/null || echo 0) -eq 1 ]]; then
             status_icon="🟢"
             status_text="HEALTHY"
             ((overall_health++))
         elif [[ "$availability" == "1" ]]; then
-            status_icon="🟡"  
+            status_icon="🟡"
             status_text="DEGRADED"
         fi
-        
+
         # Incident detection
         if [[ "$circuit_state" == "open" ]]; then
             trigger_incident_response "$service" "Circuit Breaker Open" "P1"
         elif [[ $(echo "$error_budget < 10" | bc -l 2>/dev/null || echo 0) -eq 1 ]]; then
             trigger_incident_response "$service" "Error Budget Exhausted" "P2"
         fi
-        
+
         printf "  %-12s %s %-8s | Latency: %6.1fms | Errors: %5.1f%% | Circuit: %-9s | Budget: %5.1f%%\n" \
             "$service" "$status_icon" "$status_text" "$latency" "$error_rate" "$circuit_state" "$error_budget"
     done
-    
+
     local overall_health_pct=$(echo "scale=1; $overall_health / $total_services * 100" | bc -l)
-    
+
     cat << DASHBOARD_FOOTER
 
 🏥 Overall System Health: ${overall_health_pct}% (${overall_health}/${total_services} services healthy)
@@ -296,7 +296,7 @@ done)
 
 📈 SRE Metrics:
   • Mean Time to Detection (MTTD): <${HEALTH_CHECK_INTERVAL}s
-  • Mean Time to Recovery (MTTR): <120s  
+  • Mean Time to Recovery (MTTR): <120s
   • Error Budget Window: 24h
   • Monitoring Interval: ${HEALTH_CHECK_INTERVAL}s
 
@@ -309,10 +309,10 @@ DASHBOARD_FOOTER
 main() {
     log "Google SRE Reliability Engine Starting"
     log "Implementing: Error Budgets, Circuit Breakers, SLO/SLI Monitoring"
-    
+
     # One-time dashboard generation for immediate visibility
     generate_sre_dashboard
-    
+
     log "SRE patterns implemented successfully"
     log "Continuous monitoring active with ${HEALTH_CHECK_INTERVAL}s intervals"
 }

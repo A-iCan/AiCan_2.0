@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+# requires: jq, claude
+command -v claude >/dev/null || { echo "[ERR] missing 'claude'"; exit 127; }
+command -v jq >/dev/null || { echo "[ERR] missing 'jq'"; exit 127; }
+
+trace="CC-$(date +%s)-${RANDOM}"
+prompt="${*:-}"; [ -n "$prompt" ] || { echo "usage: bin/tu-claude \"<prompt>\"" >&2; exit 64; }
+
+# Ask Claude for JSON; tolerate different shapes
+RESP="$(claude -p "$prompt\n\n[trace_token:$trace]" --output-format json --max-turns 4 --verbose 2>/dev/null || true)"
+
+# Try several shapes in priority order:
+# - top-level .result (observed in your logs)
+# - top-level .text
+# - array of events: last object with a .result/.text
+# - otherwise, emit empty
+extract_result() {
+  printf %s "$RESP" | jq -r '
+    if type=="object" and .result then .result
+    elif type=="object" and .text then .text
+    elif type=="array" then
+      ( [ .[] | select(has("result")) | .result ] + [ .[] | select(has("text")) | .text ] ) | last // empty
+    else empty end
+  ' 2>/dev/null
+}
+text="$(extract_result)"
+model="$(printf %s "$RESP" | jq -r '
+  if type=="object" and .model then .model
+  elif type=="array" then ([ .[] | select(has("model")) | .model ] | last) // "unknown"
+  else "unknown" end
+' 2>/dev/null)"
+
+status="OK"; [ -n "$text" ] || status="ERR"
+
+# Persist a receipt (single source of truth)
+mkdir -p receipts
+printf '{"ts":"%s","trace":"%s","status":"%s","model":"%s","prompt":%s,"text":%s}\n' \
+  "$(date -Iseconds)" "$trace" "$status" "$model" \
+  "$(jq -Rs . <<<"$prompt")" \
+  "$(jq -Rs . <<<"$text")" >> receipts/claude.jsonl
+
+echo "[TRACE] $trace  [STATUS] $status  [MODEL] ${model:-unknown}" >&2
+
+# Optional Notion sync (repo → Notion only). Requires NOTION_TOKEN & NOTION_DB.
+if [ -n "${NOTION_TOKEN:-}" ] && [ -n "${NOTION_DB:-}" ]; then
+  node ./scripts/notion_sync.mjs "$trace" "$status" "$model" "$prompt" "$text" || true
+fi
+
+# Print the assistant text to stdout for pipes
+printf "%s\n" "$text"

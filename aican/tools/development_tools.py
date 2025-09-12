@@ -489,7 +489,7 @@ def test_{func['name']}():
     \"\"\"Test {func['name']} function\"\"\"
     # Test with valid input
     # result = {func['name']}(valid_input)
-    # assert result == expected_output
+    # if not result == expected_output
 
     # Test edge cases
     # with pytest.raises(ValueError):

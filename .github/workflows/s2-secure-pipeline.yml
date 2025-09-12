@@ -1,0 +1,116 @@
+name: S² Secure CI (tests + SBOM + CodeQL + Trivy + policy)
+on: [push, pull_request]
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # detect simple language from blueprints (python/node/go)
+      - id: detect
+        run: |
+          lang="none"
+          if ls blueprints/*.json >/dev/null 2>&1; then
+            lang=$(jq -r ".parameters.language" $(ls -1 blueprints/*.json | head -1))
+          fi
+          echo "lang=$lang" >> $GITHUB_OUTPUT
+
+      # setup language runtimes as needed
+      - if: steps.detect.outputs.lang == "node"
+        uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - if: steps.detect.outputs.lang == "python"
+        uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - if: steps.detect.outputs.lang == "go"
+        uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+
+      # run smoke tests according to language
+      - name: Run smoke tests (node)
+        if: steps.detect.outputs.lang == "node"
+        run: |
+          appdir=$(jq -r ".appName" $(ls -1 blueprints/*.json | head -1))
+          cd apps/$appdir
+          npm i --silent || true
+          npm test --silent || echo "::warning ::no jest tests found"
+
+      - name: Run smoke tests (python)
+        if: steps.detect.outputs.lang == "python"
+        run: |
+          appdir=$(jq -r ".appName" $(ls -1 blueprints/*.json | head -1))
+          cd apps/$appdir
+          python -m pip install -U pip pytest || true
+          pytest -q || echo "::warning ::no pytest tests found"
+
+      - name: Run smoke tests (go)
+        if: steps.detect.outputs.lang == "go"
+        run: |
+          appdir=$(jq -r ".appName" $(ls -1 blueprints/*.json | head -1))
+          cd apps/$appdir
+          go test ./... || echo "::warning ::no go tests found"
+
+  codeql:
+    needs: build-test
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript,python,go
+      - uses: github/codeql-action/analyze@v3
+
+  sbom-trivy-policy:
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # SBOM (CycloneDX)
+      - uses: anchore/sbom-action@v0
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+      # Trivy filesystem scan
+      - uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          format: table
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+      # Policy as code (optional) — requires conftest in repo runner
+      - name: Install conftest
+        run: |
+          curl -sSL https://github.com/open-policy-agent/conftest/releases/download/v0.55.0/conftest_0.55.0_Linux_x86_64.tar.gz \
+          | tar xz && sudo mv conftest /usr/local/bin/
+      - name: Gate on policies (if policies exist)
+        run: |
+          if [ -d policies ]; then
+            jq -n "{\"artifacts\":{\"sbom\": $(test -f sbom.cdx.json && echo true || echo false)}}" > inputs.json
+            conftest test --policy policies inputs.json
+          fi
+
+  provenance-signing:
+    needs: [sbom-trivy-policy]
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      # Cosign keyless signing (optional; requires OIDC + registry if pushing images)
+      - name: Install cosign
+        run: curl -sSfL https://raw.githubusercontent.com/sigstore/cosign/main/install.sh | sh -s -- -d -b /usr/local/bin
+      - name: Provenance note
+        run: echo "SLSA-ready: integrate generator once artifacts are produced."

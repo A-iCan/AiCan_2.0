@@ -1,0 +1,18 @@
+{
+  "ai_integration": {
+    "enabled": true,
+    "trigger": "cmd+y",
+    "model": "gpt-4o",
+    "context_lines": 200,
+    "security": "user_approval_required",
+    "human_approval": "mandatory"
+  },
+  "s2_integration": {
+    "working_directory": "/Users/nguythe/AiCan_2.0",
+    "available_commands": [
+      "aican-production golden-path",
+      "aican-s2 orchestrate",
+      "aican-chatgpt integration-demo"
+    ]
+  }
+}

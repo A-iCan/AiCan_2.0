@@ -1,0 +1,95 @@
+{
+  "specversion": "1.0",
+  "id": "T4-bootstrap-1757682729",
+  "type": "ai.can.t4.bootstrap.complete",
+  "source": "t4-devops",
+  "time": "2025-09-12T13:12:09Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "pipeline": "secure",
+    "components": [
+      "codeql",
+      "trivy",
+      "sbom",
+      "opa"
+    ]
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "de5f2109d9b3e80a",
+  "type": "ai.can.bootstrap.completed",
+  "source": "urn:aican:s2:UNKNOWN",
+  "time": "2025-09-12T13:12:11Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "lane": "UNKNOWN",
+    "features": [
+      "baseline_gps",
+      "logging"
+    ]
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "94c65f34c0945eb6",
+  "type": "ai.can.bootstrap.validated",
+  "source": "urn:aican:s2:UNKNOWN",
+  "time": "2025-09-12T13:12:11Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "lane": "UNKNOWN",
+    "validation_complete": true
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "c70b9d612cfdf961",
+  "type": "ai.can.bootstrap.completed",
+  "source": "urn:aican:s2:UNKNOWN",
+  "time": "2025-09-12T14:14:33Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "lane": "UNKNOWN",
+    "features": [
+      "baseline_gps",
+      "logging"
+    ]
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "c0daab36f7caefde",
+  "type": "ai.can.bootstrap.validated",
+  "source": "urn:aican:s2:UNKNOWN",
+  "time": "2025-09-12T14:14:34Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "lane": "UNKNOWN",
+    "validation_complete": true
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "db5108f3ac0aa94d",
+  "type": "ai.can.automation.direct",
+  "source": "urn:aican:s2:direct",
+  "time": "2025-09-12T14:14:34Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "mode": "direct",
+    "tmux_bypassed": true,
+    "automation_complete": true
+  }
+}
+{
+  "specversion": "1.0",
+  "id": "test123",
+  "type": "ai.can.test",
+  "source": "urn:aican:test",
+  "time": "2025-09-12T14:14:58Z",
+  "datacontenttype": "application/json",
+  "data": {
+    "test": true
+  }
+}

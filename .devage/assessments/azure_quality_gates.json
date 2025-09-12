@@ -1,0 +1,195 @@
+{
+  "timestamp": "2025-09-08T16:19:26.755176",
+  "overall_status": "FAILED",
+  "overall_score": 69.8,
+  "blocking_score": 71.0,
+  "non_blocking_score": 65.0,
+  "total_gates": 10,
+  "passed": 6,
+  "warnings": 1,
+  "failed": 3,
+  "blocking_failures": 3,
+  "execution_time_ms": 27805,
+  "deployment_approved": false,
+  "gates": [
+    {
+      "name": "Code Quality",
+      "status": "PASSED",
+      "severity": "BLOCKING",
+      "score": 100.0,
+      "threshold": 75.0,
+      "actual": {
+        "complexity_score": 100.0,
+        "duplicate_score": 100.0,
+        "files_analyzed": 859,
+        "complex_methods": 0,
+        "total_methods": 770
+      },
+      "expected": "Score >= 75",
+      "details": "Analyzed 859 files, 0/770 complex methods",
+      "remediation": "Refactor complex methods and reduce code duplication",
+      "execution_time_ms": 4193
+    },
+    {
+      "name": "Test Coverage",
+      "status": "FAILED",
+      "severity": "BLOCKING",
+      "score": 40.985915492957744,
+      "threshold": 80.0,
+      "actual": {
+        "coverage_percent": 40.985915492957744,
+        "test_files": 149,
+        "source_files": 710,
+        "critical_test_exists": true
+      },
+      "expected": ">= 80.0%",
+      "details": "149 test files for 710 source files",
+      "remediation": "Increase test coverage by adding more comprehensive test cases",
+      "execution_time_ms": 249
+    },
+    {
+      "name": "Security Scan",
+      "status": "FAILED",
+      "severity": "BLOCKING",
+      "score": 0,
+      "threshold": 90.0,
+      "actual": {
+        "security_score": 0,
+        "issues_found": 160,
+        "issues": [
+          "Code injection via eval() in /Users/nguythe/AiCan_2.0/test_workflow_improvements_88.py:887",
+          "Code injection via exec() in /Users/nguythe/AiCan_2.0/devage_lifecycle_manager.py:282",
+          "Command injection via os.system() in /Users/nguythe/AiCan_2.0/aican_workflow_monitor.py:235",
+          "Code injection via eval() in /Users/nguythe/AiCan_2.0/test_autonomous_agents_real_88.py:675",
+          "Code injection via eval() in /Users/nguythe/AiCan_2.0/test_autonomous_agents_real_88.py:676",
+          "Code injection via exec() in /Users/nguythe/AiCan_2.0/test_autonomous_agents_real_88.py:677",
+          "Code injection via exec() in /Users/nguythe/AiCan_2.0/test_autonomous_agents_real_88.py:678",
+          "Code injection via eval() in /Users/nguythe/AiCan_2.0/test_advanced_workflow_implementation_88.py:709",
+          "Hardcoded password in /Users/nguythe/AiCan_2.0/agentic_coding_assistant.py:319",
+          "Command injection via os.system() in /Users/nguythe/AiCan_2.0/aican-dev/deploy_synergy_dashboard.py:22"
+        ]
+      },
+      "expected": "Score >= 90, zero critical issues",
+      "details": "Found 160 security issues across 859 files",
+      "remediation": "Fix all security vulnerabilities and implement security best practices",
+      "execution_time_ms": 2371
+    },
+    {
+      "name": "Performance Check",
+      "status": "WARNING",
+      "severity": "NON_BLOCKING",
+      "score": 0,
+      "threshold": 70.0,
+      "actual": {
+        "cpu_percent": 97.0,
+        "memory_percent": 74.4,
+        "disk_percent": 2.274666406206963,
+        "performance_issues": 19
+      },
+      "expected": "Score >= 70",
+      "details": "CPU: 97.0%, Memory: 74.4%, 19 perf issues",
+      "remediation": "Optimize resource usage and fix performance bottlenecks",
+      "execution_time_ms": 2129
+    },
+    {
+      "name": "Dependency Scan",
+      "status": "PASSED",
+      "severity": "NON_BLOCKING",
+      "score": 100,
+      "threshold": 80.0,
+      "actual": {
+        "dependency_score": 100,
+        "issues": [],
+        "python_deps": 25,
+        "has_lock_file": true
+      },
+      "expected": "Score >= 80",
+      "details": "Python deps: 25, Lock file: True, Issues: 0",
+      "remediation": "Update dependencies and ensure proper dependency management",
+      "execution_time_ms": 0
+    },
+    {
+      "name": "Build Verification",
+      "status": "PASSED",
+      "severity": "BLOCKING",
+      "score": 100.0,
+      "threshold": 70.0,
+      "actual": 100.0,
+      "expected": ">= 70",
+      "details": "Build script exists; Test script exists; Python project with 133 files; Critical files: 3/3",
+      "remediation": "Ensure build scripts and critical files are properly configured",
+      "execution_time_ms": 0
+    },
+    {
+      "name": "Deployment Readiness",
+      "status": "FAILED",
+      "severity": "BLOCKING",
+      "score": 75,
+      "threshold": 80.0,
+      "actual": 75,
+      "expected": ">= 80, max 2 missing items",
+      "details": "Readiness score: 75, Missing: ['Missing: docker-compose.yml', 'Missing: Dockerfile']",
+      "remediation": "Complete deployment configuration and monitoring setup",
+      "execution_time_ms": 0
+    },
+    {
+      "name": "Documentation Quality",
+      "status": "PASSED",
+      "severity": "NON_BLOCKING",
+      "score": 94.92433061699651,
+      "threshold": 70.0,
+      "actual": 94.92433061699651,
+      "expected": ">= 70",
+      "details": "Docstring coverage: 87.3%; Required docs: 3/3",
+      "remediation": "Improve documentation coverage and add missing documentation files",
+      "execution_time_ms": 720
+    },
+    {
+      "name": "SOLID Compliance",
+      "status": "PASSED",
+      "severity": "BLOCKING",
+      "score": 100,
+      "threshold": 85.0,
+      "actual": {
+        "solid_score": 100,
+        "total_classes": 2731,
+        "violations": 357,
+        "issues": [
+          "Potential SRP violation in advanced_prompt_scheduler.py::AdvancedPromptScheduler",
+          "God class detected in advanced_prompt_scheduler.py::AdvancedPromptScheduler",
+          "God class detected in deploy_tu_comprehensive_improvements.py::ComprehensiveWorkflowDeployer",
+          "God class detected in deploy_recursive_evolution_system.py::RecursiveEvolutionDeployer",
+          "God class detected in test_workflow_improvements_88.py::TestWorkflowImprovements",
+          "God class detected in collaborative_dev_script.py::CollaborativeDevScript",
+          "God class detected in latest_models_workflow.py::LatestModelsWorkflow",
+          "God class detected in production_autonomous_system.py::ProductionAutonomousSystem",
+          "God class detected in enhanced_aios_orchestrator.py::EnhancedAiOSOrchestrator",
+          "God class detected in monorepo_restructure_plan.py::MonorepoRestructurer"
+        ]
+      },
+      "expected": ">= 85",
+      "details": "Classes: 2731, Violations: 357, Score: 100.0",
+      "remediation": "Refactor code to comply with SOLID principles - Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion",
+      "execution_time_ms": 16836
+    },
+    {
+      "name": "Anti-Hallucination",
+      "status": "PASSED",
+      "severity": "BLOCKING",
+      "score": 80.9545983701979,
+      "threshold": 80.0,
+      "actual": 80.9545983701979,
+      "expected": ">= 80",
+      "details": "Anti-hallucination protocol exists; Verification systems: 3/3; Verification patterns: 450/859 files",
+      "remediation": "Implement comprehensive verification systems and anti-hallucination protocols",
+      "execution_time_ms": 1301
+    }
+  ],
+  "recommendations": [
+    "CRITICAL: Increase test coverage by adding more comprehensive test cases",
+    "CRITICAL: Fix all security vulnerabilities and implement security best practices",
+    "CRITICAL: Complete deployment configuration and monitoring setup",
+    "WARNING: Optimize resource usage and fix performance bottlenecks",
+    "IMPROVEMENT: Implement comprehensive verification systems and anti-hallucination protocols"
+  ]
+}

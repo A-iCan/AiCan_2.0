@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AiCan Agent Management - Departmental Overview</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .department-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .department-card {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .department-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3);
+        }
+        
+        .department-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .department-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .department-title {
+            color: #00d4ff;
+            font-size: 1.4em;
+            margin: 0;
+        }
+        
+        .department-status {
+            margin-left: auto;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        
+        .status-active { background: #28a745; color: white; }
+        .status-busy { background: #ffc107; color: black; }
+        .status-critical { background: #dc3545; color: white; }
+        
+        .agent-list {
+            margin: 15px 0;
+        }
+        
+        .agent-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #333;
+        }
+        
+        .agent-name {
+            color: #fff;
+            font-weight: 500;
+        }
+        
+        .agent-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+        }
+        
+        .status-dot.warning { background: #ffc107; }
+        .status-dot.error { background: #dc3545; }
+        
+        .agent-metrics {
+            font-size: 0.8em;
+            color: #888;
+        }
+        
+        .department-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        
+        .summary-number {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        
+        .summary-label {
+            font-size: 0.8em;
+            color: #ccc;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .nav-tab {
+            padding: 10px 20px;
+            background: #1a1a2e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tab:hover, .nav-tab.active {
+            background: #00d4ff;
+            color: #000;
+            border-color: #00d4ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🤖 AiCan Agent Management</h1>
+            <div class="system-status">
+                <div class="status-indicator operational">
+                    <span class="status-dot"></span>
+                    <span>16 Agents Active</span>
+                </div>
+                <div class="last-updated">
+                    Last updated: <span id="update-time">22:18:48</span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <a href="index.html" class="nav-tab">🏠 Dashboard</a>
+            <a href="agents.html" class="nav-tab active">🤖 Agents</a>
+            <a href="development.html" class="nav-tab">🔧 Development</a>
+            <a href="security.html" class="nav-tab">🔒 Security</a>
+            <a href="operations.html" class="nav-tab">⚙️ Operations</a>
+            <a href="analytics.html" class="nav-tab">📊 Analytics</a>
+        </nav>
+
+        <main class="dashboard">
+            <section class="department-grid">
+                <!-- Core Development Department -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">🔧</div>
+                        <div>
+                            <h2 class="department-title">Core Development</h2>
+                            <div class="department-status status-active">ACTIVE</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">Core Dev Agent</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Cycle 2 | 1:23 uptime</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">Planner Agent</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">High Priority | Planning</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">2</div>
+                            <div class="summary-label">Active Agents</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">84/88</div>
+                            <div class="summary-label">Tests Passing</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">4</div>
+                            <div class="summary-label">Tasks Queue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Infrastructure & Security Department -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">🔒</div>
+                        <div>
+                            <h2 class="department-title">Infrastructure & Security</h2>
+                            <div class="department-status status-active">SECURED</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">Infrastructure Security Agent</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">High Priority | Scanning</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">SRE Monitor</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">SLO: 99.95%</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">AWS Monitor</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Well-Architected</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">3</div>
+                            <div class="summary-label">Security Agents</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">0</div>
+                            <div class="summary-label">Vulnerabilities</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">100%</div>
+                            <div class="summary-label">Compliance</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI/ML Specialists Department -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">🧠</div>
+                        <div>
+                            <h2 class="department-title">AI/ML Specialists</h2>
+                            <div class="department-status status-busy">OPTIMIZING</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">AI/ML Agent</span>
+                            <div class="agent-status">
+                                <span class="status-dot warning"></span>
+                                <span class="agent-metrics">Medium Priority | Learning</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">Kaizen Improvement</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Continuous Improvement</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">2</div>
+                            <div class="summary-label">ML Agents</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">95.5%</div>
+                            <div class="summary-label">Model Accuracy</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">90s</div>
+                            <div class="summary-label">Cycle Time</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operations & Supervision Department -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">👁️</div>
+                        <div>
+                            <h2 class="department-title">Operations & Supervision</h2>
+                            <div class="department-status status-critical">CRITICAL</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">Supervisor Agent</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Critical | Cycle 3</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">SRE Dashboard Auto</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">30s intervals</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">2</div>
+                            <div class="summary-label">Ops Agents</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">16</div>
+                            <div class="summary-label">Agents Monitored</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">0</div>
+                            <div class="summary-label">Failures</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Communication & Relay Department -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">📡</div>
+                        <div>
+                            <h2 class="department-title">Communication & Relay</h2>
+                            <div class="department-status status-active">ONLINE</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">Tu Relay Service</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Port 5100 | Active</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">Secondary Relay</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Port 5678 | Backup</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">Background Relay</span>
+                            <div class="agent-status">
+                                <span class="status-dot"></span>
+                                <span class="agent-metrics">Distributed</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">3</div>
+                            <div class="summary-label">Relay Services</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">69</div>
+                            <div class="summary-label">Active Sessions</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">100%</div>
+                            <div class="summary-label">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Legacy Development Agents -->
+                <div class="department-card">
+                    <div class="department-header">
+                        <div class="department-icon">⚙️</div>
+                        <div>
+                            <h2 class="department-title">Legacy Development</h2>
+                            <div class="department-status status-active">LEGACY</div>
+                        </div>
+                    </div>
+                    
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <span class="agent-name">Original Planner</span>
+                            <div class="agent-status">
+                                <span class="status-dot warning"></span>
+                                <span class="agent-metrics">Heartbeat only</span>
+                            </div>
+                        </div>
+                        <div class="agent-item">
+                            <span class="agent-name">Original Supervisor</span>
+                            <div class="agent-status">
+                                <span class="status-dot warning"></span>
+                                <span class="agent-metrics">Heartbeat only</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="department-summary">
+                        <div class="summary-item">
+                            <div class="summary-number">5</div>
+                            <div class="summary-label">Legacy Agents</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">0</div>
+                            <div class="summary-label">Tasks</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-number">30s</div>
+                            <div class="summary-label">Heartbeat</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Real-time Activity Feed -->
+            <section class="live-feed">
+                <div class="panel-header">
+                    <h2>📊 Real-time Agent Activities</h2>
+                    <button class="refresh-btn" onclick="refreshAgentFeed()">🔄 Refresh</button>
+                </div>
+                <div class="feed-content" id="agent-feed">
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:18:55</span>
+                        <span class="message">👁️ Supervisor Agent: Cycle 3 completed - monitoring 16 agents</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:18:53</span>
+                        <span class="message">🔧 Core Dev Agent: Cycle 2 completed - analyzing failing tests</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:18:48</span>
+                        <span class="message">🧪 Test Suite: 83/88 tests passing - 5 failures detected</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:18:30</span>
+                        <span class="message">🔒 Security Agent: Vulnerability scan completed - all clear</span>
+                    </div>
+                    <div class="feed-item operational">
+                        <span class="timestamp">22:18:15</span>
+                        <span class="message">🧠 AI/ML Agent: Performance optimization cycle running</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function refreshAgentFeed() {
+            // Simulate real-time updates
+            const timestamp = new Date().toTimeString().slice(0, 8);
+            const messages = [
+                "🤖 All agents operating within normal parameters",
+                "📊 System metrics collection completed",
+                "🔄 Automatic task redistribution in progress",
+                "✅ Health check passed for all departments"
+            ];
+            
+            const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+            const feedContent = document.getElementById('agent-feed');
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'feed-item operational';
+            newItem.innerHTML = `
+                <span class="timestamp">${timestamp}</span>
+                <span class="message">${randomMessage}</span>
+            `;
+            
+            feedContent.insertBefore(newItem, feedContent.firstChild);
+            
+            // Keep only last 10 items
+            while (feedContent.children.length > 10) {
+                feedContent.removeChild(feedContent.lastChild);
+            }
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            const updateTime = document.getElementById('update-time');
+            if (updateTime) {
+                updateTime.textContent = new Date().toTimeString().slice(0, 8);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

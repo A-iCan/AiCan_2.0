@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-09-12T10:09:50+07:00",
+  "app": "golden-signals-dashboard",
+  "operation": "otel_instrumentation", 
+  "status": "SUCCESS",
+  "packages_installed": [
+  "@opentelemetry/api",
+  "@opentelemetry/sdk-node",
+  "@opentelemetry/auto-instrumentations-node",
+  "@opentelemetry/exporter-opentelemetry-http",
+  "@opentelemetry/exporter-console",
+  "@opentelemetry/exporter-prometheus",
+  "@opentelemetry/semantic-conventions",
+  "@opentelemetry/instrumentation-http",
+  "@opentelemetry/instrumentation-express",
+  "@opentelemetry/instrumentation-fs",
+  "@opentelemetry/resource-detector-container",
+  "@opentelemetry/resource-detector-env"
+],
+  "files_created": [
+    "instrumentation.js",
+    ".env.otel.development", 
+    ".env.otel.staging",
+    ".env.otel.production",
+    "scripts/otel-health-check.js",
+    "OTEL_README.md"
+  ],
+  "endpoints": [
+    "http://localhost:9090/metrics"
+  ]
+}

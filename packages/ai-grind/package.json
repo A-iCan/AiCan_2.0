@@ -1,0 +1,51 @@
+{
+  "name": "@ai-grind/core",
+  "version": "1.0.0",
+  "description": "80% AI Grind - Enterprise Autonomous Development System",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts",
+    "start": "node dist/orchestrator/ai-grind-orchestrator.js",
+    "agents:start": "node dist/agents/agent-manager.js",
+    "agents:status": "node dist/monitoring/system-health.js",
+    "agents:stop": "pkill -f 'ai-grind'"
+  },
+  "dependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0",
+    "zod": "^3.22.0",
+    "ioredis": "^5.3.0",
+    "winston": "^3.10.0",
+    "express": "^4.18.0",
+    "node-cron": "^3.0.0",
+    "bull": "^4.11.0",
+    "prom-client": "^15.1.0",
+    "openai": "^4.67.0",
+    "@anthropic-ai/sdk": "^0.24.0",
+    "@google/generative-ai": "^0.15.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.0",
+    "@types/node-cron": "^3.0.0",
+    "@types/jest": "^29.0.0",
+    "jest": "^29.0.0",
+    "eslint": "^8.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0"
+  },
+  "keywords": [
+    "ai",
+    "automation",
+    "agents",
+    "enterprise",
+    "orchestration",
+    "grind"
+  ],
+  "author": "AiCan Engineering",
+  "license": "MIT"
+}

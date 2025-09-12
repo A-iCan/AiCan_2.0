@@ -169,7 +169,7 @@ class LLMClient(ABC):
             "max_tokens": request.max_tokens,
         }
         content = json.dumps(normalized, sort_keys=True)
-        return hashlib.md5(content.encode()).hexdigest()
+        return hashlib.sha256(content.encode()).hexdigest()
 
     async def _record_to_cassette(
         self, cassette_path: Path, request: LLMRequest, response: LLMResponse

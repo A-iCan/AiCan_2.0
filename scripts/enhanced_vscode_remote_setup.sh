@@ -559,7 +559,7 @@ EOF
 
         log "To install tunnel service:"
         log "  cp ${CONFIG_DIR}/com.vscode.tunnel.plist ~/Library/LaunchAgents/"
-        log "  launchctl load ~/Library/LaunchAgents/com.vscode.tunnel.plist"
+        log "  /bin/launchctl load ~/Library/LaunchAgents/com.vscode.tunnel.plist"
     fi
 }
 

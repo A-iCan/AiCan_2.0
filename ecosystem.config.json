@@ -1,19 +1,22 @@
 {
   "apps": [
     {
-      "name": "autonomous-agents",
-      "script": "start_autonomous_agents.py",
+      "name": "tu-orchestrator",
+      "script": "services/tu-health.js",
+      "cwd": "/Users/nguythe/AiCan_2.0",
       "instances": 1,
-      "exec_mode": "fork",
+      "autorestart": true,
       "watch": false,
-      "max_memory_restart": "500M"
-    },
-    {
-      "name": "workflow-monitor",
-      "script": "aican_workflow_monitor.py",
-      "instances": 1,
-      "exec_mode": "fork",
-      "watch": true
+      "max_memory_restart": "1G",
+      "env": {
+        "NODE_ENV": "production",
+        "PORT": "9101",
+        "TMUX_TMPDIR": "/Users/nguythe/.tmux-sockets"
+      },
+      "log_file": "logs/tu-orchestrator.log",
+      "error_file": "logs/tu-orchestrator-error.log",
+      "out_file": "logs/tu-orchestrator-out.log",
+      "log_date_format": "YYYY-MM-DD HH:mm:ss Z"
     }
   ]
 }

@@ -1,0 +1,10 @@
+{
+  "n8nWebhookUrl": "http://localhost:5678/webhook/aican-flow-trigger",
+  "n8nApiToken": "CONFIGURE_IN_N8N_SETTINGS", 
+  "relayToken": "super-secret-relay-token",
+  "environment": "development",
+  "metrics": {
+    "enabled": true,
+    "endpoint": "/metrics"
+  }
+}

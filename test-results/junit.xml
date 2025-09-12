@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="8" failures="5" errors="0" time="35.997">
+    <testsuite name="apps/aican-fly/__tests__/integration/api.test.js" timestamp="2025-09-08T12:22:37.552Z" hostname="RNB10033" tests="8" failures="5" errors="0" skipped="0" time="32.307529458">
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Health Endpoint &gt; should return healthy status" time="0.8619815">
+            <failure message="expected undefined to be &apos;AiCan Fly Agent&apos; // Object.is equality" type="AssertionError">
+AssertionError: expected undefined to be &apos;AiCan Fly Agent&apos; // Object.is equality
+
+- Expected: 
+&quot;AiCan Fly Agent&quot;
+
++ Received: 
+undefined
+
+ ❯ apps/aican-fly/__tests__/integration/api.test.js:19:28
+            </failure>
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Health Endpoint &gt; should include uptime and memory info" time="0.0687845">
+            <failure message="actual value must be number or bigint, received &quot;undefined&quot;" type="TypeError">
+TypeError: actual value must be number or bigint, received &quot;undefined&quot;
+ ❯ apps/aican-fly/__tests__/integration/api.test.js:27:27
+            </failure>
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Flight Search Endpoint &gt; should search flights successfully" time="7.839348375">
+            <failure message="Cannot read properties of undefined (reading &apos;origin&apos;)" type="TypeError">
+TypeError: Cannot read properties of undefined (reading &apos;origin&apos;)
+ ❯ apps/aican-fly/__tests__/integration/api.test.js:44:32
+            </failure>
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Flight Search Endpoint &gt; should handle invalid queries" time="0.211285666">
+            <failure message="expected &apos;Please tell me where you\&apos;d like to f…&apos; to contain &apos;I couldn\&apos;t understand&apos;" type="AssertionError">
+AssertionError: expected &apos;Please tell me where you\&apos;d like to f…&apos; to contain &apos;I couldn\&apos;t understand&apos;
+
+Expected: &quot;I couldn&apos;t understand&quot;
+Received: &quot;Please tell me where you&apos;d like to fly! For example: &apos;New York to Los Angeles&apos; or &apos;flight from NYC to LAX&apos;&quot;
+
+ ❯ apps/aican-fly/__tests__/integration/api.test.js:58:28
+            </failure>
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Flight Search Endpoint &gt; should parse different query formats" time="21.973582958">
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Error Handling &gt; should handle malformed JSON" time="0.133880333">
+            <failure message="expected 500 to be 400 // Object.is equality" type="AssertionError">
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ apps/aican-fly/__tests__/integration/api.test.js:90:31
+            </failure>
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Error Handling &gt; should handle missing query parameter" time="0.09760725">
+        </testcase>
+        <testcase classname="apps/aican-fly/__tests__/integration/api.test.js" name="AiCan Fly API Integration Tests &gt; Performance &gt; should respond to health check quickly" time="0.110694417">
+        </testcase>
+    </testsuite>
+</testsuites>

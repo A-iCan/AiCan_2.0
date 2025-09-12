@@ -42,17 +42,17 @@ get_disk_usage() {
 # Google SRE: Gradual degradation instead of hard failures
 cleanup_node_modules() {
     log "Executing Node.js dependency cleanup (preserving active services)..."
-    
+
     # Preserve active service dependencies
     local active_services=("apps/aican-fly" "services/devapp" "services/synergy-hub")
     local preserved_paths=""
-    
+
     for service in "${active_services[@]}"; do
         if [[ -d "$service" ]]; then
             preserved_paths+=" -path ./$service -prune -o"
         fi
     done
-    
+
     # Clean unused node_modules with enterprise safety
     if [[ -n "$preserved_paths" ]]; then
         eval "find . $preserved_paths -type d -name node_modules" | head -10 | while read -r dir; do
@@ -62,89 +62,89 @@ cleanup_node_modules() {
             fi
         done
     fi
-    
+
     # Clean package-lock files (regeneratable)
     find . -name "package-lock.json" -not -path "./apps/aican-fly/*" -not -path "./services/*" | head -5 | xargs rm -f
-    
+
     log "Node.js cleanup completed with service preservation"
 }
 
 # AWS Well-Architected: Cost optimization through intelligent caching
 cleanup_build_artifacts() {
     log "Optimizing build artifacts and caches..."
-    
+
     # Next.js build caches (regeneratable)
     find . -name ".next" -type d | head -10 | xargs rm -rf
-    
+
     # TypeScript build info
     find . -name "tsconfig.tsbuildinfo" | xargs rm -f
-    
+
     # Temporary files
     find . -name "*.tmp" -o -name "*.temp" | head -20 | xargs rm -f
-    
+
     # Log rotation (enterprise standard: 7 days)
     find . -name "*.log" -mtime +${LOG_RETENTION_DAYS} | head -10 | xargs rm -f
-    
+
     log "Build artifact optimization completed"
 }
 
 # Microsoft Azure: Intelligent storage tiering
 cleanup_git_objects() {
     log "Optimizing Git repositories (enterprise compression)..."
-    
+
     # Git cleanup with enterprise safety
     local git_dirs=($(find . -name ".git" -type d | head -5))
-    
+
     for git_dir in "${git_dirs[@]}"; do
         local repo_path=$(dirname "$git_dir")
         warn "Optimizing Git repo: $repo_path"
-        
+
         pushd "$repo_path" > /dev/null
-        
+
         # Enterprise Git optimization
         git gc --prune=now --aggressive 2>/dev/null || true
         git remote prune origin 2>/dev/null || true
-        
+
         popd > /dev/null
     done
-    
+
     log "Git repository optimization completed"
 }
 
 # Salesforce: Automated monitoring and alerting
 cleanup_monitoring_data() {
     log "Optimizing monitoring and cache data..."
-    
+
     # PM2 logs rotation
     if command -v pm2 >/dev/null; then
         pm2 flush 2>/dev/null || true
     fi
-    
+
     # Redis cache optimization (if local Redis available)
     if redis-cli ping >/dev/null 2>&1; then
         redis-cli FLUSHDB >/dev/null 2>&1 || true
         log "Redis cache optimized"
     fi
-    
+
     # Claude and Cursor extension caches
     [[ -d ".claude" ]] && find .claude -name "*.cache" -mtime +1 | head -10 | xargs rm -f
     [[ -d ".cursor" ]] && find .cursor -name "*.log" -mtime +${LOG_RETENTION_DAYS} | head -10 | xargs rm -f
-    
+
     log "Monitoring data optimization completed"
 }
 
 # Enterprise health verification
 verify_services_post_cleanup() {
     log "Verifying service health post-optimization..."
-    
+
     # Check critical service ports
     local services=("3001:devapp" "3007:fly" "8080:synergy")
     local healthy_count=0
-    
+
     for service in "${services[@]}"; do
         local port=${service%:*}
         local name=${service#*:}
-        
+
         if lsof -i:$port >/dev/null 2>&1; then
             echo -e "  ${name}: ${GREEN}✓ Healthy${NC}"
             ((healthy_count++))
@@ -152,7 +152,7 @@ verify_services_post_cleanup() {
             echo -e "  ${name}: ${YELLOW}⚠ Offline${NC}"
         fi
     done
-    
+
     if [[ $healthy_count -eq 3 ]]; then
         log "All enterprise services verified healthy"
         return 0
@@ -166,7 +166,7 @@ verify_services_post_cleanup() {
 generate_optimization_report() {
     local current_usage=$(get_disk_usage)
     local space_freed=$((initial_usage - current_usage))
-    
+
     cat << REPORT
 
 ${BLUE}=== Enterprise Disk Optimization Report ===${NC}
@@ -187,7 +187,7 @@ ${GREEN}✅ Optimization Status: Complete${NC}
 
 📈 Compliance:
   • Google SRE: Gradual degradation ✅
-  • AWS Well-Architected: Cost optimization ✅  
+  • AWS Well-Architected: Cost optimization ✅
   • Microsoft Azure: Storage tiering ✅
   • Salesforce: Automated monitoring ✅
 
@@ -202,33 +202,33 @@ REPORT
 # Main execution following enterprise patterns
 main() {
     initial_usage=$(get_disk_usage)
-    
+
     log "Enterprise Disk Optimization Starting"
     log "Initial disk usage: ${initial_usage}%"
-    
+
     # Critical threshold check (prevent system instability)
     if [[ $initial_usage -gt $THRESHOLD_CRITICAL ]]; then
         critical "Disk usage ${initial_usage}% exceeds critical threshold ${THRESHOLD_CRITICAL}%"
     fi
-    
+
     # Execute optimization phases
     cleanup_node_modules
     cleanup_build_artifacts
     cleanup_git_objects
     cleanup_monitoring_data
-    
+
     # Enterprise verification
     if verify_services_post_cleanup; then
         log "Service continuity verified ✅"
     else
         warn "Some services may need restart - continuing with optimization"
     fi
-    
+
     # Generate executive report
     generate_optimization_report
-    
+
     final_usage=$(get_disk_usage)
-    
+
     # Enterprise success criteria
     if [[ $final_usage -lt $THRESHOLD_WARNING ]]; then
         log "🎉 Enterprise optimization successful - ready for deployment"

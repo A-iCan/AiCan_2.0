@@ -1,0 +1,61 @@
+name: Tu SRE Observability CI
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    paths: ["services/tu-health*", "bin/tu", "scripts/lib/tmux.sh"]
+
+jobs:
+  tu-sre-validation:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Dependencies
+        run: |
+          brew install tmux node
+          npm install express requests
+          
+      - name: Start Tu Services  
+        run: |
+          export TMUX_TMPDIR=$HOME/.tmux-sockets
+          mkdir -p $TMUX_TMPDIR
+          bin/tu setup
+          node services/tu-health-simple.js &
+          sleep 3
+          
+      - name: SRE Functional Tests
+        run: |
+          python3 scripts/tools/test_tu_sre.py
+          
+      - name: Terminal Health Check
+        run: |
+          bin/tu assess
+          
+      - name: Integration Test
+        run: |
+          # Test routing with verification
+          bin/tu route Fly "integration-test-$(date +%s)"
+          
+  security-scan:
+    runs-on: macos-latest  
+    needs: tu-sre-validation
+    steps:
+      - uses: actions/checkout@v4
+      - name: Security Audit
+        run: |
+          npm audit --audit-level moderate || true
+          shellcheck bin/tu scripts/lib/*.sh || true
+          
+  deployment-gate:
+    if: github.ref == 'refs/heads/main'
+    needs: [tu-sre-validation, security-scan]
+    runs-on: macos-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy Tu Orchestrator
+        run: |
+          echo "🚀 Tu deployment approved - all SRE gates passed"
+          # Deployment logic here
+

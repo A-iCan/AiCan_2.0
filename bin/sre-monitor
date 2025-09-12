@@ -23,18 +23,19 @@ error() { echo -e "${RED}[SRE-ERROR]${NC} $1"; }
 check_service() {
     local name="$1" port="$2" endpoint="$3"
     local url="http://localhost:${port}${endpoint}"
-    
+
     # Health check with timeout
-    local start_time=$(date +%s%3N)
-    if curl -sf --max-time $HEALTH_CHECK_TIMEOUT "$url" >/dev/null 2>&1; then
-        local end_time=$(date +%s%3N)
-        local response_time=$((end_time - start_time))
-        
+    local response_time=$(curl -w "%{time_total}" -s -o /dev/null --max-time $HEALTH_CHECK_TIMEOUT "$url" 2>/dev/null || echo "timeout")
+
+    if [[ "$response_time" != "timeout" ]]; then
+        # Convert to milliseconds
+        response_time=$(echo "$response_time * 1000" | bc -l | cut -d. -f1)
+
         local status="🟢 HEALTHY"
         if [[ $response_time -gt $SLO_LATENCY_P95 ]]; then
             status="🟡 SLOW"
         fi
-        
+
         printf "  %-12s %s | Response: %4dms | SLO: ✅\n" "$name" "$status" "$response_time"
         return 0
     else
@@ -45,7 +46,7 @@ check_service() {
 
 main() {
     local timestamp=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
-    
+
     echo -e "${BLUE}═══════════════════════════════════════════════${NC}"
     echo -e "${BLUE}     🔧 SRE Service Health Monitor             ${NC}"
     echo -e "${BLUE}═══════════════════════════════════════════════${NC}"
@@ -56,25 +57,25 @@ main() {
     echo -e "  • Latency P95: <${SLO_LATENCY_P95}ms"
     echo ""
     echo -e "🎯 Current Status:"
-    
+
     local healthy_count=0
     local total_count=0
-    
+
     # Check each service
     ((total_count++))
     if check_service "devapp" "3001" "/health"; then ((healthy_count++)); fi
-    
+
     ((total_count++))
     if check_service "aican-fly" "3007" "/api/health"; then ((healthy_count++)); fi
-    
+
     ((total_count++))
     if check_service "synergy-hub" "8080" "/health"; then ((healthy_count++)); fi
-    
+
     local health_percentage=$((healthy_count * 100 / total_count))
-    
+
     echo ""
     echo -e "🏥 Overall System Health: ${health_percentage}% (${healthy_count}/${total_count} services)"
-    
+
     # SLO compliance check
     if [[ $health_percentage -ge 99 ]]; then
         echo -e "${GREEN}✅ SLO Compliance: MEETING TARGET${NC}"
@@ -82,7 +83,7 @@ main() {
         echo -e "${RED}❌ SLO Compliance: BELOW TARGET${NC}"
         warn "System availability ${health_percentage}% < ${SLO_AVAILABILITY}%"
     fi
-    
+
     echo ""
     log "SRE monitoring complete"
 }

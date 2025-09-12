@@ -1,0 +1,67 @@
+{
+  "workflow_id": "full_dev_workflow_1757321281",
+  "project_name": "DevAge Integration Test",
+  "phases": [
+    {
+      "phase": "design",
+      "agent": "workflow-manager",
+      "tasks": [
+        "analyze_requirements",
+        "create_architecture",
+        "define_interfaces",
+        "validate_solid_principles"
+      ],
+      "deliverables": [
+        "architecture.json",
+        "interfaces.py",
+        "solid_compliance.md"
+      ]
+    },
+    {
+      "phase": "code",
+      "agent": "code-quality-researcher",
+      "tasks": [
+        "generate_solid_compliant_code",
+        "implement_interfaces",
+        "add_error_handling",
+        "optimize_performance"
+      ],
+      "deliverables": [
+        "main.py",
+        "utils.py",
+        "tests.py"
+      ]
+    },
+    {
+      "phase": "test",
+      "agent": "testing-agent",
+      "tasks": [
+        "unit_testing",
+        "integration_testing",
+        "solid_validation",
+        "performance_testing"
+      ],
+      "success_criteria": "88/88 tests passing"
+    },
+    {
+      "phase": "deploy",
+      "agent": "deployment-agent",
+      "tasks": [
+        "validate_deployment_readiness",
+        "deploy_to_staging",
+        "run_acceptance_tests",
+        "promote_to_production"
+      ],
+      "deliverables": [
+        "deployment_status.json",
+        "health_check.log"
+      ]
+    }
+  ],
+  "orchestration": {
+    "coordinator": "tu_master_orchestrator",
+    "autonomous": true,
+    "parallel_execution": false,
+    "rollback_on_failure": true
+  }
+}

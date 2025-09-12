@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PORT="${FLY_PORT:-3007}"
+cd apps/aican-fly
+# ensure deps installed
+[ -f package.json ] || { echo "✖ Must run from project root"; exit 1; }
+if command -v pnpm >/dev/null; then pnpm install; pnpm dev;
+elif command -v npm >/dev/null; then npm install; npm run dev;
+else echo "✖ No package manager found (pnpm/npm)"; exit 1; fi

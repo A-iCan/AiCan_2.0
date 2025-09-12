@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""
+DevAge - Factory & Auto-execution Pipeline
+Research ’ Blueprint ’ Code Generation
+
+Part of the enterprise automation architecture:
+1. Tu (Control/Orchestrator) - Triggers DevAge
+2. DevAge (Factory/Auto-execution) - This system
+3. DevMon (Observability/Governance) - Validates DevAge outputs
+4. DevApp (App/Deploy/Preview) - Deploys DevAge artifacts
+5. DevOps (Cost/AIOps/FinOps) - Monitors DevAge performance
+"""
+
+import os
+import sys
+import json
+import argparse
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
+# Add aican to path
+sys.path.append('/Users/nguythe/AiCan_2.0')
+
+class DevAgeFactory:
+    """DevAge Factory - Automated research, blueprint, and code generation"""
+    
+    def __init__(self):
+        self.base_path = Path("/Users/nguythe/AiCan_2.0")
+        self.output_path = self.base_path / "devage-output"
+        self.logs_path = self.base_path / "logs"
+        self.templates_path = self.base_path / "templates"
+        
+        # Ensure directories exist
+        self.output_path.mkdir(exist_ok=True)
+        self.logs_path.mkdir(exist_ok=True)
+        self.templates_path.mkdir(exist_ok=True)
+        
+    def research_phase(self, topic: str):
+        """Phase 1: Research and requirements gathering"""
+        print(f"=, DevAge Research Phase: {topic}")
+        
+        research_output = {
+            "phase": "research",
+            "topic": topic,
+            "timestamp": datetime.now().isoformat(),
+            "requirements": self._analyze_requirements(topic),
+            "architecture_patterns": self._identify_patterns(topic),
+            "technology_stack": self._recommend_stack(topic),
+            "compliance_requirements": self._check_compliance(topic),
+            "research_sources": self._gather_sources(topic)
+        }
+        
+        # Save research output
+        research_file = self.output_path / f"research-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json"
+        research_file.write_text(json.dumps(research_output, indent=2))
+        
+        print(f" Research completed: {research_file}")
+        return research_output
+        
+    def blueprint_phase(self, topic: str, research_data=None):
+        """Phase 2: Blueprint and architectural design"""
+        print(f"=Ë DevAge Blueprint Phase: {topic}")
+        
+        if research_data is None:
+            research_data = self._load_research(topic)
+            
+        blueprint_output = {
+            "phase": "blueprint",
+            "topic": topic,
+            "timestamp": datetime.now().isoformat(),
+            "architecture": self._design_architecture(topic, research_data),
+            "components": self._define_components(topic, research_data),
+            "interfaces": self._design_interfaces(topic, research_data),
+            "data_models": self._design_data_models(topic, research_data),
+            "deployment_strategy": self._plan_deployment(topic, research_data),
+            "testing_strategy": self._plan_testing(topic, research_data)
+        }
+        
+        # Save blueprint output
+        blueprint_file = self.output_path / f"blueprint-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json"
+        blueprint_file.write_text(json.dumps(blueprint_output, indent=2))
+        
+        print(f" Blueprint completed: {blueprint_file}")
+        return blueprint_output
+        
+    def implementation_phase(self, topic: str, blueprint_data=None):
+        """Phase 3: Code generation and implementation"""
+        print(f"™  DevAge Implementation Phase: {topic}")
+        
+        if blueprint_data is None:
+            blueprint_data = self._load_blueprint(topic)
+            
+        impl_output = {
+            "phase": "implementation",
+            "topic": topic,
+            "timestamp": datetime.now().isoformat(),
+            "generated_files": self._generate_code(topic, blueprint_data),
+            "configuration": self._generate_config(topic, blueprint_data),
+            "tests": self._generate_tests(topic, blueprint_data),
+            "documentation": self._generate_docs(topic, blueprint_data),
+            "deployment_scripts": self._generate_deployment(topic, blueprint_data)
+        }
+        
+        # Save implementation output
+        impl_file = self.output_path / f"implementation-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json"
+        impl_file.write_text(json.dumps(impl_output, indent=2))
+        
+        print(f" Implementation completed: {impl_file}")
+        return impl_output
+        
+    def full_pipeline(self, topic: str):
+        """Execute complete DevAge pipeline: Research ’ Blueprint ’ Implementation"""
+        print(f"<¯ DevAge Full Pipeline: {topic}")
+        
+        try:
+            # Phase 1: Research
+            research_data = self.research_phase(topic)
+            
+            # Phase 2: Blueprint
+            blueprint_data = self.blueprint_phase(topic, research_data)
+            
+            # Phase 3: Implementation
+            impl_data = self.implementation_phase(topic, blueprint_data)
+            
+            # Create summary
+            summary = {
+                "topic": topic,
+                "completed": datetime.now().isoformat(),
+                "phases": ["research", "blueprint", "implementation"],
+                "artifacts": {
+                    "research": f"research-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json",
+                    "blueprint": f"blueprint-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json",
+                    "implementation": f"implementation-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json"
+                },
+                "ready_for_devmon": True
+            }
+            
+            summary_file = self.output_path / f"pipeline-summary-{topic.replace(' ', '-').lower()}-{datetime.now().strftime('%Y%m%d')}.json"
+            summary_file.write_text(json.dumps(summary, indent=2))
+            
+            print(f" DevAge Pipeline Completed: {summary_file}")
+            print("= Ready for DevMon validation")
+            
+            return summary
+            
+        except Exception as e:
+            print(f"L DevAge Pipeline Failed: {e}")
+            return None
+            
+    def _analyze_requirements(self, topic: str):
+        """Analyze functional and non-functional requirements"""
+        return {
+            "functional": [
+                f"Core functionality for {topic}",
+                "User interface requirements",
+                "API endpoints and integration"
+            ],
+            "non_functional": [
+                "Performance requirements",
+                "Security standards",
+                "Scalability considerations"
+            ],
+            "constraints": [
+                "Technology stack preferences",
+                "Deployment environment",
+                "Compliance requirements"
+            ]
+        }
+        
+    def _identify_patterns(self, topic: str):
+        """Identify applicable architecture patterns"""
+        return {
+            "architectural_patterns": ["microservices", "event-driven", "layered"],
+            "design_patterns": ["factory", "observer", "strategy"],
+            "integration_patterns": ["api-gateway", "circuit-breaker", "retry"]
+        }
+        
+    def _recommend_stack(self, topic: str):
+        """Recommend technology stack"""
+        return {
+            "backend": ["Python", "FastAPI", "PostgreSQL"],
+            "frontend": ["React", "TypeScript", "Tailwind CSS"],
+            "infrastructure": ["Docker", "Kubernetes", "Fly.io"],
+            "monitoring": ["Prometheus", "Grafana", "ELK Stack"]
+        }
+        
+    def _check_compliance(self, topic: str):
+        """Check compliance requirements"""
+        return {
+            "security": ["OWASP Top 10", "Data encryption", "Authentication"],
+            "privacy": ["GDPR compliance", "Data anonymization"],
+            "quality": ["SOLID principles", "Test coverage > 80%", "Code review"]
+        }
+        
+    def _gather_sources(self, topic: str):
+        """Gather research sources"""
+        return [
+            f"Industry best practices for {topic}",
+            "Academic research papers",
+            "Open source implementations",
+            "Enterprise architecture patterns"
+        ]
+        
+    def _design_architecture(self, topic: str, research_data):
+        """Design system architecture"""
+        return {
+            "style": "microservices",
+            "components": [
+                {"name": f"{topic}-api", "type": "service"},
+                {"name": f"{topic}-ui", "type": "frontend"},
+                {"name": f"{topic}-db", "type": "database"}
+            ],
+            "communication": "REST APIs + Event Bus",
+            "deployment": "containerized"
+        }
+        
+    def _define_components(self, topic: str, research_data):
+        """Define system components"""
+        return {
+            "core_services": [f"{topic.lower()}-service"],
+            "data_layer": [f"{topic.lower()}-repository"],
+            "api_layer": [f"{topic.lower()}-controller"],
+            "ui_components": [f"{topic.lower()}-dashboard"]
+        }
+        
+    def _design_interfaces(self, topic: str, research_data):
+        """Design system interfaces"""
+        return {
+            "rest_apis": [f"/api/v1/{topic.lower()}"],
+            "graphql_schema": f"{topic}Schema",
+            "message_formats": ["JSON", "Avro"],
+            "authentication": "JWT + OAuth2"
+        }
+        
+    def _design_data_models(self, topic: str, research_data):
+        """Design data models"""
+        return {
+            "entities": [f"{topic}Entity"],
+            "relationships": ["one-to-many", "many-to-many"],
+            "schema_version": "v1.0",
+            "migrations": "automated"
+        }
+        
+    def _plan_deployment(self, topic: str, research_data):
+        """Plan deployment strategy"""
+        return {
+            "strategy": "blue-green",
+            "platform": "Fly.io",
+            "scaling": "horizontal",
+            "monitoring": "comprehensive"
+        }
+        
+    def _plan_testing(self, topic: str, research_data):
+        """Plan testing strategy"""
+        return {
+            "unit_tests": "Jest/PyTest",
+            "integration_tests": "Supertest/Requests",
+            "e2e_tests": "Playwright/Selenium",
+            "coverage_target": "88%"
+        }
+        
+    def _generate_code(self, topic: str, blueprint_data):
+        """Generate code artifacts"""
+        return [
+            f"src/{topic.lower()}/service.py",
+            f"src/{topic.lower()}/models.py",
+            f"src/{topic.lower()}/api.py",
+            f"frontend/src/components/{topic}Dashboard.tsx"
+        ]
+        
+    def _generate_config(self, topic: str, blueprint_data):
+        """Generate configuration files"""
+        return [
+            "docker-compose.yml",
+            "kubernetes-manifests/",
+            ".env.example",
+            "fly.toml"
+        ]
+        
+    def _generate_tests(self, topic: str, blueprint_data):
+        """Generate test files"""
+        return [
+            f"tests/test_{topic.lower()}_service.py",
+            f"tests/test_{topic.lower()}_api.py",
+            f"frontend/src/tests/{topic}Dashboard.test.tsx"
+        ]
+        
+    def _generate_docs(self, topic: str, blueprint_data):
+        """Generate documentation"""
+        return [
+            "README.md",
+            "docs/architecture.md",
+            "docs/api-reference.md",
+            "docs/deployment.md"
+        ]
+        
+    def _generate_deployment(self, topic: str, blueprint_data):
+        """Generate deployment scripts"""
+        return [
+            "scripts/deploy.sh",
+            "scripts/migrate.sh",
+            "scripts/health-check.sh",
+            ".github/workflows/deploy.yml"
+        ]
+        
+    def _load_research(self, topic: str):
+        """Load previous research data"""
+        research_pattern = f"research-{topic.replace(' ', '-').lower()}-*.json"
+        research_files = list(self.output_path.glob(research_pattern))
+        
+        if research_files:
+            latest_file = max(research_files, key=lambda f: f.stat().st_mtime)
+            return json.loads(latest_file.read_text())
+        
+        return None
+        
+    def _load_blueprint(self, topic: str):
+        """Load previous blueprint data"""
+        blueprint_pattern = f"blueprint-{topic.replace(' ', '-').lower()}-*.json"
+        blueprint_files = list(self.output_path.glob(blueprint_pattern))
+        
+        if blueprint_files:
+            latest_file = max(blueprint_files, key=lambda f: f.stat().st_mtime)
+            return json.loads(latest_file.read_text())
+        
+        return None
+
+def main():
+    parser = argparse.ArgumentParser(description="DevAge Factory - Auto-execution Pipeline")
+    parser.add_argument("command", help="Command to execute")
+    parser.add_argument("topic", nargs="?", help="Topic/project to process")
+    
+    args = parser.parse_args()
+    devage = DevAgeFactory()
+    
+    if not args.topic and args.command != "status":
+        print("Error: Topic required for most commands")
+        sys.exit(1)
+        
+    if args.command == "research":
+        result = devage.research_phase(args.topic)
+        success = result is not None
+    elif args.command == "blueprint":
+        result = devage.blueprint_phase(args.topic)
+        success = result is not None
+    elif args.command == "implement":
+        result = devage.implementation_phase(args.topic)
+        success = result is not None
+    elif args.command == "pipeline":
+        result = devage.full_pipeline(args.topic)
+        success = result is not None
+    elif args.command == "status":
+        print("<í DevAge Factory Status:")
+        print("  Research: Requirements gathering and analysis")
+        print("  Blueprint: Architecture and design")
+        print("  Implementation: Code generation and artifacts")
+        print("  Pipeline: Full research ’ blueprint ’ implementation")
+        success = True
+    else:
+        print(f"Unknown DevAge command: {args.command}")
+        print("Available commands: research, blueprint, implement, pipeline, status")
+        success = False
+        
+    sys.exit(0 if success else 1)
+
+if __name__ == "__main__":
+    main()

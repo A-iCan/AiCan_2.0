@@ -1,0 +1,17 @@
+{
+  "daily_backup": {
+    "schedule": "0 2 * * *",
+    "command": "/Users/nguythe/AiCan_2.0/.devage/backup_enterprise.sh",
+    "retention_days": 7
+  },
+  "weekly_backup": {
+    "schedule": "0 3 * * 0",
+    "command": "cp /Users/nguythe/AiCan_2.0/.devage/backups/configs/devage_configs_$(date +%Y%m%d_*)*.tar.gz /Users/nguythe/AiCan_2.0/.devage/backups/weekly/",
+    "retention_days": 28
+  },
+  "monthly_backup": {
+    "schedule": "0 4 1 * *",
+    "command": "cp /Users/nguythe/AiCan_2.0/.devage/backups/configs/devage_configs_$(date +%Y%m%d_*)*.tar.gz /Users/nguythe/AiCan_2.0/.devage/backups/monthly/",
+    "retention_days": 365
+  }
+}

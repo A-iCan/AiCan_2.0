@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+. "$(dirname "$0")/_env-check"
+need DUFFEL_ACCESS_TOKEN
+DATA='{"data":{"success_url":"http://localhost:3007/links/success","failure_url":"http://localhost:3007/links/failure","abandonment_url":"http://localhost:3007/links/abandon","traveller_currency":"USD","flights":{"enabled":"true"},"stays":{"enabled":"false"}}}'
+URL=$(curl -sS -X POST https://api.duffel.com/links/sessions \
+  -H "Authorization: Bearer $DUFFEL_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" -H "Accept: application/json" -H "Duffel-Version: v2" \
+  -d "$DATA" | python3 -c "import sys, json; d=json.load(sys.stdin); print((d.get('data') or {}).get('url',''))")
+[ -n "$URL" ] || { echo "✖ No URL (check DUFFEL_ACCESS_TOKEN and v2 headers)"; exit 1; }
+echo "OPEN $URL"
+(command -v open >/dev/null && open "$URL") || xdg-open "$URL" || echo "$URL"

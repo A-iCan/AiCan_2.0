@@ -1,0 +1,21 @@
+Every 5.0s: ./bin/aican-enhanced metrics                      RNB10033: 09:56:51
+                                                                   in 0.079s (0)
+{                                                                               
+  "golden_signals": {                                                           
+    "traffic_rps": 0.5,                                                         
+    "error_rate_percent": 6.63,                                                 
+    "latency_p95": 15.885512457768103,                                          
+    "saturation_percent": 35.873029745702844                                    
+  },                                                                            
+  "counters": {                                                                 
+    "requests": 18709,                                                          
+    "errors": 1240,                                                             
+    "events_processed": 0                                                       
+  },                                                                            
+  "uptime_seconds": 37240.358                                                   
+}                                                                               
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                

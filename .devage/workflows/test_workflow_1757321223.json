@@ -1,0 +1,45 @@
+{
+  "workflow_id": "test_workflow_1757321223",
+  "type": "development_workflow",
+  "agents_required": [
+    "code-quality-researcher",
+    "workflow-manager",
+    "general-purpose",
+    "deployment-agent",
+    "testing-agent"
+  ],
+  "tasks": [
+    {
+      "task_id": "solid_compliance_check",
+      "agent": "code-quality-researcher",
+      "action": "validate_solid_principles",
+      "target": "all_devage_agents",
+      "priority": "critical"
+    },
+    {
+      "task_id": "coordination_test",
+      "agent": "workflow-manager",
+      "action": "orchestrate_multi_agent_task",
+      "dependencies": [
+        "solid_compliance_check"
+      ],
+      "priority": "high"
+    },
+    {
+      "task_id": "autonomous_deployment",
+      "agent": "deployment-agent",
+      "action": "deploy_agent_cluster",
+      "count": 5,
+      "dependencies": [
+        "coordination_test"
+      ],
+      "priority": "medium"
+    }
+  ],
+  "success_criteria": {
+    "solid_compliance": 100,
+    "agent_coordination": true,
+    "autonomous_execution": true,
+    "resilience_test": true
+  }
+}

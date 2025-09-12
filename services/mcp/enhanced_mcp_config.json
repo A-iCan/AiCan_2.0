@@ -1,0 +1,16 @@
+{
+  "protocol_version": "2024-11-05",
+  "universal_connectivity": true,
+  "supported_models": [
+    "openai/gpt-4o",
+    "claude-3-5-sonnet",
+    "gemini-2.5-pro",
+    "local/ollama"
+  ],
+  "endpoints": {
+    "system_context": "/mcp/system",
+    "pipeline_context": "/mcp/pipeline",
+    "agent_coordination": "/mcp/agents",
+    "health_monitoring": "/mcp/health"
+  }
+}

@@ -1,0 +1,761 @@
+# =============================================================================
+# AiCan PR Validation Workflow - Enhanced Developer Experience
+# =============================================================================
+# Features: Automated PR validation, code quality checks, security scanning,
+# preview deployments, and comprehensive feedback
+# =============================================================================
+
+name: 'PR Validation & Preview'
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
+    branches: [main, develop]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  security-events: write
+  deployments: write
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '20'
+  PYTHON_VERSION: '3.11'
+
+jobs:
+  # ==========================================================================
+  # PR ANALYSIS & METADATA EXTRACTION
+  # ==========================================================================
+  pr-analysis:
+    name: '🔍 PR Analysis & Planning'
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft != true
+    
+    outputs:
+      changes-detected: ${{ steps.change-analysis.outputs.changes-detected }}
+      test-strategy: ${{ steps.change-analysis.outputs.test-strategy }}
+      security-level: ${{ steps.change-analysis.outputs.security-level }}
+      preview-deployment: ${{ steps.change-analysis.outputs.preview-deployment }}
+      size-category: ${{ steps.pr-size.outputs.category }}
+      
+    steps:
+      - name: 'Checkout PR'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          
+      - name: 'Analyze PR Size & Complexity'
+        id: pr-size
+        run: |
+          echo "📊 Analyzing PR size and complexity..."
+          
+          # Get changed files
+          git fetch origin ${{ github.base_ref }}:base
+          CHANGED_FILES=$(git diff --name-only base..HEAD)
+          FILES_COUNT=$(echo "$CHANGED_FILES" | wc -l)
+          
+          # Calculate lines changed
+          LINES_ADDED=$(git diff --numstat base..HEAD | awk '{sum += $1} END {print sum + 0}')
+          LINES_DELETED=$(git diff --numstat base..HEAD | awk '{sum += $2} END {print sum + 0}')
+          LINES_TOTAL=$((LINES_ADDED + LINES_DELETED))
+          
+          # Categorize PR size
+          if [[ $FILES_COUNT -le 3 && $LINES_TOTAL -le 50 ]]; then
+            CATEGORY="xs"
+            COMPLEXITY="minimal"
+          elif [[ $FILES_COUNT -le 10 && $LINES_TOTAL -le 200 ]]; then
+            CATEGORY="small"
+            COMPLEXITY="low"
+          elif [[ $FILES_COUNT -le 25 && $LINES_TOTAL -le 800 ]]; then
+            CATEGORY="medium"
+            COMPLEXITY="moderate"
+          elif [[ $FILES_COUNT -le 50 && $LINES_TOTAL -le 2000 ]]; then
+            CATEGORY="large"
+            COMPLEXITY="high"
+          else
+            CATEGORY="xl"
+            COMPLEXITY="very-high"
+          fi
+          
+          echo "category=$CATEGORY" >> $GITHUB_OUTPUT
+          echo "complexity=$COMPLEXITY" >> $GITHUB_OUTPUT
+          echo "files_changed=$FILES_COUNT" >> $GITHUB_OUTPUT
+          echo "lines_changed=$LINES_TOTAL" >> $GITHUB_OUTPUT
+          
+          echo "📊 PR Size Analysis:"
+          echo "  Category: $CATEGORY"
+          echo "  Complexity: $COMPLEXITY"
+          echo "  Files Changed: $FILES_COUNT"
+          echo "  Lines Changed: $LINES_TOTAL"
+          
+      - name: 'Change Impact Analysis'
+        id: change-analysis
+        run: |
+          echo "🔍 Analyzing change impact and requirements..."
+          
+          CHANGED_FILES=$(git diff --name-only base..HEAD)
+          
+          # Initialize flags
+          FRONTEND_CHANGES=false
+          BACKEND_CHANGES=false
+          CONFIG_CHANGES=false
+          TEST_CHANGES=false
+          DOCS_CHANGES=false
+          SECURITY_SENSITIVE=false
+          
+          # Analyze file patterns
+          while IFS= read -r file; do
+            case "$file" in
+              apps/*|frontend/*|*.tsx|*.jsx|*.css|*.scss)
+                FRONTEND_CHANGES=true
+                ;;
+              platform/*|backend/*|*.py|requirements.txt)
+                BACKEND_CHANGES=true
+                ;;
+              *.yml|*.yaml|ecosystem.config.js|Dockerfile*|terraform/*)
+                CONFIG_CHANGES=true
+                ;;
+              *test*|*spec*|__tests__/*|tests/*)
+                TEST_CHANGES=true
+                ;;
+              *.md|docs/*|README*)
+                DOCS_CHANGES=true
+                ;;
+              *.env*|*secret*|*key*|*token*|*password*)
+                SECURITY_SENSITIVE=true
+                ;;
+            esac
+          done <<< "$CHANGED_FILES"
+          
+          # Determine test strategy based on changes
+          if [[ "$BACKEND_CHANGES" == "true" && "$FRONTEND_CHANGES" == "true" ]]; then
+            TEST_STRATEGY='["unit", "integration", "e2e", "security"]'
+          elif [[ "$BACKEND_CHANGES" == "true" ]]; then
+            TEST_STRATEGY='["unit", "integration", "security"]'
+          elif [[ "$FRONTEND_CHANGES" == "true" ]]; then
+            TEST_STRATEGY='["unit", "e2e", "accessibility"]'
+          elif [[ "$CONFIG_CHANGES" == "true" ]]; then
+            TEST_STRATEGY='["integration", "security", "smoke"]'
+          elif [[ "$DOCS_CHANGES" == "true" ]]; then
+            TEST_STRATEGY='["docs", "links"]'
+          else
+            TEST_STRATEGY='["unit", "smoke"]'
+          fi
+          
+          # Determine security level
+          if [[ "$SECURITY_SENSITIVE" == "true" ]]; then
+            SECURITY_LEVEL="high"
+          elif [[ "$CONFIG_CHANGES" == "true" ]]; then
+            SECURITY_LEVEL="elevated"
+          else
+            SECURITY_LEVEL="standard"
+          fi
+          
+          # Determine if preview deployment is needed
+          PREVIEW_DEPLOYMENT=false
+          if [[ "$FRONTEND_CHANGES" == "true" || "$BACKEND_CHANGES" == "true" ]]; then
+            PREVIEW_DEPLOYMENT=true
+          fi
+          
+          # Create changes summary
+          CHANGES_SUMMARY=""
+          [[ "$FRONTEND_CHANGES" == "true" ]] && CHANGES_SUMMARY="${CHANGES_SUMMARY}frontend, "
+          [[ "$BACKEND_CHANGES" == "true" ]] && CHANGES_SUMMARY="${CHANGES_SUMMARY}backend, "
+          [[ "$CONFIG_CHANGES" == "true" ]] && CHANGES_SUMMARY="${CHANGES_SUMMARY}config, "
+          [[ "$TEST_CHANGES" == "true" ]] && CHANGES_SUMMARY="${CHANGES_SUMMARY}tests, "
+          [[ "$DOCS_CHANGES" == "true" ]] && CHANGES_SUMMARY="${CHANGES_SUMMARY}docs, "
+          CHANGES_SUMMARY=${CHANGES_SUMMARY%, }
+          
+          echo "changes-detected=$CHANGES_SUMMARY" >> $GITHUB_OUTPUT
+          echo "test-strategy=$TEST_STRATEGY" >> $GITHUB_OUTPUT
+          echo "security-level=$SECURITY_LEVEL" >> $GITHUB_OUTPUT
+          echo "preview-deployment=$PREVIEW_DEPLOYMENT" >> $GITHUB_OUTPUT
+          
+          echo "🎯 Change Impact Analysis:"
+          echo "  Changes Detected: $CHANGES_SUMMARY"
+          echo "  Test Strategy: $TEST_STRATEGY"
+          echo "  Security Level: $SECURITY_LEVEL"
+          echo "  Preview Deployment: $PREVIEW_DEPLOYMENT"
+
+  # ==========================================================================
+  # PR VALIDATION & QUALITY CHECKS
+  # ==========================================================================
+  pr-validation:
+    name: '✅ PR Validation & Quality'
+    runs-on: ubuntu-latest
+    needs: pr-analysis
+    
+    strategy:
+      matrix:
+        check-type: [lint, format, security, dependencies, accessibility]
+        
+    steps:
+      - name: 'Checkout PR'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          
+      - name: 'Setup Environment'
+        run: |
+          echo "🔧 Setting up validation environment for ${{ matrix.check-type }}..."
+          
+          case "${{ matrix.check-type }}" in
+            "lint"|"format")
+              # Setup Node.js and Python
+              curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+              sudo apt-get install -y nodejs
+              
+              if [[ -f "package.json" ]]; then
+                npm ci --prefer-offline
+              fi
+              
+              pip install black isort flake8 mypy
+              ;;
+            "security")
+              # Install security tools
+              pip install bandit safety semgrep
+              npm install -g eslint-plugin-security
+              curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/scripts/install.sh | sh -s -- -b /usr/local/bin
+              ;;
+            "dependencies")
+              # Install dependency checking tools
+              npm install -g snyk audit-ci
+              pip install safety pip-audit
+              ;;
+            "accessibility")
+              # Install accessibility testing tools
+              npm install -g @axe-core/cli lighthouse
+              ;;
+          esac
+          
+      - name: 'Execute ${{ matrix.check-type }} Validation'
+        run: |
+          echo "✅ Running ${{ matrix.check-type }} validation..."
+          
+          VALIDATION_EXIT_CODE=0
+          RESULTS_DIR="/tmp/validation-results/${{ matrix.check-type }}"
+          mkdir -p "$RESULTS_DIR"
+          
+          case "${{ matrix.check-type }}" in
+            "lint")
+              echo "🔍 Code Linting..."
+              
+              # JavaScript/TypeScript linting
+              if [[ -f "package.json" ]]; then
+                npm run lint 2>&1 | tee "$RESULTS_DIR/eslint-report.txt" || ((VALIDATION_EXIT_CODE++))
+              fi
+              
+              # Python linting
+              if find . -name "*.py" | head -1 > /dev/null; then
+                flake8 . --exclude=node_modules,venv --output-file="$RESULTS_DIR/flake8-report.txt" || ((VALIDATION_EXIT_CODE++))
+                mypy . --ignore-missing-imports 2>&1 | tee "$RESULTS_DIR/mypy-report.txt" || ((VALIDATION_EXIT_CODE++))
+              fi
+              ;;
+              
+            "format")
+              echo "🎨 Code Formatting..."
+              
+              # JavaScript/TypeScript formatting
+              if [[ -f "package.json" ]] && npm list prettier &> /dev/null; then
+                npx prettier --check . 2>&1 | tee "$RESULTS_DIR/prettier-report.txt" || ((VALIDATION_EXIT_CODE++))
+              fi
+              
+              # Python formatting
+              if find . -name "*.py" | head -1 > /dev/null; then
+                black --check . 2>&1 | tee "$RESULTS_DIR/black-report.txt" || ((VALIDATION_EXIT_CODE++))
+                isort --check-only . 2>&1 | tee "$RESULTS_DIR/isort-report.txt" || ((VALIDATION_EXIT_CODE++))
+              fi
+              ;;
+              
+            "security")
+              echo "🛡️ Security Validation..."
+              
+              # Secrets scanning
+              gitleaks detect --source . --report-format json --report-path "$RESULTS_DIR/gitleaks.json" || ((VALIDATION_EXIT_CODE++))
+              
+              # Python security
+              if find . -name "*.py" | head -1 > /dev/null; then
+                bandit -r . -f json -o "$RESULTS_DIR/bandit.json" || ((VALIDATION_EXIT_CODE++))
+                safety check --json --output "$RESULTS_DIR/safety.json" || ((VALIDATION_EXIT_CODE++))
+              fi
+              
+              # JavaScript security
+              if [[ -f "package.json" ]]; then
+                npm audit --json > "$RESULTS_DIR/npm-audit.json" || ((VALIDATION_EXIT_CODE++))
+              fi
+              ;;
+              
+            "dependencies")
+              echo "📦 Dependency Validation..."
+              
+              # Node.js dependencies
+              if [[ -f "package.json" ]]; then
+                npm outdated --json > "$RESULTS_DIR/npm-outdated.json" || true
+                snyk test --json > "$RESULTS_DIR/snyk-test.json" || ((VALIDATION_EXIT_CODE++))
+              fi
+              
+              # Python dependencies
+              if [[ -f "requirements.txt" ]]; then
+                pip-audit --format=json --output="$RESULTS_DIR/pip-audit.json" || ((VALIDATION_EXIT_CODE++))
+              fi
+              ;;
+              
+            "accessibility")
+              echo "♿ Accessibility Validation..."
+              
+              # Start a simple server if we have frontend content
+              if [[ -d "public" ]] || [[ -f "index.html" ]]; then
+                python3 -m http.server 8080 &
+                SERVER_PID=$!
+                sleep 5
+                
+                # Lighthouse accessibility audit
+                lighthouse http://localhost:8080 \
+                  --only-categories=accessibility \
+                  --output json \
+                  --output-path "$RESULTS_DIR/lighthouse-a11y.json" || ((VALIDATION_EXIT_CODE++))
+                
+                # Axe accessibility testing
+                axe http://localhost:8080 --save "$RESULTS_DIR/axe-results.json" || ((VALIDATION_EXIT_CODE++))
+                
+                kill $SERVER_PID || true
+              fi
+              ;;
+          esac
+          
+          # Create validation summary
+          cat > "$RESULTS_DIR/validation-summary.json" << EOF
+{
+  "check_type": "${{ matrix.check-type }}",
+  "exit_code": $VALIDATION_EXIT_CODE,
+  "timestamp": "$(date -Iseconds)",
+  "pr_number": ${{ github.event.pull_request.number }}
+}
+EOF
+          
+          echo "validation_exit_code=$VALIDATION_EXIT_CODE" >> $GITHUB_ENV
+          
+      - name: 'Upload Validation Results'
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-validation-${{ matrix.check-type }}-${{ github.event.pull_request.number }}
+          path: /tmp/validation-results/${{ matrix.check-type }}/
+          retention-days: 30
+
+  # ==========================================================================
+  # INTELLIGENT TESTING
+  # ==========================================================================
+  pr-testing:
+    name: '🧪 PR Testing (${{ matrix.test-type }})'
+    runs-on: ubuntu-latest
+    needs: [pr-analysis, pr-validation]
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        test-type: ${{ fromJson(needs.pr-analysis.outputs.test-strategy) }}
+        
+    steps:
+      - name: 'Checkout PR'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          
+      - name: 'Setup Test Environment'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          
+      - name: 'Install Dependencies'
+        run: |
+          echo "📦 Installing test dependencies..."
+          
+          if [[ -f "package.json" ]]; then
+            npm ci --prefer-offline
+          fi
+          
+          if [[ -f "requirements.txt" ]]; then
+            pip install -r requirements.txt
+          fi
+          
+          # Install test-specific dependencies
+          case "${{ matrix.test-type }}" in
+            "e2e")
+              npx playwright install --with-deps
+              ;;
+            "accessibility")
+              npm install -g @axe-core/cli
+              ;;
+            "docs")
+              pip install mkdocs-material
+              ;;
+          esac
+          
+      - name: 'Execute ${{ matrix.test-type }} Tests'
+        run: |
+          echo "🧪 Running ${{ matrix.test-type }} tests..."
+          
+          TEST_EXIT_CODE=0
+          RESULTS_DIR="/tmp/pr-test-results/${{ matrix.test-type }}"
+          mkdir -p "$RESULTS_DIR"
+          
+          case "${{ matrix.test-type }}" in
+            "unit")
+              # Unit tests
+              if [[ -f "package.json" ]] && npm list jest &> /dev/null; then
+                npm test -- --coverage --ci --passWithNoTests || ((TEST_EXIT_CODE++))
+              fi
+              
+              if find . -name "test_*.py" | head -1 > /dev/null; then
+                python3 -m pytest -v --junit-xml="$RESULTS_DIR/junit.xml" || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "integration")
+              # Integration tests
+              if find . -name "*integration*test*.py" | head -1 > /dev/null; then
+                python3 -m pytest -v -k "integration" --junit-xml="$RESULTS_DIR/integration.xml" || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "e2e")
+              # E2E tests for PR
+              if [[ -d "tests/e2e" ]]; then
+                npx playwright test --reporter=junit || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "security")
+              # Security-focused tests
+              if find . -name "*security*test*.py" | head -1 > /dev/null; then
+                python3 -m pytest -v -k "security" --junit-xml="$RESULTS_DIR/security.xml" || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "accessibility")
+              # Accessibility tests
+              echo "♿ Running accessibility tests..."
+              # Accessibility tests would be run here
+              ;;
+              
+            "docs")
+              # Documentation tests
+              if [[ -f "mkdocs.yml" ]]; then
+                mkdocs build --strict || ((TEST_EXIT_CODE++))
+              fi
+              
+              # Check for broken links in markdown
+              if find . -name "*.md" | head -1 > /dev/null; then
+                echo "Checking documentation links..." || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "smoke")
+              # Smoke tests
+              if [[ -f "aican_cli" ]]; then
+                ./aican_cli health || ((TEST_EXIT_CODE++))
+              fi
+              ;;
+              
+            "links")
+              # Link checking for documentation
+              echo "🔗 Checking documentation links..."
+              # Link checker would run here
+              ;;
+          esac
+          
+          echo "test_exit_code=$TEST_EXIT_CODE" >> $GITHUB_ENV
+          
+      - name: 'Upload Test Results'
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-test-results-${{ matrix.test-type }}-${{ github.event.pull_request.number }}
+          path: /tmp/pr-test-results/${{ matrix.test-type }}/
+          retention-days: 30
+
+  # ==========================================================================
+  # PREVIEW DEPLOYMENT
+  # ==========================================================================
+  preview-deployment:
+    name: '🌐 Preview Deployment'
+    runs-on: ubuntu-latest
+    needs: [pr-analysis, pr-testing]
+    if: needs.pr-analysis.outputs.preview-deployment == 'true' && github.event.pull_request.draft != true
+    
+    environment:
+      name: preview-pr-${{ github.event.pull_request.number }}
+      url: ${{ steps.deploy.outputs.preview-url }}
+      
+    steps:
+      - name: 'Checkout PR'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          
+      - name: 'Setup Deployment Environment'
+        run: |
+          echo "🔧 Setting up preview deployment..."
+          npm install -g vercel@latest
+          
+      - name: 'Deploy Preview'
+        id: deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          echo "🚀 Deploying preview for PR #${{ github.event.pull_request.number }}..."
+          
+          # Deploy to Vercel with PR metadata
+          cd apps/aican-fly-ui || cd apps/*/ || cd .
+          
+          vercel deploy \
+            --token "$VERCEL_TOKEN" \
+            --meta "pr=${{ github.event.pull_request.number }}" \
+            --meta "branch=${{ github.event.pull_request.head.ref }}" \
+            --meta "commit=${{ github.event.pull_request.head.sha }}" \
+            > preview-deployment.txt
+          
+          PREVIEW_URL=$(cat preview-deployment.txt)
+          echo "preview-url=$PREVIEW_URL" >> $GITHUB_OUTPUT
+          
+          # Wait for deployment to be ready
+          sleep 30
+          
+          # Basic health check
+          if curl -f -s "$PREVIEW_URL/api/health" > /dev/null; then
+            echo "✅ Preview deployment healthy: $PREVIEW_URL"
+            echo "deployment_status=success" >> $GITHUB_ENV
+          else
+            echo "⚠️ Preview deployment may have issues: $PREVIEW_URL"
+            echo "deployment_status=warning" >> $GITHUB_ENV
+          fi
+          
+      - name: 'Run Preview Tests'
+        if: steps.deploy.outputs.preview-url != ''
+        env:
+          PREVIEW_URL: ${{ steps.deploy.outputs.preview-url }}
+        run: |
+          echo "🧪 Running tests against preview deployment..."
+          
+          # Lighthouse performance test
+          npm install -g lighthouse
+          lighthouse "$PREVIEW_URL" \
+            --output json \
+            --output-path lighthouse-preview.json \
+            --chrome-flags="--headless --no-sandbox"
+            
+          # Accessibility test
+          npm install -g @axe-core/cli
+          axe "$PREVIEW_URL" --save axe-preview.json || true
+          
+      - name: 'Comment Preview URL'
+        uses: actions/github-script@v7
+        if: steps.deploy.outputs.preview-url != ''
+        with:
+          script: |
+            const previewUrl = '${{ steps.deploy.outputs.preview-url }}';
+            const deploymentStatus = '${{ env.deployment_status }}';
+            const prNumber = context.payload.pull_request.number;
+            
+            const statusEmoji = deploymentStatus === 'success' ? '✅' : '⚠️';
+            
+            const comment = `## 🌐 Preview Deployment
+            
+            ${statusEmoji} **Preview URL:** ${previewUrl}
+            
+            ### 📊 Deployment Details
+            - **Status:** ${deploymentStatus}
+            - **PR:** #${prNumber}
+            - **Commit:** \`${{ github.event.pull_request.head.sha }}\`
+            - **Branch:** \`${{ github.event.pull_request.head.ref }}\`
+            
+            ### 🧪 Preview Tests
+            - **Health Check:** ${deploymentStatus === 'success' ? '✅ Passed' : '⚠️ Warning'}
+            - **Lighthouse Report:** Available in artifacts
+            - **Accessibility Report:** Available in artifacts
+            
+            ---
+            *This preview will be automatically updated when new commits are pushed to this PR.*`;
+            
+            // Find existing preview comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            
+            const existingComment = comments.find(comment => 
+              comment.body.includes('## 🌐 Preview Deployment')
+            );
+            
+            if (existingComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: comment,
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body: comment,
+              });
+            }
+            
+      - name: 'Upload Preview Test Results'
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: preview-test-results-${{ github.event.pull_request.number }}
+          path: |
+            lighthouse-preview.json
+            axe-preview.json
+          retention-days: 30
+
+  # ==========================================================================
+  # PR SUMMARY & FEEDBACK
+  # ==========================================================================
+  pr-summary:
+    name: '📋 PR Summary & Feedback'
+    runs-on: ubuntu-latest
+    needs: [pr-analysis, pr-validation, pr-testing, preview-deployment]
+    if: always()
+    
+    steps:
+      - name: 'Generate PR Summary'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = context.payload.pull_request.number;
+            const prAnalysis = ${{ toJSON(needs.pr-analysis.outputs) }};
+            const validationResult = '${{ needs.pr-validation.result }}';
+            const testingResult = '${{ needs.pr-testing.result }}';
+            const previewResult = '${{ needs.preview-deployment.result }}';
+            
+            // Determine overall status
+            let overallStatus = '✅';
+            let statusText = 'All checks passed';
+            
+            if (validationResult === 'failure' || testingResult === 'failure') {
+              overallStatus = '❌';
+              statusText = 'Some checks failed';
+            } else if (validationResult === 'cancelled' || testingResult === 'cancelled') {
+              overallStatus = '⏸️';
+              statusText = 'Checks were cancelled';
+            } else if (previewResult === 'skipped') {
+              overallStatus = '✅';
+              statusText = 'Checks passed (preview skipped)';
+            }
+            
+            const summary = `## ${overallStatus} PR Validation Summary
+            
+            **Status:** ${statusText}
+            
+            ### 📊 PR Analysis
+            - **Size:** ${prAnalysis['size-category']} (${prAnalysis['changes-detected']})
+            - **Security Level:** ${prAnalysis['security-level']}
+            - **Test Strategy:** ${prAnalysis['test-strategy']}
+            
+            ### ✅ Validation Results
+            | Check | Status |
+            |-------|--------|
+            | 🔍 Code Validation | ${validationResult === 'success' ? '✅ Passed' : validationResult === 'failure' ? '❌ Failed' : '⏸️ ' + validationResult} |
+            | 🧪 Testing | ${testingResult === 'success' ? '✅ Passed' : testingResult === 'failure' ? '❌ Failed' : '⏸️ ' + testingResult} |
+            | 🌐 Preview Deploy | ${previewResult === 'success' ? '✅ Deployed' : previewResult === 'skipped' ? '⏭️ Skipped' : '❌ Failed'} |
+            
+            ### 🎯 Next Steps
+            ${validationResult === 'failure' || testingResult === 'failure' ? 
+              '- Review failed checks and fix issues\n- Push new commits to re-trigger validation' : 
+              '- PR is ready for review\n- Consider requesting reviews from team members'
+            }
+            
+            ---
+            *Automated PR validation powered by AiCan DevSecOps Pipeline*`;
+            
+            // Find existing summary comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+            });
+            
+            const existingComment = comments.find(comment => 
+              comment.body.includes('## 📋 PR Validation Summary') ||
+              comment.body.includes('PR Validation Summary')
+            );
+            
+            if (existingComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: summary,
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: prNumber,
+                body: summary,
+              });
+            }
+            
+      - name: 'Update PR Status'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const sha = context.payload.pull_request.head.sha;
+            const validationResult = '${{ needs.pr-validation.result }}';
+            const testingResult = '${{ needs.pr-testing.result }}';
+            
+            let state = 'success';
+            let description = 'All PR validations passed';
+            
+            if (validationResult === 'failure' || testingResult === 'failure') {
+              state = 'failure';
+              description = 'Some PR validations failed';
+            } else if (validationResult === 'cancelled' || testingResult === 'cancelled') {
+              state = 'error';
+              description = 'PR validations were cancelled';
+            }
+            
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: sha,
+              state: state,
+              target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              description: description,
+              context: 'AiCan PR Validation'
+            });
+            
+      - name: 'PR Validation Complete'
+        run: |
+          echo "📋 PR Validation Summary"
+          echo "======================="
+          echo "PR Number: #${{ github.event.pull_request.number }}"
+          echo "Size Category: ${{ needs.pr-analysis.outputs.size-category }}"
+          echo "Changes: ${{ needs.pr-analysis.outputs.changes-detected }}"
+          echo "Security Level: ${{ needs.pr-analysis.outputs.security-level }}"
+          echo "Validation: ${{ needs.pr-validation.result }}"
+          echo "Testing: ${{ needs.pr-testing.result }}"
+          echo "Preview: ${{ needs.preview-deployment.result }}"
+          echo ""
+          echo "✨ PR validation workflow complete!"

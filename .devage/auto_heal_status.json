@@ -1,0 +1,61 @@
+{
+  "timestamp": 1757350584.424455,
+  "running": false,
+  "stats": {
+    "start_time": 1757350582.1650271,
+    "heal_cycles": 1,
+    "services_healed": 0,
+    "memory_cleanups": 0,
+    "critical_alerts": 0,
+    "last_heal": null
+  },
+  "current_health": {
+    "timestamp": 1757350582.16517,
+    "memory": {
+      "percent": 84.6,
+      "available_gb": 2.4575347900390625,
+      "healthy": true
+    },
+    "cpu": {
+      "percent": 44.2,
+      "healthy": true
+    },
+    "disk": {
+      "percent": 16.9,
+      "free_gb": 51.51219177246094,
+      "healthy": true
+    },
+    "services": {
+      "obs_agent": {
+        "processes": 0,
+        "port_bound": false,
+        "health": "unhealthy",
+        "description": "0 Bullshit Agent - Anti-hallucination monitoring"
+      },
+      "server_agent": {
+        "processes": 0,
+        "port_bound": false,
+        "health": "unhealthy",
+        "description": "Server management agent"
+      },
+      "integration_agent": {
+        "processes": 0,
+        "port_bound": false,
+        "health": "unhealthy",
+        "description": "API integration management agent"
+      },
+      "reality_health": {
+        "processes": 0,
+        "port_bound": true,
+        "health": "unhealthy",
+        "description": "Reality-based health monitoring"
+      }
+    },
+    "processes": {
+      "total": 582,
+      "python_processes": 31
+    },
+    "overall_healthy": false
+  },
+  "next_check": 1757350644.424456
+}

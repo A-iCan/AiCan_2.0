@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-09-12T22:40:53+07:00",
+  "test_pass_rate": 84.1,
+  "s2_health": "operational",
+  "error_rate": "5.88",
+  "assessment": "requires_improvement",
+  "critical_issues": [
+    "test_pass_rate_below_90",
+    
+    
+    null
+  ]
+}

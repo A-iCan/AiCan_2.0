@@ -1,0 +1,9 @@
+{
+  "name": "s2-dashboard",
+  "version": "1.0.0",
+  "description": "AiCan Synergy System (S²) Cloud SRE Dashboard",
+  "main": "server.js",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

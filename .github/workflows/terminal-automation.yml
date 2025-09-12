@@ -1,0 +1,28 @@
+name: Terminal Automation CI
+on:
+  push: { branches: ["**"] }
+  pull_request:
+jobs:
+  lint_and_health:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: HOMEBREW_NO_AUTO_UPDATE=1 brew bundle --file=Brewfile
+      - name: Shellcheck
+        run: shellcheck -x bin/tu scripts/lib/*.sh scripts/tools/cc || true
+      - name: Health
+        run: |
+          export TMUX_TMPDIR=/tmp
+          bin/tu setup
+          bin/tu assess
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: lint_and_health
+    runs-on: macos-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy via Vercel (example)
+        env: { VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }} }
+        run: npx vercel --token "$VERCEL_TOKEN" --prod --yes

@@ -1,0 +1,26 @@
+{
+  "timestamp": "2025-09-11T10:32:20.494860",
+  "system_overview": {
+    "total_agents": 54,
+    "average_score": 98.5925925925926,
+    "min_score": 84.0,
+    "max_score": 100.0
+  },
+  "compliance_distribution": {
+    "perfect": 37,
+    "excellent": 13,
+    "good": 3,
+    "warning": 1,
+    "violation": 0
+  },
+  "principle_averages": {
+    "S": 97.77777777777777,
+    "O": 99.81481481481481,
+    "L": 98.33333333333333,
+    "I": 100.0,
+    "D": 97.03703703703704
+  },
+  "critical_violations": 0,
+  "zero_tolerance_active": true,
+  "enforcement_enabled": true
+}

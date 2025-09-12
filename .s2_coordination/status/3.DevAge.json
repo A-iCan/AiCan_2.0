@@ -1,0 +1,7 @@
+{
+  "lane": "3.DevAge",
+  "status": "active", 
+  "capabilities": ["pass@k_evaluation", "functional_correctness", "otel_metrics"],
+  "last_update": "$(date -Iseconds)",
+  "evaluation_harness": true
+}

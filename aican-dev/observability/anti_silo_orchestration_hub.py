@@ -16,7 +16,6 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-
 # Import core components
 from shared_memory_layer import SharedMemoryLayer
 from specialized_agents import ISpecializedAgent
@@ -1510,9 +1509,9 @@ class AntiSiloOrchestrationHub:
                 await self.resource_manager.optimize_resource_allocation()
             )
             optimization_result["optimizations_performed"].append("resource_allocation")
-            optimization_result["improvements"]["resource_reallocations"] = (
-                resource_optimization.get("reallocations_made", 0)
-            )
+            optimization_result["improvements"][
+                "resource_reallocations"
+            ] = resource_optimization.get("reallocations_made", 0)
 
             # Optimize message routing (if applicable)
             # This could include optimizing message delivery paths, compression, etc.

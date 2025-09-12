@@ -7,7 +7,7 @@
     },
     "flight-portal": {
       "frontend": 3100,
-      "backend": 3101,  
+      "backend": 3101,
       "websocket": 3102
     },
     "enterprise-suite": {

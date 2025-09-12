@@ -1,0 +1,284 @@
+#!/bin/bash
+# DevAge LaunchAgent Management Script
+# Manages macOS LaunchAgents for DevAge services
+
+set -eo pipefail
+
+# Configuration
+DEVAGE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LAUNCHAGENTS_DIR="${DEVAGE_ROOT}/launchagents"
+USER_AGENTS_DIR="${HOME}/Library/LaunchAgents"
+
+# Service definitions
+SERVICES=(
+    "com.devage.notion-poller"
+    "com.devage.langgraph-runner"
+    "com.devage.truth-sentinel"
+    "com.devage.redis-monitor"
+)
+
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m'
+
+log_info() {
+    echo -e "${GREEN}[INFO]${NC} $1"
+}
+
+log_warn() {
+    echo -e "${YELLOW}[WARN]${NC} $1"
+}
+
+log_error() {
+    echo -e "${RED}[ERROR]${NC} $1" >&2
+}
+
+# Install LaunchAgents
+install_agents() {
+    log_info "Installing DevAge LaunchAgents..."
+    
+    # Ensure user LaunchAgents directory exists
+    mkdir -p "$USER_AGENTS_DIR"
+    
+    local installed=0
+    local total=${#SERVICES[@]}
+    
+    for service in "${SERVICES[@]}"; do
+        local plist_file="${LAUNCHAGENTS_DIR}/${service}.plist"
+        local target_file="${USER_AGENTS_DIR}/${service}.plist"
+        
+        if [[ -f "$plist_file" ]]; then
+            log_info "Installing $service..."
+            cp "$plist_file" "$target_file"
+            
+            # Validate plist format
+            if plutil -lint "$target_file" > /dev/null 2>&1; then
+                log_info "✓ $service installed successfully"
+                ((installed++))
+            else
+                log_error "✗ $service plist format invalid"
+                rm -f "$target_file"
+            fi
+        else
+            log_error "✗ $service plist file not found: $plist_file"
+        fi
+    done
+    
+    log_info "Installed $installed/$total LaunchAgents"
+    
+    if [[ $installed -eq $total ]]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+# Uninstall LaunchAgents
+uninstall_agents() {
+    log_info "Uninstalling DevAge LaunchAgents..."
+    
+    local uninstalled=0
+    local total=${#SERVICES[@]}
+    
+    for service in "${SERVICES[@]}"; do
+        local target_file="${USER_AGENTS_DIR}/${service}.plist"
+        
+        # Stop the service first
+        if launchctl list | grep -q "$service"; then
+            log_info "Stopping $service..."
+            launchctl unload "$target_file" 2>/dev/null || true
+        fi
+        
+        # Remove the plist file
+        if [[ -f "$target_file" ]]; then
+            rm -f "$target_file"
+            log_info "✓ $service uninstalled"
+            ((uninstalled++))
+        else
+            log_warn "✓ $service already not installed"
+            ((uninstalled++))
+        fi
+    done
+    
+    log_info "Uninstalled $uninstalled/$total LaunchAgents"
+}
+
+# Start LaunchAgents
+start_agents() {
+    log_info "Starting DevAge LaunchAgents..."
+    
+    local started=0
+    local total=${#SERVICES[@]}
+    
+    for service in "${SERVICES[@]}"; do
+        local target_file="${USER_AGENTS_DIR}/${service}.plist"
+        
+        if [[ -f "$target_file" ]]; then
+            log_info "Starting $service..."
+            if launchctl load "$target_file" 2>/dev/null; then
+                log_info "✓ $service started successfully"
+                ((started++))
+            else
+                log_error "✗ Failed to start $service"
+            fi
+        else
+            log_error "✗ $service not installed"
+        fi
+    done
+    
+    log_info "Started $started/$total LaunchAgents"
+    
+    if [[ $started -eq $total ]]; then
+        return 0
+    else
+        return 1
+    fi
+}
+
+# Stop LaunchAgents
+stop_agents() {
+    log_info "Stopping DevAge LaunchAgents..."
+    
+    local stopped=0
+    local total=${#SERVICES[@]}
+    
+    for service in "${SERVICES[@]}"; do
+        local target_file="${USER_AGENTS_DIR}/${service}.plist"
+        
+        if launchctl list | grep -q "$service"; then
+            log_info "Stopping $service..."
+            if launchctl unload "$target_file" 2>/dev/null; then
+                log_info "✓ $service stopped successfully"
+                ((stopped++))
+            else
+                log_error "✗ Failed to stop $service"
+            fi
+        else
+            log_warn "✓ $service already not running"
+            ((stopped++))
+        fi
+    done
+    
+    log_info "Stopped $stopped/$total LaunchAgents"
+}
+
+# Restart LaunchAgents
+restart_agents() {
+    log_info "Restarting DevAge LaunchAgents..."
+    stop_agents
+    sleep 2
+    start_agents
+}
+
+# Status of LaunchAgents
+status_agents() {
+    log_info "DevAge LaunchAgents Status:"
+    echo "=============================="
+    
+    local running=0
+    local installed=0
+    local total=${#SERVICES[@]}
+    
+    for service in "${SERVICES[@]}"; do
+        local target_file="${USER_AGENTS_DIR}/${service}.plist"
+        local is_installed=false
+        local is_running=false
+        
+        # Check if installed
+        if [[ -f "$target_file" ]]; then
+            is_installed=true
+            ((installed++))
+        fi
+        
+        # Check if running
+        if launchctl list | grep -q "$service"; then
+            is_running=true
+            ((running++))
+        fi
+        
+        # Display status
+        if [[ "$is_running" == true ]]; then
+            echo -e "  ${GREEN}●${NC} $service: running"
+        elif [[ "$is_installed" == true ]]; then
+            echo -e "  ${YELLOW}●${NC} $service: installed, stopped"
+        else
+            echo -e "  ${RED}●${NC} $service: not installed"
+        fi
+    done
+    
+    echo "=============================="
+    log_info "Status: $running running, $installed installed, $total total"
+}
+
+# Main command handler
+main() {
+    local command="${1:-status}"
+    
+    case "$command" in
+        "install")
+            install_agents
+            ;;
+        "uninstall")
+            uninstall_agents
+            ;;
+        "start")
+            start_agents
+            ;;
+        "stop")
+            stop_agents
+            ;;
+        "restart")
+            restart_agents
+            ;;
+        "status")
+            status_agents
+            ;;
+        "deploy")
+            log_info "Deploying DevAge LaunchAgents (install + start)..."
+            if install_agents; then
+                sleep 2
+                start_agents
+            else
+                log_error "Deployment failed during installation"
+                return 1
+            fi
+            ;;
+        "help"|*)
+            cat << EOF
+DevAge LaunchAgent Management
+
+Usage: $0 <command>
+
+Commands:
+  install     Install LaunchAgent plist files
+  uninstall   Remove LaunchAgent plist files
+  start       Start all LaunchAgents
+  stop        Stop all LaunchAgents  
+  restart     Restart all LaunchAgents
+  status      Show LaunchAgent status
+  deploy      Install and start all LaunchAgents
+  help        Show this help
+
+Services managed:
+$(printf "  - %s\n" "${SERVICES[@]}")
+
+LaunchAgent files:
+  Source: $LAUNCHAGENTS_DIR/
+  Target: $USER_AGENTS_DIR/
+
+Examples:
+  $0 deploy     # Full deployment
+  $0 status     # Check status
+  $0 restart    # Restart all services
+EOF
+            ;;
+    esac
+}
+
+# Run main function if script is executed directly
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi

@@ -1,0 +1,17 @@
+{
+  "test_id": "solid_test_1757321237",
+  "type": "solid_compliance_check",
+  "target_files": [
+    ".devage/test_code/solid_violation_test.py"
+  ],
+  "enforcement_mode": true,
+  "expected_violations": {
+    "single_responsibility": 1,
+    "open_closed": 1,
+    "liskov_substitution": 0,
+    "interface_segregation": 0,
+    "dependency_inversion": 2
+  },
+  "auto_fix": false,
+  "report_format": "detailed"
+}

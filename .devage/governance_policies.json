@@ -1,0 +1,51 @@
+{
+  "agent_permissions": {
+    "planner_agent": [
+      "task_decomposition",
+      "workflow_planning",
+      "log_event"
+    ],
+    "supervisor_agent": [
+      "task_monitoring",
+      "failure_recovery",
+      "policy_enforcement",
+      "exec_cmd",
+      "log_event"
+    ],
+    "code_worker": [
+      "generate_code",
+      "exec_cmd",
+      "log_event"
+    ],
+    "data_worker": [
+      "fetch_data",
+      "log_event"
+    ],
+    "search_worker": [
+      "fetch_data",
+      "log_event"
+    ]
+  },
+  "security_levels": {
+    "high": {
+      "authentication_required": true,
+      "audit_logging": true,
+      "approval_required": true
+    },
+    "medium": {
+      "authentication_required": true,
+      "audit_logging": true,
+      "approval_required": false
+    },
+    "low": {
+      "authentication_required": false,
+      "audit_logging": true,
+      "approval_required": false
+    }
+  },
+  "rate_limiting": {
+    "default_requests_per_minute": 60,
+    "burst_allowance": 10,
+    "high_priority_multiplier": 2.0
+  }
+}

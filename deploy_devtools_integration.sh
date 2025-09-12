@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-echo "🚀 DEPLOYING DEVTOOLS-NEXUS INTEGRATION TO AICAN PRODUCTION"
+echo " DEPLOYING DEVTOOLS-NEXUS INTEGRATION TO AICAN PRODUCTION"
 echo "============================================================"
 
 # Source directories
@@ -39,12 +39,12 @@ echo ""
 echo "✅ DEVTOOLS-NEXUS SUCCESSFULLY INTEGRATED INTO AICAN"
 echo "✅ Production environment ready for enhanced terminal automation"
 echo ""
-echo "🎯 Available Commands:"
+echo " Available Commands:"
 echo "  ./dev guardian    - Start Session Guardian with usage monitoring"
 echo "  ./dev approve     - Run commands with Auto-Responder automation"
 echo "  ./dev bootstrap   - Set up development environment"
 echo "  ./dev lint        - Run comprehensive code quality checks"
 echo ""
-echo "🧪 Validation:"
+echo " Validation:"
 echo "  python3 test_88_final.py  - Run 88-test validation suite"
 echo ""

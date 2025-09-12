@@ -32,42 +32,42 @@ error() {
 check_resources() {
     local cpu_usage=$(top -l 1 | grep "CPU usage" | awk '{print $3}' | sed 's/%//')
     local mem_usage=$(memory_pressure | grep "System-wide memory free percentage:" | awk '{print 100-$5}' | sed 's/%//')
-    
+
     if [[ ${cpu_usage%.*} -gt $RESOURCE_THRESHOLD_CPU ]]; then
         error "CPU usage ${cpu_usage}% exceeds threshold ${RESOURCE_THRESHOLD_CPU}%. Aborting to prevent resource exhaustion."
     fi
-    
+
     if [[ ${mem_usage%.*} -gt $RESOURCE_THRESHOLD_MEM ]]; then
         error "Memory usage ${mem_usage}% exceeds threshold ${RESOURCE_THRESHOLD_MEM}%. Aborting to prevent resource exhaustion."
     fi
-    
+
     log "Resource check passed: CPU ${cpu_usage}%, Memory ${mem_usage}%"
 }
 
 set_terminal_role() {
     local role=${1:-"worker"}
-    
+
     # Check for existing locks
     if [[ -f "$LOCKFILE" ]]; then
         local existing_role=$(cat "$LOCKFILE" 2>/dev/null || echo "unknown")
         warn "Terminal role already set to: $existing_role"
-        
+
         if [[ "$existing_role" != "$role" ]]; then
             error "Role conflict: Terminal already assigned to '$existing_role', cannot assign to '$role'"
         fi
     fi
-    
+
     # Set role and create lock
     echo "$role" > "$TERM_ROLE_FILE"
     echo "$role" > "$LOCKFILE"
-    
+
     log "Terminal role set to: $role (PID: $$)"
-    
+
     # Set environment variables
     export S2_TERMINAL_ROLE="$role"
     export S2_TERMINAL_PID="$$"
     export S2_LOCK_FILE="$LOCKFILE"
-    
+
     # Cleanup trap
     trap cleanup EXIT
 }
@@ -79,12 +79,12 @@ cleanup() {
 
 kill_conflicting_processes() {
     log "Cleaning up conflicting processes..."
-    
+
     # Kill duplicate Next.js processes
     pkill -f "next dev" || true
     pkill -f "next-server" || true
     pkill -f "npm run dev" || true
-    
+
     # Clean up specific ports
     local ports=("3006" "3007" "3001" "8080")
     for port in "${ports[@]}"; do
@@ -94,57 +94,57 @@ kill_conflicting_processes() {
             kill -9 "$pid" || true
         fi
     done
-    
+
     log "Process cleanup completed"
 }
 
 preflight_checks() {
     log "Running preflight checks..."
-    
+
     # Check Node.js version
     if ! node --version | grep -q "v[1-9][0-9]"; then
         error "Node.js not found or version too old"
     fi
-    
+
     # Check npm/yarn
     if ! command -v npm &> /dev/null; then
         error "npm not found"
     fi
-    
+
     # Check Redis (if needed)
     if ! redis-cli ping &> /dev/null; then
         warn "Redis not available - some features may not work"
     fi
-    
+
     # Check disk space
     local disk_usage=$(df -h . | tail -1 | awk '{print $5}' | sed 's/%//')
     if [[ $disk_usage -gt 90 ]]; then
         error "Disk usage ${disk_usage}% is too high"
     fi
-    
+
     log "Preflight checks completed successfully"
 }
 
 show_status() {
     echo -e "\n${BLUE}=== S² Terminal Status ===${NC}"
-    
+
     local role=$(cat "$TERM_ROLE_FILE" 2>/dev/null || echo "unset")
     echo -e "Role: ${GREEN}$role${NC}"
     echo -e "PID: ${GREEN}$$${NC}"
-    
+
     if [[ -f "$LOCKFILE" ]]; then
         local lock_role=$(cat "$LOCKFILE")
         echo -e "Lock: ${GREEN}$lock_role${NC}"
     else
         echo -e "Lock: ${RED}none${NC}"
     fi
-    
+
     echo -e "\n${BLUE}=== Resource Usage ===${NC}"
     local cpu_usage=$(top -l 1 | grep "CPU usage" | awk '{print $3}' | sed 's/%//')
     local mem_free=$(memory_pressure | grep "System-wide memory free percentage:" | awk '{print $5}')
     echo -e "CPU: ${GREEN}${cpu_usage}${NC}"
     echo -e "Memory Free: ${GREEN}${mem_free}${NC}"
-    
+
     echo -e "\n${BLUE}=== Active Services ===${NC}"
     local services=("devapp:3001" "fly:3007" "synergy:8080")
     for service in "${services[@]}"; do

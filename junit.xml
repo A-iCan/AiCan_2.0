@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="8" failures="0" errors="0" time="0.708">
+  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-12T05:24:51" time="0.467" tests="2">
+    <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.002">
+    </testcase>
+    <testcase classname="S² Core SRE Endpoints should validate S² coordination is active" name="S² Core SRE Endpoints should validate S² coordination is active" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-12T05:24:52" time="0.103" tests="2">
+    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.001">
+    </testcase>
+    <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0">
+    </testcase>
+  </testsuite>
+  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-12T05:24:52" time="0.026" tests="4">
+    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0.001">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0">
+    </testcase>
+  </testsuite>
+</testsuites>

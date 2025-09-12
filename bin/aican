@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Unified Platform CLI - AWS IDP Pattern
+# Routes commands to appropriate subsystems
+
+case "$1" in
+    "production"|"golden-path"|"health")
+        exec "./bin/aican-production" "$@"
+        ;;
+    "orchestrate"|"workflow"|"s2")
+        exec "./bin/aican-s2" "$@"
+        ;;
+    "chatgpt"|"integration"|"context")
+        exec "./bin/aican-chatgpt" "$@"
+        ;;
+    "feedback"|"telemetry"|"status")
+        exec "./bin/aican-platform" "$@"
+        ;;
+
+# Add to bin/aican after existing command routing
+
+claude)
+    # Load Claude Code plugin
+    source "./scripts/lib/claude_code.sh"
+    
+    case "$2" in
+        "prompt")
+            # Usage: aican claude prompt <prompt-file> <output-file> [context-file]
+            claude_prompt_file "$3" "$4" "$5"
+            ;;
+        "interactive")
+            # Usage: aican claude interactive [session-name]
+            claude_interactive "$3"
+            ;;
+        "workflow")
+            # Usage: aican claude workflow <workflow-name> [input-data]
+            claude_workflow "$3" "$4"
+            ;;
+        "analyze-logs")
+            # Usage: aican claude analyze-logs <log-file> [output-file]
+            claude_analyze_logs "$3" "$4"
+            ;;
+        "code-review")
+            # Usage: aican claude code-review <code-file> [review-file]
+            claude_code_review "$3" "$4"
+            ;;
+        "status")
+            # Usage: aican claude status
+            source "./scripts/lib/claude_code.sh"
+            if check_claude_cli; then
+                echo "✅ Claude Code CLI: Available"
+                claude --version
+            else
+                echo "❌ Claude Code CLI: Not available"
+                echo "Install with: brew install claude-code"
+            fi
+            ;;
+        *)
+            echo "AiCan Claude Code Integration"
+            echo "============================="
+            echo "Commands:"
+            echo "  prompt <prompt-file> <output-file> [context]  Execute prompt from file"
+            echo "  interactive [session-name]                    Start interactive session"
+            echo "  workflow <workflow-name> [input]              Run workflow template"
+            echo "  analyze-logs <log-file> [output]              Analyze log file"
+            echo "  code-review <code-file> [review-file]         Code review"
+            echo "  status                                         Check Claude CLI status"
+            echo ""
+            echo "Examples:"
+            echo "  aican claude prompt prompts/analysis.txt results/analysis.md"
+            echo "  aican claude analyze-logs logs/deployment.log"
+            echo "  aican claude code-review src/main.py"
+            ;;
+    esac
+    ;;
+    *)
+        echo "AiCan Platform CLI - Phase 1 Foundation"
+        echo "Usage: aican <command> [options]"
+        echo ""
+        echo "Available commands:"
+        echo "  production    Production workflows" 
+        echo "  orchestrate   Orchestration pipelines"
+        echo "  chatgpt       AI integration"
+        echo "  feedback      Developer feedback"
+        echo ""
+        echo "Evidence: AWS IDP best practices"
+        ;;
+esac

@@ -1,0 +1,54 @@
+{
+  "services": {
+    "redis_monitor": {
+      "sli": {
+        "availability": "percentage of successful health checks",
+        "latency": "95th percentile response time",
+        "throughput": "requests per second processed",
+        "error_rate": "percentage of failed operations"
+      },
+      "slo": {
+        "availability_target": 99.9,
+        "latency_p95_target_ms": 100,
+        "error_rate_target": 0.1,
+        "throughput_min_rps": 10
+      }
+    },
+    "truth_sentinel": {
+      "sli": {
+        "availability": "percentage of successful validations",
+        "latency": "validation processing time",
+        "accuracy": "percentage of correct validations"
+      },
+      "slo": {
+        "availability_target": 99.5,
+        "latency_p95_target_ms": 500,
+        "accuracy_target": 95.0
+      }
+    },
+    "langgraph_runner": {
+      "sli": {
+        "availability": "percentage of successful workflow executions",
+        "latency": "workflow completion time",
+        "throughput": "workflows processed per minute"
+      },
+      "slo": {
+        "availability_target": 99.0,
+        "latency_p95_target_ms": 2000,
+        "throughput_min_wpm": 5
+      }
+    },
+    "notion_poller": {
+      "sli": {
+        "availability": "percentage of successful API calls",
+        "latency": "API response time",
+        "data_freshness": "time since last successful poll"
+      },
+      "slo": {
+        "availability_target": 98.0,
+        "latency_p95_target_ms": 1000,
+        "data_freshness_max_minutes": 60
+      }
+    }
+  }
+}

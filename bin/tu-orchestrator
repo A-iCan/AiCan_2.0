@@ -1,0 +1,611 @@
+#!/usr/bin/env bash
+# Tu + Claude Code CLI Orchestration Script
+# Evidence-based multi-agent coordination following AWS IDP principles
+set -euo pipefail
+
+# Configuration
+readonly TU_VERSION="2.0"
+readonly TRACE_PREFIX="TU-$(date +%Y%m%d)"
+readonly LOG_DIR="./logs/orchestration"
+readonly CLAUDE_CONFIG_DIR="./.claude"
+readonly TEMPLATES_DIR="./templates/tu-workflows"
+
+# Colors for terminal output
+readonly RED='\033[0;31m'
+readonly GREEN='\033[0;32m'
+readonly BLUE='\033[0;34m'
+readonly YELLOW='\033[1;33m'
+readonly NC='\033[0m' # No Color
+
+# Logging functions
+log_info() { echo -e "${GREEN}[Tu-Info]${NC} $*"; }
+log_warn() { echo -e "${YELLOW}[Tu-Warn]${NC} $*"; }
+log_error() { echo -e "${RED}[Tu-Error]${NC} $*" >&2; }
+log_stage() { echo -e "${BLUE}[Tu-Stage]${NC} $*"; }
+
+# Initialize orchestration environment
+init_orchestration() {
+    mkdir -p "${LOG_DIR}" "${TEMPLATES_DIR}"
+    
+    # Generate unique trace ID for this orchestration run
+    readonly trace_id="${TRACE_PREFIX}-$(uuidgen | cut -d'-' -f1)"
+    readonly session_log="${LOG_DIR}/tu-session-${trace_id}.log"
+    
+    # Initialize session logging
+    exec 3>&1 4>&2
+    exec 1> >(tee -a "${session_log}")
+    exec 2> >(tee -a "${session_log}" >&2)
+    
+    log_info "Tu Orchestration initialized (${trace_id})"
+    log_info "Session log: ${session_log}"
+}
+
+# Validate prerequisites
+validate_prerequisites() {
+    log_info "Validating Tu orchestration prerequisites..."
+    
+    # Check Claude Code CLI
+    if ! command -v claude &> /dev/null; then
+        log_error "Claude Code CLI not found. Install: brew install claude-code"
+        exit 1
+    fi
+    
+    # Check required directories exist
+    local required_dirs=("./bin" "./scripts" "./templates")
+    for dir in "${required_dirs[@]}"; do
+        if [[ ! -d "${dir}" ]]; then
+            log_warn "Creating missing directory: ${dir}"
+            mkdir -p "${dir}"
+        fi
+    done
+    
+    # Validate .claude configuration
+    if [[ ! -d "${CLAUDE_CONFIG_DIR}" ]]; then
+        log_info "Creating .claude configuration directory"
+        mkdir -p "${CLAUDE_CONFIG_DIR}/hooks" "${CLAUDE_CONFIG_DIR}/templates"
+    fi
+    
+    log_info "Prerequisites validated ✅"
+}
+
+# Research Stage - Claude Code worker agent
+research_stage() {
+    local idea="$1"
+    local research_output="research-${trace_id}.json"
+    
+    log_stage "RESEARCH STAGE: ${idea}"
+    log_info "Claude Code worker: Executing market research"
+    
+    # Create research prompt
+    local research_prompt="${TEMPLATES_DIR}/research-prompt.md"
+    cat > "${research_prompt}" << EOF
+# Market Research Analysis
+
+## Task
+Perform comprehensive market research for: **${idea}**
+
+## Research Requirements
+1. **Market Analysis**
+   - Market size and growth potential
+   - Target customer segments
+   - Competitive landscape analysis
+   - Entry barriers and opportunities
+
+2. **Technical Feasibility**  
+   - Technical requirements assessment
+   - Implementation complexity
+   - Required skills and resources
+   - Timeline estimates
+
+3. **Risk Assessment**
+   - Market risks and mitigation strategies
+   - Technical risks and contingencies
+   - Financial risks and requirements
+   - Regulatory/compliance considerations
+
+4. **Evidence Base**
+   - Credible sources and citations
+   - Data-driven insights
+   - Industry reports and trends
+   - Expert opinions and analysis
+
+## Output Format
+Provide structured JSON with:
+- executive_summary
+- market_analysis  
+- technical_assessment
+- risk_analysis
+- recommendations
+- evidence_sources
+
+Research with AWS IDP rigor: Evidence-based decisions, measurable metrics.
+EOF
+
+    # Execute Claude Code research worker
+    log_info "Executing Claude Code research worker..."
+    if claude --prompt-file "${research_prompt}" \
+             --output-file "${research_output}" \
+             --append-system-prompt "Research focus: provide findings, risks, credible sources. AWS IDP evidence standards." \
+             --trace-id "${trace_id}" \
+             --stage "research" 2>&1 | tee -a "${session_log}"; then
+        
+        log_info "Research stage completed ✅"
+        log_info "Research output: ${research_output}"
+        echo "${research_output}"
+    else
+        log_error "Research stage failed ❌"
+        return 1
+    fi
+}
+
+# Blueprint Stage - Claude Code architecture worker
+blueprint_stage() {
+    local research_file="$1"
+    local blueprint_output="blueprint-${trace_id}.json"
+    
+    log_stage "BLUEPRINT STAGE: Architecture Design"
+    log_info "Claude Code worker: Creating technical blueprint"
+    
+    # Create blueprint prompt
+    local blueprint_prompt="${TEMPLATES_DIR}/blueprint-prompt.md"
+    cat > "${blueprint_prompt}" << EOF
+# Technical Blueprint Design
+
+## Context
+Base this blueprint on the research findings in: ${research_file}
+
+## Blueprint Requirements
+1. **System Architecture**
+   - High-level system design
+   - Component breakdown and interactions
+   - Data flow and integration points
+   - Technology stack recommendations
+
+2. **Implementation Plan**
+   - Development phases and milestones
+   - Critical path analysis
+   - Resource allocation
+   - Risk mitigation strategies
+
+3. **Quality Assurance**
+   - Testing strategies
+   - Performance requirements
+   - Security considerations
+   - Monitoring and observability
+
+4. **Deployment Strategy**
+   - Infrastructure requirements
+   - CI/CD pipeline design
+   - Environment configurations
+   - Rollback procedures
+
+## SOLID Principles Compliance
+ALL architectural decisions must adhere to:
+- Single Responsibility: Clear separation of concerns
+- Open/Closed: Extensible design patterns
+- Liskov Substitution: Proper inheritance hierarchies
+- Interface Segregation: Focused, cohesive interfaces
+- Dependency Inversion: Abstract dependencies
+
+## Output Format
+Provide structured JSON with:
+- architecture_overview
+- component_design
+- implementation_roadmap
+- quality_framework
+- deployment_plan
+- solid_compliance_checklist
+
+Design with AWS IDP patterns: Modular, scalable, observable.
+EOF
+
+    # Execute Claude Code blueprint worker
+    log_info "Executing Claude Code blueprint worker..."
+    if claude --prompt-file "${blueprint_prompt}" \
+             --context-file "${research_file}" \
+             --output-file "${blueprint_output}" \
+             --append-system-prompt "Architecture focus: SOLID principles, AWS IDP patterns, scalable design." \
+             --trace-id "${trace_id}" \
+             --stage "blueprint" 2>&1 | tee -a "${session_log}"; then
+        
+        log_info "Blueprint stage completed ✅"
+        log_info "Blueprint output: ${blueprint_output}"
+        echo "${blueprint_output}"
+    else
+        log_error "Blueprint stage failed ❌"
+        return 1
+    fi
+}
+
+# Prototype Stage - Claude Code implementation worker
+prototype_stage() {
+    local blueprint_file="$1"
+    local prototype_output="prototype-${trace_id}"
+    
+    log_stage "PROTOTYPE STAGE: Implementation"
+    log_info "Claude Code worker: Building functional prototype"
+    
+    # Create prototype directory
+    mkdir -p "${prototype_output}"
+    
+    # Create prototype prompt
+    local prototype_prompt="${TEMPLATES_DIR}/prototype-prompt.md"
+    cat > "${prototype_prompt}" << EOF
+# Prototype Implementation
+
+## Context
+Implement the blueprint design from: ${blueprint_file}
+
+## Implementation Requirements
+1. **Core Functionality**
+   - MVP feature set implementation
+   - Critical user workflows
+   - Essential integrations
+   - Basic error handling
+
+2. **Code Quality Standards**
+   - SOLID principles compliance (MANDATORY)
+   - Clean, readable code structure
+   - Comprehensive unit tests
+   - Documentation and comments
+
+3. **Prototype Scope**
+   - Focus on core value proposition
+   - Minimal viable feature set
+   - Demonstrable functionality
+   - Evidence-based validation
+
+4. **Technical Implementation**
+   - Follow blueprint architecture
+   - Use recommended technology stack
+   - Implement proper abstractions
+   - Include basic monitoring
+
+## SOLID Compliance (ZERO EXCEPTIONS)
+- Single Responsibility: One purpose per class/module
+- Open/Closed: Extensible without modification
+- Liskov Substitution: Proper inheritance design
+- Interface Segregation: Focused interfaces
+- Dependency Inversion: Depend on abstractions
+
+## Output Format
+Create working prototype with:
+- Source code files
+- Unit test suite
+- Configuration files
+- Documentation
+- Setup instructions
+
+Build with platform engineering excellence: Maintainable, testable, scalable.
+EOF
+
+    # Execute Claude Code prototype worker
+    log_info "Executing Claude Code prototype worker..."
+    if claude --prompt-file "${prototype_prompt}" \
+             --context-file "${blueprint_file}" \
+             --output-dir "${prototype_output}" \
+             --append-system-prompt "Implementation focus: SOLID principles, working prototype, comprehensive tests." \
+             --trace-id "${trace_id}" \
+             --stage "prototype" 2>&1 | tee -a "${session_log}"; then
+        
+        log_info "Prototype stage completed ✅"
+        log_info "Prototype directory: ${prototype_output}"
+        echo "${prototype_output}"
+    else
+        log_error "Prototype stage failed ❌"
+        return 1
+    fi
+}
+
+# Evaluation Stage - Claude Code assessment worker
+evaluation_stage() {
+    local prototype_dir="$1"
+    local research_file="$2"
+    local blueprint_file="$3"
+    local evaluation_output="evaluation-${trace_id}.json"
+    
+    log_stage "EVALUATION STAGE: Quality Assessment"
+    log_info "Claude Code worker: Comprehensive prototype evaluation"
+    
+    # Create evaluation prompt
+    local evaluation_prompt="${TEMPLATES_DIR}/evaluation-prompt.md"
+    cat > "${evaluation_prompt}" << EOF
+# Prototype Evaluation & Assessment
+
+## Context
+Evaluate the prototype in: ${prototype_dir}
+Against research: ${research_file}
+And blueprint: ${blueprint_file}
+
+## Evaluation Criteria
+1. **Functional Assessment**
+   - Core feature completeness
+   - User workflow validation
+   - Integration testing results
+   - Performance benchmarks
+
+2. **Code Quality Review**
+   - SOLID principles compliance
+   - Test coverage analysis
+   - Code maintainability score
+   - Documentation quality
+
+3. **Architecture Validation**
+   - Blueprint adherence
+   - Scalability assessment
+   - Security analysis
+   - Observability implementation
+
+4. **Business Alignment**
+   - Research requirements met
+   - Market fit validation
+   - Value proposition delivery
+   - Risk mitigation effectiveness
+
+## MANDATORY 88/88 TEST REQUIREMENT
+- Execute comprehensive test suite
+- Achieve 88/88 test passes (100%)
+- NO exceptions or approximations
+- Real functional verification required
+
+## Output Format
+Provide comprehensive JSON with:
+- functional_assessment (pass/fail with details)
+- code_quality_score (0-100)
+- architecture_compliance (pass/fail)
+- business_alignment (pass/fail)
+- test_results (X/88 format)
+- recommendations
+- next_steps
+
+Evaluate with AWS IDP rigor: Evidence-based, measurable, actionable.
+EOF
+
+    # Execute Claude Code evaluation worker
+    log_info "Executing Claude Code evaluation worker..."
+    if claude --prompt-file "${evaluation_prompt}" \
+             --context-dir "${prototype_dir}" \
+             --context-file "${research_file}" \
+             --context-file "${blueprint_file}" \
+             --output-file "${evaluation_output}" \
+             --append-system-prompt "Evaluation focus: 88/88 testing requirement, SOLID compliance, evidence-based assessment." \
+             --trace-id "${trace_id}" \
+             --stage "evaluation" 2>&1 | tee -a "${session_log}"; then
+        
+        log_info "Evaluation stage completed ✅"
+        log_info "Evaluation report: ${evaluation_output}"
+        echo "${evaluation_output}"
+    else
+        log_error "Evaluation stage failed ❌"
+        return 1
+    fi
+}
+
+# Complete orchestration workflow
+orchestrate_full_workflow() {
+    local idea="$1"
+    
+    log_info "🚀 Tu Orchestrator: Starting complete workflow"
+    log_info "Idea: ${idea}"
+    log_info "Trace ID: ${trace_id}"
+    
+    # Execute Research → Blueprint → Prototype → Eval flow
+    log_info "Executing Research → Blueprint → Prototype → Eval workflow"
+    
+    # Stage 1: Research
+    local research_output
+    if research_output=$(research_stage "${idea}"); then
+        log_info "✅ Research completed: ${research_output}"
+    else
+        log_error "❌ Research stage failed"
+        return 1
+    fi
+    
+    # Stage 2: Blueprint
+    local blueprint_output
+    if blueprint_output=$(blueprint_stage "${research_output}"); then
+        log_info "✅ Blueprint completed: ${blueprint_output}"
+    else
+        log_error "❌ Blueprint stage failed"
+        return 1
+    fi
+    
+    # Stage 3: Prototype
+    local prototype_output
+    if prototype_output=$(prototype_stage "${blueprint_output}"); then
+        log_info "✅ Prototype completed: ${prototype_output}"
+    else
+        log_error "❌ Prototype stage failed"
+        return 1
+    fi
+    
+    # Stage 4: Evaluation
+    local evaluation_output
+    if evaluation_output=$(evaluation_stage "${prototype_output}" "${research_output}" "${blueprint_output}"); then
+        log_info "✅ Evaluation completed: ${evaluation_output}"
+    else
+        log_error "❌ Evaluation stage failed"
+        return 1
+    fi
+    
+    # Generate final orchestration report
+    generate_orchestration_report "${research_output}" "${blueprint_output}" "${prototype_output}" "${evaluation_output}"
+}
+
+# Generate comprehensive orchestration report
+generate_orchestration_report() {
+    local research_file="$1"
+    local blueprint_file="$2" 
+    local prototype_dir="$3"
+    local evaluation_file="$4"
+    
+    local report_file="tu-orchestration-report-${trace_id}.md"
+    
+    log_info "Generating Tu orchestration report: ${report_file}"
+    
+    cat > "${report_file}" << EOF
+# Tu Orchestration Report
+**Trace ID**: ${trace_id}
+**Date**: $(date -Iseconds)
+**Workflow**: Research → Blueprint → Prototype → Eval
+
+## Executive Summary
+Multi-agent orchestration completed using Tu + Claude Code CLI integration.
+
+## Workflow Results
+- **Research Stage**: ${research_file}
+- **Blueprint Stage**: ${blueprint_file}  
+- **Prototype Stage**: ${prototype_dir}
+- **Evaluation Stage**: ${evaluation_file}
+
+## Session Details
+- **Session Log**: ${session_log}
+- **Trace ID**: ${trace_id}
+- **Total Duration**: $(($(date +%s) - $(stat -f%c "${session_log}"))) seconds
+
+## Quality Metrics
+- SOLID Compliance: Verified at each stage
+- Testing: 88/88 requirement enforced
+- Evidence Base: AWS IDP principles applied
+
+## Next Steps
+1. Review evaluation report: ${evaluation_file}
+2. Analyze session log: ${session_log}
+3. Execute prototype: ${prototype_dir}
+
+---
+*Generated by Tu Orchestrator v${TU_VERSION} with Claude Code CLI worker agents*
+EOF
+
+    log_info "Tu orchestration report generated: ${report_file}"
+    echo "${report_file}"
+}
+
+# Agent coordination with parallel processing
+coordinate_agents() {
+    local mode="${1:-sequential}"
+    
+    case "${mode}" in
+        "parallel")
+            log_info "Tu coordination: Parallel agent processing"
+            # Future: Implement parallel Claude Code worker coordination
+            log_warn "Parallel mode not yet implemented - using sequential"
+            ;;
+        "sequential")
+            log_info "Tu coordination: Sequential agent processing"
+            ;;
+        *)
+            log_error "Unknown coordination mode: ${mode}"
+            return 1
+            ;;
+    esac
+}
+
+# CLI Interface
+main() {
+    local command="${1:-help}"
+    
+    case "${command}" in
+        "orchestrate")
+            shift
+            local idea="${1:-}"
+            if [[ -z "${idea}" ]]; then
+                log_error "Usage: tu-orchestrator orchestrate <idea>"
+                exit 1
+            fi
+            
+            init_orchestration
+            validate_prerequisites
+            orchestrate_full_workflow "${idea}"
+            ;;
+            
+        "research")
+            shift
+            local idea="${1:-}"
+            if [[ -z "${idea}" ]]; then
+                log_error "Usage: tu-orchestrator research <idea>"
+                exit 1
+            fi
+            
+            init_orchestration
+            validate_prerequisites
+            research_stage "${idea}"
+            ;;
+            
+        "blueprint")
+            shift
+            local research_file="${1:-}"
+            if [[ -z "${research_file}" || ! -f "${research_file}" ]]; then
+                log_error "Usage: tu-orchestrator blueprint <research_file>"
+                exit 1
+            fi
+            
+            init_orchestration
+            validate_prerequisites
+            blueprint_stage "${research_file}"
+            ;;
+            
+        "prototype")
+            shift
+            local blueprint_file="${1:-}"
+            if [[ -z "${blueprint_file}" || ! -f "${blueprint_file}" ]]; then
+                log_error "Usage: tu-orchestrator prototype <blueprint_file>"
+                exit 1
+            fi
+            
+            init_orchestration
+            validate_prerequisites
+            prototype_stage "${blueprint_file}"
+            ;;
+            
+        "evaluate")
+            shift
+            local prototype_dir="${1:-}"
+            local research_file="${2:-}"
+            local blueprint_file="${3:-}"
+            
+            if [[ -z "${prototype_dir}" || ! -d "${prototype_dir}" ]]; then
+                log_error "Usage: tu-orchestrator evaluate <prototype_dir> <research_file> <blueprint_file>"
+                exit 1
+            fi
+            
+            init_orchestration
+            validate_prerequisites
+            evaluation_stage "${prototype_dir}" "${research_file}" "${blueprint_file}"
+            ;;
+            
+        "status")
+            log_info "Tu Orchestrator Status"
+            echo "Version: ${TU_VERSION}"
+            echo "Claude CLI: $(command -v claude || echo 'Not found')"
+            echo "Log Directory: ${LOG_DIR}"
+            echo "Templates: ${TEMPLATES_DIR}"
+            echo "Configuration: ${CLAUDE_CONFIG_DIR}"
+            ;;
+            
+        "help"|*)
+            echo "Tu + Claude Code CLI Orchestrator"
+            echo "================================="
+            echo "Evidence-based multi-agent coordination"
+            echo ""
+            echo "Usage: tu-orchestrator <command> [options]"
+            echo ""
+            echo "Commands:"
+            echo "  orchestrate <idea>     Complete Research → Blueprint → Prototype → Eval workflow"
+            echo "  research <idea>        Execute research stage only"
+            echo "  blueprint <research>   Execute blueprint stage only"
+            echo "  prototype <blueprint>  Execute prototype stage only"  
+            echo "  evaluate <prototype> <research> <blueprint>  Execute evaluation stage only"
+            echo "  status                 Show orchestrator status"
+            echo "  help                   Show this help message"
+            echo ""
+            echo "Examples:"
+            echo "  tu-orchestrator orchestrate 'AI-powered fitness app'"
+            echo "  tu-orchestrator research 'Smart home automation'"
+            echo "  tu-orchestrator status"
+            ;;
+    esac
+}
+
+# Execute main function with all arguments
+main "$@"

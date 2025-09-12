@@ -1,0 +1,17 @@
+{
+  "timestamp": "2025-09-11T10:34:58.576102",
+  "uptime_seconds": 55327.281042814255,
+  "health_checks_completed": 1841,
+  "alerts_generated": 1959,
+  "system_resources": {
+    "memory_percent": 85.9,
+    "cpu_percent": 100.0,
+    "disk_percent": 17.6
+  },
+  "services_status": {
+    "total": 3,
+    "healthy": 0,
+    "unhealthy": 3
+  },
+  "agent_status": "running"
+}

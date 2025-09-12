@@ -176,7 +176,7 @@ class IntelligentAgentConsolidator:
             "imports": imports,
             "docstring": docstring,
             "lines_of_code": len(content.splitlines()),
-            "content_hash": hashlib.md5(content.encode()).hexdigest(),
+            "content_hash": hashlib.sha256(content.encode()).hexdigest(),
         }
 
     async def _analyze_functionality_overlap(

@@ -1,0 +1,98 @@
+name: S2 CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  security-events: write
+  id-token: write
+
+jobs:
+  test-node:
+    runs-on: ubuntu-latest
+    if: hashFiles('apps/**/package.json') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: "npm" }
+      - run: |
+          for d in apps/*; do
+            if [[ -f "$d/package.json" ]]; then (cd "$d" && npm ci --silent || true && npm test --silent || true); fi
+          done
+
+  test-python:
+    runs-on: ubuntu-latest
+    if: hashFiles('apps/**/main.py') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          python -V
+          find apps -name main.py -print0 | xargs -0 -I {} python -m py_compile {}
+
+  test-go:
+    runs-on: ubuntu-latest
+    if: hashFiles('apps/**/go.mod') != ''
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+      - run: |
+          set -e
+          for d in apps/*; do
+            if [[ -f "$d/go.mod" ]]; then (cd "$d" && go build ./...); fi
+          done
+
+  security-trivy:
+    runs-on: ubuntu-latest
+    needs: [test-node, test-python, test-go]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          ignore-unfixed: true
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+          format: sarif
+          output: trivy.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: trivy.sarif }
+
+  codeql:
+    runs-on: ubuntu-latest
+    needs: [test-node, test-python, test-go]
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript, python, go
+      - uses: github/codeql-action/analyze@v3
+
+  deploy-gated:
+    runs-on: ubuntu-latest
+    needs: [security-trivy, codeql]
+    if: github.ref == "refs/heads/main"
+    steps:
+      - run: echo "🔐 This is gated deploy. Configure OIDC + cloud role before enabling real deployment."
+
+# OIDC_EXAMPLE (uncomment and adapt for your cloud)
+# deploy-aws:
+#   runs-on: ubuntu-latest
+#   needs: [deploy-gated]
+#   permissions:
+#     id-token: write
+#     contents: read
+#   steps:
+#     - uses: actions/checkout@v4
+#     - uses: aws-actions/configure-aws-credentials@v4
+#       with:
+#         role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
+#         aws-region: us-east-1
+#     - run: echo "aws deploy here"

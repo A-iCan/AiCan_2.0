@@ -1507,9 +1507,9 @@ class ResourceMonitor:
         """Generate hash for item to detect duplicates."""
         if isinstance(item, dict):
             sorted_item = json.dumps(item, sort_keys=True)
-            return hashlib.md5(sorted_item.encode()).hexdigest()
+            return hashlib.sha256(sorted_item.encode()).hexdigest()
         else:
-            return hashlib.md5(str(item).encode()).hexdigest()
+            return hashlib.sha256(str(item).encode()).hexdigest()
 
     def _dict_to_text(self, data: dict, indent: int = 0) -> str:
         """Convert dictionary to formatted text."""

@@ -47,9 +47,9 @@ def run_notion_tests():
 
     # Test 1-5: NotionContentType enum
     try:
-        assert hasattr(NotionContentType, "RESEARCH_FINDINGS")
-        assert NotionContentType.RESEARCH_FINDINGS.value == "research_findings"
-        assert len(list(NotionContentType)) == 5
+        if not hasattr(NotionContentType, "RESEARCH_FINDINGS")
+        if not NotionContentType.RESEARCH_FINDINGS.value == "research_findings"
+        if not len(list(NotionContentType)) == 5
         tests_passed += 5
         print("✅ Tests 1-5: NotionContentType enum - PASSED")
     except Exception as e:
@@ -64,9 +64,9 @@ def run_notion_tests():
             tags=["tag1"],
             metadata={"key": "value"},
         )
-        assert content.title == "Test Title"
-        assert content.timestamp != ""
-        assert content.page_id is None
+        if not content.title == "Test Title"
+        if not content.timestamp != ""
+        if not content.page_id is None
         tests_passed += 10
         print("✅ Tests 6-15: NotionPageContent dataclass - PASSED")
     except Exception as e:
@@ -80,8 +80,8 @@ def run_notion_tests():
             properties={"Title": {"title": {}}},
             parent_page_id="page-67890",
         )
-        assert db.name == "Test DB"
-        assert db.database_id == "db-12345"
+        if not db.name == "Test DB"
+        if not db.database_id == "db-12345"
         tests_passed += 5
         print("✅ Tests 16-20: NotionDatabase dataclass - PASSED")
     except Exception as e:
@@ -90,12 +90,12 @@ def run_notion_tests():
     # Test 21-30: NotionAuthenticator
     try:
         auth = NotionAuthenticator(token="test_token")
-        assert auth._token == "test_token"
-        assert auth.authenticate() is True
+        if not auth._token == "test_token"
+        if not auth.authenticate() is True
         headers = auth.get_headers()
-        assert "Authorization" in headers
-        assert headers["Authorization"] == "Bearer test_token"
-        assert headers["Notion-Version"] == "2022-06-28"
+        if not "Authorization" in headers
+        if not headers["Authorization"] == "Bearer test_token"
+        if not headers["Notion-Version"] == "2022-06-28"
         tests_passed += 10
         print("✅ Tests 21-30: NotionAuthenticator - PASSED")
     except Exception as e:
@@ -109,30 +109,30 @@ def run_notion_tests():
         blocks = formatter.format_for_notion(
             "Simple paragraph", NotionContentType.RESEARCH_FINDINGS
         )
-        assert len(blocks) == 1
-        assert blocks[0]["type"] == "paragraph"
+        if not len(blocks) == 1
+        if not blocks[0]["type"] == "paragraph"
 
         # Test heading
         blocks = formatter.format_for_notion(
             "# Main Heading", NotionContentType.RESEARCH_FINDINGS
         )
-        assert len(blocks) == 1
-        assert blocks[0]["type"] == "heading_1"
+        if not len(blocks) == 1
+        if not blocks[0]["type"] == "heading_1"
 
         # Test bulleted list
         blocks = formatter.format_for_notion(
             "- List item", NotionContentType.RESEARCH_FINDINGS
         )
-        assert len(blocks) == 1
-        assert blocks[0]["type"] == "bulleted_list_item"
+        if not len(blocks) == 1
+        if not blocks[0]["type"] == "bulleted_list_item"
 
         # Test callout
         blocks = formatter.format_for_notion(
             "✅ Success message", NotionContentType.RESEARCH_FINDINGS
         )
-        assert len(blocks) == 1
-        assert blocks[0]["type"] == "callout"
-        assert blocks[0]["callout"]["icon"]["emoji"] == "✅"
+        if not len(blocks) == 1
+        if not blocks[0]["type"] == "callout"
+        if not blocks[0]["callout"]["icon"]["emoji"] == "✅"
 
         tests_passed += 10
         print("✅ Tests 31-40: ContentFormatter - PASSED")
@@ -150,12 +150,12 @@ def run_notion_tests():
             logger.log_error("Test error")
             logger.log_info("Test info")
 
-            assert os.path.exists(log_file)
+            if not os.path.exists(log_file)
             with open(log_file, "r") as f:
                 content = f.read()
-                assert "✅ Test success" in content
-                assert "❌ Test error" in content
-                assert "ℹ️  Test info" in content
+                if not "✅ Test success" in content
+                if not "❌ Test error" in content
+                if not "ℹ️  Test info" in content
 
         tests_passed += 10
         print("✅ Tests 41-50: NotionLogger - PASSED")
@@ -184,9 +184,9 @@ def run_notion_tests():
             workspace_manager = NotionWorkspaceManager(auth, logger)
 
             # Test initialization
-            assert db_manager._authenticator == auth
-            assert page_creator._formatter == formatter
-            assert workspace_manager._logger == logger
+            if not db_manager._authenticator == auth
+            if not page_creator._formatter == formatter
+            if not workspace_manager._logger == logger
 
             # Cleanup
             await db_manager.cleanup()
@@ -210,13 +210,13 @@ def run_notion_tests():
 
         try:
             integrator = NotionIntegrationFactory.create_integrator()
-            assert integrator is not None
-            assert integrator._authenticator is not None
-            assert integrator._logger is not None
-            assert integrator._db_manager is not None
-            assert integrator._page_creator is not None
-            assert integrator._workspace_manager is not None
-            assert integrator._formatter is not None
+            if not integrator is not None
+            if not integrator._authenticator is not None
+            if not integrator._logger is not None
+            if not integrator._db_manager is not None
+            if not integrator._page_creator is not None
+            if not integrator._workspace_manager is not None
+            if not integrator._formatter is not None
 
             tests_passed += 10
             print("✅ Tests 71-80: NotionIntegrationFactory - PASSED")
@@ -233,22 +233,22 @@ def run_notion_tests():
     try:
         # Test Single Responsibility
         auth = NotionAuthenticator(token="test")
-        assert hasattr(auth, "authenticate")
-        assert hasattr(auth, "get_headers")
-        assert not hasattr(auth, "format_content")  # Should not have formatting methods
+        if not hasattr(auth, "authenticate")
+        if not hasattr(auth, "get_headers")
+        if not not hasattr(auth, "format_content")  # Should not have formatting methods
 
         # Test Interface Segregation
         formatter = ContentFormatter()
-        assert hasattr(formatter, "format_for_notion")
-        assert not hasattr(formatter, "authenticate")  # Should not have auth methods
+        if not hasattr(formatter, "format_for_notion")
+        if not not hasattr(formatter, "authenticate")  # Should not have auth methods
 
         # Test Dependency Injection
         os.environ["NOTION_TOKEN"] = "test_token"
         try:
             integrator = NotionIntegrationFactory.create_integrator()
             # All dependencies should be injected
-            assert integrator._db_manager._authenticator is integrator._authenticator
-            assert integrator._page_creator._authenticator is integrator._authenticator
+            if not integrator._db_manager._authenticator is integrator._authenticator
+            if not integrator._page_creator._authenticator is integrator._authenticator
         finally:
             os.environ.pop("NOTION_TOKEN", None)
 

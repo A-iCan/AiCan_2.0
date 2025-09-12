@@ -2,7 +2,7 @@
 
 A comprehensive automation framework for Notion that streamlines workflows, reduces manual work, and enhances team collaboration across the [A]iCan ecosystem.
 
-## 🚀 Features
+##  Features
 
 ### Native Notion Automations
 - **Task Management**: Auto-assignment, status tracking, and notifications
@@ -30,7 +30,7 @@ A comprehensive automation framework for Notion that streamlines workflows, redu
 - **Alert System**: Multi-channel alerts via Slack and email
 - **Web Dashboard**: Real-time metrics and system status
 
-## 📦 Installation
+##  Installation
 
 ### Prerequisites
 - Python 3.8+
@@ -73,7 +73,7 @@ python deploy_notion_automation.py
 }
 ```
 
-## 🏗️ Architecture
+## ️ Architecture
 
 ### Core Components
 
@@ -103,7 +103,7 @@ python deploy_notion_automation.py
 - **Alert Management**: Severity levels, cooldowns, multi-channel delivery
 - **Health Checks**: Component status, automated recovery
 
-## 🚦 Usage
+##  Usage
 
 ### Starting the System
 
@@ -134,7 +134,7 @@ pytest test_automations.py::TestNativeAutomations -v
 pytest test_automations.py --cov=. --cov-report=html
 ```
 
-## 📊 Monitoring
+##  Monitoring
 
 ### Dashboard Metrics
 - **Performance**: Execution times, success rates, throughput
@@ -149,7 +149,7 @@ The system performs automatic health checks every 60 seconds:
 - Alert generation for issues
 - Automated recovery attempts
 
-## 🔧 Configuration
+##  Configuration
 
 ### Environment Variables
 ```bash
@@ -175,7 +175,7 @@ Configure in `config.json`:
 }
 ```
 
-## 🛠️ Development
+## ️ Development
 
 ### Adding New Automations
 
@@ -211,7 +211,7 @@ class MyFormula(IFormula):
 self.formulas["my_formula"] = MyFormula()
 ```
 
-## 📈 Performance
+##  Performance
 
 ### Optimization Tips
 - Use batch operations for multiple Notion API calls
@@ -225,7 +225,7 @@ self.formulas["my_formula"] = MyFormula()
 - Processes 1,000+ automation executions per hour
 - Maintains < 5 second average execution time
 
-## 🔒 Security
+##  Security
 
 ### Best Practices
 - Store API keys in environment variables
@@ -239,7 +239,7 @@ self.formulas["my_formula"] = MyFormula()
 - Secure webhook endpoints
 - Access control via Notion permissions
 
-## 🤝 Contributing
+##  Contributing
 
 ### Code Standards
 - **SOLID Principles**: Mandatory compliance
@@ -254,18 +254,18 @@ self.formulas["my_formula"] = MyFormula()
 4. Pass all tests
 5. Submit PR with description
 
-## 📝 License
+##  License
 
 This project is part of the [A]iCan ecosystem and follows the project's licensing terms.
 
-## 🆘 Support
+##  Support
 
 For issues or questions:
 - Create an issue in the repository
 - Contact the [A]iCan development team
 - Check the monitoring dashboard for system status
 
-## 🎯 Roadmap
+##  Roadmap
 
 ### Phase 1 (Current)
 - ✅ Core database structure

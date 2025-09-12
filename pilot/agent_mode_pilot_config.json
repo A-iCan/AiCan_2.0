@@ -1,0 +1,8 @@
+{
+  "environment": "non_production",
+  "monitoring": "comprehensive",
+  "human_oversight": "mandatory",
+  "task_restrictions": "low_risk_only",
+  "usage_tracking": "detailed",
+  "safety_measures": "enhanced"
+}

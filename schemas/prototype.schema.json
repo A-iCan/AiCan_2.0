@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "required": ["idea_id", "blueprint"],
+  "properties": {
+    "idea_id": {
+      "type": "string",
+      "description": "Unique identifier linking to blueprint phase"
+    },
+    "blueprint": {
+      "type": "object",
+      "description": "Blueprint artifact from previous phase"
+    },
+    "tech_stack": {
+      "type": "object",
+      "properties": {
+        "frontend": {
+          "type": "string",
+          "enum": ["react", "vue", "svelte", "next"],
+          "default": "react"
+        },
+        "backend": {
+          "type": "string",
+          "enum": ["node", "python", "go", "rust"],
+          "default": "node"
+        },
+        "database": {
+          "type": "string",
+          "enum": ["postgres", "mongodb", "redis", "sqlite"],
+          "default": "postgres"
+        },
+        "deployment": {
+          "type": "string",
+          "enum": ["vercel", "fly", "aws", "gcp"],
+          "default": "vercel"
+        }
+      }
+    },
+    "quality_gates": {
+      "type": "object",
+      "properties": {
+        "test_coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 85
+        },
+        "performance_budget": {
+          "type": "object",
+          "properties": {
+            "lcp_ms": {
+              "type": "number",
+              "default": 2500
+            },
+            "fcp_ms": {
+              "type": "number", 
+              "default": 1800
+            }
+          }
+        }
+      }
+    }
+  }
+}
