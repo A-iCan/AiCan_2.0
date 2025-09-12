@@ -1,9 +1,8 @@
-name: S2 Governance CI/CD
+name: S² Governance CI/CD
+
 on:
   push:
-    branches: ["main","ci/**","feature/**"]
   pull_request:
-    branches: ["main"]
   workflow_dispatch:
 
 permissions:
@@ -12,74 +11,119 @@ permissions:
   id-token: write
   attestations: write
 
+concurrency:
+  group: s2-governance-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build_scan_analyze:
-    name: Build+Scan+Analyze
+    name: "1) Build+SBOM+Trivy+CodeQL"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - name: Setup toolchains
+      - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - uses: actions/setup-node@v4
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
         with: { node-version: "20" }
 
-      - name: Dependency Review (PR only)
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/dependency-review-action@v4
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-${{ runner.os }}-${{ hashFiles("**/requirements.txt") }}
+          restore-keys: pip-${{ runner.os }}-
+
+      - name: Cache npm
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles("**/package-lock.json","**/pnpm-lock.yaml","**/yarn.lock") }}
+          restore-keys: npm-${{ runner.os }}-
 
       - name: Generate SBOM (CycloneDX)
-        uses: anchore/sbom-action@v0.16.0
+        uses: anchore/sbom-action@v0
         with:
           format: cyclonedx-json
           output-file: sbom.cdx.json
 
-      - name: Trivy FS Scan (vuln+config+secret)
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Attest SBOM
+        uses: actions/attest-sbom@v1
+        with:
+          subject-path: sbom.cdx.json
+
+      - name: Trivy FS Scan (HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@0.24.0
         with:
           scan-type: fs
-          scanners: "vuln,secret,config"
-          format: "sarif"
-          output: "trivy.sarif"
-          severity: "HIGH,CRITICAL"
+          severity: HIGH,CRITICAL
           exit-code: "1"
+          format: sarif
+          output: trivy.sarif
 
-      - name: Upload Trivy Results
+      - name: Upload Trivy SARIF
         uses: github/codeql-action/upload-sarif@v3
-        if: always()
-        with: { sarif_file: "trivy.sarif" }
+        with:
+          sarif_file: trivy.sarif
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: python,javascript,go
-          queries: +security-extended
+          languages: javascript, python, go
+          queries: security-extended
+
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3
-      - name: CodeQL Analyze
+
+      - name: Analyze
         uses: github/codeql-action/analyze@v3
 
-  attest_and_prepare_deploy:
-    name: SLSA Attestation + Gated Deploy Prep
-    needs: build_scan_analyze
+      - name: SLSA Build Provenance (Repo)
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: .
+
+  smoke:
+    name: "2) CI Smoke (FastAPI /live /ready /metrics)"
     runs-on: ubuntu-latest
+    needs: build_scan_analyze
     steps:
       - uses: actions/checkout@v4
 
-      # Produce provenance for the workflow run artifacts
-      - name: Attest Build Provenance
-        uses: actions/attest-build-provenance@v1
-        with:
-          subject-path: "."
+      - name: Find latest generated app
+        id: app
+        shell: bash
+        run: |
+          APP="$(ls -1d apps/app-* 2>/dev/null | tail -1 || true)"
+          if [[ -z "$APP" ]]; then
+            echo "No generated apps found under apps/"; exit 2
+          fi
+          echo "app=$APP" >> $GITHUB_OUTPUT
 
-      # OIDC to cloud provider (placeholder)
-      # See: GitHub OIDC docs to configure AWS/GCP/Azure role binding.
-      # - name: Configure cloud creds via OIDC
-      #   uses: aws-actions/configure-aws-credentials@v4
-      #   with:
-      #     role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-      #     aws-region: us-east-1
+      - name: Make smoke script executable
+        run: chmod +x scripts/test/mandatory_smoke_ci.sh
 
-      - name: Gated Deploy (placeholder)
-        run: echo "Deploy step is gated via environment protections / approvals."
+      - name: Run CI smoke
+        env:
+          PORT: 8787
+        run: scripts/test/mandatory_smoke_ci.sh "${{ steps.app.outputs.app }}"
+
+  deploy_gated:
+    name: "3) Deploy (Gated via environment)"
+    runs-on: ubuntu-latest
+    needs: smoke
+    if: github.ref == "refs/heads/main"
+    environment:
+      name: production
+      url: https://example.invalid
+    steps:
+      - name: OIDC prepare cloud creds (stub)
+        run: |
+          echo "OIDC would assume a cloud role here (AWS/GCP/Azure)."
+          echo "Wire role trust to GitHub OIDC and insert provider-specific step."
+      - name: Gate
+        run: echo "Deployment gated — enable once cloud wiring is complete."

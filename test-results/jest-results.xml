@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="23" failures="2" errors="2" time="20.764">
-  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-12T18:29:13" time="0.437" tests="2">
-    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.005">
+<testsuites name="jest tests" tests="23" failures="3" errors="2" time="20.815">
+  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-12T19:44:17" time="0.478" tests="2">
+    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.007">
     </testcase>
     <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-12T18:29:13" time="0.437" tests="3">
-    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.004">
+  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-12T19:44:17" time="0.477" tests="3">
+    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.005">
     </testcase>
     <testcase classname="DevAge App Factory Evaluation should generate code that passes a basic quality gate" name="DevAge App Factory Evaluation should generate code that passes a basic quality gate" time="0">
     </testcase>
-    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0">
+    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-12T18:29:13" time="0.438" tests="4">
-    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.005">
+  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-12T19:44:17" time="0.48" tests="4">
+    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.002">
     </testcase>
     <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0">
     </testcase>
-    <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0">
+    <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0.001">
     </testcase>
-    <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0.001">
+    <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0">
     </testcase>
   </testsuite>
   <testsuite name="apps/aican-fly/__tests__/integration/api.test.js" errors="1" failures="0" skipped="0" timestamp="1970-01-01T00:00:00" time="0" tests="0">
@@ -102,28 +102,34 @@
       <failure>&quot;Cannot use import statement outside a module&quot;</failure>
     </testcase>
   </testsuite>
-  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-12T18:29:13" time="0.568" tests="2">
-    <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.003">
+  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-12T19:44:17" time="0.624" tests="2">
+    <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.004">
     </testcase>
     <testcase classname="S² Core SRE Endpoints should validate S² coordination is active" name="S² Core SRE Endpoints should validate S² coordination is active" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="0" skipped="0" timestamp="2025-09-12T18:29:13" time="1.694" tests="3">
-    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="0.202">
+  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="0" skipped="0" timestamp="2025-09-12T19:44:17" time="7.258" tests="3">
+    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="0.227">
     </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="0.939">
+    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="6.429">
     </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="0.121">
+    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="0.132">
     </testcase>
   </testsuite>
-  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-12T18:29:13" time="7.469" tests="6">
-    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="3.167">
+  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="2" skipped="0" timestamp="2025-09-12T19:44:17" time="14.011" tests="6">
+    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="5.061">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 200
+Received: 0
+    at Object.toBe (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:15:27)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="0.329">
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="4.27">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.005">
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.003">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="1.502">
+    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="2.142">
     </testcase>
     <testcase classname="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" name="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" time="0.002">
     </testcase>
@@ -131,10 +137,12 @@
       <failure>Error: expect(received).toContain(expected) // indexOf
 
 Expected substring: &quot;contracts:&quot;
-Received string:    &quot;name: S² Governance CI/CD v7.7·
+Received string:    &quot;name: S2 Governance CI/CD
 on:
   push:
+    branches: [\&quot;main\&quot;,\&quot;ci/**\&quot;,\&quot;feature/**\&quot;]
   pull_request:
+    branches: [\&quot;main\&quot;]
   workflow_dispatch:·
 permissions:
   contents: read
@@ -142,71 +150,66 @@ permissions:
   id-token: write
   attestations: write·
 jobs:
-  devarch-validate:
-    name: \&quot;T2 Contracts (Spectral + AJV)\&quot;
+  build_scan_analyze:
+    name: Build+Scan+Analyze
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: npm i -g @stoplight/spectral-cli ajv-cli ajv-formats
-      - name: Lint OpenAPI (if present)
-        run: if [ -f specs/s2-api.yaml ]; then spectral lint specs/s2-api.yaml; fi
-      - name: Validate Blueprints (if any)
-        run: |
-          if [ -f schemas/blueprint.schema.json ] &amp;&amp; compgen -G \&quot;blueprints/*.json\&quot; &gt; /dev/null; then·
-            ajv validate -s schemas/blueprint.schema.json -d \&quot;blueprints/*.json\&quot; --strict=false -r ajv-formats
-          fi·
-  security-scan:
-    needs: devarch-validate
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Generate SBOM (CycloneDX)
-        uses: anchore/sbom-action@v0
-        with:
-          format: cyclonedx-json
-          output-file: sbom.cdx.json
-      - name: Attest SBOM
-        uses: actions/attest-sbom@v1
-        with:
-          subject-path: sbom.cdx.json
-      - name: Trivy FS scan (fail on HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.24.0
-        with:
-          scan-type: fs
-          severity: HIGH,CRITICAL
-          exit-code: &apos;1&apos;
+      - uses: actions/checkout@v4·
+      - name: Setup toolchains
+        uses: actions/setup-python@v5
+        with: { python-version: \&quot;3.12\&quot; }
+      - uses: actions/setup-node@v4
+        with: { node-version: \&quot;20\&quot; }·
       - name: Dependency Review (PR only)
         if: ${{ github.event_name == &apos;pull_request&apos; }}
-        uses: actions/dependency-review-action@v4
+        uses: actions/dependency-review-action@v4·
+      - name: Generate SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0.16.0
+        with:
+          format: cyclonedx-json
+          output-file: sbom.cdx.json·
+      - name: Trivy FS Scan (vuln+config+secret)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scanners: \&quot;vuln,secret,config\&quot;
+          format: \&quot;sarif\&quot;
+          output: \&quot;trivy.sarif\&quot;
+          severity: \&quot;HIGH,CRITICAL\&quot;
+          exit-code: \&quot;1\&quot;·
+      - name: Upload Trivy Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with: { sarif_file: \&quot;trivy.sarif\&quot; }·
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: &apos;javascript,python&apos;
-          queries: security-extended
-      - name: Analyze with CodeQL
+          languages: python,javascript,go
+          queries: +security-extended
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3
+      - name: CodeQL Analyze
         uses: github/codeql-action/analyze@v3·
-  slsa-provenance:
-    needs: security-scan
+  attest_and_prepare_deploy:
+    name: SLSA Attestation + Gated Deploy Prep
+    needs: build_scan_analyze
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Generate SLSA provenance
-        uses: slsa-framework/slsa-github-generator/.github/actions/generator@v2.0.0
+      - uses: actions/checkout@v4·
+      # Produce provenance for the workflow run artifacts
+      - name: Attest Build Provenance
+        uses: actions/attest-build-provenance@v1
         with:
-          base64-subjects: \&quot;ZHVtbXk6MQ==\&quot; # replace with real artifact digests·
-  deploy-gated:
-    needs: [security-scan]
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - uses: actions/checkout@v4
-      - name: Configure AWS credentials via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-region: us-east-1
-          role-to-assume: arn:aws:iam::123456789012:role/aican-deploy
-      - name: Deploy (placeholder)
-        run: echo \&quot;Deploy with infra tooling here (e.g., CDK/Terraform/kubectl)\&quot;
+          subject-path: \&quot;.\&quot;·
+      # OIDC to cloud provider (placeholder)
+      # See: GitHub OIDC docs to configure AWS/GCP/Azure role binding.
+      # - name: Configure cloud creds via OIDC
+      #   uses: aws-actions/configure-aws-credentials@v4
+      #   with:
+      #     role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+      #     aws-region: us-east-1·
+      - name: Gated Deploy (placeholder)
+        run: echo \&quot;Deploy step is gated via environment protections / approvals.\&quot;
 &quot;
     at Object.toContain (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:90:29)
     at Promise.then.completed (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/utils.js:298:28)
@@ -224,7 +227,7 @@ jobs:
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
   </testsuite>
-  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-12T18:29:13" time="20.551" tests="3">
+  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-12T19:44:17" time="20.594" tests="3">
     <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" time="20.008">
       <failure>Error: expect(received).toBe(expected) // Object.is equality
 
@@ -233,9 +236,7 @@ Received: 1
     at ChildProcess.toBe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:52:20)
     at ChildProcess.emit (node:events:508:28)
     at maybeClose (node:internal/child_process:1101:16)
-    at Socket.&lt;anonymous&gt; (node:internal/child_process:457:11)
-    at Socket.emit (node:events:508:28)
-    at Pipe.&lt;anonymous&gt; (node:net:346:12)</failure>
+    at Process.ChildProcess._handle.onexit (node:internal/child_process:305:5)</failure>
       <failure>Error: thrown: &quot;Exceeded timeout of 20000 ms for a test while waiting for `done()` to be called.
 Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
     at test (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:28:3)
@@ -251,7 +252,7 @@ Add a timeout value to this test to increase the timeout, if this is a long-runn
     at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
-    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.066">
+    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.075">
     </testcase>
     <testcase classname="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" name="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" time="0.003">
     </testcase>
