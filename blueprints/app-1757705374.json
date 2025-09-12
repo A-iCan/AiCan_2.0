@@ -1,0 +1,15 @@
+{
+  "appName": "app-1757705374",
+  "version": "v7.7",
+  "description": "\"Build a Python microservice with health checks, metrics, and database connectivity\"",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}
