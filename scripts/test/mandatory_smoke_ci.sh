@@ -8,7 +8,7 @@ fi
 if [[ ! -x "$APP_DIR/run.sh" ]]; then
   echo "Missing or non-executable $APP_DIR/run.sh"; exit 3
 fi
-bash "$APP_DIR/run.sh" >/tmp/app.log 2>&1 &
+bash "$APP_DIR/run.sh" >./app.log 2>&1 &
 PID=$!
 cleanup(){ kill $PID >/dev/null 2>&1 || true; }
 trap cleanup EXIT
