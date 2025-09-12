@@ -1,0 +1,19 @@
+{
+  "appName": "app-SMOKE",
+  "version": "v7.0",
+  "description": "Generated from prompt: python fastapi with database…",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "Handle requests"
+    },
+    {
+      "name": "db",
+      "purpose": "Persistence"
+    }
+  ]
+}

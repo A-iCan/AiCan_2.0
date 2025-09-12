@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 cat <<CONF
-# --- Add to ~/.ssh/config (user-managed) ---
+# Add to ~/.ssh/config (example)
 Host aican-local
   HostName 127.0.0.1
   User cursor
@@ -9,6 +9,5 @@ Host aican-local
   ServerAliveCountMax 6
   PreferredAuthentications publickey
   IdentitiesOnly yes
-# (Use ed25519 keys; avoid ssh-rsa/SHA-1)
-# VS Code/Remote-SSH style keepalive settings reduce disconnects in Remote sessions.
+# Consider a forced-command wrapper for least privilege.
 CONF

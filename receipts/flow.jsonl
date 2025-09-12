@@ -89,3 +89,19 @@
 {"ts":"2025-09-12T17:12:22+07:00","lane":"T2","event":"plan","app":"PythonMLApp","language":"python"}
 {"ts":"2025-09-12T17:14:41+07:00","lane":"T2","event":"plan","app":"ReactApp","language":"react"}
 {"ts":"2025-09-12T17:30:44+07:00","lane":"T2","event":"plan","app":"TestEnhancedApp","language":"react"}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "t2.devarch",
+  "id": "TRACE-1757692651-21680",
+  "datacontenttype": "text/plain",
+  "data": "python fastapi with database"
+}
+{
+  "specversion": "1.0",
+  "type": "aican.flow.start.v1",
+  "source": "t2.devarch",
+  "id": "TRACE-1757692651-32400",
+  "datacontenttype": "text/plain",
+  "data": "legacy mode for tests"
+}
