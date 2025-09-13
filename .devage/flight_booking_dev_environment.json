@@ -1,0 +1,36 @@
+{
+  "development_stack": {
+    "backend": {
+      "language": "python",
+      "framework": "fastapi",
+      "async": true,
+      "database_orm": "sqlalchemy",
+      "migration_tool": "alembic"
+    },
+    "frontend": {
+      "framework": "react",
+      "typescript": true,
+      "state_management": "redux_toolkit",
+      "ui_library": "material_ui",
+      "bundler": "vite"
+    },
+    "mobile": {
+      "framework": "react_native",
+      "navigation": "react_navigation",
+      "state_sync": "redux_persist"
+    }
+  },
+  "testing_framework": {
+    "backend_testing": "pytest",
+    "frontend_testing": "jest",
+    "integration_testing": "playwright",
+    "load_testing": "locust",
+    "api_testing": "postman_newman"
+  },
+  "monitoring_tools": {
+    "application_monitoring": "datadog",
+    "error_tracking": "sentry",
+    "performance_monitoring": "newrelic",
+    "user_analytics": "mixpanel"
+  }
+}

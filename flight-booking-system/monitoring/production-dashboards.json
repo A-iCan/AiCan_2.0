@@ -1,0 +1,253 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Flight Booking System - Production Monitoring",
+    "tags": ["flight-booking", "production", "sre"],
+    "timezone": "UTC",
+    "refresh": "30s",
+    "time": {
+      "from": "now-1h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "🎯 Golden Signals Overview",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job=\"flight-booking-api\"}[5m]))",
+            "legendFormat": "99th Latency (s)",
+            "refId": "A"
+          },
+          {
+            "expr": "rate(http_requests_total{job=\"flight-booking-api\"}[5m])",
+            "legendFormat": "Request Rate (req/s)",
+            "refId": "B"
+          },
+          {
+            "expr": "rate(http_requests_total{job=\"flight-booking-api\",status=~\"5..\"}[5m]) / rate(http_requests_total{job=\"flight-booking-api\"}[5m])",
+            "legendFormat": "Error Rate (%)",
+            "refId": "C"
+          },
+          {
+            "expr": "avg(rate(container_cpu_usage_seconds_total{pod=~\"flight-booking-.*\"}[5m]) * 100)",
+            "legendFormat": "CPU Usage (%)",
+            "refId": "D"
+          }
+        ],
+        "thresholds": [
+          {"color": "green", "value": null},
+          {"color": "yellow", "value": 80},
+          {"color": "red", "value": 95}
+        ]
+      },
+      {
+        "id": 2,
+        "title": "💳 Payment Processing Metrics",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(payment_transactions_total{status=\"success\"}[5m])",
+            "legendFormat": "Successful Payments/s"
+          },
+          {
+            "expr": "rate(payment_transactions_total{status=\"failed\"}[5m])",
+            "legendFormat": "Failed Payments/s"
+          },
+          {
+            "expr": "rate(payment_fraud_detected_total[5m])",
+            "legendFormat": "Fraud Detected/s"
+          }
+        ],
+        "yAxes": [
+          {"label": "Payments per second", "min": 0}
+        ]
+      },
+      {
+        "id": 3,
+        "title": "✈️ Flight Booking Funnel",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(flight_searches_total[5m])",
+            "legendFormat": "Flight Searches/s"
+          },
+          {
+            "expr": "rate(booking_attempts_total[5m])",
+            "legendFormat": "Booking Attempts/s"
+          },
+          {
+            "expr": "rate(booking_success_total[5m])",
+            "legendFormat": "Successful Bookings/s"
+          },
+          {
+            "expr": "rate(payment_completed_total[5m])",
+            "legendFormat": "Payments Completed/s"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "🏥 System Health",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 8, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "up{job=\"flight-booking-api\"}",
+            "legendFormat": "Service Uptime"
+          },
+          {
+            "expr": "kube_deployment_status_replicas_available{deployment=\"flight-booking-api\"}",
+            "legendFormat": "Available Replicas"
+          }
+        ],
+        "valueMaps": [
+          {"value": "1", "text": "UP", "color": "green"},
+          {"value": "0", "text": "DOWN", "color": "red"}
+        ]
+      },
+      {
+        "id": 5,
+        "title": "💾 Database Performance",
+        "type": "graph",
+        "gridPos": {"h": 6, "w": 8, "x": 8, "y": 16},
+        "targets": [
+          {
+            "expr": "pg_stat_database_tup_fetched{datname=\"flight_booking\"}",
+            "legendFormat": "Rows Fetched"
+          },
+          {
+            "expr": "pg_stat_database_tup_inserted{datname=\"flight_booking\"}",
+            "legendFormat": "Rows Inserted"
+          },
+          {
+            "expr": "pg_stat_database_numbackends{datname=\"flight_booking\"}",
+            "legendFormat": "Active Connections"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "🚨 Active Alerts",
+        "type": "alertlist",
+        "gridPos": {"h": 6, "w": 8, "x": 16, "y": 16},
+        "options": {
+          "showOptions": "current",
+          "maxItems": 20,
+          "sortOrder": "alertState"
+        }
+      },
+      {
+        "id": 7,
+        "title": "💰 Revenue Metrics (Live)",
+        "type": "stat",
+        "gridPos": {"h": 6, "w": 12, "x": 0, "y": 22},
+        "targets": [
+          {
+            "expr": "sum(payment_amount_total)",
+            "legendFormat": "Total Revenue ($)"
+          },
+          {
+            "expr": "rate(payment_amount_total[1h]) * 3600",
+            "legendFormat": "Revenue/Hour ($)"
+          },
+          {
+            "expr": "avg(payment_amount_total / payment_transactions_total{status=\"success\"})",
+            "legendFormat": "Average Transaction ($)"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "unit": "currencyUSD",
+            "decimals": 2
+          }
+        }
+      },
+      {
+        "id": 8,
+        "title": "🌐 Geographic Distribution",
+        "type": "worldmap",
+        "gridPos": {"h": 6, "w": 12, "x": 12, "y": 22},
+        "targets": [
+          {
+            "expr": "sum by (country) (rate(http_requests_total{job=\"flight-booking-api\"}[5m]))",
+            "legendFormat": "{{country}}"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "🔄 API Response Times by Endpoint",
+        "type": "heatmap",
+        "gridPos": {"h": 8, "w": 24, "x": 0, "y": 28},
+        "targets": [
+          {
+            "expr": "sum(rate(http_request_duration_seconds_bucket{job=\"flight-booking-api\"}[5m])) by (le, endpoint)",
+            "legendFormat": "{{endpoint}}"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "📊 Business KPIs",
+        "type": "table",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 36},
+        "targets": [
+          {
+            "expr": "booking_conversion_rate",
+            "legendFormat": "Booking Conversion Rate (%)"
+          },
+          {
+            "expr": "payment_success_rate",
+            "legendFormat": "Payment Success Rate (%)"
+          },
+          {
+            "expr": "customer_satisfaction_score",
+            "legendFormat": "Customer Satisfaction (1-10)"
+          },
+          {
+            "expr": "avg_booking_value",
+            "legendFormat": "Average Booking Value ($)"
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "title": "🔒 Security Events",
+        "type": "logs",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 36},
+        "targets": [
+          {
+            "expr": "{job=\"flight-booking-api\"} |= \"security\" or \"fraud\" or \"authentication\"",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "annotations": {
+      "list": [
+        {
+          "name": "Deployments",
+          "datasource": "Prometheus",
+          "expr": "kube_pod_container_status_restarts_total{pod=~\"flight-booking-.*\"} > 0",
+          "titleFormat": "Pod Restart",
+          "textFormat": "Pod {{pod}} restarted"
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "environment",
+        "type": "constant",
+        "current": {
+          "value": "production",
+          "text": "production"
+        }
+      }
+    ]
+  }
+}

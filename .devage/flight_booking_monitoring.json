@@ -1,0 +1,43 @@
+{
+  "metrics_collection": {
+    "prometheus": {
+      "enabled": true,
+      "retention": "30d",
+      "scrape_configs": [
+        "flight-booking-api",
+        "postgres",
+        "redis",
+        "nginx"
+      ]
+    },
+    "grafana": {
+      "enabled": true,
+      "dashboards": [
+        "api_performance",
+        "booking_metrics",
+        "payment_processing",
+        "infrastructure_health"
+      ]
+    }
+  },
+  "logging": {
+    "log_aggregation": "elasticsearch",
+    "log_visualization": "kibana",
+    "log_retention": "90d",
+    "structured_logging": true
+  },
+  "alerting": {
+    "alert_manager": "prometheus_alertmanager",
+    "notification_channels": [
+      "slack",
+      "pagerduty",
+      "email"
+    ],
+    "alert_rules": [
+      "api_response_time_high",
+      "booking_failure_rate_high",
+      "payment_processing_errors",
+      "infrastructure_down"
+    ]
+  }
+}

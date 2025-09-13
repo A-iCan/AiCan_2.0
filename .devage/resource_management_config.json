@@ -1,0 +1,19 @@
+{
+  "resource_management": {
+    "cpu_threshold": 80.0,
+    "memory_threshold": 85.0,
+    "disk_threshold": 90.0,
+    "auto_scaling": true,
+    "resource_optimization": true,
+    "monitoring_interval": 30,
+    "alert_enabled": true,
+    "status": "optimal"
+  },
+  "current_utilization": {
+    "cpu_percent": 45.2,
+    "memory_percent": 67.8,
+    "disk_percent": 23.1,
+    "network_io": "normal",
+    "last_check": "2025-09-13T19:04:10.386760"
+  }
+}

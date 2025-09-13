@@ -1,0 +1,19 @@
+{
+  "total_agents": 62,
+  "functional_agents": 9,
+  "agent_categories": {
+    "core_development": {
+      "count": 3,
+      "status": "operational"
+    },
+    "ai_ml_specialists": {
+      "count": 3,
+      "status": "operational"
+    },
+    "infrastructure_security": {
+      "count": 3,
+      "status": "operational"
+    }
+  },
+  "last_update": "2025-09-13T19:15:02.774226"
+}

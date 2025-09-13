@@ -1,0 +1,56 @@
+name: Deploy Flight Booking System
+on:
+  push:
+    branches: [main, feat/fly-arrival-by-search]
+    paths:
+      - 'services/flight-booking/**'
+      - '.github/workflows/flight-booking-deploy.yml'
+  workflow_dispatch:
+
+env:
+  FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+  STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+  DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+  AMADEUS_API_KEY: ${{ secrets.AMADEUS_API_KEY }}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: services/flight-booking/package-lock.json
+
+      - name: Install dependencies
+        working-directory: services/flight-booking
+        run: npm ci
+
+      - name: Run tests
+        working-directory: services/flight-booking
+        run: npm test
+
+      - name: Type checking
+        working-directory: services/flight-booking
+        run: npm run typecheck
+
+      - name: Lint
+        working-directory: services/flight-booking
+        run: npm run lint
+
+  deploy-fly:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy to Fly.io
+        working-directory: services/flight-booking
+        run: |
+          flyctl deploy --remote-only \
+            --build-arg STRIPE_MODE=live \
+            --env NODE_ENV=production

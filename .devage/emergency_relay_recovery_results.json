@@ -1,0 +1,57 @@
+{
+  "timestamp": "2025-09-13T20:54:51.614628",
+  "recovery_phase": "emergency",
+  "actions_taken": [
+    "Killed 1 relay processes"
+  ],
+  "validation_results": {
+    "health_endpoint": false,
+    "status_endpoint": false,
+    "command_endpoint": false,
+    "response_times": {
+      "health": 0.0025038719177246094,
+      "status": 0.0017096996307373047,
+      "command": 0.0014491081237792969
+    },
+    "functionality_score": 0.0
+  },
+  "success_rate": 50.0,
+  "relay_status": "started_but_failing",
+  "details": {
+    "kill_results": {
+      "processes_found": 1,
+      "processes_killed": 1,
+      "ports_freed": [
+        5100
+      ],
+      "errors": []
+    },
+    "script_verification": {
+      "script_exists": true,
+      "script_executable": false,
+      "script_path": ".s2_relay/relay.py",
+      "alternative_paths": [],
+      "recommended_action": null
+    },
+    "start_results": {
+      "process_started": true,
+      "pid": 83597,
+      "startup_time": 3.0026957988739014,
+      "health_check_passed": false,
+      "errors": [
+        "Health check failed: HTTP 404"
+      ]
+    },
+    "validation": {
+      "health_endpoint": false,
+      "status_endpoint": false,
+      "command_endpoint": false,
+      "response_times": {
+        "health": 0.0025038719177246094,
+        "status": 0.0017096996307373047,
+        "command": 0.0014491081237792969
+      },
+      "functionality_score": 0.0
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "service": "AiCan Relay",
+  "port": 5100,
+  "host": "127.0.0.1",
+  "health_endpoint": "/health",
+  "driver_config": {
+    "enabled": true,
+    "timeout": 5,
+    "retry_count": 3
+  },
+  "endpoints": {
+    "/health": {
+      "method": "GET",
+      "response": {
+        "status": "healthy"
+      }
+    },
+    "/api/v1/status": {
+      "method": "GET",
+      "response": {
+        "active": true
+      }
+    },
+    "/api/v1/commands": {
+      "method": "POST",
+      "auth_required": true
+    }
+  }
+}

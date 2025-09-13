@@ -1,0 +1,61 @@
+{
+  "cloud_infrastructure": {
+    "provider": "aws",
+    "regions": [
+      "us-east-1",
+      "us-west-2",
+      "eu-west-1"
+    ],
+    "compute": {
+      "application_servers": {
+        "type": "ec2",
+        "instance_type": "t3.large",
+        "auto_scaling": true,
+        "min_instances": 2,
+        "max_instances": 10
+      },
+      "database_servers": {
+        "type": "rds_postgresql",
+        "instance_class": "db.r5.xlarge",
+        "multi_az": true,
+        "backup_retention": 30
+      }
+    },
+    "networking": {
+      "vpc": "custom",
+      "subnets": [
+        "public",
+        "private"
+      ],
+      "load_balancer": "application_lb",
+      "cdn": "cloudfront"
+    },
+    "storage": {
+      "object_storage": "s3",
+      "backup_storage": "glacier",
+      "logs_storage": "cloudwatch"
+    }
+  },
+  "containerization": {
+    "container_platform": "docker",
+    "orchestration": "kubernetes",
+    "service_mesh": "istio",
+    "ingress_controller": "nginx",
+    "secrets_management": "vault"
+  },
+  "ci_cd_pipeline": {
+    "source_control": "github",
+    "ci_platform": "github_actions",
+    "cd_platform": "argocd",
+    "testing_stages": [
+      "unit_tests",
+      "integration_tests",
+      "security_scans",
+      "performance_tests"
+    ],
+    "deployment_stages": [
+      "staging",
+      "blue_green_production"
+    ]
+  }
+}

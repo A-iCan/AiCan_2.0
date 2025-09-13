@@ -127,25 +127,26 @@ EOF
     
     # Route to appropriate lane handler
     case "$lane" in
-      2|DevArch) 
+      2|DevArch|2.DevArch) 
         echo "🏗️ Routing to T2.DevArch..."
         bin/tu devarch "$@"
         ;;
-      3|DevAge)
+      3|DevAge|3.DevAge)
         echo "🤖 Routing to T3.DevAge..."
         bin/tu devage "$@"
         ;;
-      4|DevOps)
+      4|DevOps|4.DevOps)
         echo "🚀 Routing to T4.DevOps..."
         bin/tu devops "$@"
         ;;
-      5|DevLabs)
+      5|DevLabs|5.DevLabs)
         echo "🔬 Routing to T5.DevLabs..."
         bin/tu devlab "$@"
         ;;
       *)
         echo "❌ Unknown enterprise lane: $lane"
         echo "Available lanes: 2=DevArch, 3=DevAge, 4=DevOps, 5=DevLabs"
+        echo "Supported formats: [number], [name], or [number.name] (e.g., '2', 'DevArch', or '2.DevArch')"
         exit 1
         ;;
     esac

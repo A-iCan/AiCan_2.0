@@ -1,0 +1,200 @@
+# T4 DevOps - SRE Monitoring Configuration
+# Google Four Golden Signals + Flight Booking KPIs
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # Flight Booking API Metrics
+  - job_name: 'flight-booking-api'
+    static_configs:
+      - targets: ['flight-booking-service:9090']
+    scrape_interval: 5s
+    metrics_path: '/metrics'
+    scrape_timeout: 10s
+
+  # Database Metrics
+  - job_name: 'postgresql'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+
+  # Redis Metrics
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  # Node Exporter
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+
+  # Kubernetes Metrics
+  - job_name: 'kubernetes-apiservers'
+    kubernetes_sd_configs:
+    - role: endpoints
+    scheme: https
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    relabel_configs:
+    - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+      action: keep
+      regex: default;kubernetes;https
+
+---
+# Alert Rules for Flight Booking System
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alert-rules
+  namespace: flight-booking
+data:
+  alert_rules.yml: |
+    groups:
+    - name: flight-booking-sre
+      rules:
+      # Golden Signal 1: Latency
+      - alert: HighLatency
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="flight-booking-api"}[5m])) > 1
+        for: 2m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "High latency detected"
+          description: "99th percentile latency is {{ $value }}s"
+
+      - alert: CriticalLatency
+        expr: histogram_quantile(0.99, rate(http_request_duration_seconds_bucket{job="flight-booking-api"}[5m])) > 2
+        for: 1m
+        labels:
+          severity: critical
+          service: flight-booking
+        annotations:
+          summary: "Critical latency detected"
+          description: "99th percentile latency is {{ $value }}s"
+
+      # Golden Signal 2: Traffic
+      - alert: HighTraffic
+        expr: rate(http_requests_total{job="flight-booking-api"}[5m]) > 1000
+        for: 5m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "High traffic detected"
+          description: "Request rate is {{ $value }} req/s"
+
+      - alert: LowTraffic
+        expr: rate(http_requests_total{job="flight-booking-api"}[5m]) < 1
+        for: 10m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "Unusually low traffic"
+          description: "Request rate is {{ $value }} req/s"
+
+      # Golden Signal 3: Errors
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{job="flight-booking-api",status=~"5.."}[5m]) / rate(http_requests_total{job="flight-booking-api"}[5m]) > 0.01
+        for: 2m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }}"
+
+      - alert: CriticalErrorRate
+        expr: rate(http_requests_total{job="flight-booking-api",status=~"5.."}[5m]) / rate(http_requests_total{job="flight-booking-api"}[5m]) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+          service: flight-booking
+        annotations:
+          summary: "Critical error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }}"
+
+      # Golden Signal 4: Saturation
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{pod=~"flight-booking-.*"}[5m]) * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is {{ $value }}%"
+
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes{pod=~"flight-booking-.*"} / container_spec_memory_limit_bytes > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value | humanizePercentage }}"
+
+      # Business KPIs
+      - alert: LowBookingSuccess
+        expr: rate(booking_success_total[5m]) / rate(booking_attempts_total[5m]) < 0.95
+        for: 5m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "Low booking success rate"
+          description: "Booking success rate is {{ $value | humanizePercentage }}"
+
+      - alert: PaymentFailures
+        expr: rate(payment_failures_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: critical
+          service: flight-booking
+        annotations:
+          summary: "High payment failure rate"
+          description: "Payment failures: {{ $value }} failures/s"
+
+      - alert: DatabaseConnectionPool
+        expr: pg_stat_database_numbackends / pg_settings_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+          service: flight-booking
+        annotations:
+          summary: "Database connection pool near limit"
+          description: "{{ $value | humanizePercentage }} of connections used"
+
+      # Infrastructure Health
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total{pod=~"flight-booking-.*"}[15m]) * 60 * 15 > 0
+        for: 0m
+        labels:
+          severity: critical
+          service: flight-booking
+        annotations:
+          summary: "Pod crash looping"
+          description: "Pod {{ $labels.pod }} is crash looping"
+
+      - alert: ServiceDown
+        expr: up{job="flight-booking-api"} == 0
+        for: 0m
+        labels:
+          severity: critical
+          service: flight-booking
+        annotations:
+          summary: "Flight booking service is down"
+          description: "Service has been down for more than 0 minutes"

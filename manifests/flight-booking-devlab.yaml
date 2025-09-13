@@ -1,0 +1,33 @@
+apiVersion: devlab/v1
+kind: DevLab
+metadata:
+  name: flight-booking-prod
+  owner: team@aican
+  ttl: 720h
+spec:
+  description: Production flight booking system with real payment processing
+  template: flight-booking
+  environment:
+    NODE_ENV: production
+    ENABLE_PAYMENTS: true
+    STRIPE_MODE: live
+    DATABASE_SSL: required
+  dependencies:
+    - name: postgres
+      image: postgres:15-alpine
+      ports: ["5432:5432"]
+      environment:
+        POSTGRES_USER: flightdb
+        POSTGRES_PASSWORD: "${DB_PASSWORD}"
+        POSTGRES_DB: bookings
+    - name: redis
+      image: redis:7-alpine
+      ports: ["6379:6379"]
+    - name: payment-gateway
+      image: stripe/stripe-cli:latest
+      environment:
+        STRIPE_API_KEY: "${STRIPE_SECRET_KEY}"
+  resources:
+    cpu: "4"
+    memory: "8Gi"
+    storage: "100Gi"

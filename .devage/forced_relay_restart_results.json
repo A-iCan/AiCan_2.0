@@ -1,0 +1,32 @@
+{
+  "timestamp": "2025-09-13T20:55:43.096054",
+  "phase": "forced_restart",
+  "success": false,
+  "actions_taken": [
+    "Executed 4 kill commands",
+    "Created minimal relay service"
+  ],
+  "validation": {
+    "health_endpoint": false,
+    "status_endpoint": false,
+    "command_endpoint": false,
+    "response_times": {
+      "health_endpoint": Infinity,
+      "status_endpoint": Infinity,
+      "command_endpoint": Infinity
+    },
+    "overall_success": false
+  },
+  "recommendations": [
+    "Manual intervention required",
+    "Check network connectivity",
+    "Verify port availability",
+    "Consider alternative solutions"
+  ],
+  "start_result": {
+    "started": false,
+    "pid": null,
+    "health_check": false,
+    "startup_time": 0
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "system": "Synergy System",
+  "status": "healthy",
+  "endpoints": {
+    "/synergy/health": {
+      "active": true
+    },
+    "/synergy/config": {
+      "tracked": true
+    },
+    "/synergy/iterm2": {
+      "available": true
+    },
+    "/synergy/status": {
+      "healthy": true
+    }
+  },
+  "driver_config": {
+    "tracked": true,
+    "last_update": "2025-09-13T19:01:04.759179"
+  },
+  "iterm2_api": {
+    "available": true,
+    "version": "3.4.0",
+    "automation_enabled": true
+  }
+}

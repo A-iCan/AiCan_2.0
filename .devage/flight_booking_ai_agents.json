@@ -1,0 +1,53 @@
+{
+  "flight_recommendation_agent": {
+    "type": "recommendation_ai",
+    "model": "gpt-4",
+    "capabilities": [
+      "price_optimization",
+      "route_suggestions",
+      "timing_recommendations",
+      "preference_learning"
+    ],
+    "training_data": "historical_bookings",
+    "update_frequency": "daily"
+  },
+  "customer_service_agent": {
+    "type": "conversational_ai",
+    "model": "claude-3-opus",
+    "capabilities": [
+      "booking_assistance",
+      "itinerary_changes",
+      "cancellation_support",
+      "multi_language_support"
+    ],
+    "knowledge_base": "flight_policies_faq",
+    "escalation_rules": "human_handoff"
+  },
+  "fraud_detection_agent": {
+    "type": "security_ai",
+    "model": "custom_ml_model",
+    "capabilities": [
+      "payment_fraud_detection",
+      "identity_verification",
+      "booking_pattern_analysis",
+      "risk_scoring"
+    ],
+    "real_time": true,
+    "alert_thresholds": "configurable"
+  },
+  "price_optimization_agent": {
+    "type": "pricing_ai",
+    "model": "reinforcement_learning",
+    "capabilities": [
+      "dynamic_pricing",
+      "demand_forecasting",
+      "competitor_analysis",
+      "revenue_optimization"
+    ],
+    "data_sources": [
+      "market_data",
+      "booking_history",
+      "competitor_prices"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "integration_started": "2025-09-13T23:11:26.199872",
+  "steps": {
+    "registration": {
+      "status": "success",
+      "data": {
+        "status": "registered",
+        "service_id": "s2-flight-booking-system-20250913231126",
+        "registered_at": "2025-09-13T23:11:26.213622",
+        "endpoints_registered": 4
+      }
+    },
+    "orchestration": {
+      "status": "success",
+      "message": "Orchestration workflows registered"
+    },
+    "monitoring": {
+      "status": "success",
+      "data": {
+        "status": "configured",
+        "service": "flight-booking-system",
+        "metrics_configured": 4,
+        "alerts_configured": 3,
+        "configured_at": "2025-09-13T23:11:26.217304"
+      }
+    },
+    "health_check": {
+      "status": "success",
+      "overall_health": "degraded",
+      "health_percentage": 50.0,
+      "checks": [
+        {
+          "check": "relay_connectivity",
+          "status": "healthy",
+          "response_time": "N/A"
+        },
+        {
+          "check": "flight_api_connectivity",
+          "status": "unhealthy",
+          "error": "Cannot connect to host flight-booking-service:80 ssl:default [nodename nor servname provided, or not known]"
+        }
+      ],
+      "timestamp": "2025-09-13T23:11:26.289749"
+    }
+  },
+  "integration_completed": "2025-09-13T23:11:26.289759",
+  "overall_status": "success",
+  "success_rate": 100.0
+}

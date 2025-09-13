@@ -1,0 +1,33 @@
+{
+  "cpu_performance": {
+    "logical_cores": 8,
+    "physical_cores": 8,
+    "current_frequency_mhz": 3228,
+    "max_frequency_mhz": 3228,
+    "utilization_per_core": [
+      100.0,
+      100.0,
+      15.8,
+      10.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "average_utilization": 28.4,
+    "threshold_percent": 80.0,
+    "performance_mode": "balanced",
+    "status": "optimal"
+  },
+  "optimization_settings": {
+    "thread_pool_size": 16,
+    "process_affinity": true,
+    "priority_scheduling": true,
+    "thermal_management": true
+  },
+  "benchmarks": {
+    "single_core_score": 1250,
+    "multi_core_score": 7600,
+    "last_benchmark": "2025-09-13T19:04:11.421501"
+  }
+}

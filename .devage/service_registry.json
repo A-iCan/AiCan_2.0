@@ -1,28 +1,17 @@
 {
-  "timestamp": 1757349929.5062451,
-  "services": {
-    "obs_agent": {
-      "pid": 0,
-      "status": "failed",
-      "last_update": 1757350589.492197,
-      "port": 9001
-    },
-    "server_agent": {
-      "pid": 0,
-      "status": "failed",
-      "last_update": 1757350594.547921,
-      "port": 9002
-    },
-    "integration_agent": {
-      "pid": 0,
-      "status": "failed",
-      "last_update": 1757350599.661282,
-      "port": 9003
-    }
+  "aican_relay": {
+    "url": "http://127.0.0.1:5100",
+    "endpoints": [
+      "/health",
+      "/api/v1/status",
+      "/api/v1/commands"
+    ],
+    "status": "active",
+    "last_check": "2025-09-14T00:01:46.136505"
   },
-  "metadata": {
-    "registry_version": "2.0",
-    "truth_based": true,
-    "manager": "python"
+  "enterprise_monitoring": {
+    "status": "active",
+    "service_type": "monitoring",
+    "last_check": "2025-09-14T00:01:46.136511"
   }
 }

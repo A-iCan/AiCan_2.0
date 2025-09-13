@@ -1,0 +1,56 @@
+apiVersion: blueprint/v1
+kind: SystemArchitecture
+metadata:
+  name: flight-booking-system
+  owner: T2.DevArch
+  ttl: production
+spec:
+  description: Production-ready flight booking with real purchase capability
+  architecture:
+    frontend:
+      technology: Next.js 14 + TypeScript
+      features:
+        - Real-time flight search
+        - Seat selection interface
+        - Payment integration UI
+        - Booking management dashboard
+    backend:
+      technology: Node.js + Express + TypeScript
+      services:
+        - flight-search-api
+        - booking-service
+        - payment-processor
+        - notification-service
+    database:
+      primary: PostgreSQL
+      cache: Redis
+      schema:
+        - flights
+        - bookings
+        - customers
+        - payments
+        - seats
+    integrations:
+      payment:
+        - Stripe API
+        - PayPal SDK
+      flight_data:
+        - Amadeus GDS API
+        - Sabre API
+      notifications:
+        - SendGrid Email
+        - Twilio SMS
+  security:
+    authentication: JWT + OAuth2
+    payment_compliance: PCI DSS Level 1
+    data_encryption: AES-256
+    api_security: Rate limiting + API keys
+  deployment:
+    platform: Google Cloud Run + Fly.io
+    scaling: Auto-scaling 1-100 instances
+    monitoring: Datadog + Google Cloud Monitoring
+    cdn: Cloudflare
+  compliance:
+    - GDPR
+    - PCI DSS
+    - IATA standards

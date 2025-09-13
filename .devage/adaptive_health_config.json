@@ -1,0 +1,37 @@
+{
+  "algorithms": {
+    "ewma": {
+      "alpha": 0.3,
+      "enabled": true,
+      "use_cases": [
+        "resource_monitoring",
+        "performance_tracking"
+      ]
+    },
+    "sigmoid": {
+      "scale_factor": 10,
+      "target_threshold": 70,
+      "enabled": true,
+      "use_cases": [
+        "api_performance",
+        "security_metrics"
+      ]
+    },
+    "percentile": {
+      "p95_threshold": 80,
+      "p99_threshold": 95,
+      "enabled": true,
+      "use_cases": [
+        "infrastructure_health",
+        "model_performance"
+      ]
+    }
+  },
+  "fallback_algorithm": "linear",
+  "health_thresholds": {
+    "excellent": 90,
+    "good": 75,
+    "acceptable": 60,
+    "critical": 40
+  }
+}

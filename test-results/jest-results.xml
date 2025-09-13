@@ -1,66 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="23" failures="5" errors="2" time="40.765">
-  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-13T10:20:59" time="0.431" tests="2">
-    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.005">
+<testsuites name="jest tests" tests="23" failures="5" errors="2" time="40.936">
+  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-13T17:45:22" time="0.507" tests="2">
+    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.002">
     </testcase>
-    <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-13T10:20:59" time="0.433" tests="3">
-    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.005">
-    </testcase>
-    <testcase classname="DevAge App Factory Evaluation should generate code that passes a basic quality gate" name="DevAge App Factory Evaluation should generate code that passes a basic quality gate" time="0.001">
-    </testcase>
-    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0">
+    <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-13T10:20:59" time="0.431" tests="4">
-    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.006">
+  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-13T17:45:22" time="0.51" tests="4">
+    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.009">
     </testcase>
-    <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0.001">
+    <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0">
     </testcase>
     <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0">
     </testcase>
     <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0">
     </testcase>
   </testsuite>
-  <testsuite name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" errors="1" failures="0" skipped="0" timestamp="1970-01-01T00:00:00" time="0" tests="0">
-    <testcase classname="Test suite failed to run" name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" time="0">
-      <error>  ● Test suite failed to run
-
-    Jest encountered an unexpected token
-
-    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.
-
-    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.
-
-    By default &quot;node_modules&quot; folder is ignored by transformers.
-
-    Here&apos;s what you can do:
-     • If you are trying to use ECMAScript Modules, see https://jestjs.io/docs/ecmascript-modules for how to enable it.
-     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript
-     • To have some of your &quot;node_modules&quot; files transformed, you can specify a custom &quot;transformIgnorePatterns&quot; in your config.
-     • If you need a custom transformation specify a &quot;transform&quot; option in your config.
-     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the &quot;moduleNameMapper&quot; config option.
-
-    You&apos;ll find more details and examples of these config options in the docs:
-    https://jestjs.io/docs/configuration
-    For information about custom transformations, see:
-    https://jestjs.io/docs/code-transformation
-
-    Details:
-
-    /Users/nguythe/AiCan_2.0/.backup-20250908T223640/aican-fly/__tests__/integration/api.test.js:2
-    import { describe, it, expect, beforeAll, afterAll } from &apos;vitest&apos;;
-    ^^^^^^
-
-    SyntaxError: Cannot use import statement outside a module
-
-      at Runtime.createScriptFromCode (node_modules/jest-runtime/build/index.js:1505:14)
-</error>
+  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-13T17:45:22" time="0.514" tests="3">
+    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.011">
     </testcase>
-    <testcase classname="Test suite failed to run" name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" time="0">
-      <failure>&quot;Cannot use import statement outside a module&quot;</failure>
+    <testcase classname="DevAge App Factory Evaluation should generate code that passes a basic quality gate" name="DevAge App Factory Evaluation should generate code that passes a basic quality gate" time="0">
+    </testcase>
+    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0">
     </testcase>
   </testsuite>
   <testsuite name="apps/aican-fly/__tests__/integration/api.test.js" errors="1" failures="0" skipped="0" timestamp="1970-01-01T00:00:00" time="0" tests="0">
@@ -102,24 +63,63 @@
       <failure>&quot;Cannot use import statement outside a module&quot;</failure>
     </testcase>
   </testsuite>
-  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-13T10:20:59" time="0.586" tests="2">
+  <testsuite name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" errors="1" failures="0" skipped="0" timestamp="1970-01-01T00:00:00" time="0" tests="0">
+    <testcase classname="Test suite failed to run" name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" time="0">
+      <error>  ● Test suite failed to run
+
+    Jest encountered an unexpected token
+
+    Jest failed to parse a file. This happens e.g. when your code or its dependencies use non-standard JavaScript syntax, or when Jest is not configured to support such syntax.
+
+    Out of the box Jest supports Babel, which will be used to transform your files into valid JS based on your Babel configuration.
+
+    By default &quot;node_modules&quot; folder is ignored by transformers.
+
+    Here&apos;s what you can do:
+     • If you are trying to use ECMAScript Modules, see https://jestjs.io/docs/ecmascript-modules for how to enable it.
+     • If you are trying to use TypeScript, see https://jestjs.io/docs/getting-started#using-typescript
+     • To have some of your &quot;node_modules&quot; files transformed, you can specify a custom &quot;transformIgnorePatterns&quot; in your config.
+     • If you need a custom transformation specify a &quot;transform&quot; option in your config.
+     • If you simply want to mock your non-JS modules (e.g. binary assets) you can stub them out with the &quot;moduleNameMapper&quot; config option.
+
+    You&apos;ll find more details and examples of these config options in the docs:
+    https://jestjs.io/docs/configuration
+    For information about custom transformations, see:
+    https://jestjs.io/docs/code-transformation
+
+    Details:
+
+    /Users/nguythe/AiCan_2.0/.backup-20250908T223640/aican-fly/__tests__/integration/api.test.js:2
+    import { describe, it, expect, beforeAll, afterAll } from &apos;vitest&apos;;
+    ^^^^^^
+
+    SyntaxError: Cannot use import statement outside a module
+
+      at Runtime.createScriptFromCode (node_modules/jest-runtime/build/index.js:1505:14)
+</error>
+    </testcase>
+    <testcase classname="Test suite failed to run" name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" time="0">
+      <failure>&quot;Cannot use import statement outside a module&quot;</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-13T17:45:22" time="0.65" tests="2">
     <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.003">
     </testcase>
     <testcase classname="S² Core SRE Endpoints should validate S² coordination is active" name="S² Core SRE Endpoints should validate S² coordination is active" time="0">
     </testcase>
   </testsuite>
-  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T10:20:59" time="7.004" tests="6">
-    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="2.576">
+  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T17:45:22" time="6.989" tests="6">
+    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="1.149">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="0.346">
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="0.373">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.006">
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.018">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="1.616">
+    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="2.846">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" name="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" time="0.006">
+    <testcase classname="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" name="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" time="0.013">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer governance workflow should include all required jobs" name="SRE Health Checks - Peak Layer governance workflow should include all required jobs" time="0.003">
+    <testcase classname="SRE Health Checks - Peak Layer governance workflow should include all required jobs" name="SRE Health Checks - Peak Layer governance workflow should include all required jobs" time="0.052">
       <failure>Error: expect(received).toContain(expected) // indexOf
 
 Expected substring: &quot;contracts:&quot;
@@ -213,8 +213,8 @@ jobs:
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
   </testsuite>
-  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T10:20:59" time="20.538" tests="3">
-    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" time="20.009">
+  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T17:45:22" time="20.592" tests="3">
+    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" time="20.012">
       <failure>Error: expect(received).toBe(expected) // Object.is equality
 
 Expected: 0
@@ -222,7 +222,9 @@ Received: 1
     at ChildProcess.toBe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:52:20)
     at ChildProcess.emit (node:events:508:28)
     at maybeClose (node:internal/child_process:1101:16)
-    at Process.ChildProcess._handle.onexit (node:internal/child_process:305:5)</failure>
+    at Socket.&lt;anonymous&gt; (node:internal/child_process:457:11)
+    at Socket.emit (node:events:508:28)
+    at Pipe.&lt;anonymous&gt; (node:net:346:12)</failure>
       <failure>Error: thrown: &quot;Exceeded timeout of 20000 ms for a test while waiting for `done()` to be called.
 Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
     at test (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:28:3)
@@ -238,13 +240,13 @@ Add a timeout value to this test to increase the timeout, if this is a long-runn
     at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
-    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.062">
+    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.045">
     </testcase>
-    <testcase classname="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" name="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" time="0.005">
+    <testcase classname="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" name="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" time="0.004">
     </testcase>
   </testsuite>
-  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="3" skipped="0" timestamp="2025-09-13T10:20:59" time="40.509" tests="3">
-    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="15.019">
+  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="3" skipped="0" timestamp="2025-09-13T17:45:22" time="40.604" tests="3">
+    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="15.007">
       <failure>Error: expect(received).toBe(expected) // Object.is equality
 
 Expected: 0
@@ -270,7 +272,7 @@ Add a timeout value to this test to increase the timeout, if this is a long-runn
     at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="15.005">
+    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="15.017">
       <failure>Error: expect(received).toBe(expected) // Object.is equality
 
 Expected: 0
@@ -296,7 +298,7 @@ Add a timeout value to this test to increase the timeout, if this is a long-runn
     at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
     </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="10.003">
+    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="10.004">
       <failure>Error: expect(received).toContain(expected) // indexOf
 
 Expected substring: &quot;Unknown Tu command&quot;
@@ -304,9 +306,7 @@ Received string:    &quot;&quot;
     at ChildProcess.toContain (/Users/nguythe/AiCan_2.0/__tests__/foundation/tu-cli.test.js:73:22)
     at ChildProcess.emit (node:events:508:28)
     at maybeClose (node:internal/child_process:1101:16)
-    at Socket.&lt;anonymous&gt; (node:internal/child_process:457:11)
-    at Socket.emit (node:events:508:28)
-    at Pipe.&lt;anonymous&gt; (node:net:346:12)</failure>
+    at Process.ChildProcess._handle.onexit (node:internal/child_process:305:5)</failure>
       <failure>Error: thrown: &quot;Exceeded timeout of 10000 ms for a test while waiting for `done()` to be called.
 Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
     at test (/Users/nguythe/AiCan_2.0/__tests__/foundation/tu-cli.test.js:55:3)

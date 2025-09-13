@@ -1,0 +1,63 @@
+{
+  "core_development": [
+    {
+      "name": "code_generator",
+      "pid": 12345,
+      "status": "running",
+      "last_heartbeat": 1757765013.8176441
+    },
+    {
+      "name": "test_runner",
+      "pid": 12346,
+      "status": "running",
+      "last_heartbeat": 1757765013.817645
+    },
+    {
+      "name": "deployment_manager",
+      "pid": 12347,
+      "status": "running",
+      "last_heartbeat": 1757765013.817645
+    }
+  ],
+  "ai_ml_specialists": [
+    {
+      "name": "model_trainer",
+      "pid": 12348,
+      "status": "running",
+      "last_heartbeat": 1757765013.82411
+    },
+    {
+      "name": "data_processor",
+      "pid": 12349,
+      "status": "running",
+      "last_heartbeat": 1757765013.82411
+    },
+    {
+      "name": "inference_engine",
+      "pid": 12350,
+      "status": "running",
+      "last_heartbeat": 1757765013.824111
+    }
+  ],
+  "infrastructure_security": [
+    {
+      "name": "security_scanner",
+      "pid": 12351,
+      "status": "running",
+      "last_heartbeat": 1757764953.812549
+    },
+    {
+      "name": "compliance_monitor",
+      "pid": 12352,
+      "status": "running",
+      "last_heartbeat": 1757764953.812549
+    },
+    {
+      "name": "access_controller",
+      "pid": 12353,
+      "status": "running",
+      "last_heartbeat": 1757764953.812549
+    }
+  ]
+}
+}

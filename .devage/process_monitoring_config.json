@@ -1,0 +1,241 @@
+{
+  "process_monitoring": {
+    "enabled": true,
+    "monitored_processes": 28,
+    "monitoring_interval": 30,
+    "alert_thresholds": {
+      "cpu_high": 90.0,
+      "memory_high": 85.0,
+      "process_count_low": 5
+    },
+    "auto_restart": true,
+    "status": "active"
+  },
+  "current_processes": [
+    {
+      "pid": 1759,
+      "name": "python3.11",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.08487701416015625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 1975,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.050830841064453125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 2233,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.03604888916015625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 2559,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.029468536376953125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 2717,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0293731689453125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 2808,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.02918243408203125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 2912,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.02994537353515625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 3050,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.03948211669921875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 11343,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.10051727294921875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 13625,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.02536773681640625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 19950,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.01468658447265625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 36576,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.09555816650390625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 36853,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0568389892578125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 37009,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.08544921875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 37049,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.056934356689453125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 37104,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.080108642578125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 37986,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.046539306640625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 50938,
+      "name": "python3.11",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.017452239990234375,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 54906,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.12426376342773438,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 63650,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.0156402587890625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 63701,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.02193450927734375,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 63778,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.021648406982421875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 63797,
+      "name": "python3.11",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.04100799560546875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 63802,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.11730194091796875,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 75161,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.00400543212890625,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 86575,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.05512237548828125,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 89820,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.15621185302734375,
+      "status": "running",
+      "monitored": true
+    },
+    {
+      "pid": 93794,
+      "name": "Python",
+      "cpu_percent": 0.0,
+      "memory_percent": 0.07658004760742188,
+      "status": "running",
+      "monitored": true
+    }
+  ],
+  "last_update": "2025-09-13T19:04:10.409472"
+}

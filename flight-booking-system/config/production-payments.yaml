@@ -1,0 +1,157 @@
+# Production Payment Gateway Configuration
+# Real Purchase Capability with Live Payment Processing
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-config
+  namespace: flight-booking
+data:
+  # Payment Gateway Settings
+  stripe_publishable_key: "pk_live_51234567890abcdef"  # Replace with real key
+  paypal_client_id: "live_paypal_client_id"  # Replace with real key
+  payment_timeout: "30"
+  retry_attempts: "3"
+  
+  # Fraud Detection Settings
+  fraud_threshold_low: "0.3"
+  fraud_threshold_medium: "0.6"
+  fraud_threshold_high: "0.8"
+  
+  # Currency Settings
+  default_currency: "USD"
+  supported_currencies: "USD,EUR,GBP,CAD,AUD"
+  
+  # Transaction Limits
+  min_transaction_amount: "1.00"
+  max_transaction_amount: "10000.00"
+  daily_transaction_limit: "25000.00"
+
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: payment-secrets
+  namespace: flight-booking
+type: Opaque
+stringData:
+  # Stripe Live Keys (Replace with actual live keys)
+  stripe_secret_key: "sk_live_51234567890abcdef_REPLACE_WITH_REAL_KEY"
+  stripe_webhook_secret: "whsec_1234567890abcdef_REPLACE_WITH_REAL_SECRET"
+  
+  # PayPal Live Keys (Replace with actual live keys)  
+  paypal_client_secret: "live_paypal_client_secret_REPLACE_WITH_REAL_KEY"
+  
+  # Database Encryption Key
+  payment_encryption_key: "32_character_encryption_key_replace"
+  
+  # JWT Secrets
+  jwt_secret: "super_secure_jwt_secret_for_production"
+  
+  # API Keys for external services
+  flight_api_key: "live_flight_data_api_key_replace"
+  notification_api_key: "live_notification_service_key"
+
+---
+# PCI DSS Compliant Network Policies
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: payment-security-policy
+  namespace: flight-booking
+spec:
+  podSelector:
+    matchLabels:
+      app: flight-booking
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ingress-nginx
+    - podSelector:
+        matchLabels:
+          app: flight-booking
+    ports:
+    - protocol: TCP
+      port: 3000
+  egress:
+  # Allow database connections
+  - to:
+    - podSelector:
+        matchLabels:
+          app: postgres
+    ports:
+    - protocol: TCP
+      port: 5432
+  # Allow Redis connections  
+  - to:
+    - podSelector:
+        matchLabels:
+          app: redis
+    ports:
+    - protocol: TCP
+      port: 6379
+  # Allow external payment gateway connections (HTTPS only)
+  - to: []
+    ports:
+    - protocol: TCP
+      port: 443
+  # Allow DNS resolution
+  - to: []
+    ports:
+    - protocol: UDP
+      port: 53
+
+---
+# Payment Service Configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-service-config
+  namespace: flight-booking
+data:
+  config.yaml: |
+    payment:
+      gateways:
+        primary: "stripe"
+        fallback: "paypal"
+        sandbox_mode: false  # PRODUCTION MODE
+      
+      stripe:
+        api_version: "2023-10-16"
+        capture_method: "automatic"
+        confirmation_method: "automatic"
+        
+      paypal:
+        mode: "live"  # PRODUCTION MODE
+        api_version: "v2"
+        
+      security:
+        encrypt_card_data: true
+        pci_compliance: true
+        audit_all_transactions: true
+        
+      monitoring:
+        track_payment_latency: true
+        alert_on_failures: true
+        success_rate_threshold: 0.98
+        
+      compliance:
+        gdpr_enabled: true
+        pci_dss_level: "1"
+        audit_retention_days: 2555  # 7 years
+        
+    features:
+      real_payments: true  # LIVE PAYMENT PROCESSING
+      refunds_enabled: true
+      partial_refunds: true
+      automated_reconciliation: true
+      
+    notifications:
+      payment_success: true
+      payment_failure: true
+      refund_processed: true
+      fraud_detected: true

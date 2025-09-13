@@ -1,0 +1,113 @@
+{
+  "flight_booking_deployment": {
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+      "name": "flight-booking-api"
+    },
+    "spec": {
+      "replicas": 3,
+      "selector": {
+        "matchLabels": {
+          "app": "flight-booking-api"
+        }
+      },
+      "template": {
+        "metadata": {
+          "labels": {
+            "app": "flight-booking-api"
+          }
+        },
+        "spec": {
+          "containers": [
+            {
+              "name": "api",
+              "image": "aicanfly/flight-booking:latest",
+              "ports": [
+                {
+                  "containerPort": 8000
+                }
+              ],
+              "env": [
+                {
+                  "name": "DATABASE_URL",
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "name": "db-secret",
+                      "key": "url"
+                    }
+                  }
+                },
+                {
+                  "name": "REDIS_URL",
+                  "valueFrom": {
+                    "secretKeyRef": {
+                      "name": "cache-secret",
+                      "key": "url"
+                    }
+                  }
+                }
+              ],
+              "livenessProbe": {
+                "httpGet": {
+                  "path": "/health",
+                  "port": 8000
+                },
+                "initialDelaySeconds": 30
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "flight_booking_service": {
+    "apiVersion": "v1",
+    "kind": "Service",
+    "metadata": {
+      "name": "flight-booking-service"
+    },
+    "spec": {
+      "selector": {
+        "app": "flight-booking-api"
+      },
+      "ports": [
+        {
+          "port": 80,
+          "targetPort": 8000
+        }
+      ],
+      "type": "ClusterIP"
+    }
+  },
+  "flight_booking_ingress": {
+    "apiVersion": "networking.k8s.io/v1",
+    "kind": "Ingress",
+    "metadata": {
+      "name": "flight-booking-ingress"
+    },
+    "spec": {
+      "rules": [
+        {
+          "host": "api.aicanfly.com",
+          "http": {
+            "paths": [
+              {
+                "path": "/",
+                "pathType": "Prefix",
+                "backend": {
+                  "service": {
+                    "name": "flight-booking-service",
+                    "port": {
+                      "number": 80
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

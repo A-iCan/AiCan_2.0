@@ -73,3 +73,48 @@ async def system_status():
             "error": str(e),
             "timestamp": datetime.now().isoformat()
         }
+
+# Flight Booking Integration Endpoints
+@app.post("/api/services/register")
+async def register_service(service_data: dict, req: Request):
+    """Register a service with S² Relay"""
+    if req.headers.get("X-AICAN-TOKEN") != TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid token")
+    
+    # Store service registration (simplified for demo)
+    service_name = service_data.get("service_name", "unknown")
+    return {
+        "status": "registered",
+        "service_id": f"s2-{service_name}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        "registered_at": datetime.now().isoformat(),
+        "endpoints_registered": len(service_data.get("endpoints", {}))
+    }
+
+@app.post("/api/workflows/register") 
+async def register_workflow(workflow_data: dict, req: Request):
+    """Register a workflow with S² Relay"""
+    if req.headers.get("X-AICAN-TOKEN") != TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid token")
+    
+    workflow_name = workflow_data.get("workflow_name", "unknown")
+    return {
+        "status": "registered",
+        "workflow_id": f"wf-{workflow_name}-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+        "registered_at": datetime.now().isoformat(),
+        "steps_count": len(workflow_data.get("steps", []))
+    }
+
+@app.post("/api/monitoring/configure")
+async def configure_monitoring(monitoring_config: dict, req: Request):
+    """Configure monitoring for a service"""
+    if req.headers.get("X-AICAN-TOKEN") != TOKEN:
+        raise HTTPException(status_code=403, detail="Invalid token")
+    
+    service_name = monitoring_config.get("service", "unknown")
+    return {
+        "status": "configured",
+        "service": service_name,
+        "metrics_configured": len(monitoring_config.get("metrics", {}).get("business_kpis", [])),
+        "alerts_configured": len(monitoring_config.get("alerting", {}).get("critical_alerts", [])),
+        "configured_at": datetime.now().isoformat()
+    }
