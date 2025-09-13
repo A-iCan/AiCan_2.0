@@ -100,23 +100,32 @@ class BudgetEnforcer:
 def get_pr_diff() -> str:
     """Get git diff for current branch vs main"""
     try:
-        # First try to get staged changes
+        # First try to get staged changes (text files only)
         result = subprocess.run(
-            ["git", "diff", "--cached"], 
-            capture_output=True, text=True, check=True
+            ["git", "diff", "--cached", "--diff-filter=ACMR", "--", "*.py", "*.js", "*.ts", "*.jsx", "*.tsx", "*.md", "*.json", "*.yml", "*.yaml"], 
+            capture_output=True, text=True, check=False, encoding='utf-8', errors='ignore'
         )
         if result.stdout.strip():
             return result.stdout
         
-        # Fall back to uncommitted changes
+        # Fall back to uncommitted changes (text files only)
         result = subprocess.run(
-            ["git", "diff", "HEAD"], 
-            capture_output=True, text=True, check=True
+            ["git", "diff", "HEAD", "--diff-filter=ACMR", "--", "*.py", "*.js", "*.ts", "*.jsx", "*.tsx", "*.md", "*.json", "*.yml", "*.yaml"], 
+            capture_output=True, text=True, check=False, encoding='utf-8', errors='ignore'
         )
-        return result.stdout
-    except subprocess.CalledProcessError as e:
+        if result.stdout.strip():
+            return result.stdout
+            
+        # If no staged or uncommitted changes, get recent commits
+        result = subprocess.run(
+            ["git", "log", "--oneline", "-1", "--pretty=format:Recent commit: %s"], 
+            capture_output=True, text=True, check=False, encoding='utf-8', errors='ignore'
+        )
+        return f"No current changes detected.\n{result.stdout}"
+        
+    except Exception as e:
         print(f"❌ Error getting git diff: {e}")
-        return ""
+        return "No changes available for review."
 
 def create_review_prompt(diff: str) -> str:
     """Create comprehensive review prompt following user's template"""

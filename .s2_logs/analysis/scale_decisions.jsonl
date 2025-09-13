@@ -231,3 +231,37 @@
 {"ts": "2025-09-13T17:22:19", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
 {"ts": "2025-09-13T17:23:21", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
 {"ts": "2025-09-13T17:23:21", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:24:22", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:24:22", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:25:24", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:25:24", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:26:27", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:26:27", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:27:28", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:27:28", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:28:30", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:28:30", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:29:32", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:29:32", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:30:33", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:30:33", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:31:35", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:31:35", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:32:37", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:32:37", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:33:38", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:33:38", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:34:40", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:34:40", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:35:41", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:35:41", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:36:43", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:36:43", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:37:45", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:37:45", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:38:46", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:38:46", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:39:48", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:39:48", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}
+{"ts": "2025-09-13T17:40:49", "lane": "T3-DevAge", "unit": "devage-core", "team_size": 8, "decision": {"action": "branch", "subteams": 2, "reason": "outcomes_green_and_low_risk", "constraints": {"direct_reports_max": 7, "comms_cap": 28}}}
+{"ts": "2025-09-13T17:40:49", "lane": "T1-Tu", "unit": "s2-enhanced", "team_size": 82, "decision": {"action": "shrink", "reason": "team_size_exceeds_max", "to": 8}}

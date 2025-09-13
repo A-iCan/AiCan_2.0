@@ -2,9 +2,9 @@
   "agent": "spiderman",
   "status": "active",
   "location": "Empire State Building",
-  "last_patrol": "2025-09-13T17:23:05.286494",
-  "uptime": 16961.975982666016,
-  "suspects_captured": 565,
-  "webs_deployed": 565,
-  "spidey_sense_activations": 565
+  "last_patrol": "2025-09-13T17:41:07.501711",
+  "uptime": 18044.190374851227,
+  "suspects_captured": 601,
+  "webs_deployed": 601,
+  "spidey_sense_activations": 601
 }
