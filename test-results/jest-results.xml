@@ -1,27 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="jest tests" tests="23" failures="6" errors="2" time="28.396">
-  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-13T02:11:38" time="0.519" tests="4">
-    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.004">
-    </testcase>
-    <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0">
-    </testcase>
-    <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0.001">
-    </testcase>
-    <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-13T02:11:38" time="0.519" tests="2">
-    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.004">
-    </testcase>
-    <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-13T02:11:38" time="0.519" tests="3">
-    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.002">
+<testsuites name="jest tests" tests="23" failures="2" errors="2" time="21.688">
+  <testsuite name="DevAge App Factory Evaluation" errors="0" failures="0" skipped="0" timestamp="2025-09-13T04:13:57" time="0.972" tests="3">
+    <testcase classname="DevAge App Factory Evaluation should have DevAge orchestrator ready" name="DevAge App Factory Evaluation should have DevAge orchestrator ready" time="0.005">
     </testcase>
     <testcase classname="DevAge App Factory Evaluation should generate code that passes a basic quality gate" name="DevAge App Factory Evaluation should generate code that passes a basic quality gate" time="0">
     </testcase>
-    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0">
+    <testcase classname="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" name="DevAge App Factory Evaluation should validate S² coordination patterns in generated apps" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="S² Core Utilities" errors="0" failures="0" skipped="0" timestamp="2025-09-13T04:13:57" time="0.977" tests="2">
+    <testcase classname="S² Core Utilities should exist" name="S² Core Utilities should exist" time="0.013">
+    </testcase>
+    <testcase classname="S² Core Utilities should have required S² coordination directory" name="S² Core Utilities should have required S² coordination directory" time="0.001">
+    </testcase>
+  </testsuite>
+  <testsuite name="S² Governance Compliance" errors="0" failures="0" skipped="0" timestamp="2025-09-13T04:13:57" time="0.983" tests="4">
+    <testcase classname="S² Governance Compliance should have compliance scoring system" name="S² Governance Compliance should have compliance scoring system" time="0.014">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have SRE health check system" name="S² Governance Compliance should have SRE health check system" time="0.001">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have S² coordination infrastructure" name="S² Governance Compliance should have S² coordination infrastructure" time="0">
+    </testcase>
+    <testcase classname="S² Governance Compliance should have GitHub Actions workflow" name="S² Governance Compliance should have GitHub Actions workflow" time="0">
     </testcase>
   </testsuite>
   <testsuite name=".backup-20250908T223640/aican-fly/__tests__/integration/api.test.js" errors="1" failures="0" skipped="0" timestamp="1970-01-01T00:00:00" time="0" tests="0">
@@ -102,102 +102,32 @@
       <failure>&quot;Cannot use import statement outside a module&quot;</failure>
     </testcase>
   </testsuite>
-  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-13T02:11:38" time="0.637" tests="2">
-    <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.003">
+  <testsuite name="S² Core SRE Endpoints" errors="0" failures="0" skipped="0" timestamp="2025-09-13T04:13:57" time="1.223" tests="2">
+    <testcase classname="S² Core SRE Endpoints should have SRE endpoint structure ready" name="S² Core SRE Endpoints should have SRE endpoint structure ready" time="0.006">
     </testcase>
-    <testcase classname="S² Core SRE Endpoints should validate S² coordination is active" name="S² Core SRE Endpoints should validate S² coordination is active" time="0">
-    </testcase>
-  </testsuite>
-  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T02:11:38" time="16.515" tests="3">
-    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="0.184">
-    </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="15.003">
-      <failure>Error: thrown: &quot;Exceeded timeout of 15000 ms for a test while waiting for `done()` to be called.
-Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
-    at test (/Users/nguythe/AiCan_2.0/__tests__/foundation/tu-cli.test.js:37:3)
-    at _dispatchDescribe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:91:26)
-    at describe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:55:5)
-    at Object.describe (/Users/nguythe/AiCan_2.0/__tests__/foundation/tu-cli.test.js:7:1)
-    at Runtime._execModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1439:24)
-    at Runtime._loadModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1022:12)
-    at Runtime.requireModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:882:12)
-    at jestAdapter (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:77:13)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)
-    at runTestInternal (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
-    at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
-    </testcase>
-    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="0.754">
+    <testcase classname="S² Core SRE Endpoints should validate S² coordination is active" name="S² Core SRE Endpoints should validate S² coordination is active" time="0.001">
     </testcase>
   </testsuite>
-  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T02:11:38" time="20.596" tests="3">
-    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" time="20.002">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 0
-Received: 1
-    at ChildProcess.toBe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:52:20)
-    at ChildProcess.emit (node:events:508:28)
-    at maybeClose (node:internal/child_process:1101:16)
-    at Process.ChildProcess._handle.onexit (node:internal/child_process:305:5)</failure>
-      <failure>Error: thrown: &quot;Exceeded timeout of 20000 ms for a test while waiting for `done()` to be called.
-Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
-    at test (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:28:3)
-    at _dispatchDescribe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:91:26)
-    at describe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:55:5)
-    at Object.describe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:8:1)
-    at Runtime._execModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1439:24)
-    at Runtime._loadModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1022:12)
-    at Runtime.requireModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:882:12)
-    at jestAdapter (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:77:13)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)
-    at runTestInternal (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
-    at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
+  <testsuite name="Tu CLI - Foundation Layer" errors="0" failures="0" skipped="0" timestamp="2025-09-13T04:13:57" time="2.835" tests="3">
+    <testcase classname="Tu CLI - Foundation Layer tu status command should return system overview" name="Tu CLI - Foundation Layer tu status command should return system overview" time="0.33">
     </testcase>
-    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.041">
+    <testcase classname="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" name="Tu CLI - Foundation Layer tu test health should validate SRE endpoints" time="1.367">
     </testcase>
-    <testcase classname="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" name="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" time="0.004">
+    <testcase classname="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" name="Tu CLI - Foundation Layer tu should handle unknown commands gracefully" time="0.173">
     </testcase>
   </testsuite>
-  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="4" skipped="0" timestamp="2025-09-13T02:11:38" time="27.632" tests="6">
-    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="5.053">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 200
-Received: 0
-    at Object.toBe (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:15:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+  <testsuite name="SRE Health Checks - Peak Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T04:13:57" time="10.028" tests="6">
+    <testcase classname="SRE Health Checks - Peak Layer health check utility should validate endpoints" name="SRE Health Checks - Peak Layer health check utility should validate endpoints" time="4.522">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="5.001">
-      <failure>Error: expect(received).toBe(expected) // Object.is equality
-
-Expected: 500
-Received: 0
-    at Object.toBe (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:23:27)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)</failure>
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" name="SRE Health Checks - Peak Layer health check should handle unhealthy endpoints" time="1.228">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.006">
+    <testcase classname="SRE Health Checks - Peak Layer health check should handle timeout scenarios" name="SRE Health Checks - Peak Layer health check should handle timeout scenarios" time="2.013">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="15.001">
-      <failure>Error: thrown: &quot;Exceeded timeout of 15000 ms for a test while waiting for `done()` to be called.
-Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
-    at test (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:36:3)
-    at _dispatchDescribe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:91:26)
-    at describe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:55:5)
-    at Object.describe (/Users/nguythe/AiCan_2.0/__tests__/peak/sre-health.test.js:8:1)
-    at Runtime._execModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1439:24)
-    at Runtime._loadModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1022:12)
-    at Runtime.requireModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:882:12)
-    at jestAdapter (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:77:13)
-    at processTicksAndRejections (node:internal/process/task_queues:105:5)
-    at runTestInternal (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:367:16)
-    at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
-    at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
+    <testcase classname="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" name="SRE Health Checks - Peak Layer require_ready script should validate healthy endpoints" time="1.238">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" name="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" time="0.002">
+    <testcase classname="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" name="SRE Health Checks - Peak Layer PRR artifacts should be present for production readiness" time="0.004">
     </testcase>
-    <testcase classname="SRE Health Checks - Peak Layer governance workflow should include all required jobs" name="SRE Health Checks - Peak Layer governance workflow should include all required jobs" time="0.002">
+    <testcase classname="SRE Health Checks - Peak Layer governance workflow should include all required jobs" name="SRE Health Checks - Peak Layer governance workflow should include all required jobs" time="0.013">
       <failure>Error: expect(received).toContain(expected) // indexOf
 
 Expected substring: &quot;contracts:&quot;
@@ -260,7 +190,7 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: javascript, python, go
+          languages: javascript,python,go
           queries: security-extended·
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3·
@@ -271,10 +201,69 @@ jobs:
         with:
           name: sbom-cyclonedx
           path: sbom.cdx.json·
-  smoke:
-    name: \&quot;2) CI Smoke (FastAPI /live /ready /metrics)\&quot;
+  ai_verification:
+    name: \&quot;2) AI Code Verification (Spider Sense)\&quot;
     runs-on: ubuntu-latest
     needs: build_scan_analyze
+    steps:
+      - uses: actions/checkout@v4·
+      - name: Setup Python for AI verification
+        uses: actions/setup-python@v5
+        with:
+          python-version: \&quot;3.12\&quot;·
+      - name: Find latest generated apps
+        id: apps
+        shell: bash
+        run: |
+          APPS=$(find apps -maxdepth 1 -name \&quot;app-*\&quot; -type d 2&gt;/dev/null | head -5 || true)
+          if [[ -z \&quot;$APPS\&quot; ]]; then
+            echo \&quot;No generated apps found under apps/\&quot;; exit 0
+          fi
+          echo \&quot;Found apps for verification:\&quot;
+          echo \&quot;$APPS\&quot;
+          echo \&quot;apps&lt;&lt;EOF\&quot; &gt;&gt; \&quot;$GITHUB_OUTPUT\&quot;
+          echo \&quot;$APPS\&quot; &gt;&gt; \&quot;$GITHUB_OUTPUT\&quot;·
+          echo \&quot;EOF\&quot; &gt;&gt; \&quot;$GITHUB_OUTPUT\&quot;·
+      - name: Run AI Verification Harness
+        if: steps.apps.outputs.apps != &apos;&apos;
+        shell: bash
+        run: |
+          mkdir -p receipts
+          VERIFICATION_FAILED=0···········
+          while IFS= read -r app_dir; do
+            [[ -z \&quot;$app_dir\&quot; ]] &amp;&amp; continue
+            echo \&quot;🔍 Verifying AI-generated code in: $app_dir\&quot;·············
+            # Find Python files to verify
+            PYTHON_FILES=$(find \&quot;$app_dir\&quot; -name \&quot;*.py\&quot; 2&gt;/dev/null || true)
+            if [[ -n \&quot;$PYTHON_FILES\&quot; ]]; then
+              while IFS= read -r py_file; do
+                [[ -z \&quot;$py_file\&quot; ]] &amp;&amp; continue
+                echo \&quot;  📋 Analyzing: $py_file\&quot;·················
+                if python3 scripts/devage/eval.py \&quot;$py_file\&quot;; then
+                  echo \&quot;  ✅ Verification PASSED: $py_file\&quot;
+                else
+                  echo \&quot;  ❌ Verification FAILED: $py_file\&quot;
+                  VERIFICATION_FAILED=1
+                fi
+              done &lt;&lt;&lt; \&quot;$PYTHON_FILES\&quot;
+            fi
+          done &lt;&lt;&lt; \&quot;${{ steps.apps.outputs.apps }}\&quot;···········
+          if [[ $VERIFICATION_FAILED -eq 1 ]]; then
+            echo \&quot;❌ AI Verification failed - blocking deployment\&quot;
+            exit 1
+          else
+            echo \&quot;✅ All AI-generated code passed verification\&quot;
+          fi·
+      - name: Archive AI verification receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-verification-receipts
+          path: receipts/
+          if-no-files-found: ignore·
+  smoke:
+    name: \&quot;3) CI Smoke (FastAPI /live /ready /metrics)\&quot;
+    runs-on: ubuntu-latest
+    needs: ai_verification
     steps:
       - uses: actions/checkout@v4·
       - name: Setup Python for smoke test
@@ -300,7 +289,7 @@ jobs:
           PORT: 8787
         run: scripts/test/mandatory_smoke_ci.sh \&quot;${{ steps.app.outputs.app }}\&quot;·
   deploy_gated:
-    name: \&quot;3) Deploy (Gated via environment)\&quot;
+    name: \&quot;4) Deploy (Gated via environment)\&quot;
     runs-on: ubuntu-latest
     needs: smoke
     if: github.ref == &apos;refs/heads/main&apos;
@@ -325,6 +314,38 @@ jobs:
     at runTestInternal (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:367:16)
     at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
     at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
+    </testcase>
+  </testsuite>
+  <testsuite name="DevAge Orchestrator - Middle Layer" errors="0" failures="1" skipped="0" timestamp="2025-09-13T04:13:57" time="21.088" tests="3">
+    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should pass for valid blueprint" time="20.019">
+      <failure>Error: expect(received).toBe(expected) // Object.is equality
+
+Expected: 0
+Received: 1
+    at ChildProcess.toBe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:52:20)
+    at ChildProcess.emit (node:events:508:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at Socket.&lt;anonymous&gt; (node:internal/child_process:457:11)
+    at Socket.emit (node:events:508:28)
+    at Pipe.&lt;anonymous&gt; (node:net:346:12)</failure>
+      <failure>Error: thrown: &quot;Exceeded timeout of 20000 ms for a test while waiting for `done()` to be called.
+Add a timeout value to this test to increase the timeout, if this is a long-running test. See https://jestjs.io/docs/api#testname-fn-timeout.&quot;
+    at test (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:28:3)
+    at _dispatchDescribe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:91:26)
+    at describe (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/index.js:55:5)
+    at Object.describe (/Users/nguythe/AiCan_2.0/__tests__/middle/devage-orchestrator.test.js:8:1)
+    at Runtime._execModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1439:24)
+    at Runtime._loadModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:1022:12)
+    at Runtime.requireModule (/Users/nguythe/AiCan_2.0/node_modules/jest-runtime/build/index.js:882:12)
+    at jestAdapter (/Users/nguythe/AiCan_2.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapter.js:77:13)
+    at processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at runTestInternal (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:367:16)
+    at runTest (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/runTest.js:444:34)
+    at Object.worker (/Users/nguythe/AiCan_2.0/node_modules/jest-runner/build/testWorker.js:106:12)</failure>
+    </testcase>
+    <testcase classname="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" name="DevAge Orchestrator - Middle Layer blueprint validation should fail for invalid blueprint" time="0.068">
+    </testcase>
+    <testcase classname="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" name="DevAge Orchestrator - Middle Layer evidence receipt system should generate audit trails" time="0.005">
     </testcase>
   </testsuite>
 </testsuites>

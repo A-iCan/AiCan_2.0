@@ -1,5 +1,5 @@
 {
-  "timestamp": "2025-09-13T10:47:47+07:00",
+  "timestamp": "2025-09-13T11:13:20+07:00",
   "system_health": {
     "test_pass_rate": 79.5,
     "tu_authorization": "rejected",
@@ -12,6 +12,6 @@
     }
   },
   "automated_systems_running": true,
-  "last_assessment": "2025-09-13T10:47:47+07:00",
-  "next_assessment": "2025-09-13T10:52:47+07:00"
+  "last_assessment": "2025-09-13T11:13:20+07:00",
+  "next_assessment": "2025-09-13T11:18:20+07:00"
 }
