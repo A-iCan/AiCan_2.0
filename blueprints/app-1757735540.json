@@ -1,0 +1,15 @@
+{
+  "appName": "app-1757735540",
+  "version": "v7.7",
+  "description": "\"Critical analysis verification of complete T1\u2192T2\u2192T3\u2192T4\u2192T7 pipeline\"",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}
