@@ -1,9 +1,9 @@
 {
-  "timestamp": "2025-09-13T11:33:48.476961",
+  "timestamp": "2025-09-13T11:43:58.688817",
   "total_tests": 88,
   "passed_tests": 70,
   "pass_rate_percent": 79.54545454545455,
-  "actual_agent_count": 69,
+  "actual_agent_count": 73,
   "actual_launchagent_loaded": 11,
   "s2_core_functional": true,
   "results": [

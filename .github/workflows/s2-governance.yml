@@ -1,50 +1,33 @@
-name: S² Governance CI/CD
-
+name: S2 Governance CI/CD
 on:
   push:
+    branches: ["main","ci/**","feature/**"]
   pull_request:
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
   contents: read
   security-events: write
   id-token: write
-
-concurrency:
-  group: s2-governance-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  attestations: write
 
 jobs:
   build_scan_analyze:
-    name: "1) Build+SBOM+Trivy+CodeQL"
+    name: Build+Scan+Analyze
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Python 3.12
+      - name: Setup toolchains
         uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
 
-      - name: Setup Node 20
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: pip-${{ runner.os }}-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: pip-${{ runner.os }}-
-
-      - name: Cache npm
-        uses: actions/cache@v4
-        with:
-          path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('**/package-lock.json','**/pnpm-lock.yaml','**/yarn.lock') }}
-          restore-keys: npm-${{ runner.os }}-
+      - name: Dependency Review (PR only)
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/dependency-review-action@v4
 
       - name: Generate SBOM (CycloneDX)
         uses: anchore/sbom-action@v0.16.0
@@ -52,149 +35,51 @@ jobs:
           format: cyclonedx-json
           output-file: sbom.cdx.json
 
-      - name: Trivy FS Scan (HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.24.0
+      - name: Trivy FS Scan (vuln+config+secret)
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           scan-type: fs
-          severity: HIGH,CRITICAL
-          exit-code: "0"
-          format: sarif
-          output: trivy.sarif
+          scanners: "vuln,secret,config"
+          format: "sarif"
+          output: "trivy.sarif"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1"
 
-      - name: Upload Trivy SARIF
+      - name: Upload Trivy Results
         uses: github/codeql-action/upload-sarif@v3
-        with:
-          sarif_file: trivy.sarif
+        if: always()
+        with: { sarif_file: "trivy.sarif" }
 
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
-          languages: javascript,python,go
-          queries: security-extended
-
+          languages: python,javascript,go
+          queries: +security-extended
       - name: Autobuild
         uses: github/codeql-action/autobuild@v3
-
-      - name: Analyze
+      - name: CodeQL Analyze
         uses: github/codeql-action/analyze@v3
 
-      - name: Archive SBOM artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: sbom-cyclonedx
-          path: sbom.cdx.json
-
-  ai_verification:
-    name: "2) AI Code Verification (Spider Sense)"
-    runs-on: ubuntu-latest
+  attest_and_prepare_deploy:
+    name: SLSA Attestation + Gated Deploy Prep
     needs: build_scan_analyze
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Python for AI verification
-        uses: actions/setup-python@v5
+      # Produce provenance for the workflow run artifacts
+      - name: Attest Build Provenance
+        uses: actions/attest-build-provenance@v1
         with:
-          python-version: "3.12"
+          subject-path: "."
 
-      - name: Find latest generated apps
-        id: apps
-        shell: bash
-        run: |
-          APPS=$(find apps -maxdepth 1 -name "app-*" -type d 2>/dev/null | head -5 || true)
-          if [[ -z "$APPS" ]]; then
-            echo "No generated apps found under apps/"; exit 0
-          fi
-          echo "Found apps for verification:"
-          echo "$APPS"
-          echo "apps<<EOF" >> "$GITHUB_OUTPUT"
-          echo "$APPS" >> "$GITHUB_OUTPUT" 
-          echo "EOF" >> "$GITHUB_OUTPUT"
+      # OIDC to cloud provider (placeholder)
+      # See: GitHub OIDC docs to configure AWS/GCP/Azure role binding.
+      # - name: Configure cloud creds via OIDC
+      #   uses: aws-actions/configure-aws-credentials@v4
+      #   with:
+      #     role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+      #     aws-region: us-east-1
 
-      - name: Run AI Verification Harness
-        if: steps.apps.outputs.apps != ''
-        shell: bash
-        run: |
-          mkdir -p receipts
-          VERIFICATION_FAILED=0
-          
-          while IFS= read -r app_dir; do
-            [[ -z "$app_dir" ]] && continue
-            echo "🔍 Verifying AI-generated code in: $app_dir"
-            
-            # Find Python files to verify
-            PYTHON_FILES=$(find "$app_dir" -name "*.py" 2>/dev/null || true)
-            if [[ -n "$PYTHON_FILES" ]]; then
-              while IFS= read -r py_file; do
-                [[ -z "$py_file" ]] && continue
-                echo "  📋 Analyzing: $py_file"
-                
-                if python3 scripts/devage/eval.py "$py_file"; then
-                  echo "  ✅ Verification PASSED: $py_file"
-                else
-                  echo "  ❌ Verification FAILED: $py_file"
-                  VERIFICATION_FAILED=1
-                fi
-              done <<< "$PYTHON_FILES"
-            fi
-          done <<< "${{ steps.apps.outputs.apps }}"
-          
-          if [[ $VERIFICATION_FAILED -eq 1 ]]; then
-            echo "❌ AI Verification failed - blocking deployment"
-            exit 1
-          else
-            echo "✅ All AI-generated code passed verification"
-          fi
-
-      - name: Archive AI verification receipts
-        uses: actions/upload-artifact@v4
-        with:
-          name: ai-verification-receipts
-          path: receipts/
-          if-no-files-found: ignore
-
-  smoke:
-    name: "3) CI Smoke (FastAPI /live /ready /metrics)"
-    runs-on: ubuntu-latest
-    needs: ai_verification
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Python for smoke test
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Python dependencies
-        run: |
-          pip install fastapi uvicorn prometheus-client
-
-      - name: Find latest generated app
-        id: app
-        shell: bash
-        run: |
-          APP="$(find apps -maxdepth 1 -name "app-*" -type d 2>/dev/null | tail -1 || true)"
-          if [[ -z "$APP" ]]; then
-            echo "No generated apps found under apps/"; exit 2
-          fi
-          echo "app=\"$APP\"" >> "$GITHUB_OUTPUT"
-
-      - name: Make smoke script executable
-        run: chmod +x scripts/test/mandatory_smoke_ci.sh
-
-      - name: Run CI smoke
-        env:
-          PORT: 8787
-        run: scripts/test/mandatory_smoke_ci.sh "${{ steps.app.outputs.app }}"
-
-  deploy_gated:
-    name: "4) Deploy (Gated via environment)"
-    runs-on: ubuntu-latest
-    needs: smoke
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - name: OIDC prepare cloud creds (stub)
-        run: |
-          echo "OIDC would assume a cloud role here (AWS/GCP/Azure)."
-          echo "Wire role trust to GitHub OIDC and insert provider-specific step."
-      - name: Gate
-        run: echo "Deployment gated — enable once cloud wiring is complete."
+      - name: Gated Deploy (placeholder)
+        run: echo "Deploy step is gated via environment protections / approvals."

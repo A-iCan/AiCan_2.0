@@ -1,0 +1,15 @@
+{
+  "appName": "enhanced-sre-dashboard",
+  "version": "v7.7",
+  "description": "Professional Fly.dev-style SRE dashboard with clean cards, AiCan Natural Language Commands section, and real-time metrics integration",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}
