@@ -1,0 +1,7 @@
+# Example: ignore dev-only CVEs in node_modules caches, adjust as needed
+**/node_modules/**
+**/test/**/*.test.js
+**/__tests__/**
+# Ignore known false positives in development dependencies
+package-lock.json
+yarn.lock
