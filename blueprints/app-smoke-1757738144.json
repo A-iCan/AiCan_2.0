@@ -1,0 +1,15 @@
+{
+  "appName": "app-smoke-1757738144",
+  "version": "v7.7",
+  "description": "Tiny Node API with a database",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}

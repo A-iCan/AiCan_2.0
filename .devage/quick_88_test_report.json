@@ -1,11 +1,11 @@
 {
   "test_execution": {
-    "timestamp": "2025-09-13 11:15:38",
+    "timestamp": "2025-09-13 11:38:41",
     "total_tests": 88,
-    "passed_tests": 83,
-    "failed_tests": 5,
-    "pass_rate": 94.31818181818183,
-    "duration_seconds": 9.235237836837769,
+    "passed_tests": 87,
+    "failed_tests": 1,
+    "pass_rate": 98.86363636363636,
+    "duration_seconds": 9.547111988067627,
     "status": "FAIL",
     "enterprise_ready": true
   },
@@ -25,7 +25,7 @@
       "test_number": 2,
       "category": "System Health",
       "name": "Test 02: System Health #2",
-      "success": false
+      "success": true
     },
     {
       "test_number": 3,
@@ -37,7 +37,7 @@
       "test_number": 4,
       "category": "System Health",
       "name": "Test 04: System Health #4",
-      "success": false
+      "success": true
     },
     {
       "test_number": 5,
@@ -73,7 +73,7 @@
       "test_number": 10,
       "category": "System Health",
       "name": "Test 10: System Health #10",
-      "success": false
+      "success": true
     },
     {
       "test_number": 11,
@@ -241,7 +241,7 @@
       "test_number": 38,
       "category": "AWS Well-Architected",
       "name": "Test 38: AWS Well-Architected #3",
-      "success": false
+      "success": true
     },
     {
       "test_number": 39,
