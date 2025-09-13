@@ -1,0 +1,74 @@
+{
+  "devage_evaluation": true,
+  "integration_version": "v1.0",
+  "verification_results": {
+    "timestamp": "2025-09-13T03:24:53.271321Z",
+    "artifact": "apps/app-1757701667/main.py",
+    "harness_version": "v1.0-devlab-prototype",
+    "verification_status": "FAIL",
+    "layers": {
+      "contractual": {
+        "status": "FAIL",
+        "score": 0.2,
+        "checks": [
+          "WARN: Missing traceability metadata",
+          "PASS: Uses approved framework"
+        ],
+        "description": "Schema and architectural contract validation"
+      },
+      "functional": {
+        "status": "PASS",
+        "score": 0.6000000000000001,
+        "checks": [
+          "PASS: Python syntax is valid",
+          "PASS: Contains proper imports/requires",
+          "WARN: No error handling detected"
+        ],
+        "description": "Runtime correctness and execution validation"
+      },
+      "sre": {
+        "status": "PASS",
+        "score": 0.8,
+        "checks": [
+          "PASS: Found required endpoint /live",
+          "PASS: Found required endpoint /ready",
+          "PASS: Found required endpoint /metrics",
+          "PASS: Prometheus metrics integration",
+          "WARN: No logging detected"
+        ],
+        "description": "SRE health endpoints and observability validation"
+      },
+      "security": {
+        "status": "PASS",
+        "score": 0.9,
+        "checks": [
+          "WARN: No input validation detected"
+        ],
+        "description": "Basic security vulnerability assessment"
+      }
+    },
+    "overall_score": 0.55,
+    "passed": false,
+    "evidence_receipt": {
+      "receipt_id": "verify-20250913032453",
+      "timestamp": "2025-09-13T03:24:53.271321Z",
+      "artifact_path": "apps/app-1757701667/main.py",
+      "verification_status": "FAIL",
+      "overall_score": 0.55,
+      "harness_version": "v1.0-devlab-prototype",
+      "layer_scores": {
+        "contractual": 0.2,
+        "functional": 0.6000000000000001,
+        "sre": 0.8,
+        "security": 0.9
+      },
+      "evidence_chain": {
+        "contractual_checks": 2,
+        "functional_checks": 3,
+        "sre_checks": 5,
+        "security_checks": 1
+      }
+    }
+  },
+  "ci_cd_status": "BLOCKED"
+}

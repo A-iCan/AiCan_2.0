@@ -1,0 +1,9 @@
+{
+  "name": "AI-Verification-Tests",
+  "lane": "7.DevLab-AI-Verification-Tests",
+  "created": "2025-09-13T03:21:26Z",
+  "status": "active",
+  "type": "experiment",
+  "isolation_level": "sandbox",
+  "graduation_path": "devapp->devage->devops"
+}

@@ -1,0 +1,8 @@
+# DevLab experiment artifacts
+*.tmp
+*.log
+node_modules/
+.env
+.venv/
+__pycache__/
+dist/

@@ -1,21 +1,21 @@
 {
-  "timestamp": "2025-09-13T04:00:26.103945",
+  "timestamp": "2025-09-13T10:47:47.345072",
   "total_tests": 88,
-  "passed_tests": 74,
-  "pass_rate_percent": 84.0909090909091,
-  "actual_agent_count": 82,
+  "passed_tests": 70,
+  "pass_rate_percent": 79.54545454545455,
+  "actual_agent_count": 83,
   "actual_launchagent_loaded": 11,
   "s2_core_functional": true,
   "results": [
     {
       "test": "AiCan Relay service is running",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Relay /health endpoint responds",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Relay accepts authenticated commands",
@@ -39,8 +39,8 @@
     },
     {
       "test": "Relay service responds within 5 seconds",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Relay returns JSON responses",
@@ -329,8 +329,8 @@
     },
     {
       "test": "Synergy System provides all required endpoints",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Synergy System driver config is tracked",

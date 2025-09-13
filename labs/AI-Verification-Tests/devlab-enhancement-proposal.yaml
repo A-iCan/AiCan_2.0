@@ -1,0 +1,80 @@
+apiVersion: aican.dev/v1alpha1
+kind: DevLabExperiment
+metadata:
+  name: enhanced-devlab-architecture
+  owner: t1-orchestrator@aican.dev
+  ttl: "72h"
+  created: "2025-09-13T03:42:00Z"
+spec:
+  description: "Implement T.7 DevLab as Environment-as-a-Service with full S² integration"
+  template: enterprise-devlab-factory
+  objectives:
+    - Implement manifest-driven experiment provisioning
+    - Integrate AI Verification Harness into experiment lifecycle
+    - Create inter-lane orchestration workflow (T1→T2→T3→T4)
+    - Establish PEARL documentation and graduation protocol
+  architecture:
+    orchestration_flow:
+      - lane: T2_DevArch
+        role: "Gatekeeper - Manifest validation via JSON Schema"
+        input: devlab.yaml
+        output: validated_manifest
+      - lane: T3_DevAge  
+        role: "Factory - Environment generation via Node.js service"
+        input: validated_manifest
+        output: docker-compose.yml
+      - lane: T4_DevOps
+        role: "Executor - Runtime provisioning in detached tmux"
+        input: docker-compose.yml
+        output: live_environment_url
+      - lane: T9_DevHub
+        role: "Observatory - Health telemetry and dashboards"
+        input: environment_metrics
+        output: observability_data
+  governance_policies:
+    cost_optimization:
+      auto_shutdown: "20:00-06:00 local time"
+      max_ttl: "72h"
+      resource_quotas:
+        cpu: "4000m"
+        memory: "8Gi"
+        storage: "20Gi"
+    security:
+      network_isolation: true
+      no_production_data: true
+      oidc_credentials: true
+      credential_ttl: "24h"
+    quality_gates:
+      ai_verification_required: true
+      verification_threshold: 0.8
+      peer_review_required: true
+  templates:
+    - python-microservice
+    - node-api-service  
+    - data-pipeline
+    - ml-experiment
+    - security-research
+  integration_points:
+    ai_verification:
+      harness_path: "labs/AI-Verification-Tests/scripts/eval/ai_verification_harness.py"
+      auto_verify: true
+      block_on_failure: false  # DevLab allows failed experiments for learning
+    graduation_protocol:
+      adr_template: "templates/architecture/adr-template.md"
+      review_board: "senior-engineers"
+      success_criteria: "verification_score >= 0.8 AND peer_approved"
+  metrics:
+    dora_tracking:
+      lead_time_for_experiments: true
+      deployment_frequency: true
+      experiment_success_rate: true
+      developer_satisfaction: true
+  knowledge_sharing:
+    pearl_documentation: true
+    notion_integration: true
+    demo_days: "bi-weekly"
+  risk_mitigation:
+    zombie_prevention: "mandatory_ttl"
+    cost_control: "automated_shutdown + quotas"
+    security_isolation: "default_deny_networking"
+    blast_radius: "container_isolation"

@@ -1,0 +1,15 @@
+{
+  "appName": "critical-analysis-test",
+  "version": "v7.7",
+  "description": "\"Build a comprehensive system analysis service with OpenAPI validation\"",
+  "parameters": {
+    "language": "python",
+    "framework": "fastapi"
+  },
+  "components": [
+    {
+      "name": "api",
+      "purpose": "SRE endpoints (/live, /ready, /metrics)"
+    }
+  ]
+}

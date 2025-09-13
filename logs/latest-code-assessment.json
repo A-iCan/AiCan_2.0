@@ -1,8 +1,8 @@
 {
-  "timestamp": "2025-09-13T04:00:23+07:00",
-  "test_pass_rate": 84.1,
+  "timestamp": "2025-09-13T10:47:43+07:00",
+  "test_pass_rate": 79.5,
   "s2_health": "operational",
-  "error_rate": "5.78",
+  "error_rate": "5.68",
   "assessment": "requires_improvement",
   "critical_issues": [
     "test_pass_rate_below_90",
