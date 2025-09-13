@@ -1,0 +1,21 @@
+{
+  "team_size_max": 10,
+  "comms_channel_cap": 28,
+  "cooldown_releases": 3,
+  "dora_targets": {
+    "lead_time_days_max": 1.0,
+    "deployment_frequency_min": 3,
+    "change_failure_rate_pct_max": 15,
+    "mttr_hours_max": 24
+  },
+  "security_gates": {
+    "trivy_high_max": 0,
+    "codeql_critical_max": 0,
+    "sbom_policy_pass": true,
+    "oidc_enabled": true
+  },
+  "risk_threshold_hallucination": 0.20,
+  "direct_reports_max": 7,
+  "amdahl_min_marginal_gain_pct": 10,
+  "spawn_max": 8
+}

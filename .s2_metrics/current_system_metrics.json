@@ -1,0 +1,27 @@
+{
+  "lane": "T1-Tu",
+  "unit": "s2-enhanced",
+  "team_size":       82,
+  "releases_green_streak": 2,
+  "dora": {
+    "deployment_frequency": "daily",
+    "lead_time_days_p50": 0.5,
+    "change_failure_rate_pct": 25,
+    "mttr_hours_p50": 2
+  },
+  "risk": {
+    "security_gate": "pass",
+    "hallucination_score": 0.537
+  },
+  "workload": {
+    "parallelizable_fraction": 0.6,
+    "backlog_pressure": 0.7
+  },
+  "metadata": {
+    "actual_agents":       82,
+    "dashboard_claimed": 38,
+    "accuracy": 0.463,
+    "spider_sense_detections": 325,
+    "timestamp": "2025-09-13T15:27:22+07:00"
+  }
+}

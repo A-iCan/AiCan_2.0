@@ -1,0 +1,13 @@
+# GCP Budget (apply with: gcloud billing budgets create --billing-account=XXXX --display-name="AiCan Vertex Budget" --budget-file=config/vertexai/budget.aican.yaml)
+amount:
+  specified_amount:
+    currency_code: USD
+    units: 20        # keep tiny for solo-dev burn-in
+threshold_rules:
+  - spend_basis: CURRENT_SPEND
+    threshold_percent: 0.5
+  - spend_basis: CURRENT_SPEND
+    threshold_percent: 0.9
+all_updates_rule:
+  pubsub_topic: ""   # optional if you want Pub/Sub notifications
+  monitoring_notification_channels: []  # add email/SMS channels later

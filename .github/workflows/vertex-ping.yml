@@ -1,0 +1,26 @@
+name: Vertex AI ping (dry-run)
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # - id: auth
+      #   name: "Auth to GCP via OIDC"
+      #   uses: google-github-actions/auth@v2
+      #   with:
+      #     workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDP }}
+      #     service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      # - name: "Setup gcloud"
+      #   uses: google-github-actions/setup-gcloud@v2
+      # - name: "Vertex list models (example)"
+      #   run: |
+      #     gcloud config set project "${{ secrets.GCP_PROJECT_ID }}"
+      #     gcloud alpha aiplatform models list --region=us-central1
+      - run: echo "Vertex AI workflow scaffolded. Fill secrets and uncomment steps."

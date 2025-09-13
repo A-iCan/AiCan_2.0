@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+: "${GOOGLE_CLOUD_PROJECT:?Set GOOGLE_CLOUD_PROJECT}"
+: "${GOOGLE_CLOUD_REGION:=us-central1}"
+echo "✅ Vertex scaffold ok (project=$GOOGLE_CLOUD_PROJECT, region=$GOOGLE_CLOUD_REGION). Use ADC: 'gcloud auth application-default login'."

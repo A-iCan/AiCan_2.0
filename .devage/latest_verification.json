@@ -1,0 +1,35 @@
+{
+  "timestamp": "2025-09-13T17:23:21.597476",
+  "cycle": 289,
+  "agent_verification": {
+    "dashboard_claimed": 21,
+    "processes_actual": 62,
+    "status_files_count": 7,
+    "discrepancy_detected": true,
+    "accuracy_score": 0.3387096774193548
+  },
+  "health_verification": {
+    "smoke_test_passed": false,
+    "endpoints_tested": 2,
+    "production_accessible": true,
+    "accuracy_score": 0.5
+  },
+  "dashboard_verification": {
+    "dashboard_claims": {
+      "s2_status": "OPERATIONAL",
+      "mcp_status": "ACTIVE",
+      "error_rate": "9.38"
+    },
+    "actual_state": {
+      "memory_percent": 81.9,
+      "cpu_percent": 45.1,
+      "total_processes": 627,
+      "python_processes": 26,
+      "timestamp": "2025-09-13T17:23:21.597442"
+    },
+    "accuracy_score": 0.6666666666666666,
+    "claims_verified": false
+  },
+  "hallucinations_detected": 288,
+  "overall_accuracy": 0.5017921146953405
+}

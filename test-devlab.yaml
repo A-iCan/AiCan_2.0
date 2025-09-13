@@ -1,0 +1,18 @@
+apiVersion: aican.dev/v1alpha1
+kind: DevLabExperiment
+metadata:
+  name: test-python-api
+  owner: devlab@aican.io
+  ttl: 24h
+spec:
+  description: Test Python API with PostgreSQL for DevLab validation
+  template: python-api
+  dependencies:
+    - name: postgres
+      image: postgres:15-alpine
+      ports:
+        - "5432:5432"
+      environment:
+        POSTGRES_USER: devlab
+        POSTGRES_PASSWORD: secret
+        POSTGRES_DB: testdb

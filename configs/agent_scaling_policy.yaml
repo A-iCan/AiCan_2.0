@@ -1,0 +1,23 @@
+version: 1
+defaults:
+  team_size_min: 4
+  team_size_max: 8            # pursue "8" when safe (cognitive-load & outcomes ok)
+  direct_reports_max: 7       # span-of-control guardrail (≈ two-pizza & SRE practice)
+  comms_channel_cap: 28       # n(n-1)/2 for n=8; avoid exceeding per unit
+  subteam_branch_cap: 4       # base cap; can rise to 8 after proving outcomes
+  cooldown_releases: 2        # require N consecutive green releases before branching
+  dora_targets:
+    deployment_frequency: "on-demand-or-daily"   # DORA elite/hi-perf range
+    lead_time_days_p50: 1
+    change_failure_rate_pct: 15
+    mttr_hours_p50: 24
+  risk_caps:
+    security_gate: "pass"     # CodeQL/Trivy/SBOM/OIDC must pass
+    hallucination_score_max: 0.2  # Spider-Sense / QA signal
+lanes:
+  T3-DevAge:
+    subteam_branch_cap: 6     # AI/ML can parallelize; still respect Amdahl's
+  T4-DevOps:
+    direct_reports_max: 6     # keep sharper span for ops/oncall quality
+  T6-Fly:
+    team_size_max: 7          # product ux/risk prefers tighter loops

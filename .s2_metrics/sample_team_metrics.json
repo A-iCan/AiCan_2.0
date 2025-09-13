@@ -1,0 +1,20 @@
+{
+  "lane": "T3-DevAge",
+  "unit": "devage-core",
+  "team_size": 8,
+  "releases_green_streak": 3,
+  "dora": {
+    "deployment_frequency": "daily",
+    "lead_time_days_p50": 0.7,
+    "change_failure_rate_pct": 10,
+    "mttr_hours_p50": 4
+  },
+  "risk": {
+    "security_gate": "pass",
+    "hallucination_score": 0.12
+  },
+  "workload": {
+    "parallelizable_fraction": 0.7,
+    "backlog_pressure": 0.8      
+  }
+}

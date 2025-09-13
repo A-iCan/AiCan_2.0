@@ -1,0 +1,6 @@
+{
+  "bindings": [
+    { "role": "roles/aiplatform.admin", "members": ["serviceAccount:aican-ci@PROJECT_ID.iam.gserviceaccount.com"] },
+    { "role": "roles/storage.objectAdmin", "members": ["serviceAccount:aican-ci@PROJECT_ID.iam.gserviceaccount.com"] }
+  ]
+}

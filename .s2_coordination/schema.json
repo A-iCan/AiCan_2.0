@@ -1,15 +1,48 @@
 {
-  "version": "1.0",
+  "version": "2.0",
+  "migration_from": "1.0",
+  "migration_date": "2025-09-13",
+  "architecture": "[A]iCan 5-Lane Enterprise Virtual Organization",
   "lanes": {
-    "1.Tu": {"role": "controller", "priority": 1},
-    "2.DevArch": {"role": "architect", "priority": 2},
-    "3.DevAge": {"role": "factory", "priority": 3},
-    "4.DevOps": {"role": "operations", "priority": 4},
-    "5.DevApp": {"role": "delivery", "priority": 5}
+    "T1.Tu": {
+      "role": "executive_orchestrator", 
+      "priority": 1,
+      "enterprise_pattern": "OpenAI-style",
+      "legacy_mapping": "1.Tu"
+    },
+    "T2.DevArch": {
+      "role": "architecture_design", 
+      "priority": 2,
+      "enterprise_pattern": "Google-style",
+      "legacy_mapping": "2.DevArch"
+    },
+    "T3.DevAge": {
+      "role": "application_factory", 
+      "priority": 3,
+      "enterprise_pattern": "Meta-style",
+      "legacy_mapping": "3.DevAge"
+    },
+    "T4.DevOps": {
+      "role": "operations_excellence", 
+      "priority": 4,
+      "enterprise_pattern": "AWS-style",
+      "legacy_mapping": "4.DevOps"
+    },
+    "T5.DevLabs": {
+      "role": "research_innovation", 
+      "priority": 5,
+      "enterprise_pattern": "Apple-style",
+      "legacy_mapping": "5.DevApp"
+    }
   },
   "communication": {
-    "protocol": "file_based",
+    "protocol": "enterprise_messaging",
     "heartbeat_interval": 30,
-    "trace_enabled": true
+    "trace_enabled": true,
+    "enterprise_features": {
+      "approval_chain": true,
+      "audit_logging": true,
+      "resource_management": true
+    }
   }
 }

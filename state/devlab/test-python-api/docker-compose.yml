@@ -1,0 +1,41 @@
+version: '3.8'
+services:
+  app:
+    image: python:3.11-slim
+    ports:
+      - '8000:8000'
+    command: python -m http.server 8000
+    environment:
+      PYTHONUNBUFFERED: '1'
+      ENTERPRISE_MODE: 'true'
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - '-f'
+        - http://localhost:8000
+      interval: 30s
+      timeout: 10s
+    labels:
+      enterprise.aican.role: primary-app
+      enterprise.aican.version: '2025.1'
+    networks:
+      - enterprise
+    restart: unless-stopped
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: devlab
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: testdb
+    restart: unless-stopped
+    networks:
+      - enterprise
+    labels:
+      enterprise.aican.role: dependency
+networks:
+  enterprise:
+    driver: bridge
+

@@ -1,0 +1,15 @@
+{
+  "ts": "2025-09-13T17:23:21",
+  "lane": "T3-DevAge",
+  "unit": "devage-core",
+  "team_size": 8,
+  "decision": {
+    "action": "branch",
+    "subteams": 2,
+    "reason": "outcomes_green_and_low_risk",
+    "constraints": {
+      "direct_reports_max": 7,
+      "comms_cap": 28
+    }
+  }
+}

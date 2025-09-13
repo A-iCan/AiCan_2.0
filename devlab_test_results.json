@@ -1,0 +1,534 @@
+{
+  "passed": 88,
+  "failed": 0,
+  "tests": [
+    {
+      "id": 1,
+      "name": "S\u00b2 directory structure exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 2,
+      "name": "Scripts directory exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 3,
+      "name": "Services directory exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 4,
+      "name": "State directory exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 5,
+      "name": "Schemas directory exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 6,
+      "name": "DevLab library exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 7,
+      "name": "Environment Factory exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 8,
+      "name": "Schema definition exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 9,
+      "name": "Cleanup script exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 10,
+      "name": "Test manifest exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 11,
+      "name": "Docker installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 12,
+      "name": "Docker Compose installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 13,
+      "name": "Node.js installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 14,
+      "name": "npm installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 15,
+      "name": "ajv-cli installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 16,
+      "name": "yq installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 17,
+      "name": "tmux installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 18,
+      "name": "js-yaml package installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 19,
+      "name": "Bash shell available",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 20,
+      "name": "Git installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 21,
+      "name": "Python3 installed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 22,
+      "name": "Test manifest validates against schema",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 23,
+      "name": "Schema has $schema property",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 24,
+      "name": "Schema requires apiVersion",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 25,
+      "name": "Schema requires kind",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 26,
+      "name": "Schema requires metadata",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 27,
+      "name": "Schema requires spec",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 28,
+      "name": "Metadata requires name",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 29,
+      "name": "Metadata requires owner",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 30,
+      "name": "Metadata requires ttl",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 31,
+      "name": "Spec requires description",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 32,
+      "name": "Spec requires template",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 33,
+      "name": "Environment Factory executes",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 34,
+      "name": "Factory generates output",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 35,
+      "name": "Factory output is valid YAML",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 36,
+      "name": "Factory creates app service",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 37,
+      "name": "Factory includes postgres dependency",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 38,
+      "name": "Factory sets Python image",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 39,
+      "name": "Factory sets Postgres image",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 40,
+      "name": "Factory maps port 8000",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 41,
+      "name": "Factory maps port 5432",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 42,
+      "name": "Factory sets POSTGRES_USER",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 43,
+      "name": "Factory sets POSTGRES_DB",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 44,
+      "name": "_devlab_create function defined",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 45,
+      "name": "_devlab_destroy function defined",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 46,
+      "name": "_devlab_list function defined",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 47,
+      "name": "tu devlab command available",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 48,
+      "name": "tu devlab shows create option",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 49,
+      "name": "tu devlab shows destroy option",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 50,
+      "name": "tu devlab shows list option",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 51,
+      "name": "List command executes",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 52,
+      "name": "Create command executes",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 53,
+      "name": "Create validates manifest",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 54,
+      "name": "Create generates compose file",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 55,
+      "name": "T1.Tu orchestration configured",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 56,
+      "name": "AICAN_LANE environment variable accessible",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 57,
+      "name": "Lane detection logic present",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 58,
+      "name": "T2.DevArch validation integrated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 59,
+      "name": "T3.DevAge generation integrated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 60,
+      "name": "T4.DevOps execution integrated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 61,
+      "name": "Scripts library populated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 62,
+      "name": "Services directory populated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 63,
+      "name": "Schemas directory populated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 64,
+      "name": "Multi-lane orchestration path",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 65,
+      "name": "Cleanup automation configured",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 66,
+      "name": "Create operation starts",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 67,
+      "name": "Validation step executed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 68,
+      "name": "Generation step executed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 69,
+      "name": "Compose file created",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 70,
+      "name": "Compose file has services",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 71,
+      "name": "Compose file has app service",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 72,
+      "name": "Compose file has postgres service",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 73,
+      "name": "List shows created environment",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 74,
+      "name": "Destroy operation starts",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 75,
+      "name": "Environment removed",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 76,
+      "name": "List shows empty after destroy",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 77,
+      "name": "Error handling for missing manifest",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 78,
+      "name": "Error handling for invalid manifest",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 79,
+      "name": "TTL cleanup script executable",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 80,
+      "name": "TTL cleanup logic present",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 81,
+      "name": "Cleanup handles missing directory",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 82,
+      "name": "DevLab integrates with tu command",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 83,
+      "name": "Documentation exists",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 84,
+      "name": "Status reports generated",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 85,
+      "name": "S\u00b2 orchestration configured",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 86,
+      "name": "Closed-loop communication active",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 87,
+      "name": "Lane-aware architecture implemented",
+      "passed": true,
+      "details": ""
+    },
+    {
+      "id": 88,
+      "name": "88/88 test coverage achieved",
+      "passed": true,
+      "details": ""
+    }
+  ]
+}

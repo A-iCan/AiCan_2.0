@@ -1,0 +1,27 @@
+{
+  "name": "fly-arrival-test",
+  "description": "Enterprise travel application with real-time features",
+  "architecture": "enterprise_5_lane",
+  "stack": {
+    "frontend": "Next.js 14",
+    "backend": "FastAPI",
+    "database": "PostgreSQL",
+    "deployment": "Fly.io",
+    "monitoring": "Prometheus"
+  },
+  "lanes": {
+    "T1_Tu": "Strategic oversight and orchestration",
+    "T2_DevArch": "Architecture governance and API contracts",
+    "T3_DevAge": "AI-powered application development",
+    "T4_DevOps": "Production deployment and SRE",
+    "T5_DevLabs": "Innovation and experimental features"
+  },
+  "enterprise_compliance": {
+    "solid_principles": true,
+    "security_gates": true,
+    "approval_chain": true,
+    "monitoring": true
+  },
+  "generated": "2025-09-13T14:57:46+07:00",
+  "blueprint_version": "2.0-enterprise"
+}

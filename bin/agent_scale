@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+import json, math, os, sys, time, pathlib
+
+ROOT = os.environ.get("REPO_ROOT", os.getcwd())
+
+# Load policy with fallback for missing yaml
+try:
+    import yaml
+    POLICY = yaml.safe_load(open(f"{ROOT}/configs/agent_scaling_policy.yaml"))
+except ImportError:
+    # Fallback policy if yaml not available
+    POLICY = {
+        "defaults": {
+            "team_size_max": 8,
+            "direct_reports_max": 7,
+            "comms_channel_cap": 28,
+            "subteam_branch_cap": 4,
+            "cooldown_releases": 2,
+            "dora_targets": {
+                "deployment_frequency": "on-demand-or-daily",
+                "lead_time_days_p50": 1,
+                "change_failure_rate_pct": 15,
+                "mttr_hours_p50": 24
+            },
+            "risk_caps": {
+                "security_gate": "pass",
+                "hallucination_score_max": 0.2
+            }
+        },
+        "lanes": {
+            "T3-DevAge": {"subteam_branch_cap": 6},
+            "T4-DevOps": {"direct_reports_max": 6},
+            "T6-Fly": {"team_size_max": 7}
+        }
+    }
+
+RECEIPTS = f"{ROOT}/.s2_logs/analysis/scale_decisions.jsonl"
+
+def comms_channels(n): return n*(n-1)//2
+def amdahl_speedup(p, k): 
+    # naive: split perfectly across k subteams
+    # cap speedup at 1/(1-p + p/k)
+    return 1.0 / ( (1.0 - p) + (p / max(1,k)) )
+
+def dora_ok(d, tgt):
+    freq_ok = d["deployment_frequency"] in ["on-demand", "on-demand-or-daily", "daily"]
+    return (freq_ok and
+            d["lead_time_days_p50"] <= tgt["lead_time_days_p50"] and
+            d["change_failure_rate_pct"] <= tgt["change_failure_rate_pct"] and
+            d["mttr_hours_p50"] <= tgt["mttr_hours_p50"])
+
+def decide(m):
+    lane = m["lane"]; unit = m["unit"]
+    lane_overrides = POLICY.get("lanes", {}).get(lane, {})
+    cfg = {**POLICY["defaults"], **lane_overrides}
+
+    team_size = m["team_size"]
+    # Guardrails
+    if team_size > cfg["team_size_max"]: 
+        return {"action":"shrink", "reason":"team_size_exceeds_max", "to": cfg["team_size_max"]}
+
+    if comms_channels(team_size) > cfg["comms_channel_cap"]:
+        return {"action":"restructure", "reason":"comms_paths_exceeded", "to":"split-into-smaller-pods"}
+
+    # Outcomes & risk gates
+    outcomes_green = (m["releases_green_streak"] >= cfg["cooldown_releases"] 
+                      and dora_ok(m["dora"], cfg["dora_targets"]))
+    risks_ok = (m["risk"]["security_gate"] == cfg["risk_caps"]["security_gate"]
+                and m["risk"]["hallucination_score"] <= cfg["risk_caps"]["hallucination_score_max"])
+
+    # Branching decision (subteams)
+    # Start conservative; raise toward 8 only with strong outcomes & low risk
+    base_cap = cfg["subteam_branch_cap"]
+    desired = 0
+    if outcomes_green and risks_ok:
+        # Estimate useful parallelism via Amdahl
+        p = float(m["workload"].get("parallelizable_fraction", 0.5))
+        # Backlog pressure scales desired branching
+        pressure = float(m["workload"].get("backlog_pressure", 0.5))
+        # Heuristic: try k that yields diminishing-returns threshold (Δspeedup < 10%)
+        k = 1
+        last = amdahl_speedup(p, k)
+        while k < 8: # hard upper guardrail even for "8 spawns" doctrine
+            nxt = amdahl_speedup(p, k+1)
+            if (nxt - last)/last < 0.10: break
+            k += 1; last = nxt
+        # Bound by comms/span-of-control and configured caps
+        max_dr = cfg["direct_reports_max"]
+        desired = min(k, base_cap if pressure < 0.6 else min(8, base_cap+2), max_dr)
+        # Never exceed available staff to lead subteams (one lead per subteam)
+        leaders_available = max(1, team_size // 4) # crude: one TL per 4
+        desired = min(desired, leaders_available)
+    else:
+        return {"action":"stabilize", "reason":"outcomes_or_risks_not_green",
+                "advice":"improve DORA & risk, then branch", "hold_for_releases": cfg["cooldown_releases"]}
+
+    if desired <= 1:
+        return {"action":"hold", "reason":"diminishing_returns_or_leadership_limit"}
+
+    return {"action":"branch", "subteams": int(desired),
+            "reason":"outcomes_green_and_low_risk",
+            "constraints":{"direct_reports_max": cfg["direct_reports_max"], "comms_cap": cfg["comms_channel_cap"]}}
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: agent_scale <metrics.json> [--print]"); sys.exit(2)
+    metrics_file = sys.argv[1]
+    data = json.load(open(metrics_file))
+    decision = decide(data)
+    record = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "lane": data["lane"], "unit": data["unit"],
+        "team_size": data["team_size"], "decision": decision
+    }
+    pathlib.Path(os.path.dirname(RECEIPTS)).mkdir(parents=True, exist_ok=True)
+    with open(RECEIPTS, "a") as f: f.write(json.dumps(record) + "\n")
+    if "--print" in sys.argv: print(json.dumps(record, indent=2))
+if __name__ == "__main__": main()

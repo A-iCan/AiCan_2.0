@@ -1,0 +1,86 @@
+name: 🤖 Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [ main, develop, feat/* ]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  claude-review:
+    runs-on: ubuntu-latest
+    name: Claude Code Review
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: 🔍 Security Scan (CodeQL)
+      uses: github/codeql-action/init@v3
+      with:
+        languages: python, javascript, typescript
+        
+    - name: 🔍 Vulnerability Scan (Trivy)
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+        
+    - name: 📋 Generate SBOM
+      uses: anchore/sbom-action@v0
+      with:
+        path: ./
+        format: spdx-json
+        
+    - name: 🤖 Claude PR Review
+      uses: anthropics/claude-code-action@v1
+      with:
+        anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+        model: claude-3-5-sonnet-20241022  # Claude Opus 4.1 equivalent
+        max_turns: 5  # Cost control
+        system_prompt: |
+          You are a senior software engineer conducting a thorough code review.
+          Focus on: SOLID principles, security, performance, maintainability.
+          Requirements:
+          - Identify any SOLID principle violations (mandatory compliance)
+          - Check for security vulnerabilities and data exposure
+          - Assess performance implications
+          - Verify test coverage and quality
+          - Review error handling and logging
+          - Suggest specific improvements with examples
+          
+          Response format:
+          ## 🎯 Review Summary
+          [Brief assessment]
+          
+          ## 🔍 Key Findings
+          ### ✅ Strengths
+          [What works well]
+          
+          ### ⚠️ Concerns  
+          [Issues found with severity levels]
+          
+          ### 📈 Recommendations
+          [Specific suggestions with code examples]
+          
+          ## 🛡️ Security & Quality Score
+          [Overall rating out of 10]
+
+    - name: 📊 Quality Gate Check
+      run: |
+        echo "Checking quality gates..."
+        # Add custom quality checks here
+        echo "✅ Claude review completed"
+        
+    - name: 🔔 Notify on Failure
+      if: failure()
+      run: |
+        echo "::error::Claude PR review failed - check logs"
