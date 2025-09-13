@@ -1,9 +1,9 @@
 {
-  "timestamp": "2025-09-14T00:54:04+07:00",
+  "timestamp": "2025-09-14T01:04:14+07:00",
   "authorization": "rejected",
-  "reasoning": "System below standards: 79.5% test pass rate, S² health: operational",
-  "pass_rate": 79.5,
+  "reasoning": "System below standards: 75.0% test pass rate, S² health: operational",
+  "pass_rate": 75.0,
   "s2_health": "operational",
   "code_assessment": "requires_improvement",
-  "next_review": "2025-09-14T01:24:04+07:00"
+  "next_review": "2025-09-14T01:34:14+07:00"
 }

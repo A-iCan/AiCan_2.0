@@ -2,7 +2,7 @@
   "agent": "security_scanner",
   "category": "infrastructure_security",
   "status": "running",
-  "last_heartbeat": "2025-09-14T00:54:43.653405",
+  "last_heartbeat": "2025-09-14T01:04:43.794308",
   "tasks_processed": 83,
   "functional": true
 }

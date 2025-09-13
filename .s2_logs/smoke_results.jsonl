@@ -526,3 +526,5 @@
 {"timestamp":"2025-09-14T00:53:03+07:00","smoke_test":"pass","agents_actual":      72,"agents_claimed":38,"accuracy":.52}
 {"timestamp":"2025-09-14T00:54:05+07:00","smoke_test":"pass","agents_actual":      72,"agents_claimed":38,"accuracy":.52}
 {"timestamp":"2025-09-14T00:55:07+07:00","smoke_test":"pass","agents_actual":      72,"agents_claimed":38,"accuracy":.52}
+{"timestamp":"2025-09-14T00:56:10+07:00","smoke_test":"pass","agents_actual":      72,"agents_claimed":38,"accuracy":.52}
+{"timestamp":"2025-09-14T00:57:11+07:00","smoke_test":"pass","agents_actual":      80,"agents_claimed":38,"accuracy":.47}

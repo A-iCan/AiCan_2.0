@@ -1,0 +1,312 @@
+# Flight Booking System - Git Ignore File
+
+# ================================
+# ENVIRONMENT FILES
+# ================================
+
+# Environment variables (contains secrets)
+.env
+.env.local
+.env.production
+.env.staging
+.env.vault
+
+# ================================
+# VAULT FILES (SECURITY CRITICAL)
+# ================================
+
+# Vault data and logs
+vault-data/
+vault-logs/
+vault-certs/
+vault-init.json
+vault.pid
+*.hcl
+
+# Vault policy files (except templates)
+*-policy.hcl
+!*-policy.hcl.template
+
+# ================================
+# NODE.JS
+# ================================
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional REPL history
+.node_repl_history
+
+# Output of 'npm pack'
+*.tgz
+
+# Yarn Integrity file
+.yarn-integrity
+
+# ================================
+# PYTHON
+# ================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ================================
+# LOGS
+# ================================
+
+# Application logs
+logs/
+*.log
+*.log.*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# ================================
+# DATABASE
+# ================================
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Database dumps
+*.sql
+*.dump
+
+# ================================
+# KEYS AND CERTIFICATES
+# ================================
+
+# SSL certificates
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+
+# SSH keys
+id_rsa
+id_rsa.pub
+*.ssh
+
+# GPG keys
+*.gpg
+*.pgp
+
+# ================================
+# IDE AND EDITOR FILES
+# ================================
+
+# Visual Studio Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Eclipse
+.project
+.metadata
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.settings/
+.loadpath
+.buildpath
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ================================
+# TEMPORARY FILES
+# ================================
+
+# Temporary folders
+tmp/
+temp/
+
+# Cache
+.cache/
+.parcel-cache/
+
+# ================================
+# DOCKER
+# ================================
+
+# Docker files (except templates)
+Dockerfile.local
+docker-compose.override.yml
+.dockerignore
+
+# ================================
+# MONITORING
+# ================================
+
+# Prometheus data
+prometheus-data/
+
+# Grafana data
+grafana-data/
+
+# ================================
+# BACKUP FILES
+# ================================
+
+# Backup files
+*.backup
+*.bak
+*.old
+
+# Archive files
+*.tar.gz
+*.zip
+*.rar
+
+# ================================
+# TERRAFORM (if used for infrastructure)
+# ================================
+
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+
+# Ignore any .tfvars files that are generated automatically
+*.auto.tfvars
+
+# ================================
+# KUBERNETES (if used for deployment)
+# ================================
+
+# Secrets
+*-secret.yaml
+*-secrets.yaml
+
+# Local helm charts
+charts/
+
+# ================================
+# MISC
+# ================================
+
+# Test artifacts
+test-results/
+test-output/
+
+# Documentation build
+docs/_build/
+
+# Local configuration overrides
+config.local.json
+settings.local.json

@@ -1,9 +1,9 @@
 {
-  "timestamp": "2025-09-14T00:54:04.339832",
+  "timestamp": "2025-09-14T01:04:14.547297",
   "total_tests": 88,
-  "passed_tests": 70,
-  "pass_rate_percent": 79.54545454545455,
-  "actual_agent_count": 72,
+  "passed_tests": 66,
+  "pass_rate_percent": 75.0,
+  "actual_agent_count": 188,
   "actual_launchagent_loaded": 11,
   "s2_core_functional": true,
   "results": [
@@ -124,23 +124,23 @@
     },
     {
       "test": "Redis monitor service running",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "LangGraph runner service running",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Truth sentinel service running",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Notion poller service running",
-      "status": "PASS",
-      "details": true
+      "status": "FAIL",
+      "details": "Test returned False"
     },
     {
       "test": "Agent directories exist",
