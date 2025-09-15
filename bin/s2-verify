@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="${REPO_ROOT:-$PWD}"
+LOG="$ROOT/.s2_logs/comm/comm.jsonl"
+
+if [ ! -s "$LOG" ]; then
+    echo "No communication log found yet."
+    exit 0
+fi
+
+echo "--- Last 15 S² Communication Events ---"
+if command -v jq >/dev/null; then
+    tail -n 15 "$LOG" | jq -r '
+        .ts as $t |
+        (try ($t | strftime("%H:%M:%S")) catch ($t|tostring)) as $time |
+        (.status as $s | if $s == "DELIVERED_AND_VERIFIED" then "\u001b[32mVERIFIED\u001b[0m" elif $s == "TIMEOUT" then "\u001b[31mTIMEOUT \u001b[0m" else "\u001b[33m"+$s+"\u001b[0m" end) as $status_colored |
+        "["+$time+"] To: \(.lane | lpad(12)) | Status: "+$status_colored+" | Msg: \(.msg)"
+    '
+else
+    tail -n 15 "$LOG"
+fi
+exit 0

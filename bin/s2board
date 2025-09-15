@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="${REPO_ROOT:-$PWD}"
+DASHBOARD_PATH="$ROOT/.s2_logs/dashboard/index.html"
+
+if command -v open >/dev/null; then
+    "$ROOT/bin/s2board-generate" >/dev/null 2>&1
+    open "file://$DASHBOARD_PATH"
+fi
+
+trap 'echo "Stopping S²board generator."; exit 0' INT
+echo "🌐 S²board generator running... (Press Ctrl+C to stop)"
+clear
+while true; do
+    OUTPUT=$("$ROOT/bin/s2board-generate")
+    clear
+    echo "🌐 S²board generator running... (Press Ctrl+C to stop)"
+    echo "$OUTPUT"
+    sleep 5
+done

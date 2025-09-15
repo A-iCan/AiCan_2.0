@@ -1,0 +1,28 @@
+name: "PLAY-Comm-Drill-Auth"
+description: "Validate end-to-end authenticated communication using the standard playbook runner."
+steps:
+  - step: 1
+    name: "Ping T2"
+    lane: "T2-DevArch"
+    agent: "Agent-Principal-Architect"
+    task: "echo 'ACK: T2 online and AUTHENTICATED comms verified.'"
+  - step: 2
+    name: "Ping T3"
+    lane: "T3-DevAge"
+    agent: "Agent-AI-Director"
+    task: "echo 'ACK: T3 online and AUTHENTICATED comms verified.'"
+  - step: 3
+    name: "Ping T4"
+    lane: "T4-DevOps"
+    agent: "Agent-SRE-Platform"
+    task: "echo 'ACK: T4 online and AUTHENTICATED comms verified.'"
+  - step: 4
+    name: "Ping T5"
+    lane: "T5-DevLap"
+    agent: "Agent-Tech-Lead-CRM"
+    task: "echo 'ACK: T5 online and AUTHENTICATED comms verified.'"
+  - step: 5
+    name: "Ping T6"
+    lane: "T6-Fly"
+    agent: "Agent-PM-Fly"
+    task: "echo 'ACK: T6 online and AUTHENTICATED comms verified.'"
