@@ -1,0 +1,19 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "timestamp": "2025-10-08T20:50:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P2_MEDIUM",
+  "action": "DASHBOARD_TEST",
+  "payload": {
+    "message": "Dashboard live at ws://localhost:9000",
+    "features": ["Real-time coordination", "Agent monitoring", "Golden Signals"]
+  },
+  "golden_signals": {
+    "latency_p95_ms": 48.0,
+    "error_rate": 0.0,
+    "throughput": 1.2,
+    "saturation_cpu": 28.5
+  }
+}

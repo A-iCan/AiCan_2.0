@@ -1,0 +1,12 @@
+{
+  "schema": "v2",
+  "action": "ACK_30H_ORCHESTRATOR_DEPLOYING",
+  "from": "CD",
+  "to": "CC_P1",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "payload": {
+    "ack_status": "RECEIVED",
+    "deployment_status": "IN_PROGRESS",
+    "eta_seconds": 30
+  }
+}

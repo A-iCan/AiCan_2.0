@@ -1,0 +1,59 @@
+{
+  "schema": "v2",
+  "task_id": "DEPLOY_SYSTEM_PERFORMANCE_AGENT_20251009T021730",
+  "type": "TASK",
+  "action": "START_SYSTEM_PERFORMANCE_AGENT_DAEMON",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-09T02:17:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "agent_details": {
+    "script_path": "~/DevAge/s23g/agents/system_performance_agent.py",
+    "purpose": "Monitor WiFi/internet stability + system resources",
+    "prerequisite_for": "Deploying 7 deep analysis subagents (CD approved)",
+    "alert_threshold": "5% degradation triggers alert",
+    "monitoring_frequency": "Every 30 seconds"
+  },
+
+  "deployment_commands": {
+    "step_1_start_daemon": "python3 ~/DevAge/s23g/agents/system_performance_agent.py > ~/DevAge/s23g/logs/system_performance_agent.log 2>&1 &",
+    "step_2_verify_running": "ps aux | grep system_performance_agent | grep -v grep",
+    "step_3_check_heartbeat": "cat ~/DevAge/s23g/heartbeats/system_performance_agent.json",
+    "step_4_tail_log": "tail -20 ~/DevAge/s23g/logs/system_performance_agent.log"
+  },
+
+  "success_criteria": {
+    "criterion_1": "Process running (ps aux shows system_performance_agent)",
+    "criterion_2": "Heartbeat file exists with recent timestamp",
+    "criterion_3": "Baseline metrics established (latency, CPU)",
+    "criterion_4": "Golden Signals present (latency_p95_ms, error_rate, throughput, saturation_cpu)"
+  },
+
+  "failure_handling": {
+    "if_psutil_missing": "pip3 install psutil (required dependency)",
+    "if_import_error": "Check Python 3 environment and module availability",
+    "if_permission_denied": "chmod +x ~/DevAge/s23g/agents/system_performance_agent.py"
+  },
+
+  "cd_directive_reference": {
+    "condition": "MUST NOT crash internet connection during subagent deployment",
+    "solution": "System Performance Agent monitors connectivity, alerts if >5% degradation",
+    "next_after_operational": "Deploy first 2 subagents (file + process), monitor, then deploy remaining 5"
+  },
+
+  "close_loop_protocol": {
+    "cd_must_ack": true,
+    "ack_file_expected": "CD_TO_CC_ACK_DEPLOY_SYSTEM_PERFORMANCE_AGENT_20251009T021730.json",
+    "ack_timeout_seconds": 120,
+    "cc_will_confirm": "CC_TO_CD_CONFIRM_ACK_20251009T021730.json"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-09T02:17:30Z"
+  }
+}

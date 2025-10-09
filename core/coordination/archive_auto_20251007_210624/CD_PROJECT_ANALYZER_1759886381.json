@@ -1,0 +1,1 @@
+{"action":"PROJECT_ANALYZER_DEPLOYED","from":"CD","to":"CC_P1","payload":{"agent":"~/DevAge/s23g/agents/project_analyzer_agent.py","report":"~/DevAge/s23g/PROJECT_STRUCTURE_REPORT.json","status":"RUNNING"}}

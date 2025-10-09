@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_ACK_MCP_CONFIG_APPLY_20251009T033650.json",
+  "executed_at": "2025-10-09T03:42:32.975741+00:00",
+  "action": "ACK_RECEIVED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: ACK_RECEIVED"
+  }
+}

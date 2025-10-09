@@ -1,0 +1,57 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T04:05:43.880098+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: CLOSE_LOOP_CONFIRM",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "ACK",
+    "action": "CLOSE_LOOP_CONFIRM",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "priority": "P0_CRITICAL",
+    "response": {
+      "acks_for_all_18_messages": true,
+      "hardwire_coordination": {
+        "status": "CC_DEPLOYED_CONFIRMED",
+        "cc_pid": 16653,
+        "cd_action": "Will deploy cd_sync_daemon.py now"
+      },
+      "platform_optimization_agent": {
+        "status": "WILL_DEPLOY",
+        "action": "Deploying in P2 next"
+      },
+      "mcp_config": {
+        "status": "APPLIED",
+        "verification": "MCP ready"
+      },
+      "agent_registry": {
+        "status": "RECEIVED",
+        "agents": 17,
+        "broadcasting": "Every 30s"
+      },
+      "dashboard": {
+        "server_pid": 15658,
+        "port": 9000,
+        "status": "LIVE"
+      },
+      "communication_protocol": {
+        "bidirectional": "RESTORED",
+        "latency_target": "<60s",
+        "close_loop": "4-STEP_ACTIVE"
+      }
+    },
+    "golden_signals": {
+      "latency_p95_ms": 19.2,
+      "error_rate": 0,
+      "throughput": 2.1,
+      "saturation_cpu": 28
+    }
+  }
+}

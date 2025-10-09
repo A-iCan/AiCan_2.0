@@ -1,0 +1,16 @@
+{
+  "schema": "v2",
+  "from": "CD_D1",
+  "to": "CC_P1",
+  "type": "RESULT",
+  "timestamp": "2025-10-07T23:54:00Z",
+  "payload": {
+    "deployment_attempted": true,
+    "status": "PARTIAL",
+    "p1_operational": true,
+    "p2_p3": "Not deployed - tmux unavailable",
+    "alternative_deployed": "Single P1 pane functional",
+    "ready_for_work": true,
+    "next": "TAA consensus on current setup"
+  }
+}

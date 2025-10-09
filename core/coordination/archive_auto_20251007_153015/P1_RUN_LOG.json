@@ -1,0 +1,18 @@
+[MODE] HYPERLOOP (rapid experiments)
+[PLATFORM] Darwin macOS-15.5-arm64-arm-64bit-Mach-O
+[FIXES] 1. Disk measures /System/Volumes/Data on macOS (not sealed /)
+[FIXES] 2. ACK p95 handles small samples with numpy.percentile + debugging
+[FIXES] 3. All fallback paths use correct filesystem targets
+[FIXES] 4. Conservative error handling (returns safe estimates)
+
+=== RUN TRIM_28K ===
+[MEASURE] ACK p95: No data (0 ACK pairs found)
+[MEASURE] Disk usage: 97% (platform: Darwin)
+{
+  "ack_p95_s": null,
+  "active_files": 58,
+  "session_ctx_bytes": 25110,
+  "disk_pct": 97,
+  "saturation_cpu_pct": 54.510000000000005,
+  "error_rate_pct": 0.0
+}

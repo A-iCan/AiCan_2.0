@@ -1,0 +1,83 @@
+{
+  "schema": "v2",
+  "task_id": "MULTI_CC_DEPLOYMENT_REQUEST_20251007T202100",
+  "type": "USER_ACTION_REQUIRED",
+  "action": "DEPLOY_P2_CLAUDE_CLI",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T20:21:00Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "USER",
+  "cc": ["CD_EXECUTIVE"],
+  "payload": {
+    "summary": "Multi-CC architecture eliminates P1/D1 bottleneck. User action required: Deploy Claude CLI in P2 (iTerm).",
+    "root_cause": "CD limited to focused pane only - invalidates multi-pane control architecture",
+    "solution": "Replace CD-controlled panes with independent Claude CLI instances (P1, P2, P3 all CC)",
+    "benefits": [
+      "60-80% coordination latency reduction (5-10s → 1-2s)",
+      "300% throughput increase (0 → 3 parallel CC instances)",
+      "Direct user interaction in any pane (no CD intermediary)",
+      "Eliminate focus dependency (no single point of failure)",
+      "Simplified architecture (file coordination, no AppleScript)"
+    ],
+    "user_action": {
+      "step_1": {
+        "instruction": "In P2 iTerm pane (/dev/ttys001), run these commands:",
+        "commands": [
+          "cd ~/DevAge",
+          "export PANE_ROLE=P2",
+          "export NODE_OPTIONS='--max-old-space-size=8192'",
+          "claude"
+        ],
+        "expected": "P2 Claude CLI starts, reads ~/DevAge/CLAUDE.md"
+      },
+      "step_2": {
+        "instruction": "P2 CC will automatically:",
+        "actions": [
+          "Read CLAUDE.md (P2-specific section)",
+          "Write P2_BOOTSTRAP.json",
+          "Respond to P1 ping with pong",
+          "Begin file-based coordination with P1"
+        ],
+        "expected": "P1↔P2 coordination latency <2s"
+      },
+      "step_3": {
+        "instruction": "Optional: Deploy P3 CC in iTerm /dev/ttys004",
+        "purpose": "Monitoring/logging OR third parallel executor",
+        "commands": "Same as P2 (change PANE_ROLE=P3)",
+        "optional": true
+      }
+    },
+    "validation_criteria": [
+      "P2 CC starts successfully",
+      "P2 writes P2_BOOTSTRAP.json",
+      "P1↔P2 ping/pong test <2s",
+      "User can type in P2 and get responses",
+      "P1 and P2 can work simultaneously"
+    ],
+    "rca_complete": true,
+    "kio_analysis": {
+      "keep": 9,
+      "integrate": 4,
+      "omit": 5,
+      "details": "See s23g/outcomes/RCA_ARCHITECTURE_BOTTLENECK_20251007T201900.md"
+    },
+    "svc_decision": "SHIP",
+    "implementation_plan": {
+      "phase_1_p2_deployment": "15 minutes (user action required now)",
+      "phase_2_coordination_protocol": "20 minutes (automated after P2 deployed)",
+      "phase_3_p3_optional": "10 minutes (user decides if needed)",
+      "total_time": "45 minutes"
+    },
+    "end_point": {
+      "criteria": [
+        "P2 operational and coordinating with P1",
+        "User can interact directly in P2",
+        "Parallel execution validated",
+        "Bottleneck eliminated",
+        "SOP updated"
+      ],
+      "avoid_over_engineering": "Stop at 3 panes (P1, P2, P3). No P4/P5/P6 needed."
+    },
+    "awaiting": "User to deploy P2 CC in iTerm /dev/ttys001"
+  }
+}

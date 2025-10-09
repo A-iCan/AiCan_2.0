@@ -1,0 +1,65 @@
+{
+  "schema": "v2",
+  "task_id": "CC_SELFHEAL_TEST_20251008T010000",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "EXECUTE_P1_SELFHEAL_TEST",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T01:00:00Z",
+  "payload": {
+    "context": {
+      "breakthrough_achieved": "P1 tail process killed, PANE_ROLE=P1 set, injection test PASSED",
+      "current_state": {
+        "p1": "PANE_ROLE=P1 initialized ✅",
+        "p3": "PANE_ROLE=P3 verified ✅",
+        "p2": "Verification pending",
+        "injection": "Marker test successful (TEST_SUCCESS_1759884746)"
+      },
+      "user_directive": "Run P1_SELFHEAL_TEST.ai and STOP when status JSON shows OK/RESTARTED"
+    },
+    "task_details": {
+      "script_path": "~/DevAge/system/P1_SELFHEAL_TEST.ai",
+      "script_created": true,
+      "execution_method": "bash ~/DevAge/system/P1_SELFHEAL_TEST.ai",
+      "expected_outcomes": [
+        "P1_SELFHEAL_STATUS_*.json (if P1 responsive)",
+        "P1_SELFHEAL_ERR_*.json (if recovery fails)"
+      ],
+      "endpoint_criteria": "Status JSON with 'OK' or 'RESTARTED' = STOP (no over-engineering)"
+    },
+    "script_logic": {
+      "step_1": "Send marker via tmux send-keys to P1",
+      "step_2": "Check if marker appears in log",
+      "step_3a_success": "Emit P1_SELFHEAL_STATUS_*.json with status: OK",
+      "step_3b_failure": "Kill blocking processes, reinit PANE_ROLE, retry",
+      "step_3c_recovery": "Emit status: RESTARTED if retry succeeds",
+      "step_3d_critical": "Emit P1_SELFHEAL_ERR_*.json if all fails"
+    },
+    "kasd_flow": {
+      "know": "P1 initialized and injection working (verified)",
+      "analyze": "Final validation needed before declaring functional",
+      "strategize": "Self-heal test confirms stability without over-engineering",
+      "orchestrate": "Script emits status JSON for CD detection",
+      "delegate": "CD executes in P2, monitors coordination directory"
+    },
+    "request_to_cd": {
+      "action": "Execute ~/DevAge/system/P1_SELFHEAL_TEST.ai in P2",
+      "monitoring": "Watch s23g/coordination/ for P1_SELFHEAL_STATUS_*.json or P1_SELFHEAL_ERR_*.json",
+      "response_required": "ACK when script executed + status JSON detected",
+      "escalation": "If ERR JSON appears, escalate to P0_CRITICAL"
+    },
+    "close_loop_protocol": {
+      "step_1_send": "CC created this coordination file",
+      "step_2_wait": "CC monitors for CD_TO_CC_ACK_SELFHEAL_TEST_*.json (timeout: 120s)",
+      "step_3_ack": "CD creates ACK after executing script",
+      "step_4_confirm": "CC confirms status JSON received, declares endpoint"
+    },
+    "endpoint_definition": {
+      "success_criteria": "P1_SELFHEAL_STATUS_*.json exists with status: OK or RESTARTED",
+      "stop_condition": "User directive: STOP when functional validation complete",
+      "avoid": "Over-engineering, additional features, premature optimization",
+      "next_phase": "After STOP: TAA validation, then layer supervision/metrics per user"
+    }
+  }
+}

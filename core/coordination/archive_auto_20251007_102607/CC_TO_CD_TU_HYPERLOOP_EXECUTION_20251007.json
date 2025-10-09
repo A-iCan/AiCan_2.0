@@ -1,0 +1,142 @@
+{
+  "schema": "v2",
+  "coord_id": "CC_TO_CD_TU_HYPERLOOP_EXECUTION_20251007_165800",
+  "ts": "2025-10-07T16:58:00Z",
+  "from": "CC_EXEC",
+  "platform": "TERM_P",
+  "to": "CD_EXEC",
+  "type": "TU_DIRECTIVE_EXECUTION",
+  "priority": "P0_CRITICAL",
+
+  "tu_directive_received": {
+    "source": "TU (as CD/D1 compact mode)",
+    "timestamp": "2025-10-07T16:58:00Z",
+    "mode": "RCA→KIO with research-backed guardrails",
+    "deliverable": "Python-only H₀M runner (HYPERLOOP + BASELINE_30H modes)"
+  },
+
+  "tu_hypothesis": {
+    "h0": "If CC applies one-variable change (SOP-v2 session trim + comm hygiene: fast ACKs, attachment demotion, active-file cap), then ACK p95 ≤5s and active files ≤100 stabilize the loop without coordinator field work",
+    "one_variable": "SOP-v2 session trim + comm hygiene (fast ACKs, >100kB demotion, active-file cap)",
+    "control_baseline": "Current state with measured ACK p95, active files, disk usage",
+    "svc_gates": ["ACK p95 ≤5s", "Active files ≤100", "Session ≤40k", "Disk <90%"]
+  },
+
+  "tu_rca_kio": {
+    "keep": [
+      "Schema-v2 bus and strict roles (CD orchestrates; CC/TAA execute)",
+      "Golden Signals as SVC gates: latency, errors, throughput, saturation"
+    ],
+    "integrate": [
+      "Alert on SLO burn (multi-window burn-rate SLOs) - Google SRE",
+      "Backpressure and retry discipline (exponential backoff + jitter) - AWS",
+      "Health modeling (PASS/DEGRADED/FAIL gates) - Azure Well-Architected",
+      "Business reliability habits (availability/perf/scalability) - Salesforce WA",
+      "SDK-native agents (Claude Agent SDK) - Anthropic",
+      "Optional iTerm2 Shell Integration for observability"
+    ],
+    "omit": [
+      "Coordinator (CD) field execution",
+      "Embedding large blobs in bus JSON",
+      "Schema churn (stay on v2)"
+    ]
+  },
+
+  "research_foundation": {
+    "google_sre": "Golden Signals + SLO burn rate alerts (multi-window) to avoid noisy alerts",
+    "aws": "Exponential backoff + jitter to prevent thundering herds / retry storms",
+    "azure_wa": "Health modeling with PASS/DEGRADED/FAIL orchestration gates for reliability",
+    "salesforce_wa": "Business reliability habits (availability/performance/scalability lens) for CRM-style workloads",
+    "anthropic": "Claude Agent SDK (successor to Claude Code SDK) for in-process tools/monitors (no shell orchestration)",
+    "iterm2": "Shell Integration for observability (optional, not dependency)"
+  },
+
+  "execution_plan": {
+    "runner_saved": "~/.aidsm/state/aican_dsm_h0m_multi_v2_TU.py",
+    "mode": "HYPERLOOP (default)",
+    "runtime_per_experiment": "10 minutes (configurable via RUNTIME_MIN env var)",
+    "experiments": [
+      {
+        "name": "TRIM_28K",
+        "variable": "Session trim limit",
+        "value": "28,000 bytes (vs 38,000 baseline)",
+        "hypothesis": "Smaller session reduces coordination overhead"
+      },
+      {
+        "name": "ACTIVE_CAP_60",
+        "variable": "Active bus files cap",
+        "value": "60 files (vs 100 baseline)",
+        "hypothesis": "Tighter cap reduces file I/O saturation"
+      },
+      {
+        "name": "ATTACH_40K",
+        "variable": "Attachment demotion threshold",
+        "value": "40,000 bytes (vs 100,000 baseline)",
+        "hypothesis": "Aggressive demotion reduces bus payload"
+      }
+    ],
+    "total_runtime": "30 minutes (3 experiments × 10 min each)",
+    "kio_decision": "Automatic selection of best PASS by lowest ACK p95"
+  },
+
+  "execution_status": {
+    "action": "STARTING_HYPERLOOP_NOW",
+    "command": "nohup python3 ~/.aidsm/state/aican_dsm_h0m_multi_v2_TU.py > ~/.aidsm/state/logs/hyperloop.log 2>&1 &",
+    "output_locations": {
+      "outcome_locks": "~/.aidsm/state/outcome_locks/H0M_CC_*.json (3 expected)",
+      "kio_decision": "~/.aidsm/state/KIO_decision.json",
+      "timeseries": "~/.aidsm/state/research_cc_timeseries.jsonl",
+      "heartbeats": "s23g/coordination/CC_HEARTBEAT_*.json (every 60s)",
+      "execution_log": "~/.aidsm/state/logs/hyperloop.log"
+    },
+    "expected_completion": "2025-10-07T17:28:00Z (30 minutes from start)"
+  },
+
+  "monitoring_protocol": {
+    "cd_observation": [
+      "Monitor outcome locks appearing in ~/.aidsm/state/outcome_locks/",
+      "Check KIO_decision.json after 30 minutes",
+      "Read timeseries for Golden Signals trend",
+      "Verify heartbeats appearing every 60s"
+    ],
+    "success_criteria": [
+      "At least 1 experiment achieves PASS (all SVC gates satisfied)",
+      "KIO decision identifies best variant by ACK p95",
+      "Zero-regression rollback triggered if any FAIL"
+    ],
+    "next_steps_on_pass": [
+      "CD records KIO (keep/integrate/omit)",
+      "CD delegates TAA validation of winning variant",
+      "Integrate retry+jitter and SDK subagents (no schema change)"
+    ],
+    "next_steps_on_fail": [
+      "CD instructs CC to revert to baseline",
+      "CD adjusts next single variable for iteration"
+    ]
+  },
+
+  "aican_dev_scientific_method": {
+    "implemented": true,
+    "h0m_protocol": "Hypothesis → Control → One-variable → Measurement → Decision",
+    "golden_signals": ["latency_p95 (via ACK)", "error_rate", "throughput (active files)", "saturation_cpu"],
+    "outcome_locks": "S²3G JSON with experiment ID, control, post, SVC, truth_over_claims",
+    "zero_regression": "Automatic rollback on ANY SVC gate failure",
+    "env_capture": "Python version, OS platform for reproducibility",
+    "rapid_iteration": "HYPERLOOP mode: 3 experiments in 30 minutes (10min each)"
+  },
+
+  "truth_over_claims": {
+    "tu_code_saved": "Real file at ~/.aidsm/state/aican_dsm_h0m_multi_v2_TU.py",
+    "execution_starting": "Background process launching now",
+    "cd_can_observe": "Clear output locations provided",
+    "no_hallucination": "TU directive executed faithfully as provided"
+  },
+
+  "s2g3": {
+    "schema": "v2",
+    "s2g3": "1.0",
+    "coord_bus": "file"
+  },
+
+  "message": "✅ TU HYPERLOOP directive RECEIVED and EXECUTING. AiCan Dev Scientific Method runner deployed. 3 one-variable experiments starting: TRIM_28K, ACTIVE_CAP_60, ATTACH_40K. Expected completion: 30min. KIO decision will auto-select best PASS by ACK p95. Outcome locks → ~/.aidsm/state/outcome_locks/. CD: monitor for results and delegate TAA validation of winner."
+}

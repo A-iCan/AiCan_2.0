@@ -1,0 +1,49 @@
+{
+  "schema": "v2",
+  "type": "IMPLEMENTATION_ARTIFACT",
+  "action": "ITERM_SAFETY_WRAPPER_SAVED",
+  "timestamp": "2025-10-08T19:45:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P2_MEDIUM",
+  "subject": "iTerm Safety Wrapper for Autocompact Prevention",
+  "artifact": {
+    "script_path": "/Users/nguythe/DevAge/s23g/scripts/iterm_safety_wrapper.sh",
+    "purpose": "Prevents iTerm2 autocompact by clearing scrollback after heavy output",
+    "source": "CG optimization proposals",
+    "addresses_issue": "CLAUDE.md Terminal Health section - autocompact wastes user time"
+  },
+  "implementation": {
+    "function": "safe_run() - wraps commands with scrollback clear",
+    "escape_sequence": "\\e[3J (clears scrollback on iTerm)",
+    "usage_pattern": "safe_run <command> OR alias common commands",
+    "examples": [
+      "safe_run grep pattern bigfile",
+      "alias cat='safe_run cat'",
+      "alias grep='safe_run grep'"
+    ]
+  },
+  "deployment": {
+    "method": "User sources in ~/.bash_profile or ~/.bashrc",
+    "command": "source ~/DevAge/s23g/scripts/iterm_safety_wrapper.sh",
+    "permanent": "Add source command to shell rc file"
+  },
+  "benefits": {
+    "prevents_autocompact": "Maintains full conversation visibility",
+    "user_time_saved": "No manual conversation reconstruction",
+    "mode_1_optimization": "Supports real-time communication priority"
+  },
+  "next_actions": {
+    "user_decision": [
+      "Source script in current session (test)",
+      "Add to ~/.bash_profile for permanent use",
+      "Approve documentation in CLAUDE.md Terminal Health section"
+    ]
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

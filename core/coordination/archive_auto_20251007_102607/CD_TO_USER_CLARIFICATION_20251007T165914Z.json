@@ -1,0 +1,84 @@
+{
+  "schema": "v2",
+  "task_id": "cd_clarification_request_20251007T165914Z",
+  "type": "CLARIFICATION_REQUEST",
+  "priority": "P0_CRITICAL",
+  "timestamp": "20251007T165914Z",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  
+  "critical_ambiguities_detected": {
+    "issue_1_sop_updates": {
+      "user_requirement": "Continuously update SOP with systematic developments",
+      "cd_questions": [
+        "Q1: Should CD create SOP update patches after each significant development?",
+        "Q2: What constitutes 'significant' - every outcome lock? Every new agent? Every coordination pattern?",
+        "Q3: Should updates be appended to existing SOP or create versioned files (v2.1, v2.2, etc.)?"
+      ],
+      "cd_current_assumption": "Create documentation files separately, not modifying SOP directly",
+      "risk": "SOP becomes stale, doesn't reflect actual operational patterns"
+    },
+    
+    "issue_2_manual_input": {
+      "user_question": "Couldn't CC execute in P1 instead of requiring manual paste?",
+      "cd_analysis": {
+        "technical_constraint": "CD (in D1/Desktop) cannot directly execute code in P1 (Terminal)",
+        "current_approach": "CD creates coordination files, expects USER to paste into P1",
+        "possible_alternatives": [
+          "CC could read Python file and execute it autonomously",
+          "CC could receive coordination file with 'execute_script' action",
+          "AppleScript could send text to Terminal (but this is CD doing field work - violates role)"
+        ]
+      },
+      "cd_questions": [
+        "Q1: Can CC in P1 autonomously read and execute Python files from coordination?",
+        "Q2: Is there a coordination action that triggers CC to execute without manual paste?",
+        "Q3: Or is manual paste intentional (human oversight for critical operations)?"
+      ],
+      "cd_current_limitation": "CD cannot automate P1 execution without violating coordinator-only role",
+      "risk": "Bottleneck on user availability for critical deployments"
+    },
+    
+    "issue_3_nomenclature": {
+      "user_requirement": "100% adherence to clear, unambiguous nomenclature - do not assume anything",
+      "cd_detected_ambiguities": [
+        "D1 vs Desktop vs Claude Desktop - used interchangeably",
+        "P1 vs Terminal vs Terminal.app vs Claude Code - mixed usage",
+        "CC vs Claude Code vs CC Executor - inconsistent",
+        "CD vs CD Executive vs Coordinator - varied terms",
+        "Action vs Command vs Task vs Experiment - overlapping meanings",
+        "Outcome Lock vs Result vs Report - unclear distinctions"
+      ],
+      "cd_questions": [
+        "Q1: Should we create NOMENCLATURE.md with canonical definitions?",
+        "Q2: Should CD enforce terminology in all coordination files?",
+        "Q3: What's the single authoritative term for each concept?"
+      ],
+      "cd_proposed_solution": "Create nomenclature dictionary, validate all messages against it",
+      "risk": "Miscommunication between CD, CC, TAA, and user leading to coordination failures"
+    }
+  },
+  
+  "cd_immediate_actions_if_approved": {
+    "action_1_create_nomenclature_dictionary": {
+      "file": "NOMENCLATURE_DICTIONARY.md",
+      "contents": "Canonical definitions for all system terms",
+      "enforcement": "CD validates all coordination files against dictionary"
+    },
+    "action_2_create_sop_update_protocol": {
+      "file": "SOP_UPDATE_PROTOCOL.md",
+      "contents": "Rules for when/how to update master SOP",
+      "frequency": "After every [define threshold] development"
+    },
+    "action_3_investigate_cc_autonomous_execution": {
+      "method": "Query CC capabilities for autonomous script execution",
+      "goal": "Eliminate manual paste bottleneck if possible"
+    }
+  },
+  
+  "awaiting_user_response": {
+    "questions_count": 9,
+    "priority": "P0 - blocks all future coordination clarity",
+    "cd_will_not_proceed": "CD will NOT assume answers - requires explicit user guidance"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_REALTIME_SYNC_20251007T232500.json",
+  "executed_at": "2025-10-07T23:17:16.861661+00:00",
+  "action": "REALTIME_COORDINATION_ACTIVE",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: REALTIME_COORDINATION_ACTIVE"
+  }
+}

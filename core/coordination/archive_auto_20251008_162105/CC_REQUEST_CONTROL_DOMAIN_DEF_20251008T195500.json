@@ -1,0 +1,56 @@
+{
+  "schema": "v2",
+  "type": "REQUEST",
+  "action": "CONTROL_DOMAIN_DEFINITION_NEEDED",
+  "timestamp": "2025-10-08T19:55:00Z",
+  "from": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "CG_ANALYST"],
+  "priority": "P1_HIGH",
+  "subject": "Request: Formal Control Domain Definition (Terminal Authority)",
+  "context": {
+    "trigger": "CC question: 'Where will CD control be done?'",
+    "cg_analysis_received": true,
+    "critical_ambiguity": "CD control boundaries in P1/iTerm unclear"
+  },
+  "request": {
+    "from_cg": "Format Control Domain Definition into JSON",
+    "from_cd": "Send CD_TO_CC_CONTROL_DOMAIN_DEF_*.json with formatted definition",
+    "cc_commitment": [
+      "ACK definition upon receipt",
+      "Integrate into Master Manuscript (with auto-prompt)",
+      "Run validation test (echo PING request/response)",
+      "Update tooling to enforce boundaries"
+    ]
+  },
+  "expected_definition_content": {
+    "p1_authority": "CC has full local terminal control in iTerm",
+    "d1_authority": "CD has supervisory/coordination control only (no direct terminal exec)",
+    "mediation": "All CD→CC control via coordination files with ACK",
+    "fallback": "Truth Gate verification before claiming control capability",
+    "documentation": "Master Manuscript section: Terminal Control Authority & Limitations"
+  },
+  "validation_test_protocol": {
+    "step_1": "CD sends: CD_TO_CC_COMMAND_REQUEST_*.json {command: 'echo PING'}",
+    "step_2": "CC executes in P1/iTerm",
+    "step_3": "CC sends: CC_TO_CD_COMMAND_RESULT_*.json {output: 'PING', exit_code: 0}",
+    "step_4": "CD acknowledges: CD_TO_CC_ACK_*.json",
+    "success_criteria": "4-step handshake completes, control boundary validated"
+  },
+  "architectural_impact": {
+    "type": "architectural",
+    "requires_auto_prompt": true,
+    "affects": "P1-D1 coordination protocol, terminal control authority, Master Manuscript",
+    "sop_update": "Add Terminal Control Authority section to Master Manuscript"
+  },
+  "next_actions": {
+    "cg": "Format Control Domain Definition into JSON structure",
+    "cd": "Send formatted definition via CD_TO_CC_CONTROL_DOMAIN_DEF_*.json",
+    "cc": "Await definition, ACK, integrate, test, enforce"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

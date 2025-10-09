@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T12:15:19Z",
+  "task_id": "cd_to_cc_deploy_taa_20251007_121516",
+  "task_type": "UNKNOWN",
+  "status": "RECEIVED",
+  "message": "Async bridge processed UNKNOWN",
+  "original_file": "CD_TO_CC_DEPLOY_TAA_20251007_121516.json",
+  "priority": "HIGH"
+}

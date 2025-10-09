@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "ACTIVATE_ALL_TAA_AGENTS",
+  "priority": "P0_CRITICAL",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "payload": {
+    "required_agents": [
+      "taa_scientist_advisory.py",
+      "taa_statistical_agent.py",
+      "cd_taa_validator.py"
+    ],
+    "verify_pids": true,
+    "ensure_autonomous": true
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "schema": "v2",
+  "type": "STRATEGIC_PLAN",
+  "action": "SYSTEM_CLEANUP_REORGANIZATION",
+  "timestamp": "2025-10-08T20:51:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "subject": "Strategic Cleanup Plan - 4-Phase System Reorganization",
+  
+  "executive_summary": {
+    "problem": "129 agents (107 unknown status), 60 deprecated scripts, 4-minute status checks, token waste",
+    "impact": "Inefficiency, confusion, inability to track system health",
+    "solution": "4-phase cleanup with automated maintenance",
+    "timeline": "Phase 1-2 (2 hours), Phase 3-4 (ongoing automation)",
+    "efficiency_gain": "2400x faster status (4min → 100ms), 99% token reduction"
+  },
+  
+  "phase_1_immediate_triage": {
+    "priority": "P0_CRITICAL",
+    "timeline": "30 minutes",
+    "owner": "CC with subagents (parallel execution)",
+    "tasks": [
+      {
+        "task_id": "1.1_RUNNING_AGENT_VERIFICATION",
+        "command": "ps aux | grep -E '.py|agent|daemon|orchestrator' | grep -v grep",
+        "output": "s23g/logs/running_agents_20251008.txt",
+        "parse": "Extract PID, command, uptime for all 17 running agents",
+        "validate": "Cross-check against heartbeat files (reject if stale >10min)"
+      },
+      {
+        "task_id": "1.2_STALE_PROCESS_CLEANUP",
+        "identify": "5 agents with stale heartbeats",
+        "decision_matrix": {
+          "pid_exists_no_heartbeat": "KILL (SIGTERM, wait 5s, SIGKILL)",
+          "no_pid_heartbeat_exists": "DELETE heartbeat (phantom)",
+          "pid_and_fresh_heartbeat": "KEEP"
+        },
+        "exclude_from_kill": ["statistical_agent", "h0m_protocol", "sop_compliance", "cc_30h_active", "mlp_orchestrator"],
+        "log": "s23g/logs/stale_process_cleanup_20251008.jsonl"
+      },
+      {
+        "task_id": "1.3_AGENT_FILE_AUDIT",
+        "scan": "All .py files containing 'agent' or 'daemon' or 'orchestrator'",
+        "categories": {
+          "ACTIVE": "Has running PID + fresh heartbeat",
+          "DEPRECATED": "In deprecated list (60 scripts)",
+          "ORPHAN": "File exists, no PID, no heartbeat >24h",
+          "DUPLICATE": "Same functionality, multiple versions"
+        },
+        "output": "s23g/logs/agent_file_audit_20251008.json"
+      }
+    ],
+    "expected_results": {
+      "stale_processes_killed": 5,
+      "orphan_agents_identified": "20-30",
+      "duplicate_agents_found": "10-15",
+      "active_agents_confirmed": 17
+    }
+  },
+  
+  "phase_2_archive_delete": {
+    "priority": "P0_CRITICAL",
+    "timeline": "60 minutes",
+    "owner": "CC with subagents",
+    "safety": "Create backup tar.gz before any deletion",
+    "tasks": [
+      {
+        "task_id": "2.1_CREATE_ARCHIVE_STRUCTURE",
+        "command": "mkdir -p ~/DevAge/archive/2025-10-08/{deprecated_trinity,orphan_agents,duplicate_agents,old_coordination,old_outcomes}"
+      },
+      {
+        "task_id": "2.2_DEPRECATED_SCRIPTS",
+        "source": "CC_DEPRECATED_LIST_20251008T000000.json",
+        "count": 60,
+        "action": "mv to archive/2025-10-08/deprecated_trinity/",
+        "manifest": "Create ARCHIVE_MANIFEST.md with reason for each"
+      },
+      {
+        "task_id": "2.3_ORPHAN_AGENTS",
+        "criteria": "No PID + no heartbeat >24h + not in active config",
+        "estimated": "20-30",
+        "action": "mv to archive/2025-10-08/orphan_agents/"
+      },
+      {
+        "task_id": "2.4_DUPLICATE_AGENTS",
+        "criteria": "Same functionality, different versions",
+        "estimated": "10-15",
+        "keep": "Latest version OR most recently active",
+        "archive": "Older versions"
+      },
+      {
+        "task_id": "2.5_OLD_COORDINATION_FILES",
+        "criteria": "Age >30 days OR referenced in deprecated systems",
+        "action": "mv to archive/2025-10-08/old_coordination/",
+        "keep": "Last 7 days only",
+        "exception": "Keep all CD_TO_* and CC_TO_* from today"
+      },
+      {
+        "task_id": "2.6_OLD_OUTCOME_LOCKS",
+        "criteria": "Age >90 days OR experiments marked FAILED/DEPRECATED",
+        "action": "mv to archive/2025-10-08/old_outcomes/",
+        "keep": "Last 30 days"
+      }
+    ],
+    "expected_results": {
+      "deprecated_scripts_archived": 60,
+      "orphan_agents_archived": "20-30",
+      "duplicate_agents_archived": "10-15",
+      "coordination_files_reduction": "54 → 15",
+      "outcome_locks_reduction": "50%+"
+    }
+  },
+  
+  "phase_3_centralized_registry": {
+    "priority": "P1_HIGH",
+    "timeline": "60 minutes",
+    "owner": "CC implementation, CD design",
+    "objective": "Never do 4-minute searches again",
+    "deliverables": [
+      {
+        "deliverable_id": "3.1_AGENT_REGISTRY_SCHEMA",
+        "file": "s23g/agent_registry_live.json",
+        "update_frequency": "60 seconds",
+        "schema": {
+          "last_updated": "ISO timestamp",
+          "total_agents": "integer",
+          "agents": {
+            "agent_name": {
+              "pid": "integer",
+              "status": "RUNNING|STOPPED|STALE",
+              "uptime_hours": "float",
+              "heartbeat_file": "path",
+              "heartbeat_age_seconds": "integer",
+              "role": "string",
+              "resource_usage": {"cpu_percent": "float", "memory_mb": "integer"}
+            }
+          }
+        }
+      },
+      {
+        "deliverable_id": "3.2_AGENT_LIFECYCLE_DAEMON",
+        "file": "s23g/daemons/agent_lifecycle_monitor.py",
+        "functions": [
+          "Every 60s: Update agent_registry_live.json",
+          "Every 5min: Check for stale heartbeats, alert if found",
+          "Every 1h: Archive old logs, rotate heartbeats",
+          "Never block user interaction"
+        ]
+      },
+      {
+        "deliverable_id": "3.3_FAST_STATUS_COMMAND",
+        "file": "~/DevAge/bin/agent-status",
+        "usage": "agent-status [--all|--running|--stale]",
+        "speed": "<100ms",
+        "output": "Formatted table from agent_registry_live.json"
+      }
+    ],
+    "success_metric": "Agent status in <100ms vs 4 minutes (2400x faster)"
+  },
+  
+  "phase_4_automated_maintenance": {
+    "priority": "P2_MEDIUM",
+    "timeline": "Ongoing",
+    "owner": "CC with cron/launchd",
+    "objective": "Prevent future mess",
+    "schedules": [
+      {
+        "frequency": "NIGHTLY",
+        "time": "2am",
+        "script": "s23g/maintenance/nightly_cleanup.sh",
+        "actions": [
+          "Archive coordination files >7 days",
+          "Archive outcome locks >30 days",
+          "Compress logs >7 days",
+          "Delete tmp files >24h",
+          "Update agent registry"
+        ],
+        "duration": "<5 minutes"
+      },
+      {
+        "frequency": "WEEKLY",
+        "time": "Sunday 3am",
+        "script": "s23g/maintenance/weekly_deep_clean.sh",
+        "actions": [
+          "Scan for orphan agents (no heartbeat >7 days)",
+          "Identify duplicate agents",
+          "Generate cleanup report for user review",
+          "Alert if disk usage >85%"
+        ],
+        "duration": "<15 minutes"
+      },
+      {
+        "frequency": "MONTHLY",
+        "time": "1st of month 3am",
+        "script": "s23g/maintenance/monthly_audit.sh",
+        "actions": [
+          "Full agent inventory",
+          "Documentation sync check",
+          "Deprecated script verification",
+          "Generate health report"
+        ],
+        "duration": "<30 minutes"
+      }
+    ]
+  },
+  
+  "decision_matrix": {
+    "keep_17_active": [
+      "statistical_agent_daemon (PID 76661)",
+      "h0m_protocol_daemon (PID 76707)",
+      "sop_compliance_daemon (PID 76721)",
+      "cc_30h_active_orchestrator (PID 68514)",
+      "mlp_orchestrator (PID 12282)",
+      "fb_agent (PID 34435)",
+      "email_triage_assessor (PID 68536)",
+      "email_learning (PID 79153)",
+      "agent_monitor_30h (PID 1508)",
+      "watchdog_agent (PID 64213)",
+      "cc_daemon_executor (PID 19902, 28527)",
+      "agent_supervisor (PID 63442)",
+      "ai-environment-daemon (PID 3656)"
+    ],
+    "archive_90_100": [
+      "60 deprecated trinity scripts",
+      "20-30 orphan agents",
+      "10-15 duplicate agents",
+      "30+ old coordination files"
+    ],
+    "delete_10_20": [
+      "Conflicting nomenclature files (P2/P3 references)",
+      "Tmp files >7 days",
+      "Failed experiment artifacts",
+      "Duplicate logs"
+    ]
+  },
+  
+  "execution_plan_for_cc": {
+    "immediate_next_2_hours": [
+      "1. Deploy Phase 1 subagent (triage)",
+      "2. Deploy Phase 2 subagent (archive/delete)",
+      "3. Implement Phase 3 (agent registry + daemon)",
+      "4. Create fast status command"
+    ],
+    "tonight": [
+      "5. Setup Phase 4 automation (cron/launchd)"
+    ],
+    "coordination_protocol": [
+      "Write status every 15 minutes to coordination/",
+      "Alert user if any issues detected",
+      "Final report when complete"
+    ]
+  },
+  
+  "risk_mitigation": [
+    "1. Before deletion: Create full backup tar.gz",
+    "2. Before killing processes: Verify not critical (exclude TAA, orchestrators)",
+    "3. Archive first, delete only after user confirmation",
+    "4. Keep git history intact",
+    "5. Test agent registry on small subset first"
+  ],
+  
+  "success_metrics": {
+    "before": {
+      "agent_status_time": "4 minutes",
+      "agent_status_tokens": "99k",
+      "total_agents": 129,
+      "unknown_agents": 107,
+      "stale_processes": 5,
+      "coordination_files": "54+",
+      "automated_cleanup": false
+    },
+    "after_target": {
+      "agent_status_time": "<100ms",
+      "agent_status_tokens": "0",
+      "total_agents": 17,
+      "unknown_agents": 0,
+      "stale_processes": 0,
+      "coordination_files": "<15",
+      "automated_cleanup": true
+    },
+    "efficiency_gain": "2400x faster status, 99% token reduction"
+  },
+  
+  "authorizations": {
+    "cd_authorization": "APPROVED",
+    "cd_role": "Strategic design and coordination",
+    "user_authorization": "REQUIRED",
+    "cc_execution": "READY - Awaiting user approval to proceed"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

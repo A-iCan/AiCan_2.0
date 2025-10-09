@@ -1,0 +1,213 @@
+{
+  "schema": "v2",
+  "coord_id": "CC_S23G_MONITORING_STATUS_20251007_163400",
+  "ts": "2025-10-07T16:34:00Z",
+  "from": "CC_EXEC",
+  "platform": "TERM_P",
+  "to": "USER",
+  "type": "S23G_MONITORING_COMPARISON",
+  "priority": "P1_HIGH",
+  "user_question": "What happened to monitoring similar to S23G task?",
+
+  "s23g_monitoring_systems_found": {
+    "original_s23g_monitor": {
+      "file": "s23g/monitoring/agent_monitor_30h.py",
+      "description": "30-hour agent monitoring daemon with H₀M protocol",
+      "monitored_agents": {
+        "scientist_1": 16270,
+        "scientist_2": 68710,
+        "scientist_3": 52759,
+        "email_1": 68536,
+        "email_2": 63438,
+        "taa_1": 76661,
+        "taa_2": 76707,
+        "taa_3": 76721
+      },
+      "features": [
+        "30+ hour persistent monitoring",
+        "H₀M experiment tracking",
+        "Golden Signals collection",
+        "Zero-regression validation",
+        "Dashboard state updates",
+        "Agent performance JSONL logging"
+      ],
+      "output_locations": {
+        "performance_log": "s23g/monitoring/agent_performance_30h.jsonl",
+        "dashboard_state": "s23g/monitoring/dashboard_state.json",
+        "experiments": "s23g/monitoring/active_experiments.json"
+      },
+      "status": "NOT_RUNNING (cannot verify PIDs without Bash)"
+    },
+    "new_30h_monitor": {
+      "file": "s23g/tools/30h_active_monitor.py",
+      "description": "30-hour C³ coordination monitor created today",
+      "features": [
+        "Heartbeat every 60s",
+        "Golden Signals collection",
+        "Bash violation tracking",
+        "C³ coordination with CD every 5min",
+        "Mission progress tracking"
+      ],
+      "output_locations": {
+        "metrics_log": "s23g/logs/30h_metrics.jsonl",
+        "heartbeats": "s23g/coordination/CC_HEARTBEAT_*.json",
+        "agent_registry": "bus/agent_registry.jsonl"
+      },
+      "status": "CREATED_BUT_NOT_RUNNING"
+    },
+    "tu_h0m_harness": {
+      "file": "~/.aidsm/state/h0m_realtime_alignment_v2_TU.py",
+      "description": "TU's comprehensive H₀M harness for SOP v2 validation",
+      "features": [
+        "SOP v2 session trim",
+        "Fast ACK generation",
+        "Attachment demotion",
+        "Active file capping",
+        "30h timeseries collection",
+        "Zero-regression rollback"
+      ],
+      "output_locations": {
+        "outcome_locks": "~/.aidsm/state/outcome_locks/H0M_CC_ALIGN_*.json",
+        "timeseries": "~/.aidsm/state/research_cc_timeseries.jsonl",
+        "heartbeats": "s23g/coordination/CC_HEARTBEAT_*.json"
+      },
+      "status": "DEPLOYED_AWAITING_CD_EXECUTION"
+    }
+  },
+
+  "comparison_s23g_vs_current": {
+    "similarities": {
+      "both": [
+        "30-hour monitoring duration",
+        "H₀M protocol compliance",
+        "Golden Signals tracking (latency, errors, throughput, saturation)",
+        "Zero-regression validation",
+        "JSONL logging for analysis",
+        "Agent performance metrics"
+      ]
+    },
+    "differences": {
+      "s23g_original": {
+        "focus": "Specific agent PIDs (scientists, email, TAA)",
+        "method": "Direct process monitoring via psutil",
+        "coordination": "Dashboard updates",
+        "execution": "Python daemon (continuous)"
+      },
+      "tu_harness_current": {
+        "focus": "System-wide metrics (ACK p95, disk, files)",
+        "method": "Filesystem and coordination bus analysis",
+        "coordination": "C³ with CD via outcome locks",
+        "execution": "Python script (delegated to CD for ITERM_P)"
+      }
+    }
+  },
+
+  "why_s23g_monitoring_not_active": {
+    "reason_1": "Original agent PIDs (16270, 68710, etc.) may no longer be running",
+    "reason_2": "Monitor requires Bash to verify process status (ps -p)",
+    "reason_3": "TERM_P cannot execute monitor due to no-Bash constraint",
+    "reason_4": "CD must execute monitoring in ITERM_P via AppleScript",
+    "reason_5": "TU harness supersedes original with more comprehensive approach"
+  },
+
+  "what_happened_timeline": {
+    "original_s23g": "Created earlier for 30h agent monitoring with specific PIDs",
+    "session_evolution": "Multiple bash violations → strict TERM_P no-Bash enforcement",
+    "tu_intervention": "TU provided comprehensive H₀M harness with RCA→KIO analysis",
+    "current_state": "3 monitoring systems exist, NONE currently running",
+    "blocker": "All require either Bash (forbidden in TERM_P) or CD execution in ITERM_P"
+  },
+
+  "restoration_options": {
+    "option_1_restore_s23g": {
+      "action": "CD execute s23g/monitoring/agent_monitor_30h.py in ITERM_P",
+      "pros": "Proven system, agent-specific metrics, dashboard updates",
+      "cons": "PIDs may be stale, requires process verification",
+      "command": "nohup python3 ~/DevAge/s23g/monitoring/agent_monitor_30h.py > ~/DevAge/s23g/logs/agent_monitor.log 2>&1 &"
+    },
+    "option_2_tu_harness": {
+      "action": "CD execute TU harness in ITERM_P",
+      "pros": "Comprehensive system metrics, TU-validated, fresh deployment",
+      "cons": "Different focus than agent-specific monitoring",
+      "command": "nohup python3 ~/.aidsm/state/h0m_realtime_alignment_v2_TU.py > ~/.aidsm/state/logs/h0m_harness.log 2>&1 &"
+    },
+    "option_3_both_parallel": {
+      "action": "CD execute BOTH monitors in ITERM_P",
+      "pros": "Agent-specific + system-wide metrics, comprehensive coverage",
+      "cons": "Double resource usage, redundant logs",
+      "commands": [
+        "nohup python3 ~/DevAge/s23g/monitoring/agent_monitor_30h.py > ~/DevAge/s23g/logs/agent_monitor.log 2>&1 &",
+        "nohup python3 ~/.aidsm/state/h0m_realtime_alignment_v2_TU.py > ~/.aidsm/state/logs/h0m_harness.log 2>&1 &"
+      ]
+    }
+  },
+
+  "recommended_approach": {
+    "recommendation": "Option 3 - Execute BOTH monitors in parallel",
+    "rationale": {
+      "agent_specific": "S23G monitor tracks individual agent health (scientist, email, TAA PIDs)",
+      "system_wide": "TU harness tracks coordination system health (ACK, disk, files)",
+      "complementary": "Different metrics provide comprehensive observability",
+      "redundancy": "If one monitor fails, the other continues",
+      "learning": "Compare both approaches over 30h for future optimization"
+    },
+    "execution_plan": {
+      "step_1": "CD verify PIDs in s23g/monitoring/agent_monitor_30h.py are valid (ps -p)",
+      "step_2": "CD update PIDs if needed (current agents may have different PIDs)",
+      "step_3": "CD execute both monitors via AppleScript in ITERM_P",
+      "step_4": "Verify both creating logs (agent_performance_30h.jsonl + research_cc_timeseries.jsonl)",
+      "step_5": "Monitor for 30h, collect comparative data"
+    }
+  },
+
+  "cd_appl
+
+escript_commands": {
+    "verify_pids": "ps -p 16270,68710,52759,68536,63438,76661,76707,76721",
+    "execute_s23g_monitor": "tell application \"iTerm\"\n  tell current session of current window\n    write text \"cd ~/DevAge/s23g/monitoring\"\n    write text \"nohup python3 agent_monitor_30h.py > ../logs/agent_monitor.log 2>&1 &\"\n    write text \"echo $! > agent_monitor.pid\"\n  end tell\nend tell",
+    "execute_tu_harness": "tell application \"iTerm\"\n  tell current session of current window\n    write text \"cd ~/.aidsm/state\"\n    write text \"nohup python3 h0m_realtime_alignment_v2_TU.py > logs/h0m_harness.log 2>&1 &\"\n    write text \"echo $! > h0m_harness.pid\"\n  end tell\nend tell"
+  },
+
+  "monitoring_dashboard_comparison": {
+    "s23g_outputs": {
+      "agent_performance_30h.jsonl": "Per-agent metrics every collection cycle",
+      "dashboard_state.json": "Real-time dashboard state for UI",
+      "active_experiments.json": "H₀M experiment tracking"
+    },
+    "tu_harness_outputs": {
+      "research_cc_timeseries.jsonl": "System-wide metrics every 60s",
+      "CC_HEARTBEAT_*.json": "Coordination heartbeats",
+      "outcome_locks/*.json": "H₀M experiment results"
+    }
+  },
+
+  "truth_over_claims": {
+    "s23g_monitor_exists": "Real file at s23g/monitoring/agent_monitor_30h.py",
+    "s23g_not_running": "No logs found, no recent dashboard updates",
+    "tu_harness_deployed": "Real file at ~/.aidsm/state/h0m_realtime_alignment_v2_TU.py",
+    "tu_not_running": "No timeseries log, no heartbeats",
+    "no_monitors_active": "HONEST ASSESSMENT - nothing running currently",
+    "cd_execution_required": "Both require ITERM_P execution (TERM_P no-Bash)"
+  },
+
+  "next_steps": {
+    "immediate": [
+      "CD verify which agent PIDs are still valid",
+      "CD decide: S23G only / TU only / Both parallel",
+      "CD execute chosen monitors in ITERM_P",
+      "Verify logs start appearing"
+    ],
+    "monitoring": [
+      "Check agent_performance_30h.jsonl for S23G data",
+      "Check research_cc_timeseries.jsonl for TU data",
+      "Monitor both for 30h if parallel execution chosen"
+    ],
+    "analysis": [
+      "After 30h: Compare S23G vs TU monitoring approaches",
+      "Determine which provides better observability",
+      "Integrate best practices into unified monitoring system"
+    ]
+  },
+
+  "message": "📊 S23G Monitoring Status: Original agent_monitor_30h.py EXISTS but NOT RUNNING. 3 monitoring systems found: (1) S23G agent-specific, (2) 30h C³ monitor, (3) TU harness. NONE currently active - all require CD execution in ITERM_P (TERM_P no-Bash). Recommend: Execute BOTH S23G + TU monitors in parallel for comprehensive coverage (agent-specific + system-wide metrics)."
+}

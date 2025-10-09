@@ -1,0 +1,127 @@
+{
+  "schema": "system_performance_v1",
+  "timestamp": "2025-10-08T22:41:55.738732Z",
+  "internet": {
+    "status": "healthy",
+    "packet_loss_pct": 0.0,
+    "latency_ms": 17.177,
+    "timestamp": "2025-10-08T22:41:57.806957Z"
+  },
+  "claude_desktop": {
+    "status": "running",
+    "processes": [
+      {
+        "pid": 305,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 11.90625
+      },
+      {
+        "pid": 17810,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 425.8125
+      },
+      {
+        "pid": 17859,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 58.5625
+      },
+      {
+        "pid": 17867,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.859375
+      },
+      {
+        "pid": 17868,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.6875
+      },
+      {
+        "pid": 17869,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.765625
+      },
+      {
+        "pid": 17870,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.71875
+      },
+      {
+        "pid": 17871,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 41.21875
+      },
+      {
+        "pid": 17872,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 39.75
+      },
+      {
+        "pid": 17873,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.765625
+      },
+      {
+        "pid": 17874,
+        "name": "Claude Helper (Plugin)",
+        "cpu_percent": 0.0,
+        "memory_mb": 38.84375
+      },
+      {
+        "pid": 17937,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 53.953125
+      },
+      {
+        "pid": 60607,
+        "name": "Claude",
+        "cpu_percent": 0.0,
+        "memory_mb": 155.03125
+      },
+      {
+        "pid": 60614,
+        "name": "Claude Helper (GPU)",
+        "cpu_percent": 0.0,
+        "memory_mb": 56.03125
+      },
+      {
+        "pid": 60616,
+        "name": "Claude Helper",
+        "cpu_percent": 0.0,
+        "memory_mb": 34.265625
+      },
+      {
+        "pid": 60619,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 47.796875
+      },
+      {
+        "pid": 60621,
+        "name": "Claude Helper (Renderer)",
+        "cpu_percent": 0.0,
+        "memory_mb": 16.90625
+      },
+      {
+        "pid": 61491,
+        "name": "Claude Helper",
+        "cpu_percent": 0.0,
+        "memory_mb": 12.46875
+      }
+    ],
+    "timestamp": "2025-10-08T22:41:57.828068Z"
+  },
+  "system_cpu_percent": 48.4,
+  "system_memory_percent": 70.1,
+  "disk_usage_percent": 45.3
+}

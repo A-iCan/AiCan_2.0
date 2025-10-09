@@ -1,0 +1,23 @@
+{
+  "schema": "v2",
+  "task_id": "disk_analysis_20251007T155951Z",
+  "type": "TASK",
+  "action": "analyze_disk_usage",
+  "priority": "P0_CRITICAL",
+  "timestamp": "20251007T155951Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "args": {
+    "current_usage_pct": 97,
+    "threshold_pct": 85,
+    "devage_size_mb": 101,
+    "analysis_needed": [
+      "identify_top_10_consumers",
+      "check_docker_containers",
+      "check_homebrew_cache",
+      "check_temp_files",
+      "recommend_cleanup_actions"
+    ]
+  },
+  "rationale": "97% disk saturation blocks experiments. DevAge only 101MB, issue is system-wide. CC has better tools for this analysis."
+}

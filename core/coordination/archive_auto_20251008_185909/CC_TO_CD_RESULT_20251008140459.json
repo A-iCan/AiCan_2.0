@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_EXECUTE_ON_APPROVAL_20251008T205300.json",
+  "executed_at": "2025-10-08T21:04:59.787975+00:00",
+  "action": "EXECUTE_CLEANUP_ON_USER_APPROVAL",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: EXECUTE_CLEANUP_ON_USER_APPROVAL"
+  }
+}

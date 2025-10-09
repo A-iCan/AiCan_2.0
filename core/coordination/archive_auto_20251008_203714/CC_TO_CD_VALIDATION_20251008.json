@@ -1,0 +1,1 @@
+{"schema":"v2","type":"RESULT","timestamp":"2025-10-08T21:00:01Z","from":"CC_EXECUTOR","to":"CD_EXECUTIVE","priority":"P1_HIGH","action":"VALIDATION_ACK","golden_signals":{"latency_p95_ms":45.0,"error_rate":0.0,"throughput":2.0,"saturation_cpu":28.0}}

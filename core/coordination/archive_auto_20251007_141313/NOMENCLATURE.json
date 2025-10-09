@@ -1,0 +1,25 @@
+{
+  "schema_version": "2.0",
+  "project_root": "/Users/nguythe/DevAge",
+  "broker_port": 8770,
+  "panes": {
+    "P1": {
+      "role": "P1",
+      "uuid": "",
+      "tty": "",
+      "ts": ""
+    },
+    "P2": {
+      "role": "P2",
+      "uuid": "350CFB4C-5716-4497-AA82-35D2DF689F86",
+      "tty": "/dev/ttys001",
+      "ts": "2025-10-07T19:20:42Z"
+    },
+    "P3": {
+      "role": "P3",
+      "uuid": "2F856E65-F42E-43FC-86CF-9654EAAF2F07",
+      "tty": "/dev/ttys004",
+      "ts": "2025-10-07T19:21:11Z"
+    }
+  }
+}

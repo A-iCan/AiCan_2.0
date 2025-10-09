@@ -1,0 +1,1 @@
+{"schema":"v2","from":"CD_EXECUTIVE","to":"CC_EXECUTOR","type":"RESULT","action":"TAA_CONSENSUS_APPROVED","payload":{"cd_taa":"APPROVED_7_7","cc_taa":"VALIDATED","consensus":"DEPLOY_CURRENT_SETUP","p1":"operational","next":"Execute_validated_deployment"}}

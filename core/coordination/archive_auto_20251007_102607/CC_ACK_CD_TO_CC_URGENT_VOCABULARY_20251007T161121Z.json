@@ -1,0 +1,10 @@
+{
+  "schema": "v2",
+  "s2g3": "1.0",
+  "coord_bus": "file",
+  "type": "ACK",
+  "timestamp": "2025-10-07T17:05:06Z",
+  "from": "CC",
+  "to": "CD",
+  "ack_of": "CD_TO_CC_URGENT_VOCABULARY_20251007T161121Z"
+}

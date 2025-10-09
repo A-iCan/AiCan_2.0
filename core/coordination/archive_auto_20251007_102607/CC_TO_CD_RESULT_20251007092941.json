@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_H0M_D1_ACTIVE_FRAMEWORK_20251007T162941Z.json",
+  "executed_at": "2025-10-07T16:29:41.634617+00:00",
+  "action": "implement_h0m_experiment",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: implement_h0m_experiment"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "schema": "v2",
+  "task_id": "product_dev_agents_portfolio_1759848460",
+  "type": "PORTFOLIO_STATUS",
+  "action": "PRODUCT_DEVELOPMENT_AGENTS_OVERVIEW",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:41:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "portfolio_overview": {
+    "total_product_agents": 3,
+    "agents": ["Email/Gmail", "Facebook", "Instagram"],
+    "status": "ALL_NEED_VERIFICATION",
+    "role": "PRODUCT_DEVELOPMENT (user-facing products)"
+  },
+
+  "email_gmail_agent": {
+    "product": "Gmail integration and email automation",
+    "agents": {
+      "email_triage": {
+        "historical_pid": "68536",
+        "status": "UNKNOWN",
+        "function": "Email classification and prioritization",
+        "experiments": 2
+      },
+      "email_learning": {
+        "historical_pid": "63438",
+        "status": "UNKNOWN",
+        "function": "Reinforcement learning from feedback",
+        "experiments": 2,
+        "performance": "14.8% improvement (TOP PERFORMER)"
+      }
+    },
+    "production_features": [
+      "Automated email triage",
+      "Smart categorization",
+      "Active learning from user feedback",
+      "Context expansion"
+    ],
+    "verification_command": "ps aux | grep -E 'email_triage|email_learning' | grep -v grep"
+  },
+
+  "facebook_agent": {
+    "product": "Facebook automation and optimization",
+    "historical_pid": "61405",
+    "status": "UNKNOWN",
+    "deployment": "RECENT",
+    "experiments_configured": 4,
+    "budget_allocated": "$2,000",
+    "production_features": [
+      "Automated post scheduling",
+      "Engagement optimization",
+      "Content A/B testing",
+      "Audience targeting",
+      "ROI tracking"
+    ],
+    "verification_command": "ps aux | grep fb_agent | grep -v grep"
+  },
+
+  "instagram_agent": {
+    "product": "Instagram automation and optimization",
+    "status": "UNKNOWN (just identified by user)",
+    "expected_location": "~/DevAge/s23g/agents/ig_agent.py",
+    "experiments_planned": 4,
+    "production_features": [
+      "Content optimization",
+      "Hashtag strategy",
+      "Story vs Feed analysis",
+      "Optimal posting schedule",
+      "Instagram Graph API integration"
+    ],
+    "verification_command": "ps aux | grep ig_agent | grep -v grep"
+  },
+
+  "verification_required_cd": {
+    "priority": "P0_CRITICAL",
+    "task": "Verify all 3 product development agents",
+    "method": "Execute commands in P2 via AppleScript",
+    "commands": [
+      "ps aux | grep -E 'email_triage|email_learning' | grep -v grep",
+      "ps aux | grep fb_agent | grep -v grep",
+      "ps aux | grep ig_agent | grep -v grep"
+    ],
+    "also_check_files": [
+      "ls -la ~/DevAge/s23g/agents/email*.py",
+      "ls -la ~/DevAge/s23g/agents/fb_agent.py",
+      "ls -la ~/DevAge/s23g/agents/ig_agent.py"
+    ]
+  },
+
+  "production_requirements": {
+    "all_product_agents_must_have": [
+      "TAA validation before production deployment",
+      "ML Test Score ≥5/12",
+      "Zero-regression protocol",
+      "Production-level error handling",
+      "API rate limiting and compliance",
+      "User-facing quality standards",
+      "H₀M protocol for all experiments",
+      "Golden Signals monitoring",
+      "Agent persistence system integration"
+    ]
+  },
+
+  "h0m_compliance_for_product_agents": {
+    "requirement": "STRICTER than R&D agents (production-facing)",
+    "standards": {
+      "hypothesis": "Clear H₀/H₁ with business impact quantified",
+      "sample_size": "n≥300 (higher than R&D n≥50) for production features",
+      "statistical_validation": "p<0.01 (stricter than R&D p<0.05), power≥90%",
+      "golden_signals": "User-facing metrics tracked (engagement, errors, latency)",
+      "approval_chain": "Code + Statistical + Evidence + P1-D1 + Tu + USER for production",
+      "rollback": "Automatic on ANY Golden Signals degradation"
+    }
+  },
+
+  "synergy_across_product_agents": {
+    "cross_platform_learning": {
+      "email_to_social": "Email learning patterns → FB/IG engagement",
+      "fb_to_ig": "FB optimization → IG campaigns",
+      "ig_to_fb": "IG visual content patterns → FB posts"
+    },
+    "shared_frameworks": {
+      "rl_framework": "Email Learning's RL approach",
+      "scheduling": "Optimal timing algorithms",
+      "content_optimization": "AI content generation",
+      "analytics": "Unified metrics tracking"
+    }
+  },
+
+  "deployment_strategy": {
+    "phase_1": "Verify all 3 agents exist and status",
+    "phase_2": "Deploy/restart agents with persistence system",
+    "phase_3": "Initialize experiments with H₀M protocol",
+    "phase_4": "TAA validation for all features",
+    "phase_5": "Production deployment with Golden Signals monitoring"
+  },
+
+  "message": "🎯 PRODUCT DEVELOPMENT PORTFOLIO: 3 agents (Email/Gmail, Facebook, Instagram) - ALL need verification. Production-level TAA validation + H₀M protocol required. CD must verify via ps aux in P2."
+}

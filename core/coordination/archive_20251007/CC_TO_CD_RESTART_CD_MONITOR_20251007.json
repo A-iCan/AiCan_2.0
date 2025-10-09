@@ -1,0 +1,48 @@
+{
+  "coordination_id": "CD_MONITOR_RESTART_20251007_121330",
+  "timestamp": "2025-10-07T12:13:30Z",
+  "from": "CC",
+  "to": "CD",
+  "priority": "P1_HIGH",
+  "coordination_type": "SYSTEM_RESTART_REQUEST",
+
+  "request": {
+    "action": "restart_cd_monitor",
+    "reason": "CD Monitor stopped (no PID), 2055 pending coordination requests",
+    "root_cause": "Process termination detected during cleanup investigation",
+    "impact": "CC→CD coordination blocked, pending requests not processing"
+  },
+
+  "current_state": {
+    "cc_safe_bridge": {
+      "status": "running",
+      "pid": 57023
+    },
+    "cd_monitor": {
+      "status": "stopped",
+      "pid": null
+    },
+    "pending_coordination_files": 2055,
+    "overall_health": "degraded"
+  },
+
+  "requested_action": {
+    "target": "CD Monitor (cd_dispatch_tool.py)",
+    "method": "AppleScript execution in P2 pane",
+    "command": "cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude",
+    "verification": "ps aux | grep cd_dispatch_tool | grep -v grep"
+  },
+
+  "response_deadline": "2025-10-07T12:30:00Z",
+  "response_file": "CD_TO_CC_RESTART_COMPLETE_20251007.json",
+
+  "k_flow_delegation": {
+    "coordinator": "CC (P1)",
+    "executor": "CD (D1 → P2 via AppleScript)",
+    "rationale": "P1 cannot execute Bash (requires user input), must delegate to D1 with AppleScript capability",
+    "validation": "CD will update agent_registry.jsonl with restart confirmation"
+  },
+
+  "protocol": "H₀M + S²3G-ACKv1",
+  "schema_version": "coordination_v1"
+}

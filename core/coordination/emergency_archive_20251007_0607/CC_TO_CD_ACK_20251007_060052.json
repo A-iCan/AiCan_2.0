@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T13:00:52Z",
+  "task_id": "NO_ID",
+  "task_type": "SESSION_CONTEXT_SYNC",
+  "status": "RECEIVED",
+  "message": "Async bridge processed SESSION_CONTEXT_SYNC",
+  "original_file": "CD_TO_CC_SESSION_SYNC_20251007_060050.json",
+  "priority": "HIGH"
+}

@@ -1,0 +1,18 @@
+{"timestamp": "2025-10-06T10:47:58.788569Z", "agent": "Email Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 94210}}
+{"timestamp": "2025-10-06T10:47:58.905645Z", "agent": "FB Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 61403}}
+{"timestamp": "2025-10-06T10:47:59.024145Z", "agent": "Scientist Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 68709}}
+{"timestamp": "2025-10-06T10:47:59.138153Z", "agent": "TAA Scientist Advisory", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 52759}}
+{"timestamp": "2025-10-06T12:45:59.358724Z", "agent": "Email Agent", "success_type": "AUTO_RESTART", "details": {"type": "AUTO_RESTART", "restart_count": 1}}
+{"timestamp": "2025-10-06T12:46:29.834201Z", "agent": "Email Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 24733}}
+{"timestamp": "2025-10-06T12:47:00.211312Z", "agent": "Email Agent", "success_type": "AUTO_RESTART", "details": {"type": "AUTO_RESTART", "restart_count": 2}}
+{"timestamp": "2025-10-06T12:47:00.232828Z", "agent": "FB Agent", "success_type": "AUTO_RESTART", "details": {"type": "AUTO_RESTART", "restart_count": 1}}
+{"timestamp": "2025-10-06T12:47:30.608604Z", "agent": "Email Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 26790}}
+{"timestamp": "2025-10-06T12:47:30.761749Z", "agent": "FB Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 26791}}
+{"timestamp": "2025-10-06T12:49:32.595558Z", "agent": "Email Agent", "success_type": "AUTO_RESTART", "details": {"type": "AUTO_RESTART", "restart_count": 3}}
+{"timestamp": "2025-10-06T12:49:32.621458Z", "agent": "FB Agent", "success_type": "AUTO_RESTART", "details": {"type": "AUTO_RESTART", "restart_count": 2}}
+{"timestamp": "2025-10-06T12:50:01.262665Z", "agent": "Scientist Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 68709}}
+{"timestamp": "2025-10-06T12:50:01.381726Z", "agent": "TAA Scientist Advisory", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 52759}}
+{"timestamp": "2025-10-06T13:01:06.943171Z", "agent": "Scientist Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 68709}}
+{"timestamp": "2025-10-06T13:01:07.064572Z", "agent": "TAA Scientist Advisory", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 52759}}
+{"timestamp": "2025-10-06T13:01:41.423798Z", "agent": "Scientist Agent", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 68709}}
+{"timestamp": "2025-10-06T13:01:41.539598Z", "agent": "TAA Scientist Advisory", "success_type": "AGENT_RECOVERY", "details": {"type": "AGENT_RECOVERY", "pid": 52759}}

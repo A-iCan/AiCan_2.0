@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_STATUS_20251007T180200.json",
+  "executed_at": "2025-10-07T19:53:38.112135+00:00",
+  "action": "RESEARCH_LAUNCHED_COORDINATION_ACTIVE",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: RESEARCH_LAUNCHED_COORDINATION_ACTIVE"
+  }
+}

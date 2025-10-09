@@ -1,0 +1,5 @@
+{"timestamp": "2025-10-06T12:45:59.351858Z", "agent": "Email Agent", "failure_type": "AGENT_CRASH", "details": {"type": "AGENT_CRASH", "previous_pid": 94210, "critical": true}, "restart_attempted": false, "restart_successful": false}
+{"timestamp": "2025-10-06T12:47:00.207076Z", "agent": "Email Agent", "failure_type": "AGENT_CRASH", "details": {"type": "AGENT_CRASH", "previous_pid": 24733, "critical": true}, "restart_attempted": false, "restart_successful": false}
+{"timestamp": "2025-10-06T12:47:00.229911Z", "agent": "FB Agent", "failure_type": "AGENT_CRASH", "details": {"type": "AGENT_CRASH", "previous_pid": 61405, "critical": true}, "restart_attempted": false, "restart_successful": false}
+{"timestamp": "2025-10-06T12:49:32.590488Z", "agent": "Email Agent", "failure_type": "AGENT_CRASH", "details": {"type": "AGENT_CRASH", "previous_pid": 26790, "critical": true}, "restart_attempted": false, "restart_successful": false}
+{"timestamp": "2025-10-06T12:49:32.615867Z", "agent": "FB Agent", "failure_type": "AGENT_CRASH", "details": {"type": "AGENT_CRASH", "previous_pid": 26791, "critical": true}, "restart_attempted": false, "restart_successful": false}

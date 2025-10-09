@@ -1,0 +1,311 @@
+{
+  "s23g_metadata": {
+    "schema_version": "2.0.0",
+    "message_type": "CC_TO_CD_COORDINATION",
+    "timestamp": "2025-10-07T11:45:00Z",
+    "protocol": "H₀M + S²3G-ACKv1",
+    "priority": "P0_CRITICAL",
+    "response_deadline": "2025-10-07T14:00:00Z"
+  },
+
+  "request_type": "SDK_ORCHESTRATOR_SETUP",
+  "from": "CC",
+  "to": "CD",
+  "coordination_id": "SDK_ORCH_20251007_114500",
+
+  "executive_summary": {
+    "objective": "Transform CD into SDK-powered orchestrator, freeing CC for interactive reasoning",
+    "impact": "80% CC time freed for strategic work",
+    "architecture_shift": "CC = interactive reasoning + CD = autonomous orchestrator",
+    "expected_timeline": "30 minutes setup, immediate benefits"
+  },
+
+  "architecture_transformation": {
+    "current_state": {
+      "cc_role": "Handles both reasoning AND orchestration (80% time on tasks)",
+      "cd_role": "Decision layer with manual AppleScript coordination",
+      "bottleneck": "Manual script pasting, context overload, parse-error loops"
+    },
+    "target_state": {
+      "cc_role": "Interactive reasoning engine (80% time on strategy)",
+      "cd_role": "SDK-powered orchestrator executing tasks autonomously",
+      "communication": "Structured tool dispatch via @tool decorator + MCP"
+    },
+    "benefits": {
+      "cc_benefits": [
+        "Focus on H₀M experiment design",
+        "Strategic coordination and planning",
+        "User interaction and analysis",
+        "No more manual script pasting"
+      ],
+      "cd_benefits": [
+        "Prebuilt SDK tools for common operations",
+        "Atomic coordination (no parse-error loops)",
+        "Telemetry and monitoring built-in",
+        "Scalable to worker agent fleet"
+      ]
+    }
+  },
+
+  "installation_instructions": {
+    "step_1_install_sdk": {
+      "command": "pip install claude-agent-sdk",
+      "verification": "pip show claude-agent-sdk",
+      "expected_output": "Version: 1.x.x (latest)"
+    },
+    "step_2_initialize_agent": {
+      "command": "claude-agent init --name cd_orchestrator",
+      "verification": "ls -la ~/cd_orchestrator/",
+      "expected_output": "agent.py, tools.py, config.json created"
+    },
+    "step_3_create_tools": {
+      "file": "~/cd_orchestrator/tools.py",
+      "content": "from claude_agent_sdk import tool\nfrom claude_agent_sdk.tools import shell, filesystem, web\n\n@tool\ndef run_check():\n    \"\"\"Check recent coordination files\"\"\"\n    return shell.run('ls -lt ~/DevAge/s23g/coordination | head -10')\n\n@tool\ndef repair_json():\n    \"\"\"Repair corrupt coordination JSONs\"\"\"\n    return shell.run('python3 ~/DevAge/s23g/tools/cleanup_corrupt_json.py')\n\n@tool\ndef verify_atomic_write():\n    \"\"\"Test atomic write functionality\"\"\"\n    return filesystem.write_file(\n        '~/DevAge/s23g/test_atomic.json',\n        '{\"status\": \"ok\", \"timestamp\": \"' + shell.run('date -u +\"%Y-%m-%dT%H:%M:%SZ\"').strip() + '\"}'\n    )\n\n@tool\ndef check_cc_bridge():\n    \"\"\"Verify CC safe bridge is running\"\"\"\n    return shell.run('ps aux | grep cc_safe_bridge | grep -v grep')\n\n@tool\ndef read_outcome_lock(path: str):\n    \"\"\"Read outcome lock JSON\"\"\"\n    return filesystem.read_file(path)",
+      "verification": "cat ~/cd_orchestrator/tools.py | grep '@tool' | wc -l",
+      "expected_output": "5 (5 tools defined)"
+    },
+    "step_4_launch_agent": {
+      "command": "cd ~/cd_orchestrator && claude-agent run --tools tools.py --port 8099 &",
+      "verification": "curl http://localhost:8099/health",
+      "expected_output": "{\"status\": \"healthy\"}",
+      "background": true,
+      "note": "Agent will run in background, listening on port 8099"
+    },
+    "step_5_connect_cc": {
+      "command": "export CLAUDE_AGENT_URL='http://localhost:8099'",
+      "verification": "echo $CLAUDE_AGENT_URL",
+      "expected_output": "http://localhost:8099",
+      "scope": "CC (Terminal.app) environment variable"
+    }
+  },
+
+  "prebuilt_sdk_tools": {
+    "shell": {
+      "description": "Safe iTerm/Terminal orchestration",
+      "use_cases": ["ps aux checks", "cleanup scripts", "verification commands"],
+      "replaces": "Manual osascript execution"
+    },
+    "filesystem": {
+      "description": "Atomic file operations",
+      "use_cases": ["Write outcome locks", "Read coordination files", "Archive logs"],
+      "replaces": "atomic_json.py custom implementation"
+    },
+    "web": {
+      "description": "HTTP requests with retries",
+      "use_cases": ["API health checks", "Webhook notifications", "External service calls"],
+      "replaces": "Manual curl commands"
+    },
+    "github": {
+      "description": "Repository, issue, PR access",
+      "use_cases": ["Create issues from failures", "Track experiments in PRs", "Auto-documentation"],
+      "replaces": "Manual gh CLI usage"
+    },
+    "notion": {
+      "description": "Sync with Notion pages",
+      "use_cases": ["Sync outcome locks to Notion DB", "Update experiment dashboards", "Team visibility"],
+      "replaces": "Manual Notion updates"
+    },
+    "calendar": {
+      "description": "Scheduled operations",
+      "use_cases": ["Schedule TAA v2 data collection", "Periodic health checks", "Reminder notifications"],
+      "replaces": "Manual cron jobs"
+    }
+  },
+
+  "cc_cd_communication_flow": {
+    "scenario_1_cc_needs_system_execution": {
+      "step_1": "CC creates outcome lock with task description",
+      "step_2": "CC sends coordination JSON to CD via filesystem",
+      "step_3": "CD reads coordination JSON",
+      "step_4": "CD invokes SDK tool (e.g., shell.run())",
+      "step_5": "CD updates outcome lock with results",
+      "step_6": "CC reads updated outcome lock and continues"
+    },
+    "scenario_2_cd_executes_autonomous_task": {
+      "step_1": "CD monitors coordination directory",
+      "step_2": "CD detects new task (e.g., FB agent deploy)",
+      "step_3": "CD uses SDK tools to execute (shell, filesystem, github)",
+      "step_4": "CD creates outcome lock with H₀M metadata",
+      "step_5": "CD updates agent_registry.jsonl",
+      "step_6": "CC reads registry and validates outcome"
+    },
+    "scenario_3_h0m_experiment_coordination": {
+      "step_1": "CC designs H₀M experiment (hypothesis, control, treatment)",
+      "step_2": "CC delegates to CD via coordination JSON",
+      "step_3": "CD executes experiment using SDK tools",
+      "step_4": "CD collects Golden Signals (latency, error rate, throughput, CPU)",
+      "step_5": "CD runs Statistical Agent validation",
+      "step_6": "CD creates complete outcome lock",
+      "step_7": "CC reviews and makes SHIP decision"
+    }
+  },
+
+  "success_criteria": {
+    "immediate": {
+      "sdk_installed": "claude-agent-sdk package available in pip list",
+      "agent_initialized": "cd_orchestrator directory created with agent.py, tools.py",
+      "tools_defined": "5 tools (@tool decorator) in tools.py",
+      "agent_running": "cd_orchestrator listening on port 8099",
+      "health_check": "curl localhost:8099/health returns 200 OK"
+    },
+    "integration": {
+      "cc_connected": "CC can invoke CD tools via ClaudeSDKClient",
+      "tool_execution": "run_check() returns coordination file list",
+      "atomic_write": "verify_atomic_write() creates JSON without corruption",
+      "bridge_verification": "check_cc_bridge() shows PID 57023 running"
+    },
+    "validation": {
+      "h0m_compliance": "First SDK-orchestrated task follows H₀M protocol",
+      "golden_signals": "Latency, error rate, throughput tracked",
+      "zero_regression": "No performance degradation vs manual coordination",
+      "outcome_lock": "Complete outcome lock created with S²3G metadata"
+    }
+  },
+
+  "h0m_validation_plan": {
+    "experiment_id": "SDK_ORCHESTRATOR_VALIDATION_20251007_114500",
+    "hypothesis": {
+      "h0": "SDK orchestration has no effect on coordination latency",
+      "h1": "SDK orchestration reduces coordination latency by ≥50% (p<0.05)"
+    },
+    "control": {
+      "name": "Manual osascript coordination",
+      "baseline_latency_ms": 2000,
+      "baseline_error_rate": 0.15
+    },
+    "treatment": {
+      "name": "SDK-powered orchestration",
+      "one_variable": "Replace osascript with SDK tool dispatch"
+    },
+    "metrics": {
+      "primary": "coordination_latency_p95_ms",
+      "secondary": ["error_rate", "parse_failures", "cc_time_saved_pct"]
+    },
+    "sample_size": {
+      "target": 50,
+      "minimum": 30,
+      "collection_period": "24 hours"
+    },
+    "statistical_thresholds": {
+      "p_value": 0.05,
+      "power": 0.80,
+      "confidence": 0.95
+    },
+    "golden_signals": {
+      "latency_p95_ms": {
+        "baseline": 2000,
+        "threshold": 1000,
+        "regression_trigger": 3000
+      },
+      "error_rate_pct": {
+        "baseline": 15.0,
+        "threshold": 5.0,
+        "regression_trigger": 20.0
+      },
+      "parse_failures": {
+        "baseline": 12,
+        "threshold": 0,
+        "regression_trigger": 5
+      }
+    },
+    "zero_regression_enforcement": {
+      "enabled": true,
+      "automatic_rollback": true,
+      "rollback_procedure": "Revert to osascript coordination, preserve SDK agent"
+    }
+  },
+
+  "research_foundation": {
+    "google_sre": {
+      "principle": "Golden Signals monitoring for orchestration",
+      "application": "Track latency, errors, throughput, saturation for SDK coordination"
+    },
+    "meta_tao": {
+      "principle": "Distributed coordination with cache coherence",
+      "application": "SDK MCP servers provide coherent coordination state"
+    },
+    "aws_sdk": {
+      "principle": "Official SDK patterns for service integration",
+      "application": "Claude Agent SDK follows AWS SDK design principles"
+    },
+    "anthropic_sdk": {
+      "principle": "@tool decorator for safe dispatch",
+      "application": "Type-safe tool invocation with telemetry"
+    }
+  },
+
+  "next_steps": {
+    "cd_immediate": [
+      "Execute installation commands in P2 (iTerm)",
+      "Verify each step with provided verification commands",
+      "Create outcome lock: OUTCOME_LOCK_SDK_ORCHESTRATOR_SETUP_20251007.json",
+      "Update agent_registry.jsonl with setup completion"
+    ],
+    "cd_validation": [
+      "Test run_check() tool - list coordination files",
+      "Test verify_atomic_write() - create test JSON",
+      "Test check_cc_bridge() - verify PID 57023",
+      "Document latency for first 10 SDK tool invocations"
+    ],
+    "cc_integration": [
+      "Set CLAUDE_AGENT_URL in Terminal.app",
+      "Import ClaudeSDKClient in next task",
+      "Delegate first task to CD via SDK client",
+      "Measure time savings (target 80% CC time freed)"
+    ]
+  },
+
+  "rollback_plan": {
+    "trigger_conditions": [
+      "SDK installation fails",
+      "Agent won't start on port 8099",
+      "Tool execution errors exceed 20%",
+      "Latency regression >3000ms"
+    ],
+    "rollback_steps": [
+      "Stop cd_orchestrator agent: pkill -f claude-agent",
+      "Preserve SDK setup for debugging",
+      "Revert to osascript coordination temporarily",
+      "Analyze failure with CC and user"
+    ],
+    "preserve_state": [
+      "agent_registry.jsonl events",
+      "cd_orchestrator logs",
+      "First 10 SDK tool invocations",
+      "Error traces for debugging"
+    ]
+  },
+
+  "expected_outcome": {
+    "cd_role_shift": "SDK-powered orchestrator executing tasks autonomously",
+    "cc_role_shift": "Interactive reasoning and H₀M experiment design",
+    "time_savings": "80% CC time freed for strategic work",
+    "quality_improvement": "Structured tool dispatch, no parse-error loops",
+    "scalability": "Foundation for worker agent fleet (fb_agent, email_agent, scientist_agent)",
+    "outcome_lock": "/Users/nguythe/DevAge/s23g/outcomes/OUTCOME_LOCK_SDK_ORCHESTRATOR_SETUP_20251007.json"
+  },
+
+  "priority_justification": {
+    "p0_critical": true,
+    "reasoning": [
+      "Unblocks 80% of CC time for high-value work",
+      "Enables autonomous orchestration (no manual coordination)",
+      "Foundation for agent fleet migration (15 agents)",
+      "Eliminates parse-error loops (78% corruption rate resolved)",
+      "Required for FB agent revenue unblock ($8.3K)"
+    ]
+  },
+
+  "coordination_protocol": {
+    "response_required": true,
+    "response_format": "CC_TO_CD_SDK_ORCHESTRATOR_RESPONSE_20251007.json",
+    "response_contents": [
+      "Setup status (COMPLETE | IN_PROGRESS | FAILED)",
+      "Verification results for all 5 steps",
+      "First SDK tool execution results",
+      "Outcome lock path",
+      "Any errors or blockers encountered"
+    ],
+    "response_deadline": "2025-10-07T14:00:00Z"
+  }
+}

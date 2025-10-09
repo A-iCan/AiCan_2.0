@@ -1,0 +1,47 @@
+{
+  "schema": "v2",
+  "task_id": "DISK_CLEANUP_1759861286.762875",
+  "type": "RESULT",
+  "action": "DISK_CLEANUP_ANALYSIS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T18:21:26.763156+00:00",
+  "from": "DISK_CLEANUP_AGENT",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "current_disk_state": {
+      "total": "460Gi",
+      "used": "424Gi",
+      "available": "16Gi",
+      "capacity_pct": 97,
+      "status": "CRITICAL"
+    },
+    "cleanup_targets": [
+      {
+        "path": "/Users/nguythe/Library/Caches",
+        "size": "5.5G",
+        "safe": true,
+        "reason": "Cache directory"
+      },
+      {
+        "path": "/Users/nguythe/.cache",
+        "size": "0B",
+        "safe": true,
+        "reason": "Cache directory"
+      },
+      {
+        "path": "/Users/nguythe/DevAge/generated_uis",
+        "size": "26M",
+        "safe": true,
+        "reason": "Cache directory"
+      },
+      {
+        "path": "/Users/nguythe/DevAge/archive",
+        "size": "880K",
+        "safe": true,
+        "reason": "Cache directory"
+      }
+    ],
+    "recommendation": "AWAIT_CD_APPROVAL",
+    "estimated_recovery": "20-50GB"
+  }
+}

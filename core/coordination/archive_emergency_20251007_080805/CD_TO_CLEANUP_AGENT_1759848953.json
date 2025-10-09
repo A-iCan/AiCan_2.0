@@ -1,0 +1,34 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_cleanup_agent",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "EMERGENCY_CLEANUP",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T15:00:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CLEANUP_AGENT",
+  "via": "CC_EXECUTOR",
+  "payload": {
+    "agent_name": "CLEANUP_AGENT",
+    "configuration": {
+      "priority": "P0_CRITICAL",
+      "action": "EMERGENCY_CLEANUP",
+      "immediate_tasks": [
+        "Stop cd_dispatch_tool.py (PID 49308)",
+        "Archive 643 \u2192 <100 files",
+        "Implement auto-archive monitoring"
+      ]
+    },
+    "execution_principle": "Parallel execution (4x velocity)",
+    "cd_role": "Coordination only (NOT execution)",
+    "success_criteria": {
+      "deployment_complete": true,
+      "ack_received": true,
+      "tests_passed": true
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "DASHBOARD_TEST",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P2_MEDIUM",
+  "payload": {
+    "message": "Dashboard connectivity test",
+    "server_pid": 25577,
+    "port": 9000
+  }
+}

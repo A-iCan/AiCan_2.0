@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_20251007_054803.json",
+  "executed_at": "2025-10-07T12:48:03.243343+00:00",
+  "action": "disk_cleanup",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: disk_cleanup"
+  }
+}

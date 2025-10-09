@@ -1,0 +1,56 @@
+{
+  "schema": "v2",
+  "type": "APPROVAL_REQUEST",
+  "action": "CLAUDE_MD_UPDATE_API_CLARIFICATION",
+  "timestamp": "2025-10-09T01:05:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "request": "User approval to update CLAUDE.md with API/Internet usage clarification",
+
+  "change_type": "OPERATIONAL_CLARIFICATION",
+
+  "reason_for_update": {
+    "current_confusion": "CLAUDE.md lines 425-435 imply 'local tools = no internet' which is INCORRECT",
+    "truth": "Read/Glob/Write tools ALL use API/internet (execute on Anthropic servers)",
+    "user_confusion": "User thought local tools avoid internet, but all CC tools use API",
+    "impact": "Misleading guidance on internet load reduction strategies"
+  },
+
+  "proposed_updates": [
+    {
+      "location": "Lines 425-435 (Hybrid Integration Strategy section)",
+      "current_text": "Local tools (fast scan, no internet) + API (deep analysis, automated) = 80% done locally, 20% API refinement",
+      "proposed_text": "Local Python scripts YOU run (fast, no internet, no API) + CC tools (Read/Glob = API overhead) = 80% local execution, 20% CC refinement",
+      "change_reason": "Clarify that CC's Read/Glob/Write ARE API calls, only user-executed scripts are truly local/offline"
+    },
+    {
+      "location": "New section after line 251 (System Performance Agent)",
+      "proposed_addition": "## 🌐 API & INTERNET USAGE TRUTH\n\n**CRITICAL CLARIFICATION:**\n\n**ALL CC Tools Use API/Internet:**\n- ✅ Read tool = API call to Anthropic servers\n- ✅ Write tool = API call to Anthropic servers\n- ✅ Glob tool = API call to Anthropic servers\n- ✅ Grep tool = API call to Anthropic servers\n- ✅ Task tool = API call (spawns subagent on Anthropic servers)\n- ✅ This conversation = continuous API calls\n\n**Tools execute on Anthropic servers, access local files remotely via API**\n\n**ONLY Truly Local/No-Internet Option:**\n- ❌ CC cannot execute without API/internet\n- ✅ Python scripts CC creates that USER runs: `python3 script.py`\n- ✅ Bash scripts USER runs: `bash script.sh`\n- ✅ Zero API, zero internet, purely local execution\n\n**Internet Load Management:**\n1. **Heavy operations** (file scans, analysis) → Create scripts for user to run locally\n2. **Light operations** (single file reads, writes) → CC tools acceptable\n3. **Deep analysis** → User runs local scripts, CC reviews output (minimal API)\n\n**System Performance Agent Purpose:**\n- Monitor internet/WiFi stability during CC operations\n- Alert when API load causes connectivity issues\n- Enable informed decisions: CC tools vs user-run scripts",
+      "change_reason": "Explicit truth about API usage, prevent future confusion, establish clear guidelines"
+    },
+    {
+      "location": "Line 460 (WiFi stability example)",
+      "current_text": "WiFi stability → Test single API call vs local-only, measure latency/errors, ADSM analysis, decide from results",
+      "proposed_text": "WiFi stability → Test CC tools (API) vs user-run scripts (no API), measure latency/errors, ADSM analysis, decide from results",
+      "change_reason": "Accurate terminology - 'local-only' means user-executed scripts, not CC tools"
+    }
+  ],
+
+  "impact_on_operations": {
+    "current_misleading_guidance": "Users may think CC Read/Glob avoid internet (FALSE)",
+    "corrected_guidance": "Clear distinction: CC tools = API, user scripts = no API",
+    "decision_framework": "Heavy analysis → user scripts, light ops → CC tools acceptable",
+    "system_performance_agent": "Monitoring becomes critical to detect API-induced issues"
+  },
+
+  "options": {
+    "APPROVE_ALL": "Apply all 3 proposed updates to CLAUDE.md",
+    "APPROVE_SOME": "Specify which updates to apply",
+    "REVISE": "Provide feedback for revision",
+    "REJECT": "Keep CLAUDE.md as-is, document elsewhere"
+  },
+
+  "user_decision_required": true
+}

@@ -1,0 +1,191 @@
+{
+  "schema": "v2",
+  "task_id": "taa_troubleshoot_explore_alternatives",
+  "type": "TASK",
+  "action": "INVESTIGATE_AND_EXPLORE",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T15:15:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "TAA_SCIENTIST",
+  "payload": {
+    "directive": "Troubleshoot emergency response, validate claims, explore alternative approaches",
+    "investigation_scope": {
+      "primary_focus": "Claims validation and alternative solutions",
+      "user_guidance": "Perhaps just for claims, etc. - explore alternatives",
+      "scientific_rigor": "H\u2080M + Big Tech standards (50+ tests)",
+      "autonomy": "Full autonomous investigation and experimentation"
+    },
+    "investigation_areas": {
+      "1_claims_validation": {
+        "description": "Validate all claims made during emergency response",
+        "claims_to_verify": [
+          {
+            "claim": "cd_dispatch_tool.py (PID 49308) caused feedback loop",
+            "evidence_required": "Process logs, file timestamps, correlation analysis",
+            "validation_method": "Time-series analysis of file creation vs process activity"
+          },
+          {
+            "claim": "96.4% file reduction achieved",
+            "evidence_required": "Before/after file counts, archive verification",
+            "validation_method": "Direct measurement + archive audit"
+          },
+          {
+            "claim": "Growth rate: 40 files/min \u2192 0 files/min",
+            "evidence_required": "Time-series file count data",
+            "validation_method": "Statistical trend analysis"
+          },
+          {
+            "claim": "Zero regression (no metric degradation)",
+            "evidence_required": "All Golden Signals before/after",
+            "validation_method": "Paired t-test or Wilcoxon signed-rank"
+          },
+          {
+            "claim": "Emergency cleanup proven 8x successful",
+            "evidence_required": "Historical cleanup logs",
+            "validation_method": "Success rate calculation with confidence intervals"
+          },
+          {
+            "claim": "Statistical significance p<0.001",
+            "evidence_required": "Raw data for proper statistical test",
+            "validation_method": "Recalculate with appropriate test"
+          }
+        ]
+      },
+      "2_alternative_approaches": {
+        "description": "Explore alternative solutions that may be superior",
+        "alternatives_to_explore": [
+          {
+            "alternative": "Rate limiting instead of killing process",
+            "hypothesis": "Rate limit cd_dispatch_tool responses instead of stopping",
+            "pros": "Process continues, less disruptive",
+            "cons": "May not stop feedback loop completely",
+            "experiment": "Test rate limiting at various thresholds"
+          },
+          {
+            "alternative": "Schema validation filter",
+            "hypothesis": "Filter messages with action:null before processing",
+            "pros": "Prevents feedback at source, surgical fix",
+            "cons": "Requires code modification",
+            "experiment": "Implement and test filter effectiveness"
+          },
+          {
+            "alternative": "Exponential backoff retry logic",
+            "hypothesis": "Add backoff when error responses detected",
+            "pros": "Self-regulating, prevents runaway loops",
+            "cons": "More complex implementation",
+            "experiment": "Simulate backoff with different parameters"
+          },
+          {
+            "alternative": "Separate error channel",
+            "hypothesis": "Route errors to separate channel, not coordination dir",
+            "pros": "Prevents error amplification",
+            "cons": "Architectural change required",
+            "experiment": "Prototype error channel design"
+          },
+          {
+            "alternative": "Circuit breaker pattern",
+            "hypothesis": "Auto-disable on repeated errors (N errors in M seconds)",
+            "pros": "Industry-standard pattern, automatic recovery",
+            "cons": "Requires state management",
+            "experiment": "Test circuit breaker thresholds"
+          }
+        ]
+      },
+      "3_root_cause_analysis": {
+        "description": "Deep dive into why feedback loop occurred",
+        "questions_to_answer": [
+          "Why was action field missing in CD responses?",
+          "Was this a code bug, configuration issue, or design flaw?",
+          "What safeguards should have prevented this?",
+          "Are there other similar vulnerabilities?",
+          "What architectural changes would prevent recurrence?"
+        ],
+        "methodology": "5 Whys + Fishbone diagram + Fault tree analysis"
+      },
+      "4_optimization_opportunities": {
+        "description": "Identify improvements beyond current solution",
+        "areas_to_optimize": [
+          "Coordination file management (current: manual threshold)",
+          "Disk usage (still at 97%)",
+          "Monitoring architecture (polling vs streaming)",
+          "Error handling patterns",
+          "Schema validation enforcement"
+        ]
+      },
+      "5_comparative_analysis": {
+        "description": "Compare our approach to Big Tech standards",
+        "benchmarks": {
+          "google_sre": {
+            "practice": "Error budgets, SLOs, gradual rollouts",
+            "our_approach": "Emergency response, immediate intervention",
+            "gap_analysis": "Required"
+          },
+          "meta_fblearner": {
+            "practice": "A/B testing, gradual rollout, auto-rollback",
+            "our_approach": "Single intervention, manual rollback",
+            "gap_analysis": "Required"
+          },
+          "aws_chaos_engineering": {
+            "practice": "Proactive failure injection, resilience testing",
+            "our_approach": "Reactive emergency response",
+            "gap_analysis": "Required"
+          },
+          "netflix_simian_army": {
+            "practice": "Continuous chaos testing, auto-remediation",
+            "our_approach": "Manual intervention on failure",
+            "gap_analysis": "Required"
+          }
+        }
+      }
+    },
+    "experimental_protocol": {
+      "methodology": "H\u2080M with 50+ Big Tech validation tests",
+      "requirements": {
+        "sample_size": "n\u226530 for statistical tests",
+        "confidence_level": "95%",
+        "statistical_power": "\u226580%",
+        "significance_threshold": "p<0.05",
+        "effect_size": "Cohen's d calculated for all comparisons"
+      },
+      "deliverables": [
+        "Claims validation report (each claim verified or refuted)",
+        "Alternative solutions ranking (with H\u2080M experiments)",
+        "Root cause analysis document (5 Whys + diagrams)",
+        "Optimization recommendations (prioritized by impact)",
+        "Big Tech gap analysis (actionable improvements)",
+        "H\u2080M outcome locks for each experiment",
+        "Statistical validation for all claims"
+      ]
+    },
+    "safety_constraints": {
+      "no_production_changes": "All experiments in isolated test environment",
+      "rollback_plan": "Required for any test that touches production",
+      "monitoring": "Continuous monitoring during experiments",
+      "stop_conditions": "Immediate halt if any Golden Signal degrades >5%"
+    },
+    "timeline": {
+      "phase_1_claims_validation": "1-2 hours",
+      "phase_2_alternatives_exploration": "2-4 hours",
+      "phase_3_deep_analysis": "2-3 hours",
+      "total_estimated": "5-9 hours",
+      "priority": "Claims validation first, then alternatives"
+    },
+    "reporting": {
+      "interim_updates": "Every 60 minutes or after major finding",
+      "location": "~/DevAge/s23g/taa_reports/",
+      "format": "JSON + markdown for readability",
+      "coordination": "File to ~/DevAge/s23g/coordination/ when complete"
+    },
+    "autonomy_level": {
+      "investigation": "FULL (no approval needed for analysis)",
+      "experimentation": "FULL (use isolated test environment)",
+      "recommendations": "ADVISORY (CD will coordinate implementation)",
+      "production_changes": "REQUIRES_APPROVAL (CD + User authorization)"
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds",
+      "escalation": "P0_CRITICAL if no ACK"
+    }
+  }
+}

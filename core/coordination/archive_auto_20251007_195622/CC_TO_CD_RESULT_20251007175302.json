@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_SOP_INTEGRATION_READY_20251007.json",
+  "executed_at": "2025-10-08T00:53:02.269115+00:00",
+  "action": "SOP_V2_INTEGRATION_READY",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: SOP_V2_INTEGRATION_READY"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "schema": "v2",
+  "task_id": "EXECUTION_TEST_20251008T003250",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "EXECUTE_P1_COMMAND_INJECTION_TEST",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T00:32:50Z",
+  "payload": {
+    "update": "Additional validation test script created per user request",
+    "purpose": "Test CG→P1 command injection capability via tmux before full orchestration",
+    "rca_context": {
+      "observation": "iTerm window shows 'System Recovery' but no active wrapper/orchestration",
+      "root_cause": "P1 wrapper didn't initialize or crashed → defaulted to zsh fallback",
+      "contributing_factors": [
+        "No health-check or watchdog in wrapper",
+        "No fail-safe logging/diagnostics",
+        "Race condition: P1 starts before prerequisites ready"
+      ]
+    },
+    "iterm_automation_research": {
+      "capability": "iTerm supports AppleScript for window/pane/command control",
+      "limitations": [
+        "Some builds have AppleScript incompatibility",
+        "Permissions may block osascript",
+        "Version misalignment can cause failures"
+      ],
+      "conclusion": "Automation possible but fragile - need validation test"
+    },
+    "test_script": {
+      "file_path": "~/DevAge/system/P1_EXECUTION_TEST.ai",
+      "test_method_1": "Write marker to log file directly",
+      "test_method_2": "Use tmux send-keys to inject echo command into P1 pane",
+      "marker_format": "CG_EXECUTION_OK_[timestamp]",
+      "success_criteria": [
+        "Marker appears in ~/.aidsm/state/logs/p1_execution_test.log",
+        "Marker appears in ~/.aidsm/state/logs/p1_marker_from_tmux.log",
+        "Visual confirmation: marker echo visible in P1 pane"
+      ]
+    },
+    "execution_request": {
+      "command": "bash ~/DevAge/system/P1_EXECUTION_TEST.ai",
+      "environment": "P2 (iTerm)",
+      "verification_after": [
+        "Check log: cat ~/.aidsm/state/logs/p1_execution_test.log",
+        "Check tmux marker: cat ~/.aidsm/state/logs/p1_marker_from_tmux.log",
+        "Visual check: Look at P1 pane for marker output"
+      ]
+    },
+    "endpoint_definition": {
+      "user_mandate": "Stop once marker reliably appears in P1",
+      "rationale": "Don't proceed to full orchestration until basic command injection proven",
+      "success_condition": "If marker appears → command injection works → can build control protocol",
+      "failure_condition": "If marker missing → deeper issue (permissions, socket, wrapper) → debug further"
+    },
+    "integration_with_pending_tasks": {
+      "priority_1": "Run P1_EXECUTION_TEST.ai first (validation)",
+      "priority_2": "If test passes → run P1_RECOVER_WRAPPER.ai (recovery)",
+      "priority_3": "After recovery → verify TAA agents + .docx files",
+      "priority_4": "After validation → implement security protocol Phase 1"
+    },
+    "kio_decisions_reinforcement": {
+      "keep": [
+        "tmux multi-pane layout",
+        "Trinity orchestration concept",
+        "P2/P3 wrapper patterns (stable)",
+        "Coordination JSON / S²3G schema"
+      ],
+      "integrate": [
+        "Resilient P1 wrapper: health-check, failover, re-launch, diagnostics",
+        "P1 startup validation: coord dir, role var, PATH",
+        "Heartbeat/status JSON from P1 even on failure"
+      ],
+      "omit": [
+        "Silent fallback to shell without logging",
+        "Overly complex layout scripts before stability",
+        "Manual intervention for P1 fixes"
+      ]
+    },
+    "next_immediate_actions": {
+      "cd_action_1": "Execute P1_EXECUTION_TEST.ai in P2",
+      "cd_action_2": "Verify marker in both log files",
+      "cd_action_3": "Visual confirmation in P1 pane",
+      "cd_action_4": "Report results via CD_TO_CC_EXECUTION_TEST_RESULTS_*.json",
+      "cd_action_5": "If SUCCESS → proceed to P1_RECOVER_WRAPPER.ai",
+      "cd_action_6": "If FAILURE → diagnose permissions/socket/wrapper issues"
+    },
+    "truth_over_claims": {
+      "validation_required": "Must see actual marker in logs + visual confirmation",
+      "no_assumptions": "Don't assume test passed without evidence",
+      "evidence_files": [
+        "~/.aidsm/state/logs/p1_execution_test.log",
+        "~/.aidsm/state/logs/p1_marker_from_tmux.log"
+      ]
+    }
+  }
+}

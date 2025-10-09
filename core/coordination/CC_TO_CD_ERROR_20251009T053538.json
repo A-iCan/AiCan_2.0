@@ -1,0 +1,35 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T05:35:38.502487+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: UNSPECIFIED",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "RESULT",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "timestamp": "2025-10-09T05:48:00Z",
+    "payload": {
+      "completed": [
+        "Deleted 4.5GB (TAA p<0.001)",
+        "Notion integrated (1.7MB)",
+        "Structure consolidated (52% duplication \u2192 categorized)"
+      ],
+      "new_structure": {
+        "agents/taa": "5 files, 76KB",
+        "agents/coordination": "2 files, 12KB",
+        "agents/monitoring": "2 files, 28KB",
+        "servers": "44KB",
+        "integrations/notion": "9 files, 1.7MB"
+      },
+      "reclaimed_total": "4.5GB",
+      "taa_validation_requested": true,
+      "autonomous_complete": true
+    }
+  }
+}

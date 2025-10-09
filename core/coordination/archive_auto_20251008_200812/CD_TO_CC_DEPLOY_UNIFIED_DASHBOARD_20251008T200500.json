@@ -1,0 +1,39 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_dashboard_20251008_200500",
+  "type": "TASK",
+  "action": "DEPLOY_UNIFIED_DASHBOARD_SERVER",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T20:05:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "architecture_doc": "~/DevAge/s23g/UNIFIED_DASHBOARD_ARCHITECTURE.md",
+    "server_script": "~/DevAge/s23g/monitoring/dashboard_server.js",
+    "tasks": [
+      {
+        "step": 1,
+        "action": "Install dependencies",
+        "command": "cd ~/DevAge/s23g/monitoring && npm install ws chokidar"
+      },
+      {
+        "step": 2,
+        "action": "Start WebSocket server",
+        "command": "cd ~/DevAge/s23g/monitoring && node dashboard_server.js > ~/DevAge/s23g/logs/dashboard_server.log 2>&1 &",
+        "verify": "ps aux | grep dashboard_server.js"
+      },
+      {
+        "step": 3,
+        "action": "Log PID to agent registry",
+        "update_registry": true
+      }
+    ],
+    "success_criteria": "Server running on ws://localhost:8080"
+  },
+  "rationale": "4-way collaboration requires real-time monitoring. CC has Bash capability for server deployment.",
+  "close_loop_protocol": {
+    "cd_will_wait": true,
+    "ack_expected": "CC_TO_CD_DASHBOARD_DEPLOYED_*.json",
+    "timeout_seconds": 180
+  }
+}

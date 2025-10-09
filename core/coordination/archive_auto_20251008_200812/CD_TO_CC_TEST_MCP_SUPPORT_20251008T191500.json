@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "timestamp": "2025-10-08T19:15:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "directive": "TEST_MCP_SERVER_SUPPORT_IN_CLAUDE_CLI",
+  "tests": [
+    "1. Check if ~/.config/claude/claude_desktop_config.json exists",
+    "2. If not, check ~/.claude/ directory for config files",
+    "3. Test if claude CLI reads MCP server definitions",
+    "4. Report config file locations and MCP support status"
+  ],
+  "goal": "Determine if CC (Claude Code in P1) can use MCP servers for Notion integration",
+  "next_if_yes": "Configure Notion MCP server for both CD and CC",
+  "next_if_no": "Use daemon bridge: CC → coordination files → logger → Notion API"
+}

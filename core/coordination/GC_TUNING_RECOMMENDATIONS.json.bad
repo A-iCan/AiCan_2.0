@@ -1,0 +1,77 @@
+{
+  "recommendations_id": "GC_TUNING_V1_20251006",
+  "owner": "CD",
+  "based_on": "Instagram production (3% → 0.5% CPU overhead)",
+  
+  "current_state": {
+    "python_default": "gc.get_threshold() = (700, 10, 10)",
+    "behavior": "Gen-0 collection every 700 allocations",
+    "impact": "Frequent unpredictable pauses, cumulative overhead over 24h"
+  },
+  
+  "recommended_config": {
+    "disable_auto": {
+      "code": "gc.disable()",
+      "location": "Agent __init__ before any work",
+      "rationale": "Take manual control of GC timing"
+    },
+    "set_thresholds": {
+      "code": "gc.set_threshold(50000, 100, 100)",
+      "rationale": "70x higher gen-0 threshold = 70x fewer collections",
+      "gen_0": "50000 allocations (vs 700 default)",
+      "gen_1": "100 gen-0 collections (vs 10)",
+      "gen_2": "100 gen-1 collections (vs 10)"
+    },
+    "scheduled_collection": {
+      "code": "threading.Timer(300, lambda: gc.collect()).start()",
+      "frequency": "Every 5 minutes",
+      "rationale": "Predictable cleanup windows, not random pauses"
+    },
+    "freeze_static": {
+      "code": "gc.freeze()",
+      "when": "After loading configs, models, static data",
+      "rationale": "Exclude long-lived objects from gen-2 scans"
+    }
+  },
+  
+  "implementation_code": """
+import gc
+import threading
+
+class OptimizedAgent(AutonomousAgent):
+    def __init__(self, name):
+        # GC optimization
+        gc.disable()
+        gc.set_threshold(50000, 100, 100)
+        
+        super().__init__(name)
+        
+        # Load static resources
+        self._load_configs()
+        self._load_models()
+        
+        # Freeze static objects
+        gc.freeze()
+        
+        # Start scheduled GC
+        self._start_gc_loop()
+    
+    def _start_gc_loop(self):
+        def scheduled_gc():
+            gc.collect()
+            threading.Timer(300, scheduled_gc).start()
+        scheduled_gc()
+""",
+  
+  "expected_improvements": {
+    "cpu_overhead": "3% → 0.5% (Instagram results)",
+    "pause_time_p99": "500ms → <100ms",
+    "predictability": "Random pauses → controlled 5min windows"
+  },
+  
+  "validation_protocol": {
+    "baseline_test": "Run agent 24h with default GC, measure pauses",
+    "optimized_test": "Run agent 24h with tuned GC, measure pauses",
+    "h0m_validation": "n=300 samples, paired t-test, p<0.01"
+  }
+}

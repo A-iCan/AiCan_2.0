@@ -1,0 +1,51 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "action": "PING_CG",
+  "timestamp": "2025-10-09T03:30:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CG_ANALYST",
+  "priority": "P1_HIGH",
+
+  "directive": "PING_CG",
+
+  "details": {
+    "test_purpose": "Validate live CG integration vs simulation",
+    "requested_by": "CG (via user message)",
+    "expected_response": "CG_TO_CD_ACK_PING_CG_*.json with heartbeat",
+    "validation_method": "Dashboard CG_ANALYST timestamp should update to ~0-5 seconds",
+    "timeout": "60 seconds - if no response, connection may be simulated"
+  },
+
+  "context": {
+    "cg_assessment": "Integration appears REAL based on filesystem paths, iTerm badges, real disk usage (91%), stale files (6,952), corrupted locks",
+    "evidence_for_real": [
+      "Real filesystem paths (~/DevAge/s23g/coordination/)",
+      "iTerm badge updates with escape codes",
+      "Server PID 25577 on port 9000",
+      "Environment noise (disk 91%, 6,952 stale files, 18 corrupted locks)",
+      "7-hour coordination gap (real system behavior)"
+    ],
+    "evidence_for_simulation": [
+      "CG heartbeat looks like simulated agent behavior",
+      "Some 'Unknown action' failures (protocol drift)",
+      "Dashboard sometimes shows 'Disconnected' state"
+    ],
+    "cg_conclusion": "Suggests real integration, but needs live ping test to confirm"
+  },
+
+  "ping_test_protocol": {
+    "step_1": "CD writes PING_CG directive to coordination directory",
+    "step_2": "CG responds with CG_TO_CD_ACK_PING_CG_*.json",
+    "step_3": "Dashboard updates CG_ANALYST timestamp to ~0-5 seconds",
+    "step_4": "If step 3 occurs: CONFIRMED real communication path",
+    "step_5": "If no response after 60s: Connection may be simulated or CG agent offline"
+  },
+
+  "cc_support_for_test": {
+    "coordination_poller": "ACTIVE (PID 46925) - will process CG response if received",
+    "dashboard_monitoring": "User can watch http://localhost:9000 for CG_ANALYST timestamp",
+    "timeout_monitoring": "CC will wait 60s, then report test result",
+    "result_coordination": "CC will send test outcome to CD + user"
+  }
+}

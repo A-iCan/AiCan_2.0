@@ -1,0 +1,92 @@
+{
+  "schema": "v2",
+  "type": "APPROVAL_REQUEST",
+  "action": "CLAUDE_MD_UPDATE_API_COST_CLARIFICATION",
+  "timestamp": "2025-10-09T01:17:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "supersedes": "CC_CLAUDE_MD_UPDATE_REQUEST_20251009T010500.json",
+  "version": "v2 - Added execution location and token/cost clarifications",
+
+  "request": "User approval to update CLAUDE.md with API/Internet/Token/Cost clarification",
+
+  "change_type": "OPERATIONAL_COST_SYSTEM_CLARIFICATION",
+
+  "reason_for_update": {
+    "current_confusion": "CLAUDE.md lines 425-435 imply 'local tools = no internet' which is INCORRECT",
+    "truth": "Read/Glob/Write tools ALL use API/internet (execute on Anthropic servers)",
+    "user_confusion_1": "User thought local tools avoid internet, but all CC tools use API",
+    "user_confusion_2": "Unclear that user-run scripts must be executed OUTSIDE CLI (in terminal directly)",
+    "user_confusion_3": "Unclear that CC tools use tokens (Claude Max subscription or API costs)",
+    "impact": "Misleading guidance on internet load, execution location, and cost management"
+  },
+
+  "critical_truths_to_document": {
+    "api_internet_usage": {
+      "all_cc_tools_use_api": [
+        "Read tool = API call to Anthropic servers",
+        "Write tool = API call to Anthropic servers",
+        "Glob tool = API call to Anthropic servers",
+        "Grep tool = API call to Anthropic servers",
+        "Task tool = API call spawning subagent on Anthropic servers",
+        "This conversation = continuous API calls"
+      ],
+      "execution_location": "Tools execute on Anthropic servers, access local files remotely via API"
+    },
+
+    "token_and_cost_implications": {
+      "cc_tools_use_tokens": "ALL CC tool calls consume tokens from Claude Max subscription or API credits",
+      "conversation_uses_tokens": "Every message in this conversation consumes tokens (costs money or counts against subscription)",
+      "user_run_scripts_zero_cost": "User-executed scripts use ZERO tokens, ZERO API calls, completely free local execution"
+    },
+
+    "execution_location_clarity": {
+      "cc_tools_in_cli": "CC executes Read/Write/Glob/Grep/Task inside Claude CLI (this interface)",
+      "user_scripts_outside_cli": "User must run scripts OUTSIDE Claude CLI (in separate terminal: Terminal.app, iTerm, etc.)",
+      "example_user_execution": "User opens terminal → cd ~/DevAge → python3 script.py (NOT through CC)",
+      "cc_cannot_run_user_scripts": "CC creates scripts but CANNOT execute them (requires Bash in P1, which is blocked)"
+    }
+  },
+
+  "proposed_updates": [
+    {
+      "location": "Lines 425-435 (Hybrid Integration Strategy section)",
+      "current_text": "Local tools (fast scan, no internet) + API (deep analysis, automated) = 80% done locally, 20% API refinement",
+      "proposed_text": "User-run scripts (OUTSIDE CLI, zero tokens, no internet) + CC tools (INSIDE CLI, uses tokens/API) = 80% user execution, 20% CC refinement",
+      "change_reason": "Clarify execution location (outside vs inside CLI) and token/cost implications"
+    },
+    {
+      "location": "New section after line 251 (System Performance Agent)",
+      "proposed_addition": "## 🌐 API, INTERNET, TOKEN & COST TRUTH\n\n**CRITICAL CLARIFICATION:**\n\n**ALL CC Tools Use API/Internet/Tokens:**\n- ✅ Read tool = API call to Anthropic servers (uses tokens)\n- ✅ Write tool = API call to Anthropic servers (uses tokens)\n- ✅ Glob tool = API call to Anthropic servers (uses tokens)\n- ✅ Grep tool = API call to Anthropic servers (uses tokens)\n- ✅ Task tool = API call spawning subagent (uses tokens)\n- ✅ This conversation = continuous API calls (uses tokens)\n\n**Token/Cost Implications:**\n- 💰 CC tools consume tokens from Claude Max subscription or API credits\n- 💰 Heavy CC tool usage = higher token consumption = cost\n- 💰 Every message, every tool call = tokens consumed\n\n**Execution Location:**\n- 🖥️ CC tools execute INSIDE Claude CLI (this interface)\n- 🖥️ User scripts execute OUTSIDE Claude CLI (separate terminal)\n\n**ONLY Truly Local/No-Internet/Zero-Cost Option:**\n- ❌ CC cannot execute without API/internet/tokens\n- ✅ Python scripts CC creates that USER runs OUTSIDE CLI: `python3 script.py`\n- ✅ Bash scripts USER runs OUTSIDE CLI: `bash script.sh`\n- ✅ Zero API, zero internet, zero tokens, zero cost, purely local execution\n\n**How User Executes Scripts:**\n1. CC creates script with Write tool (uses tokens to create)\n2. User opens SEPARATE terminal (Terminal.app, iTerm, NOT Claude CLI)\n3. User runs: `cd ~/DevAge && python3 script.py` (zero tokens, local execution)\n4. User shares results back to CC if needed (uses tokens for message)\n\n**Cost/Token Management Strategy:**\n1. **Heavy operations** (file scans, analysis, loops) → Create scripts for user to run locally (zero tokens after creation)\n2. **Light operations** (single file read, status check) → CC tools acceptable (minimal tokens)\n3. **Deep analysis** → User runs local scripts, CC reviews output (tokens only for review, not execution)\n\n**Why This Matters:**\n- **Internet stability**: CC tools need WiFi, user scripts don't\n- **Token limits**: Claude Max has usage limits, user scripts have none\n- **Cost control**: User scripts = free execution, CC tools = paid\n- **Performance**: Local execution can be faster (no API latency)\n\n**System Performance Agent Purpose:**\n- Monitor internet/WiFi stability during CC operations\n- Alert when API load causes connectivity issues\n- Track token consumption patterns\n- Enable informed decisions: CC tools (costs tokens) vs user-run scripts (zero cost)",
+      "change_reason": "Explicit truth about API, internet, tokens, costs, and execution location - prevent all future confusion"
+    },
+    {
+      "location": "Line 460 (WiFi stability example)",
+      "current_text": "WiFi stability → Test single API call vs local-only, measure latency/errors, ADSM analysis, decide from results",
+      "proposed_text": "WiFi stability → Test CC tools (API, uses tokens) vs user-run scripts (outside CLI, zero tokens), measure latency/errors/cost, ADSM analysis, decide from results",
+      "change_reason": "Accurate terminology with execution location and token implications"
+    }
+  ],
+
+  "impact_on_operations": {
+    "current_misleading_guidance": "Users may think CC Read/Glob avoid internet/cost (FALSE)",
+    "corrected_guidance": "Clear distinction: CC tools = API/tokens/cost, user scripts (outside CLI) = zero API/tokens/cost",
+    "execution_clarity": "User scripts must be run OUTSIDE Claude CLI in separate terminal",
+    "cost_awareness": "Decision framework now includes token/cost considerations",
+    "decision_framework": "Heavy analysis → user scripts (free), light ops → CC tools (costs tokens)",
+    "system_performance_agent": "Monitoring becomes critical to detect API-induced issues AND token consumption"
+  },
+
+  "options": {
+    "APPROVE_ALL": "Apply all 3 proposed updates to CLAUDE.md (recommended - addresses all confusions)",
+    "APPROVE_SOME": "Specify which updates to apply",
+    "REVISE": "Provide feedback for revision",
+    "REJECT": "Keep CLAUDE.md as-is, document elsewhere"
+  },
+
+  "user_decision_required": true,
+
+  "recommendation": "APPROVE_ALL - Critical operational/cost/system clarification that affects every decision about tool usage vs user scripts"
+}

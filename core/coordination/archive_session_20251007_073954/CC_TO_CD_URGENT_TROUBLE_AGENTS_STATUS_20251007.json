@@ -1,0 +1,111 @@
+{
+  "schema": "v2",
+  "task_id": "trouble_agents_urgent_1759848200",
+  "type": "URGENT_STATUS_CHECK",
+  "action": "VERIFY_TROUBLE_AGENTS_IMMEDIATELY",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:36:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "user_directive": {
+    "verbatim": "trouble agents status!",
+    "urgency": "IMMEDIATE",
+    "intent": "Check status of all problematic agents identified in inventory"
+  },
+
+  "trouble_agents_summary": {
+    "total_trouble_agents": 10,
+    "categories": {
+      "autonomy_unverified": 3,
+      "status_unknown": 3,
+      "not_deployed": 1,
+      "failing": 1,
+      "missing_hook": 1,
+      "awaiting_approval": 1
+    }
+  },
+
+  "critical_verifications_required": {
+    "verification_1_taa_autonomy": {
+      "priority": "P0_CRITICAL",
+      "agents": ["Statistical Agent", "TAA Scientist", "CD TAA"],
+      "issue": "Autonomy status UNVERIFIED - must be autonomous and persistent",
+      "command": "ps aux | grep -i taa",
+      "expected": "3 processes running with PIDs",
+      "impact": "No real-time validation of CC claims without autonomous TAA"
+    },
+    "verification_2_field_agents": {
+      "priority": "P1_HIGH",
+      "agents": ["Email Triage Agent (PID 68536?)", "Email Learning Agent (PID 63438?)", "FB Agent (PID 61405?)"],
+      "issue": "Status UNKNOWN - PIDs are historical, need verification",
+      "command": "ps aux | grep -E 'email|fb_agent' | grep -v grep",
+      "expected": "3 processes or confirmation of termination",
+      "impact": "Experiments may be stalled, 0% success rate risk"
+    },
+    "verification_3_scientist_agent": {
+      "priority": "P1_HIGH",
+      "agents": ["Scientist Agent"],
+      "issue": "0% success rate after 1500+ iterations",
+      "command": "ps aux | grep scientist_agent | grep -v grep",
+      "expected": "Multiple PIDs (16270, 16269, 68710 or updated)",
+      "impact": "Massive compute waste, zero R&D progress"
+    },
+    "verification_4_evidence_agent": {
+      "priority": "P2_MEDIUM",
+      "agents": ["Evidence Completeness Agent"],
+      "issue": "NOT DEPLOYED - 3rd approval agent missing",
+      "command": "ps aux | grep evidence | grep -v grep",
+      "expected": "0 processes (needs deployment)",
+      "impact": "Incomplete experiments may be claimed as shipped"
+    },
+    "verification_5_30h_daemon": {
+      "priority": "P2_MEDIUM",
+      "agents": ["30h Active Mode Daemon"],
+      "issue": "Verify still running (PID 66987 historical)",
+      "command": "ps aux | grep cc_active_mode_30h | grep -v grep",
+      "expected": "1 process with updated PID",
+      "impact": "K FLOW 30h autonomous execution at risk"
+    }
+  },
+
+  "immediate_actions_cd_must_execute": {
+    "step_1": {
+      "action": "Open iTerm (P2) via AppleScript",
+      "command": "tell application \"iTerm\" to activate"
+    },
+    "step_2": {
+      "action": "Execute verification commands",
+      "commands": [
+        "ps aux | grep -i taa | grep -v grep",
+        "ps aux | grep -E 'email|fb_agent' | grep -v grep",
+        "ps aux | grep scientist_agent | grep -v grep",
+        "ps aux | grep evidence | grep -v grep",
+        "ps aux | grep cc_active_mode_30h | grep -v grep"
+      ]
+    },
+    "step_3": {
+      "action": "Create results file",
+      "file": "CD_TO_CC_TROUBLE_AGENTS_RESULTS_20251007.json",
+      "format": "List actual PIDs, statuses, and counts for each agent category"
+    }
+  },
+
+  "decision_tree": {
+    "if_taa_not_running": "Deploy TAA agents immediately via cd ~/DevAge/s23g && python3 agents/statistical_agent.py &",
+    "if_field_agents_dead": "Restart failed agents or document termination reason",
+    "if_scientist_0_percent": "Deploy AiCan Dev Scientific Method rescue framework",
+    "if_evidence_missing": "Deploy Evidence Completeness Agent",
+    "if_30h_daemon_dead": "Restart cc_active_mode_30h.sh"
+  },
+
+  "close_loop": {
+    "cc_waiting": true,
+    "urgency": "IMMEDIATE",
+    "timeout": "60 seconds (reduced from 120s due to urgency)",
+    "ack_file": "CD_TO_CC_ACK_trouble_agents_urgent_1759848200.json",
+    "results_file": "CD_TO_CC_TROUBLE_AGENTS_RESULTS_20251007.json"
+  },
+
+  "message": "🚨 USER URGENT: 'trouble agents status!' - CD must execute ps aux verification commands in P2 IMMEDIATELY. 10 agents have problematic status. TAA autonomy verification is P0 CRITICAL."
+}

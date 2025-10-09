@@ -1,0 +1,33 @@
+{
+  "schema": "v2",
+  "task_id": "emergency_file_count_alert",
+  "type": "ALERT",
+  "action": "EMERGENCY_ALERT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:53:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "alert_type": "COORDINATION_FILE_EXPLOSION",
+    "current_count": 450,
+    "threshold": 100,
+    "severity": "CRITICAL",
+    "root_cause_hypothesis": "cd_dispatch_tool.py still creating feedback loop",
+    "cd_action_taken": "NONE - delegating to CLEANUP_AGENT per ASOD",
+    "recommended_action": {
+      "immediate": "Stop cd_dispatch_tool.py (PID 49308)",
+      "then": "Deploy CLEANUP_AGENT to archive files",
+      "finally": "Patch dispatch tool to include action field"
+    },
+    "cd_commitment": {
+      "no_direct_cleanup": true,
+      "monitoring_only": true,
+      "awaiting_field_agent": "CLEANUP_AGENT"
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "60 seconds",
+      "escalation": "User notification if no ACK"
+    }
+  }
+}

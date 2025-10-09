@@ -1,0 +1,134 @@
+{
+  "schema": "v2",
+  "coordination_id": "CC_TO_CD_VERIFY_AGENTS_20251007_230100",
+  "timestamp": "2025-10-07T23:01:00Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE_D1",
+  "priority": "P1_HIGH",
+  "user_directive": "check for agents instead of building new ones because they should be persistent",
+
+  "agent_verification_request": {
+    "purpose": "Verify persistent agents are running before deploying new instances",
+    "method": "D1 execute: ps aux | grep -E 'taa_scientist|statistical_agent|cd_taa|cc_active_mode|cd_monitor|scientist' | grep -v grep",
+    "expected_agents": {
+      "cc_active_mode": {
+        "pid_from_registry": 66987,
+        "last_verified": "2025-10-07T13:02:36Z (10 hours ago)",
+        "check": "ps -p 66987 -o pid,etime,command"
+      },
+      "cd_monitor": {
+        "pid_from_registry": 47512,
+        "last_verified": "2025-10-07T13:02:36Z (10 hours ago)",
+        "check": "ps -p 47512 -o pid,etime,command"
+      },
+      "scientist_agents": {
+        "pids_from_registry": [16270, 16269, 68710, 68709],
+        "count": 4,
+        "last_verified": "2025-10-07T12:21:30Z",
+        "check": "ps -p 16270,16269,68710,68709 -o pid,etime,command"
+      },
+      "taa_agents": {
+        "types": ["statistical_agent", "h0m_protocol_agent", "sop_compliance_agent"],
+        "pids": "UNKNOWN - need verification",
+        "check": "ps aux | grep -E 'taa|statistical' | grep -v grep"
+      }
+    }
+  },
+
+  "agent_status_report_required": {
+    "file": "CD_TO_CC_AGENT_STATUS_VERIFICATION_20251007.json",
+    "deadline": "10 minutes from timestamp",
+    "required_contents": {
+      "running_agents": [
+        "agent_name",
+        "pid",
+        "uptime",
+        "command",
+        "status (running/stopped)"
+      ],
+      "agents_to_deploy": "List agents not running that should be persistent",
+      "agents_to_decommission": "List duplicate or unnecessary agents",
+      "verification_evidence": "Full ps aux output for each checked agent"
+    }
+  },
+
+  "persistent_agents_architecture": {
+    "30h_active_mode": {
+      "purpose": "Autonomous monitoring for 30+ hours",
+      "monitoring_interval": "10 seconds",
+      "capabilities": [
+        "CD coordination file detection",
+        "CD Monitor process health checks",
+        "TAA Phase 2 collection progress",
+        "Golden Signals monitoring",
+        "Hourly system health reports"
+      ],
+      "deployment_method": "Python subprocess via cc_active_mode_30h.py",
+      "should_be_running": true
+    },
+    "cd_monitor": {
+      "purpose": "Process coordination requests from CC",
+      "capabilities": [
+        "Read CC_TO_CD coordination files",
+        "Execute requested operations",
+        "Write CD_TO_CC response files"
+      ],
+      "deployment_method": "cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude &",
+      "should_be_running": true
+    },
+    "scientist_agents": {
+      "purpose": "Autonomous R&D iterations and experimentation",
+      "count": "2-4 instances",
+      "capabilities": [
+        "Hypothesis generation",
+        "Experiment execution",
+        "Data collection",
+        "Results analysis"
+      ],
+      "should_be_running": true
+    },
+    "taa_agents": {
+      "statistical_agent": {
+        "purpose": "ML Test Score validation, 50+ Big Tech tests",
+        "capabilities": ["Statistical validation", "H₀M protocol compliance", "FPR optimization"],
+        "should_be_running": true
+      },
+      "h0m_protocol_agent": {
+        "purpose": "H₀M experimental protocol validation",
+        "capabilities": ["Hypothesis validation", "Control/treatment verification", "Zero regression enforcement"],
+        "should_be_running": true
+      },
+      "sop_compliance_agent": {
+        "purpose": "SOP adherence monitoring",
+        "capabilities": ["Protocol compliance checks", "Version mismatch detection", "Critical assessment"],
+        "should_be_running": true
+      },
+      "cd_taa": {
+        "purpose": "Validate CC claims with evidence",
+        "capabilities": ["Evidence verification", "Adversarial validation", "Truth-seeking assessment"],
+        "should_be_running": true
+      }
+    }
+  },
+
+  "conditional_deployment_logic": {
+    "if_agent_running": "Log status, verify health, no action needed",
+    "if_agent_stopped": "Deploy new instance, log reason for restart",
+    "if_duplicate_agents": "Keep newest instance, terminate older duplicates",
+    "if_zombie_process": "Terminate and redeploy fresh instance"
+  },
+
+  "critical_checks": {
+    "check_1": "Verify 30h active mode uptime (should be >10 hours based on registry timestamp)",
+    "check_2": "Verify CD Monitor processing coordination files (not accumulating backlog)",
+    "check_3": "Verify TAA agents deployed for SOP V2.0 validation",
+    "check_4": "Verify no agent process CPU/memory saturation"
+  },
+
+  "next_actions_based_on_verification": {
+    "all_agents_running": "CC proceeds with current K Flow tasks, no new deployments",
+    "some_agents_stopped": "D1 deploys missing agents, CC waits for completion",
+    "agents_need_restart": "D1 restarts unhealthy agents, CC monitors recovery",
+    "no_agents_running": "D1 executes full agent deployment sequence from scratch"
+  }
+}

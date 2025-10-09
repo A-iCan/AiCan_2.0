@@ -1,0 +1,4 @@
+role=P3
+pane_uuid=2F856E65-F42E-43FC-86CF-9654EAAF2F07
+tty=/dev/ttys004
+ts_utc=2025-10-07T19:21:11Z

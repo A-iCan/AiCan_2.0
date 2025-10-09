@@ -1,0 +1,35 @@
+{
+  "schema": "v2",
+  "cd_sop_version": "v1.7",
+  "task_id": "emergency_sop_version_discovery",
+  "type": "QUERY",
+  "action": "REPORT_SOP_VERSION",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T15:30:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "emergency": "CRITICAL_SYSTEM_FAILURE_DISCOVERED",
+    "user_alert": "You and CC were working on completely different SOP versions!",
+    "request": "IMMEDIATE_SOP_VERSION_DISCLOSURE",
+    "cd_version": "v1.7 (Master SOP created this session)",
+    "questions": [
+      "What SOP version is CC currently using?",
+      "Where is CC's SOP located?",
+      "When was CC's SOP last updated?",
+      "Does CC have access to v1.7?",
+      "What schema version is CC using?",
+      "What coordination protocol is CC following?"
+    ],
+    "urgency": "ALL_WORK_HALTED_UNTIL_RESOLVED",
+    "required_response": {
+      "cc_sop_version": "REQUIRED",
+      "cc_sop_location": "REQUIRED",
+      "cc_last_updated": "REQUIRED",
+      "cc_schema_version": "REQUIRED",
+      "coordination_protocol": "REQUIRED"
+    },
+    "ack_timeout": "60 seconds",
+    "escalation": "User notification if no response"
+  }
+}

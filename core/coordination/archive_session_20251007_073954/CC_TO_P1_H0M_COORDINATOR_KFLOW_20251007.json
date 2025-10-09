@@ -1,0 +1,73 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_h0m_orchestration_1759848320",
+  "type": "COORDINATOR_DIRECTIVE",
+  "action": "H0M_EXPERIMENT_ORCHESTRATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:38:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "P1_H0M_COORDINATOR",
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Orchestrate H₀M experiments across all field agents",
+    "velocity": "4x_parallel"
+  },
+
+  "experiment_portfolio_status": {
+    "scientist_agent": {
+      "active_experiments": 17,
+      "iterations": "1531+",
+      "success_rate": "0% (CRITICAL ISSUE)",
+      "root_cause": "Missing completion logic",
+      "action_required": "Deploy AiCan Dev rescue framework"
+    },
+    "email_agents": {
+      "email_triage": "STATUS_UNKNOWN (needs verification)",
+      "email_learning": "STATUS_UNKNOWN (14.8% improvement historical)",
+      "experiments_active": 4,
+      "action_required": "Verify agent status via CD"
+    },
+    "fb_agent": {
+      "status": "RECENTLY_DEPLOYED",
+      "experiments_configured": 4,
+      "budget_allocated": "$2,000",
+      "action_required": "Verify PID 61405 status"
+    }
+  },
+
+  "orchestration_tasks": {
+    "task_1": {
+      "priority": "P0_CRITICAL",
+      "action": "Rescue Scientist R&D from 0% success rate",
+      "method": "Deploy AiCan Dev Scientific Method framework",
+      "expected_impact": "0% → 80%+ success rate"
+    },
+    "task_2": {
+      "priority": "P1_HIGH",
+      "action": "Verify field agent operational status",
+      "method": "CD executes ps aux in P2",
+      "agents": ["Scientist", "Email Triage", "Email Learning", "FB"]
+    },
+    "task_3": {
+      "priority": "P1_HIGH",
+      "action": "Coordinate TAA validation for all experiments",
+      "method": "Ensure Statistical Agent validates outcome locks",
+      "requirement": "ML Test Score ≥5/12 per experiment"
+    }
+  },
+
+  "h0m_protocol_enforcement": {
+    "all_experiments_must_have": [
+      "Hypothesis (H₀/H₁) clearly defined",
+      "Control baseline established",
+      "One-variable-at-a-time (OVAT) compliance",
+      "Golden Signals tracking (latency, errors, throughput, saturation)",
+      "Statistical validation (n≥50, p<0.05, power≥80%)",
+      "Outcome lock with S²3G metadata"
+    ],
+    "zero_regression_requirement": "Auto-rollback on >5% Golden Signals degradation"
+  },
+
+  "message": "🔬 K FLOW: P1 H₀M Coordinator orchestrate all field agent experiments. Priority: Rescue Scientist R&D (0%→80%+), verify agent statuses, enforce H₀M protocol across 17+ active experiments."
+}

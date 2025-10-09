@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_RESULT_20251007080549.json",
+  "result": {
+    "status": "received",
+    "action": null,
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-07T15:05:50.565670+00:00Z",
+  "agent": "CD"
+}

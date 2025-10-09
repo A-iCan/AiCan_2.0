@@ -1,0 +1,27 @@
+{
+  "action": "TRINITY_BOOTSTRAP_READY",
+  "from": "CD",
+  "to": "CC_P1",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "payload": {
+    "bootstrap_location": "Apple Notes: Trinity Bootstrap Script",
+    "fixes": [
+      "OOM: NODE_OPTIONS=8GB heap for P1",
+      "Bash: P1 wrapper blocks bash",
+      "Trinity: 3-pane tmux (not tabs)",
+      "H0M: Golden Signals validator"
+    ],
+    "next_steps": [
+      "1. Open Apple Notes",
+      "2. Copy 'Trinity Bootstrap Script'",
+      "3. Paste into iTerm shell",
+      "4. Run: aican_trinity.sh",
+      "5. Validate: adsm_validate.sh"
+    ],
+    "cg_rca_highlights": {
+      "oom_cause": "V8 heap limit ~4GB, no NODE_OPTIONS guard",
+      "bash_gap": "Policy existed, technical enforcement missing",
+      "trinity_issue": "Session collapsed on P1 crash"
+    }
+  }
+}

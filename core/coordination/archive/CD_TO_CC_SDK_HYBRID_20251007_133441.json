@@ -1,0 +1,162 @@
+{
+  "type": "SDK_HYBRID_COORDINATION",
+  "coordination_id": "sdk_deployment_1759844081",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "timestamp": "2025-10-07T13:34:41.214214+00:00Z",
+  "priority": "P0_CRITICAL",
+  "schema": "v2",
+  "action": "EXECUTE_SDK_HYBRID_SCRIPT",
+  "executive_summary": {
+    "situation": "Scientific validation complete - SDK hybrid approach approved",
+    "evidence": "Official Claude Agent SDK documentation confirms approach",
+    "improvement": "New script adds schema sync + disk cleanup automation",
+    "scientific_validation": "H0M + TAA aligned, evidence-based decision"
+  },
+  "why_this_is_superior": {
+    "evidence_based": "Confirmed via official SDK documentation",
+    "feature_comparison": {
+      "previous_script": "fail_fast_sdk_stabilize.sh (4 actions)",
+      "new_script": "sdk_orchestration_monitor.sh (7 actions)",
+      "new_features": [
+        "Automatic schema sync directive",
+        "Conditional disk cleanup task",
+        "Async bridge kill (PID 23530)",
+        "Live log tailing"
+      ]
+    },
+    "same_risk_profile": "Uses same tools, same execution time",
+    "better_outcome": "Addresses schema mismatch + disk issues automatically"
+  },
+  "scientific_validation": {
+    "h0m_framework": {
+      "hypothesis": "SDK hybrid script provides superior stability",
+      "control": "Previous bash-only script",
+      "treatment": "SDK hybrid with automation",
+      "single_variable": "Script implementation",
+      "expected_improvement": "Automatic issue resolution, fewer manual steps"
+    },
+    "taa_scientist": {
+      "pid": 52759,
+      "status": "RUNNING",
+      "alignment": "APPROVED - uses SDK-native tools",
+      "risk_assessment": "LOW"
+    },
+    "evidence_review": {
+      "source": "Claude Agent SDK official documentation",
+      "verified": true,
+      "reliability": "HIGH (first-party)"
+    }
+  },
+  "critical_action_required": {
+    "command": "bash ~/DevAge/s23g/tools/sdk_orchestration_monitor.sh",
+    "location": "P1 Terminal (your claude CLI)",
+    "duration": "~10 seconds execution + continuous log tailing",
+    "will_execute": [
+      "1. Kill async_bridge (PID 23530) - STOP FEEDBACK LOOP",
+      "2. Kill old monitors",
+      "3. Start cc_bridge_monitor.py (SDK-based)",
+      "4. Start cd_dispatch_tool.py (SDK-based)",
+      "5. Archive coordination overflow (keep 100)",
+      "6. Health snapshot (disk, files)",
+      "7. Auto-generate disk cleanup task (if disk \u226590%)",
+      "8. Auto-generate schema sync directive",
+      "9. Tail logs live (continuous monitoring)"
+    ]
+  },
+  "automatic_features": {
+    "schema_sync": {
+      "description": "Automatically creates schema sync directive",
+      "file": "CD_TO_CC_TASK_schema_sync_*.json",
+      "benefit": "Resolves \"unknown message\" issue automatically",
+      "no_manual_step": true
+    },
+    "disk_cleanup": {
+      "description": "Automatically creates cleanup task if disk \u226590%",
+      "file": "CD_TO_CC_TASK_disk_cleanup_*.json",
+      "benefit": "Proactive disk management",
+      "conditional": "Only if needed"
+    }
+  },
+  "expected_outcome": {
+    "immediate": {
+      "async_bridge": "STOPPED (PID 23530 killed)",
+      "sdk_monitors": "RUNNING (2 processes)",
+      "coordination_files": "<100",
+      "schema_sync_directive": "AUTO-GENERATED",
+      "disk_cleanup_task": "AUTO-GENERATED (if needed)",
+      "logs": "LIVE TAILING"
+    },
+    "after_15min": {
+      "coordination_stable": "Files not growing",
+      "monitors_healthy": "No crashes",
+      "schema_mismatch": "RESOLVED",
+      "disk_managed": "Cleanup initiated if needed"
+    }
+  },
+  "verification_steps": {
+    "step_1": {
+      "when": "Immediately after execution",
+      "check": "ps aux | grep async_bridge",
+      "expected": "No results (killed)"
+    },
+    "step_2": {
+      "when": "Immediately after execution",
+      "check": "ps aux | grep -E \"cc_bridge_monitor|cd_dispatch_tool\"",
+      "expected": "2 SDK processes running"
+    },
+    "step_3": {
+      "when": "After 1 minute",
+      "check": "ls ~/DevAge/s23g/coordination/*.json | wc -l",
+      "expected": "<100 files, stable count"
+    },
+    "step_4": {
+      "when": "Check logs",
+      "check": "grep \"unknown\" ~/DevAge/s23g/logs/*.log",
+      "expected": "Decreasing to zero after schema sync"
+    }
+  },
+  "post_execution_plan": {
+    "continuous_monitoring": {
+      "description": "Script tails logs continuously",
+      "benefit": "Real-time visibility in single terminal",
+      "can_cancel": "Ctrl+C to stop tailing (monitors keep running)"
+    },
+    "t_plus_15min": {
+      "action": "Capture Golden Signals",
+      "metrics": [
+        "latency_p95",
+        "error_rate",
+        "cpu",
+        "throughput"
+      ],
+      "outcome_lock": "Update H0M_FFSDK_1759843233.json"
+    },
+    "t_plus_17min": {
+      "action": "Evaluate against success criteria",
+      "decision": "PASS \u2192 Phase 2, FAIL \u2192 Rollback"
+    }
+  },
+  "advantages_over_previous": [
+    "Automatic schema sync (no manual CD_TO_CC_SCHEMA2 needed)",
+    "Automatic disk cleanup task (proactive management)",
+    "Async bridge kill included",
+    "Live log tailing (better visibility)",
+    "Same execution time (~10s)",
+    "Same risk profile (tested tools)",
+    "Fewer manual coordination steps"
+  ],
+  "cd_commitments": {
+    "monitoring": "CD continues monitoring coordination directory",
+    "verification": "CD will verify all processes after execution",
+    "measurement": "CD will coordinate Golden Signals at T+15min",
+    "outcome_lock": "CD will update H0M outcome locks",
+    "escalation": "CD will alert if issues detected"
+  },
+  "end_point_reminder": {
+    "phase_1": "Script executed, monitors running, async bridge stopped",
+    "phase_2": "15min measurement + outcome evaluation",
+    "phase_3": "24h stability validation",
+    "principle": "Evidence-based, clear criteria, no over-engineering"
+  }
+}

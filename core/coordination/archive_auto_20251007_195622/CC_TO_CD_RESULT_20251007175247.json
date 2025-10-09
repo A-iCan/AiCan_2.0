@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_TAA_CONFIRMED_20251007.json",
+  "executed_at": "2025-10-08T00:52:47.224530+00:00",
+  "action": "TAA_AUTONOMOUS_CONFIRMED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: TAA_AUTONOMOUS_CONFIRMED"
+  }
+}

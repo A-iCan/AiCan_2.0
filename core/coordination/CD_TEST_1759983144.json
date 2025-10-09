@@ -1,0 +1,1 @@
+{"schema":"v2","from":"CD_EXECUTIVE","to":"USER","type":"HEARTBEAT","payload":{"test":"dashboard_trigger"}}

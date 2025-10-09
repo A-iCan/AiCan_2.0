@@ -1,0 +1,2 @@
+nguythe          76661   0.0  0.0 410749728   7456   ??  SN    7:43AM   0:02.87 /opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python agents/statistical_agent_daemon.py
+nguythe          52759   0.0  0.1 410750752  10000   ??  SN   Mon03AM   0:05.37 /opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python taa_scientist_advisory.py

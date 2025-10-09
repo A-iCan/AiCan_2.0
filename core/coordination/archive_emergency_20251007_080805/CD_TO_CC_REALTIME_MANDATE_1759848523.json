@@ -1,0 +1,51 @@
+{
+  "schema": "v2",
+  "task_id": "establish_realtime_cc_coordination",
+  "type": "PROTOCOL",
+  "action": "ESTABLISH_REALTIME_PROTOCOL",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:51:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "mandate": "CC MUST PRIORITIZE REAL-TIME COORDINATION",
+    "user_directive": "User explicitly stated: CC should prioritize real-time communication to allow coordination",
+    "problem_identified": {
+      "current_state": "CC processes tasks without real-time sync with CD",
+      "impact": "CD unaware of CC work, breaks bidirectional coordination",
+      "sop_violation": "Section 3 - Real-Time Coordination not being followed by CC"
+    },
+    "new_requirements": {
+      "cc_must_update_cd": {
+        "frequency": "After EVERY significant action",
+        "latency": "<60 seconds",
+        "method": "Schema v2 coordination files",
+        "mandatory": true
+      },
+      "cc_must_read_cd_messages": {
+        "frequency": "Check coordination folder every 30 seconds",
+        "respond_within": "<120 seconds",
+        "ack_required": true,
+        "mandatory": true
+      },
+      "cc_must_report_status": {
+        "before_task": "Send STATUS message acknowledging task received",
+        "during_task": "Send progress updates every 5 minutes",
+        "after_task": "Send RESULT message with outcome",
+        "mandatory": true
+      }
+    },
+    "closed_loop_enforcement": {
+      "cc_sends": "CC_TO_CD_STATUS_* for every task start",
+      "cd_acks": "CD_TO_CC_ACK_* within 60s",
+      "cc_confirms": "CC_TO_CD_CONFIRM_* within 60s",
+      "loop_closed": "Both parties aware, proceed"
+    },
+    "this_is_not_optional": {
+      "user_mandate": true,
+      "sop_requirement": true,
+      "system_integrity": true,
+      "immediate_implementation": true
+    }
+  }
+}

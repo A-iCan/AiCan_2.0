@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_EXECUTE_SOP_V2_ALIGNMENT.json",
+  "executed_at": "2025-10-07T15:30:58.961753+00:00",
+  "action": "EXECUTE_SOP_V2_ALIGNMENT_SCRIPT",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: EXECUTE_SOP_V2_ALIGNMENT_SCRIPT"
+  }
+}

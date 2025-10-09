@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "from": "CC_P1",
+  "to": "CD_CLAUDE_DESKTOP",
+  "action": "SPAWN_P2_P3_PANES",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:00:00Z",
+  "payload": {
+    "layout": "panes",
+    "split_type": "horizontal_then_vertical",
+    "p2_command": "cd ~/DevAge && ~/bin/p2_wrapper.sh",
+    "p3_command": "cd ~/DevAge && ~/bin/p3_wrapper.sh",
+    "validation": {
+      "p1_bootstrap_exists": true,
+      "p1_pid": "check_via_ps_aux"
+    }
+  }
+}

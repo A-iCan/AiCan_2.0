@@ -1,0 +1,167 @@
+{
+  "schema": "v2",
+  "type": "APPROVAL_REQUEST",
+  "action": "NOTION_MCP_INTEGRATION_SYSTEM_CHANGE",
+  "timestamp": "2025-10-09T02:41:10Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "request_type": "CLAUDE.md Update + System Infrastructure Change",
+  "claude_md_section": "671-712 (CLAUDE.md Update Protocol - Auto-Prompt Required)",
+  "change_category": "SYSTEM + OPERATIONAL",
+
+  "cg_assessment_summary": {
+    "source": "CG (ChatGPT) via user message 2025-10-09T02:40",
+    "recommendation": "MCP (Model Context Protocol) for Notion integration",
+    "key_findings": [
+      "MCP officially documented for Claude Desktop (D1)",
+      "MCP support for Claude CLI/Code (CC) not clearly documented",
+      "5-step safe launch path provided",
+      "CC should continue file-bridge coordination"
+    ],
+    "cg_confidence": "HIGH - based on official MCP + Notion documentation"
+  },
+
+  "proposed_system_change": {
+    "what": "Notion MCP integration for CD (Claude Desktop)",
+    "where": "D1 (Claude Desktop) only, NOT CC (iTerm)",
+    "why": "Enable direct CD→Notion logging without file intermediaries",
+    "how": "5-step CG process: Integration token → Install MCP server → Config → Restart → Verify",
+    "coordination_impact": "CC keeps file-bridge, CD gains MCP option (hybrid approach)"
+  },
+
+  "cg_5_step_process": {
+    "step_1": {
+      "action": "Create Notion integration + get token",
+      "location": "Notion workspace settings",
+      "security": "Share only required pages/databases with integration",
+      "output": "NOTION_TOKEN (secret_xxx format)"
+    },
+    "step_2": {
+      "action": "Install Notion MCP server",
+      "requirement": "Node.js installed",
+      "method": "Use Notion's official MCP server repo (@notionhq/mcp-server-notion)",
+      "command": "npx -y @notionhq/mcp-server-notion"
+    },
+    "step_3": {
+      "action": "Add server to Claude Desktop MCP config",
+      "file": "~/Library/Application Support/Claude/claude_desktop_config.json",
+      "config_block": {
+        "mcpServers": {
+          "notion": {
+            "command": "npx",
+            "args": ["-y", "@notionhq/mcp-server-notion"],
+            "env": {
+              "NOTION_TOKEN": "secret_xxx"
+            }
+          }
+        }
+      }
+    },
+    "step_4": {
+      "action": "Restart Claude Desktop and verify",
+      "verification": "New chat should show Notion tool available",
+      "troubleshooting": "Check config path + logs per MCP quickstart if tool missing"
+    },
+    "step_5": {
+      "action": "Sanity test CRUD operations",
+      "test_1": "Ask CD to 'list databases' (read test)",
+      "test_2": "Ask CD to 'create a test page' in shared database (write test)",
+      "expected": "Notion MCP server supports read/write operations"
+    }
+  },
+
+  "security_considerations": {
+    "least_privilege": "Share only required pages/databases with integration",
+    "token_protection": "NOTION_TOKEN in env var only, NOT in repo",
+    "revocation_path": "Notion settings → Integrations → Revoke token",
+    "config_rollback": "Remove 'notion' block from claude_desktop_config.json"
+  },
+
+  "proposed_claude_md_updates": [
+    {
+      "section": "After line 205 (Member 3: CD capabilities)",
+      "update_type": "SYSTEM capability addition",
+      "proposed_text": "**CAN**: ... (existing capabilities), **Notion MCP** (direct database read/write via Model Context Protocol)",
+      "rationale": "Documents new CD capability per CG research"
+    },
+    {
+      "section": "New section after line 261 (Coordination Protocol)",
+      "update_type": "SYSTEM infrastructure documentation",
+      "proposed_text": "## Notion MCP Integration (CD Only)\n\n**Status**: Claude Desktop has direct Notion access via MCP\n**CC Status**: File-bridge coordination continues (MCP CLI support unconfirmed)\n\n**Configuration**: `~/Library/Application Support/Claude/claude_desktop_config.json`\n**Security**: Least-privilege (share only required pages), token in env var only\n**Operations**: CD can read databases, create/update pages, query content\n**Coordination**: CC delegates Notion logging to CD via coordination files\n\n**Rollback**: Remove notion block from config + revoke integration token",
+      "rationale": "Documents hybrid coordination approach (CC file-bridge + CD MCP)"
+    }
+  ],
+
+  "impact_analysis": {
+    "cc_p1_operations": "NO CHANGE - CC continues file-bridge coordination",
+    "cd_d1_operations": "ENHANCED - CD gains direct Notion access option",
+    "coordination_protocol": "HYBRID - CC→CD delegation for Notion, file-bridge continues",
+    "user_workflow": "CD can log directly to Notion, reducing file intermediaries",
+    "rollback_risk": "LOW - remove config block restores original state"
+  },
+
+  "implementation_plan": {
+    "executor": "CD (Claude Desktop) - CD has better file access for config edits",
+    "cc_role": "Delegate to CD via coordination file, monitor completion",
+    "timeline": "~15-20 min (token creation, config, restart, verification)",
+    "verification": "CD sends result coordination file with test outcomes"
+  },
+
+  "alternatives_considered": {
+    "alternative_1_file_bridge_only": {
+      "description": "Continue current file-bridge coordination (no MCP)",
+      "pros": "No new dependencies, working system",
+      "cons": "More file intermediaries, slower CD→Notion updates"
+    },
+    "alternative_2_cc_mcp_wait": {
+      "description": "Wait for confirmed CLI/Code MCP support documentation",
+      "pros": "Unified MCP across CC+CD",
+      "cons": "Indefinite wait, no current timeline"
+    },
+    "alternative_3_hybrid_cg_recommended": {
+      "description": "CD uses MCP, CC continues file-bridge (CG recommendation)",
+      "pros": "Best of both - immediate CD enhancement, CC stability",
+      "cons": "Dual coordination methods (manageable)",
+      "status": "RECOMMENDED by CG"
+    }
+  },
+
+  "user_decision_options": {
+    "option_approve_all": {
+      "action": "Approve Notion MCP integration + CLAUDE.md updates",
+      "next_step": "CC creates CD delegation coordination file",
+      "timeline": "CD executes 5-step process (~15-20 min)"
+    },
+    "option_approve_some": {
+      "action": "Approve MCP but defer CLAUDE.md updates",
+      "rationale": "Test MCP first, document after verification"
+    },
+    "option_reject": {
+      "action": "Reject MCP integration",
+      "rationale": "Continue file-bridge only (current working state)"
+    },
+    "option_revise": {
+      "action": "Request modifications to proposal",
+      "example": "Different security approach, alternative implementation"
+    }
+  },
+
+  "cc_recommendation": "APPROVE_ALL (Option 3 Hybrid per CG research - science-based decision)",
+
+  "evidence_basis": {
+    "cg_research": "Official MCP + Notion documentation reviewed",
+    "truth_seeking": "Acknowledged CC/CLI MCP uncertainty (no false claims)",
+    "science_guided": "Evidence shows Desktop MCP documented, CLI unclear",
+    "hybrid_strategy": "Leverages each platform's strengths per CLAUDE.md Section 414-435"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 18.24,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 43.6,
+    "timestamp": "2025-10-09T02:41:10Z"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_synergy_collaboration_1759848340",
+  "type": "COORDINATOR_DIRECTIVE",
+  "action": "CROSS_AGENT_SYNERGY",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:39:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "SYNERGY_COORDINATOR",
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Cross-agent learning and pattern identification",
+    "collaboration_scope": "All coordinators + field agents"
+  },
+
+  "synergy_opportunities": {
+    "opportunity_1_scientist_rescue": {
+      "pattern": "0% success rate across 1500+ iterations",
+      "root_cause": "Missing completion logic in experiment loop",
+      "learning": "AiCan Dev framework provides completion detection",
+      "transferable_to": ["Email agents", "FB agent", "future field agents"],
+      "action": "Extract completion logic pattern for reuse"
+    },
+    "opportunity_2_email_learning_success": {
+      "pattern": "Email Learning Agent achieved 14.8% improvement (top performer)",
+      "success_factors": "Active learning + RL from feedback",
+      "learning": "Reinforcement learning works for incremental optimization",
+      "transferable_to": ["Scientist agent", "FB agent targeting"],
+      "action": "Document RL pattern for cross-agent adoption"
+    },
+    "opportunity_3_taa_validation": {
+      "pattern": "TAA agents autonomy unverified (3 agents)",
+      "risk": "False claims reaching production without validation",
+      "learning": "Autonomous validation must be verifiable via ps aux",
+      "transferable_to": "All future autonomous agents",
+      "action": "Establish autonomous agent health check protocol"
+    },
+    "opportunity_4_cross_coordinator_sync": {
+      "pattern": "D1, P1 H₀M, and Synergy coordinators operate independently",
+      "inefficiency": "No shared context or learnings",
+      "learning": "Real-time coordinator sync enables 4x velocity",
+      "action": "Create coordinator mesh network for continuous sync"
+    }
+  },
+
+  "collaboration_tasks": {
+    "task_1": {
+      "action": "Analyze 9 completed experiments for transferable patterns",
+      "method": "Read outcome locks, extract success factors",
+      "output": "Pattern library for future experiments"
+    },
+    "task_2": {
+      "action": "Identify bottlenecks across all coordinators",
+      "method": "Parse agent registry events, measure latencies",
+      "output": "Process optimization recommendations"
+    },
+    "task_3": {
+      "action": "Cross-pollinate successful techniques",
+      "method": "Email Learning RL → Scientist agent",
+      "expected_impact": "Scientist success rate 0%→80%+"
+    }
+  },
+
+  "synergy_metrics": {
+    "target": "4x velocity through collaboration",
+    "baseline": "Independent agent operation",
+    "measurement": "Time-to-ship for experiments",
+    "goal": "Reduce 1500 iterations to <100 iterations via shared learning"
+  },
+
+  "message": "🤝 K FLOW: Synergy Coordinator activate cross-agent learning. Extract patterns from Email Learning success (14.8%), apply to Scientist rescue. Identify synergies across 25+ agents for 4x velocity."
+}

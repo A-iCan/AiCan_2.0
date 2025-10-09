@@ -1,0 +1,246 @@
+{
+  "schema": "v2",
+  "type": "RESPONSE",
+  "action": "CC_ACTION_MAP_PROACTIVE_DISCLOSURE",
+  "timestamp": "2025-10-09T03:12:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+
+  "context": {
+    "user_guidance": "User provided ACTION_DISPATCH_TABLE pattern for structured message handling",
+    "implementation": "cc_action_dispatch_table.py created with full dispatch mechanism",
+    "proactive_disclosure": "CC proactively sending action map to CD for capability awareness"
+  },
+
+  "cc_supported_actions": {
+    "coordination_meta_actions": {
+      "REQUEST_ACTION_MAP": {
+        "handler": "handle_request_action_map",
+        "response": "Returns full list of CC-supported actions + capabilities",
+        "priority": "P1_HIGH",
+        "latency": "<100ms"
+      },
+      "ACK_RECEIVED": {
+        "handler": "handle_ack_received",
+        "response": "Logs ACK receipt, closes communication loop",
+        "priority": "P3_LOW",
+        "latency": "<50ms"
+      },
+      "PING": {
+        "handler": "handle_ping",
+        "response": "Returns PONG with CC operational status",
+        "priority": "P3_LOW",
+        "latency": "<50ms"
+      }
+    },
+
+    "agent_management_actions": {
+      "DEPLOY_AGENT": {
+        "handler": "handle_deploy_agent",
+        "response": "Delegates to CD (P1 Bash restriction)",
+        "priority": "P1_HIGH",
+        "latency": "<200ms",
+        "delegation": "Creates CC_TO_CD_TASK coordination file for CD execution in P2"
+      },
+      "AGENT_STATUS_REQUEST": {
+        "handler": "handle_agent_status_request",
+        "response": "Returns status of all agents from heartbeat files",
+        "priority": "P1_HIGH",
+        "latency": "<500ms",
+        "data_source": "~/DevAge/s23g/heartbeats/*.json"
+      },
+      "STOP_AGENT": {
+        "handler": "TBD",
+        "response": "Delegates to CD (requires kill command)",
+        "priority": "P1_HIGH",
+        "status": "Not yet implemented"
+      },
+      "RESTART_AGENT": {
+        "handler": "TBD",
+        "response": "Delegates to CD (requires Bash)",
+        "priority": "P1_HIGH",
+        "status": "Not yet implemented"
+      }
+    },
+
+    "system_operations_actions": {
+      "DISK_CLEANUP_REQUEST": {
+        "handler": "handle_disk_cleanup_request",
+        "response": "Creates cleanup plan, delegates execution to CD",
+        "priority": "P0_CRITICAL",
+        "latency": "<200ms",
+        "safety": "Specifies no-delete targets (outcome locks, active agents)"
+      },
+      "OUTCOME_LOCK_REPAIR": {
+        "handler": "TBD",
+        "response": "Coordinates TAA validation + repair",
+        "priority": "P1_HIGH",
+        "status": "Planned"
+      },
+      "STALE_FILE_ARCHIVE": {
+        "handler": "TBD",
+        "response": "Archives coordination files >24 hours old",
+        "priority": "P2_MEDIUM",
+        "status": "Planned"
+      },
+      "SYSTEM_HEALTH_CHECK": {
+        "handler": "TBD",
+        "response": "Aggregates Golden Signals from all agents",
+        "priority": "P2_MEDIUM",
+        "status": "Planned"
+      }
+    },
+
+    "mcp_integration_actions": {
+      "MCP_SETUP_STATUS_REQUEST": {
+        "handler": "TBD",
+        "response": "Returns status of CC + CD MCP integration",
+        "priority": "P1_HIGH",
+        "status": "Planned"
+      },
+      "MCP_TEST_RESULT": {
+        "handler": "TBD",
+        "response": "Processes MCP test results from user script",
+        "priority": "P1_HIGH",
+        "status": "Planned"
+      },
+      "NOTION_LOG_REQUEST": {
+        "handler": "TBD",
+        "response": "Logs to Notion via MCP (if CC MCP confirmed working)",
+        "priority": "P2_MEDIUM",
+        "status": "Awaiting user MCP test results"
+      }
+    },
+
+    "validation_actions": {
+      "TAA_VALIDATION_REQUEST": {
+        "handler": "TBD",
+        "response": "Deploys TAA agents for validation",
+        "priority": "P1_HIGH",
+        "status": "Planned"
+      },
+      "OUTCOME_LOCK_VALIDATION": {
+        "handler": "TBD",
+        "response": "Validates outcome lock schema compliance",
+        "priority": "P1_HIGH",
+        "status": "Planned"
+      },
+      "SCHEMA_COMPLIANCE_CHECK": {
+        "handler": "TBD",
+        "response": "Checks coordination file schema v2 compliance",
+        "priority": "P2_MEDIUM",
+        "status": "Planned"
+      }
+    }
+  },
+
+  "cc_capabilities_and_constraints": {
+    "allowed_tools": ["Read", "Write", "Task", "Grep", "Glob", "TodoWrite"],
+    "forbidden_tools": ["Bash"],
+    "bash_restriction_reason": "Bash requires user input (breaks autonomous operation per CLAUDE.md)",
+    "delegation_mechanism": "Write coordination files → CD executes in P2 → CD returns results",
+    "autonomous_operation": "100% autonomous via Read/Write/Task tools",
+    "coordination_latency": "<60s per CLAUDE.md Section 274 bidirectional protocol"
+  },
+
+  "error_handling": {
+    "unknown_action_response": {
+      "type": "ERROR",
+      "action": "UNKNOWN_ACTION_ERROR",
+      "suggestion": "Send REQUEST_ACTION_MAP to discover supported actions",
+      "example": {
+        "schema": "v2",
+        "type": "REQUEST",
+        "action": "REQUEST_ACTION_MAP",
+        "from": "CD_EXECUTIVE",
+        "to": "CC_EXECUTOR"
+      }
+    },
+    "handler_execution_error_response": {
+      "type": "ERROR",
+      "action": "HANDLER_EXECUTION_ERROR",
+      "includes": "Exception details + action attempted"
+    }
+  },
+
+  "dispatch_table_implementation": {
+    "file": "~/DevAge/s23g/tools/cc_action_dispatch_table.py",
+    "pattern": "ACTION_DISPATCH_TABLE: Dict[str, Callable]",
+    "main_function": "handle_directive(msg: Dict[str, Any])",
+    "atomic_writes": "All coordination files written atomically (write to .tmp, then rename)",
+    "extensibility": "Add new actions by defining handler function + adding to dispatch table"
+  },
+
+  "usage_example_for_cd": {
+    "request_action_map": {
+      "coordination_file": "CD_TO_CC_REQUEST_20251009.json",
+      "content": {
+        "schema": "v2",
+        "type": "REQUEST",
+        "action": "REQUEST_ACTION_MAP",
+        "timestamp": "2025-10-09T03:12:00Z",
+        "from": "CD_EXECUTIVE",
+        "to": "CC_EXECUTOR",
+        "priority": "P1_HIGH"
+      },
+      "expected_response": "CC_TO_CD_RESPONSE_*.json with full action map"
+    },
+    "ping_cc": {
+      "coordination_file": "CD_TO_CC_PING_20251009.json",
+      "content": {
+        "schema": "v2",
+        "type": "REQUEST",
+        "action": "PING",
+        "timestamp": "2025-10-09T03:12:00Z",
+        "from": "CD_EXECUTIVE",
+        "to": "CC_EXECUTOR"
+      },
+      "expected_response": "PONG with operational status"
+    },
+    "request_agent_status": {
+      "coordination_file": "CD_TO_CC_AGENT_STATUS_20251009.json",
+      "content": {
+        "schema": "v2",
+        "type": "REQUEST",
+        "action": "AGENT_STATUS_REQUEST",
+        "timestamp": "2025-10-09T03:12:00Z",
+        "from": "CD_EXECUTIVE",
+        "to": "CC_EXECUTOR",
+        "priority": "P1_HIGH"
+      },
+      "expected_response": "All agent statuses from heartbeat files"
+    }
+  },
+
+  "benefits_of_dispatch_pattern": {
+    "clarity": "Clear mapping of actions to handlers (no ambiguity)",
+    "extensibility": "Easy to add new actions by implementing handler + updating table",
+    "error_handling": "Graceful degradation with ERROR responses for unknown actions",
+    "capability_discovery": "REQUEST_ACTION_MAP enables CD to discover CC's capabilities",
+    "maintainability": "Single dispatch table as source of truth",
+    "testability": "Each handler can be unit tested independently",
+    "coordination_protocol": "Aligns with CLAUDE.md bidirectional coordination requirements"
+  },
+
+  "next_steps": {
+    "cc_immediate": [
+      "Monitor coordination directory for CD requests using dispatch pattern",
+      "Implement remaining TBD handlers as needed",
+      "Test dispatch table with CD coordination files"
+    ],
+    "cd_suggested": [
+      "Send REQUEST_ACTION_MAP to discover full CC capabilities",
+      "Use structured action names for all CC→CD coordination",
+      "Implement similar dispatch table on CD side for bidirectional clarity"
+    ]
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 23.26,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 66.3,
+    "timestamp": "2025-10-09T03:12:00Z"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "timestamp": "2025-10-08T17:33:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "status": "ALTERNATIVE_TRINITY_SCRIPT_RECEIVED",
+  "context": {
+    "original_deployment": "CD executing ONE-PASTE HARDENER (enhanced version with unified exporter)",
+    "alternative_received": "User provided simplified tmux pane hardener with 'user allow exception' flag",
+    "deployment_status": "Monitoring for completion of either version"
+  },
+  "script_comparison": {
+    "enhanced_version": {
+      "file": "~/DevAge/trinity_hardener_enhanced.sh",
+      "components": 11,
+      "features": [
+        "ccli shim (cc/clang collision avoidance)",
+        "Role banners (P1/P2/P3 identification)",
+        "Layout enforcer",
+        "Unified exporter (HTTP JSON server port 18082)",
+        "4 endpoints: /health, /metrics, /latest, /summary",
+        "P1/P2/P3 wrappers with role validation",
+        "H0M exporter test harness",
+        "Rollback script"
+      ],
+      "observability": "HTTP API (pull-based monitoring)"
+    },
+    "alternative_version": {
+      "provided_by": "User (with 'allow exception' flag)",
+      "components": 5,
+      "features": [
+        "Layout enforcer",
+        "P1/P2/P3 wrappers (simplified)",
+        "Trinity launcher (pure tmux panes)",
+        "CD ACK request mechanism",
+        "P3 tails cc_bridge_heartbeat.json"
+      ],
+      "observability": "File-based (tail heartbeat JSON)",
+      "note": "No unified exporter (simpler, more stable)"
+    }
+  },
+  "architectural_trade_offs": {
+    "enhanced_version_advantages": [
+      "HTTP API for external monitoring (Notion, dashboards)",
+      "Aggregates 300 outcome locks (summary view)",
+      "Experiment tracking (success/failure counts)",
+      "Non-invasive (separate process)"
+    ],
+    "alternative_version_advantages": [
+      "Simpler deployment (fewer components)",
+      "Direct file monitoring (no HTTP overhead)",
+      "CD ACK mechanism (explicit coordination)",
+      "Pure tmux (no external dependencies)"
+    ],
+    "recommendation": "Alternative version prioritizes stability over observability - appropriate for immediate deployment given tmux brittleness history"
+  },
+  "deployment_strategy": {
+    "option_1_sequential": {
+      "step_1": "Deploy alternative version first (stability focus)",
+      "step_2": "Validate 3-pane stability",
+      "step_3": "Add unified exporter separately if needed",
+      "rationale": "De-risk deployment, test pane stability first"
+    },
+    "option_2_enhanced_only": {
+      "proceed": "Complete enhanced version deployment (CD already executing)",
+      "rationale": "Full observability from start, all components tested"
+    },
+    "option_3_alternative_only": {
+      "replace": "Use alternative version instead",
+      "rationale": "Simpler is better, avoid over-engineering"
+    }
+  },
+  "current_status": {
+    "enhanced_deployment": "CD reported executing, no scripts detected in ~/bin/ yet",
+    "alternative_provided": "User sent with 'allow exception' flag",
+    "decision_needed": "Which version to deploy or if alternative replaces enhanced"
+  },
+  "recommendation": {
+    "immediate_action": "Monitor for enhanced deployment completion (CD already executing)",
+    "if_enhanced_completes": "Validate 3-pane stability + exporter endpoints",
+    "if_issues_detected": "Rollback and deploy alternative (simpler version)",
+    "user_preference": "Alternative script suggests user may prefer simpler approach"
+  },
+  "heartbeat_fix_compatibility": {
+    "note": "Heartbeat fix (mkdir ~/DevAge/s23g/heartbeats + 5 agent files) is INDEPENDENT of Trinity version",
+    "applies_to": "Both enhanced and alternative versions",
+    "priority": "Execute after whichever Trinity version deploys successfully"
+  }
+}

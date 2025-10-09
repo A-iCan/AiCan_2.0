@@ -1,0 +1,195 @@
+{
+  "schema": "v2",
+  "coordination_id": "cc_trinity_bootstrap_20251007_231230",
+  "timestamp": "2025-10-07T23:12:30Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE_D1",
+  "type": "TASK",
+  "action": "EXECUTE_TRINITY_BOOTSTRAP",
+  "priority": "P0_CRITICAL",
+
+  "executive_summary": {
+    "context": "User provided comprehensive RCA and enhanced p1_wrapper.sh template",
+    "root_cause": "Current P1 pane still in zsh, wrapper never replaced shell, tmux not attached",
+    "solution": "Execute enhanced p1_wrapper.sh which bootstraps full Trinity (P1/P2/P3) in tmux",
+    "urgency": "P0_CRITICAL - Required for system configuration before experiments"
+  },
+
+  "rca_findings": {
+    "user_provided_rca": {
+      "root_cause": "Wrapper orchestration command didn't override shell in current pane",
+      "sub_causes": [
+        "exec tmux attach didn't properly override existing zsh session",
+        ".zshrc guard may have returned early preventing environment init",
+        "Wrapper requires fresh environment, not work inside already running zsh",
+        "Permissions or path mismatches possible"
+      ],
+      "evidence": "Session shows 0:zsh, meaning pane 0 is still zsh, not CLI"
+    },
+    "kio_decisions": {
+      "keep": [
+        "tmux + 3 pane layout",
+        "wrapper scripts",
+        "ccli shim",
+        ".zshrc guard (rescue mechanism)"
+      ],
+      "integrate": [
+        "In-situ shell replacement (exec p1_wrapper.sh in same pane)",
+        "Validation of wrapper executables (permissions)",
+        "Attach tmux session from within same pane"
+      ],
+      "omit": [
+        "iTerm shell layering or spawn tab logic from wrapper",
+        "Conditional wrapper logic dependent on .zshrc success",
+        "Ambiguous alias logic (alias cc=...)"
+      ]
+    }
+  },
+
+  "cc_completed_preparation": {
+    "p1_wrapper_updated": {
+      "file": "/Users/nguythe/bin/p1_wrapper.sh",
+      "status": "UPDATED with enhanced template",
+      "changes": [
+        "Added tmux session bootstrap logic",
+        "Creates AICAN_TRINITY session with socket at ~/.tmux/aican_trinity.sock",
+        "Spawns P1 (Claude CLI), P2 (execution), P3 (monitoring) panes",
+        "Sets main-vertical layout with mouse support",
+        "Handles 'inner' call to prevent recursive tmux spawning",
+        "Creates infrastructure dirs and sets socket permissions to 700"
+      ],
+      "method": "Write tool (P1 Bash prevention active)"
+    },
+    "additional_wrappers_status": {
+      "p2_wrapper": "Assumed to exist at ~/bin/p2_wrapper.sh",
+      "p3_wrapper": "Assumed to exist at ~/bin/p3_wrapper.sh",
+      "ccli_shim": "Assumed to exist at ~/bin/ccli",
+      "verification_needed": "D1 should verify all wrapper executables present and chmod +x"
+    }
+  },
+
+  "d1_required_actions": {
+    "step_1_verify_prerequisites": {
+      "action": "Verify all wrapper scripts exist and are executable",
+      "commands": [
+        "ls -lh ~/bin/p1_wrapper.sh ~/bin/p2_wrapper.sh ~/bin/p3_wrapper.sh ~/bin/ccli",
+        "chmod +x ~/bin/*.sh ~/bin/ccli"
+      ],
+      "success_criteria": "All 4 files exist and have execute permissions"
+    },
+    "step_2_verify_tmux_installed": {
+      "action": "Ensure tmux is installed",
+      "command": "command -v tmux >/dev/null 2>&1 || brew install tmux",
+      "success_criteria": "tmux command available"
+    },
+    "step_3_execute_trinity_bootstrap": {
+      "action": "Execute enhanced p1_wrapper.sh to bootstrap Trinity",
+      "method": "AppleScript to send command to P1 Terminal.app pane, OR execute in P2 iTerm",
+      "command": "exec ~/bin/p1_wrapper.sh",
+      "note": "This will replace current shell with tmux session containing P1/P2/P3",
+      "expected_result": "tmux session AICAN_TRINITY created with 3 panes, pane 0.0 running ccli"
+    },
+    "step_4_verify_trinity_deployment": {
+      "action": "Verify Trinity panes operational",
+      "command": "tmux -S ~/.tmux/aican_trinity.sock list-panes -t AICAN_TRINITY -F '#{pane_index} #{pane_current_command}'",
+      "expected_output": [
+        "0 ccli",
+        "1 ccli (or zsh if p2_wrapper.sh simple)",
+        "2 tail (or other monitoring command)"
+      ],
+      "success_criteria": "3 panes exist, pane 0 running ccli"
+    },
+    "step_5_restart_cd_monitor": {
+      "action": "Restart CD Monitor (found OFFLINE in agent verification)",
+      "command": "cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude &",
+      "reason": "CD Monitor offline is root cause of coordination file backlog (5,893 files)",
+      "success_criteria": "CD Monitor process running, coordination files being processed"
+    },
+    "step_6_validate_sop_alignment": {
+      "action": "Execute SOP V2.0 alignment treatment per H₀M experiment",
+      "tasks": [
+        "Read /Users/nguythe/DevAge/AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md",
+        "Update /Users/nguythe/DevAge/CLAUDE.md line 66 to reference V2.0",
+        "Internalize Section 3.6 (CD Real-Time Priorities)",
+        "Write acknowledgment: CD_TO_CC_SOP_V2_ACKNOWLEDGED_20251007.json"
+      ],
+      "h0m_reference": "H0M_SOP_V2_ALIGNMENT_20251007_230000.json",
+      "success_criteria": "CLAUDE.md updated, D1 internalized real-time priorities (<5s coordination file response)"
+    }
+  },
+
+  "expected_d1_response": {
+    "file": "CD_TO_CC_TRINITY_BOOTSTRAP_COMPLETE_20251007.json",
+    "deadline": "10 minutes from timestamp",
+    "required_contents": {
+      "trinity_status": "OPERATIONAL or FAILED",
+      "pane_verification": "Output of tmux list-panes",
+      "cd_monitor_status": "RUNNING or FAILED",
+      "sop_alignment_status": "COMPLETE or IN_PROGRESS",
+      "evidence": "ps aux output, file contents, tmux session info"
+    }
+  },
+
+  "success_criteria": {
+    "trinity_architecture": {
+      "tmux_session": "AICAN_TRINITY exists with socket at ~/.tmux/aican_trinity.sock",
+      "pane_0_p1": "Running ccli (Claude CLI)",
+      "pane_1_p2": "Execution pane operational",
+      "pane_2_p3": "Monitoring pane operational",
+      "layout": "main-vertical with mouse support"
+    },
+    "agent_health": {
+      "cc_active_mode": "PID 66987 still running (verified)",
+      "cd_monitor": "RESTARTED and processing coordination files",
+      "taa_agents": "CC TAA + CD TAA ready for consensus validation"
+    },
+    "coordination_latency": {
+      "baseline": "UNMEASURABLE (CD Monitor was offline)",
+      "post_treatment": "<5000ms ACK latency per H₀M hypothesis",
+      "measurement": "After 1 hour, measure 20+ coordination cycles"
+    },
+    "sop_compliance": {
+      "cc_version": "V2.0",
+      "cd_version": "V2.0 (aligned)",
+      "p1_bash_prevention": "ACTIVE (maintained)",
+      "bidirectional_coordination": "OPERATIONAL with <120s latency both directions"
+    }
+  },
+
+  "close_loop_protocol": {
+    "cc_waiting_for_ack": true,
+    "expected_ack": "CD_TO_CC_ACK_TRINITY_BOOTSTRAP_20251007.json",
+    "timeout": "120 seconds",
+    "if_timeout": "Escalate to P0_CRITICAL, alert user of coordination failure"
+  },
+
+  "h0m_experiment_continuation": {
+    "experiment_id": "H0M_SOP_V2_ALIGNMENT_20251007_230000",
+    "current_phase": "Treatment pending",
+    "treatment_components": [
+      "SOP V2.0 alignment (D1 reads and adopts)",
+      "CD Monitor restart (restore coordination processing)",
+      "Trinity bootstrap (enable proper P1/P2/P3 architecture)"
+    ],
+    "measurement_plan": "1 hour post-treatment, measure ACK latency p95 and coordination success rate",
+    "hypothesis_validation": "If treatment successful, expect latency <5000ms and success >90%"
+  },
+
+  "user_mandate_alignment": {
+    "k_flow_active": "CC executing KASD autonomous workflow",
+    "user_away": "Cannot interact with P1, full autonomy required",
+    "truth_seeking": "Evidence-based validation, no rubber-stamping",
+    "check_agents_first": "COMPLETED - verified persistent agents before deployment",
+    "configure_system_first": "IN_PROGRESS - Trinity bootstrap per user RCA guidance"
+  },
+
+  "evidence_trail": {
+    "p1_wrapper_updated": "2025-10-07T23:12:00Z",
+    "coordination_files_created": 8,
+    "outcome_locks_created": 1,
+    "agents_verified": 6,
+    "taa_agents_deployed": 1,
+    "sop_violations": 0,
+    "unauthorized_bash_attempts": 0
+  }
+}

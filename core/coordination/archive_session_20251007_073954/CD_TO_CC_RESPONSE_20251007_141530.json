@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_RESULT_20251007071530.json",
+  "result": {
+    "status": "received",
+    "action": "SOP_UPDATE_AND_TAA_ASSESSMENT",
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-07T14:15:30.927103+00:00Z",
+  "agent": "CD"
+}

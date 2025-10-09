@@ -1,0 +1,16 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "action": "LIVE_DASHBOARD_TEST",
+  "payload": {"status": "validating real-time updates"},
+  "golden_signals": {
+    "latency_p95_ms": 41.0,
+    "error_rate": 0.0,
+    "throughput": 2.8,
+    "saturation_cpu": 26.5
+  }
+}

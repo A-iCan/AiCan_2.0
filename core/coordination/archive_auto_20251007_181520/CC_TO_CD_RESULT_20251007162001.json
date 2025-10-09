@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_HEALTHCHECK_DEPLOY_20251007T232900.json",
+  "executed_at": "2025-10-07T23:20:01.293162+00:00",
+  "action": "DEPLOY_TRINITY_HEALTHCHECK",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: DEPLOY_TRINITY_HEALTHCHECK"
+  }
+}

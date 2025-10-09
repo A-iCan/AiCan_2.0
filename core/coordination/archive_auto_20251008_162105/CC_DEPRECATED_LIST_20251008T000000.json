@@ -1,0 +1,670 @@
+{
+  "schema": "v2",
+  "type": "ANALYSIS_COMPLETE",
+  "action": "DEPRECATED_SCRIPTS_SCAN",
+  "timestamp": "2025-10-08T00:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "deprecated_scripts": [
+    {
+      "file_path": "/Users/nguythe/DevAge/trinity_refresh_with_snapshot.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "tmux -S ~/.tmux/aican_trinity.sock",
+        "split-window -h",
+        "split-window -v",
+        "P1/P2/P3 wrapper architecture",
+        "aican_trinity.sock socket",
+        "send-keys commands"
+      ],
+      "line_numbers": [8, 17, 19, 20, 64, 75, 76, 80, 81, 82, 83, 84, 85, 86, 87, 97, 98],
+      "recommendation": "DEPRECATE - Core trinity tmux bootstrap script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/TRINITY_ITERM_SPAWN_FINAL.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "tmux -S ~/.tmux/aican_trinity.sock kill-session",
+        "H₀M Experiment: iTerm panes vs tmux headless",
+        "P1/P2/P3 pane architecture via AppleScript"
+      ],
+      "line_numbers": [4, 16, 17, 18, 19, 20, 22, 40, 43],
+      "recommendation": "DEPRECATE - iTerm AppleScript trinity spawner"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/system/spawn_trinity_panes.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "tmux method fallback",
+        "split-window commands",
+        "P2/P3 pane spawning",
+        "aican_trinity.sock"
+      ],
+      "line_numbers": [54, 55, 56, 59, 66, 67, 71, 74, 77, 79, 80],
+      "recommendation": "DEPRECATE - Dual iTerm/tmux trinity spawner"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/setup/trinity_bootstrap.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "AICAN TRINITY session creation",
+        "tmux pane wrappers (P1/P2/P3)",
+        "split-window -h/-v",
+        "send-keys commands",
+        "main-vertical layout"
+      ],
+      "line_numbers": [9, 19, 32, 93, 96, 101, 103, 104, 106, 107, 108, 111, 112, 113, 114, 115, 116, 117, 118],
+      "recommendation": "DEPRECATE - Core H₀M trinity bootstrap with outcome locks"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/scripts/trinity_bootstrap.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "Same as s23g/setup/trinity_bootstrap.sh (duplicate)"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - Duplicate trinity bootstrap"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/bootstrap_master_nomenclature_v1.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Comment: P1 = single shell, no tmux panes, no P2/P3"
+      ],
+      "line_numbers": [20],
+      "recommendation": "UPDATE - Contains nomenclature definition rejecting trinity architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/system/TRINITY_PROFILE_CLEAN.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "tmux -S ~/.tmux/aican_trinity.sock",
+        "Launch or attach tmux session"
+      ],
+      "line_numbers": [5, 6, 15, 16, 17, 18],
+      "recommendation": "DEPRECATE - Trinity profile launcher"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/system/OPEN_ITERM_TRINITY.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Comment: Open iTerm and attach to Trinity tmux session"
+      ],
+      "line_numbers": [2, 13],
+      "recommendation": "DEPRECATE - iTerm trinity attachment script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/attach_trinity.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "tmux -S ~/.tmux/aican_trinity.sock attach -t TRINITY"
+      ],
+      "line_numbers": [2, 4],
+      "recommendation": "DEPRECATE - Simple trinity attach script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/trinity_hardener_enhanced.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "Combines Tu's surgical pass + User's tmux hardening",
+        "tmux hooks (auto layout + inactive dimming)",
+        "split-window commands",
+        "send-keys commands",
+        "aican_trinity.sock"
+      ],
+      "line_numbers": [3, 13, 14, 55, 57, 58, 170, 171, 191, 192, 205, 206, 221, 222, 227, 228, 229, 234, 256, 257, 260, 261, 262, 263, 264, 265, 268, 269, 272, 274, 280, 282, 284, 285, 294, 298],
+      "recommendation": "DEPRECATE - Enhanced trinity with tmux hooks"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/trinity_alternative_user_approved.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "AICAN: CC↔CD realign + tmux pane hardener",
+        "Hardened tmux config",
+        "NO iTerm2 tmux integration; panes only",
+        "split-window commands",
+        "aican_trinity.sock"
+      ],
+      "line_numbers": [2, 10, 11, 17, 18, 20, 28, 29, 47, 49, 96, 97, 100, 103, 105, 108, 109, 113, 114, 116, 117, 119, 120, 122, 123, 125, 138],
+      "recommendation": "DEPRECATE - User-approved trinity alternative"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/aican_min_hardener_truthgate.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "tmux pane layout enforcement",
+        "Trinity launcher (plain tmux panes)",
+        "split-window commands",
+        "aican_trinity.sock"
+      ],
+      "line_numbers": [9, 10, 21, 24, 71, 75, 77, 78, 93, 103, 104, 109, 110, 116, 117, 120, 121, 125, 126, 127, 128, 129, 130, 131, 133, 135, 138],
+      "recommendation": "DEPRECATE - Minimal trinity with truth gate"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/agents/trinity_execution_monitor.py",
+      "risk_level": "HIGH",
+      "references": [
+        "Trinity execution monitoring agent"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - Trinity-specific monitoring agent"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/trinity_deployment_dashboard.py",
+      "risk_level": "HIGH",
+      "references": [
+        "get_tmux_session_status()",
+        "tmux -S ~/.tmux/aican_trinity.sock list-sessions",
+        "Trinity Session status checks"
+      ],
+      "line_numbers": [91, 92, 95, 309, 314],
+      "recommendation": "DEPRECATE - Trinity deployment dashboard"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/trinity_deployment_monitor.py",
+      "risk_level": "HIGH",
+      "references": [
+        "_get_tmux_metrics()",
+        "tmux session health metrics",
+        "tmux list-sessions/list-panes",
+        "aican_trinity.sock monitoring"
+      ],
+      "line_numbers": [98, 103, 137, 138, 142, 155, 252, 253, 254, 298, 319, 359, 368, 405, 419],
+      "recommendation": "DEPRECATE - Trinity deployment monitoring"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/trinity_rollback.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Trinity rollback utility (referenced in setup scripts)"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - Trinity rollback script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/h0m_idp_bootstrap_rca_kio.py",
+      "risk_level": "LOW",
+      "references": [
+        "Comment: Automatic tmux/iTerm2 pane launching for P1/P2/D1"
+      ],
+      "line_numbers": [310],
+      "recommendation": "UPDATE - Remove trinity reference in description"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/monitor_recovery_diagnostics.py",
+      "risk_level": "LOW",
+      "references": [
+        "Comment: Might be tmux format, read as text"
+      ],
+      "line_numbers": [54],
+      "recommendation": "SAFE - Generic tmux comment, not trinity-specific"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/rca_bootstrap_p1.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Contains tmux references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Verify P2/P3 assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/cc_taa_validator.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Contains tmux references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check for P2/P3 hardcoding"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/P2_ORIENTATION_COMMAND.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "P2 orientation script (explicit P2 reference)"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - P2-specific orientation"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/tools/p1_validation.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P1 validation (may contain P2/P3 assumptions)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check for hardcoded pane references"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/tools/p1_bootstrap_panes.sh",
+      "risk_level": "HIGH",
+      "references": [
+        "P1 bootstrap panes script (explicit pane spawning)"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - P2/P3 pane bootstrap"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/validate_p2_coordination.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 coordination validation"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Verify P2 assumptions still needed"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/monitors/p2_agent_dashboard.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 agent dashboard"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check if P2 monitoring still relevant"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/p2_agent_dashboard.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 agent dashboard (duplicate?)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check for duplicate/P2 hardcoding"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/relay_v2/p2_monitor.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 relay monitor"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 relay relevance"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/monitoring/p2_dashboard.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 monitoring dashboard"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Verify P2 monitoring needed"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/launch_p2_monitor.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 monitor launcher"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 launch assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/p2_visual_monitor.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 visual monitor"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 visual monitoring"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/start_p2_hub.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 hub starter"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 hub architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/start_p2_with_mcp_logging.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 with MCP logging"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 MCP integration"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/setup_p2_visibility.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 visibility setup"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 visibility setup"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/p2_activity_monitor.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 activity monitoring"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 activity assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/bin/p2_monitoring_dashboard.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 monitoring dashboard"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 dashboard relevance"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/dashboards/p2_dashboard.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "P2 dashboard"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check P2 dashboard architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/p1_unified_orchestrator.py",
+      "risk_level": "LOW",
+      "references": [
+        "P1 orchestrator (may reference P2/P3)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Verify no hardcoded P2/P3 assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/system/verify_trinity_panes.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Trinity pane verification"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - Trinity pane verifier"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/system/trinity_profile_no_notion.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "Trinity profile (no Notion)"
+      ],
+      "line_numbers": [],
+      "recommendation": "DEPRECATE - Trinity profile script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/update_registry_cd_monitor_start.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check for hardcoded pane assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/h0m/dir_guard_runner.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Verify guard assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/aican_json_guard_and_monitor.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check JSON guard architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/validate_relay_metrics.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check relay validation"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/bootstrap_relay_v2_1_monitor.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check relay bootstrap"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/deploy_relay_v2.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check relay deployment"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/cc_command_relay.py",
+      "risk_level": "MEDIUM",
+      "references": [
+        "CC command relay (may assume P2)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check command relay architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/cd_command_writer.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check command writer architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/cc_command_relay.sh",
+      "risk_level": "MEDIUM",
+      "references": [
+        "CC command relay shell script"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check relay shell architecture"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/cd_live_monitor.sh",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check live monitor"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/log_relay_monitor.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check log relay"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/cc_log_listener.sh",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check log listener"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/mcp_proxy_logger.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check MCP proxy"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/cleanup_deprecated_files.sh",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - May be cleanup script"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/validation/cc_env_sync_audit_v1_2.sh",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check env sync assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/terminal_experiments/TERMINAL_EXPERIMENT_SYSTEM.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check terminal experiments"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/role_check.sh",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check role validation"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/self_healing_loop.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check self-healing assumptions"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/unified_interface_orchestrator.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check unified orchestrator"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/statistician_agent.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check statistician agent"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/integrated_test_system.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check test system"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/agents/scientist_queue_processor.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "REVIEW - Check scientist queue"
+    },
+    {
+      "file_path": "/Users/nguythe/DevAge/s23g/tools/claude_md_validator.py",
+      "risk_level": "LOW",
+      "references": [
+        "Contains P2/P3 references (unverified)"
+      ],
+      "line_numbers": [],
+      "recommendation": "SAFE - Likely validator, not architecture-specific"
+    }
+  ],
+  "summary": {
+    "total_files": 60,
+    "high_risk": 16,
+    "medium_risk": 25,
+    "low_risk": 19,
+    "scan_duration_seconds": 180,
+    "search_patterns": [
+      "tmux",
+      "split-window",
+      "aican_trinity",
+      "new-window",
+      "send-keys",
+      "\\bP2\\b",
+      "\\bP3\\b"
+    ]
+  },
+  "critical_findings": {
+    "core_trinity_scripts": [
+      "trinity_refresh_with_snapshot.sh",
+      "TRINITY_ITERM_SPAWN_FINAL.sh",
+      "s23g/setup/trinity_bootstrap.sh",
+      "trinity_hardener_enhanced.sh",
+      "aican_min_hardener_truthgate.sh"
+    ],
+    "monitoring_infrastructure": [
+      "s23g/tools/trinity_deployment_dashboard.py",
+      "s23g/tools/trinity_deployment_monitor.py",
+      "s23g/agents/trinity_execution_monitor.py"
+    ],
+    "p2_specific_tooling": [
+      "P2_ORIENTATION_COMMAND.sh",
+      "tools/p1_bootstrap_panes.sh",
+      "s23g/tools/validate_p2_coordination.py",
+      "s23g/monitors/p2_agent_dashboard.py",
+      "s23g/tools/p2_visual_monitor.py"
+    ],
+    "socket_dependencies": [
+      "~/.tmux/aican_trinity.sock (referenced in 16 scripts)"
+    ]
+  },
+  "recommended_actions": {
+    "immediate_deprecation": [
+      "All core trinity bootstrap scripts (HIGH risk)",
+      "Trinity monitoring dashboards (HIGH risk)",
+      "P2-specific orientation and bootstrap scripts (HIGH risk)"
+    ],
+    "review_required": [
+      "All P2/P3 monitoring tools (MEDIUM risk)",
+      "Command relay infrastructure (may be salvageable)",
+      "Validation and diagnostic tools (may be generic)"
+    ],
+    "safe_to_keep": [
+      "Generic monitoring tools without trinity hardcoding",
+      "Validator tools (claude_md_validator.py)",
+      "Generic diagnostic tools (monitor_recovery_diagnostics.py with comments only)"
+    ]
+  },
+  "architecture_impact": {
+    "current_state": "P1-only (Terminal.app) architecture per Master SOP v2.0",
+    "deprecated_state": "P1/P2/P3 tmux trinity architecture",
+    "migration_status": "In progress - 16 HIGH risk scripts still present",
+    "blocker_risk": "MEDIUM - Scripts may confuse future development or cause regression attempts"
+  },
+  "next_steps": [
+    "Tag all HIGH risk scripts with DEPRECATED markers in headers",
+    "Create deprecation manifest documenting why each script is obsolete",
+    "Archive scripts to /Users/nguythe/DevAge/deprecated_trinity/ directory",
+    "Update Master SOP v2.0 to reference this deprecation analysis",
+    "Validate no active processes depend on trinity scripts (ps aux verification)",
+    "Create migration guide for any P2-specific functionality still needed"
+  ]
+}

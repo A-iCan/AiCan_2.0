@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_BRIDGE_V2_20251007_123257.json",
+  "executed_at": "2025-10-07T12:32:57.855805+00:00",
+  "action": "execute_python_script",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: execute_python_script"
+  }
+}

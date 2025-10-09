@@ -1,0 +1,77 @@
+{
+  "schema": "v2",
+  "type": "SOLUTION",
+  "action": "ITERM_BADGE_STATUS_DISPLAY",
+  "timestamp": "2025-10-08T22:47:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "problem_solved": {
+    "issue": "Status display adds conversation lines → iTerm autocompact → user waits",
+    "user_quote": "is there a way to do it without adding to conversation so we don't have to waste time waiting when it autocompacts?",
+    "impact": "Every status line causes autocompact delay"
+  },
+
+  "solution_implemented": {
+    "method": "iTerm2 badge + tab title (NO conversation output)",
+    "script": "s23g/scripts/iterm_status_badge.sh",
+    "how_it_works": [
+      "Read cc_incomplete_tasks.json",
+      "Count incomplete tasks",
+      "Set iTerm badge via escape codes (\\033]1337;SetBadgeFormat...)",
+      "Update tab title (\\033]0;...)",
+      "ZERO conversation lines added"
+    ],
+    "badge_format": {
+      "0_incomplete": "✅",
+      "1_3_incomplete": "❗N",
+      "4_plus_incomplete": "🚨N"
+    }
+  },
+
+  "terminal_maintenance_findings": {
+    "source": "s23g/TERMINAL_MAINTENANCE_H0M_ANALYSIS.json",
+    "key_claims": {
+      "iterm2_performance": "20x slower than Alacritty (144ms vs 7ms per frame)",
+      "autocompact_issue": "Verbose output causes iTerm2 to autocompact conversation",
+      "recommendation": "Use compact format OR alternative terminal (Alacritty/Kitty)"
+    },
+    "current_action": "Implement badge solution to eliminate status lines from conversation"
+  },
+
+  "claude_md_updated": {
+    "section": "INCOMPLETE TASK DISPLAY (lines 84-98)",
+    "before": "Response header at start of every message (adds line)",
+    "after": "iTerm badge via escape codes (NO conversation lines)",
+    "benefit": "Zero autocompact delay from status updates"
+  },
+
+  "usage": {
+    "manual": "bash s23g/scripts/iterm_status_badge.sh",
+    "automatic": "CC runs after every tool call",
+    "visibility": "User sees badge in iTerm tab/window (always visible)",
+    "file_check": "cat s23g/coordination/cc_incomplete_tasks.json (if details needed)"
+  },
+
+  "comparison": {
+    "old_method": {
+      "type": "Response header text",
+      "conversation_lines": "+1 per response",
+      "autocompact": "YES - triggers on verbose output",
+      "user_wait": "YES - autocompact delay"
+    },
+    "new_method": {
+      "type": "iTerm badge escape codes",
+      "conversation_lines": "0",
+      "autocompact": "NO - no output added",
+      "user_wait": "NO - instant badge update"
+    }
+  },
+
+  "terminal_maintenance_alignment": {
+    "compact_output_principle": "✅ Followed - zero conversation lines",
+    "iterm2_optimization": "✅ Addressed - escape codes instead of text output",
+    "user_experience": "✅ Improved - no autocompact delays"
+  }
+}

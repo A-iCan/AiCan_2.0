@@ -1,0 +1,41 @@
+=== UTC ===
+Wed Oct  8 17:41:39 UTC 2025
+=== WHOAMI ===
+nguythe
+=== BINS ===
+-rwxr-xr-x@ 1 nguythe  1971611142  869 Oct  8 10:41 /Users/nguythe/bin/aican_trinity.sh
+-rwxr-xr-x@ 1 nguythe  1971611142  474 Oct  8 10:41 /Users/nguythe/bin/p1_wrapper.sh
+-rwxr-xr-x@ 1 nguythe  1971611142  122 Oct  8 10:41 /Users/nguythe/bin/p2_wrapper.sh
+-rwxr-xr-x@ 1 nguythe  1971611142  244 Oct  8 10:41 /Users/nguythe/bin/p3_wrapper.sh
+=== TMUX SESSIONS ===
+AICAN: 1 windows (created Tue Oct  7 15:35:31 2025)
+TRINITY: 1 windows (created Tue Oct  7 16:56:18 2025) (attached)
+=== TMUX PANES ===
+AICAN 0.0 node 30238 size=78x24
+AICAN 0.1 bash 30246 size=1x11
+AICAN 0.2 tail 30259 size=1x12
+TRINITY 0.0 bash 95058 size=84x46
+TRINITY 0.1 bash 95104 size=39x46
+=== RECENT COORD FILES ===
+total 1056
+-rw-r--r--@    1 nguythe  1971611142    767 Oct  8 10:41 CD_GROUND_TRUTH_20251008T174139Z.txt
+-rw-r--r--@    1 nguythe  1971611142    113 Oct  8 10:41 cc_bridge_heartbeat.json
+-rw-r--r--@    1 nguythe  1971611142    267 Oct  8 10:40 CC_TO_CD_RESULT_20251008104031.json
+-rw-r--r--@    1 nguythe  1971611142   3585 Oct  8 10:40 CD_TO_CC_CRITICAL_INVESTIGATION_20251008_104030.json
+-rw-r--r--@    1 nguythe  1971611142    203 Oct  8 10:38 CC_TO_CD_NEED_ACK_20251008T173846.json
+-rw-r--r--@    1 nguythe  1971611142    775 Oct  8 10:37 CC_30H_ACTIVE_STATUS_1759945058.json
+-rw-r--r--@    1 nguythe  1971611142   2258 Oct  8 10:34 CC_DEPLOYMENT_STATUS_CHECK_20251008T173400.json
+-rw-r--r--@    1 nguythe  1971611142   3800 Oct  8 10:33 CC_ALTERNATIVE_TRINITY_RECEIVED_20251008T173300.json
+-rw-r--r--@    1 nguythe  1971611142   3615 Oct  8 10:32 CC_REALTIME_STATUS_POST_TRINITY_20251008T173200.json
+-rw-r--r--@    1 nguythe  1971611142   4382 Oct  8 10:31 CC_TO_CD_HEARTBEAT_FIX_IMMEDIATE_20251008T173100.json
+-rw-r--r--@    1 nguythe  1971611142    775 Oct  8 10:27 CC_30H_ACTIVE_STATUS_1759944458.json
+-rw-r--r--@    1 nguythe  1971611142    589 Oct  8 10:27 CD_HOOK_FIX_20251008_102729.json
+-rw-r--r--@    1 nguythe  1971611142   1140 Oct  8 10:26 CD_SESSION_RESTORED_20251008_102651.json
+-rw-r--r--@    1 nguythe  1971611142    775 Oct  8 10:17 CC_30H_ACTIVE_STATUS_1759943858.json
+-rw-r--r--@    1 nguythe  1971611142    774 Oct  8 08:07 CC_30H_ACTIVE_STATUS_1759936066.json
+-rw-r--r--@    1 nguythe  1971611142    750 Oct  8 07:57 CC_30H_ACTIVE_STATUS_1759935466.json
+-rw-r--r--@    1 nguythe  1971611142    777 Oct  8 07:47 CC_30H_ACTIVE_STATUS_1759934866.json
+-rw-r--r--@    1 nguythe  1971611142    749 Oct  8 07:37 CC_30H_ACTIVE_STATUS_1759934266.json
+-rw-r--r--@    1 nguythe  1971611142    776 Oct  8 07:27 CC_30H_ACTIVE_STATUS_1759933666.json
+=== HEARTBEAT (tail) ===
+{"timestamp": "2025-10-08T17:41:26.650492+00:00", "processed": 3699, "status": "running", "sdk_available": false}

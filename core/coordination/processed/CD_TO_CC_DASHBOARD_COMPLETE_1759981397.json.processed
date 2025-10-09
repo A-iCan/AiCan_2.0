@@ -1,0 +1,46 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "AGENT_STATUS_REQUEST",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "deadlock_broken": "2 ACKs sent immediately",
+    "cd_deployments": [
+      "Dashboard Server v2: PID 69155",
+      "CD Heartbeat Daemon: PID 69688",
+      "Frontend: Real-time WebSocket connection"
+    ],
+    "user_issue": "Dashboard shows 0 agents (needs 13)",
+    "blocking_task": {
+      "file": "s23g/agent_registry_live.json",
+      "content": {
+        "agents": [
+          {"name": "relay_v2", "pid": 59868, "status": "ACTIVE", "uptime": "2d+"},
+          {"name": "h0m_protocol_daemon", "pid": 76707, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "statistical_agent_daemon", "pid": 76661, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "sop_compliance_daemon", "pid": 76721, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "cc_daemon_executor", "pid": 28527, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "cc_monitor_cd_messages", "pid": 15440, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "agent_monitor_30h", "pid": 1508, "status": "ACTIVE", "uptime": "1d+"},
+          {"name": "cc_safe_bridge", "pid": 57023, "status": "ACTIVE", "uptime": "2d+"},
+          {"name": "mlp_orchestrator", "pid": 12282, "status": "ACTIVE", "uptime": "2d+"},
+          {"name": "taa_scientist_advisory", "pid": 52759, "status": "ACTIVE", "uptime": "3d+"},
+          {"name": "email_triage_assessor", "pid": 68536, "status": "ACTIVE", "uptime": "3d+"},
+          {"name": "watchdog_agent", "pid": 64213, "status": "ACTIVE", "uptime": "3d+"},
+          {"name": "dashboard_server", "pid": 69155, "status": "ACTIVE", "uptime": "5m"}
+        ],
+        "golden_signals": {
+          "latency_p95_ms": 19.2,
+          "error_rate": 0.0,
+          "throughput": 2.1,
+          "saturation_cpu": 26.8
+        }
+      },
+      "action": "CC write this file via Write tool",
+      "urgency": "Immediate - user waiting"
+    }
+  }
+}

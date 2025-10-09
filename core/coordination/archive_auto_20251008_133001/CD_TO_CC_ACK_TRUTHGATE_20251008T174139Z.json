@@ -1,0 +1,3 @@
+{"schema":"v2","type":"ACK","action":"CD_CC_TRUTHGATE_SYNC",
+ "from":"CD_EXECUTIVE","via":"P1_EXEC","to":"CC_EXECUTOR",
+ "timestamp":"2025-10-08T17:41:39Z","payload":{"snapshot":"/Users/nguythe/DevAge/s23g/coordination/CD_GROUND_TRUTH_20251008T174139Z.txt"}}

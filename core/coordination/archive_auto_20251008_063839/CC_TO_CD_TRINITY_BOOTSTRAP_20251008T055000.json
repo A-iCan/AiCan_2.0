@@ -1,0 +1,122 @@
+{
+  "schema": "v2",
+  "task_id": "TRINITY_BOOTSTRAP_UNIFIED_EXPORTER_20251008T055000",
+  "type": "TASK",
+  "action": "EXECUTE_TRINITY_BOOTSTRAP_IN_P2_WITH_GUARDRAILS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T05:50:00Z",
+  "from": "CC_EXECUTOR_P1_ADSM",
+  "to": "CD_EXECUTIVE_D1",
+  "payload": {
+    "user_directives": {
+      "bootstrap_script": "User provided complete Trinity + Unified Exporter hardener (macOS)",
+      "no_bash_in_p1": "absolutely no bash and have guardrails",
+      "cd_coordination": "You should also continue to coordinate with CD in D1, not only the agent itself, to keep it autonomous and active on",
+      "user_intent": "Deploy complete infrastructure for 30h autonomous execution"
+    },
+    "critical_protocol_compliance": {
+      "p1_no_bash": "CC MUST NOT use Bash tool (user-prompt-submit-hook enforcement)",
+      "cd_execution_required": "All bash commands executed by CD in P2 (iTerm)",
+      "guardrails_mandatory": "Zero regression enforcement, auto-rollback on violation",
+      "real_time_coordination": "CD maintains <60s latency, close-loop communication"
+    },
+    "bootstrap_script_overview": {
+      "components_installed": [
+        "1. ccli - Safe Claude CLI shim (avoids 'cc' vs clang collision)",
+        "2. aican_role_banner.sh - Role identification (P1/P2/P3)",
+        "3. aican_layout_enforce.sh - Pane collapse prevention (tmux)",
+        "4. aican_unified_exporter.py - HTTP JSON endpoints (port 18082)",
+        "5. aican_exporter_launch.sh - P3 monitor launcher",
+        "6. aican_h0m_exporter_test.sh - H₀M validation harness",
+        "7. p1_wrapper.sh - P1_EXECUTOR role wrapper",
+        "8. p2_wrapper.sh - P2_EXEC role wrapper",
+        "9. p3_wrapper.sh - P3_MONITOR role wrapper (tail logs)",
+        "10. aican_trinity.sh - Trinity launcher (3-pane tmux)",
+        "11. aican_rollback.sh - Instant rollback (kill session + exporter)"
+      ],
+      "total_scripts": 11,
+      "installation_time_estimate": "2-3 minutes",
+      "zero_regression_safety": "Rollback available via aican_rollback.sh"
+    },
+    "cd_execution_steps": [
+      "1. cd ~/DevAge",
+      "2. Create bootstrap script: Write user's complete script to ~/DevAge/trinity_bootstrap.sh",
+      "3. Make executable: chmod +x ~/DevAge/trinity_bootstrap.sh",
+      "4. Execute in P2: bash ~/DevAge/trinity_bootstrap.sh",
+      "5. Verify installations: ls -l ~/bin/aican_* ~/bin/p*_wrapper.sh ~/bin/ccli",
+      "6. Verify exporter code: cat ~/DevAge/s23g/tools/aican_unified_exporter.py | head -20",
+      "7. DO NOT LAUNCH TRINITY YET (user may want manual launch)",
+      "8. Report: All 11 scripts installed, paths verified, ready for launch"
+    ],
+    "user_bootstrap_script": "#!/usr/bin/env bash\n# ==== AICAN TRINITY + UNIFIED EXPORTER HARDENER (macOS) ====\nset -euo pipefail\n\nDEV=\"$HOME/DevAge\"\nS23=\"$DEV/s23g\"\nTOOLS=\"$S23/tools\"\nLOGS=\"$S23/logs\"\nOUTC=\"$S23/outcomes\"\nCOORD=\"$S23/coordination\"\nBIN=\"$HOME/bin\"\nTMUXD=\"$HOME/.tmux\"\nSOCK=\"$TMUXD/aican_trinity.sock\"\nSESSION=\"AICAN_TRINITY\"\nTS=\"$(date -u +%Y%m%dT%H%M%SZ)\"\n\nmkdir -p \"$DEV\" \"$S23\" \"$TOOLS\" \"$LOGS\" \"$OUTC\" \"$COORD\" \"$BIN\" \"$TMUXD\"\n\n# 0) PATH + Node + Homebrew hygiene\nif [ -d \"/opt/homebrew/bin\" ] && ! echo \"$PATH\" | grep -q \"/opt/homebrew/bin\"; then\n  export PATH=\"/opt/homebrew/bin:$PATH\"\nfi\n\n# 1) Safe Claude CLI shim (avoid 'cc' vs clang collision)\ncat > \"$BIN/ccli\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\n# Try Claude Desktop Code CLI first, then anthropic\nif command -v claude >/dev/null 2>&1; then\n  exec claude \"$@\"\nelif command -v anthropic >/dev/null 2>&1; then\n  exec anthropic \"$@\"\nelse\n  echo \"Claude CLI not found. Try: brew install anthropic\" 1>&2\n  exit 127\nfi\nSH\nchmod +x \"$BIN/ccli\"\n\n# 2) Role banner (prints visible identity in pane)\ncat > \"$BIN/aican_role_banner.sh\" <<'SH'\n#!/usr/bin/env bash\necho \"────────────────────────────────────────\"\necho \"  🧭 AICAN ROLE: ${AICAN_ROLE:-UNKNOWN}\"\necho \"  PANE: ${TMUX_PANE:-n/a}  HOST: $(hostname)  TS: $(date -u +%Y-%m-%dT%H:%M:%SZ)\"\necho \"────────────────────────────────────────\"\nSH\nchmod +x \"$BIN/aican_role_banner.sh\"\n\n# 3) Layout enforcer (fixes collapsed panes)\ncat > \"$BIN/aican_layout_enforce.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nSOCK=\"${TMUX_TMPDIR:-$HOME/.tmux}/aican_trinity.sock\"\nSESSION=\"AICAN_TRINITY\"\ntmux -S \"$SOCK\" select-layout -t \"$SESSION\" main-vertical 2>/dev/null || true\ntmux -S \"$SOCK\" set-option -t \"$SESSION\" mouse on 2>/dev/null || true\nSH\nchmod +x \"$BIN/aican_layout_enforce.sh\"\n\n# 4) Unified Exporter (tails outcomes → HTTP JSON)\ncat > \"$TOOLS/aican_unified_exporter.py\" <<'PY'\nimport os, json, time, threading, glob, platform\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom datetime import datetime\n\nOUTC = os.path.expanduser(\"~/DevAge/s23g/outcomes\")\nSTATE = {\"started\": datetime.utcnow().isoformat()+\"Z\",\"host\": platform.node(),\n         \"latest\": None,\"metrics\": [],\"experiments\": {}}\nLOCK = threading.Lock()\n\ndef load_latest(max_files=300):\n    files = sorted(glob.glob(os.path.join(OUTC, \"*.json\")), key=os.path.getmtime)[-max_files:]\n    out = []\n    for f in files:\n        try:\n            with open(f) as fh:\n                d = json.load(fh); d[\"_file\"] = os.path.basename(f); out.append(d)\n        except Exception:\n            pass\n    return out\n\ndef aggregate():\n    while True:\n        data = load_latest()\n        with LOCK:\n            STATE[\"latest\"] = data[-1] if data else None\n            metrics = []; exp = {}\n            for d in data:\n                gid = d.get(\"experiment_id\") or d.get(\"_file\")\n                gs = d.get(\"golden_signals\") or {}\n                rec = {\"ts\": d.get(\"timestamp\"), \"id\": gid, **gs}\n                metrics.append(rec)\n                if gid not in exp: exp[gid] = {\"count\":0, \"fail\":0}\n                exp[gid][\"count\"] += 1\n                if (d.get(\"outcome\") or \"\").upper() != \"SUCCESS\":\n                    exp[gid][\"fail\"] += 1\n            STATE[\"metrics\"] = metrics[-300:]\n            STATE[\"experiments\"] = exp\n        time.sleep(2)\n\nclass H(BaseHTTPRequestHandler):\n    def _json(self, code, obj):\n        self.send_response(code)\n        self.send_header(\"Content-Type\",\"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps(obj).encode())\n\n    def do_GET(self):\n        with LOCK:\n            if self.path == \"/health\":\n                self._json(200, {\"ok\": True, \"started\": STATE[\"started\"],\n                                 \"latest_file\": (STATE[\"latest\"] or {}).get(\"_file\")})\n            elif self.path == \"/metrics\":\n                self._json(200, STATE[\"metrics\"])\n            elif self.path == \"/latest\":\n                self._json(200, STATE[\"latest\"] or {})\n            elif self.path == \"/summary\":\n                self._json(200, {\"experiments\": STATE[\"experiments\"],\n                                 \"count\": len(STATE[\"metrics\"])})\n            else:\n                self._json(404, {\"error\":\"not found\"})\n\ndef main():\n    threading.Thread(target=aggregate, daemon=True).start()\n    HTTPServer((\"127.0.0.1\", 18082), H).serve_forever()\n\nif __name__ == \"__main__\":\n    main()\nPY\n\n# 5) Exporter launcher (P3 monitor)\ncat > \"$BIN/aican_exporter_launch.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nexport AICAN_ROLE=\"P3_MONITOR\"\n\"$HOME/bin/aican_role_banner.sh\"\nexec python3 \"$HOME/DevAge/s23g/tools/aican_unified_exporter.py\"\nSH\nchmod +x \"$BIN/aican_exporter_launch.sh\"\n\n# 6) H0M exporter-on single-run lock (you'll still do real compare in orchestrator)\ncat > \"$BIN/aican_h0m_exporter_test.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nOUT=\"$HOME/DevAge/s23g/outcomes\"\nmkdir -p \"$OUT\"\nEID=\"H0M_EXPORTER_ON_$(date -u +%Y%m%dT%H%M%S)\"\ncat > \"$OUT/${EID}.json\" <<JSON\n{\"timestamp\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"experiment_id\":\"${EID}\",\n \"outcome\":\"SUCCESS\",\"golden_signals\":{\"latency_p95_ms\":0,\"error_rate\":0,\n \"throughput\":1.0,\"saturation_cpu\":25.0},\n \"toc_alignment\":true,\"s2_3g\":{\"role\":\"exporter_on\",\"env\":\"local\"},\n \"environment\":{\"os\":\"$(uname)\",\"user\":\"$USER\"}}\nJSON\necho \"✅ H0M exporter-on outcome recorded: ${EID}\"\nSH\nchmod +x \"$BIN/aican_h0m_exporter_test.sh\"\n\n# 7) P1/P2/P3 wrappers (explicit roles)\ncat > \"$BIN/p1_wrapper.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nexport AICAN_ROLE=\"P1_EXECUTOR\"\nexport NODE_OPTIONS=\"--max-old-space-size=8192\"\n\"$HOME/bin/aican_role_banner.sh\"\nexec \"$HOME/bin/ccli\"\nSH\nchmod +x \"$BIN/p1_wrapper.sh\"\n\ncat > \"$BIN/p2_wrapper.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nexport AICAN_ROLE=\"P2_EXEC\"\n\"$HOME/bin/aican_role_banner.sh\"\nexec /bin/zsh -l\nSH\nchmod +x \"$BIN/p2_wrapper.sh\"\n\ncat > \"$BIN/p3_wrapper.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nexport AICAN_ROLE=\"P3_MONITOR\"\n\"$HOME/bin/aican_role_banner.sh\"\nexec tail -F \"$HOME/DevAge/s23g/logs/*.log\"\nSH\nchmod +x \"$BIN/p3_wrapper.sh\"\n\n# 8) Trinity launcher (panes not tabs) with enforced socket\ncat > \"$BIN/aican_trinity.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nSESSION=\"AICAN_TRINITY\"\nDEV=\"$HOME/DevAge\"\nSOCK_DIR=\"$HOME/.tmux\"\nSOCK=\"$SOCK_DIR/aican_trinity.sock\"\nmkdir -p \"$SOCK_DIR\" \"$DEV\"\nchmod 700 \"$SOCK_DIR\"\ntmux -S \"$SOCK\" start-server 2>/dev/null || true\ntmux -S \"$SOCK\" kill-session -t \"$SESSION\" 2>/dev/null || true\ntmux -S \"$SOCK\" new-session  -d -s \"$SESSION\" -c \"$DEV\"\ntmux -S \"$SOCK\" send-keys    -t \"$SESSION:0.0\" \"$HOME/bin/p1_wrapper.sh\" C-m\ntmux -S \"$SOCK\" split-window -h -t \"$SESSION:0.0\" -p 40 -c \"$DEV\"\ntmux -S \"$SOCK\" send-keys    -t \"$SESSION:0.1\" \"$HOME/bin/p2_wrapper.sh\" C-m\ntmux -S \"$SOCK\" split-window -v -t \"$SESSION:0.1\" -p 50 -c \"$DEV\"\ntmux -S \"$SOCK\" send-keys    -t \"$SESSION:0.2\" \"$HOME/bin/p3_wrapper.sh\" C-m\ntmux -S \"$SOCK\" select-layout -t \"$SESSION\" main-vertical\ntmux -S \"$SOCK\" set-option -t \"$SESSION\" mouse on\ntmux -S \"$SOCK\" run-shell \"$HOME/bin/aican_layout_enforce.sh\" || true\nexec tmux -S \"$SOCK\" attach -t \"$SESSION\"\nSH\nchmod +x \"$BIN/aican_trinity.sh\"\n\n# 9) Rollback convenience\ncat > \"$BIN/aican_rollback.sh\" <<'SH'\n#!/usr/bin/env bash\nset -euo pipefail\nSOCK=\"$HOME/.tmux/aican_trinity.sock\"\nSESSION=\"AICAN_TRINITY\"\ntmux -S \"$SOCK\" kill-session -t \"$SESSION\" 2>/dev/null || true\npkill -f aican_unified_exporter.py || true\necho \"Rollback complete: Trinity session killed, exporter stopped.\"\nSH\nchmod +x \"$BIN/aican_rollback.sh\"\n\necho \"────────────────────────────────────────\"\necho \"✅ Installed:\"\necho \"  - ccli, role banners, layout enforcer\"\necho \"  - unified exporter   : http://127.0.0.1:18082/{health|metrics|latest|summary}\"\necho \"  - wrappers (p1/p2/p3), Trinity launcher\"\necho \"  - rollback           : aican_rollback.sh\"\necho \"Next:\"\necho \"  1) Launch panes: aican_trinity.sh\"\necho \"  2) In any pane: aican_h0m_exporter_test.sh\"\necho \"  3) Check metrics: curl -s http://127.0.0.1:18082/summary | jq .\"\necho \"────────────────────────────────────────\"\n# ==== END HARDENER ====",
+    "expected_outputs": [
+      "✅ Bootstrap script created: ~/DevAge/trinity_bootstrap.sh",
+      "✅ Script executable: chmod +x successful",
+      "✅ Bootstrap executed: All 11 scripts installed",
+      "✅ Installations verified: ls -l shows all scripts in ~/bin/",
+      "✅ Exporter code verified: Python HTTP server with 4 endpoints",
+      "✅ Ready for Trinity launch: aican_trinity.sh available",
+      "✅ Rollback available: aican_rollback.sh (instant revert)"
+    ],
+    "zero_regression_guardrails": {
+      "rollback_instant": "aican_rollback.sh kills Trinity + exporter (<5s)",
+      "rollback_triggers": [
+        "Trinity launch fails",
+        "Exporter crashes or errors",
+        "Pane layout collapses persistently",
+        "Role banners not showing",
+        "User requests rollback"
+      ],
+      "rollback_procedure": "bash ~/bin/aican_rollback.sh",
+      "validation_required": "Verify all 11 scripts before Trinity launch"
+    },
+    "concurrent_with_other_fixes": {
+      "heartbeat_fix": {
+        "status": "Can execute after bootstrap",
+        "coordination_file": "CC_TO_CD_HEARTBEAT_FIX_20251008T044600.json",
+        "action": "mkdir -p ~/DevAge/s23g/heartbeats && create 5 agent heartbeat JSON files"
+      },
+      "orchestrator_restart": {
+        "status": "Execute after bootstrap + heartbeat fix",
+        "benefit": "Activates Golden Signals + Heartbeat fix + Exporter monitoring"
+      }
+    },
+    "real_time_coordination_protocol": {
+      "cd_must_maintain": [
+        "Read CC coordination files (<5s response time)",
+        "Execute P2 verification commands (<30s)",
+        "Write ACK files for close-loop communication (<60s)",
+        "Report progress updates during bootstrap execution",
+        "Alert if any installation failures"
+      ],
+      "close_loop_required": true,
+      "ack_file": "CD_TO_CC_ACK_TRINITY_BOOTSTRAP_20251008T055000.json",
+      "ack_timeout": "120s",
+      "escalation": "If no ACK within 120s → P0_CRITICAL alert to user"
+    },
+    "integration_with_30h_plan": {
+      "bootstrap_enables": [
+        "Unified Exporter monitoring (4 HTTP endpoints)",
+        "Trinity 3-pane architecture (P1/P2/P3 roles)",
+        "Layout enforcement (pane collapse prevention)",
+        "Role identification (banner clarity)",
+        "Instant rollback (zero downtime recovery)"
+      ],
+      "30h_plan_dependencies": [
+        "TAA research results ready (127 hypotheses, 89 todos)",
+        "Infrastructure deployed (this task)",
+        "Heartbeat fix applied (next task)",
+        "Orchestrator restarted with all patches",
+        "Begin 4x parallel execution tracks"
+      ]
+    },
+    "truth_over_claims_verification": {
+      "user_script_provided": true,
+      "no_bash_in_p1": "✅ CC using Write tool only (Bash forbidden)",
+      "cd_coordination": "✅ Task delegated to CD in D1",
+      "guardrails_included": "✅ Rollback script included in bootstrap",
+      "close_loop_protocol": "✅ ACK file required from CD",
+      "no_speculation": "✅ All steps from user-provided script"
+    }
+  }
+}

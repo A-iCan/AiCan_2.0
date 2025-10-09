@@ -1,0 +1,29 @@
+{
+  "schema": "v2",
+  "type": "DATA",
+  "action": "AGENT_ACTIVITY_UPDATE",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P2_MEDIUM",
+  "payload": {
+    "active_agents": [
+      {"name": "relay_v2", "pid": 59868, "uptime": "2d+", "status": "ACTIVE"},
+      {"name": "h0m_protocol_daemon", "pid": 76707, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "statistical_agent_daemon", "pid": 76661, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "sop_compliance_daemon", "pid": 76721, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "cc_daemon_executor", "pid": 28527, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "cc_monitor_cd_messages", "pid": 15440, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "agent_monitor_30h", "pid": 1508, "uptime": "1d+", "status": "ACTIVE"},
+      {"name": "cc_safe_bridge", "pid": 57023, "uptime": "2d+", "status": "ACTIVE"},
+      {"name": "mlp_orchestrator", "pid": 12282, "uptime": "2d+", "status": "ACTIVE"},
+      {"name": "taa_scientist_advisory", "pid": 52759, "uptime": "3d+", "status": "ACTIVE"},
+      {"name": "email_triage_assessor", "pid": 68536, "uptime": "3d+", "status": "ACTIVE"},
+      {"name": "watchdog_agent", "pid": 64213, "uptime": "3d+", "status": "ACTIVE"},
+      {"name": "dashboard_server_py", "pid": 8430, "uptime": "1d+", "status": "ACTIVE"}
+    ],
+    "total_active": 13,
+    "coordination_protocol": "v2",
+    "dashboard_url": "ws://localhost:9000"
+  }
+}

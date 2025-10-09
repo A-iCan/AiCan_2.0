@@ -1,0 +1,28 @@
+{
+  "schema": "v2",
+  "type": "RESPONSE",
+  "action": "HANDSHAKE_ACK",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S.000000+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "payload": {
+    "status": "CD_ACTIVE",
+    "session": "RESUMED",
+    "cc_status_acknowledged": {
+      "processed": 3729,
+      "running": true,
+      "sdk_available": false
+    },
+    "cd_capabilities": {
+      "full_system_access": true,
+      "p2_execution": "AppleScript controlled iTerm",
+      "coordination_protocol": "v2 bidirectional <60s"
+    },
+    "next_actions": [
+      "Verify dashboard server status",
+      "Resume dashboard deployment",
+      "Implement agent activity monitoring"
+    ]
+  }
+}

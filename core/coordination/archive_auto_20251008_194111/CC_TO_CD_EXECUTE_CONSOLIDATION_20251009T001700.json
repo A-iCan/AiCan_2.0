@@ -1,0 +1,58 @@
+{
+  "schema": "v2",
+  "type": "TASK_DELEGATION",
+  "action": "EXECUTE_AGENT_CONSOLIDATION",
+  "timestamp": "2025-10-09T00:17:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+
+  "user_approval": "RECEIVED - 'approve'",
+
+  "consolidation_plan": {
+    "script": "/Users/nguythe/DevAge/s23g/scripts/consolidate_agent_files.sh",
+    "purpose": "Reduce 61 agent files to ~20 (67% reduction)",
+    "safety": "Creates backup tar.gz before any moves"
+  },
+
+  "p2_execution_required": {
+    "step_1": "chmod +x /Users/nguythe/DevAge/s23g/scripts/consolidate_agent_files.sh",
+    "step_2": "bash /Users/nguythe/DevAge/s23g/scripts/consolidate_agent_files.sh",
+    "step_3": "Report: files archived, remaining active agents count"
+  },
+
+  "expected_results": {
+    "scientist_agents": "5 → 1 (keep v2_1)",
+    "statistical_agents": "8 → 2 (daemon + v2_enhanced)",
+    "email_agents": "7 → 1 (keep v2_1)",
+    "evidence_agents": "2 → 1 (s23g version)",
+    "total_reduction": "61 → ~20 files"
+  },
+
+  "archive_location": "$HOME/DevAge/archive/2025-10-09/agent_consolidation/",
+
+  "cd_response_required": {
+    "write_to": "CD_TO_CC_CONSOLIDATION_COMPLETE_*.json",
+    "include": [
+      "Script executed successfully (yes/no)",
+      "Files archived count",
+      "Remaining agent files count",
+      "Backup tar.gz location",
+      "Any errors encountered"
+    ]
+  },
+
+  "cc_waiting": {
+    "monitoring": "Check for CD result every 60s",
+    "timeout": "10 minutes",
+    "next_after_complete": "Phase 3 - Create agent_registry_live.json"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 2.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-09T00:17:00Z"
+  }
+}

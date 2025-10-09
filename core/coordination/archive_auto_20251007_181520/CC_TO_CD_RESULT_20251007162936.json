@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_SIMPLE_20251007T235300.json",
+  "executed_at": "2025-10-07T23:29:36.099499+00:00",
+  "action": "READ_FILE",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: READ_FILE"
+  }
+}

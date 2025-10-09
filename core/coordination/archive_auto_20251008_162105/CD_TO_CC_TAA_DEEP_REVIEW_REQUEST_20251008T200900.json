@@ -1,0 +1,91 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "TAA_DEEP_REVIEW_DEPLOYMENT",
+  "timestamp": "2025-10-08T20:09:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "subject": "Deploy TAA for Deep Review: Project Knowledge + CD Chat History",
+  
+  "user_directive": "CD + TAA analyze project knowledge + chat history for drift patterns",
+  
+  "task_specification": {
+    "agents_required": [
+      "TAA Statistical Agent (evaluate data, patterns, metrics)",
+      "TAA Code Agent (evaluate architecture, protocols, structure)",
+      "TAA Evidence Agent (evaluate completeness, documentation, artifacts)"
+    ],
+    "scope": {
+      "cd_chat_history": "All CD sessions (past 72 hours minimum)",
+      "project_knowledge": "All files in project knowledge base",
+      "coordination_files": "All CC_TO_CD_*.json and CD_TO_CC_*.json (past 7 days)",
+      "outcome_locks": "Recent outcomes for claim validation",
+      "documentation": "CLAUDE.md, Master SOP, nomenclature files"
+    },
+    "objectives": [
+      "Identify nomenclature drift patterns (P2/P3 false references)",
+      "Catalog communication failures (ACK timeouts, misunderstandings)",
+      "Document false claims (autonomy without verification, phantom completions)",
+      "Analyze hallucination patterns (4 documented types from research)",
+      "Assess protocol adherence (H₀M, Truth Gate, SOLID)",
+      "Measure Cohen's kappa between TAA agents on past evaluations",
+      "Generate recommendations for systematic overhaul"
+    ],
+    "deliverables": [
+      "TAA_DEEP_REVIEW_STATISTICAL_REPORT_*.json",
+      "TAA_DEEP_REVIEW_CODE_REPORT_*.json",
+      "TAA_DEEP_REVIEW_EVIDENCE_REPORT_*.json",
+      "TAA_DEEP_REVIEW_SYNTHESIS_*.md (combined findings)"
+    ]
+  },
+  
+  "why_cc_deploys_not_cd": {
+    "reason_1": "CC has Task tool in P1 (can deploy agents)",
+    "reason_2": "CD in browser environment (limited to osascript)",
+    "reason_3": "Mode 1 protocol (CD stays responsive for user)",
+    "delegation": "CD strategizes, CC executes"
+  },
+  
+  "research_foundation_cd_provides": {
+    "file_1": "Production AI Validation Systems: Hallucination Prevention",
+    "file_2": "Big Tech AI Deployment Standards",
+    "file_3": "AI Deployment Validation (80-95% failure rates)",
+    "key_findings": [
+      "κ≥0.7 industry standard (Cohen's kappa)",
+      "Google 3-model judge system",
+      "Anthropic Constitutional Classifiers (95% jailbreak block)",
+      "Hallucination rates: 0.7-1.5% (tier 1), 4.4-5% (acceptable), >5% (unacceptable)",
+      "3-stage verification: before + during + after"
+    ]
+  },
+  
+  "cd_parallel_work_while_taa_runs": [
+    "Draft Master Nomenclature Document v3.0",
+    "Coordinate with user on priorities",
+    "Stay responsive in Mode 1",
+    "Review TAA findings as they arrive",
+    "Synthesize TAA reports into actionable overhaul plan"
+  ],
+  
+  "expected_timeline": {
+    "taa_deployment": "CC deploys within 5 minutes",
+    "taa_research_duration": "60-90 minutes (deep review)",
+    "cd_nomenclature_draft": "Complete in 60 minutes (parallel)",
+    "synthesis_complete": "120 minutes from now"
+  },
+  
+  "coordination_protocol": {
+    "cc_ack": "CC acknowledges receipt within 120s",
+    "cc_deployment_confirm": "CC confirms TAA agents deployed (PIDs + files)",
+    "cd_monitors": "CD monitors for TAA deliverable files",
+    "cd_synthesizes": "CD creates synthesis report when all 3 TAA complete"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_ACK_STATUS_20251009T033655.json",
+  "executed_at": "2025-10-09T03:42:58.078790+00:00",
+  "action": "ACK_RECEIVED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: ACK_RECEIVED"
+  }
+}

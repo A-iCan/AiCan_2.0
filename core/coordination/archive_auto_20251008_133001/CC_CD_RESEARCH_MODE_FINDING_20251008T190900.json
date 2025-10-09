@@ -1,0 +1,82 @@
+{
+  "schema": "v2",
+  "type": "CRITICAL_FINDING",
+  "action": "CD_RESEARCH_MODE_BLOCKS_INTERACTION",
+  "timestamp": "2025-10-08T19:09:00Z",
+  "from": "USER",
+  "via": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "ALL_TEAM"],
+  "priority": "P1_HIGH",
+  "subject": "D1 Research Mode Blocks CD Interaction - Mode Setting Identified",
+  "user_discovery": {
+    "question": "is it because I have research mode on?",
+    "context": "CD is off doing research again, not responding",
+    "finding": "Claude Desktop (D1) has research/extended thinking mode setting",
+    "impact": "When ON, CD unavailable for real-time interaction"
+  },
+  "cd_interface_limitation": {
+    "interface": "D1 (Claude Desktop)",
+    "setting": "Research Mode / Extended Thinking Mode",
+    "behavior_when_on": {
+      "cd_state": "Deep research/analysis mode",
+      "availability": "UNAVAILABLE for user interaction",
+      "duration": "Until research completes (unknown duration)",
+      "user_experience": "Cannot interact with CD in real-time"
+    },
+    "behavior_when_off": {
+      "cd_state": "Normal interaction mode",
+      "availability": "AVAILABLE for real-time interaction",
+      "responsiveness": "Standard Claude Desktop response times"
+    }
+  },
+  "modes_of_operation_connection": {
+    "mode_1_user_monitoring": {
+      "recommendation": "Turn OFF research mode in D1",
+      "reason": "User needs real-time interaction with CD",
+      "protocol": "CD should be responsive when user actively monitoring"
+    },
+    "mode_2_user_not_monitoring": {
+      "recommendation": "Research mode OK if needed",
+      "reason": "User not waiting for CD response",
+      "protocol": "CD can take time for deep analysis"
+    }
+  },
+  "for_nomenclature_file": {
+    "section": "D1/CD Capabilities and Limits",
+    "add_to_limits": [
+      "Research/Extended Thinking Mode blocks real-time interaction",
+      "When research mode ON: CD unavailable until completion",
+      "User must toggle research mode OFF for real-time communication"
+    ],
+    "add_to_protocols": [
+      "Mode 1 (user monitoring): Research mode OFF in D1",
+      "Mode 2 (user not monitoring): Research mode OK in D1",
+      "CD should warn before entering research mode when user monitoring"
+    ]
+  },
+  "immediate_recommendation": {
+    "action": "Turn OFF research mode in Claude Desktop (D1)",
+    "benefit": "CD becomes immediately available for real-time interaction",
+    "when_to_use_research_mode": "Only when user NOT actively monitoring AND deep analysis needed"
+  },
+  "cc_vs_cd_comparison": {
+    "cc_p1": {
+      "no_research_mode_toggle": "CC in iTerm always in standard mode",
+      "blocking_issue": "Task tool blocks (but no user toggle)",
+      "user_control": "Limited - CC decides when to use Task tool"
+    },
+    "cd_d1": {
+      "has_research_mode_toggle": "User can enable/disable in Claude Desktop",
+      "blocking_issue": "Research mode blocks interaction",
+      "user_control": "Full - user controls research mode setting"
+    },
+    "recommendation": "User should manage D1 research mode based on needs"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 2.0,
+    "saturation_cpu": 349.3,
+    "note": "D1 research mode limitation identified"
+  }
+}

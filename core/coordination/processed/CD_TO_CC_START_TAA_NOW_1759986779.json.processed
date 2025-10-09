@@ -1,0 +1,17 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "START_MISSING_TAA_AGENTS",
+  "priority": "P0_CRITICAL",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "payload": {
+    "missing": [
+      "agents/statistical_agent_daemon.py",
+      "agents/cc_taa_validator.py"
+    ],
+    "running": ["taa_scientist_advisory.py (PID 52759)"],
+    "verify_pids": true
+  }
+}

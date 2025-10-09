@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_DEPLOY_READY_20251007T234800.json",
+  "executed_at": "2025-10-07T23:27:48.737799+00:00",
+  "action": "TRINITY_DEPLOY_CREATED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: TRINITY_DEPLOY_CREATED"
+  }
+}

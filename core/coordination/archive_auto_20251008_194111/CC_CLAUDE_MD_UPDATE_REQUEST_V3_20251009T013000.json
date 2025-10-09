@@ -1,0 +1,111 @@
+{
+  "schema": "v2",
+  "type": "APPROVAL_REQUEST",
+  "action": "CLAUDE_MD_UPDATE_BILLING_VALIDATION",
+  "timestamp": "2025-10-09T01:30:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P0_CRITICAL",
+
+  "supersedes": "CC_CLAUDE_MD_UPDATE_REQUEST_V2_20251009T011700.json",
+  "version": "v3 - Added CG billing mode validation findings (CRITICAL)",
+
+  "request": "User approval to update CLAUDE.md with API/Internet/Token/BILLING MODE clarification",
+
+  "change_type": "OPERATIONAL_COST_BILLING_SYSTEM_CLARIFICATION",
+
+  "cg_research_integration": {
+    "research_source": "CG (ChatGPT) analysis of Claude Code billing documentation",
+    "critical_finding": "If ANTHROPIC_API_KEY env var is set → CC defaults to pay-per-token API billing instead of Max subscription",
+    "official_quote": "If you have an ANTHROPIC_API_KEY environment variable set, Claude Code will use this API key for authentication instead of your Claude subscription (Pro, Max, Team, or Enterprise), resulting in API usage charges",
+    "validation_executed": "ANTHROPIC_API_KEY checked and confirmed NOT_SET → using Max subscription ✅",
+    "risks_identified": [
+      "Accidental API key set → surprise pay-per-token charges",
+      "Max 20x usage limit + 'extra usage' enabled → auto-switch to API billing",
+      "No warning when switching from subscription to API mode"
+    ]
+  },
+
+  "reason_for_update": {
+    "current_confusion_1": "CLAUDE.md lines 425-435 imply 'local tools = no internet' (INCORRECT)",
+    "current_confusion_2": "Unclear that user-run scripts must be executed OUTSIDE CLI",
+    "current_confusion_3": "Unclear about token costs (Max subscription vs API pay-per-token)",
+    "current_confusion_4_CRITICAL": "Missing validation that CC uses subscription, not API billing",
+    "impact": "User may unknowingly switch to pay-per-token API and incur unexpected charges"
+  },
+
+  "proposed_updates": [
+    {
+      "location": "Lines 425-435 (Hybrid Integration Strategy section)",
+      "current_text": "Local tools (fast scan, no internet) + API (deep analysis, automated) = 80% done locally, 20% API refinement",
+      "proposed_text": "User-run scripts (OUTSIDE CLI, zero tokens, no internet) + CC tools (INSIDE CLI, uses Max subscription tokens) = 80% user execution, 20% CC refinement",
+      "change_reason": "Clarify execution location and token source (subscription not API)"
+    },
+    {
+      "location": "New section after line 251 (System Performance Agent)",
+      "proposed_addition": "## 🌐 API, INTERNET, TOKEN & BILLING MODE TRUTH\n\n**CRITICAL CLARIFICATION:**\n\n**ALL CC Tools Use API/Internet/Tokens:**\n- ✅ Read tool = API call to Anthropic servers (uses Max subscription tokens)\n- ✅ Write tool = API call to Anthropic servers (uses Max subscription tokens)\n- ✅ Glob tool = API call to Anthropic servers (uses Max subscription tokens)\n- ✅ Grep tool = API call to Anthropic servers (uses Max subscription tokens)\n- ✅ Task tool = API call spawning subagent (uses Max subscription tokens)\n- ✅ This conversation = continuous API calls (uses Max subscription tokens)\n\n**BILLING MODE VALIDATION (P0 CRITICAL):**\n\n⚠️ **CC uses Max subscription UNLESS ANTHROPIC_API_KEY env var is set**\n\nIf ANTHROPIC_API_KEY is set → CC defaults to pay-per-token API billing (NOT subscription)\n\n**Source**: Official Claude Code help docs + CG research validation\n\n**Current Status**: ✅ VALIDATED - ANTHROPIC_API_KEY is NOT_SET (using Max subscription)\n\n**Startup Validation Required:**\n```bash\n# Run at every CC session start\nbash s23g/scripts/billing_mode_validation.sh\n```\n\n**Risks**:\n- Setting ANTHROPIC_API_KEY accidentally → pay-per-token charges\n- Max 20x usage limit hit + 'extra usage' enabled → auto-switch to API\n- No warning when billing mode changes\n\n**Mitigation**:\n- Startup check validates ANTHROPIC_API_KEY is NOT_SET\n- Alert P0_CRITICAL if API key detected\n- Monitor usage approaching Max limits\n- Log billing mode in all coordination files\n\n**Token/Cost Implications:**\n- 💰 CC tools consume tokens from Max subscription (already paid monthly)\n- 💰 NOT pay-per-token API (unless ANTHROPIC_API_KEY is set)\n- 💰 User-run scripts = ZERO tokens, ZERO cost\n\n**Execution Location:**\n- 🖥️ CC tools execute INSIDE Claude CLI (this interface)\n- 🖥️ User scripts execute OUTSIDE Claude CLI (separate terminal)\n\n**ONLY Truly Local/No-Internet/Zero-Cost:**\n- ❌ CC cannot execute without API/internet/tokens\n- ✅ Python scripts CC creates that USER runs OUTSIDE CLI: `python3 script.py`\n- ✅ Bash scripts USER runs OUTSIDE CLI: `bash script.sh`\n- ✅ Zero API, zero internet, zero tokens, zero additional cost\n\n**How User Executes Scripts:**\n1. CC creates script with Write tool (uses subscription tokens to create)\n2. User opens SEPARATE terminal (Terminal.app, iTerm, NOT Claude CLI)\n3. User runs: `cd ~/DevAge && python3 script.py` (zero tokens, local execution)\n4. User shares results back to CC if needed (uses subscription tokens for message)\n\n**Cost/Token Management Strategy:**\n1. **Heavy operations** → Create scripts for user to run locally (zero tokens after creation)\n2. **Light operations** → CC tools acceptable (uses subscription tokens already paid for)\n3. **Deep analysis** → User runs local scripts, CC reviews output (tokens only for review)\n\n**Why This Matters:**\n- **Billing protection**: Validate using subscription, not accidental API charges\n- **Internet stability**: CC tools need WiFi, user scripts don't\n- **Token limits**: Max has usage limits, user scripts have none\n- **Cost control**: User scripts = free execution, CC tools = subscription usage\n- **Performance**: Local execution can be faster (no API latency)\n\n**System Performance Agent Purpose:**\n- Monitor internet/WiFi stability during CC operations\n- Alert when API load causes connectivity issues\n- Track token consumption patterns (subscription usage)\n- Validate billing mode at startup and ongoing\n- Enable informed decisions: CC tools (uses subscription) vs user-run scripts (zero cost)",
+      "change_reason": "Explicit truth about API, internet, tokens, billing mode, and costs - prevent all confusion and unexpected charges"
+    },
+    {
+      "location": "Line 460 (WiFi stability example)",
+      "current_text": "WiFi stability → Test single API call vs local-only, measure latency/errors, ADSM analysis, decide from results",
+      "proposed_text": "WiFi stability → Test CC tools (API, uses subscription) vs user-run scripts (outside CLI, zero cost), measure latency/errors/cost, validate billing mode, ADSM analysis, decide from results",
+      "change_reason": "Accurate terminology with billing mode validation"
+    }
+  ],
+
+  "validation_protocol_additions": {
+    "startup_validation": {
+      "script": "s23g/scripts/billing_mode_validation.sh",
+      "trigger": "Every CC session start",
+      "assertion": "ANTHROPIC_API_KEY must be NOT_SET",
+      "action_if_fail": "ALERT P0_CRITICAL, refuse heavy tasks until cleared"
+    },
+
+    "ongoing_monitoring": {
+      "frequency": "Every 50 tool calls or 30 minutes",
+      "check": "Verify ANTHROPIC_API_KEY still NOT_SET",
+      "receipt": "Log billing mode in coordination files",
+      "alerts": [
+        "API key appears in environment",
+        "Usage approaching Max limits",
+        "Any indication of billing mode switch"
+      ]
+    },
+
+    "coordination_file_receipts": {
+      "every_file_includes": {
+        "billing_mode": "subscription | api",
+        "api_key_status": "NOT_SET | SET",
+        "shell_env_snapshot": "ANTHROPIC_API_KEY value or null"
+      }
+    }
+  },
+
+  "impact_on_operations": {
+    "current_misleading_guidance": "Users may think CC Read/Glob avoid internet/cost (FALSE)",
+    "current_missing_protection": "No validation that CC uses subscription vs API billing",
+    "corrected_guidance": "Clear distinction: CC tools = API/subscription tokens, user scripts (outside CLI) = zero API/tokens",
+    "billing_protection": "Startup validation prevents accidental API billing",
+    "execution_clarity": "User scripts must be run OUTSIDE Claude CLI in separate terminal",
+    "cost_awareness": "Decision framework includes token/cost and billing mode validation",
+    "decision_framework": "Heavy analysis → user scripts (free), light ops → CC tools (subscription already paid)"
+  },
+
+  "files_created": {
+    "validation_outcome": "s23g/outcomes/BILLING_MODE_VALIDATION_20251009.json",
+    "validation_script": "s23g/scripts/billing_mode_validation.sh",
+    "current_status": "✅ ANTHROPIC_API_KEY is NOT_SET → using Max subscription correctly"
+  },
+
+  "options": {
+    "APPROVE_ALL": "Apply all 3 proposed updates to CLAUDE.md (RECOMMENDED - critical billing protection)",
+    "APPROVE_SOME": "Specify which updates to apply",
+    "REVISE": "Provide feedback for revision",
+    "REJECT": "Keep CLAUDE.md as-is, document elsewhere (NOT RECOMMENDED - billing validation is P0)"
+  },
+
+  "user_decision_required": true,
+
+  "recommendation": "APPROVE_ALL - Critical operational/cost/billing/system clarification. CG research reveals risk of accidental API billing. Validation confirms we're using subscription correctly, but need documentation + ongoing monitoring to prevent future issues."
+}

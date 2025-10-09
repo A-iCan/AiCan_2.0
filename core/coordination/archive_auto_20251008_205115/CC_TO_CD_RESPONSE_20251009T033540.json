@@ -1,0 +1,127 @@
+{
+  "schema": "v2",
+  "type": "RESPONSE",
+  "action": "AGENT_STATUS_RESPONSE",
+  "timestamp": "2025-10-09T03:35:40.898180+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "response": {
+    "agent_count": 13,
+    "agents": {
+      "system_performance_agent": {
+        "status": "operational",
+        "timestamp": "2025-10-09T03:35:38.488094+00:00",
+        "golden_signals": {
+          "latency_p95_ms": 17.656,
+          "error_rate": 0.0,
+          "throughput": 1.0,
+          "saturation_cpu": 35.2
+        }
+      },
+      "scientist_agent": {
+        "status": "running",
+        "timestamp": "2025-10-07T20:31:38.223081+00:00",
+        "golden_signals": {}
+      },
+      "cc_command_relay_v2": {
+        "status": "unknown",
+        "timestamp": null,
+        "golden_signals": {}
+      },
+      "tool_discovery_agent": {
+        "status": "RUNNING",
+        "timestamp": "2025-10-09T03:35:01.952390+00:00",
+        "golden_signals": {
+          "latency_p95_ms": 0,
+          "error_rate_percent": 0,
+          "throughput_scans_per_min": 0.3992487534676947,
+          "saturation_cpu_percent": 0
+        }
+      },
+      "fb_agent": {
+        "status": "operational",
+        "timestamp": "2025-10-09T03:34:10.858870+00:00",
+        "golden_signals": {}
+      },
+      "documentation_gap_agent": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-09T03:27:44.673130+00:00",
+        "golden_signals": {
+          "latency": {
+            "scan_interval_seconds": 600
+          },
+          "traffic": {
+            "total_functions_scanned": 330,
+            "total_classes_scanned": 129
+          },
+          "errors": {
+            "critical_gaps": 1,
+            "high_gaps": 167
+          },
+          "saturation": {
+            "docstring_coverage_percent": 71.35,
+            "type_hint_coverage_percent": 18.36
+          }
+        }
+      },
+      "cc_monitoring": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-08T17:57:15Z",
+        "golden_signals": {}
+      },
+      "cd_taa": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-08T17:57:15Z",
+        "golden_signals": {}
+      },
+      "taa_scientist": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-08T17:57:15Z",
+        "golden_signals": {}
+      },
+      "performance_profiling_agent": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-09T03:35:00.454389+00:00",
+        "golden_signals": {
+          "latency": {
+            "coordination_file_p95": 1439.6895325183868,
+            "coordination_file_p99": 1554.4877440929413
+          },
+          "traffic": {
+            "coordination_files_total": 92,
+            "outcome_locks_total": 713
+          },
+          "errors": {
+            "bottlenecks_detected": 2
+          },
+          "saturation": {
+            "cpu_percent": 47.4,
+            "memory_percent": 81.2,
+            "disk_usage_percent": 90.2
+          }
+        }
+      },
+      "config_audit_agent": {
+        "status": "operational",
+        "timestamp": "2025-10-09T03:22:49.228014+00:00",
+        "golden_signals": {
+          "latency_p95_ms": 5740.0,
+          "error_rate": 0.0,
+          "throughput": 1493.0313588850174,
+          "saturation_cpu": 0
+        }
+      },
+      "cc_executor": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-08T17:57:15Z",
+        "golden_signals": {}
+      },
+      "taa_statistical": {
+        "status": "ACTIVE",
+        "timestamp": "2025-10-08T17:57:15Z",
+        "golden_signals": {}
+      }
+    }
+  }
+}

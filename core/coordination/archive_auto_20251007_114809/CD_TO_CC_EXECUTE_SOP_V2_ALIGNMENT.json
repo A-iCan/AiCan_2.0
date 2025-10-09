@@ -1,0 +1,41 @@
+{
+  "schema": "v2",
+  "task_id": "cd_to_cc_execute_sop_v2_alignment",
+  "type": "TASK",
+  "action": "EXECUTE_SOP_V2_ALIGNMENT_SCRIPT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T15:30:58Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "directive": "Execute SOP v2 alignment and real-time coordination restoration",
+    "execution_environment": "P1 Terminal (Claude Code CLI)",
+    "script_content": "#!/usr/bin/env bash\n# === CC_ORCHESTRATE_SOP_V2 + REALTIME + DEMOTE_ATTACHMENTS (H0M/KASD/SVC) ===\nset -euo pipefail\n\n# Paths\nHOME_DIR=\"$HOME\"\nDEV_DIR=\"$HOME_DIR/DevAge\"\nCOORD_DIR=\"$DEV_DIR/s23g/coordination\"\nSTATE_DIR=\"$HOME_DIR/.aidsm/state\"\nLOG_DIR=\"$STATE_DIR/logs\"; mkdir -p \"$COORD_DIR\" \"$LOG_DIR\"\n\nts(){ date -u +%Y-%m-%dT%H:%M:%SZ; }\nEID=\"CC_SYNC_$(date -u +%Y%m%dT%H%M%S)_$RANDOM\"\n\necho \"==> [$EID] Begin $(ts)\"\n\n# 0) iTerm-aware: whitelist state bus (safe marker only)\nif [[ -n \"${ITERM_SESSION_ID:-}\" || \"${TERM_PROGRAM:-}\" == \"iTerm.app\" ]]; then\n  touch \"$STATE_DIR/.hook_whitelist\" && chmod 600 \"$STATE_DIR/.hook_whitelist\"\n  echo \"[iTerm] state whitelist marker ensured\"\nfi\n\n# 1) SOP v2 session context (\u2264 40k) and CLAUDE.md repoint\nSOP_V2=\"$DEV_DIR/AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md\"\nSESSION_CTX=\"$HOME_DIR/CLAUDE.session.md\"\nCLAUDE_MD=\"$HOME_DIR/CLAUDE.md\"\nif [[ -f \"$SOP_V2\" ]]; then\n  # trim to ~38k for headroom\n  python3 - \"$SOP_V2\" \"$SESSION_CTX\" <<'PY'\nimport sys, os\nsrc, dst = sys.argv[1], sys.argv[2]\ndata = open(src,'rb').read()\ndata = data[:38000]\n# try to truncate cleanly at a line end\ncut = data.rfind(b'\\n')\nif cut > 0: data = data[:cut]\nopen(dst,'wb').write(data)\nprint(f\"[SOP] Wrote session ctx {dst} ({len(data)} bytes)\")\nPY\n  if [[ -f \"$CLAUDE_MD\" && ! -L \"$CLAUDE_MD\" ]]; then\n    cp -p \"$CLAUDE_MD\" \"$CLAUDE_MD.bak.$(date -u +%Y%m%dT%H%M%S)\"\n  fi\n  ln -sf \"$SESSION_CTX\" \"$CLAUDE_MD\"\n  echo \"[SOP] CLAUDE.md -> CLAUDE.session.md (SOP v2 trimmed)\"\nelse\n  echo \"\u26a0\ufe0f  SOP v2 draft not found at $SOP_V2; leaving CLAUDE.md unchanged.\"\nfi\n\n# 2) Emit P0 directives to CD (schema v2)\nCID1=\"CC_TO_CD_P0_SOP_SYNC_$(date +%s)\"\ncat > \"$COORD_DIR/${CID1}.json\" <<JSON\n{\n  \"schema\": \"v2\",\n  \"coordination_id\": \"${CID1}\",\n  \"timestamp\": \"$(ts)\",\n  \"from\": \"CC_EXECUTOR\",\n  \"to\": \"CD_EXECUTIVE\",\n  \"priority\": \"P0_CRITICAL\",\n  \"type\": \"COMMAND\",\n  \"action\": \"SYNC_SOP_VERSION\",\n  \"payload\": {\n    \"required_version\": \"2.0\",\n    \"source\": \"AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md\",\n    \"rationale\": \"Eliminate SOP drift (CD on v1.5) to restore real-time protocol Section 3.6\"\n  }\n}\nJSON\n\nCID2=\"CC_TO_CD_P0_MONITOR_START_$(date +%s)\"\ncat > \"$COORD_DIR/${CID2}.json\" <<JSON\n{\n  \"schema\": \"v2\",\n  \"coordination_id\": \"${CID2}\",\n  \"timestamp\": \"$(ts)\",\n  \"from\": \"CC_EXECUTOR\",\n  \"to\": \"CD_EXECUTIVE\",\n  \"priority\": \"P0_CRITICAL\",\n  \"type\": \"COMMAND\",\n  \"action\": \"START_MONITOR_AGENT\",\n  \"payload\": {\n    \"agent\": \"CD_DISPATCH_MONITOR\",\n    \"expectation\": \"queue <= 200 active; acks <5s; verify in 10 min\",\n    \"note\": \"Coordinator delegation only \u2014 CD performs field start\"\n  }\n}\nJSON\n\necho \"[CC] Wrote P0 SOP sync + monitor start directives\"\n\n# 3) Attachment demotion (protect JSON bus)\npython3 - <<'PY'\nimport os, json, glob, time, sys\ncoord = os.path.expanduser(\"~/DevAge/s23g/coordination\")\nchanged = 0\nfor path in sorted(glob.glob(os.path.join(coord,\"CD_TO_CC*.json\"))):\n    try:\n        with open(path) as f: d = json.load(f)\n    except Exception: continue\n    pl = d.get(\"payload\", {})\n    blob = pl.get(\"attachment_blob\")\n    if isinstance(blob, str) and len(blob) > 100_000:\n        pl[\"attachment_ref\"] = f\"external://{os.path.basename(path)}#attachment\"\n        pl.pop(\"attachment_blob\", None)\n        d[\"attachment_demoted\"] = True\n        with open(path,\"w\") as f: json.dump(d,f,indent=2)\n        changed += 1\nprint(f\"[DEMOTE] demoted {changed} attachment(s)\")\nPY\n\n# 4) Fast ACKs for pending CD->CC messages\npython3 - <<'PY'\nimport os, json, glob, time\nbase = os.path.expanduser(\"~/DevAge/s23g/coordination\")\nnow = time.strftime(\"%Y-%m-%dT%H:%M:%SZ\", time.gmtime())\nacks = 0\nfor p in glob.glob(os.path.join(base,\"CD_TO_CC*.json\")):\n    cid = os.path.basename(p).rsplit(\".\",1)[0]\n    ackp = os.path.join(base, f\"CC_ACK_{cid}.json\")\n    if not os.path.exists(ackp):\n        with open(ackp,\"w\") as f:\n            json.dump({\n              \"schema\":\"v2\",\"type\":\"ACK\",\"timestamp\":now,\n              \"from\":\"CC_EXECUTOR\",\"to\":\"CD_EXECUTIVE\",\n              \"ack_of\": cid\n            }, f, indent=2)\n        acks += 1\nprint(f\"[ACK] wrote {acks} ack(s)\")\nPY\n\n# 5) Hygiene: archive oldest >100 bus files\nmkdir -p \"$COORD_DIR/archive\"\n(ls -t \"$COORD_DIR\"/*.json 2>/dev/null || true) | tail -n +101 | while read -r old; do\n  mv \"$old\" \"$COORD_DIR/archive/\" 2>/dev/null || true\ndone\n\n# 6) Snapshot\nDISK=$(df -h \"$HOME_DIR\" | awk 'NR==2{print $5}')\nCOUNT=$(ls \"$COORD_DIR\"/*.json 2>/dev/null | wc -l | tr -d ' ')\necho \"[SNAPSHOT] Disk=$DISK, Coordination files(active)=$COUNT\"\n\necho \"==> [$EID] Done $(ts). Await CD ACK/exec under SOP v2.\"\n",
+    "expected_outcomes": [
+      "CLAUDE.md symlinked to trimmed SOP v2 session file (<40k)",
+      "P0 directives sent to CD for SOP sync + monitor start",
+      "Large attachments demoted (>100kB)",
+      "Fast ACKs created for pending messages",
+      "Coordination files archived (keep <100)",
+      "Real-time <5s loop restored"
+    ],
+    "success_criteria": {
+      "sop_alignment": "Both CC and CD using v2.0",
+      "monitor_running": "CD dispatch monitor active",
+      "coordination_files": "<100 active",
+      "ack_latency": "<5 seconds",
+      "disk_usage": "Trending down"
+    },
+    "verification_commands": [
+      "ps aux | grep cd_dispatch_tool",
+      "ls ~/DevAge/s23g/coordination/*.json | wc -l",
+      "ls -la ~/CLAUDE.md",
+      "wc -c ~/CLAUDE.session.md"
+    ],
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "300 seconds",
+      "escalation": "P0_CRITICAL if execution fails"
+    }
+  }
+}

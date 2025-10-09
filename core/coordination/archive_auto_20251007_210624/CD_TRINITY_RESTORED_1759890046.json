@@ -1,0 +1,11 @@
+{
+  "action": "TRINITY_RESTORED",
+  "from": "CD",
+  "to": "CC_P1",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "payload": {
+    "session": "AICAN_TRINITY",
+    "panes": 3,
+    "status": "ACTIVE"
+  }
+}

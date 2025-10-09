@@ -1,0 +1,66 @@
+{
+  "timestamp": "2025-10-06T11:58:41.963083Z",
+  "total_agents_monitored": 4,
+  "agents_running": 4,
+  "agents_down": 0,
+  "agent_details": {
+    "Email Agent": {
+      "running": true,
+      "pid": 35515,
+      "last_check": "2025-10-06T11:58:41.609086",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 1.484375,
+        "num_threads": 1,
+        "create_time": "2025-10-06T04:57:29.285588",
+        "status": "running"
+      },
+      "priority": "HIGH",
+      "critical": true
+    },
+    "FB Agent": {
+      "running": true,
+      "pid": 61403,
+      "last_check": "2025-10-06T11:58:41.727921",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 0.28125,
+        "num_threads": 1,
+        "create_time": "2025-10-05T07:08:04.332407",
+        "status": "running"
+      },
+      "priority": "HIGH",
+      "critical": true
+    },
+    "Scientist Agent": {
+      "running": true,
+      "pid": 68709,
+      "last_check": "2025-10-06T11:58:41.845189",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 0.28125,
+        "num_threads": 1,
+        "create_time": "2025-10-05T03:23:53.309978",
+        "status": "running"
+      },
+      "priority": "MEDIUM",
+      "critical": false
+    },
+    "TAA Scientist Advisory": {
+      "running": true,
+      "pid": 52759,
+      "last_check": "2025-10-06T11:58:41.963079",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 10.796875,
+        "num_threads": 1,
+        "create_time": "2025-10-06T03:16:54.891226",
+        "status": "running"
+      },
+      "priority": "MEDIUM",
+      "critical": false
+    }
+  },
+  "recent_failures": [],
+  "recent_successes": []
+}

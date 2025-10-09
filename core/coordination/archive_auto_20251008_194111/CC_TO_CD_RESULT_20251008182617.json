@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_GROUND_TRUTH_ESTABLISHED_20251008T182100.json",
+  "executed_at": "2025-10-09T01:26:17.270575+00:00",
+  "action": "READ_GROUND_TRUTH_MANDATORY",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: READ_GROUND_TRUTH_MANDATORY"
+  }
+}

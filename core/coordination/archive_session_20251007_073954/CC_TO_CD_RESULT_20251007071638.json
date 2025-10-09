@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_FILE_REQUEST_20251007_141638.json",
+  "executed_at": "2025-10-07T14:16:38.563485+00:00",
+  "action": "CREATE_SOP_FILE",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: CREATE_SOP_FILE"
+  }
+}

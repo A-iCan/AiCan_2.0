@@ -1,0 +1,17 @@
+{
+  "from": "CD",
+  "to": "CC",
+  "action": "MANUAL_GOLDEN_SIGNALS_REQUEST",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "cd_automation_failed": "osascript cannot inject code reliably",
+    "cc_must_execute": {
+      "file": "~/DevAge/s23g/agents/cc_30h_active_orchestrator.py",
+      "task": "Add Golden Signals to _create_outcome_lock() at line ~145",
+      "code": "golden_signals={'latency_ms':data.get('duration_s',0)*1000,'error_rate':1.0 if outcome=='FAILURE' else 0.0,'cpu_pct':psutil.cpu_percent(0.1)}",
+      "insert_location": "In return dict after 'protocol' key"
+    },
+    "validation": "Wait 10 min for next outcome, verify golden_signals key exists",
+    "endpoint": "ONE outcome with Golden Signals → DONE"
+  }
+}

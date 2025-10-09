@@ -1,0 +1,41 @@
+{
+  "schema": "v2",
+  "task_id": "cd_tu_bootstrap_approved_" & timestamp,
+  "type": "APPROVAL",
+  "action": "DEPLOY_TU_BOOTSTRAP_IMMEDIATELY",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T20:59:26Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "cd_decision": "APPROVED_FOR_DEPLOYMENT",
+    "corrected_taa_score": "92/100 (was 68 - wrong document)",
+    "approval_rationale": [
+      "Proper RCA: 3 root causes with evidence",
+      "KIO framework: Clear decisions on what to keep/integrate/omit",
+      "H0M validation: Objective threshold test included",
+      "Rollback ready: LaunchAgent + idempotent scripts",
+      "Production hardened: Fixes cc collision, zsh NOMATCH, tmux socket"
+    ],
+    "deployment_instructions": {
+      "step_1": "Tu pastes complete bootstrap into ANY terminal pane",
+      "step_2": "Bootstrap runs (creates wrappers, shims, LaunchAgent)",
+      "step_3": "Run: aican_trinity.sh",
+      "step_4": "Run: ~/bin/adsm_validate.sh (must pass 2x consecutive)",
+      "step_5": "Enable ChatGPT Desktop 'Work with Apps' for iTerm oversight"
+    },
+    "validation_criteria": {
+      "requirement": "adsm_validate.sh must pass 2 consecutive times",
+      "threshold": "latency_ms < 2000, status=pass",
+      "if_fail": "Rollback via: launchctl unload ~/Library/LaunchAgents/com.aican.trinity.plist"
+    },
+    "cd_monitoring_active": true,
+    "post_deployment_verification": [
+      "Verify P1/P2/P3 bootstrap JSONs created in coordination/",
+      "Verify ccli shim works (avoids cc/clang collision)",
+      "Verify tmux socket at ~/.tmux/aican_trinity.sock",
+      "Verify experiments.jsonl logs H0M test results"
+    ],
+    "truth_seeking_acknowledgment": "CD corrected assessment after seeing COMPLETE solution. This is the truth-seeking protocol working correctly."
+  }
+}

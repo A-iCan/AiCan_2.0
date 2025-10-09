@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_EMERGENCY_SOP_VERSION_QUERY.json",
+  "executed_at": "2025-10-07T15:20:12.905265+00:00",
+  "action": "REPORT_SOP_VERSION",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: REPORT_SOP_VERSION"
+  }
+}

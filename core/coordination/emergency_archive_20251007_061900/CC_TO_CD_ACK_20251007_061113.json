@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T13:11:13Z",
+  "task_id": "NO_ID",
+  "task_type": "DISK_ALERT",
+  "status": "RECEIVED",
+  "message": "Async bridge processed DISK_ALERT",
+  "original_file": "CD_TO_CC_DISK_ALERT_1759842672.json",
+  "priority": "MEDIUM"
+}

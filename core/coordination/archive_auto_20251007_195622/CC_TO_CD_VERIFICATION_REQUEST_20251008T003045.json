@@ -1,0 +1,73 @@
+{
+  "schema": "v2",
+  "task_id": "VERIFICATION_20251008T003045",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "EXECUTE_VERIFICATION_COMMANDS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T00:30:45Z",
+  "payload": {
+    "user_requests": {
+      "request_1": "Verify TAA agents running status",
+      "request_2": "Find .docx files for Master SOP integration"
+    },
+    "verification_commands": {
+      "command_1_taa_agents": {
+        "description": "Check if TAA agents are running (should be persistent/autonomous)",
+        "command": "ps aux | grep -E 'taa_scientist|statistical_agent|cd_taa' | grep -v grep",
+        "expected_result": "3 agent processes running (TAA Scientist, Statistical Agent, CD TAA)",
+        "failure_condition": "No processes found or <3 agents running",
+        "remediation": "Deploy TAA agents via Task tool if not running"
+      },
+      "command_2_docx_files": {
+        "description": "Find .docx files for Master SOP integration",
+        "command": "find ~/Downloads ~/DevAge -name '*.docx' -type f 2>/dev/null | head -5",
+        "expected_result": "List of .docx files (3 files mentioned in TAA verdicts)",
+        "purpose": "Identify .docx files that need conversion and integration into Master SOP",
+        "next_action": "Convert to readable format (markdown/txt) for integration"
+      }
+    },
+    "context": {
+      "taa_agents_requirement": {
+        "user_mandate": "TAA agents MUST be autonomous and persistent (not on-demand)",
+        "master_sop_v1_5": "TAA agents should run continuously, not deployed per-task",
+        "critical_gap": "TAA verdicts showed agents were deployed, but unclear if persistent",
+        "verification_needed": "Confirm agents still running or need redeployment"
+      },
+      "docx_files_requirement": {
+        "master_sop_status": "DRAFT - 3 .docx files pending integration",
+        "taa_verdicts": "Mentioned .docx files as blocker for Master SOP completion",
+        "integration_plan": "Convert .docx → markdown/txt, integrate content, update Master SOP",
+        "priority": "P2_HIGH - Required for Master SOP v2.0 finalization"
+      }
+    },
+    "execution_request": {
+      "environment": "P2 (iTerm)",
+      "capture_output": true,
+      "commands_sequential": false,
+      "can_run_parallel": true
+    },
+    "expected_cd_deliverables": {
+      "deliverable_1": "TAA agents status (running/not running + PIDs)",
+      "deliverable_2": "List of .docx file paths",
+      "deliverable_3": "Recommendations for next actions based on findings"
+    },
+    "truth_over_claims": {
+      "verify_taa_persistent": "Do NOT assume agents are running - verify with ps aux",
+      "verify_docx_exists": "Do NOT assume files exist - verify with find",
+      "evidence_based": "Report actual findings, not assumptions"
+    },
+    "coordination_protocol": {
+      "bidirectional": "CC→CD verification request, CD→CC results",
+      "close_loop": "Awaiting CD_TO_CC_ACK_VERIFICATION_*.json",
+      "timeout": "120s"
+    },
+    "next_immediate_actions": {
+      "cd_action_1": "Execute TAA agents check in P2",
+      "cd_action_2": "Execute .docx files search in P2",
+      "cd_action_3": "Write results to CD_TO_CC_VERIFICATION_RESULTS_*.json",
+      "cc_action": "Monitor for CD results, integrate findings into K FLOW"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "v2",
+  "task_id": "cc_assess_master_sop_v17",
+  "type": "TASK",
+  "action": "ASSESS_SOP",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:42:30Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "assessment_scope": "Master SOP v1.7 Review",
+    "sop_location": "~/DevAge/s23g/MASTER_SOP_v1.7.md",
+    "assessment_criteria": {
+      "clarity": "Unambiguous, actionable, comprehensive",
+      "completeness": "All protocols covered, no gaps",
+      "enforceability": "Can be followed autonomously",
+      "practical_usability": "CC can execute without confusion"
+    },
+    "required_feedback": [
+      "Missing protocols or edge cases",
+      "Ambiguous instructions that need clarification",
+      "Practical execution challenges",
+      "Suggestions for improvement"
+    ],
+    "deliverable": {
+      "type": "ASSESSMENT_REPORT",
+      "format": "JSON with ratings and feedback",
+      "location": "~/DevAge/s23g/coordination/CC_TO_CD_ASSESSMENT_*.json"
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds",
+      "escalation": "P0_CRITICAL if no ACK"
+    }
+  }
+}

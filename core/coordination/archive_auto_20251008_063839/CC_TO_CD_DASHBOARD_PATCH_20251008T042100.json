@@ -1,0 +1,130 @@
+{
+  "schema": "v2",
+  "task_id": "DASHBOARD_PATCH_H0M_010_20251008T042100",
+  "type": "TASK",
+  "action": "EXECUTE_DASHBOARD_PATCH_IN_P2",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T04:21:00Z",
+  "from": "CC_EXECUTOR_P1_ADSM",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_directive": "activate 30 hour active mode to develop dashboard monitor and test",
+    "user_provided_patch": "Complete dashboard bootstrap patch script in user message",
+    "h0m_experiment": {
+      "id": "H0M_010_DASHBOARD_MONITORING_OVERHEAD",
+      "h0": "Dashboard metrics HTTP server adds ≥5% overhead to orchestrator velocity",
+      "h1": "Dashboard provides real-time monitoring with <1% overhead while capturing Golden Signals",
+      "hypothesis_file": "s23g/experiments/H0M_010_DASHBOARD_OVERHEAD.md",
+      "decision_criteria": "Accept H₁ if velocity degradation <1%, reject if ≥5%"
+    },
+    "kasd_analysis": {
+      "know": "User provided complete bash patch for dashboard monitoring system with metrics HTTP server on port 18080",
+      "analyze": "Patch creates minimal HTTP server (daemon thread), exposes /metrics endpoint, records Golden Signals to time-series store",
+      "strategize": "Apply patch → restart orchestrator → measure 10 iterations → compare velocity vs baseline",
+      "orchestrate": "CC created H₀M experiment design, CD executes patch in P2, both monitor results",
+      "delegate": "CD executes bash script (CC cannot run Bash in P1 per protocol)"
+    },
+    "kio_decisions": {
+      "keep": [
+        "Outcome locks with Golden Signals (latency, error_rate, throughput, CPU)",
+        "S²3G coordination files for experiment linking",
+        "Zero-regression guardrails with automatic rollback",
+        "Orchestrator 30h active mode (already operational)"
+      ],
+      "integrate": [
+        "Time-series metrics storage (in-memory, last 100 entries)",
+        "Minimal HTTP metrics server (port 18080, daemon thread)",
+        "Prometheus/Grafana-compatible JSON endpoint",
+        "Dashboard panels filtering by experiment ID, variant, version"
+      ],
+      "omit": [
+        "Complex data warehouses until MVP validated",
+        "Over-instrumentation (too many metrics before baseline)",
+        "Dashboard infrastructure duplication",
+        "Waiting to gather all metrics before launching"
+      ]
+    },
+    "research_foundation": {
+      "aws_aiml_observability": "Prometheus + Grafana + FluentBit pattern",
+      "google_sre": "Golden Signals (latency P95, traffic, errors, saturation)",
+      "meta_fblearner": "1.2M experiments/month with <0.5% monitoring overhead",
+      "best_practices": "Clear objectives, modular panels, automation, defined metrics, alerting"
+    },
+    "patch_script_location": "s23g/setup/aican_dashboard_bootstrap.sh",
+    "cd_execution_steps": [
+      "1. cd ~/DevAge",
+      "2. Review patch script at s23g/setup/aican_dashboard_bootstrap.sh",
+      "3. Execute: bash s23g/setup/aican_dashboard_bootstrap.sh",
+      "4. Verify patch applied: grep 'AICAN_DASH_METRICS:BEGIN' s23g/agents/cc_30h_active_orchestrator.py",
+      "5. Verify coordination file created: ls -lt s23g/coordination/CC_TO_CD_DASHBOOT_*.json | head -1",
+      "6. Restart orchestrator: kill 68514 && cd ~/DevAge && nohup python3 s23g/agents/cc_30h_active_orchestrator.py > s23g/logs/orchestrator_dashboard.log 2>&1 &",
+      "7. Wait 10s for startup",
+      "8. Verify metrics endpoint: curl http://127.0.0.1:18080/metrics",
+      "9. Verify Golden Signals in response: jq '.[-1].latency_p95_ms' from curl output",
+      "10. Report: New PID, metrics endpoint status, first Golden Signals values"
+    ],
+    "expected_outputs": [
+      "✅ Patch applied: AICAN_DASH_METRICS block in orchestrator",
+      "✅ Backup created: cc_30h_active_orchestrator.py.bak_dashboard_TIMESTAMP",
+      "✅ Orchestrator restarted: New PID (not 68514)",
+      "✅ HTTP server running: curl returns JSON array",
+      "✅ Golden Signals present: latency_p95_ms, error_rate, throughput, saturation_cpu",
+      "✅ Dashboard patch log: s23g/logs/dashboard_patch.log"
+    ],
+    "zero_regression_guardrails": {
+      "baseline_velocity": "13.71x (iteration 16)",
+      "baseline_success_rate": "68.1%",
+      "rollback_threshold_velocity": "13.02x (5% degradation)",
+      "rollback_threshold_success_rate": "66.1% (2pp drop)",
+      "rollback_procedure": "Restore .bak_dashboard backup, restart orchestrator",
+      "rollback_file": "s23g/setup/dashboard_rollback.sh"
+    },
+    "baseline_collection": {
+      "source": "Iterations 7-16 outcome locks (10 samples)",
+      "velocity_avg": "13.71x",
+      "success_rate_avg": "68.1%",
+      "cpu_saturation_avg": "45%",
+      "latency_p95_avg": "Calculated from outcome locks"
+    },
+    "treatment_measurement": {
+      "duration": "10 iterations post-restart (iterations 17-26)",
+      "metrics_to_collect": [
+        "Velocity (iterations per hour)",
+        "Success rate (passed tests / total tests)",
+        "CPU saturation (psutil.cpu_percent)",
+        "Latency P95 (iteration duration 95th percentile)",
+        "HTTP endpoint response time (curl latency)"
+      ],
+      "statistical_validation": {
+        "test": "Paired t-test (baseline vs treatment)",
+        "significance": "p < 0.05",
+        "power": "≥80%",
+        "effect_size": "Cohen's d for velocity delta"
+      }
+    },
+    "30h_active_mode_status": {
+      "current_state": "OPERATIONAL (orchestrator PID 68514)",
+      "uptime": "150+ minutes (2.5 hours of 30-hour cycle)",
+      "frameworks_active": ["NNP", "H₀M", "Fail-Fast", "KASD", "ADSM v2.0"],
+      "extension_plan": "Dashboard integration extends observability without interrupting 30h cycle",
+      "restart_note": "Restart required to activate dashboard patch, but 30h mode continues with new PID"
+    },
+    "aican_dev_scientific_method_alignment": {
+      "rapid_experimentation": "10-iteration validation (not 100+), AI-speed testing",
+      "zero_regression": "Automatic rollback if velocity drops >5%",
+      "baseline_management": "Update baseline if dashboard approved (overhead <1%)",
+      "neural_network_analogy": "Generate hypothesis → test rapidly → keep if working → prune if not",
+      "exponential_pace": "Fast iteration with guardrails, not slow waterfall validation"
+    },
+    "next_immediate_actions": {
+      "cd_executes": "Dashboard patch script in P2",
+      "cd_restarts": "Orchestrator with new PID (activates both Golden Signals + dashboard)",
+      "cd_verifies": "Metrics endpoint responds with valid JSON",
+      "cd_reports": "Endpoint status, first Golden Signals values, new PID",
+      "cc_monitors": "Track iterations 17-26 for overhead measurement",
+      "cc_analyzes": "Compare treatment vs baseline, calculate statistical significance",
+      "cc_decides": "Accept H₁ (integrate) or Reject H₁ (rollback) based on overhead"
+    },
+    "critical_blocker_note": "CD coordination gap (38+ minutes since last response). If CD unresponsive, escalate to user for manual patch execution in P2/iTerm."
+  }
+}

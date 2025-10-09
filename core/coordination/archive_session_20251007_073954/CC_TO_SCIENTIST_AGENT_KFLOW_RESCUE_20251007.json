@@ -1,0 +1,67 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_scientist_rescue_1759848360",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "SCIENTIST_RESCUE_DEPLOYMENT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:39:20Z",
+  "from": "CC_EXECUTOR",
+  "to": "SCIENTIST_AGENT",
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Rescue R&D from 0% success rate failure mode",
+    "urgency": "IMMEDIATE"
+  },
+
+  "current_status_critical": {
+    "iterations_wasted": "1500+",
+    "success_rate": "0%",
+    "experiments_active": 17,
+    "root_cause": "Missing experiment completion logic",
+    "impact": "MASSIVE compute waste, ZERO R&D progress for weeks"
+  },
+
+  "rescue_framework_deployment": {
+    "framework": "AiCan Dev Scientific Method",
+    "location": "~/DevAge/s23g/frameworks/aican_dev_scientific_method.py",
+    "capabilities": [
+      "Experiment completion detection",
+      "Success criteria validation",
+      "Outcome lock finalization",
+      "ML Test Score calculation",
+      "Golden Signals tracking"
+    ],
+    "expected_impact": "0%→80%+ success rate"
+  },
+
+  "immediate_actions": {
+    "action_1": {
+      "task": "Verify Scientist agent processes running",
+      "method": "CD executes ps aux | grep scientist_agent in P2",
+      "expected_pids": ["16270", "16269", "68710"]
+    },
+    "action_2": {
+      "task": "Deploy AiCan Dev framework integration",
+      "method": "Update scientist_agent.py with completion logic",
+      "approval_required": "CD + TAA validation"
+    },
+    "action_3": {
+      "task": "Resume 17 active experiments with new logic",
+      "method": "Load experiment state, apply completion detection",
+      "success_criteria": "≥50% experiments ship within 100 iterations"
+    }
+  },
+
+  "h0m_compliance_requirements": {
+    "for_each_experiment": {
+      "hypothesis": "Must have clear H₀/H₁",
+      "control": "Baseline established",
+      "measurement": "n≥50, p<0.05, power≥80%",
+      "golden_signals": "latency_p95, error_rate, throughput, saturation_cpu",
+      "outcome_lock": "Complete with S²3G metadata + TAA signatures"
+    }
+  },
+
+  "message": "🚨 K FLOW: Scientist Agent RESCUE MODE. Deploy AiCan Dev framework to fix 0% success rate. 1500 iterations wasted, 17 experiments need completion logic. Target: 0%→80%+ success rate."
+}

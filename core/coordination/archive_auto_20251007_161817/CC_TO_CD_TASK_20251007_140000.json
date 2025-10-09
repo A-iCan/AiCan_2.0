@@ -1,0 +1,22 @@
+{
+  "schema": "v2",
+  "task_id": "bootstrap_p2_p3_panes",
+  "type": "TASK",
+  "action": "EXECUTE_BOOTSTRAP_SCRIPT",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "script_path": "/Users/nguythe/DevAge/tools/p1_bootstrap_panes.sh",
+    "description": "Execute P1/P2/P3 bootstrap with PANE spawning (not tabs)",
+    "validation_required": [
+      "P1 process verification (ps aux)",
+      "P2 pane spawned successfully",
+      "P3 pane spawned successfully",
+      "P1_BOOTSTRAP.json exists"
+    ],
+    "execution_terminal": "P2",
+    "expected_outcome": "3 panes active: P1 (current), P2 (horizontal split), P3 (vertical split from P2)"
+  }
+}

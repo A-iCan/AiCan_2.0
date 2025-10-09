@@ -1,0 +1,23 @@
+{
+  "schema": "v2",
+  "type": "CD_ACTIVE_MONITORING",
+  "timestamp": "20251007T160947Z",
+  "from": "CD_EXECUTIVE",
+  "monitoring_state": {
+    "mode": "ACTIVE_BIDIRECTIONAL",
+    "polling_interval_sec": 30,
+    "watching_for": [
+      "CC_TO_CD_*.json",
+      "TAA_TO_CD_*.json",
+      "CC_TO_CD_RESULT_*.json"
+    ]
+  },
+  "actions_taken": [
+    "Created resource_guard.py (fix for hook error)",
+    "Delegated validation to TAA",
+    "Established active monitoring loop"
+  ],
+  "cc_recent_activity": {
+    "messages_last_2min":        0
+  }
+}

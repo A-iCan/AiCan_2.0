@@ -1,0 +1,35 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_attachment_agent",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "IMPLEMENT_ATTACHMENT_GUARD",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T15:00:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "ATTACHMENT_AGENT",
+  "via": "CC_EXECUTOR",
+  "payload": {
+    "agent_name": "ATTACHMENT_AGENT",
+    "configuration": {
+      "priority": "P1_HIGH",
+      "action": "IMPLEMENT_ATTACHMENT_GUARD",
+      "implementation_details": {
+        "threshold": "100kB",
+        "behavior": "Demote blob to attachment_ref",
+        "delegation": "Heavy processing to CC",
+        "test": "Send large attachment CD \u2192 D1"
+      }
+    },
+    "execution_principle": "Parallel execution (4x velocity)",
+    "cd_role": "Coordination only (NOT execution)",
+    "success_criteria": {
+      "deployment_complete": true,
+      "ack_received": true,
+      "tests_passed": true
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds"
+    }
+  }
+}

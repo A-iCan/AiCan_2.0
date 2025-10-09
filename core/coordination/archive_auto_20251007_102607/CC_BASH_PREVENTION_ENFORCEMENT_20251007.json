@@ -1,0 +1,40 @@
+{
+  "enforcement_id": "P1_NO_BASH_ENFORCEMENT_20251007_151500",
+  "ts": "2025-10-07T15:15:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "ALL_AGENTS",
+  "priority": "P0_CRITICAL",
+  "user_directive": "make sure agents are hardwired to not use bash in P1 in terminal",
+
+  "enforcement_deployment": {
+    "file": "/Users/nguythe/DevAge/s23g/tools/bash_prevention_enforcer.py",
+    "status": "DEPLOYED",
+    "method": "Hardwired enforcement wrapper"
+  },
+
+  "agent_restrictions": {
+    "p1_agents_affected": ["CC_EXECUTOR", "P1_H0M_Coordinator", "P1_Scientist", "ALL_TASK_DELEGATED_AGENTS"],
+    "forbidden_tool": "Bash",
+    "reason": "User away - cannot provide Enter keypress input",
+    "allowed_tools": ["Write", "Read", "Task", "Grep", "Glob", "Edit"],
+    "violation_handling": "Log + Block + Alert"
+  },
+
+  "autonomous_operations_only": {
+    "coordination_method": "Outcome locks + agent_registry.jsonl",
+    "file_operations": "Write/Read tools ONLY",
+    "agent_delegation": "Task tool (no bash execution)",
+    "monitoring": "File-based status checks"
+  },
+
+  "taa_collaboration_without_cd": {
+    "user_directive": "CD conducting long research - don't wait for CD assessment",
+    "taa_required": "Both P1 and D1 TAA teams must collaborate",
+    "p1_taa": "Statistical Agent validation",
+    "d1_taa": "Code Agent validation",
+    "collaboration_method": "Cross-validation via outcome locks",
+    "cd_not_blocking": "Proceed autonomously, CD research separate"
+  },
+
+  "message": "🚨 P1 BASH FORBIDDEN - User away. All agents hardwired: NO BASH. Use Write/Read/Task only. TAA P1+D1 collaborate autonomously (don't wait CD). Violations logged."
+}

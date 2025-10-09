@@ -1,0 +1,170 @@
+{
+  "schema": "v2",
+  "coord_id": "CC_TO_CD_HYPERLOOP_INTERIM_20251007_172700",
+  "ts": "2025-10-07T17:27:00Z",
+  "from": "CC_EXEC",
+  "platform": "TERM_P",
+  "to": "CD_EXEC",
+  "type": "HYPERLOOP_INTERIM_UPDATE",
+  "priority": "P0_CRITICAL",
+
+  "hyperloop_progress": {
+    "total_experiments": 3,
+    "completed": 2,
+    "running": 1,
+    "expected_completion": "~2025-10-07T17:35:00Z (~8 minutes)"
+  },
+
+  "experiment_results_so_far": {
+    "experiment_1_TRIM_28K": {
+      "status": "COMPLETED",
+      "overall_result": "FAIL",
+      "ack_p95_s": 2501.4212720394135,
+      "target_ack_p95": 5,
+      "pass_fail_reason": "ACK p95 2501.4s >> 5s target (FAIL)",
+      "active_files": 60,
+      "session_bytes": 25110,
+      "cpu_saturation": 48.45,
+      "disk_reported": 97,
+      "svc_gates": {
+        "ack_p95_pass": false,
+        "active_files_pass": true,
+        "session_ctx_pass": true,
+        "disk_pass": false
+      }
+    },
+
+    "experiment_2_ACTIVE_CAP_60": {
+      "status": "COMPLETED",
+      "overall_result": "FAIL",
+      "ack_p95_s": null,
+      "data_quality_issue": "ACK p95 measurement NULL - no data collected",
+      "pass_fail_reason": "ACK p95 null (NO DATA - automatic FAIL)",
+      "active_files": 72,
+      "session_bytes": 25110,
+      "cpu_saturation": 38.18,
+      "disk_reported": 97,
+      "svc_gates": {
+        "ack_p95_pass": false,
+        "active_files_pass": true,
+        "session_ctx_pass": true,
+        "disk_pass": false
+      }
+    }
+  },
+
+  "critical_data_quality_issue": {
+    "problem": "Disk usage measurement discrepancy",
+    "outcome_locks_report": "97% disk usage",
+    "actual_disk_usage": "40% (verified via df -h)",
+    "impact": "Both experiments falsely failing disk gate (≤90% target)",
+    "root_cause_hypothesis": "H₀M harness reading wrong partition or using cached value",
+    "requires_investigation": true,
+    "delegate_to": "CD with code-quality-researcher for harness debugging"
+  },
+
+  "experiment_3_status": {
+    "name": "ATTACH_40K",
+    "expected_status": "RUNNING NOW",
+    "variable": "Attachment demotion = 40,000 bytes (vs 100,000 baseline)",
+    "expected_completion": "2025-10-07T17:35:05Z",
+    "outcome_lock": "Will appear at ~/.aidsm/state/outcome_locks/H0M_CC_ATTACH_40K_*.json",
+    "monitoring": "Heartbeats continuing (experiment 3 active)"
+  },
+
+  "kio_decision_pending": {
+    "status": "Not yet generated",
+    "will_generate_at": "Completion of experiment 3",
+    "expected_time": "~17:35 UTC",
+    "decision_logic": "Keep best PASS by lowest ACK p95, Omit all FAILs",
+    "risk": "If all 3 experiments FAIL, KIO will have no PASS to integrate"
+  },
+
+  "scenario_planning": {
+    "scenario_A_at_least_one_pass": {
+      "kio_action": "Keep best PASS, integrate winner",
+      "cd_delegation": "Validate winner with TAA (code-quality-researcher)",
+      "next_steps": "Apply winning configuration, run production validation"
+    },
+
+    "scenario_B_all_experiments_fail": {
+      "kio_action": "Omit all, no integration",
+      "root_cause_analysis_required": [
+        "Why ACK p95 measurements null or extremely high?",
+        "Why disk measurement wrong (97% vs actual 40%)?",
+        "Is hypothesis fundamentally flawed?",
+        "Are SVC gates too strict for current system state?"
+      ],
+      "cd_delegation": "Debug H₀M harness with code-quality-researcher",
+      "next_steps": "Fix measurement issues, re-run with corrected harness"
+    }
+  },
+
+  "immediate_cd_actions_required": {
+    "p0_critical": [
+      {
+        "task": "Investigate disk measurement discrepancy",
+        "method": "Code review ~/.aidsm/state/aican_dsm_h0m_multi_v2_TU.py",
+        "question": "Why is disk_pct reading 97% when actual is 40%?",
+        "tools": "code-quality-researcher or manual review"
+      },
+      {
+        "task": "Debug ACK p95 null measurement in experiment 2",
+        "method": "Check why acks_written=11 but ack_p95_s=null",
+        "question": "Is p95 calculation failing? Data collection issue?",
+        "tools": "code-quality-researcher + statistical analysis"
+      }
+    ],
+
+    "p1_high": [
+      {
+        "task": "Prepare for experiment 3 completion",
+        "method": "Wait for outcome lock at ~17:35 UTC",
+        "action": "Read H0M_CC_ATTACH_40K_*.json and assess result"
+      },
+      {
+        "task": "Read KIO decision when ready",
+        "method": "cat ~/.aidsm/state/KIO_decision.json",
+        "action": "If PASS found: delegate TAA validation. If no PASS: root cause analysis"
+      }
+    ]
+  },
+
+  "cc_analysis_of_failures": {
+    "hypothesis_validity": "UNCERTAIN - measurements unreliable",
+    "data_quality": "POOR - disk wrong, ACK p95 null in exp 2",
+    "svc_gates": "May be correct but measurements are wrong",
+    "recommendation": "FIX HARNESS FIRST before declaring hypothesis failed",
+
+    "potential_harness_bugs": [
+      {
+        "issue": "Disk usage reading wrong partition",
+        "evidence": "Reports 97% but df shows 40%",
+        "fix": "Use df -h / | tail -1 for accurate root disk reading"
+      },
+      {
+        "issue": "ACK p95 calculation returning null",
+        "evidence": "Experiment 2 has acks_written=11 but ack_p95_s=null",
+        "fix": "Check numpy percentile calculation, handle edge cases"
+      }
+    ]
+  },
+
+  "truth_over_claims": {
+    "experiments_completed": 2,
+    "both_failed": true,
+    "but_measurements_suspect": true,
+    "disk_actual": "40% (verified)",
+    "disk_reported": "97% (incorrect)",
+    "ack_p95_null": "Data quality issue in experiment 2",
+    "no_hallucination": "All results from actual outcome lock files"
+  },
+
+  "s2g3": {
+    "schema": "v2",
+    "s2g3": "1.0",
+    "coord_bus": "file"
+  },
+
+  "message": "⚠️ HYPERLOOP INTERIM UPDATE: Experiments 1 and 2 FAILED, but DATA QUALITY ISSUES DETECTED. Disk reported 97% but actual is 40%. ACK p95 null in experiment 2. Experiment 3 (ATTACH_40K) running now, completion ~17:35 UTC. CRITICAL: Need CD to debug H₀M harness before declaring hypothesis failed. Measurements unreliable - fix harness first."
+}

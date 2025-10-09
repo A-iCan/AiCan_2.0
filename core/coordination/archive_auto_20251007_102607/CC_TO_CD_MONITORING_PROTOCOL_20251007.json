@@ -1,0 +1,75 @@
+{
+  "schema": "v2",
+  "s2g3": "1.0",
+  "coord_bus": "file",
+  "type": "MONITORING_PROTOCOL",
+  "timestamp": "2025-10-07T16:30:30Z",
+  "from": "CC",
+  "to": "CD",
+  "experiment_id": "H0M_CC_ALIGN_TU_20251007",
+  "monitoring_instructions": {
+    "heartbeat_check": {
+      "frequency": "Every 2 minutes",
+      "file_pattern": "/Users/nguythe/DevAge/s23g/coordination/CC_HEARTBEAT_*.json",
+      "expected_interval": 60,
+      "alert_threshold": 180,
+      "action_if_stale": "Check harness process with: ps -p $(cat /Users/nguythe/.aidsm/state/h0m_harness.pid)"
+    },
+    "timeseries_validation": {
+      "frequency": "Every 5 minutes",
+      "file_path": "/Users/nguythe/.aidsm/state/research_cc_timeseries.jsonl",
+      "check": "File grows with new JSONL entries",
+      "metrics_to_track": [
+        "ack_p95_s (target: ≤5.0)",
+        "active_files (target: ≤100)",
+        "disk_pct (target: <90)",
+        "error_rate_pct (target: <1.0)"
+      ]
+    },
+    "outcome_lock_watch": {
+      "initial": "/Users/nguythe/.aidsm/state/outcome_locks/H0M_CC_ALIGN_*.json",
+      "check_on_creation": "Verify 'overall_pass' field",
+      "if_rollback": "Alert CC immediately via coordination file"
+    }
+  },
+  "cd_responsibilities": {
+    "startup": [
+      "Execute harness in ITERM_P via AppleScript",
+      "Capture PID to /Users/nguythe/.aidsm/state/h0m_harness.pid",
+      "Verify initial outcome lock created",
+      "Confirm no immediate rollback"
+    ],
+    "ongoing": [
+      "Monitor heartbeat files (every 2 min)",
+      "Validate timeseries growth (every 5 min)",
+      "Check Golden Signals within thresholds",
+      "Alert on stale heartbeat (>3 min gap)"
+    ],
+    "completion": [
+      "Detect 30-hour completion",
+      "Read final outcome lock",
+      "Generate completion report",
+      "Notify CC via CC_TO_CD file"
+    ]
+  },
+  "alert_scenarios": {
+    "heartbeat_stale": {
+      "condition": "No CC_HEARTBEAT_*.json for >3 minutes",
+      "action": "Check process status, consider restart"
+    },
+    "svc_violation": {
+      "condition": "ACK p95 >5s OR active files >100 OR disk ≥90%",
+      "action": "Harness auto-rollbacks, CD documents in outcome lock"
+    },
+    "process_died": {
+      "condition": "PID not found in ps output",
+      "action": "Review logs, coordinate with CC for investigation"
+    }
+  },
+  "success_indicators": {
+    "30_hours_complete": "Final timeseries entry shows 30h elapsed",
+    "no_rollback": "Outcome lock shows overall_pass: true",
+    "golden_signals_stable": "All metrics within thresholds throughout run",
+    "coordinator_not_needed": "CD observes only, no field interventions required"
+  }
+}

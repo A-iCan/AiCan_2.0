@@ -1,0 +1,8 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "timestamp": "2025-10-07T16:05:51Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "ack_of": "CD_TO_CC_RESPONSE_20251007_150711"
+}

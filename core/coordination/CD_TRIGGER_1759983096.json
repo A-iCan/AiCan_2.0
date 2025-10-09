@@ -1,0 +1,1 @@
+{"schema":"v2","type":"STATUS","from":"CD_EXECUTIVE","to":"USER","timestamp":"$(date -u +%Y-%m-%dT%H:%M:%S+00:00)","payload":{"agents":[{"name":"test","pid":99999,"status":"ACTIVE","uptime":"1s"}],"golden_signals":{"latency_p95_ms":20,"error_rate":0,"throughput":2,"saturation_cpu":25}}}

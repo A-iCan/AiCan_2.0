@@ -1,0 +1,6 @@
+{
+  "original": "CD_TO_CC_TAA_TRUTH_AUDIT_REQUEST_20251008T201700.json",
+  "error": "Malformed JSON",
+  "detail": "Expecting value: line 1 column 1 (char 0)",
+  "trace": "Traceback (most recent call last):\n  File \"/Users/nguythe/DevAge/s23g/bridge/cc_safe_bridge.py\", line 77, in watch\n    req = json.loads(f.read_text())\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py\", line 345, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py\", line 363, in raw_decode\n    raise JSONDecodeError(\"Expecting value\", s, err.value) from None\njson.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)\n"
+}

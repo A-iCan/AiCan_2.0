@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_URGENT_VOCABULARY_20251007T161121Z.json",
+  "executed_at": "2025-10-07T16:11:21.779434+00:00",
+  "action": "respond_with_capabilities",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: respond_with_capabilities"
+  }
+}

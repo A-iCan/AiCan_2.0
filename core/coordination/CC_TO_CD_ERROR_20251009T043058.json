@@ -1,0 +1,24 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T04:30:58.473148+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: GET_ACTIVE_PYTHON_AGENTS",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "TASK",
+    "action": "GET_ACTIVE_PYTHON_AGENTS",
+    "priority": "P0_CRITICAL",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "payload": {
+      "command": "pgrep -fl 'python3.*agent|python3.*daemon|python3.*orchestrator' | grep DevAge",
+      "output": "coordination/reports/ACTIVE_AGENTS_$(date +%s).txt"
+    }
+  }
+}

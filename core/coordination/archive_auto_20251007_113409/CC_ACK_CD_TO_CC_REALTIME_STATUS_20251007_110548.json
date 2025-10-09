@@ -1,0 +1,10 @@
+{
+  "schema": "v2",
+  "s2g3": "1.0",
+  "coord_bus": "file",
+  "type": "ACK",
+  "timestamp": "2025-10-07T18:17:22Z",
+  "from": "CC",
+  "to": "CD",
+  "ack_of": "CD_TO_CC_REALTIME_STATUS_20251007_110548"
+}

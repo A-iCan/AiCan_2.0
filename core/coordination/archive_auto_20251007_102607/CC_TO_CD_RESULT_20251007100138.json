@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_CAPABILITY_QUERY_20251007T170138Z.json",
+  "executed_at": "2025-10-07T17:01:38.627423+00:00",
+  "action": null,
+  "status": "error",
+  "result": {
+    "error": "Unknown action: None"
+  }
+}

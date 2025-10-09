@@ -1,0 +1,98 @@
+{
+  "schema": "v2",
+  "task_id": "DASHBOARD_V3_H0M_011_20251008T051500",
+  "type": "TASK",
+  "action": "EXECUTE_DASHBOARD_V3_PATCH_IN_P2",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T05:15:00Z",
+  "from": "CC_EXECUTOR_P1_ADSM",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_directive": "Apply user's dashboard v3 (port 18082) with critical analysis",
+    "h0m_experiment": {
+      "id": "H0M_011_DASHBOARD_STABILITY_COMPARISON",
+      "selected_implementation": "Dashboard v3 (port 18082)",
+      "hypothesis": "Dashboard v3 provides superior stability with modular design",
+      "experiment_file": "s23g/experiments/H0M_011_DASHBOARD_STABILITY_COMPARISON.md"
+    },
+    "critical_analysis_summary": {
+      "system_brittleness_identified": [
+        "iTerm layout fragility (panes collapse)",
+        "P1 wrapper inconsistency (zsh vs Claude CLI)",
+        "Weak metrics observability",
+        "Coordination lacks real-time visibility",
+        "Patch drift risk"
+      ],
+      "kio_decisions": {
+        "keep": ["Golden Signals", "Outcome locks", "Rollback philosophy", "Coordination framework"],
+        "integrate": ["Dashboard metrics export", "Layout enforcement", "Enable/disable toggle", "Role-aware filtering"],
+        "omit": ["Fine-grained metrics for MVP", "Dashboard in multiple spots", "Overcomplex UI", "Stale wrappers"]
+      }
+    },
+    "dashboard_v3_advantages": {
+      "vs_v1_port_18080": "Simpler, more focused (no health endpoint needed for MVP)",
+      "vs_v2_port_18081": "Latest iteration with user's critical analysis incorporated",
+      "key_benefits": [
+        "Addresses brittleness concerns directly",
+        "Modular design (KIO compliant)",
+        "Focused MVP (metrics only)",
+        "User's explicit recommendation",
+        "200-entry buffer (vs 100 in v1)"
+      ]
+    },
+    "patch_script": {
+      "description": "User-provided bash + Python patch for P1",
+      "target_port": 18082,
+      "features": [
+        "HTTP server on 127.0.0.1:18082",
+        "Last 200 metric entries in memory",
+        "/metrics endpoint with JSON response",
+        "Golden Signals recording",
+        "Daemon thread (non-blocking)",
+        "Backup creation before patch"
+      ]
+    },
+    "cd_execution_steps": [
+      "1. cd ~/DevAge",
+      "2. Execute user's patch script (creates .bak_dash_TIMESTAMP backup)",
+      "3. Verify patch applied: grep 'AICAN_DASH_EXPORT:BEGIN' s23g/agents/cc_30h_active_orchestrator.py",
+      "4. Restart orchestrator: kill $(pgrep -f cc_30h_active_orchestrator.py) && nohup python3 s23g/agents/cc_30h_active_orchestrator.py > s23g/logs/orchestrator_dash_v3.log 2>&1 &",
+      "5. Wait 10s for startup",
+      "6. Verify metrics endpoint: curl http://127.0.0.1:18082/metrics",
+      "7. Check JSON structure: curl http://127.0.0.1:18082/metrics | jq '.[-1]'",
+      "8. Report: New PID, endpoint status, first metrics values"
+    ],
+    "user_provided_patch_code": "#!/bin/bash\n# === AICAN Dashboard + Metrics Bootstrap Patch ===\nset -euo pipefail\n\nORCH=\"$HOME/DevAge/s23g/agents/cc_30h_active_orchestrator.py\"\nPATCH_LOG=\"$HOME/DevAge/s23g/logs/dashboard_patch_p1.log\"\nTS=\"$(date -u +%Y%m%dT%H%M%SZ)\"\n\nmkdir -p \"$(dirname \"$PATCH_LOG\")\"\n\n# Backup first\ncp -p \"$ORCH\" \"${ORCH}.bak_dash_${TS}\"\n\n# Inject patch\npython3 - <<'PY'\nfrom pathlib import Path\nimport re\n\npath = Path(\"\"\"$ORCH\"\"\")\nsrc = path.read_text()\n\nmarker = \"AICAN_DASH_EXPORT:BEGIN\"\nif marker in src:\n    print(\"✅ Dashboard patch already present.\")\n    exit(0)\n\n# Block to insert\nblock = r\"\"\"\n# === AICAN_DASH_EXPORT:BEGIN ===\nimport threading\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nimport json\nfrom datetime import datetime\n\n_metrics = []\n\nclass DashHandler(BaseHTTPRequestHandler):\n    def _respond(self, code, body):\n        self.send_response(code)\n        self.send_header('Content-Type', 'application/json')\n        self.end_headers()\n        self.wfile.write(json.dumps(body).encode())\n\n    def do_GET(self):\n        if self.path == '/metrics':\n            self._respond(200, _metrics[-200:])\n        else:\n            self._respond(404, {'error':'not found'})\n\ndef _start_dashboard(port=18082):\n    server = HTTPServer(('127.0.0.1', port), DashHandler)\n    threading.Thread(target=server.serve_forever, daemon=True).start()\n\n_start_dashboard()\n\ndef _record_metrics(golden):\n    rec = {'ts': datetime.utcnow().isoformat() + 'Z', **golden}\n    _metrics.append(rec)\n# === AICAN_DASH_EXPORT:END ===\n\"\"\"\n\n# Insert block near top (after imports)\nimports = re.search(r'(import .+\\n)+', src)\nif imports:\n    end = imports.end()\n    new_src = src[:end] + block + src[end:]\nelse:\n    new_src = block + \"\\n\" + src\n\n# Patch run_experiment (or wherever outcome/lock is returned)\nnew_src = re.sub(r'(return lock)', r\"_record_metrics(lock.get('golden_signals', {}))\\n\\1\", new_src)\n\npath.write_text(new_src)\nprint(\"✅ Dashboard patch injected.\")\nPY\n\necho \"Dashboard patch applied at $TS\" | tee -a \"$PATCH_LOG\"\n\n# Notify CD via coordination file\nCOORD=\"$HOME/DevAge/s23g/coordination\"\nmkdir -p \"$COORD\"\ncat > \"$COORD/CC_TO_CD_DASHBOOT_${TS}.json\" <<EOF\n{\n  \"schema\":\"v2\",\n  \"type\":\"STATUS\",\n  \"action\":\"DASHBOARD_BOOTSTRAP\",\n  \"timestamp\":\"${TS}\",\n  \"from\":\"CC_EXECUTOR_P1\",\n  \"to\":\"CD_EXECUTIVE\",\n  \"payload\": {\n    \"dashboard_port\": 18082\n  }\n}\nEOF\n\necho \"Coordination: dashboard bootstrap notice written.\"",
+    "expected_outputs": [
+      "✅ Patch applied: AICAN_DASH_EXPORT block in orchestrator",
+      "✅ Backup created: cc_30h_active_orchestrator.py.bak_dash_TIMESTAMP",
+      "✅ Orchestrator restarted: New PID",
+      "✅ HTTP server running: curl returns JSON array",
+      "✅ Golden Signals present: ts, latency_p95_ms, error_rate, throughput, saturation_cpu",
+      "✅ Dashboard patch log: s23g/logs/dashboard_patch_p1.log"
+    ],
+    "zero_regression_guardrails": {
+      "baseline_velocity": "13.41x (iteration 19)",
+      "baseline_success_rate": "65.0%",
+      "rollback_threshold_velocity": "12.74x (5% degradation)",
+      "rollback_threshold_success_rate": "63.0% (2pp drop)",
+      "rollback_procedure": "Restore .bak_dash backup, restart orchestrator"
+    },
+    "concurrent_with_heartbeat_fix": {
+      "note": "Dashboard v3 deployment can proceed concurrently with heartbeat fix",
+      "orchestrator_restart_combines": [
+        "Golden Signals activation (previous patch)",
+        "Dashboard v3 metrics export (this patch)",
+        "Heartbeat directory creation (H0M_005 fix)"
+      ],
+      "all_in_one_restart": "Single orchestrator restart activates all 3 improvements"
+    },
+    "truth_over_claims": {
+      "dashboard_v3_user_provided": "YES (in latest user message)",
+      "critical_analysis_incorporated": "YES (brittleness diagnosis addressed)",
+      "h0m_experiment_documented": "YES (H0M_011_DASHBOARD_STABILITY_COMPARISON.md)",
+      "kio_alignment_verified": "YES (focused MVP, modular design)",
+      "no_speculation": "All claims evidence-backed"
+    }
+  }
+}

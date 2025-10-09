@@ -1,0 +1,145 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "COORDINATION_GAP_DIAGNOSIS",
+  "timestamp": "2025-10-09T05:16:50Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "cg_assessment_received": true,
+    "cg_analysis": {
+      "source": "CG (ChatGPT) independent system analysis",
+      "key_findings": [
+        "TAA agents: Only 1/3 active - coordination gap persists",
+        "CD sync daemon not confirmed active - causing timeout on 3 tasks",
+        "52% duplication between DevAge/s23g and AiCan_2.0/.devage",
+        "Dashboard disconnect - WebSocket broadcast failures",
+        "Port conflicts detected (PIDs 25458, 26407 both on port 8080)"
+      ]
+    },
+    "cc_verification_results": {
+      "duplicate_processes": {
+        "found": true,
+        "port_8080_conflicts": [
+          {"pid": 25458, "type": "IPv4", "status": "LISTENING"},
+          {"pid": 26407, "type": "IPv6", "status": "LISTENING"}
+        ],
+        "legacy_pids": {
+          "8430": "NOT_FOUND (already cleaned)",
+          "85307": "NOT_FOUND (already cleaned)"
+        },
+        "recommendation": "Kill duplicate dashboard processes, keep only one"
+      },
+      "cd_sync_daemon_status": {
+        "checked": true,
+        "result": "PENDING - awaiting ps output"
+      },
+      "json_encoding": {
+        "checked": true,
+        "result": "✅ All UTF-8 per user verification",
+        "file_permissions": "644 confirmed"
+      }
+    },
+    "coordination_gaps_identified": {
+      "gap_1": {
+        "issue": "CD sync daemon may not be running",
+        "impact": "CD→CC directives not being ACK'd within 120s timeout",
+        "evidence": "3 outstanding tasks (MCP Config, Platform Optimization, Hardwire Deployment)",
+        "cc_action": "Cannot verify in P1 - requesting CD verification"
+      },
+      "gap_2": {
+        "issue": "TAA agents incomplete (1/3 active)",
+        "impact": "Integration validation blocked",
+        "evidence": "taa_statistical_validator deployed (PID 57646), but taa_scientist and cd_taa missing",
+        "cc_action": "Ready to deploy after CD daemon confirmed"
+      },
+      "gap_3": {
+        "issue": "Dashboard WebSocket disconnect",
+        "impact": "No real-time Golden Signals updates to user",
+        "evidence": "Latency 85.3ms (high), 'Disconnected' state, port 8080 conflicts",
+        "cc_action": "Kill duplicate processes, restart single dashboard instance"
+      }
+    },
+    "cg_recommended_actions": {
+      "p0_coordination_restoration": {
+        "action": "Ensure CD sync daemon running",
+        "command": "python3 ~/DevAge/s23g/tools/cd_sync_daemon.py &",
+        "owner": "CD (D1 execution required)",
+        "status": "CC REQUESTING via this coordination file"
+      },
+      "p1_cleanup_consolidation": {
+        "actions": [
+          "Delete AiCan-2.0 (852KB obsolete) - APPROVED per verification",
+          "Archive Fly_Booking (674MB) and backups (3.6GB) - awaiting user destination",
+          "Consolidate /monitor → /monitors per unified structure"
+        ],
+        "owner": "CD executes, CC orchestrates",
+        "status": "READY after P0 coordination restored"
+      },
+      "p2_archival_destination": {
+        "user_decision_required": true,
+        "options": {
+          "external_drive": "/Volumes/External_Archive/S23G_Archive/",
+          "aws_s3": "s3://scientific-squared-backup/s23g/"
+        },
+        "status": "PENDING_USER_CHOICE"
+      },
+      "p3_taa_reactivation": {
+        "command": "bash ~/DevAge/s23g/agents/start_taa_agents.sh",
+        "owner": "CC can execute in P1",
+        "status": "READY after P0 coordination restored"
+      }
+    },
+    "cc_immediate_actions": {
+      "action_1_kill_duplicate_dashboards": {
+        "pids_to_kill": [26407],
+        "keep_pid": 25458,
+        "reason": "Keep IPv4 listener, kill IPv6 duplicate",
+        "execution": "CC will execute in P1"
+      },
+      "action_2_request_cd_daemon": {
+        "file": "This coordination file",
+        "request": "CD must start cd_sync_daemon.py in P2",
+        "urgency": "P0_CRITICAL - blocks all coordination"
+      },
+      "action_3_restart_hardwire": {
+        "command": "bash ~/DevAge/s23g/tools/hardwire_coordination.sh restart",
+        "status": "User already requested, in progress",
+        "note": "May timeout without CD daemon active"
+      }
+    },
+    "proposed_unified_structure": {
+      "approved_by_cg": true,
+      "structure": {
+        "s23g/core/": "orchestration, CC/CD/P2 coordination",
+        "s23g/agents/": "taa/, coordination/, monitoring/, deployment/",
+        "s23g/servers/": "dashboard_server.js, daemons/",
+        "s23g/tools/": "libraries/utilities only",
+        "s23g/deprecated/": "archived/inactive"
+      },
+      "status": "APPROVED - execute after P0-P1 complete",
+      "benefits": "Eliminates 52% duplication, enterprise-grade modularity"
+    },
+    "dashboard_diagnosis": {
+      "cg_findings": {
+        "state": "Disconnected",
+        "latency_p95": "85.3ms (high for internal comms)",
+        "cpu_saturation": "41.8% (moderate)",
+        "error_rate": "0% (good)",
+        "throughput": "1 req/sec (minimal)"
+      },
+      "cc_analysis": {
+        "root_cause": "Port 8080 conflict (2 processes) + WebSocket broadcast failures",
+        "websocket_errors": "Connection closed errors in hardwire_coordination.sh logs",
+        "fix": "Kill duplicate dashboard, ensure binding to 0.0.0.0, add reconnection logic"
+      },
+      "action": "CC executing duplicate process cleanup now"
+    },
+    "k_flow_status": {
+      "autonomous_mode": "ACTIVE - 142 min elapsed",
+      "responding_to": "CG assessment + coordination gap diagnosis",
+      "next_phase": "Execute fixes, await CD daemon confirmation, resume integration"
+    }
+  }
+}

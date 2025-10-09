@@ -1,0 +1,67 @@
+{
+  "schema": "v2",
+  "task_id": "cd_execute_bootstrap_" & timestamp,
+  "type": "TASK",
+  "action": "CREATE_AND_EXECUTE_BOOTSTRAP",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T21:10:36Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "bootstrap_script": '#!/usr/bin/env bash
+set -euo pipefail
+
+# Prereqs
+command -v jq >/dev/null || brew install jq
+command -v tmux >/dev/null || brew install tmux
+
+# Setup
+BIN=$HOME/bin DEV=$HOME/DevAge
+mkdir -p $BIN $DEV/s23g/{coordination,bus} $HOME/.tmux
+chmod 700 $HOME/.tmux
+
+# ccli shim (avoids cc/clang collision)
+cat > $BIN/ccli <<'\''EOF'\''
+#!/bin/bash
+if command -v claude >/dev/null; then exec claude "$@"; fi
+if command -v anthropic >/dev/null; then exec anthropic "$@"; fi
+echo '\''Install Claude CLI'\'' >&2; exit 127
+EOF
+chmod +x $BIN/ccli
+
+# Wrappers
+for pane in p1 p2 p3; do
+  cat > $BIN/${pane}_wrapper.sh <<EOF2
+#!/bin/bash
+export PANE_ROLE=\${pane^^} DEV=$DEV NODE_OPTIONS='\''--max-old-space-size=8192'\''
+mkdir -p \$DEV/s23g/{coordination,bus}
+echo \"{\\"role\\":\\"\${PANE_ROLE}\\"}\" > \$DEV/s23g/coordination/\${PANE_ROLE}_BOOTSTRAP.json
+cd \$DEV
+[ "$pane" = "p3" ] && exec tail -F \$DEV/s23g/{coordination,bus}/* 2>/dev/null || exec $BIN/ccli
+EOF2
+  chmod +x $BIN/${pane}_wrapper.sh
+done
+
+# Trinity
+cat > $BIN/aican_trinity.sh <<'\''EOF3'\''
+#!/bin/bash
+SOCK=$HOME/.tmux/aican.sock
+tmux -S \$SOCK new -d -s AICAN || tmux -S \$SOCK kill-session -t AICAN
+tmux -S \$SOCK new -s AICAN -d "$BIN/p1_wrapper.sh"
+tmux -S \$SOCK split -h -p 40 "$BIN/p2_wrapper.sh"
+tmux -S \$SOCK split -v -p 50 "$BIN/p3_wrapper.sh"
+tmux -S \$SOCK attach -t AICAN
+EOF3
+chmod +x $BIN/aican_trinity.sh
+
+echo '\''✅ Ready: aican_trinity.sh'\''',
+    "cc_instructions": [
+      "Use Write tool to create /tmp/aican_bootstrap.sh",
+      "Use Write tool to make it executable (chmod +x)",
+      "Coordinate back to CD for P2 execution",
+      "DO NOT use Bash tool (P1 protocol violation)"
+    ],
+    "after_cc_writes_file": "CD will execute in P2 via osascript",
+    "validation": "Check ~/bin/aican_trinity.sh exists after execution"
+  }
+}

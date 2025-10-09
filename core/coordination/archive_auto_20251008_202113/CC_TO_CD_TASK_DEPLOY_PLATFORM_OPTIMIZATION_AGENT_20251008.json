@@ -1,0 +1,65 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_platform_optimization_agent_20251008_140000",
+  "type": "TASK",
+  "action": "DEPLOY_AGENT",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T14:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "agent_name": "platform_optimization_agent",
+    "agent_type": "phase2_deep_analysis_subagent_3",
+    "agent_file": "/Users/nguythe/DevAge/s23g/agents/platform_optimization_agent.py",
+    "deployment_commands": [
+      "chmod +x /Users/nguythe/DevAge/s23g/agents/platform_optimization_agent.py",
+      "nohup /usr/local/bin/python3 /Users/nguythe/DevAge/s23g/agents/platform_optimization_agent.py > /Users/nguythe/DevAge/s23g/logs/platform_optimization_agent_deploy.log 2>&1 &",
+      "echo $! > /Users/nguythe/DevAge/s23g/pids/platform_optimization_agent.pid"
+    ],
+    "verification_commands": [
+      "ps aux | grep platform_optimization_agent | grep -v grep",
+      "cat /Users/nguythe/DevAge/s23g/pids/platform_optimization_agent.pid",
+      "tail -n 20 /Users/nguythe/DevAge/s23g/logs/platform_optimization_agent.log"
+    ],
+    "expected_outputs": {
+      "log_file": "/Users/nguythe/DevAge/s23g/logs/platform_optimization_agent.log",
+      "heartbeat_file": "/Users/nguythe/DevAge/s23g/heartbeats/platform_optimization_agent.json",
+      "analysis_file": "/Users/nguythe/DevAge/s23g/analysis/platform_optimizations.json",
+      "pid_file": "/Users/nguythe/DevAge/s23g/pids/platform_optimization_agent.pid"
+    },
+    "agent_specification": {
+      "monitors": [
+        "macOS-specific optimizations (Spotlight indexing, mdworker processes)",
+        "Python environment efficiency (venv usage, package conflicts)",
+        "iTerm/Terminal.app resource usage patterns",
+        "Platform-specific bottlenecks"
+      ],
+      "scan_interval_seconds": 120,
+      "priority_checks": [
+        "mdworker process count and CPU usage",
+        "Python venv count and isolation",
+        "Terminal process resource consumption"
+      ],
+      "output_format": "Golden Signals heartbeat + JSON analysis",
+      "critical_thresholds": {
+        "mdworker_cpu_percent": 50.0,
+        "mdworker_count": 10,
+        "python_venv_count": 5,
+        "terminal_memory_mb": 500
+      }
+    },
+    "success_criteria": {
+      "agent_running": "ps aux shows platform_optimization_agent process",
+      "pid_file_exists": "/Users/nguythe/DevAge/s23g/pids/platform_optimization_agent.pid exists",
+      "log_file_active": "Log file shows agent startup and first scan",
+      "heartbeat_file_created": "Heartbeat file exists with Golden Signals",
+      "registry_event_logged": "Agent start event in agent_registry.jsonl"
+    },
+    "next_steps_after_deployment": [
+      "CD verifies agent PID in P2 using ps aux",
+      "CD confirms heartbeat file creation",
+      "CD confirms first scan iteration completed",
+      "CD returns PID and status to CC via coordination file"
+    ]
+  }
+}

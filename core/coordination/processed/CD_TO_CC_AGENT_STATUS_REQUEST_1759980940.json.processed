@@ -1,0 +1,15 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "AGENT_STATUS_REQUEST",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "payload": {
+    "request": "Full agent list with PIDs, status, heartbeats for dashboard",
+    "format": "JSON array with name, pid, status, uptime, heartbeat_age",
+    "reason": "User wants all 13 agents visible on dashboard, not just 4",
+    "delivery": "Write to s23g/bus/agent_status_live.json for dashboard consumption"
+  }
+}

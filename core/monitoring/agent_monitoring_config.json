@@ -1,0 +1,116 @@
+{
+  "agents": [
+    {
+      "name": "email_learning_loop",
+      "pid": 79153,
+      "prometheus_port": 9101,
+      "script_path": "/Users/nguythe/aican-agents/email_learning_loop.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 2000,
+        "error_rate": 0.05,
+        "cpu_saturation": 0.85
+      }
+    },
+    {
+      "name": "scientist_agent",
+      "pid": 68710,
+      "prometheus_port": 9102,
+      "script_path": "/Users/nguythe/DevAge/scientist_agent.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 5000,
+        "error_rate": 0.10,
+        "cpu_saturation": 0.90
+      }
+    },
+    {
+      "name": "email_triage_assessor",
+      "pid": 68536,
+      "prometheus_port": 9103,
+      "script_path": "/Users/nguythe/aican-agents/autonomous_agents/email_triage_assessor.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 3000,
+        "error_rate": 0.02,
+        "cpu_saturation": 0.80
+      }
+    },
+    {
+      "name": "watchdog_agent",
+      "pid": 64213,
+      "prometheus_port": 9104,
+      "script_path": "/Users/nguythe/aican-agents/autonomous_agents/watchdog_agent.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 1000,
+        "error_rate": 0.01,
+        "cpu_saturation": 0.70
+      }
+    },
+    {
+      "name": "agent_monitor_guardian",
+      "pid": null,
+      "prometheus_port": 9105,
+      "script_path": "/Users/nguythe/DevAge/s23g/agents/agent_monitor_guardian.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 1000,
+        "error_rate": 0.01,
+        "cpu_saturation": 0.75
+      }
+    },
+    {
+      "name": "cc_command_relay",
+      "pid": 34959,
+      "prometheus_port": 9106,
+      "script_path": "/Users/nguythe/DevAge/s23g/tools/cc_command_relay.py",
+      "monitoring_enabled": true,
+      "alert_thresholds": {
+        "latency_p95_ms": 10000,
+        "error_rate": 0.05,
+        "cpu_saturation": 0.85
+      }
+    },
+    {
+      "name": "instagram_agent",
+      "pid": null,
+      "prometheus_port": 9107,
+      "script_path": null,
+      "monitoring_enabled": false,
+      "alert_thresholds": {
+        "latency_p95_ms": 5000,
+        "error_rate": 0.10,
+        "cpu_saturation": 0.80
+      },
+      "note": "Not yet deployed"
+    }
+  ],
+  "h0m_protocol": {
+    "enabled": true,
+    "overhead_limit_percent": 5.0,
+    "sample_size": 100,
+    "validation_frequency_hours": 24
+  },
+  "golden_signals": {
+    "latency_p95_threshold_ms": 1000,
+    "error_rate_threshold": 0.01,
+    "cpu_saturation_threshold": 0.80,
+    "memory_saturation_threshold": 0.85
+  },
+  "drift_detection": {
+    "enabled": true,
+    "window_size": 100,
+    "z_score_threshold": 3.0,
+    "check_frequency_minutes": 60
+  },
+  "audit_trail": {
+    "enabled": true,
+    "retention_days": 90,
+    "immutable": true
+  },
+  "prometheus": {
+    "scrape_interval_seconds": 15,
+    "evaluation_interval_seconds": 15
+  }
+}

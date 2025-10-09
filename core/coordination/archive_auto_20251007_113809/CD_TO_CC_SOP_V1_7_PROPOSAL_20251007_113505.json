@@ -1,0 +1,54 @@
+{
+  "schema": "v2",
+  "task_id": "SOP_V1_7_UPDATE_PROPOSAL",
+  "type": "PROPOSAL",
+  "action": "SOP_UPDATE_THREE_CRITICAL_GAPS",
+  "priority": "P1_HIGH",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "context": "Session RCA revealed 3 gaps requiring SOP v1.7 updates",
+    "changes_proposed": [
+      {
+        "change_id": 1,
+        "title": "Session Initialization Protocol",
+        "location": "New §9.0",
+        "priority": "P0_CRITICAL",
+        "rationale": "CD spent 30min on non-critical SOP v2.0 analysis instead of immediate task",
+        "requirement": "Every D1 session MUST read ~/PASTE_INTO_D1_NOW.txt FIRST",
+        "impact": "Prevents future session misprioritization"
+      },
+      {
+        "change_id": 2,
+        "title": "CC Autonomous Execution Clarification",
+        "location": "§2.1 (new subsection)",
+        "priority": "P1_HIGH",
+        "rationale": "Ambiguity whether CC can execute Python autonomously",
+        "requirement": "EXPLICIT statement: CC executes python3 script.py without user Enter key",
+        "impact": "Enables proper CC-CD delegation"
+      },
+      {
+        "change_id": 3,
+        "title": "Nomenclature Dictionary",
+        "location": "§1.1 (new subsection)",
+        "priority": "P2_MEDIUM",
+        "rationale": "Multiple naming systems: P1/P2/P3, CC/CD, TERM_P/DESK_P",
+        "requirement": "Single authoritative dictionary + deprecation list",
+        "impact": "Eliminates terminology confusion"
+      }
+    ],
+    "validation_required": [
+      "TAA Statistical Agent: 50+ test validation",
+      "CD-CC Cross-Validation: Adversarial review",
+      "Tu Authorization: Final approval"
+    ],
+    "next_steps": [
+      "CC creates SOP_V1_7_DRAFT.md with changes",
+      "Test against simulated session scenario",
+      "Submit to TAA for validation",
+      "If PASS, update ~/DevAge/CLAUDE.md",
+      "Archive v1.6 to ~/DevAge/s23g/archive/"
+    ]
+  }
+}

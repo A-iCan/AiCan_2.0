@@ -1,0 +1,9 @@
+{
+  "schema":"v2",
+  "from":"CC",
+  "type":"GROUND_TRUTH",
+  "timestamp":"2025-10-08T17:51:53Z",
+  "tmux":{"socket":"/Users/nguythe/.tmux/aican_trinity.sock","session_present":false,"panes":[]},
+  "system":{"cpu_total_pct":"349.30","disk_root_pct":"42","load_avg":"12.17 6.78 6.44"},
+  "notes":"This is the single source of truth for CD."
+}

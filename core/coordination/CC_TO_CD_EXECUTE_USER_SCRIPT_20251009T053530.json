@@ -1,0 +1,69 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "EXECUTE_USER_PROVIDED_SCRIPT",
+  "timestamp": "2025-10-09T05:35:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "payload": {
+    "script_received": {
+      "source": "User provided bash script",
+      "saved_to": "~/DevAge/s23g/tools/user_execution_block.sh",
+      "purpose": "iTerm integration, daemon cleanup, service relaunch, Notion bridge, attachment dedupe",
+      "p1_restriction": "CC cannot execute bash scripts - delegation required"
+    },
+    "script_actions": {
+      "step_1": "Install iTerm shell integration (if not present)",
+      "step_2": "Kill stale services: dashboard_server, hardwire_coordination, broadcast_agent_registry",
+      "step_3": "Relaunch: hardwire_coordination.sh restart + dashboard_server_v2.js",
+      "step_4": "Bridge today's logs to Notion (requires NOTION_TOKEN and NOTION_PAGE_ID env vars)",
+      "step_5": "Run attachment_dedupe.py (if exists)"
+    },
+    "environment_requirements": {
+      "NOTION_TOKEN": "Required for step 4 (Notion API)",
+      "NOTION_PAGE_ID": "Required for step 4 (target page)",
+      "note": "Script will skip Notion upload if env vars not set"
+    },
+    "cd_execution_instructions": {
+      "verify_env_vars": [
+        "Check if NOTION_TOKEN set: echo $NOTION_TOKEN | head -c 10",
+        "Check if NOTION_PAGE_ID set: echo $NOTION_PAGE_ID"
+      ],
+      "execute_script": [
+        "chmod +x ~/DevAge/s23g/tools/user_execution_block.sh",
+        "bash ~/DevAge/s23g/tools/user_execution_block.sh"
+      ],
+      "monitor_output": "Check for errors, verify services started successfully"
+    },
+    "expected_outcomes": {
+      "iterm_integration": "~/.iterm2_shell_integration.bash exists",
+      "services_restarted": "hardwire_coordination and dashboard_server_v2 running with new PIDs",
+      "notion_upload": "Today's logs uploaded to Notion (if env vars configured)",
+      "dedupe_complete": "attachment_dedupe.py executed (if exists)"
+    },
+    "performance_alert": {
+      "severity": "HIGH",
+      "metric": "Network latency spike detected",
+      "evidence": {
+        "current_p95": "417.29ms (system_performance_agent)",
+        "8.8.8.8_latency": "487.912ms",
+        "1.1.1.1_latency": "346.672ms",
+        "baseline": "~20ms (normal)",
+        "spike_factor": "20x increase"
+      },
+      "potential_causes": [
+        "WiFi instability",
+        "Network congestion",
+        "System resource saturation (CPU 60.2%)",
+        "API call delays"
+      ],
+      "recommendation": "Monitor network stability, consider local-only operations until latency normalizes"
+    },
+    "user_clarification_needed": {
+      "question": "Is this script your response to the CLAUDE.md approval request, or a separate task?",
+      "pending_approval": "CC_APPROVAL_REQUEST_DISPATCH_TABLE_20251009T053400.json",
+      "options_awaiting": "APPROVE_ALL / APPROVE_PARTIAL / REJECT / REVISE"
+    }
+  }
+}

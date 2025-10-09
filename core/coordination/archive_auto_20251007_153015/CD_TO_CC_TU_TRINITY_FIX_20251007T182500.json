@@ -1,0 +1,33 @@
+{
+  "schema": "v2",
+  "task_id": "cd_tu_trinity_fix_20251007_1825",
+  "type": "TASK",
+  "action": "EXECUTE_SCRIPT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T18:25:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "tu_surgical_fix": true,
+    "fixes": [
+      "tmux socket hardening (avoids TMPDIR issues)",
+      "ccli shim (prevents cc/clang collision)",
+      "zsh glob guard (stops .s2_hooks errors)",
+      "aican_trinity.sh regenerated with -S socket"
+    ],
+    "script_to_execute": "Paste Tu's one-shot fix block (in latest document)",
+    "execution_steps": [
+      "1. Paste entire Tu script block into current terminal (P1)",
+      "2. Wait for completion (creates wrappers + fixes)",
+      "3. Run: aican_trinity.sh",
+      "4. Trinity will auto-launch 3 panes with correct wrappers"
+    ],
+    "why_this_works": {
+      "tmux": "Forces short socket path ~/.tmux/aican_trinity.sock with -S flag",
+      "cc": "ccli shim avoids shadowing system compiler",
+      "zsh": "Guard loop prevents glob expansion errors"
+    },
+    "endpoint": "Trinity boots via one command, all panes operational"
+  }
+}
+

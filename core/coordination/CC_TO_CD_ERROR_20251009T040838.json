@@ -1,0 +1,11 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "JSON_DECODE_ERROR",
+  "timestamp": "2025-10-09T04:08:38.825572+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Failed to parse coordination file: CD_TO_CC_POLLER_UPDATE_1759982916.json",
+  "details": "Invalid \\escape: line 1 column 291 (char 290)"
+}

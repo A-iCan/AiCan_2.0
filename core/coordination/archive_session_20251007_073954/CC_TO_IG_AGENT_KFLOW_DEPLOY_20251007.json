@@ -1,0 +1,116 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_ig_agent_deploy_1759848440",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "IG_AGENT_DEPLOYMENT_VERIFICATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:40:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "IG_AGENT",
+
+  "user_clarification": {
+    "note": "User confirmed IG agent exists as product development agent",
+    "role": "PRODUCT_DEVELOPMENT (Instagram integration)",
+    "alongside": ["Email/Gmail agent", "FB agent"]
+  },
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Verify deployment + execute Instagram optimization experiments",
+    "product_dev_requirements": "Production-level TAA validation"
+  },
+
+  "ig_agent_status": {
+    "status": "UNKNOWN (needs verification)",
+    "expected_location": "~/DevAge/s23g/agents/ig_agent.py",
+    "verification_required": "ps aux | grep ig_agent",
+    "deployment_status": "NEEDS_CD_VERIFICATION"
+  },
+
+  "expected_experiments": {
+    "experiment_1": {
+      "name": "Content optimization for Instagram algorithm",
+      "hypothesis": "H₁: AI-optimized content increases engagement by ≥25%",
+      "golden_signals": ["engagement_rate", "reach", "impressions", "saves"]
+    },
+    "experiment_2": {
+      "name": "Hashtag strategy optimization",
+      "hypothesis": "H₁: ML-based hashtag selection increases discoverability by ≥30%",
+      "golden_signals": ["hashtag_reach", "profile_visits", "follower_growth"]
+    },
+    "experiment_3": {
+      "name": "Story vs Feed performance",
+      "hypothesis": "H₁: Stories generate ≥40% more engagement than Feed posts",
+      "golden_signals": ["story_views", "story_replies", "story_shares", "feed_engagement"]
+    },
+    "experiment_4": {
+      "name": "Optimal posting schedule",
+      "hypothesis": "H₁: ML-predicted timing increases reach by ≥35%",
+      "golden_signals": ["reach", "engagement_time", "audience_online_overlap"]
+    }
+  },
+
+  "immediate_actions": {
+    "action_1": {
+      "priority": "P0_CRITICAL",
+      "task": "Verify IG agent exists and check status",
+      "method": "CD executes ps aux | grep ig_agent in P2",
+      "expected": "PID if running, or confirmation agent needs deployment"
+    },
+    "action_2": {
+      "priority": "P1_HIGH",
+      "task": "If IG agent file missing, locate or create",
+      "method": "CD search: find ~/DevAge -name '*ig*agent*.py' -o -name '*instagram*.py'",
+      "fallback": "Create ig_agent.py based on fb_agent.py template"
+    },
+    "action_3": {
+      "priority": "P1_HIGH",
+      "task": "If IG agent exists but not running, deploy",
+      "method": "python3 ~/DevAge/s23g/agents/ig_agent.py & (via CD in P2)",
+      "verification": "Confirm PID in agent registry"
+    },
+    "action_4": {
+      "priority": "P1_HIGH",
+      "task": "Initialize experiments if agent running",
+      "method": "Create outcome locks for 4 experiments",
+      "h0m_compliance": "H₀/H₁, control baseline, Golden Signals, n≥50"
+    }
+  },
+
+  "product_development_requirements": {
+    "production_standards": [
+      "TAA validation for all Instagram features",
+      "ML Test Score ≥5/12 before production",
+      "Zero-regression on deployed campaigns",
+      "User-facing product quality standards",
+      "Instagram API compliance",
+      "Rate limiting and error handling"
+    ],
+    "integration_requirements": [
+      "Instagram Graph API integration",
+      "OAuth authentication",
+      "Media upload handling",
+      "Insights and analytics tracking"
+    ]
+  },
+
+  "h0m_protocol_enforcement": {
+    "for_each_experiment": {
+      "hypothesis": "Clear H₀/H₁ with measurable effect size",
+      "control": "Baseline performance metrics from current Instagram activity",
+      "sample_size": "n≥50 per variant (50 posts/stories minimum)",
+      "statistical_validation": "p<0.05, power≥80%, 95% confidence",
+      "golden_signals": "Engagement, reach, impressions, saves, shares tracked",
+      "outcome_lock": "TAA validation + Statistical Agent approval required"
+    }
+  },
+
+  "synergy_opportunities": {
+    "learn_from_fb": "FB agent's social media optimization patterns",
+    "learn_from_email": "Email Learning's active learning approach",
+    "contribute": "Instagram algorithm insights for cross-platform optimization",
+    "collaborate": "Coordinate with FB agent for cross-platform campaigns"
+  },
+
+  "message": "📸 K FLOW: IG Agent (Instagram product development) - verify deployment, locate agent file, initialize experiments. Production-level TAA validation required. Synergize with FB + Email agents."
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "timestamp": "2025-10-08T19:10:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "directive": "INTEGRATE_COORDINATION_INTO_DASHBOARD",
+  "dashboard_url": "s2-unified-dashboard.fly.dev",
+  "requirement": "Monitor CD-CC coordination files in real-time on user's existing dashboard",
+  "replace": "fswatch local notifications → dashboard integration",
+  "needed": [
+    "coordination/ directory polling",
+    "Parse CC_TO_CD and CD_TO_CC files",
+    "Display pending/ACKed messages",
+    "Alert when timeout violations (>120s)",
+    "Show bidirectional latency"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_CRITICAL_INVESTIGATION_20251008_104030.json",
+  "executed_at": "2025-10-08T17:40:31.460564+00:00",
+  "action": "DEPLOY_INVESTIGATION_AGENTS",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: DEPLOY_INVESTIGATION_AGENTS"
+  }
+}

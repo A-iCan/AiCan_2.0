@@ -1,0 +1,37 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_iterm_integration_agent",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "DEPLOY_ITERM_INTEGRATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T15:00:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "ITERM_INTEGRATION_AGENT",
+  "via": "CC_EXECUTOR",
+  "payload": {
+    "agent_name": "ITERM_INTEGRATION_AGENT",
+    "configuration": {
+      "priority": "P1_HIGH",
+      "action": "DEPLOY_ITERM_INTEGRATION",
+      "script_to_deploy": "D1_Iterm_Enhanced_Coordination (provided by user)",
+      "execution_location": "Terminal.app / P1",
+      "test_requirements": [
+        "Simulate CD \u2194 D1 cycles in iTerm",
+        "Include large attachment messages",
+        "Measure ACK latency (<5s target)",
+        "Confirm no hook-block errors"
+      ]
+    },
+    "execution_principle": "Parallel execution (4x velocity)",
+    "cd_role": "Coordination only (NOT execution)",
+    "success_criteria": {
+      "deployment_complete": true,
+      "ack_received": true,
+      "tests_passed": true
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds"
+    }
+  }
+}

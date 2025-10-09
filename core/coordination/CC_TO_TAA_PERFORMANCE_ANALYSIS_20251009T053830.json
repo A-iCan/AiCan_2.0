@@ -1,0 +1,134 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "TAA_STATISTICAL_PERFORMANCE_ANALYSIS",
+  "timestamp": "2025-10-09T05:38:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "TAA_STATISTICAL_VALIDATOR",
+  "priority": "P1_HIGH",
+  "payload": {
+    "analysis_requested": {
+      "purpose": "Statistical assessment of system performance metrics with app interference analysis",
+      "user_mandate": "Make sure TAA Statistical Agent assesses system performance, including modifying effects with other apps running",
+      "scope": "Golden Signals correlation with running applications and system load"
+    },
+    "data_sources": {
+      "primary": "~/DevAge/s23g/heartbeats/system_performance_agent.json (real-time)",
+      "historical": "Collect samples from last 160 minutes (30-hour mode runtime)",
+      "process_data": "ps aux output to identify running apps during sample periods",
+      "network_data": "netstat -an to identify active connections during spikes"
+    },
+    "statistical_questions": {
+      "question_1_app_correlation": {
+        "hypothesis": "H0: Running apps have no effect on system performance metrics",
+        "alternative": "H1: Specific apps (Chrome, Slack, Docker, etc.) correlate with CPU/memory/latency spikes",
+        "method": "Pearson correlation coefficient between app presence and performance metrics",
+        "significance": "p < 0.05",
+        "sample_requirement": "n ≥ 30 performance samples"
+      },
+      "question_2_latency_patterns": {
+        "observation": "Latency spike detected: 417ms (20x baseline of ~20ms)",
+        "hypothesis": "H0: Latency spikes are random, no pattern with system state",
+        "alternative": "H1: Latency spikes correlate with CPU saturation >60% or memory >80%",
+        "method": "Multiple regression analysis (latency ~ CPU + Memory + Network IO)",
+        "significance": "p < 0.05, R² > 0.7"
+      },
+      "question_3_resource_interference": {
+        "hypothesis": "H0: Multiple agents running simultaneously do not impact performance",
+        "alternative": "H1: Agent count correlates with resource saturation",
+        "method": "ANOVA comparing performance across different agent counts",
+        "groups": "0 agents, 1-3 agents, 4+ agents",
+        "significance": "p < 0.05"
+      },
+      "question_4_baseline_stability": {
+        "hypothesis": "H0: System performance is stable (CV < 0.2)",
+        "alternative": "H1: High variability exists (CV ≥ 0.2)",
+        "metrics_to_test": ["latency_p95_ms", "saturation_cpu", "memory_percent"],
+        "method": "Coefficient of Variation (σ/μ)",
+        "threshold": "CV < 0.2 for stable, ≥ 0.2 for unstable"
+      },
+      "question_5_golden_signals_correlation": {
+        "hypothesis": "H0: Golden Signals are independent",
+        "alternative": "H1: Latency correlates with CPU saturation and error rate",
+        "method": "Multivariate correlation matrix",
+        "signals": ["latency_p95_ms", "error_rate", "throughput", "saturation_cpu"],
+        "interpretation": "Identify leading indicators for performance degradation"
+      }
+    },
+    "required_deliverables": {
+      "statistical_report": {
+        "file": "~/DevAge/s23g/outcomes/TAA_PERFORMANCE_STATS_REPORT_*.json",
+        "format": "H₀M outcome lock with hypothesis, p-values, effect sizes, confidence intervals",
+        "include": [
+          "Summary statistics (mean, std, CV) for all Golden Signals",
+          "Correlation matrix with significance tests",
+          "App interference analysis (which apps affect which metrics)",
+          "Performance stability assessment (CV analysis)",
+          "Regression models for latency prediction",
+          "Recommendations for optimization"
+        ]
+      },
+      "sample_collection_script": {
+        "file": "~/DevAge/s23g/tools/collect_performance_samples.py",
+        "purpose": "Automated collection of performance + process data for analysis",
+        "frequency": "Every 30 seconds for next 30 minutes (n=60 samples)",
+        "data_captured": ["Golden Signals", "ps aux output", "netstat -an", "top -l 1"]
+      },
+      "visualization": {
+        "file": "~/DevAge/s23g/outcomes/performance_analysis_plots.png",
+        "charts": [
+          "Time series: Latency, CPU, Memory over 160 min",
+          "Scatter: CPU vs Latency with regression line",
+          "Box plot: Performance distribution by app count",
+          "Correlation heatmap: Golden Signals"
+        ]
+      }
+    },
+    "execution_plan": {
+      "step_1": "Create sample collection script (collect_performance_samples.py)",
+      "step_2": "Run collection for 30 min or use existing data if n≥30",
+      "step_3": "Perform statistical analysis (correlations, regressions, ANOVA)",
+      "step_4": "Generate outcome lock with p-values and effect sizes",
+      "step_5": "Create visualization plots",
+      "step_6": "Provide optimization recommendations based on findings"
+    },
+    "h0m_protocol_compliance": {
+      "hypothesis_driven": true,
+      "statistical_power": "≥80% (n≥30 ensures this for large effects)",
+      "significance_threshold": "p < 0.05",
+      "effect_size": "Cohen's d or R² reported",
+      "outcome_lock": "Required with all statistical evidence"
+    },
+    "baseline_observations": {
+      "current_state": {
+        "latency_p95_ms": 21.54,
+        "cpu_saturation": "49.4%",
+        "memory_percent": "78.8%",
+        "disk_percent": "19.8%",
+        "status": "STABLE - recovered from 417ms spike"
+      },
+      "spike_event": {
+        "timestamp": "2025-10-09T05:35:30Z",
+        "latency_spike": "417.29ms (20x increase)",
+        "cpu_spike": "60.2%",
+        "duration": "~30 seconds",
+        "recovery": "Latency returned to 18ms baseline"
+      },
+      "runtime_context": {
+        "30_hour_mode": "Active for 160 minutes",
+        "agents_running": "system_performance_agent + others (verify count)",
+        "coordination_activity": "High - dispatch table fixes, approval requests, script delegation"
+      }
+    },
+    "taa_validation_required": {
+      "ml_test_score": "Calculate ≥5/12 for production readiness",
+      "validation_tests": [
+        "Feature expectations (Golden Signals schema compliance)",
+        "Model specifications (statistical models versioned)",
+        "Reproducible analysis (seed set, same results)",
+        "Data invariants (latency ≥0, CPU 0-100%)",
+        "Training-serving skew (live vs historical data)"
+      ]
+    }
+  }
+}

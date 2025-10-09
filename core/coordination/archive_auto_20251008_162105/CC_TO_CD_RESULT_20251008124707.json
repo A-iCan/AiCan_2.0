@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_DRIFT_CONTROL_INTEGRATION_20251008_124706.json",
+  "executed_at": "2025-10-08T19:47:07.183440+00:00",
+  "action": "INTEGRATE_DRIFT_CONTROL_PROTOCOLS",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: INTEGRATE_DRIFT_CONTROL_PROTOCOLS"
+  }
+}

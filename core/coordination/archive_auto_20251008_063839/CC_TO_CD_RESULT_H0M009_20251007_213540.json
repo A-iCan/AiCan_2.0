@@ -1,0 +1,51 @@
+{
+  "schema": "v2",
+  "task_id": "H0M_009_FRAMEWORK_OVERHEAD",
+  "type": "RESULT",
+  "action": "EXPERIMENT_COMPLETE_REQUIRES_ANALYSIS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T04:35:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "experiment_id": "H0M_009",
+    "hypothesis": {
+      "H0": "run_experiment() wrapper adds ≥5% overhead",
+      "H1": "run_experiment() wrapper adds <1% overhead while providing guardrails"
+    },
+    "outcome_lock_path": "/Users/nguythe/DevAge/s23g/outcomes/H0M_009_FRAMEWORK_OVERHEAD_20251007_213535.json",
+    "key_findings": {
+      "overhead_sleep_pct": 100.76,
+      "overhead_compute_pct": 227399.85,
+      "overhead_avg_pct": 113750.3,
+      "guardrails_working": true,
+      "regression_detection": "PASS"
+    },
+    "statistical_decision": "REJECT_H1",
+    "result": "FAIL",
+    "decision_text": "Reject H₁: Wrapper overhead (113750.30%) ≥ 5%",
+    "analysis_required": {
+      "reason": "Compute task overhead is unexpectedly high (227,400%)",
+      "hypothesis": "Wrapper includes CPU measurement (psutil.cpu_percent), JSON write operations, and file I/O which dominate for sub-millisecond tasks",
+      "baseline_compute_time": "0.05ms (50 microseconds)",
+      "wrapper_compute_time": "105.88ms",
+      "wrapper_operations": [
+        "psutil.cpu_percent(interval=0.1) - 100ms minimum",
+        "JSON file write - ~5ms",
+        "Environment capture - ~1ms",
+        "Time measurements - negligible"
+      ]
+    },
+    "recommendation": {
+      "framework_status": "NEEDS_OPTIMIZATION",
+      "guardrails_status": "WORKING_CORRECTLY",
+      "action": "Consider lightweight wrapper variant for sub-millisecond tasks",
+      "alternative": "Use wrapper for >100ms tasks where overhead is <1%"
+    },
+    "guardrail_validation": {
+      "injection_test": "PASS",
+      "regression_detected": true,
+      "threshold_enforcement": "Working correctly"
+    }
+  }
+}

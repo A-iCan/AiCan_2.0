@@ -1,0 +1,12 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "timestamp": "2025-10-09T05:24:00Z",
+  "payload": {
+    "daemon_pid": 83316,
+    "status": "RUNNING",
+    "coordination_restored": true
+  }
+}

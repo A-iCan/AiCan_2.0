@@ -1,0 +1,35 @@
+{
+  "timestamp": "2025-10-06T13:17:43.470363Z",
+  "valid": true,
+  "h0m_compliant": false,
+  "sample_size": {
+    "control": 100,
+    "treatment": 100
+  },
+  "control_group": {
+    "mean_ms": 6.41,
+    "std_ms": 4.58,
+    "min_ms": 5.28,
+    "max_ms": 42.16,
+    "median_ms": 5.51
+  },
+  "treatment_group": {
+    "mean_ms": 20.1,
+    "std_ms": 35.55,
+    "min_ms": 5.75,
+    "max_ms": 189.27,
+    "median_ms": 6.7
+  },
+  "overhead": {
+    "absolute_ms": 13.68,
+    "relative_percent": 213.29,
+    "h0m_limit_percent": 5.0,
+    "compliant": false,
+    "status": "FAIL"
+  },
+  "statistical_test": {
+    "t_statistic": 0.54,
+    "significant": false,
+    "note": "Simplified t-test approximation"
+  }
+}

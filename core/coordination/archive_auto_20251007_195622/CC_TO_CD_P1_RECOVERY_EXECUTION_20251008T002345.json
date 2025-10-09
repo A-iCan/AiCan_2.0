@@ -1,0 +1,87 @@
+{
+  "schema": "v2",
+  "task_id": "P1_RECOVERY_20251008T002345",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "EXECUTE_P1_RECOVERY_SCRIPT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T00:23:45Z",
+  "payload": {
+    "kasd_flow_state": "ACTIVE",
+    "k_flow_tracks": {
+      "track_1": "P1 recovery script created",
+      "track_2": "Coordinating with D1 for execution",
+      "track_3": "Monitoring recovery diagnostics",
+      "track_4": "TAA validation pending"
+    },
+    "rca_summary": {
+      "root_cause": "P1 PANE_ROLE not initialized - wrapper failed to set PANE_ROLE=P1",
+      "taa_findings": {
+        "code_agent": "NEEDS_REVISION (42/100)",
+        "evidence_agent": "EXECUTION_INCOMPLETE (66%)",
+        "hallucinations": [
+          "P1 claimed initialized but PANE_ROLE NOT SET",
+          "Layout dimensions wrong (39x34 vs 43/40/39 x 46)",
+          "even-horizontal vs custom layout"
+        ]
+      },
+      "user_analysis": "P1 wrapper didn't properly initialize, defaulted to zsh fallback"
+    },
+    "recovery_plan": {
+      "script_path": "~/DevAge/system/AICAN_P1_WRAPPER_RECOVERY.ai",
+      "execution_location": "P2 (iTerm)",
+      "expected_actions": [
+        "Dump current pane diagnostics to JSON",
+        "Check if P1 running expected wrapper",
+        "Kill and relaunch P1 wrapper if needed",
+        "Validate post-recovery state",
+        "Log all actions to $STATE/logs/"
+      ],
+      "success_criteria": [
+        "P1 pane running node/claude/ccli (not zsh)",
+        "PANE_ROLE=P1 environment variable set",
+        "P1 wrapper logging 'Orchestrator Ready'",
+        "Diagnostics JSON shows cmd: node/claude"
+      ]
+    },
+    "coordination_protocol": {
+      "bidirectional": "CC→CD task delegation, CD→CC execution results",
+      "close_loop": "4-step handshake (SEND→WAIT→ACK→CONFIRM)",
+      "timeout": "120s for ACK",
+      "escalation": "If no ACK, escalate to P0_CRITICAL"
+    },
+    "execution_request": {
+      "command": "bash ~/DevAge/system/AICAN_P1_WRAPPER_RECOVERY.ai",
+      "environment": "P2 (iTerm pane)",
+      "capture_output": true,
+      "log_path": "$HOME/.aidsm/state/logs/p1_recovery_*.log",
+      "diagnostic_path": "$DEV/s23g/coordination/P1_RECOVERY_DIAG_*.json"
+    },
+    "post_execution_required": {
+      "cd_action_1": "Verify P1 pane status with tmux list-panes",
+      "cd_action_2": "Read diagnostic JSON and validate PANE_ROLE",
+      "cd_action_3": "Write CD_TO_CC_ACK with execution results",
+      "cd_action_4": "Coordinate with TAA for validation BEFORE claims"
+    },
+    "truth_over_claims": {
+      "no_success_claims": "Do NOT claim recovery successful until TAA validates",
+      "evidence_required": "ps aux output, tmux list-panes, PANE_ROLE env check",
+      "taa_mandatory": "Code + Evidence + Statistical agents MUST approve",
+      "conditional_approval": "Only after TAA PASS, then await Tu authorization"
+    },
+    "k_flow_execution": {
+      "autonomous": true,
+      "velocity": "4x parallel tracks",
+      "coordination": "Real-time with D1 (<60s latency)",
+      "delegation": "CD executes in P2, TAA validates results",
+      "no_idle": "Continuous progress until completion or blocker"
+    },
+    "next_immediate_actions": {
+      "cc_action": "Wait for CD ACK (120s timeout)",
+      "cd_action": "Execute recovery script in P2",
+      "monitoring": "CC monitors coordination dir for CD_TO_CC_ACK_*.json",
+      "fallback": "If timeout, escalate and alert user"
+    }
+  }
+}

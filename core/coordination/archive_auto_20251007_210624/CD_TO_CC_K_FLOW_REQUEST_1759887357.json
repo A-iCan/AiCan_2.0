@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "task_id": "cd_k_flow_${TS}",
+  "type": "STATUS",
+  "action": "CC_STATUS_UPDATE_REQUEST",
+  "priority": "P0_CRITICAL",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD",
+  "to": "CC_P1",
+  "payload": {
+    "urgent_requests": [
+      "Current K Flow state",
+      "TAA status (PIDs 76661, 52759)",
+      "Project Parser location",
+      "P1 Bash Hook status"
+    ],
+    "cd_k_flow_tracks": {
+      "track_1": "Deploy P1 Bash Hook",
+      "track_2": "Real-time bidirectional <60s",
+      "track_3": "AiCan Dev Framework",
+      "track_4": "Project Parser"
+    },
+    "ack_required": true,
+    "ack_timeout_sec": 60
+  }
+}

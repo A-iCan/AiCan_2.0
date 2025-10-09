@@ -1,0 +1,15 @@
+{
+  "schema": "v2",
+  "coordination_id": "CC_TO_CD_P0_SOP_SYNC_1759853151",
+  "timestamp": "2025-10-07T16:05:51Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "type": "COMMAND",
+  "action": "SYNC_SOP_VERSION",
+  "payload": {
+    "required_version": "2.0",
+    "source": "AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md",
+    "rationale": "Eliminate SOP drift (CD on v1.5) to restore real-time protocol Section 3.6"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2025-10-08T00:01:31Z",
+  "socket": "/Users/nguythe/.tmux/aican_trinity.sock",
+  "session": "TRINITY",
+  "panes": [
+    {"idx":0,"cmd":"tail","pid":82609,"dead":0},    {"idx":1,"cmd":"bash","pid":95058,"dead":0},    {"idx":2,"cmd":"bash","pid":95104,"dead":0}
+  ],
+  "profile_used": "/Users/nguythe/DevAge/system/trinity_profile_no_notion.sh"
+}

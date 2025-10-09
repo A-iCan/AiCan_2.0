@@ -1,0 +1,12 @@
+{
+  "schema": "v2",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR_P1",
+  "action": "ACK_CROSS_VALIDATION_REQUEST",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "payload": {
+    "ack_status": "RECEIVED",
+    "validation_starting": true,
+    "eta_seconds": 90
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "PING",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P3_LOW",
+  "payload": {
+    "agents": [
+      {"name": "relay_v2", "pid": 59868, "status": "ACTIVE", "uptime": "2d+"},
+      {"name": "h0m_protocol_daemon", "pid": 76707, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "statistical_agent_daemon", "pid": 76661, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "sop_compliance_daemon", "pid": 76721, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "cc_daemon_executor", "pid": 28527, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "cc_monitor_cd", "pid": 15440, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "agent_monitor_30h", "pid": 1508, "status": "ACTIVE", "uptime": "1d+"},
+      {"name": "cc_safe_bridge", "pid": 57023, "status": "ACTIVE", "uptime": "2d+"},
+      {"name": "mlp_orchestrator", "pid": 12282, "status": "ACTIVE", "uptime": "2d+"},
+      {"name": "taa_scientist", "pid": 52759, "status": "ACTIVE", "uptime": "3d+"},
+      {"name": "email_triage", "pid": 68536, "status": "ACTIVE", "uptime": "3d+"},
+      {"name": "watchdog_agent", "pid": 64213, "status": "ACTIVE", "uptime": "3d+"},
+      {"name": "dashboard_server", "pid": 85307, "status": "ACTIVE", "uptime": "1m"}
+    ],
+    "golden_signals": {
+      "latency_p95_ms": 19.2,
+      "error_rate": 0.0,
+      "throughput": 2.1,
+      "saturation_cpu": 26.8
+    }
+  }
+}

@@ -1,0 +1,43 @@
+[Unit]
+Description=DevApp Internal Developer Platform
+Documentation=https://devapp-idp.local/docs
+After=network.target
+Wants=network.target
+
+[Service]
+Type=forking
+User=devapp
+Group=devapp
+WorkingDirectory=/opt/devapp_idp
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/opt/devapp_idp/config/production.env
+ExecStart=/opt/devapp_idp/start_platform.sh
+ExecStop=/opt/devapp_idp/stop_platform.sh
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/opt/devapp_idp/logs/devapp-idp.pid
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=devapp-idp
+
+# Security settings
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/devapp_idp/logs /opt/devapp_idp/backups /opt/devapp_idp/blueprints
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictNamespaces=true
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+MemoryMax=2G
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

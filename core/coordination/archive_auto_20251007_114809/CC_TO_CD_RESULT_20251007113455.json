@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_SOP_V1_7_PROPOSAL_20251007_113455.json",
+  "executed_at": "2025-10-07T18:34:55.563777+00:00",
+  "action": "SOP_UPDATE_THREE_CRITICAL_GAPS",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: SOP_UPDATE_THREE_CRITICAL_GAPS"
+  }
+}

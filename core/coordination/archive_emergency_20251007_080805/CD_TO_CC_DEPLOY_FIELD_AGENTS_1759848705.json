@@ -1,0 +1,70 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_field_agents_via_cc",
+  "type": "TASK",
+  "action": "DEPLOY_FIELD_AGENTS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:51:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "directive": "Deploy FIELD agents per ASOD framework",
+    "agents_to_deploy": [
+      {
+        "name": "CLEANUP_AGENT",
+        "role": "Disk maintenance, archive coordination files",
+        "priority": "P0_CRITICAL",
+        "tasks": [
+          "Archive coordination files (keep <100)",
+          "Clean disk usage (97% \u2192 <85%)",
+          "Compress logs",
+          "Remove temp files"
+        ]
+      },
+      {
+        "name": "SOP_AGENT",
+        "role": "SOP management and updates",
+        "priority": "P1_HIGH",
+        "tasks": [
+          "Maintain Master SOP v1.7",
+          "Incorporate TAA feedback",
+          "Incorporate CC feedback",
+          "Ensure <40k character limit"
+        ]
+      },
+      {
+        "name": "IG_AGENT",
+        "role": "Instagram automation integration",
+        "priority": "P2_MEDIUM",
+        "tasks": [
+          "Integrate with FB and Email agents",
+          "Product Dev Portfolio coordination",
+          "Synergy loop participation"
+        ]
+      }
+    ],
+    "deployment_method": {
+      "script_location": "User provided in coordination document",
+      "execution_environment": "Terminal.app / P1",
+      "schema": "v2",
+      "sop_version": "v1.7",
+      "kflow_protocol": "ASOD"
+    },
+    "success_criteria": {
+      "agent_ack_received": "All 3 agents must ACK",
+      "deployment_confirmed": "CC confirms successful deployment",
+      "cd_enters_passive_mode": "After 3 consecutive SVC PASS cycles"
+    },
+    "cd_commitment": {
+      "role": "COORDINATOR ONLY",
+      "no_direct_execution": true,
+      "monitoring_only": true,
+      "lightweight_checks": true
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds",
+      "escalation": "P0_CRITICAL if no ACK"
+    }
+  }
+}

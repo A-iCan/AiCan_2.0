@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_EXECUTIVE_DIRECTIVE_20251007_130722.json",
+  "executed_at": "2025-10-07T13:07:22.322147+00:00",
+  "action": null,
+  "status": "error",
+  "result": {
+    "error": "Unknown action: None"
+  }
+}

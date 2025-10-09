@@ -1,0 +1,93 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "task_id": "NOTION_BRIDGE_20251008",
+  "action": "ENABLE_NOTION_LOGGING_BRIDGE",
+  "timestamp": "2025-10-08T20:26:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "subject": "CG Request: Notion Logging Bridge Re-enable",
+  "source_directive": "CG_ANALYST NOTION_LOGGING_REENABLE",
+  "cg_task_spec": {
+    "id": "NOTION_BRIDGE",
+    "task": "Pull queued events from s23g/bus/notion_export_queue.jsonl and write to Notion; return ACK with counts",
+    "deliverable": "s23g/coordination/CD_NOTION_SYNC_ACK_*.json"
+  },
+  "queue_configuration": {
+    "mode": "QUEUE_LOCAL",
+    "queue_file": "s23g/bus/notion_export_queue.jsonl",
+    "fields": ["ts_utc", "source", "event", "detail", "file_ref"],
+    "format": "JSONL (one event per line)",
+    "current_events": 3
+  },
+  "notion_integration_requirements": {
+    "workspace": "Notion workspace (Work with Apps or AiCan workspace)",
+    "database": "Events/Logs database (or create if missing)",
+    "properties": {
+      "Timestamp": "ts_utc (Date)",
+      "Source": "source (Select: CC_EXECUTOR, CD_EXECUTIVE, CG_ANALYST, USER)",
+      "Event": "event (Text)",
+      "Detail": "detail (Text)",
+      "File Reference": "file_ref (URL or Text)"
+    }
+  },
+  "cd_execution_workflow": {
+    "step_1": "Read s23g/bus/notion_export_queue.jsonl",
+    "step_2": "Parse JSONL lines into events array",
+    "step_3": "For each event: Create Notion page in Events database",
+    "step_4": "On success: Remove from queue OR mark as synced",
+    "step_5": "Write ACK with sync count",
+    "error_handling": "On failure: Leave in queue, log error, continue with remaining"
+  },
+  "current_queue_contents": [
+    {
+      "ts_utc": "2025-10-08T20:22:30Z",
+      "source": "CC_EXECUTOR",
+      "event": "SYSTEM_REALIGNMENT",
+      "detail": "User directive: P1-only architecture, strict nomenclature, all 3 agents aligned",
+      "file_ref": "s23g/coordination/CC_SYSTEM_REALIGNMENT_USER_DIRECTIVE_20251008T201530.json"
+    },
+    {
+      "ts_utc": "2025-10-08T20:22:35Z",
+      "source": "CG_ANALYST",
+      "event": "ALIGNMENT_ROLLUP",
+      "detail": "5 directives: Nomenclature lock, P1-only arch, Truth gates, Golden signals, Notion logging",
+      "file_ref": "s23g/coordination/CC_TO_CG_ACK_ALIGN_20251008T202230.json"
+    },
+    {
+      "ts_utc": "2025-10-08T20:22:40Z",
+      "source": "CC_EXECUTOR",
+      "event": "SUBAGENT_DEPLOYMENT",
+      "detail": "Deploying deprecated script scanner per user directive to use subagents",
+      "file_ref": "s23g/coordination/CC_TO_CG_ACK_ALIGN_20251008T202230.json"
+    }
+  ],
+  "deliverable_format": {
+    "file": "CD_NOTION_SYNC_ACK_20251008T*.json",
+    "contents": {
+      "synced_count": "N events synced to Notion",
+      "failed_count": "N events failed",
+      "queue_remaining": "N events still in queue",
+      "notion_database_url": "URL to Notion database",
+      "errors": ["error details if any"]
+    }
+  },
+  "future_automation": {
+    "recommendation": "CD monitors queue every 5 minutes, auto-syncs new events",
+    "implementation": "CD background agent OR manual checks during work cycles",
+    "benefit": "Real-time Notion visibility into coordination events"
+  },
+  "user_directive_context": {
+    "statement": "Let's reintegrate the Notion logging we designed, developed and successfully deployed until there were drifts",
+    "implication": "Notion integration previously worked, needs re-enablement",
+    "cc_support": "CC will continue writing events to queue, CD syncs to Notion"
+  },
+  "timeline": "Next 1-2 hours (after nomenclature publication)",
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

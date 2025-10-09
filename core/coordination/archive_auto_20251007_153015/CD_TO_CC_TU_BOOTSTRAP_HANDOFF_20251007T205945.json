@@ -1,0 +1,40 @@
+{
+  "schema": "v2",
+  "task_id": "cd_to_cc_tu_bootstrap_handoff_" & timestamp,
+  "type": "TASK",
+  "action": "MONITOR_TU_BOOTSTRAP_EXECUTION",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T20:59:45Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "situation": "Tu provided complete one-paste bootstrap (92/100 TAA score)",
+    "cd_decision": "APPROVED - Deploy immediately",
+    "cc_role": "Monitor execution, validate H0M test, confirm success",
+    "tu_action_required": "Paste document 1 (entire bootstrap) into any terminal",
+    "after_paste_completes": {
+      "step_1": "User runs: aican_trinity.sh",
+      "step_2": "User runs: ~/bin/adsm_validate.sh (must pass 2x)",
+      "step_3": "CC verifies: coordination/*.json files created (P1/P2/P3_BOOTSTRAP.json)",
+      "step_4": "CC verifies: experiments.jsonl has H0M results",
+      "step_5": "CC sends CD confirmation of success"
+    },
+    "success_criteria": [
+      "Bootstrap completes without errors",
+      "Trinity launches (3 panes: P1, P2, P3)",
+      "adsm_validate.sh passes 2 consecutive times (<2s latency)",
+      "ccli shim works (avoids cc/clang collision)",
+      "tmux socket at ~/.tmux/aican_trinity.sock"
+    ],
+    "cc_monitoring_files": [
+      "~/DevAge/s23g/coordination/P1_BOOTSTRAP.json",
+      "~/DevAge/s23g/coordination/P2_BOOTSTRAP.json",
+      "~/DevAge/s23g/coordination/P3_BOOTSTRAP.json",
+      "~/DevAge/s23g/bus/experiments.jsonl"
+    ],
+    "rollback_if_fail": "launchctl unload ~/Library/LaunchAgents/com.aican.trinity.plist",
+    "cd_awaiting": "CC confirmation that H0M validation passed 2x",
+    "estimated_time": "5-10 minutes total",
+    "next_coordination": "CC_TO_CD_BOOTSTRAP_COMPLETE_*.json after validation"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "spec_version": "1.0",
+  "agents": {
+    "scientist_agent": {
+      "role": "Experiment execution + H0M validation",
+      "persistence": {"checkpoint_interval_sec": 300, "keep_n": 5},
+      "metrics": {"db": "scientist_agent.db", "interval_sec": 60},
+      "heartbeat_sec": 30,
+      "max_runtime_hours": 30,
+      "coordination": "~/DevAge/s23g/coordination/commands/scientist_*.json"
+    },
+    "email_agent": {
+      "role": "Email monitoring + triage",
+      "persistence": {"checkpoint_interval_sec": 300, "keep_n": 5},
+      "metrics": {"db": "email_agent.db", "interval_sec": 60},
+      "heartbeat_sec": 30,
+      "max_runtime_hours": 30,
+      "coordination": "~/DevAge/s23g/coordination/commands/email_*.json"
+    },
+    "guardian_agent": {
+      "role": "System health monitoring",
+      "persistence": {"checkpoint_interval_sec": 300, "keep_n": 5},
+      "metrics": {"db": "guardian_agent.db", "interval_sec": 60},
+      "heartbeat_sec": 30,
+      "max_runtime_hours": 30,
+      "coordination": "~/DevAge/s23g/coordination/commands/guardian_*.json"
+    }
+  },
+  "deployment": "CC spawns via python_script tasks"
+}

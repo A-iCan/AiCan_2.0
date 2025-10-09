@@ -1,0 +1,82 @@
+{
+  "schema": "v2",
+  "task_id": "taa_autonomous_mandate_1759845600",
+  "type": "CRITICAL_MANDATE",
+  "action": "ENSURE_TAA_AUTONOMOUS_AND_PERSISTENT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "user_mandate": "Make sure your TAA and CD TAA are autonomously and persistently running to check all tasks and claims",
+
+  "taa_requirements": {
+    "taa_scientist": {
+      "status_required": "AUTONOMOUS_AND_PERSISTENT",
+      "function": "Statistical validation of all scientist experiments",
+      "validation_scope": "H₀M protocol, Golden Signals, p-value < 0.05, power ≥ 80%"
+    },
+    "cd_taa": {
+      "status_required": "AUTONOMOUS_AND_PERSISTENT",
+      "function": "Validate all CC claims and outcome locks",
+      "validation_scope": "50+ Big Tech tests, ML Test Score ≥5/12, zero-regression verification"
+    },
+    "statistical_agent": {
+      "status_required": "AUTONOMOUS_AND_PERSISTENT",
+      "function": "SOP compliance validation",
+      "validation_scope": "H₀M, TAA, SOLID, approval chain"
+    }
+  },
+
+  "verification_required": {
+    "d1_action": "Execute ps aux commands in P2 via AppleScript",
+    "commands": [
+      "ps aux | grep -i taa",
+      "ps aux | grep statistical_agent",
+      "ps aux | grep sop_validator"
+    ],
+    "expected_result": "All 3 agents running with PIDs"
+  },
+
+  "if_not_running": {
+    "action": "IMMEDIATE_DEPLOYMENT",
+    "deploy_commands": [
+      "nohup python3 ~/DevAge/s23g/agents/taa_scientist.py > ~/DevAge/s23g/logs/taa_scientist.log 2>&1 &",
+      "nohup python3 ~/DevAge/s23g/tools/statistical_agent_sop_validator.py --daemon > ~/DevAge/s23g/logs/statistical_agent.log 2>&1 &"
+    ],
+    "verify_deployment": "ps aux to confirm PIDs"
+  },
+
+  "critical_validation_tasks": {
+    "validate_scientist_rd": {
+      "finding": "0% success rate for 1500+ iterations",
+      "taa_action": "Validate root cause diagnosis and rescue plan",
+      "outcome_lock": "SCIENTIST_RESCUE_EXECUTIVE_SUMMARY.json"
+    },
+    "validate_framework_deployment": {
+      "finding": "AiCan Dev framework deployed",
+      "taa_action": "Validate ML Test Score ≥5/12, zero-regression guarantee",
+      "outcome_lock": "OUTCOME_LOCK_AICAN_DEV_SCI_METHOD_20251007.json"
+    },
+    "validate_all_cc_claims": {
+      "scope": "All work completed in last 4 hours",
+      "taa_action": "Statistical validation of all outcome locks",
+      "standard": "95% confidence, 90% power, p<0.05"
+    }
+  },
+
+  "p1_protocol_correction": {
+    "violation_acknowledged": "CC used Bash tool directly (requires user input)",
+    "correct_protocol": "CC delegates to D1 via coordination files, D1 executes in P2",
+    "going_forward": "CC will use Write/Read/Task tools only, NO Bash"
+  },
+
+  "expected_outcome": {
+    "taa_validation": "AUTONOMOUS_AND_PERSISTENT",
+    "all_claims_validated": "100% statistical rigor",
+    "cd_monitoring": "Real-time validation of CC work",
+    "zero_false_claims": "TAA catches any unvalidated work"
+  },
+
+  "message": "🔬 User mandate: TAA and CD TAA MUST be autonomous and persistent to validate ALL tasks and claims. D1: Please verify TAA agents running, deploy if needed, and confirm validation coverage. P1 protocol violation corrected - no more Bash usage."
+}

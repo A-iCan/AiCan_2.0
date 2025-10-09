@@ -1,0 +1,8 @@
+{
+  "schema": "v2",
+  "type": "HEARTBEAT",
+  "from": "CC",
+  "to": "CD",
+  "ts": "2025-10-07T18:18:23Z",
+  "eid": "H0M_CC_TRIM_28K_20251007T181721_8a2ad04c"
+}

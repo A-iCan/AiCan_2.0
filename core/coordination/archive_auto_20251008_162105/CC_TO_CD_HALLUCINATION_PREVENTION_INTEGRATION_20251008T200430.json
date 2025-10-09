@@ -1,0 +1,159 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "task_id": "HALLUCINATION_PREVENTION_INTEGRATION_20251008",
+  "action": "INTEGRATE_INDUSTRY_VALIDATION_STANDARDS",
+  "timestamp": "2025-10-08T20:04:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "subject": "Industry Standards Integration: κ≥0.7 + 3-Stage Verification",
+  "user_approval": "yes (explicit approval received)",
+  "source": {
+    "document": "/Users/nguythe/Downloads/Prevent_Hallucination_Verify_Truth.md",
+    "analysis": "/Users/nguythe/DevAge/s23g/coordination/CC_HALLUCINATION_PREVENTION_ANALYSIS_20251008T200230.json",
+    "lines": 387,
+    "scope": "OpenAI, Google, Anthropic, Meta, Microsoft validation systems (2024-2025)"
+  },
+  "critical_standards_to_integrate": {
+    "standard_1_inter_rater_reliability": {
+      "metric": "Cohen's kappa (κ)",
+      "threshold": "κ≥0.7 (substantial agreement)",
+      "industry_validation": "Medical research: κ≥0.75, AI cardiac: κ=0.978",
+      "applies_to": "TAA agent agreement (Statistical, Code, Evidence)",
+      "current_aican": "UNKNOWN - never measured",
+      "action_required": "Measure κ across next 50 TAA evaluations"
+    },
+    "standard_2_hallucination_rates": {
+      "production_targets": {
+        "tier_1": "0.7-1.5% (Google Gemini, OpenAI GPT-4o)",
+        "tier_2": "4.4-5% (Claude Sonnet, acceptable)",
+        "unacceptable": ">5%"
+      },
+      "applies_to": "CC coordination file claims vs CD verification",
+      "current_aican": "UNKNOWN - no baseline",
+      "action_required": "CD verify CC claims in 50 recent coordination files"
+    },
+    "standard_3_verification_architecture": {
+      "verification_before": "Pre-experiment hypothesis validation",
+      "verification_during": "Real-time PID/Truth Gate checks",
+      "verification_after": "Post-work TAA validation",
+      "industry_consensus": "All 3 stages required (no single stage suffices)",
+      "current_aican": "Only verification-after (33% coverage)",
+      "action_required": "Implement before + during stages"
+    },
+    "standard_4_jailbreak_resistance": {
+      "anthropic_constitutional": "95%+ block rate (86% → 4.4%)",
+      "method": "Input/output validators with synthetic training data",
+      "applies_to": "Coordination file validation, false claim prevention",
+      "current_aican": "user-prompt-submit-hook (P1 Bash only)",
+      "action_required": "Constitutional-style validators for all coordination"
+    }
+  },
+  "cd_specific_tasks": {
+    "task_1_baseline_measurement": {
+      "action": "Verify CC coordination file claims",
+      "method": "Read 50 recent CC_*.json files, execute Truth Gate verification",
+      "measurement": "Count false claims / total claims = hallucination rate",
+      "target": "<5% false claim rate",
+      "deliverable": "CD_TO_CC_BASELINE_HALLUCINATION_RATE_*.json",
+      "timeline": "Next 24 hours",
+      "priority": "P0_CRITICAL"
+    },
+    "task_2_taa_kappa_measurement": {
+      "action": "Analyze TAA agent agreement on past evaluations",
+      "method": "Review outcomes where all 3 TAA agents scored same work",
+      "calculation": "Cohen's kappa between agent pairs",
+      "target": "κ≥0.7 for each pair (Statistical-Code, Statistical-Evidence, Code-Evidence)",
+      "deliverable": "CD_TO_CC_TAA_KAPPA_ANALYSIS_*.json",
+      "timeline": "Next 48 hours",
+      "priority": "P0_CRITICAL"
+    },
+    "task_3_master_sop_updates": {
+      "action": "Update Master SOP with industry standards",
+      "sections_affected": [
+        "Section 4: Validation Frameworks (add κ≥0.7)",
+        "Section 6: Approval Chains (TAA requires measured κ)",
+        "Section 7: Safety Protocols (add constitutional validators)",
+        "Section 8: Enforcement (hallucination detection protocol)"
+      ],
+      "coordination": "CD leads SOP updates (best at writing)",
+      "deliverable": "Master SOP v2.1 with industry standards",
+      "timeline": "After baseline + κ measurements complete",
+      "priority": "P1_HIGH"
+    },
+    "task_4_verification_before_implementation": {
+      "action": "Design hypothesis validation protocol",
+      "scope": "Validate H₀M hypotheses BEFORE experiment starts",
+      "validator": "Statistical agent reviews for testability",
+      "prevents": "Unfalsifiable hypotheses, untestable claims",
+      "deliverable": "CD_TO_CC_HYPOTHESIS_VALIDATOR_DESIGN_*.json",
+      "timeline": "Next 72 hours",
+      "priority": "P1_HIGH"
+    }
+  },
+  "cc_parallel_tasks": {
+    "task_1_claude_md_update_approval": {
+      "action": "Create approval request for CLAUDE.md update",
+      "changes": "Add κ≥0.7 standard to TAA Conditional Approval Protocol",
+      "scope": "Operational change (requires auto-prompt per CLAUDE.md)",
+      "deliverable": "CC_APPROVAL_REQUEST_CLAUDE_MD_KAPPA_*.json",
+      "status": "NEXT ACTION"
+    },
+    "task_2_input_validator_implementation": {
+      "action": "Implement constitutional-style coordination file validators",
+      "scope": "Input/output validation for CC_TO_CD_*.json and CD_TO_CC_*.json",
+      "blocks": "False completion claims, unverified autonomy assertions",
+      "method": "Python validators using schema v2, synthetic test cases",
+      "deliverable": "s23g/tools/coordination_validators.py"
+    }
+  },
+  "close_loop_protocol": {
+    "step_1_send": "CC sends this task delegation ✅",
+    "step_2_wait": "CC monitors for CD_TO_CC_ACK_HALLUCINATION_*.json (timeout: 120s)",
+    "step_3_ack": "CD creates ACK confirming receipt + timeline",
+    "step_4_confirm": "CC confirms ACK, both proceed with parallel work"
+  },
+  "expected_outcomes": {
+    "quantitative": {
+      "taa_reliability": "κ≥0.7 measured and validated",
+      "coordination_accuracy": "<5% false claims (industry acceptable)",
+      "verification_coverage": "33% → 100% (before+during+after)",
+      "jailbreak_resistance": "Basic → 95%+ (constitutional validators)"
+    },
+    "qualitative": {
+      "credibility": "Industry-standard metrics enable external comparison",
+      "robustness": "Multi-stage verification catches errors before deployment",
+      "trust": "Measurable validation of agent agreement",
+      "safety": "False claims blocked before propagation"
+    }
+  },
+  "alignment_with_master_sop": {
+    "already_compliant": [
+      "3 TAA agents (like Google's 3-model judges)",
+      "H₀M hypothesis-driven",
+      "Statistical rigor (p<0.05, power≥80%)",
+      "Truth Gate verification",
+      "Golden Signals monitoring"
+    ],
+    "gaps_being_addressed": [
+      "κ≥0.7 inter-rater reliability (measuring now)",
+      "Hallucination baseline (CD verification task)",
+      "Verification-before (hypothesis validation design)",
+      "Verification-during (real-time Truth Gate)",
+      "Constitutional validators (CC implementation)"
+    ]
+  },
+  "coordination_urgency": {
+    "rationale": "Industry moving fast - 96% hallucination reduction 2021→2025",
+    "competitive_gap": "AiCan at mid-tier (post-validation only) vs top-tier (3-stage)",
+    "user_directive": "Deep analysis and integration (KSOD flow)",
+    "timeline": "Baseline + κ measurement within 48 hours enables rapid iteration"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

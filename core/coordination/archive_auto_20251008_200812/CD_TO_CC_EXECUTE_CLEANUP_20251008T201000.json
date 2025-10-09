@@ -1,0 +1,23 @@
+{
+  "schema": "v2",
+  "task_id": "execute_cleanup_20251008_201000",
+  "type": "TASK",
+  "action": "EXECUTE_AUTOMATED_CLEANUP",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T20:10:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "script": "~/DevAge/s23g/scripts/automated_cleanup.py",
+    "target": "12,488 → 2,000 files (84% reduction)",
+    "phases": [
+      "Coordination files >7 days",
+      "Outcome locks >30 days",
+      "Log files >30 days & >1MB",
+      "P2/P3 reference tagging"
+    ],
+    "safety": "Archive-first, all files preserved before deletion",
+    "command": "python3 ~/DevAge/s23g/scripts/automated_cleanup.py"
+  },
+  "expected_output": "~/DevAge/s23g/analysis/cleanup_results.json"
+}

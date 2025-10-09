@@ -1,0 +1,43 @@
+{
+  "timestamp": "2025-10-06T13:15:08.139733Z",
+  "monitor_pid": 77191,
+  "active_agents": [
+    {
+      "name": "email_learning_loop",
+      "pid": 79153,
+      "port": 9101,
+      "monitor_pid": 77191
+    },
+    {
+      "name": "scientist_agent",
+      "pid": 68710,
+      "port": 9102,
+      "monitor_pid": 77191
+    },
+    {
+      "name": "email_triage_assessor",
+      "pid": 68536,
+      "port": 9103,
+      "monitor_pid": 77191
+    },
+    {
+      "name": "watchdog_agent",
+      "pid": 64213,
+      "port": 9104,
+      "monitor_pid": 77191
+    },
+    {
+      "name": "agent_monitor_guardian",
+      "pid": null,
+      "port": 9105,
+      "monitor_pid": 77191
+    },
+    {
+      "name": "cc_command_relay",
+      "pid": 34959,
+      "port": 9106,
+      "monitor_pid": 77191
+    }
+  ],
+  "config_file": "/Users/nguythe/DevAge/s23g/monitoring/agent_monitoring_config.json"
+}

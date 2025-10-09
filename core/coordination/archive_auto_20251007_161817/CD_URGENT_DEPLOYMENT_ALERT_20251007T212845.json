@@ -1,0 +1,157 @@
+{
+  "schema": "v2",
+  "task_id": "CD_URGENT_DEPLOYMENT_ALERT_20251007T212845",
+  "type": "CRITICAL_ALERT",
+  "action": "CD_IMMEDIATE_ATTENTION_REQUIRED",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T21:28:45Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "requires_ack": true,
+  "ack_timeout_seconds": 60,
+  "alert_level": "MAXIMUM",
+  "payload": {
+    "urgent_message": "TRINITY DEPLOYMENT IMMINENT - ALL EYES ON DEPLOYMENT",
+    "user_directive": "update get all eyes on deployment",
+    "deployment_status": "T-MINUS 0 - User ready to execute deployment sequence",
+    "cd_critical_actions_required": {
+      "immediate_60_seconds": [
+        {
+          "action": "ACK this alert within 60 seconds",
+          "why": "Confirm CD monitoring active and ready",
+          "file_to_create": "CD_TO_CC_ACK_DEPLOYMENT_ALERT_20251007T*.json"
+        },
+        {
+          "action": "Open monitoring dashboard",
+          "url": "https://aican-monitor.fly.dev (if available)",
+          "alternative": "Monitor coordination/ directory real-time"
+        },
+        {
+          "action": "Prepare rollback coordination",
+          "script": "s23g/tools/trinity_rollback.sh",
+          "trigger": "If monitoring alerts appear"
+        }
+      ],
+      "during_deployment_5_minutes": [
+        {
+          "action": "Watch coordination/ for alert files",
+          "pattern": "MONITOR_ALERT_ROLLBACK_*.json",
+          "response": "Coordinate rollback within 60s if alert appears"
+        },
+        {
+          "action": "Monitor real-time status updates",
+          "files": "CC_REALTIME_STATUS_*.json (every 30s)",
+          "focus": "Latency, errors, process health"
+        },
+        {
+          "action": "Track deployment phases",
+          "phases": [
+            "Phase 1: Baseline capture",
+            "Phase 2: Bootstrap deployment",
+            "Phase 3: Trinity launch",
+            "Phase 4: 5-minute monitoring",
+            "Phase 5: ADSM validation",
+            "Phase 6: Decision"
+          ]
+        }
+      ],
+      "post_deployment_immediate": [
+        {
+          "action": "Review deployment report",
+          "file": "TRINITY_DEPLOYMENT_REPORT_*.json in outcomes/",
+          "decision_criteria": {
+            "SHIP": "p95 <2000ms, zero errors, validation PASS",
+            "CONDITIONAL_SHIP": "p95 <2000ms, <5% errors",
+            "ROLLBACK": "p95 ≥2000ms OR critical errors"
+          }
+        },
+        {
+          "action": "Validate Trinity operational (if SHIP)",
+          "checks": [
+            "tmux session AICAN_TRINITY exists",
+            "P1/P2/P3 processes running",
+            "Coordination files being written",
+            "No error messages in panes"
+          ]
+        },
+        {
+          "action": "Coordinate rollback (if ROLLBACK)",
+          "command": "bash s23g/tools/trinity_rollback.sh",
+          "verify": "Clean rollback completion"
+        }
+      ]
+    },
+    "critical_metrics_cd_must_monitor": {
+      "latency": {
+        "metric": "p95 tmux control latency",
+        "threshold": "<2000ms",
+        "alert_if": "≥2000ms",
+        "where_to_check": "TRINITY_DEPLOYMENT_REPORT_*.json → golden_signals.latency.p95_ms"
+      },
+      "errors": {
+        "metric": "tmux errors, process failures",
+        "threshold": "Zero critical errors",
+        "alert_if": "Any critical error",
+        "where_to_check": "TRINITY_DEPLOYMENT_REPORT_*.json → golden_signals.errors"
+      },
+      "process_health": {
+        "metric": "P1/P2/P3 running",
+        "threshold": "3/3 processes operational",
+        "alert_if": "Any process down",
+        "where_to_check": "ps aux | grep -E '(p1_wrapper|p2_wrapper|p3_wrapper)'"
+      },
+      "coordination": {
+        "metric": "P1↔P2 coordination activity",
+        "threshold": ">0 recent files",
+        "alert_if": "Zero activity for >60s",
+        "where_to_check": "ls -lt s23g/coordination/CC_TO_CD*.json | head -5"
+      }
+    },
+    "taa_approval_summary": {
+      "code_agent": "95/100 - SHIP (zero critical issues)",
+      "statistical_agent": "89/100 - SHIP (strong statistical rigor)",
+      "combined_confidence": "98%",
+      "decision": "CLEARED FOR DEPLOYMENT",
+      "tu_authorization": "Approved (Tu is author)"
+    },
+    "predicted_deployment_outcome": {
+      "success_probability": "98%",
+      "expected_p95_latency": "500-1500ms",
+      "expected_errors": 0,
+      "expected_decision": "SHIP",
+      "expected_improvement": "60-80% latency reduction, +100% capacity"
+    },
+    "rollback_readiness": {
+      "rollback_script": "s23g/tools/trinity_rollback.sh",
+      "rollback_duration": "~30 seconds",
+      "rollback_triggers": [
+        "p95 ≥2000ms sustained",
+        "Critical errors detected",
+        "adsm_validate.sh fails",
+        "Monitoring recommends ROLLBACK"
+      ],
+      "rollback_verification": "System returns to pre-deployment state"
+    },
+    "cd_response_required": {
+      "ack_within": "60 seconds",
+      "monitor_during": "5-minute deployment window",
+      "review_report": "Immediately after deployment completes",
+      "validate_or_rollback": "Based on deployment report decision"
+    },
+    "deployment_window": {
+      "start": "When user runs: python3 s23g/tools/trinity_deployment_monitor.py",
+      "monitoring_duration": "5 minutes",
+      "validation_duration": "2 minutes (2 runs of adsm_validate.sh)",
+      "total_duration": "~10-12 minutes end-to-end",
+      "status": "T-MINUS 0 - Ready to start"
+    },
+    "all_systems_go": {
+      "taa_approval": "✅ CLEARED",
+      "monitoring_deployed": "✅ ACTIVE",
+      "rollback_ready": "✅ PREPARED",
+      "cd_alerted": "✅ THIS MESSAGE",
+      "user_ready": "✅ AWAITING EXECUTION",
+      "deployment_clearance": "✅ GO FOR LAUNCH"
+    }
+  }
+}

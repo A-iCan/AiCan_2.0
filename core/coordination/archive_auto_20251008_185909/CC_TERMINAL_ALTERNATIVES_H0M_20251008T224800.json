@@ -1,0 +1,157 @@
+{
+  "schema": "h0m_experiment_v1",
+  "experiment_id": "TERMINAL_EMULATOR_PERFORMANCE_20251008T224800",
+  "timestamp": "2025-10-08T22:48:00Z",
+  "from": "CC_EXECUTOR",
+  "framework": "H₀M + ADSM + Always Explore Alternatives",
+
+  "user_mandate": "Remember vbe critical and always look for alternative, should we use alacrity?",
+
+  "critical_self_assessment": {
+    "my_solution": "iTerm2 badge to avoid autocompact",
+    "reality": "WORKAROUND - doesn't fix root cause (iTerm2 20x slower)",
+    "violation": "Failed to apply 'Always Explore Alternatives' principle from CLAUDE.md",
+    "should_have_done": "Research terminal alternatives BEFORE implementing workaround"
+  },
+
+  "hypothesis": {
+    "H0": "Terminal emulator choice has no measurable impact on CC performance",
+    "H1": "Switching from iTerm2 to Alacritty/Kitty will improve P1 performance by ≥50%"
+  },
+
+  "evidence_from_terminal_maintenance": {
+    "source": "TERMINAL_MAINTENANCE_H0M_ANALYSIS.json lines 40-46",
+    "claim": "iTerm2 is 20x slower than Alacritty for AI output",
+    "benchmarks": {
+      "iterm2": {
+        "frame_time_ms": 144.84,
+        "cpu_usage_pct": 80,
+        "source": "VTEbench standardized benchmarks"
+      },
+      "alacritty": {
+        "frame_time_ms": 7.25,
+        "cpu_usage_pct": "8-15",
+        "speedup": "20x faster"
+      },
+      "kitty": {
+        "note": "Similar performance to Alacritty",
+        "additional_features": "Image rendering, ligatures, better font support"
+      }
+    }
+  },
+
+  "alternatives_comparison": {
+    "option_1_iterm2_current": {
+      "pros": [
+        "Already installed and configured",
+        "User familiar with interface",
+        "Badge solution implemented"
+      ],
+      "cons": [
+        "20x slower (144ms vs 7ms per frame)",
+        "80% CPU usage (vs 8-15%)",
+        "Autocompact issues requiring workarounds",
+        "Performance degrades with heavy AI output"
+      ],
+      "cost": "$0 (current state)",
+      "implementation_effort": "0 (no change)"
+    },
+
+    "option_2_alacritty": {
+      "pros": [
+        "20x faster frame rendering (7.25ms)",
+        "8-15% CPU usage (huge savings)",
+        "GPU-accelerated",
+        "Minimal resource usage",
+        "YAML config (version controllable)",
+        "No autocompact issues"
+      ],
+      "cons": [
+        "Minimal GUI (no tabs, must use tmux/screen)",
+        "Less feature-rich than iTerm2",
+        "Configuration via text files only",
+        "User learning curve"
+      ],
+      "cost": "$0 (open source)",
+      "implementation_effort": "Low - brew install alacritty + config"
+    },
+
+    "option_3_kitty": {
+      "pros": [
+        "Similar speed to Alacritty (GPU-accelerated)",
+        "More features (tabs, splits, image rendering)",
+        "Better font rendering with ligatures",
+        "Scriptable with Python",
+        "Good balance: speed + features"
+      ],
+      "cons": [
+        "Slightly heavier than Alacritty (still fast)",
+        "More complex configuration"
+      ],
+      "cost": "$0 (open source)",
+      "implementation_effort": "Low - brew install kitty + config"
+    },
+
+    "option_4_hybrid": {
+      "approach": "Use Alacritty for CC (P1 heavy output) + iTerm2 for other tasks",
+      "pros": [
+        "Best of both: speed where needed, features where wanted",
+        "No full migration required",
+        "Can A/B test performance"
+      ],
+      "cons": [
+        "Maintain two terminals",
+        "Context switching between apps"
+      ],
+      "cost": "$0",
+      "implementation_effort": "Medium - setup both + workflow integration"
+    }
+  },
+
+  "h0m_experimental_validation": {
+    "test_design": "A/B benchmark current iTerm2 vs Alacritty vs Kitty",
+    "metrics": [
+      "Frame time (ms per frame)",
+      "CPU usage (% during AI output)",
+      "Memory usage (MB)",
+      "Scrollback rendering speed (lines/sec)",
+      "User-perceived lag (subjective 1-10 scale)"
+    ],
+    "sample_task": "Run Phase 2 cleanup script (heavy output) in each terminal",
+    "success_criteria": {
+      "frame_time": "≥50% reduction vs iTerm2 (p<0.05)",
+      "cpu_usage": "≥40% reduction vs iTerm2 (p<0.05)",
+      "user_satisfaction": "Noticeable improvement (≥7/10 rating)"
+    },
+    "duration": "30 minutes (10 min per terminal)"
+  },
+
+  "adsm_recommendation": {
+    "immediate": "Install Alacritty + Kitty for testing",
+    "experiment": "Run benchmark with Phase 2 cleanup output",
+    "measure": "Frame time, CPU, user experience",
+    "decide": "Choose based on data, not assumptions",
+    "implement": "Migrate if ≥50% performance improvement validated"
+  },
+
+  "installation_commands": {
+    "alacritty": "brew install --cask alacritty",
+    "kitty": "brew install --cask kitty",
+    "config_alacritty": "mkdir -p ~/.config/alacritty && touch ~/.config/alacritty/alacritty.yml",
+    "config_kitty": "mkdir -p ~/.config/kitty && touch ~/.config/kitty/kitty.conf"
+  },
+
+  "recommendation": {
+    "approach": "Let science decide - run H₀M experiment",
+    "hypothesis_test": "Benchmark all 3 terminals with real CC workload",
+    "decision_criteria": "Choose terminal with best performance-to-features ratio",
+    "rollback_safety": "Keep iTerm2 as fallback during testing",
+    "user_decision": "Present results → User chooses based on evidence + preference"
+  },
+
+  "next_actions": {
+    "option_a_test_now": "Install Alacritty + Kitty → Run benchmark → Present results",
+    "option_b_user_decides": "User chooses without testing (risky - violates ADSM)",
+    "option_c_defer": "Keep iTerm2 + badge workaround (safe but suboptimal)"
+  }
+}

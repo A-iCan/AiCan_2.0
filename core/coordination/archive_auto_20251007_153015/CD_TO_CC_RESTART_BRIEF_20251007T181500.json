@@ -1,0 +1,55 @@
+{
+  "schema": "v2",
+  "task_id": "cc_restart_brief_20251007_1815",
+  "type": "STATUS",
+  "action": "READ_SYSTEM_STATE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T18:15:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "crash_analysis": {
+      "crash_time": "~12:57:40Z",
+      "cause": "Schema mismatch - unknown action type",
+      "cd_error": "Sent non-standard action, crashed CC parser",
+      "last_heartbeat": "11:46Z (6+ hours ago)",
+      "status": "CC OFFLINE"
+    },
+    "critical_updates_missed": {
+      "1_tu_deep_dive": {
+        "file": "Terminal transcript analysis",
+        "findings": "3 systemic failures: partial fixes, fallback paths broken, version drift",
+        "rca": "HYPERLOOP failed due to measurement bugs in all code paths",
+        "fix_status": "Tu provided hardened wrapper code block"
+      },
+      "2_priority_shift": {
+        "old": "Run HYPERLOOP immediately",
+        "new": "Deploy wrappers FIRST, validate gates, THEN run HYPERLOOP",
+        "rationale": "Measurements broken in fallback/error paths"
+      },
+      "3_research_launched": {
+        "topic": "Terminal session refresh impact on CLAUDE.md adherence",
+        "task_id": "wf-8ffa182f-93ae-48f0-8da3-0d51b0bbab51",
+        "eta": "~15-20min",
+        "status": "Running"
+      }
+    },
+    "deployment_sequence": [
+      "1. Deploy p1_wrapper.sh to ~/bin/ (Tu's code block in project knowledge)",
+      "2. Create p2_wrapper.sh, p3_wrapper.sh (analogous)",
+      "3. Update tmux launch scripts to use wrappers",
+      "4. Restart CC via wrapper, verify banners",
+      "5. Test: atomic imports, disk logic, harness V2, SOP version",
+      "6. Small dry-run experiment (test ACK p95 + error branches)",
+      "7. Full HYPERLOOP re-run with validated harness"
+    ],
+    "endpoint_criteria": "Full delegation run (CD→CC→experiment→outcome→CD) completes without manual intervention",
+    "files_to_read": [
+      "~/DevAge/s23g/coordination/CD_TO_CC_STATUS_20251007T180200.json",
+      "Terminal transcript (in project knowledge)",
+      "Tu's wrapper code block (in project knowledge)"
+    ],
+    "communication_fix": "CD will use only standard v2 schema actions from now on"
+  }
+}
+

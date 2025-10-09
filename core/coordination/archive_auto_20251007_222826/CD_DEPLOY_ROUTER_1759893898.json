@@ -1,0 +1,23 @@
+{
+  "from": "CD",
+  "to": "CC",
+  "action": "DEPLOY_CG_ROUTER",
+  "priority": "P1_HIGH",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "payload": {
+    "task": "Create aican_router.py + profiles from CG script",
+    "h0m": {
+      "hypothesis": "Multi-model routing improves task-specific performance without regression",
+      "variable": "Model selection per agent role",
+      "control": "Current single-model (30H orchestrator)",
+      "gates": {"latency_p95_ms": 2500, "error_rate": 0.05}
+    },
+    "steps": [
+      "Create ~/DevAge/s23g/conf/llm_router_profiles.yaml",
+      "Create ~/DevAge/s23g/tools/aican_router.py",
+      "Run H0M test: python3 aican_router.py --agent coordinator",
+      "Validate outcome lock with Golden Signals"
+    ],
+    "endpoint": "One validated routing outcome → integrate or rollback"
+  }
+}

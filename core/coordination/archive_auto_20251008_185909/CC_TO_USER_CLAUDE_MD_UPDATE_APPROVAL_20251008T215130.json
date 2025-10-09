@@ -1,0 +1,75 @@
+{
+  "schema": "v2",
+  "type": "APPROVAL_REQUEST",
+  "action": "CLAUDE_MD_UPDATE_OPERATIONAL_PRINCIPLES",
+  "timestamp": "2025-10-08T21:51:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+  "subject": "Auto-Prompt: CLAUDE.md Updates - New Operational Principles",
+
+  "user_directive": "Always explore alternatives! Add to claude.md with CCA (Concise, Clear, Ambiguous)",
+
+  "proposed_updates": {
+    "update_1_explore_alternatives": {
+      "section": "New Section - Problem Solving Principles",
+      "principle": "ALWAYS EXPLORE ALTERNATIVES",
+      "content": "Before executing any approach: (1) Identify 2+ alternative methods, (2) Dissect strengths/weaknesses of each, (3) Propose hybrid integration if beneficial, (4) Present trade-offs to user for decision",
+      "example": "Task tool vs Local tools → Hybrid: Local scan (fast) + API deep-dive (comprehensive)",
+      "cca_format": "✅ Concise: 4-step process, ✅ Clear: Explicit actions, ✅ Unambiguous: No interpretation needed"
+    },
+
+    "update_2_cca_editing_standard": {
+      "section": "CLAUDE.md Update Protocol",
+      "principle": "CCA EDITING STANDARD",
+      "content": "All CLAUDE.md edits MUST be: **C**oncise (minimal words, max clarity), **C**lear (explicit actions, no vagueness), **A**mbiguous (zero interpretation, one meaning only)",
+      "enforcement": "Reject verbose, unclear, or multi-interpretation updates",
+      "cca_format": "✅ This update follows CCA standard"
+    },
+
+    "update_3_hybrid_integration": {
+      "section": "Problem Solving Principles",
+      "principle": "HYBRID INTEGRATION",
+      "content": "When alternatives have complementary strengths: (1) Use Method A for its strength (speed/reliability/cost), (2) Use Method B for its strength (depth/automation/quality), (3) Minimize each method's weaknesses, (4) Integrate for optimal outcome",
+      "example": "Local tools (fast scan, no internet) + API (deep analysis, automated) = 80% done locally, 20% API refinement",
+      "cca_format": "✅ 4-step integration process, explicit methodology"
+    }
+  },
+
+  "impact_on_operations": {
+    "decision_making": "CC will always explore 2+ approaches before execution",
+    "flexibility": "Hybrid solutions preferred over single-method",
+    "user_interaction": "Present alternatives with trade-offs, let user decide",
+    "efficiency": "Combine strengths, minimize weaknesses"
+  },
+
+  "proposed_location_in_claude_md": {
+    "after_section": "Core Protocols",
+    "new_section_title": "## 🔄 Problem Solving Principles",
+    "subsections": [
+      "### Always Explore Alternatives",
+      "### Hybrid Integration Strategy",
+      "### CCA Editing Standard"
+    ]
+  },
+
+  "user_approval_options": [
+    "APPROVE ALL - Add all 3 principles to CLAUDE.md",
+    "APPROVE SOME - Specify which updates (1, 2, or 3)",
+    "REVISE - Provide feedback for revision",
+    "REJECT - Keep CLAUDE.md unchanged"
+  ],
+
+  "auto_prompt_compliance": {
+    "protocol": "CLAUDE.md Update Protocol - Auto-Prompt Required",
+    "trigger": "Operational/System changes identified",
+    "action": "Created approval request before updating",
+    "user_expectation": "I want in claude.md to auto prompt me"
+  },
+
+  "current_task_status": {
+    "pending_approval": "CLAUDE.md updates on hold until user decision",
+    "can_proceed_now": "Hybrid inventory approach (doesn't require CLAUDE.md update)",
+    "immediate_action": "Execute hybrid: Local scan + targeted API analysis"
+  }
+}

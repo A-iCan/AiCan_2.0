@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_ACK_TRUTHGATE_20251008T174139Z.json",
+  "executed_at": "2025-10-08T17:41:40.620802+00:00",
+  "action": "CD_CC_TRUTHGATE_SYNC",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: CD_CC_TRUTHGATE_SYNC"
+  }
+}

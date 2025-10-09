@@ -1,0 +1,133 @@
+{
+  "schema": "v2",
+  "type": "INVENTORY_RESULTS",
+  "action": "AGENT_INVENTORY_LOCATED",
+  "timestamp": "2025-10-08T23:48:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "user_question": "what happened to our agent inventory? it had fb amd email agents",
+
+  "inventory_found": {
+    "master_inventory": "/Users/nguythe/DevAge/s23g/inventory/master_inventory_20251008.json",
+    "timestamp": "2025-10-08T22:07:30Z",
+    "status": "EXISTS - From Phase 1 inventory session"
+  },
+
+  "agent_totals": {
+    "total_agents": 129,
+    "active_agents": 17,
+    "deprecated_agents": 60,
+    "orphan_agents": 32,
+    "duplicate_agents": 15,
+    "source": "s23g/logs/agent_file_audit_20251008.json"
+  },
+
+  "fb_agent_found": {
+    "exists": true,
+    "file": "/Users/nguythe/DevAge/s23g/agents/fb_agent.py",
+    "type": "Simple heartbeat agent (23 lines)",
+    "setup_guide": "/Users/nguythe/DevAge/s23g/FB_AGENT_META_SETUP_GUIDE.md",
+    "runbook": "/Users/nguythe/DevAge/s23g/docs/RUNBOOK_FB_AGENT.md",
+    "tests": "/Users/nguythe/DevAge/s23g/tests/agents/test_fb_agent.py",
+    "revenue_impact": "$8.3K+ (KyodaiBonsai $6.3K + SweetBunny $2K)",
+    "status": "EXISTS but needs Meta Developer App setup (10-15 min)"
+  },
+
+  "email_agents_found": {
+    "total": 8,
+    "files": [
+      "email_agent_persistent.py (19KB)",
+      "email_agent_persistence_orchestrator.py (12KB)",
+      "email_improvement_agent.py (30KB)",
+      "EmailRLFramework.py (25KB)",
+      "email_cascade_rl_integration.py (11KB)",
+      "email_experiment_agent.py (1KB)",
+      "h0m_email_agent_persistence_experiment.py (12KB)",
+      "test_email_rl_framework.py (21KB)"
+    ],
+    "status": "MULTIPLE VERSIONS - Need to identify production agent"
+  },
+
+  "instagram_agent": {
+    "found": false,
+    "status": "MISSING - Need to build"
+  },
+
+  "priority_clarified": {
+    "user_statement": "priority has been to restructure our project and repo!",
+    "cc_understanding": "Focus on restructuring, NOT building new agents from scratch",
+    "agent_status": "Agents EXIST, need organization and activation"
+  },
+
+  "dual_terminal_architecture_requested": {
+    "production": {
+      "terminal": "iTerm2",
+      "bridge": "ProdBridge",
+      "coordinator": "CG@G1 (ChatGPT)",
+      "purpose": "Stable operations, no experimentation",
+      "risk": "ZERO regression tolerance"
+    },
+    "development": {
+      "terminal": "Kitty",
+      "bridge": "DevBridge",
+      "coordinator": "CD@D1 (Claude Desktop)",
+      "purpose": "DevLab - ADSM rapid experimentation",
+      "method": "Neural network training approach: generate hypotheses, test rapidly, keep what works, prune failures",
+      "pace": "Exponential (AI-speed iteration)",
+      "guardrails": "0-regression enforcement"
+    },
+    "communication": "Bridges exchange JSON tasks (↕ bidirectional)"
+  },
+
+  "adsm_framework_requirements": {
+    "name": "A-iCan Dev Scientific Method",
+    "characteristics": [
+      "Rapid experimentation",
+      "AI-speed iteration",
+      "Guardrails prevent regression",
+      "Neural network training analogy: generate, test, keep/prune",
+      "Exponential pace with 0 regression",
+      "No compromising production"
+    ],
+    "devlab_environment": "Kitty terminal with CD@D1 coordination"
+  },
+
+  "claude_md_update_status": {
+    "last_section_found": "Automated Compliance Validation (lines 713-754)",
+    "sections_added_this_session": [
+      "Claude Agent SDK Integration (lines 8-39)",
+      "TodoWrite Protocol (lines 110-156)",
+      "Team Composition (lines 158-205)",
+      "Incomplete Task Display (lines 84-98)",
+      "Auto-Prompt Protocol (lines 670-712)"
+    ],
+    "latest_operations_included": "Partial - missing DevBridge/ProdBridge architecture, ADSM framework",
+    "needs_update": true
+  },
+
+  "next_actions": {
+    "immediate": [
+      "Create DevBridge (CD@D1 → Kitty for DevLab)",
+      "Create ProdBridge (CG@G1 → iTerm2 for Production)",
+      "Update CLAUDE.md with dual-bridge architecture",
+      "Update CLAUDE.md with ADSM framework",
+      "Identify production email agent from 8 variants",
+      "Activate FB agent (Meta Developer App setup)"
+    ],
+    "defer": [
+      "Build Instagram agent (if not found in further search)",
+      "Consolidate 8 email agent variants",
+      "Deprecate orphan/duplicate agents from inventory"
+    ]
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 3.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-08T23:48:00Z"
+  }
+}

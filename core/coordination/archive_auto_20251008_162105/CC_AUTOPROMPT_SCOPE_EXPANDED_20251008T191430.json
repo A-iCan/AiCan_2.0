@@ -1,0 +1,59 @@
+{
+  "schema": "v2",
+  "type": "PROTOCOL_UPDATE",
+  "action": "AUTOPROMPT_SCOPE_EXPANDED",
+  "timestamp": "2025-10-08T19:14:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+  "subject": "Auto-Prompt Scope Expanded - Operational + System + Architectural",
+  "user_clarification": {
+    "quote": "any operational changes, which should include systems and architectural, should be autoprompted",
+    "interpretation": "Auto-prompt scope includes ALL changes: operational, system, architectural"
+  },
+  "expanded_scope": {
+    "operational_changes": [
+      "Protocols (communication, validation, approval)",
+      "Workflows and behaviors",
+      "Execution patterns",
+      "Mode changes"
+    ],
+    "system_changes": [
+      "Infrastructure modifications",
+      "Coordination patterns",
+      "Tool usage changes",
+      "Integration updates"
+    ],
+    "architectural_changes": [
+      "Component structure",
+      "Agent organization",
+      "Interface relationships",
+      "System hierarchy"
+    ],
+    "general_rule": "ANY change that would affect how team operates"
+  },
+  "examples_requiring_autoprompt": {
+    "example_1": "Discovering Task tool blocks interface → Operational change → Auto-prompt",
+    "example_2": "Adding new coordination file schema → System change → Auto-prompt",
+    "example_3": "Changing agent deployment pattern → Architectural change → Auto-prompt",
+    "example_4": "New Mode of Operation protocol → Operational change → Auto-prompt",
+    "example_5": "Interface capability hierarchy → Architectural change → Auto-prompt"
+  },
+  "claude_md_updated": {
+    "section": "CLAUDE.md Update Protocol",
+    "updated_lines": "421-459",
+    "changes": "Added scope clarification: operational + system + architectural changes"
+  },
+  "cc_commitment": {
+    "rule": "Auto-prompt for operational, system, AND architectural changes",
+    "method": "Create approval request coordination file automatically",
+    "no_exceptions": "ALWAYS prompt user - no autonomous CLAUDE.md changes"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 2.0,
+    "saturation_cpu": 349.3,
+    "note": "Auto-prompt scope expanded"
+  }
+}

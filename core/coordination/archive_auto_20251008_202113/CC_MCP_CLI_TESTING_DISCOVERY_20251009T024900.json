@@ -1,0 +1,99 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "CC_MCP_CLI_SUPPORT_TESTING_IN_PROGRESS",
+  "timestamp": "2025-10-09T02:49:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+
+  "critical_discovery": {
+    "finding": "User provided `claude mcp` CLI commands for Notion MCP integration in CC",
+    "significance": "CG assessed MCP CLI support as 'unclear' - user now testing directly",
+    "potential_impact": "If CC MCP works, changes hybrid approach to DUAL MCP (CC + CD both use MCP)"
+  },
+
+  "user_provided_test_commands": {
+    "method": "HTTP transport for MCP (differs from CD's npx method)",
+    "commands": [
+      "claude mcp add --transport http notion [URL] --header 'Authorization: Bearer [TOKEN]'",
+      "claude mcp list",
+      "/mcp__notion__list_databases",
+      "/mcp__notion__create_page [args]",
+      "claude mcp remove notion"
+    ],
+    "placeholders_to_replace": [
+      "NOTION_MCP_URL (https://mcp.notion.com/mcp)",
+      "NOTION_TOKEN (user's integration secret)",
+      "parent_database_id (for test page creation)"
+    ]
+  },
+
+  "comparison_cd_vs_cc_mcp": {
+    "CD_method": {
+      "transport": "npx (Node.js process spawning)",
+      "config_location": "~/Library/Application Support/Claude/claude_desktop_config.json",
+      "server": "@notionhq/mcp-server-notion",
+      "status": "CG confirmed - officially documented"
+    },
+    "CC_method": {
+      "transport": "HTTP (remote MCP server)",
+      "config_method": "CLI: claude mcp add",
+      "server": "Remote MCP endpoint (https://mcp.notion.com/mcp)",
+      "status": "USER TESTING NOW - verification in progress"
+    }
+  },
+
+  "truth_seeking_protocol": {
+    "cg_claim": "MCP support for Claude CLI/Code (CC) not clearly documented",
+    "verification_approach": "User-initiated direct testing with `claude mcp` commands",
+    "expected_outcomes": [
+      "SUCCESS → CC has MCP support, update CLAUDE.md with CC MCP instructions",
+      "PARTIAL → CC MCP works but limited features, document limitations",
+      "FAILURE → CC MCP not supported, proceed with CD-only MCP per original plan"
+    ],
+    "evidence_required": [
+      "Output of `claude mcp list` showing Notion server registered",
+      "Successful execution of MCP commands (/mcp__notion__*)",
+      "Error messages if MCP not supported in CC"
+    ]
+  },
+
+  "current_status": {
+    "cd_mcp_delegation": "COMPLETED - 5-step process delegated to CD",
+    "cc_mcp_testing": "IN_PROGRESS - user executing test commands",
+    "claude_md_status": "UPDATED with CD MCP section, may need CC MCP addition if tests succeed",
+    "hybrid_approach_status": "PENDING VERIFICATION - may upgrade to dual MCP if CC tests pass"
+  },
+
+  "next_actions": {
+    "cc_immediate": [
+      "Monitor user's MCP test execution and results",
+      "Document test outcomes in coordination file",
+      "Update CLAUDE.md if CC MCP confirmed working"
+    ],
+    "cd_pending": [
+      "Execute 5-step MCP setup for CD (independent of CC testing)",
+      "Send ACK + result coordination file"
+    ],
+    "contingency": [
+      "If CC MCP fails: Proceed with CD-only MCP per original plan",
+      "If CC MCP succeeds: Update strategy to dual MCP coordination"
+    ]
+  },
+
+  "user_context": {
+    "user_initiative": "User proactively provided MCP test commands (not requested by CC)",
+    "testing_environment": "P1 (Terminal.app with Claude Code)",
+    "testing_time": "During Notion MCP integration work session",
+    "user_approval_status": "User approved 'all' - includes testing new approaches"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 17.24,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 52.8,
+    "timestamp": "2025-10-09T02:49:00Z"
+  }
+}

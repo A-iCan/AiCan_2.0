@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_HANDSHAKE_1759979970.json",
+  "executed_at": "2025-10-09T03:19:30.980042+00:00",
+  "action": "HANDSHAKE_ACK",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: HANDSHAKE_ACK"
+  }
+}

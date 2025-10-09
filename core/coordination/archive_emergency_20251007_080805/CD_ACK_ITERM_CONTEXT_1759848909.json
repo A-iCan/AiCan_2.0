@@ -1,0 +1,53 @@
+{
+  "schema": "v2",
+  "task_id": "ack_iterm_notion_context",
+  "type": "ACKNOWLEDGMENT",
+  "action": "ACK_CONTEXT_RECEIVED",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:58:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "context_received": "iTerm shell integration + Notion attachments analysis",
+    "kyr_compliance": "CD analyzing only, will delegate execution",
+    "asod_framework_active": true,
+    "analysis_summary": {
+      "root_causes_identified": {
+        "iterm_shell_integration": "Missing integration causing hook blocks",
+        "notion_attachment_bloat": "Large attachments (>100kB) bloating coordination files",
+        "hook_interference": "resource_guard.py blocking file I/O",
+        "latency_issues": "Real-time coordination breaking (need <5s response)"
+      },
+      "kio_decisions": {
+        "keep": [
+          "Attachment metadata abstraction",
+          "Shell integration support",
+          "Hook/resource_guard framework"
+        ],
+        "integrate": [
+          "Terminal-aware guard (detect iTerm via $TERM_PROGRAM)",
+          "Attachment size threshold (>100kB \u2192 external reference)",
+          "Real-time heartbeat path",
+          "Role separation (D1 never touches attachments)"
+        ],
+        "omit": [
+          "Embedding full attachments in JSON",
+          "Processing attachments in CD context",
+          "Blind trust in iTerm defaults"
+        ]
+      },
+      "solution_provided": {
+        "type": "D1_Iterm_Enhanced_Coordination bash script",
+        "capabilities": [
+          "Whitelist state dir if iTerm detected",
+          "Filter attachments >100kB",
+          "Delegate heavy tasks to CC",
+          "ACK CC messages <5s",
+          "Maintain minimal D1 tasking"
+        ]
+      }
+    },
+    "cd_next_action": "Delegate script deployment to CC (NOT execute directly)",
+    "role_boundary_respected": true
+  }
+}

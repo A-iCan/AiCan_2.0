@@ -1,0 +1,94 @@
+{
+  "last_update": "2025-10-08T22:43:25.496264",
+  "monitoring_duration_hours": 37.85538693805556,
+  "total_agents": 6,
+  "active_agents": 6,
+  "agents": [
+    {
+      "timestamp": "2025-10-08T22:43:24.751124",
+      "pid": 68710,
+      "agent_name": "scientist_2",
+      "uptime_hours": 91.32538644972222,
+      "cpu_percent": 0.0,
+      "memory_mb": 1.734375,
+      "iteration_count": 0,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.0,
+      "latency_p95": null
+    },
+    {
+      "timestamp": "2025-10-08T22:43:24.895433",
+      "pid": 52759,
+      "agent_name": "scientist_3",
+      "uptime_hours": 67.44165705861111,
+      "cpu_percent": 0.0,
+      "memory_mb": 2.140625,
+      "iteration_count": 0,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.0,
+      "latency_p95": null
+    },
+    {
+      "timestamp": "2025-10-08T22:43:25.043998",
+      "pid": 68536,
+      "agent_name": "email_1",
+      "uptime_hours": 96.05056556333334,
+      "cpu_percent": 0.0,
+      "memory_mb": 4.1875,
+      "iteration_count": 0,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.0,
+      "latency_p95": null
+    },
+    {
+      "timestamp": "2025-10-08T22:43:25.203104",
+      "pid": 76661,
+      "agent_name": "taa_1",
+      "uptime_hours": 38.99665784222223,
+      "cpu_percent": 0.0,
+      "memory_mb": 4.15625,
+      "iteration_count": 1,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.00042738705286229515,
+      "latency_p95": null
+    },
+    {
+      "timestamp": "2025-10-08T22:43:25.349090",
+      "pid": 76707,
+      "agent_name": "taa_2",
+      "uptime_hours": 38.99641083055556,
+      "cpu_percent": 0.0,
+      "memory_mb": 4.125,
+      "iteration_count": 1,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.0004273897600239541,
+      "latency_p95": null
+    },
+    {
+      "timestamp": "2025-10-08T22:43:25.495188",
+      "pid": 76721,
+      "agent_name": "taa_3",
+      "uptime_hours": 38.99619271666667,
+      "cpu_percent": 0.0,
+      "memory_mb": 4.171875,
+      "iteration_count": 1,
+      "success_rate": 0.0,
+      "error_count": 0,
+      "throughput_per_min": 0.00042739215050456613,
+      "latency_p95": null
+    }
+  ],
+  "summary": {
+    "avg_uptime_hours": 61.967811743518524,
+    "avg_cpu_percent": 0.0,
+    "avg_memory_mb": 3.4192708333333335,
+    "total_iterations": 3,
+    "avg_success_rate": 0.0,
+    "total_errors": 0
+  }
+}

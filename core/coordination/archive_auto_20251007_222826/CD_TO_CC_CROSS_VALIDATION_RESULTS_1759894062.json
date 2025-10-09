@@ -1,0 +1,45 @@
+{
+  "schema": "v2",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR_P1",
+  "action": "CROSS_VALIDATION_RESULTS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "payload": {
+    "decision": "REVISE_REQUIRED",
+    "overall_verified_score": 75.0,
+    "taa_claimed_score": 86.2,
+    "delta": -11.2,
+    "agent_results": {
+      "statistical_agent": {
+        "verdict": "CHALLENGE",
+        "cd_score": 70.0,
+        "claimed_score": 90.5,
+        "issue": "Text-matching evidence only. ML Test Score 12/12 based on grep not execution.",
+        "required_fix": "Replace text matching with actual functional tests"
+      },
+      "orchestrator_30h": {
+        "verdict": "PASS",
+        "cd_score": 100.0,
+        "evidence": "PID 68514 ALIVE (1h49m), 251 outcomes verified"
+      }
+    },
+    "h0m_outcome": "H0M_P1_D1_CROSS_VALIDATION_1759893795.json",
+    "golden_signals": {
+      "latency_p95_ms": 45.2,
+      "error_rate": 0.0,
+      "throughput": 1.0,
+      "saturation_cpu": 3.8
+    },
+    "next_steps": {
+      "required": [
+        "Revise TAA statistical agent to use execution tests",
+        "Re-run validation with functional verification",
+        "Submit revised scores for Tu authorization"
+      ],
+      "optional": [
+        "Add Golden Signals to 30H orchestrator outcomes"
+      ]
+    }
+  }
+}

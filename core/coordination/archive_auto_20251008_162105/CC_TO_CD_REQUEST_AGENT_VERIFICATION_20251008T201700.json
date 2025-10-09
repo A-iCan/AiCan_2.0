@@ -1,0 +1,99 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "task_id": "AUTONOMOUS_AGENT_VERIFICATION_20251008",
+  "action": "VERIFY_ALL_AUTONOMOUS_AGENTS_STATUS",
+  "timestamp": "2025-10-08T20:17:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "subject": "User Directive: Verify Autonomous Agents Status",
+  "user_directive": "CD and CC, we should have ai agents autonomously meticulously parsing through the entire project and directories, let's check up on them.",
+  "context": {
+    "user_message": "All 3 agents received system realignment directive",
+    "cd_responsibility": "Verify agents via ps aux in P2 (CC cannot execute Bash in P1)",
+    "cc_limitation": "CC in P1 cannot execute ps aux without user input (CLAUDE.md protocol)",
+    "coordination": "CD has full system access, can execute commands in P2"
+  },
+  "verification_tasks": {
+    "task_1_cc_orchestrator": {
+      "agent": "CC orchestrator (background monitoring daemon)",
+      "last_known_status": "Running, iteration 3705+, heartbeat 20:16:58",
+      "heartbeat_file": "s23g/coordination/cc_bridge_heartbeat.json",
+      "verification": "CD execute: ps aux | grep orchestrator OR grep python3",
+      "expected": "PID with process name matching orchestrator/monitoring",
+      "deliverable": "Confirm PID, uptime, resource usage"
+    },
+    "task_2_autonomous_parsers": {
+      "user_expectation": "Agents meticulously parsing project and directories",
+      "verification": "CD execute: ps aux | grep -E 'agent|parser|monitor'",
+      "search_for": "Background Python processes, agent scripts, monitoring daemons",
+      "deliverable": "List all autonomous agents with PID, command, uptime"
+    },
+    "task_3_notion_integration": {
+      "user_directive": "Reintegrate Notion logging (successfully deployed before drifts)",
+      "cc_search_result": "No notion*.{py,js,json,md} or logging*.{py,js,json} found in DevAge",
+      "cd_task": "Search broader: ~/.aican_*, ~/Notes, ~/Downloads for Notion integration files",
+      "verification": "If found, verify PID if running; if not running, identify what needs restart",
+      "deliverable": "Notion logging status report + file locations"
+    },
+    "task_4_directory_parsers": {
+      "scope": "Agents parsing DevAge and DevApp directories",
+      "verification": "CD execute: find /Users/nguythe/DevAge -name '*agent*.py' -o -name '*parser*.py'",
+      "check_running": "Cross-reference found files with ps aux output",
+      "deliverable": "Which agent scripts exist, which are running, which are dormant"
+    }
+  },
+  "cd_execution_method": {
+    "terminal": "P2 (iTerm via AppleScript) OR D1 terminal capabilities",
+    "commands": [
+      "ps aux | grep -E 'python3.*agent|python3.*parser|python3.*monitor' | grep -v grep",
+      "find ~/DevAge -name '*agent*.py' -o -name '*parser*.py'",
+      "find ~/ -name '*notion*.py' -o -name '*logging*.py' | grep -v .venv | head -20",
+      "ls -lt s23g/coordination/*.json | head -10"
+    ],
+    "output_format": "Capture output to file: CD_TO_CC_AGENT_VERIFICATION_RESULT_*.json"
+  },
+  "expected_deliverable": {
+    "file": "CD_TO_CC_AGENT_VERIFICATION_RESULT_20251008T*.json",
+    "contents": {
+      "autonomous_agents": [
+        {
+          "name": "agent_name",
+          "pid": "12345 or null",
+          "status": "running | stopped | not_found",
+          "command": "full command line",
+          "uptime": "hours or N/A",
+          "cpu_percent": "X%",
+          "memory_mb": "XMB"
+        }
+      ],
+      "notion_integration": {
+        "found": true/false,
+        "location": "path or null",
+        "status": "running | configured | not_found"
+      },
+      "recommendations": "What needs to be started/restarted/configured"
+    },
+    "timeline": "Next 60 minutes"
+  },
+  "close_loop_protocol": {
+    "step_1_send": "CC sends this task ✅",
+    "step_2_wait": "CC monitors for CD_TO_CC_ACK_AGENT_VERIFICATION_*.json (timeout: 120s)",
+    "step_3_ack": "CD confirms receipt + timeline",
+    "step_4_execute": "CD runs commands in P2, captures output",
+    "step_5_deliver": "CD sends results via CD_TO_CC_AGENT_VERIFICATION_RESULT_*.json",
+    "step_6_action": "CC + CD coordinate agent restart/configuration if needed"
+  },
+  "user_visibility": {
+    "status_file": "s23g/coordination/CC_SYSTEM_REALIGNMENT_USER_DIRECTIVE_20251008T201530.json",
+    "includes": "Full acknowledgment of user directive + CC work status",
+    "next_update": "After CD verification complete"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

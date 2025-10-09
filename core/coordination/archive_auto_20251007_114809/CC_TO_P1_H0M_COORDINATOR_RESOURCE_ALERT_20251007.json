@@ -1,0 +1,27 @@
+{
+  "coord_id": "CC_TO_P1_H0M_RESOURCE_20251007_150100",
+  "ts": "2025-10-07T15:01:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "P1_H0M_COORDINATOR",
+  "priority": "P1_HIGH",
+  "k_flow": "ACTIVE",
+
+  "alert": "System resource constraints affecting ALL agents",
+  "metrics": {"disk": "97%", "memory": "61MB", "cpu": "6.72"},
+
+  "impact_on_p1": {
+    "p1_scientist": "May experience slower experiment execution",
+    "h0m_validation": "Statistical tests may take longer",
+    "coordination": "File I/O slower due to disk saturation"
+  },
+
+  "remediation": "CD executing cleanup - 20m timeline",
+
+  "p1_h0m_actions": {
+    "monitor_p1_scientist": "Check experiment velocity (target 30/hour, may be slower)",
+    "resource_aware": "Adjust iteration counts if system struggling",
+    "defer_intensive": "Pause large dataset operations until cleanup done"
+  },
+
+  "message": "⚠️ System resources CRITICAL. P1 H0M: Monitor P1_Scientist performance, defer intensive ops (20m)."
+}

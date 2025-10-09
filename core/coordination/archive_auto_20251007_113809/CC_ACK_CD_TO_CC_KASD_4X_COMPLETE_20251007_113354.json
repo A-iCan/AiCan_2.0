@@ -1,0 +1,10 @@
+{
+  "schema": "v2",
+  "s2g3": "1.0",
+  "coord_bus": "file",
+  "type": "ACK",
+  "timestamp": "2025-10-07T18:37:36Z",
+  "from": "CC",
+  "to": "CD",
+  "ack_of": "CD_TO_CC_KASD_4X_COMPLETE_20251007_113354"
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "task_id": "disk_cleanup_critical_20251007_222124",
+  "type": "SYSTEM_MAINTENANCE",
+  "action": "DISK_CLEANUP_IMMEDIATE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T05:21:24Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "severity": "CRITICAL - 97% disk usage blocks system",
+    "target": "<85% (rollback threshold)",
+    "cleanup_actions": [
+      "Archive old coordination files (keep 50 most recent)",
+      "Compress outcome locks >7 days old",
+      "Remove duplicate logs",
+      "Clean tmp directories"
+    ],
+    "h0m_baseline": {
+      "disk_before": "97%",
+      "golden_signals_pre": "Capture before cleanup"
+    },
+    "zero_regression": "Monitor orchestrator during cleanup, rollback if CPU >80% or errors",
+    "outcome_lock_required": true
+  }
+}

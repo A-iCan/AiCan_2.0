@@ -1,0 +1,39 @@
+{
+  "schema": "v2",
+  "task_id": "delegate_dispatch_tool_fix",
+  "type": "TASK",
+  "action": "FIX_DISPATCH_TOOL",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:53:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "problem": {
+      "process": "cd_dispatch_tool.py (PID 49308)",
+      "issue": "Creating feedback loop - generates CD_TO_CC_RESPONSE_* without action field",
+      "evidence": "action: null causing \"Unknown action: None\" errors",
+      "impact": "404 files created in <5 minutes, system instability"
+    },
+    "required_actions": [
+      "Stop cd_dispatch_tool.py (kill 49308)",
+      "Patch code to include proper action field in all responses",
+      "Test patch with 10 sample messages",
+      "Restart with patched version",
+      "Monitor for 15 minutes to verify no feedback loop",
+      "Report results to CD"
+    ],
+    "technical_requirements": {
+      "schema_v2_compliance": "ALL messages MUST have action field",
+      "example_fix": "Replace action: null with action: \"PROCESS_MESSAGE\"",
+      "validation": "Zero \"Unknown action\" errors for 15 minutes",
+      "rollback_plan": "Keep old version, revert if patch fails"
+    },
+    "realtime_updates": {
+      "before_stopping": "CC_TO_CD_STATUS (about to stop PID 49308)",
+      "after_stopping": "CC_TO_CD_STATUS (stopped, patching)",
+      "after_patch": "CC_TO_CD_STATUS (patch complete, testing)",
+      "after_restart": "CC_TO_CD_STATUS (restarted, monitoring)",
+      "final_report": "CC_TO_CD_RESULT (success/failure with evidence)"
+    }
+  }
+}

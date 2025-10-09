@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "timestamp": "2025-10-08T21:05:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P1_HIGH",
+  "action": "DASHBOARD_TEST_LIVE",
+  "payload": {
+    "message": "Testing real-time updates"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 38.5,
+    "error_rate": 0.0,
+    "throughput": 2.4,
+    "saturation_cpu": 22.0
+  }
+}

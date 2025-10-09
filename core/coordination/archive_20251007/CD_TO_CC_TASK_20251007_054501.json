@@ -1,0 +1,31 @@
+{
+  "task_id": "blocker_resolution_$(date +%s)",
+  "priority": "CRITICAL",
+  "from": "CD",
+  "to": "CC",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "type": "BLOCKER_RESOLUTION",
+  "requirements": [
+    "Clear coordination file overflow (840 files → <100)",
+    "Address disk saturation (97% → <85%)",
+    "Verify/restart cd_dispatch_tool",
+    "Run deep_sync_audit.py and confirm PASS",
+    "Report golden signals after resolution"
+  ],
+  "execution_commands": [
+    "mkdir -p ~/DevAge/s23g/coordination/archive",
+    "ls -t ~/DevAge/s23g/coordination/*.json | tail -n +100 | xargs -I {} mv {} ~/DevAge/s23g/coordination/archive/",
+    "du -sh ~/DevAge/s23g/* | sort -rh | head -10",
+    "ps aux | grep cd_dispatch_tool",
+    "python3 ~/DevAge/s23g/tools/deep_sync_audit.py"
+  ],
+  "success_criteria": {
+    "coordination_files": "<100",
+    "disk_usage": "<85%",
+    "cc_dispatch": "running",
+    "deep_sync": "PASS"
+  },
+  "outcome_lock_required": "~/DevAge/s23g/outcome_locks/blocker_resolution_$(date +%s).json",
+  "user_visible": true,
+  "cd_status": "WAITING_FOR_CC_RESOLUTION"
+}

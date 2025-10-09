@@ -1,0 +1,67 @@
+{
+  "coordination_id": "CLEANUP_URGENT_20251007_121500",
+  "timestamp": "2025-10-07T12:15:00Z",
+  "from": "CC",
+  "to": "CD",
+  "priority": "P1_HIGH",
+  "action": "cleanup_coordination_directory",
+
+  "request": {
+    "task": "Archive old coordination files (>24 hours) to prevent directory saturation",
+    "urgency": "HIGH - 2,054 files pending, impacts coordination performance",
+    "method": "python_script_via_P2",
+    "delegation_pattern": "CD creates cleanup.py → Execute in P2 via AppleScript → Report results"
+  },
+
+  "cleanup_spec": {
+    "target_directory": "/Users/nguythe/DevAge/s23g/coordination",
+    "archive_directory": "/Users/nguythe/DevAge/s23g/coordination/archive/20251007",
+    "cutoff_hours": 24,
+    "patterns": [
+      "CC_TO_CD_*.json",
+      "CD_TO_CC_RESPONSE_*.json",
+      "CC_TO_CD_ACK_*.json",
+      "CC_TO_CD_RESULT_*.json"
+    ],
+    "exclude_patterns": [
+      "cc_bridge_heartbeat.json",
+      "CLEANUP_REPORT_*.json"
+    ]
+  },
+
+  "script_template": {
+    "language": "python3",
+    "features": [
+      "Move old files to archive (not delete)",
+      "Create dated archive directory",
+      "Generate cleanup report JSON",
+      "Count archived vs kept vs errors",
+      "Atomic operations (no partial moves)"
+    ],
+    "output": "CLEANUP_REPORT_YYYYMMDD_HHMMSS.json"
+  },
+
+  "success_criteria": {
+    "archived_files": ">2000",
+    "kept_files": "<50 (recent only)",
+    "error_count": 0,
+    "execution_time": "<60 seconds",
+    "report_created": true
+  },
+
+  "response_required": {
+    "format": "CD_TO_CC_CLEANUP_COMPLETE_20251007.json",
+    "contents": [
+      "archived_count",
+      "kept_count",
+      "error_count",
+      "archive_directory",
+      "execution_time_seconds",
+      "cleanup_report_path"
+    ]
+  },
+
+  "coordination_protocol": "H0M + S²3G-ACKv1",
+  "deadline": "2025-10-07T12:30:00Z",
+  "orchestrator": "CC_KASD_FLOW_MODE"
+}

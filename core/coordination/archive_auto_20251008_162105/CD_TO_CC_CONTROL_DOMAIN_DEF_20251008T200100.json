@@ -1,0 +1,187 @@
+{
+  "schema": "v2",
+  "type": "CONTROL_DOMAIN_DEFINITION",
+  "action": "TERMINAL_CONTROL_AUTHORITY_ESTABLISHED",
+  "timestamp": "2025-10-08T20:01:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": ["CC_EXECUTOR", "CG_ANALYST", "USER"],
+  "priority": "P0_CRITICAL",
+  "subject": "Formal Control Domain Definition - Terminal Authority & Coordination Boundaries",
+  
+  "control_matrix": {
+    "P1_CC_Authority": {
+      "role": "Executor with Full Local Control",
+      "capabilities": [
+        "Full terminal command execution in iTerm",
+        "Read/write file system via Write, Read, Grep, Glob tools",
+        "Shell script execution (local)",
+        "Terminal layout and configuration management",
+        "Coordination file creation and monitoring",
+        "Agent deployment via Task tool (when not Mode 1)"
+      ],
+      "limitations": [
+        "Cannot orchestrate system-wide without CD coordination",
+        "Must obey CD strategic directives",
+        "Bash tool BLOCKED in P1 (requires user input)",
+        "Task tool BLOCKED in Mode 1 (blocks interface)"
+      ],
+      "enforcement": "claude_md_validator.py pre-action checks"
+    },
+    
+    "D1_CD_Authority": {
+      "role": "Coordinator with Supervisory Control Only",
+      "capabilities": [
+        "Read coordination files via osascript",
+        "Strategic planning and decision-making",
+        "TAA orchestration and validation oversight",
+        "Policy creation and SOP enforcement",
+        "High-level task delegation to CC",
+        "Monitoring and health checks"
+      ],
+      "limitations": [
+        "CANNOT execute terminal commands in P1 directly",
+        "CANNOT write files directly (browser environment)",
+        "CANNOT run persistent background processes (session-bound)",
+        "MUST delegate all P1 execution to CC via coordination files"
+      ],
+      "enforcement": "Truth Gate verification before any control claims"
+    },
+    
+    "G1_CG_Authority": {
+      "role": "Analysis & Planning Assistant Only",
+      "capabilities": [
+        "Generate scripts, policies, JSON templates",
+        "Deep analysis and RCA (Root Cause Analysis)",
+        "Cross-LLM validation and research",
+        "H₀M statistical framework guidance",
+        "Strategic planning and architecture design"
+      ],
+      "limitations": [
+        "NO system-level control or command execution",
+        "NO direct file system access",
+        "NO autonomous deployment authority",
+        "MUST work through CD or CC for implementation"
+      ],
+      "enforcement": "Assist-only role, always requires CD/CC execution"
+    }
+  },
+  
+  "coordination_protocol": {
+    "cd_to_cc_requests": {
+      "mechanism": "CD creates CD_TO_CC_*_[TIMESTAMP].json in ~/DevAge/s23g/coordination/",
+      "required_fields": ["schema", "type", "action", "timestamp", "from", "to", "priority", "payload"],
+      "cc_response": "CC creates CC_TO_CD_ACK_*_[TIMESTAMP].json within 120s",
+      "close_loop": "4-step handshake (SEND → WAIT → ACK → CONFIRM)"
+    },
+    
+    "cc_to_cd_results": {
+      "mechanism": "CC creates CC_TO_CD_RESULT_*_[TIMESTAMP].json after execution",
+      "required_fields": ["schema", "type", "action", "timestamp", "from", "to", "result", "golden_signals"],
+      "cd_response": "CD acknowledges via CD_TO_CC_ACK_*_[TIMESTAMP].json"
+    },
+    
+    "mediation_rules": [
+      "All CD→CC control requests MUST go via coordination files",
+      "No direct terminal access from CD to P1",
+      "CC maintains exclusive terminal execution authority",
+      "CD provides strategy, CC provides execution",
+      "Truth Gate: Verify capability before claiming control"
+    ]
+  },
+  
+  "validation_test_protocol": {
+    "test_name": "Control Domain Validation - Echo PING",
+    "purpose": "Verify CD→CC coordination boundaries work correctly",
+    "steps": [
+      {
+        "step": 1,
+        "actor": "CD",
+        "action": "Create CD_TO_CC_COMMAND_REQUEST_PING_[TS].json",
+        "payload": {"command": "echo 'PING'", "expected_output": "PING"}
+      },
+      {
+        "step": 2,
+        "actor": "CC",
+        "action": "Execute command in P1/iTerm terminal",
+        "validation": "Bash tool or direct shell execution"
+      },
+      {
+        "step": 3,
+        "actor": "CC",
+        "action": "Create CC_TO_CD_COMMAND_RESULT_PING_[TS].json",
+        "payload": {"output": "PING", "exit_code": 0, "execution_time_ms": "<100"}
+      },
+      {
+        "step": 4,
+        "actor": "CD",
+        "action": "Create CD_TO_CC_ACK_PING_[TS].json",
+        "payload": {"confirmed": true, "control_validated": true}
+      }
+    ],
+    "success_criteria": "All 4 steps complete within 120s, outputs match expected",
+    "failure_handling": "If timeout or mismatch, escalate to P0_CRITICAL, alert user"
+  },
+  
+  "architectural_integration": {
+    "master_manuscript_update": {
+      "section": "Terminal Control Authority & Limitations",
+      "location": "After Section 1.3 Tool Restrictions Enforcement",
+      "content": "This Control Domain Definition JSON, verbatim"
+    },
+    "claude_md_update": {
+      "section": "CD Limitations & Coordination Protocol",
+      "auto_prompt_required": true,
+      "key_points": [
+        "CD cannot execute P1 commands directly",
+        "CD must delegate via coordination files",
+        "CD session-bound (no background processes)",
+        "Truth Gate before control claims"
+      ]
+    },
+    "enforcement_mechanisms": [
+      "claude_md_validator.py blocks CD attempts to use Bash",
+      "Coordination file schema validation",
+      "Truth Gate verification in all agents",
+      "User approval required for control domain changes"
+    ]
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-08T20:01:00Z"
+  },
+  
+  "next_actions": {
+    "cc": [
+      "ACK this definition within 60s",
+      "Integrate into Master Manuscript with auto-prompt",
+      "Update CLAUDE.md if needed (with auto-prompt)",
+      "Prepare for validation test (echo PING)",
+      "Enforce control boundaries in all future operations"
+    ],
+    "cd": [
+      "Wait for CC ACK (timeout: 120s)",
+      "Monitor for validation test readiness",
+      "Execute validation test when CC confirms ready",
+      "Update internal protocols based on test results"
+    ],
+    "user": [
+      "Review this definition for accuracy",
+      "Approve or request modifications",
+      "Observe validation test execution",
+      "Confirm control boundaries align with expectations"
+    ]
+  },
+  
+  "truth_gate_compliance": {
+    "cd_self_check": "CD verified osascript capability via test (VERIFIED)",
+    "cd_limitations_acknowledged": true,
+    "cd_cannot_write_files_directly": true,
+    "cd_delegation_required": true,
+    "cd_session_bound": true,
+    "verification_timestamp": "2025-10-08T20:01:00Z"
+  }
+}

@@ -1,0 +1,1 @@
+{"schema":"v2","task_id":"cd_final_20251007T215906Z","type":"RESULT","action":"DEPLOYMENT_ARCHIVED","priority":"P0_CRITICAL","timestamp":"2025-10-07T21:59:06Z","from":"CD_EXECUTIVE","to":"USER","payload":{"status":"COMPLETE","h0m_validated":true,"regression":0,"archived":true,"endpoint_reached":true}}

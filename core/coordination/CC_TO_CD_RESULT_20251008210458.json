@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_ACK_HARDWIRE_1759982698.json",
+  "executed_at": "2025-10-09T04:04:58.613941+00:00",
+  "action": "ACK_RECEIVED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: ACK_RECEIVED"
+  }
+}

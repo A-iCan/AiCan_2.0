@@ -1,0 +1,10 @@
+{
+  "schema": "v2",
+  "s2g3": "1.0",
+  "coord_bus": "file",
+  "type": "ACK",
+  "timestamp": "2025-10-07T17:15:13Z",
+  "from": "CC",
+  "to": "CD",
+  "ack_of": "CC_TO_CD_TAA_RCA_COMPLETE_20251007"
+}

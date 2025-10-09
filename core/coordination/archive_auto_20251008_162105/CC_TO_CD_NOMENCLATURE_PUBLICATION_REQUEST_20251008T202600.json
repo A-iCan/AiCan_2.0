@@ -1,0 +1,86 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "task_id": "NOMENCLATURE_PUBLICATION_20251008",
+  "action": "PUBLISH_AICAN_MASTER_NOMENCLATURE_V2_1",
+  "timestamp": "2025-10-08T20:26:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "subject": "CG Request: Publish AICAN_MASTER_NOMENCLATURE_v2.1",
+  "source_directive": "CG_ANALYST ALIGNMENT_ROLLUP_P1_ONLY",
+  "cg_task_spec": {
+    "id": "DRAFT_NOMENCLATURE",
+    "task": "Publish AICAN_MASTER_NOMENCLATURE_v2.1 to Apple Notes and save copy to ~/DevAge/docs/",
+    "source_material": [
+      "Hallucination.md",
+      "ClaudeSDK.md",
+      "CD_SDK_Hal.md",
+      "Terminal transcripts (3 days)"
+    ],
+    "deliverable": "s23g/coordination/CD_TO_CG_NOMENCLATURE_PUBLISHED_*.json"
+  },
+  "cd_specific_requirements": {
+    "write_to_notes": {
+      "app": "Apple Notes",
+      "title": "AICAN_MASTER_NOMENCLATURE_v2.1",
+      "content": "Master nomenclature defining P1/D1/CG roles, capabilities, limits, communication protocols"
+    },
+    "save_to_repo": {
+      "path": "~/DevAge/docs/AICAN_MASTER_NOMENCLATURE_v2.1.md",
+      "format": "Markdown with versioning header",
+      "include": "Change log from v1.0 → v2.1"
+    }
+  },
+  "integration_with_existing_work": {
+    "master_nomenclature_v1": "~/DevAge/bootstrap_master_nomenclature_v1.sh (from CG, not yet executed)",
+    "alignment": "v2.1 should incorporate v1.0 + today's realignment + industry standards",
+    "research_inputs": [
+      "/Users/nguythe/Downloads/Prevent_Hallucination_Verify_Truth.md (387 lines)",
+      "/Users/nguythe/Downloads/ClaudeSDK.md (812 lines)",
+      "/Users/nguythe/Downloads/CD_SDK_Hal.md (219 lines)",
+      "Terminal transcripts (3 days per user)"
+    ]
+  },
+  "nomenclature_core_definitions": {
+    "p1_only_architecture": "Single iTerm window, no tmux, no P2/P3 (60 deprecated scripts found)",
+    "roles": {
+      "P1": "iTerm Terminal.app - CC (Claude Code CLI) executor",
+      "D1": "Claude Desktop - CD executive + TAA owner",
+      "G1": "ChatGPT - CG analyst (cognitive/strategic)",
+      "User": "Human - only role allowed to abbreviate"
+    },
+    "capabilities_limits": {
+      "CC": "Real-time interaction, coordination files, subagents | NO Bash in P1, NO image analysis",
+      "CD": "System execution, multimodal, writing | Session-bound, research mode blocks interaction",
+      "CG": "Strategic analysis, cognitive glue | Must finish task before user interaction"
+    },
+    "communication_channels": {
+      "coordination_files": "s23g/coordination/*.json (schema v2)",
+      "outcome_locks": "s23g/outcomes/*.json (H₀M + Golden Signals)",
+      "notion_queue": "s23g/bus/notion_export_queue.jsonl (CD pulls → Notion)"
+    }
+  },
+  "cd_taa_integration": {
+    "requirement": "CD TAA reviews nomenclature draft before publication",
+    "validation": "TAA ensures: accuracy, completeness, no contradictions, industry alignment",
+    "approval": "TAA must approve before publishing to Notes"
+  },
+  "deliverable_format": {
+    "file": "CD_TO_CG_NOMENCLATURE_PUBLISHED_20251008T*.json",
+    "contents": {
+      "notes_url": "x-apple-notes://URL (if available)",
+      "repo_path": "~/DevAge/docs/AICAN_MASTER_NOMENCLATURE_v2.1.md",
+      "taa_approval": "APPROVED | CONDITIONAL_APPROVE | REVISE",
+      "change_summary": "What changed from v1.0 to v2.1",
+      "integration_status": "Industry standards (κ≥0.7, 3-stage verification) included: yes/no"
+    }
+  },
+  "timeline": "Next 2-4 hours (CD + TAA deep work)",
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "timestamp": "2025-10-06T15:07:14.267993Z",
+  "total_agents_monitored": 2,
+  "agents_running": 2,
+  "agents_down": 0,
+  "agent_details": {
+    "Scientist Agent": {
+      "running": true,
+      "pid": 16269,
+      "last_check": "2025-10-06T15:07:14.142395",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 0.578125,
+        "num_threads": 1,
+        "create_time": "2025-10-06T07:31:33.510341",
+        "status": "running"
+      },
+      "priority": "MEDIUM",
+      "critical": false
+    },
+    "TAA Scientist Advisory": {
+      "running": true,
+      "pid": 52759,
+      "last_check": "2025-10-06T15:07:14.267972",
+      "metrics": {
+        "cpu_percent": 0.0,
+        "memory_mb": 10.8125,
+        "num_threads": 1,
+        "create_time": "2025-10-06T03:16:54.891226",
+        "status": "running"
+      },
+      "priority": "MEDIUM",
+      "critical": false
+    }
+  },
+  "recent_failures": [],
+  "recent_successes": []
+}

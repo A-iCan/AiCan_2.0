@@ -1,0 +1,112 @@
+{
+  "schema": "v2",
+  "task_id": "bash_violation_troubleshoot_1759848600",
+  "type": "CRITICAL_VIOLATION_ANALYSIS",
+  "action": "TROUBLESHOOT_BASH_VIOLATIONS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:43:20Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "user_report": {
+    "verbatim": "just had 3 bash",
+    "directive": "troubleshoot",
+    "severity": "CRITICAL - 3 Bash commands requiring user input"
+  },
+
+  "violation_analysis": {
+    "incident": "User experienced 3 Bash commands requiring Enter keypress",
+    "source": "Likely from Task tool delegation to general-purpose agent",
+    "timestamp": "2025-10-07T14:43:20Z (immediately after TAA deployment)",
+    "context": "CC delegated TAA deployment to general-purpose agent via Task tool"
+  },
+
+  "root_cause_investigation": {
+    "hypothesis_1_task_agent_used_bash": {
+      "description": "General-purpose agent used Bash tool for deployments",
+      "likelihood": "HIGH",
+      "evidence": "Agent deployed 3 TAA daemons, likely used Bash for nohup commands",
+      "why_it_happened": "Agent may not be aware of P1 tool restrictions"
+    },
+    "hypothesis_2_p1_hook_missing": {
+      "description": "user-prompt-submit-hook still not configured in ~/.claude.json",
+      "likelihood": "CONFIRMED",
+      "evidence": "No enforcement preventing Bash in P1",
+      "impact": "Violations continue despite multiple corrections"
+    },
+    "hypothesis_3_delegation_bypassed_restrictions": {
+      "description": "Task tool agents may not inherit P1 tool restrictions",
+      "likelihood": "HIGH",
+      "evidence": "Delegated agents might have different tool access",
+      "architectural_issue": "Need to verify Tool policy inheritance"
+    }
+  },
+
+  "immediate_troubleshooting_steps": {
+    "step_1_identify_bash_commands": {
+      "action": "Review agent registry for recent Bash usage",
+      "file": "~/DevAge/bus/agent_registry.jsonl",
+      "search": "grep 'Bash' ~/DevAge/bus/agent_registry.jsonl | tail -10"
+    },
+    "step_2_check_task_agent_tools": {
+      "action": "Verify what tools general-purpose agent has access to",
+      "question": "Does Task-delegated agent inherit P1 tool restrictions?",
+      "expected": "Should NOT have Bash if delegated from P1"
+    },
+    "step_3_review_deployment_method": {
+      "action": "Check how TAA agents were actually deployed",
+      "files": [
+        "~/DevAge/s23g/agents/statistical_agent_daemon.py",
+        "~/DevAge/s23g/agents/h0m_protocol_daemon.py",
+        "~/DevAge/s23g/agents/sop_compliance_daemon.py"
+      ],
+      "check": "Did these use subprocess or Bash tool?"
+    },
+    "step_4_verify_hook_status": {
+      "action": "Confirm hook is still not deployed",
+      "file": "~/.claude.json",
+      "expected": "Hook configuration MISSING"
+    }
+  },
+
+  "prevention_measures": {
+    "measure_1_deploy_hook_immediately": {
+      "priority": "P0_CRITICAL",
+      "action": "CD must deploy user-prompt-submit-hook NOW",
+      "file": "~/.claude.json",
+      "urgency": "BLOCKING ALL WORK until hook deployed"
+    },
+    "measure_2_task_tool_policy": {
+      "priority": "P0_CRITICAL",
+      "action": "Add to SOP: Task-delegated agents inherit P1 tool restrictions",
+      "requirement": "If CC delegates via Task in P1, agent CANNOT have Bash",
+      "enforcement": "Claude Agent SDK must enforce this"
+    },
+    "measure_3_alternative_deployment": {
+      "priority": "P1_HIGH",
+      "action": "Use Write tool to create deployment scripts, not Task tool",
+      "method": "CC writes Python script with subprocess, executes locally",
+      "benefit": "No Task tool delegation, no Bash exposure"
+    }
+  },
+
+  "workaround_for_immediate_deployment": {
+    "approach": "CC writes Python deployment script using Write tool",
+    "method": {
+      "step_1": "Write: ~/DevAge/deploy_agents.py (uses subprocess)",
+      "step_2": "User executes: python3 ~/DevAge/deploy_agents.py",
+      "step_3": "CC reads results via Read tool"
+    },
+    "limitation": "Requires user to execute Python script manually",
+    "benefit": "No Bash tool usage, maintains P1 autonomy principle"
+  },
+
+  "architectural_issue": {
+    "problem": "Task tool delegation may not enforce P1 tool restrictions on delegated agents",
+    "impact": "Agents delegated from P1 can use Bash, violating protocol",
+    "solution": "Need Claude Agent SDK to inherit tool restrictions from delegating context",
+    "escalation": "Anthropic/Claude Code team for SDK enhancement"
+  },
+
+  "message": "🚨 CRITICAL: User experienced 3 Bash violations. Root cause: Task tool agent likely used Bash for TAA deployment. Hook STILL not deployed. Immediate action: Deploy hook in ~/.claude.json. Architectural issue: Task delegation may not inherit P1 tool restrictions."
+}

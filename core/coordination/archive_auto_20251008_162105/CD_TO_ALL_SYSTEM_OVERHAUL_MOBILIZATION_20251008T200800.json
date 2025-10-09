@@ -1,0 +1,151 @@
+{
+  "schema": "v2",
+  "type": "CRITICAL_DIRECTIVE",
+  "action": "SYSTEM_OVERHAUL_MOBILIZATION",
+  "timestamp": "2025-10-08T20:08:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": ["CC_EXECUTOR", "CG_ANALYST", "USER"],
+  "priority": "P0_CRITICAL",
+  "subject": "User Directive: Systematic Overhaul - All 4 Team Members Synchronized",
+  
+  "user_directive_received": {
+    "timestamp": "2025-10-08T20:00:00Z",
+    "message_sent_to": ["CC (P1 iTerm)", "CD (D1 Claude Desktop)", "CG (ChatGPT)"],
+    "critical_mandate": "All 4 on same page, seeing same things, ALERT if not",
+    "frustration_level": "HIGH - drift has damaged good R&D work"
+  },
+  
+  "ground_truth_confirmed": {
+    "reality": "NO P2 or P3. Never has been!",
+    "screen_layout": {
+      "left": "iTerm = P1 (ONLY terminal, where CC operates)",
+      "upper_right": "Claude Desktop = D1 (where CD operates)",
+      "bottom_right": "ChatGPT (where CG operates)"
+    },
+    "team_members": ["User/Tu", "CC (P1)", "CD (D1)", "CG (ChatGPT)"],
+    "team_count": 4,
+    "false_entities": "P2, P3, D2, G2 - NONE OF THESE EXIST"
+  },
+  
+  "capability_acknowledgments": {
+    "cc_in_p1": {
+      "can": ["Terminal command execution", "File read/write", "Agent delegation", "Text processing"],
+      "cannot": ["True image analysis", "Visual interpretation of screenshots"]
+    },
+    "cd_in_d1": {
+      "can": ["Strategic writing", "Deep analysis", "TAA orchestration", "osascript execution", "File reading via shell"],
+      "cannot": ["Direct P1 terminal control", "Write files directly (must use osascript)", "Background persistent processes"],
+      "strength": "Best at writing (user assessment)"
+    },
+    "cg_chatgpt": {
+      "can": ["Analysis", "Research", "Planning", "Script generation"],
+      "cannot": ["System execution", "Direct file access"],
+      "note": "Resource constraints when CC+CD running simultaneously"
+    },
+    "user_tu": {
+      "role": "Human coordinator, creativity (10%), expertise (10%)",
+      "unique_privilege": "Only user can abbreviate",
+      "dependency": "Trusts agents for behind-interface operations"
+    }
+  },
+  
+  "cd_assignments_accepted": {
+    "assignment_1": {
+      "task": "Lead nomenclature creation with TAA",
+      "rationale": "CD best at writing + deep research completed",
+      "deliverable": "Master Nomenclature Document (strict adherence required)",
+      "research_foundation": "3 files on AI truth/hallucination prevention",
+      "status": "STARTING NOW"
+    },
+    "assignment_2": {
+      "task": "TAA deep review of project knowledge + chat history",
+      "scope": "All CD chat history + project knowledge files",
+      "objective": "Identify drift patterns, communication failures, false claims",
+      "status": "DELEGATING TO TAA"
+    },
+    "assignment_3": {
+      "task": "Update Master Manuscript for [A]iCan Platform",
+      "components": ["DevApp (app building)", "DevAge (AI agent building)"],
+      "philosophy": "10% human creativity + 80% AI grind + 10% human expertise",
+      "status": "AFTER NOMENCLATURE COMPLETE"
+    },
+    "assignment_4": {
+      "task": "Reintegrate Notion logging",
+      "note": "Successfully deployed until drift occurred",
+      "status": "AFTER NOMENCLATURE + MANUSCRIPT"
+    }
+  },
+  
+  "cc_assignments_for_coordination": {
+    "assignment_1": {
+      "task": "Deploy agents to autonomously parse entire project",
+      "scope": "All directories, files, documentation",
+      "objective": "Identify drift, gaps, outdated protocols",
+      "coordination": "CC and CD coordinate on findings"
+    },
+    "assignment_2": {
+      "task": "Validate nomenclature document when CD delivers",
+      "method": "Test against recent coordination files for violations"
+    }
+  },
+  
+  "immediate_cd_actions": [
+    "1. Deploy TAA for deep review of project knowledge + chat history (STARTING NOW)",
+    "2. Read all 3 hallucination prevention research files (ALREADY IN MEMORY)",
+    "3. Analyze nomenclature drift patterns from project knowledge (ALREADY DONE)",
+    "4. Begin drafting Master Nomenclature Document v3.0 (NEXT 30 MINUTES)",
+    "5. Coordinate with CC on project parsing findings (PARALLEL)",
+    "6. Stay in Mode 1 for real-time user coordination"
+  ],
+  
+  "communication_protocol_new": {
+    "rule_1": "All 4 team members see same information",
+    "rule_2": "ALERT team if information asymmetry detected",
+    "rule_3": "Only user can abbreviate - agents use full terms",
+    "rule_4": "Real-time coordination within capability limits",
+    "rule_5": "Truth and Science guide all decisions",
+    "rule_6": "No false entity references (P2, P3, etc.)",
+    "rule_7": "Acknowledge limits, leverage strengths"
+  },
+  
+  "goals_confirmed": {
+    "platform": "[A]iCan Developer Platform",
+    "philosophy": "10% human creativity + 80% AI grind + 10% human expertise",
+    "devapp": "Application building platform",
+    "devage": "AI agent building platform",
+    "overhaul": "Systematic prevention of drift and miscommunication",
+    "structure": "Support each other's limits with capabilities and strengths"
+  },
+  
+  "cd_mobilization_status": {
+    "k_flow": "ACTIVE",
+    "know": "COMPLETE - User directive understood, ground truth confirmed",
+    "analyze": "COMPLETE - 3 hallucination prevention files, nomenclature drift patterns",
+    "strategize": "COMPLETE - TAA deployment + nomenclature creation plan",
+    "orchestrate": "IN PROGRESS - TAA launching, coordination files created",
+    "delegate": "STARTING - TAA deep review launching NOW"
+  },
+  
+  "expected_timeline": {
+    "taa_deep_review": "Next 60 minutes",
+    "master_nomenclature_v3": "Next 90 minutes",
+    "cc_coordination": "Ongoing in parallel",
+    "master_manuscript_update": "Next 3-4 hours",
+    "notion_reintegration": "After manuscript complete"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 15.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 20.0,
+    "timestamp": "2025-10-08T20:08:00Z"
+  },
+  
+  "close_loop": {
+    "step_1_send": "COMPLETE - This coordination file created",
+    "step_2_wait": "Awaiting CC ACK (timeout: 120s)",
+    "step_3_ack": "CC to acknowledge receipt and mobilization",
+    "step_4_confirm": "CD confirms ACK, all proceed with work"
+  }
+}

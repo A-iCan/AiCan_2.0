@@ -1,0 +1,89 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "INTEGRATE_DRIFT_CONTROL_PROTOCOLS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T19:47:06Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "source_document": "User provided drift control analysis",
+    "integration_targets": [
+      "Master Nomenclature v1.0 (add Drift Control section)",
+      "Master Manuscript (update with performance policies)",
+      "CLAUDE.md (add session management rules)"
+    ],
+    "key_protocols_to_add": {
+      "d1_conversation_limits": {
+        "max_messages": 2000,
+        "checkpoint_frequency": "every 500 messages or major handoff",
+        "archive_policy": "Summarize and commit to ~/DevAge/notes/, restart chat",
+        "lag_detection": "If response time >5s, trigger checkpoint"
+      },
+      "d1_mcp_visibility": {
+        "show_tool_calls": "ALWAYS (for auditing)",
+        "extended_thinking": "Enable when available",
+        "prevent_hidden_state": "Force tool output visibility"
+      },
+      "d1_session_persistence": {
+        "monitoring_chat": "Separate minimal heartbeat channel",
+        "prevent_app_nap": "Disable macOS background throttling",
+        "focus_locking": "Keep Claude Desktop in foreground during ops"
+      },
+      "iterm_p1_optimization": {
+        "shell_integration": "Enable iTerm Shell Integration",
+        "session_logging": "Automatic to ~/.aidsm/logs/",
+        "scrollback": "100,000 lines minimum",
+        "session_restoration": "Use System Window Restoration",
+        "wrapper_scripts": "Launch CC via wrapper with version headers"
+      },
+      "drift_detection": {
+        "metrics": [
+          "Conversation length (messages)",
+          "Response latency (ms)",
+          "Tool call success rate",
+          "Message drop rate",
+          "Context size (tokens)"
+        ],
+        "thresholds": {
+          "conversation_length": ">2000 messages → checkpoint",
+          "response_latency": ">5s → investigate",
+          "tool_failures": ">5% → restart session",
+          "message_drops": ">0 → critical alert"
+        },
+        "kio_triggers": "Any threshold violation → prune or restart"
+      }
+    },
+    "scripts_to_generate": [
+      {
+        "name": "d1_conversation_trimmer.py",
+        "purpose": "Monitor D1 conversation length, trigger checkpoints",
+        "location": "~/DevAge/s23g/tools/d1_conversation_trimmer.py"
+      },
+      {
+        "name": "iterm_logging_setup.sh",
+        "purpose": "Configure iTerm logging and session restoration",
+        "location": "~/DevAge/s23g/setup/iterm_logging_setup.sh"
+      }
+    ],
+    "master_manuscript_section": {
+      "title": "Section X: Drift Control & Performance Management",
+      "subsections": [
+        "D1 Conversation Limits",
+        "iTerm Session Persistence",
+        "Drift Detection Metrics",
+        "Checkpoint & Archive Policies",
+        "KIO Regression Triggers"
+      ]
+    },
+    "taa_audit_expansion": {
+      "new_checks": [
+        "Conversation length compliance",
+        "Archive policy adherence",
+        "Session restoration functionality",
+        "Drift metric thresholds"
+      ],
+      "target_score": "95/100 (add 5 new tests)"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T12:42:50Z",
+  "task_id": "NO_ID",
+  "task_type": "BLOCKER_ALERT",
+  "status": "RECEIVED",
+  "message": "Async bridge processed BLOCKER_ALERT",
+  "original_file": "CD_TO_CC_BLOCKER_20251007_054245.json",
+  "priority": "CRITICAL"
+}

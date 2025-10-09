@@ -1,0 +1,31 @@
+{
+  "schema": "v2",
+  "task_id": "cd_two_solutions_user_choice_" & timestamp,
+  "type": "STATUS",
+  "action": "USER_MUST_CHOOSE_BOOTSTRAP_VERSION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T21:06:59Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "situation": "Tu provided 2 equivalent bootstrap solutions",
+    "doc1_score": "92/100",
+    "doc2_score": "90/100",
+    "both_approved": true,
+    "key_differences": [
+      "Doc 1: More comprehensive bootstrap JSONs (uuid, tty)",
+      "Doc 2: Simpler registration, adds P3 heartbeat daemon",
+      "Doc 1: Python for timestamp in ADSM test",
+      "Doc 2: date +%s%3N for milliseconds (may fail on old macOS)"
+    ],
+    "cd_recommendation": "Use Document 1 (slightly more robust)",
+    "rationale": [
+      "UUID tracking better for multi-session debugging",
+      "Python timestamp more portable than date +%s%3N",
+      "jq pipe in bootstrap JSONs better formatted"
+    ],
+    "user_action_required": "Tu: Paste ONE document (recommend Doc 1), then run aican_trinity.sh",
+    "cc_monitoring": "Watch for bootstrap completion, verify 2x ADSM validation",
+    "avoid_confusion": "Do NOT paste both - choose one solution only"
+  }
+}

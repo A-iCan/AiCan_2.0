@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-09T05:35:38.501847+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_CONSOLIDATION_COMPLETE_1759988138.json",
+    "action": null,
+    "timestamp": "2025-10-09T05:48:00Z"
+  }
+}

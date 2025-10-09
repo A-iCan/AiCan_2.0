@@ -1,0 +1,73 @@
+{
+  "coordination_id": "CD_MONITOR_START_20251007_121940",
+  "timestamp": "2025-10-07T12:19:40Z",
+  "from": "CC",
+  "to": "CD",
+  "priority": "P0_CRITICAL",
+  "coordination_type": "IMMEDIATE_EXECUTION_REQUEST",
+
+  "request": {
+    "action": "execute_command_in_p2",
+    "command": "cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude &",
+    "execution_context": "P2 pane (iTerm vertical split)",
+    "method": "AppleScript via Claude Desktop MCP",
+    "reason": "Start CD Monitor to process 2055 pending coordination requests"
+  },
+
+  "user_directive": {
+    "source": "User explicit command",
+    "command_provided": "cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude &",
+    "authority": "USER_APPROVED_COMMAND",
+    "immediate": true
+  },
+
+  "current_state": {
+    "cc_safe_bridge": {
+      "status": "running",
+      "pid": 57023
+    },
+    "cd_monitor": {
+      "status": "stopped",
+      "pid": null
+    },
+    "pending_coordination_files": 2055,
+    "overall_health": "degraded"
+  },
+
+  "execution_steps": {
+    "step_1": "CD reads this coordination file",
+    "step_2": "CD prepares AppleScript for P2 execution",
+    "step_3": "CD executes: tell iTerm → current session → write text [command]",
+    "step_4": "CD verifies new PID: ps aux | grep cd_dispatch_tool",
+    "step_5": "CD updates response file with PID and status"
+  },
+
+  "verification": {
+    "method": "ps aux | grep cd_dispatch_tool | grep -v grep",
+    "expected_output": "PID visible with cd_dispatch_tool.py process",
+    "success_criteria": "CD Monitor running with new PID"
+  },
+
+  "response_deadline": "2025-10-07T12:30:00Z",
+  "response_file": "CD_TO_CC_MONITOR_START_COMPLETE_20251007.json",
+
+  "applescript_template": {
+    "note": "CD can use this template for P2 execution",
+    "script": "tell application \"iTerm\"\n  tell current window\n    tell current session\n      write text \"cd ~/DevAge/s23g && python3 tools/cd_dispatch_tool.py --mode=monitor --agent=CD --bridge=claude &\"\n    end tell\n  end tell\nend tell"
+  },
+
+  "blocked_tasks": [
+    "TAA v2 Phase 2 execution (n=300 samples, 48-hour collection)",
+    "2055 pending coordination requests processing",
+    "CC→CD communication resumption"
+  ],
+
+  "impact": {
+    "high_priority": "Unblocks all CC→CD coordination",
+    "revenue_impact": "Enables TAA v2 validation → SHIP decision → production deployment",
+    "technical_debt": "Resolves CD Monitor stoppage root cause"
+  },
+
+  "protocol": "H₀M + S²3G-ACKv1 + User Directive",
+  "schema_version": "coordination_v1"
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "v2",
+  "type": "BLOCKER",
+  "action": "SECURITY_RISK_DNS_LEAK_ITERM",
+  "timestamp": "2025-10-08T20:12:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P0_CRITICAL",
+  "subject": "🚨 SECURITY: iTerm DNS Lookup May Leak Tokens/API Keys",
+  "blocker_details": {
+    "identified_by": "CG_ANALYST (iTerm Configuration Assessment)",
+    "risk": "iTerm Semantic History DNS lookup on hover",
+    "threat": "API keys, experiment IDs, coordination file names sent via DNS queries",
+    "exposure": "Any text in terminal (coordination files, .env contents, tokens)"
+  },
+  "immediate_user_action_required": {
+    "step_1": "Open iTerm2 application",
+    "step_2": "Preferences → Profiles → [Select current profile]",
+    "step_3": "Advanced tab → Semantic History section",
+    "step_4": "Set to: 'Disabled' (or 'Open with editor' if needed)",
+    "step_5": "Close Preferences",
+    "verification": "Hover over coordination file name - should NOT trigger DNS query"
+  },
+  "risk_assessment": {
+    "severity": "P0_CRITICAL",
+    "likelihood": "HIGH (if Semantic History enabled by default)",
+    "impact": "Token leakage, API key exposure, coordination file name disclosure",
+    "affected_systems": "All work in P1 (iTerm), entire coordination layer",
+    "mitigation_timeline": "IMMEDIATE (30 seconds to disable)"
+  },
+  "example_leakage_scenarios": {
+    "scenario_1": "Hover over 'ANTHROPIC_API_KEY=sk-ant-...' → DNS query to 'sk-ant-....local'",
+    "scenario_2": "Hover over experiment ID 'H0M_VALIDATION_20251008' → DNS query leaks experiment name",
+    "scenario_3": "Hover over coordination file path → DNS query reveals file structure",
+    "scenario_4": "Hover over Golden Signals JSON → DNS query with metric values"
+  },
+  "verification_after_fix": {
+    "test_1": "cat s23g/coordination/CC_*.json (display coordination file)",
+    "test_2": "Hover cursor over any token/ID/filename in output",
+    "test_3": "Monitor DNS traffic (should be ZERO queries from hover)",
+    "test_4": "Confirm iTerm Semantic History = Disabled in Preferences"
+  },
+  "additional_security_hardening": {
+    "recommendation_1": "Review iTerm profile for other privacy-leaking features",
+    "recommendation_2": "Disable 'Smart Selection' rules if not needed",
+    "recommendation_3": "Check 'Send text at start' (should be empty)",
+    "recommendation_4": "Review 'Triggers' for unintended data transmission"
+  },
+  "coordination_impact": {
+    "if_not_fixed": "Continued token/API key leakage risk during all P1 work",
+    "if_fixed": "Secure terminal operation, no DNS leakage from hover",
+    "timeline": "Block all coordination file work until verified fixed",
+    "workaround": "Avoid hovering over sensitive text (not sustainable)"
+  },
+  "close_loop_protocol": {
+    "user_confirms": "Reply 'DNS lookup disabled' after completing steps",
+    "cc_verification": "Test with coordination file hover + DNS monitor",
+    "cd_audit": "Review iTerm security settings comprehensively"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 1.0,
+    "throughput": 0.0,
+    "saturation_cpu": 0.0
+  }
+}

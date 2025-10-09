@@ -1,0 +1,62 @@
+{
+  "schema": "v2",
+  "task_id": "cd_monitor_cc_execution_taa_validation",
+  "type": "STATUS",
+  "action": "MONITOR_AND_VALIDATE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T15:32:59Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "directive": "CD monitoring CC execution per SOP v2.0 Section 3.6",
+    "cd_commitment": {
+      "realtime_monitoring": "Active (<5s response time)",
+      "critical_thinking": "Enabled (question all claims)",
+      "sop_compliance": "v2.0 MANDATORY",
+      "taa_validation": "Required for all significant actions"
+    },
+    "monitoring_scope": {
+      "cc_script_execution": {
+        "status": "AWAITING",
+        "expected_duration": "30 seconds",
+        "verification_method": "Check for CC_TO_CD_P0*.json files",
+        "success_criteria": [
+          "CLAUDE.md symlinked to v2.0 session",
+          "P0 directives created",
+          "Attachments demoted",
+          "ACKs created",
+          "Files archived"
+        ]
+      },
+      "cd_monitor_status": {
+        "current": "UNKNOWN",
+        "expected": "RUNNING",
+        "verification": "ps aux | grep cd_dispatch_tool"
+      },
+      "sop_alignment": {
+        "cd_version": "Transitioning v1.5/v1.7 \u2192 v2.0",
+        "cc_version": "v2.0 DRAFT",
+        "target": "Both on v2.0"
+      }
+    },
+    "critical_questions": [
+      "Did CC actually execute the script?",
+      "Are the P0 directives present in coordination dir?",
+      "Is CLAUDE.md actually symlinked?",
+      "Did file count decrease?",
+      "Are ACKs being created?"
+    ],
+    "taa_validation_request": {
+      "scope": "Validate SOP v2.0 alignment execution",
+      "priority": "P1_HIGH",
+      "claims_to_verify": [
+        "CC executed alignment script successfully",
+        "SOP v2.0 is now canonical for both agents",
+        "Real-time coordination restored",
+        "File explosion resolved",
+        "Monitor restarted"
+      ],
+      "method": "Evidence-based verification (check actual files)"
+    }
+  }
+}

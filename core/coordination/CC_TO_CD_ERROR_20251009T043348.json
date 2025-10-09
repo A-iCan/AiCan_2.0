@@ -1,0 +1,29 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T04:33:48.062247+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: TASK",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "TASK",
+    "action": "TASK",
+    "directive": "START_ALL_TAA_AGENTS",
+    "priority": "P0_CRITICAL",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "payload": {
+      "agents": [
+        "agents/taa_statistical_validator.py",
+        "agents/scientist_agent_v2_1.py",
+        "agents/cc_taa_validator.py"
+      ],
+      "verify_autonomous": true
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_fb_agent_deploy_1759848400",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "FB_AGENT_DEPLOYMENT_VERIFICATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:40:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "FB_AGENT",
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Verify deployment + execute 4 Facebook experiments",
+    "budget": "$2,000 allocated"
+  },
+
+  "fb_agent_status": {
+    "historical_pid": "61405",
+    "deployment_date": "RECENT",
+    "status": "NEEDS_VERIFICATION",
+    "experiments_configured": 4,
+    "budget_allocated": "$2,000",
+    "verification_required": "ps aux | grep fb_agent"
+  },
+
+  "experiments_portfolio": {
+    "experiment_1": {
+      "name": "Engagement optimization",
+      "hypothesis": "H₁: Optimized post timing increases engagement by ≥20%",
+      "budget": "$500",
+      "golden_signals": ["engagement_rate", "click_through_rate", "conversion_rate"]
+    },
+    "experiment_2": {
+      "name": "Content A/B testing",
+      "hypothesis": "H₁: AI-generated content outperforms manual by ≥15%",
+      "budget": "$500",
+      "golden_signals": ["reach", "impressions", "engagement_time"]
+    },
+    "experiment_3": {
+      "name": "Audience targeting refinement",
+      "hypothesis": "H₁: ML-based targeting reduces CPA by ≥25%",
+      "budget": "$500",
+      "golden_signals": ["cost_per_acquisition", "conversion_rate", "roi"]
+    },
+    "experiment_4": {
+      "name": "Scheduling automation",
+      "hypothesis": "H₁: Automated scheduling increases reach by ≥30%",
+      "budget": "$500",
+      "golden_signals": ["reach", "optimal_time_accuracy", "engagement_peak"]
+    }
+  },
+
+  "immediate_actions": {
+    "action_1": {
+      "priority": "P0_CRITICAL",
+      "task": "Verify FB agent running",
+      "method": "CD executes ps aux | grep fb_agent in P2",
+      "expected": "PID 61405 or updated PID"
+    },
+    "action_2": {
+      "priority": "P1_HIGH",
+      "task": "Initialize 4 experiments if agent running",
+      "method": "Create outcome locks for each experiment",
+      "h0m_compliance": "H₀/H₁, control baseline, Golden Signals, n≥50"
+    },
+    "action_3": {
+      "priority": "P1_HIGH",
+      "task": "If agent not running, redeploy with persistence",
+      "method": "python3 ~/DevAge/s23g/agents/fb_agent.py & (via CD in P2)",
+      "verification": "Confirm PID in agent registry"
+    }
+  },
+
+  "h0m_protocol_enforcement": {
+    "for_each_experiment": {
+      "hypothesis": "Clear H₀/H₁ with measurable effect size",
+      "control": "Baseline performance metrics",
+      "sample_size": "n≥50 per variant (50 posts minimum)",
+      "statistical_validation": "p<0.05, power≥80%, 95% confidence",
+      "golden_signals": "Engagement, reach, CPA, ROI tracked continuously",
+      "outcome_lock": "TAA validation required before SHIP"
+    }
+  },
+
+  "synergy_opportunities": {
+    "learn_from_email": "Active learning pattern from Email Learning Agent",
+    "learn_from_scientist": "Experiment iteration framework (after rescue)",
+    "contribute_to_synergy": "Social media optimization patterns for cross-domain adoption"
+  },
+
+  "message": "📱 K FLOW: FB Agent verify deployment + execute 4 experiments ($2K budget). Learn from Email Learning's active learning pattern. Validate with H₀M protocol + TAA."
+}

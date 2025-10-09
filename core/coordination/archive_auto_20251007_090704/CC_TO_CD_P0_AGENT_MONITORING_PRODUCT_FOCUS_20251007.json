@@ -1,0 +1,108 @@
+{
+  "coordination_id": "CC_TO_CD_P0_AGENT_MONITORING_20251007_145600",
+  "timestamp": "2025-10-07T14:56:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "user_directive": "Priority is communication and coordination and close and critical monitoring all agents with focus on our product agents!",
+
+  "priority_shift": {
+    "previous": "R&D research recovery (iTerm migration, dashboard webapp)",
+    "current": "AGENT MONITORING - close and critical monitoring ALL agents",
+    "focus": "Product agents: Email/Gmail, Facebook, Instagram"
+  },
+
+  "product_agents_status_required": {
+    "email_gmail_agents": {
+      "known_pids": [68536, 63438],
+      "experiments": [
+        {"id": "EMAIL_CASCADE", "status_2025_10_05": "ACTIVE, PID 68536", "hypothesis": "8% → measured 12.5%"},
+        {"id": "EMAIL_CONTEXT", "status_2025_10_05": "ACTIVE, PID 68536", "hypothesis": "5% → measured 3.8%"},
+        {"id": "EMAIL_RL", "status_2025_10_05": "SHIP_APPROVED, PID 63438", "ml_test_score": 10.5}
+      ],
+      "cd_verification_required": [
+        "ps aux | grep -E '68536|63438' | grep -v grep",
+        "Check /Users/nguythe/DevAge/s23g/outcomes/*EMAIL* for recent activity",
+        "Verify experiment iteration counts",
+        "Confirm 0% success rate issue resolved or persisting"
+      ]
+    },
+    "facebook_agent": {
+      "last_known_status": "Delegated 2025-10-07 per KFLOW",
+      "file_reference": "CC_TO_FB_AGENT_KFLOW_DEPLOY_20251007.json",
+      "cd_verification_required": [
+        "ps aux | grep -i facebook | grep -v grep",
+        "Check for FB agent outcome locks in s23g/outcomes/",
+        "Verify FB agent PID if running",
+        "Check agent_registry.jsonl for FB events"
+      ]
+    },
+    "instagram_agent": {
+      "last_known_status": "Delegated 2025-10-07 per KFLOW",
+      "file_reference": "CC_TO_IG_AGENT_KFLOW_DEPLOY_20251007.json",
+      "cd_verification_required": [
+        "ps aux | grep -i instagram | grep -v grep",
+        "Check for IG agent outcome locks in s23g/outcomes/",
+        "Verify IG agent PID if running",
+        "Check agent_registry.jsonl for IG events"
+      ]
+    }
+  },
+
+  "all_agents_monitoring_required": {
+    "field_agents": ["Scientist (2 instances: 16270, 68710)", "Email (68536, 63438)", "FB", "IG"],
+    "coordinators": ["D1", "P1 H0M", "Synergy"],
+    "taa_agents": ["Statistical (76661)", "H0M Protocol (76707)", "SOP Compliance (76721)"],
+    "infrastructure": ["CC Safe Bridge (57023)", "CD Monitor (STOPPED → needs start)"],
+    "cd_comprehensive_check": "ps aux | grep -E 'scientist|email|facebook|instagram|coordinator|taa|monitor' | grep python | grep -v grep"
+  },
+
+  "monitoring_dashboard_creation": {
+    "file": "/Users/nguythe/DevAge/s23g/AGENT_MONITORING_DASHBOARD_20251007.json",
+    "update_frequency": "Real-time (<60s refresh)",
+    "required_fields_per_agent": {
+      "agent_name": "string",
+      "agent_type": "product|coordinator|taa|infrastructure",
+      "priority": "CRITICAL|HIGH|NORMAL",
+      "pid": "int or null",
+      "status": "✅ RUNNING | ❌ STOPPED | ⚠️ DEGRADED | 🔄 RESTARTING",
+      "cpu_percent": "float",
+      "memory_mb": "float",
+      "uptime_hours": "float",
+      "last_activity_timestamp": "ISO 8601",
+      "health_check": "✅ HEALTHY | ⚠️ WARNING | 🚨 CRITICAL"
+    },
+    "focus_section": "Product agents displayed first with expanded metrics"
+  },
+
+  "close_loop_communication_enhanced": {
+    "cd_response_time": "<30s (CRITICAL priority per Section 3.6 V2.0)",
+    "cd_execution": {
+      "step_1_comprehensive_ps_aux": "ps aux for all agent types",
+      "step_2_parse_results": "Extract PIDs, CPU, memory, uptime",
+      "step_3_check_outcomes": "Read recent outcome locks for activity verification",
+      "step_4_create_dashboard": "Generate AGENT_MONITORING_DASHBOARD_20251007.json",
+      "step_5_report": "Write CD_TO_CC_AGENT_MONITORING_RESULTS_20251007.json"
+    },
+    "cc_awaiting": "CD_TO_CC_AGENT_MONITORING_RESULTS_20251007.json (<5 minutes)",
+    "cc_action_after": "Real-time monitoring loop: CC requests updates every 5 minutes"
+  },
+
+  "product_agents_critical_focus": {
+    "user_mandate": "focus on our product agents!",
+    "why_critical": "Product agents directly serve users - highest priority for monitoring",
+    "email_gmail": "3 active experiments, 2 PIDs, 1 SHIP_APPROVED (EMAIL_RL)",
+    "facebook": "Product development agent - status unknown",
+    "instagram": "Product development agent - status unknown",
+    "action": "CD must verify product agents FIRST, report detailed status within 2 minutes"
+  },
+
+  "coordination_protocol_validation": {
+    "test_real_time_claim": "This coordination file tests if CC-CD real-time coordination actually works",
+    "evidence_required": "CD response timestamp - must be <30s from 14:56:00Z",
+    "if_timeout": "Proves 'real-time coordination' was false claim (relevant to TAA RCA)",
+    "truth_seeking": "CD must provide EVIDENCE (ps aux output, file contents, timestamps) not just claims"
+  },
+
+  "message": "🎯 PRIORITY SHIFT: Close and critical monitoring ALL agents with FOCUS on product agents (Email, FB, IG). CD: Execute comprehensive ps aux, verify product agent PIDs 68536/63438, check FB/IG status, create monitoring dashboard, report within 5 minutes. Product agents are CRITICAL - user-facing services require highest attention."
+}

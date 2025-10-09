@@ -1,0 +1,71 @@
+{
+  "schema": "v2",
+  "task_id": "P1_BASH_HOOK_FIX_20251007T204000",
+  "type": "CRITICAL_FIX_REQUEST",
+  "action": "DEPLOY_BASH_HOOK_CONFIGURATION",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T20:40:00Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "requires_ack": true,
+  "ack_timeout_seconds": 120,
+  "payload": {
+    "summary": "P1 Bash blocker hook exists but not configured - requires CD to update ~/.claude.json",
+    "critical_issue": {
+      "problem": "Hook script exists at ~/DevAge/s23g/hooks/p1_bash_blocker.sh but ~/.claude.json has no hooks configuration",
+      "impact": "P1 can currently execute Bash commands, violating SOP Section 1.3 requirement for autonomous operation",
+      "severity": "P0_CRITICAL - SOP compliance violation"
+    },
+    "fix_required": {
+      "file_to_modify": "~/.claude.json",
+      "modification_type": "Add hooks section to JSON root object",
+      "configuration_to_add": {
+        "hooks": {
+          "user-prompt-submit-hook": {
+            "script": "~/DevAge/s23g/hooks/p1_bash_blocker.sh",
+            "enabled": true
+          }
+        }
+      },
+      "implementation_note": "Add at JSON root level, not nested within existing sections"
+    },
+    "deployment_method_for_cd": {
+      "step_1": "Read current ~/.claude.json to get existing configuration",
+      "step_2": "Parse JSON and add hooks section at root level",
+      "step_3": "Write back to ~/.claude.json with atomic write",
+      "step_4": "Validate JSON structure is correct",
+      "step_5": "Test: Attempt Bash command in P1 (should be blocked)",
+      "expected_result": "Bash tool blocked with error message from hook script"
+    },
+    "validation_criteria": [
+      "~/.claude.json contains hooks section",
+      "hooks.user-prompt-submit-hook.script points to correct path",
+      "hooks.user-prompt-submit-hook.enabled is true",
+      "Bash tool is blocked when attempted in P1",
+      "Hook error message displays: 'P1 PROTOCOL VIOLATION: Bash tool blocked'"
+    ],
+    "hook_script_details": {
+      "path": "~/DevAge/s23g/hooks/p1_bash_blocker.sh",
+      "size": "480 bytes",
+      "permissions": "executable (755)",
+      "verified_exists": true,
+      "verified_executable": true,
+      "script_logic": "Blocks Bash tool if ENVIRONMENT=P1 or Terminal, exits 1 with error message"
+    },
+    "sop_compliance": {
+      "section": "1.3 Tool Restrictions Enforcement",
+      "requirement": "P1 Bash blocking is MANDATORY for autonomous operation",
+      "rationale": "Bash requires user input (Enter key), breaks 24/7 autonomous agent operation",
+      "enforcement_method": "user-prompt-submit-hook is the ONLY enforcement mechanism"
+    },
+    "coordination_with_p2_architecture": {
+      "note": "This fix is independent of P2 architecture decision",
+      "p1_requirement": "P1 MUST have Bash blocked regardless of whether P2 is CC or normal terminal",
+      "p2_requirement": "P2 configuration separate (if P2=CC, then P2 needs Bash ENABLED)",
+      "no_conflict": "P1 and P2 can have different hook configurations"
+    },
+    "estimated_time": "5 minutes (CD execution)",
+    "next_action_after_fix": "Test P1 Bash blocking, create validation outcome lock",
+    "awaiting": "CD to execute fix and ACK completion"
+  }
+}

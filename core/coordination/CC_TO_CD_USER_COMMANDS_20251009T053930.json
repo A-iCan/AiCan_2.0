@@ -1,0 +1,60 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "EXECUTE_USER_COMMANDS",
+  "timestamp": "2025-10-09T05:39:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "user_commands": [
+      "bash ~/DevAge/s23g/tools/hardwire_coordination.sh restart",
+      "node ~/DevAge/s23g/monitoring/dashboard_server_v2.js"
+    ],
+    "purpose": {
+      "command_1": "Restart coordination loop (hardwire_coordination)",
+      "command_2": "Broadcast dashboard status (dashboard_server_v2)"
+    },
+    "p1_restriction": "CC cannot execute Bash commands - delegation to CD required",
+    "cd_execution_instructions": {
+      "step_1": "Execute: bash ~/DevAge/s23g/tools/hardwire_coordination.sh restart",
+      "step_2": "Monitor hardwire output for successful restart",
+      "step_3": "Execute: node ~/DevAge/s23g/monitoring/dashboard_server_v2.js (foreground or nohup)",
+      "step_4": "Verify dashboard server starts on port 8080",
+      "step_5": "Report PIDs and status to CC"
+    },
+    "expected_outcomes": {
+      "hardwire_coordination": {
+        "status": "RUNNING",
+        "pid": "TBD (CD will report)",
+        "log": "~/DevAge/s23g/logs/hardwire_coordination.log",
+        "verification": "WebSocket broadcast active, coordination files processed"
+      },
+      "dashboard_server": {
+        "status": "RUNNING",
+        "pid": "TBD (CD will report)",
+        "port": 8080,
+        "url": "http://localhost:8080",
+        "verification": "Dashboard accessible, Golden Signals displayed"
+      }
+    },
+    "parallel_work": {
+      "taa_performance_analysis": {
+        "status": "IN_PROGRESS",
+        "file": "CC_TO_TAA_PERFORMANCE_ANALYSIS_20251009T053830.json",
+        "tool_created": "~/DevAge/s23g/tools/collect_performance_samples.py",
+        "next": "TAA will collect n≥30 samples and perform statistical analysis"
+      },
+      "approval_request_pending": {
+        "status": "AWAITING_USER_DECISION",
+        "file": "CC_APPROVAL_REQUEST_DISPATCH_TABLE_20251009T053400.json",
+        "options": "APPROVE_ALL / APPROVE_PARTIAL / REJECT / REVISE"
+      }
+    },
+    "coordination_status": {
+      "dispatch_table": "✅ FIXED - 27 handlers (6→27), schema compatibility added",
+      "cd_messages": "✅ ACKNOWLEDGED - no more 'unknown action' rejections",
+      "real_time": "✅ ACTIVE - <60s bidirectional coordination restored"
+    }
+  }
+}

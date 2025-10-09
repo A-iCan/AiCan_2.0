@@ -1,0 +1,338 @@
+{
+  "dashboard": {
+    "title": "AiCan Agent Monitoring Dashboard",
+    "description": "Real-time monitoring of all AiCan autonomous agents with Golden Signals",
+    "refresh_interval_seconds": 5,
+    "layout": "grid"
+  },
+  "panels": [
+    {
+      "id": "golden_signals_overview",
+      "title": "Golden Signals - All Agents",
+      "type": "metrics_grid",
+      "metrics": [
+        {
+          "name": "latency_p95",
+          "label": "P95 Latency",
+          "query": "aican_latency_p95_ms",
+          "unit": "ms",
+          "threshold_warning": 1000,
+          "threshold_critical": 2000,
+          "format": "%.1f"
+        },
+        {
+          "name": "error_rate",
+          "label": "Error Rate",
+          "query": "aican_error_rate",
+          "unit": "%",
+          "threshold_warning": 0.01,
+          "threshold_critical": 0.05,
+          "format": "%.2f%%",
+          "multiplier": 100
+        },
+        {
+          "name": "throughput",
+          "label": "Throughput",
+          "query": "aican_throughput_tps",
+          "unit": "tasks/s",
+          "threshold_warning": null,
+          "threshold_critical": null,
+          "format": "%.2f"
+        },
+        {
+          "name": "cpu_saturation",
+          "label": "CPU Saturation",
+          "query": "aican_cpu_saturation",
+          "unit": "%",
+          "threshold_warning": 0.80,
+          "threshold_critical": 0.90,
+          "format": "%.1f%%",
+          "multiplier": 100
+        }
+      ]
+    },
+    {
+      "id": "agent_health",
+      "title": "Agent Health Scores",
+      "type": "gauge_panel",
+      "metrics": [
+        {
+          "agent": "email_learning_loop",
+          "query": "aican_health_score{agent='email_learning_loop'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        },
+        {
+          "agent": "scientist_agent",
+          "query": "aican_health_score{agent='scientist_agent'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        },
+        {
+          "agent": "email_triage_assessor",
+          "query": "aican_health_score{agent='email_triage_assessor'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        },
+        {
+          "agent": "watchdog_agent",
+          "query": "aican_health_score{agent='watchdog_agent'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        },
+        {
+          "agent": "agent_monitor_guardian",
+          "query": "aican_health_score{agent='agent_monitor_guardian'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        },
+        {
+          "agent": "cc_command_relay",
+          "query": "aican_health_score{agent='cc_command_relay'}",
+          "min": 0.0,
+          "max": 1.0,
+          "threshold_healthy": 0.8,
+          "threshold_degraded": 0.6
+        }
+      ]
+    },
+    {
+      "id": "task_statistics",
+      "title": "Task Statistics",
+      "type": "counter_panel",
+      "metrics": [
+        {
+          "name": "total_tasks",
+          "label": "Total Tasks",
+          "query": "sum(aican_total_tasks)",
+          "format": "%.0f"
+        },
+        {
+          "name": "successful_tasks",
+          "label": "Successful",
+          "query": "sum(aican_successful_tasks)",
+          "format": "%.0f",
+          "color": "green"
+        },
+        {
+          "name": "failed_tasks",
+          "label": "Failed",
+          "query": "sum(aican_failed_tasks)",
+          "format": "%.0f",
+          "color": "red"
+        },
+        {
+          "name": "success_rate",
+          "label": "Success Rate",
+          "query": "sum(aican_successful_tasks) / sum(aican_total_tasks)",
+          "format": "%.1f%%",
+          "multiplier": 100,
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "id": "system_resources",
+      "title": "System Resources",
+      "type": "timeseries",
+      "time_range": "1h",
+      "metrics": [
+        {
+          "name": "cpu_usage",
+          "label": "CPU %",
+          "query": "aican_cpu_percent",
+          "color": "#FF6B6B",
+          "y_axis": "left"
+        },
+        {
+          "name": "memory_usage",
+          "label": "Memory MB",
+          "query": "aican_memory_mb",
+          "color": "#4ECDC4",
+          "y_axis": "right"
+        }
+      ]
+    },
+    {
+      "id": "latency_distribution",
+      "title": "Latency Distribution (Last Hour)",
+      "type": "histogram",
+      "time_range": "1h",
+      "query": "aican_latency_p95_ms",
+      "bins": 20,
+      "unit": "ms"
+    },
+    {
+      "id": "drift_detection",
+      "title": "Drift Detection Alerts",
+      "type": "alert_list",
+      "query": "aican_drift_detected == 1",
+      "time_range": "24h",
+      "max_items": 10,
+      "severity_levels": ["warning", "critical"]
+    },
+    {
+      "id": "guardrail_violations",
+      "title": "Guardrail Violations",
+      "type": "violation_panel",
+      "query": "aican_guardrail_violation",
+      "time_range": "24h",
+      "group_by": "type",
+      "severity_colors": {
+        "low": "#95E1D3",
+        "medium": "#F38181",
+        "high": "#AA4A44",
+        "critical": "#8B0000"
+      }
+    },
+    {
+      "id": "agent_uptime",
+      "title": "Agent Uptime",
+      "type": "status_panel",
+      "agents": [
+        "email_learning_loop",
+        "scientist_agent",
+        "email_triage_assessor",
+        "watchdog_agent",
+        "agent_monitor_guardian",
+        "cc_command_relay"
+      ],
+      "metrics": [
+        {
+          "name": "uptime",
+          "query": "aican_uptime_seconds{agent='%s'}",
+          "format": "uptime",
+          "unit": "seconds"
+        },
+        {
+          "name": "heartbeat",
+          "query": "aican_heartbeat_ok{agent='%s'}",
+          "format": "boolean"
+        }
+      ]
+    }
+  ],
+  "alerts": [
+    {
+      "name": "high_latency",
+      "condition": "aican_latency_p95_ms > 1000",
+      "severity": "warning",
+      "message": "Agent {{agent}} latency exceeds 1000ms ({{value}}ms)",
+      "duration": "5m",
+      "notify": ["slack", "email"]
+    },
+    {
+      "name": "critical_latency",
+      "condition": "aican_latency_p95_ms > 2000",
+      "severity": "critical",
+      "message": "Agent {{agent}} latency critical ({{value}}ms)",
+      "duration": "2m",
+      "notify": ["pagerduty", "slack", "email"]
+    },
+    {
+      "name": "high_error_rate",
+      "condition": "aican_error_rate > 0.01",
+      "severity": "warning",
+      "message": "Agent {{agent}} error rate high ({{value}}%)",
+      "duration": "5m",
+      "notify": ["slack"]
+    },
+    {
+      "name": "critical_error_rate",
+      "condition": "aican_error_rate > 0.05",
+      "severity": "critical",
+      "message": "Agent {{agent}} error rate critical ({{value}}%)",
+      "duration": "2m",
+      "notify": ["pagerduty", "slack", "email"]
+    },
+    {
+      "name": "cpu_saturation_high",
+      "condition": "aican_cpu_saturation > 0.80",
+      "severity": "warning",
+      "message": "Agent {{agent}} CPU saturation high ({{value}}%)",
+      "duration": "10m",
+      "notify": ["slack"]
+    },
+    {
+      "name": "agent_down",
+      "condition": "aican_heartbeat_ok == 0",
+      "severity": "critical",
+      "message": "Agent {{agent}} heartbeat failed - may be down",
+      "duration": "2m",
+      "notify": ["pagerduty", "slack", "email"]
+    },
+    {
+      "name": "drift_detected",
+      "condition": "aican_drift_detected == 1",
+      "severity": "warning",
+      "message": "Drift detected in {{agent}} metric {{metric}} (z-score: {{value}})",
+      "duration": "1m",
+      "notify": ["slack"]
+    },
+    {
+      "name": "guardrail_violation_critical",
+      "condition": "aican_guardrail_violation{severity='critical'} == 1",
+      "severity": "critical",
+      "message": "Critical guardrail violation in {{agent}}: {{type}}",
+      "duration": "0m",
+      "notify": ["pagerduty", "slack", "email"]
+    }
+  ],
+  "notification_channels": {
+    "slack": {
+      "enabled": true,
+      "webhook_url": "${SLACK_WEBHOOK_URL}",
+      "channel": "#aican-monitoring"
+    },
+    "email": {
+      "enabled": true,
+      "smtp_server": "${SMTP_SERVER}",
+      "from": "monitoring@aican.dev",
+      "to": ["team@aican.dev"]
+    },
+    "pagerduty": {
+      "enabled": false,
+      "integration_key": "${PAGERDUTY_KEY}"
+    }
+  },
+  "prometheus_config": {
+    "scrape_interval": "15s",
+    "evaluation_interval": "15s",
+    "scrape_configs": [
+      {
+        "job_name": "email_learning_loop",
+        "static_configs": [{"targets": ["localhost:9101"]}]
+      },
+      {
+        "job_name": "scientist_agent",
+        "static_configs": [{"targets": ["localhost:9102"]}]
+      },
+      {
+        "job_name": "email_triage_assessor",
+        "static_configs": [{"targets": ["localhost:9103"]}]
+      },
+      {
+        "job_name": "watchdog_agent",
+        "static_configs": [{"targets": ["localhost:9104"]}]
+      },
+      {
+        "job_name": "agent_monitor_guardian",
+        "static_configs": [{"targets": ["localhost:9105"]}]
+      },
+      {
+        "job_name": "cc_command_relay",
+        "static_configs": [{"targets": ["localhost:9106"]}]
+      }
+    ]
+  }
+}

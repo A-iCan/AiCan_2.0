@@ -1,0 +1,35 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_monitoring_agent",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "DEPLOY_REALTIME_MONITORING",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-07T15:00:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "MONITORING_AGENT",
+  "via": "CC_EXECUTOR",
+  "payload": {
+    "agent_name": "MONITORING_AGENT",
+    "configuration": {
+      "priority": "P2_MEDIUM",
+      "action": "DEPLOY_REALTIME_MONITORING",
+      "monitoring_requirements": {
+        "heartbeat": "<5s",
+        "cpu_threshold": "<15%",
+        "latency_alerts": "On violation",
+        "stability_cycles": 3
+      }
+    },
+    "execution_principle": "Parallel execution (4x velocity)",
+    "cd_role": "Coordination only (NOT execution)",
+    "success_criteria": {
+      "deployment_complete": true,
+      "ack_received": true,
+      "tests_passed": true
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds"
+    }
+  }
+}

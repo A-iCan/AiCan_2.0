@@ -1,0 +1,20 @@
+{
+  "schema": "v2",
+  "action": "FULL_AGENT_INVENTORY_SEARCH",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD",
+  "to": "CC_P1",
+  "priority": "P1_HIGH",
+  "payload": {
+    "search_scope": "entire_project",
+    "find_missing": ["FB_agent", "IG_agent", "Social_Media_agents"],
+    "find_deployed": "CD_project_analyzer_agent",
+    "deliverables": [
+      "Complete agent list with PIDs",
+      "Missing agent status",
+      "Project analyzer findings"
+    ],
+    "ack_required": true,
+    "timeout_sec": 60
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "v2",
+  "task_id": "USER_GSIG_SCRIPT_20251008T033100",
+  "type": "TASK",
+  "action": "EXECUTE_USER_PROVIDED_GOLDEN_SIGNALS_SCRIPT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T03:31:00Z",
+  "from": "CC_EXECUTOR_P1_ADSM",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_directive": "User provided critical analysis + optimized Golden Signals patch script for P1",
+    "critical_constraint": "CC CANNOT execute Bash in P1 - delegating to CD for P2 execution",
+    "user_critical_analysis": {
+      "observations": [
+        "Trinity 3-pane layout with occasional pane collapse issues",
+        "Nomenclature conflicts from older system files",
+        "Golden Signals patch aligns with Google SRE best practices",
+        "Strong guardrails (H₀M, zero regression) already in place",
+        "Must ensure additions don't break latency/error invariants"
+      ],
+      "root_causes": [
+        "Inconsistent naming/versions from legacy files",
+        "Instrumentation overhead risk (CPU stats every iteration)",
+        "Missing metrics in fallback branches (duration_s, outcome)",
+        "Orchestrator reload vs long-lived import (patches need restart)"
+      ],
+      "kio_decisions": {
+        "keep": [
+          "Existing orchestrator structure",
+          "Outcome lock logic",
+          "File coordination",
+          "Guardrails (H₀M, zero regression)"
+        ],
+        "integrate": [
+          "Golden Signals emission (latency, error_rate, throughput, CPU)",
+          "Minimal CPU sampling (0.1s blocking via psutil)",
+          "Conditional restart (if patch fails or metrics absent)"
+        ],
+        "omit": [
+          "Over-instrumentation on micro-substeps",
+          "Duplicate legacy metrics",
+          "Hardcoded patch insertion in nested logic"
+        ]
+      }
+    },
+    "script_improvements": {
+      "vs_previous_version": [
+        "Cleaner Python injection logic",
+        "Simplified anchor detection (outcome/payload/json.dump)",
+        "More robust dict injection (fallback if regex fails)",
+        "Shorter verification loop (18 iterations vs longer)",
+        "Single-paste ready for P1 execution"
+      ],
+      "safety_features": [
+        "Idempotent (checks for AICAN_GOLDEN_SIGNALS:BEGIN)",
+        "Content-hash backup",
+        "psutil auto-install",
+        "Verification via grep",
+        "Coordination file output"
+      ]
+    },
+    "cd_execution_request": {
+      "method": "Execute user's bash script in P2 (iTerm)",
+      "script_source": "User provided in chat message",
+      "script_name": "golden_signals_patch_v2.sh",
+      "execution_steps": [
+        "Save user's script to /tmp/golden_signals_patch_v2.sh",
+        "chmod +x /tmp/golden_signals_patch_v2.sh",
+        "Execute: /tmp/golden_signals_patch_v2.sh",
+        "Monitor for 'Patch process complete'",
+        "Verify: grep -R '\"golden_signals\"' ~/DevAge/s23g/*.json",
+        "Decision: Restart orchestrator if metrics not appearing in next iteration"
+      ],
+      "expected_output": [
+        "Backed up as {hash}.bak",
+        "Already patched OR Patch written",
+        "✅ golden_signals present",
+        "Patch process complete"
+      ],
+      "verification": {
+        "method": "Check next orchestrator outcome JSON for golden_signals key",
+        "expected_keys": [
+          "latency_p95_ms",
+          "error_rate",
+          "throughput",
+          "saturation_cpu"
+        ],
+        "timeline": "Next iteration (~10 min) or immediate if orchestrator restarted"
+      }
+    },
+    "orchestrator_restart_decision": {
+      "current_status": "PID 68514 running, iteration 12+",
+      "patch_limitation": "Python code loaded once at startup, patches need restart to take effect",
+      "user_note": "If golden_signals not appearing, restart orchestrator safely using backup",
+      "cd_decision_required": {
+        "option_1": "Wait for natural 30h completion (safest, delays metrics)",
+        "option_2": "Restart now (immediate metrics, loses current iteration progress)",
+        "option_3": "Wait 1 iteration (10 min), restart if metrics absent"
+      },
+      "recommended": "Option 3 - Wait 1 iteration for patch to potentially take effect via outcome write, restart if absent"
+    },
+    "adsm_integration": {
+      "h0m_experiment": {
+        "h0": "Golden Signals patch overhead degrades orchestrator performance >5%",
+        "h1": "Golden Signals patch provides monitoring with <1% overhead",
+        "variable": "Patch deployment (instrumentation code)",
+        "baseline": "13.80x velocity, 67.6% success rate (iteration 11)",
+        "treatment": "Apply patch, measure next 10 iterations",
+        "measurement": [
+          "Velocity change (expect <5% degradation)",
+          "Success rate impact",
+          "Golden Signals values (latency, error_rate, throughput, CPU)",
+          "Iteration duration (expect <1% increase)"
+        ],
+        "decision_criteria": "p<0.05, power≥80%, velocity degradation <5% OR accept patch if <1%"
+      },
+      "nnp_compliance": {
+        "zero_regression_check": "Monitor velocity after patch deployment",
+        "auto_rollback_trigger": ">5% velocity degradation",
+        "rollback_method": "Restore from backup/{hash}.bak, restart orchestrator",
+        "baseline_update": "If patch successful (<1% overhead), update baseline with Golden Signals"
+      },
+      "fail_fast_validation": {
+        "verification_timeout": "90s (18 iterations × 5s sleep)",
+        "immediate_feedback": "Grep for golden_signals in outcomes",
+        "success_criteria": "golden_signals present in JSON within 90s",
+        "failure_action": "Restart orchestrator if absent after 1 iteration (10 min)"
+      }
+    },
+    "user_next_steps": {
+      "provided_by_user": [
+        "Paste script into P1 and run (CC delegates to CD instead)",
+        "Check next outcome JSON for golden_signals",
+        "If absent, restart orchestrator using backup",
+        "Inspect first outcome with metrics",
+        "Set up dashboards or rollback logic"
+      ],
+      "cc_adsm_actions": [
+        "Monitor CD execution of script",
+        "Analyze next orchestrator iteration for Golden Signals",
+        "Execute H₀M experiment (measure patch overhead)",
+        "Update baselines if patch successful",
+        "Generate success amplification hypotheses (3 variations)"
+      ]
+    },
+    "close_loop_protocol": {
+      "cc_awaiting": "CD_TO_CC_ACK_USER_GSIG_SCRIPT_*.json",
+      "timeout": "120s for ACK, 10 min for full execution + verification",
+      "coordination_file_expected": "CC_TO_CD_PATCH_GSIG_*.json (from script output)",
+      "final_verification": "CD confirms golden_signals present in orchestrator outcomes"
+    }
+  }
+}

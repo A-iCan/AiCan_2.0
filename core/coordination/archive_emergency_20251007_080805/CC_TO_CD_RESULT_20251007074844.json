@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_REALTIME_MANDATE_1759848523.json",
+  "executed_at": "2025-10-07T14:48:44.241155+00:00",
+  "action": "ESTABLISH_REALTIME_PROTOCOL",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: ESTABLISH_REALTIME_PROTOCOL"
+  }
+}

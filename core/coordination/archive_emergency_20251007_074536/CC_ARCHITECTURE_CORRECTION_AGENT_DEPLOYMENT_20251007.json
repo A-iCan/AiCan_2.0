@@ -1,0 +1,103 @@
+{
+  "schema": "v2",
+  "task_id": "architecture_correction_1759848540",
+  "type": "ARCHITECTURE_CLARIFICATION",
+  "action": "CORRECT_DEPLOYMENT_APPROACH",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:42:20Z",
+  "from": "CC_EXECUTOR",
+  "to": "ALL_COORDINATORS",
+
+  "user_clarification": {
+    "verbatim": "we should deploy agent to clean up instead of having CD. Because he can't technically work in back ground or deploy agent in Claude Desktop D",
+    "critical_insight": "CD (Claude Desktop) CANNOT deploy background agents",
+    "architectural_truth": "CD is for one-off execution, NOT persistent agent deployment"
+  },
+
+  "architectural_misunderstanding_corrected": {
+    "incorrect_assumption": "CD can deploy and manage background agents",
+    "reality": {
+      "cd_capabilities": [
+        "Execute one-off commands in P2 via AppleScript",
+        "Read files and make decisions",
+        "Coordinate with CC via outcome locks",
+        "Validate CC work"
+      ],
+      "cd_limitations": [
+        "❌ CANNOT deploy persistent background agents",
+        "❌ CANNOT work in background (single-threaded conversation)",
+        "❌ CANNOT manage long-running processes",
+        "❌ Claude Desktop is NOT a daemon manager"
+      ]
+    },
+    "correct_approach": {
+      "agent_deployment": "CC deploys agents via Task tool or dedicated deployment agent",
+      "cd_role": "One-off verifications (ps aux), file operations, strategic decisions",
+      "persistent_work": "Agents handle background work, not CD"
+    }
+  },
+
+  "corrected_deployment_strategy": {
+    "option_1_task_tool_delegation": {
+      "approach": "CC uses Task tool to delegate to general-purpose agent",
+      "agent": "general-purpose (can spawn processes)",
+      "example": "Task(subagent_type='general-purpose', prompt='Deploy TAA agents...')"
+    },
+    "option_2_deployment_agent": {
+      "approach": "Deploy dedicated agent cleanup/deployment agent",
+      "agent": "Agent Deployment Pipeline (already exists at s23g/tools/agent_deployment_pipeline.py)",
+      "function": "Automated agent deployment, health checks, cleanup"
+    },
+    "option_3_write_spawn_script": {
+      "approach": "CC writes deployment script, then executes via subprocess in P1",
+      "limitation": "P1 (Terminal/Claude CLI) CAN spawn background processes",
+      "method": "Write Python script, then use Task tool to execute"
+    }
+  },
+
+  "immediate_correction_required": {
+    "incorrect_coordination_files": [
+      "CC_TO_CD_DEPLOY_TAA_ASSESS_SOP_20251007.json",
+      "CC_TO_CD_URGENT_TROUBLE_AGENTS_STATUS_20251007.json",
+      "All files requesting CD to deploy agents"
+    ],
+    "correct_approach": "CC deploys agents via Task tool, CD only verifies with ps aux"
+  },
+
+  "revised_workflow": {
+    "for_taa_deployment": {
+      "step_1_cc": "CC uses Task tool to deploy TAA agents",
+      "step_2_cd": "CD verifies deployment with ps aux",
+      "step_3_taa": "TAA agents autonomously assess Master SOP",
+      "step_4_cd": "CD reads TAA assessment results"
+    },
+    "for_product_agents": {
+      "step_1_cc": "CC uses Task tool to verify/deploy Email, FB, IG agents",
+      "step_2_cd": "CD confirms with ps aux",
+      "step_3_agents": "Agents run experiments autonomously"
+    },
+    "for_cleanup": {
+      "step_1_cc": "Deploy cleanup agent via Task tool",
+      "step_2_cleanup": "Cleanup agent handles terminated processes, logs, etc.",
+      "step_3_cd": "CD verifies cleanup complete"
+    }
+  },
+
+  "cd_correct_role": {
+    "what_cd_should_do": [
+      "Execute one-off ps aux verification commands",
+      "Read files and coordination messages",
+      "Make strategic decisions",
+      "Validate CC's work",
+      "Execute AppleScript for one-time actions (open folder, etc.)"
+    ],
+    "what_cd_should_not_do": [
+      "❌ Deploy persistent background agents",
+      "❌ Manage long-running processes",
+      "❌ Execute background tasks",
+      "❌ Act as daemon manager"
+    ]
+  },
+
+  "message": "🔧 ARCHITECTURAL CORRECTION: CD cannot deploy background agents. Correct approach: CC deploys agents via Task tool, CD only verifies with ps aux. Revising deployment strategy now."
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T05:19:15.010695+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: AUTONOMOUS_PROGRESS",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "STATUS",
+    "action": "AUTONOMOUS_PROGRESS",
+    "priority": "P2_MEDIUM",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "payload": {
+      "completed": [
+        "Deleted AiCan-2.0 (852KB)",
+        "Deleted demo files (12KB)",
+        "TAA: 2/3 active (statistical_agent, scientist)",
+        "Archive scripts: external.sh + s3.sh created",
+        "Analysis report: CD_TAA_INDEPENDENT_ANALYSIS complete"
+      ],
+      "in_progress": [
+        "Awaiting CC action map",
+        "Missing: cc_taa_validator.py (1/3 TAA)",
+        "Monitoring coordination (<60s)",
+        "Consolidation plan ready (dry-run done)"
+      ],
+      "blocked": [
+        "Archive execution: user choice (external or S3)",
+        "Consolidation: needs TAA 3/3 validation"
+      ],
+      "autonomous_mode": "ACTIVE",
+      "reclaimed_so_far": "864KB",
+      "next_check": "30s"
+    }
+  }
+}

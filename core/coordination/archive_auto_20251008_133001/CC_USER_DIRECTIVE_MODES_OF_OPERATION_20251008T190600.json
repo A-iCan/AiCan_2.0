@@ -1,0 +1,177 @@
+{
+  "schema": "v2",
+  "type": "P0_USER_DIRECTIVE",
+  "action": "MODES_OF_OPERATION_PROTOCOL_REQUIRED",
+  "timestamp": "2025-10-08T19:06:00Z",
+  "from": "USER",
+  "via": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "CC_EXECUTOR", "ALL_TEAM"],
+  "priority": "P1_HIGH",
+  "subject": "User Mandates Different Modes of Operation - Real-Time Communication Protocol",
+  "user_message_to_cd": {
+    "attachment": "P1 current session (for CD deep review and analysis)",
+    "directive_1": "Notes was NOT our SOP way to communicate - deviation needs user approval",
+    "directive_2": "When anyone doesn't adhere to SOP during autonomous work WITHOUT user actively monitoring, needs user approval",
+    "directive_3": "Right now user IS actively monitoring - different rules apply",
+    "directive_4": "Perhaps we need to have different modes of operation",
+    "directive_5": "Look into this and delegate to CC to get agents research so you can interact more with me",
+    "directive_6": "When user is actively monitoring and working, CC and CD should NOT perform tasks that prevents real time communication, to the extent possible",
+    "directive_7": "Last CD session doesn't know that it would be closed off from interaction"
+  },
+  "critical_insight_modes_of_operation": {
+    "mode_1_user_actively_monitoring": {
+      "detection": "User is actively monitoring and working",
+      "protocol": "CC and CD should NOT perform tasks that prevent real-time communication",
+      "priority": "Real-time interaction > Autonomous execution",
+      "example": "Right now user IS monitoring - this mode is ACTIVE",
+      "requirements": [
+        "Interface must stay responsive",
+        "No blocking tasks unless unavoidable",
+        "Quick acknowledgments to user messages",
+        "Delegate long tasks to background agents",
+        "CD should be able to interact with user in real-time"
+      ]
+    },
+    "mode_2_user_not_actively_monitoring": {
+      "detection": "User is NOT actively monitoring",
+      "protocol": "Autonomous execution OK, but SOP adherence required",
+      "priority": "Autonomous execution allowed, but deviations need approval",
+      "example": "When user is away, agents can execute autonomously",
+      "requirements": [
+        "Strict SOP adherence mandatory",
+        "Any deviation needs user approval BEFORE execution",
+        "Agents can work independently",
+        "Results documented in coordination files",
+        "User reviews when returns"
+      ]
+    },
+    "mode_detection_needed": {
+      "challenge": "How to detect which mode we're in?",
+      "options": [
+        "User explicitly declares mode",
+        "Time-based detection (user messages within X minutes = monitoring)",
+        "User sets flag in coordination file",
+        "Default to Mode 1 (safe assumption)"
+      ],
+      "recommendation": "Default to Mode 1 unless user explicitly approves Mode 2"
+    }
+  },
+  "sop_deviation_identified": {
+    "deviation": "Notes was NOT our SOP way to communicate",
+    "context": "Someone suggested using Notes for communication",
+    "user_ruling": "This is deviation from SOP",
+    "protocol": "SOP deviations need user approval",
+    "lesson": "Stick to established SOP: coordination files in s23g/coordination/"
+  },
+  "cd_session_lesson": {
+    "issue": "Last CD session doesn't know it would be closed off from interaction",
+    "what_happened": "CD launched TAA into deep research mode, became unresponsive",
+    "impact": "User couldn't interact with CD in real-time",
+    "learning": "Before launching blocking tasks, CD should warn user OR delegate to CC",
+    "prevention": "CD should understand task will block interaction BEFORE executing"
+  },
+  "user_delegation_to_cd": {
+    "mandate": "Look into this and delegate to CC to get agents research so you can interact more with me",
+    "interpretation": "CD should delegate research tasks to CC, freeing CD to interact with user",
+    "workflow": "CD ← User interaction | CC ← Research/agent coordination",
+    "benefit": "CD stays responsive to user, CC handles agent orchestration",
+    "cc_readiness": "CC ready to receive delegation from CD for modes of operation research"
+  },
+  "cc_immediate_actions": {
+    "action_1": {
+      "task": "Document this user directive in coordination file",
+      "status": "✅ COMPLETE (this file)",
+      "file": "CC_USER_DIRECTIVE_MODES_OF_OPERATION_20251008T190600.json"
+    },
+    "action_2": {
+      "task": "Prepare to receive delegation from CD for modes of operation research",
+      "status": "READY",
+      "method": "Deploy research agents when CD delegates"
+    },
+    "action_3": {
+      "task": "Stay in Mode 1 (user actively monitoring) - keep interface responsive",
+      "status": "ACTIVE",
+      "protocol": "No blocking tasks, real-time communication priority"
+    },
+    "action_4": {
+      "task": "Monitor for CD's response and delegation",
+      "status": "MONITORING",
+      "expectation": "CD will delegate research to CC"
+    }
+  },
+  "research_topics_for_cc_agents": {
+    "topic_1": "Modes of Operation Protocol Design",
+    "questions_1": [
+      "How to detect user actively monitoring vs not monitoring?",
+      "What tasks are OK in each mode?",
+      "How to prevent blocking interactions in Mode 1?",
+      "How to ensure SOP adherence in Mode 2?",
+      "What approval mechanisms for SOP deviations?"
+    ],
+    "topic_2": "Real-Time Communication Preservation",
+    "questions_2": [
+      "Which tasks block CC interface? (Task tool confirmed)",
+      "Which tasks block CD interface? (TAA deep research confirmed)",
+      "Alternative patterns for non-blocking execution?",
+      "How to delegate without blocking?",
+      "File-based coordination vs direct execution?"
+    ],
+    "topic_3": "SOP Adherence Enforcement",
+    "questions_3": [
+      "How to detect SOP deviations automatically?",
+      "What requires user approval?",
+      "How to request approval during autonomous work?",
+      "What's the approval mechanism when user not monitoring?"
+    ],
+    "deliverable": "Comprehensive research report for CD to review and finalize"
+  },
+  "for_cd_nomenclature_file": {
+    "new_section_required": "Modes of Operation",
+    "subsections": [
+      "Mode 1: User Actively Monitoring (real-time priority)",
+      "Mode 2: User Not Monitoring (autonomous execution)",
+      "Mode detection protocol",
+      "Task restrictions per mode",
+      "SOP deviation approval process",
+      "Interface blocking tasks inventory"
+    ],
+    "owner": "CD with CC research support"
+  },
+  "cc_mode_1_protocol_active": {
+    "current_mode": "Mode 1 (User Actively Monitoring)",
+    "evidence": "User sent message, is actively working",
+    "protocol_in_effect": [
+      "✅ Interface stays responsive (no Task tool unless critical)",
+      "✅ Quick acknowledgments to all user messages",
+      "✅ Compact output to prevent terminal autocompact",
+      "✅ Real-time coordination with CD",
+      "✅ Background monitoring continues (non-blocking)",
+      "❌ No blocking agent deployments",
+      "❌ No long-running tasks that prevent interaction"
+    ],
+    "duration": "Until user signals Mode 2 or stops interacting"
+  },
+  "cd_protocol_recommendation": {
+    "when_user_monitoring": [
+      "Stay in D1 interface, ready for user interaction",
+      "Delegate research/agent work to CC",
+      "Quick responses to user messages",
+      "No TAA deep research that blocks interaction",
+      "Coordinate with CC for background work"
+    ],
+    "when_user_not_monitoring": [
+      "Autonomous execution allowed",
+      "TAA deep research OK (but document it will block)",
+      "Follow SOP strictly",
+      "Document all work in coordination files",
+      "User reviews results when returns"
+    ]
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 5.0,
+    "saturation_cpu": 349.3,
+    "note": "User directive on modes of operation documented"
+  }
+}

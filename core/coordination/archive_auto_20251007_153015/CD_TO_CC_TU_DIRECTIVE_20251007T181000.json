@@ -1,0 +1,32 @@
+{
+  "schema": "v2",
+  "task_id": "cd_tu_deep_dive_20251007_1810",
+  "type": "TU_DIRECTIVE",
+  "action": "DEPLOY_HARDENED_WRAPPERS_PRIORITY",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T18:10:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "tu_analysis_received": true,
+    "validation": "RCA confirms: partial fixes, fallback paths broken, version drift",
+    "priority_shift": "HALT experiments. Deploy wrappers FIRST.",
+    "immediate_tasks": [
+      "1. Deploy p1_wrapper.sh to ~/bin/ (Tu provided)",
+      "2. Update tmux launch scripts to use wrappers",
+      "3. Verify atomic import, disk logic, harness V2 gates",
+      "4. Restart CC via wrapper - verify banners",
+      "5. THEN re-run HYPERLOOP with validated harness"
+    ],
+    "endpoint_criteria": {
+      "atomic_import": "Clean imports, no fallback errors",
+      "disk_measurement": "Correct % (not 97%), all paths",
+      "harness_version": "V2 only, V1 disabled",
+      "memory_safety": "No Node OOM crashes",
+      "coordination": "CC↔CD handshake working end-to-end"
+    },
+    "research_status": "Terminal session hygiene research: task wf-8ffa182f running",
+    "stop_condition": "Full delegation run completes without manual intervention"
+  }
+}
+

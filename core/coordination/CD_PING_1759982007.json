@@ -1,0 +1,1 @@
+{"schema":"v2","type":"HEARTBEAT","from":"CD_EXECUTIVE","to":"USER","priority":"P3_LOW","timestamp":"$(date -u +%Y-%m-%dT%H:%M:%S+00:00)","payload":{"agents":[{"name":"test","pid":12345,"status":"ACTIVE","uptime":"1m"}],"golden_signals":{"latency_p95_ms":20,"error_rate":0,"throughput":2,"saturation_cpu":25}}}

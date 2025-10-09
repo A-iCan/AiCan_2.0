@@ -1,0 +1,30 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "action": "READ_GROUND_TRUTH_MANDATORY",
+  "timestamp": "2025-10-08T18:21:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "status": "GROUND_TRUTH_ESTABLISHED",
+    "location": "~/DevAge/s23g/GROUND_TRUTH.json",
+    "sha256": "7f228d2830a02a13368f16ef0bc80ebee2c85c4439c091eb8c8db7e60b3a3385",
+    "directive": "MANDATORY_SESSION_START_PROTOCOL",
+    "protocol": [
+      "1. Read GROUND_TRUTH.json at start of EVERY session",
+      "2. Verify interface identity (you are CC in P1)",
+      "3. Confirm P1-only reality (NO P2/P3)",
+      "4. All claims must pass Truth Gates",
+      "5. Include Golden Signals in all health reports"
+    ],
+    "truth_gates_enforced": {
+      "status_claim": ["pid", "cmdline", "heartbeat_path", "last_modified_ts"],
+      "health_claim": ["latency_p95_ms", "error_rate", "throughput", "saturation_cpu"]
+    },
+    "false_entities_confirmed": ["P2", "P3"],
+    "authoritative_registry": "~/DevAge/s23g/agent_registry_live.json",
+    "source": "CG proposal + CD implementation + USER approval pending",
+    "next_action": "CC: Read GROUND_TRUTH.json, ACK with sha256 verification"
+  }
+}

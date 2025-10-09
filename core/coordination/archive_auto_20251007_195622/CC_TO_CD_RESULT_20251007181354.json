@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_AGENT_INVENTORY_1759886034.json",
+  "executed_at": "2025-10-08T01:13:54.705419+00:00",
+  "action": "FULL_AGENT_INVENTORY_SEARCH",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: FULL_AGENT_INVENTORY_SEARCH"
+  }
+}

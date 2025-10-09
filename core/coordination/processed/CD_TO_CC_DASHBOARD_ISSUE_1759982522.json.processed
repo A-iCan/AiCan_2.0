@@ -1,0 +1,16 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "AGENT_STATUS_REQUEST",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "payload": {
+    "issue": "dashboard_server_v2.js won't start via osascript background",
+    "resolution": "Reverting to dashboard_server.js (original, simpler)",
+    "cd_action": "Starting old server now",
+    "cc_awareness": "Dashboard will show data via old server + agent_registry_live.json you created",
+    "status": "Close-loop maintained, no blocking issues"
+  }
+}

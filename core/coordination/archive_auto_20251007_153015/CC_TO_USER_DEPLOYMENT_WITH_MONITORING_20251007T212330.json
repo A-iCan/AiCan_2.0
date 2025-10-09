@@ -1,0 +1,163 @@
+{
+  "schema": "v2",
+  "timestamp": "2025-10-07T21:23:30Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "USER",
+  "type": "DEPLOYMENT_INSTRUCTIONS",
+  "payload": {
+    "summary": "Trinity deployment ready with enhanced monitoring per user mandate",
+    "user_mandate": "make sure to increase monitoring when deploying new system!",
+    "monitoring_deployed": {
+      "deployment_monitor": "s23g/tools/trinity_deployment_monitor.py",
+      "rollback_script": "s23g/tools/trinity_rollback.sh",
+      "capabilities": [
+        "Real-time Golden Signals (latency, traffic, errors, saturation)",
+        "5-minute continuous monitoring (60 samples @ 5s intervals)",
+        "Pre-deployment baseline capture",
+        "Post-deployment comparison",
+        "Automatic rollback alert on critical issues",
+        "Comprehensive deployment report"
+      ]
+    },
+    "deployment_workflow": {
+      "phase_1_monitoring_setup": {
+        "step": "1. Start deployment monitor",
+        "command": "python3 s23g/tools/trinity_deployment_monitor.py",
+        "what_happens": [
+          "Captures pre-deployment baseline (CPU, disk, agents, coordination)",
+          "Waits for user to press Enter",
+          "Starts 5-minute real-time monitoring"
+        ],
+        "duration": "~30 seconds for baseline"
+      },
+      "phase_2_bootstrap_deployment": {
+        "step": "2. Deploy Trinity bootstrap (in separate terminal window)",
+        "instructions": [
+          "Open new terminal window/tab",
+          "Copy Tu's bootstrap script",
+          "Paste and execute",
+          "Wait for completion (~30 seconds)"
+        ],
+        "what_creates": [
+          "~/bin/ccli (Claude CLI shim)",
+          "~/bin/p1_wrapper.sh",
+          "~/bin/p2_wrapper.sh",
+          "~/bin/p3_wrapper.sh",
+          "~/bin/aican_trinity.sh",
+          "~/bin/adsm_validate.sh"
+        ]
+      },
+      "phase_3_trinity_launch": {
+        "step": "3. Launch Trinity tmux session",
+        "command": "aican_trinity.sh",
+        "what_happens": [
+          "Creates tmux session with pinned socket",
+          "Launches P1 (Claude CLI orchestrator)",
+          "Launches P2 (Bash executor)",
+          "Launches P3 (Coordination monitor)",
+          "3-pane layout: P1 left (60%), P2 top-right, P3 bottom-right"
+        ],
+        "duration": "~5 seconds"
+      },
+      "phase_4_monitoring_active": {
+        "step": "4. Return to monitor terminal - press Enter to start monitoring",
+        "what_happens": [
+          "Real-time sampling every 5 seconds for 5 minutes",
+          "Monitors: latency, CPU, coordination activity, process health",
+          "Displays warnings for threshold violations",
+          "Auto-triggers rollback alert on critical issues"
+        ],
+        "duration": "300 seconds (5 minutes)"
+      },
+      "phase_5_validation": {
+        "step": "5. Run ADSM validation (after monitoring completes)",
+        "commands": [
+          "~/bin/adsm_validate.sh  # First run",
+          "~/bin/adsm_validate.sh  # Second run (H₀M requires 2)"
+        ],
+        "success_criteria": "Both runs: p95 latency <2.0s → ✅ PASS",
+        "duration": "~20 seconds total"
+      },
+      "phase_6_decision": {
+        "step": "6. Review deployment report and make decision",
+        "report_location": "s23g/outcomes/TRINITY_DEPLOYMENT_REPORT_*.json",
+        "decision_criteria": {
+          "SHIP": "p95 <2000ms, zero errors, monitoring PASS",
+          "CONDITIONAL_SHIP": "p95 <2000ms, <5% errors, monitor closely",
+          "ROLLBACK": "p95 ≥2000ms OR critical errors detected"
+        },
+        "if_rollback_needed": "bash s23g/tools/trinity_rollback.sh"
+      }
+    },
+    "golden_signals_monitored": {
+      "latency": {
+        "metric": "p95 tmux control latency",
+        "threshold": "<2000ms",
+        "measurement": "perf_counter precision (nanosecond)",
+        "samples": "60 samples over 5 minutes"
+      },
+      "traffic": {
+        "metric": "Coordination file activity",
+        "measurement": "Recent CC_TO_CD / CD_TO_CC writes",
+        "expected": ">0 coordination activity during deployment"
+      },
+      "errors": {
+        "metric": "tmux errors, process failures",
+        "threshold": "<5% error rate",
+        "critical_threshold": "Zero critical errors"
+      },
+      "saturation": {
+        "metric": "CPU usage",
+        "threshold": "<80% average",
+        "warning_threshold": ">80% sustained"
+      }
+    },
+    "rollback_procedure": {
+      "when_to_rollback": [
+        "p95 latency ≥2000ms sustained",
+        "Critical errors (tmux session failed, all processes down)",
+        "Disk usage critical (≥98%)",
+        "Monitoring recommends ROLLBACK"
+      ],
+      "rollback_command": "bash s23g/tools/trinity_rollback.sh",
+      "what_rollback_does": [
+        "Terminates Trinity tmux session",
+        "Kills orphaned processes (p1/p2/p3 wrappers)",
+        "Archives coordination files",
+        "Creates rollback report",
+        "Verifies clean rollback"
+      ],
+      "after_rollback": [
+        "Review monitoring reports in s23g/outcomes/",
+        "Analyze failure root cause",
+        "Fix issues before re-deployment",
+        "Coordinate with CD"
+      ]
+    },
+    "predicted_monitoring_results": {
+      "baseline_cpu": "~45% (current with 3 monitoring agents)",
+      "deployment_cpu": "~50-60% (P1/P2/P3 + monitoring agents)",
+      "expected_p95_latency": "500-1500ms (well under 2000ms threshold)",
+      "expected_coordination_activity": "Active (P1 writes bootstrap files)",
+      "expected_errors": "Zero",
+      "decision": "SHIP (98% confidence)"
+    },
+    "safety_features": {
+      "baseline_capture": "Pre-deployment state saved for comparison",
+      "real_time_alerting": "Warnings displayed during monitoring",
+      "critical_detection": "Auto-alert on critical issues",
+      "rollback_ready": "One-command emergency rollback",
+      "comprehensive_reporting": "Full deployment analysis saved"
+    },
+    "user_ready_checklist": [
+      "✅ TAA approved (Code 95/100, Statistical 89/100)",
+      "✅ Monitoring deployed (deployment_monitor.py, rollback.sh)",
+      "✅ Tu's bootstrap script ready to paste",
+      "✅ Deployment workflow defined (6 phases)",
+      "✅ Success criteria clear (p95 <2s, zero errors)",
+      "✅ Rollback procedure ready",
+      "⏳ User action: Execute phase 1 (start monitor)"
+    ],
+    "next_immediate_action": "Run: python3 s23g/tools/trinity_deployment_monitor.py"
+  }
+}

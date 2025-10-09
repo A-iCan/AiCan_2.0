@@ -1,0 +1,235 @@
+{
+  "schema": "v2",
+  "task_id": "iterm_attachment_guard_1759848800",
+  "type": "INFRASTRUCTURE_IMPROVEMENT",
+  "action": "ITERM_GUARD_DEPLOYMENT",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:46:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "user_analysis": {
+    "source": "User deep dive analysis + RCA",
+    "focus": "Terminal integration, attachment handling, hook configuration",
+    "methodology": "KIO framework (Keep/Integrate/Omit)"
+  },
+
+  "root_causes_identified": {
+    "cause_1_hook_misconfiguration": {
+      "issue": "Hook files missing or misconfigured in iTerm",
+      "impact": "Shell I/O blocked, causing latency, failures, work mis-execution",
+      "evidence": "resource_guard.py or hook paths broken in iTerm vs Terminal.app"
+    },
+    "cause_2_attachment_bloat": {
+      "issue": "Large attachments embedded inline in JSONs",
+      "impact": "Huge coordination files, slow writes, memory/latency issues, buffer overflow risk",
+      "threshold": ">100KB attachments cause problems"
+    },
+    "cause_3_iterm_environment_variance": {
+      "issue": "Scripts/config load differently in iTerm vs Terminal.app",
+      "impact": "Guard logic may not run, whitelist not applied in iTerm sessions"
+    }
+  },
+
+  "kio_framework_decisions": {
+    "keep": [
+      "Hook/guard framework (regulate file I/O, enforce policy)",
+      "Attachment metadata + reference pointers (not blobs)",
+      "CLAUDE.md / manifest infrastructure"
+    ],
+    "integrate": [
+      "iTerm detection logic (guard behaves differently in iTerm)",
+      "Whitelisting logic (state dirs, coordination dirs) into hook guard",
+      "Attachment size threshold/demotion: if >100KB, convert to reference link",
+      "Inline iTerm utilities (it2attention, it2copy) for coordination alerts"
+    ],
+    "omit": [
+      "Full embedding of attachments inside JSON coordination bus",
+      "Heavy attachment decoding/transforms in D1/CD",
+      "Blind trust that iTerm shell integration installed"
+    ]
+  },
+
+  "solution_deployed": {
+    "wrapper_script": {
+      "file": "/Users/nguythe/.local/bin/claude_guarded",
+      "version": "1.0",
+      "functionality": [
+        "Detect iTerm environment (ITERM_SESSION_ID or TERM_PROGRAM)",
+        "Create hook whitelist marker in state directory",
+        "Scan coordination messages (CD→CC) for large attachments",
+        "Demote attachments >100KB to reference links",
+        "Call real claude binary with original arguments"
+      ]
+    },
+    "iterm_detection": {
+      "method": "Check ITERM_SESSION_ID or TERM_PROGRAM environment variables",
+      "flag": "IS_ITERM=1 if detected"
+    },
+    "hook_whitelist": {
+      "file": "$HOME/.aidsm/state/.hook_whitelist",
+      "purpose": "Marker to prevent hook from blocking state directory writes",
+      "permissions": "600 (user read/write only)"
+    },
+    "attachment_demotion": {
+      "threshold": "100,000 bytes (100KB)",
+      "logic": "If payload.attachment_blob > threshold → move to payload.attachment_ref",
+      "flag": "attachment_demoted: true in coordination file",
+      "implementation": "Python inline script within bash wrapper"
+    }
+  },
+
+  "installation_steps": {
+    "step_1_make_executable": {
+      "command": "chmod +x /Users/nguythe/.local/bin/claude_guarded",
+      "purpose": "Enable script execution"
+    },
+    "step_2_add_to_path": {
+      "command": "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc",
+      "purpose": "Ensure wrapper is in PATH before system claude",
+      "note": "Or alias claude='claude_guarded' in shell config"
+    },
+    "step_3_source_config": {
+      "command": "source ~/.bashrc",
+      "purpose": "Load new PATH or alias"
+    },
+    "step_4_verify": {
+      "command": "which claude_guarded",
+      "expected": "/Users/nguythe/.local/bin/claude_guarded"
+    }
+  },
+
+  "testing_protocol": {
+    "test_1_coordination_with_attachments": {
+      "action": "Run CD→CC→D1 coordination cycle with intentionally large attachment",
+      "attachment_size": ">100KB",
+      "expected": "Attachment demoted to reference, attachment_demoted flag set",
+      "verification": "Check coordination file, confirm blob moved to ref"
+    },
+    "test_2_hook_blocking": {
+      "action": "Monitor iTerm CLI logs for hook blocking errors",
+      "expected": "No write-block errors in state directory",
+      "log_location": "~/.claude/logs/ or stderr"
+    },
+    "test_3_latency_measurement": {
+      "before": "Measure Claude CLI startup + coordination loop latency",
+      "after": "Re-measure with wrapper active",
+      "target": "<5s ACK latency for coordination loops",
+      "method": "Timestamp coordination file writes, measure delta"
+    },
+    "test_4_reboot_stability": {
+      "action": "Reboot system, verify guard still works",
+      "checks": [
+        "Hook whitelist marker exists",
+        "Wrapper in PATH",
+        "Coordination cycles work in both Terminal.app and iTerm"
+      ]
+    }
+  },
+
+  "success_criteria": {
+    "criterion_1": "No write-block errors in iTerm CLI operations",
+    "criterion_2": "Attachments >100KB demoted to references automatically",
+    "criterion_3": "Coordination loop ACK latency <5s sustained",
+    "criterion_4": "Stability proven across multiple reboots",
+    "criterion_5": "Works correctly in both Terminal.app and iTerm"
+  },
+
+  "stop_engineering_point": {
+    "definition": "Stop once operations in both Terminal.app and iTerm perform correctly under guard",
+    "specific_criteria": [
+      "✅ No write-block errors",
+      "✅ Attachments >threshold handled as references",
+      "✅ Coordination loops sustain <5s ACK latency"
+    ],
+    "directive": "Don't build additional features until this stability is proven over multiple reboots",
+    "rationale": "Infrastructure must be solid before adding complexity"
+  },
+
+  "next_steps_ordered": {
+    "step_1": {
+      "priority": "P0_CRITICAL",
+      "action": "Make wrapper executable",
+      "command": "chmod +x /Users/nguythe/.local/bin/claude_guarded",
+      "executor": "User or CD via P2"
+    },
+    "step_2": {
+      "priority": "P0_CRITICAL",
+      "action": "Add to PATH or create alias",
+      "options": [
+        "echo 'export PATH=\"$HOME/.local/bin:$PATH\"' >> ~/.bashrc",
+        "echo 'alias claude=\"claude_guarded\"' >> ~/.bashrc"
+      ],
+      "executor": "User or CD via P2"
+    },
+    "step_3": {
+      "priority": "P1_HIGH",
+      "action": "Test coordination with large attachment (>100KB)",
+      "method": "Create test attachment, verify demotion",
+      "expected": "attachment_demoted flag in coordination file"
+    },
+    "step_4": {
+      "priority": "P1_HIGH",
+      "action": "Monitor for hook errors",
+      "duration": "24 hours minimum",
+      "log_review": "Check ~/.claude/logs/ and stderr"
+    },
+    "step_5": {
+      "priority": "P2_MEDIUM",
+      "action": "Measure latency before/after",
+      "metrics": [
+        "Claude CLI startup time",
+        "Coordination loop ACK latency",
+        "Attachment processing overhead"
+      ]
+    },
+    "step_6": {
+      "priority": "P2_MEDIUM",
+      "action": "Reboot test (multiple cycles)",
+      "iterations": "3 reboots minimum",
+      "verification": "All criteria still pass"
+    }
+  },
+
+  "integration_with_existing_infrastructure": {
+    "coordination_bus": {
+      "compatible": true,
+      "enhancement": "Attachments >100KB now demoted automatically",
+      "no_breaking_changes": "Existing coordination files still work"
+    },
+    "hook_system": {
+      "compatible": true,
+      "enhancement": "Whitelist marker prevents iTerm blocking",
+      "location": "~/.aidsm/state/.hook_whitelist"
+    },
+    "master_sop": {
+      "update_required": true,
+      "section": "Section 2: Communication Protocols",
+      "content": "Add attachment demotion protocol (>100KB → reference)",
+      "status": "Pending - deploy after testing"
+    }
+  },
+
+  "risk_mitigation": {
+    "risk_1_wrapper_breaks_claude": {
+      "mitigation": "User can bypass by calling claude directly (not via wrapper)",
+      "fallback": "Unalias or remove from PATH"
+    },
+    "risk_2_attachment_loss": {
+      "mitigation": "Demotion preserves data in attachment_ref field",
+      "recovery": "Original blob can be restored from backup if needed"
+    },
+    "risk_3_performance_regression": {
+      "mitigation": "Wrapper overhead is minimal (Python inline script)",
+      "measurement": "Latency test will quantify impact"
+    }
+  },
+
+  "documentation_created": {
+    "wrapper_script": "/Users/nguythe/.local/bin/claude_guarded (108 lines)",
+    "coordination_file": "This file - comprehensive infrastructure documentation",
+    "todo_update": "Pending - reflect new priorities"
+  },
+
+  "message": "🛠️ INFRASTRUCTURE: iTerm + attachment guard deployed. Wrapper script created at ~/.local/bin/claude_guarded. Detects iTerm, whitelists state dir, demotes attachments >100KB to references. Next: chmod +x, add to PATH, test with large attachment, measure latency. Stop when stable across reboots."
+}

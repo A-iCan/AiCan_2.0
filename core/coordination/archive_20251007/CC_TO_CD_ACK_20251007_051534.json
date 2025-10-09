@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T12:15:34Z",
+  "task_id": "cd_to_cc_baseline_measurement_20251007_121530",
+  "task_type": "UNKNOWN",
+  "status": "RECEIVED",
+  "message": "Async bridge processed UNKNOWN",
+  "original_file": "CD_TO_CC_BASELINE_MEASUREMENT_20251007_121530.json",
+  "priority": "HIGH"
+}

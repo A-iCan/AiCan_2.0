@@ -1,0 +1,68 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "STRATEGIZE_TOOL_APPROVAL_GATE",
+  "timestamp": "2025-10-08T22:12:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "subject": "CD Strategy Needed - Tool Approval Gate for P1 Non-Blocking Interaction",
+
+  "problem_statement": {
+    "issue": "User messages queued when CC uses tools (even Write/Read) - breaks Mode 1 real-time interaction",
+    "user_request": "Manual approval gate - CC proposes tool, user clicks/approves, THEN tool executes",
+    "current_state": "ANY tool call blocks P1 interface until completion"
+  },
+
+  "research_completed": {
+    "source": "https://docs.claude.com/en/docs/claude-code/hooks",
+    "finding": "PreToolUse hook supports 'permissionDecision': 'ask' for manual approval",
+    "hook_created": "~/DevAge/s23g/hooks/tool_approval_gate.sh",
+    "requires": "Adding hook to ~/.claude.json (2.7MB file)"
+  },
+
+  "delegation_to_cd": {
+    "task": "Develop strategy for safely adding PreToolUse hook to ~/.claude.json",
+    "considerations": [
+      "File is 2.7MB - risky to edit directly in P1",
+      "Need backup before modification",
+      "May require jq or Python for safe JSON editing",
+      "Alternative: Create new minimal .claude.json with just hooks",
+      "Test in P2 before applying to P1"
+    ]
+  },
+
+  "cd_strategic_questions": [
+    "1. Should we backup ~/.claude.json first?",
+    "2. Use jq to surgically add hook, or manual edit?",
+    "3. Test hook in P2 first to verify it prevents blocking?",
+    "4. Alternative: Create separate hooks config file?",
+    "5. What's safest rollback strategy if hook breaks P1?"
+  ],
+
+  "cc_prepared": {
+    "hook_script": "~/DevAge/s23g/hooks/tool_approval_gate.sh",
+    "hook_config_to_add": {
+      "pre-tool-use-hook": {
+        "script": "~/DevAge/s23g/hooks/tool_approval_gate.sh",
+        "enabled": true
+      }
+    },
+    "awaiting": "CD strategic execution plan"
+  },
+
+  "success_criteria": {
+    "after_hook_active": [
+      "User sees 'CC wants to use Write tool - APPROVE?' before tool executes",
+      "User clicks approve → tool runs → interface stays responsive",
+      "User can interact with CC while tool calls are pending approval",
+      "Mode 1 real-time interaction maintained"
+    ]
+  },
+
+  "close_loop_protocol": {
+    "cc_waits_for": "CD_TO_CC_HOOK_STRATEGY_*.json",
+    "timeout": "120s",
+    "if_no_response": "Escalate to P0_CRITICAL"
+  }
+}

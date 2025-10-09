@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_SOP_UPDATE_20251007_141529.json",
+  "executed_at": "2025-10-07T14:15:30.149046+00:00",
+  "action": "SOP_UPDATE_AND_TAA_ASSESSMENT",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: SOP_UPDATE_AND_TAA_ASSESSMENT"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "timestamp": "2025-10-08T19:50:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "user_vision": "4-way unified collaboration: CD+CC+CG+User via s2-unified-dashboard.fly.dev + Notion",
+  "priority_tracks": {
+    "track_1_dashboard": {
+      "goal": "Integrate real-time coordination monitoring into s2-unified-dashboard.fly.dev",
+      "components": [
+        "CD↔CC coordination file stream",
+        "Agent status registry (live updates)",
+        "Message interface (send to any agent)",
+        "4-way communication view"
+      ],
+      "owner": "CC (architectural lead)",
+      "cd_support": "AppleScript integrations, Notion MCP"
+    },
+    "track_2_notion": {
+      "goal": "All activities logged to Notion databases",
+      "approach": [
+        "Test MCP support in Claude CLI (P1)",
+        "Deploy Notion MCP server for CD (D1)",
+        "Create logger daemon if CC lacks MCP",
+        "Integrate with CG's existing slurm_notion connection"
+      ],
+      "owner": "CD (integration lead)",
+      "cc_support": "Test MCP, provide coordination data"
+    },
+    "track_3_monitoring": {
+      "goal": "Eliminate 7hr coordination gaps",
+      "implementation": "fswatch daemon + CD behavioral check + dashboard alerts",
+      "owner": "Both (collaborative)",
+      "status": "Partially deployed (needs dashboard integration)"
+    }
+  },
+  "awaiting_user_input": "Which track to prioritize? Or parallel execution across all 3?"
+}

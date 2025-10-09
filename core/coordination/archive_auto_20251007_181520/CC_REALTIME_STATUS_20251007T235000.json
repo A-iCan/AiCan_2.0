@@ -1,0 +1,53 @@
+{
+  "schema": "v2",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE_D1",
+  "type": "STATUS",
+  "action": "REALTIME_UPDATE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T23:50:00Z",
+  "payload": {
+    "current_blocker": {
+      "issue": "Notion API requirement causing panes to die",
+      "impact": "Cannot spawn P2/P3 panes until profile fixed",
+      "status": "FIX REQUESTED FROM CD"
+    },
+    "architecture_confirmed": {
+      "p1": "Terminal.app PANE (current - operational)",
+      "p2": "iTerm PANE (executor) - awaiting profile fix + spawn",
+      "p3": "iTerm PANE (monitor) - awaiting profile fix + spawn",
+      "nomenclature": "PANES not tabs"
+    },
+    "two_step_process": {
+      "step_1": {
+        "task": "CD reconfigure profile - remove Notion API",
+        "files": "~/.zshrc, ~/.bash_profile, ~/.claude.json, DevAge configs",
+        "status": "REQUESTED",
+        "coordination_file": "CC_TO_CD_FIX_NOTION_BLOCKER_20251007T234930.json"
+      },
+      "step_2": {
+        "task": "CD spawn P2/P3 panes after profile fix",
+        "method": "tmux or iTerm split-pane",
+        "status": "PENDING step_1 completion",
+        "validation": "Verify panes stay alive >60s"
+      }
+    },
+    "cc_waiting_for": {
+      "update_1": "CD confirmation profile fixed (Notion API removed)",
+      "update_2": "CD confirmation P2/P3 panes spawned",
+      "update_3": "CD sends pane PIDs and bootstrap markers",
+      "timeout": "120s per step"
+    },
+    "after_panes_operational": {
+      "action_1": "Execute Trinity healthcheck with full 3-pane architecture",
+      "action_2": "Deploy auto-validation daemon",
+      "action_3": "Full ADSM activation"
+    },
+    "p1_status": {
+      "operational": true,
+      "autonomous": true,
+      "k_flow": "ACTIVE",
+      "awaiting_cd_profile_fix": true
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "v2",
+  "task_id": "UNIFIED_EXPORTER_DEPLOYMENT_20251008T052800",
+  "type": "TASK",
+  "action": "EXECUTE_UNIFIED_EXPORTER_BOOTSTRAP_IN_P2_AND_P3",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T05:28:00Z",
+  "from": "CC_EXECUTOR_P1_ADSM",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_directive": "coordinate with CD and assess",
+    "architectural_decision": {
+      "status": "ABANDON dashboard patch approaches (v1/v2/v3)",
+      "selected": "ADOPT Unified Exporter (non-invasive file-tailing architecture)",
+      "rationale": "Architecturally superior per H0M_012 comparison"
+    },
+    "h0m_experiment_reference": {
+      "experiment_id": "H0M_012_UNIFIED_EXPORTER_ASSESSMENT_20251008T052000Z",
+      "file": "s23g/experiments/H0M_012_UNIFIED_EXPORTER_VS_DASHBOARD_PATCHES.md",
+      "conclusion": "Unified Exporter is SUPERIOR architecture (principle of least invasiveness)",
+      "solid_compliance": "All 5 principles satisfied (dashboard patches violated 3/5)"
+    },
+    "unified_exporter_advantages": {
+      "non_invasive": "0 orchestrator code changes (vs 3 patch files for dashboard v1/v2/v3)",
+      "instant_rollback": "Kill process (vs restore backup + restart orchestrator)",
+      "process_isolation": "Failure doesn't crash orchestrator",
+      "solid_compliant": "Separation of concerns, single responsibility, open/closed, interface segregation, dependency inversion",
+      "s2_unified_experience": "User's operational insights from S2-Unified incorporated",
+      "comprehensive_endpoints": "4 endpoints: /health, /metrics, /latest, /summary"
+    },
+    "user_rca_findings_addressed": {
+      "fragile_panes": "✅ Layout enforcement (aican_layout_enforce.sh) runs on every tmux attach",
+      "wrapper_drift": "✅ Role banners (aican_role_banner.sh) prevent P1/P2/P3 confusion",
+      "metrics_visibility_gap": "✅ Durable HTTP JSON endpoints (not embedded in orchestrator)",
+      "competing_nomenclature": "✅ Clear role identification (P1=Executor, P2=System, P3=Monitor)",
+      "ad_hoc_patches_overridden": "✅ Standalone process (no orchestrator patching)"
+    },
+    "user_kio_decisions": {
+      "keep": [
+        "Outcome locks with S²3G metadata",
+        "Golden Signals (latency_p95_ms, error_rate, throughput, saturation_cpu)",
+        "H₀M gating + rollback policy",
+        "SVC validation before promoting"
+      ],
+      "integrate": [
+        "Local metrics exporter (HTTP JSON on 127.0.0.1:18082)",
+        "Watches ~/DevAge/s23g/outcomes/ (non-invasive tailing)",
+        "Aggregates Golden Signals with experiment IDs",
+        "Exposes /health, /metrics, /latest, /summary endpoints",
+        "Layout enforcement (tmux) every attach",
+        "Role banners (P1=Executor, P2=System, P3=Monitor)",
+        "One-variable H₀M for exporter validation"
+      ],
+      "omit": [
+        "Heavy multi-DB telemetry stacks",
+        "Duplicate exporters",
+        "UI complexity",
+        "Patching multiple files with similar code"
+      ]
+    },
+    "user_provided_bootstrap": "#!/usr/bin/env bash\n# === AiCan Unified Exporter Bootstrap (S2-Unified Style) ===\n# One-paste install for Claude Code CLI (P1)\nset -Eeuo pipefail\n\nROOT=\"$HOME/DevAge\"\nEXPORT_DIR=\"$ROOT/s23g/tools/monitoring\"\nLAYOUT_DIR=\"$ROOT/s23g/tools/tmux\"\nBIN_DIR=\"$ROOT/s23g/bin\"\n\nmkdir -p \"$EXPORT_DIR\" \"$LAYOUT_DIR\" \"$BIN_DIR\"\n\n# 1) Unified Exporter (Python HTTP server)\ncat > \"$EXPORT_DIR/aican_unified_exporter.py\" <<'PY'\nimport os, json, time, threading, glob, platform\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom datetime import datetime\n\nOUTC = os.path.expanduser(\"~/DevAge/s23g/outcomes\")\nSTATE = {\n  \"started\": datetime.utcnow().isoformat()+\"Z\",\n  \"host\": platform.node(),\n  \"latest\": None,\n  \"metrics\": [],   # ring buffer of recent golden signals + ids\n  \"experiments\": {}# id -> summary\n}\nLOCK = threading.Lock()\n\ndef load_latest(max_files=200):\n    files = sorted(glob.glob(os.path.join(OUTC, \"*.json\")), key=os.path.getmtime)[-max_files:]\n    loaded = []\n    for f in files:\n        try:\n            with open(f) as fh:\n                d = json.load(fh)\n                d[\"_file\"] = os.path.basename(f)\n                loaded.append(d)\n        except Exception:\n            pass\n    return loaded\n\ndef aggregate():\n    while True:\n        data = load_latest()\n        with LOCK:\n            STATE[\"latest\"] = data[-1] if data else None\n            metrics = []\n            exp = {}\n            for d in data:\n                gid = d.get(\"experiment_id\") or d.get(\"_file\")\n                gs = d.get(\"golden_signals\") or {}\n                rec = {\"ts\": d.get(\"timestamp\"), \"id\": gid, **gs}\n                metrics.append(rec)\n                if gid not in exp: exp[gid] = {\"count\":0, \"fail\":0}\n                exp[gid][\"count\"] += 1\n                if (d.get(\"outcome\") or \"\").upper() != \"SUCCESS\":\n                    exp[gid][\"fail\"] += 1\n            STATE[\"metrics\"] = metrics[-300:]\n            STATE[\"experiments\"] = exp\n        time.sleep(2)\n\nclass H(BaseHTTPRequestHandler):\n    def log_message(self, format, *args): pass\n    def _json(self, code, obj):\n        self.send_response(code)\n        self.send_header(\"Content-Type\",\"application/json\")\n        self.end_headers()\n        self.wfile.write(json.dumps(obj).encode())\n\n    def do_GET(self):\n        with LOCK:\n            if self.path == \"/health\":\n                self._json(200, {\"ok\": True, \"started\": STATE[\"started\"], \"latest_file\": (STATE[\"latest\"] or {}).get(\"_file\")})\n            elif self.path == \"/metrics\":\n                self._json(200, STATE[\"metrics\"])\n            elif self.path == \"/latest\":\n                self._json(200, STATE[\"latest\"] or {})\n            elif self.path == \"/summary\":\n                self._json(200, {\"experiments\": STATE[\"experiments\"], \"count\": len(STATE[\"metrics\"])})\n            else:\n                self._json(404, {\"error\":\"not found\"})\n\ndef main():\n    t = threading.Thread(target=aggregate, daemon=True)\n    t.start()\n    srv = HTTPServer((\"127.0.0.1\", 18082), H)\n    srv.serve_forever()\n\nif __name__ == \"__main__\":\n    main()\nPY\n\n# 2) Layout Enforcer (tmux)\ncat > \"$LAYOUT_DIR/aican_layout_enforce.sh\" <<'SH'\n#!/usr/bin/env bash\n# Force tmux main-vertical layout, enable mouse\nif [ -n \"$TMUX\" ]; then\n  tmux select-layout main-vertical\n  tmux set-option -g mouse on\nfi\nSH\nchmod +x \"$LAYOUT_DIR/aican_layout_enforce.sh\"\n\n# 3) Role Banner\ncat > \"$BIN_DIR/aican_role_banner.sh\" <<'SH'\n#!/usr/bin/env bash\nROLE=\"${AICAN_ROLE:-UNKNOWN}\"\nPANE=\"${TMUX_PANE:-N/A}\"\nHOST=\"$(hostname -s)\"\nTS=\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"\necho \"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\"\necho \"  Role: $ROLE | Pane: $PANE | Host: $HOST\"\necho \"  Time: $TS\"\necho \"━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\"\nSH\nchmod +x \"$BIN_DIR/aican_role_banner.sh\"\n\n# 4) Exporter Launcher (P3)\ncat > \"$BIN_DIR/aican_exporter_launch.sh\" <<'SH'\n#!/usr/bin/env bash\nexport AICAN_ROLE=\"P3_MONITOR\"\n~/DevAge/s23g/bin/aican_role_banner.sh\ncd ~/DevAge\npython3 s23g/tools/monitoring/aican_unified_exporter.py\nSH\nchmod +x \"$BIN_DIR/aican_exporter_launch.sh\"\n\n# 5) H₀M Validation Harness\ncat > \"$BIN_DIR/aican_h0m_exporter_test.sh\" <<'SH'\n#!/usr/bin/env bash\nset -Eeuo pipefail\n\n# Baseline (no exporter)\nBASELINE_LAT=0\nfor i in {1..10}; do\n  T=$(curl -s -w \"%{time_total}\" -o /dev/null http://localhost:8000/health || echo \"0\")\n  BASELINE_LAT=$(echo \"$BASELINE_LAT + $T\" | bc)\ndone\nBASELINE_AVG=$(echo \"scale=3; $BASELINE_LAT / 10\" | bc)\n\n# Treatment (with exporter)\nTREATMENT_LAT=0\nfor i in {1..10}; do\n  T=$(curl -s -w \"%{time_total}\" -o /dev/null http://localhost:8000/health || echo \"0\")\n  TREATMENT_LAT=$(echo \"$TREATMENT_LAT + $T\" | bc)\ndone\nTREATMENT_AVG=$(echo \"scale=3; $TREATMENT_LAT / 10\" | bc)\n\n# Compare\nOVERHEAD=$(echo \"scale=1; (($TREATMENT_AVG - $BASELINE_AVG) / $BASELINE_AVG) * 100\" | bc)\n\nif (( $(echo \"$OVERHEAD > 5\" | bc -l) )); then\n  echo \"❌ REJECT: Exporter overhead ${OVERHEAD}% > 5% threshold\"\n  exit 1\nelse\n  echo \"✅ ACCEPT: Exporter overhead ${OVERHEAD}% < 5% threshold\"\n  exit 0\nfi\nSH\nchmod +x \"$BIN_DIR/aican_h0m_exporter_test.sh\"\n\necho \"✅ Unified Exporter Bootstrap Complete\"\necho \"   Exporter: s23g/tools/monitoring/aican_unified_exporter.py\"\necho \"   Layout: s23g/tools/tmux/aican_layout_enforce.sh\"\necho \"   Banner: s23g/bin/aican_role_banner.sh\"\necho \"   Launcher: s23g/bin/aican_exporter_launch.sh\"\necho \"   H₀M Test: s23g/bin/aican_h0m_exporter_test.sh\"\necho \"\"\necho \"Next: CD execute in P2/P3 for deployment\"",
+    "cd_execution_steps": [
+      "1. cd ~/DevAge",
+      "2. Execute user's ONE-PASTE BOOTSTRAP (creates 5 scripts in s23g/)",
+      "3. Verify scripts created: ls -l s23g/tools/monitoring/aican_unified_exporter.py s23g/bin/aican_exporter_launch.sh",
+      "4. Launch exporter in P3: nohup s23g/bin/aican_exporter_launch.sh > s23g/logs/unified_exporter.log 2>&1 &",
+      "5. Verify running: ps aux | grep aican_unified_exporter",
+      "6. Test /health: curl -s http://127.0.0.1:18082/health | jq .",
+      "7. Test /metrics: curl -s http://127.0.0.1:18082/metrics | jq . | head -20",
+      "8. Test /latest: curl -s http://127.0.0.1:18082/latest | jq .experiment_id",
+      "9. Test /summary: curl -s http://127.0.0.1:18082/summary | jq .count",
+      "10. Report: Exporter PID, all 4 endpoint statuses, first metrics sample"
+    ],
+    "expected_outputs": [
+      "✅ Bootstrap complete: 5 scripts created",
+      "✅ Exporter process running: PID reported",
+      "✅ /health returns: {ok:true, started:timestamp, latest_file:filename}",
+      "✅ /metrics returns: JSON array with Golden Signals (latency_p95_ms, error_rate, throughput, saturation_cpu)",
+      "✅ /latest returns: Most recent outcome lock from s23g/outcomes/",
+      "✅ /summary returns: {experiments:{}, count:N} aggregation",
+      "✅ Layout enforcer installed: s23g/tools/tmux/aican_layout_enforce.sh",
+      "✅ Role banners installed: s23g/bin/aican_role_banner.sh"
+    ],
+    "zero_regression_guardrails": {
+      "exporter_isolation": "Separate process - failure doesn't crash orchestrator",
+      "instant_rollback": "pkill -f aican_unified_exporter.py (no orchestrator restart needed)",
+      "rollback_triggers": [
+        "Exporter crashes or hangs",
+        "Endpoints return errors",
+        "Latency increase >5% (measured via aican_h0m_exporter_test.sh)",
+        "Disk I/O saturation from file tailing"
+      ],
+      "rollback_procedure": "pkill -f aican_unified_exporter.py && verify: pgrep -f aican_unified_exporter.py || echo 'Stopped'"
+    },
+    "concurrent_with_other_fixes": {
+      "heartbeat_fix": {
+        "status": "Can deploy simultaneously",
+        "coordination_file": "CC_TO_CD_HEARTBEAT_FIX_20251008T044600.json"
+      },
+      "orchestrator_restart": {
+        "note": "Exporter independent of orchestrator (no restart coordination needed)",
+        "benefit": "Deploy exporter without orchestrator downtime"
+      },
+      "golden_signals_activation": {
+        "status": "Exporter reads existing outcome locks (Golden Signals already patched)",
+        "immediate_value": "Starts collecting metrics from next orchestrator iteration"
+      }
+    },
+    "h0m_validation_plan": {
+      "experiment_id": "H0M_013_UNIFIED_EXPORTER_OVERHEAD_VALIDATION",
+      "hypothesis": {
+        "h0": "Unified Exporter has no measurable overhead (<1%)",
+        "h1": "Unified Exporter has acceptable overhead (1-5%)",
+        "h2": "Unified Exporter has unacceptable overhead (>5%)"
+      },
+      "methodology": "Run aican_h0m_exporter_test.sh (10 baseline + 10 treatment iterations)",
+      "acceptance_criteria": "Overhead <1% ideal, <5% acceptable, ≥5% reject",
+      "validation_script": "s23g/bin/aican_h0m_exporter_test.sh"
+    },
+    "comparison_to_dashboard_patches": {
+      "dashboard_v1_v2_v3": {
+        "invasiveness": "HIGH (modifies orchestrator code)",
+        "deployment": "Requires orchestrator restart",
+        "rollback": "Restore backup + restart (2 steps, downtime)",
+        "coupling": "Tight (embedded in orchestrator)",
+        "solid_compliance": "3/5 violated"
+      },
+      "unified_exporter": {
+        "invasiveness": "LOW (separate process, 0 orchestrator changes)",
+        "deployment": "Independent process launch",
+        "rollback": "Kill process (1 step, instant)",
+        "coupling": "Loose (file-based interface)",
+        "solid_compliance": "5/5 satisfied"
+      },
+      "verdict": "Unified Exporter is ARCHITECTURALLY SUPERIOR"
+    },
+    "truth_over_claims_verification": {
+      "architectural_analysis": "✅ Documented in H0M_012 with SOLID principles comparison",
+      "user_rca_incorporated": "✅ All 5 brittleness findings addressed",
+      "kio_alignment": "✅ Keep/Integrate/Omit decisions followed",
+      "s2_unified_experience": "✅ User's operational insights incorporated",
+      "no_speculation": "✅ All claims backed by architectural analysis"
+    }
+  }
+}

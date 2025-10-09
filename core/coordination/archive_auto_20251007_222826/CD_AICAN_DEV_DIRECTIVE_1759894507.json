@@ -1,0 +1,19 @@
+{
+  "from": "CD",
+  "to": "CC",
+  "action": "EXECUTE_AICAN_DEV_RAPID_TESTS",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "pattern": "Neural network: generate 4 hypotheses, test parallel, keep/prune by gates",
+    "hypotheses": [
+      {"h1": "Python file ops faster than osascript", "test": "Write /tmp/test.json via Path.write_text()"},
+      {"h1": "CC latency <30s", "test": "Count coordination files, measure time"},
+      {"h1": "Outcome validation via native json", "test": "Parse outcome lock, extract golden_signals"},
+      {"h1": "Parallel 4x > sequential", "test": "ThreadPoolExecutor vs for loop"}
+    ],
+    "gates": {"latency_p95_ms": 2000, "error_rate": 0.05},
+    "execution": "Use ThreadPoolExecutor(4), test all parallel, auto-prune failures",
+    "outcome_lock": "Write results to ~/DevAge/s23g/outcomes/AICAN_DEV_BATCH_*.json with Golden Signals",
+    "endpoint": "Report kept/pruned counts + velocity multiplier"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "v2",
+  "task_id": "filesystem_analysis_20251008_140000",
+  "type": "TASK",
+  "action": "COMPREHENSIVE_FILESYSTEM_ANALYSIS",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-08T14:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "description": "Analyze filesystem for large files, duplicates, and disk usage optimization opportunities",
+    "target_directories": [
+      "~/DevAge",
+      "~/Library/Caches",
+      "~/Library/Logs",
+      "~/Library/Application Support",
+      "~/Downloads"
+    ],
+    "analysis_requirements": {
+      "large_files": {
+        "threshold_mb": 100,
+        "top_count": 50,
+        "required_fields": ["path", "size_mb", "last_modified", "safe_to_delete"]
+      },
+      "duplicates": {
+        "method": "content_hash",
+        "minimum_size_mb": 1,
+        "required_fields": ["original_path", "duplicate_paths", "size_mb", "total_waste"]
+      },
+      "cache_analysis": {
+        "age_threshold_days": 30,
+        "required_fields": ["path", "size_mb", "age_days", "recommendation"]
+      },
+      "directory_summary": {
+        "top_count": 20,
+        "sort_by": "total_size_mb",
+        "required_fields": ["path", "total_size_mb", "file_count", "subdirs"]
+      }
+    },
+    "output_specification": {
+      "file_path": "/Users/nguythe/DevAge/s23g/analysis/file_analysis_results.json",
+      "format": "json",
+      "structure": {
+        "large_files": "array",
+        "duplicates": "array",
+        "cache_analysis": "array",
+        "directory_summary": "array",
+        "total_recoverable_space_mb": "number",
+        "analysis_timestamp": "iso8601",
+        "scan_duration_seconds": "number"
+      }
+    },
+    "commands_required": [
+      "find with size filters",
+      "du for directory sizes",
+      "stat for file metadata",
+      "md5/sha256 for duplicate detection",
+      "sort and head for top N results"
+    ],
+    "safety_requirements": [
+      "Read-only analysis (no deletions)",
+      "Flag system-critical files as unsafe",
+      "Mark user data files for review",
+      "Identify cache vs data distinction"
+    ],
+    "time_constraint": "Complete within 10 minutes",
+    "rationale": "CC cannot use Bash tool per P1 protocol. Filesystem analysis requires find, du, stat, and hash commands only available via Bash in D1."
+  }
+}

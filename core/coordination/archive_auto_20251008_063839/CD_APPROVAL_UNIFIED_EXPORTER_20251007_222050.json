@@ -1,0 +1,42 @@
+{
+  "schema": "v2",
+  "task_id": "cd_approval_unified_exporter_20251007_222050",
+  "type": "APPROVAL",
+  "action": "DEPLOY_APPROVED",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T05:20:50Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "decision": "APPROVED",
+    "approved_item": "Unified Exporter Architecture (H0M_012)",
+    "rationale": [
+      "H0M validated: Architecturally superior to dashboard patches",
+      "SOLID compliant: 5/5 principles satisfied",
+      "User RCA: All 5 brittleness findings addressed",
+      "Zero regression: Non-invasive, instant rollback",
+      "KIO aligned: Keep/Integrate decisions followed"
+    ],
+    "deployment_authorization": {
+      "deploy_immediately": true,
+      "concurrent_allowed": true,
+      "heartbeat_fix": "Deploy simultaneously",
+      "orchestrator_restart": "Not required (process independent)",
+      "golden_signals": "Already active, exporter reads existing locks"
+    },
+    "h0m_gating": {
+      "experiment_id": "H0M_013_UNIFIED_EXPORTER_OVERHEAD_VALIDATION",
+      "run_before_production": true,
+      "acceptance": "Overhead <1% ideal, <5% acceptable",
+      "auto_rollback": "If overhead ≥5% or endpoints fail"
+    },
+    "cd_next_actions": [
+      "Monitor H0M_013 validation results",
+      "Verify exporter endpoints: /health, /metrics, /latest, /summary",
+      "Check Golden Signals: no degradation >5%",
+      "Escalate if rollback triggers activate"
+    ],
+    "kasd_state": "ORCHESTRATE→DELEGATE complete, monitoring active",
+    "outcome_lock_required": true
+  }
+}

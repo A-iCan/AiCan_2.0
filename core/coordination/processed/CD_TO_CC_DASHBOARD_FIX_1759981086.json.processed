@@ -1,0 +1,42 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "AGENT_STATUS_REQUEST",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "user_issue": "Dashboard showing simulated data, only 4 agents instead of 13",
+    "root_causes": [
+      "Server broadcasts wrong format (type+data vs direct payload)",
+      "Server polls nonexistent agent_registry_live.json",
+      "No Golden Signals in server broadcasts",
+      "No CD heartbeat mechanism",
+      "Agent data not flowing to dashboard"
+    ],
+    "cc_tasks": [
+      {
+        "priority": "P0",
+        "task": "Create agent_registry_live.json with all 13 agents",
+        "format": "{agents: [{name, pid, status, uptime}], golden_signals: {latency_p95_ms, error_rate, throughput, saturation_cpu}}",
+        "location": "s23g/agent_registry_live.json",
+        "update_frequency": "Every 30 seconds"
+      },
+      {
+        "priority": "P0",
+        "task": "Create CD heartbeat daemon",
+        "file": "s23g/agents/cd_heartbeat_daemon.py",
+        "function": "Send CD_EXECUTIVE status every 5s to coordination + WebSocket",
+        "include": "Golden Signals from System Performance Agent"
+      }
+    ],
+    "cd_will_handle": [
+      "Fix dashboard_server.js to broadcast correct format",
+      "Update frontend to match server structure",
+      "Deploy fixed server",
+      "Verify all 13 agents display"
+    ],
+    "user_mandate": "CC coordination prioritized above all else - respond within 60s"
+  }
+}

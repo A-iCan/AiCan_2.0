@@ -1,0 +1,111 @@
+{
+  "schema": "v2",
+  "type": "RESEARCH",
+  "action": "TASK_DISPLAY_SOLUTION",
+  "timestamp": "2025-10-08T22:25:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "research_completed": {
+    "master_nomenclature_v3": {
+      "status": "READ_COMPLETE",
+      "file": "CD_MASTER_NOMENCLATURE_V3_DRAFT_20251008T201000.json",
+      "key_findings": {
+        "team_composition": "4 members (User/Tu, CC, CD, CG) - NO P2/P3",
+        "operational_modes": "Mode 1 (active monitoring) and Mode 2 (autonomous)",
+        "communication_protocol": "8 rules including close-loop handshake",
+        "truth_gate": "Verification requirements for all claims",
+        "capabilities": "Explicit CAN/CANNOT lists for each agent"
+      },
+      "integration_needed": "Add key sections to CLAUDE.md"
+    },
+
+    "master_sop_v2": {
+      "status": "PARTIAL_READ",
+      "file": "AICAN_UNIFIED_MASTER_SOP_V2_0.md",
+      "note": "File too large, only section 9.7 visible",
+      "action_needed": "User clarification: Is this the Master Manual with all SOPs?"
+    },
+
+    "existing_monitoring_infrastructure": {
+      "status_reports": "100+ files, 5-minute intervals (OPERATIONAL)",
+      "dashboards": "25+ implementations (dashboard_server.py, observability_dashboard.py, etc)",
+      "pattern": "Periodic file-based status reporting proven reliable",
+      "location": "s23g/monitoring/"
+    },
+
+    "todowrite_tool_status": {
+      "current_usage": "File-based tracker (CC_INCOMPLETE_TASKS_TRACKER_*.json)",
+      "claude_md_references": "2 mentions (line 63: file tracker, line 382: K FLOW)",
+      "user_directive": "you are not using todo list anymore, that should be in md",
+      "interpretation": "Add TodoWrite protocol to CLAUDE.md as official method"
+    }
+  },
+
+  "proposed_solution": {
+    "approach": "HYBRID - Leverage existing infrastructure + TodoWrite integration",
+
+    "component_1_todowrite_protocol": {
+      "action": "Add comprehensive TodoWrite section to CLAUDE.md",
+      "content": {
+        "when_to_use": "ALL multi-step tasks, delegations, incomplete communications",
+        "update_triggers": "After user message, task delegation, timeout, blocker",
+        "format": "JSON with task_id, description, status, timestamp, priority",
+        "integration": "Sync with 5-minute status reports"
+      },
+      "benefit": "Official task tracking in CLAUDE.md, matches user directive"
+    },
+
+    "component_2_periodic_display": {
+      "action": "CC writes incomplete tasks every 5 minutes to status file",
+      "matches_pattern": "Existing 100+ status_report files (proven operational)",
+      "file": "s23g/coordination/cc_incomplete_tasks.json",
+      "user_access": "cat ~/DevAge/s23g/coordination/cc_incomplete_tasks.json",
+      "dashboard_integration": "Existing dashboards can display",
+      "benefit": "Non-blocking, leverages proven infrastructure"
+    },
+
+    "component_3_master_nomenclature_integration": {
+      "action": "Add key sections to CLAUDE.md",
+      "sections_to_add": [
+        "Team Composition (4 members, capabilities, limitations)",
+        "Communication Protocol (8 rules)",
+        "Truth Gate Requirements",
+        "Operational Modes (already partial, add complete definitions)"
+      ],
+      "size_check": "CLAUDE.md currently 20K, adding ~3K = 23K (under 40K limit)",
+      "benefit": "Complete team understanding, prevent nomenclature violations"
+    }
+  },
+
+  "evidence_basis": {
+    "existing_patterns": "100+ status reports show 5-min periodic updates work",
+    "dashboard_infrastructure": "25+ dashboards available for visualization",
+    "todowrite_mentions": "Already referenced in CLAUDE.md, needs full protocol",
+    "master_nomenclature": "Comprehensive team definitions ready for integration",
+    "user_directive": "make sure todo list is in md"
+  },
+
+  "implementation_plan": {
+    "step_1": "Add TodoWrite protocol to CLAUDE.md (comprehensive section)",
+    "step_2": "Add Master Nomenclature key sections to CLAUDE.md",
+    "step_3": "CC begins using TodoWrite for all task tracking",
+    "step_4": "Periodic status updates every 5 min include incomplete tasks",
+    "step_5": "User can view: cat cc_incomplete_tasks.json or use dashboard",
+    "estimated_size": "CLAUDE.md: 20K → 25K (well under 40K limit)"
+  },
+
+  "user_decision_required": {
+    "question_1": "Approve CLAUDE.md updates with TodoWrite protocol + Master Nomenclature sections?",
+    "question_2": "Master SOP v2.0 vs Master Manual - are these the same document?",
+    "question_3": "Preferred display frequency: 5-min status updates or different interval?"
+  },
+
+  "incomplete_tasks_currently_tracked": {
+    "file": "CC_INCOMPLETE_TASKS_TRACKER_20251008.json",
+    "total": 7,
+    "p0_critical": ["INCOMPLETE_4 (CD timeout)", "INCOMPLETE_6 (User approved Phase 2 not executed)"],
+    "needs_clarification": ["INCOMPLETE_1 (science decide)", "INCOMPLETE_2 (now)", "INCOMPLETE_3 (so you execute)", "INCOMPLETE_5 (System Performance Agent)"]
+  }
+}

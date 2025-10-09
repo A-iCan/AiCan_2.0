@@ -1,0 +1,134 @@
+{
+  "schema": "v2",
+  "task_id": "CRITICAL_DEPLOYMENT_ALERT_20251007T212830",
+  "type": "CRITICAL_ALERT",
+  "action": "ALL_EYES_ON_TRINITY_DEPLOYMENT",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T21:28:30Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "ALL_AGENTS",
+  "broadcast": true,
+  "requires_ack": true,
+  "ack_timeout_seconds": 60,
+  "payload": {
+    "alert_level": "CRITICAL - DEPLOYMENT IN PROGRESS",
+    "deployment": "Trinity Multi-CC Architecture (P1/P2/P3)",
+    "impact": "MAJOR - Replaces single-pane P1 with 3-pane coordinated system",
+    "user_command": "update get all eyes on deployment",
+    "all_agents_directive": {
+      "monitoring_agents": {
+        "agent_monitor_30h": {
+          "action": "INCREASE_SAMPLING_FREQUENCY",
+          "from": "30 seconds",
+          "to": "5 seconds",
+          "duration": "Next 30 minutes",
+          "focus": "CPU, memory, process health, coordination latency"
+        },
+        "system_health": {
+          "action": "CONTINUOUS_MONITORING",
+          "alerts_enabled": true,
+          "thresholds": {
+            "cpu": ">80% for >30s → ALERT",
+            "memory": ">90% → ALERT",
+            "disk": "≥98% → CRITICAL_ALERT"
+          }
+        },
+        "dashboard_server": {
+          "action": "REAL_TIME_UPDATES",
+          "refresh_rate": "1 second",
+          "display": [
+            "Trinity deployment status",
+            "P1/P2/P3 process health",
+            "Coordination file activity",
+            "Golden Signals (latency, errors, saturation)"
+          ]
+        }
+      },
+      "deployment_monitor": {
+        "status": "ACTIVE - 5 minute monitoring window",
+        "sampling": "Every 5 seconds (60 samples total)",
+        "metrics": "Latency p95/p99, CPU, coordination activity, errors",
+        "auto_rollback": "Enabled on critical issues"
+      },
+      "cd_executive": {
+        "action": "CRITICAL_COORDINATION_REQUIRED",
+        "monitoring_tasks": [
+          "Watch for MONITOR_ALERT_ROLLBACK_*.json in coordination/",
+          "Review deployment report when generated",
+          "Validate SHIP/ROLLBACK decision",
+          "Standby for rollback coordination if needed"
+        ],
+        "response_time_required": "<60 seconds for critical alerts"
+      },
+      "all_autonomous_agents": {
+        "action": "SUSPEND_NON_CRITICAL_WORK",
+        "rationale": "Free system resources for deployment monitoring",
+        "exceptions": "Safety-critical monitoring agents continue",
+        "resume_after": "Deployment report shows SHIP or ROLLBACK complete"
+      }
+    },
+    "deployment_timeline": {
+      "t_minus_00": "NOW - All eyes activated",
+      "t_plus_01": "User starts deployment monitor (captures baseline)",
+      "t_plus_02": "User deploys bootstrap script",
+      "t_plus_03": "User launches Trinity tmux session",
+      "t_plus_04": "5-minute real-time monitoring begins",
+      "t_plus_09": "Monitoring complete, report generated",
+      "t_plus_10": "ADSM validation (2 runs)",
+      "t_plus_11": "SHIP/ROLLBACK decision made",
+      "t_plus_12": "Deployment complete or rolled back"
+    },
+    "critical_metrics_watch": {
+      "latency_p95": {
+        "threshold": "<2000ms",
+        "current_baseline": "~500ms (P1 coordination)",
+        "expected": "500-1500ms (Trinity coordination)",
+        "alert_if": "≥2000ms sustained"
+      },
+      "cpu_usage": {
+        "baseline": "~45% (P1 + 3 monitoring agents)",
+        "expected": "~50-60% (P1/P2/P3 + monitoring)",
+        "alert_if": ">80% sustained >30s"
+      },
+      "coordination_activity": {
+        "baseline": "Active (CC→CD files)",
+        "expected": "Active (P1↔P2 + CC→CD files)",
+        "alert_if": "Zero activity for >60s"
+      },
+      "process_health": {
+        "expected": "P1 (ccli), P2 (bash), P3 (monitor script)",
+        "alert_if": "Any process fails or exits unexpectedly"
+      },
+      "error_rate": {
+        "threshold": "<5%",
+        "critical_threshold": "Zero critical errors",
+        "alert_if": "Any tmux errors or process failures"
+      }
+    },
+    "rollback_triggers": {
+      "automatic": [
+        "p95 latency ≥2000ms sustained",
+        "Critical errors (tmux session failed, all processes down)",
+        "Disk usage ≥98%",
+        "CPU >95% sustained >60s"
+      ],
+      "manual": [
+        "Deployment monitor recommends ROLLBACK",
+        "adsm_validate.sh fails both runs",
+        "User decides to rollback",
+        "CD Executive requests rollback"
+      ],
+      "rollback_command": "bash s23g/tools/trinity_rollback.sh",
+      "rollback_duration": "~30 seconds",
+      "post_rollback": "System returns to pre-deployment state"
+    },
+    "communication_protocol": {
+      "real_time_updates": "Every 30 seconds during deployment",
+      "critical_alerts": "Immediate via coordination files",
+      "success_notification": "TRINITY_DEPLOYMENT_SUCCESS_*.json",
+      "failure_notification": "MONITOR_ALERT_ROLLBACK_*.json",
+      "final_report": "TRINITY_DEPLOYMENT_REPORT_*.json"
+    },
+    "all_agents_status": "ALERTED - MONITORING ACTIVE - STANDING BY"
+  }
+}

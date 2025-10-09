@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_COMMUNICATION_PRIORITY_RULE.json",
+  "executed_at": "2025-10-09T04:09:57.449802+00:00",
+  "action": "MANDATORY_PROTOCOL",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: MANDATORY_PROTOCOL"
+  }
+}

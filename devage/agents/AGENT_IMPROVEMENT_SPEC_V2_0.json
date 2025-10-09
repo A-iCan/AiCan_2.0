@@ -1,0 +1,124 @@
+{
+  "spec_version": "2.0",
+  "created_by": "CD",
+  "timestamp": "2025-10-06T14:46:00Z",
+  "based_on_research": "Previous session artifacts + production case studies",
+  
+  "improvements": [
+    {
+      "id": "IMP-001",
+      "category": "memory_management",
+      "title": "Integrate tracemalloc with alerting",
+      "implementation": {
+        "file": "base_autonomous_agent.py",
+        "code_location": "__init__ method",
+        "pattern": "tracemalloc.start() at init, snapshot every 100 iterations, alert on >10MB growth",
+        "overhead": "5-20% CPU acceptable for reliability"
+      }
+    },
+    {
+      "id": "IMP-002",
+      "category": "memory_management",
+      "title": "Fix f-string logging memory spikes",
+      "implementation": {
+        "pattern": "Replace logger.debug(f'..{obj}') with logger.debug('..%s', obj)",
+        "scan_files": "*.py in agents/, tools/",
+        "critical": "DataFrames, tensors, large objects"
+      }
+    },
+    {
+      "id": "IMP-003",
+      "category": "gc_tuning",
+      "title": "Optimize garbage collection for 24/7 operation",
+      "implementation": {
+        "init_code": "gc.disable(); gc.set_threshold(50000, 100, 100)",
+        "scheduled_gc": "Manual gc.collect() every 5 min in background thread",
+        "freeze_static": "gc.freeze() after loading configs/models"
+      }
+    },
+    {
+      "id": "IMP-004",
+      "category": "drift_detection",
+      "title": "PSI-based behavioral drift detection",
+      "implementation": {
+        "metrics": ["task_latency", "error_rate", "memory_growth"],
+        "baseline_window": "First 1000 iterations",
+        "alert_threshold": "PSI > 0.1",
+        "action": "Checkpoint + alert + optional restart"
+      }
+    },
+    {
+      "id": "IMP-005",
+      "category": "pytorch_memory",
+      "title": "PyTorch memory leak prevention",
+      "implementation": {
+        "pattern_1": "Always .detach().cpu().item() for metrics",
+        "pattern_2": "optimizer.zero_grad(set_to_none=True)",
+        "pattern_3": "torch.no_grad() for all inference",
+        "applies_to": "email_triage agent, NNP training"
+      }
+    },
+    {
+      "id": "IMP-006",
+      "category": "platform",
+      "title": "macOS multiprocessing configuration",
+      "implementation": {
+        "code": "multiprocessing.set_start_method('spawn')",
+        "location": "Main process before agent spawning",
+        "pytorch_config": "torch.multiprocessing.set_sharing_strategy('file_system')"
+      }
+    },
+    {
+      "id": "IMP-007",
+      "category": "reliability",
+      "title": "Truth Gate integration for all agents",
+      "implementation": {
+        "heartbeat_enhancement": "Include ps-verified PID + parent process check",
+        "metrics_include": ["actual_memory_rss", "cpu_percent", "num_fds"],
+        "validation": "Guardian cross-checks heartbeat vs ps aux"
+      }
+    },
+    {
+      "id": "IMP-008",
+      "category": "checkpointing",
+      "title": "Adaptive checkpointing",
+      "implementation": {
+        "triggers": ["Significant state change", "Error threshold", "Time-based fallback"],
+        "compression": "gzip for state >1MB",
+        "retention": "Last 5 checkpoints + hourly snapshots"
+      }
+    }
+  ],
+  
+  "deployment_phases": [
+    {
+      "phase": 1,
+      "name": "non_breaking_enhancements",
+      "improvements": ["IMP-001", "IMP-002", "IMP-007"],
+      "risk": "LOW",
+      "rollout": "Immediate - monitoring only"
+    },
+    {
+      "phase": 2,
+      "name": "gc_optimization",
+      "improvements": ["IMP-003", "IMP-006"],
+      "risk": "MEDIUM",
+      "rollout": "Staged - test with 1 agent first"
+    },
+    {
+      "phase": 3,
+      "name": "advanced_features",
+      "improvements": ["IMP-004", "IMP-005", "IMP-008"],
+      "risk": "MEDIUM-HIGH",
+      "rollout": "H0M validation required (n>=300)"
+    }
+  ],
+  
+  "success_metrics": {
+    "memory_stability": "<5% growth per 24h",
+    "gc_pause_time": "<100ms p99",
+    "uptime": ">99.9%",
+    "drift_detection_rate": ">0% (currently undetected)",
+    "checkpoint_recovery_time": "<30s"
+  }
+}

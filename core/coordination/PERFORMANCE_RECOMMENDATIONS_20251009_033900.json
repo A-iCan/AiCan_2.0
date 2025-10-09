@@ -1,0 +1,33 @@
+{
+  "schema": "v2",
+  "task_id": "perf_rec_20251009_033900",
+  "type": "RECOMMENDATION",
+  "action": "REVIEW_PERFORMANCE_BOTTLENECKS",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-09T03:39:00.467715+00:00",
+  "from": "PERFORMANCE_PROFILING_AGENT",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "recommendations": [
+      "[HIGH] Disk nearly full. Archive or clean old files.",
+      "[MEDIUM] Stale coordination files detected. Review file cleanup process."
+    ],
+    "bottlenecks": [
+      {
+        "type": "HIGH_DISK_USAGE",
+        "severity": "HIGH",
+        "value": 90.2,
+        "threshold": 90,
+        "recommendation": "Disk nearly full. Archive or clean old files."
+      },
+      {
+        "type": "STALE_COORDINATION_FILES",
+        "severity": "MEDIUM",
+        "value": 927.9551544189453,
+        "threshold": 300,
+        "recommendation": "Stale coordination files detected. Review file cleanup process."
+      }
+    ],
+    "action_required": true
+  }
+}

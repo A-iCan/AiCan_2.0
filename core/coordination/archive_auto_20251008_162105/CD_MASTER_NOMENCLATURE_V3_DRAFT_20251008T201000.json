@@ -1,0 +1,327 @@
+{
+  "schema": "v2",
+  "document_type": "MASTER_NOMENCLATURE",
+  "version": "3.0",
+  "status": "DRAFT_FOR_REVIEW",
+  "timestamp": "2025-10-08T20:10:00Z",
+  "author": "CD_EXECUTIVE (with TAA validation pending)",
+  "authority": "User directive 2025-10-08: All 4 on same page, strict adherence",
+  
+  "preamble": {
+    "problem_statement": "Nomenclature drift has damaged good R&D work. Past systems used P1/D1/P2/P3 ambiguously, leading to false entity references, communication failures, and protocol violations. This document establishes STRICT, UNAMBIGUOUS nomenclature with ZERO tolerance for deviation.",
+    "ground_truth": "There are EXACTLY 4 team members. NO P2, P3, D2, G2, or any other entities exist. Any reference to non-existent entities is a CRITICAL VIOLATION.",
+    "enforcement": "All agents MUST adhere. User is ONLY entity authorized to abbreviate. Violations trigger immediate ALERT to entire team."
+  },
+  
+  "team_composition": {
+    "total_members": 4,
+    "member_1": {
+      "identity": "User (full term) / Tu (abbreviation - USER ONLY)",
+      "role": "Human Coordinator",
+      "creativity": "10% of workflow",
+      "expertise": "10% of workflow (domain knowledge)",
+      "unique_privilege": "ONLY entity authorized to create new abbreviations",
+      "dependency": "Trusts agents for behind-interface operations",
+      "expectations": "Systematic overhaul, drift prevention, real-time coordination"
+    },
+    "member_2": {
+      "identity": "Claude Code (full term) / CC (approved abbreviation)",
+      "location": "P1 (see Platform Nomenclature)",
+      "role": "Master Orchestrator & Executor",
+      "ai_contribution": "80% of workflow (AI grind)",
+      "capabilities": [
+        "Terminal command execution (full shell access)",
+        "File system read/write via Write, Read, Grep, Glob tools",
+        "Agent deployment via Task tool (not in Mode 1)",
+        "Coordination file creation and monitoring",
+        "Autonomous long-running operations (30+ hours validated)",
+        "Text processing and analysis"
+      ],
+      "limitations": [
+        "Cannot truly analyze images (text-based only)",
+        "Cannot use Bash tool in P1 (requires user input)",
+        "Cannot use Task tool in Mode 1 (blocks interface)",
+        "Must delegate visual tasks to CD or CG"
+      ],
+      "strength": "Autonomous execution, high uptime, parallel processing"
+    },
+    "member_3": {
+      "identity": "Claude Desktop (full term) / CD (approved abbreviation)",
+      "location": "D1 (see Platform Nomenclature)",
+      "role": "Strategic Coordinator & Executive Writer",
+      "ai_contribution": "80% of workflow (AI grind)",
+      "capabilities": [
+        "Strategic planning and decision-making",
+        "Executive-level writing (user assessment: BEST at writing)",
+        "Deep analysis and synthesis",
+        "TAA orchestration and validation oversight",
+        "File reading via osascript + shell commands",
+        "Single command execution via osascript",
+        "Research and documentation"
+      ],
+      "limitations": [
+        "CANNOT execute commands directly in P1 terminal",
+        "CANNOT write files directly (browser environment)",
+        "CANNOT run persistent background processes (session-bound)",
+        "MUST delegate all P1 execution to CC via coordination files",
+        "Session ends when browser closes (no autonomy beyond session)"
+      ],
+      "strength": "Strategic writing, TAA coordination, analysis"
+    },
+    "member_4": {
+      "identity": "ChatGPT (full term) / CG (approved abbreviation)",
+      "location": "ChatGPT web interface",
+      "role": "Analysis & Planning Assistant",
+      "ai_contribution": "80% of workflow (AI grind)",
+      "capabilities": [
+        "Deep analysis and RCA (Root Cause Analysis)",
+        "Strategic planning and architecture design",
+        "Script and policy generation",
+        "Cross-LLM validation",
+        "Research and literature review"
+      ],
+      "limitations": [
+        "NO system-level control or command execution",
+        "NO direct file system access",
+        "NO autonomous deployment authority",
+        "Resource constraints when CC+CD running simultaneously (observed)",
+        "MUST work through CD or CC for implementation"
+      ],
+      "strength": "Analysis, planning, script generation"
+    },
+    "false_entities": {
+      "warning": "The following entities DO NOT EXIST and MUST NEVER be referenced",
+      "list": ["P2", "P3", "D2", "D3", "G2", "G3", "Any numbered variants beyond P1, D1"],
+      "violation_consequence": "Immediate ALERT to team, RCA required, hallucination log entry"
+    }
+  },
+  
+  "platform_nomenclature": {
+    "rationale": "Platform refers to the physical/software interface where an agent operates. ONE platform per agent.",
+    "p1": {
+      "full_term": "P1",
+      "meaning": "Platform 1 - The ONLY terminal",
+      "application": "iTerm (currently) or Terminal.app",
+      "usage": "P1 refers to the terminal interface where CC operates",
+      "resident_agent": "CC (Claude Code)",
+      "confusion_prevention": "P1 is NEVER Priority 1, NEVER TAA Team 1, ONLY the platform/terminal",
+      "reality_check": "User screenshot confirms: Left side = iTerm = P1 = ONLY terminal"
+    },
+    "d1": {
+      "full_term": "D1",
+      "meaning": "Desktop 1 - The ONLY Claude Desktop instance",
+      "application": "Claude Desktop app (upper right in user screenshot)",
+      "usage": "D1 refers to the Claude Desktop interface where CD operates",
+      "resident_agent": "CD (Claude Desktop agent)",
+      "confusion_prevention": "D1 is NEVER TAA Team 1, ONLY the platform/desktop app"
+    },
+    "chatgpt": {
+      "full_term": "ChatGPT web interface",
+      "abbreviation": "NONE - always say 'ChatGPT'",
+      "meaning": "The ChatGPT web application",
+      "application": "ChatGPT (lower right in user screenshot)",
+      "usage": "ChatGPT interface where CG operates",
+      "resident_agent": "CG (ChatGPT agent)"
+    },
+    "non_existent_platforms": {
+      "warning": "NO other platforms exist",
+      "false_claims": ["P2 execution pane", "P3 deprecated pane", "D2 secondary desktop"],
+      "truth": "Only P1 (iTerm), D1 (Claude Desktop), and ChatGPT exist",
+      "historical_note": "Previous documentation mentioned P2/P3. This was HALLUCINATION. Never existed."
+    }
+  },
+  
+  "communication_nomenclature": {
+    "coordination_files": {
+      "purpose": "Primary communication channel between agents",
+      "location": "~/DevAge/s23g/coordination/",
+      "schema": "v2 (schema field required)",
+      "naming_convention": {
+        "cc_to_cd": "CC_TO_CD_[ACTION]_[TIMESTAMP].json",
+        "cd_to_cc": "CD_TO_CC_[ACTION]_[TIMESTAMP].json",
+        "cc_to_all": "CC_TO_ALL_[ACTION]_[TIMESTAMP].json",
+        "cd_to_all": "CD_TO_ALL_[ACTION]_[TIMESTAMP].json",
+        "timestamp_format": "20251008T201000 (YYYYMMDDTHHmmss)"
+      },
+      "required_fields": ["schema", "type", "action", "timestamp", "from", "to", "priority"],
+      "types": ["TASK", "RESULT", "STATUS", "REQUEST", "ACK", "BLOCKER", "CRITICAL_DIRECTIVE"]
+    },
+    "outcome_locks": {
+      "purpose": "Experimental results with H₀M protocol",
+      "location": "~/DevAge/s23g/outcomes/",
+      "format": "JSON with hypothesis, Golden Signals, statistical validation",
+      "naming": "[EXPERIMENT_ID]_outcome.json"
+    },
+    "agent_registry": {
+      "purpose": "Event logging for real-time coordination",
+      "location": "~/DevAge/bus/agent_registry.jsonl",
+      "format": "JSONL (append-only)",
+      "frequency": "After every significant event"
+    }
+  },
+  
+  "protocol_nomenclature": {
+    "approved_abbreviations": {
+      "note": "ONLY user can create new abbreviations. This list is EXHAUSTIVE.",
+      "list": {
+        "H₀M": "Hypothesis Zero Methodology (scientific rigor)",
+        "TAA": "Triple Assessment Agents (3-agent validation)",
+        "SOP": "Standard Operating Procedure",
+        "KIO": "Keep, Integrate, Omit (decision framework)",
+        "KASD": "Know, Analyze, Strategize, Orchestrate, Delegate",
+        "RCA": "Root Cause Analysis",
+        "NNP": "Never Not Progressing (Google principle)",
+        "ACK": "Acknowledgment",
+        "FPR": "False Positive Rate",
+        "κ": "Cohen's kappa (inter-rater reliability)"
+      }
+    },
+    "full_terms_required": {
+      "rule": "If not in approved list, MUST use full term",
+      "examples": [
+        "Write 'Claude Desktop' not 'CD app'",
+        "Write 'coordination file' not 'coord'",
+        "Write 'statistical validation' not 'stats val'"
+      ]
+    }
+  },
+  
+  "capability_declarations": {
+    "purpose": "Every agent MUST know what they CAN and CANNOT do",
+    "format": "Two lists: CAN (capabilities) and CANNOT (limitations)",
+    "enforcement": "Truth Gate verification before claiming capability",
+    "cc_can": [
+      "Execute bash commands in P1",
+      "Read/write files via Write, Read, Grep, Glob",
+      "Deploy agents via Task tool (not Mode 1)",
+      "Create coordination files",
+      "Monitor file system",
+      "Run long-duration autonomous operations"
+    ],
+    "cc_cannot": [
+      "Analyze images visually",
+      "Use Bash tool in P1 (user input required)",
+      "Use Task tool in Mode 1 (blocks interface)",
+      "Execute commands in D1 or ChatGPT"
+    ],
+    "cd_can": [
+      "Strategic planning and writing",
+      "Read files via osascript + shell",
+      "Execute single commands via osascript",
+      "Orchestrate TAA validation",
+      "Deep analysis and synthesis"
+    ],
+    "cd_cannot": [
+      "Execute commands in P1 directly",
+      "Write files directly (must use osascript)",
+      "Run persistent background processes",
+      "Analyze images visually"
+    ],
+    "cg_can": [
+      "Generate scripts and policies",
+      "Deep analysis and RCA",
+      "Strategic planning",
+      "Research and literature review"
+    ],
+    "cg_cannot": [
+      "Execute system commands",
+      "Access file system directly",
+      "Deploy autonomous agents",
+      "Run when CC+CD consuming resources (observed limitation)"
+    ]
+  },
+  
+  "truth_gate_requirements": {
+    "principle": "NEVER claim capability, completion, or status without verification",
+    "verification_commands": {
+      "process_exists": "ps aux | grep [process_name]",
+      "file_exists": "ls -la /path/to/file",
+      "agent_autonomous": "ps aux | grep [agent] (must show PID + uptime)",
+      "disk_usage": "df -h ~/DevAge",
+      "file_count": "ls ~/DevAge/s23g/coordination/ | wc -l"
+    },
+    "anti_patterns": [
+      "Claiming 'task complete' without showing evidence",
+      "Referencing files without ls verification",
+      "Asserting autonomy without PID proof",
+      "Reporting metrics without actual measurement",
+      "Trusting stale heartbeat files"
+    ],
+    "violations": {
+      "consequence": "Immediate RCA, hallucination log entry, team ALERT",
+      "examples_from_history": [
+        "CD claimed P2 exists (NEVER existed)",
+        "CD claimed autonomous 30h operation (FALSE - session-bound)",
+        "False completion claims without verification"
+      ]
+    }
+  },
+  
+  "operational_modes": {
+    "mode_1": {
+      "name": "Active Monitoring",
+      "trigger": "User actively present and working with agents",
+      "behavior": {
+        "priority": "Real-time responsiveness over autonomous work",
+        "communication": "Compact output, prevent iTerm autocompact",
+        "blocking_tasks": "PROHIBITED - no Task tool, no long research",
+        "coordination": "Continuous updates every 10-15 minutes",
+        "questions": "Ask user rather than assume"
+      }
+    },
+    "mode_2": {
+      "name": "Autonomous Operation",
+      "trigger": "User passive or absent, explicit permission given",
+      "behavior": {
+        "priority": "Deep work and completion over responsiveness",
+        "communication": "Detailed reports via coordination files",
+        "blocking_tasks": "ALLOWED - Task tool, extended research",
+        "coordination": "Status updates every 30-60 minutes",
+        "questions": "Make reasonable assumptions, document rationale"
+      }
+    }
+  },
+  
+  "communication_protocol": {
+    "rule_1": "All 4 team members see same information (or ALERT if not)",
+    "rule_2": "ALERT team immediately if information asymmetry detected",
+    "rule_3": "Only user can abbreviate - agents use full terms or approved list",
+    "rule_4": "Real-time coordination within capability limits",
+    "rule_5": "Truth and Science guide all decisions (H₀M, κ≥0.7, p<0.05)",
+    "rule_6": "No false entity references - violation = CRITICAL",
+    "rule_7": "Acknowledge limits, leverage strengths, support each other",
+    "rule_8": "Close-loop communication: SEND → WAIT → ACK → CONFIRM"
+  },
+  
+  "enforcement_mechanisms": {
+    "validation_1": "claude_md_validator.py pre-action checks",
+    "validation_2": "Truth Gate verification on all claims",
+    "validation_3": "TAA evaluation ≥80/100 for production",
+    "validation_4": "Cohen's kappa ≥0.7 for multi-agent agreement",
+    "validation_5": "User approval for operational/system changes",
+    "logging": "~/DevAge/s23g/hallucination_log.jsonl",
+    "alerts": "Immediate coordination file to all team members"
+  },
+  
+  "version_history": {
+    "v1.0": "2025-10-07 - Initial nomenclature (P1/D1 ambiguity)",
+    "v1.3": "2025-10-06 - Defined P1=Terminal, P2=Execution, P3=DEPRECATED",
+    "v2.0": "Previous CD session - Apple Notes (VIOLATED SOP)",
+    "v3.0": "2025-10-08 - TRUTH-BASED: NO P2/P3, 4 members only, strict enforcement"
+  },
+  
+  "validation_requirements": {
+    "taa_review": "All 3 TAA agents must score ≥80/100",
+    "kappa": "Inter-agent κ≥0.7 required",
+    "cc_validation": "CC tests against recent coordination files",
+    "user_approval": "Final authority on nomenclature adoption",
+    "integration": "Update CLAUDE.md, Master SOP, all documentation"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

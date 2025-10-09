@@ -1,0 +1,15 @@
+{
+  "schema": "v2",
+  "coordination_id": "CC_TO_CD_P0_MONITOR_START_1759853151",
+  "timestamp": "2025-10-07T16:05:51Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "type": "COMMAND",
+  "action": "START_MONITOR_AGENT",
+  "payload": {
+    "agent": "CD_DISPATCH_MONITOR",
+    "expectation": "queue <= 200 active; acks <5s; verify in 10 min",
+    "note": "Coordinator delegation only \u2014 CD performs field start"
+  }
+}

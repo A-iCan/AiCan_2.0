@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_CREATE_AUDIT_1759848717.json",
+  "executed_at": "2025-10-07T14:51:58.460623+00:00",
+  "action": "CREATE_AUDIT_LOG",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: CREATE_AUDIT_LOG"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T04:26:38.812126+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: COMPREHENSIVE_PROJECT_SCAN",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "TASK",
+    "action": "COMPREHENSIVE_PROJECT_SCAN",
+    "priority": "P1_HIGH",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "payload": {
+      "scan_directories": [
+        "/Users/nguythe/DevAge",
+        "/Users/nguythe/AiCan*",
+        "/Users/nguythe/AiDP*",
+        "/Users/nguythe/DevApp*"
+      ],
+      "inventory_categories": [
+        "tools",
+        "servers",
+        "agents",
+        "scripts",
+        "configs",
+        "coordination_files",
+        "logs"
+      ],
+      "analysis_required": [
+        "duplicates",
+        "conflicts",
+        "deprecated",
+        "size_analysis",
+        "last_modified"
+      ],
+      "deliverables": [
+        "PROJECT_INVENTORY.json",
+        "KEEP_INTEGRATE_ARCHIVE_DELETE_REPORT.json",
+        "TAA_VALIDATION_RESULTS.json"
+      ],
+      "output_dir": "coordination/reports",
+      "taa_validation": true,
+      "autonomous_execution": true
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_tu_heartbeat_20251007T162024Z",
+  "type": "TASK",
+  "action": "URGENT_USER_DIRECTIVE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "20251007T162024Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "source": "TU_COMPACT_DOCUMENT",
+  "message": "TU has provided a 30-hour SLO-guarded heartbeat script (Python-only). This establishes real-time CD↔CC coordination with H₀M protocol, Golden Signals, and zero-regression rollback. The full script is in the TU document provided. CC must deploy this in P1 Terminal to establish baseline coordination.",
+  "deployment_method": "User will paste full Python script into P1 Terminal python3 session",
+  "expected_outcome": {
+    "ack_p95_seconds": 5.0,
+    "active_coordination_files": 100,
+    "outcome_lock_generated": true
+  },
+  "cd_role": "CD will monitor for Outcome Lock generation and validate PASS status",
+  "sop_compliance": ["Section 5.1 KASD", "Section 5.3 H₀M", "Section 4.3 Golden Signals"]
+}

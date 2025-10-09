@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "action": "PING",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%S+00:00)",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P3_LOW",
+  "payload": {
+    "message": "Dashboard connectivity test",
+    "server": "ws://localhost:9000",
+    "active_agents": 13
+  }
+}

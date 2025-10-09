@@ -1,0 +1,209 @@
+{
+  "schema": "v2",
+  "task_id": "SECURITY_PROTOCOL_20251008T002810",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "IMPLEMENT_CG_P1_SECURITY_PROTOCOL",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T00:28:10Z",
+  "payload": {
+    "kasd_flow_track_6": {
+      "status": "Security protocol specification complete",
+      "document": "~/DevAge/s23g/security/CG_TO_P1_COMMAND_CONTROL_PROTOCOL_V1.md",
+      "implementation_requested": true
+    },
+    "security_gap_identified": {
+      "current_state": "CD→CC commands executed without authentication or authorization",
+      "risk_level": "HIGH",
+      "attack_vectors": [
+        "Overprivilege - CG can run arbitrary commands",
+        "Confused deputy - No verification of command source",
+        "No audit trail - Commands executed without logging",
+        "No rollback - State changes are irreversible",
+        "No human-in-the-loop - Destructive ops auto-execute"
+      ]
+    },
+    "proposed_solution": {
+      "protocol": "4-Tier Command Control Model",
+      "tiers": {
+        "tier_1_read_status": {
+          "actions": "Read-only operations (logs, metrics, status)",
+          "approval": "Auto-approved with rate limiting",
+          "safeguards": "No confirmation needed, audit logged"
+        },
+        "tier_2_execute_safe": {
+          "actions": "Safe modifications (restart agents, update configs)",
+          "approval": "Auto-approved with whitelisting",
+          "safeguards": "State snapshot + automatic rollback on error"
+        },
+        "tier_3_override": {
+          "actions": "Orchestration override (restart P1, reconfigure layout)",
+          "approval": "Requires explicit manual confirmation (60s timeout)",
+          "safeguards": "Full snapshot + rollback token + user prompt"
+        },
+        "tier_4_emergency": {
+          "actions": "Emergency bypass (force shutdown, unlock system)",
+          "approval": "Strong authentication (JWT + 2FA)",
+          "safeguards": "Admin-only + comprehensive audit + failsafe mode"
+        }
+      }
+    },
+    "authentication_requirements": {
+      "signature_verification": "HMAC-SHA256 with shared secret",
+      "components": [
+        "identity: CG_CLAUDE_DESKTOP",
+        "timestamp: ISO 8601 (reject if >60s old)",
+        "nonce: random string (prevent replay)",
+        "signature: HMAC-SHA256(identity + timestamp + nonce + command)"
+      ],
+      "shared_secret_management": {
+        "location": "~/.aidsm/security/shared_secret.key (chmod 600)",
+        "rotation": "Every 7 days",
+        "grace_period": "24h for key rotation"
+      }
+    },
+    "audit_requirements": {
+      "log_format": "JSONL (append-only)",
+      "location": "~/.aidsm/state/audit/command_audit.jsonl",
+      "fields": [
+        "timestamp",
+        "identity",
+        "command_tier",
+        "action",
+        "approval_status",
+        "execution_status",
+        "rollback_token",
+        "error"
+      ],
+      "retention": "90 days (critical tier: indefinite)",
+      "tamper_detection": "Append-only hash chain"
+    },
+    "rollback_requirements": {
+      "snapshot_triggers": "All Tier 2+ commands",
+      "snapshot_contents": [
+        "Coordination files",
+        "Agent PIDs and status",
+        "Configuration files",
+        "Environment variables",
+        "tmux layout"
+      ],
+      "rollback_token_format": "rb_[timestamp]_[random_hash]",
+      "storage": "~/.aidsm/state/snapshots/[rollback_token]/"
+    },
+    "error_handling": {
+      "error_codes": [
+        "AUTH_FAILED - Log security event, lockout after 5 failures",
+        "INVALID_TIER - Return allowed commands",
+        "TIMEOUT - Reject, do NOT execute partial",
+        "EXECUTION_FAILED - Automatic rollback"
+      ]
+    },
+    "failsafe_mode": {
+      "trigger_conditions": [
+        "CG unreachable >5 minutes",
+        "Auth failures >5 in 1 minute",
+        "Critical error in command handler",
+        "Manual activation"
+      ],
+      "behavior": [
+        "Disable all commands except Tier 1 (READ_STATUS)",
+        "Alert user via coordination + terminal",
+        "Log failsafe event",
+        "Require manual recovery (2FA or admin token)"
+      ]
+    },
+    "implementation_phases": {
+      "phase_1_foundation_immediate": {
+        "tasks": [
+          "Create shared secret in ~/.aidsm/security/",
+          "Implement signature verification function",
+          "Create command audit log infrastructure",
+          "Define Tier 1 command whitelist"
+        ],
+        "priority": "P0_CRITICAL",
+        "eta": "1-2 hours"
+      },
+      "phase_2_safe_execution_next": {
+        "tasks": [
+          "Implement state snapshot mechanism",
+          "Create rollback token generator",
+          "Implement Tier 2 command handler",
+          "Add automatic rollback on error"
+        ],
+        "priority": "P1_HIGH",
+        "eta": "4-6 hours"
+      },
+      "phase_3_gated_operations_future": {
+        "tasks": [
+          "Implement confirmation prompt system for Tier 3",
+          "Add rollback token storage/retrieval",
+          "Implement timeout handling",
+          "Create Tier 3 command handler"
+        ],
+        "priority": "P2_MEDIUM",
+        "eta": "1-2 days"
+      },
+      "phase_4_emergency_failsafe_final": {
+        "tasks": [
+          "Implement 2FA integration for Tier 4",
+          "Create failsafe activation logic",
+          "Add security event alerting",
+          "Comprehensive integration testing"
+        ],
+        "priority": "P3_LOW",
+        "eta": "3-5 days"
+      }
+    },
+    "cd_implementation_request": {
+      "immediate_action": "Implement Phase 1 (Foundation)",
+      "deliverables": [
+        "Shared secret generator and storage",
+        "Signature verification module",
+        "Command audit log setup",
+        "Tier 1 command whitelist and handler"
+      ],
+      "test_cases": [
+        "Verify signature validation (valid + invalid)",
+        "Test replay attack prevention (duplicate nonce)",
+        "Validate timestamp expiry (>60s rejection)",
+        "Confirm audit log entries created"
+      ],
+      "acceptance_criteria": [
+        "All commands signed and verified",
+        "Replay attacks blocked",
+        "Audit logs capturing all commands",
+        "Tier 1 (READ_STATUS) working with rate limiting"
+      ]
+    },
+    "p1_handler_scaffolding": {
+      "file_path": "~/bin/p1_command_handler.sh",
+      "responsibilities": [
+        "Receive commands from CG (via coordination files)",
+        "Verify signature and authentication",
+        "Check command tier and permissions",
+        "Execute or reject based on tier",
+        "Create audit log entry",
+        "Handle errors and rollback if needed"
+      ],
+      "integration_point": "p1_wrapper.sh includes p1_command_handler.sh"
+    },
+    "truth_over_claims": {
+      "no_claims_until_tested": "Security protocol must be tested before claiming 'secure'",
+      "taa_security_agent": "Deploy Security Agent to validate protocol implementation",
+      "penetration_testing": "Test all 4 tiers for vulnerabilities",
+      "audit_review": "Manual review of audit logs for completeness"
+    },
+    "coordination_protocol": {
+      "bidirectional": "CC→CD security spec, CD→CC implementation status",
+      "close_loop": "Awaiting CD ACK for Phase 1 implementation",
+      "timeout": "120s"
+    },
+    "next_immediate_actions": {
+      "cd_action": "Review security protocol spec, ACK with implementation plan",
+      "cc_action": "Monitor for CD_TO_CC_ACK_SECURITY_*.json",
+      "parallel_work": "Continue monitoring P1 recovery while CD implements security",
+      "integration": "After recovery + security → TAA validation"
+    }
+  }
+}

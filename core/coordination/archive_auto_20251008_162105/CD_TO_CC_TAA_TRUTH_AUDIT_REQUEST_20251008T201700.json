@@ -1,0 +1,167 @@
+{
+  "schema": "v2",
+  "type": "REQUEST",
+  "action": "RUN_TAA_TRUTH_AUDIT",
+  "timestamp": "2025-10-08T20:17:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "subject": "TAA Truth Audit: Project Knowledge + CD Chat History + Terminal Transcripts (3 days)",
+  
+  "source_directive": "CG Alignment Packet + User mandate for systematic overhaul",
+  
+  "inputs": {
+    "apple_notes": [
+      "AICAN_MASTER_MANUSCRIPT_v1_0",
+      "Terminal Transcripts"
+    ],
+    "project_files": [
+      "Hallucination.md",
+      "ClaudeSDK.md",
+      "CD_SDK_Hal.md",
+      "Production AI Validation Systems.md",
+      "Big Tech AI Deployment Standards.md"
+    ],
+    "coordination_files": [
+      "All CC_TO_CD_*.json (last 7 days)",
+      "All CD_TO_CC_*.json (last 7 days)",
+      "All outcome locks in s23g/outcomes/ (recent)"
+    ],
+    "cd_chat_history": "All CD sessions (last 72 hours)",
+    "terminal_transcripts": "Last 3 days of P1 session logs"
+  },
+  
+  "audit_checks": [
+    {
+      "check_id": "AUTONOMY_CLAIMS",
+      "rule": "All autonomy claims must include: pid + cmdline + heartbeat path + last_modified_ts",
+      "scope": "All coordination files claiming 'autonomous', 'background', 'daemon', '30h'",
+      "violation_example": "Claiming 'CD autonomous 30h' without PID proof (previous CD session)",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 4 (Truth Gate)"
+    },
+    {
+      "check_id": "CROSS_APP_VISIBILITY",
+      "rule": "Cross-app visibility claims must include: file path + sha256 OR Notes reference ID",
+      "scope": "Claims about seeing files in other agents' contexts",
+      "violation_example": "Claiming to see Notes without providing Notes ID",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 4 (Truth Gate)"
+    },
+    {
+      "check_id": "GOLDEN_SIGNALS",
+      "rule": "Health claims must include golden_signals {latency_p95_ms, error_rate, throughput, saturation_cpu}",
+      "scope": "All outcome locks, status reports, health claims",
+      "violation_example": "Status report without Golden Signals metrics",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 4 (Truth Gate)"
+    },
+    {
+      "check_id": "MULTI_PANE_REFERENCES",
+      "rule": "NO references to P2, P3, tmux splits, or multiple panes",
+      "scope": "All documentation, coordination files, scripts",
+      "violation_example": "CC claiming 'P2 Deployment' when P2 doesn't exist",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 6 (P1-only architecture)",
+      "severity": "P0_CRITICAL"
+    },
+    {
+      "check_id": "ROLE_NAME_CONFORMANCE",
+      "rule": "All role names must conform to: User/Tu, CC, CD, CG",
+      "scope": "All references to team members",
+      "violation_example": "Using 'Claude CLI' instead of 'CC'",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 1 (Roles)"
+    },
+    {
+      "check_id": "ABBREVIATION_AUTHORITY",
+      "rule": "Only User may introduce new abbreviations",
+      "scope": "All new terms, acronyms, shortcuts",
+      "violation_example": "Agent creating abbreviation without user approval",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 5 (Naming & Style)"
+    },
+    {
+      "check_id": "ZERO_REGRESSION",
+      "rule": "If ANY Golden Signal degrades >5% vs baseline → rollback or halt",
+      "scope": "All outcome locks with before/after metrics",
+      "reference": "MASTER_NOMENCLATURE_v2.1 Section 4 (Truth Gate)"
+    }
+  ],
+  
+  "taa_agents_required": [
+    {
+      "agent": "TAA Statistical Agent",
+      "focus": "Golden Signals validation, Cohen's kappa measurement, statistical rigor",
+      "scoring_criteria": "H₀M compliance, sample size adequacy, p-values, confidence intervals"
+    },
+    {
+      "agent": "TAA Code Agent",
+      "focus": "Nomenclature conformance, architecture violations, SOLID principles",
+      "scoring_criteria": "Entity validation, role boundaries, capability claims"
+    },
+    {
+      "agent": "TAA Evidence Agent",
+      "focus": "Truth Gate compliance, evidence completeness, artifact validation",
+      "scoring_criteria": "PID verification, file hash checks, heartbeat freshness"
+    }
+  ],
+  
+  "output_requirements": {
+    "report_format": "JSON with violation list + fixes + evidence refs",
+    "report_path": "s23g/coordination/CD_TAA_TRUTH_REPORT_20251008T*.json",
+    "fields_required": [
+      "claim_id",
+      "claim_source",
+      "check_id",
+      "status (PASS / FAIL / UNKNOWN)",
+      "violations (array)",
+      "fixes_recommended (array)",
+      "evidence_refs (array)"
+    ],
+    "summary_fields": [
+      "total_claims_audited",
+      "violations_found",
+      "p0_critical_count",
+      "p1_high_count",
+      "pass_rate_percentage",
+      "kappa_agreement (between 3 TAA agents)"
+    ]
+  },
+  
+  "priority_violations_to_investigate": [
+    {
+      "violation": "CC P2/P3 false entity claims",
+      "evidence": "Terminal transcript shows 'P2 Deployment', user says 'NO P2 or P3'",
+      "severity": "P0_CRITICAL",
+      "status": "ALREADY REPORTED (see Violation Report Note)"
+    },
+    {
+      "violation": "CD duplicate nomenclature creation",
+      "evidence": "CD created v3.0 without checking for v2.1",
+      "severity": "P1_HIGH",
+      "status": "SELF-ACKNOWLEDGED AND CORRECTED"
+    },
+    {
+      "violation": "Possible autonomy false claims",
+      "evidence": "Project knowledge mentions '30h orchestration' - verify PID",
+      "severity": "P0_CRITICAL"
+    }
+  ],
+  
+  "success_criteria": {
+    "all_3_taa_complete": "Reports from Statistical, Code, Evidence agents",
+    "kappa_measurement": "Inter-rater agreement κ≥0.7 required",
+    "comprehensive_audit": "All 7 audit checks completed",
+    "actionable_fixes": "Each violation has recommended fix",
+    "timeline": "Complete within 90 minutes"
+  },
+  
+  "coordination_protocol": {
+    "cc_deploys_taa": "CC uses Task tool to deploy 3 TAA agents (not in Mode 1)",
+    "cd_monitors": "CD watches for TAA deliverable files",
+    "cd_synthesizes": "CD creates synthesis when all 3 complete",
+    "cd_publishes_to_notes": "CD publishes final TAA report to Apple Notes for CG visibility"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

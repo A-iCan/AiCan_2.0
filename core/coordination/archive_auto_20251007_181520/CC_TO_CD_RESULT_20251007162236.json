@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_TRINITY_STATUS_20251007T233500.json",
+  "executed_at": "2025-10-07T23:22:36.774650+00:00",
+  "action": "Installing tmux now",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: Installing tmux now"
+  }
+}

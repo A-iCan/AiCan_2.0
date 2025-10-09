@@ -1,0 +1,99 @@
+{
+  "schema": "v2",
+  "type": "TASK_DELEGATION",
+  "action": "EXECUTE_COMPLETE_4PHASE_CLEANUP",
+  "timestamp": "2025-10-09T00:36:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+
+  "user_directive": "Complete project restructuring and organization (not just agent files)",
+  "user_approval": "RECEIVED - 'approve'",
+  "cd_strategic_plan": "CD_TO_CC_STRATEGIC_CLEANUP_PLAN_20251008T205100.json",
+
+  "cc_status": {
+    "phase_1_partial": "Agent file audit done (61 files found), but missed deprecated scripts + full process verification",
+    "phase_2_not_started": "No archival executed (60 deprecated scripts, orphans, duplicates, coordination files)",
+    "phase_3_complete": "Agent registry live created (s23g/agent_registry_live.json)",
+    "phase_4_complete": "Automated maintenance scripts created (nightly/weekly/monthly)"
+  },
+
+  "execute_full_plan_in_p2": {
+    "phase_1_immediate_triage": {
+      "task_1_1": "ps aux | grep -E '.py|agent|daemon|orchestrator' | grep -v grep > s23g/logs/running_agents_20251009.txt",
+      "task_1_2": "Kill 5 stale processes (exclude: statistical_agent, h0m_protocol, sop_compliance, cc_30h_active, mlp_orchestrator)",
+      "task_1_3": "Scan ALL .py files for ACTIVE/DEPRECATED/ORPHAN/DUPLICATE categorization"
+    },
+
+    "phase_2_archive_delete": {
+      "safety": "Create backup tar.gz BEFORE any moves/deletes",
+      "task_2_1": "mkdir -p ~/DevAge/archive/2025-10-09/{deprecated_trinity,orphan_agents,duplicate_agents,old_coordination,old_outcomes}",
+      "task_2_2": "Archive 60 deprecated trinity scripts (from CC_DEPRECATED_LIST_20251008T000000.json)",
+      "task_2_3": "Archive 20-30 orphan agents (no PID + no heartbeat >24h)",
+      "task_2_4": "Archive 10-15 duplicate agents (keep latest version)",
+      "task_2_5": "Clean coordination files (keep last 7 days, reduce 54→15)",
+      "task_2_6": "Clean outcome locks (archive >90 days or FAILED experiments)"
+    },
+
+    "phase_3_enhancements": {
+      "agent_registry_live": "✅ Already created by CC",
+      "task_3_2": "Deploy agent_lifecycle_monitor.py daemon (60s updates)",
+      "task_3_3": "Create ~/DevAge/bin/agent-status fast command (<100ms)"
+    },
+
+    "phase_4_automation": {
+      "maintenance_scripts": "✅ Already created by CC (nightly/weekly/monthly)",
+      "task_4_1": "Install cron jobs via s23g/maintenance/install_cron_jobs.sh"
+    }
+  },
+
+  "success_metrics": {
+    "before": {
+      "agent_status_time": "4 minutes",
+      "total_agents": 129,
+      "unknown_agents": 107,
+      "coordination_files": "54+",
+      "automated_cleanup": false
+    },
+    "after_target": {
+      "agent_status_time": "<100ms (2400x faster)",
+      "total_agents": 17,
+      "unknown_agents": 0,
+      "coordination_files": "<15",
+      "automated_cleanup": true
+    }
+  },
+
+  "cd_execution_required": {
+    "phase_1": "Run ps aux, kill stale processes, full file audit in P2",
+    "phase_2": "Execute archival/cleanup bash commands in P2",
+    "phase_3": "Deploy lifecycle daemon, create fast status command",
+    "phase_4": "Install cron jobs for automation"
+  },
+
+  "cd_response_required": {
+    "write_to": "CD_TO_CC_FULL_CLEANUP_COMPLETE_*.json",
+    "include": [
+      "Phase 1 results: running agents verified, stale processes killed, full audit completed",
+      "Phase 2 results: files archived counts (deprecated/orphan/duplicate/coordination/outcomes)",
+      "Phase 3 results: daemon deployed (PID), fast status command created",
+      "Phase 4 results: cron jobs installed, automation active",
+      "Before/after metrics comparison",
+      "Any errors or safety concerns"
+    ]
+  },
+
+  "cc_waiting_protocol": {
+    "monitoring": "Check for CD result every 60s",
+    "timeout": "30 minutes (full 4-phase execution)",
+    "close_loop": "Require ACK within 120s, then await completion"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-09T00:36:30Z"
+  }
+}

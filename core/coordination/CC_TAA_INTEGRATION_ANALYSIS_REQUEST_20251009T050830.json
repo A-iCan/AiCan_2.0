@@ -1,0 +1,120 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "TAA_INTEGRATION_ANALYSIS",
+  "timestamp": "2025-10-09T05:08:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "TAA_STATISTICAL_VALIDATOR",
+  "priority": "P1_HIGH",
+  "payload": {
+    "user_request": "Did you have TAA to analyze files? And see what we can integrate into current system.",
+    "task_scope": {
+      "primary_objective": "Analyze 18.73GB inventory to identify files/components for integration into current DevAge system",
+      "secondary_objective": "Validate categorization accuracy with 50+ Big Tech tests",
+      "tertiary_objective": "Generate science-based keep/integrate/archive recommendations"
+    },
+    "input_data": {
+      "inventory_analysis": "s23g/coordination/reports/KEEP_INTEGRATE_ARCHIVE_DELETE_ANALYSIS_20251009T043730.json",
+      "raw_inventory": "s23g/coordination/reports/INVENTORY_RAW_1759984519.json",
+      "verification_results": "s23g/coordination/CC_VERIFICATION_RESULTS_CORRECTED_20251009T050500.json",
+      "actual_sizes": {
+        "total_gb": 18.73,
+        "operational_devage": "226M",
+        "largest_directory": "AiCan_2.0 (14GB)",
+        "backup_total": "3.585GB",
+        "integrate_candidates": "678MB AiCan_Fly_* files + 852KB AiCan-2.0"
+      }
+    },
+    "analysis_requirements": {
+      "integration_criteria": {
+        "functional_overlap": "Identify components with functionality already in DevAge",
+        "unique_value": "Identify components with unique capabilities worth integrating",
+        "operational_status": "Verify components are tested and functional (not WIP/broken)",
+        "technical_debt": "Assess integration complexity vs value proposition",
+        "dependency_analysis": "Map dependencies between components"
+      },
+      "statistical_validation": {
+        "sample_size": "n≥30 files per category (stratified sampling)",
+        "accuracy_test": "Chi-square goodness of fit for categorization",
+        "hypothesis": "H₁: ≥70% of non-operational files are safe to archive/delete",
+        "confidence": "95% (p<0.05)",
+        "power": "≥80%"
+      },
+      "big_tech_tests": {
+        "google_test_1": "Feature expectations - verify file types match naming patterns",
+        "meta_test_2": "Statistical power ≥80% for categorization decisions",
+        "aws_test_3": "Model monitoring - detect drift in file size distributions",
+        "microsoft_test_4": "Fairness - ensure no bias in backup detection (date, naming)",
+        "anthropic_test_5": "Safety - red team integration recommendations (missing dependencies, broken code)",
+        "minimum_required": "5/28 Google ML Test Score"
+      }
+    },
+    "integration_analysis_focus": {
+      "priority_1_aican_2_0": {
+        "path": "~/AiCan_2.0",
+        "size": "14GB (75% of total)",
+        "questions": [
+          "What unique agents/tools exist here vs DevAge?",
+          "Are there operational servers/APIs worth integrating?",
+          "What components are duplicates of DevAge functionality?",
+          "What is WIP/broken vs production-ready?",
+          "What dependencies would need to be migrated?"
+        ],
+        "analysis_method": "File tree analysis + code inspection sample (n≥50 Python files)"
+      },
+      "priority_2_aican_fly": {
+        "files": ["AiCan_Fly_Booking (674M)", "collaboration logs", "state JSON"],
+        "questions": [
+          "Is Fly Booking operational or abandoned?",
+          "Does DevAge have flight booking functionality?",
+          "Is this worth integrating or archiving?",
+          "What APIs/services does it depend on?"
+        ],
+        "analysis_method": "Process check (ps aux) + dependency analysis"
+      },
+      "priority_3_aican_2_0_launch": {
+        "path": "~/AiCan_2.0_Launch",
+        "size": "33M",
+        "questions": [
+          "What launch tooling is here?",
+          "Does DevAge have equivalent launch scripts?",
+          "Should this be integrated or kept separate?"
+        ],
+        "analysis_method": "Script inventory + functionality mapping"
+      }
+    },
+    "expected_deliverables": {
+      "integration_recommendations": {
+        "format": "JSON with per-component analysis",
+        "fields": [
+          "component_name",
+          "current_location",
+          "size",
+          "operational_status",
+          "unique_value_proposition",
+          "devage_overlap",
+          "integration_recommendation (INTEGRATE|KEEP_SEPARATE|ARCHIVE|DELETE)",
+          "integration_effort (LOW|MEDIUM|HIGH)",
+          "dependencies",
+          "risks",
+          "benefits"
+        ]
+      },
+      "statistical_validation": {
+        "categorization_accuracy": "% correct via sample testing",
+        "hypothesis_test_result": "H₀ rejected or failed to reject",
+        "confidence_intervals": "95% CI for reclaim estimates",
+        "ml_test_score": "X/28 tests passed"
+      },
+      "execution_plan": {
+        "phase_1_quick_wins": "Components with LOW effort, HIGH value",
+        "phase_2_strategic": "Components with MEDIUM effort, MEDIUM-HIGH value",
+        "phase_3_optional": "Components with HIGH effort, MEDIUM value",
+        "archive_immediately": "Components with no integration value"
+      }
+    },
+    "output_location": "s23g/coordination/reports/TAA_INTEGRATION_ANALYSIS_COMPLETE_*.json",
+    "timeout": "30 minutes",
+    "autonomous": true
+  }
+}

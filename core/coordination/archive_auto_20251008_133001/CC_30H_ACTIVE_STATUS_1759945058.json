@@ -1,0 +1,28 @@
+{
+  "schema": "v2",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "STATUS",
+  "action": "30H_ACTIVE_MODE_PROGRESS",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-08T17:37:38.926352+00:00",
+  "payload": {
+    "uptime_h": 15.998767231636577,
+    "iteration": 85,
+    "tests_passed": 125,
+    "tests_failed": 144,
+    "success_rate": 0.4646840148698885,
+    "fail_fast_enabled": true,
+    "parallel_tracks": 4,
+    "latest_results_count": 3,
+    "velocity_estimate": {
+      "current_tests_per_h": 16.813795469695258,
+      "success_rate": 0.4646840148698885,
+      "current_velocity": 7.813101984059134,
+      "baseline_velocity": 1.0,
+      "multiplier": 7.813101984059134,
+      "target_multiplier_at_30h": 9.0
+    },
+    "next_test_in_minutes": 10
+  }
+}

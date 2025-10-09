@@ -1,0 +1,13 @@
+{
+  "schema": "v2",
+  "task_id": "establish_vocabulary_20251007T161121Z",
+  "type": "TASK",
+  "action": "respond_with_capabilities",
+  "priority": "P0_CRITICAL",
+  "timestamp": "20251007T161121Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "natural_language_instruction": "CC, please respond with a list of actions you can handle. What is your action whitelist? What commands do you recognize? Reply with a CC_TO_CD_CAPABILITIES file listing all valid actions.",
+  "fallback_instruction": "If you cannot process structured actions, please create a simple text file listing what you CAN do. We need to establish common vocabulary.",
+  "critical_need": "CD and CC must agree on coordination vocabulary to work together effectively. Currently all CD actions return 'Unknown action' errors."
+}

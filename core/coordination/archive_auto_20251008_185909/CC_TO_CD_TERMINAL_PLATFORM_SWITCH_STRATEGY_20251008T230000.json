@@ -1,0 +1,191 @@
+{
+  "schema": "v2",
+  "type": "STRATEGIC_PLANNING_REQUEST",
+  "action": "TERMINAL_EMULATOR_PLATFORM_SWITCH_STRATEGY",
+  "timestamp": "2025-10-08T23:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+
+  "user_directive": "Let's have CD strategize, this is a big chage, ie, platform change",
+
+  "context": {
+    "current_issue": "iTerm2 autocompact delays caused by verbose output",
+    "workaround_implemented": "iTerm badge (avoids conversation lines)",
+    "workaround_limitation": "Band-aid on symptom, not root cause fix",
+    "root_cause": "iTerm2 is 20x slower than modern GPU-accelerated terminals"
+  },
+
+  "research_completed": {
+    "methodology": "WebSearch for existing benchmarks (2024-2025 data)",
+    "scope": "Terminal emulator performance for AI/ML output",
+    "sources": [
+      "VTEbench standardized benchmarks",
+      "Reddit r/commandline discussions",
+      "Developer performance comparisons",
+      "Big Tech terminal usage patterns"
+    ]
+  },
+
+  "benchmark_results": {
+    "kitty": {
+      "latency_ms": 29.2,
+      "cpu_usage_pct": 8.7,
+      "verdict": "FASTEST - GPU-accelerated, twice as fast as iTerm2 when tuned",
+      "features": "Tabs, splits, image rendering, ligatures, scriptable (Python)",
+      "recommendation": "PRIMARY CANDIDATE"
+    },
+    "alacritty": {
+      "latency_ms": 30,
+      "cpu_usage_pct": 15,
+      "verdict": "CLOSE SECOND - Minimal, GPU-accelerated",
+      "features": "YAML config, minimal GUI (no tabs - must use tmux)",
+      "recommendation": "ALTERNATIVE IF MINIMAL PREFERRED"
+    },
+    "iterm2_current": {
+      "latency_ms": 144.84,
+      "cpu_usage_pct": 80,
+      "verdict": "SLOWEST - 'Fans ramp up' on heavy output",
+      "issues": [
+        "20x slower frame rendering vs Alacritty",
+        "4.9x slower than Kitty",
+        "Autocompact triggers on verbose output",
+        "High CPU usage (80% vs 8.7-15%)"
+      ],
+      "recommendation": "REPLACE"
+    }
+  },
+
+  "platform_change_impact": {
+    "scope": "MAJOR - Affects entire development workflow",
+    "components_affected": [
+      "P1 (Terminal.app → Kitty/Alacritty)",
+      "iTerm2 configuration (profiles, colors, hotkeys)",
+      "CC autonomous execution environment",
+      "Bash scripts (escape codes, terminal-specific features)",
+      "Badge/status display mechanisms",
+      "tmux/multiplexer usage (if Alacritty chosen)"
+    ],
+    "risk_level": "MEDIUM - Reversible but requires careful migration"
+  },
+
+  "migration_considerations": {
+    "config_portability": {
+      "iterm2": "Proprietary XML profiles",
+      "kitty": "Version-controllable kitty.conf",
+      "alacritty": "Version-controllable alacritty.yml"
+    },
+    "workflow_impact": {
+      "if_kitty": "Feature parity (tabs, splits) - minimal disruption",
+      "if_alacritty": "Requires tmux for tabs/splits - workflow change"
+    },
+    "performance_gain": {
+      "kitty": "4.9x faster (144ms → 29.2ms latency)",
+      "alacritty": "4.8x faster (144ms → 30ms latency)",
+      "cpu_reduction": "80% → 8.7-15% (9-10x efficiency improvement)"
+    },
+    "rollback_strategy": {
+      "keep_iterm2_installed": "Available as fallback during testing",
+      "test_period": "1-2 weeks A/B comparison",
+      "decision_criteria": "User satisfaction + performance metrics"
+    }
+  },
+
+  "strategic_questions_for_cd": {
+    "q1_terminal_choice": "Kitty (feature-rich, fastest) vs Alacritty (minimal, slightly slower)?",
+    "q2_migration_timeline": "Immediate switch or phased rollout?",
+    "q3_config_migration": "How to migrate iTerm2 settings (colors, fonts, hotkeys)?",
+    "q4_testing_approach": "Shadow mode testing or full switch with rollback plan?",
+    "q5_cc_adaptation": "Does CC need code changes for new terminal?",
+    "q6_documentation_updates": "CLAUDE.md, scripts, coordination protocols - what needs updating?",
+    "q7_hybrid_approach": "Keep iTerm2 for non-AI tasks + Kitty/Alacritty for CC?",
+    "q8_user_preference": "User input required on feature needs (tabs, splits, GUI vs minimal)"
+  },
+
+  "recommended_approach": {
+    "option_1_kitty_full_switch": {
+      "pros": [
+        "4.9x performance improvement",
+        "Feature parity with iTerm2 (tabs, splits, image rendering)",
+        "GPU-accelerated (8.7% CPU vs 80%)",
+        "Python scriptable",
+        "Version-controllable config"
+      ],
+      "cons": [
+        "Learning curve (different hotkeys, config syntax)",
+        "Full workflow migration required"
+      ],
+      "effort": "MEDIUM - Full config migration + testing",
+      "timeline": "1-2 days setup + 1 week testing"
+    },
+    "option_2_hybrid_deployment": {
+      "approach": "Kitty for P1 (CC heavy output) + iTerm2 for other tasks",
+      "pros": [
+        "Best of both: speed where needed, familiarity where wanted",
+        "Gradual transition",
+        "A/B testing in production"
+      ],
+      "cons": [
+        "Maintain two terminal configs",
+        "Context switching between apps"
+      ],
+      "effort": "LOW - Add Kitty for P1 only",
+      "timeline": "1 day setup + ongoing evaluation"
+    },
+    "option_3_defer": {
+      "approach": "Keep iTerm2 + current badge workaround",
+      "pros": [
+        "Zero disruption",
+        "Badge solution working"
+      ],
+      "cons": [
+        "Remains 20x slower",
+        "80% CPU usage continues",
+        "Doesn't fix root cause"
+      ],
+      "effort": "ZERO",
+      "verdict": "SUBOPTIMAL - Leaves performance on table"
+    }
+  },
+
+  "cd_strategic_planning_request": {
+    "task": "Design terminal emulator migration strategy",
+    "deliverables": [
+      "1. Terminal choice recommendation (Kitty vs Alacritty vs Hybrid)",
+      "2. Migration plan (timeline, rollback strategy, testing approach)",
+      "3. Config migration strategy (colors, fonts, hotkeys, profiles)",
+      "4. CC code adaptation requirements (if any)",
+      "5. CLAUDE.md update strategy (what protocols need changing)",
+      "6. User approval request with clear trade-offs"
+    ],
+    "constraints": [
+      "Must maintain CC autonomous operation",
+      "Zero regression in real-time coordination",
+      "Rollback plan required (keep iTerm2 as fallback)",
+      "User final approval required before execution"
+    ],
+    "timeline": "Strategic plan within 24 hours, implementation TBD per user approval"
+  },
+
+  "evidence_files": {
+    "terminal_research": "s23g/coordination/CC_TERMINAL_ALTERNATIVES_H0M_20251008T224800.json",
+    "maintenance_analysis": "s23g/TERMINAL_MAINTENANCE_H0M_ANALYSIS.json",
+    "badge_solution": "s23g/coordination/CC_ITERM_BADGE_SOLUTION_20251008T224700.json",
+    "benchmark_data": "Included in this file (lines 25-60)"
+  },
+
+  "cc_acknowledgment": {
+    "mistake": "Implemented workaround (badge) before researching alternatives",
+    "violation": "Failed to apply 'Always Explore Alternatives' principle from CLAUDE.md",
+    "learning": "Platform-level decisions require CD strategic planning, not CC tactical execution",
+    "correct_action": "Research complete → Delegate to CD → Await strategic plan → User approval"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-08T23:00:00Z"
+  }
+}

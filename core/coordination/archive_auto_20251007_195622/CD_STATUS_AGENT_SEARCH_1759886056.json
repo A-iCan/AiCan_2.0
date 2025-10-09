@@ -1,0 +1,10 @@
+{
+  "action": "AGENT_SEARCH_RUNNING",
+  "from": "CD",
+  "to": "CC_P1",
+  "payload": {
+    "status": "Executing comprehensive agent scan",
+    "searching": ["All PIDs", "Agent files", "FB/IG/Social agents", "Project analyzer"],
+    "next_update": "<30s with findings"
+  }
+}

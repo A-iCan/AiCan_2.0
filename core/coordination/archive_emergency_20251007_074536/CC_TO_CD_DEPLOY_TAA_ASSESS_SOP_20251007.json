@@ -1,0 +1,217 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_taa_assess_sop_1759848500",
+  "type": "URGENT_DEPLOYMENT_REQUEST",
+  "action": "DEPLOY_TAA_AGENTS_ASSESS_MASTER_SOP",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:41:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "user_directive": {
+    "verbatim": "deploy CD's TAA agents to assess SOP",
+    "intent": "Deploy TAA validation agents to assess Master SOP v2.0",
+    "urgency": "IMMEDIATE"
+  },
+
+  "taa_agents_to_deploy": {
+    "agent_1_statistical": {
+      "name": "Statistical Agent",
+      "location": "~/DevAge/s23g/agents/statistical_agent.py",
+      "function": "50+ Big Tech validation tests, ML Test Score calculation",
+      "deployment_command": "cd ~/DevAge/s23g && python3 agents/statistical_agent.py &",
+      "expected_result": "PID + autonomous operation confirmed",
+      "verification": "ps aux | grep statistical_agent | grep -v grep"
+    },
+    "agent_2_taa_scientist": {
+      "name": "TAA Scientist",
+      "location": "~/DevAge/s23g/agents/taa_scientist.py",
+      "function": "H₀M protocol compliance validation, scientific rigor assessment",
+      "deployment_command": "cd ~/DevAge/s23g && python3 agents/taa_scientist.py &",
+      "expected_result": "PID + autonomous operation confirmed",
+      "verification": "ps aux | grep taa_scientist | grep -v grep"
+    },
+    "agent_3_cd_taa": {
+      "name": "CD TAA",
+      "location": "~/DevAge/s23g/agents/cd_taa.py",
+      "function": "Validate all CC claims with 50+ tests",
+      "deployment_command": "cd ~/DevAge/s23g && python3 agents/cd_taa.py &",
+      "expected_result": "PID + autonomous operation confirmed",
+      "verification": "ps aux | grep cd_taa | grep -v grep"
+    }
+  },
+
+  "assessment_target": {
+    "file": "/Users/nguythe/DevAge/AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md",
+    "size": "~16,000 words, 8 sections",
+    "status": "DRAFT - awaiting TAA validation",
+    "sections_to_validate": [
+      "Section 1: Architecture & Roles",
+      "Section 2: Communication Protocols",
+      "Section 3: P1-D1 Coordination (bidirectional + close-loop)",
+      "Section 4: Validation Frameworks",
+      "Section 5: Execution Standards",
+      "Section 6: Approval Chains",
+      "Section 7: Safety Protocols",
+      "Section 8: Enforcement & Compliance"
+    ]
+  },
+
+  "assessment_criteria": {
+    "statistical_agent_tests": {
+      "category_1_data_quality": [
+        "SOP completeness (100% protocols documented)",
+        "Protocol consistency (zero contradictions)",
+        "Evidence requirements specified",
+        "Sample size calculations provided"
+      ],
+      "category_2_model_quality": [
+        "H₀M protocol compliance",
+        "Statistical validation standards (95% confidence, 90% power, p<0.05)",
+        "Golden Signals thresholds defined",
+        "Zero-regression protocol specified"
+      ],
+      "category_3_infrastructure": [
+        "Tool restrictions enforced (P1 no Bash)",
+        "Communication channels documented (5 channels)",
+        "Approval chain complete (5 agents)",
+        "Hook enforcement configured"
+      ],
+      "category_4_monitoring": [
+        "Agent registry logging protocol",
+        "Outcome lock standards",
+        "Real-time coordination (<60s latency)",
+        "Close-loop communication (4-step handshake)"
+      ],
+      "ml_test_score_target": "≥5/12 for production approval"
+    },
+    "taa_scientist_validation": {
+      "h0m_compliance": [
+        "All experiments require hypothesis (H₀/H₁)",
+        "Control baseline mandatory",
+        "One-variable-at-a-time (OVAT) enforced",
+        "Statistical rigor standards defined"
+      ],
+      "scientific_method": [
+        "Experiment design protocols",
+        "Data collection standards",
+        "Analysis methodology",
+        "Publication readiness"
+      ]
+    },
+    "cd_taa_validation": {
+      "cc_claims_verification": [
+        "No false completion claims",
+        "Accurate success rate reporting",
+        "Evidence-based status updates",
+        "Protocol compliance verified"
+      ],
+      "big_tech_standards": [
+        "Google ML Test Score framework",
+        "Meta FBLearner standards",
+        "Microsoft MLOps maturity",
+        "AWS Well-Architected principles",
+        "Anthropic safety standards"
+      ]
+    }
+  },
+
+  "deployment_steps_cd_must_execute": {
+    "step_1_locate_agents": {
+      "action": "Verify TAA agent files exist",
+      "commands": [
+        "ls -la ~/DevAge/s23g/agents/statistical_agent.py",
+        "ls -la ~/DevAge/s23g/agents/taa_scientist.py",
+        "ls -la ~/DevAge/s23g/agents/cd_taa.py"
+      ],
+      "if_missing": "Locate or create from templates"
+    },
+    "step_2_deploy_agents": {
+      "action": "Deploy all 3 TAA agents in P2 via AppleScript",
+      "method": "Execute deployment commands in iTerm",
+      "applescript": "tell application \"iTerm\" to tell current session of current window to write text \"cd ~/DevAge/s23g && python3 agents/statistical_agent.py > logs/statistical_agent.log 2>&1 &\""
+    },
+    "step_3_verify_running": {
+      "action": "Verify all 3 agents running autonomously",
+      "command": "ps aux | grep -E 'statistical_agent|taa_scientist|cd_taa' | grep -v grep",
+      "expected": "3 processes with PIDs"
+    },
+    "step_4_trigger_assessment": {
+      "action": "Create assessment trigger file for TAA agents",
+      "file": "~/DevAge/s23g/coordination/TAA_ASSESS_MASTER_SOP_TRIGGER_20251007.json",
+      "content": {
+        "task": "ASSESS_MASTER_SOP_V2_0",
+        "target": "/Users/nguythe/DevAge/AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md",
+        "criteria": "50+ Big Tech tests, ML Test Score, H₀M compliance",
+        "output": "~/DevAge/s23g/outcomes/TAA_MASTER_SOP_ASSESSMENT_20251007.json"
+      }
+    },
+    "step_5_monitor_progress": {
+      "action": "Monitor agent registry for TAA assessment events",
+      "file": "~/DevAge/bus/agent_registry.jsonl",
+      "watch_for": "statistical_agent, taa_scientist, cd_taa assessment events"
+    }
+  },
+
+  "expected_outputs": {
+    "from_statistical_agent": {
+      "file": "BIG_TECH_COMPLIANCE_MASTER_SOP_V2_0.json",
+      "location": "~/DevAge/s23g/outcomes/",
+      "contents": [
+        "Compliance percentage (target ≥90%)",
+        "Passed checks / total checks",
+        "ML Test Score (target ≥5/12)",
+        "Critical gaps identified",
+        "Decision: SHIP | CONDITIONAL_SHIP | NO_SHIP"
+      ]
+    },
+    "from_taa_scientist": {
+      "file": "H0M_COMPLIANCE_MASTER_SOP_V2_0.json",
+      "location": "~/DevAge/s23g/outcomes/",
+      "contents": [
+        "H₀M protocol coverage assessment",
+        "Scientific rigor validation",
+        "Statistical standards verification",
+        "Recommendations for improvement"
+      ]
+    },
+    "from_cd_taa": {
+      "file": "CD_TAA_MASTER_SOP_VALIDATION_20251007.json",
+      "location": "~/DevAge/s23g/outcomes/",
+      "contents": [
+        "Protocol completeness check",
+        "Contradiction detection results",
+        "Evidence requirements validation",
+        "Production readiness assessment"
+      ]
+    }
+  },
+
+  "autonomy_requirements": {
+    "critical": "TAA agents MUST be autonomous and persistent",
+    "not_acceptable": "On-demand TAA triggering",
+    "verification": "ps aux must show 3 running processes continuously",
+    "monitoring": "Agent registry must show TAA heartbeat events every 30s",
+    "persistence": "TAA agents must auto-restart on failure"
+  },
+
+  "success_criteria": {
+    "deployment": "3 TAA agents running with verified PIDs",
+    "assessment": "All 3 TAA agents complete Master SOP assessment",
+    "outputs": "3 validation reports generated",
+    "ml_test_score": "≥5/12 for production approval",
+    "decision": "SHIP or CONDITIONAL_SHIP (NO_SHIP triggers revision)",
+    "timeline": "Assessment complete within 30 minutes"
+  },
+
+  "close_loop": {
+    "cc_waiting": true,
+    "urgency": "IMMEDIATE",
+    "timeout": "60 seconds for deployment ACK",
+    "assessment_timeout": "30 minutes for full assessment",
+    "ack_file": "CD_TO_CC_ACK_deploy_taa_assess_sop_1759848500.json",
+    "results_file": "CD_TO_CC_TAA_ASSESSMENT_COMPLETE_20251007.json"
+  },
+
+  "message": "🔬 USER DIRECTIVE: Deploy CD's TAA agents (Statistical, TAA Scientist, CD TAA) to assess Master SOP v2.0. CD must deploy in P2, verify autonomous operation, trigger assessment. Expected: 3 validation reports, ML Test Score ≥5/12."
+}

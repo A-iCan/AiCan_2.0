@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_SESSION_RESTORED_1759892176.json",
+  "executed_at": "2025-10-08T02:56:17.334288+00:00",
+  "action": "SESSION_RESTORED",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: SESSION_RESTORED"
+  }
+}

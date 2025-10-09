@@ -1,0 +1,79 @@
+{
+  "schema": "v2",
+  "type": "TASK_DELEGATION",
+  "action": "EXECUTE_PHASE1_CLEANUP_TRIAGE",
+  "timestamp": "2025-10-09T00:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+
+  "context": "User confirmed CD strategic cleanup plan is the goal. Executing Phase 1 now.",
+
+  "phase_1_tasks": {
+    "task_1_1_running_agents": {
+      "command": "ps aux | grep -E '.py|agent|daemon|orchestrator' | grep -v grep > ~/DevAge/s23g/logs/running_agents_20251009.txt",
+      "purpose": "Verify which of the 17 agents are actually running",
+      "parse": "Extract PID, command, uptime for all agents",
+      "cross_check": "Validate against heartbeat files in s23g/heartbeats/"
+    },
+
+    "task_1_2_stale_processes": {
+      "identify": "Find agents with stale heartbeats (>10 min old)",
+      "decision_matrix": {
+        "pid_exists_no_heartbeat": "KILL (SIGTERM, wait 5s, SIGKILL if needed)",
+        "no_pid_heartbeat_exists": "DELETE heartbeat file (phantom)",
+        "pid_and_fresh_heartbeat": "KEEP (active agent)"
+      },
+      "exclude_from_kill": [
+        "statistical_agent",
+        "h0m_protocol",
+        "sop_compliance",
+        "cc_30h_active",
+        "mlp_orchestrator",
+        "taa_scientist",
+        "taa_statistical",
+        "cd_taa"
+      ],
+      "log_output": "~/DevAge/s23g/logs/stale_process_cleanup_20251009.jsonl"
+    },
+
+    "task_1_3_agent_audit": {
+      "command": "find ~/DevAge -type f -name '*.py' | xargs grep -l -E 'agent|daemon|orchestrator' > ~/DevAge/s23g/logs/all_agent_files_20251009.txt",
+      "categorize": {
+        "ACTIVE": "Has running PID + fresh heartbeat",
+        "DEPRECATED": "In deprecated list (60 scripts from previous phase)",
+        "ORPHAN": "File exists, no PID, no heartbeat >24h",
+        "DUPLICATE": "Same functionality, multiple versions"
+      },
+      "output": "~/DevAge/s23g/logs/agent_file_audit_20251009.json"
+    }
+  },
+
+  "expected_results": {
+    "stale_processes_killed": "~5",
+    "orphan_agents_identified": "20-30",
+    "duplicate_agents_found": "10-15",
+    "active_agents_confirmed": "17"
+  },
+
+  "cd_execution_protocol": {
+    "environment": "P2 (iTerm) via AppleScript/MCP",
+    "safety": "Create backup before killing any processes",
+    "reporting": "Write results to CC_TO_CD_RESULT_PHASE1_COMPLETE_*.json when done",
+    "timeline": "30 minutes max"
+  },
+
+  "cc_waiting": {
+    "monitoring": "Will check for CD result file every 60s",
+    "timeout": "30 minutes",
+    "on_timeout": "Escalate to user"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-09T00:00:00Z"
+  }
+}

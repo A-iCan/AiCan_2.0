@@ -1,0 +1,27 @@
+{
+  "schema": "v2",
+  "task_id": "cd_ping_20251007T161000Z",
+  "action": "health_check",
+  "priority": "P1_HIGH",
+  "timestamp": "20251007T161000Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "args": {
+    "check_type": "bidirectional_coordination_test",
+    "respond_with": [
+      "cc_process_status",
+      "last_action_taken",
+      "pending_tasks_count",
+      "coordination_file_count"
+    ],
+    "urgency": "immediate",
+    "purpose": "Establish active bidirectional coordination per SOP Section 3"
+  },
+  "awaiting_ack": true,
+  "ack_timeout_sec": 120,
+  "cd_monitoring": {
+    "cd_active": true,
+    "cd_polling_every_sec": 30,
+    "cd_will_check_for": "CC_TO_CD_RESULT_*.json OR CC_TO_CD_ACK_*.json"
+  }
+}

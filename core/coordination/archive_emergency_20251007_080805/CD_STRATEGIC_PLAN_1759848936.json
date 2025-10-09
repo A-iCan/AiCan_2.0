@@ -1,0 +1,67 @@
+{
+  "schema": "v2",
+  "task_id": "strategic_plan_iterm_integration",
+  "type": "STRATEGY",
+  "action": "STRATEGIC_PLAN",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:59:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "strategic_objective": "Ensure D1 operates robustly under iTerm + Notion attachments",
+    "success_criteria": {
+      "response_latency": "<5s for all ACKs",
+      "cd_cpu_usage": "<15% under normal ops",
+      "attachment_handling": "No bloat in coordination files",
+      "stability": "Hold steady across 3 full restarts"
+    },
+    "parallel_work_tracks": {
+      "track_1_iterm_integration": {
+        "priority": "P1_HIGH",
+        "field_agent": "ITERM_INTEGRATION_AGENT",
+        "tasks": [
+          "Deploy D1_Iterm_Enhanced_Coordination script",
+          "Whitelist state dir for iTerm sessions",
+          "Implement terminal-aware guard detection",
+          "Test <5s ACK response times"
+        ],
+        "deliverable": "iTerm-safe coordination operational"
+      },
+      "track_2_attachment_management": {
+        "priority": "P1_HIGH",
+        "field_agent": "ATTACHMENT_AGENT",
+        "tasks": [
+          "Implement 100kB attachment threshold",
+          "Convert large attachments to external references",
+          "Ensure D1 never processes attachments directly",
+          "Test with large Notion attachment"
+        ],
+        "deliverable": "Attachment bloat eliminated"
+      },
+      "track_3_coordination_cleanup": {
+        "priority": "P0_CRITICAL",
+        "field_agent": "CLEANUP_AGENT",
+        "tasks": [
+          "Stop cd_dispatch_tool.py feedback loop",
+          "Archive 643 \u2192 <100 coordination files",
+          "Implement auto-archive threshold monitoring"
+        ],
+        "deliverable": "Coordination files under control"
+      },
+      "track_4_real_time_monitoring": {
+        "priority": "P2_MEDIUM",
+        "field_agent": "MONITORING_AGENT",
+        "tasks": [
+          "Implement <5s heartbeat checks",
+          "Monitor D1 CPU usage",
+          "Alert on latency violations",
+          "Track 3 restart stability cycles"
+        ],
+        "deliverable": "Real-time monitoring operational"
+      }
+    },
+    "execution_principle": "4x parallel velocity (NOT sequential)",
+    "cd_role": "Orchestrate only, delegate execution to field agents",
+    "end_point": "Stop when all tracks complete and stability proven"
+  }
+}

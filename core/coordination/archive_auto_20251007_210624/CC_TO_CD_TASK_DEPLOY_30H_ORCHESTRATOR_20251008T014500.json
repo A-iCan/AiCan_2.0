@@ -1,0 +1,56 @@
+{
+  "schema": "v2",
+  "task_id": "DEPLOY_30H_ORCHESTRATOR_20251008T014500",
+  "type": "TASK",
+  "action": "DEPLOY_30H_ACTIVE_MODE_ORCHESTRATOR",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T01:45:00Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "task_description": "Deploy 30-hour active mode autonomous orchestrator via P2",
+    "reason": "User directive: '30 hour active mode to work autonomously--NO bash in CLI'",
+    "orchestrator_path": "/Users/nguythe/DevAge/s23g/agents/cc_30h_active_orchestrator.py",
+    "deployment_command": "python3 /Users/nguythe/DevAge/s23g/agents/cc_30h_active_orchestrator.py > /Users/nguythe/DevAge/s23g/logs/cc_30h_orchestrator.log 2>&1 &",
+    "verification_required": {
+      "method": "ps aux | grep cc_30h_active_orchestrator.py",
+      "expected": "Process running with PID",
+      "timeout_s": 30
+    },
+    "monitoring_protocol": {
+      "coordination_files": "s23g/coordination/CC_30H_ACTIVE_STATUS_*.json",
+      "update_frequency": "Every 10 minutes (180 cycles in 30h)",
+      "outcome_locks": "s23g/outcomes/30H_ACTIVE_TEST_*.json",
+      "log_file": "s23g/logs/cc_30h_orchestrator.log"
+    },
+    "expected_behavior": {
+      "mode": "Fully autonomous (NO user intervention)",
+      "test_frequency": "Every 10 minutes (fail-fast testing)",
+      "test_types": [
+        "CoordinationHealthTest",
+        "AgentHeartbeatTest",
+        "SelfHealthTest",
+        "StressTestLoadTest (every 6 iterations = ~1 hour)"
+      ],
+      "velocity_target": "Exponential improvement: 900% by hour 30",
+      "duration": "30 hours continuous execution"
+    },
+    "success_criteria": {
+      "process_launched": "PID verified via ps aux",
+      "first_status_file": "CC_30H_ACTIVE_STATUS_*.json created within 10 min",
+      "first_outcome_lock": "30H_ACTIVE_TEST_*.json created within 10 min",
+      "log_file_exists": "s23g/logs/cc_30h_orchestrator.log present"
+    },
+    "constraints": {
+      "no_bash_in_p1": "CC cannot execute this directly (Bash forbidden in Terminal.app)",
+      "python_only": "Orchestrator uses NO Bash internally (Write/Read/Task tools only)",
+      "autonomous": "Zero user intervention required",
+      "fail_fast": "Tests timeout after specified duration, immediate pruning on failure"
+    },
+    "close_loop_protocol": {
+      "cc_expects_ack": "CD_TO_CC_ACK_TASK_DEPLOY_30H_ORCHESTRATOR_20251008T014500.json",
+      "timeout_s": 120,
+      "escalation": "P0_CRITICAL if no ACK within 120s"
+    }
+  }
+}

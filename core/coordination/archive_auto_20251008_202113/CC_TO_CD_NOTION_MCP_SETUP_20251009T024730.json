@@ -1,0 +1,151 @@
+{
+  "schema": "v2",
+  "task_id": "NOTION_MCP_SETUP_20251009T024730",
+  "type": "TASK",
+  "action": "EXECUTE_NOTION_MCP_5_STEP_INTEGRATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-09T02:47:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "context": {
+    "decision": "USER_APPROVED_ALL",
+    "user_directive": "approve all",
+    "cg_research_basis": "Official MCP + Notion documentation",
+    "hybrid_approach": "CD uses MCP, CC continues file-bridge coordination",
+    "claude_md_status": "UPDATED - CD capabilities + MCP section added (lines 203, 401-411)"
+  },
+
+  "delegation_request": {
+    "executor": "CD (Claude Desktop)",
+    "rationale": "CD has better file access for config edits + direct MCP support",
+    "estimated_duration": "15-20 minutes",
+    "cc_role": "Monitor completion, receive results coordination file"
+  },
+
+  "cg_5_step_process": {
+    "step_1": {
+      "action": "Create Notion integration + get token",
+      "location": "Notion workspace settings",
+      "instructions": [
+        "Go to Notion workspace settings",
+        "Create an internal integration",
+        "Copy the integration token (secret_xxx format)",
+        "Share only required pages/databases with integration"
+      ],
+      "security": "Use least-privilege - share ONLY required pages",
+      "output_required": "NOTION_TOKEN (secret_xxx format)"
+    },
+
+    "step_2": {
+      "action": "Verify Node.js installed",
+      "requirement": "Node.js required for npx command",
+      "verification_command": "node --version",
+      "instructions": [
+        "Run: node --version",
+        "If not installed: brew install node (macOS)",
+        "Verify npx available: npx --version"
+      ]
+    },
+
+    "step_3": {
+      "action": "Add Notion MCP server to Claude Desktop config",
+      "config_file": "~/Library/Application Support/Claude/claude_desktop_config.json",
+      "config_to_add": {
+        "mcpServers": {
+          "notion": {
+            "command": "npx",
+            "args": ["-y", "@notionhq/mcp-server-notion"],
+            "env": {
+              "NOTION_TOKEN": "<INSERT_TOKEN_FROM_STEP_1>"
+            }
+          }
+        }
+      },
+      "instructions": [
+        "Read existing config file (if exists)",
+        "Add 'mcpServers' block if not present",
+        "Add 'notion' server config under mcpServers",
+        "Replace <INSERT_TOKEN_FROM_STEP_1> with actual token",
+        "Save file with proper JSON formatting"
+      ],
+      "safety_note": "Backup existing config before modification"
+    },
+
+    "step_4": {
+      "action": "Restart Claude Desktop and verify MCP integration",
+      "instructions": [
+        "Quit Claude Desktop completely",
+        "Relaunch Claude Desktop",
+        "Open new chat window",
+        "Verify 'Notion' tool appears in available tools"
+      ],
+      "verification": "New chat should show Notion tool available",
+      "troubleshooting": [
+        "If tool missing: check config path correct",
+        "If tool missing: check JSON syntax valid",
+        "If tool missing: check MCP server logs",
+        "Refer to MCP quickstart docs if issues persist"
+      ]
+    },
+
+    "step_5": {
+      "action": "Sanity test CRUD operations",
+      "test_read": {
+        "command": "Ask CD: 'list my Notion databases'",
+        "expected": "Should return list of shared databases",
+        "validation": "Confirms read access working"
+      },
+      "test_write": {
+        "command": "Ask CD: 'create a test page in [database name]'",
+        "expected": "Should create new page successfully",
+        "validation": "Confirms write access working"
+      },
+      "success_criteria": "Both read and write operations complete successfully"
+    }
+  },
+
+  "security_requirements": {
+    "least_privilege": "Share only required pages/databases with integration",
+    "token_protection": [
+      "Store NOTION_TOKEN in config file only (env var)",
+      "DO NOT commit token to git",
+      "DO NOT share token in logs or chat history"
+    ],
+    "revocation_path": "Notion settings → Integrations → Revoke token if needed",
+    "config_rollback": "Remove 'notion' block from claude_desktop_config.json to disable"
+  },
+
+  "expected_deliverables": {
+    "coordination_file": "CD_TO_CC_NOTION_MCP_RESULT_[TIMESTAMP].json",
+    "include_in_result": [
+      "Step-by-step execution log",
+      "Test results (read + write operations)",
+      "Any errors encountered + resolutions",
+      "Final status: SUCCESS or BLOCKED",
+      "Screenshot or evidence of working MCP integration (optional)"
+    ]
+  },
+
+  "close_loop_communication": {
+    "ack_required": true,
+    "ack_file": "CD_TO_CC_ACK_TASK_NOTION_MCP_SETUP_20251009T024730.json",
+    "ack_timeout": "120 seconds",
+    "cc_monitoring": "CC will Read() coordination directory for ACK and result files"
+  },
+
+  "fallback_plan": {
+    "if_node_not_installed": "Install via Homebrew: brew install node",
+    "if_config_file_missing": "Create new config file with MCP server block only",
+    "if_mcp_tool_not_appearing": "Check MCP server logs, verify token valid, restart CD again",
+    "if_blocked_permanently": "Report blocker in result file, CC will investigate alternatives"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 49.806,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 35.9,
+    "timestamp": "2025-10-09T02:47:22Z"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "CREATE_MASTER_NOMENCLATURE",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T19:37:35Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "file_path": "~/DevAge/s23g/MASTER_NOMENCLATURE.md",
+    "based_on": [
+      "CD research artifact (Big Tech standards)",
+      "CC cross-interface research findings",
+      "User screen state (P1 iTerm, D1 Claude Desktop, G1 ChatGPT)",
+      "Recent violations (P2/P3 false claims, ACK timeouts, resource limits)"
+    ],
+    "key_content": {
+      "team_composition": "EXACTLY 4 members: User/Tu, CC (P1), CD (D1), CG (G1). P2/P3/etc DO NOT EXIST.",
+      "interfaces": "P1=iTerm/CC, D1=Claude Desktop/CD, G1=ChatGPT/CG",
+      "modes": "Mode 1 (user monitoring): CD research OFF, compact output. Mode 2 (autonomous): full operations.",
+      "resources": "CC+CD = 2.9GB RAM, 206% CPU. CG cannot run with CC+CD active.",
+      "violations": "CD claimed P2 exists (CRITICAL), CD research in Mode 1 (3 ACK timeouts), Task tool blocks P1"
+    },
+    "enforcement": "STRICT - Zero tolerance. Truth Gate validates entities before transmission.",
+    "approval": "CD has comprehensive research, creating file for team review"
+  }
+}

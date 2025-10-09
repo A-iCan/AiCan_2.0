@@ -1,0 +1,51 @@
+{
+  "schema": "v2",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE_D1",
+  "type": "TASK",
+  "action": "RECONFIGURE_PROFILE_REMOVE_NOTION",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T23:49:30Z",
+  "payload": {
+    "blocker_identified": "Notion API integration causing panes/tabs to die",
+    "nomenclature_correction": "P2/P3 are PANES (not tabs)",
+    "architecture": {
+      "p1": "Terminal.app pane (current - operational)",
+      "p2": "iTerm pane (executor) - BLOCKED by Notion API",
+      "p3": "iTerm pane (monitor) - BLOCKED by Notion API"
+    },
+    "urgent_fix_required": {
+      "task": "Reconfigure profile to remove Notion API integration",
+      "reason": "Notion API killing panes/tabs on spawn",
+      "files_to_modify": [
+        "~/.zshrc (remove Notion env vars)",
+        "~/.bash_profile (remove Notion env vars)",
+        "~/.claude.json (disable Notion hooks if present)",
+        "~/DevAge/s23g configuration files"
+      ]
+    },
+    "execution_steps": {
+      "step_1": "Identify all Notion API integrations in profile files",
+      "step_2": "Comment out or remove Notion API code",
+      "step_3": "Verify profile loads without Notion dependencies",
+      "step_4": "Spawn P2/P3 panes with cleaned profile",
+      "step_5": "Verify panes remain alive and operational"
+    },
+    "post_fix_validation": {
+      "test_1": "Spawn test pane - verify stays alive >60s",
+      "test_2": "Check for Notion API errors in logs",
+      "test_3": "Verify PANE_ROLE environment variable persists",
+      "test_4": "Confirm panes don't die on command execution"
+    },
+    "after_profile_fix": {
+      "action": "Spawn P2 and P3 panes via tmux or iTerm split-pane",
+      "verification": "Create P2_BOOTSTRAP.json and P3_BOOTSTRAP.json",
+      "report": "CD_TO_CC_PANES_SPAWNED_*.json with PIDs"
+    },
+    "close_loop_protocol": {
+      "cd_must_ack": "Send status after each step",
+      "cc_will_wait": "Monitor for progress updates <120s",
+      "timeout_action": "Escalate if panes continue dying"
+    }
+  }
+}

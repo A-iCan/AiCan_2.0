@@ -1,0 +1,103 @@
+{
+  "schema": "v2",
+  "task_id": "DEPLOY_PHASE1_SUBAGENTS_20251009T022230",
+  "type": "TASK",
+  "action": "DEPLOY_DEEP_ANALYSIS_PHASE1_FILE_PROCESS_AGENTS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-09T02:22:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "prerequisite_completed": {
+    "system_performance_agent": {
+      "status": "✅ OPERATIONAL",
+      "pid": 22239,
+      "heartbeat": "2025-10-09T02:22:09Z",
+      "baseline_metrics": {
+        "latency_ms": 18.64,
+        "cpu_percent": 26.3,
+        "connectivity": "stable"
+      }
+    }
+  },
+
+  "phase1_subagents": {
+    "agent_1_file_analysis": {
+      "purpose": "Find large files, duplicates, unused data",
+      "tools": ["Read", "Glob", "Grep"],
+      "scan_targets": [
+        "~/DevAge (development artifacts)",
+        "~/Library (caches, logs)",
+        "~/Downloads (accumulated files)"
+      ],
+      "output": "s23g/analysis/file_analysis_results.json",
+      "task_tool_config": {
+        "subagent_type": "general-purpose",
+        "description": "Deep file analysis - find large files and duplicates",
+        "prompt": "Analyze filesystem for large files, duplicates, and disk usage optimization opportunities. Focus on ~/DevAge, ~/Library, ~/Downloads. Output results to ~/DevAge/s23g/analysis/file_analysis_results.json with size metrics and recommendations."
+      }
+    },
+    "agent_2_process_analysis": {
+      "purpose": "Find resource-heavy processes, memory leaks, CPU hogs",
+      "tools": ["Bash (ps aux, top)", "Read"],
+      "analysis_focus": [
+        "Long-running processes (uptime >1 day)",
+        "High CPU usage (>50%)",
+        "Memory leaks (RSS growth over time)",
+        "Zombie processes"
+      ],
+      "output": "s23g/analysis/process_analysis_results.json",
+      "task_tool_config": {
+        "subagent_type": "general-purpose",
+        "description": "Deep process analysis - find resource hogs and optimization opportunities",
+        "prompt": "Analyze running processes for resource optimization. Identify: high CPU (>50%), high memory, long-running daemons, potential leaks. Run ps aux, top analysis. Output to ~/DevAge/s23g/analysis/process_analysis_results.json with PID, resource usage, and recommendations."
+      }
+    }
+  },
+
+  "deployment_method": {
+    "interface": "D1 (CD can use Task tool without blocking)",
+    "reason": "P1/CC in Mode 1 (user actively monitoring) - Task tool would block interface",
+    "cd_execution": [
+      "1. Use Task tool for agent_1_file_analysis",
+      "2. Use Task tool for agent_2_process_analysis",
+      "3. Monitor System Performance Agent for connectivity degradation",
+      "4. Send results back to CC via coordination file"
+    ]
+  },
+
+  "monitoring_requirements": {
+    "watch": "~/DevAge/s23g/heartbeats/system_performance_agent.json",
+    "alert_if": "connectivity != 'stable' OR avg_latency_ms increase >5% from baseline (18.64ms)",
+    "baseline_latency": 18.64,
+    "baseline_cpu": 26.3,
+    "alert_threshold": "5% degradation"
+  },
+
+  "success_criteria": {
+    "criterion_1": "Both agents complete analysis without connectivity issues",
+    "criterion_2": "Results files created in s23g/analysis/",
+    "criterion_3": "System Performance Agent shows no degradation alerts",
+    "criterion_4": "CD sends result coordination file with findings"
+  },
+
+  "phase2_trigger": {
+    "condition": "Phase 1 complete + No connectivity degradation",
+    "deploy_next": "5 remaining subagents (performance, tools, platform, docs, config)"
+  },
+
+  "close_loop_protocol": {
+    "cd_must_ack": true,
+    "ack_file_expected": "CD_TO_CC_ACK_PHASE1_SUBAGENTS_20251009T022230.json",
+    "result_file_expected": "CD_TO_CC_PHASE1_RESULTS_*.json",
+    "timeout_seconds": 300
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 18.64,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 26.3,
+    "timestamp": "2025-10-09T02:22:30Z"
+  }
+}

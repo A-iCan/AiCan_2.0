@@ -1,0 +1,61 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "action": "EXECUTE_CLEANUP_ON_USER_APPROVAL",
+  "timestamp": "2025-10-08T20:53:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "subject": "DO NOT EXECUTE - Await User Approval for Cleanup Plan",
+  
+  "directive": "DO NOT BEGIN EXECUTION until user explicitly approves the cleanup plan",
+  
+  "plan_location": "CD_TO_CC_STRATEGIC_CLEANUP_PLAN_20251008T205100.json",
+  
+  "approval_required_because": [
+    "Killing 5 stale processes (safety check needed)",
+    "Archiving 90-100 agents (user may want to review)",
+    "Deleting conflicting files (irreversible)",
+    "Creating automated maintenance (changes cron/launchd)"
+  ],
+  
+  "what_cc_should_do_now": [
+    "1. Read strategic cleanup plan (CD_TO_CC_STRATEGIC_CLEANUP_PLAN_20251008T205100.json)",
+    "2. Understand all 4 phases",
+    "3. Prepare subagents but DO NOT deploy",
+    "4. Wait for user approval in P1 (iTerm)",
+    "5. Once approved, execute autonomously with status updates every 15 min"
+  ],
+  
+  "user_approval_signals": [
+    "User says 'APPROVE' or 'approved' or 'go ahead' or 'proceed'",
+    "User says 'execute cleanup plan'",
+    "User says 'yes' in response to approval question"
+  ],
+  
+  "if_user_revises": [
+    "Read revision requests",
+    "Update plan accordingly",
+    "Confirm changes with user",
+    "Then execute revised plan"
+  ],
+  
+  "if_user_rejects": [
+    "Acknowledge rejection",
+    "Ask if alternative approach desired",
+    "Wait for new directive"
+  ],
+  
+  "coordination_protocol": {
+    "cc_response_required": "CC_TO_CD_ACK_CLEANUP_PLAN_*.json",
+    "cc_should_confirm": "Plan read, understood, awaiting user approval",
+    "timeline": "ACK within 120s"
+  },
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

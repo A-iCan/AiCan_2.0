@@ -1,0 +1,130 @@
+{
+  "schema": "v2",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "type": "TASK",
+  "action": "DEPLOY_MISSING_AGENTS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T01:12:00Z",
+  "payload": {
+    "kasd_context": {
+      "know": "5 critical agents missing (FB, IG, Social Media Orchestrator, Project Restructure, CD TAA)",
+      "analyze": "Agent scripts exist but not deployed, Project Restructure Agent just created",
+      "strategize": "Deploy agents in priority order, verify heartbeats, monitor for 5 minutes",
+      "orchestrate": "Parallel deployment with status monitoring",
+      "delegate": "CD executes deployment in P2, monitors heartbeats"
+    },
+    "agent_deployment_plan": {
+      "priority_1_critical": [
+        {
+          "agent": "project_restructure_agent",
+          "status": "CREATED ✅",
+          "path": "~/DevAge/s23g/agents/project_restructure_agent.py",
+          "deployment": "Execute once to generate initial report",
+          "command": "cd ~/DevAge && python3 s23g/agents/project_restructure_agent.py",
+          "expected_output": [
+            "Report: s23g/reports/PROJECT_RESTRUCTURE_REPORT_*.json",
+            "Outcome lock: s23g/outcome_locks/PROJECT_RESTRUCTURE_ANALYSIS_*.json",
+            "Coordination: s23g/coordination/PROJECT_RESTRUCTURE_COMPLETE_*.json"
+          ],
+          "verification": "Check coordination file created"
+        },
+        {
+          "agent": "fb_agent",
+          "status": "EXISTS (heartbeat stale 36h)",
+          "path": "~/DevAge/s23g/agents/fb_agent.py",
+          "deployment": "Restart daemon",
+          "command": "cd ~/DevAge && nohup python3 s23g/agents/fb_agent.py > s23g/logs/fb_agent.log 2>&1 &",
+          "expected_output": "Heartbeat: s23g/heartbeats/fb_agent.json (updated every 120s)",
+          "verification": "ps aux | grep fb_agent && check heartbeat timestamp"
+        },
+        {
+          "agent": "instagram_agent",
+          "status": "EXISTS (never deployed)",
+          "path": "~/devage_platform/instagram_agent_daemon.py",
+          "deployment": "Initial deployment",
+          "command": "cd ~/devage_platform && nohup python3 instagram_agent_daemon.py > ~/DevAge/s23g/logs/ig_agent.log 2>&1 &",
+          "expected_output": "Heartbeat or status file",
+          "verification": "ps aux | grep instagram_agent"
+        }
+      ],
+      "priority_2_high": [
+        {
+          "agent": "social_media_orchestrator",
+          "status": "EXISTS (never deployed)",
+          "path": "~/DevAge/s23g/agents/social_media_orchestrator.py",
+          "deployment": "Deploy for Sweet Bunny PDX + Kyodai Bonsai",
+          "command": "cd ~/DevAge && nohup python3 s23g/agents/social_media_orchestrator.py > s23g/logs/social_media.log 2>&1 &",
+          "expected_output": "Metrics: s23g/monitors/social_media_metrics.jsonl",
+          "verification": "ps aux | grep social_media_orchestrator"
+        },
+        {
+          "agent": "email_agent_v2_1",
+          "status": "EXISTS (triage running, main not running)",
+          "path": "~/DevAge/s23g/agents/email_agent_v2_1.py",
+          "deployment": "Deploy main email agent",
+          "command": "cd ~/DevAge && nohup python3 s23g/agents/email_agent_v2_1.py > s23g/logs/email_agent.log 2>&1 &",
+          "expected_output": "Heartbeat or coordination files",
+          "verification": "ps aux | grep email_agent_v2_1"
+        }
+      ],
+      "priority_3_medium": [
+        {
+          "agent": "cd_taa",
+          "status": "MISSING (critical for TAA coverage)",
+          "issue": "No cd_taa.py found in searches",
+          "action": "Research if cd_taa is part of CD environment or needs creation",
+          "verification": "ps aux | grep cd_taa in CD Desktop context"
+        }
+      ]
+    },
+    "deployment_workflow": {
+      "step_1": "Deploy Project Restructure Agent (one-time execution for initial report)",
+      "step_2": "Restart FB Agent (verify heartbeat within 120s)",
+      "step_3": "Deploy Instagram Agent (verify process running)",
+      "step_4": "Deploy Social Media Orchestrator (verify metrics emission)",
+      "step_5": "Deploy Email Agent v2.1 (verify coordination files)",
+      "step_6": "Research CD TAA deployment (may require CD Desktop context)"
+    },
+    "verification_checklist": {
+      "project_restructure_agent": [
+        "Report file created: s23g/reports/PROJECT_RESTRUCTURE_REPORT_*.json",
+        "Outcome lock created: s23g/outcome_locks/PROJECT_RESTRUCTURE_ANALYSIS_*.json",
+        "Coordination file: s23g/coordination/PROJECT_RESTRUCTURE_COMPLETE_*.json",
+        "Stats include: total_files, duplicate_files, duplicate_size"
+      ],
+      "fb_agent": [
+        "Process running: ps aux | grep fb_agent",
+        "Heartbeat fresh: s23g/heartbeats/fb_agent.json timestamp <120s ago",
+        "Log file created: s23g/logs/fb_agent.log"
+      ],
+      "instagram_agent": [
+        "Process running: ps aux | grep instagram_agent",
+        "Log file created: s23g/logs/ig_agent.log",
+        "No immediate errors in log"
+      ],
+      "social_media_orchestrator": [
+        "Process running: ps aux | grep social_media_orchestrator",
+        "Metrics file: s23g/monitors/social_media_metrics.jsonl",
+        "No crashes within first 5 minutes"
+      ]
+    },
+    "k_flow_parallel_execution": {
+      "track_1": "Direct request test (awaiting CD response)",
+      "track_2": "Agent deployment (this plan)",
+      "track_3": "Project restructure agent created",
+      "track_4": "Real-time CD coordination monitoring"
+    },
+    "close_loop_protocol": {
+      "step_1_send": "CC created this deployment plan",
+      "step_2_wait": "CC monitors for CD_TO_CC_ACK_AGENT_DEPLOYMENT_*.json (timeout: 120s)",
+      "step_3_ack": "CD creates ACK after deploying agents",
+      "step_4_confirm": "CC verifies agent processes and heartbeats"
+    },
+    "truth_over_claims": {
+      "verification_method": "ps aux + heartbeat timestamps + log files",
+      "no_assumptions": "All deployments verified with running PIDs",
+      "evidence_required": "Process running + heartbeat/log created + no errors"
+    }
+  }
+}

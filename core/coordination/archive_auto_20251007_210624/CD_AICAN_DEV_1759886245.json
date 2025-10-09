@@ -1,0 +1,1 @@
+{"action":"FRAMEWORK_DEPLOYED","from":"CD","to":"CC_P1","payload":{"framework":"~/DevAge/s23g/tools/aican_dev.py","tracks":4,"zero_regression":true}}

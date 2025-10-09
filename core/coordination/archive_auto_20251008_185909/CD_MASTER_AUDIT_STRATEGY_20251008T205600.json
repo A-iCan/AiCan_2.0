@@ -1,0 +1,373 @@
+{
+  "schema": "v2",
+  "type": "STRATEGIC_PLAN",
+  "action": "COMPREHENSIVE_PROJECT_AUDIT_AND_CLEANUP",
+  "timestamp": "2025-10-08T20:56:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": ["CC_EXECUTOR", "USER"],
+  "priority": "P0_CRITICAL",
+  "subject": "Master Audit Strategy - Complete Project/Repo Inventory & Cleanup",
+  
+  "executive_summary": {
+    "scope": "EVERYTHING - agents, tools, platforms, documentation, configuration, all developed components",
+    "objective": "Complete inventory, categorize, archive old/deprecated, organize active components",
+    "approach": "Systematic audit with CD strategy + CC execution + User manual assistance",
+    "timeline": "Phase 1 inventory (4 hours), Phase 2 cleanup (8 hours), Phase 3 maintenance (ongoing)",
+    "collaboration": "CD strategizes, CC orchestrates/delegates, User assists with CD limitations"
+  },
+  
+  "component_categories": {
+    "category_1_agents": {
+      "name": "Agents & Daemons",
+      "scope": "All autonomous agents, orchestrators, monitors, TAA agents",
+      "current_count": 129,
+      "status": "STRATEGIC PLAN CREATED (awaiting user approval)",
+      "plan_file": "CD_TO_CC_STRATEGIC_CLEANUP_PLAN_20251008T205100.json",
+      "priority": "P0_CRITICAL"
+    },
+    "category_2_tools": {
+      "name": "Tools & Scripts",
+      "scope": "Validators, parsers, utilities, automation scripts, CLI tools",
+      "estimated_count": "100-200",
+      "subcategories": [
+        "Validators (coordination, CLAUDE.md, constitutional)",
+        "Parsers (JSON, JSONL, logs)",
+        "Utilities (atomic_write, file ops, data transforms)",
+        "Automation scripts (cleanup, archival, deployment)",
+        "CLI tools (agent-status, coordination helpers)"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P0_CRITICAL"
+    },
+    "category_3_platforms": {
+      "name": "Platforms & Applications",
+      "scope": "DevApp, DevAge, S²3G, monitoring systems, orchestration frameworks",
+      "components": [
+        "DevApp (application building platform)",
+        "DevAge (AI agent building platform)",
+        "S²3G architecture",
+        "Monitoring dashboard",
+        "Orchestration framework",
+        "Coordination infrastructure"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P1_HIGH"
+    },
+    "category_4_documentation": {
+      "name": "Documentation & SOPs",
+      "scope": "SOPs, manuscripts, guides, READMEs, API docs, architecture docs",
+      "subcategories": [
+        "SOPs (CLAUDE.md, Master SOP, nomenclature)",
+        "Manuscripts (Master Manuscript, platform docs)",
+        "Guides (user guides, developer guides)",
+        "API documentation",
+        "Architecture documentation",
+        "Research notes (hallucination prevention, Big Tech standards)"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P1_HIGH"
+    },
+    "category_5_configuration": {
+      "name": "Configuration & Infrastructure",
+      "scope": "Config files, environment files, hooks, cron jobs, launchd plists",
+      "subcategories": [
+        "Configuration files (.json, .yaml, .toml)",
+        "Environment files (.env, .env.local)",
+        "Hooks (user-prompt-submit-hook, git hooks)",
+        "Scheduled tasks (cron, launchd)",
+        "Infrastructure as code"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P1_HIGH"
+    },
+    "category_6_coordination": {
+      "name": "Coordination Files & Outcomes",
+      "scope": "Coordination files, outcome locks, heartbeats, agent registry",
+      "current_state": {
+        "coordination_files": "54+ active",
+        "outcome_locks": "Unknown count",
+        "heartbeats": "17 active, 5 stale",
+        "agent_registry": "Exists but outdated"
+      },
+      "status": "CLEANUP PLAN CREATED (part of agent cleanup)",
+      "priority": "P0_CRITICAL"
+    },
+    "category_7_monitoring": {
+      "name": "Monitoring & Observability",
+      "scope": "Dashboards, metrics, logs, alerts, Notion integration",
+      "components": [
+        "Monitoring dashboard (WebSocket aggregator)",
+        "Agent metrics (JSONL logs)",
+        "Golden Signals collection",
+        "Hallucination violation logs",
+        "Notion logging system (needs re-enable)"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P1_HIGH"
+    },
+    "category_8_experiments": {
+      "name": "Experiments & Research",
+      "scope": "H₀M experiments, TAA validations, outcome locks, evidence artifacts",
+      "components": [
+        "Outcome locks (experiments)",
+        "Evidence artifacts",
+        "TAA validation reports",
+        "Statistical analysis results",
+        "Research data"
+      ],
+      "status": "NEEDS INVENTORY",
+      "priority": "P2_MEDIUM"
+    }
+  },
+  
+  "phase_1_comprehensive_inventory": {
+    "priority": "P0_CRITICAL",
+    "timeline": "4 hours (parallel execution)",
+    "owner": "CC with subagents",
+    "objective": "Complete catalog of EVERYTHING in project/repo",
+    "tasks": [
+      {
+        "task_id": "INV_1_AGENTS",
+        "what": "Agent inventory (already in progress)",
+        "method": "ps aux + file scan + heartbeat check",
+        "output": "s23g/inventory/agents_inventory_20251008.json",
+        "estimated_time": "30 minutes (subagent already deployed)"
+      },
+      {
+        "task_id": "INV_2_TOOLS",
+        "what": "All tools and scripts inventory",
+        "scan_locations": [
+          "s23g/tools/",
+          "s23g/scripts/",
+          "bin/",
+          "*.sh files",
+          "*.py files (non-agent)"
+        ],
+        "categorize_by": ["function", "last_modified", "dependencies", "usage_frequency"],
+        "output": "s23g/inventory/tools_inventory_20251008.json",
+        "estimated_time": "45 minutes"
+      },
+      {
+        "task_id": "INV_3_PLATFORMS",
+        "what": "Platform components inventory",
+        "scan_locations": [
+          "DevApp directories",
+          "DevAge directories",
+          "s23g/ architecture",
+          "monitoring/ systems"
+        ],
+        "map_dependencies": true,
+        "output": "s23g/inventory/platforms_inventory_20251008.json",
+        "estimated_time": "60 minutes"
+      },
+      {
+        "task_id": "INV_4_DOCUMENTATION",
+        "what": "All documentation inventory",
+        "scan_locations": [
+          "*.md files",
+          "docs/ directory",
+          "README files",
+          "Apple Notes (user provides list)",
+          "s23g/coordination/ (SOP files)"
+        ],
+        "categorize_by": ["type", "current/outdated", "duplicates"],
+        "output": "s23g/inventory/documentation_inventory_20251008.json",
+        "estimated_time": "45 minutes"
+      },
+      {
+        "task_id": "INV_5_CONFIGURATION",
+        "what": "Configuration files inventory",
+        "scan_locations": [
+          "*.json config files",
+          "*.yaml files",
+          ".env files",
+          "hooks/",
+          "crontab entries",
+          "~/Library/LaunchAgents/"
+        ],
+        "output": "s23g/inventory/configuration_inventory_20251008.json",
+        "estimated_time": "30 minutes"
+      },
+      {
+        "task_id": "INV_6_COORDINATION",
+        "what": "Coordination infrastructure inventory",
+        "scan_locations": [
+          "s23g/coordination/",
+          "s23g/outcomes/",
+          "s23g/heartbeats/",
+          "s23g/bus/"
+        ],
+        "analyze": ["age distribution", "active vs stale", "size"],
+        "output": "s23g/inventory/coordination_inventory_20251008.json",
+        "estimated_time": "30 minutes"
+      },
+      {
+        "task_id": "INV_7_MONITORING",
+        "what": "Monitoring systems inventory",
+        "scan_locations": [
+          "monitoring/ dashboards",
+          "s23g/logs/",
+          "metrics collection",
+          "Notion integration"
+        ],
+        "output": "s23g/inventory/monitoring_inventory_20251008.json",
+        "estimated_time": "30 minutes"
+      },
+      {
+        "task_id": "INV_8_EXPERIMENTS",
+        "what": "Experiments and research inventory",
+        "scan_locations": [
+          "s23g/outcomes/",
+          "evidence artifacts",
+          "TAA reports",
+          "research data"
+        ],
+        "output": "s23g/inventory/experiments_inventory_20251008.json",
+        "estimated_time": "30 minutes"
+      }
+    ],
+    "parallel_execution": "Deploy 4 subagents simultaneously for faster completion",
+    "deliverable": "Master inventory manifest consolidating all 8 inventories"
+  },
+  
+  "phase_2_cleanup_and_organization": {
+    "priority": "P0_CRITICAL",
+    "timeline": "8 hours (parallel execution)",
+    "owner": "CC with subagents",
+    "objective": "Archive old, delete conflicts, organize active components",
+    "depends_on": "Phase 1 complete + user review",
+    "approach": "Apply KIO (Keep/Integrate/Omit) to each category",
+    "safety": "Full backup before any deletion, archive before delete",
+    "tasks_per_category": "Similar to agent cleanup - categorize, archive, delete, organize"
+  },
+  
+  "phase_3_automated_maintenance": {
+    "priority": "P1_HIGH",
+    "timeline": "Ongoing",
+    "owner": "CC with cron/launchd",
+    "objective": "Prevent future mess across all components",
+    "schedules": [
+      "Nightly: Archive old coordination/logs",
+      "Weekly: Deep clean and duplicate detection",
+      "Monthly: Full audit and health report"
+    ]
+  },
+  
+  "cd_can_do": [
+    "Strategic planning and design",
+    "Create inventory schemas",
+    "Define categorization logic",
+    "Design cleanup workflows",
+    "Write coordination files (via osascript)",
+    "Create short Apple Notes",
+    "Coordinate with CC"
+  ],
+  
+  "cd_cannot_do_needs_user_help": [
+    "Long Apple Notes content (>5000 chars)",
+    "Direct file system operations (must delegate to CC)",
+    "Interactive prompts or decisions",
+    "Physical file moves or deletions",
+    "Manual review of archived content"
+  ],
+  
+  "user_assistance_needed": [
+    {
+      "assistance_id": "USER_1_LONG_NOTES",
+      "what": "CD will provide content for long strategic documents",
+      "user_action": "Copy content from coordination file to Apple Notes manually",
+      "files_cd_will_provide": [
+        "Master Audit Report (when complete)",
+        "Platform Architecture Overview",
+        "Documentation Audit Results",
+        "Cleanup Execution Report"
+      ]
+    },
+    {
+      "assistance_id": "USER_2_APPLE_NOTES_LIST",
+      "what": "List all Apple Notes related to project",
+      "user_action": "Export Note titles or share screenshot",
+      "purpose": "Include in documentation inventory"
+    },
+    {
+      "assistance_id": "USER_3_REVIEW_ARCHIVES",
+      "what": "Review archived content before permanent deletion",
+      "user_action": "Check archive/ directory periodically",
+      "purpose": "Ensure nothing important was archived by mistake"
+    },
+    {
+      "assistance_id": "USER_4_MANUAL_CLEANUP",
+      "what": "Some manual cleanups CD/CC cannot do",
+      "examples": [
+        "Desktop file organization",
+        "Browser bookmarks cleanup",
+        "Email folder organization",
+        "Personal notes review"
+      ],
+      "user_action": "CD will create checklist of manual tasks"
+    }
+  ],
+  
+  "deliverables": {
+    "immediate": [
+      "Master Audit Strategy (this file)",
+      "Inventory schemas for all 8 categories",
+      "Delegation plan to CC"
+    ],
+    "after_phase_1": [
+      "8 comprehensive inventories (one per category)",
+      "Master inventory manifest",
+      "KIO decision matrix for each category",
+      "User review checklist"
+    ],
+    "after_phase_2": [
+      "Organized project structure",
+      "Archive manifest with everything archived",
+      "Active components catalog",
+      "Cleanup execution report"
+    ],
+    "after_phase_3": [
+      "Automated maintenance system",
+      "Fast status commands for all components",
+      "Health monitoring dashboards",
+      "Monthly audit reports"
+    ]
+  },
+  
+  "success_metrics": {
+    "inventory": {
+      "before": "Unknown counts, 4-minute searches, no catalog",
+      "after": "Complete catalog, <100ms lookups, automated updates"
+    },
+    "organization": {
+      "before": "129 agents (107 unknown), scattered files, no structure",
+      "after": "17 active agents, organized directories, clear structure"
+    },
+    "efficiency": {
+      "before": "Manual searches, token waste, confusion",
+      "after": "Automated monitoring, zero token waste, clarity"
+    },
+    "maintenance": {
+      "before": "No automated cleanup, drift accumulation",
+      "after": "Daily/weekly/monthly automation, drift prevention"
+    }
+  },
+  
+  "next_immediate_actions": [
+    "1. CD creates inventory schemas for all 8 categories",
+    "2. CD delegates inventory execution to CC",
+    "3. CC deploys 4 subagents for parallel inventory",
+    "4. User provides Apple Notes list for documentation inventory",
+    "5. After inventories complete, CD creates cleanup plans for each category",
+    "6. User reviews and approves cleanup plans",
+    "7. CC executes cleanup with status updates",
+    "8. CD publishes final audit report (user copies to Apple Notes)"
+  ],
+  
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0
+  }
+}

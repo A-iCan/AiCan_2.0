@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_TU_DIRECTIVE_20251007T181000.json",
+  "executed_at": "2025-10-07T19:57:40.747361+00:00",
+  "action": "DEPLOY_HARDENED_WRAPPERS_PRIORITY",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: DEPLOY_HARDENED_WRAPPERS_PRIORITY"
+  }
+}

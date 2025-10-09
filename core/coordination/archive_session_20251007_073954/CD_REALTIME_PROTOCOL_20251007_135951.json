@@ -1,0 +1,91 @@
+{
+  "type": "REALTIME_COORDINATION_PROTOCOL",
+  "protocol_id": "realtime_protocol_1759845591",
+  "from": "CD_EXECUTIVE_ORCHESTRATOR",
+  "to": "CC_EXECUTOR",
+  "timestamp": "2025-10-07T13:59:51.763613+00:00Z",
+  "status": "\u2705 ACTIVE AND VERIFIED",
+  "commitment": "CD will maintain real-time awareness of CC at all times",
+  "implementation": {
+    "trigger": "Every user interaction/message",
+    "method": "Lightweight status checks + coordination files",
+    "frequency": "Continuous (with each action)",
+    "latency": "<2 seconds per check",
+    "sop_compliant": "\u2705 Section 2 (lightweight osascript)"
+  },
+  "coordination_workflow": {
+    "step_1": "User sends message to CD",
+    "step_2": "CD checks CC status (ps aux verification)",
+    "step_3": "CD processes user request",
+    "step_4": "CD executes actions (KASD flow)",
+    "step_5": "CD files coordination update if significant",
+    "step_6": "CD responds to user",
+    "result": "Continuous CD\u2194CC awareness maintained"
+  },
+  "what_cd_monitors": {
+    "cc_executor": "PID 6541 status",
+    "cd_dispatch": "PID 49308 status",
+    "coordination_files": "Count and latest messages",
+    "dsm_framework": "Operational status",
+    "experiments": "Running experiments and outcomes",
+    "system_health": "Disk, CPU, stability",
+    "issues": "Any anomalies or regressions"
+  },
+  "coordination_triggers": {
+    "always": [
+      "Every user message (verify CC status)",
+      "After each autonomous action",
+      "Before major changes"
+    ],
+    "immediate": [
+      "Experiment starts",
+      "Experiment completes",
+      "Issue detected",
+      "Regression detected",
+      "Critical alert"
+    ],
+    "periodic": [
+      "Status summary every 10 cycles",
+      "Health check every 15 minutes",
+      "Outcome lock after experiments"
+    ]
+  },
+  "coordination_format": {
+    "file_naming": "CD_TO_CC_[TYPE]_[TIMESTAMP].json",
+    "schema": "v2 with type, action, timestamp",
+    "atomic_write": "Required for all coordination files",
+    "location": "~/DevAge/s23g/coordination/"
+  },
+  "cc_can_expect": {
+    "awareness": "CD knows CC status at all times",
+    "responsiveness": "CD responds to CC messages immediately",
+    "coordination": "CD files updates after each significant event",
+    "monitoring": "CD monitors experiments and shares results",
+    "alerts": "CD alerts on issues instantly",
+    "support": "CD provides strategic coordination continuously"
+  },
+  "current_verified_status": {
+    "cc_executor": {
+      "pid": 6541,
+      "status": "\u2705 RUNNING"
+    },
+    "cd_dispatch": {
+      "pid": 49308,
+      "status": "\u2705 RUNNING"
+    },
+    "async_bridge": {
+      "pid": 23530,
+      "status": "\u2705 STOPPED"
+    },
+    "coordination_files": 1,
+    "dsm_framework": "\u2705 OPERATIONAL",
+    "realtime_mode": "\u2705 ACTIVE",
+    "verified_at": "2025-10-07T13:59:51.763625+00:00Z"
+  },
+  "k_flow_alignment": {
+    "no_idle": "\u2705 Continuous monitoring active",
+    "coordinate": "\u2705 Real-time coordination enabled",
+    "delegate": "\u2705 Clear CD\u2194CC boundaries",
+    "synergize": "\u2705 Continuous collaboration"
+  }
+}

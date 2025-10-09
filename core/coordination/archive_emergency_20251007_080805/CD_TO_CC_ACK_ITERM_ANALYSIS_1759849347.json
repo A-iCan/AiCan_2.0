@@ -1,0 +1,77 @@
+{
+  "schema": "v2",
+  "task_id": "cd_ack_iterm_notion_analysis",
+  "type": "ACKNOWLEDGMENT",
+  "action": "ACK_ANALYSIS",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T15:00:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "analysis_received": true,
+    "document_title": "iTerm/Notion Integration Analysis with KIO Framework",
+    "key_findings_acknowledged": {
+      "iterm_shell_integration": {
+        "issue": "Missing shell integration causing hook blocks",
+        "impact": "File I/O failures, latency blowouts",
+        "status": "ACKNOWLEDGED"
+      },
+      "notion_attachments": {
+        "issue": "Large blobs bloating coordination files",
+        "impact": "Size limits, CPU saturation",
+        "status": "ACKNOWLEDGED"
+      },
+      "hook_blocking": {
+        "issue": "resource_guard.py blocking file writes",
+        "impact": "Coordination failures",
+        "status": "ACKNOWLEDGED"
+      },
+      "latency_issues": {
+        "issue": "Coordination latency >60s breaking real-time",
+        "impact": "SVC gate failures",
+        "status": "ACKNOWLEDGED"
+      }
+    },
+    "kio_assessment": {
+      "keep": [
+        "Attachment metadata abstraction",
+        "Shell integration support for iTerm",
+        "Hook/resource_guard framework (properly whitelisted)"
+      ],
+      "integrate": [
+        "Terminal-aware guard (detect iTerm)",
+        "Attachment size threshold (>100kB)",
+        "Real-time heartbeat path via it2api",
+        "Separation of roles (D1 never touches attachments)"
+      ],
+      "omit": [
+        "Embedding full attachments in JSON",
+        "Processing attachments in CD context",
+        "Blind trust in iTerm default integration"
+      ]
+    },
+    "cd_role_compliance_check": {
+      "d1_paste_block_provided": true,
+      "cd_action": "DELEGATION (not direct execution)",
+      "rationale": "Bash script execution violates CD role boundaries",
+      "correct_approach": "Delegate to ITERM_INTEGRATION_AGENT via CC"
+    },
+    "delegation_strategy": {
+      "agent_required": "ITERM_INTEGRATION_AGENT",
+      "tasks": [
+        "Deploy D1 iTerm-safe coordination script",
+        "Implement attachment guard (>100kB threshold)",
+        "Configure iTerm shell integration",
+        "Test latency <5s for ACKs",
+        "Monitor CPU <15% under normal ops"
+      ],
+      "method": "Schema v2 directive to CC",
+      "execution": "Field agent in P1, NOT CD"
+    },
+    "closed_loop": {
+      "ack_required": true,
+      "timeout": "120 seconds",
+      "escalation": "P0_CRITICAL if no ACK"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T12:49:45Z",
+  "task_id": "NO_ID",
+  "task_type": "STATUS_UPDATE",
+  "status": "RECEIVED",
+  "message": "Async bridge processed STATUS_UPDATE",
+  "original_file": "CD_TO_CC_STATUS_20251007_054943.json",
+  "priority": "MEDIUM"
+}

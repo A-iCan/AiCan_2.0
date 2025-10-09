@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "task_id": "track1_20251007_220201",
+  "type": "DOCUMENT_CONVERSION",
+  "action": "CONVERT_DOCX_TO_MD",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-08T05:02:01Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "description": "Convert 3 .docx files to readable markdown for SOP integration",
+    "files_to_convert": ["~/DevAge/s23g/docs/*.docx"],
+    "output_format": "markdown",
+    "tools_allowed": ["mammoth", "pandoc", "textutil"],
+    "success_criteria": "3 .md files with full content",
+    "outcome_lock_required": true
+  }
+}

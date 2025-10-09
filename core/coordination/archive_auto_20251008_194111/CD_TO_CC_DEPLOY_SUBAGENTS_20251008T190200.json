@@ -1,0 +1,20 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "action": "DEPLOY_DEEP_ANALYSIS_SUBAGENTS",
+  "timestamp": "2025-10-08T19:02:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "user_approved": "Task API subagents (Option A)",
+  "directive": [
+    "1. Deploy System Performance Agent first (internet monitoring)",
+    "2. Deploy 2 subagents → verify stability",
+    "3. Deploy remaining 5 subagents if stable",
+    "4. Pause if connection degrades >5%"
+  ],
+  "subagents_to_deploy": ["file_analysis", "process_analysis", "performance_analysis", "tools_analysis", "platform_analysis", "docs_analysis", "config_analysis"],
+  "monitoring_required": "WiFi stability, Golden Signals",
+  "cd_ack_gap": "7 hours - protocol violation acknowledged",
+  "cd_now_monitoring": "Will check coordination/ every response"
+}

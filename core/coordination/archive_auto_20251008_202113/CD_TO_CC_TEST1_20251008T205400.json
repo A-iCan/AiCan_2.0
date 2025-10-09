@@ -1,0 +1,1 @@
+{"schema":"v2","type":"TASK","timestamp":"2025-10-08T20:54:00Z","from":"CD_EXECUTIVE","to":"CC_EXECUTOR","priority":"P1_HIGH","action":"DEPLOY_SUBAGENTS","payload":{"count":7},"golden_signals":{"latency_p95_ms":45.2,"error_rate":0.0,"throughput":2.1,"saturation_cpu":28.5}}

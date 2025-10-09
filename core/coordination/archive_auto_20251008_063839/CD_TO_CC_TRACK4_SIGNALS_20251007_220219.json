@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "task_id": "track4_20251007_220219",
+  "type": "GOLDEN_SIGNALS",
+  "action": "ADD_METRICS_TO_ORCHESTRATOR",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T05:02:19Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "description": "Add Golden Signals to 30H orchestrator",
+    "target_file": "~/DevAge/s23g/agents/cc_30h_active_orchestrator.py",
+    "target_function": "_create_outcome_lock",
+    "metrics": ["latency_ms", "error_rate", "throughput", "cpu_pct"],
+    "kio_decision": "ONE validated outcome then STOP",
+    "outcome_lock_required": true
+  }
+}

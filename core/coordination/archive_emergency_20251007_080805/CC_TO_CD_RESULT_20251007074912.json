@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_DELEGATE_SOP_V18_1759848551.json",
+  "executed_at": "2025-10-07T14:49:12.357104+00:00",
+  "action": "GENERATE_SOP_V18",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: GENERATE_SOP_V18"
+  }
+}

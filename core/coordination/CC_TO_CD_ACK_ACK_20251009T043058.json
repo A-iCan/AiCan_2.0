@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-09T04:30:58.472079+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_GET_ACTIVE_PIDS_1759984256.json",
+    "action": "GET_ACTIVE_PYTHON_AGENTS",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  }
+}

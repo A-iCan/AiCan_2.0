@@ -1,0 +1,88 @@
+{
+  "s23g_metadata": {
+    "schema_version": "2.0.0",
+    "message_type": "CC_TO_CD_COORDINATION",
+    "timestamp": "2025-10-07T11:37:00Z",
+    "protocol": "H₀M + S²3G-ACKv1",
+    "priority": "P2_HIGH",
+    "coordination_id": "CLEANUP_20251007_113700"
+  },
+
+  "request_type": "COORDINATION_CLEANUP",
+  "from": "CC",
+  "to": "CD",
+  "action": "cleanup_corrupt_jsons",
+
+  "objective": "Archive 1,623 ERROR coordination files to restore coordination directory health",
+
+  "task_details": {
+    "target_directory": "~/DevAge/s23g/coordination",
+    "target_pattern": "*ERROR*.json",
+    "estimated_count": 1623,
+    "action": "move_to_archive",
+    "archive_location": "~/DevAge/s23g/logs/archive/coordination_cleanup_20251007_p2"
+  },
+
+  "cleanup_criteria": {
+    "archive_errors": true,
+    "preserve_valid_json": true,
+    "quarantine_corrupt": true,
+    "verify_post_cleanup": true
+  },
+
+  "success_criteria": {
+    "error_files_archived": "≥1600",
+    "coordination_health": "100%",
+    "valid_json_preserved": "all",
+    "cleanup_time": "<5 minutes"
+  },
+
+  "h0m_validation": {
+    "experiment_id": "CLEANUP_COORDINATION_20251007_113700",
+    "hypothesis": "Archiving ERROR files improves coordination directory health to 100%",
+    "control": "Current state (1,623 ERROR files, health <80%)",
+    "treatment": "Archive ERROR files to cleanup directory",
+    "one_variable": "ERROR file archival",
+    "metrics": {
+      "primary": "coordination_health_pct",
+      "secondary": ["error_file_count", "cleanup_duration_sec", "disk_space_freed_mb"]
+    }
+  },
+
+  "delegation": {
+    "delegated_to": "CD_DISPATCH_MONITOR",
+    "execution_method": "Safe Bridge coordination",
+    "estimated_duration": "3 minutes",
+    "verification_required": true
+  },
+
+  "next_steps": {
+    "cd_immediate": [
+      "Read cleanup request",
+      "Invoke cc_safe_bridge cleanup_corrupt_jsons action",
+      "Archive ERROR files to cleanup directory",
+      "Verify coordination health = 100%",
+      "Create outcome lock with cleanup metrics"
+    ],
+    "cd_verification": [
+      "Count ERROR files before/after",
+      "Verify all valid JSONs preserved",
+      "Check coordination health status",
+      "Update agent_registry.jsonl with completion"
+    ]
+  },
+
+  "response_expected": {
+    "response_file": "CD_TO_CC_CLEANUP_RESPONSE_20251007.json",
+    "response_contents": [
+      "Cleanup status (COMPLETE | IN_PROGRESS | FAILED)",
+      "Files archived count",
+      "Coordination health percentage",
+      "Cleanup duration",
+      "Any errors encountered"
+    ],
+    "response_deadline": "2025-10-07T11:45:00Z"
+  },
+
+  "args": {}
+}

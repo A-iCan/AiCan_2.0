@@ -1,0 +1,8 @@
+{
+  "trigger_id": "TAA_ASSESS_MASTER_SOP_20251007",
+  "timestamp": "2025-10-07T07:48:00Z",
+  "requester": "general-purpose-agent",
+  "target_file": "/Users/nguythe/DevAge/s23g/outcomes/OUTCOME_LOCK_MASTER_SOP_V2_0_ASSESSMENT.json",
+  "assessment_type": "h0m_outcome_lock_validation",
+  "priority": "HIGH"
+}

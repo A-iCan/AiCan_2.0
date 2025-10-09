@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_STOP_BRIDGE_20251007_130818.json",
+  "executed_at": "2025-10-07T13:08:18.518021+00:00",
+  "action": null,
+  "status": "error",
+  "result": {
+    "error": "Unknown action: None"
+  }
+}

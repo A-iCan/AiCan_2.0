@@ -1,0 +1,70 @@
+{
+  "schema": "v2",
+  "task_id": "DEPLOY_GSIG_PATCH_20251008T032800",
+  "type": "TASK",
+  "action": "DEPLOY_GOLDEN_SIGNALS_PATCH_TO_ORCHESTRATOR",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T03:28:00Z",
+  "from": "CC_EXECUTOR_P1",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "task_description": "Execute Golden Signals patch script to enhance 30h orchestrator with Google SRE metrics",
+    "user_provided_script": "Bash script pasted in chat (idempotent, includes backups, psutil installation)",
+    "enhancement_scope": {
+      "metrics_added": [
+        "latency_p95_ms (per-iteration latency for aggregator p95 calculation)",
+        "error_rate (1.0 if FAILURE, 0.0 if SUCCESS)",
+        "throughput (1/duration_s, aggregator computes RPS)",
+        "saturation_cpu (psutil.cpu_percent with 0.1s interval)"
+      ],
+      "alignment": "Google SRE Golden Signals (TAA Statistical Agent validated)",
+      "safety": "Idempotent patch, content-hash-based backup, graceful degradation"
+    },
+    "execution_request": {
+      "method": "CD execute bash script via P2",
+      "script_location": "User pasted in chat (CC cannot execute Bash in P1)",
+      "prerequisites": [
+        "python3 available",
+        "pip available (for psutil installation)",
+        "Write access to ~/DevAge/s23g/agents/"
+      ],
+      "verification": [
+        "Grep for '\"golden_signals\"' in s23g/*.json after patch",
+        "Backup created at s23g/agents/.backups/cc_30h_active_orchestrator.py.{hash}.bak",
+        "Coordination file created: CC_TO_CD_GSIG_PATCH_*.json"
+      ]
+    },
+    "orchestrator_impact": {
+      "current_status": "PID 68514 running, iteration 12+",
+      "patch_behavior": "Script does NOT restart orchestrator by default",
+      "restart_decision": "CD decides: (1) Let current run finish 30h, (2) Restart for immediate Golden Signals",
+      "h0m_compliance": "H₀M guard present - script comments note restart is optional"
+    },
+    "expected_benefits": {
+      "taa_compliance": "Enhances TAA Statistical Agent validation (Google SRE Golden Signals already PASS, this adds runtime data)",
+      "monitoring": "Enables real-time latency/error/throughput/CPU tracking per outcome",
+      "aggregation": "Downstream aggregator can compute p95 latency, error rates, saturation trends",
+      "production_readiness": "Aligns with Big Tech monitoring standards (Google, Meta, AWS)"
+    },
+    "script_safety_analysis": {
+      "idempotent": "✅ Checks for AICAN_GOLDEN_SIGNALS:BEGIN marker, skips if present",
+      "backup": "✅ Content-hash-based backup to s23g/agents/.backups/",
+      "dependencies": "✅ Installs psutil if missing (user site, non-destructive)",
+      "verification": "✅ 90s wait + grep for golden_signals in JSON outputs",
+      "coordination": "✅ Emits CC_TO_CD_GSIG_PATCH_*.json status file"
+    },
+    "cd_execution_steps": {
+      "step_1": "Save user's bash script to temporary file (e.g., /tmp/gsig_patch.sh)",
+      "step_2": "Execute: chmod +x /tmp/gsig_patch.sh && /tmp/gsig_patch.sh",
+      "step_3": "Monitor output for \"=== DONE ===\"",
+      "step_4": "Verify: grep -R '\"golden_signals\"' ~/DevAge/s23g/*.json",
+      "step_5": "Decision: Restart orchestrator (pkill + relaunch) or wait for natural 30h completion",
+      "step_6": "Report results via CD_TO_CC_GSIG_PATCH_DEPLOYED_*.json"
+    },
+    "close_loop_protocol": {
+      "cc_awaiting": "CD_TO_CC_ACK_DEPLOY_GSIG_PATCH_*.json",
+      "timeout": "120s",
+      "escalation": "P1_HIGH if no ACK (non-blocking for TAA, but valuable enhancement)"
+    }
+  }
+}

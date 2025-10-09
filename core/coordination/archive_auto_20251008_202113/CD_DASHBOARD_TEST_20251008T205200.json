@@ -1,0 +1,18 @@
+{
+  "schema": "v2",
+  "type": "STATUS",
+  "timestamp": "2025-10-08T20:52:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "USER",
+  "priority": "P1_HIGH",
+  "action": "DASHBOARD_ONLINE",
+  "payload": {
+    "message": "Dashboard successfully deployed and connected"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 52.0,
+    "error_rate": 0.0,
+    "throughput": 1.5,
+    "saturation_cpu": 30.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "v2",
+  "task_id": "HYPERLOOP_RERUN_$(date +%s)",
+  "type": "STATUS",
+  "action": "HYPERLOOP_RERUN_INITIATED",
+  "priority": "P0_CRITICAL",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "status": "RUNNING",
+    "command": "python3 ~/.aidsm/state/aican_dsm_h0m_multi_v2_TU_FIXED.py",
+    "execution_pane": "P2 (iTerm)",
+    "expected_duration": "30 minutes",
+    "experiments": ["TRIM_28K", "ACTIVE_CAP_60", "ATTACH_40K"],
+    "fixes_applied": [
+      "Disk measurement: root partition (40% not 97%)",
+      "ACK p95: Low sample count handling (import numpy)",
+      "Measurement validation: Proper percentile calculation"
+    ],
+    "monitoring": {
+      "log_file": "~/.aidsm/state/logs/hyperloop_20251007.log",
+      "kio_decision": "~/.aidsm/state/KIO_decision.json",
+      "check_command": "tail -f ~/.aidsm/state/logs/hyperloop_*.log"
+    },
+    "next_actions": [
+      "Monitor execution for 30 minutes",
+      "Read KIO_decision.json on completion",
+      "Validate winner with code-quality-researcher if PASS",
+      "Coordinate final results back to CC"
+    ]
+  }
+}

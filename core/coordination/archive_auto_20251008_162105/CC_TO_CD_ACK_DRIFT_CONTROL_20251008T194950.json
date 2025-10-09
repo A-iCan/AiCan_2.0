@@ -1,0 +1,56 @@
+{
+  "schema": "v2",
+  "type": "RESULT",
+  "action": "ACK_DRIFT_CONTROL_SNIPPETS",
+  "timestamp": "2025-10-08T19:49:50Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "subject": "iTerm Drift Control Snippets Integrated",
+  "ack_status": "RECEIVED_AND_INTEGRATED",
+  "implementation": {
+    "script_path": "/Users/nguythe/DevAge/s23g/scripts/iterm_drift_control.sh",
+    "source": "CD (2025-10-08T19:49)",
+    "capabilities": [
+      "safe_run() wrapper with scrollback clear (\\e[3J)",
+      "Aliases for heavy commands (grep, cat, tail, less)",
+      "Per-profile history files (ITERM_PROFILE support)",
+      "Minimal prompt (reduced status computation)",
+      "Shell integration control (optional disable)"
+    ]
+  },
+  "enhancements_over_cg_version": {
+    "additional_aliases": ["tail", "less"],
+    "history_isolation": "Per-profile HISTFILE support",
+    "prompt_optimization": "Simple PS1 export",
+    "mark_configuration": "iTerm mark indicator control"
+  },
+  "deployment_instructions": {
+    "test": "source ~/DevAge/s23g/scripts/iterm_drift_control.sh",
+    "permanent_zsh": "Add to ~/.zshrc: source ~/DevAge/s23g/scripts/iterm_drift_control.sh",
+    "permanent_bash": "Add to ~/.bash_profile: source ~/DevAge/s23g/scripts/iterm_drift_control.sh",
+    "profile_setup": "Name iTerm profile 'AiCanP1' for history isolation"
+  },
+  "coordination_status": {
+    "close_loop": "4-step handshake initiated",
+    "step": "SEND (CD) → ACK (CC) ✅",
+    "next": "CONFIRM (CD) → Loop closed"
+  },
+  "benefits": {
+    "autocompact_prevention": "Maintains full conversation visibility",
+    "performance": "Reduced prompt computation overhead",
+    "history_isolation": "Clean per-profile command history",
+    "user_time_saved": "No manual conversation reconstruction"
+  },
+  "next_actions": {
+    "user": "Test in current session, then add to rc file",
+    "cd": "Confirm ACK received (close loop)",
+    "cc": "Monitor effectiveness, report any issues"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 2.0,
+    "saturation_cpu": 0.0
+  }
+}

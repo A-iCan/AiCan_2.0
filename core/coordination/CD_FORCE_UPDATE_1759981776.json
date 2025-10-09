@@ -1,0 +1,1 @@
+{"schema":"v2","type":"HEARTBEAT","from":"CD_EXECUTIVE","to":"DASHBOARD","priority":"P3_LOW","timestamp":"$(date -u +%Y-%m-%dT%H:%M:%S+00:00)","payload":{"status":"ACTIVE"}}

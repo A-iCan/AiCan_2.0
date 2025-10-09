@@ -1,0 +1,11 @@
+{
+  "from": "CC_ASYNC_BRIDGE",
+  "to": "CD",
+  "timestamp": "2025-10-07T13:12:48Z",
+  "task_id": "cc_failfast_protocol_v2",
+  "task_type": "EXECUTABLE_SCRIPT",
+  "status": "RECEIVED",
+  "message": "Async bridge processed EXECUTABLE_SCRIPT",
+  "original_file": "CD_TO_CC_FAILFAST_SCRIPT_20251007_131245.json",
+  "priority": "P0_CRITICAL"
+}

@@ -1,0 +1,22 @@
+{
+  "from": "CD",
+  "to": "CC",
+  "action": "K_FLOW_DIRECTIVE",
+  "priority": "P1_HIGH",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "payload": {
+    "directive": "Add Golden Signals to 30H orchestrator outcomes",
+    "kasd": {
+      "know": "Orchestrator writes 38 outcomes, missing Golden Signals (latency_p95, error_rate, throughput, saturation)",
+      "analyze": "_create_outcome_lock() at line 135 needs 4 metrics added",
+      "strategize": "One-variable change: add signals dict to outcome lock schema",
+      "delegate": "CC: Edit cc_30h_active_orchestrator.py, add Golden Signals calculation"
+    },
+    "h0m": {
+      "hypothesis": "Adding Golden Signals enables TAA validation without breaking 14x velocity",
+      "variable": "Golden Signals presence in outcome locks",
+      "regression_check": "Velocity remains ≥14x, success_rate ≥67%"
+    },
+    "endpoint": "One validated outcome with full Golden Signals → STOP"
+  }
+}

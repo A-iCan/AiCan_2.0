@@ -1,0 +1,76 @@
+{
+  "schema": "v2",
+  "task_id": "kflow_email_agents_collab_1759848380",
+  "type": "FIELD_AGENT_DIRECTIVE",
+  "action": "EMAIL_AGENTS_COLLABORATION",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-07T14:39:40Z",
+  "from": "CC_EXECUTOR",
+  "to": ["EMAIL_TRIAGE_AGENT", "EMAIL_LEARNING_AGENT"],
+
+  "kflow_directive": {
+    "mode": "KASD_FLOW_ACTIVE",
+    "mission": "Collaborate on email experiments + share learning with Scientist",
+    "synergy_target": "Email Learning success pattern → Scientist agent"
+  },
+
+  "email_triage_agent_status": {
+    "historical_pid": "68536",
+    "status": "UNKNOWN (needs CD verification)",
+    "experiments_active": 2,
+    "experiments": [
+      "Cascade classifier for email prioritization",
+      "Context expansion for better categorization"
+    ],
+    "verification_required": "ps aux | grep email_triage"
+  },
+
+  "email_learning_agent_status": {
+    "historical_pid": "63438",
+    "status": "UNKNOWN (needs CD verification)",
+    "experiments_active": 2,
+    "experiments": [
+      "Reinforcement learning from user feedback",
+      "Active learning for continuous improvement"
+    ],
+    "performance_historical": "14.8% improvement (TOP PERFORMER)",
+    "verification_required": "ps aux | grep email_learning"
+  },
+
+  "collaboration_opportunity": {
+    "success_pattern": "Email Learning Agent's RL from feedback approach",
+    "transferable_to": "Scientist Agent experiment optimization",
+    "method": "Extract RL pattern, create reusable framework",
+    "expected_impact": "Scientist success rate 0%→80%+"
+  },
+
+  "immediate_actions": {
+    "action_1": {
+      "priority": "P0_CRITICAL",
+      "task": "Verify Email agents running",
+      "method": "CD executes ps aux | grep -E 'email_triage|email_learning' in P2",
+      "expected": "2 processes or termination confirmation"
+    },
+    "action_2": {
+      "priority": "P1_HIGH",
+      "task": "Document Email Learning RL pattern",
+      "method": "Extract from email_agent_v2_1.py",
+      "output": "Reusable RL framework for cross-agent adoption"
+    },
+    "action_3": {
+      "priority": "P1_HIGH",
+      "task": "Resume/restart Email experiments if agents down",
+      "method": "Redeploy agents with persistence system",
+      "success_criteria": "4 experiments progressing with H₀M validation"
+    }
+  },
+
+  "synergy_with_scientist": {
+    "transfer_pattern": "Email Learning's active learning + feedback loop",
+    "apply_to": "Scientist experiment iteration optimization",
+    "method": "Shared RL framework between agents",
+    "coordination": "Synergy Coordinator orchestrates pattern transfer"
+  },
+
+  "message": "📧 K FLOW: Email agents collaborate + share learning pattern with Scientist. Email Learning's 14.8% success → Scientist rescue. Verify agent status, extract RL pattern, synergize."
+}

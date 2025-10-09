@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_RESTART_BRIEF_20251007T181500.json",
+  "executed_at": "2025-10-07T20:03:46.754625+00:00",
+  "action": "READ_SYSTEM_STATE",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: READ_SYSTEM_STATE"
+  }
+}

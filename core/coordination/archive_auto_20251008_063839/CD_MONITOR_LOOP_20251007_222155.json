@@ -1,0 +1,34 @@
+{
+  "schema": "v2",
+  "task_id": "autonomous_monitor_loop_20251007_222155",
+  "type": "MONITORING",
+  "action": "ESTABLISH_FEEDBACK_LOOP",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T05:21:55Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "cycle_interval": "60s",
+    "report_format": "CC_TO_CD_MONITOR_REPORT_*.json",
+    "metrics_to_track": [
+      "Orchestrator PID & CPU",
+      "Disk usage %",
+      "Coordination files count",
+      "Pending CD tasks",
+      "Recent experiments (last 3)",
+      "Golden Signals status"
+    ],
+    "escalation_triggers": [
+      "Disk >95% → P0 alert",
+      "Orchestrator CPU >80% → investigate",
+      "Coordination files >100 → archive",
+      "No experiments in 10min → check blocker"
+    ],
+    "autonomous_actions": [
+      "CC monitors, CD receives reports",
+      "CD makes decisions based on reports",
+      "CD delegates tasks back to CC",
+      "Loop sustains for 30 hours"
+    ]
+  }
+}

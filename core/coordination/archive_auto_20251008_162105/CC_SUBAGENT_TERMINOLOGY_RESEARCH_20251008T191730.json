@@ -1,0 +1,95 @@
+{
+  "schema": "v2",
+  "type": "RESEARCH_REQUEST",
+  "action": "SUBAGENT_NON_BLOCKING_DEPLOYMENT",
+  "timestamp": "2025-10-08T19:17:30Z",
+  "from": "USER",
+  "via": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "ALL_TEAM"],
+  "priority": "P1_HIGH",
+  "subject": "Subagent Terminology + Non-Blocking Deployment Research",
+  "user_question": {
+    "quote": "can you deploy subagents, perhaps this is the terminology we should use, to do this?",
+    "context": "User wants CC to research CLAUDE.md adherence WITHOUT blocking interface",
+    "issue": "Task tool blocks interface (Mode 1 violation)"
+  },
+  "terminology_question": {
+    "current": "agents (deployed via Task tool - BLOCKS interface)",
+    "proposed": "subagents (non-blocking deployment method?)",
+    "question": "What is a subagent and how does it differ from Task tool agents?"
+  },
+  "deployment_options_to_research": {
+    "option_1_task_tool": {
+      "method": "Task tool with subagent_type parameter",
+      "blocking": "YES - blocks CC interface during execution",
+      "mode_1_compliant": "NO"
+    },
+    "option_2_background_process": {
+      "method": "Bash subprocess (if available in P1)",
+      "blocking": "Unknown - need to test",
+      "mode_1_compliant": "Potentially YES if non-blocking"
+    },
+    "option_3_file_based": {
+      "method": "Write task to coordination file, separate process monitors and executes",
+      "blocking": "NO - CC just writes file and continues",
+      "mode_1_compliant": "YES"
+    },
+    "option_4_delegation_to_cd": {
+      "method": "CC delegates to CD, CD deploys agents in D1",
+      "blocking": "NO for CC, potentially YES for CD",
+      "mode_1_compliant": "YES for CC"
+    }
+  },
+  "research_needed": {
+    "question_1": "What does 'subagent' mean in this context?",
+    "question_2": "Can CC deploy subagents without blocking interface?",
+    "question_3": "What's the best non-blocking delegation pattern for Mode 1?",
+    "question_4": "Should terminology change: Task tool agents → subagents?",
+    "question_5": "How to deploy work without violating Mode 1 real-time priority?"
+  },
+  "immediate_workaround": {
+    "method": "Write research request to coordination file",
+    "file": "This file - CC_SUBAGENT_TERMINOLOGY_RESEARCH_20251008T191730.json",
+    "delegate_to": "CD or background monitoring process",
+    "cc_stays_responsive": "YES - just Write tool, no blocking"
+  },
+  "for_nomenclature": {
+    "terminology_needed": "Clear distinction between blocking vs non-blocking agent deployment",
+    "options": [
+      "agents (Task tool, blocking) vs subagents (non-blocking method)",
+      "primary agents vs delegated subagents",
+      "blocking agents vs background subagents"
+    ],
+    "cd_task": "Define terminology in MASTER_NOMENCLATURE_FILE.md"
+  },
+  "cc_current_limitation": {
+    "issue": "CC has no known non-blocking agent deployment method",
+    "task_tool": "BLOCKS interface",
+    "bash_subprocess": "Requires Bash in P1 (blocked by user input requirement)",
+    "current_solution": "Delegate to CD or write coordination files"
+  },
+  "research_task_for_cd_or_background": {
+    "task": "Research CLAUDE.md adherence rates and improvement strategies",
+    "requirements": [
+      "Analyze coordination files for CLAUDE.md protocol adherence",
+      "Identify common violations",
+      "Calculate adherence rate percentage",
+      "Recommend enforcement mechanisms",
+      "Suggest improvement strategies"
+    ],
+    "deliverable": "CLAUDE_MD_ADHERENCE_RESEARCH_REPORT.json"
+  },
+  "cc_question_to_user": {
+    "question_1": "Should CC call non-blocking deployment 'subagents' going forward?",
+    "question_2": "Should CC delegate this research to CD (CD deploys agents in D1)?",
+    "question_3": "Is there a non-blocking deployment method CC doesn't know about?",
+    "question_4": "Should this terminology clarification go in nomenclature file?"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 2.0,
+    "saturation_cpu": 349.3,
+    "note": "Subagent terminology research request"
+  }
+}

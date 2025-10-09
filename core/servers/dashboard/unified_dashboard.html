@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛰️ AiCan Unified Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: #64748b;
+            margin-bottom: 15px;
+        }
+        .status-bar {
+            display: flex;
+            gap: 30px;
+            font-size: 14px;
+            color: #475569;
+        }
+        .status-item { display: flex; align-items: center; gap: 8px; }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        .dot.active { background: #22c55e; }
+        .dot.inactive { background: #ef4444; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .panel h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #f1f5f9;
+            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+            color: #334155;
+        }
+        tr:hover { background: #f8fafc; }
+        
+        .lane-name {
+            font-weight: 600;
+            color: #6366f1;
+        }
+        .count {
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .timestamp {
+            font-size: 12px;
+            color: #64748b;
+            font-family: 'Monaco', monospace;
+        }
+        
+        .golden-signals {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        .signal {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            color: white;
+        }
+        .signal-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+        .signal-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛰️ AiCan Unified Dashboard</h1>
+            <div class="subtitle">P1-D1-G1 Orchestration Platform | Enterprise AI & SRE Monitoring | Last Update: <strong id="last-update">--:--:--</strong></div>
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="dot" id="ws-status"></div>
+                    <span id="ws-text">Connecting to ws://localhost:9000...</span>
+                </div>
+                <div class="status-item">
+                    <strong>Industry Best Practices:</strong> Google SRE Golden Signals
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Communication Lanes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lane</th>
+                        <th>Messages Sent</th>
+                        <th>Messages Received</th>
+                        <th>Last Activity</th>
+                    </tr>
+                </thead>
+                <tbody id="lanes">
+                    <tr><td colspan="4" style="text-align:center;color:#94a3b8;">Waiting for data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>Active Agents</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Agent ID</th>
+                        <th>PID</th>
+                        <th>Status</th>
+                        <th>Heartbeat Age</th>
+                    </tr>
+                </thead>
+                <tbody id="agents">
+                    <tr><td colspan="4" style="text-align:center;color:#94a3b8;">Waiting for data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="panel">
+            <h2>📊 Google SRE Golden Signals</h2>
+            <div class="golden-signals">
+                <div class="signal">
+                    <div class="signal-label">Latency P95</div>
+                    <div class="signal-value" id="latency">--</div>
+                </div>
+                <div class="signal">
+                    <div class="signal-label">Error Rate</div>
+                    <div class="signal-value" id="errors">--</div>
+                </div>
+                <div class="signal">
+                    <div class="signal-label">Throughput</div>
+                    <div class="signal-value" id="throughput">--</div>
+                </div>
+                <div class="signal">
+                    <div class="signal-label">Saturation (CPU)</div>
+                    <div class="signal-value" id="cpu">--</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ws = new WebSocket('ws://localhost:9000');
+        const laneStats = {};
+        let agents = [];
+
+        ws.onopen = () => {
+            document.getElementById('ws-status').classList.add('active');
+            document.getElementById('ws-text').textContent = 'Connected to WebSocket';
+        };
+
+        ws.onclose = () => {
+            document.getElementById('ws-status').classList.remove('active');
+            document.getElementById('ws-status').classList.add('inactive');
+            document.getElementById('ws-text').textContent = 'Disconnected';
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            const now = new Date();
+            document.getElementById('last-update').textContent = now.toLocaleTimeString();
+
+            if (data.type === 'coordination_message' || data.type === 'coordination_update') {
+                const d = data.data;
+                const lane = d.from + '-' + d.to;
+                
+                if (!laneStats[lane]) {
+                    laneStats[lane] = { sent: 0, received: 0, lastActivity: now };
+                }
+                
+                laneStats[lane].sent++;
+                laneStats[lane].lastActivity = now;
+                
+                // Track received for opposite direction
+                const reverseLane = d.to + '-' + d.from;
+                if (!laneStats[reverseLane]) {
+                    laneStats[reverseLane] = { sent: 0, received: 0, lastActivity: now };
+                }
+                laneStats[reverseLane].received++;
+                
+                renderLanes();
+
+                if (d.golden_signals) {
+                    renderGoldenSignals(d.golden_signals);
+                }
+            }
+
+            if (data.type === 'agent_status') {
+                agents = data.data.agents || [];
+                renderAgents();
+            }
+        };
+
+        function renderLanes() {
+            const tbody = document.getElementById('lanes');
+            const lanes = Object.entries(laneStats)
+                .sort((a, b) => b[1].sent - a[1].sent);
+            
+            if (lanes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No activity yet</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = lanes.map(([lane, stats]) => 
+                '<tr>' +
+                '<td class="lane-name">' + lane + '</td>' +
+                '<td class="count">' + stats.sent + '</td>' +
+                '<td class="count">' + stats.received + '</td>' +
+                '<td class="timestamp">' + stats.lastActivity.toLocaleTimeString() + '</td>' +
+                '</tr>'
+            ).join('');
+        }
+
+        function renderAgents() {
+            const tbody = document.getElementById('agents');
+            if (agents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;">No agents detected</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = agents.map(agent => 
+                '<tr>' +
+                '<td class="lane-name">' + agent.id + '</td>' +
+                '<td class="count">' + (agent.pid || 'N/A') + '</td>' +
+                '<td>' + agent.status + '</td>' +
+                '<td class="timestamp">' + (agent.heartbeat_age_sec ? agent.heartbeat_age_sec + 's ago' : 'N/A') + '</td>' +
+                '</tr>'
+            ).join('');
+        }
+
+        function renderGoldenSignals(s) {
+            document.getElementById('latency').textContent = s.latency_p95_ms ? s.latency_p95_ms + 'ms' : '--';
+            document.getElementById('errors').textContent = s.error_rate !== undefined ? (s.error_rate * 100).toFixed(1) + '%' : '--';
+            document.getElementById('throughput').textContent = s.throughput ? s.throughput + '/s' : '--';
+            document.getElementById('cpu').textContent = s.saturation_cpu ? s.saturation_cpu + '%' : '--';
+        }
+    </script>
+</body>
+</html>

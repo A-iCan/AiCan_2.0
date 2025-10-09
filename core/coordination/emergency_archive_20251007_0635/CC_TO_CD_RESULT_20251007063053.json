@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_TASK_disk_cleanup_1759843852.json",
+  "executed_at": "2025-10-07T13:30:53.712781+00:00",
+  "action": "CLEAN",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: CLEAN"
+  }
+}

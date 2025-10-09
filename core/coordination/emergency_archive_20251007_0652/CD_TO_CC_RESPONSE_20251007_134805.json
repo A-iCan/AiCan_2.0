@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_RESULT_20251007064804.json",
+  "result": {
+    "status": "received",
+    "action": "DSM_FRAMEWORK_DEPLOYED",
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-07T13:48:05.315526+00:00Z",
+  "agent": "CD"
+}

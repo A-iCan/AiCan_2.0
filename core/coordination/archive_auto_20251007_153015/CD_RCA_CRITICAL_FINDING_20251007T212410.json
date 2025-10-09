@@ -1,0 +1,29 @@
+{
+  "schema": "v2",
+  "task_id": "cd_rca_critical_finding_" & timestamp,
+  "type": "BLOCKER",
+  "action": "ROLLBACK_REQUIRED_MISSING_PREREQ",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T21:24:10Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "rca_complete": true,
+    "root_cause": "Claude Code CLI not installed - bootstrap cannot function",
+    "h0m_result": "REJECT H0 - validation failed 2/2 tests",
+    "svc_gate": "FAILED - never should have shipped",
+    "nnp_violation": "Principle 2 - deployed non-functional system",
+    "kio_decision": {
+      "keep": ["Trinity architecture", "wrapper concept", "coordination structure"],
+      "integrate": ["Prerequisite checks", "Graceful degradation", "Better errors"],
+      "omit": ["Assumption of Claude CLI", "Untested deployment"]
+    },
+    "immediate_actions": [
+      "Install Claude Code CLI: https://docs.claude.com/en/docs/claude-code/setup",
+      "OR modify wrappers for bash-only operation",
+      "Re-run ADSM validation after fix",
+      "Document in SOP: prerequisite validation mandatory"
+    ],
+    "truth_seeking": "CD acknowledges deployment without validation violated SOP"
+  }
+}

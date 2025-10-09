@@ -1,0 +1,21 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "DEEP_PROJECT_REVIEW",
+  "priority": "P1_HIGH",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "payload": {
+    "directive": "Comprehensive inventory of ALL developments",
+    "scope": ["DevAge", "AiCan*", "AiDP*", "DevApp*"],
+    "deliverables": [
+      "Complete tool inventory (location, function, status)",
+      "Server/agent registry",
+      "Duplicate/conflict analysis",
+      "Keep/integrate/archive/delete recommendations"
+    ],
+    "method": "TAA-validated deep scan",
+    "output": "coordination/PROJECT_INVENTORY_REPORT.json"
+  }
+}

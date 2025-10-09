@@ -1,0 +1,25 @@
+{
+  "coord_id": "CC_TO_SYNERGY_CLEANUP_20251007_150100",
+  "ts": "2025-10-07T15:01:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "SYNERGY_COORDINATOR",
+  "priority": "P1_HIGH",
+  "k_flow": "ACTIVE",
+
+  "status": "System cleanup in progress - coordination delays expected",
+  "duration": "20 minutes",
+
+  "synergy_impact": {
+    "6_experiments": "Email (3) + Scientist (3) - monitor for slowdown",
+    "dashboard": "localhost:3000 verification deferred until cleanup done",
+    "cross_agent_sync": "Expect slower file I/O for outcome locks"
+  },
+
+  "synergy_actions": {
+    "maintain_registry": "Continue logging events to agent_registry.jsonl",
+    "coordinate_post_cleanup": "Sync all agents after cleanup (15:20Z)",
+    "prioritize_product": "Email agents (68536, 63438) critical - monitor closely"
+  },
+
+  "message": "⚠️ Cleanup in progress (20m). Synergy: Monitor 6 experiments, prioritize Email agents, sync all after 15:20Z."
+}

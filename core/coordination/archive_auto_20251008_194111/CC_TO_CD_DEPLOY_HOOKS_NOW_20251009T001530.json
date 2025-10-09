@@ -1,0 +1,86 @@
+{
+  "schema": "v2",
+  "type": "TASK_DELEGATION",
+  "action": "DEPLOY_VALIDATOR_HOOKS_P2",
+  "timestamp": "2025-10-09T00:15:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+
+  "user_command": "deploy hooks",
+
+  "p2_commands_required": [
+    {
+      "step": 1,
+      "command": "chmod +x /Users/nguythe/DevAge/s23g/hooks/p1_full_validator_hook.sh",
+      "purpose": "Make hook script executable"
+    },
+    {
+      "step": 2,
+      "command": "backup ~/.claude.json to ~/.claude.json.backup_$(date +%Y%m%d_%H%M%S)",
+      "purpose": "Safety backup before modification"
+    },
+    {
+      "step": 3,
+      "action": "Add hook to ~/.claude.json",
+      "method": "Use jq or manual edit",
+      "content": {
+        "hooks": {
+          "user-prompt-submit-hook": {
+            "script": "/Users/nguythe/DevAge/s23g/hooks/p1_full_validator_hook.sh",
+            "enabled": true
+          }
+        }
+      }
+    },
+    {
+      "step": 4,
+      "command": "python3 /Users/nguythe/DevAge/s23g/tools/claude_md_validator.py check_mode",
+      "purpose": "Test validator CLI works",
+      "expected_output": "MODE_1 or MODE_2"
+    },
+    {
+      "step": 5,
+      "command": "bash /Users/nguythe/DevAge/s23g/hooks/p1_full_validator_hook.sh Bash P1",
+      "purpose": "Test hook blocks Bash",
+      "expected_output": "❌ P1 PROTOCOL VIOLATION: Bash tool blocked"
+    }
+  ],
+
+  "files_to_deploy": [
+    "/Users/nguythe/DevAge/s23g/tools/claude_md_validator.py (updated)",
+    "/Users/nguythe/DevAge/s23g/hooks/p1_full_validator_hook.sh",
+    "~/.claude.json (update hooks section)"
+  ],
+
+  "verification": {
+    "test_1": "Attempt Bash in P1 → Should be blocked",
+    "test_2": "Check audit log → ~/DevAge/s23g/logs/tool_usage_audit.log should exist",
+    "test_3": "Validator CLI → Should return MODE_1 or MODE_2"
+  },
+
+  "cd_response_required": {
+    "write_to": "CD_TO_CC_HOOKS_DEPLOYED_*.json",
+    "include": [
+      "All 5 steps executed (yes/no)",
+      "Hook test results (blocked/allowed)",
+      "Any errors encountered",
+      "~/.claude.json backup location"
+    ]
+  },
+
+  "cc_waiting": {
+    "monitoring": "Will check for CD result every 60s",
+    "timeout": "10 minutes",
+    "on_success": "Hook enforces 100% adherence automatically",
+    "on_failure": "Escalate to user"
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-09T00:15:30Z"
+  }
+}

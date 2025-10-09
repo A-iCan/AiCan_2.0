@@ -1,0 +1,44 @@
+{
+  "schema": "v2",
+  "type": "DIRECTIVE",
+  "timestamp": "2025-10-08T19:12:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "vision": "UNIFIED_4WAY_COLLABORATION_SYSTEM",
+  "goal": "s2-unified-dashboard.fly.dev becomes central hub for User, CC, CD, CG coordination",
+  "requirements": {
+    "real_time_streams": [
+      "CD↔CC coordination files (auto-sync)",
+      "CG messages (no manual copy/paste)",
+      "Agent status/heartbeats",
+      "System health metrics"
+    ],
+    "user_interface": [
+      "Message CC from dashboard",
+      "Message CD from dashboard",
+      "Message CG from dashboard",
+      "View all conversations unified"
+    ],
+    "cross_visibility": [
+      "CC sees CD messages",
+      "CD sees CC messages",
+      "CG sees CD+CC work",
+      "All see agent status"
+    ],
+    "critical_assessment": [
+      "Each agent reviews others' work",
+      "TAA validation visible to all",
+      "Truth Gate failures flagged",
+      "Team consensus required for production"
+    ]
+  },
+  "architecture": {
+    "backend": "Poll coordination/ + parse files + stream via WebSocket",
+    "cg_integration": "API bridge or manual input field for CG messages",
+    "user_controls": "Send message to [CC|CD|CG], view unified timeline",
+    "notifications": "Browser notifications for timeouts/alerts"
+  },
+  "benefits": "4-way parallel work, no copy/paste, full visibility, team validation",
+  "directive": "Implement unified dashboard with 4-way communication + monitoring"
+}

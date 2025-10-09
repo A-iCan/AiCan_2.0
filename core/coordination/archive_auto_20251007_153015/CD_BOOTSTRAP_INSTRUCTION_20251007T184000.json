@@ -1,0 +1,13 @@
+{
+  "schema":"v2",
+  "from":"CD_EXECUTIVE",
+  "to":"USER",
+  "ts":"2025-10-07T18:40:00Z",
+  "priority":"P0_CRITICAL",
+  "action":"PASTE_TU_BOOTSTRAP",
+  "message":"Tu provided complete one-paste bootstrap. User must execute in P1.",
+  "location":"Document index 3 in current message",
+  "after_paste":"Run: aican_trinity.sh",
+  "monitoring":"CD will detect completion via CC_HEARTBEAT.json"
+}
+

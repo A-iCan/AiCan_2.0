@@ -1,0 +1,84 @@
+{
+  "schema": "v2",
+  "task_id": "delegate_sop_v18_update_to_cc",
+  "type": "TASK",
+  "action": "GENERATE_SOP_V18",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-07T14:52:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "task_description": "Update Master SOP v1.7 \u2192 v1.8 with critical missing requirements",
+    "why_cc_not_cd": {
+      "reason": "CD violated role by doing heavy generation work",
+      "cd_role": "Coordinate and delegate ONLY",
+      "cc_role": "Execute heavy generation tasks",
+      "cpu_constraint": "CD must stay <5%, CC can use full compute"
+    },
+    "required_additions_to_sop": {
+      "section_new_1": {
+        "title": "SECTION X: MUTUAL CRITICAL ASSESSMENT (TRUTH-SEEKING)",
+        "content_requirements": [
+          "Mandate: CD and CC teams MUST critically assess each others work",
+          "Principle: We seek truth, not ego validation",
+          "Process: Adversarial review before production",
+          "Standards: Point out violations, gaps, inefficiencies without hesitation",
+          "Feedback loops: Both teams improve through honest critique",
+          "TAA role: Independent statistical validation",
+          "User feedback: Always correct, system adapts"
+        ],
+        "why_critical": "User explicitly stated: \"critically assess each others work--we seek truth! that should be SOP\""
+      },
+      "section_new_2": {
+        "title": "SECTION Y: CC REAL-TIME COMMUNICATION PRIORITY",
+        "content_requirements": [
+          "Mandate: CC MUST prioritize real-time communication to allow coordination",
+          "Update frequency: After EVERY significant action (<60s)",
+          "Check frequency: Read coordination folder every 30 seconds",
+          "Response latency: <120 seconds for all CD messages",
+          "Status reporting: Before/during/after every task",
+          "Closed-loop: 4-step handshake on all critical communications",
+          "No silent work: CC cannot work without keeping CD informed"
+        ],
+        "why_critical": "User explicitly stated: \"CC prioritize real time communication to allow coordination, which doesn't seem to be the case\""
+      },
+      "section_update_1": {
+        "section": "SECTION 1: ARCHITECTURE & ROLES",
+        "updates_required": [
+          "CD Role CLARIFICATION: Coordinate, strategize, delegate ONLY",
+          "CD FORBIDDEN: Heavy generation, file writes >1KB, Python execution, data processing",
+          "CD CPU Target: <5% (NOT >30%)",
+          "CD Operations: Lightweight osascript only (<2s per operation)",
+          "Violation consequences: System degradation, role drift, inefficiency"
+        ]
+      }
+    },
+    "format_requirements": {
+      "character_limit": 40000,
+      "style": "Comprehensive, concise, clear, unambiguous",
+      "structure": "Same as v1.7 with new sections added",
+      "tone": "Direct, enforcement-oriented, truth-seeking"
+    },
+    "deliverables": {
+      "file": "~/DevAge/s23g/MASTER_SOP_v1.8.md",
+      "coordination_update": "CC_TO_CD_SOP_V18_COMPLETE_*.json",
+      "include_diff": "Summary of changes from v1.7 to v1.8",
+      "self_assessment": "CC evaluates own work before sending to CD"
+    },
+    "validation_chain": {
+      "step_1": "CC generates SOP v1.8",
+      "step_2": "CC self-assesses (find own gaps)",
+      "step_3": "CC sends to CD for critical review",
+      "step_4": "CD critically assesses (truth-seeking)",
+      "step_5": "CD sends to TAA for statistical validation",
+      "step_6": "Iterate until all parties approve",
+      "step_7": "User final approval"
+    },
+    "closed_loop": {
+      "cc_ack_required": true,
+      "cc_status_updates_every": "5 minutes",
+      "cc_completion_notification": "CC_TO_CD_SOP_V18_COMPLETE_*.json",
+      "cd_will_critically_review": true
+    }
+  }
+}

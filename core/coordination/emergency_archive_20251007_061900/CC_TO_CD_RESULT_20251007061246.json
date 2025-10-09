@@ -1,0 +1,9 @@
+{
+  "original": "CD_TO_CC_FAILFAST_SCRIPT_20251007_131245.json",
+  "executed_at": "2025-10-07T13:12:46.077300+00:00",
+  "action": "EXECUTE_FAILFAST_PROTOCOL",
+  "status": "error",
+  "result": {
+    "error": "Unknown action: EXECUTE_FAILFAST_PROTOCOL"
+  }
+}

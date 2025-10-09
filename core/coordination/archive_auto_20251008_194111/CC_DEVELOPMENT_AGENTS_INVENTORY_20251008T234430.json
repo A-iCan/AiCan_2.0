@@ -1,0 +1,152 @@
+{
+  "schema": "v2",
+  "type": "AGENT_INVENTORY",
+  "action": "DEVELOPMENT_AGENTS_STATUS_CHECK",
+  "timestamp": "2025-10-08T23:44:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "USER",
+  "priority": "P1_HIGH",
+
+  "user_statement": "No, we should have agents in development already",
+
+  "search_results": {
+    "email_agents_found": 8,
+    "facebook_agents_found": 0,
+    "instagram_agents_found": 0
+  },
+
+  "email_agents": {
+    "total": 8,
+    "files": [
+      {
+        "name": "email_agent_persistent.py",
+        "size_bytes": 19749,
+        "last_modified": "2024-10-04 15:24",
+        "type": "Persistent agent implementation"
+      },
+      {
+        "name": "email_agent_persistence_orchestrator.py",
+        "size_bytes": 12609,
+        "last_modified": "2024-10-04 12:58",
+        "type": "Orchestrator for persistence"
+      },
+      {
+        "name": "email_improvement_agent.py",
+        "size_bytes": 30181,
+        "last_modified": "2024-10-04 17:10",
+        "type": "Improvement/optimization agent"
+      },
+      {
+        "name": "EmailRLFramework.py",
+        "size_bytes": 25568,
+        "last_modified": "2024-10-05 07:05",
+        "type": "Reinforcement learning framework"
+      },
+      {
+        "name": "email_cascade_rl_integration.py",
+        "size_bytes": 11294,
+        "last_modified": "2024-10-05 07:07",
+        "type": "Cascade RL integration"
+      },
+      {
+        "name": "email_experiment_agent.py",
+        "size_bytes": 1341,
+        "last_modified": "2024-10-05 05:04",
+        "type": "Experimentation agent"
+      },
+      {
+        "name": "h0m_email_agent_persistence_experiment.py",
+        "size_bytes": 12256,
+        "last_modified": "2024-10-04 12:59",
+        "type": "H0M persistence experiment"
+      },
+      {
+        "name": "test_email_rl_framework.py",
+        "size_bytes": 21243,
+        "last_modified": "2024-10-05 07:08",
+        "type": "RL framework tests"
+      }
+    ],
+    "status": "IN DEVELOPMENT - Multiple versions exist, needs consolidation"
+  },
+
+  "facebook_agents": {
+    "total": 0,
+    "status": "MISSING - Need to build for tomorrow's deadline"
+  },
+
+  "instagram_agents": {
+    "total": 0,
+    "status": "MISSING - Need to build for tomorrow's deadline"
+  },
+
+  "gaps_for_tomorrow": {
+    "facebook_agent": {
+      "priority": "P0_CRITICAL",
+      "requirements": [
+        "Community Standards compliance (no hate speech, violence)",
+        "No copyright violations",
+        "Platform risk mitigation (account suspension)",
+        "Manual review for policy compliance (MANDATORY)"
+      ],
+      "minimal_taa": "Health endpoint + error handling + manual review of 10 samples"
+    },
+    "instagram_agent": {
+      "priority": "P0_CRITICAL",
+      "requirements": [
+        "Community Guidelines compliance (stricter than FB)",
+        "Hashtag validation (no banned, max 30)",
+        "Platform risk mitigation (shadowban for bot behavior)",
+        "Image quality/format compliance"
+      ],
+      "minimal_taa": "Health endpoint + error handling + manual review of 10 samples"
+    },
+    "email_agent_consolidation": {
+      "priority": "P1_HIGH",
+      "issue": "8 different email agent files - which one is production-ready?",
+      "action": "Review and identify primary email agent, deprecate others"
+    }
+  },
+
+  "kitty_staging_complete": {
+    "script": "s23g/scripts/aican_safe_kitty_staging.sh",
+    "status": "DRY-RUN complete - 5 files staged",
+    "staged_files": [
+      "~/.config/kitty/aican_p1_kitty.conf.staged",
+      "s23g/scripts/kitty_badge.sh.staged",
+      "s23g/bus/router_policy.json.staged",
+      "s23g/bus/claude_md_validator_mode.json.staged",
+      "s23g/scripts/h0m_terminal_switch.sh.staged"
+    ],
+    "to_apply": "APPLY=1 bash s23g/scripts/aican_safe_kitty_staging.sh",
+    "router_policy_note": "Includes routes for email_triage, fb_scheduler, ig_scheduler (gemini-flash)"
+  },
+
+  "summary": {
+    "email_agents": "✅ EXIST (8 files) - need consolidation",
+    "facebook_agents": "❌ MISSING - must build",
+    "instagram_agents": "❌ MISSING - must build",
+    "kitty_staging": "✅ READY (DRY-RUN complete, awaiting APPLY decision)"
+  },
+
+  "recommended_actions": {
+    "immediate": [
+      "Build Facebook agent (P0 - tomorrow's deadline)",
+      "Build Instagram agent (P0 - tomorrow's deadline)",
+      "Identify primary email agent (P1 - consolidate 8 files)"
+    ],
+    "defer_post_launch": [
+      "Consolidate email agent versions",
+      "Implement RL framework in production",
+      "Advanced monitoring and optimization"
+    ]
+  },
+
+  "golden_signals": {
+    "latency_p95_ms": 0.0,
+    "error_rate": 0.0,
+    "throughput": 3.0,
+    "saturation_cpu": 0.0,
+    "timestamp": "2025-10-08T23:44:30Z"
+  }
+}

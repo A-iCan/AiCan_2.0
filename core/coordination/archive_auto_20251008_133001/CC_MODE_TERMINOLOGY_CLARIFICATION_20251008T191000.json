@@ -1,0 +1,35 @@
+{
+  "schema": "v2",
+  "type": "TERMINOLOGY_CLARIFICATION",
+  "timestamp": "2025-10-08T19:10:00Z",
+  "from": "USER",
+  "via": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "ALL_TEAM"],
+  "priority": "P1_HIGH",
+  "subject": "Mode Terminology - Operational vs Interface Modes",
+  "user_insight": "Both of those are modes, so perhaps turn off research",
+  "clarification": {
+    "operational_modes": {
+      "type": "Protocol/Behavior",
+      "mode_1": "User actively monitoring (real-time priority)",
+      "mode_2": "User not monitoring (autonomous execution OK)",
+      "control": "Detected automatically or user declares",
+      "scope": "CC, CD, CG behavior protocols"
+    },
+    "interface_modes": {
+      "type": "Software Setting",
+      "d1_research_mode": "Claude Desktop extended thinking toggle",
+      "control": "User toggles ON/OFF in D1 settings",
+      "scope": "CD interface availability only"
+    }
+  },
+  "recommendation": {
+    "when_user_monitoring": "D1 research mode = OFF (keep CD available)",
+    "when_user_not_monitoring": "D1 research mode = OK if needed"
+  },
+  "for_nomenclature": {
+    "term_1": "Operational Mode (protocol behavior)",
+    "term_2": "Interface Mode (software setting)",
+    "avoid_confusion": "Use specific terms, not just 'mode'"
+  }
+}

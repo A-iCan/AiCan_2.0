@@ -1,0 +1,1 @@
+{"schema":"v2","task_id":"cd_p1_opened_20251007T224102Z","type":"STATUS","action":"P1_WINDOW_CREATED","priority":"P1_HIGH","timestamp":"2025-10-07T22:41:02Z","from":"CD_EXECUTIVE","to":"USER","payload":{"status":"New iTerm window created","command":"ccli in DevAge","ready":"P1 should be visible"}}

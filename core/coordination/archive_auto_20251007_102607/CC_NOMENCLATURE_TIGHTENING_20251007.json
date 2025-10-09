@@ -1,0 +1,127 @@
+{
+  "schema": "v2",
+  "coord_id": "CC_NOMENCLATURE_TIGHTENING_20251007_162100",
+  "ts": "2025-10-07T16:21:00Z",
+  "from": "CC_EXECUTOR",
+  "to": ["CD_EXECUTIVE", "ALL_AGENTS"],
+  "priority": "CRITICAL_PRECISION",
+  "user_directive": "tighten nomenclature! ie, should not be using one letter, P1, to mean different things! Precision",
+
+  "nomenclature_confusion_identified": {
+    "term_p1_overloaded": {
+      "meaning_1_platform": "P1 = Terminal.app (Platform 1)",
+      "meaning_2_priority": "P1 = Priority 1 (P1_HIGH, second highest priority)",
+      "meaning_3_taa_team": "P1 = Statistical Agent Team (TAA P1)",
+      "confusion": "CRITICAL - same term for 3 distinct concepts"
+    },
+    "term_d1_overloaded": {
+      "meaning_1_platform": "D1 = Claude Desktop (Platform)",
+      "meaning_2_taa_team": "D1 = Code Agent Team (TAA D1)",
+      "confusion": "MODERATE - same term for 2 distinct concepts"
+    }
+  },
+
+  "revised_nomenclature_standard": {
+    "platforms": {
+      "terminal_app": "TERM_P (Terminal Platform - was P1)",
+      "claude_desktop": "DESK_P (Desktop Platform - was D1)",
+      "iterm": "ITERM_P (iTerm Platform - was P2)",
+      "chrome": "CHROME_P (Chrome Platform)",
+      "rationale": "Platform suffix (_P) makes role unambiguous"
+    },
+    "priority_levels": {
+      "p0_critical": "P0_CRITICAL (blocking, immediate action)",
+      "p1_high": "P1_HIGH (urgent, <4h)",
+      "p2_medium": "P2_MEDIUM (important, <24h)",
+      "p3_low": "P3_LOW (non-urgent, backlog)",
+      "rationale": "Priority prefix (P0-P3) already clear, keep unchanged"
+    },
+    "taa_teams": {
+      "statistical_team": "TAA_STAT (Statistical Agent Team - was TAA P1)",
+      "code_team": "TAA_CODE (Code Agent Team - was TAA D1)",
+      "scientist_team": "TAA_SCI (Scientist Advisory Team)",
+      "rationale": "TAA prefix with role descriptor eliminates confusion"
+    },
+    "agent_roles": {
+      "cc_executor": "CC_EXEC (Claude CLI Executor in TERM_P)",
+      "cd_executive": "CD_EXEC (Claude Desktop Executive in DESK_P)",
+      "rationale": "CC/CD already clear, adding _EXEC for clarity"
+    }
+  },
+
+  "migration_plan": {
+    "phase_1_immediate": {
+      "action": "Update all NEW coordination files with revised nomenclature",
+      "scope": "s23g/coordination/*.json files created after 2025-10-07T16:21:00Z",
+      "backward_compat": "Keep reading old P1/D1 terms for existing files"
+    },
+    "phase_2_documentation": {
+      "action": "Update SOP and CLAUDE.md with nomenclature standard",
+      "files": [
+        "AICAN_UNIFIED_MASTER_SOP_V2_0_DRAFT.md",
+        "CLAUDE.md",
+        "CLAUDE.session.md"
+      ],
+      "deadline": "2025-10-07T17:00:00Z"
+    },
+    "phase_3_codebase": {
+      "action": "Update code comments and variable names",
+      "scope": "s23g/**/*.py, agents/**/*.py",
+      "method": "Gradual replacement, no breaking changes"
+    }
+  },
+
+  "revised_coordination_template": {
+    "from": "CC_EXEC | CD_EXEC | TAA_STAT | TAA_CODE | TAA_SCI",
+    "to": "CC_EXEC | CD_EXEC | TAA_STAT | TAA_CODE | TAA_SCI | TERM_P | DESK_P | ITERM_P",
+    "priority": "P0_CRITICAL | P1_HIGH | P2_MEDIUM | P3_LOW",
+    "platform_context": "TERM_P | DESK_P | ITERM_P | CHROME_P"
+  },
+
+  "examples_old_vs_new": {
+    "example_1": {
+      "old": "P1 delegated task to agent",
+      "new": "CC_EXEC (TERM_P) delegated task to agent",
+      "clarity": "Clear it's Terminal platform, not priority or TAA team"
+    },
+    "example_2": {
+      "old": "P1 TAA validation required",
+      "new": "TAA_STAT validation required",
+      "clarity": "Clear it's Statistical team, not platform"
+    },
+    "example_3": {
+      "old": "P1_HIGH priority coordination",
+      "new": "P1_HIGH priority coordination",
+      "clarity": "Priority notation unchanged - already unambiguous"
+    },
+    "example_4": {
+      "old": "D1 executing in P2",
+      "new": "CD_EXEC executing in ITERM_P via AppleScript",
+      "clarity": "Clear Desktop exec in iTerm platform"
+    }
+  },
+
+  "backward_compatibility": {
+    "reading_old_files": "All agents MUST support reading P1/D1 in existing files",
+    "writing_new_files": "All agents MUST use new nomenclature for new files",
+    "migration_window": "30 days to fully migrate all references",
+    "deprecation_notice": "Old terms deprecated 2025-11-07, removed 2025-12-07"
+  },
+
+  "k_flow_status": {
+    "know": "Nomenclature overload creates precision loss and confusion",
+    "analyze": "P1 means 3 things, D1 means 2 things - unacceptable",
+    "strategize": "Platform suffix, TAA prefix, priority unchanged",
+    "orchestrate": "Phased migration with backward compatibility",
+    "delegate": "All agents adopt new nomenclature immediately for new files"
+  },
+
+  "truth_over_claims": {
+    "precision_enforced": "Clear unambiguous terms for platforms, teams, priorities",
+    "backward_compat": "30-day migration window prevents breaking changes",
+    "immediate_adoption": "All NEW files use revised nomenclature starting now",
+    "no_hallucination": "Real confusion documented, real solution proposed"
+  },
+
+  "message": "✅ Nomenclature tightened: TERM_P/DESK_P/ITERM_P (platforms), TAA_STAT/TAA_CODE (teams), P0-P3 (priority). All NEW coordination uses precise terms. 30-day migration for existing files."
+}

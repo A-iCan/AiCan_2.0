@@ -1,0 +1,62 @@
+{
+  "schema": "v2",
+  "task_id": "deploy_tool_discovery_agent_20251008",
+  "type": "TASK",
+  "action": "DEPLOY_AGENT_IN_P2",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-08T22:30:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "agent_name": "tool_discovery_agent",
+    "agent_path": "/Users/nguythe/DevAge/s23g/agents/tool_discovery_agent.py",
+    "deployment_commands": [
+      "cd ~/DevAge/s23g/agents",
+      "chmod +x tool_discovery_agent.py",
+      "nohup python3 tool_discovery_agent.py > /dev/null 2>&1 &",
+      "echo $! > ~/DevAge/s23g/tmp/tool_discovery_agent.pid",
+      "sleep 2",
+      "ps -p $(cat ~/DevAge/s23g/tmp/tool_discovery_agent.pid)"
+    ],
+    "verification": {
+      "pid_file": "/Users/nguythe/DevAge/s23g/tmp/tool_discovery_agent.pid",
+      "log_file": "/Users/nguythe/DevAge/s23g/logs/tool_discovery_agent.log",
+      "heartbeat_file": "/Users/nguythe/DevAge/s23g/heartbeats/tool_discovery_agent.json",
+      "output_file": "/Users/nguythe/DevAge/s23g/analysis/tool_inventory.json"
+    },
+    "agent_specification": {
+      "function": "Scan ~/DevAge/s23g/tools/ for available tools",
+      "capabilities": [
+        "Map tool capabilities and parameters",
+        "Identify underutilized tools",
+        "Check for tool version compatibility",
+        "Generate tool usage recommendations"
+      ],
+      "scan_interval": "5 minutes (300 seconds)",
+      "output_format": "Golden Signals heartbeat + tool inventory JSON",
+      "categorization": [
+        "orchestration",
+        "safety",
+        "monitoring",
+        "coordination",
+        "analysis",
+        "h0m",
+        "taa",
+        "utility"
+      ]
+    },
+    "success_criteria": {
+      "agent_running": "ps aux shows process",
+      "pid_file_exists": "~/DevAge/s23g/tmp/tool_discovery_agent.pid",
+      "log_file_updating": "log file has recent entries",
+      "heartbeat_present": "heartbeat file exists with Golden Signals",
+      "inventory_generated": "tool_inventory.json created with scan results"
+    },
+    "expected_output_files": [
+      "~/DevAge/s23g/logs/tool_discovery_agent.log",
+      "~/DevAge/s23g/heartbeats/tool_discovery_agent.json",
+      "~/DevAge/s23g/analysis/tool_inventory.json"
+    ],
+    "notes": "Phase 2 Deep Analysis Subagent #2 - Tool capability discovery and usage recommendations"
+  }
+}

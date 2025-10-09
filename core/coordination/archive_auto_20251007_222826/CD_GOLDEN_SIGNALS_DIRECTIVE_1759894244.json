@@ -1,0 +1,14 @@
+{
+  "from": "CD",
+  "to": "CC",
+  "action": "ADD_GOLDEN_SIGNALS_NOW",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "file": "~/DevAge/s23g/agents/cc_30h_active_orchestrator.py",
+    "location": "Line 135-150 (_create_outcome_lock)",
+    "code_to_add": "golden_signals = {'latency_p95_ms': data.get('duration_s',0)*1000, 'error_rate': 1.0 if outcome=='FAILURE' else 0.0, 'throughput': 1.0/data.get('duration_s',1), 'saturation_cpu': psutil.cpu_percent(0.1)}",
+    "insert_at_line": 145,
+    "validation": "Next outcome must contain all 4 signals",
+    "endpoint": "ONE validated outcome with Golden Signals → STOP"
+  }
+}
