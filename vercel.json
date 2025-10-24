@@ -3,25 +3,49 @@
   "name": "devage-api",
   "builds": [
     {
-      "src": "serverless/api/**/*.js",
+      "src": "serverless/gumroad_webhook.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "serverless/api/heartbeat.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "serverless/api/h0m_gate.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "serverless/api/privacy.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "serverless/api/verify-license.js",
       "use": "@vercel/node"
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/api/(.*)",
-      "dest": "/serverless/api/$1.js"
+      "source": "/api/webhook",
+      "destination": "/serverless/gumroad_webhook.js"
+    },
+    {
+      "source": "/api/verify-license",
+      "destination": "/serverless/gumroad_webhook.js"
+    },
+    {
+      "source": "/api/heartbeat",
+      "destination": "/serverless/api/heartbeat.js"
+    },
+    {
+      "source": "/api/h0m_gate",
+      "destination": "/serverless/api/h0m_gate.js"
+    },
+    {
+      "source": "/api/privacy",
+      "destination": "/serverless/api/privacy.js"
     }
   ],
-  "headers": [
-    {
-      "source": "/api/(.*)",
-      "headers": [
-        { "key": "Access-Control-Allow-Credentials", "value": "true" },
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Access-Control-Allow-Methods", "value": "GET,OPTIONS,PATCH,DELETE,POST,PUT" },
-        { "key": "Access-Control-Allow-Headers", "value": "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization" }
-      ]
-    }
-  ]
+  "env": {
+    "NODE_ENV": "production"
+  }
 }
