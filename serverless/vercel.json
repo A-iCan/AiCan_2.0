@@ -19,31 +19,26 @@
       "use": "@vercel/node"
     }
   ],
-  "routes": [
+  "rewrites": [
     {
-      "src": "/api/webhook",
-      "dest": "gumroad_webhook.js",
-      "methods": ["POST"]
+      "source": "/api/webhook",
+      "destination": "/gumroad_webhook.js"
     },
     {
-      "src": "/api/verify-license",
-      "dest": "gumroad_webhook.js",
-      "methods": ["POST"]
+      "source": "/api/verify-license",
+      "destination": "/gumroad_webhook.js"
     },
     {
-      "src": "/api/heartbeat",
-      "dest": "api/heartbeat.js",
-      "methods": ["GET", "POST"]
+      "source": "/api/heartbeat",
+      "destination": "/api/heartbeat.js"
     },
     {
-      "src": "/api/h0m_gate",
-      "dest": "api/h0m_gate.js",
-      "methods": ["GET", "POST"]
+      "source": "/api/h0m_gate",
+      "destination": "/api/h0m_gate.js"
     },
     {
-      "src": "/api/privacy",
-      "dest": "api/privacy.js",
-      "methods": ["GET"]
+      "source": "/api/privacy",
+      "destination": "/api/privacy.js"
     }
   ],
   "env": {
