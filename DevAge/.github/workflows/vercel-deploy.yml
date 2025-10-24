@@ -1,0 +1,48 @@
+name: Vercel Production Deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'serverless/**'
+      - '.github/workflows/vercel-deploy.yml'
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+
+      - name: Pull Vercel Environment Information
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build Project Artifacts
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel Production
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
+        
+      - name: Verify Deployment
+        run: |
+          echo "Waiting 30 seconds for deployment to propagate..."
+          sleep 30
+          echo "Testing endpoints..."
+          curl -f https://devage-api.vercel.app/api/verify-license || echo "verify-license check failed"
+          curl -f https://devage-api.vercel.app/api/webhook || echo "webhook check failed"
+          curl -f https://devage-api.vercel.app/api/privacy || echo "privacy check failed"
+
