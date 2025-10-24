@@ -1,173 +1,110 @@
 /**
- * License Verification Serverless Function
- * 
- * Vercel Serverless Function for validating license keys
- * Endpoint: /api/verify-license
- * 
- * Supported Methods:
- * - POST: Verify license key
- * - GET: Return 405 Method Not Allowed (endpoint exists but GET not supported)
- * 
- * Expected Response Codes:
- * - 200: Valid license
- * - 400: Bad Request (missing or invalid parameters)
- * - 401: Unauthorized (invalid license key)
- * - 405: Method Not Allowed (for unsupported HTTP methods)
- * - 500: Internal Server Error
+ * License Verification Endpoint for Chrome Extension
+ * Verifies Gumroad license keys for paid extension features
+ *
+ * POST /api/verify-license
+ * Body: { "license_key": "xxxxx-xxxxx-xxxxx-xxxxx" }
  */
 
-// CORS headers for API access
-const CORS_HEADERS = {
-  'Access-Control-Allow-Credentials': 'true',
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
-  'Content-Type': 'application/json',
-};
+export default async function handler(req, res) {
+  // Set CORS headers for Chrome extension
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
-/**
- * Main handler function for Vercel serverless deployment
- * @param {Request} req - Vercel request object
- * @param {Response} res - Vercel response object
- */
-module.exports = async (req, res) => {
-  const { method } = req;
-
-  // Handle CORS preflight
-  if (method === 'OPTIONS') {
-    return res.status(200).setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS').end();
+  // Handle preflight requests
+  if (req.method === 'OPTIONS') {
+    res.status(200).end();
+    return;
   }
 
-  // Only allow POST method for license verification
-  if (method !== 'POST') {
-    return res.status(405).json({
-      success: false,
-      error: 'Method Not Allowed',
-      message: 'This endpoint only accepts POST requests',
-      allowedMethods: ['POST', 'OPTIONS'],
+  // Only allow POST requests
+  if (req.method !== 'POST') {
+    res.status(405).json({
+      valid: false,
+      error: 'Method not allowed - use POST'
     });
+    return;
+  }
+
+  // Extract license key from request body
+  const { license_key } = req.body;
+
+  if (!license_key) {
+    res.status(400).json({
+      valid: false,
+      error: 'Missing license_key in request body'
+    });
+    return;
+  }
+
+  // Validate license key format (basic check)
+  if (typeof license_key !== 'string' || license_key.length < 10) {
+    res.status(400).json({
+      valid: false,
+      error: 'Invalid license_key format'
+    });
+    return;
   }
 
   try {
-    // Parse request body
-    const body = req.body;
+    // Verify license with Gumroad API
+    const gumroadProductId = process.env.GUMROAD_PRODUCT_ID;
 
-    // Validate required fields
-    if (!body || typeof body !== 'object') {
-      return res.status(400).json({
-        success: false,
-        error: 'Bad Request',
-        message: 'Request body must be a valid JSON object',
+    if (!gumroadProductId) {
+      console.error('GUMROAD_PRODUCT_ID not configured');
+      res.status(500).json({
+        valid: false,
+        error: 'License verification service not configured'
       });
+      return;
     }
 
-    const { licenseKey, productId, userId } = body;
+    // Call Gumroad license verification API
+    const gumroadResponse = await fetch(
+      'https://api.gumroad.com/v2/licenses/verify',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams({
+          product_id: gumroadProductId,
+          license_key: license_key,
+        }),
+      }
+    );
 
-    // Validate license key presence
-    if (!licenseKey || typeof licenseKey !== 'string' || licenseKey.trim() === '') {
-      return res.status(400).json({
-        success: false,
-        error: 'Bad Request',
-        message: 'Missing or invalid licenseKey parameter',
-        required: ['licenseKey'],
-        optional: ['productId', 'userId'],
-      });
-    }
+    const gumroadData = await gumroadResponse.json();
 
-    // Perform license verification
-    const verificationResult = await verifyLicense(licenseKey, productId, userId);
-
-    if (!verificationResult.valid) {
-      return res.status(401).json({
-        success: false,
-        error: 'Unauthorized',
-        message: 'Invalid or expired license key',
-        details: verificationResult.reason,
-      });
-    }
-
-    // Return successful verification
-    return res.status(200).json({
-      success: true,
-      message: 'License verified successfully',
-      data: {
-        licenseKey: maskLicenseKey(licenseKey),
+    if (gumroadData.success) {
+      // License is valid
+      res.status(200).json({
         valid: true,
-        expiresAt: verificationResult.expiresAt,
-        features: verificationResult.features,
-        productId: verificationResult.productId,
-      },
-    });
-
+        license: {
+          key: license_key,
+          product_id: gumroadData.purchase.product_id,
+          email: gumroadData.purchase.email,
+          sale_id: gumroadData.purchase.sale_id,
+          sale_timestamp: gumroadData.purchase.sale_timestamp,
+          variants: gumroadData.purchase.variants,
+        },
+        message: 'License verified successfully',
+      });
+    } else {
+      // License is invalid or expired
+      res.status(403).json({
+        valid: false,
+        error: 'Invalid or expired license key',
+        message: gumroadData.message || 'License verification failed',
+      });
+    }
   } catch (error) {
     console.error('License verification error:', error);
-    return res.status(500).json({
-      success: false,
-      error: 'Internal Server Error',
-      message: 'An error occurred while verifying the license',
+    res.status(500).json({
+      valid: false,
+      error: 'License verification service temporarily unavailable',
+      message: error.message,
     });
   }
-};
-
-/**
- * Verify license key against database or validation service
- * @param {string} licenseKey - The license key to verify
- * @param {string} productId - Optional product ID
- * @param {string} userId - Optional user ID
- * @returns {Promise<Object>} Verification result
- */
-async function verifyLicense(licenseKey, productId, userId) {
-  // TODO: Implement actual license verification logic
-  // This could involve:
-  // - Database lookup
-  // - External API call to license service
-  // - Cryptographic signature verification
-  // - Expiration date checking
-  
-  // For now, implementing a mock verification for deployment
-  // In production, replace this with actual verification logic
-  
-  const licenseKeyPattern = /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
-  
-  // Basic format validation
-  if (!licenseKeyPattern.test(licenseKey)) {
-    return {
-      valid: false,
-      reason: 'Invalid license key format',
-    };
-  }
-
-  // Mock verification - replace with actual logic
-  // For demo purposes, accept any properly formatted key that starts with 'AICA'
-  if (licenseKey.startsWith('AICA')) {
-    return {
-      valid: true,
-      expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
-      features: ['karaoke_processing', 'vietnamese_correction', 'audio_isolation'],
-      productId: productId || 'aican-pro',
-    };
-  }
-
-  return {
-    valid: false,
-    reason: 'License key not found or invalid',
-  };
-}
-
-/**
- * Mask license key for security (show only first 4 and last 4 characters)
- * @param {string} licenseKey - Full license key
- * @returns {string} Masked license key
- */
-function maskLicenseKey(licenseKey) {
-  if (!licenseKey || licenseKey.length < 8) {
-    return '****-****-****-****';
-  }
-  
-  const parts = licenseKey.split('-');
-  if (parts.length === 4) {
-    return `${parts[0]}-****-****-${parts[3]}`;
-  }
-  
-  return licenseKey.substring(0, 4) + '*'.repeat(licenseKey.length - 8) + licenseKey.substring(licenseKey.length - 4);
 }
