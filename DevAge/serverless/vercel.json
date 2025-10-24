@@ -49,5 +49,3 @@
     "NODE_ENV": "production"
   }
 }
-# Trigger GitHub Actions Deployment
-# Test webhook deployment
