@@ -17,7 +17,7 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Deploy to Vercel Production
-        run: vercel deploy --prod --token=${{ secrets.VERCEL_TOKEN }} --yes
+        run: vercel deploy --prod --archive=tgz --token=${{ secrets.VERCEL_TOKEN }} --yes
         working-directory: ./DevAge/serverless
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
