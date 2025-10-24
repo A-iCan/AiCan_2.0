@@ -142,6 +142,7 @@ config_secrets.json
 !CHANGELOG.md
 !LICENSE.md
 !GITHUB_COPILOT_DEPLOY_PROMPT.md
+!QUICKSTART_DEPLOY.md
 
 # Archive/legacy files that may accumulate
 archive/
