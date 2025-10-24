@@ -6,7 +6,7 @@
 export default function handler(req, res) {
   // Set CORS headers for Chrome Web Store
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   // Handle preflight requests
@@ -15,7 +15,13 @@ export default function handler(req, res) {
     return;
   }
 
-  // Only allow GET requests
+  // Handle HEAD requests (CWS link checker uses this!)
+  if (req.method === 'HEAD') {
+    res.status(200).end();
+    return;
+  }
+
+  // Only allow GET requests for full content
   if (req.method !== 'GET') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
