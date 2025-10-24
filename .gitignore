@@ -42,6 +42,7 @@ reports/
 *.json
 !pyproject.toml
 !package.json
+!vercel.json
 
 # IDE
 .idea/
@@ -140,6 +141,7 @@ config_secrets.json
 !CONTRIBUTING.md
 !CHANGELOG.md
 !LICENSE.md
+!GITHUB_COPILOT_DEPLOY_PROMPT.md
 
 # Archive/legacy files that may accumulate
 archive/
