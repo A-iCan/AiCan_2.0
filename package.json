@@ -1,0 +1,20 @@
+{
+  "name": "aican-serverless",
+  "version": "1.0.0",
+  "description": "AiCan serverless functions for Vercel deployment",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "keywords": [
+    "serverless",
+    "vercel",
+    "license",
+    "verification"
+  ],
+  "author": "AiCan Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.x"
+  }
+}
