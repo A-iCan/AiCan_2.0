@@ -13,9 +13,14 @@
  * - Golden Signals: https://sre.google/sre-book/monitoring-distributed-systems/
  */
 
-const crypto = require('crypto');
-const fs = require('fs').promises;
-const path = require('path');
+import crypto from 'crypto';
+import fs from 'fs/promises';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const path = { join };
 
 // Performance monitoring constant (Golden Signals: Latency)
 const PERFORMANCE_MARKER = 'gumroad_webhook_latency_ms';
@@ -434,10 +439,9 @@ async function routeHandler(req, res) {
   }
 }
 
-// For serverless platforms (Vercel, Netlify, etc.) - Default export required
-module.exports = routeHandler;
+// ES module export for Vercel
+export default routeHandler;
 
 // Also export named handlers for testing
-module.exports.webhookHandler = handler;
-module.exports.verifyLicense = verifyLicense;
+export { handler as webhookHandler, verifyLicense };
 
