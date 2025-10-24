@@ -1,15 +1,8 @@
 {
   "version": 2,
-  "name": "devage-api",
-  "buildCommand": "echo 'No build needed for serverless functions'",
-  "routes": [
-    {
-      "src": "/api/verify-license",
-      "dest": "/api/verify-license.js"
-    },
-    {
-      "src": "/api/webhook",
-      "dest": "/api/webhook.js"
+  "functions": {
+    "api/**/*.js": {
+      "runtime": "nodejs18.x"
     }
-  ]
+  }
 }
