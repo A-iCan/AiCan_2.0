@@ -105,13 +105,25 @@
   <div id="activate-section">
     <input type="text" id="license-key-input" placeholder="Enter license key" />
     <button id="activate-btn">Activate License</button>
+    <div style="margin-top: 10px; text-align: center;">
+      <button id="dev-enable-btn" style="background:#6b7280;">Enable Dev Mode (local test)</button>
+      <div style="margin-top:6px; font-size:11px; color:#aaa;">
+        Dev Mode allows testing without a license. Disable before submitting to the Chrome Web Store.
+      </div>
+    </div>
   </div>
   
   <div id="usage-section" style="display: none;">
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:#bbb;">
+      <input type="checkbox" id="dev-toggle" />
+      Enable Dev Mode (testing only)
+    </label>
     <p style="font-size: 13px; margin-bottom: 12px; color: #888;">
       Add <code style="background: #2a2a2a; padding: 2px 6px; border-radius: 3px;">?aican_run=1</code> to any URL to start capture.
     </p>
-    <button id="test-btn">Test on Current Tab</button>
+    <button id="test-btn">Start Capture on Current Tab</button>
+    <div style="height: 8px"></div>
+    <button id="stop-btn" style="background: #ef4444;">Stop Current Capture</button>
     <div style="height: 8px"></div>
     <button id="export-btn">Export Telemetry (JSON)</button>
   </div>

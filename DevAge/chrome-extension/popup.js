@@ -27,11 +27,14 @@
     span.textContent = text || (valid ? 'Activated' : 'Not activated');
   }
 
-  async function showSections(hasLicenseOrDev) {
+  async function showSections(forceShow) {
+    const { licenseKey, devMode } = await chrome.storage.local.get(['licenseKey', 'devMode']);
+    const hasLicenseOrDev = forceShow === true || !!licenseKey || devMode === true;
     const activate = $('activate-section');
     const usage = $('usage-section');
     if (activate) activate.style.display = hasLicenseOrDev ? 'none' : 'block';
     if (usage) usage.style.display = hasLicenseOrDev ? 'block' : 'none';
+    return hasLicenseOrDev;
   }
 
   async function verifyAndStoreLicense(rawKey) {
@@ -91,9 +94,11 @@
     
     // Elements present in popup.html
     const activateBtn = $('activate-btn');
+    const devEnableBtn = $('dev-enable-btn');
     const licenseInput = $('license-key-input');
     const testBtn = $('test-btn');      // used as "Start"
     const stopBtn = $('stop-btn');      // Stop button
+    const devToggle = $('dev-toggle');
     const exportBtn = $('export-btn');
     const supportLink = $('support-link');
 
@@ -108,10 +113,17 @@
     // Initial state (hash #activate forces activation view on first install)
     const { licenseKey, devMode } = await chrome.storage.local.get(['licenseKey', 'devMode']);
     const forceActivate = location.hash === '#activate';
-    const hasLicenseOrDev = (!forceActivate) && (!!licenseKey || devMode === true);
-
-    setLicenseStatus(!!licenseKey, licenseKey ? 'Saved' : 'Not activated');
+    const hasLicense = !!licenseKey;
+    const hasDev = devMode === true;
+    const hasLicenseOrDev = (!forceActivate) && (hasLicense || hasDev);
+    
+    if (hasDev && !hasLicense) {
+      setLicenseStatus(true, 'Dev Mode');
+    } else {
+      setLicenseStatus(hasLicense, hasLicense ? 'Saved' : 'Not activated');
+    }
     await showSections(hasLicenseOrDev);
+    if (devToggle) devToggle.checked = hasDev === true;
 
     // Bind actions
     safeBind(activateBtn, 'click', async () => {
@@ -119,6 +131,28 @@
       const result = await verifyAndStoreLicense(raw);
       if (result.ok) {
         console.log('[AiCan Popup] License activated');
+      }
+    });
+
+    // Enable Dev Mode from Activate view
+    safeBind(devEnableBtn, 'click', async () => {
+      await chrome.storage.local.set({ devMode: true });
+      setLicenseStatus(true, 'Dev Mode');
+      await showSections(true);
+    });
+
+    // Toggle Dev Mode from Usage view
+    safeBind(devToggle, 'change', async (e) => {
+      const enabled = !!e.target.checked;
+      await chrome.storage.local.set({ devMode: enabled });
+      if (enabled) {
+        const { licenseKey } = await chrome.storage.local.get(['licenseKey']);
+        if (!licenseKey) setLicenseStatus(true, 'Dev Mode');
+        await showSections(true);
+      } else {
+        const { licenseKey } = await chrome.storage.local.get(['licenseKey']);
+        setLicenseStatus(!!licenseKey, licenseKey ? 'Saved' : 'Not activated');
+        await showSections(false);
       }
     });
 
