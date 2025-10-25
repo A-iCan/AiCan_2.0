@@ -72,6 +72,7 @@ Always request appropriate permissions:
 ## Capability Reference
 
 **Full Capabilities Documentation:** `CU_CAPABILITIES_AND_LIMITS.md`
+**Authoritative SOP:** `SOP_v13.md` (AiDP Standard Operating Procedures)
 
 **Quick Reference:**
 - ✅ Code development & execution
