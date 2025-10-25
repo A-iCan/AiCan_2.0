@@ -189,7 +189,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   if (details.reason === 'install') {
     // Open license activation page
     await chrome.tabs.create({
-      url: 'src/popup/popup.html#activate'
+      url: 'popup.html#activate'
     });
   }
   
