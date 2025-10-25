@@ -1,23 +1,148 @@
-async function getActiveTabId() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab?.id;
-}
+// AiCan Rec — Popup Controller (MV3)
+// Fixes: null listeners, aligns with popup.html button IDs,
+// adds license activation flow + telemetry export, and guards against missing elements.
 
-document.getElementById('start').addEventListener('click', async () => {
-  try {
-    const tabId = await getActiveTabId();
-    if (!tabId) return alert('No active tab');
-    chrome.runtime.sendMessage({ type: 'START_RECORDING', tabId }, (res) => {
-      if (!res?.ok) alert('Failed to start: ' + (res?.error || 'unknown'));
-      window.close();
-    });
-  } catch (e) {
-    alert(String(e));
+(() => {
+  const LICENSE_VERIFY_URL = 'https://devage-api.vercel.app/api/verify-license';
+
+  function $(id) {
+    return document.getElementById(id);
   }
-});
 
-document.getElementById('stop').addEventListener('click', () => {
-  chrome.runtime.sendMessage({ type: 'STOP_RECORDING' }, (res) => {
-    if (!res?.ok) alert('Failed to stop: ' + (res?.error || 'unknown'));
+  function safeBind(el, evt, fn) {
+    if (el) el.addEventListener(evt, fn);
+  }
+
+  async function getActiveTab() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return tab;
+  }
+
+  function setLicenseStatus(valid, text) {
+    const box = $('license-status');
+    const span = $('license-text');
+    if (!box || !span) return;
+    box.classList.remove('valid', 'invalid');
+    box.classList.add(valid ? 'valid' : 'invalid');
+    span.textContent = text || (valid ? 'Activated' : 'Not activated');
+  }
+
+  async function showSections(hasLicenseOrDev) {
+    const activate = $('activate-section');
+    const usage = $('usage-section');
+    if (activate) activate.style.display = hasLicenseOrDev ? 'none' : 'block';
+    if (usage) usage.style.display = hasLicenseOrDev ? 'block' : 'none';
+  }
+
+  async function verifyAndStoreLicense(rawKey) {
+    const licenseKey = (rawKey || '').trim();
+    if (!licenseKey) {
+      setLicenseStatus(false, 'Missing key');
+      return { ok: false, message: 'Missing key' };
+    }
+    try {
+      // Optional server-side verification (non-blocking for dev)
+      const resp = await fetch(LICENSE_VERIFY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ license_key: licenseKey })
+      });
+      const data = await resp.json().catch(() => ({}));
+      const valid = data?.valid === true;
+
+      await chrome.storage.local.set({ licenseKey });
+      setLicenseStatus(valid, valid ? 'Valid (verified)' : 'Saved (not verified)');
+      await showSections(true);
+      return { ok: true, valid };
+    } catch (e) {
+      // Network failure: still save locally so user can proceed (dev-friendly)
+      await chrome.storage.local.set({ licenseKey });
+      setLicenseStatus(false, 'Saved (verification failed — offline?)');
+      await showSections(true);
+      return { ok: true, valid: false, error: e.message };
+    }
+  }
+
+  async function sendPopupCommand(kind) {
+    try {
+      const tab = await getActiveTab();
+      if (!tab?.id) {
+        alert('No active tab detected');
+        return;
+      }
+      const res = await chrome.runtime.sendMessage({ type: kind });
+      if (res?.ok === false && res?.error) alert(res.error);
+    } catch (e) {
+      console.error('[Popup] sendPopupCommand error:', e);
+      alert(String(e?.message || e));
+    }
+  }
+
+  function downloadJSON(filename, obj) {
+    const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    console.log('[AiCan Popup] DOM loaded, initializing...');
+    
+    // Elements present in popup.html
+    const activateBtn = $('activate-btn');
+    const licenseInput = $('license-key-input');
+    const testBtn = $('test-btn');      // used as "Start"
+    const stopBtn = $('stop-btn');      // Stop button
+    const exportBtn = $('export-btn');
+    const supportLink = $('support-link');
+
+    // Check if buttons exist
+    if (!testBtn) {
+      console.error('[AiCan Popup] test-btn not found in DOM');
+    }
+    if (!stopBtn) {
+      console.error('[AiCan Popup] stop-btn not found in DOM');
+    }
+
+    // Initial state (hash #activate forces activation view on first install)
+    const { licenseKey, devMode } = await chrome.storage.local.get(['licenseKey', 'devMode']);
+    const forceActivate = location.hash === '#activate';
+    const hasLicenseOrDev = (!forceActivate) && (!!licenseKey || devMode === true);
+
+    setLicenseStatus(!!licenseKey, licenseKey ? 'Saved' : 'Not activated');
+    await showSections(hasLicenseOrDev);
+
+    // Bind actions
+    safeBind(activateBtn, 'click', async () => {
+      const raw = licenseInput?.value || '';
+      const result = await verifyAndStoreLicense(raw);
+      if (result.ok) {
+        console.log('[AiCan Popup] License activated');
+      }
+    });
+
+    safeBind(testBtn, 'click', async () => {
+      console.log('[AiCan Popup] Start button clicked');
+      await sendPopupCommand('POPUP_START');
+    });
+
+    safeBind(stopBtn, 'click', async () => {
+      console.log('[AiCan Popup] Stop button clicked');
+      await sendPopupCommand('POPUP_STOP');
+    });
+
+    safeBind(exportBtn, 'click', async () => {
+      const { telemetry = [] } = await chrome.storage.local.get(['telemetry']);
+      downloadJSON(`aican-telemetry-${Date.now()}.json`, telemetry);
+      console.log('[AiCan Popup] Telemetry exported');
+    });
+
+    safeBind(supportLink, 'click', (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: 'mailto:theanhbach@gmail.com?subject=AiCan%20Rec%20Support' });
+    });
+
+    console.log('[AiCan Popup] Initialization complete');
   });
-});
+})();

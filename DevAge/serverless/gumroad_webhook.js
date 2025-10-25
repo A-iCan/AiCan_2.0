@@ -23,7 +23,88 @@ const PERFORMANCE_MARKER = 'gumroad_webhook_latency_ms';
 // Configuration (use /tmp for serverless environment)
 const IDEMPOTENCY_STORE = path.join('/tmp', 'idempotency_keys.json');
 const LICENSE_STORE = path.join('/tmp', 'licenses.json');
+
 const TELEMETRY_BUS = path.join('/tmp', 'telemetry_bus.jsonl');
+
+// --- Public Privacy Policy HTML (served at /privacy and /api/privacy) ---
+const PRIVACY_POLICY_HTML = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Privacy Policy — AiCan Storybook Recorder (Chrome Extension)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; line-height: 1.6; padding: 24px; max-width: 900px; margin: auto; }
+  h1, h2, h3 { line-height: 1.25; }
+  code, pre { background: #f6f8fa; padding: 2px 6px; border-radius: 4px; }
+  .meta { color: #555; font-size: 0.95em; }
+  ul { margin-left: 1.2em; }
+</style>
+</head>
+<body>
+  <h1>Privacy Policy</h1>
+  <p class="meta"><strong>Product:</strong> AiCan Storybook Recorder (Chrome Extension)<br>
+  <strong>Last updated:</strong> 2025-10-24<br>
+  <strong>Contact:</strong> <a href="mailto:theanhbach@gmail.com">theanhbach@gmail.com</a></p>
+
+  <p>This Policy describes how the extension collects, uses, and shares information. It is posted to comply with the Chrome Web Store <em>Privacy</em> and <em>User Data</em> policies.</p>
+
+  <h2>What the extension does</h2>
+  <p>It allows you to capture a browser tab (screen recording) and save it locally. Optionally, you can send capture metadata to our service to integrate with AiCan Read.</p>
+
+  <h2>Data we collect</h2>
+  <ul>
+    <li><strong>Locally on your device:</strong> a license key and minimal telemetry (e.g., recent capture events) stored via <code>chrome.storage</code>. You can clear this at any time.</li>
+    <li><strong>When you use licensing:</strong> the extension sends your license key (and product id) to <code>https://devage-api.vercel.app/api/verify-license</code> to validate your purchase.</li>
+    <li><strong>Optional integration:</strong> if you choose to use AiCan Read, we send capture metadata (e.g., a generated capture id, duration, size, and the page URL) to <code>https://ai-can-read.vercel.app/api/capture</code>.</li>
+    <li><strong>Telemetry:</strong> non-personal operational metrics (e.g., event type, timestamps) to monitor reliability. We do <em>not</em> collect your passwords, forms, or page contents unless you explicitly capture them in your recording.</li>
+  </ul>
+
+  <h2>Permissions usage</h2>
+  <ul>
+    <li><code>tabCapture</code>/<code>getDisplayMedia</code>: capture the active tab when you request it.</li>
+    <li><code>activeTab</code>, <code>tabs</code>, <code>scripting</code>, <code>offscreen</code>, <code>downloads</code>, <code>storage</code>: enable recording controls, inject the content script when you ask, save to disk, and store settings.</li>
+  </ul>
+
+  <h2>How we use data</h2>
+  <ul>
+    <li>To validate licenses and prevent abuse.</li>
+    <li>To operate and improve core functionality and reliability (Golden Signals).</li>
+    <li>To provide optional AiCan Read processing when you choose to enable it.</li>
+  </ul>
+
+  <h2>Sharing</h2>
+  <ul>
+    <li><strong>Gumroad</strong> (payments &amp; licenses) — if you purchase via Gumroad, they process your payment and issue a license.</li>
+    <li><strong>Vercel</strong> (hosting) — our API and this policy page are hosted on Vercel.</li>
+    <li>We do not sell personal information.</li>
+  </ul>
+
+  <h2>Retention</h2>
+  <ul>
+    <li>Screen recordings are saved locally unless you choose to upload or share them. We do not automatically upload your recordings.</li>
+    <li>License records and minimal telemetry are retained as needed to operate the service and comply with law.</li>
+  </ul>
+
+  <h2>Security</h2>
+  <p>Data in transit is protected with HTTPS. We apply standard safeguards, but no method is 100% secure.</p>
+
+  <h2>Your controls</h2>
+  <ul>
+    <li>You can uninstall the extension at any time.</li>
+    <li>You can delete local extension data via Chrome (“Clear browsing data” → hosted app data) or by removing and reinstalling the extension.</li>
+    <li>For license or data requests, contact us at <a href="mailto:theanhbach@gmail.com">theanhbach@gmail.com</a>.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>Not intended for children under 13. We do not knowingly collect information from children.</p>
+
+  <h2>Changes</h2>
+  <p>We may update this Policy. Material changes will be reflected by updating the date above.</p>
+
+  <p class="meta">© 2025 DevAge</p>
+</body>
+</html>`;
 
 // Product guard: only accept events for this specific product (per Gumroad license docs)
 // Gumroad requires product_id for license verification on products created on/after 2023-01-09.
@@ -312,14 +393,25 @@ async function emitTelemetry(metrics) {
         }
       }
     };
-    
     // Append to bus (JSONL format - one object per line)
     const jsonLine = JSON.stringify(message) + '\n';
     await fs.appendFile(TELEMETRY_BUS, jsonLine);
-    
   } catch (error) {
     console.error('[Telemetry] Emit error:', error);
     // Don't throw - telemetry failure shouldn't block webhook
+  }
+}
+
+/**
+ * Serve Privacy Policy as HTML
+ */
+async function servePrivacy(req, res) {
+  try {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).send(PRIVACY_POLICY_HTML);
+  } catch (e) {
+    console.error('[Privacy] Serve error:', e);
+    res.status(500).send('<h1>Privacy Policy</h1><p>Temporary error. Please try again.</p>');
   }
 }
 
@@ -423,11 +515,13 @@ async function verifyLicense(req, res) {
   }
 }
 
-// Route handler for Vercel (handles both /api/webhook and /api/verify-license)
+// Route handler for Vercel (handles /api/webhook, /api/verify-license, and /privacy)
 async function routeHandler(req, res) {
   const url = req.url || '';
-  
-  if (url.includes('/verify-license')) {
+
+  if (url.includes('/privacy')) {
+    return await servePrivacy(req, res);
+  } else if (url.includes('/verify-license')) {
     return await verifyLicense(req, res);
   } else {
     return await handler(req, res);
