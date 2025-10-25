@@ -219,8 +219,9 @@ chrome.runtime.onMessage.addListener(async (message, sender, sendResponse) => {
     
     // Handle POPUP_START/POPUP_STOP from popup
     if (message?.type === 'POPUP_START' || message?.type === 'POPUP_STOP') {
-      // Find the active tab in the current window
-      const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      // Find the active tab in the last focused window (not popup window!)
+      // Fix: currentWindow returns popup context; lastFocusedWindow gets browser window
+      const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       if (!activeTab || !activeTab.id) {
         sendResponse({ ok: false, error: 'No active tab' });
         return true;

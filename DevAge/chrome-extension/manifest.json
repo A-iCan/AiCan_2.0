@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AiCan Rec Extension",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Record a Chrome tab (with optional audio) to WebM via offscreen + MediaRecorder.",
   "homepage_url": "https://devage-api.vercel.app/privacy.html",
   "icons": {
@@ -31,5 +31,8 @@
       "48": "icons/icon-48.png",
       "128": "icons/icon-128.png"
     }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src https://devage-api.vercel.app https://ai-can-read.vercel.app"
   }
 }

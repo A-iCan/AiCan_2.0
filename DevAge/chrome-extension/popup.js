@@ -14,7 +14,8 @@
   }
 
   async function getActiveTab() {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    // Fix: Use lastFocusedWindow to get browser window tab, not popup window
+    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     return tab;
   }
 
@@ -101,6 +102,15 @@
     const devToggle = $('dev-toggle');
     const exportBtn = $('export-btn');
     const supportLink = $('support-link');
+    const detectedTabTitle = $('detected-tab-title');
+
+    // Detect and display current tab immediately
+    const currentTab = await getActiveTab();
+    if (currentTab && detectedTabTitle) {
+      const tabTitle = currentTab.title || currentTab.url || 'Unknown';
+      detectedTabTitle.textContent = tabTitle.substring(0, 40) + (tabTitle.length > 40 ? '...' : '');
+      console.log('[AiCan Popup] Detected tab:', tabTitle);
+    }
 
     // Check if buttons exist
     if (!testBtn) {
