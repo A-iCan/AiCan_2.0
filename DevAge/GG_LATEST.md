@@ -1,6 +1,13 @@
 # 🚀 GG Latest Update (SSOT for Team Progress)
 
-**Last Updated:** 2025-10-25 10:00 AM PDT  
+**Last Updated:** 2025-10-25 10:35 AM PDT  
+**Session:** 8+ hours (04:00-10:35 AM PDT)  
+**GitHub URL (Web):** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md  
+**GitHub URL (Raw - Best for AI):** https://raw.githubusercontent.com/teano-uTTu-9788/AiCan_2.0/main/DevAge/GG_LATEST.md  
+**Local Path:** /Users/nguythe/DevAge/GG_LATEST.md
+
+---
+
 **Session:** 7+ hours (04:00-10:00 AM PDT)  
 **GitHub URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
 
