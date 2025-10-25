@@ -2,7 +2,7 @@
 
 **Last Updated:** 2025-10-25 10:00 AM PDT  
 **Session:** 7+ hours (04:00-10:00 AM PDT)  
-**GitHub URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/GG_LATEST.md
+**GitHub URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
 
 ---
 
@@ -199,7 +199,7 @@ This file (`GG_LATEST.md`) is updated:
 - ✅ On each push to GitHub (always current)
 
 **Always check GitHub URL for absolute latest:**  
-https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/GG_LATEST.md
+https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
 
 ---
 
