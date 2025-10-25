@@ -329,6 +329,7 @@ async function integrateAiCanRead(captureData) {
  * Initialize heartbeat on service worker startup
  * Send initial heartbeat + schedule periodic pings
  */
+// MV3 FIX: Use chrome.alarms API instead of setInterval (per MV3 spec)
 async function initializeHeartbeat() {
   // Send initial heartbeat
   const initialBeat = await sendHeartbeat();
@@ -336,16 +337,25 @@ async function initializeHeartbeat() {
     console.log('[AiCan] Initial heartbeat sent:', initialBeat.heartbeat_id);
   }
   
-  // Schedule periodic heartbeats (every 5 minutes per SOP §5.2 EFE)
-  setInterval(async () => {
-    await sendHeartbeat();
-  }, 300000); // 5 minutes = 300,000ms
+  // Schedule periodic heartbeats using chrome.alarms (MV3-compliant)
+  chrome.alarms.create('aican-heartbeat', {
+    periodInMinutes: 5 // Every 5 minutes per SOP §5.2 EFE
+  });
 }
+
+// Listen for alarm events (MV3 event-driven pattern)
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === 'aican-heartbeat') {
+    await sendHeartbeat().catch(err => {
+      console.error('[AiCan] Heartbeat failed:', err);
+    });
+  }
+});
 
 // Start heartbeat monitoring
 initializeHeartbeat().catch(err => {
   console.error('[AiCan] Failed to initialize heartbeat:', err);
 });
 
-console.log('[AiCan] Service worker initialized with AiCan Read integration');
+console.log('[AiCan] Service worker initialized with AiCan Read integration (MV3-compliant)');
 
