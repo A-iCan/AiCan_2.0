@@ -1,3 +1,10 @@
 {
-  "version": 2
+  "version": 2,
+  "name": "devage-api",
+  "routes": [
+    {
+      "src": "/privacy",
+      "dest": "/public/privacy.html"
+    }
+  ]
 }
