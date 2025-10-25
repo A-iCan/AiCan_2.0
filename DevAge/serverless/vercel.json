@@ -5,6 +5,10 @@
     {
       "src": "/privacy",
       "dest": "/public/privacy.html"
+    },
+    {
+      "src": "/ultra-audit",
+      "dest": "/public/ultra-audit.html"
     }
   ]
 }
