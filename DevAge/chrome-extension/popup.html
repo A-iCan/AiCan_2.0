@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AiCan Capture</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 320px;
+      min-height: 200px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #1a1a1a;
+      color: #ffffff;
+      padding: 20px;
+    }
+    
+    h1 {
+      font-size: 18px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    
+    .status {
+      padding: 12px;
+      background: #2a2a2a;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    
+    .status.valid {
+      border-left: 3px solid #10b981;
+    }
+    
+    .status.invalid {
+      border-left: 3px solid #ef4444;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #2563eb;
+    }
+    
+    button:disabled {
+      background: #4b5563;
+      cursor: not-allowed;
+    }
+    
+    input {
+      width: 100%;
+      padding: 10px;
+      background: #2a2a2a;
+      border: 1px solid #404040;
+      border-radius: 6px;
+      color: white;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    
+    .link {
+      color: #3b82f6;
+      text-decoration: none;
+      font-size: 12px;
+    }
+    
+    .link:hover {
+      text-decoration: underline;
+    }
+    
+    .footer {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #2a2a2a;
+      font-size: 11px;
+      color: #888;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 AiCan Capture</h1>
+  
+  <div id="license-status" class="status invalid">
+    <div>License: <span id="license-text">Not activated</span></div>
+  </div>
+  
+  <div id="activate-section">
+    <input type="text" id="license-key-input" placeholder="Enter license key" />
+    <button id="activate-btn">Activate License</button>
+  </div>
+  
+  <div id="usage-section" style="display: none;">
+    <p style="font-size: 13px; margin-bottom: 12px; color: #888;">
+      Add <code style="background: #2a2a2a; padding: 2px 6px; border-radius: 3px;">?aican_run=1</code> to any URL to start capture.
+    </p>
+    <button id="test-btn">Test on Current Tab</button>
+    <div style="height: 8px"></div>
+    <button id="export-btn">Export Telemetry (JSON)</button>
+  </div>
+  
+  <div class="footer">
+    <a href="https://gumroad.com/aican" class="link" target="_blank">Get License</a> •
+    <a href="#" class="link" id="support-link">Support</a>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
+
