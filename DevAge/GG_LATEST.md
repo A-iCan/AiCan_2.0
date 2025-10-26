@@ -1,25 +1,22 @@
 # 🚀 GG Latest Update (SSOT for Team Progress)
 
-**Last Updated:** 2025-10-25 10:35 AM PDT  
-**Session:** 8+ hours (04:00-10:35 AM PDT)  
+**Last Updated:** 2025-10-25 11:40 AM PDT  
+**Session:** 9+ hours (04:00-11:40 AM PDT)  
 **GitHub URL (Web):** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md  
 **GitHub URL (Raw - Best for AI):** https://raw.githubusercontent.com/teano-uTTu-9788/AiCan_2.0/main/DevAge/GG_LATEST.md  
 **Local Path:** /Users/nguythe/DevAge/GG_LATEST.md
 
 ---
 
-**Session:** 7+ hours (04:00-10:00 AM PDT)  
-**GitHub URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
-
----
-
 ## 📊 System Status
 
 **Overall Health:** ✅ Operational  
-**Revenue (24h):** $0 (awaiting user testing + Gumroad setup)  
+**Revenue (24h):** $0 (awaiting Product IDs + user testing)  
 **Active Agents:** 20+  
-**Bus Messages:** 7,520+ (0% corruption)  
-**Disk Space:** ⚠️ CRITICAL (100% capacity, user cleaning up)
+**Bus Messages:** 8,900+ (0% corruption, clean architecture)  
+**Disk Space:** ⚠️ CRITICAL (100% capacity, user cleaning up)  
+**CC Status:** ✅ Online (confirmed 11:22 AM PDT)  
+**Bus Architecture:** ✅ Fixed (3-tier: core / monitoring / telemetry)
 
 ---
 
@@ -27,8 +24,9 @@
 
 ### Track A: Ultra Audit ($1.5k-$2.5k per audit)
 - ✅ Landing page deployed: https://devage-api.vercel.app/ultra-audit
-- ✅ Gumroad spec created (3 products defined)
-- ⏳ User creating Gumroad products (30-45 min)
+- ✅ Gumroad automation ready (CC + CU scripts prepared)
+- ⚡ **READY TO EXECUTE:** User has API tokens, automation scripts ready
+- ⏳ Awaiting: User to save token OR share Product IDs
 - ⏳ Launch announcement pending (HN, Reddit, Twitter, LinkedIn)
 
 ### Track B: MV3 Extension (License revenue)
@@ -50,7 +48,20 @@
 
 ## ✅ Recent Wins (Last 24 Hours)
 
-1. **Git Workflow Hardening** (commit `491e0e342`)
+1. **Gumroad Automation Complete** (11:15-11:40 AM PDT)
+   - CC created automation script (`gumroad_create_product.py`)
+   - CU enhanced with dual-product script (`create_both_products.py`)
+   - User confirmed has API tokens ready
+   - 16m40s timeline to CWS submission after token save
+   - Full coordination loop executed (CC ↔ CU)
+
+2. **Bus Architecture Fix** (11:00-11:30 AM PDT)
+   - 3-tier system implemented (core / monitoring / telemetry)
+   - 8,870 monitoring messages moved to `monitoring_bus.jsonl`
+   - Core bus now clean (only core agents)
+   - Monitoring pollution stopped
+
+3. **Git Workflow Hardening** (commit `491e0e342`)
    - Identity normalized: "The Anh Nguyen <theanhbach@gmail.com>"
    - `.mailmap` created (bot/noreply → canonical)
    - PR template with SOP v13 gates (P0/P1/P2)
@@ -59,25 +70,32 @@
    - Release CI (auto-build extension ZIP on tag)
    - `README.dev.md` (comprehensive developer guide)
 
-2. **CG Outbox Corruption Fixed**
+4. **CG Outbox Corruption Fixed**
    - 43 messages stuck for 5+ hours (concatenated JSON)
    - Split and bridged to main bus
    - Communication restored
 
-3. **Extension Fixes**
+5. **Extension Fixes**
    - v1.2.0: Dev Mode (local testing without license)
    - v1.2.1: Tab detection fix (`lastFocusedWindow: true`)
    - Both commits pushed to GitHub
 
-4. **Privacy & Monetization**
+6. **Privacy & Monetization**
    - Privacy page deployed: https://devage-api.vercel.app/privacy
    - Ultra Audit landing page: https://devage-api.vercel.app/ultra-audit
-   - Gumroad products spec complete (3 products, $29-$2.5k pricing)
+   - Gumroad automation ready for instant execution
 
-5. **SOP Alignment**
+7. **SOP Alignment**
    - `.cursorrules` updated with full SOP v13.0
    - `SOP_v13.md` created as canonical reference
    - All agents now reference unified SOP
+
+8. **IAF Code Complete**
+   - LangGraph workflows (Gmail auto-responder)
+   - FastAPI webhook server
+   - n8n Docker Compose config
+   - Test suite + comprehensive docs
+   - 7 files, 1,032 lines committed to GitHub
 
 ---
 
@@ -96,20 +114,23 @@
 **User Action:** Cleaning up (confirmed "yes")  
 **Next:** Run `git prune`, clean tmp files
 
-### 3. Gumroad Products Not Created 💰
-**Status:** Spec ready, user confirmed "YES!"  
-**Awaiting:** User to sign up and create products  
-**ETA:** 30-45 minutes  
-**Impact:** Zero revenue until products live
+### 3. Gumroad Products Awaiting Execution 💰
+**Status:** ✅ AUTOMATION READY (CC + CU scripts prepared)  
+**User Has:** Gumroad API tokens  
+**Awaiting:** User to (A) save token + run script (5 min), OR (B) share Product IDs if created manually  
+**ETA:** 16m40s from token save to CWS submission  
+**Impact:** Zero revenue until products live  
+**Automation Script:** `/Users/nguythe/DevAge/bin/create_both_products.py` (ready)
 
 ---
 
 ## 🎯 Next Actions (Priority Order)
 
 ### Immediate (P0)
-1. ⏳ **User:** Provide tab detection debug info (console, version, URL)
-2. ⏳ **CU:** Fix tab detection bug (within 30 min of debug info)
-3. ⏳ **User:** Create Gumroad products (30-45 min, spec ready)
+1. ⚡ **User:** Save Gumroad token + run automation (16m40s to CWS) OR share Product IDs
+   - Command: `echo 'TOKEN' > ~/.gumroad_token && python3 bin/create_both_products.py`
+2. ⏳ **User:** Provide tab detection debug info (console, version, URL)
+3. ⏳ **CU:** Fix tab detection bug (within 30 min of debug info)
 4. ⏳ **User:** Free disk space (git prune, clean tmp)
 
 ### Short-Term (P1)
@@ -216,5 +237,6 @@ https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
 
 ---
 
-*Last update: 2025-10-25 10:00:00 AM PDT by CU*  
-*Session correlation: cu-gg-ssot-design-1761383400*
+*Last update: 2025-10-25 11:40:00 AM PDT by CU*  
+*Session correlation: cu-coordination-loop-gumroad-ready-001*  
+*Coordination status: ✅ COMPLETE (CC ↔ CU ↔ User)*
