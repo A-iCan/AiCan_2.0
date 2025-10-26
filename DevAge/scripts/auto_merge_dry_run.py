@@ -23,17 +23,29 @@ def get_headers(token):
         "Authorization": f"token {token}"
     }
 
-def list_open_prs(repo, token):
+def list_open_prs(repo, token, include_closed=False):
     prs = []
-    url = f"https://api.github.com/repos/{repo}/pulls?state=open&per_page=100"
+    # If no open PRs, get recent closed ones for SVC computation
+    state = "open"
+    url = f"https://api.github.com/repos/{repo}/pulls?state={state}&per_page=100"
     while url:
         r = requests.get(url, headers=get_headers(token))
         r.raise_for_status()
-        prs.extend(r.json())
+        batch = r.json()
+        prs.extend(batch)
         # pagination
         url = None
         if "next" in r.links:
             url = r.links["next"]["url"]
+    
+    # If no open PRs found and include_closed, get recent closed PRs
+    if len(prs) == 0 and include_closed:
+        print("No open PRs found. Fetching recent closed PRs for SVC validation...")
+        url = f"https://api.github.com/repos/{repo}/pulls?state=closed&per_page=30&sort=updated&direction=desc"
+        r = requests.get(url, headers=get_headers(token))
+        r.raise_for_status()
+        prs = r.json()[:20]  # Limit to last 20 closed PRs
+    
     return prs
 
 def list_pr_files(repo, pr_number, token):
@@ -67,6 +79,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"), help="owner/repo")
     p.add_argument("--out", default="auto_merge_results.json", help="output filename")
+    p.add_argument("--include-closed", action="store_true", default=True, help="Include closed PRs if no open ones")
     args = p.parse_args()
     repo = args.repo
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
@@ -74,9 +87,9 @@ def main():
         print("ERROR: GITHUB_REPOSITORY (or --repo) and GITHUB_TOKEN must be set", file=sys.stderr)
         sys.exit(2)
 
-    print(f"Listing open PRs for {repo} ...")
-    prs = list_open_prs(repo, token)
-    print(f"Found {len(prs)} open PR(s)")
+    print(f"Listing PRs for {repo} ...")
+    prs = list_open_prs(repo, token, include_closed=args.include_closed)
+    print(f"Found {len(prs)} PR(s) to evaluate")
 
     results = {"generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "evaluated_count": 0, "results": []}
     for pr in prs:
