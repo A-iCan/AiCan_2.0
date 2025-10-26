@@ -1,0 +1,61 @@
+name: Bridge Inbox Processor
+
+on:
+  push:
+    branches: ["bridge-inbox"]
+    paths:
+      - 'bridge/inbox/**/*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine changed inbox files
+        id: changed
+        run: |
+          BEFORE="${{ github.event.before }}"
+          AFTER="${{ github.sha }}"
+          if [[ -n "$BEFORE" ]]; then
+            git diff --name-only "$BEFORE" "$AFTER" | grep '^bridge/inbox/.*\.json$' || true > /tmp/changed.txt
+          else
+            git ls-files 'bridge/inbox/*.json' || true > /tmp/changed.txt
+          fi
+          echo "files=$(paste -sd ' ' /tmp/changed.txt)" >> $GITHUB_OUTPUT
+          echo "Changed files:" && cat /tmp/changed.txt || true
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install deps
+        run: npm ci
+
+      - name: Mint GitHub App token
+        id: app
+        env:
+          ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+          ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+        run: |
+          node scripts/github_app_token.js | tee /tmp/token.txt
+          echo "GITHUB_APP_TOKEN=$(tail -n1 /tmp/token.txt | sed 's/^GITHUB_APP_TOKEN=//')" >> $GITHUB_OUTPUT
+
+      - name: Process inbox
+        if: steps.changed.outputs.files != ''
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
+          GITHUB_APP_TOKEN: ${{ steps.app.outputs.GITHUB_APP_TOKEN }}
+        run: |
+          node scripts/process_inbox.js ${{ steps.changed.outputs.files }}
+
