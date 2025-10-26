@@ -1,0 +1,60 @@
+name: Workflow Hygiene Lint
+
+on:
+  pull_request:
+    paths:
+      - '**/.github/workflows/**'
+  push:
+    branches:
+      - main
+    paths:
+      - '**/.github/workflows/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-workflow-locations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check for misplaced workflow files
+        run: |
+          echo "🔍 Checking for workflow files outside .github/workflows/"
+          
+          # Find all workflow files not in root .github/workflows/
+          misplaced=$(find . -path '*/.github/workflows/*.yml' -o -path '*/.github/workflows/*.yaml' | grep -v '^\./\.github/workflows/' || true)
+          
+          if [ -n "$misplaced" ]; then
+            echo "❌ ERROR: Workflow files found outside root .github/workflows/"
+            echo ""
+            echo "Misplaced workflows:"
+            echo "$misplaced"
+            echo ""
+            echo "GitHub Actions only runs workflows from the repository root .github/workflows/ directory."
+            echo "Please move these files to .github/workflows/ or remove them."
+            exit 1
+          fi
+          
+          echo "✅ All workflow files are correctly placed in .github/workflows/"
+
+      - name: Validate workflow YAML syntax
+        run: |
+          echo "🔍 Validating workflow YAML syntax"
+          
+          for workflow in .github/workflows/*.yml .github/workflows/*.yaml; do
+            if [ -f "$workflow" ]; then
+              echo "Checking: $workflow"
+              python3 -c "import yaml; yaml.safe_load(open('$workflow'))" || {
+                echo "❌ Invalid YAML syntax in $workflow"
+                exit 1
+              }
+            fi
+          done
+          
+          echo "✅ All workflow files have valid YAML syntax"
