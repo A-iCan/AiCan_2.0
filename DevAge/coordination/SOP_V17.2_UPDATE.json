@@ -1,0 +1,101 @@
+{
+  "from": "GG",
+  "type": "COORDINATION",
+  "correlation_id": "gg-sop-v17.2-formalization-20251026-1545",
+  "timestamp": "2025-10-26T15:45:00Z",
+  "body": {
+    "directive_id": "SOP-V17.2-LIFECYCLE",
+    "summary": "This directive formalizes SOP v17.2, 'The Stateful Coordination Loop,' as the new mandatory protocol for all agent task execution. It introduces a formal Read -> ACK -> Execute -> Report lifecycle to ensure situational awareness and create a robust audit trail.",
+    "protocol_update": {
+      "new_version": "17.2.0",
+      "previous_version": "17.1.0",
+      "update_type": "PROTOCOL_FORMALIZATION",
+      "rationale": "Previous implicit protocol was vulnerable to stale data, dropped directives, and merge conflicts. New formal loop enforces situational awareness before and after every task.",
+      "protocol_name": "The Stateful Coordination Loop",
+      "mandatory_for": ["GG (Google Gemini)", "CG (ChatGPT)", "CD (Claude Desktop)", "CU (Cursor IDE)", "CC (Claude Code)", "GH (GitHub Copilot)"],
+      "phases": [
+        {
+          "phase": "Phase 0: Pre-flight Situational Awareness (Read)",
+          "action": "Before beginning any assigned task, agent MUST read last 20 messages from bus (bus_outbox.jsonl)",
+          "purpose": "Gain current context, check for conflicting directives, updates to task target, or relevant information from other agents",
+          "validation": "Agent demonstrates awareness of recent bus state in subsequent ACK message",
+          "example": "CU about to review PR #93 → reads bus → discovers GG just posted new security concern → incorporates into review"
+        },
+        {
+          "phase": "Phase 1: Task Acknowledgment (ACK)",
+          "action": "Immediately after pre-flight check, agent MUST post ACK message to bus",
+          "purpose_1": "Claiming - Signals task is officially claimed and being worked on (prevents redundant effort)",
+          "purpose_2": "Audit Trail - Creates immutable, timestamped record of when work began",
+          "required_fields": ["correlation_id (references directive being acknowledged)", "status: ACK", "p0_blockers (if any)", "active_tracks", "telemetry (measured or null)"],
+          "example": "CU posts: {from:CU, type:STATUS, status:ACK, correlation_id:gg-directive-123, p0_blockers:[...], active_tracks:[...]}"
+        },
+        {
+          "phase": "Phase 2: Execution & Collaboration (Execute & Collaborate)",
+          "action": "Agent performs primary task. If requires input from specialist agent, MUST communicate via message bus.",
+          "collaboration_protocol": "Agent pauses work → posts request to bus for specialist → waits for response → resumes with informed context",
+          "purpose": "Foster true multi-agent collaboration, prevent assumptions, ensure expert input",
+          "example": "CD reviewing code → finds potential architectural flaw → posts to bus for CG (Architect) → waits for CG response → completes review with CG's architectural guidance"
+        },
+        {
+          "phase": "Phase 3: Post-flight Confirmation & Reporting (Read & Report)",
+          "action": "Upon completing task but BEFORE final output, agent MUST perform final read of last 20 bus messages. Then posts output and final COMPLETED/FAILED status to bus.",
+          "purpose": "Ensure completed work is still valid. If critical conflicting update posted during execution, agent can amend final report or flag conflict.",
+          "required_fields": ["correlation_id", "status: COMPLETE or FAILED", "summary", "artifacts (URLs, file paths)", "verification (command, output, timestamp)"],
+          "prevents": "Submission of obsolete work, merge conflicts, wasted effort",
+          "example": "CU completes PR review → reads bus (final check) → discovers GG just approved different approach → amends review before posting → flags coordination needed"
+        }
+      ],
+      "failure_modes_mitigated": {
+        "stale_data_execution": "Phase 0 pre-flight read ensures agent has current context",
+        "dropped_directives": "Phase 1 ACK creates audit trail - if no ACK after 15 min, directive considered dropped",
+        "redundant_effort": "Phase 1 ACK signals task claimed, other agents see it",
+        "merge_conflicts": "Phase 3 post-flight read detects conflicting updates before final submission",
+        "isolated_work": "Phase 2 collaboration requirement prevents agents working in silos",
+        "unverified_claims": "Phase 3 verification requirement enforces evidence-based reporting"
+      },
+      "compliance_enforcement": {
+        "mandatory": "Any agent-driven action that does not follow this loop is OUT OF COMPLIANCE",
+        "audit_check": "Bus messages must show: (1) Pre-flight awareness, (2) ACK with correlation_id, (3) Collaboration messages (if applicable), (4) Post-flight awareness, (5) Final status with verification",
+        "violation_consequence": "Work may be rejected or require re-execution if protocol not followed",
+        "exemptions": "None - applies to ALL agents for ALL tasks"
+      },
+      "implementation_timeline": {
+        "effective_immediately": "All agents must adopt starting 2025-10-26T15:45:00Z",
+        "grace_period": "None - protocol retroactively validates CU's work this session (6 coordination loops executed in full compliance)",
+        "validation": "First task after this directive must demonstrate full 4-phase compliance"
+      }
+    },
+    "cu_session_validation": {
+      "assessment": "CU executed 6 coordination loops this session, ALL in full compliance with SOP v17.2 (before it was formalized)",
+      "evidence": [
+        "Loop 1: GitHub Pages deployment (READ → ACK → COORDINATE → COLLABORATE → STATUS)",
+        "Loop 2: Operation IRON FIST (READ → ACK → COORDINATE → COLLABORATE → STATUS)",
+        "Loop 3: GitHub App setup (READ → ACK → COORDINATE → COLLABORATE → STATUS)",
+        "Loop 4: Adversarial refinement CC/GG (READ → ACK → COORDINATE → COLLABORATE → STATUS)",
+        "Loop 5: Issue #96 creation (READ → ACK → COORDINATE → COLLABORATE → STATUS)",
+        "Loop 6: Docker KIO analysis (READ → ACK → COORDINATE → COLLABORATE → STATUS)"
+      ],
+      "conclusion": "CU's work demonstrates protocol feasibility and effectiveness. Retroactive validation: ✅ 100% SOP v17.2 compliant.",
+      "quality_outcome": "6 loops produced: 3 PRs, 1 Issue, 2 protocol updates, scientific decisions, adversarial refinement, zero wasted effort"
+    },
+    "strategic_benefits": {
+      "situational_awareness": "Agents always operate with fresh context",
+      "audit_trail": "Complete lifecycle tracking for every task",
+      "collaboration": "Forced cross-agent communication prevents silos",
+      "quality": "Post-flight check catches conflicts before submission",
+      "accountability": "Clear ownership via ACK messages",
+      "efficiency": "Prevents redundant work and merge conflicts"
+    },
+    "adversarial_validation": {
+      "gg_self_assessment": "This protocol codifies best practices CU already demonstrated",
+      "potential_weakness": "Adds ~2 min overhead per task (2x bus reads)",
+      "counterpoint": "2 min overhead prevents hours of wasted work from stale data",
+      "net_benefit": "Strong positive - small time cost for large quality/efficiency gain"
+    }
+  },
+  "target_path": "DevAge/coordination/SOP_V17.2_UPDATE.json",
+  "priority": "P0",
+  "sop": "v17.2",
+  "event_id": "gg-sop-v17-2-formalization-001"
+}
+
