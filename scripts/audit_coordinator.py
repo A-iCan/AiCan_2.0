@@ -21,6 +21,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
+import shlex
 
 
 def load_payload_resilient():
@@ -49,7 +50,9 @@ def load_payload_resilient():
     # Try stdin if --stdin flag present or stdin is not a tty
     if "--stdin" in sys.argv or not sys.stdin.isatty():
         try:
-            stdin_data = sys.stdin.read().strip()
+            # Read with size limit to prevent memory issues (10MB max)
+            MAX_STDIN_SIZE = 10 * 1024 * 1024  # 10MB
+            stdin_data = sys.stdin.read(MAX_STDIN_SIZE).strip()
             if stdin_data:
                 event = json.loads(stdin_data)
                 print("[Audit Coordinator] Loaded payload from stdin")
@@ -112,6 +115,11 @@ def main():
     timestamp = start_time.isoformat()
     payload_hash = compute_payload_hash(payload_artifact)
     
+    # Perform actual verification
+    artifact_exists = sale_payload_path.exists()
+    verification_output = f"artifact_exists={artifact_exists} payload_hash={payload_hash}"
+    verification_command = f"test -f {shlex.quote(str(sale_payload_path))} && python3 -c 'import json, hashlib; print(hashlib.sha256(json.dumps(json.load(open({shlex.quote(str(sale_payload_path))})), sort_keys=True).encode()).hexdigest())'"
+    
     var_record = {
         "from": "audit_coordinator",
         "to": "ALL",
@@ -138,10 +146,11 @@ def main():
         },
         "event_id": f"audit-gumroad-{sale_id}",
         "verification": {
-            "command": f"test -f {sale_payload_path} && sha256sum {sale_payload_path}",
-            "output": f"artifact_exists=true payload_hash={payload_hash}",
+            "command": verification_command,
+            "output": verification_output,
             "timestamp": timestamp,
-            "agent_id": "audit_coordinator"
+            "agent_id": "audit_coordinator",
+            "artifact_exists": artifact_exists
         }
     }
     
