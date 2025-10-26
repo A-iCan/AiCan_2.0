@@ -19,8 +19,12 @@ async function mintInstallationToken(owner, repo) {
   const appId = process.env.ORCHESTRATOR_APP_ID;
   const privateKey = process.env.ORCHESTRATOR_PRIVATE_KEY;
 
-  if (!appId || !privateKey) {
-    throw new Error('Missing ORCHESTRATOR_APP_ID or ORCHESTRATOR_PRIVATE_KEY');
+  if (!appId) {
+    throw new Error('Missing required environment variable: ORCHESTRATOR_APP_ID');
+  }
+  
+  if (!privateKey) {
+    throw new Error('Missing required environment variable: ORCHESTRATOR_PRIVATE_KEY');
   }
 
   const now = Math.floor(Date.now() / 1000);

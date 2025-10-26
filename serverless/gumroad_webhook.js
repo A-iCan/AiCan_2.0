@@ -18,7 +18,7 @@ const { mintInstallationToken } = require('./lib/github_app_token');
 
 // Configuration
 const ARTIFACT_DIR = path.join('/tmp', 'webhook-artifacts');
-const EXPECTED_PRODUCT_ID = process.env.GUMROAD_PRODUCT_ID || '5cOaR7OpL8uFMBppKCW-YA==';
+const EXPECTED_PRODUCT_ID = process.env.GUMROAD_PRODUCT_ID;
 const TARGET_REPO = process.env.TARGET_REPO || 'teano-uTTu-9788/AiCan_2.0';
 
 /**
@@ -85,6 +85,11 @@ module.exports = async (req, res) => {
     // Attempt to mint GitHub App installation token and send repository_dispatch
     let dispatchResult = null;
     try {
+      // Validate TARGET_REPO format
+      if (!TARGET_REPO || !TARGET_REPO.includes('/') || TARGET_REPO.split('/').length !== 2) {
+        throw new Error('Invalid TARGET_REPO format. Expected: owner/repo');
+      }
+      
       const [owner, repo] = TARGET_REPO.split('/');
       const token = await mintInstallationToken(owner, repo);
 
@@ -120,11 +125,13 @@ module.exports = async (req, res) => {
 
     } catch (tokenError) {
       // Fail-safe: log error but don't fail the webhook
+      // Sanitize error message to avoid exposing sensitive details
+      const sanitizedError = tokenError.message.replace(/Bearer [^\s]+/g, 'Bearer [REDACTED]');
       dispatchResult = { 
         success: false, 
-        error: tokenError.message 
+        error: sanitizedError
       };
-      console.error('[Webhook] Failed to mint token or dispatch:', tokenError);
+      console.error('[Webhook] Failed to mint token or dispatch (sanitized):', sanitizedError);
     }
 
     // Respond 202 Accepted (acknowledged, processing may be async)

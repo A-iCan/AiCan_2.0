@@ -15,7 +15,7 @@
   "author": "AiCan Team",
   "license": "MIT",
   "dependencies": {
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "9.0.2"
   },
   "engines": {
     "node": ">=18.x"

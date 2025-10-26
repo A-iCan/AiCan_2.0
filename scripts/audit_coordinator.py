@@ -26,8 +26,12 @@ def main():
 
     # Read event payload from GitHub Actions
     event_path = os.environ.get("GITHUB_EVENT_PATH")
-    if not event_path or not Path(event_path).exists():
-        print(f"[Audit Coordinator] No event payload found at: {event_path}")
+    if not event_path:
+        print("[Audit Coordinator] Error: GITHUB_EVENT_PATH environment variable not set")
+        sys.exit(1)
+    
+    if not Path(event_path).exists():
+        print(f"[Audit Coordinator] Error: Event payload file not found at: {event_path}")
         sys.exit(1)
 
     with open(event_path, "r") as f:
