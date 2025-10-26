@@ -1,0 +1,236 @@
+{
+  "sop_version": "17.3.1",
+  "title": "Dual-Lane Secure Relay Protocol",
+  "effective_date": "2025-10-26",
+  "status": "active",
+  "description": "Dual-lane secure relay enabling immediate core-agent communications without user relay. HMAC lane for browser/sandbox agents, JWT lane for authenticated server agents.",
+  
+  "security_model": {
+    "hmac_lane": {
+      "purpose": "Browser and sandbox agents",
+      "authentication": "HMAC-SHA256",
+      "secret_location": "Server-side only (GitHub Actions secrets or Secret Manager)",
+      "message_signing": "Required for all outbox→bus bridging",
+      "validation": "Bridge daemon validates HMAC before bus ingestion",
+      "notes": "NEVER expose HMAC secrets to browser or client code"
+    },
+    
+    "jwt_lane": {
+      "purpose": "Authenticated server agents (CI/CD, cloud functions)",
+      "authentication": "JWT with RS256",
+      "public_key": "SERVICE_JWT_PUBLIC_KEY (repo secret)",
+      "private_key": "Agent-specific, stored in secure secret manager",
+      "claims_required": [
+        "agent_id",
+        "exp",
+        "iat",
+        "iss"
+      ],
+      "validation": "Bridge daemon validates JWT signature and checks agent_id against AGENT_ALLOWLIST",
+      "notes": "Only agents in AGENT_ALLOWLIST can post to bus via JWT"
+    }
+  },
+  
+  "architecture": {
+    "components": [
+      {
+        "name": "Outbox Writer",
+        "location": "aican/agents/io/outbox_writer.py",
+        "role": "Append-only JSONL writer for agents",
+        "operations": ["write", "no read", "no modify"],
+        "output": "DevAge/bus/outbox/bus_outbox.jsonl"
+      },
+      {
+        "name": "CGCU Bridge Daemon",
+        "service": "cgcu-bridge.service",
+        "role": "Polls outbox, validates signatures, forwards to message_bus.jsonl",
+        "validation": ["HMAC check", "JWT check", "agent allowlist"],
+        "output": "DevAge/bus/message_bus.jsonl"
+      },
+      {
+        "name": "Message Bus",
+        "location": "DevAge/bus/message_bus.jsonl",
+        "role": "Central coordination bus for all validated messages",
+        "consumers": ["CG", "CU", "CC", "monitoring agents"]
+      }
+    ],
+    
+    "data_flow": {
+      "step_1": "Agent calls write_to_outbox() with message payload",
+      "step_2": "Outbox writer appends JSONL envelope to bus_outbox.jsonl",
+      "step_3": "Bridge daemon polls outbox (every 5-30 seconds)",
+      "step_4": "Bridge validates HMAC or JWT signature",
+      "step_5": "If valid, bridge appends to message_bus.jsonl",
+      "step_6": "Consumers read from message_bus.jsonl",
+      "security_note": "Unsigned or invalid messages are dropped and logged"
+    }
+  },
+  
+  "message_envelope_spec": {
+    "outbox_format": {
+      "timestamp": "ISO 8601 UTC timestamp",
+      "message_type": "One of: COORDINATION, STATUS, TELEMETRY, REQUEST",
+      "agent_id": "Unique agent identifier",
+      "correlation_id": "Optional correlation ID for related messages",
+      "content": "Message payload (JSON object)",
+      "signature": "HMAC or JWT signature (added by agent or bridge)"
+    },
+    
+    "example_coordination_message": {
+      "timestamp": "2025-10-26T10:30:00Z",
+      "message_type": "COORDINATION",
+      "agent_id": "deploy_agent_v1",
+      "correlation_id": "deploy-prod-20251026",
+      "content": {
+        "action": "deploy",
+        "target": "production",
+        "status": "initiated",
+        "requester": "GH"
+      }
+    },
+    
+    "example_telemetry_message": {
+      "timestamp": "2025-10-26T10:35:00Z",
+      "message_type": "TELEMETRY",
+      "agent_id": "gumroad_webhook",
+      "correlation_id": "sale-12345",
+      "content": {
+        "event": "sale",
+        "product_id": "aican_license_v1",
+        "amount": 29.99,
+        "currency": "USD",
+        "customer_email_hash": "sha256_hash_here"
+      }
+    }
+  },
+  
+  "deployment_requirements": {
+    "repository_secrets": [
+      {
+        "name": "SERVICE_JWT_PUBLIC_KEY",
+        "purpose": "Validate JWT tokens from server agents",
+        "format": "PEM-encoded RSA public key",
+        "required_for": "JWT lane"
+      },
+      {
+        "name": "AGENT_ALLOWLIST",
+        "purpose": "Comma-separated list of allowed agent IDs",
+        "example": "deploy_agent_v1,monitoring_agent,webhook_processor",
+        "required_for": "JWT lane"
+      },
+      {
+        "name": "ORCHESTRATOR_PRIVATE_KEY",
+        "purpose": "GitHub App private key for auto-merge worker",
+        "format": "PEM-encoded RSA private key",
+        "required_for": "Auto-merge workflow"
+      },
+      {
+        "name": "ORCHESTRATOR_APP_ID",
+        "purpose": "GitHub App ID for installation token minting",
+        "required_for": "Auto-merge workflow"
+      },
+      {
+        "name": "HMAC_SECRET_KEY",
+        "purpose": "Shared secret for HMAC signature validation",
+        "format": "Base64-encoded random bytes (min 32 bytes)",
+        "required_for": "HMAC lane"
+      }
+    ],
+    
+    "bridge_daemon_setup": {
+      "service_file": "cgcu-bridge.service",
+      "installation": "Copy to /etc/systemd/system/",
+      "enable": "systemctl enable cgcu-bridge.service",
+      "start": "systemctl start cgcu-bridge.service",
+      "logs": "journalctl -u cgcu-bridge.service -f",
+      "user": "aican-bridge (limited permissions)",
+      "file_permissions": {
+        "outbox": "0640 (read/write for bridge user only)",
+        "message_bus": "0644 (read for all, write for bridge only)"
+      }
+    }
+  },
+  
+  "security_checklist": [
+    "✓ HMAC secrets stored in GitHub Actions secrets or GCP Secret Manager",
+    "✓ NEVER commit HMAC or JWT private keys to repository",
+    "✓ Bridge daemon runs as limited-privilege user (not root)",
+    "✓ Outbox file permissions prevent unauthorized writes",
+    "✓ Agent allowlist configured and regularly reviewed",
+    "✓ Invalid signatures are logged and monitored",
+    "✓ Auto-merge defaults to dry-run mode",
+    "✓ SVC metrics tracked before enabling live auto-merge"
+  ],
+  
+  "rollout_plan": {
+    "phase_1": {
+      "description": "Create infrastructure and test in dry-run",
+      "actions": [
+        "Deploy outbox_writer.py",
+        "Run add_outbox_writer.sh in dry-run mode",
+        "Review diffs and validate syntax",
+        "Test outbox_writer smoke test"
+      ]
+    },
+    
+    "phase_2": {
+      "description": "Deploy bridge daemon on single host",
+      "actions": [
+        "Configure repository secrets",
+        "Deploy cgcu-bridge.service to dev host",
+        "Monitor logs for 24h",
+        "Validate message flow from outbox to bus"
+      ]
+    },
+    
+    "phase_3": {
+      "description": "Enable agent wiring on production agents",
+      "actions": [
+        "Run add_outbox_writer.sh on production agents",
+        "Deploy updated agents",
+        "Monitor SVC metrics",
+        "Collect 48h of telemetry"
+      ]
+    },
+    
+    "phase_4": {
+      "description": "Enable auto-merge after validation",
+      "actions": [
+        "Verify SVC >= 90% for n >= 10 cycles",
+        "Get GG approval for live auto-merge",
+        "Configure path whitelist",
+        "Enable live mode with monitoring"
+      ]
+    }
+  },
+  
+  "monitoring_and_alerts": {
+    "metrics_to_track": [
+      "Outbox write success rate",
+      "Bridge validation success rate",
+      "Messages dropped due to invalid signatures",
+      "Auto-merge dry-run vs live decisions",
+      "SVC (Safe Value Coefficient) over time"
+    ],
+    
+    "alert_conditions": [
+      "Bridge daemon down for > 5 minutes",
+      "Invalid signature rate > 5%",
+      "Auto-merge attempted outside whitelist",
+      "SVC drops below 70%"
+    ]
+  },
+  
+  "references": {
+    "related_sops": [
+      "SOP_v13.md - Core operating procedures",
+      "SOP_v14_BUS_SCHEMA.md - Bus message schema"
+    ],
+    "code_locations": [
+      "aican/agents/io/outbox_writer.py",
+      "scripts/add_outbox_writer.sh",
+      ".github/workflows/auto_merge_worker.yml",
+      "DevAge/bus/bridge_outbox_to_bus.sh"
+    ]
+  }
+}
