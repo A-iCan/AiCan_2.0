@@ -4,7 +4,7 @@ on:
   push:
     branches: ["bridge-inbox"]
     paths:
-      - 'bridge/inbox/**/*.json'
+      - 'DevAge/bridge/inbox/**/*.json'
   workflow_dispatch:
 
 permissions:
@@ -26,9 +26,9 @@ jobs:
           BEFORE="${{ github.event.before }}"
           AFTER="${{ github.sha }}"
           if [[ -n "$BEFORE" ]]; then
-            git diff --name-only "$BEFORE" "$AFTER" | grep '^bridge/inbox/.*\.json$' || true > /tmp/changed.txt
+            git diff --name-only "$BEFORE" "$AFTER" | grep '^DevAge/bridge/inbox/.*\.json$' || true > /tmp/changed.txt
           else
-            git ls-files 'bridge/inbox/*.json' || true > /tmp/changed.txt
+            git ls-files 'DevAge/bridge/inbox/*.json' || true > /tmp/changed.txt
           fi
           echo "files=$(paste -sd ' ' /tmp/changed.txt)" >> $GITHUB_OUTPUT
           echo "Changed files:" && cat /tmp/changed.txt || true
