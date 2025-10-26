@@ -1,0 +1,47 @@
+name: URR Gate - Unified Readiness Report Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      urr_path:
+        description: 'Path to URR markdown file'
+        required: false
+        default: 'DevAge/coordination/UNIFIED_READINESS_REPORT.md'
+        type: string
+
+jobs:
+  validate-urr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # URR validator uses only standard library, but install common deps for consistency
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt || true
+          fi
+      
+      - name: Run URR Validation
+        run: |
+          python scripts/validate_urr.py --urr "${{ github.event.inputs.urr_path || 'DevAge/coordination/UNIFIED_READINESS_REPORT.md' }}"
+      
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: urr-validation-report
+          path: |
+            ${{ github.event.inputs.urr_path || 'DevAge/coordination/UNIFIED_READINESS_REPORT.md' }}
+          retention-days: 30
