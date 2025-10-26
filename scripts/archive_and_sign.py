@@ -17,6 +17,7 @@ Environment Variables:
 """
 
 import argparse
+import base64
 import hashlib
 import json
 import os
@@ -98,8 +99,6 @@ def sign_file(file_path: Path, private_key_path: Path) -> Optional[str]:
         )
 
         # Return base64-encoded signature
-        import base64
-
         signature = base64.b64encode(result.stdout).decode("utf-8")
         return signature
 
@@ -137,7 +136,7 @@ def save_manifest(
         "sha256": hash_value,
         "signed": signature is not None,
         "signature": signature,
-        "created_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "created_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "artifacts": [str(p.absolute()) for p in artifact_paths if p.exists()],
         "artifact_count": len([p for p in artifact_paths if p.exists()]),
     }
