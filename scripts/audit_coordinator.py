@@ -52,12 +52,13 @@ def load_payload_resilient():
         try:
             # Read with size limit to prevent memory issues (10MB max)
             MAX_STDIN_SIZE = 10 * 1024 * 1024  # 10MB
-            stdin_data = sys.stdin.read(MAX_STDIN_SIZE).strip()
+            # Use buffer.read() to properly limit bytes read
+            stdin_data = sys.stdin.buffer.read(MAX_STDIN_SIZE).decode('utf-8').strip()
             if stdin_data:
                 event = json.loads(stdin_data)
                 print("[Audit Coordinator] Loaded payload from stdin")
                 return event, "stdin"
-        except (json.JSONDecodeError, ValueError) as e:
+        except (json.JSONDecodeError, ValueError, UnicodeDecodeError) as e:
             print(f"[Audit Coordinator] Warning: Failed to load from stdin: {e}")
     
     # Fail-safe: return empty payload
@@ -117,8 +118,16 @@ def main():
     
     # Perform actual verification
     artifact_exists = sale_payload_path.exists()
-    verification_output = f"artifact_exists={artifact_exists} payload_hash={payload_hash}"
-    verification_command = f"test -f {shlex.quote(str(sale_payload_path))} && python3 -c 'import json, hashlib; print(hashlib.sha256(json.dumps(json.load(open({shlex.quote(str(sale_payload_path))})), sort_keys=True).encode()).hexdigest())'"
+    
+    # Build verification command (for reproducibility)
+    # Note: Command is for documentation/audit purposes; actual verification is done in Python
+    escaped_path = shlex.quote(str(sale_payload_path))
+    verify_script = (
+        f"import json, hashlib; "
+        f"print(hashlib.sha256(json.dumps(json.load(open({escaped_path})), "
+        f"sort_keys=True).encode()).hexdigest())"
+    )
+    verification_command = f"test -f {escaped_path} && python3 -c {shlex.quote(verify_script)}"
     
     var_record = {
         "from": "audit_coordinator",
@@ -146,11 +155,11 @@ def main():
         },
         "event_id": f"audit-gumroad-{sale_id}",
         "verification": {
-            "command": verification_command,
-            "output": verification_output,
+            "artifact_exists": artifact_exists,
+            "payload_hash": payload_hash,
+            "verification_command": verification_command,
             "timestamp": timestamp,
-            "agent_id": "audit_coordinator",
-            "artifact_exists": artifact_exists
+            "agent_id": "audit_coordinator"
         }
     }
     
