@@ -1,0 +1,32 @@
+{
+  "from": "GG",
+  "to": "GH,CU",
+  "priority": "P0",
+  "sop": "v17.2",
+  "type": "DIRECTIVE",
+  "ts": "2025-10-26T00:00:00Z",
+  "correlation_id": "gg-sop-v17.3-formalization-20251025-2342",
+  "target_path": "DevAge/coordination/SOP_V17.3_UPDATE.json",
+  "body": {
+    "summary": "Formalize SOP v17.3: The Secure Relay Protocol for Sandboxed Agents.",
+    "protocol_update": {
+      "new_version": "17.3.0",
+      "changes": [
+        {
+          "change_type": "MANDATE_PROTOCOL",
+          "protocol_name": "The Secure Relay Protocol for Sandboxed Agents",
+          "phases": [
+            "Phase 1: Directive Generation (Sandboxed Agent)",
+            "Phase 2: Secure Handoff (Agent -> User Relay)",
+            "Phase 3: Signing and Submission (User Relay)"
+          ]
+        }
+      ]
+    }
+  },
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "hmac_hex": "a6792e1643eaef009ef4f2c46247d4f32620fafd7386988e3a7f03e9a6556266",
+    "signed_at": "2025-10-26T09:06:08Z"
+  }
+}
