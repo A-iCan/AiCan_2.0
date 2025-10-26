@@ -12,8 +12,8 @@ import os
 import sys
 import requests
 import json
-import math
 import datetime
+from compute_wilson import wilson_ci
 
 def headers(token):
     return {
@@ -64,29 +64,6 @@ def has_agent_meta(pr):
     """Check if PR has AGENT_META block."""
     body = (pr.get("body") or "")
     return "<!--AGENT_META-->" in body and "<!--/AGENT_META-->" in body
-
-def wilson_ci(k, n, z=1.96):
-    """
-    Calculate Wilson score confidence interval.
-    
-    Args:
-        k: Number of successes
-        n: Total trials
-        z: Z-score (1.96 for 95% CI)
-    
-    Returns:
-        (lower, upper) confidence interval bounds
-    """
-    if n == 0:
-        return (None, None)
-    
-    p = k / n
-    denom = 1 + z * z / n
-    centre = p + z * z / (2 * n)
-    margin = z * math.sqrt((p * (1 - p) / n) + (z * z / (4 * n * n)))
-    low = (centre - margin) / denom
-    high = (centre + margin) / denom
-    return (round(low, 4), round(high, 4))
 
 def evaluate(repo, prs, token, cutoff_iso="2024-10-01T00:00:00Z"):
     """
