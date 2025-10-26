@@ -1,10 +1,6 @@
 #!/usr/bin/env python3
-"""
-Auto-merge dry-run helper  
-- Lists PRs and evaluates them based on AGENT_META presence
-- Writes auto_merge_results.json for artifact upload
-"""
-import os, sys, requests, json, argparse, time
+"""Auto-merge dry-run: Evaluates PRs based on AGENT_META presence"""
+import os, sys, requests, json, time
 
 def get_headers(token):
     return {"Accept": "application/vnd.github+json", "Authorization": f"token {token}"}
@@ -17,9 +13,8 @@ def list_prs(repo, token, include_closed=False):
         r.raise_for_status()
         prs.extend(r.json())
         url = r.links.get("next", {}).get("url")
-    
     if len(prs) == 0 and include_closed:
-        print("No open PRs. Fetching recent closed PRs for SVC validation...")
+        print("No open PRs. Fetching recent closed PRs...")
         r = requests.get(f"https://api.github.com/repos/{repo}/pulls?state=closed&per_page=20&sort=updated&direction=desc", headers=get_headers(token))
         r.raise_for_status()
         prs = r.json()[:20]
@@ -37,19 +32,15 @@ def evaluate_pr(pr):
     }
 
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY"))
-    p.add_argument("--out", default="auto_merge_results.json")
-    p.add_argument("--include-closed", action="store_true", default=True)
-    args = p.parse_args()
-    
+    repo = os.environ.get("GITHUB_REPOSITORY") or os.environ.get("TARGET_REPO")
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
-    if not args.repo or not token:
-        print("ERROR: GITHUB_REPOSITORY and GITHUB_TOKEN required", file=sys.stderr)
+    if not repo or not token:
+        print("ERROR: GITHUB_REPOSITORY/TARGET_REPO and GITHUB_TOKEN required", file=sys.stderr)
         sys.exit(2)
     
-    print(f"Listing PRs for {args.repo}...")
-    prs = list_prs(args.repo, token, include_closed=args.include_closed)
+    out_file = "auto_merge_results.json"
+    print(f"Listing PRs for {repo}...")
+    prs = list_prs(repo, token, include_closed=True)
     print(f"Found {len(prs)} PR(s) to evaluate")
     
     results = {
@@ -61,10 +52,10 @@ def main():
     passed = sum(1 for r in results["results"] if r["decision"] == "PASS")
     results["summary"] = {"passed_count": passed, "evaluated_count": len(prs)}
     
-    with open(args.out, "w") as f:
+    with open(out_file, "w") as f:
         json.dump(results, f, indent=2)
     
-    print(f"Wrote {args.out}: evaluated={len(prs)} passed={passed}")
+    print(f"Wrote {out_file}: evaluated={len(prs)} passed={passed}")
     sys.exit(0)
 
 if __name__ == "__main__":
