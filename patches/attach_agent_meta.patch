@@ -1,0 +1,34 @@
+--- a/aican/agents/autonomous_code_improver.py
++++ b/aican/agents/autonomous_code_improver.py
+@@
+             if pr_result.get("success"):
+                 logger.info(
+                     f"Created PR: {pr_result.get('pr_url', 'branch: ' + pr_result.get('branch_name'))}"
+                 )
++
++                # --- AGENT_META attach: post a hidden comment with machine-readable metadata
++                try:
++                    pr_url = pr_result.get('pr_url') or pr_result.get('url')
++                    if pr_url:
++                        import re, requests, os, json
++                        m = re.search(r'/pull/(\d+)', pr_url)
++                        if m:
++                            pr_num = int(m.group(1))
++                            owner_repo = os.environ.get('GITHUB_REPOSITORY', 'teano-uTTu-9788/AiCan_2.0')
++                            token = os.environ.get('GITHUB_APP_TOKEN') or os.environ.get('GITHUB_TOKEN')
++                            agent_meta = {
++                                'confidence': round(summary.get('avg_improvement', 0.0), 3),
++                                'lines_changed': sum(t.get('lines_changed', 0) for t in completed_improvements)
++                            }
++                            if token:
++                                headers = {'Authorization': f'token {token}', 'Accept': 'application/vnd.github+json'}
++                                comment_body = f"<!--AGENT_META-->{json.dumps(agent_meta)}<!--/AGENT_META-->"
++                                api_url = f"https://api.github.com/repos/{owner_repo}/issues/{pr_num}/comments"
++                                r = requests.post(api_url, headers=headers, json={'body': comment_body}, timeout=10)
++                                if r.status_code in (200,201):
++                                    logger.info(f"Attached AGENT_META to PR #{pr_num}")
++                                else:
++                                    logger.warning(f"Failed to attach AGENT_META to PR #{pr_num}: {r.status_code} {r.text}")
++                except Exception as _e:
++                    logger.warning(f"Failed to attach AGENT_META: {_e}")
+@@
