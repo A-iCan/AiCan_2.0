@@ -138,8 +138,7 @@ def test_optional_correlation_id():
             message = json.loads(f.readline())
         
         # Should not have correlation_id or it should be None
-        has_correlation = "correlation_id" in message
-        if has_correlation:
+        if "correlation_id" in message:
             assert message["correlation_id"] is None
         
         print("  ✅ PASSED")

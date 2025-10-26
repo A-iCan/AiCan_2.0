@@ -85,8 +85,9 @@ def test_write_to_outbox_without_correlation_id():
         with open(temp_outbox, 'r') as f:
             message = json.loads(f.readline())
         
-        # correlation_id should not be present if not provided
-        assert "correlation_id" not in message or message.get("correlation_id") is None
+        # correlation_id should not be present if not provided, or be None if present
+        if "correlation_id" in message:
+            assert message["correlation_id"] is None
         
     finally:
         if os.path.exists(temp_outbox):
@@ -186,19 +187,31 @@ def test_write_to_outbox_invalid_directory():
     """Test write_to_outbox with invalid directory path (permission denied scenario)."""
     from aican.agents.io.outbox_writer import write_to_outbox
     
-    # Try to write to a path that cannot be created (root-owned directory on most systems)
-    # This should fail gracefully and return False
-    invalid_path = "/root/nonexistent/outbox.jsonl"
+    # Create a directory with no write permissions to test error handling
+    import tempfile
+    import stat
     
-    result = write_to_outbox(
-        message_type="TEST",
-        content={"test": True},
-        agent_id="test_agent",
-        outbox_path=invalid_path
-    )
-    
-    # Should return False on failure, not raise exception
-    assert result is False
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # Create a subdirectory and remove write permissions
+        no_write_dir = os.path.join(tmpdir, "no_write")
+        os.makedirs(no_write_dir)
+        os.chmod(no_write_dir, stat.S_IRUSR | stat.S_IXUSR)  # Read and execute only
+        
+        try:
+            invalid_path = os.path.join(no_write_dir, "subdir", "outbox.jsonl")
+            
+            result = write_to_outbox(
+                message_type="TEST",
+                content={"test": True},
+                agent_id="test_agent",
+                outbox_path=invalid_path
+            )
+            
+            # Should return False on failure, not raise exception
+            assert result is False
+        finally:
+            # Restore permissions for cleanup
+            os.chmod(no_write_dir, stat.S_IRWXU)
 
 
 @pytest.mark.smoke
