@@ -1,0 +1,67 @@
+name: Autonomy Sandbox - Auto-merge Safe PRs
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  schedule:
+    # Run every 30 minutes to check for PRs
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode (no actual merges)'
+        required: false
+        default: 'false'
+
+jobs:
+  auto-merge:
+    name: Evaluate and Auto-merge Safe PRs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pyyaml requests PyJWT cryptography
+      
+      - name: Mint GitHub App Installation Token
+        id: mint-token
+        env:
+          ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+          ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          # Install token to INSTALLATION_TOKEN
+          TOKEN=$(python3 scripts/mint_installation_token.py)
+          echo "::add-mask::$TOKEN"
+          echo "INSTALLATION_TOKEN=$TOKEN" >> $GITHUB_ENV
+      
+      - name: Run auto-merge worker
+        env:
+          TARGET_REPO: ${{ github.repository }}
+          INSTALLATION_TOKEN: ${{ env.INSTALLATION_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          python3 scripts/auto_merge_safe_prs.py
+      
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: auto-merge-results
+          path: |
+            *.log
+            *.json
+          if-no-files-found: ignore

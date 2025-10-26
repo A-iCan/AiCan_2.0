@@ -1,0 +1,43 @@
+# Default autonomy policy configuration
+# This configuration controls the bounded autonomy sandbox behavior
+
+# Whitelist: paths that are allowed for auto-merge
+whitelist_prefixes:
+  - "docs/"
+  - "tests/"
+  - "ci/"
+  - "scripts/"
+  - "examples/"
+  - "formatter/"
+  - "lints/"
+  - "generated/"
+  - "third_party/minor_updates/"
+
+# Forbidden: paths that are never allowed for auto-merge
+forbidden_prefixes:
+  - ".github/"
+  - "secrets/"
+  - "infrastructure/"
+  - "deploy/"
+  - "k8s/"
+  - "terraform/"
+  - "ci/secrets/"
+
+# Confidence threshold for auto-approval (0.0-1.0)
+confidence_threshold: 0.95
+
+# Maximum lines changed for auto-merge
+max_lines_changed: 200
+
+# Auto-approve threshold (NNP score 0.0-1.0)
+auto_approve_threshold: 0.97
+
+# Fallback: small changes without metadata
+fallback_lines_small: 40
+
+# NNP scoring weights (must sum to ~1.0)
+nnp_weights:
+  confidence: 0.5
+  lines: 0.2
+  path_risk: 0.2
+  check_run_quality: 0.1
