@@ -1,0 +1,21 @@
+# Flask web framework
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# HMAC and JWT for authentication
+PyJWT[crypto]==2.8.0
+
+# JSON Schema validation
+jsonschema==4.20.0
+
+# HTTP requests for GitHub API
+requests==2.31.0
+
+# Redis for replay protection (optional)
+redis==5.0.1
+
+# Production WSGI server (recommended for deployment)
+gunicorn==21.2.0
+
+# For secure secret management in production
+python-dotenv==1.0.0

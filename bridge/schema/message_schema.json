@@ -1,0 +1,94 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Trusted Bridge Message Schema",
+  "description": "Schema for validating GG directives sent to Trusted Bridge",
+  "type": "object",
+  "required": ["nonce", "timestamp", "directive"],
+  "properties": {
+    "nonce": {
+      "type": "string",
+      "description": "Unique request identifier for replay protection",
+      "minLength": 16,
+      "maxLength": 128
+    },
+    "timestamp": {
+      "type": "integer",
+      "description": "Unix timestamp of request creation",
+      "minimum": 0
+    },
+    "directive": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": ["create_pr"],
+          "description": "Action to perform"
+        },
+        "branch_name": {
+          "type": "string",
+          "description": "Name of the branch to create",
+          "pattern": "^[a-zA-Z0-9/_-]+$",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "files": {
+          "type": "array",
+          "description": "Files to add/update in the branch",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": ["path", "content"],
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "File path relative to repository root",
+                "pattern": "^DevAge/coordination/[^./][^/]*(/[^./][^/]*)*$",
+                "minLength": 1,
+                "maxLength": 500
+              },
+              "content": {
+                "type": "string",
+                "description": "File content (text)",
+                "maxLength": 1000000
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pr_title": {
+          "type": "string",
+          "description": "Pull request title",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "pr_body": {
+          "type": "string",
+          "description": "Pull request description",
+          "maxLength": 65536
+        },
+        "base_branch": {
+          "type": "string",
+          "description": "Base branch for the PR (default: main)",
+          "default": "main",
+          "pattern": "^[a-zA-Z0-9/_-]+$",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "action": {
+            "const": "create_pr"
+          }
+        }
+      },
+      "then": {
+        "required": ["branch_name", "files", "pr_title", "pr_body"]
+      }
+    }
+  },
+  "additionalProperties": false
+}
