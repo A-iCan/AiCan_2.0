@@ -28,7 +28,9 @@ jobs:
         if: always()
         with:
           name: sale-payload-${{ github.event.client_payload.sale_id || format('unknown-{0}', github.run_id) }}
-          path: .artifacts/sale_payload.json
+          path: |
+            .artifacts/gumroad/sale_payload.json
+            .artifacts/var_audit_*.json
           retention-days: 30
 
       - name: Integration test summary
