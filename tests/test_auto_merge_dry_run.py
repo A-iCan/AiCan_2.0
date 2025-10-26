@@ -173,7 +173,7 @@ def test_auto_merge_dry_run_deterministic_output():
         }
     ]
     
-    evals, summary = evaluate("test/repo", synthetic_prs, "token")
+    evals, summary = evaluate("test/repo", synthetic_prs, "token", cutoff_iso="2024-10-01T00:00:00Z")
     
     # Build the full result structure as the script would
     results = {
