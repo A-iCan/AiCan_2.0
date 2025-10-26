@@ -1,0 +1,5 @@
+Flask>=2.0
+requests>=2.25
+PyJWT[crypto]>=2.8.0
+jsonschema>=4.0
+redis>=4.0; python_version >= "3.8"
