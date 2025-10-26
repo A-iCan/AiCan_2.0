@@ -1,0 +1,13 @@
+.vercel
+
+# Bus rotation archives & bridge state
+/bus/archive/
+/bus/bridge/.offset
+*.jsonl.gz
+
+# Local serverless/host artifacts
+/.vercel/
+/serverless/.vercel/
+
+# macOS & editor noise
+.DS_Store
