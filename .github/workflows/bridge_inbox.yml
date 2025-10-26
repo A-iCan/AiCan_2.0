@@ -1,0 +1,70 @@
+name: Bridge Inbox - Dual Auth (JWT + HMAC)
+
+on:
+  repository_dispatch:
+    types: [agent_directive]
+  workflow_dispatch:
+    inputs:
+      test_mode:
+        description: 'Run in test mode'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  process_directive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          npm install jsonwebtoken@9.0.2
+          pip install PyJWT[crypto]==2.8.0 jsonschema==4.20.0 requests==2.31.0
+
+      - name: Process directive
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SERVICE_JWT_PUBLIC_KEY: ${{ secrets.SERVICE_JWT_PUBLIC_KEY }}
+          AGENT_ALLOWLIST: ${{ secrets.AGENT_ALLOWLIST }}
+          BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
+          ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+          ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+          STRIPE_TEST_KEY: ${{ secrets.STRIPE_TEST_KEY }}
+          DIRECTIVE_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+          TEST_MODE: ${{ github.event.inputs.test_mode || 'false' }}
+        run: |
+          node scripts/process_inbox.js
+
+      - name: Emit usage event
+        if: success()
+        env:
+          STRIPE_TEST_KEY: ${{ secrets.STRIPE_TEST_KEY }}
+          DIRECTIVE_PAYLOAD: ${{ toJson(github.event.client_payload) }}
+        run: |
+          python scripts/usage_events.py --event-type directive_accepted
+
+      - name: Report status
+        if: always()
+        run: |
+          echo "Directive processing status: ${{ job.status }}"
+          echo "Correlation ID: ${{ github.event.client_payload.correlation_id }}"

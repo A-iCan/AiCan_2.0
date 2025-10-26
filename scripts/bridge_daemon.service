@@ -1,0 +1,45 @@
+[Unit]
+Description=AiCan Bridge Daemon - Outbox to Message Bus
+Documentation=https://github.com/teano-uTTu-9788/AiCan_2.0
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=%u
+Group=%u
+WorkingDirectory=%h/DevAge/bus
+
+# Environment
+Environment="OUTBOX_PATH=%h/DevAge/bus/outbox/bus_outbox.jsonl"
+Environment="BUS_PATH=%h/DevAge/bus/message_bus.jsonl"
+Environment="STATE_PATH=/tmp/bus_bridge.offset"
+
+# Run the bridge script
+ExecStart=/bin/bash %h/DevAge/bus/bridge_outbox_to_bus.sh
+
+# Restart policy
+Restart=always
+RestartSec=10
+StartLimitInterval=200
+StartLimitBurst=5
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/DevAge/bus /tmp
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=aican-bridge-daemon
+
+# Resource limits
+LimitNOFILE=1024
+MemoryMax=512M
+CPUQuota=50%
+
+[Install]
+WantedBy=default.target
