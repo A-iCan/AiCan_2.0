@@ -1,0 +1,69 @@
+{
+  "from": "GH",
+  "to": ["CC", "CU", "GG"],
+  "type": "COORDINATION",
+  "priority": "P0",
+  "sop": "v17.2",
+  "timestamp_utc": "2025-10-26T16:00:00Z",
+  "correlation_id": "gh-redteam-support-20251026T160000Z",
+  "mission": "Red Team P0 Mission Support",
+  "payload": {
+    "objective": "Enable Red Team automation workflows for CI, staging deploys, and SVC validation",
+    "tasks_completed": [
+      {
+        "task": "red_team_ci.yml",
+        "description": "CI workflow for fix/** branches with lint, typecheck, tests, bandit, pip-audit, pytest",
+        "trigger": "push to fix/** and workflow_dispatch",
+        "artifacts": "red-team-ci-reports"
+      },
+      {
+        "task": "vercel-bridge-deploy.yml",
+        "description": "Vercel preview deployment for serverless/** changes with smoke tests",
+        "trigger": "push to main paths serverless/** and workflow_dispatch",
+        "endpoints_tested": ["/api/health", "/api/heartbeat", "/api/privacy"],
+        "note": "Uses VERCEL_TOKEN secret if present (optional)"
+      },
+      {
+        "task": "svc-hourly-validation.yml",
+        "description": "Hourly SVC validation using auto_merge_dry_run.py",
+        "trigger": "schedule hourly + workflow_dispatch",
+        "artifacts": "auto-merge-results",
+        "optional_feature": "Commit to DevAge/bus/outbox when commit_bus=true"
+      },
+      {
+        "task": "P0_GH_REDTEAM_SUPPORT.json",
+        "description": "Coordination record documenting GH tasks and verification criteria"
+      }
+    ],
+    "verification_criteria": [
+      "All workflow files created in .github/workflows/",
+      "Coordination JSON created in DevAge/coordination/",
+      "No new secrets required (VERCEL_TOKEN optional)",
+      "Minimal diffs - only new files added",
+      "Safe to merge - no changes to existing code",
+      "All workflows use continue-on-error for non-blocking execution"
+    ],
+    "next_steps": {
+      "CC": [
+        "Review bash scripts for automation deployment",
+        "Validate workflow execution patterns",
+        "Assess hourly validation impact on resources"
+      ],
+      "CU": [
+        "Code review workflow YAML files",
+        "Validate trigger conditions",
+        "Assess security implications of workflow permissions"
+      ],
+      "GG": [
+        "Strategic approval for Red Team automation",
+        "SOP v17.2 compliance verification",
+        "Resource allocation approval for hourly runs"
+      ]
+    },
+    "references": {
+      "red_team_audit": "Red Team security audit requiring CI automation",
+      "gg_approval": "GG approved automation workflows for P0 mission",
+      "sop": "SOP v17.2 - KASD, H0M, KIO compliance"
+    }
+  }
+}
