@@ -161,8 +161,8 @@ def main():
                         help="Message stream")
     
     # Optional fields
-    parser.add_argument("--sop", default="v14.0",
-                        help="SOP version (default: v14.0)")
+    parser.add_argument("--sop", default="v17.2",
+                        help="SOP version (default: v17.2)")
     parser.add_argument("--event-id",
                         help="Custom event ID (auto-generated if not provided)")
     
