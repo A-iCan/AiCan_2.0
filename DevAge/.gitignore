@@ -5,6 +5,13 @@
 /bus/bridge/.offset
 *.jsonl.gz
 
+# Allow bridge inbox JSON files (override parent gitignore)
+!/bridge/inbox/*.json
+!/schemas/*.json
+!/config/*.yml
+!/package.json
+!/samples/*.json
+
 # Local serverless/host artifacts
 /.vercel/
 /serverless/.vercel/
