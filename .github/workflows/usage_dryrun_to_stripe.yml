@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install requests
+      - run: pip install requests
       - name: Simulate usage events → Stripe (dry-run env)
         env:
           STRIPE_API_KEY: ${{ secrets.STRIPE_TEST_KEY }}
