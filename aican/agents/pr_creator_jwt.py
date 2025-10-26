@@ -1,60 +1,58 @@
 #!/usr/bin/env python3
 """
 Agent C: PR Creator (JWT Lane)
-Purpose: Create PRs via bridge JWT lane after audit completion
+Purpose: Receive PR_CREATE directives, mint JWT, call bridge to create PR
 Pattern: Event-driven (triggered by Agent B)
 
-Part of Red Team Blocker #2 solution for end-to-end customer journey.
+Part of the Red Team Blocker #2 solution for end-to-end customer journey.
 """
 import json
+import os
 import sys
 import time
-import os
-from pathlib import Path
-from typing import Dict, Optional
-
-# Import JWT client
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "scripts"))
-from agent_direct_post import mint_jwt, BRIDGE_URL
-
+import jwt
 import requests
+from pathlib import Path
+from typing import Dict, List, Optional
 
-# Paths
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_prs.json")
-
-# Import outbox writer for status updates
+# Import outbox writer for posting results
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "pr_creator_jwt"
-POLL_INTERVAL = 30  # seconds
+BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/created_prs.json")
+
+# Configuration (from environment or defaults)
+BRIDGE_URL = os.environ.get("BRIDGE_URL", "http://localhost:3001/agent")
+PRIVATE_KEY_PATH = os.environ.get("SERVICE_JWT_PRIVATE_KEY_PATH", "/Users/nguythe/DevAge/.secrets/service_jwt_private.pem")
+INSTALLATION_ID = os.environ.get("GITHUB_INSTALLATION_ID", "0")
 
 
-def load_processed_prs() -> set:
-    """Load set of already-processed PR sale IDs."""
+def load_created_prs() -> set:
+    """Load set of already-created PRs to avoid duplicates."""
     if not STATE_FILE.exists():
         return set()
     try:
         with STATE_FILE.open('r') as f:
             data = json.load(f)
-            return set(data.get("processed_pr_ids", []))
+            return set(data.get("created_pr_sale_ids", []))
     except Exception as e:
-        print(f"⚠️  Warning: Could not load processed PRs: {e}", file=sys.stderr)
+        print(f"⚠️  Warning: Could not load created PRs: {e}", file=sys.stderr)
         return set()
 
 
-def save_processed_prs(pr_ids: set) -> None:
-    """Save processed PR IDs to state file."""
+def save_created_prs(sale_ids: set) -> None:
+    """Save created PR sale IDs to state file."""
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
     try:
         with STATE_FILE.open('w') as f:
-            json.dump({"processed_pr_ids": list(pr_ids)}, f, indent=2)
+            json.dump({"created_pr_sale_ids": list(sale_ids)}, f, indent=2)
     except Exception as e:
-        print(f"❌ Error saving processed PRs: {e}", file=sys.stderr)
+        print(f"❌ Error saving created PRs: {e}", file=sys.stderr)
 
 
-def read_recent_bus_messages(n: int = 100) -> list:
+def read_recent_bus_messages(n: int = 100) -> List[Dict]:
     """Read last N messages from bus."""
     if not BUS_PATH.exists():
         print(f"⚠️  Bus file not found: {BUS_PATH}", file=sys.stderr)
@@ -80,147 +78,158 @@ def read_recent_bus_messages(n: int = 100) -> list:
         return []
 
 
-def find_pr_create_directives(messages: list, processed: set) -> list:
-    """Filter for unprocessed PR_CREATE directives from Agent B."""
+def find_pr_create_directives(messages: List[Dict], processed: set) -> List[Dict]:
+    """Filter for unprocessed PR_CREATE directives."""
     directives = []
     
     for msg in messages:
-        if msg.get("from") == "dsm_audit_coordinator" and msg.get("type") == "DIRECTIVE":
+        # Check if this is a PR_CREATE from Agent B
+        if (msg.get("from") == "dsm_audit_coordinator" and 
+            msg.get("to") == AGENT_ID and 
+            msg.get("type") == "DIRECTIVE"):
+            
             body = msg.get("body", {})
             if body.get("action") == "create_pr":
                 sale_id = body.get("sale_id")
                 
+                # Skip if already processed
                 if sale_id and sale_id not in processed:
                     directives.append(body)
     
     return directives
 
 
-def create_pr_via_jwt(pr_payload: Dict) -> Optional[Dict]:
-    """
-    Create PR via bridge JWT lane.
+def mint_jwt() -> str:
+    """Mint JWT for bridge authentication."""
+    try:
+        with open(PRIVATE_KEY_PATH, 'r') as f:
+            private_key = f.read()
+    except FileNotFoundError:
+        raise RuntimeError(f"Private key not found: {PRIVATE_KEY_PATH}")
     
-    Uses agent_direct_post pattern with JWT authentication.
-    """
-    print(f"\n🚀 Creating PR via JWT lane")
-    print(f"   Repo: {pr_payload.get('repo')}")
-    print(f"   Branch: {pr_payload.get('branch')}")
-    print(f"   Sale ID: {pr_payload.get('sale_id')}")
+    now = int(time.time())
+    payload = {
+        "iss": "AiCan-Service",
+        "sub": AGENT_ID,
+        "aud": "AiCan-Bridge",
+        "agent_id": AGENT_ID,
+        "iat": now - 10,
+        "exp": now + 300
+    }
+    return jwt.encode(payload, private_key, algorithm="RS256")
+
+
+def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
+    """Create PR by calling bridge JWT endpoint."""
+    print(f"\n📤 Creating PR via bridge JWT lane...")
+    print(f"   Repo: {directive.get('repo')}")
+    print(f"   Branch: {directive.get('branch')}")
     
     try:
-        # Mint JWT token
-        token = mint_jwt(AGENT_ID)
+        # Mint JWT
+        token = mint_jwt()
         
-        # Add installation_id if not present
-        if "installation_id" not in pr_payload:
-            pr_payload["installation_id"] = 0  # Will be set by bridge
+        # Prepare bridge request
+        bridge_payload = {
+            "action": "create_pr",
+            "repo": directive.get("repo"),
+            "branch": directive.get("branch"),
+            "files": directive.get("files", {}),
+            "title": directive.get("title"),
+            "body": directive.get("body"),
+            "installation_id": int(INSTALLATION_ID)
+        }
         
-        # Call bridge endpoint
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json"
         }
         
-        print(f"   Posting to bridge: {BRIDGE_URL}")
-        r = requests.post(BRIDGE_URL, headers=headers, json=pr_payload, timeout=30)
+        # Call bridge
+        print(f"   Bridge URL: {BRIDGE_URL}")
+        r = requests.post(BRIDGE_URL, headers=headers, json=bridge_payload, timeout=30)
         
         if r.status_code == 200:
             result = r.json()
-            print(f"✅ PR created successfully")
-            print(f"   Response: {result}")
+            print(f"✅ PR created successfully!")
+            print(f"   PR Number: {result.get('pr_number')}")
+            print(f"   PR URL: {result.get('pr_url')}")
             return result
         else:
             print(f"❌ Bridge returned {r.status_code}: {r.text}", file=sys.stderr)
             return None
             
     except Exception as e:
-        print(f"❌ PR creation failed: {e}", file=sys.stderr)
+        print(f"❌ Error creating PR: {e}", file=sys.stderr)
         return None
 
 
-def post_delivery_confirmation(pr_result: Dict, pr_payload: Dict) -> bool:
-    """Post PR_DELIVERED confirmation to bus."""
-    try:
-        body = {
-            "action": "PR_DELIVERED",
-            "sale_id": pr_payload.get("sale_id"),
-            "customer_email": pr_payload.get("customer_email"),
-            "pr_url": pr_result.get("pr_url", "N/A"),
-            "pr_number": pr_result.get("pr_number"),
-            "delivery_time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "status": "SUCCESS"
-        }
-        
-        cid = post_bus_message(
-            from_id=AGENT_ID,
-            to="CC,ALL",
-            msg_type="STATUS",
-            body=body,
-            priority="P0",
-            sop="v17.2"
-        )
-        
-        print(f"✅ Posted delivery confirmation: {cid}")
-        return True
-        
-    except Exception as e:
-        print(f"❌ Failed to post confirmation: {e}", file=sys.stderr)
-        return False
-
-
-def process_pr_directive(directive: Dict) -> bool:
-    """Process a single PR creation directive end-to-end."""
-    print(f"\n{'='*60}")
-    print(f"Processing PR Creation: Sale {directive.get('sale_id')}")
-    print(f"{'='*60}")
-    
-    # Create PR via JWT lane
-    pr_result = create_pr_via_jwt(directive)
-    if not pr_result:
-        return False
-    
-    # Post delivery confirmation
-    if not post_delivery_confirmation(pr_result, directive):
-        return False
-    
-    print(f"\n✅ PR delivery complete for {directive.get('sale_id')}")
-    return True
-
-
 def run_once() -> int:
-    """Run one polling cycle. Returns number of PRs created."""
-    print(f"🔍 Polling bus for PR_CREATE directives...")
+    """Run one processing cycle. Returns number of PRs created."""
+    print(f"🔍 Checking bus for PR_CREATE directives...")
     
-    processed = load_processed_prs()
-    print(f"   Already processed: {len(processed)} PR(s)")
+    # Load created PRs
+    processed = load_created_prs()
+    print(f"   Already created: {len(processed)} PR(s)")
     
+    # Read recent bus messages
     messages = read_recent_bus_messages(n=100)
     print(f"   Read {len(messages)} recent messages")
     
+    # Find new PR create directives
     directives = find_pr_create_directives(messages, processed)
     
     if not directives:
-        print(f"   No new PR directives detected")
+        print(f"   No new PR_CREATE directives detected")
         return 0
     
-    print(f"🎉 Found {len(directives)} new PR directive(s)!")
+    print(f"🎯 Found {len(directives)} new PR_CREATE directive(s)!")
     
+    # Process each directive
     successful = 0
     for directive in directives:
-        if process_pr_directive(directive):
-            processed.add(directive.get("sale_id"))
+        sale_id = directive.get("sale_id")
+        print(f"\n{'='*60}")
+        print(f"Processing PR creation for sale {sale_id}")
+        print(f"{'='*60}")
+        
+        # Create PR via bridge
+        result = create_pr_via_bridge(directive)
+        
+        if result:
+            processed.add(sale_id)
             successful += 1
+            
+            # Post delivery confirmation
+            post_bus_message(
+                from_id=AGENT_ID,
+                to="CC,ALL",
+                msg_type="STATUS",
+                body={
+                    "agent": AGENT_ID,
+                    "action": "PR_DELIVERED",
+                    "sale_id": sale_id,
+                    "pr_number": result.get("pr_number"),
+                    "pr_url": result.get("pr_url"),
+                    "customer_email": directive.get("customer_email"),
+                    "status": "DELIVERED"
+                },
+                priority="P0",
+                sop="v17.2"
+            )
     
+    # Save updated processed list
     if successful > 0:
-        save_processed_prs(processed)
+        save_created_prs(processed)
+        print(f"\n✅ Created {successful} PR(s)")
     
     return successful
 
 
 def run_daemon():
-    """Run continuous polling daemon."""
+    """Run continuous event-driven daemon."""
     print(f"🚀 Starting {AGENT_ID} daemon")
-    print(f"   Poll interval: {POLL_INTERVAL}s")
+    print(f"   Bridge: {BRIDGE_URL}")
     print(f"   Bus: {BUS_PATH}")
     print(f"   State: {STATE_FILE}")
     print("")
@@ -235,23 +244,8 @@ def run_daemon():
             
             count = run_once()
             
-            if count > 0:
-                post_bus_message(
-                    from_id=AGENT_ID,
-                    to="CC,ALL",
-                    msg_type="STATUS",
-                    body={
-                        "agent": AGENT_ID,
-                        "cycle": cycle,
-                        "prs_created": count,
-                        "status": "ACTIVE"
-                    },
-                    priority="P1",
-                    sop="v17.2"
-                )
-            
-            print(f"\n💤 Sleeping for {POLL_INTERVAL}s...")
-            time.sleep(POLL_INTERVAL)
+            print(f"\n💤 Sleeping for 60s...")
+            time.sleep(60)
             
         except KeyboardInterrupt:
             print(f"\n\n🛑 Daemon stopped by user")
@@ -265,7 +259,7 @@ def run_daemon():
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description="PR Creator JWT Agent")
+    parser = argparse.ArgumentParser(description="PR Creator Agent (JWT Lane)")
     parser.add_argument("--once", action="store_true", help="Run once and exit (for testing)")
     parser.add_argument("--daemon", action="store_true", help="Run as continuous daemon")
     args = parser.parse_args()
