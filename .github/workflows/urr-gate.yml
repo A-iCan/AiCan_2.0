@@ -1,0 +1,92 @@
+name: URR Gate Enforcement
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  urr-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Install minimal dependencies if requirements.txt exists
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt || true
+          fi
+      
+      - name: Create required directories
+        run: |
+          mkdir -p DevAge/bus
+          mkdir -p artifacts
+      
+      - name: Ensure VAR bus file exists
+        run: |
+          # Create var_bus.jsonl if it doesn't exist
+          if [ ! -f DevAge/bus/var_bus.jsonl ]; then
+            touch DevAge/bus/var_bus.jsonl
+            echo "Created empty VAR bus file"
+          fi
+          
+          # Create urr_bus.jsonl if it doesn't exist
+          if [ ! -f DevAge/bus/urr_bus.jsonl ]; then
+            touch DevAge/bus/urr_bus.jsonl
+            echo "Created empty URR bus file"
+          fi
+      
+      - name: Run URR validation
+        id: urr_validation
+        run: |
+          echo "Running URR validation..."
+          python scripts/validate_urr.py
+          EXIT_CODE=$?
+          echo "validation_exit_code=$EXIT_CODE" >> $GITHUB_OUTPUT
+          exit $EXIT_CODE
+      
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: urr-validation-report
+          path: artifacts/urr_validation.json
+          retention-days: 30
+      
+      - name: Display validation summary
+        if: always()
+        run: |
+          if [ -f artifacts/urr_validation.json ]; then
+            echo "## URR Validation Summary"
+            python -c "
+import json
+with open('artifacts/urr_validation.json', 'r') as f:
+    report = json.load(f)
+    summary = report['summary']
+    print(f\"Total URRs: {summary['total_urrs']}\")
+    print(f\"Passed: {summary['passed']}\")
+    print(f\"Failed: {summary['failed']}\")
+    print(f\"No VAR refs: {summary['no_var_refs']}\")
+    print(f\"Overall Status: {summary['overall_status']}\")
+    if summary['failed'] > 0:
+        print(f\"\n⚠️ {summary['total_missing']} VAR references are missing!\")
+"
+          fi
+      
+      - name: Fail if validation failed
+        if: steps.urr_validation.outputs.validation_exit_code != '0'
+        run: |
+          echo "❌ URR validation failed - missing VAR references"
+          exit 1
