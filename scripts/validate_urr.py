@@ -10,7 +10,7 @@ import argparse
 import re
 import sys
 from pathlib import Path
-from typing import List, Tuple
+from typing import List
 
 
 class URRValidator:
@@ -54,13 +54,13 @@ class URRValidator:
             self.errors.append(error_msg)
             print(f"❌ {error_msg}")
             return False
-        
+
         if not self.urr_path.is_file():
             error_msg = f"URR path is not a file: {self.urr_path}"
             self.errors.append(error_msg)
             print(f"❌ {error_msg}")
             return False
-        
+
         print(f"✅ File exists: {self.urr_path}")
         return True
 
@@ -77,12 +77,12 @@ class URRValidator:
     def _check_required_sections(self, content: str) -> None:
         """Check if all required sections are present."""
         print("\n📋 Checking Required Sections:")
-        
+
         for section in self.REQUIRED_SECTIONS:
             # Match markdown headers with any level (# to ######)
             # Escape section name and use raw string properly
             escaped_section = re.escape(section)
-            pattern = r'^#{1,6}\s+' + escaped_section + r'\s*$'
+            pattern = r"^#{1,6}\s+" + escaped_section + r"\s*$"
             if re.search(pattern, content, re.MULTILINE):
                 print(f"  ✅ {section}")
             else:
@@ -92,9 +92,9 @@ class URRValidator:
     def _check_markdown_format(self, content: str) -> None:
         """Check basic markdown formatting."""
         print("\n📝 Checking Markdown Format:")
-        
+
         # Check for at least one header
-        if re.search(r'^#\s+', content, re.MULTILINE):
+        if re.search(r"^#\s+", content, re.MULTILINE):
             print("  ✅ Contains markdown headers")
         else:
             self.errors.append("No markdown headers found")
@@ -110,20 +110,20 @@ class URRValidator:
     def _check_metrics_format(self, content: str) -> None:
         """Check for presence of metrics/status indicators."""
         print("\n📊 Checking Metrics & Status:")
-        
+
         # Look for common metric patterns
         metric_patterns = [
-            (r'\b(PASS|FAIL|BLOCKED|READY|NOT_READY)\b', "Status indicators"),
-            (r'\b\d+%', "Percentage metrics"),
-            (r'\b(P0|P1|P2|P3)\b', "Priority indicators"),
+            (r"\b(PASS|FAIL|BLOCKED|READY|NOT_READY)\b", "Status indicators"),
+            (r"\b\d+%", "Percentage metrics"),
+            (r"\b(P0|P1|P2|P3)\b", "Priority indicators"),
         ]
-        
+
         found_metrics = False
         for pattern, description in metric_patterns:
             if re.search(pattern, content, re.IGNORECASE):
                 print(f"  ✅ Found {description}")
                 found_metrics = True
-        
+
         if not found_metrics:
             self.warnings.append("No metrics or status indicators found")
             print("  ⚠️  No metrics found (recommended)")
@@ -133,17 +133,17 @@ class URRValidator:
         print("\n" + "=" * 60)
         print("📊 Validation Results:")
         print("=" * 60)
-        
+
         if self.errors:
             print(f"\n❌ ERRORS ({len(self.errors)}):")
             for error in self.errors:
                 print(f"  • {error}")
-        
+
         if self.warnings:
             print(f"\n⚠️  WARNINGS ({len(self.warnings)}):")
             for warning in self.warnings:
                 print(f"  • {warning}")
-        
+
         if not self.errors and not self.warnings:
             print("\n✅ All checks passed!")
             return True
@@ -171,17 +171,17 @@ def main():
         action="store_true",
         help="Treat warnings as errors",
     )
-    
+
     args = parser.parse_args()
-    
+
     validator = URRValidator(args.urr)
     success = validator.validate()
-    
+
     # In strict mode, warnings count as failures
     if args.strict and validator.warnings:
         print("\n⚠️  Strict mode: treating warnings as errors")
         success = False
-    
+
     sys.exit(0 if success else 1)
 
 
