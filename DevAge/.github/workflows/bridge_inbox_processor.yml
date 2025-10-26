@@ -39,10 +39,12 @@ jobs:
           node-version: '20'
 
       - name: Install deps
+        working-directory: DevAge
         run: npm ci
 
       - name: Mint GitHub App token
         id: app
+        working-directory: DevAge
         env:
           ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
           ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
@@ -52,6 +54,7 @@ jobs:
 
       - name: Process inbox
         if: steps.changed.outputs.files != ''
+        working-directory: DevAge
         env:
           GITHUB_REPOSITORY: ${{ github.repository }}
           BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
