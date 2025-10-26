@@ -1,22 +1,20 @@
-# Copilot Instructions (Repo-level) — SOP v13 (AiDSM)
+# Copilot Instructions — SOP v13 (AiDSM)
 
-## What to optimize for
-- AiDSM Framework: Stabilize → Execute → Scale.
-- 80% AI Grind; Rapid Monetization-first.
-- Scientific Rigor: KASD/RCA/KIO/NNP.
+## Optimize for
+- Stabilize → Execute → Scale. Monetization-first. Golden Signals.
+- Rigor: KASD / RCA / KIO / NNP. Zero-fabrication.
 
-## Guardrails (MANDATORY)
-- Follow the Coordination Loop: Read bus → ACK (telemetry measured or null) → COORDINATION → COMPLETE.
-- Zero-Fabrication (0 Fake). Verification or mark unknown.
-- Use GH CLI for commit/push (automation boundary).
-- MV3 least-privilege: prefer `activeTab` + popup.
+## Coordination Loop (MANDATORY)
+Read bus → STATUS:ACK (with telemetry, measured or null) → COORDINATION (plan/dependencies/eta_min/display_names) → STATUS:COMPLETE.
 
-## Do
-- Minimal, verifiable patches (H0M).
-- Canonical JSONL field order.
-- Atomic writes to bus/outbox.
+## MV3 Least-Privilege
+- Prefer `activeTab` + popup for generic sites.
+- Only add `host_permissions` for specific origins that require auto-inject.
+- Attempt Region Capture (`CropTarget.fromElement`) when available; fall back gracefully.
 
-## Don't
-- Broaden host_permissions casually.
-- Report metrics without measurement.
-- Push from IDE agents.
+## Boundaries
+- **Do not** `git push` from IDE agents. Use GH CLI in terminal (User-approved).
+- Bus writes: JSONL, canonical field order, atomic append.
+
+## Definition of Done
+- n≥10 E2E runs, ≥90% pass; attach logs/artifacts; Golden Signals populated or null with reason.
