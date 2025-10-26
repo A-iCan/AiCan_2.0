@@ -38,5 +38,15 @@ jobs:
       - name: Run auto-merge dry-run helper
         env:
           TARGET_REPO: ${{ github.repository }}
+          OUTPUT_FILE: auto_merge_results.json
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 scripts/auto_merge_dry_run.py
+
+      - name: Upload auto-merge results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-merge-results
+          path: auto_merge_results.json
+          retention-days: 30

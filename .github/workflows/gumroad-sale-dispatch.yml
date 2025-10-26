@@ -1,0 +1,42 @@
+name: Gumroad Sale Dispatch
+
+on:
+  repository_dispatch:
+    types: [gumroad_sale]
+
+jobs:
+  process-sale:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run audit coordinator
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: |
+          python scripts/audit_coordinator.py
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sale-payload-${{ github.event.client_payload.sale_id || format('unknown-{0}', github.run_id) }}
+          path: .artifacts/sale_payload.json
+          retention-days: 30
+
+      - name: Integration test summary
+        run: |
+          echo "### Gumroad Sale Dispatch Test" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Sale ID:** ${{ github.event.client_payload.sale_id || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Email Hash:** ${{ github.event.client_payload.email_hash || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp:** ${{ github.event.client_payload.timestamp || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "✅ Dispatch path integration test complete" >> $GITHUB_STEP_SUMMARY
