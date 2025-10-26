@@ -14,6 +14,7 @@ permissions:
   pull-requests: write
   issues: write
   contents: read
+
 jobs:
   post-review-request:
     runs-on: ubuntu-latest
@@ -21,9 +22,12 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v4
         with:
-          python-version: 3.11
+          python-version: '3.11'
+
       - name: Install dependencies
-        run: pip install 'PyJWT[crypto]==2.8.0' 'requests==2.31.0'
+        run: |
+          pip install PyJWT[crypto]==2.8.0 requests==2.31.0
+
       - name: Generate GitHub App token
         id: get_token
         env:
@@ -31,45 +35,48 @@ jobs:
           ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
           REPO: ${{ github.repository }}
         run: |
-          python3 << 'TOKENSCRIPT'
+          python - <<'PY'
           import os, time, jwt, requests, sys
-          app_id = os.environ.get('ORCHESTRATOR_APP_ID')
-          private_key = os.environ.get('ORCHESTRATOR_PRIVATE_KEY')
+          app_id = os.environ.get("ORCHESTRATOR_APP_ID")
+          private_key = os.environ.get("ORCHESTRATOR_PRIVATE_KEY")
           if not app_id or not private_key:
-              print("Missing APP_ID or PRIVATE_KEY", file=sys.stderr); sys.exit(1)
+              print("Missing ORCHESTRATOR_APP_ID or ORCHESTRATOR_PRIVATE_KEY", file=sys.stderr); sys.exit(1)
           now = int(time.time())
-          payload = {"iat": now - 60, "exp": now + 600, "iss": int(app_id)}
+          payload = {"iat": now - 60, "exp": now + (10 * 60), "iss": int(app_id)}
           encoded = jwt.encode(payload, private_key, algorithm="RS256")
           headers = {"Authorization": f"Bearer {encoded}", "Accept": "application/vnd.github+json"}
-          owner_repo = os.environ.get('REPO')
-          owner, repo = owner_repo.split('/')
+          owner_repo = os.environ.get("REPO")
+          owner, repo = owner_repo.split("/")
           r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/installation", headers=headers)
           if r.status_code != 200:
-              print(f"Failed installation: {r.status_code} {r.text}", file=sys.stderr); sys.exit(2)
+              print(f"Failed to get installation: {r.status_code} {r.text}", file=sys.stderr); sys.exit(2)
           installation_id = r.json()["id"]
           r2 = requests.post(f"https://api.github.com/app/installations/{installation_id}/access_tokens", headers=headers)
           if r2.status_code != 201:
-              print(f"Failed token: {r2.status_code} {r2.text}", file=sys.stderr); sys.exit(3)
+              print(f"Failed to create token: {r2.status_code} {r2.text}", file=sys.stderr); sys.exit(3)
           token = r2.json()["token"]
-          with open(os.environ.get('GITHUB_OUTPUT'), 'a') as f:
-              f.write(f'token={token}\n')
-          TOKENSCRIPT
+          with open(os.environ.get("GITHUB_OUTPUT"), "a") as f:
+              f.write(f"token={token}\n")
+          PY
 
-      - name: Checkout with App token
+      - name: Checkout with GitHub App token
         uses: actions/checkout@v4
         with:
           token: ${{ steps.get_token.outputs.token }}
           fetch-depth: 0
 
-      - name: Post review request
+      - name: Post adversarial review request comment
         env:
           INSTALL_TOKEN: ${{ steps.get_token.outputs.token }}
           PR_NUMBER: ${{ inputs.pr_number }}
           CORRELATION_ID: ${{ inputs.correlation_id }}
         run: |
+          set -euo pipefail
+
           curl -X POST \
             -H "Authorization: token ${INSTALL_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
             "https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
-            -d '{"body":"## 🎯 Adversarial Review Request (SOP v17.2)\n\nCorrelation ID: '"${CORRELATION_ID}"'\n\nRequired assessments from CG (Architecture), CD (QA), GG (Governance)\n\nDeadline: 2025-10-27T00:00:00Z"}' && \
-          echo "✅ Posted to PR #${PR_NUMBER}"
+            -d '{"body":"## 🎯 Adversarial Review Request (SOP v17.2)\n\n**Correlation ID:** '"${CORRELATION_ID}"'\n\n### Required Assessments:\n- **CG:** Architectural correctness + HMAC security\n- **CD:** Multi-model QA (Haiku/Sonnet/Opus)\n- **GG:** Strategic alignment + governance\n\nDeadline: 2025-10-27T00:00:00Z\n\nAuthenticated via GitHub App (AiCan-Orchestrator)"}' && \
+          echo "✅ Comment posted to PR #${PR_NUMBER}"
