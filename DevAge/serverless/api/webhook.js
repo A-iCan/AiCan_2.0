@@ -104,8 +104,18 @@ async function handler(req, res) {
     // Parse webhook payload
     const event = req.body || {};
     
+    // DEBUG: Log product ID comparison for Red Team audit
+    console.log('[RED_TEAM_DEBUG] Product ID Comparison:', {
+      expected: EXPECTED_PRODUCT_ID,
+      received: event.product_id,
+      match: event.product_id === EXPECTED_PRODUCT_ID,
+      expected_length: EXPECTED_PRODUCT_ID?.length,
+      received_length: event.product_id?.length
+    });
+    
     // Guard: reject events for unexpected product_id
     if (event.product_id && event.product_id !== EXPECTED_PRODUCT_ID) {
+      console.error('[RED_TEAM_DEBUG] Product ID mismatch - returning 403');
       return res.status(403).json({
         error: 'Product ID mismatch',
         received: false,
