@@ -210,10 +210,10 @@ class TestJWTHelper:
     def test_verify_without_expiration_check(self):
         """Test verifying JWT without checking expiration."""
         payload = {'test': 'no_exp_check'}
-        token = jwt_helper.create_jwt(payload, exp_seconds=0, algorithm='HS256')
+        token = jwt_helper.create_jwt(payload, exp_seconds=1, algorithm='HS256')
         
         # Wait for expiration
-        time.sleep(1)
+        time.sleep(2)
         
         # Should still verify if we disable expiration check
         result = jwt_helper.verify_jwt(token, algorithm='HS256', verify_exp=False)
