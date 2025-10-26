@@ -27,6 +27,9 @@ from typing import Dict, Any
 
 import requests
 
+# Constants
+OLD_TIMESTAMP_SECONDS = 600  # 10 minutes for testing (service rejects > 5 minutes)
+
 
 def generate_hmac_signature(payload: bytes, secret: str) -> str:
     """Generate HMAC-SHA256 signature for the payload."""
@@ -263,8 +266,8 @@ def test_old_timestamp(bridge_url: str, hmac_secret: str) -> bool:
     """Test request with old timestamp (> 5 minutes old)."""
     print("\n=== Test 6: Old Timestamp ===")
     
-    # Timestamp from 10 minutes ago
-    old_timestamp = int(time.time()) - 600
+    # Timestamp from 10 minutes ago (OLD_TIMESTAMP_SECONDS)
+    old_timestamp = int(time.time()) - OLD_TIMESTAMP_SECONDS
     payload = create_test_payload(timestamp=old_timestamp)
     
     payload_bytes = json.dumps(payload).encode('utf-8')

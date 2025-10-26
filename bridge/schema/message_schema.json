@@ -44,7 +44,7 @@
               "path": {
                 "type": "string",
                 "description": "File path relative to repository root",
-                "pattern": "^DevAge/coordination/",
+                "pattern": "^DevAge/coordination/[^./][^/]*(/[^./][^/]*)*$",
                 "minLength": 1,
                 "maxLength": 500
               },
