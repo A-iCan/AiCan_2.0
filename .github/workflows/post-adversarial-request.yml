@@ -1,4 +1,6 @@
 name: Post Adversarial Review Request
+# GitHub App Installation Required: See docs/GITHUB_APP_INSTALLATION.md
+# Requires secrets: ORCHESTRATOR_APP_ID, ORCHESTRATOR_PRIVATE_KEY
 on:
   workflow_dispatch:
     inputs:

@@ -20,12 +20,16 @@ A production-ready multi-agent orchestration system with enterprise-grade infras
    # Edit .env with your API keys and settings
    ```
 
-3. **Run tests:**
+3. **Set up GitHub App (for automation workflows):**
+   - See [GitHub App Installation Guide](./docs/GITHUB_APP_INSTALLATION.md)
+   - Required for workflows like `post-adversarial-request.yml`
+
+4. **Run tests:**
    ```bash
    make test
    ```
 
-4. **Start development server:**
+5. **Start development server:**
    ```bash
    make start-dev
    ```

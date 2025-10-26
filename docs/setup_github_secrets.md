@@ -7,6 +7,8 @@ This guide explains how to configure GitHub repository secrets for the AiCan 2.0
 
 Add the following secrets to your GitHub repository:
 
+### API Keys
+
 | Secret Name | Description | Value |
 |-------------|-------------|-------|
 | `NOTION_API_KEY` | Notion API integration | `ntn_H94992156032MA96HoEpoXWyePuL4jFQMREI0hrl3Lhg5D` |
@@ -18,6 +20,15 @@ Add the following secrets to your GitHub repository:
 | `GROK_API_KEY` | xAI Grok API | Your Grok key |
 | `PERPLEXITY_API_KEY` | Perplexity AI API | Your Perplexity key |
 | `N8N_API_TOKEN` | n8n automation token | Your n8n token |
+
+### GitHub App Credentials (Required for Automation)
+
+| Secret Name | Description | How to Get |
+|-------------|-------------|------------|
+| `ORCHESTRATOR_APP_ID` | GitHub App ID for AiCan-Orchestrator | See [GitHub App Installation Guide](./GITHUB_APP_INSTALLATION.md) |
+| `ORCHESTRATOR_PRIVATE_KEY` | Private key for GitHub App authentication | See [GitHub App Installation Guide](./GITHUB_APP_INSTALLATION.md) |
+
+**⚠️ Important:** These GitHub App credentials are required for automated workflows like `post-adversarial-request.yml` and `assistant-runner-app.yml`. See the [GitHub App Installation Guide](./GITHUB_APP_INSTALLATION.md) for detailed setup instructions.
 
 ## 🚀 Step-by-Step Setup
 
@@ -110,6 +121,7 @@ For local development, continue using the `.env` file:
 
 ## 📊 Current Status Checklist
 
+### API Keys
 - [ ] Navigate to repository Settings
 - [ ] Go to Secrets and variables → Actions
 - [ ] Add `NOTION_API_KEY`
@@ -121,6 +133,13 @@ For local development, continue using the `.env` file:
 - [ ] Add `GROK_API_KEY`
 - [ ] Add `PERPLEXITY_API_KEY`
 - [ ] Add `N8N_API_TOKEN`
+
+### GitHub App Credentials
+- [ ] Install AiCan-Orchestrator GitHub App (see [Installation Guide](./GITHUB_APP_INSTALLATION.md))
+- [ ] Add `ORCHESTRATOR_APP_ID`
+- [ ] Add `ORCHESTRATOR_PRIVATE_KEY`
+
+### Verification
 - [ ] Run verification workflow
 - [ ] Confirm all secrets working
 
