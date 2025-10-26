@@ -11,6 +11,7 @@
 !/config/*.yml
 !/package.json
 !/samples/*.json
+!/scripts/*.js
 
 # Local serverless/host artifacts
 /.vercel/
