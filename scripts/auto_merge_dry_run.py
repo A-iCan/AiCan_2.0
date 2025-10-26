@@ -148,7 +148,7 @@ def main():
     
     # Write to file for artifact upload
     output_file = os.environ.get("OUTPUT_FILE", "/tmp/auto-merge-results.json")
-    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    if os.path.dirname(output_file): os.makedirs(os.path.dirname(output_file), exist_ok=True)
     with open(output_file, 'w') as f:
         json.dump(results, f, indent=2)
     
