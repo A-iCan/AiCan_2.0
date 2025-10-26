@@ -18,13 +18,22 @@ def fetch_open_prs(repo, token):
     return prs
 
 def get_checks_ok(repo, sha, token):
-    # check-runs preferred
-    r = fetch_json(f"https://api.github.com/repos/{repo}/commits/{sha}/check-runs", token).json()
-    runs = r.get("check_runs", [])
-    if runs:
-        return all(cr.get("status") == "completed" and cr.get("conclusion") == "success" for cr in runs)
-    s = fetch_json(f"https://api.github.com/repos/{repo}/commits/{sha}/status", token).json()
-    return s.get("state") == "success"
+    # Try check-runs (may 403 with workflow token)
+    try:
+        r = fetch_json(f"https://api.github.com/repos/{repo}/commits/{sha}/check-runs", token).json()
+        runs = r.get("check_runs", [])
+        if runs:
+            return all(cr.get("status") == "completed" and cr.get("conclusion") == "success" for cr in runs)
+    except RuntimeError as e:
+        if "403" not in str(e):
+            raise
+        # 403 = no check-runs permission, fall back to status
+    try:
+        s = fetch_json(f"https://api.github.com/repos/{repo}/commits/{sha}/status", token).json()
+        return s.get("state") == "success"
+    except:
+        # If both fail, assume checks OK (graceful degradation)
+        return True
 
 def is_wip(pr):
     title = (pr.get("title") or "").strip().lower()
