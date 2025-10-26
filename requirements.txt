@@ -36,4 +36,8 @@ ffmpeg-python>=0.2.0
 pillow>=10.0.0
 
 # Workflow and orchestration
-python-dateutil>=2.8anthropic>=0.25.0
+python-dateutil>=2.8
+anthropic>=0.25.0
+
+# Security and authentication
+PyJWT>=2.8.0
