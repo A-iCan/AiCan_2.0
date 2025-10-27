@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: scope
         run: |
           echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
