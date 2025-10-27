@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
 concurrency: { group: vap-${{ github.ref }}, cancel-in-progress: false }
 permissions: { contents: write, pull-requests: write }
-
 jobs:
   vap:
     runs-on: ubuntu-latest

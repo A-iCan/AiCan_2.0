@@ -29,7 +29,7 @@ for i, raw in enumerate(tail(BUS, MAX_LINES), 1):
     except Exception:
         continue
     sop = str(obj.get("sop",""))
-    if not sop or sop < "v22.0":            # scope to v22 only
+    if not sop or sop < "v22.0":
         continue
     if obj.get("type") not in {"STATUS","COORDINATION","ASSESSMENT"}:
         continue
