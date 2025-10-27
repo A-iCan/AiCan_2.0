@@ -1,0 +1,8 @@
+id: hello-world
+correlation_id: SAMPLE-0001
+sop: v22.0
+hypothesis: "Runner executes a shell one-liner and records an outcome lock."
+success_criteria: "Command exits 0 and creates an outcome lock."
+run:
+  cmd: 'echo "Hello from AiCan Scientific Method"; ps aux | head -5'
+  timeout_sec: 30

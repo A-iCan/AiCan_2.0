@@ -1,0 +1,50 @@
+name: Experiment Sanity
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+    paths:
+      - "experiments/**"
+      - "DevAge/schemas/**"
+      - "DevAge/scripts/experiment_validate.py"
+
+permissions: { contents: read, pull-requests: read }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sanity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      
+      - uses: actions/setup-python@v4
+        with: { python-version: "3.11", cache: "pip" }
+      
+      - name: Install dependencies
+        run: pip install jsonschema pyyaml
+      
+      - name: Detect scope
+        id: scope
+        run: bash DevAge/scripts/ci_scope_check.sh
+      
+      - name: Validate experiment spec(s)
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          set -e
+          if ! ls experiments/*.yml >/dev/null 2>&1; then
+            echo "::notice::No experiment specs found, skipping validation"
+            exit 0
+          fi
+          for f in experiments/*.yml; do
+            echo "::group::Validating $f"
+            python DevAge/scripts/experiment_validate.py "$f"
+            echo "::endgroup::"
+          done
+      
+      - name: Skip (no relevant changes)
+        if: steps.scope.outputs.has_changes != 'true'
+        run: echo "::notice::No experiment-relevant changes detected"

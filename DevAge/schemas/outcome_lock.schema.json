@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AiCan Outcome Lock",
+  "description": "Immutable experiment outcome record",
+  "type": "object",
+  "required": ["id", "correlation_id", "sop", "started_at", "finished_at", "result", "evidence"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Experiment ID"
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Correlation ID from experiment spec"
+    },
+    "sop": {
+      "type": "string",
+      "description": "SOP version"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp"
+    },
+    "hypothesis": {
+      "type": "string",
+      "description": "The tested hypothesis"
+    },
+    "decision": {
+      "enum": ["KEEP", "INTEGRATE", "OMIT"],
+      "description": "KIO decision based on results"
+    },
+    "result": {
+      "enum": ["PASS", "FAIL", "INCOMPLETE"],
+      "description": "Experiment outcome"
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Quantitative measurements"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "System-behavior evidence (commands + outputs)"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional context or observations"
+    }
+  }
+}

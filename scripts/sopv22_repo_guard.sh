@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ALLOW=(
+  ".github/workflows/experiment-sanity.yml"
+  ".github/workflows/experiment-runner.yml"
   "adversarial-assessment-gate.yml"
   "sop-v22-conformance.yml"
   "vap-run-and-log.yml"

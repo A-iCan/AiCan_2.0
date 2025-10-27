@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AiCan Experiment Specification",
+  "description": "Schema for experiment specs following AiCan Scientific Method",
+  "type": "object",
+  "required": ["id", "correlation_id", "hypothesis", "run"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9._-]+$",
+      "description": "Unique experiment identifier"
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Correlation ID linking this experiment to other activities"
+    },
+    "sop": {
+      "type": "string",
+      "default": "v22.0",
+      "description": "SOP version this experiment adheres to"
+    },
+    "hypothesis": {
+      "type": "string",
+      "minLength": 10,
+      "description": "What you expect to happen"
+    },
+    "success_criteria": {
+      "type": "string",
+      "description": "How to determine if hypothesis is confirmed"
+    },
+    "run": {
+      "type": "object",
+      "required": ["cmd"],
+      "properties": {
+        "cmd": {
+          "type": "string",
+          "description": "Shell command to execute"
+        },
+        "timeout_sec": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "default": 120,
+          "description": "Max execution time in seconds"
+        }
+      }
+    }
+  }
+}

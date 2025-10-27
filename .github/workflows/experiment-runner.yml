@@ -1,0 +1,122 @@
+name: Experiment Runner
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "experiments/<file>.yml"
+        required: true
+  pull_request:
+    types: [labeled, synchronize]
+    paths:
+      - "experiments/**"
+      - "DevAge/scripts/**"
+      - "DevAge/schemas/**"
+
+permissions: { contents: write, pull-requests: write }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-experiment:
+    if: contains(github.event.pull_request.labels.*.name, 'experiment:run')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      
+      - uses: actions/setup-python@v4
+        with: { python-version: "3.11", cache: "pip" }
+      
+      - name: Install dependencies
+        run: pip install jsonschema pyyaml
+      
+      - name: Scope check
+        id: scope
+        run: bash DevAge/scripts/ci_scope_check.sh
+      
+      - name: Ensure PR body has sop + correlation_id
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          BODY="$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")"
+          echo "$BODY" | grep -Eq '(^|[[:space:]])sop:[[:space:]]*v22\.[0-9]+' || { echo "❌ Missing sop v22.x"; exit 1; }
+          echo "$BODY" | grep -Eq '(^|[[:space:]])correlation_id:[[:space:]]*[-_.A-Za-z0-9]+' || { echo "❌ Missing correlation_id"; exit 1; }
+      
+      - name: Load experiment spec
+        id: spec
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          SPEC="${{ github.event.inputs.spec || '' }}"
+          if [ -z "$SPEC" ]; then
+            SPEC="$(ls -1 experiments/*.yml 2>/dev/null | head -1 || echo '')"
+          fi
+          if [ -z "$SPEC" ]; then
+            echo "::error::No experiment spec found"
+            exit 1
+          fi
+          echo "file=$SPEC" >> "$GITHUB_OUTPUT"
+          echo "::notice::Using spec: $SPEC"
+      
+      - name: Validate spec
+        if: steps.scope.outputs.has_changes == 'true'
+        run: python DevAge/scripts/experiment_validate.py "${{ steps.spec.outputs.file }}"
+      
+      - name: Extract spec details
+        id: details
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          CID="$(python3 -c "import yaml,sys; print(yaml.safe_load(open('${{ steps.spec.outputs.file }}'))['correlation_id'])")"
+          HYP="$(python3 -c "import yaml,sys; print(yaml.safe_load(open('${{ steps.spec.outputs.file }}'))['hypothesis'])")"
+          CMD="$(python3 -c "import yaml,sys; print(yaml.safe_load(open('${{ steps.spec.outputs.file }}'))['run']['cmd'])")"
+          TOUT="$(python3 -c "import yaml,sys; d=yaml.safe_load(open('${{ steps.spec.outputs.file }}')); print(d['run'].get('timeout_sec', 120))")"
+          echo "cid=$CID" >> "$GITHUB_OUTPUT"
+          echo "hyp=$HYP" >> "$GITHUB_OUTPUT"
+          echo "cmd=$CMD" >> "$GITHUB_OUTPUT"
+          echo "timeout=$TOUT" >> "$GITHUB_OUTPUT"
+      
+      - name: Run experiment command (time-boxed)
+        id: run
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          set -euo pipefail
+          echo "::group::Running experiment"
+          echo "Command: ${{ steps.details.outputs.cmd }}"
+          echo "Timeout: ${{ steps.details.outputs.timeout }}s"
+          timeout "${{ steps.details.outputs.timeout }}" bash -c "${{ steps.details.outputs.cmd }}"
+          echo "::endgroup::"
+          echo "result=PASS" >> "$GITHUB_OUTPUT"
+        continue-on-error: true
+      
+      - name: Lock outcome
+        if: steps.scope.outputs.has_changes == 'true'
+        env:
+          EXP_ID: ${{ steps.spec.outputs.file }}
+          CORRELATION_ID: ${{ steps.details.outputs.cid }}
+          HYPOTHESIS: ${{ steps.details.outputs.hyp }}
+          RESULT: ${{ steps.run.outputs.result || 'FAIL' }}
+          DECISION: ${{ steps.run.outputs.result == 'PASS' && 'KEEP' || 'OMIT' }}
+          METRICS: "{}"
+          EVIDENCE: "[]"
+          STARTED_AT: ${{ steps.run.outputs.started_at || '' }}
+        run: |
+          python DevAge/scripts/outcome_lock.py
+          LOCK_FILE="$(ls -1t DevAge/outcome_locks/*.json | head -1)"
+          echo "::notice title=Outcome Lock::Created $LOCK_FILE"
+          cat "$LOCK_FILE"
+      
+      - name: v22 bus validation (scoped)
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          if [ -f DevAge/scripts/validate_bus_v22.py ]; then
+            python DevAge/scripts/validate_bus_v22.py || echo "::warning::Bus validation failed (non-blocking)"
+          else
+            echo "::notice::Bus validator not found, skipping"
+          fi
+      
+      - name: Skip (no relevant changes)
+        if: steps.scope.outputs.has_changes != 'true'
+        run: echo "::notice::No experiment-relevant changes detected"
