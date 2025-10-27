@@ -1,0 +1,61 @@
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number to mark ready"
+        required: true
+        type: string
+
+permissions:
+  pull-requests: write
+  contents: read
+
+jobs:
+  convert_pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install Python deps
+        run: python3 -m pip install --upgrade pip && python3 -m pip install PyJWT requests cryptography
+
+      - name: Write private key file
+        env:
+          APP_KEY: ${{ secrets.GITHUB_APP_PRIVATE_KEY }}
+        run: |
+          echo "$APP_KEY" > app-key.pem
+          chmod 600 app-key.pem
+
+      - name: Convert PR to Ready (JWT -> installation token -> PATCH)
+        env:
+          GITHUB_APP_ID: ${{ secrets.GITHUB_APP_ID }}
+          GITHUB_INSTALLATION_ID: ${{ secrets.GITHUB_INSTALLATION_ID }}
+          GITHUB_APP_PRIVATE_KEY_PATH: ./app-key.pem
+          PR_NUMBER: ${{ github.event.inputs.pr_number }}
+          OWNER: teano-uTTu-9788
+          REPO: AiCan_2.0
+        run: |
+          python3 - <<'PY'
+          import os, time, json, sys, requests, jwt
+          def load_private_key(p): 
+              with open(p,'r') as f: return f.read()
+          def make_jwt(app_id, key):
+              now=int(time.time())
+              payload={"iat":now-60,"exp":now+9*60,"iss":str(app_id)}
+              t=jwt.encode(payload, key, algorithm="RS256")
+              if isinstance(t, bytes): t=t.decode()
+              return t
+          def get_install_token(jwt_t, install_id):
+              url=f"https://api.github.com/app/installations/{install_id}/access_tokens"
+              r=requests.post(url, headers={"Authorization":f"Bearer {jwt_t}","Accept":"application/vnd.github+json"})
+              r.raise_for_status()
+              return r.json()['token']
+          def patch_pr(token, owner, repo, pr):
+              url=f"https://api.github.com/repos/{owner}/{repo}/pulls/{pr}"
+              r=requests.patch(url, headers={"Authorization":f"Bearer {token}","Accept":"application/vnd.github+json"}, json={"draft":False})
+              print('PATCH status', r.status_code)
+              print(r.text)
+              r.raise_for_status()
+          key=load_private_key(os.environ['GITHUB_APP_PRIVATE_KEY_PATH'])
+          jwt_t=make_jwt(os.environ['GITHUB_APP_ID'], key)
+          token=get_install_token(jwt_t, os.environ['GITHUB_INSTALLATION_ID'])
+          patch_pr(token, os.environ['OWNER'], os.environ['REPO'], os.environ['PR_NUMBER'])
+          PY
