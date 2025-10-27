@@ -40,8 +40,6 @@ jobs:
     
     steps:
       - name: Trigger Spark delegation workflow
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           echo "Delegating code_refactor task to Spark agent..."
           

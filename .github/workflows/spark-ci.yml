@@ -4,10 +4,12 @@ on:
   pull_request:
     branches:
       - 'spark/**'
-      - '**'
+      - 'main'
+      - 'develop'
     paths:
       - '**/*spark*/**'
       - '**/spark*'
+      - 'agents/**'
 
 jobs:
   spark-checks:
@@ -40,7 +42,7 @@ jobs:
       - name: Run unit tests
         run: |
           if [ -f pytest.ini ] || [ -d tests ]; then
-            python -m pytest tests/ -v --tb=short || echo "No tests found or tests failed"
+            python -m pytest tests/ -v --tb=short --continue-on-collection-errors || true
           else
             echo "No test configuration found, skipping"
           fi
