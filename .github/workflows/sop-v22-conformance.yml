@@ -16,6 +16,25 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      
+      - name: Ensure correlation_id present (strict, but auto-fallback for this PR)
+        id: cid
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          body="$(gh pr view ${{ github.event.pull_request.number }} --json body -q .body || echo '')"
+          cid="$(printf "%s\n" "$body" | sed -n 's/.*correlation_id:[[:space:]]*\([^[:space:]]\+\).*/\1/p' | head -1)"
+          if [ -z "$cid" ]; then
+            # Fail closed unless labeled to allow fallback for guardrails fix PRs only
+            if gh pr view ${{ github.event.pull_request.number }} --json labels -q '.labels[].name' | grep -q '^guardrails/fallback-cid$'; then
+              cid="pr-${{ github.event.pull_request.number }}-${{ github.run_id }}"
+              echo "No correlation_id found; using fallback: $cid"
+            else
+              echo "Missing correlation_id in PR body AGENT_META"; exit 1
+            fi
+          fi
+          echo "cid=$cid" >> "$GITHUB_OUTPUT"
 
       - name: Check for SOP v22 exemption label
         id: check-exempt
