@@ -2,31 +2,21 @@ name: SOPv22 Repo Guard
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, labeled]
-    paths:
-      - '.github/workflows/**'
-      - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+    paths: ['.github/workflows/**','scripts/**']
   workflow_dispatch:
-
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions: { contents: read }
-
 jobs:
   repo-guard:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Early exit if docs-only or unrelated change
+      - id: scope
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
-          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/scripts/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No relevant files changed; exiting."
-            exit 0
-          fi
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Enforce v22-only workflows (quarantine legacy)
+        if: steps.scope.outputs.has_changes == 'true'
         run: bash scripts/sopv22_repo_guard.sh

@@ -6,13 +6,12 @@ on:
       - '.github/workflows/**'
       - 'DevAge/bus/**'
       - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+      - 'docs/SOP_V22_*'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions: { contents: read, pull-requests: read }
 
 jobs:
@@ -22,32 +21,27 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-      - name: Early exit if docs-only or unrelated change
+      - id: scope
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
-          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No relevant files changed; exiting."
-            exit 0
-          fi
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Ensure correlation_id present (strict)
+        if: steps.scope.outputs.has_changes == 'true'
         env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
         run: |
           set -euo pipefail
           body="$(gh pr view ${{ github.event.pull_request.number }} --json body -q .body || echo '')"
           grep -Eq '(^|[[:space:]])correlation_id:[[:space:]]*[-_.A-Za-z0-9]+' <<<"$body" || { echo "Missing correlation_id"; exit 1; }
           grep -Eq '(^|[[:space:]])sop:[[:space:]]*v22\.[0-9]+'           <<<"$body" || { echo "Missing sop v22.x"; exit 1; }
-
       - name: Verify canonical SOP file exists
+        if: steps.scope.outputs.has_changes == 'true'
         run: |
           test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
-
       - uses: actions/setup-python@v4
-        with:
-          python-version: "3.11"
-          cache: 'pip'
-      - name: Install validator deps
+        if: steps.scope.outputs.has_changes == 'true'
+        with: { python-version: "3.11", cache: 'pip' }
+      - if: steps.scope.outputs.has_changes == 'true'
         run: pip install jsonschema
       - name: Validate bus messages (v22 scoped)
+        if: steps.scope.outputs.has_changes == 'true'
         env: { BUS_VALIDATE_MAX_LINES: "200" }
         run: python DevAge/scripts/validate_bus_v22.py

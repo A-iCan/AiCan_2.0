@@ -6,13 +6,12 @@ on:
       - '.github/workflows/**'
       - 'DevAge/bus/**'
       - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+      - 'docs/SOP_V22_*'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions: { contents: write, pull-requests: write }
 
 jobs:
@@ -20,28 +19,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require 'evidence' label to run heavy work
-        env:
-          PR_LABELS: ${{ toJson(github.event.pull_request.labels) }}
-        run: |
-          echo "$PR_LABELS" | jq -e 'any(.[]; .name=="evidence")' >/dev/null || {
-            echo "No 'evidence' label present; skipping VAP work."; exit 0; }
-
       - uses: actions/checkout@v4
         with: { persist-credentials: true }
-      - name: Early exit if docs-only or unrelated change
+      - id: scope
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
-          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No relevant files changed; exiting."
-            exit 0
-          fi
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
+      - name: Require 'evidence' label (gate heavy work)
+        if: steps.scope.outputs.has_changes == 'true'
+        run: |
+          echo '${{ toJson(github.event.pull_request.labels) }}' \
+          | jq -e 'map(.name) | index("evidence") != null' >/dev/null \
+          || { echo "No 'evidence' label; skipping."; exit 0; }
       - name: Configure git user
+        if: steps.scope.outputs.has_changes == 'true'
         run: |
           git config user.email "actions@users.noreply.github.com"
           git config user.name  "github-actions[bot]"
       - name: Write VAR/outcome artifacts (idempotent)
+        if: steps.scope.outputs.has_changes == 'true'
         run: |
           mkdir -p DevAge/bus/var DevAge/outcome_locks
           ts="$(date -u +%Y%m%dT%H%M%SZ)"
@@ -49,11 +44,11 @@ jobs:
           printf '{"run_id":%s,"sha":"%s","ts":"%s","sop":"v22.0","correlation_id":"vap-%s","success":true}\n' \
             "${{ github.run_id }}" "${{ github.sha }}" "$ts" "${{ github.run_id }}" > "DevAge/outcome_locks/VAP_${ts}.json"
       - name: Commit and push (repo branches only)
-        if: ${{ github.event.pull_request.head.repo.fork == false }}
+        if: steps.scope.outputs.has_changes == 'true' && github.event.pull_request.head.repo.fork == false
         run: |
           git add DevAge/bus/var DevAge/outcome_locks || true
           git commit -m "VAP: record run ${{ github.run_id }}" || echo "no changes to commit"
           git push || echo "push skipped"
       - name: Skip push for forks
-        if: ${{ github.event.pull_request.head.repo.fork }}
-        run: echo "Fork PR; push disabled by policy."
+        if: steps.scope.outputs.has_changes != 'true' || github.event.pull_request.head.repo.fork
+        run: echo "Push disabled."

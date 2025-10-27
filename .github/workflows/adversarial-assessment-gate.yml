@@ -6,13 +6,12 @@ on:
       - '.github/workflows/**'
       - 'DevAge/bus/**'
       - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+      - 'docs/SOP_V22_*'
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
 permissions: { contents: read, pull-requests: read }
 
 jobs:
@@ -22,15 +21,11 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Early exit if docs-only or unrelated change
+      - id: scope
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
-          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No relevant files changed; exiting."
-            exit 0
-          fi
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Assert PR body has correlation_id and sop v22.x
+        if: steps.scope.outputs.has_changes == 'true'
         run: |
           set -euo pipefail
           BODY="$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")"
@@ -44,19 +39,15 @@ jobs:
     needs: [require-correlation-id]
     steps:
       - uses: actions/checkout@v4
-      - name: Early exit if docs-only or unrelated change
+      - id: scope
         run: |
-          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
-          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No relevant files changed; exiting."
-            exit 0
-          fi
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-      - run: pip install jsonschema
+        if: steps.scope.outputs.has_changes == 'true'
+        with: { python-version: '3.11', cache: 'pip' }
+      - if: steps.scope.outputs.has_changes == 'true'
+        run: pip install jsonschema
       - name: Validate bus (last 200 lines, sop >= v22.0)
+        if: steps.scope.outputs.has_changes == 'true'
         env: { BUS_VALIDATE_MAX_LINES: "200" }
         run: python DevAge/scripts/validate_bus_v22.py
