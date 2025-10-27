@@ -43,6 +43,7 @@ reports/
 !pyproject.toml
 !package.json
 !vercel.json
+!agents/registry.json
 
 # IDE
 .idea/

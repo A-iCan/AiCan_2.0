@@ -1,0 +1,36 @@
+{
+  "agents": [
+    {
+      "id": "CU3",
+      "roles": ["code_review", "validation", "staging"],
+      "capacity": 5,
+      "busy": false,
+      "last_seen": "2025-10-27T00:00:00Z",
+      "score": 0.85,
+      "hourly_cost": 0.15,
+      "allowed_actions": [
+        "git_status",
+        "git_diff",
+        "code_review",
+        "lint",
+        "test",
+        "stage_files"
+      ]
+    },
+    {
+      "id": "CC",
+      "roles": ["bash_scripts", "deployment", "automation"],
+      "capacity": 3,
+      "busy": false,
+      "last_seen": "2025-10-27T00:00:00Z",
+      "score": 0.90,
+      "hourly_cost": 0.20,
+      "allowed_actions": [
+        "bash_execute",
+        "deploy",
+        "monitor",
+        "automation_scripts"
+      ]
+    }
+  ]
+}
