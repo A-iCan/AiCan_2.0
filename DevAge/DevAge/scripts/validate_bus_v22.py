@@ -56,4 +56,3 @@ if errors:
 
 print(f"Validated {checked} v22 message(s) successfully.")
 sys.exit(0)
-
