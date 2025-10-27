@@ -28,19 +28,19 @@ jobs:
           # Early-exit optimization (v22): Skip conformance if no code/doc/workflow changes
           # Robust detection for single-commit and merge-commit contexts
           CHANGED_FILES=$(git fetch --depth=1 origin ${{ github.ref }} >/dev/null 2>&1 || true; \
-                          git diff --name-only HEAD~5..HEAD 2>/dev/null || \
-                          git diff --name-only HEAD^..HEAD 2>/dev/null || \
-                          echo ".github/") # Default to running if detection fails
+                          git diff --name-only HEAD~5..HEAD || \
+                          git diff --name-only HEAD^..HEAD || \
+                          true)
           
           echo "Changed files:"
           echo "$CHANGED_FILES"
           
           # Check if any relevant files changed (code, docs, workflows, DevAge artifacts)
-          if echo "$CHANGED_FILES" | grep -E '\.(py|sh|yml|yaml|md)|^DevAge/|^docs/SOP_V22_|^\.github/' >/dev/null; then
-            echo "has_changes=true" >> $GITHUB_OUTPUT
+          echo "has_changes=$(echo "$CHANGED_FILES" | grep -E '\.(py|sh|yml|yaml|md)|^DevAge/|^docs/SOP_V22_|^\.github/' >/dev/null && echo true || echo false)" >> $GITHUB_OUTPUT
+          
+          if [ "$(cat $GITHUB_OUTPUT | grep has_changes | cut -d= -f2)" == "true" ]; then
             echo "✅ Relevant files changed - proceeding with conformance check"
           else
-            echo "has_changes=false" >> $GITHUB_OUTPUT
             echo "⏭️  No relevant files changed (asset/config-only) - skipping conformance"
           fi
 
