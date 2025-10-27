@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 import argparse, base64, hashlib, hmac, json, os, pathlib, sys, time
+from datetime import datetime, timezone
 from typing import Any, Dict, List
 
-OUTBOX = pathlib.Path("DevAge/bus/outbox/github_directives.jsonl")
+OUTBOX = pathlib.Path(os.getenv("OUTBOX_FILE", "DevAge/bus/outbox/bus_outbox.jsonl"))
 INBOX_DIR = pathlib.Path("DevAge/bridge/inbox")  # aligned to repo workflow
 MAX_LINES = int(os.getenv("OUTBOX_MAX_LINES", "50"))
 HMAC_SECRET = os.getenv("BRIDGE_HMAC_SECRET", "")
@@ -28,6 +29,11 @@ def compute_hmac(payload: str, secret: str) -> str:
 def sign(envelope: Dict[str, Any]) -> Dict[str, Any]:
     if not HMAC_SECRET:
         raise SystemExit("Missing BRIDGE_HMAC_SECRET (env)")
+    
+    # Add timestamp if not present (required by verifier)
+    if "ts" not in envelope and "timestamp" not in envelope:
+        envelope["ts"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    
     clone = dict(envelope); clone.pop("signature", None)
     payload = canonical(clone)
     h = compute_hmac(payload, HMAC_SECRET)
