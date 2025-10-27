@@ -1,5 +1,9 @@
 # SOP v18: Verifiable Action Protocol (VAP)
 
+> **📋 Referenced by SOP v22 (Canonical)**  
+> This protocol remains **active and authoritative** for execution logging and audit trail.  
+> See [SOP v22 Unified AgentOps Protocol](./SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md) for integration with Subagent execution (Phase 3).
+
 **Version:** 18.0  
 **Effective:** 2025-10-26  
 **Authority:** Multi-Agent Coordination Team  

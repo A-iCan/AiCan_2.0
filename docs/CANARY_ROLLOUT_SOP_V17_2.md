@@ -1,5 +1,9 @@
 # Canary Rollout SOP v17.2
 
+> **📋 Referenced by SOP v22 (Canonical)**  
+> This protocol remains **active and authoritative** for safe rollout strategy.  
+> See [SOP v22 Unified AgentOps Protocol](./SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md) for integration with Orchestrator deployment lifecycle.
+
 ## Overview
 
 This document describes the canary rollout strategy for bridge-ops deployment to ensure safe, incremental releases with minimal risk.
