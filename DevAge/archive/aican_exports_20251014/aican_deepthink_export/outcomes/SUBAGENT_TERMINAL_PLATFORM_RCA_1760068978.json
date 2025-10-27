@@ -1,0 +1,29 @@
+{
+  "task": "TERMINAL_PLATFORM_COMPARATIVE_ANALYSIS",
+  "mission": "Investigate why CC in Kitty found TAA agents but CC in iTerm + CD missed them",
+  "agents": 4,
+  "tracks": [
+    {
+      "agent": "COGNITIVE_BIAS_ANALYST",
+      "focus": "Confirmation bias + availability heuristic in file-based searches",
+      "hypothesis": "Team searched WHERE they expected answers, not WHERE answers existed"
+    },
+    {
+      "agent": "TERMINAL_ENVIRONMENT_AUDITOR",
+      "focus": "iTerm vs Kitty shell environments, PATH, process visibility",
+      "hypothesis": "iTerm session had stale environment or CC behavior differed"
+    },
+    {
+      "agent": "METHODOLOGY_FORENSICS",
+      "focus": "What commands CC actually executed in iTerm vs Kitty",
+      "hypothesis": "CC in iTerm never ran 'ps aux', only file searches"
+    },
+    {
+      "agent": "SYSTEM_FRAGILITY_ANALYST",
+      "focus": "Why process monitoring wasn't in SOP startup protocol",
+      "hypothesis": "SOP assumed file coordination = complete awareness"
+    }
+  ],
+  "deadline": "30min",
+  "priority": "P0_CRITICAL"
+}

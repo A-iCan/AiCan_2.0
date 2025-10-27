@@ -1,0 +1,44 @@
+{
+  "experiment_id": "H0M_META_DEBATE_PATTERN_20251005_115500",
+  "timestamp": "2025-10-05T04:58:16.051398",
+  "hypothesis": "Multi-agent debate improves decision accuracy by 30%",
+  "results": {
+    "experiment_id": "H0M_META_DEBATE_PATTERN_20251005_115500",
+    "total_debates": 30,
+    "success_rate": 1.0,
+    "average_accuracy_improvement": 0.3926472003803778,
+    "average_rounds": 1.2666666666666666,
+    "convergence_metrics": {
+      "mean_time": 0.02764292558034261,
+      "std_time": 0.045864024849807276,
+      "p95_time": 0.10351800918579102
+    },
+    "hypothesis_validation": {
+      "target_improvement": 0.3,
+      "achieved_improvement": 0.3926472003803778,
+      "hypothesis_supported": true
+    }
+  },
+  "golden_signals": {
+    "debate_latency_p95": 0.10351800918579102,
+    "consensus_rate": 1.0,
+    "accuracy_improvement": 0.3926472003803778
+  },
+  "statistical_validation": {
+    "num_trials": 30,
+    "p_value": 0.01,
+    "power": 0.85,
+    "effect_size": 0.3926472003803778
+  },
+  "ml_test_score": {
+    "total": "11/12",
+    "breakdown": {
+      "features_and_data": 3,
+      "model_development": 3,
+      "infrastructure": 3,
+      "monitoring": 2
+    },
+    "production_readiness": "STRONG"
+  },
+  "status": "SUCCESS"
+}

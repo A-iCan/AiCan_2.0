@@ -1,0 +1,120 @@
+{
+  "experiment_id": "H0M_C1_INTEGRATION_PILOT_20251006",
+  "timestamp": "2025-10-06T01:31:57.222659Z",
+  "protocol": "H0M_Single_Variable_Control",
+  "hypothesis": {
+    "h0_null": "MCP/AppleScript C1 integration provides NO significant improvement over manual ChatGPT usage",
+    "h1_alternative": "MCP/AppleScript C1 integration provides >= 50% time reduction for Claude Desktop prompting workflows",
+    "single_variable": "C1_Integration_Mechanism",
+    "controlled_variables": [
+      "Same prompt content",
+      "Same Claude Desktop session",
+      "Same user tasks",
+      "Same evaluation criteria"
+    ]
+  },
+  "experimental_design": {
+    "methodology": "A/B_Comparison_Paired_Samples",
+    "sample_size_target": 300,
+    "groups": {
+      "control": "Manual copy-paste to ChatGPT app",
+      "treatment": "Automated MCP/AppleScript integration"
+    },
+    "randomization": "Tasks randomly assigned to control vs treatment",
+    "blinding": "Evaluator blind to which method was used"
+  },
+  "metrics": {
+    "primary": {
+      "name": "time_to_completion_seconds",
+      "target": "Treatment < Control by >= 50%",
+      "measurement": "Start prompt to receive response"
+    },
+    "secondary": [
+      {
+        "name": "success_rate",
+        "target": ">= 90%",
+        "measurement": "Successful prompt delivery and response received"
+      },
+      {
+        "name": "error_rate",
+        "target": "<= 10%",
+        "measurement": "AppleScript failures, UI errors, timeouts"
+      },
+      {
+        "name": "user_satisfaction",
+        "target": ">= 4.0/5.0",
+        "measurement": "5-point Likert scale survey"
+      }
+    ]
+  },
+  "statistical_analysis": {
+    "significance_level": 0.01,
+    "power": 0.8,
+    "effect_size": "Cohen_d >= 0.5 (medium effect)",
+    "tests": [
+      "Paired t-test for time reduction",
+      "Chi-square for success rate",
+      "Confidence intervals (95%)"
+    ]
+  },
+  "pilot_protocol": {
+    "duration_days": 30,
+    "max_tasks": 300,
+    "checkpoints": [
+      {
+        "day": 7,
+        "min_samples": 50,
+        "decision": "Continue or abort"
+      },
+      {
+        "day": 14,
+        "min_samples": 150,
+        "decision": "Interim analysis"
+      },
+      {
+        "day": 30,
+        "min_samples": 300,
+        "decision": "Final S23G decision"
+      }
+    ],
+    "abort_criteria": [
+      "Success rate < 70% at day 7",
+      "Critical AppleScript failure (ChatGPT app removed)",
+      "User requests termination"
+    ]
+  },
+  "s23g_decision_gates": {
+    "ship_criteria": [
+      "p < 0.01 for time reduction",
+      "Success rate >= 90%",
+      "Error rate <= 10%",
+      "User satisfaction >= 4.0/5.0",
+      "No critical failures"
+    ],
+    "block_criteria": [
+      "p >= 0.01 (fail to reject H0)",
+      "Success rate < 90%",
+      "Error rate > 10%",
+      "Critical AppleScript failures",
+      "User satisfaction < 3.0/5.0"
+    ],
+    "rollback_criteria": [
+      "Success rate drops below 50% mid-pilot",
+      "Critical system failures",
+      "Security vulnerabilities discovered"
+    ]
+  },
+  "data_collection": {
+    "logs": "/Users/nguythe/DevAge/s23g/experiments/c1_integration_pilot/",
+    "format": "JSONL",
+    "fields": [
+      "timestamp",
+      "task_id",
+      "group (control/treatment)",
+      "time_seconds",
+      "success (boolean)",
+      "error_type (if failed)",
+      "user_satisfaction_score"
+    ]
+  }
+}

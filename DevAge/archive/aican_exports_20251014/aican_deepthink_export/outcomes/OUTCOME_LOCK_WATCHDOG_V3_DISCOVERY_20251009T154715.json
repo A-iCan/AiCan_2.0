@@ -1,0 +1,112 @@
+{
+  "protocol": "H₀M + Truth-Over-Claims + RCA",
+  "experiment_id": "WATCHDOG_V3_DISCOVERY_20251009T154715",
+  "timestamp": "2025-10-09T15:47:15Z",
+  "status": "DISCOVERY_COMPLETE_RESTART_IN_PROGRESS",
+  "hypothesis": {
+    "H0": "Watchdog code requires race condition fixes to prevent crashes",
+    "H1": "Race condition fixes already implemented (Schema v3), only restart required",
+    "result": "H1_VALIDATED - Code already fixed, launchd gave up on crashed v2 processes"
+  },
+  "discovery": {
+    "investigation_trigger": "User directive: troubleshoot why persistent agents died (42 launchd plists, 32 with KeepAlive)",
+    "error_evidence": {
+      "cc_watch_err": "708KB - ACK_ACK_ACK chain explosions, JSON parse errors, FileNotFoundError on .tmp files",
+      "cd_watch_err": "50792 tokens - FileNotFoundError on .tmp files during atomic writes",
+      "crash_pattern": "Thousands of crashes → launchd stopped restarting (ThrottleInterval protection)"
+    },
+    "code_analysis": {
+      "current_version": "Schema v3 (2025-10-09)",
+      "fixes_present": {
+        "race_condition_handling": {
+          "method": "_safe_read_json()",
+          "implementation": "5 retry attempts with 50ms exponential backoff",
+          "location": "cc_watch.py:78-103, cd_watch.py:78-103"
+        },
+        "tmp_file_filtering": {
+          "implementation": "if '.tmp.' in filepath.name or filepath.name.startswith('.tmp_'): return",
+          "location": "cc_watch.py:112-114,141-142, cd_watch.py:112-114,141-142"
+        },
+        "ack_chain_prevention": {
+          "change": "Schema v3 RESULT replaces ACK",
+          "comment": "Ref: Tu RCA 2025-10-09 - eliminates ACK-of-ACK loops",
+          "location": "cc_watch.py:202, cd_watch.py:202"
+        },
+        "startup_scan": {
+          "implementation": "Process existing coordination files before FSEvents monitoring",
+          "comment": "Ref: Tu RCA 2025-10-09 - fixes files existed before restart blind spot",
+          "location": "cc_watch.py:337-351, cd_watch.py:337-351"
+        },
+        "delete_after_read": {
+          "implementation": "filepath.unlink() after successful processing",
+          "location": "cc_watch.py:254-259, cd_watch.py:254-259"
+        },
+        "duplicate_prevention": {
+          "implementation": "self.processed_files set tracking",
+          "location": "cc_watch.py:120-124,148-152, cd_watch.py:120-124,148-152"
+        }
+      }
+    },
+    "root_cause_identified": {
+      "primary": "launchd gave up restarting crashed processes",
+      "context": "Error logs show v2 schema failures (before fixes), but current code is v3 (after fixes)",
+      "timeline": "v2 crashes accumulated → launchd hit ThrottleInterval limit → stopped restarting → v3 fixes deployed but processes dead",
+      "evidence": "launchctl list shows exit codes (not PIDs) for cc_watch and cd_watch"
+    }
+  },
+  "coordination_files": {
+    "accumulation_rate": "1570 → 1600 files (+30 files in 4 minutes = 7.5 files/min)",
+    "oldest_file_age": "13821.94 seconds (3.84 hours)",
+    "impact": "No watchdog cleanup → disk accumulation → coordination latency",
+    "p95_latency": "11520.61 seconds (3.20 hours) - files not processing"
+  },
+  "restart_protocol": {
+    "coordination_file": "CC_TO_CD_RESTART_WATCHDOGS_V3_20251009T154715.json",
+    "priority": "P0_CRITICAL",
+    "steps": [
+      "Verify v3 code present (grep for schema v3)",
+      "Unload dead launchd agents",
+      "Archive historical error logs",
+      "Reload launchd agents with v3 code",
+      "Verify PIDs present (not exit codes)",
+      "Monitor new logs for 30s (no crashes)",
+      "Monitor file cleanup (1600 → <100 within 10 min)"
+    ],
+    "expected_impact": {
+      "crash_rate": "Thousands/day → 0/day",
+      "file_cleanup": "1600 files → <100 files within 10 minutes",
+      "latency": "No processing → <5s P0, <30s P1 (SLA compliance)",
+      "disk_savings": "~500KB immediate, prevents future accumulation"
+    }
+  },
+  "truth_over_claims": {
+    "claim": "Watchdog code requires race condition fixes",
+    "reality": "Code ALREADY FIXED (Schema v3), only restart required",
+    "lesson": "Always check current code state before assuming implementation needed",
+    "rca_reference": "Tu RCA 2025-10-09 documented in code comments (lines 202, 339)"
+  },
+  "golden_signals_baseline": {
+    "coordination_files": 1600,
+    "oldest_file_seconds": 13821.94,
+    "p95_latency_seconds": 11520.61,
+    "crash_rate_estimated": "5000+ crashes over lifetime (708KB error log)",
+    "watchdog_status": "DEAD (launchd exit codes, not PIDs)"
+  },
+  "next_actions": [
+    "CD executes 7-step restart protocol in P2",
+    "Monitor for 30s - verify no new crashes",
+    "Monitor file cleanup - verify delete-after-read working",
+    "Update outcome lock with RESTART_COMPLETE status",
+    "Update Master SOP to document v3 schema"
+  ],
+  "blocking_dependencies": {
+    "deploy_autonomous_agents": "BLOCKED until watchdog restart verified",
+    "master_sop_reality_sync": "BLOCKED until watchdog v3 operational"
+  },
+  "k_flow_status": {
+    "elapsed_minutes": 163,
+    "state": "ACTIVE - coordinating watchdog restart",
+    "blockers": 0,
+    "coordination_latency": "<60s (file created, awaiting CD)"
+  }
+}

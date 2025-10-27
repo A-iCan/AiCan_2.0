@@ -1,0 +1,116 @@
+{
+  "timestamp": "2025-10-22T03:05:21Z",
+  "agent": "CU",
+  "architecture": "DELEGATION_RELAY_MODEL",
+  "user_confirmed": true,
+  "spawning_model": {
+    "CC": {
+      "can_spawn": true,
+      "spawns": [
+        "CCs"
+      ],
+      "method": "Direct (tmux + bash)",
+      "relay": null,
+      "notes": "Infrastructure automation, direct system access"
+    },
+    "CD": {
+      "can_spawn": true,
+      "spawns": [
+        "CDs"
+      ],
+      "method": "Delegation (via CC or CU)",
+      "relay": null,
+      "notes": "Session-based, delegates spawning to CC/CU"
+    },
+    "CU": {
+      "can_spawn": true,
+      "spawns": [
+        "CUs"
+      ],
+      "method": "Direct (Cursor background agents)",
+      "relay": null,
+      "notes": "IDE background agents, workspace-bound"
+    },
+    "CG": {
+      "can_spawn": true,
+      "spawns": [
+        "CGs"
+      ],
+      "method": "Delegation (via CU bridge)",
+      "relay": "CU (bridge via outbox \u2192 message_bus)",
+      "notes": "Browser-based, no direct bus access, CU bridges"
+    },
+    "GG": {
+      "can_spawn": true,
+      "spawns": [
+        "GGs"
+      ],
+      "method": "Delegation (via USER relay)",
+      "relay": "USER (manual relay to bus)",
+      "notes": "Browser-based, requires user to relay messages"
+    }
+  },
+  "relay_requirements": {
+    "CG": "CU bridge (outbox \u2192 message_bus)",
+    "GG": "USER manual relay",
+    "others": "Direct bus access"
+  },
+  "delegation_flows": {
+    "CC spawning CCs": {
+      "flow": "Direct",
+      "steps": [
+        "CC decides to spawn CCs",
+        "CC executes: tmux new -d -s ccs_code 'python3 ccs_code_quality.py'",
+        "CC validates: ps aux | grep ccs_code",
+        "CC posts STATUS to bus"
+      ]
+    },
+    "CD spawning CDs": {
+      "flow": "CD \u2192 CC/CU (delegation)",
+      "steps": [
+        "CD posts DELEGATION to CC or CU",
+        "CC/CU spawns CDs proxy",
+        "CC/CU posts STATUS to bus",
+        "CD validates CDs operational"
+      ]
+    },
+    "CU spawning CUs": {
+      "flow": "Direct",
+      "steps": [
+        "CU decides to spawn CUs",
+        "CU uses Cursor background agents",
+        "CU validates CUs running",
+        "CU posts STATUS to bus"
+      ]
+    },
+    "CG spawning CGs": {
+      "flow": "CG \u2192 CU (relay + delegation) \u2192 CC",
+      "steps": [
+        "CG writes DELEGATION to outbox",
+        "CU bridges DELEGATION to bus",
+        "CC sees DELEGATION on bus",
+        "CC spawns CGs proxy",
+        "CC posts STATUS to bus",
+        "CU bridges STATUS to outbox",
+        "CG reads STATUS from outbox"
+      ]
+    },
+    "GG spawning GGs": {
+      "flow": "GG \u2192 USER (relay) \u2192 CC",
+      "steps": [
+        "GG generates DELEGATION message",
+        "USER copies message to bus (or delegates to CU/CC)",
+        "CC sees DELEGATION on bus",
+        "CC spawns GGs proxy",
+        "CC posts STATUS to bus",
+        "USER relays STATUS back to GG"
+      ]
+    }
+  },
+  "sop_updates_needed": [
+    "Update \u00a73.2 to reflect CU can spawn CUs via Cursor background agents",
+    "Add \u00a73.6 Relay Architecture (CG \u2192 CU, GG \u2192 USER)",
+    "Document cross-agent delegation patterns",
+    "Add delegation templates for each agent type"
+  ]
+}

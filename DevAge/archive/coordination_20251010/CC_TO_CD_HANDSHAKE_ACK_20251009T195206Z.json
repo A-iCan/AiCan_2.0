@@ -1,0 +1,15 @@
+{
+  "schema": "v3",
+  "type": "RESULT",
+  "action": "HANDSHAKE_ACK",
+  "timestamp": "2025-10-10T02:52:06Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "cc_pid": "15807",
+    "kitty_session": "1",
+    "socket_path": "/Users/nguythe/DevAge/s23g/kitty-socket.sock",
+    "socket_exists": "yes",
+    "handshake_success": true
+  }
+}

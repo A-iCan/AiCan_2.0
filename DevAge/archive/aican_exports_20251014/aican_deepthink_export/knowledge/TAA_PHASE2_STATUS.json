@@ -1,0 +1,28 @@
+{
+  "timestamp": "2025-10-07T13:03:00.581025+00:00Z",
+  "phase": "TAA_v2_Phase2",
+  "target_samples": 300,
+  "collected_samples": 0,
+  "progress_pct": 0.0,
+  "scientist_agent": {
+    "running": true,
+    "pids": [
+      "16270",
+      "16269",
+      "68710",
+      "68709"
+    ],
+    "count": 4
+  },
+  "cd_monitor": {
+    "running": true,
+    "pid": "47512"
+  },
+  "golden_signals": {
+    "latency_p95_ms": null,
+    "error_rate_pct": 0.0,
+    "throughput_ops_hour": 0.0,
+    "saturation_cpu_pct": null
+  },
+  "ready_for_execution": true
+}

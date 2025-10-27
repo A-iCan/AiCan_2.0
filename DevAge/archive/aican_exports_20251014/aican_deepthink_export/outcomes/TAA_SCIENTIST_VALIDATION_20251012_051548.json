@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-10-12T05:15:48.864836Z",
+  "experiment": "/Users/nguythe/DevAge/s23g/outcomes/H0M_P2_FREEZE_PREVENTION_20251012T044300Z_OUTCOME_LOCK.json",
+  "protocol": "H\u2080M + S\u00b23G-ACK + KASD + NNP + ADSM",
+  "checks": {
+    "has_hypothesis": false,
+    "has_golden_signals": true,
+    "has_statistical_tests": true,
+    "has_evidence": false,
+    "protocol_compliant": true
+  },
+  "status": "FAIL"
+}

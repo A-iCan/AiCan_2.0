@@ -1,0 +1,229 @@
+{
+  "nomenclature_id": "AICAN_NOMENCLATURE_v1.2_AUTHORITATIVE",
+  "timestamp": "2025-10-06T10:30:00.000000+00:00",
+  "authority": "USER_FINAL_AUTHORITATIVE_DEFINITION",
+  "protocol": "H₀M + Truth Gate + User Ground Truth",
+  "status": "CANONICAL_SOURCE_OF_TRUTH",
+
+  "panes_and_interfaces": {
+    "P1": {
+      "name": "Pane 1 - macOS Terminal",
+      "application": "macOS Terminal.app (NOT iTerm)",
+      "location": "macOS Terminal Pane 1",
+      "interface_type": "Command-line interface",
+      "users": [
+        "CC (Claude CLI agent)",
+        "User (can interact directly)"
+      ],
+      "role": "Primary development interface",
+      "capabilities": [
+        "CC agent operations (file ops, code gen, experiments)",
+        "User can type commands",
+        "Direct bash execution",
+        "Read/Write project files",
+        "Generate outcome locks"
+      ],
+      "clarification": "Terminal.app, not iTerm2"
+    },
+    "P2": {
+      "name": "Pane 2 - Execution Pane",
+      "application": "macOS Terminal.app or iTerm (context dependent)",
+      "location": "Terminal Pane 2",
+      "interface_type": "Bash execution environment",
+      "operator": "Bash shell",
+      "receives_commands_from": [
+        "CC (Claude CLI from P1)",
+        "CD (Claude Desktop from D1 app)",
+        "User (direct typing)"
+      ],
+      "role": "Command execution, script running, field operations",
+      "capabilities": [
+        "Execute bash scripts",
+        "Run Python/Node/etc processes",
+        "Deploy autonomous agents",
+        "Terminal-as-experiment logging",
+        "Performance metrics collection"
+      ]
+    }
+  },
+
+  "applications": {
+    "D1": {
+      "name": "Desktop 1 - Claude Desktop App",
+      "full_name": "Claude Desktop Application",
+      "type": "APPLICATION (macOS desktop app)",
+      "description": "Claude Desktop app window where user interacts with CD agent",
+      "location": "macOS desktop (separate from Terminal)",
+      "clarification": "D1 is the APPLICATION itself, not an agent or pane",
+      "interface_for": "CD (Claude Desktop Agent) and User"
+    },
+    "Terminal_App": {
+      "name": "macOS Terminal.app",
+      "type": "APPLICATION",
+      "description": "Native macOS terminal application",
+      "hosts_panes": ["P1", "potentially P2"],
+      "clarification": "P1 specifically runs in Terminal.app (not iTerm)"
+    }
+  },
+
+  "agents": {
+    "CC": {
+      "name": "Claude CLI (CC)",
+      "full_name": "Claude Code CLI Agent",
+      "type": "AI_AGENT",
+      "operates_in": "P1 (macOS Terminal Pane 1)",
+      "interface": "Command-line interface in Terminal.app",
+      "shares_interface_with": "User (user can also type in P1)",
+      "execution_capability": "P1 → execute bash → P2",
+      "role": "Code generation, file operations, H₀M experiments, TAA deployment",
+      "sop_section": "CC Role - P1 Operations",
+      "coordination_method": "File-based (JSON) + bash execution to P2"
+    },
+    "CD": {
+      "name": "Claude Desktop (CD)",
+      "full_name": "Claude Desktop Agent",
+      "type": "AI_AGENT",
+      "operates_in": "D1 (Claude Desktop App)",
+      "interface": "Chat/conversational interface",
+      "execution_capability": "D1 → DIRECT execute → P2 ONLY",
+      "limitation": "Cannot execute in P1 (only P2)",
+      "role": "Strategic coordination, deployment decisions, user interaction",
+      "sop_section": "CD Role - D1 Coordination",
+      "coordination_method": "File-based (JSON) + direct P2 execution"
+    }
+  },
+
+  "architecture_diagram": {
+    "interfaces": {
+      "P1_Terminal": "macOS Terminal.app Pane 1 (CC + User)",
+      "P2_Execution": "Terminal Pane 2 (Bash)",
+      "D1_Desktop": "Claude Desktop App (CD + User)"
+    },
+    "execution_flows": {
+      "CC_flow": "CC (in P1 Terminal) → bash commands → P2",
+      "CD_flow": "CD (in D1 app) → direct commands → P2 ONLY",
+      "User_flow": "User can interact in P1 (with CC) OR D1 (with CD)",
+      "no_CD_to_P1": "CD CANNOT execute in P1 Terminal (only P2)"
+    },
+    "coordination": "Both CC and CD coordinate via JSON files in ~/DevAge/s23g/"
+  },
+
+  "critical_distinctions": {
+    "P1_is_Terminal_not_iTerm": {
+      "correct": "P1 = macOS Terminal.app Pane 1",
+      "incorrect": "P1 = iTerm Pane 1",
+      "clarification": "Terminal.app is the native macOS terminal, different from iTerm2"
+    },
+    "D1_is_app_not_agent": {
+      "correct": "D1 = Claude Desktop APP (interface)",
+      "incorrect": "D1 = agent or autonomous coordinator",
+      "clarification": "CD is the agent, D1 is the app where CD operates"
+    },
+    "CC_shares_P1_with_user": {
+      "correct": "Both CC and User can interact in P1 Terminal",
+      "incorrect": "P1 is exclusively for CC",
+      "clarification": "P1 is a terminal interface accessible to both CC and User"
+    },
+    "P2_receives_from_multiple": {
+      "sources": ["CC (from P1)", "CD (from D1)", "User (direct)"],
+      "clarification": "P2 is execution pane accessible from multiple sources"
+    }
+  },
+
+  "deprecated_concepts": {
+    "P3": {
+      "status": "DOES_NOT_EXIST",
+      "correction": "Only P1 and P2 exist as panes"
+    },
+    "iTerm_as_P1": {
+      "status": "INCORRECT",
+      "correction": "P1 is macOS Terminal.app, not iTerm2"
+    },
+    "D1_as_pane": {
+      "status": "INCORRECT",
+      "correction": "D1 is desktop app, not a terminal pane"
+    },
+    "D1_as_agent": {
+      "status": "INCORRECT",
+      "correction": "CD is agent, D1 is app where CD operates"
+    },
+    "D1_autonomous_missions": {
+      "status": "INCORRECT",
+      "correction": "CD runs missions via D1, not 'D1 missions'"
+    }
+  },
+
+  "validation_rules": {
+    "terminology": {
+      "always_say": [
+        "P1 = Terminal Pane 1 (or macOS Terminal Pane 1)",
+        "CD agent (operates in D1 app)",
+        "CC agent (operates in P1 Terminal)",
+        "D1 = Claude Desktop app"
+      ],
+      "never_say": [
+        "D1 agent",
+        "D1 autonomous",
+        "D1 mission",
+        "P1 = iTerm",
+        "P3"
+      ]
+    },
+    "file_naming": {
+      "correct": [
+        "execute_cd_mission.py (CD is agent)",
+        "cd_coordinator.py (CD is agent)",
+        "terminal_p1_operations.sh (P1 is Terminal)"
+      ],
+      "incorrect": [
+        "execute_d1_mission.py (D1 is app, not agent)",
+        "d1_coordinator.py (D1 is app, not agent)",
+        "iterm_operations.sh (P1 is Terminal, not iTerm)"
+      ]
+    }
+  },
+
+  "coordination_protocol": {
+    "file_based_sync": {
+      "location": "~/DevAge/s23g/coordination/",
+      "format": "JSON with timestamps",
+      "accessible_by": ["CC (P1)", "CD (D1)", "User"]
+    },
+    "outcome_locks": {
+      "location": "~/DevAge/s23g/outcome_locks/",
+      "format": "H₀M-compliant JSON",
+      "generated_by": ["CC", "CD", "Terminal Experiment System"]
+    },
+    "execution_channels": {
+      "CC_to_P2": "Via bash in P1 Terminal",
+      "CD_to_P2": "Direct execution from D1 app",
+      "coordination": "Via shared JSON files"
+    }
+  },
+
+  "user_interaction_model": {
+    "P1_Terminal": {
+      "user_can": [
+        "Type commands directly",
+        "See CC responses",
+        "Interact with CC via Claude CLI",
+        "Execute bash directly"
+      ]
+    },
+    "D1_Desktop_App": {
+      "user_can": [
+        "Chat with CD agent",
+        "Give instructions to CD",
+        "See CD responses",
+        "CD executes to P2 on user's behalf"
+      ]
+    },
+    "P2_Execution": {
+      "user_can": [
+        "Type commands directly",
+        "See execution results",
+        "Monitor agent deployments"
+      ]
+    }
+  }
+}

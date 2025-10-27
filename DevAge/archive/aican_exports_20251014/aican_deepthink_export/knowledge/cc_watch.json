@@ -1,0 +1,15 @@
+{
+  "agent": "cc_watch",
+  "features": {
+    "debounce_ms": 200,
+    "ignore_patterns": [
+      ".tmp",
+      "ACK"
+    ],
+    "min_age_sec": 0.5,
+    "stability_checks": 2
+  },
+  "status": "OPERATIONAL",
+  "timestamp": "2025-10-14T00:24:32.288466+00:00",
+  "version": "4.0.0"
+}

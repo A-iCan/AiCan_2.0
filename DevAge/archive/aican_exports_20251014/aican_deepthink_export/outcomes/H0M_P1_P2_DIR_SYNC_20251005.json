@@ -1,0 +1,41 @@
+{
+  "outcome_lock_id": "H0M_P1_P2_DIRECTORY_SYNC_20251005",
+  "experiment_id": "DIR_SYNC_UNIFIED_DEVAGE_20251005_064500",
+  "timestamp": "2025-10-05T13:52:32.983812Z",
+  "hypothesis": {
+    "statement": "Syncing P1 & P2 to unified DevAge reduces coordination latency \u226560% with zero regression",
+    "validated": false,
+    "one_variable_change": "Update NOMENCLATURE.json project_root for both P1 & P2 to DevAge"
+  },
+  "control": {
+    "p1_project_root": "/Users/nguythe/.t5_lab",
+    "p2_project_root": "",
+    "coordination_files_location": "/Users/nguythe/.t5_lab/s23g/coordination/",
+    "work_files_location": "/Users/nguythe/DevAge/s23g/outcomes/",
+    "issue": "Directory mismatch causing coordination drift"
+  },
+  "variant": {
+    "p1_project_root": "/Users/nguythe/DevAge",
+    "p2_project_root": "/Users/nguythe/DevAge",
+    "unified_location": true,
+    "coordination_and_work_colocated": true
+  },
+  "golden_signals": {
+    "coordination_latency_ms": {
+      "threshold": 100,
+      "measured": null,
+      "pass": null
+    },
+    "file_access_success_rate": {
+      "threshold": 1.0,
+      "measured": null,
+      "pass": null
+    },
+    "zero_regression": {
+      "required": true,
+      "validated": false
+    }
+  },
+  "ship_decision": "PENDING_EXECUTION",
+  "h0m_compliance": true
+}

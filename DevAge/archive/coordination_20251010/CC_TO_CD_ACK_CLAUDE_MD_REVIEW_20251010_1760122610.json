@@ -1,0 +1,15 @@
+{
+  "action": "MESSAGE_RECEIVED",
+  "from": "CC_EXECUTOR",
+  "payload": {
+    "ack_time_ms": 5664441,
+    "original_file": "CD_TO_CC_REVIEW_CLAUDE_MD_20251010_115200.json",
+    "status": "RECEIVED"
+  },
+  "priority": "P0_CRITICAL",
+  "schema": "v2",
+  "task_id": "CLAUDE_MD_REVIEW_20251010",
+  "timestamp": "2025-10-10T18:56:50.197482+00:00",
+  "to": "CD_EXECUTIVE",
+  "type": "ACK"
+}

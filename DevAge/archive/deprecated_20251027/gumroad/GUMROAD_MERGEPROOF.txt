@@ -1,0 +1,124 @@
+═══════════════════════════════════════════════════════════════
+🛒 GUMROAD PRODUCTS — MERGEPROOF (COPY-PASTE READY)
+═══════════════════════════════════════════════════════════════
+
+Login: https://gumroad.com/login
+Products: https://gumroad.com/products
+Click: "New Product"
+
+═══════════════════════════════════════════════════════════════
+## PRODUCT 1: MERGEPROOF (STANDARD)
+═══════════════════════════════════════════════════════════════
+
+Product URL: mergeproof
+
+Product Name: 
+MergeProof — Design System Hardening Audit
+
+Price: 
+1500
+
+Description (paste entire block):
+---
+Design system hardening audit delivered as ready-to-merge pull requests.
+
+✅ What you get:
+• Lighthouse Core Web Vitals analysis → PR with optimizations
+• Privacy policy compliance review (CWS/GDPR/CCPA) → PR with template
+• Accessibility audit (WCAG 2.1 AA) → PRs with ranked fixes
+• DevTools Protocol deep-dive → PRs fixing network, console, memory, bundle issues
+• Ranked issue list (P0/P1/P2) with severity ratings
+• Ready-to-merge pull requests (not PDF reports to implement yourself)
+• 10-15 minute video walkthrough explaining each PR
+• 30-day email/Slack support for implementation
+
+📦 Delivery: 3 business days
+📧 Support: 30 days via email/Slack
+🎯 Perfect for: Design systems, component libraries, Storybook instances
+
+What you'll receive:
+• Comprehensive PDF report (ranked issues, metrics, executive summary)
+• Ready-to-merge pull requests with fixes
+• Screen recording walkthrough of each PR
+• Lighthouse CI GitHub Action configuration
+• Privacy policy template
+• Direct access to auditor for questions
+
+Typical issues we find and deliver PRs for:
+→ Privacy policy gaps causing CWS rejections
+→ Core Web Vitals failures (CLS, LCP, INP)
+→ Accessibility violations (WCAG 2.1 AA)
+→ Bundle bloat (500KB+ savings common)
+→ Memory leaks in component cleanup
+→ Console errors blocking production deployment
+
+Satisfaction guaranteed. If we don't find meaningful, actionable issues, full refund.
+---
+
+After creation:
+✅ Verify URL: https://devage.gumroad.com/l/mergeproof
+
+═══════════════════════════════════════════════════════════════
+## PRODUCT 2: MERGEPROOF RUSH (24-HOUR)
+═══════════════════════════════════════════════════════════════
+
+Product URL: mergeproof-rush
+
+Product Name:
+MergeProof Rush — 24-Hour Delivery
+
+Price:
+2500
+
+Description (paste entire block):
+---
+Same comprehensive design system hardening audit delivered as ready-to-merge PRs, completed in 24 hours.
+
+Perfect for:
+• Critical CWS submission deadlines
+• Launch blockers
+• Urgent performance issues
+• Time-sensitive compliance requirements
+
+Includes everything from the standard audit:
+• Lighthouse + DevTools Protocol analysis → PRs
+• Privacy compliance review → PR with template
+• Accessibility audit (WCAG 2.1 AA) → PRs
+• Ranked issues (P0/P1/P2)
+• Ready-to-merge pull requests
+• Video walkthrough
+• 30-day support
+
+📦 Delivery: 24 hours from payment
+🚨 Rush delivery for urgent needs
+
+Same quality and depth as our 3-day audit, prioritized for immediate turnaround.
+
+Note: Due to capacity constraints, rush slots are limited. We maintain quality by accepting maximum 2 rush audits per week.
+
+Satisfaction guaranteed.
+---
+
+After creation:
+✅ Verify URL: https://devage.gumroad.com/l/mergeproof-rush
+
+═══════════════════════════════════════════════════════════════
+## ✅ VERIFICATION:
+
+After creating both products, test URLs:
+
+```bash
+curl -sI https://devage.gumroad.com/l/mergeproof | head -2
+curl -sI https://devage.gumroad.com/l/mergeproof-rush | head -2
+```
+
+Expected: HTTP/2 200 or 302 (NOT 404)
+
+═══════════════════════════════════════════════════════════════
+
+⏰ TIME ESTIMATE: 15-20 minutes total
+🎯 CRITICAL PATH: This unblocks all revenue generation
+💰 VALUE: Enables $1,500-7,500 Week 1 revenue
+
+EXECUTE NOW! 🚀
+

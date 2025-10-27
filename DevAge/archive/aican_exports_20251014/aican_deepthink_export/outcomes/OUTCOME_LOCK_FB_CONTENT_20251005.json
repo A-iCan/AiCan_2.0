@@ -1,0 +1,13 @@
+{
+  "experiment_id": "FB_CONTENT_RECOMMENDATION_20251005",
+  "h0m_protocol": "H0M_AICAN_SCIENTIFIC_METHOD",
+  "lock_created": "2025-10-05T11:37:00Z",
+  "hypothesis": {
+    "h0": "Content recommendation shows no improvement in CTR",
+    "h1": "Content recommendation system increases CTR by 50% with zero privacy violations"
+  },
+  "target_metrics": {"ctr_improvement_pct": 50, "privacy_violations": 0, "ml_test_score_min": 9},
+  "experimental_design": {"duration_hours": 30, "trials": 450, "trial_interval_min": 2},
+  "agent_info": {"agent_id": "fb_agent", "status": "DEPLOY_REQUIRED"},
+  "status": "PENDING_DEPLOYMENT"
+}

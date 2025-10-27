@@ -1,0 +1,869 @@
+{
+  "experiment_id": "INV_2_TOOLS_DEEP_ANALYSIS_1759960761",
+  "timestamp": "2025-10-08T14:59:21.866327",
+  "protocol": "Deep Tool Analysis",
+  "total_tools": 120,
+  "trinity_status": {
+    "trinity_rollback.sh": {
+      "exists": true,
+      "last_modified": "2025-10-07T14:23:39.307408",
+      "age_days": 1,
+      "recently_active": true,
+      "references_count": 1,
+      "deprecated": false
+    },
+    "trinity_deployment_monitor.py": {
+      "exists": true,
+      "last_modified": "2025-10-07T14:23:39.168628",
+      "age_days": 1,
+      "recently_active": true,
+      "references_count": 0,
+      "deprecated": false
+    },
+    "trinity_deployment_dashboard.py": {
+      "exists": true,
+      "last_modified": "2025-10-07T14:31:27.457669",
+      "age_days": 1,
+      "recently_active": true,
+      "references_count": 0,
+      "deprecated": false
+    }
+  },
+  "activity_analysis": {
+    "active": [
+      {
+        "name": "coord_optimized.py",
+        "last_modified": "2025-10-07T18:48:40.719625",
+        "age_days": 0
+      },
+      {
+        "name": "monitor_recovery_diagnostics.py",
+        "last_modified": "2025-10-07T17:25:36.035134",
+        "age_days": 0
+      },
+      {
+        "name": "coordination_validators.py",
+        "last_modified": "2025-10-08T13:07:02.020682",
+        "age_days": 0
+      },
+      {
+        "name": "claude_md_validator.py",
+        "last_modified": "2025-10-08T12:33:56.956281",
+        "age_days": 0
+      },
+      {
+        "name": "rca_bootstrap_p1.sh",
+        "last_modified": "2025-10-07T16:14:02.026621",
+        "age_days": 0
+      },
+      {
+        "name": "aican_dev_framework.py",
+        "last_modified": "2025-10-07T18:48:19.131691",
+        "age_days": 0
+      },
+      {
+        "name": "aican_scientific_framework.py",
+        "last_modified": "2025-10-07T20:49:32.194387",
+        "age_days": 0
+      },
+      {
+        "name": "aican_dev.py",
+        "last_modified": "2025-10-07T18:17:25.538168",
+        "age_days": 0
+      },
+      {
+        "name": "orchestration_tool_v2.py",
+        "last_modified": "2025-10-07T05:03:19.846262",
+        "age_days": 1
+      },
+      {
+        "name": "archive_coordination_files.py",
+        "last_modified": "2025-10-07T14:08:36.920326",
+        "age_days": 1
+      },
+      {
+        "name": "trinity_deployment_dashboard.py",
+        "last_modified": "2025-10-07T14:31:27.457669",
+        "age_days": 1
+      },
+      {
+        "name": "update_registry_k_flow_execution.py",
+        "last_modified": "2025-10-07T05:25:53.254199",
+        "age_days": 1
+      },
+      {
+        "name": "cd_dispatch_tool.py",
+        "last_modified": "2025-10-07T04:30:39.558913",
+        "age_days": 1
+      },
+      {
+        "name": "fail_fast_sdk_stabilize.sh",
+        "last_modified": "2025-10-07T06:27:56.729880",
+        "age_days": 1
+      },
+      {
+        "name": "taa_phase2_quick_start.py",
+        "last_modified": "2025-10-07T05:25:06.949455",
+        "age_days": 1
+      },
+      {
+        "name": "update_registry_cd_monitor_start.py",
+        "last_modified": "2025-10-07T05:20:05.333548",
+        "age_days": 1
+      },
+      {
+        "name": "launch_deployment_dashboard.sh",
+        "last_modified": "2025-10-07T14:31:44.735785",
+        "age_days": 1
+      },
+      {
+        "name": "fail_fast_p1_validation.py",
+        "last_modified": "2025-10-07T14:01:51.568069",
+        "age_days": 1
+      },
+      {
+        "name": "nnp_baseline_metrics.py",
+        "last_modified": "2025-10-07T14:08:37.064425",
+        "age_days": 1
+      },
+      {
+        "name": "30h_active_monitor.py",
+        "last_modified": "2025-10-07T09:23:26.039973",
+        "age_days": 1
+      },
+      {
+        "name": "bash_prevention_enforcer.py",
+        "last_modified": "2025-10-07T08:58:19.978573",
+        "age_days": 1
+      },
+      {
+        "name": "update_registry_cd_restart.py",
+        "last_modified": "2025-10-07T05:14:16.390976",
+        "age_days": 1
+      },
+      {
+        "name": "cc_dispatch_sdk.py",
+        "last_modified": "2025-10-07T03:53:13.368524",
+        "age_days": 1
+      },
+      {
+        "name": "trinity_deployment_monitor.py",
+        "last_modified": "2025-10-07T14:23:39.168628",
+        "age_days": 1
+      },
+      {
+        "name": "cd_poll_monitor.sh",
+        "last_modified": "2025-10-07T06:35:28.313074",
+        "age_days": 1
+      },
+      {
+        "name": "cc_active_mode_30h.py",
+        "last_modified": "2025-10-07T06:02:06.684076",
+        "age_days": 1
+      },
+      {
+        "name": "claude_async_bridge.py",
+        "last_modified": "2025-10-07T01:57:17.738162",
+        "age_days": 1
+      },
+      {
+        "name": "trinity_rollback.sh",
+        "last_modified": "2025-10-07T14:23:39.307408",
+        "age_days": 1
+      },
+      {
+        "name": "bash_violation_tracker.py",
+        "last_modified": "2025-10-07T09:20:48.223419",
+        "age_days": 1
+      },
+      {
+        "name": "launch_async_bridge.sh",
+        "last_modified": "2025-10-07T01:58:11.478906",
+        "age_days": 1
+      },
+      {
+        "name": "update_registry_taa_phase2.py",
+        "last_modified": "2025-10-07T05:18:35.536386",
+        "age_days": 1
+      },
+      {
+        "name": "iterm_integration.sh",
+        "last_modified": "2025-10-07T08:08:48.379673",
+        "age_days": 1
+      },
+      {
+        "name": "cc_failfast_protocol.sh",
+        "last_modified": "2025-10-07T06:12:45.748819",
+        "age_days": 1
+      },
+      {
+        "name": "orchestration_module.py",
+        "last_modified": "2025-10-07T04:55:55.085865",
+        "age_days": 1
+      },
+      {
+        "name": "cd_polling_monitor_30s.sh",
+        "last_modified": "2025-10-07T06:35:09.530852",
+        "age_days": 1
+      },
+      {
+        "name": "real_time_bridge.py",
+        "last_modified": "2025-10-07T05:30:11.075126",
+        "age_days": 1
+      },
+      {
+        "name": "orchestration_tool.py",
+        "last_modified": "2025-10-07T04:57:53.065433",
+        "age_days": 1
+      },
+      {
+        "name": "cd_dispatch_bridge.py",
+        "last_modified": "2025-10-07T03:58:16.720386",
+        "age_days": 1
+      },
+      {
+        "name": "sdk_orchestration_monitor.sh",
+        "last_modified": "2025-10-07T06:33:58.757193",
+        "age_days": 1
+      },
+      {
+        "name": "ksod_orchestrator.py",
+        "last_modified": "2025-10-07T14:09:28.873254",
+        "age_days": 1
+      },
+      {
+        "name": "cleanup_coordination.py",
+        "last_modified": "2025-10-07T05:20:40.036694",
+        "age_days": 1
+      },
+      {
+        "name": "taa_phase2_monitor.py",
+        "last_modified": "2025-10-07T05:24:15.117447",
+        "age_days": 1
+      },
+      {
+        "name": "cd_bridge_monitor.sh",
+        "last_modified": "2025-10-07T05:30:50.543028",
+        "age_days": 1
+      },
+      {
+        "name": "sdk_orchestration_schema_sync.sh",
+        "last_modified": "2025-10-07T06:29:42.713278",
+        "age_days": 1
+      },
+      {
+        "name": "cd_orchestrator_sdk.py",
+        "last_modified": "2025-10-07T04:26:40.929534",
+        "age_days": 1
+      },
+      {
+        "name": "cleanup_agent.sh",
+        "last_modified": "2025-10-07T08:08:48.379352",
+        "age_days": 1
+      },
+      {
+        "name": "validate_system_config.py",
+        "last_modified": "2025-10-07T13:02:37.214101",
+        "age_days": 1
+      },
+      {
+        "name": "start_deployment_dashboard.sh",
+        "last_modified": "2025-10-07T14:32:40.519207",
+        "age_days": 1
+      },
+      {
+        "name": "launch_cc_active_mode.sh",
+        "last_modified": "2025-10-07T06:02:23.098590",
+        "age_days": 1
+      },
+      {
+        "name": "p1_agent_wrapper.py",
+        "last_modified": "2025-10-07T09:20:49.664838",
+        "age_days": 1
+      },
+      {
+        "name": "cc_dispatch_tool.py",
+        "last_modified": "2025-10-07T04:30:23.762780",
+        "age_days": 1
+      },
+      {
+        "name": "validate_p2_coordination.py",
+        "last_modified": "2025-10-07T13:27:23.450197",
+        "age_days": 1
+      },
+      {
+        "name": "mcp_proxy_logger.py",
+        "last_modified": "2025-10-06T04:22:03.794415",
+        "age_days": 2
+      },
+      {
+        "name": "delegation_test.sh",
+        "last_modified": "2025-10-06T03:52:35.496407",
+        "age_days": 2
+      },
+      {
+        "name": "cd_capability_validator.py",
+        "last_modified": "2025-10-06T04:14:28.310466",
+        "age_days": 2
+      },
+      {
+        "name": "decoder.py",
+        "last_modified": "2025-10-06T09:29:44.230537",
+        "age_days": 2
+      },
+      {
+        "name": "comprehensive_agent_assessment.py",
+        "last_modified": "2025-10-06T11:37:29.852298",
+        "age_days": 2
+      },
+      {
+        "name": "json_validator.py",
+        "last_modified": "2025-10-06T10:22:16.671069",
+        "age_days": 2
+      },
+      {
+        "name": "deep_sync_audit.py",
+        "last_modified": "2025-10-06T03:51:23.125018",
+        "age_days": 2
+      },
+      {
+        "name": "launch_p2_monitor.sh",
+        "last_modified": "2025-10-06T04:46:56.687912",
+        "age_days": 2
+      },
+      {
+        "name": "launch_autonomous_monitor.sh",
+        "last_modified": "2025-10-06T04:29:00.034576",
+        "age_days": 2
+      },
+      {
+        "name": "p2_visual_monitor.py",
+        "last_modified": "2025-10-06T04:46:40.950718",
+        "age_days": 2
+      },
+      {
+        "name": "unified_audit_v1_3.py",
+        "last_modified": "2025-10-06T04:00:25.850579",
+        "age_days": 2
+      },
+      {
+        "name": "outcome_lock_enforcer.py",
+        "last_modified": "2025-10-06T09:57:11.756008",
+        "age_days": 2
+      },
+      {
+        "name": "cc_monitor_cd_messages.py",
+        "last_modified": "2025-10-06T05:53:36.564269",
+        "age_days": 2
+      },
+      {
+        "name": "deploy_sqlite_metrics.py",
+        "last_modified": "2025-10-06T07:20:16.941251",
+        "age_days": 2
+      },
+      {
+        "name": "h0m_runner.py",
+        "last_modified": "2025-10-06T08:47:45.011957",
+        "age_days": 2
+      },
+      {
+        "name": "deploy_drift_detection.py",
+        "last_modified": "2025-10-06T07:20:56.154363",
+        "age_days": 2
+      },
+      {
+        "name": "auto_deploy.py",
+        "last_modified": "2025-10-06T04:30:33.967459",
+        "age_days": 2
+      },
+      {
+        "name": "p2_activity_monitor.sh",
+        "last_modified": "2025-10-06T04:20:47.793972",
+        "age_days": 2
+      },
+      {
+        "name": "cc_command_relay.py",
+        "last_modified": "2025-10-06T06:45:34.717101",
+        "age_days": 2
+      },
+      {
+        "name": "cd_startup_diagnostics.py",
+        "last_modified": "2025-10-06T10:22:06.439694",
+        "age_days": 2
+      },
+      {
+        "name": "cd_coordination_monitor.py",
+        "last_modified": "2025-10-06T07:40:38.657864",
+        "age_days": 2
+      },
+      {
+        "name": "test_batch_generator.py",
+        "last_modified": "2025-10-06T07:56:07.004174",
+        "age_days": 2
+      },
+      {
+        "name": "log_relay_monitor.py",
+        "last_modified": "2025-10-06T04:30:20.986270",
+        "age_days": 2
+      },
+      {
+        "name": "p2_agent_dashboard.py",
+        "last_modified": "2025-10-06T09:12:23.833031",
+        "age_days": 2
+      },
+      {
+        "name": "relay_v2_1_bootstrap.py",
+        "last_modified": "2025-10-06T08:12:12.810278",
+        "age_days": 2
+      },
+      {
+        "name": "aican_json_guard_and_monitor.py",
+        "last_modified": "2025-10-06T10:39:52.522861",
+        "age_days": 2
+      },
+      {
+        "name": "deploy_relay_v2.py",
+        "last_modified": "2025-10-06T08:17:52.224575",
+        "age_days": 2
+      },
+      {
+        "name": "atomic_monitor_guard.py",
+        "last_modified": "2025-10-06T10:13:08.133177",
+        "age_days": 2
+      },
+      {
+        "name": "taa_assessment.py",
+        "last_modified": "2025-10-06T07:30:48.494850",
+        "age_days": 2
+      },
+      {
+        "name": "cc_command_relay_v2_1.py",
+        "last_modified": "2025-10-06T08:12:13.201770",
+        "age_days": 2
+      },
+      {
+        "name": "mlp_pipeline.py",
+        "last_modified": "2025-10-06T09:27:03.711860",
+        "age_days": 2
+      },
+      {
+        "name": "truth_bus_writer.py",
+        "last_modified": "2025-10-06T07:23:55.520365",
+        "age_days": 2
+      },
+      {
+        "name": "f_string_scanner.py",
+        "last_modified": "2025-10-06T08:44:01.234992",
+        "age_days": 2
+      },
+      {
+        "name": "relay_health_check.py",
+        "last_modified": "2025-10-06T08:46:10.974134",
+        "age_days": 2
+      },
+      {
+        "name": "relay_guard_policies.py",
+        "last_modified": "2025-10-06T09:11:50.248289",
+        "age_days": 2
+      },
+      {
+        "name": "verify_batch_reprocessing.sh",
+        "last_modified": "2025-10-06T07:13:13.576671",
+        "age_days": 2
+      },
+      {
+        "name": "monitor_relay.sh",
+        "last_modified": "2025-10-06T04:42:16.116187",
+        "age_days": 2
+      },
+      {
+        "name": "relay_health_echo.py",
+        "last_modified": "2025-10-06T08:12:13.202083",
+        "age_days": 2
+      },
+      {
+        "name": "h0m_analyzer.py",
+        "last_modified": "2025-10-06T08:47:59.302679",
+        "age_days": 2
+      },
+      {
+        "name": "decoder_prod.py",
+        "last_modified": "2025-10-06T09:27:03.711565",
+        "age_days": 2
+      },
+      {
+        "name": "batch_file_generator.py",
+        "last_modified": "2025-10-06T07:49:31.989525",
+        "age_days": 2
+      },
+      {
+        "name": "guardrail_v2_1.py",
+        "last_modified": "2025-10-06T09:28:50.964687",
+        "age_days": 2
+      },
+      {
+        "name": "cd_live_monitor.sh",
+        "last_modified": "2025-10-06T04:32:20.027594",
+        "age_days": 2
+      },
+      {
+        "name": "outcome_lock_validator.py",
+        "last_modified": "2025-10-06T09:35:49.563983",
+        "age_days": 2
+      },
+      {
+        "name": "autonomous_monitor.py",
+        "last_modified": "2025-10-06T04:28:10.956985",
+        "age_days": 2
+      },
+      {
+        "name": "launch_relay_v2.sh",
+        "last_modified": "2025-10-06T07:27:50.272161",
+        "age_days": 2
+      },
+      {
+        "name": "hardened_sync_audit.sh",
+        "last_modified": "2025-10-06T04:16:37.625054",
+        "age_days": 2
+      },
+      {
+        "name": "verify_d1_status.py",
+        "last_modified": "2025-10-06T08:40:09.395422",
+        "age_days": 2
+      },
+      {
+        "name": "cc_command_relay.sh",
+        "last_modified": "2025-10-06T04:38:37.675328",
+        "age_days": 2
+      },
+      {
+        "name": "start_p2_hub.sh",
+        "last_modified": "2025-10-06T04:21:31.643312",
+        "age_days": 2
+      },
+      {
+        "name": "agent_status_mesh.py",
+        "last_modified": "2025-10-06T04:19:59.967423",
+        "age_days": 2
+      },
+      {
+        "name": "cc_command_relay_v2.py",
+        "last_modified": "2025-10-06T07:26:07.519333",
+        "age_days": 2
+      },
+      {
+        "name": "bootstrap_relay_v2_1_monitor.py",
+        "last_modified": "2025-10-06T08:34:22.266598",
+        "age_days": 2
+      },
+      {
+        "name": "cd_command_writer.py",
+        "last_modified": "2025-10-06T04:49:19.618279",
+        "age_days": 2
+      },
+      {
+        "name": "bash_detector.py",
+        "last_modified": "2025-10-06T07:19:50.332804",
+        "age_days": 2
+      },
+      {
+        "name": "fix_fstring_logging.py",
+        "last_modified": "2025-10-06T08:44:43.270445",
+        "age_days": 2
+      },
+      {
+        "name": "validate_relay_metrics.py",
+        "last_modified": "2025-10-06T09:04:17.418087",
+        "age_days": 2
+      },
+      {
+        "name": "deploy_relay_v2_1_final.py",
+        "last_modified": "2025-10-06T08:46:00.756799",
+        "age_days": 2
+      },
+      {
+        "name": "safe_json_io.py",
+        "last_modified": "2025-10-06T10:27:10.151289",
+        "age_days": 2
+      },
+      {
+        "name": "deploy_bash_detection.py",
+        "last_modified": "2025-10-06T07:19:50.302603",
+        "age_days": 2
+      },
+      {
+        "name": "integrate_traffic_metric.py",
+        "last_modified": "2025-10-06T11:16:31.505292",
+        "age_days": 2
+      },
+      {
+        "name": "h0m_decoder.py",
+        "last_modified": "2025-10-06T09:28:54.280737",
+        "age_days": 2
+      },
+      {
+        "name": "mlp_taa_validator.py",
+        "last_modified": "2025-10-06T10:28:47.901938",
+        "age_days": 2
+      },
+      {
+        "name": "golden_signals_traffic.py",
+        "last_modified": "2025-10-06T11:12:13.795529",
+        "age_days": 2
+      },
+      {
+        "name": "cc_daemon_executor.py",
+        "last_modified": "2025-10-06T04:40:48.925549",
+        "age_days": 2
+      },
+      {
+        "name": "fix_coordination_queue.py",
+        "last_modified": "2025-10-06T09:53:26.320331",
+        "age_days": 2
+      },
+      {
+        "name": "bootstrap_relay_v2.sh",
+        "last_modified": "2025-10-06T07:34:32.017165",
+        "age_days": 2
+      },
+      {
+        "name": "async_audit_launcher.sh",
+        "last_modified": "2025-10-06T04:19:30.288832",
+        "age_days": 2
+      },
+      {
+        "name": "observability_dashboard.py",
+        "last_modified": "2025-10-06T08:51:45.559880",
+        "age_days": 2
+      },
+      {
+        "name": "p2_coordination_logger.sh",
+        "last_modified": "2025-10-06T04:21:31.635591",
+        "age_days": 2
+      },
+      {
+        "name": "system_optimizer.py",
+        "last_modified": "2025-10-06T04:30:37.436055",
+        "age_days": 2
+      },
+      {
+        "name": "fix_fd_limits.py",
+        "last_modified": "2025-10-06T07:18:31.809664",
+        "age_days": 2
+      },
+      {
+        "name": "agent_deployment_pipeline.py",
+        "last_modified": "2025-10-06T10:10:46.664052",
+        "age_days": 2
+      },
+      {
+        "name": "relay_guard.py",
+        "last_modified": "2025-10-06T09:22:16.541359",
+        "age_days": 2
+      },
+      {
+        "name": "run_mlp_validated_demo.py",
+        "last_modified": "2025-10-06T11:28:16.147153",
+        "age_days": 2
+      },
+      {
+        "name": "promotion_gate.py",
+        "last_modified": "2025-10-06T08:51:57.867249",
+        "age_days": 2
+      }
+    ],
+    "inactive": [],
+    "active_count": 128,
+    "inactive_count": 0
+  },
+  "duplicate_detection": {
+    "duplicate_groups": {
+      "orchestration_tool": [
+        {
+          "name": "orchestration_tool_v2.py",
+          "size": 6639,
+          "modified": "2025-10-07T05:03:19.846262"
+        },
+        {
+          "name": "orchestration_tool.py",
+          "size": 1408,
+          "modified": "2025-10-07T04:57:53.065433"
+        }
+      ],
+      "decoder": [
+        {
+          "name": "decoder.py",
+          "size": 4656,
+          "modified": "2025-10-06T09:29:44.230537"
+        },
+        {
+          "name": "decoder_prod.py",
+          "size": 288,
+          "modified": "2025-10-06T09:27:03.711565"
+        }
+      ],
+      "cc_command_relay": [
+        {
+          "name": "cc_command_relay.py",
+          "size": 5408,
+          "modified": "2025-10-06T06:45:34.717101"
+        },
+        {
+          "name": "cc_command_relay_v2_1.py",
+          "size": 5338,
+          "modified": "2025-10-06T08:12:13.201770"
+        },
+        {
+          "name": "cc_command_relay.sh",
+          "size": 3216,
+          "modified": "2025-10-06T04:38:37.675328"
+        },
+        {
+          "name": "cc_command_relay_v2.py",
+          "size": 3564,
+          "modified": "2025-10-06T07:26:07.519333"
+        }
+      ]
+    },
+    "group_count": 3,
+    "total_duplicates": 8
+  },
+  "documentation_assessment": {
+    "with_documentation": [
+      "30h_active_monitor.py",
+      "agent_deployment_pipeline.py",
+      "agent_status_mesh.py",
+      "aican_json_guard_and_monitor.py",
+      "aican_scientific_framework.py",
+      "archive_coordination_files.py",
+      "async_audit_launcher.sh",
+      "auto_deploy.py",
+      "autonomous_monitor.py",
+      "bash_prevention_enforcer.py",
+      "bash_violation_tracker.py",
+      "batch_file_generator.py",
+      "bootstrap_relay_v2.sh",
+      "cc_active_mode_30h.py",
+      "cc_command_relay.py",
+      "cc_command_relay.sh",
+      "cc_dispatch_tool.py",
+      "cc_failfast_protocol.sh",
+      "cc_monitor_cd_messages.py",
+      "cd_capability_validator.py",
+      "cd_command_writer.py",
+      "cd_dispatch_tool.py",
+      "cd_live_monitor.sh",
+      "cd_orchestrator_sdk.py",
+      "cd_poll_monitor.sh",
+      "cd_polling_monitor_30s.sh",
+      "claude_md_validator.py",
+      "cleanup_agent.sh",
+      "comprehensive_agent_assessment.py",
+      "coord_optimized.py",
+      "coordination_validators.py",
+      "deep_sync_audit.py",
+      "delegation_test.sh",
+      "fail_fast_p1_validation.py",
+      "fail_fast_sdk_stabilize.sh",
+      "fix_coordination_queue.py",
+      "golden_signals_traffic.py",
+      "h0m_decoder.py",
+      "hardened_sync_audit.sh",
+      "integrate_traffic_metric.py",
+      "iterm_integration.sh",
+      "json_validator.py",
+      "ksod_orchestrator.py",
+      "launch_async_bridge.sh",
+      "launch_autonomous_monitor.sh",
+      "launch_cc_active_mode.sh",
+      "launch_deployment_dashboard.sh",
+      "launch_p2_monitor.sh",
+      "log_relay_monitor.py",
+      "mcp_proxy_logger.py",
+      "monitor_recovery_diagnostics.py",
+      "nnp_baseline_metrics.py",
+      "orchestration_module.py",
+      "orchestration_tool.py",
+      "orchestration_tool_v2.py",
+      "outcome_lock_enforcer.py",
+      "p1_agent_wrapper.py",
+      "p2_activity_monitor.sh",
+      "p2_agent_dashboard.py",
+      "p2_visual_monitor.py",
+      "rca_bootstrap_p1.sh",
+      "relay_guard_policies.py",
+      "run_mlp_validated_demo.py",
+      "safe_json_io.py",
+      "sdk_orchestration_monitor.sh",
+      "sdk_orchestration_schema_sync.sh",
+      "start_deployment_dashboard.sh",
+      "system_optimizer.py",
+      "taa_phase2_monitor.py",
+      "taa_phase2_quick_start.py",
+      "test_batch_generator.py",
+      "trinity_deployment_dashboard.py",
+      "trinity_deployment_monitor.py",
+      "trinity_rollback.sh",
+      "unified_audit_v1_3.py",
+      "validate_p2_coordination.py",
+      "validate_relay_metrics.py",
+      "validate_system_config.py",
+      "verify_batch_reprocessing.sh",
+      "verify_d1_status.py"
+    ],
+    "without_documentation": [
+      "aican_dev.py",
+      "aican_dev_framework.py",
+      "atomic_monitor_guard.py",
+      "bash_detector.py",
+      "bootstrap_relay_v2_1_monitor.py",
+      "cc_command_relay_v2.py",
+      "cc_command_relay_v2_1.py",
+      "cc_daemon_executor.py",
+      "cc_dispatch_sdk.py",
+      "cd_bridge_monitor.sh",
+      "cd_coordination_monitor.py",
+      "cd_dispatch_bridge.py",
+      "cd_startup_diagnostics.py",
+      "claude_async_bridge.py",
+      "cleanup_coordination.py",
+      "decoder.py",
+      "decoder_prod.py",
+      "deploy_bash_detection.py",
+      "deploy_drift_detection.py",
+      "deploy_relay_v2.py",
+      "deploy_relay_v2_1_final.py",
+      "deploy_sqlite_metrics.py",
+      "f_string_scanner.py",
+      "fix_fd_limits.py",
+      "fix_fstring_logging.py",
+      "guardrail_v2_1.py",
+      "h0m_analyzer.py",
+      "h0m_runner.py",
+      "launch_relay_v2.sh",
+      "mlp_pipeline.py",
+      "mlp_taa_validator.py",
+      "monitor_relay.sh",
+      "observability_dashboard.py",
+      "outcome_lock_validator.py",
+      "p2_coordination_logger.sh",
+      "promotion_gate.py",
+      "real_time_bridge.py",
+      "relay_guard.py",
+      "relay_health_check.py",
+      "relay_health_echo.py",
+      "relay_v2_1_bootstrap.py",
+      "start_p2_hub.sh",
+      "taa_assessment.py",
+      "truth_bus_writer.py",
+      "update_registry_cd_monitor_start.py",
+      "update_registry_cd_restart.py",
+      "update_registry_k_flow_execution.py",
+      "update_registry_taa_phase2.py"
+    ],
+    "documented_count": 80,
+    "undocumented_count": 48,
+    "documentation_rate": 62.5
+  },
+  "recommendations": []
+}

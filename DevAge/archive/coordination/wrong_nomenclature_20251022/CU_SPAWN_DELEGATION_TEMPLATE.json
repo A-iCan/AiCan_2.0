@@ -1,0 +1,28 @@
+{
+  "from": "CU",
+  "to": "CC",
+  "priority": "P1",
+  "sop": "v11.0",
+  "type": "DELEGATION",
+  "ts": "2025-10-22T03:02:29Z",
+  "correlation_id": "cu-spawn-request-example",
+  "stream": "coordination",
+  "payload": {
+    "action": "SPAWN_SUBAGENT",
+    "subagent_type": "CCs_code_quality",
+    "purpose": "Code quality validation for current workspace",
+    "acceptance_criteria": [
+      "CCs proxy spawned and operational",
+      "ps aux shows CCs process",
+      "CCs posts heartbeat to bus"
+    ],
+    "duration_estimate": "5min"
+  },
+  "event_id": "cu-spawn-delegation-example",
+  "verification": {
+    "command": "echo delegation posted",
+    "output": "delegation posted",
+    "timestamp": "2025-10-22T03:02:29Z",
+    "agent_id": "CU"
+  }
+}

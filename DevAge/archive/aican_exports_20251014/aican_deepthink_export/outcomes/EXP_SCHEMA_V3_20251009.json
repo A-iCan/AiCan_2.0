@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP_SCHEMA_V3_20251009_123300",
+  "protocol": "H0M_S2S3G_ACKv1",
+  "hypothesis": {
+    "H0": "Schema v3 will NOT reduce coordination file accumulation or ACK loops",
+    "H1": "Schema v3 idempotency keys + parent_id threading will eliminate ACK loops and reduce file accumulation >50%"
+  },
+  "treatment": "Deploy Schema v3 watchers with idempotency keys",
+  "one_variable": "coordination_schema_version",
+  "control_baseline": {
+    "schema": "v2",
+    "timestamp": "2025-10-09T12:33:00Z",
+    "golden_signals": {
+      "latency_p95_seconds": null,
+      "error_rate": null,
+      "throughput_files_per_min": null,
+      "saturation_cpu_percent": null
+    },
+    "coordination_files": null,
+    "ack_loop_depth": null,
+    "watchers_status": "stopped"
+  },
+  "environment": {
+    "os": "macOS",
+    "disk_usage": "86%",
+    "cc_pid": 23421,
+    "cd_session": "active",
+    "user": "nguythe"
+  },
+  "zero_regression_threshold": 0.05,
+  "statistical_target": {
+    "confidence": 0.95,
+    "power": 0.80,
+    "alpha": 0.05
+  }
+}

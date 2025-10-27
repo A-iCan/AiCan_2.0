@@ -1,0 +1,130 @@
+{
+  "nomenclature_id": "AICAN_NOMENCLATURE_v1.2_FINAL",
+  "timestamp": "2025-10-06T10:15:00.000000+00:00",
+  "authority": "USER_AUTHORITATIVE_DEFINITION",
+  "protocol": "H₀M + Truth Gate + User Ground Truth",
+
+  "panes": {
+    "P1": {
+      "name": "Pane 1 - Claude Code CLI Interface",
+      "location": "iTerm Pane 1",
+      "operator": "CC (Claude Code Agent)",
+      "role": "Code operations, file management, H₀M experiments",
+      "capabilities": [
+        "Read/Write/Edit files",
+        "Execute bash commands in P2",
+        "Deploy TAA agents",
+        "Generate outcome locks",
+        "Coordinate via JSON files"
+      ]
+    },
+    "P2": {
+      "name": "Pane 2 - Terminal Execution",
+      "location": "iTerm Pane 2",
+      "operator": "Bash shell",
+      "role": "Command execution, script running, field agent deployment",
+      "receives_commands_from": [
+        "CC (via P1 interface)",
+        "CD (Claude Desktop Agent - direct execution capability)"
+      ],
+      "capabilities": [
+        "Execute bash scripts",
+        "Run Python/Node processes",
+        "Terminal-as-experiment logging",
+        "Deploy autonomous agents",
+        "Generate performance metrics"
+      ]
+    }
+  },
+
+  "applications_and_interfaces": {
+    "D1": {
+      "name": "Desktop 1 - Claude Desktop App",
+      "type": "APPLICATION (desktop app where user interacts)",
+      "description": "Claude Desktop application window",
+      "clarification": "D1 is the APP itself, not an agent or pane",
+      "user_role": "User interacts with CD agent through D1 app interface",
+      "location": "macOS desktop (separate from iTerm)"
+    }
+  },
+
+  "agents": {
+    "CC": {
+      "name": "Claude Code (CC)",
+      "full_name": "Claude Code CLI Agent",
+      "operates_in": "P1 (iTerm Pane 1 - Claude Code CLI)",
+      "interface_type": "Command-line interface",
+      "execution_capability": "Can execute commands in P2 via CLI tools",
+      "role": "Code generation, file operations, experiment coordination",
+      "sop_section": "CC Role - P1 Operations"
+    },
+    "CD": {
+      "name": "Claude Desktop (CD)",
+      "full_name": "Claude Desktop Agent",
+      "operates_in": "D1 (Claude Desktop App)",
+      "interface_type": "Chat/conversational interface",
+      "execution_capability": "Can ONLY directly execute commands in P2 (user-confirmed)",
+      "execution_method": "Direct command execution to iTerm P2",
+      "role": "Strategic coordination, deployment decisions, user interaction",
+      "sop_section": "CD Role - D1 Coordination",
+      "limitation": "Cannot access P1 directly, only P2"
+    }
+  },
+
+  "architecture_clarification": {
+    "key_distinction": "D1 is the APP, CD is the AGENT operating within D1",
+    "analogy": "Like: P1 is iTerm pane (interface), CC is the agent in P1; D1 is desktop app (interface), CD is the agent in D1",
+    "execution_paths": {
+      "cc_to_p2": "CC (in P1) → executes bash → P2 terminal",
+      "cd_to_p2": "CD (in D1 app) → directly executes → P2 terminal",
+      "no_cd_to_p1": "CD CANNOT execute in P1 (only P2)"
+    }
+  },
+
+  "deprecated_concepts": {
+    "P3": {
+      "status": "DOES NOT EXIST",
+      "correction": "Only P1 and P2 exist as iTerm panes"
+    },
+    "D1_as_pane": {
+      "status": "INCORRECT",
+      "correction": "D1 is desktop app, not iTerm pane"
+    },
+    "D1_as_agent": {
+      "status": "INCORRECT",
+      "correction": "CD is agent, D1 is the app where CD operates"
+    },
+    "D1_autonomous_missions": {
+      "status": "INCORRECT",
+      "correction": "CD (agent) runs missions via D1 (app), not 'D1 missions'"
+    }
+  },
+
+  "validation_rules": {
+    "correct_naming": {
+      "scripts_in_p2": "Should reference CD (agent), not D1 (app)",
+      "example_correct": "execute_cd_mission.py",
+      "example_wrong": "execute_d1_mission_now.py"
+    },
+    "execution_paths": {
+      "cc_capability": "P1 → P2 (via bash)",
+      "cd_capability": "D1 app → P2 ONLY (cannot access P1)",
+      "user_capability": "Can interact with both CC (via P1) and CD (via D1)"
+    },
+    "interface_vs_agent": {
+      "P1": "Interface for CC agent",
+      "P2": "Execution pane (receives from CC or CD)",
+      "D1": "App interface for CD agent (and user interaction)"
+    }
+  },
+
+  "coordination_protocol": {
+    "file_based": "Both CC and CD coordinate via JSON files in ~/DevAge/s23g/coordination/",
+    "outcome_locks": "Both can create outcome locks in ~/DevAge/s23g/outcome_locks/",
+    "master_sop": "Both follow unified Master SOP v1.2",
+    "execution": {
+      "cc": "Executes in P2 via CLI tools from P1",
+      "cd": "Executes in P2 directly (user-confirmed capability)"
+    }
+  }
+}

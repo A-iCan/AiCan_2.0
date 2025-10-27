@@ -1,0 +1,178 @@
+{
+  "monitor_id": "H0M_BASELINE_MONITOR_20251006_140455UTC",
+  "experiment_id": "NNP_MONITORING_001",
+  "mission_type": "FIELD_AGENT_MONITORING",
+  "timestamp_utc": "2025-10-06T14:04:55+00:00",
+
+  "process_status": {
+    "pid": 57149,
+    "status": "RUNNING",
+    "command": "/opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework/Versions/3.13/Resources/Python.app/Contents/MacOS/Python -u /Users/nguythe/DevAge/s23g/experiments/nnp_baseline_monitor.py",
+    "verified_by": "ps -p 57149",
+    "process_exists": true
+  },
+
+  "timing_analysis": {
+    "elapsed_time": "01:00:43",
+    "elapsed_minutes": 60.7,
+    "elapsed_hours": 1.01,
+    "remaining_minutes": 119.3,
+    "remaining_hours": 1.99,
+    "total_duration_minutes": 180,
+    "completion_estimate_utc": "2025-10-06T16:04:12+00:00",
+    "percent_complete": 33.7,
+    "current_phase": "CONTROL - Baseline Collection"
+  },
+
+  "partial_data_status": {
+    "partial_data_found": true,
+    "test_baseline_file": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_TEST_baseline.json",
+    "test_baseline_details": {
+      "created": "2025-10-06T13:00:38+00:00",
+      "test_duration_seconds": 120.66,
+      "samples_collected": 12,
+      "training_cycles_detected": 0,
+      "note": "This was a 2-minute test run, not the current 180-minute production baseline"
+    },
+    "production_baseline_file_expected": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_baseline.json",
+    "production_baseline_exists": false,
+    "production_data_pending": true
+  },
+
+  "monitoring_configuration": {
+    "target_pid": 79153,
+    "monitor_script": "/Users/nguythe/DevAge/s23g/experiments/nnp_baseline_monitor.py",
+    "sample_interval_seconds": 10,
+    "total_samples_expected": 1080,
+    "samples_collected_estimate": 364,
+    "target_training_cycles": 3,
+    "cycles_detected_so_far": "UNKNOWN - awaiting completion"
+  },
+
+  "golden_signals_collection": {
+    "latency_p95": "In progress",
+    "latency_p50": "In progress",
+    "error_rate_percent": "In progress",
+    "throughput_cycles_per_hour": "In progress",
+    "saturation_cpu_mean": "In progress",
+    "saturation_memory_mean": "In progress",
+    "status": "Collection in progress - will be available at completion"
+  },
+
+  "h0m_compliance_verification": {
+    "zero_intervention": true,
+    "read_only_monitoring": true,
+    "truth_verification_method": "ps -p verification",
+    "metric_source": "Direct ps command measurements",
+    "no_synthetic_data": true,
+    "process_non_interference": true
+  },
+
+  "analysis_framework_ready": true,
+  "analysis_framework_components": {
+    "baseline_collector": "/Users/nguythe/DevAge/s23g/experiments/nnp_baseline_monitor.py",
+    "hypothesis_document": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_hypothesis.json",
+    "outcome_file_destination": "/Users/nguythe/DevAge/s23g/outcomes/NNP_MONITORING_001_control_outcome.json",
+    "rollback_thresholds": {
+      "latency_p95_tolerance": "5% over baseline",
+      "error_rate_max": "0.0% (zero tolerance)",
+      "throughput_min": "95% of baseline",
+      "cpu_overhead_max": "5.0%",
+      "memory_overhead_max": "10.0 MB"
+    }
+  },
+
+  "related_artifacts": {
+    "hypothesis": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_hypothesis.json",
+    "test_baseline": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_TEST_baseline.json",
+    "execution_summary": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_EXECUTION_SUMMARY.md",
+    "experiment_report": "/Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001_experiment_report.md",
+    "monitoring_script": "/Users/nguythe/DevAge/s23g/experiments/nnp_baseline_monitor.py",
+    "check_status_script": "/Users/nguythe/DevAge/s23g/experiments/check_baseline_status.sh",
+    "start_collection_script": "/Users/nguythe/DevAge/s23g/experiments/start_baseline_collection.sh"
+  },
+
+  "recommendations": [
+    {
+      "priority": "HIGH",
+      "action": "Continue monitoring without interference",
+      "rationale": "Process running normally at 33.7% completion, ~2 hours remaining"
+    },
+    {
+      "priority": "HIGH",
+      "action": "Schedule analysis session for ~16:15 UTC",
+      "rationale": "Expected completion at 16:04 UTC, allow 10-minute buffer for file finalization"
+    },
+    {
+      "priority": "MEDIUM",
+      "action": "Verify monitoring process health at 50% mark (~14:45 UTC)",
+      "rationale": "Halfway checkpoint to ensure collection continues normally"
+    },
+    {
+      "priority": "MEDIUM",
+      "action": "Prepare treatment phase deployment scripts",
+      "rationale": "Control phase completion will trigger treatment phase deployment"
+    },
+    {
+      "priority": "LOW",
+      "action": "Review test baseline data for monitoring system validation",
+      "rationale": "Test baseline shows monitoring system is functional (12 samples collected successfully)"
+    }
+  ],
+
+  "next_phase_preparation": {
+    "phase": "TREATMENT - Deploy H₀M Monitoring Layer",
+    "triggers": [
+      "Control baseline collection completes successfully",
+      "Golden Signals calculated and saved to JSON",
+      "Rollback thresholds established (5% tolerance)",
+      "Baseline metrics validated (no anomalies)"
+    ],
+    "deployment_action": "Deploy H₀M monitoring layer to email_learning_loop.py",
+    "success_criteria": "All Golden Signals remain within rollback thresholds",
+    "rollback_trigger": "ANY Golden Signal exceeds threshold → Kill monitoring, restore baseline"
+  },
+
+  "field_agent_notes": {
+    "observation": "Process PID 57149 running normally, monitoring PID 79153 (email_learning_loop.py)",
+    "discrepancy": "Hypothesis specifies target PID 79153, but monitor running as PID 57149 - this is correct (monitor is separate process)",
+    "data_quality": "Test baseline shows clean data collection, monitoring system appears functional",
+    "risk_assessment": "LOW - read-only monitoring with no intervention",
+    "confidence_level": "HIGH - process verified running, timing calculations accurate"
+  },
+
+  "verification_commands": [
+    "ps -p 57149 -o pid,etime,command",
+    "ps -p 79153 -o pid,etime,command",
+    "ls -lht /Users/nguythe/DevAge/s23g/experiments/NNP_MONITORING_001*.json",
+    "tail -20 /Users/nguythe/aican-agents/email_learning_loop.log"
+  ],
+
+  "s23g_metadata": {
+    "scientist": "CC (Claude Code - Field Agent)",
+    "phase": "CONTROL",
+    "coordinator": "CD (Claude Desktop - orchestration)",
+    "assessor_pending": "TAA code-quality-researcher agent",
+    "mission_status": "MONITORING_IN_PROGRESS",
+    "data_integrity": "VERIFIED_READ_ONLY",
+    "report_type": "FIELD_AGENT_MONITORING_REPORT"
+  },
+
+  "alert_conditions": {
+    "process_termination": {
+      "condition": "PID 57149 or PID 79153 no longer exists",
+      "action": "Immediate investigation and rollback assessment",
+      "severity": "CRITICAL"
+    },
+    "collection_failure": {
+      "condition": "Baseline file not created by 16:15 UTC",
+      "action": "Review monitoring logs and restart if necessary",
+      "severity": "HIGH"
+    },
+    "anomalous_metrics": {
+      "condition": "Golden Signals outside expected ranges",
+      "action": "Flag for manual review before treatment phase",
+      "severity": "MEDIUM"
+    }
+  }
+}

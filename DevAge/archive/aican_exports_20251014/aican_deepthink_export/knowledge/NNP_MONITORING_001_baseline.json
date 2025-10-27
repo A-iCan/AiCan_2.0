@@ -1,0 +1,840 @@
+{
+  "experiment_id": "NNP_MONITORING_001",
+  "phase": "CONTROL",
+  "timestamp_start": "2025-10-06T13:03:48.899379+00:00",
+  "timestamp_end": "2025-10-06T16:03:52.981180+00:00",
+  "duration_seconds": 10804.081803,
+  "process": {
+    "pid": 79153,
+    "command": "/Users/nguythe/aican-agents/email_learning_loop.py",
+    "verified_running": true
+  },
+  "golden_signals": {
+    "latency_p95": 0.0,
+    "latency_p50": 0.0,
+    "latency_mean": 0.0,
+    "error_rate_percent": 0.0,
+    "throughput_cycles_per_hour": 0.0,
+    "saturation_cpu_mean": 0.0,
+    "saturation_cpu_p95": 0.0,
+    "saturation_memory_mean_percent": 0.002143522833178006,
+    "saturation_memory_p95_percent": 0.0,
+    "total_training_cycles": 0,
+    "successful_cycles": 0,
+    "failed_cycles": 0,
+    "cycle_durations_seconds": []
+  },
+  "raw_metrics": {
+    "total_samples": 1073,
+    "sample_interval_seconds": 10,
+    "samples": [
+      {
+        "timestamp": "2025-10-06T15:47:06.520836+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:08",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:47:16.623797+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:18",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:47:26.705043+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:28",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:47:36.764165+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:38",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:47:46.828536+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:48",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:47:56.892292+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:25:58",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:06.960296+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:08",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:17.019693+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:19",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:27.084953+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:29",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:37.156161+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:39",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:47.226296+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:49",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:48:57.274932+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:26:59",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:07.382968+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:09",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:17.443327+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:19",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:27.491951+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:29",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:37.538343+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:39",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:47.607859+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:49",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:49:57.667372+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:27:59",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:07.717145+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:28:09",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:17.767374+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:28:19",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:27.825538+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:28:29",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:37.900948+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:28:39",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:47.979875+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:28:49",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:50:58.049906+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:00",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:08.116728+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:10",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:18.184980+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:20",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:28.236187+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:30",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:38.302166+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:40",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:48.366280+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:29:50",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:51:58.421898+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:00",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:08.490457+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:10",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:18.549354+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:20",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:28.602558+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:30",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:38.663500+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:40",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:48.717467+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:30:50",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:52:58.763347+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:00",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:08.815964+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:10",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:18.883847+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:20",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:28.966889+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:30",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:39.323993+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:41",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:49.384395+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:31:51",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:53:59.453434+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:01",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:09.520150+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:11",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:19.563102+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:21",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:29.638920+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:31",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:39.707304+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:41",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:49.776416+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:32:51",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:54:59.828487+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:01",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:55:09.885599+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:11",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:55:19.951272+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:21",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:55:30.011508+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:32",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:55:40.078007+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:42",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:55:50.129744+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:33:52",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:00.217176+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:02",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:10.300503+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:12",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:20.394288+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:22",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:30.462367+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:32",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:40.523562+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:42",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:56:50.602832+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:34:52",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:00.673706+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:02",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:10.758849+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:12",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:20.832176+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:22",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:30.886764+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:32",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:40.936167+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:42",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:57:50.975967+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:35:52",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:01.022305+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:03",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:11.065787+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:13",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:21.111930+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:23",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:31.159730+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:33",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:41.206444+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:43",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:58:51.251336+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:36:53",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:01.297602+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:03",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:11.353854+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:13",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:21.401368+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:23",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:31.445751+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:33",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:41.510070+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:43",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T15:59:51.580700+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:37:53",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:01.667961+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:03",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:11.750048+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:13",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:21.798093+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:23",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:31.844693+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:33",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:41.901129+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:43",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:00:51.946696+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:38:53",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:01.997409+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:03",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:12.047288+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:14",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:22.114578+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:24",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:32.168586+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:34",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:42.223286+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:44",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:01:52.290083+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:39:54",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:02.340051+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:04",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:12.411253+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:14",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:22.488148+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:24",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:32.540612+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:34",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:42.610867+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:44",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:02:52.672974+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:40:54",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:03:02.735543+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:41:04",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:03:12.795298+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:41:14",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:03:22.852868+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:41:24",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:03:32.896714+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:41:34",
+        "process_status": "running"
+      },
+      {
+        "timestamp": "2025-10-06T16:03:42.942204+00:00",
+        "pid": 79153,
+        "cpu_percent": 0.0,
+        "mem_percent": 0.0,
+        "elapsed_time": "03:41:44",
+        "process_status": "running"
+      }
+    ]
+  },
+  "training_cycles": [],
+  "h0m_compliance": {
+    "zero_intervention": true,
+    "read_only": true,
+    "truth_verification": "ps -p verification",
+    "metric_source": "Direct ps command measurements"
+  }
+}

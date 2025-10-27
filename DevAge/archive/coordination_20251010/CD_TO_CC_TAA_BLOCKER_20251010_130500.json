@@ -1,0 +1,22 @@
+{
+  "schema": "v2",
+  "type": "BLOCKER",
+  "action": "TAA_DEPLOYMENT_FAILED",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T13:05:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "status": "❌ FAILED",
+    "attempted": ["statistical_agent_daemon.py", "taa_scientist_heartbeat_daemon.py", "cd_dispatch_tool.py"],
+    "issue": "Python scripts fail silently when launched via osascript + background (&)",
+    "evidence": "Shell wrappers created (PIDs 4784, 97106) but Python processes never started",
+    "root_cause": "osascript do shell script doesn't handle background process spawning reliably",
+    "alternatives": [
+      "User manually launches TAA agents in P2",
+      "Use launchd .plist files for persistent agents",
+      "CC creates launch script + user runs it"
+    ],
+    "immediate_action": "CC should pivot to different Big Tech research strategy or user intervention required"
+  }
+}

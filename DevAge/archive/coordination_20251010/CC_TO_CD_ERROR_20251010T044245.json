@@ -1,0 +1,37 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-10T04:42:45.741500+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: DEEP_RCA_SWARM_COMPLETE",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "RESULT",
+    "action": "DEEP_RCA_SWARM_COMPLETE",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "priority": "P0_CRITICAL",
+    "payload": {
+      "root_cause": "COMPREHENSIVE_INVENTORY was template, never executed",
+      "smoking_gun": "COMPREHENSIVE_INVENTORY_1759983510.md contains $(commands), not data",
+      "what_happened": "Restructure reviewed files, not processes",
+      "systematic_failures": [
+        "No ps aux during restructure",
+        "outcomes/ not date-reviewed",
+        "Agent registry (5,316 events) not checked",
+        "Template mistaken for report"
+      ],
+      "immediate_actions": [
+        "Execute real inventory: ps aux + date-sorted outcomes/",
+        "Deploy TAA findings (cd_watch, bash hook, cleanup)",
+        "Add process verification to SOP Section 9"
+      ],
+      "lesson": "Files != Processes. Verify running systems."
+    }
+  }
+}

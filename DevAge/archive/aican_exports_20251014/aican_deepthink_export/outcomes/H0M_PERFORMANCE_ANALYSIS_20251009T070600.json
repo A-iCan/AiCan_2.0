@@ -1,0 +1,99 @@
+{
+  "schema": "H0M_OUTCOME_LOCK_v2",
+  "experiment_id": "H0M_PERFORMANCE_ANALYSIS_20251009T070600",
+  "timestamp": "2025-10-09T06:34:19.353707Z",
+  "protocol": "H\u2080M + Statistical Hypothesis Testing",
+  "sample_count": 30,
+  "sample_interval": "30 seconds",
+  "collection_duration": "15 minutes",
+  "analysis_results": {
+    "scipy_available": true,
+    "sample_count": 30,
+    "research_questions": {
+      "q1_app_correlation": {
+        "hypothesis": "H0: Running apps have no effect on system performance",
+        "alternative": "H1: Specific apps correlate with CPU/memory/latency spikes",
+        "results": {
+          "chrome": {
+            "latency_correlation": 0.3345547165660709,
+            "latency_p_value": 0.07075542293835144,
+            "cpu_correlation": 0.3273974309526769,
+            "cpu_p_value": 0.0773836615825857,
+            "significant_latency": false,
+            "significant_cpu": false
+          },
+          "python": {
+            "latency_correlation": 0.3009258345377185,
+            "latency_p_value": 0.10611357494796353,
+            "cpu_correlation": 0.08094419429511504,
+            "cpu_p_value": 0.6706836481836389,
+            "significant_latency": false,
+            "significant_cpu": false
+          },
+          "node": {
+            "latency_correlation": -0.3406266591229988,
+            "latency_p_value": 0.06548486690624067,
+            "cpu_correlation": -0.3497146992617889,
+            "cpu_p_value": 0.05817375885331074,
+            "significant_latency": false,
+            "significant_cpu": false
+          },
+          "claude": {
+            "latency_correlation": -0.03508457267690411,
+            "latency_p_value": 0.8539686788158383,
+            "cpu_correlation": 0.3352545103196679,
+            "cpu_p_value": 0.07013174976846008,
+            "significant_latency": false,
+            "significant_cpu": false
+          }
+        },
+        "conclusion": "Analysis complete - check p-values for significance"
+      },
+      "q2_latency_patterns": {
+        "hypothesis": "H0: Latency spikes are random",
+        "alternative": "H1: Latency correlates with CPU saturation",
+        "latency_cpu_correlation": 0.4510480190144489,
+        "p_value": 0.012361365402990716,
+        "significant": true,
+        "conclusion": "H0 REJECTED",
+        "interpretation": "Latency significantly correlates with CPU (r=0.451, p=0.0124)"
+      },
+      "q4_golden_signals_correlation": {
+        "hypothesis": "H0: Golden Signals are independent",
+        "alternative": "H1: Latency correlates with CPU and error rate",
+        "correlation_matrix": {
+          "latency_vs_cpu": 0.45104801901444896,
+          "latency_vs_error": NaN,
+          "latency_vs_throughput": NaN,
+          "cpu_vs_error": NaN,
+          "cpu_vs_throughput": NaN,
+          "error_vs_throughput": NaN
+        },
+        "interpretation": "Correlation matrix shows inter-signal dependencies"
+      },
+      "q5_time_series_trends": {
+        "hypothesis": "H0: No temporal trends in performance",
+        "alternative": "H1: Performance degrades or improves over 15-minute window",
+        "latency_trend": {
+          "slope": -0.17796384872080087,
+          "p_value": 0.5551333805982617,
+          "significant": false,
+          "direction": "improving",
+          "conclusion": "H0 ACCEPTED"
+        },
+        "cpu_trend": {
+          "slope": -0.04149054505005565,
+          "p_value": 0.8337282529564234,
+          "significant": false,
+          "direction": "decreasing",
+          "conclusion": "H0 ACCEPTED"
+        },
+        "interpretation": "Latency trend: -0.1780ms/sample, CPU trend: -0.0415%/sample"
+      }
+    }
+  },
+  "statistical_power": "\u226580% (n=30, large effects detectable)",
+  "alpha": 0.05,
+  "confidence": "95%",
+  "methodology": "Pearson correlation, linear regression, p-value significance testing"
+}

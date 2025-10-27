@@ -1,0 +1,42 @@
+{
+  "timestamp": "2025-10-12T05:22:09.089327Z",
+  "experiment": "/Users/nguythe/DevAge/s23g/outcomes/H0M_CC_AUTONOMOUS_OPERATION_IDLE_PANE_20251012T044300Z_OUTCOME_LOCK.json",
+  "tests_run": 26,
+  "tests_passed": 3,
+  "categories": {
+    "google_sre": {
+      "latency_p95": true,
+      "traffic_measured": false,
+      "errors_tracked": true,
+      "saturation_monitored": true
+    },
+    "statistical_rigor": {
+      "p_value_valid": false,
+      "power_adequate": false,
+      "confidence_95": false,
+      "effect_size_calculated": false,
+      "sample_size_adequate": false,
+      "fpr_optimized": false,
+      "hypothesis_defined": false,
+      "single_variable": false,
+      "baseline_measured": false,
+      "zero_regression": false
+    },
+    "ml_test_score": {
+      "data_tests": false,
+      "model_tests": false,
+      "infrastructure_tests": false,
+      "monitoring_tests": false,
+      "total_score": false,
+      "feature_expectations": false,
+      "model_specifications": false,
+      "reproducible_training": false,
+      "canary_deployment": false,
+      "dependency_monitoring": false,
+      "data_invariants": false,
+      "serving_skew": false
+    }
+  },
+  "pass_rate": 11.538461538461538,
+  "status": "FAIL"
+}

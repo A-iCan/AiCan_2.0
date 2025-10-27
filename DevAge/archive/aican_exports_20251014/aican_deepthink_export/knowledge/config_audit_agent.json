@@ -1,0 +1,17 @@
+{
+  "agent": "config_audit_agent",
+  "status": "operational",
+  "timestamp": "2025-10-10T07:35:36.863745+00:00",
+  "metrics": {
+    "files_scanned": 43943,
+    "findings_total": 33266,
+    "findings_critical": 0,
+    "scan_duration_seconds": 45.96
+  },
+  "golden_signals": {
+    "latency_p95_ms": 45960.0,
+    "error_rate": 0.0,
+    "throughput": 956.1140121845083,
+    "saturation_cpu": 0
+  }
+}
