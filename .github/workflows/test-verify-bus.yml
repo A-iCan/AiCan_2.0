@@ -29,11 +29,20 @@ jobs:
           echo "Dependencies verified successfully"
       
       - name: Set up test environment
-        env:
-          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET || inputs.test_secret || 'test-secret-for-ci' }}
         run: |
-          echo "RELAY_HMAC_SECRET is set (length: ${#RELAY_HMAC_SECRET})"
-          echo "RELAY_HMAC_SECRET=$RELAY_HMAC_SECRET" >> $GITHUB_ENV
+          # Check if RELAY_HMAC_SECRET is available from secrets or input
+          if [ -n "${{ secrets.RELAY_HMAC_SECRET }}" ]; then
+            echo "Using RELAY_HMAC_SECRET from repository secrets"
+            echo "RELAY_HMAC_SECRET=${{ secrets.RELAY_HMAC_SECRET }}" >> $GITHUB_ENV
+          elif [ -n "${{ inputs.test_secret }}" ]; then
+            echo "Using RELAY_HMAC_SECRET from workflow input"
+            echo "RELAY_HMAC_SECRET=${{ inputs.test_secret }}" >> $GITHUB_ENV
+          else
+            echo "❌ ERROR: RELAY_HMAC_SECRET not configured"
+            echo "Please configure RELAY_HMAC_SECRET in repository secrets or provide test_secret input"
+            exit 1
+          fi
+          echo "Environment configured successfully"
       
       - name: Run verification tests
         id: run_tests

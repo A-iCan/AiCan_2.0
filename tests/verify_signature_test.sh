@@ -17,7 +17,12 @@ YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
 # Test configuration
-TEST_SECRET="${RELAY_HMAC_SECRET:-test-secret-12345}"
+if [[ -z "${RELAY_HMAC_SECRET:-}" ]]; then
+    echo -e "${RED}ERROR: RELAY_HMAC_SECRET environment variable must be set for tests${NC}" >&2
+    echo "Usage: export RELAY_HMAC_SECRET=\"your-test-secret\" && ./verify_signature_test.sh" >&2
+    exit 1
+fi
+TEST_SECRET="$RELAY_HMAC_SECRET"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VERIFY_SCRIPT="${SCRIPT_DIR}/../DevAge/bus/verify_signature.sh"
 TEMP_DIR=$(mktemp -d)
