@@ -1,0 +1,157 @@
+name: Coordination Dispatch with HMAC Verification (FIXED)
+
+on:
+  repository_dispatch:
+    types:
+      - coordination-loop
+      - first_customer
+      - merge_sequence
+      - validation
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  verify-and-dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify HMAC Signature (CRYPTOGRAPHIC)
+        id: verify
+        env:
+          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
+        run: |
+          set -euo pipefail
+          
+          # Dump payload for verification
+          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
+          
+          # Check required fields
+          origin=$(jq -r '.origin // "MISSING"' /tmp/payload.json)
+          requester=$(jq -r '.requester // "MISSING"' /tmp/payload.json)
+          signature=$(jq -r '.signature // "MISSING"' /tmp/payload.json)
+          action=$(jq -r '.action // "MISSING"' /tmp/payload.json)
+          correlation_id=$(jq -r '.correlation_id // "MISSING"' /tmp/payload.json)
+          
+          echo "origin=$origin" >> $GITHUB_OUTPUT
+          echo "requester=$requester" >> $GITHUB_OUTPUT
+          echo "action=$action" >> $GITHUB_OUTPUT
+          echo "correlation_id=$correlation_id" >> $GITHUB_OUTPUT
+          
+          # Verify required fields present
+          if [ "$origin" = "MISSING" ] || [ "$signature" = "MISSING" ]; then
+            echo "❌ VERIFICATION FAILED: Missing required fields (origin or signature)"
+            echo "verification_status=failed" >> $GITHUB_OUTPUT
+            echo "verification_reason=missing_fields" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          
+          # Skip HMAC verification if secret not configured (allow for initial setup)
+          if [ -z "$RELAY_HMAC_SECRET" ]; then
+            echo "⚠️ WARNING: RELAY_HMAC_SECRET not configured. Skipping HMAC verification."
+            echo "verification_status=bypassed" >> $GITHUB_OUTPUT
+            echo "verification_reason=secret_missing" >> $GITHUB_OUTPUT
+          else
+            # === FIXED: ACTUAL CRYPTOGRAPHIC HMAC VERIFICATION ===
+            # Remove the signature field to compute canonical HMAC input
+            jq 'del(.signature)' /tmp/payload.json > /tmp/payload_nosig.json
+            payload_canonical=$(jq -c . /tmp/payload_nosig.json)   # canonical compact JSON
+            expected_sig=$(jq -r .signature /tmp/payload.json)
+            
+            # Compute HMAC-SHA256
+            computed_sig=$(echo -n "$payload_canonical" | openssl dgst -sha256 -hmac "$RELAY_HMAC_SECRET" -binary | base64)
+            
+            # Compare signatures (constant-time comparison would be ideal, but shell is limited)
+            if [ "$computed_sig" != "$expected_sig" ]; then
+              echo "❌ VERIFICATION FAILED: Signature mismatch"
+              echo "Expected: $expected_sig"
+              echo "Computed: $computed_sig"
+              echo "Canonical payload: $payload_canonical"
+              echo "verification_status=failed" >> $GITHUB_OUTPUT
+              echo "verification_reason=signature_mismatch" >> $GITHUB_OUTPUT
+              exit 1
+            else
+              echo "✅ Signature cryptographically verified"
+              echo "verification_status=verified" >> $GITHUB_OUTPUT
+            fi
+          fi
+
+      - name: Apply Policy
+        id: policy
+        run: |
+          set -euo pipefail
+          origin="${{ steps.verify.outputs.origin }}"
+          action="${{ steps.verify.outputs.action }}"
+          verification_status="${{ steps.verify.outputs.verification_status }}"
+          
+          requires_approval="false"
+          
+          # Define high-risk actions
+          HIGH_RISK_ACTIONS=("merge" "merge_sequence" "first_customer")
+          
+          # Check if action is high-risk
+          is_high_risk="false"
+          for hr_action in "${HIGH_RISK_ACTIONS[@]}"; do
+            if [ "$action" = "$hr_action" ]; then
+              is_high_risk="true"
+              break
+            fi
+          done
+          
+          echo "is_high_risk=$is_high_risk" >> $GITHUB_OUTPUT
+          
+          # Policy logic
+          if [ "$verification_status" = "failed" ]; then
+            echo "❌ POLICY VIOLATION: Message verification failed. Rejecting."
+            echo "requires_approval=true" >> $GITHUB_OUTPUT
+            exit 1
+          elif [ "$origin" = "user_relay" ] && [ "$is_high_risk" = "true" ]; then
+            echo "⚠️ POLICY: User-relayed high-risk action. Requires human approval."
+            echo "requires_approval=true" >> $GITHUB_OUTPUT
+          elif [ "$verification_status" = "bypassed" ]; then
+            echo "⚠️ POLICY: Verification bypassed due to missing secret. Requires human approval for any action."
+            echo "requires_approval=true" >> $GITHUB_OUTPUT
+          else
+            echo "✅ POLICY: Action permitted without explicit human approval."
+            echo "requires_approval=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Execute Action (if approved)
+        if: steps.verify.outputs.verification_status == 'verified' && steps.policy.outputs.requires_approval != 'true'
+        run: |
+          echo "✅ Verification passed (cryptographic)"
+          echo "🚀 Executing action: ${{ steps.verify.outputs.action }}"
+          echo "📝 Correlation ID: ${{ steps.verify.outputs.correlation_id }}"
+          echo "📍 Origin: ${{ steps.verify.outputs.origin }}"
+          
+          # Placeholder for actual coordination logic
+          case "${{ steps.verify.outputs.action }}" in
+            coordination-loop)
+              echo "Executing coordination loop..."
+              ;;
+            first_customer)
+              echo "Executing first customer validation..."
+              ;;
+            merge_sequence)
+              echo "Executing merge sequence..."
+              ;;
+            validation)
+              echo "Executing validation..."
+              ;;
+            *)
+              echo "Unknown action type"
+              exit 1
+              ;;
+          esac
+
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coordination-dispatch-provenance
+          path: /tmp/payload*.json
+

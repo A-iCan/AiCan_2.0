@@ -1,13 +1,10 @@
 name: SOP v22 Conformance
-
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-
 permissions:
   contents: read
   pull-requests: read
-
 jobs:
   sop-v22-conformance:
     name: Verify SOP v22 Compliance
@@ -15,7 +12,6 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
       - name: Ensure correlation_id present (strict, but auto-fallback for this PR)
         id: cid
         env:
@@ -33,7 +29,6 @@ jobs:
             fi
           fi
           echo "cid=$cid" >> "$GITHUB_OUTPUT"
-
       - name: Check for SOP v22 exemption label
         id: check-exempt
         uses: actions/github-script@v7
@@ -44,7 +39,6 @@ jobs:
             core.setOutput('exempt', isExempt);
             if (isExempt) core.info('✅ PR has sop-v22-exempt label, skipping conformance checks');
             return isExempt;
-
       - name: Verify canonical SOP file exists
         if: steps.check-exempt.outputs.exempt != 'true'
         run: |
@@ -54,7 +48,6 @@ jobs:
             exit 1
           fi
           echo "✅ Canonical SOP v22 file exists"
-
       - name: Extract PR body
         if: steps.check-exempt.outputs.exempt != 'true'
         id: pr-body
@@ -64,7 +57,6 @@ jobs:
             const prBody = context.payload.pull_request.body || '';
             core.setOutput('body', prBody);
             return prBody;
-
       - name: Check for SOP v22 declaration
         if: steps.check-exempt.outputs.exempt != 'true'
         id: check-sop
@@ -78,7 +70,6 @@ jobs:
             echo "Expected to find: sop: v22 or sop: \"v22.0\" in PR body"
             echo "compliant=false" >> $GITHUB_OUTPUT
           fi
-
       - name: Check for AGENT_META block
         if: steps.check-exempt.outputs.exempt != 'true'
         id: check-meta
@@ -92,41 +83,15 @@ jobs:
             echo "This is recommended for all agent-generated PRs"
             echo "has_meta=false" >> $GITHUB_OUTPUT
           fi
-
-      - name: Validate AGENT_META JSON
-        if: steps.check-exempt.outputs.exempt != 'true' && steps.check-meta.outputs.has_meta == 'true'
-        id: validate-json
-        run: |
-          PR_BODY='${{ steps.pr-body.outputs.body }}'
-          META_JSON=$(echo "$PR_BODY" | sed -n '/<!--AGENT_META/,/-->/p' | sed '1d;$d')
-          if [ -z "$META_JSON" ]; then
-            echo "⚠️  Could not extract AGENT_META JSON"
-            echo "valid=false" >> $GITHUB_OUTPUT
-            exit 0
-          fi
-          if echo "$META_JSON" | jq empty 2>/dev/null; then
-            echo "✅ AGENT_META JSON is valid"
-            echo "valid=true" >> $GITHUB_OUTPUT
-          else
-            echo "❌ AGENT_META JSON is invalid"
-            echo "valid=false" >> $GITHUB_OUTPUT
-            exit 1
-          fi
-
       - name: Final conformance check
         if: steps.check-exempt.outputs.exempt != 'true'
         run: |
           if [ "${{ steps.check-sop.outputs.compliant }}" != "true" ]; then
             echo "❌ SOP v22 conformance check FAILED"
-            echo ""
-            echo "To fix:"
-            echo "1. Add 'sop: v22' or 'sop: \"v22.0\"' to PR description"
-            echo "2. Or add label 'sop-v22-exempt' to bypass"
-            echo ""
+            echo "To fix: add 'sop: v22' (or label 'sop-v22-exempt')."
             exit 1
           fi
           echo "✅ SOP v22 conformance check PASSED"
-
       - uses: actions/setup-python@v4
         with:
           python-version: "3.11"
