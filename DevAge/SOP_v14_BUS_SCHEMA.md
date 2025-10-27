@@ -1,5 +1,9 @@
 # SOP v14: Bus Communication Schema
 
+> **📋 Referenced by SOP v22 (Canonical)**  
+> This protocol remains **active and authoritative** for Bus message schema.  
+> See [SOP v22 Unified AgentOps Protocol](../docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md) for integration with two-tier architecture and Orchestrated C2 lifecycle.
+
 **Version:** 14.0  
 **Effective:** 2025-10-26  
 **Authority:** GG (Google Gemini) - Architecture & Coordination  

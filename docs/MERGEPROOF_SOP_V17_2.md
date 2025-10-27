@@ -1,5 +1,9 @@
 # MergeProof Protocol Integration (SOP v17.2)
 
+> **📋 Referenced by SOP v22 (Canonical)**  
+> This protocol remains **active and authoritative** for statistical validation and H0M gates.  
+> See [SOP v22 Unified AgentOps Protocol](./SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md) for integration with AGENT_META and KIO/NNP scoring.
+
 ## Overview
 
 MergeProof applies AiDSM (AI-Driven System Management) protocols to validate auto-merge reliability with statistical rigor.
