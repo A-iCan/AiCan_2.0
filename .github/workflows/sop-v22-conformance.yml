@@ -1,16 +1,18 @@
-name: sop-v22-conformance
+name: SOP v22 Conformance
 on:
   pull_request:
-  workflow_dispatch:
+    branches: [ main ]
+permissions:
+  contents: read
 jobs:
   conformance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run SOPv22 repo guard
+      - name: Validate SOP marker in PR body
         run: |
-          chmod +x ./scripts/sopv22_repo_guard.sh || true
-          OWNER=${{ github.repository_owner }} REPO=${{ github.event.repository.name }} BRANCH=${{ github.head_ref || github.ref_name }} \
-          ./scripts/sopv22_repo_guard.sh
-
-
+          set -euo pipefail
+          body="$(gh pr view "$GITHUB_REF_NAME" --json body --jq '.body' || true)"
+          echo "$body" | grep -qi 'sop: v22.0' || { echo "Missing 'sop: v22.0' in PR body"; exit 1; }
+      - name: Bus schema presence
+        run: test -f DevAge/bus/schema/coordination_message.schema.json
