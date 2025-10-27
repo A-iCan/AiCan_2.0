@@ -1,0 +1,91 @@
+name: VAP Run and Log
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  vap-run-and-log:
+    name: Append VAR to Message Bus
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Generate VAR line
+        id: generate-var
+        run: |
+          # Generate minimal VAR (Validation and Review) message
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%S.%3NZ")
+          EVENT_TYPE="${{ github.event_name }}"
+          PR_NUMBER="${{ github.event.pull_request.number || 'manual' }}"
+          RUN_ID="${{ github.run_id }}"
+          CORRELATION_ID="vap-${RUN_ID}"
+
+          # Create VAR JSON line conforming to coordination message schema
+          # Split into variables for readability
+          FROM="GH"
+          TO="ALL"
+          PRIORITY="P2"
+          SOP="v22.0"
+          TYPE="TELEMETRY"
+          STREAM="telemetry"
+          EVENT_ID="gh-vap-run-${RUN_ID}"
+
+          # Build payload
+          PAYLOAD="{\"event_type\":\"VAP_RUN\",\"pr_number\":\"${PR_NUMBER}\""
+          PAYLOAD="${PAYLOAD},\"workflow_run_id\":\"${RUN_ID}\""
+          PAYLOAD="${PAYLOAD},\"trigger\":\"${EVENT_TYPE}\""
+          PAYLOAD="${PAYLOAD},\"summary\":\"VAP workflow executed\"}"
+
+          # Build complete message
+          VAR_LINE="{\"from\":\"${FROM}\",\"to\":\"${TO}\""
+          VAR_LINE="${VAR_LINE},\"priority\":\"${PRIORITY}\""
+          VAR_LINE="${VAR_LINE},\"sop\":\"${SOP}\",\"type\":\"${TYPE}\""
+          VAR_LINE="${VAR_LINE},\"ts\":\"${TIMESTAMP}\""
+          VAR_LINE="${VAR_LINE},\"correlation_id\":\"${CORRELATION_ID}\""
+          VAR_LINE="${VAR_LINE},\"stream\":\"${STREAM}\""
+          VAR_LINE="${VAR_LINE},\"payload\":${PAYLOAD}"
+          VAR_LINE="${VAR_LINE},\"event_id\":\"${EVENT_ID}\"}"
+
+          echo "var_line=${VAR_LINE}" >> $GITHUB_OUTPUT
+          echo "✅ Generated VAR line:"
+          echo "$VAR_LINE"
+
+      - name: Append to message bus
+        run: |
+          # Append VAR line to message bus
+          VAR='${{ steps.generate-var.outputs.var_line }}'
+          echo "$VAR" >> DevAge/bus/message_bus.jsonl
+          echo "✅ Appended VAR line to DevAge/bus/message_bus.jsonl"
+
+      - name: Commit and push (non-fatal)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          # Check if there are changes to commit
+          if git diff --quiet DevAge/bus/message_bus.jsonl; then
+            echo "ℹ️ No changes to commit"
+            exit 0
+          fi
+
+          git add DevAge/bus/message_bus.jsonl
+          git commit -m "chore(vap): append VAR line [run ${{ github.run_id }}]"
+
+          # Attempt to push, but don't fail the workflow if it's blocked
+          if git push origin HEAD; then
+            echo "✅ Successfully pushed VAR line to repository"
+          else
+            echo "⚠️ Failed to push (may be blocked by org policy)"
+            echo "This is non-fatal and the workflow continues"
+            echo "VAR line was generated and would have been committed"
+          fi
+        continue-on-error: true

@@ -30,15 +30,15 @@ jobs:
             }
             return isExempt;
 
-      - name: Verify canonical SOP file exists
+      - name: Verify coordination schema exists
         if: steps.check-exempt.outputs.exempt != 'true'
         run: |
-          if [ ! -f "docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md" ]; then
-            echo "❌ ERROR: Canonical SOP v22 file not found"
-            echo "Expected: docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md"
+          if [ ! -f "DevAge/bus/schema/coordination_message.schema.json" ]; then
+            echo "❌ ERROR: Coordination message schema not found"
+            echo "Expected: DevAge/bus/schema/coordination_message.schema.json"
             exit 1
           fi
-          echo "✅ Canonical SOP v22 file exists"
+          echo "✅ Coordination message schema exists"
 
       - name: Extract PR body
         if: steps.check-exempt.outputs.exempt != 'true'
@@ -56,13 +56,13 @@ jobs:
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
 
-          # Check for sop: v22 or sop: "v22.0" in PR body
-          if echo "$PR_BODY" | grep -qE '(sop:\s*v22|sop:\s*"v22(\.[0-9]+)?")'; then
+          # Check for sop: v22.0 in PR body
+          if echo "$PR_BODY" | grep -qE 'sop:\s*v22\.0'; then
             echo "✅ PR declares SOP v22 compliance"
             echo "compliant=true" >> $GITHUB_OUTPUT
           else
             echo "❌ PR does not declare SOP v22 compliance"
-            echo "Expected to find: sop: v22 or sop: \"v22.0\" in PR body"
+            echo "Expected to find: sop: v22.0 in PR body"
             echo "compliant=false" >> $GITHUB_OUTPUT
           fi
 
@@ -160,7 +160,8 @@ jobs:
             ---
 
             **SOP v22 Requirements:**
-            - PR body must contain \`sop: v22\` or \`sop: "v22.0"\`
+            - PR body must contain \`sop: v22.0\`
+            - DevAge/bus/schema/coordination_message.schema.json must exist
             - AGENT_META block recommended for agent-generated PRs
             - AGENT_META JSON must be valid if present
 
@@ -204,7 +205,7 @@ jobs:
             echo "❌ SOP v22 conformance check FAILED"
             echo ""
             echo "To fix:"
-            echo "1. Add 'sop: v22' or 'sop: \"v22.0\"' to PR description"
+            echo "1. Add 'sop: v22.0' to PR description"
             echo "2. Or add label 'sop-v22-exempt' to bypass"
             echo ""
             exit 1
