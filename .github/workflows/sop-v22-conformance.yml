@@ -211,3 +211,14 @@ jobs:
           fi
 
           echo "✅ SOP v22 conformance check PASSED"
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install validator deps
+        run: pip install jsonschema
+      - name: Validate bus messages against schema (v22 scoped)
+        env:
+          BUS_VALIDATE_MAX_LINES: "200"
+        run: |
+          python DevAge/scripts/validate_bus_v22.py
