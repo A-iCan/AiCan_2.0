@@ -1,13 +1,35 @@
 name: Adversarial Assessment Gate
 on:
-  pull_request: { types: [opened, synchronize, edited, reopened] }
+  pull_request:
+    types: [opened, synchronize, edited, reopened, labeled]
+    paths:
+      - '.github/workflows/**'
+      - 'DevAge/bus/**'
+      - 'DevAge/scripts/**'
+      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: { contents: read, pull-requests: read }
+
 jobs:
   require-correlation-id:
     name: Require Correlation ID
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+      - name: Early exit if docs-only or unrelated change
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
+          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No relevant files changed; exiting."
+            exit 0
+          fi
       - name: Assert PR body has correlation_id and sop v22.x
         run: |
           set -euo pipefail
@@ -18,11 +40,22 @@ jobs:
   validate-bus:
     name: Validate Bus Messages (v22 scoped)
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     needs: [require-correlation-id]
     steps:
       - uses: actions/checkout@v4
+      - name: Early exit if docs-only or unrelated change
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
+          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No relevant files changed; exiting."
+            exit 0
+          fi
       - uses: actions/setup-python@v4
-        with: { python-version: '3.11' }
+        with:
+          python-version: '3.11'
+          cache: 'pip'
       - run: pip install jsonschema
       - name: Validate bus (last 200 lines, sop >= v22.0)
         env: { BUS_VALIDATE_MAX_LINES: "200" }

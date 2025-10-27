@@ -1,13 +1,35 @@
 name: SOP v22 Conformance
 on:
-  pull_request: { types: [opened, edited, synchronize, reopened] }
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled]
+    paths:
+      - '.github/workflows/**'
+      - 'DevAge/bus/**'
+      - 'DevAge/scripts/**'
+      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: { contents: read, pull-requests: read }
+
 jobs:
   sop-v22-conformance:
     name: Verify SOP v22 Compliance
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+      - name: Early exit if docs-only or unrelated change
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
+          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No relevant files changed; exiting."
+            exit 0
+          fi
       - name: Ensure correlation_id present (strict)
         env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
         run: |
@@ -21,7 +43,9 @@ jobs:
           test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
 
       - uses: actions/setup-python@v4
-        with: { python-version: "3.11" }
+        with:
+          python-version: "3.11"
+          cache: 'pip'
       - name: Install validator deps
         run: pip install jsonschema
       - name: Validate bus messages (v22 scoped)

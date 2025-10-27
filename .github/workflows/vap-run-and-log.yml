@@ -1,15 +1,40 @@
 name: VAP / VAR Run-and-Log
 on:
-  pull_request: { types: [opened, synchronize, reopened] }
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - '.github/workflows/**'
+      - 'DevAge/bus/**'
+      - 'DevAge/scripts/**'
+      - 'docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md'
   workflow_dispatch:
-concurrency: { group: vap-${{ github.ref }}, cancel-in-progress: false }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: { contents: write, pull-requests: write }
+
 jobs:
   vap:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
+      - name: Require 'evidence' label to run heavy work
+        run: |
+          echo "${{ toJson(github.event.pull_request.labels) }}" | jq -e '.[].name=="evidence"' >/dev/null || {
+            echo "No 'evidence' label present; skipping VAP work."; exit 0; }
+
       - uses: actions/checkout@v4
         with: { persist-credentials: true }
+      - name: Early exit if docs-only or unrelated change
+        run: |
+          git fetch --no-tags origin ${{ github.base_ref }} --depth=1
+          CHANGED=$(git diff --name-only FETCH_HEAD...HEAD | grep -E '(^\.github/workflows/|^DevAge/(bus|scripts)/|^docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL\.md)' || true)
+          if [ -z "$CHANGED" ]; then
+            echo "No relevant files changed; exiting."
+            exit 0
+          fi
       - name: Configure git user
         run: |
           git config user.email "actions@users.noreply.github.com"
