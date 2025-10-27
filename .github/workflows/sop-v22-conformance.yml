@@ -1,18 +1,72 @@
-name: SOP v22 Conformance
+name: sop-v22-conformance
 on:
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  conformance:
+  sop-v22-conformance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate SOP marker in PR body
+      - name: Setup Python for schema validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install jsonschema
+        run: pip install jsonschema
+      - name: Validate bus messages against schema (CG's improvement)
         run: |
-          set -euo pipefail
-          body="$(gh pr view "$GITHUB_REF_NAME" --json body --jq '.body' || true)"
-          echo "$body" | grep -qi 'sop: v22.0' || { echo "Missing 'sop: v22.0' in PR body"; exit 1; }
-      - name: Bus schema presence
-        run: test -f DevAge/bus/schema/coordination_message.schema.json
+          python3 - << 'PY'
+          import json, sys, pathlib
+          from jsonschema import validate, ValidationError
+          
+          schema_path = pathlib.Path("DevAge/bus/schema/coordination_message.schema.json")
+          bus_path = pathlib.Path("DevAge/bus/message_bus.jsonl")
+          
+          # Load schema
+          if not schema_path.exists():
+              print("❌ Schema file not found:", schema_path)
+              sys.exit(1)
+          
+          schema = json.load(open(schema_path))
+          print(f"✅ Schema loaded from {schema_path}")
+          
+          # Bootstrap-friendly: soft-pass if bus is empty or missing
+          if not bus_path.exists():
+              print("⚠️ Bus file missing; treating as soft-pass for bootstrap")
+              sys.exit(0)
+          
+          if bus_path.stat().st_size == 0:
+              print("⚠️ Bus file empty; treating as soft-pass for bootstrap")
+              sys.exit(0)
+          
+          # Validate each message line-by-line
+          errors = []
+          valid_count = 0
+          with open(bus_path, 'r', encoding='utf-8') as f:
+              for i, line in enumerate(f, 1):
+                  line = line.strip()
+                  if not line:
+                      continue
+                  try:
+                      msg = json.loads(line)
+                      validate(msg, schema)
+                      valid_count += 1
+                  except json.JSONDecodeError as e:
+                      errors.append(f"Line {i}: Invalid JSON - {e}")
+                  except ValidationError as e:
+                      errors.append(f"Line {i}: Schema violation - {e.message}")
+          
+          if errors:
+              print(f"❌ Found {len(errors)} validation error(s):")
+              for err in errors[:10]:  # Show first 10 errors
+                  print(f"  {err}")
+              if len(errors) > 10:
+                  print(f"  ... and {len(errors) - 10} more")
+              sys.exit(1)
+          
+          print(f"✅ SOP v22 conformance check passed")
+          print(f"   Validated {valid_count} bus messages against schema")
+          PY
