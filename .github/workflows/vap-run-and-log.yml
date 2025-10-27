@@ -2,16 +2,10 @@ name: VAP / VAR Run-and-Log
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
-    paths:
-      - '.github/workflows/**'
-      - 'DevAge/bus/**'
-      - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_*'
+    paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }
 permissions: { contents: write, pull-requests: write }
 
 jobs:
@@ -20,35 +14,42 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: true }
+        with: { persist-credentials: true, fetch-depth: 0 }
+
       - id: scope
-        run: |
-          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
-      - name: Require 'evidence' label (gate heavy work)
+        run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
+
+      - id: label_check
         if: steps.scope.outputs.has_changes == 'true'
         run: |
+          # Set output ok=true only when 'evidence' label is present
           echo '${{ toJson(github.event.pull_request.labels) }}' \
           | jq -e 'map(.name) | index("evidence") != null' >/dev/null \
-          || { echo "No 'evidence' label; skipping."; exit 0; }
+          && echo "ok=true"  >> $GITHUB_OUTPUT \
+          || echo "ok=false" >> $GITHUB_OUTPUT
+
       - name: Configure git user
-        if: steps.scope.outputs.has_changes == 'true'
+        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true'
         run: |
           git config user.email "actions@users.noreply.github.com"
           git config user.name  "github-actions[bot]"
+
       - name: Write VAR/outcome artifacts (idempotent)
-        if: steps.scope.outputs.has_changes == 'true'
+        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true'
         run: |
           mkdir -p DevAge/bus/var DevAge/outcome_locks
           ts="$(date -u +%Y%m%dT%H%M%SZ)"
           echo "${{ github.sha }}" > "DevAge/bus/var/last_sha_${ts}.txt"
           printf '{"run_id":%s,"sha":"%s","ts":"%s","sop":"v22.0","correlation_id":"vap-%s","success":true}\n' \
             "${{ github.run_id }}" "${{ github.sha }}" "$ts" "${{ github.run_id }}" > "DevAge/outcome_locks/VAP_${ts}.json"
+
       - name: Commit and push (repo branches only)
-        if: steps.scope.outputs.has_changes == 'true' && github.event.pull_request.head.repo.fork == false
+        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true' && github.event.pull_request.head.repo.fork == false
         run: |
           git add DevAge/bus/var DevAge/outcome_locks || true
           git commit -m "VAP: record run ${{ github.run_id }}" || echo "no changes to commit"
           git push || echo "push skipped"
-      - name: Skip push for forks
-        if: steps.scope.outputs.has_changes != 'true' || github.event.pull_request.head.repo.fork
-        run: echo "Push disabled."
+
+      - name: Skipped by label or scope
+        if: steps.scope.outputs.has_changes != 'true' || steps.label_check.outputs.ok != 'true'
+        run: echo "VAP skipped (scope=${{ steps.scope.outputs.has_changes }}, evidence=${{ steps.label_check.outputs.ok }})"

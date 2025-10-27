@@ -2,28 +2,21 @@ name: SOP v22 Conformance
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, labeled]
-    paths:
-      - '.github/workflows/**'
-      - 'DevAge/bus/**'
-      - 'DevAge/scripts/**'
-      - 'docs/SOP_V22_*'
+    paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }
 permissions: { contents: read, pull-requests: read }
 
 jobs:
   sop-v22-conformance:
-    name: Verify SOP v22 Compliance
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - id: scope
-        run: |
-          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
+        run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Ensure correlation_id present (strict)
         if: steps.scope.outputs.has_changes == 'true'
         env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
@@ -34,8 +27,7 @@ jobs:
           grep -Eq '(^|[[:space:]])sop:[[:space:]]*v22\.[0-9]+'           <<<"$body" || { echo "Missing sop v22.x"; exit 1; }
       - name: Verify canonical SOP file exists
         if: steps.scope.outputs.has_changes == 'true'
-        run: |
-          test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
+        run: test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
       - uses: actions/setup-python@v4
         if: steps.scope.outputs.has_changes == 'true'
         with: { python-version: "3.11", cache: 'pip' }
@@ -45,3 +37,6 @@ jobs:
         if: steps.scope.outputs.has_changes == 'true'
         env: { BUS_VALIDATE_MAX_LINES: "200" }
         run: python DevAge/scripts/validate_bus_v22.py
+      - name: Skipped (no relevant changes)
+        if: steps.scope.outputs.has_changes != 'true'
+        run: echo "No guardrail-relevant changes; job skipped."
