@@ -118,6 +118,9 @@ REQUIRED_CHECKS='[
   "red_team_ci"
 ]'
 
+# shellcheck disable=SC2102
+# Note: Bracket notation in parameter names (e.g., field[subfield]=value) is valid gh CLI syntax
+# for nested JSON fields, not shell glob patterns.
 gh api \
   --method PUT \
   -H "Accept: application/vnd.github+json" \
