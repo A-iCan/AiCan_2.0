@@ -21,8 +21,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Require 'evidence' label to run heavy work
+        env:
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels) }}
         run: |
-          echo "${{ toJson(github.event.pull_request.labels) }}" | jq -e '.[].name=="evidence"' >/dev/null || {
+          echo "$PR_LABELS" | jq -e 'any(.[]; .name=="evidence")' >/dev/null || {
             echo "No 'evidence' label present; skipping VAP work."; exit 0; }
 
       - uses: actions/checkout@v4
