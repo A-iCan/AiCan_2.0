@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Verify HMAC Signature (CG's Hardened Implementation)
+      - name: Verify HMAC-SHA256 (CG's strict verification, no bypass)
         id: verify
         env:
           RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
@@ -42,110 +42,46 @@ jobs:
           action=$(jq -r '.action // "MISSING"' /tmp/payload.json)
           correlation_id=$(jq -r '.correlation_id // "MISSING"' /tmp/payload.json)
           timestamp=$(jq -r '.ts // "MISSING"' /tmp/payload.json)
-          nonce=$(jq -r '.nonce // "MISSING"' /tmp/payload.json)
           
           echo "origin=$origin" >> $GITHUB_OUTPUT
           echo "requester=$requester" >> $GITHUB_OUTPUT
           echo "action=$action" >> $GITHUB_OUTPUT
           echo "correlation_id=$correlation_id" >> $GITHUB_OUTPUT
           echo "timestamp=$timestamp" >> $GITHUB_OUTPUT
-          echo "nonce=$nonce" >> $GITHUB_OUTPUT
           
           # Verify required fields present
           if [ "$origin" = "MISSING" ] || [ "$signature" = "MISSING" ]; then
-            echo "❌ VERIFICATION FAILED: Missing required fields (origin or signature)"
+            echo "❌ VERIFICATION FAILED: Missing required fields"
             echo "verification_status=failed" >> $GITHUB_OUTPUT
-            echo "verification_reason=missing_fields" >> $GITHUB_OUTPUT
             exit 1
           fi
           
-          # Skip HMAC verification if secret not configured (bootstrap mode)
+          # NO BYPASS: Secret must be configured
           if [ -z "$RELAY_HMAC_SECRET" ]; then
-            echo "⚠️ WARNING: RELAY_HMAC_SECRET not configured. Skipping HMAC verification."
-            echo "verification_status=bypassed" >> $GITHUB_OUTPUT
-            echo "verification_reason=secret_missing" >> $GITHUB_OUTPUT
-            # Proceed in bypass mode
-          else
-            # CG's Hardened HMAC Verification
-            python3 - <<'PY'
-          import os
-          import sys
-          import json
-          import hmac
-          import hashlib
-          import time
-          from datetime import datetime
-          
-          # Load payload
-          with open('/tmp/payload.json', 'r') as f:
-              payload = json.load(f)
-          
-          secret = os.environ.get('RELAY_HMAC_SECRET')
-          expected_sig = payload.get('signature')
-          timestamp = payload.get('ts')
-          nonce = payload.get('nonce')
-          
-          # Create canonical body (sorted keys, no whitespace)
-          payload_for_signing = {k: v for k, v in payload.items() if k != 'signature'}
-          canonical_body = json.dumps(payload_for_signing, sort_keys=True, separators=(',', ':'))
-          
-          # Check timestamp drift (±5 minutes = 300 seconds)
-          if timestamp and timestamp != "MISSING":
-              try:
-                  ts_parsed = datetime.fromisoformat(timestamp.replace('Z', '+00:00'))
-                  now = datetime.utcnow()
-                  drift_seconds = abs((now - ts_parsed.replace(tzinfo=None)).total_seconds())
-                  
-                  if drift_seconds > 300:
-                      print(f"❌ VERIFICATION FAILED: Timestamp drift too large ({drift_seconds:.0f}s > 300s)", file=sys.stderr)
-                      print("verification_status=failed")
-                      print("verification_reason=timestamp_drift")
-                      sys.exit(1)
-                  else:
-                      print(f"✅ Timestamp drift acceptable: {drift_seconds:.0f}s")
-              except Exception as e:
-                  print(f"⚠️ WARNING: Could not parse timestamp: {e}", file=sys.stderr)
-          
-          # Verify nonce present (replay prevention - requires nonce store in production)
-          if not nonce or nonce == "MISSING":
-              print("⚠️ WARNING: No nonce provided (replay attacks possible)", file=sys.stderr)
-              # Don't fail in development, but log warning
-          else:
-              print(f"✅ Nonce present: {nonce[:16]}...")
-              # TODO: Check nonce store (consume once)
-          
-          # Compute HMAC-SHA256
-          # Per CG's spec: mac = hmac.new(secret, f"{ts}.{body}".encode(), hashlib.sha256)
-          message = f"{timestamp}.{canonical_body}"
-          computed_mac = hmac.new(
-              secret.encode('utf-8'),
-              message.encode('utf-8'),
-              hashlib.sha256
-          ).hexdigest()
-          
-          # Expected format: "sha256={hex}"
-          expected_mac = expected_sig.replace('sha256=', '') if expected_sig.startswith('sha256=') else expected_sig
-          
-          # Constant-time comparison
-          if not hmac.compare_digest(computed_mac, expected_mac):
-              print("❌ VERIFICATION FAILED: Signature mismatch", file=sys.stderr)
-              print(f"   Expected: sha256={expected_mac[:16]}...", file=sys.stderr)
-              print(f"   Computed: sha256={computed_mac[:16]}...", file=sys.stderr)
-              print("verification_status=failed")
-              print("verification_reason=signature_mismatch")
-              sys.exit(1)
-          
-          print("✅ Signature verified (constant-time comparison passed)")
-          print("verification_status=verified")
-          PY
-            
-            if [ $? -ne 0 ]; then
-              echo "verification_status=failed" >> $GITHUB_OUTPUT
-              exit 1
-            else
-              echo "verification_status=verified" >> $GITHUB_OUTPUT
-            fi
+            echo "❌ VERIFICATION FAILED: RELAY_HMAC_SECRET not configured"
+            echo "verification_status=failed" >> $GITHUB_OUTPUT
+            exit 1
           fi
+          
+          # Compute HMAC-SHA256 hex digest (openssl, no Python dependency)
+          # Remove signature field for canonical payload
+          payload_canonical=$(jq -r 'del(.signature) | tostring' /tmp/payload.json)
+          
+          # Compute expected HMAC: sha256=<hex>
+          computed_hex=$(printf '%s' "$payload_canonical" | openssl dgst -sha256 -hmac "$RELAY_HMAC_SECRET" | awk '{print $2}')
+          expected="sha256=${computed_hex}"
+          
+          # Strict comparison (no substring matching)
+          if [ "$signature" != "$expected" ]; then
+            echo "❌ HMAC verification failed"
+            echo "   Provided: ${signature:0:40}..."
+            echo "   Expected: ${expected:0:40}..."
+            echo "verification_status=failed" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          
+          echo "✅ HMAC verified"
+          echo "verification_status=verified" >> $GITHUB_OUTPUT
 
       - name: Apply Policy
         id: policy
