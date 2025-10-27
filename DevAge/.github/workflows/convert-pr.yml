@@ -1,0 +1,67 @@
+name: Convert PR from Draft to Ready
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "PR number to mark ready"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  convert-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create JWT and get installation token
+        id: app-token
+        run: |
+          set -euo pipefail
+          
+          # Install dependencies
+          npm install -g jsonwebtoken
+          
+          # Create JWT
+          JWT=$(node -e "
+            const jwt = require('jsonwebtoken');
+            const now = Math.floor(Date.now() / 1000);
+            const payload = {
+              iat: now - 60,
+              exp: now + (10 * 60),
+              iss: '${{ secrets.GITHUB_APP_ID }}'
+            };
+            const privateKey = process.env.PRIVATE_KEY;
+            console.log(jwt.sign(payload, privateKey, { algorithm: 'RS256' }));
+          ")
+          
+          # Get installation token
+          RESPONSE=$(curl -s -X POST \
+            -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/${{ secrets.GITHUB_INSTALLATION_ID }}/access_tokens")
+          
+          TOKEN=$(echo "$RESPONSE" | jq -r .token)
+          
+          if [ "$TOKEN" = "null" ] || [ -z "$TOKEN" ]; then
+            echo "Failed to get installation token"
+            echo "$RESPONSE"
+            exit 1
+          fi
+          
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+        env:
+          PRIVATE_KEY: ${{ secrets.GITHUB_APP_PRIVATE_KEY }}
+
+      - name: Mark PR as ready
+        run: |
+          curl -X PATCH \
+            -H "Authorization: token ${{ steps.app-token.outputs.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pulls/${{ inputs.pr_number }}" \
+            -d '{"draft": false}'
+          
+          echo "✅ PR #${{ inputs.pr_number }} marked as ready for review"
+
