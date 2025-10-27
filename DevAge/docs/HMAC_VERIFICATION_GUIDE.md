@@ -1,5 +1,9 @@
 # HMAC Verification for Coordination Dispatch
 
+> **📋 Referenced by SOP v22 (Canonical)**  
+> This guide remains **active and authoritative** for Dual-Lane Secure Relay (SOP v17.3.1).  
+> See [SOP v22 Unified AgentOps Protocol](../../docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md) and [GitHub App Integration Guide](../../docs/GITHUB_APP_AND_TRUSTED_BRIDGE.md) for full context.
+
 ## Overview
 
 This document describes the cryptographic origin verification system for coordination-dispatch messages. It implements GH's recommendation to eliminate ambiguous "user-relayed" vs "agent-originated" commands.

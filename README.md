@@ -148,3 +148,21 @@ The expert Code Agent synthesizes code + unit tests, self-verifies with pytest, 
   - `AICAN_BP_MIN_SCORE` (default `0.8`) to require a minimum best‑practices score for validation.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed system design.
+
+## Governance
+
+AiCan follows **SOP v22: Unified AgentOps Protocol** for multi-agent coordination and execution:
+
+- **Canonical SOP:** [SOP v22 Unified AgentOps Protocol](./docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md)
+- **Compatibility Map:** [SOP v22 Compatibility Map](./docs/SOP_V22_COMPATIBILITY_MAP.md) - Preserves v14, v18, v17.2, v17.3.1
+- **Integration Guide:** [GitHub App and Trusted Bridge](./docs/GITHUB_APP_AND_TRUSTED_BRIDGE.md)
+
+**Key Protocols (Active):**
+- **SOP v14:** [Bus Communication Schema](./DevAge/SOP_v14_BUS_SCHEMA.md) - JSONL message format
+- **SOP v18:** [Verifiable Action Protocol](./docs/SOP_V18_VERIFIABLE_ACTION_PROTOCOL.md) - Execution audit trail
+- **SOP v17.2:** [MergeProof](./docs/MERGEPROOF_SOP_V17_2.md) + [Canary Rollout](./docs/CANARY_ROLLOUT_SOP_V17_2.md) - Statistical validation
+- **SOP v17.3.1:** Dual-Lane Secure Relay via [HMAC Verification](./DevAge/docs/HMAC_VERIFICATION_GUIDE.md)
+
+**Agent Overlays:**
+- [CC (Claude Code)](./docs/agents/CC.md) - Infrastructure interface
+- [CU (Cursor)](./docs/agents/CU.md) - Development interface
