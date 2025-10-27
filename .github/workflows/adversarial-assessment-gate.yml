@@ -1,0 +1,34 @@
+name: Adversarial Assessment Gate
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+permissions:
+  contents: read
+jobs:
+  require-correlation-id:
+    name: Require Correlation ID
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assert PR body has correlation_id and sop v22.x
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$BODY" > pr_body.txt
+          grep -E '(^|[[:space:]])correlation_id:[[:space:]]*[A-Za-z0-9._:-]+' pr_body.txt
+          grep -E '(^|[[:space:]])sop:[[:space:]]*v22\.' pr_body.txt
+
+  validate-bus:
+    name: Validate Bus Messages (v22 scoped)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - run: pip install jsonschema
+      - name: Validate bus (last 200 lines, sop >= v22.0)
+        env:
+          BUS_VALIDATE_MAX_LINES: "200"
+        run: python DevAge/scripts/validate_bus_v22.py
+
