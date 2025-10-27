@@ -185,3 +185,5 @@ infographics/
 *.wav
 *.avi
 *.mov
+DevAge/bus/var_bus.jsonl
+DevAge/bus/var_bus.jsonl.lock
