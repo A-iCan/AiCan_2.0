@@ -38,21 +38,15 @@ jobs:
           # Early-exit optimization (v22): Skip build if no relevant files changed
           # Robust detection for single-commit and merge-commit contexts
           CHANGED_FILES=$(git fetch --depth=1 origin ${{ github.ref }} >/dev/null 2>&1 || true; \
-                          git diff --name-only HEAD~5..HEAD || \
-                          git diff --name-only HEAD^..HEAD || \
-                          true)
+                          git diff --name-only HEAD~5..HEAD 2>/dev/null || \
+                          git diff --name-only HEAD^..HEAD 2>/dev/null || \
+                          echo "DevAge/bus/") # Defensive fallback: assume relevant changes if git fails
           
           echo "Changed files:"
           echo "$CHANGED_FILES"
           
           # Check if any relevant files changed
           echo "has_changes=$(echo "$CHANGED_FILES" | grep -E '^DevAge/(bus|coordination)|^DevAge/SOP_v13\.md|^\.github/workflows/publish-bus\.yml' >/dev/null && echo true || echo false)" >> $GITHUB_OUTPUT
-          
-          if [ "$(cat $GITHUB_OUTPUT | grep has_changes | cut -d= -f2)" == "true" ]; then
-            echo "✅ Relevant files changed - proceeding with build"
-          else
-            echo "⏭️  No relevant files changed - skipping build steps"
-          fi
 
       - name: Prepare static site
         if: steps.check_changes.outputs.has_changes == 'true'
