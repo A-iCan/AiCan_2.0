@@ -34,4 +34,3 @@ jobs:
         env:
           BUS_VALIDATE_MAX_LINES: "200"
         run: python DevAge/scripts/validate_bus_v22.py
-
