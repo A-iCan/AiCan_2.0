@@ -5,8 +5,12 @@ on:
     paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
   workflow_dispatch:
 
-concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }
-permissions: { contents: read, pull-requests: read }
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   sop-v22-conformance:
@@ -14,12 +18,14 @@ jobs:
     timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - id: scope
         run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Ensure correlation_id present (strict)
         if: steps.scope.outputs.has_changes == 'true'
-        env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           body="$(gh pr view ${{ github.event.pull_request.number }} --json body -q .body || echo '')"
@@ -30,12 +36,15 @@ jobs:
         run: test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
       - uses: actions/setup-python@v4
         if: steps.scope.outputs.has_changes == 'true'
-        with: { python-version: "3.11", cache: 'pip' }
+        with:
+          python-version: "3.11"
+          cache: 'pip'
       - if: steps.scope.outputs.has_changes == 'true'
         run: pip install jsonschema
       - name: Validate bus messages (v22 scoped)
         if: steps.scope.outputs.has_changes == 'true'
-        env: { BUS_VALIDATE_MAX_LINES: "200" }
+        env:
+          BUS_VALIDATE_MAX_LINES: "200"
         run: python DevAge/scripts/validate_bus_v22.py
       - name: Skipped (no relevant changes)
         if: steps.scope.outputs.has_changes != 'true'

@@ -5,8 +5,12 @@ on:
     paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
   workflow_dispatch:
 
-concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }
-permissions: { contents: write, pull-requests: write }
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+  pull-requests: write
 
 jobs:
   vap:
@@ -14,7 +18,9 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with: { persist-credentials: true, fetch-depth: 0 }
+        with:
+          persist-credentials: true
+          fetch-depth: 0
 
       - id: scope
         run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT

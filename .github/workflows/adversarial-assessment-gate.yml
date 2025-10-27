@@ -5,8 +5,12 @@ on:
     paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
   workflow_dispatch:
 
-concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }
-permissions: { contents: read, pull-requests: read }
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   require-correlation-id:
@@ -14,7 +18,8 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - id: scope
         run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - name: Assert PR body has correlation_id and sop v22.x
@@ -34,17 +39,21 @@ jobs:
     needs: [require-correlation-id]
     steps:
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
+        with:
+          fetch-depth: 0
       - id: scope
         run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v4
         if: steps.scope.outputs.has_changes == 'true'
-        with: { python-version: '3.11', cache: 'pip' }
+        with:
+          python-version: '3.11'
+          cache: 'pip'
       - if: steps.scope.outputs.has_changes == 'true'
         run: pip install jsonschema
       - name: Validate bus (last 200 lines, sop >= v22.0)
         if: steps.scope.outputs.has_changes == 'true'
-        env: { BUS_VALIDATE_MAX_LINES: "200" }
+        env:
+          BUS_VALIDATE_MAX_LINES: "200"
         run: python DevAge/scripts/validate_bus_v22.py
       - name: Skipped (no relevant changes)
         if: steps.scope.outputs.has_changes != 'true'
