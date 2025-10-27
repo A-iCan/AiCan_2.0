@@ -2,30 +2,29 @@ name: SOP v22 Conformance
 on:
   pull_request: { types: [opened, edited, synchronize, reopened] }
 permissions: { contents: read, pull-requests: read }
+
 jobs:
   sop-v22-conformance:
     name: Verify SOP v22 Compliance
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      # Strict PR-body markers (robust jq; no fallback)
-      - name: Require correlation_id + sop v22.x
+      - name: Ensure correlation_id present (strict)
+        env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
         run: |
           set -euo pipefail
-          BODY="$(jq -r '.pull_request.body // ""' "$GITHUB_EVENT_PATH")"
-          echo "$BODY" | grep -Eq '(^|[[:space:]])correlation_id:[[:space:]]*[-_.A-Za-z0-9]+' || { echo "missing correlation_id"; exit 1; }
-          echo "$BODY" | grep -Eq '(^|[[:space:]])sop:[[:space:]]*v22\.[0-9]+'         || { echo "missing sop v22.x"; exit 1; }
+          body="$(gh pr view ${{ github.event.pull_request.number }} --json body -q .body || echo '')"
+          grep -Eq '(^|[[:space:]])correlation_id:[[:space:]]*[-_.A-Za-z0-9]+' <<<"$body" || { echo "Missing correlation_id"; exit 1; }
+          grep -Eq '(^|[[:space:]])sop:[[:space:]]*v22\.[0-9]+'           <<<"$body" || { echo "Missing sop v22.x"; exit 1; }
 
-      # Canonical file must exist (stub below)
-      - name: Verify canonical SOP v22 doc
+      - name: Verify canonical SOP file exists
         run: |
-          test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "missing canonical SOP v22 doc"; exit 1; }
+          test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
 
-      # v22-scoped bus validation (keeps legacy noise out)
       - uses: actions/setup-python@v4
-        with: { python-version: '3.11' }
-      - run: pip install jsonschema
-      - name: Validate bus messages (v22 scoped, tail=200)
+        with: { python-version: "3.11" }
+      - name: Install validator deps
+        run: pip install jsonschema
+      - name: Validate bus messages (v22 scoped)
         env: { BUS_VALIDATE_MAX_LINES: "200" }
         run: python DevAge/scripts/validate_bus_v22.py

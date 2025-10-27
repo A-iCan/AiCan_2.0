@@ -1,12 +1,7 @@
 name: Adversarial Assessment Gate
 on:
-  pull_request:
-    types: [opened, synchronize, edited, reopened]
-
-permissions:
-  contents: read
-  pull-requests: read
-
+  pull_request: { types: [opened, synchronize, edited, reopened] }
+permissions: { contents: read, pull-requests: read }
 jobs:
   require-correlation-id:
     name: Require Correlation ID
@@ -27,11 +22,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v4
-        with:
-          python-version: '3.11'
+        with: { python-version: '3.11' }
       - run: pip install jsonschema
       - name: Validate bus (last 200 lines, sop >= v22.0)
-        env:
-          BUS_VALIDATE_MAX_LINES: "200"
+        env: { BUS_VALIDATE_MAX_LINES: "200" }
         run: python DevAge/scripts/validate_bus_v22.py
-
