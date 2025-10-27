@@ -1,0 +1,25 @@
+{
+  "agents": [
+    {
+      "id": "spark-agent",
+      "display_name": "GitHub Spark Delegate",
+      "roles": [
+        "code_refactor",
+        "app_generation",
+        "test_addition"
+      ],
+      "capacity": 3,
+      "busy": false,
+      "last_seen": null,
+      "score": 0.85,
+      "hourly_cost": 0.0,
+      "allowed_actions": [
+        "code_refactor",
+        "test_addition",
+        "doc_update"
+      ],
+      "notes": "Requires Spark entitlement; runs in DevLab sandbox branches only",
+      "enterprise": "aican"
+    }
+  ]
+}
