@@ -1,5 +1,7 @@
 name: Build Podcast Episode
 on:
+  pull_request:
+    if: false
   push:
     paths:
       - 'content/episode-*/**'

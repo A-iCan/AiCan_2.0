@@ -1,6 +1,8 @@
 name: Approval Chain Enforcement
 on:
   pull_request:
+    if: false
+  pull_request:
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
 

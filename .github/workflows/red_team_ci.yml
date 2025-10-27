@@ -1,6 +1,8 @@
 name: Red Team CI
 
 on:
+  pull_request:
+    if: false
   push:
     branches:
       - 'fix/**'

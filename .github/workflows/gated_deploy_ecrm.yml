@@ -1,5 +1,7 @@
 name: Gated Deploy E/CRM (Env Approvals + OIDC-ready)
 on:
+  pull_request:
+    if: false
   push:
     branches: [main]
     paths:

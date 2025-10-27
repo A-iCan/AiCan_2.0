@@ -1,6 +1,8 @@
 name: Auto-Merge Canary Test (Live - Docs Only)
 
 on:
+  pull_request:
+    if: false
   workflow_dispatch:
     inputs:
       dry_run:

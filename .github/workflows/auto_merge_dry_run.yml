@@ -1,6 +1,8 @@
 name: Auto-Merge Worker — Dry Run (Scheduled)
 
 on:
+  pull_request:
+    if: false
   schedule:
     - cron: '0 */1 * * *'
   workflow_dispatch:

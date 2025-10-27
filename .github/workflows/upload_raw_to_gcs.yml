@@ -2,6 +2,8 @@ name: Upload Raw LLM Output to Google Cloud Storage
 
 # Trigger workflow on push to main branch, manual dispatch, or schedule
 on:
+  pull_request:
+    if: false
   push:
     branches: [ main ]
     paths:

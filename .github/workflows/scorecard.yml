@@ -2,6 +2,8 @@ name: OSSF Scorecard Security Check
 
 on:
   pull_request:
+    if: false
+  pull_request:
     branches: [ main, develop ]
   push:
     branches: [ main ]

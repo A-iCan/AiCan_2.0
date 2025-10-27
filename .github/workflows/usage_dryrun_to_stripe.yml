@@ -1,5 +1,7 @@
 name: Usage Dry-Run to Stripe
 on:
+  pull_request:
+    if: false
   workflow_dispatch:
 jobs:
   billing-dryrun:

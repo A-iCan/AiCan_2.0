@@ -1,6 +1,8 @@
 name: Bridge Inbox Processor
 
 on:
+  pull_request:
+    if: false
   push:
     branches: ["bridge-inbox"]
     paths:

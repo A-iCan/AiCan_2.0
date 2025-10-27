@@ -1,6 +1,8 @@
 name: Coordination Dispatch with HMAC Verification
 
 on:
+  pull_request:
+    if: false
   repository_dispatch:
     types:
       - coordination-loop

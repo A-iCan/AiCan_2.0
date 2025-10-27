@@ -1,6 +1,8 @@
 name: Agent Executor — scheduled + manual (no user relay)
 
 on:
+  pull_request:
+    if: false
   workflow_dispatch:
     inputs:
       agent_id:

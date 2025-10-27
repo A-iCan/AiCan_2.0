@@ -1,6 +1,8 @@
 name: Gumroad Sale Dispatch
 
 on:
+  pull_request:
+    if: false
   repository_dispatch:
     types: [gumroad_sale]
 

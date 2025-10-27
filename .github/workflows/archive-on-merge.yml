@@ -2,6 +2,8 @@ name: Archive Approved PRs
 
 on:
   pull_request:
+    if: false
+  pull_request:
     types: [closed]
     branches: [main]
 

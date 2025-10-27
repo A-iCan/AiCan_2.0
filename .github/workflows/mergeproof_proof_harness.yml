@@ -1,6 +1,8 @@
 name: MergeProof Proof Harness (URL-based)
 
 on:
+  pull_request:
+    if: false
   workflow_dispatch:
     inputs:
       storybook_base:

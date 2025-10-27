@@ -1,5 +1,7 @@
 name: Notion JS Starter - Run
 on:
+  pull_request:
+    if: false
   workflow_dispatch:
     inputs:
       database_id:

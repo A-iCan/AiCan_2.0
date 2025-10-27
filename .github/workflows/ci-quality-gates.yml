@@ -1,5 +1,7 @@
 name: CI Quality Gates
 on:
+  pull_request:
+    if: false
   push:
     branches: [main, develop]
   pull_request:

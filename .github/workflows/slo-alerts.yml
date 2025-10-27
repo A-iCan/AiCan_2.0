@@ -1,6 +1,8 @@
 name: SLO Error Budget Monitoring
 
 on:
+  pull_request:
+    if: false
   schedule:
     # Run every 15 minutes to check error budget burn rates
     - cron: '*/15 * * * *'

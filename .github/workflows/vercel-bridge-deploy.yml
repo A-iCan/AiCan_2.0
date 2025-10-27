@@ -1,6 +1,8 @@
 name: Vercel Bridge Deploy
 
 on:
+  pull_request:
+    if: false
   push:
     branches:
       - main
