@@ -1,0 +1,23 @@
+{
+  "sop": "v22.0",
+  "from": "CG",
+  "type": "EVIDENCE_WRITE",
+  "correlation_id": "cg-open-evidence-pr-20251027T092107Z",
+  "target_path": "DevAge/evidence/bridge_runs_2025-10-27.md",
+  "body": {
+    "summary": "Write SOPv22 evidence files (outcome lock + run summary) and open PR for audit.",
+    "files": [
+      {
+        "path": "DevAge/outcome_locks/SOPV22_EVIDENCE_20251027T092107Z.json",
+        "encoding": "utf-8",
+        "content": "{\n  \"sop\": \"v22.0\",\n  \"agent\": \"CG\",\n  \"correlation_id\": \"cg-open-evidence-pr-20251027T092107Z\",\n  \"created_utc\": \"2025-10-27T09:21:07Z\",\n  \"artifacts\": {\n    \"assistant_runner_workflow\": \"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690\",\n    \"bridge_inbox_processor\": \"N/A\",\n    \"vercel_bridge_deploy\": \"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375\",\n    \"publish_bus\": \"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18835919804\"\n  },\n  \"status\": \"PENDING_REVIEW\",\n  \"notes\": \"Evidence added via GitHub-native bridge directive.\"\n}\n"
+      },
+      {
+        "path": "DevAge/evidence/bridge_runs_2025-10-27.md",
+        "encoding": "utf-8",
+        "content": "# SOPv22 Evidence \u2014 Bridge & App Runs\n\n- Assistant Runner: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690\n- Bridge Inbox Processor: N/A\n- Vercel Bridge Deploy: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375\n- Publish Bus: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18835919804\n\nCorrelation: cg-open-evidence-pr-20251027T092107Z\nSOP: v22.0\n"
+      }
+    ]
+  },
+  "signature": "QTY637uOvDWVYH4aG4/ET5T9vflfaKDbz0XPbGFiw1A="
+}
