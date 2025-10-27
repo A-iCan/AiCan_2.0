@@ -1,0 +1,17 @@
+name: SOPv22 Repo Guard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enforce v22-only workflows (quarantine legacy)
+        run: bash scripts/sopv22_repo_guard.sh
+
