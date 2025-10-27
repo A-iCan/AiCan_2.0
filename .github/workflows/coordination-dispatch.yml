@@ -38,6 +38,14 @@ jobs:
           REQUESTER="${{ github.event.client_payload.requester }}"
           PR_NUMBER="${{ github.event.client_payload.pr_number }}"
 
+          # Validate required fields
+          if [ -z "${ACTION}" ] || [ -z "${CORRELATION_ID}" ] || [ -z "${REQUESTER}" ]; then
+            echo "❌ Missing required payload fields!" >> $GITHUB_STEP_SUMMARY
+            echo "Required: action, correlation_id, requester" >> $GITHUB_STEP_SUMMARY
+            echo "Received: action='${ACTION}', correlation_id='${CORRELATION_ID}', requester='${REQUESTER}'" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+
           # Log to console and summary
           echo "ACTION=${ACTION}"
           echo "CORRELATION_ID=${CORRELATION_ID}"
@@ -59,9 +67,9 @@ jobs:
         run: |
           ACTION="${{ steps.decode_payload.outputs.action }}"
           if [ "${ACTION}" != "first_customer" ]; then
-            echo "❌ Invalid action: '${ACTION}'. Expected 'first_customer'."
-            echo "Exiting without triggering downstream workflows."
-            exit 0
+            echo "❌ Invalid action: '${ACTION}'. Expected 'first_customer'." | tee -a $GITHUB_STEP_SUMMARY
+            echo "This coordination workflow only handles 'first_customer' action." | tee -a $GITHUB_STEP_SUMMARY
+            exit 1
           fi
           echo "✅ Action validated: first_customer"
 
