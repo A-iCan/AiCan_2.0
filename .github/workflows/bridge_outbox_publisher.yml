@@ -1,0 +1,59 @@
+name: Bridge Outbox Publisher
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "DevAge/bus/outbox/github_directives.jsonl"
+      - "DevAge/scripts/outbox_to_inbox.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bridge-outbox-publisher
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+
+      - name: Install runtime deps (none required)
+        run: echo "stdlib only"
+
+      - name: Materialize directives to DevAge/bridge/inbox
+        env:
+          BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
+          SIGN_FORMAT: ${{ vars.SIGN_FORMAT || 'hex' }}
+        run: |
+          python3 DevAge/scripts/outbox_to_inbox.py
+
+      - name: Commit & push inbox files to bridge-inbox branch
+        env:
+          BRIDGE_PUSH_TOKEN: ${{ secrets.BRIDGE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "bridge-publisher"
+          git config user.email "bridge-publisher@users.noreply.github.com"
+          # create/switch to bridge-inbox branch
+          git fetch origin
+          git checkout -B bridge-inbox
+          git add DevAge/bridge/inbox/*.json || true
+          if git diff --cached --quiet; then
+            echo "No new directives"; exit 0
+          fi
+          git commit -m "bridge: materialize directives -> inbox"
+          # push via token to avoid permission issues
+          repo="${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}"
+          url="https://${BRIDGE_PUSH_TOKEN}@${repo}"
+          git push "$url" bridge-inbox
+
