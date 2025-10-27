@@ -1,0 +1,40 @@
+{
+  "agents": {
+    "CU3": {
+      "name": "CU3",
+      "capacity": 99,
+      "enterprise": true,
+      "notes": "Red Team agent for adversarial testing and security validation",
+      "allowed_actions": [
+        "code_review",
+        "security_audit",
+        "pr_creation",
+        "test_execution"
+      ]
+    },
+    "CC": {
+      "name": "CC",
+      "capacity": 99,
+      "enterprise": true,
+      "notes": "Claude Code agent for bash scripts, deployment, and automation",
+      "allowed_actions": [
+        "bash_execution",
+        "deployment",
+        "automation",
+        "script_writing"
+      ]
+    },
+    "spark-agent": {
+      "name": "spark-agent",
+      "capacity": 99,
+      "enterprise": false,
+      "notes": "General purpose agent for task execution and coordination",
+      "allowed_actions": [
+        "task_execution",
+        "coordination",
+        "general_operations"
+      ]
+    }
+  },
+  "last_update": "2025-10-27T04:24:25Z"
+}
