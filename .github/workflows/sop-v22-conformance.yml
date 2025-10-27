@@ -12,11 +12,11 @@ jobs:
   sop-v22-conformance:
     name: Verify SOP v22 Compliance
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-        
+
       - name: Check for SOP v22 exemption label
         id: check-exempt
         uses: actions/github-script@v7
@@ -29,7 +29,7 @@ jobs:
               core.info('✅ PR has sop-v22-exempt label, skipping conformance checks');
             }
             return isExempt;
-      
+
       - name: Verify canonical SOP file exists
         if: steps.check-exempt.outputs.exempt != 'true'
         run: |
@@ -39,7 +39,7 @@ jobs:
             exit 1
           fi
           echo "✅ Canonical SOP v22 file exists"
-      
+
       - name: Extract PR body
         if: steps.check-exempt.outputs.exempt != 'true'
         id: pr-body
@@ -49,13 +49,13 @@ jobs:
             const prBody = context.payload.pull_request.body || '';
             core.setOutput('body', prBody);
             return prBody;
-      
+
       - name: Check for SOP v22 declaration
         if: steps.check-exempt.outputs.exempt != 'true'
         id: check-sop
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
-          
+
           # Check for sop: v22 or sop: "v22.0" in PR body
           if echo "$PR_BODY" | grep -qE '(sop:\s*v22|sop:\s*"v22(\.[0-9]+)?")'; then
             echo "✅ PR declares SOP v22 compliance"
@@ -65,13 +65,13 @@ jobs:
             echo "Expected to find: sop: v22 or sop: \"v22.0\" in PR body"
             echo "compliant=false" >> $GITHUB_OUTPUT
           fi
-      
+
       - name: Check for AGENT_META block
         if: steps.check-exempt.outputs.exempt != 'true'
         id: check-meta
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
-          
+
           # Check for <!--AGENT_META in PR body
           if echo "$PR_BODY" | grep -q '<!--AGENT_META'; then
             echo "✅ PR contains AGENT_META block"
@@ -81,27 +81,27 @@ jobs:
             echo "This is recommended for all agent-generated PRs"
             echo "has_meta=false" >> $GITHUB_OUTPUT
           fi
-      
+
       - name: Validate AGENT_META JSON
         if: steps.check-exempt.outputs.exempt != 'true' && steps.check-meta.outputs.has_meta == 'true'
         id: validate-json
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
-          
+
           # Extract AGENT_META JSON
           META_JSON=$(echo "$PR_BODY" | sed -n '/<!--AGENT_META/,/-->/p' | sed '1d;$d')
-          
+
           if [ -z "$META_JSON" ]; then
             echo "⚠️  Could not extract AGENT_META JSON"
             echo "valid=false" >> $GITHUB_OUTPUT
             exit 0
           fi
-          
+
           # Validate JSON syntax
           if echo "$META_JSON" | jq empty 2>/dev/null; then
             echo "✅ AGENT_META JSON is valid"
             echo "valid=true" >> $GITHUB_OUTPUT
-            
+
             # Check for required fields
             if echo "$META_JSON" | jq -e '.sop' >/dev/null 2>&1; then
               SOP_VERSION=$(echo "$META_JSON" | jq -r '.sop')
@@ -109,27 +109,27 @@ jobs:
             else
               echo "  ⚠️  Missing 'sop' field in AGENT_META"
             fi
-            
+
             if echo "$META_JSON" | jq -e '.correlation_id' >/dev/null 2>&1; then
               CORRELATION_ID=$(echo "$META_JSON" | jq -r '.correlation_id')
               echo "  Correlation ID: $CORRELATION_ID"
             else
               echo "  ⚠️  Missing 'correlation_id' field in AGENT_META"
             fi
-            
+
             if echo "$META_JSON" | jq -e '.agent_id' >/dev/null 2>&1; then
               AGENT_ID=$(echo "$META_JSON" | jq -r '.agent_id')
               echo "  Agent ID: $AGENT_ID"
             else
               echo "  ⚠️  Missing 'agent_id' field in AGENT_META"
             fi
-            
+
           else
             echo "❌ AGENT_META JSON is invalid"
             echo "valid=false" >> $GITHUB_OUTPUT
             exit 1
           fi
-      
+
       - name: Post conformance summary
         if: steps.check-exempt.outputs.exempt != 'true'
         uses: actions/github-script@v7
@@ -138,49 +138,49 @@ jobs:
             const sopCompliant = '${{ steps.check-sop.outputs.compliant }}' === 'true';
             const hasMeta = '${{ steps.check-meta.outputs.has_meta }}' === 'true';
             const validMeta = '${{ steps.validate-json.outputs.valid }}' === 'true';
-            
+
             let status = '✅';
             let summary = 'SOP v22 Conformance: **PASS**';
-            
+
             if (!sopCompliant) {
               status = '❌';
               summary = 'SOP v22 Conformance: **FAIL**';
             }
-            
+
             const details = [
               `${sopCompliant ? '✅' : '❌'} SOP v22 declaration`,
               `${hasMeta ? '✅' : '⚠️'} AGENT_META block ${!hasMeta ? '(optional but recommended)' : ''}`,
               `${validMeta || !hasMeta ? '✅' : '❌'} AGENT_META JSON validation ${!hasMeta ? '(N/A)' : ''}`
             ].join('\n');
-            
+
             const body = `## ${status} ${summary}
-            
+
             ${details}
-            
+
             ---
-            
+
             **SOP v22 Requirements:**
             - PR body must contain \`sop: v22\` or \`sop: "v22.0"\`
             - AGENT_META block recommended for agent-generated PRs
             - AGENT_META JSON must be valid if present
-            
+
             **To bypass:** Add label \`sop-v22-exempt\` for legacy/emergency PRs
-            
+
             **Documentation:** [SOP v22 Unified AgentOps Protocol](../docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md)
             `;
-            
+
             // Find existing comment
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.payload.pull_request.number,
             });
-            
-            const botComment = comments.find(comment => 
-              comment.user.type === 'Bot' && 
+
+            const botComment = comments.find(comment =>
+              comment.user.type === 'Bot' &&
               comment.body.includes('SOP v22 Conformance')
             );
-            
+
             if (botComment) {
               await github.rest.issues.updateComment({
                 owner: context.repo.owner,
@@ -196,7 +196,7 @@ jobs:
                 body: body
               });
             }
-      
+
       - name: Final conformance check
         if: steps.check-exempt.outputs.exempt != 'true'
         run: |
@@ -209,5 +209,5 @@ jobs:
             echo ""
             exit 1
           fi
-          
+
           echo "✅ SOP v22 conformance check PASSED"
