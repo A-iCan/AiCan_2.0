@@ -1,0 +1,141 @@
+name: Post Adversarial Review Request
+# GitHub App Installation Required: See docs/GITHUB_APP_INSTALLATION.md
+# Requires secrets: ORCHESTRATOR_APP_ID, ORCHESTRATOR_PRIVATE_KEY
+on:
+  pull_request:
+    if: false
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to request adversarial review for'
+        required: true
+        type: string
+      correlation_id:
+        description: 'Correlation ID for tracking'
+        required: true
+        type: string
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  post-review-request:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install PyJWT[crypto]==2.8.0 requests==2.31.0
+
+      - name: Generate installation token using GitHub App
+        id: get_token
+        env:
+          ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+          ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+          REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, time, jwt, requests, sys
+          app_id = os.environ.get("ORCHESTRATOR_APP_ID")
+          private_key = os.environ.get("ORCHESTRATOR_PRIVATE_KEY")
+          if not app_id or not private_key:
+              print("Missing ORCHESTRATOR_APP_ID or ORCHESTRATOR_PRIVATE_KEY", file=sys.stderr); sys.exit(1)
+          now = int(time.time())
+          payload = {"iat": now - 60, "exp": now + (10 * 60), "iss": int(app_id)}
+          encoded = jwt.encode(payload, private_key, algorithm="RS256")
+          headers = {"Authorization": f"Bearer {encoded}", "Accept": "application/vnd.github+json"}
+          owner_repo = os.environ.get("REPO")
+          owner, repo = owner_repo.split("/")
+          r = requests.get(f"https://api.github.com/repos/{owner}/{repo}/installation", headers=headers)
+          if r.status_code != 200:
+              print("Failed to get installation id:", r.status_code, r.text, file=sys.stderr); sys.exit(2)
+          installation_id = r.json()["id"]
+          r2 = requests.post(f"https://api.github.com/app/installations/{installation_id}/access_tokens", headers=headers)
+          if r2.status_code != 201:
+              print("Failed to create installation token:", r2.status_code, r2.text, file=sys.stderr); sys.exit(3)
+          token = r2.json()["token"]
+          print(f"::set-output name=token::{token}")
+          PY
+
+      - name: Post adversarial review request comment to PR
+        env:
+          INSTALL_TOKEN: ${{ steps.get_token.outputs.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          CORRELATION_ID: ${{ inputs.correlation_id }}
+        run: |
+          set -euo pipefail
+          
+          # Prepare comment body
+          cat > /tmp/pr_comment.md <<'EOF'
+          ## 🎯 Adversarial Review Request (SOP v17.2)
+          
+          **From:** GG (Strategic Orchestrator)  
+          **Correlation ID:** $CORRELATION_ID  
+          **Status:** ASSESSMENT_REQUESTED  
+          **Priority:** P0  
+          
+          ---
+          
+          ### **Required Assessments:**
+          
+          #### **1. CG (ChatGPT-5) - Architectural Review**
+          - [ ] Verify implementation matches original specification
+          - [ ] Assess API design and RESTful compliance
+          - [ ] Validate HMAC security model
+          - [ ] Review error handling and edge cases
+          
+          #### **2. CD (Claude Desktop) - Multi-Model QA**
+          - [ ] **Haiku:** Syntax, style, documentation quality
+          - [ ] **Sonnet:** Logic, clarity, best practices
+          - [ ] **Opus:** Deep security audit, race conditions, error handling
+          
+          #### **3. GG (Google Gemini) - Governance Review**
+          - [ ] Strategic alignment with 100% autonomy objective
+          - [ ] Risk assessment (no systemic vulnerabilities introduced)
+          - [ ] SOP v17.2 compliance validation
+          
+          ---
+          
+          ### **Assessment Deadline:**
+          **2025-10-27T00:00:00Z** (24 hours)
+          
+          ### **Completion Criteria:**
+          - All 3 agents must post findings as PR comments
+          - Minimum 1 APPROVE or REQUEST_CHANGES review per agent
+          - All blocking issues resolved before merge
+          
+          ---
+          
+          **This is an automated adversarial assessment request generated per SOP v17.2.**  
+          **Authenticated via:** AiCan-Orchestrator GitHub App (App ID: 2182121)
+          EOF
+          
+          # Replace correlation_id placeholder
+          sed -i "s/\$CORRELATION_ID/${CORRELATION_ID}/g" /tmp/pr_comment.md
+          
+          # Post comment using GitHub API
+          curl -X POST \
+            -H "Authorization: token ${INSTALL_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/json" \
+            "https://api.github.com/repos/${{ github.repository }}/issues/${PR_NUMBER}/comments" \
+            -d @- <<JSON
+          {
+            "body": $(jq -Rs . < /tmp/pr_comment.md)
+          }
+          JSON
+          
+          echo "✅ Adversarial review request posted to PR #${PR_NUMBER}"
+
+      - name: Notify bus of request posting
+        run: |
+          echo "📡 Adversarial review request automation complete"
+          echo "PR: #${{ inputs.pr_number }}"
+          echo "Correlation: ${{ inputs.correlation_id }}"
+          echo "Status: POSTED"
+

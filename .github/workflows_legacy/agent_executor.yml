@@ -1,0 +1,45 @@
+name: Agent Executor — scheduled + manual (no user relay)
+
+on:
+  pull_request:
+    if: false
+  workflow_dispatch:
+    inputs:
+      agent_id:
+        description: "Agent id to run"
+        required: false
+        default: "AutonomousCodeImprover"
+  schedule:
+    - cron: '*/15 * * * *' # every 15 minutes (adjust as needed)
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pyjwt requests || true
+
+      - name: Run agent_runner (one-shot)
+        env:
+          REPO: ${{ github.repository }}
+          AGENT_ID: ${{ github.event.inputs.agent_id || 'AutonomousCodeImprover' }}
+          SERVICE_JWT_PRIVATE_KEY: ${{ secrets.SERVICE_JWT_PRIVATE_KEY }}
+          SERVICE_JWT_AUD: "aican-bridge"
+          AGENT_ALLOWLIST: ${{ secrets.AGENT_ALLOWLIST }}
+        run: |
+          python3 scripts/agent_runner.py
+
