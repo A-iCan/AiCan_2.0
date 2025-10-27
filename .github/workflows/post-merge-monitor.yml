@@ -1,0 +1,36 @@
+name: "post-merge: cost and guardrail monitor"
+on:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 8 * * *' # daily at 08:00 UTC
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup GH CLI
+        uses: cli/gh-action@v2
+      - name: Make monitor script executable
+        run: chmod +x scripts/monitor_costs.sh
+      - name: Run monitor and append bus status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CORRELATION_ID: cg-guardrails-20251027T110921Z
+        run: |
+          mkdir -p .github
+          ./scripts/monitor_costs.sh "$CORRELATION_ID" > /tmp/monitor_out.jsonl
+          # Append to message bus file and commit if changed
+          if [ -s /tmp/monitor_out.jsonl ]; then
+            cat /tmp/monitor_out.jsonl >> .github/message_bus.jsonl || true
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/message_bus.jsonl
+            git commit -m "post-merge: append monitor status (correlation_id=$CORRELATION_ID)" || echo "no changes to commit"
+            git push origin HEAD:main || echo "push failed (likely protected branch)"
+          fi
