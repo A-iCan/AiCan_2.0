@@ -1,4 +1,7 @@
 name: Publish bus & coordination (Pages)
+# Legacy workflow: Active and allowed (allowed_legacy: true)
+# Purpose: Publishes bus artifacts and coordination files to GitHub Pages for transparency
+# Correlation: cg-guardrails-20251027T110921Z (v22 cost optimization)
 
 on:
   push:
@@ -16,17 +19,42 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: "pages-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Check for relevant file changes
+        id: check_changes
+        run: |
+          # Early-exit optimization (v22): Skip build if no relevant files changed
+          # Robust detection for single-commit and merge-commit contexts
+          CHANGED_FILES=$(git diff --name-only HEAD~5..HEAD 2>/dev/null || \
+                          git diff --name-only HEAD^..HEAD 2>/dev/null || \
+                          echo "DevAge/") # Default to running if detection fails
+          
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          
+          # Check if any relevant files changed
+          if echo "$CHANGED_FILES" | grep -E '^DevAge/(bus|coordination)|^DevAge/SOP_v13\.md|^\.github/workflows/publish-bus\.yml' >/dev/null; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "✅ Relevant files changed - proceeding with build"
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "⏭️  No relevant files changed - skipping build steps"
+          fi
 
       - name: Prepare static site
+        if: steps.check_changes.outputs.has_changes == 'true'
         run: |
           set -euo pipefail
           mkdir -p site
@@ -55,6 +83,7 @@ jobs:
           fi
 
       - name: Upload artifact
+        if: steps.check_changes.outputs.has_changes == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
          path: './DevAge/docs'
@@ -62,6 +91,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

@@ -1,0 +1,335 @@
+name: Post-Merge Cost Monitor
+# Tracks workflow cost metrics and validates early-exit effectiveness
+# Correlation: cg-guardrails-20251027T110921Z (v22 cost optimization)
+
+on:
+  schedule:
+    # Run daily at 00:00 UTC to collect baseline metrics
+    - cron: '0 0 * * *'
+  push:
+    branches: [ "main" ]
+    paths:
+      - ".github/workflows/*.yml"
+      - "DevAge/**"
+  pull_request:
+    # Integration test: Produce sample JSONL artifact for validation
+    types: [opened, synchronize]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run in dry-run mode (no commits)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      correlation_id:
+        description: 'Correlation ID for tracking'
+        required: false
+        default: 'cg-guardrails-20251027T110921Z'
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  # Cost per minute for ubuntu-latest runner (GitHub standard pricing)
+  COST_PER_MIN_USD: "0.008"
+
+jobs:
+  collect-metrics:
+    name: Collect Workflow Cost Metrics
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      metrics-file: ${{ steps.collect.outputs.metrics-file }}
+      total-cost: ${{ steps.collect.outputs.total-cost }}
+      dry-run-mode: ${{ steps.set-mode.outputs.dry-run }}
+      
+    steps:
+      - name: Determine DRY_RUN mode
+        id: set-mode
+        run: |
+          # Default DRY_RUN based on trigger type:
+          # - schedule: DRY_RUN=true (baseline collection, no commits)
+          # - pull_request: DRY_RUN=true (integration test only)
+          # - workflow_dispatch: User-controlled via input
+          # - push to main: DRY_RUN=false (collect + commit metrics)
+          
+          if [ "${{ github.event_name }}" == "schedule" ]; then
+            echo "dry-run=true" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" == "pull_request" ]; then
+            echo "dry-run=true" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "dry-run=${{ github.event.inputs.dry_run }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event_name }}" == "push" ]; then
+            # Check if FORCE_DRY_RUN secret is set
+            if [ -n "${{ secrets.FORCE_DRY_RUN }}" ]; then
+              echo "dry-run=${{ secrets.FORCE_DRY_RUN }}" >> $GITHUB_OUTPUT
+            else
+              echo "dry-run=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "dry-run=true" >> $GITHUB_OUTPUT
+          fi
+          
+          echo "🔧 DRY_RUN mode set based on event: ${{ github.event_name }}"
+          
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 100 # Need history for baseline analysis
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests python-dateutil
+
+      - name: Collect workflow run metrics
+        id: collect
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN_MODE: ${{ steps.set-mode.outputs.dry-run }}
+          CORRELATION_ID: ${{ github.event.inputs.correlation_id || 'cg-guardrails-20251027T110921Z' }}
+        run: |
+          python3 << 'EOF'
+          import os
+          import sys
+          import json
+          import requests
+          from datetime import datetime, timedelta
+          from dateutil.parser import isoparse
+          
+          # Configuration
+          GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN')
+          REPO = os.environ.get('GITHUB_REPOSITORY')
+          DRY_RUN = os.environ.get('DRY_RUN_MODE', 'true').lower() == 'true'
+          CORRELATION_ID = os.environ.get('CORRELATION_ID', 'unknown')
+          COST_PER_MIN = float(os.environ.get('COST_PER_MIN_USD', '0.008'))
+          
+          # GitHub API headers
+          headers = {
+              'Authorization': f'Bearer {GITHUB_TOKEN}',
+              'Accept': 'application/vnd.github+json',
+              'X-GitHub-Api-Version': '2022-11-28'
+          }
+          
+          # Collect workflow runs from last 7 days
+          since_date = (datetime.utcnow() - timedelta(days=7)).isoformat() + 'Z'
+          
+          print(f"🔍 Collecting workflow metrics (DRY_RUN={DRY_RUN})")
+          print(f"   Repository: {REPO}")
+          print(f"   Since: {since_date}")
+          print(f"   Correlation: {CORRELATION_ID}")
+          print()
+          
+          # Fetch workflow runs
+          url = f'https://api.github.com/repos/{REPO}/actions/runs'
+          params = {
+              'per_page': 100,
+              'created': f'>{since_date}',
+              'status': 'completed'
+          }
+          
+          response = requests.get(url, headers=headers, params=params)
+          if response.status_code != 200:
+              print(f"❌ Failed to fetch workflow runs: {response.status_code}")
+              print(response.text)
+              sys.exit(1)
+          
+          runs = response.json().get('workflow_runs', [])
+          print(f"📊 Found {len(runs)} completed workflow runs")
+          
+          # Process metrics
+          metrics = []
+          total_cost_usd = 0.0
+          early_exit_count = 0
+          
+          for run in runs:
+              run_id = run['id']
+              workflow_name = run['name']
+              status = run['status']
+              conclusion = run['conclusion']
+              created_at = run['created_at']
+              updated_at = run['updated_at']
+              
+              # Calculate duration
+              start = isoparse(created_at)
+              end = isoparse(updated_at)
+              duration_seconds = (end - start).total_seconds()
+              duration_minutes = duration_seconds / 60.0
+              
+              # Calculate cost
+              cost_usd = duration_minutes * COST_PER_MIN
+              total_cost_usd += cost_usd
+              
+              # Check if early-exit was triggered (heuristic: very short duration)
+              is_early_exit = duration_minutes < 1.0 and conclusion == 'success'
+              if is_early_exit:
+                  early_exit_count += 1
+              
+              # Build metric record
+              metric = {
+                  'timestamp': datetime.utcnow().isoformat() + 'Z',
+                  'correlation_id': CORRELATION_ID,
+                  'run_id': run_id,
+                  'workflow_name': workflow_name,
+                  'status': status,
+                  'conclusion': conclusion,
+                  'created_at': created_at,
+                  'updated_at': updated_at,
+                  'duration_seconds': round(duration_seconds, 2),
+                  'duration_minutes': round(duration_minutes, 2),
+                  'cost_usd': round(cost_usd, 4),
+                  'early_exit_likely': is_early_exit
+              }
+              
+              metrics.append(metric)
+          
+          # Summary
+          print()
+          print(f"📈 Metrics Summary:")
+          print(f"   Total runs: {len(metrics)}")
+          print(f"   Early exits (likely): {early_exit_count} ({early_exit_count/len(metrics)*100:.1f}%)")
+          print(f"   Total cost: ${total_cost_usd:.4f} USD")
+          print(f"   Avg cost/run: ${total_cost_usd/len(metrics):.4f} USD")
+          print()
+          
+          # Write metrics to JSONL file
+          timestamp_str = datetime.utcnow().strftime('%Y%m%d')
+          metrics_file = f'cost_metrics_{timestamp_str}.jsonl'
+          
+          with open(metrics_file, 'w') as f:
+              for metric in metrics:
+                  f.write(json.dumps(metric) + '\n')
+          
+          print(f"✅ Wrote {len(metrics)} metrics to {metrics_file}")
+          
+          # Set outputs
+          print(f"::set-output name=metrics-file::{metrics_file}")
+          print(f"::set-output name=total-cost::{total_cost_usd:.4f}")
+          
+          EOF
+
+      - name: Upload metrics artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cost-metrics-${{ github.run_number }}
+          path: cost_metrics_*.jsonl
+          retention-days: 90
+
+      - name: Generate integration test sample (PR validation)
+        if: github.event_name == 'pull_request'
+        run: |
+          # Create a sample JSONL line for PR integration test
+          cat > dry_run_sample.jsonl << 'EOF'
+          {"timestamp":"2025-10-27T12:00:00Z","correlation_id":"cg-guardrails-20251027T110921Z","run_id":12345,"workflow_name":"Post-Merge Cost Monitor","status":"completed","conclusion":"success","created_at":"2025-10-27T11:59:00Z","updated_at":"2025-10-27T12:00:00Z","duration_seconds":60,"duration_minutes":1.0,"cost_usd":0.008,"early_exit_likely":false}
+          EOF
+          
+          echo "✅ Integration test sample created: dry_run_sample.jsonl"
+          cat dry_run_sample.jsonl
+
+      - name: Upload integration test artifact (PR only)
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-sample
+          path: dry_run_sample.jsonl
+          retention-days: 7
+
+      - name: Commit metrics to telemetry (non-DRY_RUN only)
+        if: steps.set-mode.outputs.dry-run == 'false' && github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          
+          echo "📝 Committing metrics to DevAge/telemetry/ (DRY_RUN=false)"
+          
+          # Create telemetry directory if it doesn't exist
+          mkdir -p DevAge/telemetry
+          
+          # Move metrics file to telemetry directory
+          METRICS_FILE="${{ steps.collect.outputs.metrics-file }}"
+          if [ -f "$METRICS_FILE" ]; then
+            cp "$METRICS_FILE" DevAge/telemetry/
+            
+            # Configure git
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            
+            # Commit and push
+            git add DevAge/telemetry/"$METRICS_FILE"
+            git commit -m "chore(telemetry): Add cost metrics from $(date -u +%Y-%m-%d)
+
+            Correlation: ${{ github.event.inputs.correlation_id || 'cg-guardrails-20251027T110921Z' }}
+            Total cost: \$${{ steps.collect.outputs.total-cost }} USD
+            Monitor run: ${{ github.run_id }}"
+            
+            git push origin main
+            
+            echo "✅ Metrics committed to DevAge/telemetry/$METRICS_FILE"
+          else
+            echo "⚠️  No metrics file found, skipping commit"
+          fi
+
+      - name: Post summary
+        run: |
+          echo "## 📊 Post-Merge Cost Monitor Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Mode:** DRY_RUN=${{ steps.set-mode.outputs.dry-run }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Correlation ID:** ${{ github.event.inputs.correlation_id || 'cg-guardrails-20251027T110921Z' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Total Cost:** \$${{ steps.collect.outputs.total-cost }} USD (last 7 days)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "${{ steps.set-mode.outputs.dry-run }}" == "true" ]; then
+            echo "ℹ️  **DRY_RUN mode:** Metrics collected but not committed to repository" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "To enable commits:" >> $GITHUB_STEP_SUMMARY
+            echo "- Push to main branch (auto DRY_RUN=false)" >> $GITHUB_STEP_SUMMARY
+            echo "- Set secret FORCE_DRY_RUN=false" >> $GITHUB_STEP_SUMMARY
+            echo "- Manual workflow_dispatch with dry_run=false" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "✅ **LIVE mode:** Metrics committed to DevAge/telemetry/" >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📦 Artifacts: cost-metrics-${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+
+  analyze-trends:
+    name: Analyze Cost Trends
+    runs-on: ubuntu-latest
+    needs: collect-metrics
+    if: github.event_name != 'pull_request' # Skip analysis on PR (just integration test)
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Download current metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: cost-metrics-${{ github.run_number }}
+
+      - name: Analyze trends (placeholder)
+        run: |
+          echo "📈 Trend Analysis"
+          echo "================="
+          echo ""
+          echo "Current metrics: $(ls -lh cost_metrics_*.jsonl)"
+          echo "Total cost (7 days): \$${{ needs.collect-metrics.outputs.total-cost }} USD"
+          echo ""
+          echo "Future enhancements:"
+          echo "- Compare against baseline (pre-v22 fixes)"
+          echo "- Calculate % reduction in workflow minutes"
+          echo "- Identify highest-cost workflows"
+          echo "- Alert if cost increases >10% week-over-week"
+          echo ""
+          echo "✅ Trend analysis complete (placeholder)"

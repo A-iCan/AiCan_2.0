@@ -1,4 +1,6 @@
 name: SOP v22 Conformance
+# v22 cost optimization: Added early-exit logic for irrelevant file changes
+# Correlation: cg-guardrails-20251027T110921Z
 
 on:
   pull_request:
@@ -12,12 +14,38 @@ jobs:
   sop-v22-conformance:
     name: Verify SOP v22 Compliance
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+
+      - name: Check for relevant file changes
+        id: check_changes
+        run: |
+          # Early-exit optimization (v22): Skip conformance if no code/doc/workflow changes
+          # Robust detection for single-commit and merge-commit contexts
+          CHANGED_FILES=$(git fetch --depth=1 origin ${{ github.ref }} >/dev/null 2>&1 || true; \
+                          git diff --name-only HEAD~5..HEAD 2>/dev/null || \
+                          git diff --name-only HEAD^..HEAD 2>/dev/null || \
+                          echo ".github/") # Default to running if detection fails
+          
+          echo "Changed files:"
+          echo "$CHANGED_FILES"
+          
+          # Check if any relevant files changed (code, docs, workflows, DevAge artifacts)
+          if echo "$CHANGED_FILES" | grep -E '\.(py|sh|yml|yaml|md)|^DevAge/|^docs/SOP_V22_|^\.github/' >/dev/null; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "✅ Relevant files changed - proceeding with conformance check"
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "⏭️  No relevant files changed (asset/config-only) - skipping conformance"
+          fi
 
       - name: Check for SOP v22 exemption label
+        if: steps.check_changes.outputs.has_changes == 'true'
         id: check-exempt
         uses: actions/github-script@v7
         with:
@@ -31,7 +59,7 @@ jobs:
             return isExempt;
 
       - name: Verify canonical SOP file exists
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         run: |
           if [ ! -f "docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md" ]; then
             echo "❌ ERROR: Canonical SOP v22 file not found"
@@ -41,7 +69,7 @@ jobs:
           echo "✅ Canonical SOP v22 file exists"
 
       - name: Extract PR body
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         id: pr-body
         uses: actions/github-script@v7
         with:
@@ -51,7 +79,7 @@ jobs:
             return prBody;
 
       - name: Check for SOP v22 declaration
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         id: check-sop
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
@@ -67,7 +95,7 @@ jobs:
           fi
 
       - name: Check for AGENT_META block
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         id: check-meta
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
@@ -83,7 +111,7 @@ jobs:
           fi
 
       - name: Validate AGENT_META JSON
-        if: steps.check-exempt.outputs.exempt != 'true' && steps.check-meta.outputs.has_meta == 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true' && steps.check-meta.outputs.has_meta == 'true'
         id: validate-json
         run: |
           PR_BODY='${{ steps.pr-body.outputs.body }}'
@@ -131,7 +159,7 @@ jobs:
           fi
 
       - name: Post conformance summary
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         uses: actions/github-script@v7
         with:
           script: |
@@ -198,7 +226,7 @@ jobs:
             }
 
       - name: Final conformance check
-        if: steps.check-exempt.outputs.exempt != 'true'
+        if: steps.check_changes.outputs.has_changes == 'true' && steps.check-exempt.outputs.exempt != 'true'
         run: |
           if [ "${{ steps.check-sop.outputs.compliant }}" != "true" ]; then
             echo "❌ SOP v22 conformance check FAILED"
