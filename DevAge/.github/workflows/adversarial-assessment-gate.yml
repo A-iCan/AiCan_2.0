@@ -2,9 +2,11 @@ name: Adversarial Assessment Gate
 on:
   pull_request:
     types: [opened, synchronize, edited, reopened]
+
 permissions:
   contents: read
   pull-requests: read
+
 jobs:
   require-correlation-id:
     name: Require Correlation ID
