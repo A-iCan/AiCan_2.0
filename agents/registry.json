@@ -1,0 +1,38 @@
+{
+  "agents": [
+    {
+      "id": "CU3",
+      "display_name": "Cursor CU3",
+      "roles": ["code_executor","validator","preview_tester"],
+      "capacity": 2,
+      "busy": false,
+      "last_seen": null,
+      "score": 0.95,
+      "hourly_cost": 0.0,
+      "allowed_actions": ["merge","run_preview_checks","first_customer"]
+    },
+    {
+      "id": "CC",
+      "display_name": "Claude CC",
+      "roles": ["orchestrator","analysis","policy_enforcer"],
+      "capacity": 1,
+      "busy": false,
+      "last_seen": null,
+      "score": 0.9,
+      "hourly_cost": 0.0,
+      "allowed_actions": ["orchestrate","dispatch","compute_metrics"]
+    },
+    {
+      "id": "spark-agent",
+      "display_name": "GitHub Spark Delegate",
+      "roles": ["code_refactor","app_generation","test_addition"],
+      "capacity": 3,
+      "busy": false,
+      "last_seen": null,
+      "score": 0.85,
+      "hourly_cost": 0.0,
+      "allowed_actions": ["code_refactor","test_addition","doc_update"],
+      "notes": "Requires GitHub Copilot/Spark entitlement; runs in DevLab sandbox branches only"
+    }
+  ]
+}
