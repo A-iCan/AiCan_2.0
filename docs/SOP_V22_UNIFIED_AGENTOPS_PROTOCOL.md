@@ -394,6 +394,77 @@ All operations MUST report or explain null for these signals:
 
 ---
 
+## §14. Governance Automation
+
+### 14.1 Repository Guard Script
+
+**File:** `scripts/sopv22_repo_guard.sh`
+
+**Purpose:** Automate repository settings and branch protection rules consistent with SOP v22 F²S² principles.
+
+**Key Functions:**
+- Configure merge methods (disable merge commits and rebase, enable squash and auto-merge)
+- Set GitHub Actions permissions (write token, allow Actions to approve PRs)
+- Apply branch protection with required status checks
+- Enable commit signature verification (best effort)
+
+**Usage:**
+```bash
+export OWNER="your-org-or-username"
+export REPO="your-repo-name"
+export BRANCH="main"  # optional, defaults to "main"
+export GITHUB_TOKEN="ghp_..."  # required for gh CLI
+./scripts/sopv22_repo_guard.sh
+```
+
+### 14.2 Required Status Checks
+
+The repository guard script configures the following required status checks for branch protection:
+
+1. **SOP v22 Conformance / sop-v22-conformance** - Validates PR compliance with SOP v22
+2. **ci** - Core continuous integration checks
+3. **code-quality** - Code quality gates
+4. **scorecard / Scorecard analysis** - Security scorecard assessment
+5. **CodeQL** - Static security analysis
+6. **workflow-lint** - GitHub Actions workflow validation
+7. **red_team_ci** - Adversarial testing
+
+**Recommendation:** Make "SOP v22 Conformance / sop-v22-conformance" a required check in repository settings to enforce protocol compliance on all PRs.
+
+### 14.3 Merge Queue Consideration
+
+If "require branch to be up to date" causes excessive rebase churn in high-velocity repositories:
+
+**Option A:** Enable GitHub Merge Queue
+- Automatically updates PRs before merge
+- Batches merges to reduce CI overhead
+- Maintains branch protection guarantees
+
+**Option B:** Adjust protection rules
+- Keep all checks required
+- Set `strict: false` for status checks if merge queue is unavailable
+- Document exceptions in `CODEOWNERS`
+
+**See:** [GitHub Merge Queue Documentation](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue)
+
+### 14.4 CODEOWNERS Integration
+
+Branch protection enforces Code Owner approval when `.github/CODEOWNERS` is present.
+
+**Minimal starter mapping:**
+```
+# All files require approval
+* @teano-uTTu-9788
+
+# Explicit mappings for governance
+docs/** @teano-uTTu-9788
+.github/** @teano-uTTu-9788
+```
+
+**See:** `.github/CODEOWNERS` for complete mapping
+
+---
+
 ## Changelog
 
 ### v22.0 (2025-10-27)

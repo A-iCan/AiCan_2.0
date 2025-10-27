@@ -13,6 +13,7 @@
 /DevAge/SOP*.md @teano-uTTu-9788
 /DevAge/coordination/ @teano-uTTu-9788
 /.github/ @teano-uTTu-9788
+/.github/** @teano-uTTu-9788
 
 # Bus infrastructure and schema require scientific rigor
 /DevAge/bus/schema/ @teano-uTTu-9788
@@ -31,6 +32,7 @@
 # Documentation and marketing content require CG review
 /DevAge/*.md @teano-uTTu-9788
 /DevAge/docs/ @teano-uTTu-9788
+docs/** @teano-uTTu-9788
 
 # Statistical validation and experiments require TAA assessment
 /DevAge/experiments/ @teano-uTTu-9788
