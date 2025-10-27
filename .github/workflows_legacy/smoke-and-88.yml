@@ -1,0 +1,46 @@
+name: Smoke and 88 Tests
+
+on:
+  pull_request:
+    if: false
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  smoke-and-88:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[test]"
+      
+      - name: Run orchestrator smoke
+        run: |
+          PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py | tee logs_smoke.txt
+        working-directory: AiCan_2.0
+
+      - name: Run curated 88 tests
+        run: |
+          make test-88
+        working-directory: AiCan_2.0
+
+      - name: Upload logs artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aios-smoke-logs
+          path: |
+            AiCan_2.0/logs/*.log
+            AiCan_2.0/logs_smoke.txt
+          if-no-files-found: ignore

@@ -1,0 +1,71 @@
+name: MergeProof Proof Harness (URL-based)
+
+on:
+  pull_request:
+    if: false
+  workflow_dispatch:
+    inputs:
+      storybook_base:
+        description: "Storybook base URL (e.g., https://example.com/storybook)"
+        required: true
+      runs:
+        description: "Number of Lighthouse runs"
+        required: false
+        default: "3"
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install tools (devtool-extractor + Lighthouse CI)
+        run: |
+          npm -v
+          cd DevAge/devtool-extractor && npm i || true
+          npm install -g @lhci/cli@0.14.0
+      
+      - name: Discover stories (H0M sample)
+        working-directory: DevAge/devtool-extractor
+        run: |
+          node indexer.mjs --base "${{ inputs.storybook_base }}" || echo "Story discovery failed (may need adjustment)"
+          ls -l reconstructed-stories.json || echo "No stories file generated"
+      
+      - name: Run Lighthouse (Performance baseline)
+        run: |
+          mkdir -p .artifacts/lhci
+          lhci healthcheck || true
+          lhci collect \
+            --url="${{ inputs.storybook_base }}/iframe.html" \
+            --numberOfRuns=${{ inputs.runs }} \
+            --outputPath=.artifacts/lhci \
+            || echo "Lighthouse collection failed - may need URL adjustment"
+      
+      - name: Parse results
+        run: |
+          if [ -d .artifacts/lhci ]; then
+            echo "📊 Lighthouse Results:"
+            ls -lh .artifacts/lhci/
+            if command -v jq &> /dev/null && [ -f .artifacts/lhci/*.json ]; then
+              echo ""
+              echo "Core Web Vitals Summary:"
+              jq -s '[.[] | .audits | {
+                lcp: .["largest-contentful-paint"].numericValue,
+                cls: .["cumulative-layout-shift"].numericValue,
+                fcp: .["first-contentful-paint"].numericValue
+              }]' .artifacts/lhci/*.json || true
+            fi
+          fi
+      
+      - name: Archive artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mergeproof-proof-artifacts
+          path: .artifacts/**
+          if-no-files-found: warn
+

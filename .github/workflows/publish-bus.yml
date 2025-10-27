@@ -1,6 +1,8 @@
 name: Publish bus & coordination (Pages)
 
 on:
+  pull_request:
+    if: false
   push:
     branches: [ "main" ]
     paths:

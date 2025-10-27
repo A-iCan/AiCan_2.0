@@ -1,0 +1,22 @@
+name: SOPv22 Repo Guard
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled]
+    paths: ['.github/workflows/**','scripts/**']
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions: { contents: read }
+jobs:
+  repo-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - id: scope
+        run: |
+          echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
+      - name: Enforce v22-only workflows (quarantine legacy)
+        if: steps.scope.outputs.has_changes == 'true'
+        run: bash scripts/sopv22_repo_guard.sh
