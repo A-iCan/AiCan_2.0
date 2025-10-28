@@ -1,0 +1,143 @@
+name: TAA1 Deep Review - Scheduled
+
+# Triple Agent Assessment (TAA1) - Production-Ready Integration
+# Performs autonomous deep review of message bus and AiCan Scientific Notebook
+# Runs three subagents (Scientist, Statistic, Code) as adapters
+# Produces verbatim evidence notebooks, archives, and auditable issues/PRs
+
+on:
+  # Scheduled execution (configurable cron)
+  schedule:
+    # Default: Run daily at 00:00 UTC (adjust as needed)
+    - cron: "0 0 * * *"
+  
+  # Manual trigger with configuration options
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: 'Execution mode'
+        required: true
+        default: 'dry-run'
+        type: choice
+        options:
+          - dry-run    # Safe mode: no external changes, logs only
+          - preview    # Preview mode: generates reports, no uploads/PRs
+          - execute    # Full execution: uploads + PRs/issues
+      drive_upload:
+        description: 'Upload archives to Google Drive'
+        required: true
+        default: 'false'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+      bus_lines:
+        description: 'Number of bus lines to analyze (default: 100)'
+        required: false
+        default: '100'
+
+# Minimal permissions: least privilege principle
+permissions:
+  contents: read          # Read repository files
+  issues: write          # Create/update issues for findings
+  pull-requests: write   # Create draft PRs with recommendations
+
+# Prevent concurrent runs
+concurrency:
+  group: taa1-review
+  cancel-in-progress: false  # Let ongoing reviews complete
+
+jobs:
+  taa1-deep-review:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Step 1: Checkout repository with full history
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for temporal analysis
+      
+      # Step 2: Setup Python environment
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      # Step 3: Install lightweight dependencies
+      # Only essential packages to minimize attack surface
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests>=2.31.0
+          pip install google-api-python-client>=2.100.0
+          pip install google-auth>=2.23.0
+          pip install google-auth-oauthlib>=1.1.0
+          pip install google-auth-httplib2>=0.1.1
+      
+      # Step 4: Create workflow logs directory
+      - name: Prepare logs directory
+        run: |
+          mkdir -p .github/workflow-logs
+          echo "TAA1 Review started at $(date -u +"%Y-%m-%dT%H:%M:%SZ")" > .github/workflow-logs/taa1-run-metadata.txt
+          echo "Run Mode: ${{ github.event.inputs.run_mode || 'dry-run' }}" >> .github/workflow-logs/taa1-run-metadata.txt
+          echo "Drive Upload: ${{ github.event.inputs.drive_upload || 'false' }}" >> .github/workflow-logs/taa1-run-metadata.txt
+          echo "Workflow Run ID: ${{ github.run_id }}" >> .github/workflow-logs/taa1-run-metadata.txt
+          echo "Triggered by: ${{ github.event_name }}" >> .github/workflow-logs/taa1-run-metadata.txt
+      
+      # Step 5: Execute TAA1 review script
+      - name: Run TAA1 Deep Review
+        env:
+          # GitHub token for API access (issues, PRs)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          
+          # Google Drive service account credentials (JSON format)
+          # Required only if drive_upload=true and run_mode=execute
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
+          
+          # Configuration
+          BUS_PATH: DevAge/bus/message_bus.jsonl
+          RUN_MODE: ${{ github.event.inputs.run_mode || 'dry-run' }}
+          DRIVE_UPLOAD: ${{ github.event.inputs.drive_upload || 'false' }}
+          BUS_LINES: ${{ github.event.inputs.bus_lines || '100' }}
+          
+          # Repository context
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          python .github/scripts/taa1_review.py
+      
+      # Step 6: Upload artifacts for audit trail
+      # Always upload, even on failure, for debugging
+      - name: Upload TAA1 artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taa1-review-logs-${{ github.run_id }}
+          path: .github/workflow-logs/taa1-*
+          retention-days: 90  # Keep for 90 days for compliance
+          if-no-files-found: warn
+      
+      # Step 7: Upload summary report
+      - name: Upload summary report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taa1-summary-${{ github.run_id }}
+          path: .github/workflow-logs/taa1_summary_*.md
+          retention-days: 90
+          if-no-files-found: warn
+      
+      # Step 8: Post summary to job summary
+      - name: Post run summary
+        if: always()
+        run: |
+          if [ -f .github/workflow-logs/taa1_summary_*.md ]; then
+            cat .github/workflow-logs/taa1_summary_*.md >> $GITHUB_STEP_SUMMARY
+          else
+            echo "## TAA1 Review Summary" >> $GITHUB_STEP_SUMMARY
+            echo "Review completed. Check artifacts for detailed logs." >> $GITHUB_STEP_SUMMARY
+          fi
