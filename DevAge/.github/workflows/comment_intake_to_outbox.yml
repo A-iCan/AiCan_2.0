@@ -73,7 +73,7 @@ jobs:
       - name: Append to outbox
         id: append
         run: |
-          mkdir -p DevAge/bus/outbox
+          mkdir -p bus/outbox
           # Append canonical JSON from previous step
           cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
