@@ -143,6 +143,7 @@ config_secrets.json
 !LICENSE.md
 !GITHUB_COPILOT_DEPLOY_PROMPT.md
 !QUICKSTART_DEPLOY.md
+!UNIFIED_READINESS_REPORT.md
 !DEPLOYMENT_SUMMARY.md
 
 # Archive/legacy files that may accumulate
