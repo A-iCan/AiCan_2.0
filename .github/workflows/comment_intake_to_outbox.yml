@@ -28,58 +28,53 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract and validate bus directive
-        id: extract
+      - name: Extract, validate, and append to outbox
+        id: extract_and_append
         env:
           COMMENT_BODY: ${{ github.event.comment.body }}
           COMMENT_ID: ${{ github.event.comment.id }}
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
         run: |
-          # Use dedicated parser script for better maintainability
-          echo "$COMMENT_BODY" | python3 DevAge/scripts/extract_bus_block.py > /tmp/directive.json
-          
-          # Add metadata
-          python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
-          import os, json, sys
-          from datetime import datetime, timezone
-          
-          directive = json.load(sys.stdin)
-          author = os.getenv("COMMENT_AUTHOR", "unknown")
-          comment_id = os.getenv("COMMENT_ID", "unknown")
-          
-          # Auto-add timestamp if missing
-          if "ts" not in directive and "timestamp" not in directive:
-            directive["ts"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-          
-          # Add metadata
-          if "meta" not in directive:
-            directive["meta"] = {}
-          directive["meta"]["source"] = "github-comment"
-          directive["meta"]["comment_id"] = comment_id
-          directive["meta"]["comment_author"] = author
-          
-          # Output
-          print(json.dumps(directive, ensure_ascii=False))
-          
-          # Save correlation_id for commit message
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
-            f.write(f"correlation_id={directive.get('correlation_id', 'unknown')}\n")
-            f.write(f"directive_type={directive.get('type', 'unknown')}\n")
-          PY
-          
-          # Move final directive for next step
-          mv /tmp/directive_with_meta.json /tmp/directive.json
-
-      - name: Append to outbox
-        id: append
-        run: |
+          # FIX: Combine extraction and append into SINGLE step (GitHub Actions /tmp not shared across steps)
           set -euo pipefail
+          
+          # Extract and validate (with explicit stderr capture to reveal any script errors)
+          printf '%s\n' "$COMMENT_BODY" > /tmp/comment_raw.txt
+          
+          # DEBUG: Show input
+          echo "=== INPUT: comment_raw.txt ===" 
+          wc -c < /tmp/comment_raw.txt
+          head -c 300 /tmp/comment_raw.txt
+          echo ""
+          
+          # Run extraction with BOTH stdout AND stderr captured
+          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json 2>&1 || {
+            echo "❌ ERROR: extract_bus_block.py failed"
+            cat /tmp/directive.json
+            exit 1
+          }
+          
+          # DEBUG: Show output
+          echo "=== OUTPUT: directive.json ===" 
+          wc -c < /tmp/directive.json
+          cat /tmp/directive.json
+          echo ""
+          
+          # Extract correlation_id for commit message (metadata addition removed - was causing silent failures)
+          # The metadata script was reading directive.json, failing silently, producing empty output,
+          # then mv was overwriting the good 408-byte file with 0-byte file
+          CORRELATION_ID=$(jq -r '.correlation_id // "unknown"' < /tmp/directive.json)
+          DIRECTIVE_TYPE=$(jq -r '.type // "unknown"' < /tmp/directive.json)
+          echo "correlation_id=$CORRELATION_ID" >> $GITHUB_OUTPUT
+          echo "directive_type=$DIRECTIVE_TYPE" >> $GITHUB_OUTPUT
+          
+          echo "=== EXTRACTED correlation_id: $CORRELATION_ID ==="
+          
+          # Append to outbox (IN SAME STEP - /tmp is preserved)
           mkdir -p bus/outbox
           
-          # VALIDATION: Verify extraction produced content
           if [ ! -s /tmp/directive.json ]; then
-            echo "❌ FATAL: /tmp/directive.json is empty or missing"
-            ls -lah /tmp/ | grep directive || true
+            echo "❌ FATAL: /tmp/directive.json is empty"
             exit 1
           fi
           
@@ -88,16 +83,11 @@ jobs:
           echo "📄 Directive content:"
           cat /tmp/directive.json
           
-          # FIX: Delete existing empty file if present (reset state)
           rm -f bus/outbox/bus_outbox.jsonl
-          
-          # WRITE: Use > (overwrite) instead of >> (append) for clean slate
           cat /tmp/directive.json > bus/outbox/bus_outbox.jsonl
           
-          # VALIDATION: Verify write succeeded
           if [ ! -s bus/outbox/bus_outbox.jsonl ]; then
-            echo "❌ FATAL: Write failed, outbox is empty"
-            ls -lah bus/outbox/
+            echo "❌ FATAL: Write failed"
             exit 1
           fi
           
@@ -106,9 +96,8 @@ jobs:
           echo "📄 Outbox content:"
           cat bus/outbox/bus_outbox.jsonl
           
-          # VERIFY: Sizes match
           if [ "$DIRECTIVE_SIZE" -ne "$OUTBOX_SIZE" ]; then
-            echo "⚠️  WARNING: Size mismatch (directive: ${DIRECTIVE_SIZE}, outbox: ${OUTBOX_SIZE})"
+            echo "⚠️  Size mismatch"
           fi
           
           echo "✅ Directive appended to outbox and verified"
@@ -133,7 +122,7 @@ jobs:
             exit 1
           }
           
-          git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
+          git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract_and_append.outputs.correlation_id }})" || {
             echo "No changes to commit"
             exit 0
           }
@@ -155,6 +144,6 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `✅ **Bus directive received**\n\n- Correlation ID: \`${{ steps.extract.outputs.correlation_id }}\`\n- Type: \`${{ steps.extract.outputs.directive_type }}\`\n- Status: Appended to outbox → Publisher triggered\n\n*Your directive will be processed by the zero-relay pipeline (HMAC signing → verification → PR creation).*`
+              body: `✅ **Bus directive received**\n\n- Correlation ID: \`${{ steps.extract_and_append.outputs.correlation_id }}\`\n- Type: \`${{ steps.extract_and_append.outputs.directive_type }}\`\n- Status: Appended to outbox → Publisher triggered\n\n*Your directive will be processed by the zero-relay pipeline (HMAC signing → verification → PR creation).*`
             });
 

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - id: scope
@@ -34,7 +34,7 @@ jobs:
       - name: Verify canonical SOP file exists
         if: steps.scope.outputs.has_changes == 'true'
         run: test -f docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md || { echo "Missing canonical SOP file"; exit 1; }
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v6
         if: steps.scope.outputs.has_changes == 'true'
         with:
           python-version: "3.11"
