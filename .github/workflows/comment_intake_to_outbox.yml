@@ -8,6 +8,13 @@ on:
 
 permissions:
   contents: write
+  issues: read
+  pull-requests: read
+
+# Concurrency: prevent duplicate runs per issue
+concurrency:
+  group: bus-intake-${{ github.event.issue.number }}
+  cancel-in-progress: true
 
 jobs:
   intake:
@@ -28,36 +35,17 @@ jobs:
           COMMENT_ID: ${{ github.event.comment.id }}
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
         run: |
-          python3 - <<'PY'
-          import os, re, json, sys
+          # Use dedicated parser script for better maintainability
+          echo "$COMMENT_BODY" | python3 DevAge/scripts/extract_bus_block.py > /tmp/directive.json
+          
+          # Add metadata
+          python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
+          import os, json, sys
           from datetime import datetime, timezone
           
-          body = os.getenv("COMMENT_BODY", "")
+          directive = json.load(sys.stdin)
           author = os.getenv("COMMENT_AUTHOR", "unknown")
           comment_id = os.getenv("COMMENT_ID", "unknown")
-          
-          # Extract JSON from fenced ```bus ... ``` block
-          pattern = r'```bus\s*\n([\s\S]*?)\n```'
-          match = re.search(pattern, body)
-          
-          if not match:
-            print("::error::No ```bus block found in comment", file=sys.stderr)
-            sys.exit(1)
-          
-          json_text = match.group(1).strip()
-          
-          try:
-            directive = json.loads(json_text)
-          except Exception as e:
-            print(f"::error::Invalid JSON in bus block: {e}", file=sys.stderr)
-            sys.exit(2)
-          
-          # Validate required fields
-          required = ["type", "target_path", "body", "correlation_id"]
-          missing = [k for k in required if k not in directive]
-          if missing:
-            print(f"::error::Missing required fields: {missing}", file=sys.stderr)
-            sys.exit(3)
           
           # Auto-add timestamp if missing
           if "ts" not in directive and "timestamp" not in directive:
@@ -70,25 +58,24 @@ jobs:
           directive["meta"]["comment_id"] = comment_id
           directive["meta"]["comment_author"] = author
           
-          # Output as single-line JSON for appending to outbox
-          output = json.dumps(directive, ensure_ascii=False)
-          print(output)
+          # Output
+          print(json.dumps(directive, ensure_ascii=False))
           
           # Save correlation_id for commit message
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
             f.write(f"correlation_id={directive.get('correlation_id', 'unknown')}\n")
             f.write(f"directive_type={directive.get('type', 'unknown')}\n")
           PY
+          
+          # Move final directive for next step
+          mv /tmp/directive_with_meta.json /tmp/directive.json
 
       - name: Append to outbox
         id: append
         run: |
           mkdir -p DevAge/bus/outbox
-          python3 - <<'PY' >> DevAge/bus/outbox/bus_outbox.jsonl
-          import sys
-          # Read from stdin (the extracted directive)
-          print(sys.stdin.read().strip())
-          PY
+          # Append canonical JSON from previous step
+          cat /tmp/directive.json >> DevAge/bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
 
       - name: Commit and push to publisher branch
