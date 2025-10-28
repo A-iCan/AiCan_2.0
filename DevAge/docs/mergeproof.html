@@ -9,6 +9,39 @@
 <meta property="og:description" content="We deliver ready-to-merge fixes that harden your design system for privacy, performance, and UX.">
 <meta property="og:url" content="https://teano-uttu-9788.github.io/AiCan_2.0/mergeproof.html">
 <meta property="og:type" content="website">
+
+<!-- Cookie Consent Banner (GDPR Compliance) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.css">
+<script src="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.js" data-cfasync="false"></script>
+<script>
+window.addEventListener('load', function() {
+  window.cookieconsent.initialise({
+    palette: {
+      popup: {background: "#667eea", text: "#ffffff"},
+      button: {background: "#764ba2", text: "#ffffff"}
+    },
+    theme: "classic",
+    position: "bottom-right",
+    content: {
+      message: "This website uses cookies to ensure you get the best experience. We use analytics to improve our service.",
+      dismiss: "Accept",
+      link: "Privacy Policy",
+      href: "https://teano-uttu-9788.github.io/AiCan_2.0/privacy-policy.html"
+    },
+    onStatusChange: function(status) {
+      if (this.hasConsented()) {
+        // Enable analytics only after consent
+        if (typeof gtag === 'function') {
+          gtag('consent', 'update', {
+            'analytics_storage': 'granted'
+          });
+        }
+      }
+    }
+  });
+});
+</script>
+
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
