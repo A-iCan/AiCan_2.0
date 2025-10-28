@@ -1,0 +1,92 @@
+name: Publisher with GitHub App Token
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/10 * * * *"  # Every 10 minutes
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publisher-app-token
+  cancel-in-progress: true
+
+jobs:
+  publish-with-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Get GitHub App Installation Token
+        id: app_token
+        env:
+          APP_ID: ${{ secrets.BRIDGE_APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.BRIDGE_APP_PRIVATE_KEY }}
+          INSTALLATION_ID: ${{ secrets.BRIDGE_INSTALLATION_ID }}
+        run: |
+          # Install dependencies for token script
+          npm install --no-save jsonwebtoken
+          
+          # Get installation token
+          TOKEN=$(node scripts/get_installation_token.js)
+          echo "::add-mask::$TOKEN"
+          echo "token=$TOKEN" >> $GITHUB_OUTPUT
+
+      - name: Materialize directives to bridge/inbox
+        env:
+          BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
+          SIGN_FORMAT: ${{ vars.SIGN_FORMAT || 'hex' }}
+          PUBLISHER_SOURCE: ${{ vars.PUBLISHER_SOURCE || 'publisher/v22-app' }}
+          PUBLISHER_LANE: ${{ vars.PUBLISHER_LANE || 'hmac' }}
+        run: |
+          python3 DevAge/scripts/outbox_to_inbox.py
+
+      - name: Commit & push inbox files
+        env:
+          GITHUB_TOKEN: ${{ steps.app_token.outputs.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "bridge-publisher-app[bot]"
+          git config user.email "bridge-publisher-app[bot]@users.noreply.github.com"
+          
+          # Create/switch to bridge-inbox branch
+          git fetch origin bridge-inbox:bridge-inbox || git branch bridge-inbox
+          git checkout bridge-inbox
+          
+          # Add new directive files
+          git add bridge/inbox/*.json || true
+          
+          if git diff --cached --quiet; then
+            echo "No new directives to publish"
+            exit 0
+          fi
+          
+          git commit -m "bridge: materialize directives -> inbox [v22-app]"
+          git push origin bridge-inbox
+
+      - name: Write ACK for processed directives
+        if: success()
+        run: |
+          # Write success ACKs for any new directives
+          for file in bridge/inbox/*.json; do
+            if [[ -f "$file" ]]; then
+              python3 DevAge/bus/ack_writer.py \
+                --file "$file" \
+                --status success \
+                --message "Published via GitHub App token" \
+                --outbox
+            fi
+          done

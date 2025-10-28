@@ -30,10 +30,12 @@ jobs:
       - name: Install runtime deps (none required)
         run: echo "stdlib only"
 
-      - name: Materialize directives to DevAge/bridge/inbox
+      - name: Materialize directives to bridge/inbox
         env:
           BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
           SIGN_FORMAT: ${{ vars.SIGN_FORMAT || 'hex' }}
+          PUBLISHER_SOURCE: ${{ vars.PUBLISHER_SOURCE || 'publisher/v22' }}
+          PUBLISHER_LANE: ${{ vars.PUBLISHER_LANE || 'hmac' }}
         run: |
           python3 DevAge/scripts/outbox_to_inbox.py
 
@@ -47,11 +49,11 @@ jobs:
           # create/switch to bridge-inbox branch
           git fetch origin
           git checkout -B bridge-inbox
-          git add DevAge/bridge/inbox/*.json || true
+          git add bridge/inbox/*.json || true
           if git diff --cached --quiet; then
             echo "No new directives"; exit 0
           fi
-          git commit -m "bridge: materialize directives -> inbox"
+          git commit -m "bridge: materialize directives -> inbox [v22]"
           # push via token to avoid permission issues
           repo="${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}"
           url="https://${BRIDGE_PUSH_TOKEN}@${repo}"
