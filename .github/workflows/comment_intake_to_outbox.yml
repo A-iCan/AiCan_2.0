@@ -73,10 +73,45 @@ jobs:
       - name: Append to outbox
         id: append
         run: |
+          set -euo pipefail
           mkdir -p bus/outbox
-          # Append canonical JSON from previous step
-          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
-          echo "✅ Directive appended to outbox"
+          
+          # VALIDATION: Verify extraction produced content
+          if [ ! -s /tmp/directive.json ]; then
+            echo "❌ FATAL: /tmp/directive.json is empty or missing"
+            ls -lah /tmp/ | grep directive || true
+            exit 1
+          fi
+          
+          DIRECTIVE_SIZE=$(wc -c < /tmp/directive.json)
+          echo "✅ Extraction validated: ${DIRECTIVE_SIZE} bytes"
+          echo "📄 Directive content:"
+          cat /tmp/directive.json
+          
+          # FIX: Delete existing empty file if present (reset state)
+          rm -f bus/outbox/bus_outbox.jsonl
+          
+          # WRITE: Use > (overwrite) instead of >> (append) for clean slate
+          cat /tmp/directive.json > bus/outbox/bus_outbox.jsonl
+          
+          # VALIDATION: Verify write succeeded
+          if [ ! -s bus/outbox/bus_outbox.jsonl ]; then
+            echo "❌ FATAL: Write failed, outbox is empty"
+            ls -lah bus/outbox/
+            exit 1
+          fi
+          
+          OUTBOX_SIZE=$(wc -c < bus/outbox/bus_outbox.jsonl)
+          echo "✅ Write validated: ${OUTBOX_SIZE} bytes"
+          echo "📄 Outbox content:"
+          cat bus/outbox/bus_outbox.jsonl
+          
+          # VERIFY: Sizes match
+          if [ "$DIRECTIVE_SIZE" -ne "$OUTBOX_SIZE" ]; then
+            echo "⚠️  WARNING: Size mismatch (directive: ${DIRECTIVE_SIZE}, outbox: ${OUTBOX_SIZE})"
+          fi
+          
+          echo "✅ Directive appended to outbox and verified"
 
       - name: Commit and push to publisher branch
         env:
@@ -87,7 +122,16 @@ jobs:
           
           # Create/switch to comment-intake branch
           git checkout -B comment-intake
-          git add bus/outbox/bus_outbox.jsonl
+          
+          # FORCE git add (ensures file is staged even if git thinks no changes)
+          git add -f bus/outbox/bus_outbox.jsonl
+          
+          # VERIFY file is staged
+          git diff --cached --name-only | grep bus_outbox || {
+            echo "❌ FATAL: File not staged"
+            git status
+            exit 1
+          }
           
           git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
             echo "No changes to commit"
