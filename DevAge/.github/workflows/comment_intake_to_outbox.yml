@@ -77,6 +77,10 @@ jobs:
           # Append canonical JSON from previous step
           cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
+          
+          # CRITICAL: Force git to detect the change
+          git add -f bus/outbox/bus_outbox.jsonl
+          git diff --cached --name-only | grep bus_outbox || echo "⚠️ No change detected even with force add"
 
       - name: Diagnose git state (why "nothing to commit"?)
         run: |
