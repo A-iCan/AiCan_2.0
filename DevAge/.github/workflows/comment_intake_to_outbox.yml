@@ -78,22 +78,54 @@ jobs:
           cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
 
+      - name: Diagnose git state (why "nothing to commit"?)
+        run: |
+          echo "== DIAG: PWD / Repo Root =="
+          pwd && git rev-parse --show-toplevel
+
+          echo "== DIAG: File exists? & size =="
+          ls -l bus/outbox/bus_outbox.jsonl || true
+          stat bus/outbox/bus_outbox.jsonl || true
+          sha256sum bus/outbox/bus_outbox.jsonl || true
+
+          echo "== DIAG: Ignore / index flags =="
+          git check-ignore -v bus/outbox/bus_outbox.jsonl || echo "not ignored"
+          git ls-files -v -- bus/outbox/bus_outbox.jsonl || true
+
+          echo "== DIAG: Working tree =="
+          git status --porcelain=v1
+
+          echo "== DIAG: After staging =="
+          git add bus/outbox/bus_outbox.jsonl
+          git status --porcelain=v1
+
       - name: Commit and push to publisher branch
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
+
           # Create/switch to comment-intake branch
           git checkout -B comment-intake
-          git add bus/outbox/bus_outbox.jsonl
-          
+
+          # Surgical remediation: clear any git index masks (skip-worktree, assume-unchanged)
+          git update-index --no-skip-worktree --no-assume-unchanged bus/outbox/bus_outbox.jsonl
+
+          # Force-stage the file to ensure changes are captured
+          git add -f bus/outbox/bus_outbox.jsonl
+
+          # Verify the file is now staged
+          echo "== Final status before commit =="
+          git status --porcelain=v1
+
+          # Commit with correlation ID
           git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
             echo "No changes to commit"
             exit 0
           }
-          
+
+          # Push to comment-intake branch
           git push -f origin comment-intake
 
       - name: Trigger publisher workflow
