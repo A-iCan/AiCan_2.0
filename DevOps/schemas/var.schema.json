@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VAR Directive Schema",
+  "description": "Schema for Variable Assignment Request (VAR) directives in the zero-relay publisher",
+  "type": "object",
+  "required": ["type", "lane", "ts", "nonce", "signature"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": ["VAR", "DIRECTIVE", "GH_DIRECTIVE"],
+      "description": "Message type identifier"
+    },
+    "lane": {
+      "type": "string",
+      "description": "Communication lane identifier",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "ts": {
+      "type": "string",
+      "description": "ISO8601 timestamp with Z suffix",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "nonce": {
+      "type": "string",
+      "description": "UUID v4 nonce for replay protection",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "source": {
+      "type": "string",
+      "description": "Source identifier for the message",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Correlation identifier for request tracking",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "target_path": {
+      "type": "string",
+      "description": "Target file path for directive",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "body": {
+      "type": "string",
+      "description": "Content body for the directive",
+      "maxLength": 1048576
+    },
+    "signature": {
+      "type": "object",
+      "required": ["alg", "hmac", "format"],
+      "properties": {
+        "alg": {
+          "type": "string",
+          "enum": ["HMAC-SHA256"],
+          "description": "Signature algorithm"
+        },
+        "hmac": {
+          "type": "string",
+          "description": "HMAC signature value (hex or base64)",
+          "minLength": 32,
+          "maxLength": 128
+        },
+        "format": {
+          "type": "string",
+          "enum": ["hex", "b64"],
+          "description": "Signature encoding format"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": true
+}
