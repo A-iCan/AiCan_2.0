@@ -39,6 +39,7 @@ reports/
 *.jpeg
 *.gif
 *.csv
+!DevAge/marketing/mergeproof/leads/*.csv
 *.json
 !pyproject.toml
 !package.json
@@ -93,6 +94,7 @@ apps/
 backups/
 backup/
 templates/
+!DevAge/marketing/mergeproof/templates/
 workflow_templates/
 *.bak
 *.tmp

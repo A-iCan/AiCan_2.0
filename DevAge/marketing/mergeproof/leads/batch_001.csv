@@ -1,0 +1,51 @@
+company,decision_maker,title,email,github_org,stars,focus_area,pain_point,priority
+Vercel,Guillermo Rauch,CEO,guillermo@vercel.com,vercel,120000,DevEx Platform,Deploy velocity & DX consistency,P0
+Netlify,Matt Biilmann,CEO,matt@netlify.com,netlify,15000,DevEx Platform,Component library governance,P0
+Cloudflare,Michelle Zatlyn,COO,michelle@cloudflare.com,cloudflare,24000,Platform Engineering,Design system security posture,P0
+GitHub,Thomas Dohmke,CEO,thomas@github.com,github,380000,DevEx Platform,Internal design system quality,P0
+Stripe,Patrick Collison,CEO,patrick@stripe.com,stripe,5000,Platform Engineering,Payment UI consistency & a11y,P0
+Linear,Karri Saarinen,Co-founder & CPO,karri@linear.app,linear,8000,DevEx Platform,Design system performance,P1
+Supabase,Paul Copplestone,CEO,paul@supabase.io,supabase,68000,DevEx Platform,OSS component library quality,P0
+PlanetScale,Sam Lambert,CEO,sam@planetscale.com,planetscale,4000,Platform Engineering,Database UI component audit,P1
+Fly.io,Kurt Mackey,CEO,kurt@fly.io,superfly,6000,Platform Engineering,Dashboard component reliability,P1
+Railway,Jake Cooper,CEO,jake@railway.app,railwayapp,12000,DevEx Platform,Design system migration risk,P1
+Render,Anurag Goel,CEO,anurag@render.com,render,3000,Platform Engineering,Component library security,P1
+Temporal,Maxim Fateev,CEO,maxim@temporal.io,temporalio,10000,Platform Engineering,Workflow UI consistency,P1
+Hasura,Tanmai Gopal,CEO,tanmai@hasura.io,hasura,31000,DevEx Platform,GraphQL UI component quality,P0
+Prisma,Johannes Schickling,Co-founder,johannes@prisma.io,prisma,38000,DevEx Platform,ORM dashboard components,P0
+Nx,Jeff Cross,Co-founder,jeff@nrwl.io,nrwl,22000,DevEx Platform,Monorepo DX component lib,P0
+Turborepo,Jared Palmer,VP Eng,jared@vercel.com,vercel,25000,DevEx Platform,Build cache UI reliability,P1
+Vite,Evan You,Creator,evan@vuejs.org,vitejs,65000,DevEx Platform,Dev tooling UI consistency,P0
+Astro,Fred K. Schott,CEO,fred@astro.build,withastro,44000,DevEx Platform,Framework component quality,P0
+Remix,Kent C. Dodds,Co-founder,kent@remix.run,remix-run,28000,DevEx Platform,SSR component library audit,P0
+SolidJS,Ryan Carniato,Creator,ryan@solidjs.com,solidjs,31000,DevEx Platform,Reactive UI component security,P1
+Qwik,Miško Hevery,Creator,misko@builder.io,builderio,20000,DevEx Platform,Resumability UI patterns,P1
+Tauri,Daniel Thompson-Yvetot,Maintainer,daniel@tauri.app,tauri-apps,80000,Platform Engineering,Desktop app UI components,P0
+Electron,Samuel Attard,Maintainer,samuel@electronjs.org,electron,113000,Platform Engineering,Cross-platform UI governance,P0
+Expo,Evan Bacon,Engineer,evan@expo.dev,expo,30000,DevEx Platform,React Native component lib,P0
+React Native,Nicola Corti,Maintainer,ncor@meta.com,facebook,116000,Platform Engineering,Mobile design system quality,P0
+Flutter,Tim Sneath,Product Manager,tims@google.com,flutter,162000,Platform Engineering,Material Design implementation,P0
+Deno,Ryan Dahl,Creator,ryan@deno.com,denoland,93000,DevEx Platform,Runtime UI tooling,P0
+Bun,Jarred Sumner,CEO,jarred@bun.sh,oven-sh,71000,DevEx Platform,Fast runtime UI components,P0
+Rome,Sebastian McKenzie,Creator,sebastian@rome.tools,rome,27000,DevEx Platform,Linter UI consistency,P1
+Biome,Emanuele Stoppa,Maintainer,ema@biomejs.dev,biomejs,12000,DevEx Platform,Toolchain UI reliability,P1
+Turbo,Anthony Fu,Maintainer,anthony@antfu.me,egoist,8000,DevEx Platform,Bundler DX components,P1
+Parcel,Devon Govett,Creator,devon@parceljs.org,parcel-bundler,43000,DevEx Platform,Zero-config bundler UI,P1
+esbuild,Evan Wallace,Creator,evan@figma.com,evanw,37000,DevEx Platform,Build tool UI performance,P1
+Rollup,Lukas Taegert-Atkinson,Maintainer,lukas@rollupjs.org,rollup,25000,DevEx Platform,Module bundler UI audit,P1
+Webpack,Tobias Koppers,Creator,tobias@webpack.js.org,webpack,64000,DevEx Platform,Build system UI governance,P0
+Next.js,Tim Neutkens,Lead,tim@vercel.com,vercel,122000,DevEx Platform,Framework UI component lib,P0
+Nuxt,Sébastien Chopin,CEO,sebastien@nuxtlabs.com,nuxt,52000,DevEx Platform,Vue framework UI quality,P0
+SvelteKit,Rich Harris,Creator,rich@svelte.dev,sveltejs,77000,DevEx Platform,Compiler UI components,P0
+RedwoodJS,Tom Preston-Werner,Co-founder,tom@redwoodjs.com,redwoodjs,17000,DevEx Platform,Full-stack UI reliability,P1
+Blitz,Brandon Bayer,Creator,brandon@blitzjs.com,blitz-js,13000,DevEx Platform,Monolith framework UI,P1
+Fastify,Matteo Collina,Maintainer,matteo@fastify.io,fastify,31000,Platform Engineering,API framework UI tooling,P1
+Hono,Yusuke Wada,Creator,yusuke@hono.dev,honojs,17000,Platform Engineering,Edge runtime UI patterns,P1
+tRPC,Alex Johansson,Creator,alex@trpc.io,trpc,33000,DevEx Platform,TypeScript RPC UI components,P0
+Convex,James Cowling,CEO,james@convex.dev,get-convex,9000,DevEx Platform,Backend platform UI quality,P1
+Xata,Monica Sarbu,CEO,monica@xata.io,xataio,7000,Platform Engineering,Database platform UI audit,P1
+Neon,Nikita Shamgunov,CEO,nikita@neon.tech,neondatabase,13000,Platform Engineering,Serverless Postgres UI,P1
+CockroachDB,Spencer Kimball,CEO,spencer@cockroachlabs.com,cockroachdb,29000,Platform Engineering,Distributed DB UI governance,P1
+EdgeDB,Yury Selivanov,Co-founder,yury@edgedb.com,edgedb,12000,Platform Engineering,Graph-relational DB UI,P1
+Grafbase,Fredrik Björk,CEO,fredrik@grafbase.com,grafbase,5000,DevEx Platform,GraphQL platform UI components,P1
+Inngest,Dan Farrelly,CEO,dan@inngest.com,inngest,4000,Platform Engineering,Event-driven workflow UI,P1
