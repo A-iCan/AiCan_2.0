@@ -1,0 +1,38 @@
+name: Post Bus Directive (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Issue number to post the bus directive to'
+        required: true
+        default: '216'
+      directive:
+        description: 'The full bus directive JSON (include the ```bus wrapper in the UI)'
+        required: true
+
+permissions:
+  issues: write
+  contents: read
+  pull-requests: write
+
+jobs:
+  post-directive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run poster script
+        env:
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
+          DIRECTIVE: ${{ github.event.inputs.directive }}
+          GH_APP_TOKEN: ${{ secrets.GH_APP_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          chmod +x .github/scripts/post_bus_directive.sh
+          .github/scripts/post_bus_directive.sh
+      - name: Upload response artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: post-bus-directive-response-${{ github.run_id }}
+          path: post-bus-response-*.json
