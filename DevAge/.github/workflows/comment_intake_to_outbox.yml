@@ -10,7 +10,6 @@ permissions:
   contents: write
   issues: read
   pull-requests: read
-  # Note: No actions:write needed - publisher cron will handle workflow dispatch
 
 # Concurrency: prevent duplicate runs per issue
 concurrency:
@@ -74,15 +73,9 @@ jobs:
       - name: Append to outbox
         id: append
         run: |
-          mkdir -p DevAge/bus/outbox
+          mkdir -p bus/outbox
           # Append canonical JSON from previous step
-          # Ensure append creates a real diff (add newline if missing)
-          if [ -f DevAge/bus/outbox/bus_outbox.jsonl ] && [ -n "$(tail -c 1 DevAge/bus/outbox/bus_outbox.jsonl)" ]; then
-            echo >> DevAge/bus/outbox/bus_outbox.jsonl
-          fi
-          cat /tmp/directive.json >> DevAge/bus/outbox/bus_outbox.jsonl
-          # Force newline at end
-          echo >> DevAge/bus/outbox/bus_outbox.jsonl
+          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
 
       - name: Commit and push to publisher branch
@@ -94,7 +87,7 @@ jobs:
           
           # Create/switch to comment-intake branch
           git checkout -B comment-intake
-          git add DevAge/bus/outbox/bus_outbox.jsonl
+          git add bus/outbox/bus_outbox.jsonl
           
           git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
             echo "No changes to commit"
