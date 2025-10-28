@@ -87,10 +87,18 @@ body {
   font-weight: 600;
   font-size: 1.125rem;
   transition: transform 0.2s, box-shadow 0.2s;
+  border: 2px solid transparent;
 }
 .hero .cta:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+.hero .cta:focus {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
+}
+.hero .cta:focus:not(:focus-visible) {
+  outline: none;
 }
 .features {
   display: grid;
@@ -187,6 +195,11 @@ body {
 .pricing-card .btn:hover {
   background: #5568d3;
 }
+.pricing-card .btn:focus {
+  outline: 3px solid #667eea;
+  outline-offset: 2px;
+  background: #5568d3;
+}
 .deliverables {
   background: white;
   border-radius: 16px;
@@ -238,7 +251,14 @@ footer a {
       Privacy compliance (CWS/GDPR/CCPA), Core Web Vitals optimization (LCP/CLS/INP), and accessibility fixes (WCAG 2.1 AA). 
       <strong>Delivered in 3 days</strong> with ranked issues, diffs, and merge-ready PRs.
     </p>
-    <a href="https://devage.gumroad.com/l/mergeproof?utm_source=site&utm_medium=cta&utm_campaign=mergeproof" target="_blank" rel="noopener" class="cta">Book Your MergeProof Audit ($1,500–$2,500) →</a>
+    <a href="https://devage.gumroad.com/l/mergeproof?utm_source=site&utm_medium=cta&utm_campaign=mergeproof" 
+       target="_blank" 
+       rel="noopener" 
+       class="cta"
+       role="button"
+       aria-label="Book Your MergeProof Design System Audit - Starting at $1,500 for 3-day delivery">
+      Book Your MergeProof Audit ($1,500–$2,500) →
+    </a>
   </div>
 
   <div class="features">
@@ -284,7 +304,12 @@ footer a {
         <div class="price">$1,500</div>
         <div class="delivery">3-day delivery</div>
         <p style="margin-bottom: 24px; color: #666;">Perfect for planned launches and roadmap improvements</p>
-        <a href="https://devage.gumroad.com/l/mergeproof" class="btn">Get Started</a>
+        <a href="https://devage.gumroad.com/l/mergeproof" 
+           class="btn" 
+           role="button"
+           aria-label="Purchase MergeProof Standard Audit - $1,500 for 3-day delivery">
+          Get Started
+        </a>
       </div>
 
       <div class="pricing-card">
@@ -292,7 +317,12 @@ footer a {
         <div class="price">$2,500</div>
         <div class="delivery">24-hour delivery</div>
         <p style="margin-bottom: 24px; color: #666;">Critical issues blocking launch or submission</p>
-        <a href="https://devage.gumroad.com/l/mergeproof-rush" class="btn">Urgent Request</a>
+        <a href="https://devage.gumroad.com/l/mergeproof-rush" 
+           class="btn"
+           role="button"
+           aria-label="Purchase MergeProof Rush Audit - $2,500 for 24-hour delivery">
+          Urgent Request
+        </a>
       </div>
     </div>
   </div>
