@@ -1,0 +1,1 @@
+# Auto-Merge Workflow Logs\n\nThis directory contains audit logs for the auto-merge-safe workflow.\n\n**Security:** Logs are retained for 90 days and contain:\n- Run metadata (run_id, actor, repo, sha)\n- PR evaluation decisions\n- Merge actions taken\n- Safety check results

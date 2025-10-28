@@ -1,0 +1,477 @@
+name: Auto-Merge Safe (GH Agent Mode)
+
+# Purpose: Finalized auto-merge workflow for GH Agent Mode with strict safety filters
+# - Minimal permissions (least privilege)
+# - Comprehensive logging and audit trail
+# - Label-based filtering (auto-merge-safe, canary-test)
+# - Path restrictions via autonomy_policy.py
+# - CI/checks validation
+# - Dry-run mode by default (requires explicit override)
+#
+# SOP: v22.x conformance
+# Correlation: PR #220 finalization
+
+on:
+  # Primary: workflow_dispatch for manual/operator triggering
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run mode (no actual merges, safe)'
+        required: false
+        type: boolean
+        default: true
+      pr_number:
+        description: 'Specific PR number to evaluate (optional, evaluates all if empty)'
+        required: false
+        type: string
+        default: ''
+      merge_method:
+        description: 'Merge method (squash, merge, rebase)'
+        required: false
+        type: choice
+        options:
+          - squash
+          - merge
+          - rebase
+        default: squash
+  
+  # Secondary: repository_dispatch for intake pipelines
+  repository_dispatch:
+    types: [auto_merge_request]
+  
+  # Tertiary: schedule for periodic evaluation (commented out by default)
+  # schedule:
+  #   - cron: '0 */6 * * *'  # Every 6 hours
+
+# Minimal permissions (least privilege principle)
+permissions:
+  contents: write        # Required for merge operations
+  pull-requests: write   # Required to merge PRs and add labels
+  checks: read          # Required to validate CI status
+  issues: read          # Required to read PR metadata
+  actions: read         # Required to check workflow runs
+
+# Prevent concurrent runs
+concurrency:
+  group: auto-merge-safe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge-safe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      # Step 1: Checkout with persist-credentials
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 0
+      
+      # Step 2: Validate environment and log run metadata
+      - name: Validate environment and log metadata
+        id: init
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_NUMBER: ${{ github.run_number }}
+          ACTOR: ${{ github.actor }}
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          SHA: ${{ github.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+          PR_NUMBER: ${{ github.event.inputs.pr_number || '' }}
+          MERGE_METHOD: ${{ github.event.inputs.merge_method || 'squash' }}
+        run: |
+          set -euo pipefail
+          
+          # Create log directory
+          mkdir -p .github/workflow-logs
+          
+          # Generate log filename with timestamp
+          TIMESTAMP=$(date -u +"%Y%m%d_%H%M%S")
+          LOG_FILE=".github/workflow-logs/auto-merge-${TIMESTAMP}-run${RUN_NUMBER}.log"
+          
+          # Write run metadata
+          cat >> "$LOG_FILE" <<EOF
+          ========================================
+          Auto-Merge Safe Workflow - Run Metadata
+          ========================================
+          Run ID: ${RUN_ID}
+          Run Number: ${RUN_NUMBER}
+          Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          Actor: ${ACTOR}
+          Repository: ${REPOSITORY}
+          Ref: ${REF}
+          SHA: ${SHA}
+          Event: ${EVENT_NAME}
+          Dry Run: ${DRY_RUN}
+          PR Number (filter): ${PR_NUMBER:-"all"}
+          Merge Method: ${MERGE_METHOD}
+          ========================================
+          
+          EOF
+          
+          # Export variables for subsequent steps
+          echo "log_file=${LOG_FILE}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+          echo "dry_run=${DRY_RUN}" >> $GITHUB_OUTPUT
+          echo "pr_number=${PR_NUMBER}" >> $GITHUB_OUTPUT
+          echo "merge_method=${MERGE_METHOD}" >> $GITHUB_OUTPUT
+          
+          # Log initialization
+          echo "✅ Initialized auto-merge-safe workflow"
+          echo "   Log file: ${LOG_FILE}"
+          echo "   Dry run: ${DRY_RUN}"
+          echo "   Mode: ${EVENT_NAME}"
+      
+      # Step 3: Setup Python for policy evaluation
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      # Step 4: Install dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests jsonschema
+      
+      # Step 5: Evaluate and merge eligible PRs
+      - name: Evaluate and merge safe PRs
+        id: merge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          DRY_RUN: ${{ steps.init.outputs.dry_run }}
+          PR_NUMBER: ${{ steps.init.outputs.pr_number }}
+          MERGE_METHOD: ${{ steps.init.outputs.merge_method }}
+          LOG_FILE: ${{ steps.init.outputs.log_file }}
+          RUN_ID: ${{ github.run_id }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          
+          # Import auto-merge script from DevAge/scripts
+          python3 - <<'PYTHON_SCRIPT'
+          import os
+          import sys
+          import json
+          import requests
+          import time
+          from typing import List, Dict, Any, Optional
+          
+          # Load autonomy policy
+          sys.path.insert(0, os.path.join(os.getcwd(), 'aican'))
+          from policies.autonomy_policy import is_safe_for_automerge, paths_allowed_for_automerge
+          
+          # Configuration from environment
+          GITHUB_API = "https://api.github.com"
+          REPO = os.environ["GITHUB_REPOSITORY"]
+          TOKEN = os.environ["GITHUB_TOKEN"]
+          DRY_RUN = os.environ["DRY_RUN"].lower() == "true"
+          PR_NUMBER_FILTER = os.environ.get("PR_NUMBER", "").strip()
+          MERGE_METHOD = os.environ.get("MERGE_METHOD", "squash")
+          LOG_FILE = os.environ["LOG_FILE"]
+          RUN_ID = os.environ["RUN_ID"]
+          ACTOR = os.environ["ACTOR"]
+          
+          HEADERS = {
+              "Authorization": f"Bearer {TOKEN}",
+              "Accept": "application/vnd.github+json"
+          }
+          
+          def log(msg: str, level: str = "INFO"):
+              """Write to both stdout and log file"""
+              timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+              log_msg = f"[{timestamp}] [{level}] {msg}"
+              print(log_msg)
+              with open(LOG_FILE, "a") as f:
+                  f.write(log_msg + "\n")
+          
+          def fetch_json(url: str, method: str = "GET", data: dict = None) -> requests.Response:
+              """Make GitHub API request"""
+              if method == "GET":
+                  r = requests.get(url, headers=HEADERS, timeout=30)
+              elif method == "PUT":
+                  r = requests.put(url, headers=HEADERS, json=data, timeout=30)
+              else:
+                  raise ValueError(f"Unsupported method: {method}")
+              return r
+          
+          def list_open_prs() -> List[Dict[str, Any]]:
+              """List all open PRs"""
+              prs = []
+              url = f"{GITHUB_API}/repos/{REPO}/pulls?state=open&per_page=100"
+              while url:
+                  r = fetch_json(url)
+                  r.raise_for_status()
+                  prs.extend(r.json())
+                  url = r.links.get("next", {}).get("url")
+              return prs
+          
+          def get_pr_files(pr_number: int) -> List[str]:
+              """Get all changed files in a PR"""
+              files = []
+              url = f"{GITHUB_API}/repos/{REPO}/pulls/{pr_number}/files?per_page=100"
+              while url:
+                  r = fetch_json(url)
+                  r.raise_for_status()
+                  files.extend([f["filename"] for f in r.json()])
+                  url = r.links.get("next", {}).get("url")
+              return files
+          
+          def check_pr_status(pr_number: int, head_sha: str) -> bool:
+              """Check if PR has passing CI/checks"""
+              # Check check-runs
+              url = f"{GITHUB_API}/repos/{REPO}/commits/{head_sha}/check-runs"
+              r = fetch_json(url)
+              if r.status_code == 200:
+                  check_runs = r.json().get("check_runs", [])
+                  if check_runs:
+                      for check in check_runs:
+                          if check.get("status") != "completed":
+                              return False
+                          if check.get("conclusion") not in ("success", "neutral", "skipped"):
+                              return False
+                      return True
+              
+              # Fallback to commit status
+              status_url = f"{GITHUB_API}/repos/{REPO}/commits/{head_sha}/status"
+              rs = fetch_json(status_url)
+              if rs.status_code == 200:
+                  state = rs.json().get("state")
+                  return state in ("success", "")
+              
+              # No checks found, allow (permissive)
+              return True
+          
+          def has_required_labels(pr: Dict[str, Any]) -> bool:
+              """Check if PR has auto-merge-safe or canary-test label"""
+              labels = [l.get("name", "").lower() for l in pr.get("labels", [])]
+              return "auto-merge-safe" in labels or "canary-test" in labels
+          
+          def is_draft_or_wip(pr: Dict[str, Any]) -> bool:
+              """Check if PR is draft or WIP"""
+              title = (pr.get("title") or "").lower()
+              labels = [l.get("name", "").lower() for l in pr.get("labels", [])]
+              return (
+                  pr.get("draft", False) or
+                  title.startswith("[wip]") or
+                  title.startswith("wip:") or
+                  "wip" in labels
+              )
+          
+          def extract_agent_meta(pr: Dict[str, Any]) -> Dict[str, Any]:
+              """Extract AGENT_META from PR body"""
+              body = pr.get("body") or ""
+              if "<!--AGENT_META-->" in body and "<!--/AGENT_META-->" in body:
+                  try:
+                      start = body.index("<!--AGENT_META-->") + len("<!--AGENT_META-->")
+                      end = body.index("<!--/AGENT_META-->")
+                      meta_json = body[start:end].strip()
+                      return json.loads(meta_json)
+                  except Exception as e:
+                      log(f"Failed to parse AGENT_META: {e}", "WARN")
+                      return {}
+              return {}
+          
+          def merge_pr(pr_number: int) -> Dict[str, Any]:
+              """Merge a PR"""
+              url = f"{GITHUB_API}/repos/{REPO}/pulls/{pr_number}/merge"
+              payload = {
+                  "merge_method": MERGE_METHOD,
+                  "commit_title": f"Auto-merge PR #{pr_number} (safe-policy)",
+                  "commit_message": f"Autonomous merge by auto-merge-safe workflow\nRun: {RUN_ID}\nActor: {ACTOR}"
+              }
+              r = fetch_json(url, method="PUT", data=payload)
+              if r.status_code == 200:
+                  return {"success": True, "sha": r.json().get("sha")}
+              else:
+                  return {"success": False, "status": r.status_code, "error": r.text}
+          
+          def evaluate_prs():
+              """Main evaluation loop"""
+              log("=" * 60)
+              log("Starting PR evaluation")
+              log(f"Dry run: {DRY_RUN}")
+              log(f"PR filter: {PR_NUMBER_FILTER or 'all'}")
+              log("=" * 60)
+              
+              # Fetch PRs
+              prs = list_open_prs()
+              log(f"Found {len(prs)} open PR(s)")
+              
+              # Filter by PR number if specified
+              if PR_NUMBER_FILTER:
+                  prs = [pr for pr in prs if str(pr["number"]) == PR_NUMBER_FILTER]
+                  log(f"Filtered to PR #{PR_NUMBER_FILTER}: {len(prs)} match(es)")
+              
+              results = []
+              merge_count = 0
+              
+              for pr in prs:
+                  pr_number = pr["number"]
+                  title = pr.get("title", "")
+                  author = pr.get("user", {}).get("login", "unknown")
+                  head_sha = pr["head"]["sha"]
+                  
+                  log(f"\nEvaluating PR #{pr_number}: {title}")
+                  log(f"  Author: {author}")
+                  log(f"  Head SHA: {head_sha}")
+                  
+                  result = {
+                      "pr_number": pr_number,
+                      "title": title,
+                      "author": author,
+                      "head_sha": head_sha,
+                      "eligible": False,
+                      "reasons": []
+                  }
+                  
+                  # Check 1: Required labels
+                  if not has_required_labels(pr):
+                      result["reasons"].append("Missing required label (auto-merge-safe or canary-test)")
+                      log("  ❌ Missing required label", "WARN")
+                      results.append(result)
+                      continue
+                  
+                  # Check 2: Not draft/WIP
+                  if is_draft_or_wip(pr):
+                      result["reasons"].append("PR is draft or WIP")
+                      log("  ❌ Draft/WIP PR", "WARN")
+                      results.append(result)
+                      continue
+                  
+                  # Check 3: Get changed files
+                  try:
+                      files = get_pr_files(pr_number)
+                      result["files"] = files
+                      log(f"  Files changed: {len(files)}")
+                  except Exception as e:
+                      result["reasons"].append(f"Failed to fetch files: {e}")
+                      log(f"  ❌ Failed to fetch files: {e}", "ERROR")
+                      results.append(result)
+                      continue
+                  
+                  # Check 4: Path restrictions
+                  if not paths_allowed_for_automerge(files):
+                      result["reasons"].append("Files not in allowed paths or in forbidden paths")
+                      log("  ❌ Path restrictions violated", "WARN")
+                      results.append(result)
+                      continue
+                  
+                  # Check 5: Extract and validate metadata
+                  agent_meta = extract_agent_meta(pr)
+                  result["agent_meta"] = agent_meta
+                  
+                  # Check 6: CI/checks status
+                  if not check_pr_status(pr_number, head_sha):
+                      result["reasons"].append("CI checks not passing")
+                      log("  ❌ CI checks not passing", "WARN")
+                      results.append(result)
+                      continue
+                  
+                  # Check 7: Policy evaluation
+                  if not is_safe_for_automerge(files, agent_meta):
+                      result["reasons"].append("Failed autonomy policy evaluation")
+                      log("  ❌ Policy evaluation failed", "WARN")
+                      results.append(result)
+                      continue
+                  
+                  # All checks passed!
+                  result["eligible"] = True
+                  log("  ✅ All checks passed - eligible for auto-merge")
+                  
+                  # Merge if not dry-run
+                  if DRY_RUN:
+                      result["action"] = "APPROVED (dry-run)"
+                      log("  ℹ️  Dry-run mode: would merge")
+                  else:
+                      log("  🔄 Attempting merge...")
+                      merge_result = merge_pr(pr_number)
+                      result["merge_result"] = merge_result
+                      if merge_result["success"]:
+                          result["action"] = "MERGED"
+                          merge_count += 1
+                          log(f"  ✅ Successfully merged (SHA: {merge_result['sha']})")
+                      else:
+                          result["action"] = "MERGE_FAILED"
+                          log(f"  ❌ Merge failed: {merge_result.get('error')}", "ERROR")
+                  
+                  results.append(result)
+              
+              # Summary
+              log("\n" + "=" * 60)
+              log("Evaluation Summary")
+              log("=" * 60)
+              log(f"Total PRs evaluated: {len(prs)}")
+              log(f"Eligible for merge: {sum(1 for r in results if r['eligible'])}")
+              if not DRY_RUN:
+                  log(f"Successfully merged: {merge_count}")
+              log("=" * 60)
+              
+              # Write results JSON
+              results_file = LOG_FILE.replace(".log", ".json")
+              summary = {
+                  "run_id": RUN_ID,
+                  "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                  "actor": ACTOR,
+                  "dry_run": DRY_RUN,
+                  "total_prs": len(prs),
+                  "eligible_count": sum(1 for r in results if r["eligible"]),
+                  "merged_count": merge_count if not DRY_RUN else 0,
+                  "results": results
+              }
+              with open(results_file, "w") as f:
+                  json.dump(summary, f, indent=2)
+              
+              log(f"\nResults written to: {results_file}")
+              
+              # Export summary for GitHub Actions
+              with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                  f.write(f"eligible_count={sum(1 for r in results if r['eligible'])}\n")
+                  f.write(f"merged_count={merge_count}\n")
+                  f.write(f"results_file={results_file}\n")
+              
+              return 0
+          
+          if __name__ == "__main__":
+              sys.exit(evaluate_prs())
+          PYTHON_SCRIPT
+      
+      # Step 6: Upload logs as artifact
+      - name: Upload audit logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auto-merge-logs-${{ steps.init.outputs.timestamp }}
+          path: |
+            ${{ steps.init.outputs.log_file }}
+            ${{ steps.merge.outputs.results_file }}
+          retention-days: 90
+      
+      # Step 7: Report summary
+      - name: Report summary
+        if: always()
+        run: |
+          echo "### Auto-Merge Safe - Run Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Run ID:** ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Actor:** ${{ github.actor }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Dry Run:** ${{ steps.init.outputs.dry_run }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Eligible PRs:** ${{ steps.merge.outputs.eligible_count }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Merged PRs:** ${{ steps.merge.outputs.merged_count }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Audit Log:** Uploaded as artifact \`auto-merge-logs-${{ steps.init.outputs.timestamp }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          # Show results if available
+          if [ -f "${{ steps.merge.outputs.results_file }}" ]; then
+            echo "**Results:**" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat "${{ steps.merge.outputs.results_file }}" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
