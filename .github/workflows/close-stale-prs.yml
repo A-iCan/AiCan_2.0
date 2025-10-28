@@ -1,0 +1,126 @@
+name: Close Stale PRs
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Operation mode'
+        required: true
+        type: choice
+        options:
+          - dry-run
+          - production
+        default: dry-run
+      pr_range:
+        description: 'PR range to close (e.g., "1:10") - leave empty to use label'
+        required: false
+        type: string
+      label:
+        description: 'Label to filter PRs (e.g., "test-pr")'
+        required: false
+        type: string
+        default: ''
+      age_days:
+        description: 'Minimum age in days (requires label)'
+        required: false
+        type: number
+        default: 0
+
+  # Scheduled run - disabled by default
+  # Uncomment to enable weekly cleanup
+  # schedule:
+  #   - cron: '0 2 * * 0'  # Every Sunday at 2 AM UTC
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write        # To create backup branches
+  pull-requests: write   # To close PRs and add labels
+
+jobs:
+  close-stale-prs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      
+      - name: Validate inputs
+        id: validate
+        run: |
+          if [[ -z "${{ inputs.pr_range }}" && -z "${{ inputs.label }}" ]]; then
+            echo "❌ Either pr_range or label must be provided"
+            exit 1
+          fi
+          
+          if [[ -n "${{ inputs.age_days }}" && ${{ inputs.age_days }} -gt 0 && -z "${{ inputs.label }}" ]]; then
+            echo "❌ age_days requires label to be specified"
+            exit 1
+          fi
+          
+          echo "✓ Input validation passed"
+      
+      - name: Build script arguments
+        id: args
+        run: |
+          ARGS=""
+          
+          if [[ "${{ inputs.mode }}" == "dry-run" ]]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          
+          if [[ -n "${{ inputs.pr_range }}" ]]; then
+            ARGS="$ARGS --pr-range ${{ inputs.pr_range }}"
+          fi
+          
+          if [[ -n "${{ inputs.label }}" ]]; then
+            ARGS="$ARGS --label ${{ inputs.label }}"
+          fi
+          
+          if [[ -n "${{ inputs.age_days }}" && ${{ inputs.age_days }} -gt 0 ]]; then
+            ARGS="$ARGS --age-days ${{ inputs.age_days }}"
+          fi
+          
+          echo "script_args=$ARGS" >> $GITHUB_OUTPUT
+          echo "Arguments: $ARGS"
+      
+      - name: Run stale PR cleanup
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          echo "========================================="
+          echo "Stale PR Cleanup"
+          echo "========================================="
+          echo "Repository: ${{ github.repository }}"
+          echo "Mode: ${{ inputs.mode }}"
+          echo "PR Range: ${{ inputs.pr_range || 'N/A' }}"
+          echo "Label: ${{ inputs.label || 'N/A' }}"
+          echo "Age Days: ${{ inputs.age_days || 'N/A' }}"
+          echo "========================================="
+          echo ""
+          
+          bash .github/scripts/close_stale_prs.sh ${{ steps.args.outputs.script_args }}
+      
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Stale PR Cleanup Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Mode**: ${{ inputs.mode }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Repository**: ${{ github.repository }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **PR Range**: ${{ inputs.pr_range || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Label**: ${{ inputs.label || 'N/A' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Min Age**: ${{ inputs.age_days || 'N/A' }} days" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [[ "${{ inputs.mode }}" == "dry-run" ]]; then
+            echo "> ⚠️ **DRY RUN** - No changes were made" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "> ✓ **Production run** - PRs were backed up and closed" >> $GITHUB_STEP_SUMMARY
+          fi

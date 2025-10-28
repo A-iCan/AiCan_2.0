@@ -6,6 +6,7 @@ ALLOW=(
   "vap-run-and-log.yml"
   "publish-bus.yml"
   "sopv22-repo-guard.yml"
+  "close-stale-prs.yml"
 )
 mkdir -p .github/workflows_legacy
 shopt -s nullglob
