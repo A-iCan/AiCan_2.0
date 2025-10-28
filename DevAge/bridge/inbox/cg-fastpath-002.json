@@ -1,0 +1,13 @@
+{
+  "ts": "2025-10-28T00:17:27Z",
+  "sender_id": "CG",
+  "type": "DIRECTIVE",
+  "correlation_id": "cg-fastpath-002",
+  "target_path": "docs/fastpath-v2.txt",
+  "body": "# Fast-Path Zero-Relay Test v2\n\nThis file was created by CG's fast-track E2E test.\n\nTimestamp: 2025-10-28T00:17:27Z\nCorrelation ID: cg-fastpath-002",
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "hmac": "1e0b8e1e0e0ba5dbd60b6003e02a9a76b9e0b5246bc07bb6e18b6f899937fa3a",
+    "format": "hex"
+  }
+}

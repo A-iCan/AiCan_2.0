@@ -1,0 +1,13 @@
+{
+  "ts": "'$(date -u +%FT%TZ)'",
+  "sender_id": "CG",
+  "type": "DIRECTIVE",
+  "correlation_id": "cg-fastpath-001",
+  "target_path": "docs/fastpath.txt",
+  "body": "# Fast-Path Zero-Relay Test\n\nThis file was created by CG's fast-track E2E test.\n\nTimestamp: '$(date -u +%FT%TZ)'\nCorrelation ID: cg-fastpath-001",
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "hmac": "5ba35e6cdae42a876c76dfc109c6b2275cc08bfe3c7723a0f6804bf74fc0295b",
+    "format": "hex"
+  }
+}

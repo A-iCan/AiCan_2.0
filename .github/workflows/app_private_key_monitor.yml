@@ -1,0 +1,72 @@
+name: GitHub App Installation Monitor
+
+# Runs daily and on workflow_dispatch to validate App installation and token minting.
+on:
+  schedule:
+    - cron: "0 0 * * *"    # daily at 00:00 UTC
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check_installation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+      ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install jsonwebtoken@9.0.2
+
+      - name: Try to mint installation token
+        id: mint
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set +e
+          node DevAge/scripts/github_app_token.js > /tmp/install_token.txt 2>&1
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "ok=true" >> $GITHUB_OUTPUT
+            echo "✅ Installation token minted successfully"
+          else
+            echo "ok=false" >> $GITHUB_OUTPUT
+            echo "error<<EOF" >> $GITHUB_OUTPUT
+            cat /tmp/install_token.txt >> $GITHUB_OUTPUT
+            echo "EOF" >> $GITHUB_OUTPUT
+          fi
+          exit 0
+
+      - name: Create issue on failure
+        if: steps.mint.outputs.ok == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = `Alert: GitHub App installation token mint failed`;
+            const body = `The scheduled monitor failed to mint an installation token for the AiCan-Orchestrator GitHub App.\n\n**Error output:**\n\`\`\`\n${process.env.ERROR || 'no error output'}\n\`\`\`\n\n**Please check:**\n- App private key (ORCHESTRATOR_PRIVATE_KEY secret)\n- App ID (ORCHESTRATOR_APP_ID secret)\n- App installation on repository\n- App permissions (Contents: Write, PRs: Write)\n\n**Troubleshooting:** See docs/GITHUB_APP_INSTALLATION.md`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: ['security','alert','github-app']
+            });
+        env:
+          ERROR: ${{ steps.mint.outputs.error || '' }}
+
+      - name: Log success
+        if: steps.mint.outputs.ok == 'true'
+        run: echo "✅ Installation token minted successfully - App authentication healthy"
+
