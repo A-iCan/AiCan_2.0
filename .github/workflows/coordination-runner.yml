@@ -1,0 +1,76 @@
+name: Coordination Runner (One-off)
+
+on:
+  workflow_dispatch:
+    inputs:
+      OWNER:
+        description: 'Repository owner'
+        required: true
+        default: 'teano-uTTu-9788'
+        type: string
+      REPO:
+        description: 'Repository name'
+        required: true
+        default: 'AiCan_2.0'
+        type: string
+      BRANCH:
+        description: 'Branch to monitor/work on'
+        required: true
+        default: 'main'
+        type: string
+      ISSUE:
+        description: 'Issue number for coordination'
+        required: true
+        default: '216'
+        type: string
+      RUN_MODE:
+        description: 'Execution mode'
+        required: true
+        default: 'run'
+        type: string
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  post-and-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y git jq curl
+          curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+          sudo chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg
+          echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+          sudo apt update && sudo apt install -y gh
+
+      - name: Make runner script executable
+        run: chmod +x .github/scripts/run_coordination_loop.sh
+
+      - name: Run coordination loop
+        env:
+          OWNER: ${{ github.event.inputs.OWNER }}
+          REPO: ${{ github.event.inputs.REPO }}
+          BRANCH: ${{ github.event.inputs.BRANCH }}
+          ISSUE: ${{ github.event.inputs.ISSUE }}
+          GH_APP_TOKEN: ${{ secrets.GH_APP_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/run_coordination_loop.sh
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coordination-runner-${{ github.run_id }}
+          path: |
+            coordination_run_*.log
+            coordination_run_*.json
