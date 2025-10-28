@@ -65,9 +65,11 @@ Trigger from external systems or intake pipelines:
 curl -X POST \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+  https://api.github.com/repos/OWNER/REPO/dispatches \
   -d '{"event_type":"auto_merge_request"}'
 ```
+
+Replace `OWNER/REPO` with your repository path (e.g., `teano-uTTu-9788/AiCan_2.0`).
 
 ### 3. Scheduled Evaluation (Optional)
 
@@ -131,7 +133,7 @@ PRs must include `<!--AGENT_META-->` block:
 ```
 
 **Thresholds:**
-- Confidence: ≥ 0.95 (95%)
+- Confidence: ≥ 0.95 (≥ 95%)
 - Lines changed: ≤ 200
 
 ## Audit Trail

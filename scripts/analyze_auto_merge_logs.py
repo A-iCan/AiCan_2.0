@@ -16,12 +16,12 @@ import sys
 import json
 import argparse
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple
 from datetime import datetime
 from collections import defaultdict
 
 
-def find_log_files(log_dir: str) -> tuple[List[Path], List[Path]]:
+def find_log_files(log_dir: str) -> Tuple[List[Path], List[Path]]:
     """Find all log and JSON files in the directory"""
     log_path = Path(log_dir)
     if not log_path.exists():
