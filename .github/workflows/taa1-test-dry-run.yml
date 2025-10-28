@@ -1,0 +1,144 @@
+name: TAA1 Test - Dry Run Validation
+
+# Test workflow for TAA1 Deep Review system
+# Validates TAA1 integration without making external changes
+# Can be run on PRs to verify TAA1 functionality
+
+on:
+  # Manual trigger for testing
+  workflow_dispatch:
+    inputs:
+      bus_lines:
+        description: 'Number of bus lines to test (default: 20)'
+        required: false
+        default: '20'
+  
+  # Run on PRs that modify TAA1 files
+  pull_request:
+    paths:
+      - '.github/workflows/taa1-*.yml'
+      - '.github/scripts/taa1_*.py'
+
+# Read-only permissions for testing
+permissions:
+  contents: read
+
+jobs:
+  test-taa1-dry-run:
+    name: TAA1 Dry Run Test
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests>=2.31.0
+      
+      - name: Verify script exists and is executable
+        run: |
+          ls -lh .github/scripts/taa1_review.py
+          test -x .github/scripts/taa1_review.py || chmod +x .github/scripts/taa1_review.py
+      
+      - name: Verify bus file exists
+        run: |
+          test -f DevAge/bus/message_bus.jsonl || {
+            echo "ERROR: Message bus file not found"
+            exit 1
+          }
+          echo "✓ Message bus file found"
+          wc -l DevAge/bus/message_bus.jsonl
+      
+      - name: Run TAA1 in dry-run mode
+        env:
+          BUS_PATH: DevAge/bus/message_bus.jsonl
+          RUN_MODE: dry-run
+          DRIVE_UPLOAD: 'false'
+          BUS_LINES: ${{ github.event.inputs.bus_lines || '20' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          echo "Running TAA1 in dry-run mode..."
+          python .github/scripts/taa1_review.py
+      
+      - name: Verify outputs were created
+        run: |
+          echo "Checking for expected outputs..."
+          
+          # Check for bus slice
+          test -f .github/workflow-logs/taa1_bus_slice_*.jsonl || {
+            echo "ERROR: Bus slice not found"
+            exit 1
+          }
+          echo "✓ Bus slice found"
+          
+          # Check for notebooks
+          test -f .github/workflow-logs/taa1_notebook_scientist_*.md || {
+            echo "ERROR: Scientist notebook not found"
+            exit 1
+          }
+          echo "✓ Scientist notebook found"
+          
+          test -f .github/workflow-logs/taa1_notebook_statistician_*.md || {
+            echo "ERROR: Statistician notebook not found"
+            exit 1
+          }
+          echo "✓ Statistician notebook found"
+          
+          test -f .github/workflow-logs/taa1_notebook_code_*.md || {
+            echo "ERROR: Code notebook not found"
+            exit 1
+          }
+          echo "✓ Code notebook found"
+          
+          # Check for results
+          test -f .github/workflow-logs/taa1_results_*.json || {
+            echo "ERROR: Results JSON not found"
+            exit 1
+          }
+          echo "✓ Results JSON found"
+          
+          # Check for summary
+          test -f .github/workflow-logs/taa1_summary_*.md || {
+            echo "ERROR: Summary report not found"
+            exit 1
+          }
+          echo "✓ Summary report found"
+          
+          # Check for archive
+          test -f .github/workflow-logs/taa1_review_*.zip || {
+            echo "ERROR: Archive not found"
+            exit 1
+          }
+          echo "✓ Archive found"
+          
+          echo ""
+          echo "✓ All expected outputs verified"
+      
+      - name: Display summary
+        if: always()
+        run: |
+          if [ -f .github/workflow-logs/taa1_summary_*.md ]; then
+            echo "=== TAA1 Summary ==="
+            cat .github/workflow-logs/taa1_summary_*.md
+          fi
+      
+      - name: Upload test artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: taa1-test-outputs-${{ github.run_id }}
+          path: .github/workflow-logs/taa1-*
+          retention-days: 7
+      
+      - name: Test passed
+        run: |
+          echo "✓ TAA1 dry-run test completed successfully"
