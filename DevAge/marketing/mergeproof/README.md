@@ -177,7 +177,7 @@ DevAge/marketing/mergeproof/
 - Roll-back if North Star not hit by day 7
 
 ## References
-- **SOP v22:** Unified AgentOps Protocol
-- **SOP v14:** Bus Communication Schema
+- **SOP v22:** Unified AgentOps Protocol (includes Bus Communication Schema from SOP v14)
 - **Issue #216:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
 - **Landing Page:** https://teano-uttu-9788.github.io/AiCan_2.0/mergeproof.html
+- **Comment-Intake Workflow:** `.github/workflows/comment_intake_to_outbox.yml`
