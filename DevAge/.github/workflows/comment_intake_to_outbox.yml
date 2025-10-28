@@ -10,6 +10,7 @@ permissions:
   contents: write
   issues: read
   pull-requests: read
+  # Note: No actions:write needed - publisher cron will handle workflow dispatch
 
 # Concurrency: prevent duplicate runs per issue
 concurrency:
@@ -75,7 +76,13 @@ jobs:
         run: |
           mkdir -p DevAge/bus/outbox
           # Append canonical JSON from previous step
+          # Ensure append creates a real diff (add newline if missing)
+          if [ -f DevAge/bus/outbox/bus_outbox.jsonl ] && [ -n "$(tail -c 1 DevAge/bus/outbox/bus_outbox.jsonl)" ]; then
+            echo >> DevAge/bus/outbox/bus_outbox.jsonl
+          fi
           cat /tmp/directive.json >> DevAge/bus/outbox/bus_outbox.jsonl
+          # Force newline at end
+          echo >> DevAge/bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
 
       - name: Commit and push to publisher branch
