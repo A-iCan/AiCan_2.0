@@ -38,7 +38,24 @@ jobs:
           # Use dedicated parser script for better maintainability
           # FIX: Write to file first to avoid bash variable expansion issues with multi-line JSON
           printf '%s\n' "$COMMENT_BODY" > /tmp/comment_raw.txt
-          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json
+          
+          # DEBUG: Verify comment_raw.txt has content
+          echo "=== DEBUG: comment_raw.txt size ===" 
+          ls -lh /tmp/comment_raw.txt || echo "File not created!"
+          wc -c < /tmp/comment_raw.txt
+          echo "=== DEBUG: First 200 chars ===" 
+          head -c 200 /tmp/comment_raw.txt
+          echo ""
+          
+          # Run extraction with explicit error capture
+          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json 2>&1 | tee /tmp/extract_stderr.txt || true
+          
+          # DEBUG: Check what extraction produced
+          echo "=== DEBUG: directive.json size ==="
+          ls -lh /tmp/directive.json || echo "File not created!"
+          wc -c < /tmp/directive.json
+          echo "=== DEBUG: stderr from extraction ==="
+          cat /tmp/extract_stderr.txt || echo "No stderr file"
           
           # Add metadata
           python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
