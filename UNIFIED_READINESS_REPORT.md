@@ -30,7 +30,7 @@ This Unified Readiness Report provides verifiable evidence for all production re
 - **Manifest Version:** 3
 - **Extension Name:** "AiCan Rec Extension"
 - **Version:** 1.2.3
-- **Git Commit:** Repository HEAD
+- **Git Commit:** c8d058a5e
 - **Verification Command:**
   ```bash
   cat DevAge/chrome-extension/manifest.json | jq '.manifest_version'
@@ -119,12 +119,12 @@ This Unified Readiness Report provides verifiable evidence for all production re
 ### Claim 2.1: GitHub Actions CI/CD Pipelines Active
 
 **Evidence 2.1.1:** Workflow Count
-- **Total Active Workflows:** 10
+- **Total Active Workflows:** 11
 - **Directory:** `.github/workflows/`
 - **Verification:**
   ```bash
   ls -1 .github/workflows/*.yml | wc -l
-  # Output: 10
+  # Output: 11
   ```
 
 **Evidence 2.1.2:** Key Workflows Implemented
@@ -138,6 +138,7 @@ This Unified Readiness Report provides verifiable evidence for all production re
 8. **comment_intake_to_outbox.yml** - Comment processing
 9. **pre-commit.yml** - Pre-commit hooks
 10. **ci-synthetic-scope-tests.yml** - Synthetic testing
+11. **urr-gate.yml** - URR validation (this workflow)
 
 **Evidence 2.1.3:** Adversarial Assessment Gate Active
 - **File:** `.github/workflows/adversarial-assessment-gate.yml`
@@ -742,5 +743,7 @@ This Unified Readiness Report provides comprehensive, verifiable evidence for al
 - **Generator:** Red Team Lead (CC) / GitHub Copilot (GH)
 - **Correlation ID:** gh-urr-remediation-2025-10-28
 - **SOP Compliance:** v18.0, v22.0
+- **Git Commit:** c8d058a5e (current HEAD)
+- **Branch:** copilot/remediate-unified-readiness-report
 - **Next Milestone:** GG approval → Production launch
 

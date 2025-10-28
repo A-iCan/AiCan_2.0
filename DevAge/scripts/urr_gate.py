@@ -68,7 +68,7 @@ def validate_evidence_quality(content):
         'urls': r'https?://[^\s\)]+',
         'verification_commands': r'```bash\n.*?\n```',
         'json_snippets': r'```json\n.*?\n```',
-        'git_references': r'(?:commit|Commit|Git Commit):\s*[a-f0-9]{7,40}',
+        'git_references': r'\*\*Git Commit:\*\*\s+[a-f0-9]{7,40}',
     }
     
     for artifact_type, pattern in artifact_patterns.items():
