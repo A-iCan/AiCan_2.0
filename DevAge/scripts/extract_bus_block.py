@@ -34,11 +34,19 @@ def main():
         print(f"::error::Invalid JSON in bus block: {e}", file=sys.stderr)
         sys.exit(2)
     
-    # Validate required fields
-    required = ["type", "target_path", "body", "correlation_id"]
-    missing = [k for k in required if k not in obj]
+    # Validate required fields (varies by type)
+    required_always = ["type", "correlation_id"]
+    
+    # DIRECTIVE messages need target_path and body
+    if obj.get("type") == "DIRECTIVE":
+        required_always.extend(["target_path", "body"])
+    
+    # STATUS messages don't need target_path
+    # All messages need correlation_id for tracking
+    
+    missing = [k for k in required_always if k not in obj]
     if missing:
-        print(f"::error::Missing required fields: {missing}", file=sys.stderr)
+        print(f"::error::Missing required fields for type '{obj.get('type')}': {missing}", file=sys.stderr)
         sys.exit(3)
     
     # Output canonical JSON (sorted keys, compact)
