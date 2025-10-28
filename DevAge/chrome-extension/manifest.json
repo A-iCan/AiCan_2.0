@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "AiCan Rec Extension",
-  "version": "1.2.2",
-  "description": "Record a Chrome tab (with optional audio) to WebM via offscreen + MediaRecorder.",
+  "version": "1.2.3",
+  "description": "Record a Chrome tab (with optional audio) to WebM via MediaRecorder. Minimal permissions for Chrome Web Store compliance.",
   "homepage_url": "https://devage-api.vercel.app/api/privacy",
   "icons": {
     "16": "icons/icon-16.png",
@@ -10,19 +10,10 @@
     "128": "icons/icon-128.png"
   },
   "permissions": [
-    "offscreen",
-    "downloads",
-    "activeTab",
     "tabs",
-    "tabCapture",
     "scripting",
     "storage",
-    "alarms",
-    "permissions"
-  ],
-  "host_permissions": [
-    "https://gemini.google.com/*",
-    "https://*.chromatic.com/*"
+    "alarms"
   ],
   "background": {
     "service_worker": "src/background/sw.js",
