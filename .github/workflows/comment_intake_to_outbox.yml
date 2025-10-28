@@ -38,9 +38,27 @@ jobs:
           # FIX: Combine extraction and append into SINGLE step (GitHub Actions /tmp not shared across steps)
           set -euo pipefail
           
-          # Extract and validate
+          # Extract and validate (with explicit stderr capture to reveal any script errors)
           printf '%s\n' "$COMMENT_BODY" > /tmp/comment_raw.txt
-          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json
+          
+          # DEBUG: Show input
+          echo "=== INPUT: comment_raw.txt ===" 
+          wc -c < /tmp/comment_raw.txt
+          head -c 300 /tmp/comment_raw.txt
+          echo ""
+          
+          # Run extraction with BOTH stdout AND stderr captured
+          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json 2>&1 || {
+            echo "❌ ERROR: extract_bus_block.py failed"
+            cat /tmp/directive.json
+            exit 1
+          }
+          
+          # DEBUG: Show output
+          echo "=== OUTPUT: directive.json ===" 
+          wc -c < /tmp/directive.json
+          cat /tmp/directive.json
+          echo ""
           
           # Add metadata
           python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
