@@ -7,7 +7,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CLEANUP_SCRIPT="$SCRIPT_DIR/../.github/scripts/close_stale_prs.sh"
+CLEANUP_SCRIPT="$SCRIPT_DIR/close_stale_prs.sh"
 
 echo "========================================="
 echo "Stale PR Cleanup - Dry-Run Demo"
@@ -30,7 +30,7 @@ fi
 
 echo "Configuration:"
 echo "  Repository: $GITHUB_REPOSITORY"
-echo "  Token: ${GITHUB_TOKEN:0:10}..."
+echo "  Token: ghp_***..."
 echo ""
 
 echo "========================================="

@@ -1,4 +1,4 @@
-# Stale PR Cleanup - Quick Reference
+# Automated Stale PR Cleanup - Quick Reference
 
 ## 🎯 Quick Start
 
@@ -92,4 +92,4 @@ label: "test-pr"
 
 ## 📚 Full Documentation
 
-See [docs/STALE_PR_CLEANUP.md](../docs/STALE_PR_CLEANUP.md) for complete documentation.
+See [docs/STALE_PR_CLEANUP.md](../../docs/STALE_PR_CLEANUP.md) for complete documentation.
