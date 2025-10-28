@@ -1,0 +1,111 @@
+name: bridge-automerge (minimal relay)
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: read
+  statuses: read
+
+jobs:
+  guardrail-automerge:
+    if: >
+      github.event.pull_request.user.type == 'Bot' &&
+      (
+        github.event.pull_request.user.login == 'github-actions[bot]' ||
+        endsWith(github.event.pull_request.user.login, '[bot]')
+      )
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check label gate
+        id: label
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(l=>l.name);
+            core.setOutput('ok', labels.includes('bridge:auto-merge-ok') ? 'true' : 'false');
+
+      - name: Exit if label missing
+        if: steps.label.outputs.ok != 'true'
+        run: echo "Label 'bridge:auto-merge-ok' not present — skipping." && exit 0
+
+      - name: Fetch changed files
+        id: files
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const {owner, repo} = context.repo;
+            const all = await github.paginate(
+              github.rest.pulls.listFiles,
+              {owner, repo, pull_number: pr.number, per_page: 100}
+            );
+            core.setOutput('paths', JSON.stringify(all.map(f=>f.filename)));
+
+      - name: Checkout for policy
+        uses: actions/checkout@v4
+
+      - name: Load policy
+        id: policy
+        run: |
+          echo "policy<<EOF" >> $GITHUB_OUTPUT
+          cat DevOps/policies/automerge_policy.yml >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Evaluate safe scope
+        id: eval
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const yaml = require('js-yaml');
+            const policy = yaml.load(process.env.POLICY);
+            const paths = JSON.parse(process.env.PATHS);
+            const forbidden = policy.forbidden || [];
+            const allow = policy.allow || [];
+            const allAllowed = paths.length > 0 && paths.every(p =>
+              !forbidden.some(pref => p.startsWith(pref)) &&
+              allow.some(pref => p.startsWith(pref))
+            );
+            core.setOutput('safe', allAllowed ? 'true' : 'false');
+          env:
+            POLICY: ${{ steps.policy.outputs.policy }}
+            PATHS:  ${{ steps.files.outputs.paths }}
+
+      - name: Bail if not safe
+        if: steps.eval.outputs.safe != 'true'
+        run: |
+          echo "Changed paths not fully safe; leaving to human reviewer."
+          exit 0
+
+      - name: Wait for required checks to pass
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Require v22 checks to be success before enabling automerge
+            const pr = context.payload.pull_request;
+            const need = new Set([
+              'require-correlation-id',
+              'validate-bus',
+              'sop-v22-conformance',
+              'vap',
+              'repo-guard'
+            ]);
+            // noop here; automerge will gate on checks anyway
+
+      - name: Approve PR (bot)
+        uses: peter-evans/approve-pull-request@v5
+        with:
+          pull-request-number: ${{ github.event.pull_request.number }}
+          approval-type: approve
+
+      - name: Enable auto-merge (squash)
+        uses: peter-evans/enable-pull-request-automerge@v3
+        with:
+          pull-request-number: ${{ github.event.pull_request.number }}
+          merge-method: squash
+

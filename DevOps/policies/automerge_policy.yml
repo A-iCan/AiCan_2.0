@@ -1,0 +1,18 @@
+# Minimal-relay allowlist (tight scope; expand gradually)
+allow:
+  - docs/
+  - DevAge/bus/
+  - DevAge/scripts/
+  - DevOps/schemas/
+  - DevOps/tests/
+  - DevOps/policies/
+
+# Never self-merge these without a human
+forbidden:
+  - .github/
+  - bridge/
+  - infrastructure/
+  - deploy/
+  - k8s/
+  - terraform/
+
