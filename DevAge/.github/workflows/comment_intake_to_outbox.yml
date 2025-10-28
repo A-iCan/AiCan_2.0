@@ -75,7 +75,7 @@ jobs:
         run: |
           mkdir -p DevAge/bus/outbox
           # Append canonical JSON from previous step
-          cat /tmp/directive.json >> DevAge/bus/outbox/bus_outbox.jsonl
+          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
           echo "✅ Directive appended to outbox"
 
       - name: Commit and push to publisher branch
@@ -87,7 +87,7 @@ jobs:
           
           # Create/switch to comment-intake branch
           git checkout -B comment-intake
-          git add DevAge/bus/outbox/bus_outbox.jsonl
+          git add bus/outbox/bus_outbox.jsonl
           
           git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
             echo "No changes to commit"
@@ -95,6 +95,13 @@ jobs:
           }
           
           git push -f origin comment-intake
+
+      - name: Trigger publisher workflow
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run "Bridge Outbox Publisher" --repo ${{ github.repository }}
+          echo "✅ Publisher workflow triggered"
 
       - name: Comment confirmation
         uses: actions/github-script@v7
@@ -104,5 +111,6 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
-              body: `✅ **Bus directive received**\n\n- Correlation ID: \`${{ steps.extract.outputs.correlation_id }}\`\n- Type: \`${{ steps.extract.outputs.directive_type }}\`\n- Status: Appended to outbox\n\n*Your directive will be processed by the scheduled publisher (runs every 5 minutes).*`
+              body: `✅ **Bus directive received**\n\n- Correlation ID: \`${{ steps.extract.outputs.correlation_id }}\`\n- Type: \`${{ steps.extract.outputs.directive_type }}\`\n- Status: Appended to outbox → Publisher triggered\n\n*Your directive will be processed by the zero-relay pipeline (HMAC signing → verification → PR creation).*`
             });
+
