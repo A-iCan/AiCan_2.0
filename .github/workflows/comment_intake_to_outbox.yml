@@ -36,7 +36,9 @@ jobs:
           COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
         run: |
           # Use dedicated parser script for better maintainability
-          echo "$COMMENT_BODY" | python3 DevAge/scripts/extract_bus_block.py > /tmp/directive.json
+          # FIX: Write to file first to avoid bash variable expansion issues with multi-line JSON
+          printf '%s\n' "$COMMENT_BODY" > /tmp/comment_raw.txt
+          python3 DevAge/scripts/extract_bus_block.py < /tmp/comment_raw.txt > /tmp/directive.json
           
           # Add metadata
           python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
