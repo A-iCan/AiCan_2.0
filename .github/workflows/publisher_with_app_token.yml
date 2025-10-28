@@ -14,13 +14,6 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    env:
-      # Set these repo secrets in Settings → Secrets:
-      # - BRIDGE_APP_ID (GitHub App ID)
-      # - BRIDGE_APP_INSTALLATION_ID (installation id for this repo; optional - script can discover)
-      # - BRIDGE_APP_PRIVATE_KEY (PEM private key, multiline)
-      # - BRIDGE_HMAC_SECRET (publisher HMAC)
-      # Optional repo variable: SIGN_FORMAT (hex or b64)
     steps:
       - name: Checkout (full)
         uses: actions/checkout@v4
@@ -33,28 +26,27 @@ jobs:
           node-version: "18"
           cache: "npm"
 
-      - name: Install auth helper
-        run: npm install @octokit/auth-app@^3.5.2
+      - name: Install dependencies
+        run: npm install jsonwebtoken@9.0.2
 
-      - name: Generate installation token (App)
-        id: get_token
+      - name: Generate installation token (GitHub App)
+        id: app_token
         env:
-          BRIDGE_APP_ID: ${{ secrets.BRIDGE_APP_ID }}
-          BRIDGE_APP_PRIVATE_KEY: ${{ secrets.BRIDGE_APP_PRIVATE_KEY }}
-          BRIDGE_APP_INSTALLATION_ID: ${{ secrets.BRIDGE_APP_INSTALLATION_ID || '' }}
+          ORCHESTRATOR_APP_ID: ${{ secrets.ORCHESTRATOR_APP_ID }}
+          ORCHESTRATOR_PRIVATE_KEY: ${{ secrets.ORCHESTRATOR_PRIVATE_KEY }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          node scripts/get_installation_token.js > /tmp/installation_token.json
-          echo "token=$(jq -r .token /tmp/installation_token.json)" >> $GITHUB_OUTPUT
-          echo "expires_at=$(jq -r .expires_at /tmp/installation_token.json)" >> $GITHUB_OUTPUT
-
-      - name: Export token
-        run: |
-          echo "GH_TOKEN=${{ steps.get_token.outputs.token }}" >> $GITHUB_ENV
+          node DevAge/scripts/github_app_token.js
+          echo "Token generated successfully"
 
       - name: Verify outbox exists
         id: scope
         run: |
-          if [ -f DevAge/bus/outbox/bus_outbox.jsonl ]; then echo "has=true" >> $GITHUB_OUTPUT; else echo "has=false" >> $GITHUB_OUTPUT; fi
+          if [ -f DevAge/bus/outbox/bus_outbox.jsonl ]; then 
+            echo "has=true" >> $GITHUB_OUTPUT
+          else 
+            echo "has=false" >> $GITHUB_OUTPUT
+          fi
 
       - name: Materialize directives → bridge/inbox
         if: steps.scope.outputs.has == 'true'
@@ -66,14 +58,14 @@ jobs:
       - name: Commit & push inbox changes to bridge-inbox
         if: steps.scope.outputs.has == 'true'
         env:
-          GH_TOKEN: ${{ steps.get_token.outputs.token }}
+          GH_TOKEN: ${{ env.GITHUB_APP_TOKEN }}
           REPO: ${{ github.repository }}
           BRANCH: bridge-inbox
         run: |
           set -euo pipefail
           git config user.email "aican-bridge-bot@users.noreply.github.com"
           git config user.name  "aican-bridge-bot"
-          git add bridge/inbox || true
+          git add DevAge/bridge/inbox || true
           if git diff --cached --quiet; then
             echo "No new inbox files to publish."
             exit 0
@@ -83,4 +75,3 @@ jobs:
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
           git checkout -B "${BRANCH}"
           git push --set-upstream origin "${BRANCH}"
-
