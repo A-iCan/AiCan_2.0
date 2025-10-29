@@ -1,0 +1,43 @@
+{
+  "id": "exp-003-fail-example",
+  "hypothesis": "1-page stories will be generated in under 500ms (INTENTIONALLY FAIL to demonstrate OMIT)",
+  "rationale": "Testing if we can achieve sub-second generation - likely to fail, demonstrating rollback",
+  "changes": [
+    {
+      "file": "test-automation/temp-fail-test.mjs",
+      "action": "create",
+      "content": "#!/usr/bin/env node\nimport https from 'https';\n\nconst API = 'https://ai-can-read.vercel.app/api/generateStory';\n\nconst start = Date.now();\nconst req = https.request(API, {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' }\n}, res => {\n  let data = '';\n  res.on('data', chunk => data += chunk);\n  res.on('end', () => {\n    const duration = Date.now() - start;\n    console.log(duration);\n  });\n});\nreq.on('error', err => console.error(err.message));\nreq.write(JSON.stringify({\n  prompt: 'A test story',\n  storyLength: 1,\n  includeAudio: false\n}));\nreq.end();\n"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "API responds",
+        "command": "node test-automation/temp-fail-test.mjs",
+        "timeout": 5000,
+        "expect_success": true,
+        "expected_output": "*"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Generation under 500ms (WILL FAIL)",
+        "command": "node test-automation/temp-fail-test.mjs",
+        "timeout": 5000,
+        "threshold": 500
+      }
+    ],
+    "P2": []
+  },
+  "success_criteria": {
+    "goal_contribution": 0.5,
+    "critical_path": false,
+    "overlap": 0.1,
+    "description": "Extreme optimization attempt - likely infeasible with current API"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Delete temp file, document that sub-500ms is not achievable"
+  }
+}
+

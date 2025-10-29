@@ -1,0 +1,37 @@
+{
+  "title": "Tito's Flying Bicycle",
+  "pages": [
+    {
+      "text": "Tito was a small boy with a big imagination and even bigger dreams of flying. He tinkered in his workshop, filled with gears, springs, and the remnants of old toys. One day, he decided he would build a flying bicycle!",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 1</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Tito was a small boy with a big imaginat...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289232
+    },
+    {
+      "text": "He started with his grandpa's rusty old bicycle frame. Then, he added bright red wings made of lightweight plastic and a propeller powered by a wind-up toy engine. It looked a little silly, but Tito was determined.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 2</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>He started with his grandpa's rusty old ...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289232
+    },
+    {
+      "text": "He pedaled as hard as he could, winding the engine at the same time. The propeller whirred, and the wings flapped, but the bicycle just wobbled on the ground. Tito slumped, feeling discouraged.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 3</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>He pedaled as hard as he could, winding ...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289232
+    },
+    {
+      "text": "Suddenly, a gust of wind caught the wings! The bicycle lifted off the ground, just a little at first, then higher and higher. Tito laughed, soaring through the sky on his amazing, flying bicycle, waving to all his friends below!",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 4</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Suddenly, a gust of wind caught the wing...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289232
+    }
+  ],
+  "backgroundAudioData": null,
+  "enhanced": true,
+  "enhancementDate": "2025-10-27T13:38:09.232Z",
+  "originalFile": "es_Tito_s_Flying_Bicycle.json"
+}

@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-018-integrate-asset-generator",
+  "timestamp": "2025-10-27T14:06:28.589Z",
+  "verdict": "KEEP",
+  "score": 0.98,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Integrating assetGenerator into useStoryStore's handleGenerateStory will enable real image/audio generation after text story is created",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}

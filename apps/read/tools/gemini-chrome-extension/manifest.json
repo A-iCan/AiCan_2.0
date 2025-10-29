@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Storybook Reconstructor (MV3)",
+  "version": "1.0.0",
+  "description": "Capture images/audio/CSS/HTML via CDP, reconstruct page offline, download ZIP.",
+  "action": { "default_title": "Reconstructor", "default_popup": "popup.html" },
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "tabs",
+    "debugger"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+

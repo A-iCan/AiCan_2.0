@@ -1,0 +1,50 @@
+{
+  "id": "exp-001-story-length",
+  "hypothesis": "5-page stories will generate faster than 3-page stories while maintaining quality",
+  "rationale": "Shorter stories reduce API latency and token usage, while still providing complete narratives",
+  "changes": [
+    {
+      "file": "test-automation/temp-test-story-length.mjs",
+      "action": "create",
+      "content": "#!/usr/bin/env node\nimport https from 'https';\n\nconst API = 'https://ai-can-read.vercel.app/api/generateStory';\n\nasync function testLength(length) {\n  const start = Date.now();\n  const res = await new Promise((resolve, reject) => {\n    const req = https.request(API, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' }\n    }, resolve);\n    req.on('error', reject);\n    req.write(JSON.stringify({\n      prompt: 'A test story',\n      storyLength: length,\n      includeAudio: false\n    }));\n    req.end();\n  });\n  \n  let data = '';\n  res.on('data', chunk => data += chunk);\n  await new Promise(resolve => res.on('end', resolve));\n  \n  const json = JSON.parse(data);\n  const duration = Date.now() - start;\n  \n  console.log(JSON.stringify({ length, duration, pages: json.pages?.length }));\n}\n\ntestLength(parseInt(process.argv[2] || '5'));\n"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "API responds successfully",
+        "command": "node test-automation/temp-test-story-length.mjs 5",
+        "timeout": 10000,
+        "expect_success": true,
+        "expected_output": "*"
+      }
+    ],
+    "P1": [
+      {
+        "name": "5-page generation under 3 seconds",
+        "command": "node test-automation/temp-test-story-length.mjs 5 | jq -r '.duration'",
+        "timeout": 10000,
+        "threshold": 3000
+      }
+    ],
+    "P2": [
+      {
+        "name": "Story has correct page count",
+        "command": "node test-automation/temp-test-story-length.mjs 5 | jq -r '.pages'",
+        "timeout": 10000,
+        "expected_output": "5"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.8,
+    "critical_path": true,
+    "overlap": 0.2,
+    "description": "Faster story generation enables rapid content creation at scale"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Delete temporary test file"
+  }
+}
+

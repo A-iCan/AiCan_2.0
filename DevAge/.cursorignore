@@ -1,0 +1,53 @@
+# CURSOR IGNORE - Performance Critical
+# Exclude files that crash Cursor's AI context
+
+# Large log files (P0 - causing crashes)
+**/budget_monitor.log
+**/cc_coord_poller.log
+**/sre_monitor.log
+**/cc_relay.log
+**/cd_monitor_*.log
+**/config_audit_agent*.log
+**/sop.log
+**/taa1_ack_watchdog.log
+**/*.log
+
+# Build artifacts
+**/.next/
+**/dist/
+**/build/
+**/node_modules/
+**/.turbo/
+**/.cache/
+**/coverage/
+**/storybook-static/
+
+# Database files
+**/*.db
+**/*.sqlite
+**/*.db-journal
+
+# Large archives
+**/*.zip
+**/archive/
+**/quarantine/
+**/backups/
+
+# Python cache
+**/__pycache__/
+**/.mypy_cache/
+**/.pytest_cache/
+**/.venv/
+
+# Git internals
+**/.git/objects/
+**/.git/logs/
+
+# Webpack cache
+**/.next/cache/
+
+# Package locks (large, not needed for AI context)
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+

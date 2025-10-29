@@ -1,0 +1,30 @@
+{
+  "title": "Miguel and the Sky Bike",
+  "pages": [
+    {
+      "text": "Miguel was a young inventor who loved to build things. He dreamed of soaring through the sky like a bird and decided to build a flying bicycle!",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 1</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Miguel was a young inventor who loved to...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    },
+    {
+      "text": "He gathered old umbrellas, lightweight bamboo, and a powerful little engine. He worked tirelessly in his garage, hammering, gluing, and connecting wires.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 2</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>He gathered old umbrellas, lightweight b...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    },
+    {
+      "text": "Finally, the Sky Bike was finished! It was a colorful contraption with giant umbrella wings and a buzzing engine.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 3</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Finally, the Sky Bike was finished! It w...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    }
+  ],
+  "backgroundAudioData": null,
+  "enhanced": true,
+  "enhancementDate": "2025-10-27T13:38:09.231Z",
+  "originalFile": "es_Miguel_and_the_Sky_Bike.json"
+}
