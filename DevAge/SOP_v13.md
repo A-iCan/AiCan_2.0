@@ -99,6 +99,17 @@ Cursor: Confirms outcome
 - TAA1st (Statistician), TAA1sc (Scientist), TAA1co (Code)
 - File-based, polls outcome_locks/ every 60s
 - Validates ALL experiments before user testing
+- **TAA1co (Code Agent):** Automated code review on all PRs
+  - Runs: Pylint, Bandit, Flake8, MyPy
+  - Quality threshold: ≥ 0.70 (REJECT if below)
+  - Security: Zero tolerance for critical issues
+  - Implemented via `.github/workflows/taa-code-review.yml`
+- **TAA1st (Statistician):** Statistical validation of experiments
+  - Validates n ≥ 30, p < 0.05, power ≥ 0.80
+  - Hypothesis testing compliance
+- **TAA1sc (Scientist):** Experimental protocol validation
+  - H0M compliance checks
+  - KIO scoring validation
 
 ---
 

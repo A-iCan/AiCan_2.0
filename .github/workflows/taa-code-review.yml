@@ -1,0 +1,235 @@
+name: TAA Code Review (Triple Assessment Agents)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '**.py'
+      - '**.js'
+      - '**.ts'
+      - '**.tsx'
+      - '**.go'
+      - '**.java'
+      - 'aican/**'
+      - 'DevAge/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  taa-code-agent:
+    name: TAA1co - Code Quality Assessment
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pylint mypy flake8 bandit safety
+          if [ -f requirements.txt ]; then pip install -r requirements.txt || true; fi
+      
+      - name: TAA1co - Code Quality Analysis
+        id: code_analysis
+        run: |
+          echo "## TAA1co - Code Quality Assessment" > taa_code_report.md
+          echo "" >> taa_code_report.md
+          echo "**Agent:** TAA1co (Code Agent)" >> taa_code_report.md
+          echo "**Timestamp:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> taa_code_report.md
+          echo "**Assessment Type:** Automated Code Review" >> taa_code_report.md
+          echo "" >> taa_code_report.md
+          
+          # Get changed files
+          git diff --name-only origin/${{ github.base_ref }}...HEAD | grep -E '\.(py|js|ts|tsx)$' > changed_files.txt || true
+          
+          if [ ! -s changed_files.txt ]; then
+            echo "**Status:** ✅ No code files changed" >> taa_code_report.md
+            echo "code_quality_score=1.0" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "### 📊 Files Analyzed" >> taa_code_report.md
+          echo '```' >> taa_code_report.md
+          cat changed_files.txt >> taa_code_report.md
+          echo '```' >> taa_code_report.md
+          echo "" >> taa_code_report.md
+          
+          # Initialize counters
+          total_issues=0
+          critical_issues=0
+          security_issues=0
+          
+          echo "### 🔍 Code Quality Checks" >> taa_code_report.md
+          echo "" >> taa_code_report.md
+          
+          # Run Pylint on Python files
+          echo "#### Python Linting (Pylint)" >> taa_code_report.md
+          if grep -q '\.py$' changed_files.txt; then
+            pylint_output=$(grep '\.py$' changed_files.txt | xargs pylint --exit-zero --score=yes --msg-template='{path}:{line}: [{msg_id}] {msg}' 2>&1 || true)
+            echo '```' >> taa_code_report.md
+            echo "$pylint_output" | tail -20 >> taa_code_report.md
+            echo '```' >> taa_code_report.md
+            echo "" >> taa_code_report.md
+            
+            # Count issues
+            pylint_issues=$(echo "$pylint_output" | grep -c '\[' || true)
+            total_issues=$((total_issues + pylint_issues))
+          else
+            echo "No Python files to analyze" >> taa_code_report.md
+            echo "" >> taa_code_report.md
+          fi
+          
+          # Run Bandit for security analysis
+          echo "#### Security Analysis (Bandit)" >> taa_code_report.md
+          if grep -q '\.py$' changed_files.txt; then
+            bandit_output=$(grep '\.py$' changed_files.txt | xargs bandit -r 2>&1 || true)
+            echo '```' >> taa_code_report.md
+            echo "$bandit_output" | tail -20 >> taa_code_report.md
+            echo '```' >> taa_code_report.md
+            echo "" >> taa_code_report.md
+            
+            # Count security issues
+            security_issues=$(echo "$bandit_output" | grep -c 'Severity:' || true)
+            critical_issues=$(echo "$bandit_output" | grep -c 'Severity: High' || true)
+            total_issues=$((total_issues + security_issues))
+          else
+            echo "No Python files for security analysis" >> taa_code_report.md
+            echo "" >> taa_code_report.md
+          fi
+          
+          # Calculate quality score
+          if [ $total_issues -eq 0 ]; then
+            quality_score=1.0
+          elif [ $total_issues -le 5 ]; then
+            quality_score=0.9
+          elif [ $total_issues -le 10 ]; then
+            quality_score=0.8
+          elif [ $total_issues -le 20 ]; then
+            quality_score=0.7
+          else
+            quality_score=0.6
+          fi
+          
+          # Apply penalty for critical issues
+          if [ $critical_issues -gt 0 ]; then
+            quality_score=$(echo "$quality_score - 0.2" | bc)
+          fi
+          
+          echo "### 📈 Assessment Summary" >> taa_code_report.md
+          echo "- **Total Issues:** $total_issues" >> taa_code_report.md
+          echo "- **Critical Issues:** $critical_issues" >> taa_code_report.md
+          echo "- **Security Issues:** $security_issues" >> taa_code_report.md
+          echo "- **Quality Score:** $quality_score / 1.0" >> taa_code_report.md
+          echo "" >> taa_code_report.md
+          
+          # Determine gate decision
+          if (( $(echo "$quality_score >= 0.80" | bc -l) )); then
+            echo "### ✅ TAA1co Decision: APPROVED" >> taa_code_report.md
+            echo "Code quality meets minimum threshold (≥ 0.80)" >> taa_code_report.md
+            echo "taa1co_decision=APPROVED" >> $GITHUB_OUTPUT
+          elif (( $(echo "$quality_score >= 0.70" | bc -l) )); then
+            echo "### ⚠️ TAA1co Decision: CONDITIONAL" >> taa_code_report.md
+            echo "Code quality acceptable but should be improved (0.70-0.79)" >> taa_code_report.md
+            echo "taa1co_decision=CONDITIONAL" >> $GITHUB_OUTPUT
+          else
+            echo "### ❌ TAA1co Decision: REJECTED" >> taa_code_report.md
+            echo "Code quality below threshold (< 0.70)" >> taa_code_report.md
+            echo "taa1co_decision=REJECTED" >> $GITHUB_OUTPUT
+          fi
+          
+          echo "code_quality_score=$quality_score" >> $GITHUB_OUTPUT
+          echo "total_issues=$total_issues" >> $GITHUB_OUTPUT
+          echo "critical_issues=$critical_issues" >> $GITHUB_OUTPUT
+      
+      - name: Upload TAA1co Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: taa-code-report
+          path: taa_code_report.md
+      
+      - name: Comment on PR
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('taa_code_report.md', 'utf8');
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: report
+            });
+      
+      - name: Set status check
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const decision = '${{ steps.code_analysis.outputs.taa1co_decision }}';
+            const score = '${{ steps.code_analysis.outputs.code_quality_score }}';
+            
+            const state = decision === 'APPROVED' ? 'success' : 
+                         decision === 'CONDITIONAL' ? 'success' : 'failure';
+            const description = `TAA1co: ${decision} (Score: ${score})`;
+            
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.payload.pull_request.head.sha,
+              state: state,
+              target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              description: description,
+              context: 'TAA1co - Code Quality'
+            });
+      
+      - name: Fail if rejected
+        if: steps.code_analysis.outputs.taa1co_decision == 'REJECTED'
+        run: |
+          echo "❌ TAA1co rejected this PR due to low code quality"
+          echo "Quality score: ${{ steps.code_analysis.outputs.code_quality_score }}"
+          echo "Critical issues: ${{ steps.code_analysis.outputs.critical_issues }}"
+          exit 1
+
+  taa-summary:
+    name: TAA Assessment Summary
+    runs-on: ubuntu-latest
+    needs: [taa-code-agent]
+    if: always()
+    steps:
+      - name: Generate summary
+        run: |
+          echo "## 🤖 TAA (Triple Assessment Agents) - Code Review Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Assessment Agents" >> $GITHUB_STEP_SUMMARY
+          echo "- **TAA1co (Code Agent):** ${{ needs.taa-code-agent.result }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **TAA1st (Statistician):** Not implemented (future)" >> $GITHUB_STEP_SUMMARY
+          echo "- **TAA1sc (Scientist):** Not implemented (future)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Overall Status" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ needs.taa-code-agent.result }}" = "success" ]; then
+            echo "✅ **APPROVED** - Code quality meets standards" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ **REJECTED** - Code quality issues detected" >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "---" >> $GITHUB_STEP_SUMMARY
+          echo "*TAA agents validate all code changes per SOP v13 §3, §6, §12*" >> $GITHUB_STEP_SUMMARY

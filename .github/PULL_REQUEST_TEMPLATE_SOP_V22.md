@@ -131,6 +131,10 @@ labels: ['sop-v22']
 - [ ] Hallucination ratio ≤ 5%
 - [ ] SVC_compliant ≥ 0.90 (if targeting auto-merge)
 - [ ] AGENT_META present and valid
+- [ ] TAA (Triple Assessment Agents) validation passed
+  - [ ] TAA1co (Code Agent) - Code quality ≥ 0.70
+  - [ ] TAA1st (Statistician) - Statistical validation (if applicable)
+  - [ ] TAA1sc (Scientist) - Experimental validation (if applicable)
 
 ## 🔗 Provenance
 
