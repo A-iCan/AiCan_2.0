@@ -1,0 +1,74 @@
+{
+  "experiment_id": "exp-017-automated-validation",
+  "hypothesis": "Automated validation can verify deployment, code structure, and build success, but cannot validate real API functionality without browser testing",
+  "timestamp": "2025-10-27T13:58:17.560Z",
+  "outcome": "KEEP",
+  "score": 0.81,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.125",
+    "quality": "0.100",
+    "value": "0.285",
+    "reliability": "0.525"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 3,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Production deployment is accessible",
+          "status": "pass",
+          "duration": 1017
+        },
+        {
+          "name": "Asset generator file exists and is valid TypeScript",
+          "status": "pass",
+          "duration": 11
+        },
+        {
+          "name": "Build succeeds without errors",
+          "status": "pass",
+          "duration": 3303
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Asset generator exports all required functions",
+          "status": "pass",
+          "duration": 7,
+          "metric": 3,
+          "threshold": 3
+        },
+        {
+          "name": "Correct models configured",
+          "status": "fail",
+          "duration": 8,
+          "metric": 1
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Documentation exists",
+          "status": "pass",
+          "duration": 8
+        },
+        {
+          "name": "Test framework files exist",
+          "status": "fail",
+          "duration": 195
+        }
+      ]
+    }
+  },
+  "baseline_commit": "348f33ea40bb7bf1d6db8c0eebc401def0d6fc5e",
+  "changes": []
+}

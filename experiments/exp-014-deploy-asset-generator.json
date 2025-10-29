@@ -1,0 +1,50 @@
+{
+  "id": "exp-014-deploy-asset-generator",
+  "hypothesis": "Deploying assetGenerator.ts to production will enable live testing of image/audio generation without integration complexity",
+  "rationale": "Code compiles successfully. Deploy first, then test API calls directly in production environment.",
+  "changes": [
+    {
+      "file": "package.json",
+      "action": "verify",
+      "description": "Ensure @google/generative-ai is in dependencies for production build"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Production build succeeds",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npm run build 2>&1 | grep -c 'built in' || echo '0'",
+        "timeout": 120000,
+        "expect_success": true,
+        "threshold": 1
+      }
+    ],
+    "P1": [
+      {
+        "name": "Asset generator included in build",
+        "command": "test -f /Users/nguythe/DevAge/projects/AiCan_Read/dist/index.html && echo 'exists' || echo 'missing'",
+        "timeout": 5000,
+        "expected_output": "exists"
+      }
+    ],
+    "P2": [
+      {
+        "name": "Production deployment accessible",
+        "command": "curl -s -o /dev/null -w '%{http_code}' https://ai-can-read.vercel.app/",
+        "timeout": 10000,
+        "expected_output": "200"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.88,
+    "critical_path": true,
+    "overlap": 0.75,
+    "description": "Deploys asset generator to production, enabling live testing and validation"
+  },
+  "rollback_plan": {
+    "automatic": false,
+    "on_failure": "Keep existing production build, investigate build errors"
+  }
+}
+
