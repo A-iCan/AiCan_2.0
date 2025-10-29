@@ -1,0 +1,36 @@
+{
+  "id": "exp-027-placeholder-vs-ai",
+  "hypothesis": "AI generation provides higher user value than placeholders despite longer generation time",
+  "type": "comparison",
+  "priority": "P0",
+  "depends_on": ["exp-025-client-side-ai-images", "exp-026-client-side-ai-audio"],
+  "changes": [
+    {
+      "file": "test-automation/compare-placeholder-vs-ai.mjs",
+      "action": "create",
+      "content": "Generate same story with placeholders vs AI, measure quality and time"
+    }
+  ],
+  "validation": {
+    "commands": [
+      "node test-automation/compare-placeholder-vs-ai.mjs"
+    ],
+    "criteria": [
+      "AI images visually distinct from placeholders",
+      "AI audio contains actual narration",
+      "Generation time <30 seconds per page",
+      "User preference measured"
+    ]
+  },
+  "rollback": {
+    "commands": [
+      "rm -f test-automation/compare-placeholder-vs-ai.mjs"
+    ]
+  },
+  "metrics": {
+    "timeEstimate": 900,
+    "riskLevel": "low",
+    "value": "critical"
+  }
+}
+

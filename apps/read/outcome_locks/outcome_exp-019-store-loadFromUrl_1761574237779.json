@@ -1,0 +1,66 @@
+{
+  "experiment_id": "exp-019-store-loadFromUrl",
+  "hypothesis": "Adding loadFromUrl action to useStoryStore will enable URL → Manifest → Store pipeline without breaking existing text generation",
+  "timestamp": "2025-10-27T14:10:37.779Z",
+  "outcome": "KEEP",
+  "score": 0.9625,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.250",
+    "quality": "0.000",
+    "value": "0.412",
+    "reliability": "0.550"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Store compiles with new action",
+          "status": "pass",
+          "duration": 2094
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "loadFromUrl action added",
+          "status": "pass",
+          "duration": 6,
+          "metric": 1,
+          "threshold": 1
+        }
+      ]
+    },
+    "P2": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Manifest state added",
+          "status": "fail",
+          "duration": 6
+        }
+      ]
+    }
+  },
+  "baseline_commit": "04df37b1536918acd0009cdade9589edc3fd1300",
+  "changes": [
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify"
+    },
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify"
+    },
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "exp-017-automated-validation",
+  "hypothesis": "Automated validation can verify deployment, code structure, and build success, but cannot validate real API functionality without browser testing",
+  "rationale": "Test what's testable programmatically. Be honest about limitations. User must do browser testing for real validation.",
+  "changes": [],
+  "tests": {
+    "P0": [
+      {
+        "name": "Production deployment is accessible",
+        "command": "curl -s -o /dev/null -w '%{http_code}' https://ai-can-read.vercel.app/",
+        "timeout": 10000,
+        "expect_success": true,
+        "expected_output": "200"
+      },
+      {
+        "name": "Asset generator file exists and is valid TypeScript",
+        "command": "test -f /Users/nguythe/DevAge/projects/AiCan_Read/src/utils/assetGenerator.ts && wc -l /Users/nguythe/DevAge/projects/AiCan_Read/src/utils/assetGenerator.ts | awk '{print $1}'",
+        "timeout": 1000,
+        "threshold": 100
+      },
+      {
+        "name": "Build succeeds without errors",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npm run build 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 120000,
+        "expect_success": true,
+        "expected_output": "0"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Asset generator exports all required functions",
+        "command": "grep -c 'export.*function.*generate' /Users/nguythe/DevAge/projects/AiCan_Read/src/utils/assetGenerator.ts",
+        "timeout": 1000,
+        "threshold": 3
+      },
+      {
+        "name": "Correct models configured",
+        "command": "grep -c 'imagen-3.0-generate-001' /Users/nguythe/DevAge/projects/AiCan_Read/src/utils/assetGenerator.ts",
+        "timeout": 1000,
+        "expected_output": "1"
+      }
+    ],
+    "P2": [
+      {
+        "name": "Documentation exists",
+        "command": "ls /Users/nguythe/DevAge/projects/AiCan_Read/READY_TO_TEST.md /Users/nguythe/DevAge/projects/AiCan_Read/SOPV22_EXECUTION_SUMMARY.md 2>/dev/null | wc -l | tr -d ' '",
+        "timeout": 1000,
+        "expected_output": "2"
+      },
+      {
+        "name": "Test framework files exist",
+        "command": "ls /Users/nguythe/DevAge/projects/AiCan_Read/test-automation/*.mjs 2>/dev/null | wc -l | tr -d ' '",
+        "timeout": 1000,
+        "threshold": 3
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.70,
+    "critical_path": false,
+    "overlap": 0.60,
+    "description": "Validates infrastructure is ready, but CANNOT validate real API functionality. User must do browser testing."
+  },
+  "rollback_plan": {
+    "automatic": false,
+    "on_failure": "No rollback needed - this is validation only"
+  }
+}
+

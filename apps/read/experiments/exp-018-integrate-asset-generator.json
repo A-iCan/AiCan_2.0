@@ -1,0 +1,51 @@
+{
+  "id": "exp-018-integrate-asset-generator",
+  "hypothesis": "Integrating assetGenerator into useStoryStore's handleGenerateStory will enable real image/audio generation after text story is created",
+  "rationale": "CRITICAL FIX: Asset generator exists but was never called. User sees 'Painting...' placeholder. Integrate now to actually generate assets.",
+  "changes": [
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify",
+      "search": "set({\n        isLoading: false,\n        storyTitle: data.title,\n        storyPages: data.pages,\n        backgroundAudioData: data.backgroundAudioData,\n      });",
+      "replace": "set({\n        isLoading: false,\n        storyTitle: data.title,\n        storyPages: data.pages,\n        backgroundAudioData: data.backgroundAudioData,\n      });\n\n      // Progressive asset generation - enhance pages with images/audio\n      (async () => {\n        try {\n          const { generatePageAssets } = await import('../utils/assetGenerator');\n          const { storyPages: currentPages, voice } = get();\n          \n          // Generate assets for each page\n          for (let i = 0; i < currentPages.length; i++) {\n            const page = currentPages[i];\n            if (!page.imageUrl || !page.audioData) {\n              try {\n                console.log(`Generating assets for page ${i + 1}...`);\n                const assets = await generatePageAssets(page.text, voice);\n                \n                // Update page with generated assets\n                const updatedPages = [...get().storyPages];\n                updatedPages[i] = {\n                  ...updatedPages[i],\n                  imageUrl: assets.imageUrl || updatedPages[i].imageUrl,\n                  audioData: assets.audioData || updatedPages[i].audioData\n                };\n                set({ storyPages: updatedPages });\n                console.log(`✅ Page ${i + 1} assets generated`);\n              } catch (err) {\n                console.error(`Failed to generate assets for page ${i + 1}:`, err);\n              }\n            }\n          }\n        } catch (err) {\n          console.error('Asset generation failed:', err);\n        }\n      })();"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Store compiles after integration",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npm run build 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 120000,
+        "expect_success": true,
+        "expected_output": "0"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Asset generator import added",
+        "command": "grep -c 'import.*assetGenerator' /Users/nguythe/DevAge/projects/AiCan_Read/src/store/useStoryStore.ts || echo '0'",
+        "timeout": 1000,
+        "threshold": 1
+      }
+    ],
+    "P2": [
+      {
+        "name": "Progressive generation logic added",
+        "command": "grep -c 'generatePageAssets' /Users/nguythe/DevAge/projects/AiCan_Read/src/store/useStoryStore.ts",
+        "timeout": 1000,
+        "expected_output": "1"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.99,
+    "critical_path": true,
+    "overlap": 0.95,
+    "description": "CRITICAL FIX: Actually integrates asset generator so images/audio generate instead of showing 'Painting...' placeholder"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Revert useStoryStore.ts to baseline"
+  }
+}
+

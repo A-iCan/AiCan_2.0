@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "format": "OpenStoryManifest",
+  "title": "📖 L'Aventure de Pipkin et Bao",
+  "author": "Gemini AI",
+  "language": "en",
+  "createdAt": "2025-10-28T14:29:03.989Z",
+  "sourceUrl": "https://gemini.google.com/share/b3c73940a8ed",
+  "slides": [
+    {
+      "id": "1",
+      "title": "Page 1",
+      "text": "Cover - L'Aventure de Pipkin et Bao",
+      "image": "assets/image_01.png",
+      "audio": "assets/audio_01.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "2",
+      "title": "Page 2",
+      "text": "",
+      "image": "assets/image_02.png",
+      "audio": "assets/audio_02.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "3",
+      "title": "Page 3",
+      "text": "",
+      "image": "assets/image_03.png",
+      "audio": "assets/audio_03.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "4",
+      "title": "Page 4",
+      "text": "",
+      "image": "assets/image_04.png",
+      "audio": "assets/audio_04.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "5",
+      "title": "Page 5",
+      "text": "",
+      "image": "assets/image_05.png",
+      "audio": "assets/audio_05.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "6",
+      "title": "Page 6",
+      "text": "",
+      "image": "assets/image_06.png",
+      "audio": "assets/audio_06.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "7",
+      "title": "Page 7",
+      "text": "",
+      "image": "assets/image_07.png",
+      "audio": "assets/audio_07.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "8",
+      "title": "Page 8",
+      "text": "",
+      "image": "assets/image_08.png",
+      "audio": "assets/audio_08.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "9",
+      "title": "Page 9",
+      "text": "",
+      "image": "assets/image_09.png",
+      "audio": "assets/audio_09.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "10",
+      "title": "Page 10",
+      "text": "",
+      "image": "assets/image_10.png",
+      "audio": "assets/audio_10.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "11",
+      "title": "Page 11",
+      "text": "",
+      "image": "assets/image_11.png",
+      "audio": "assets/audio_11.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "12",
+      "title": "Page 12",
+      "text": "",
+      "image": "assets/image_12.png",
+      "audio": "assets/audio_12.ogg",
+      "language": "en",
+      "durationSec": 4
+    },
+    {
+      "id": "13",
+      "title": "Page 13",
+      "text": "",
+      "image": "assets/image_13.png",
+      "audio": "assets/audio_13.ogg",
+      "language": "en",
+      "durationSec": 4
+    }
+  ],
+  "meta": {
+    "extractor": "gemini-playwright-v2",
+    "extractedAt": "2025-10-28T14:29:03.990Z",
+    "totalSlides": 13,
+    "languageMix": "en"
+  }
+}

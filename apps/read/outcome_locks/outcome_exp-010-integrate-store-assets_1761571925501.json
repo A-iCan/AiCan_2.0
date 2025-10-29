@@ -1,0 +1,59 @@
+{
+  "experiment_id": "exp-010-integrate-store-assets",
+  "hypothesis": "Integrating assetGenerator into useStoryStore will enable progressive asset loading without breaking existing text generation",
+  "timestamp": "2025-10-27T13:32:05.501Z",
+  "outcome": "OMIT",
+  "score": 0.40499999999999997,
+  "breakdown": {
+    "stability": "0.000",
+    "performance": "0.000",
+    "quality": "0.000",
+    "value": "0.405",
+    "reliability": "0.000"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Store compiles without errors",
+          "status": "fail",
+          "duration": 8323,
+          "reason": "Output mismatch"
+        }
+      ]
+    },
+    "P1": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Import statement valid",
+          "status": "fail",
+          "duration": 11,
+          "metric": 1,
+          "threshold": 0
+        }
+      ]
+    },
+    "P2": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Progressive loading logic added",
+          "status": "fail",
+          "duration": 6
+        }
+      ]
+    }
+  },
+  "baseline_commit": "9b0db59c5a6b4037fd4021e852fd6817146a5e78",
+  "changes": [
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify"
+    }
+  ]
+}
