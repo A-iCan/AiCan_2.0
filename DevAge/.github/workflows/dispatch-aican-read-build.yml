@@ -41,15 +41,28 @@ jobs:
         if: always()
         uses: actions/github-script@v7
         with:
+          github-token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
           script: |
             await github.rest.issues.createComment({
               owner: 'teano-uTTu-9788',
               repo: 'AiCan_2.0',
               issue_number: 216,
-              body: `🔄 **Cross-repo dispatch triggered**\n\n` +
-                    `- Target: AiCan_Read build/deploy\n` +
-                    `- Correlation: \`${{ github.event.inputs.correlation_id || github.run_id }}\`\n` +
-                    `- Trigger: ${context.eventName}\n` +
-                    `- Status: ${{ job.status }}`
+              body: `\`\`\`bus\n` +
+                    `{\n` +
+                    `  "type":"STATUS",\n` +
+                    `  "correlation_id":"${{ github.event.inputs.correlation_id || github.run_id }}",\n` +
+                    `  "from":"GH_Actions_CrossRepo",\n` +
+                    `  "to":["CU","CC","CG","GG"],\n` +
+                    `  "action":"cross_repo_dispatch",\n` +
+                    `  "status":"${{ job.status == 'success' && 'COMPLETE' || 'FAILED' }}",\n` +
+                    `  "ts":"${new Date().toISOString()}",\n` +
+                    `  "body":{\n` +
+                    `    "target":"AiCan_Read build/deploy",\n` +
+                    `    "trigger":"${context.eventName}",\n` +
+                    `    "workflow_run":"${{ github.run_id }}",\n` +
+                    `    "dispatch_status":"${{ job.status }}"\n` +
+                    `  }\n` +
+                    `}\n` +
+                    `\`\`\`\n`
             });
 
