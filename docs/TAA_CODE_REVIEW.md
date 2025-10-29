@@ -178,29 +178,30 @@ if critical_issues > 0:
     score -= 0.2
 ```
 
-## Integration with SOP v13
+## Integration with SOP v22
 
-TAA code review enforces SOP v13 requirements:
+TAA code review enforces SOP v22 requirements:
 
-- **§6 Quality Gates:** P2 quality checks
-- **§8 Zero-Regression Mandate:** TAA validation required
-- **§12 Decision Framework:** Automated KEEP/INTEGRATE/OMIT scoring
+- **§1 Agent Topology:** TAA agents in Autonomous Layer
+- **§8 Decision Framework:** KASD + KIO methodology
+- **§9 Adversarial Testing:** Mandatory validation gates
+- **§11 SVC:** Service Value Coefficient for autonomous PRs
 
-### SOP v13 References
+### SOP v22 References
 
-> **§3 Agent Topology - Autonomous Layer:**
-> TAA — Triple Agent Assessment
-> - TAA1st (Statistician), TAA1sc (Scientist), TAA1co (Code)
-> - Validates ALL experiments before user testing
+> **§1 Agent Topology - Autonomous Layer:**
+> - **Tu (TU):** User proxy, final approval
+> - **Subagents:** Specialized agents (TAA1st, TAA1sc, TAA1co)
 
-> **§6 Quality Gates - Validation Gates:**
-> P2: Quality (Hallucination Prevention)
-> - Hallucination Ratio ≤ 5%
-> - Verification required
+> **§8 Decision Framework (KASD + KIO):**
+> - **KASD:** Know → Assess → Strategize → Decide
+> - **KIO:** Keep → Integrate → Omit
 
-> **§8 Agent Boundaries - Zero-Regression Mandate:**
-> EVERY change:
-> - TAA validation (3 agents)
+> **§9 Adversarial Testing:**
+> Every P0 claim requires adversarial validation:
+> - Question every assumption
+> - Verify file paths
+> - Test failure modes
 
 ## Configuration
 
@@ -251,17 +252,122 @@ Check:
 
 ## Future Enhancements
 
+### AiCan Scientific Notebook Integration (SOP v22 Requirement)
+
+**Requirement:** TAA agents must autonomously analyze the AiCan Scientific Notebook containing VERBATIM activities from all agents and subagents.
+
+#### Scientific Notebook Architecture
+
+**Database:** `episodic_memory.db`
+- **Location:** Repository root
+- **Schema:** Episodic entries with agent_id, content, metadata, timestamps
+- **Content:** VERBATIM logs of all agent activities
+- **Size:** 7,536+ activity entries (per dashboard)
+
+#### TAA Autonomous Analysis System (Planned)
+
+```python
+# TAA Persistent Monitor Architecture
+class TAAScientificNotebookAnalyzer:
+    """
+    Autonomous TAA system that:
+    1. Polls episodic_memory.db every 60s
+    2. Analyzes new activities VERBATIM
+    3. Runs experiments on patterns found
+    4. Integrates improvements back into system
+    """
+    
+    def analyze_activities(self):
+        # TAA1st: Statistical analysis of activity patterns
+        # TAA1sc: Scientific method - hypothesis testing
+        # TAA1co: Code quality trends and improvements
+        pass
+    
+    def autonomous_experiment(self, hypothesis):
+        # Run controlled experiments on identified patterns
+        # Validate with H0M protocol (SOP v22 §8)
+        pass
+    
+    def integrate_improvements(self, validated_change):
+        # KIO decision (Keep/Integrate/Omit)
+        # Autonomous PR creation for improvements
+        pass
+```
+
+#### Integration Points
+
+1. **TAA1st (Statistician) + Notebook:**
+   - Analyze activity frequency distributions
+   - Identify statistically significant patterns
+   - Detect anomalies in agent behavior
+   - Hypothesis generation from data
+
+2. **TAA1sc (Scientist) + Notebook:**
+   - Apply scientific method to observations
+   - Design and run controlled experiments
+   - H0M protocol validation
+   - Document findings in outcome_locks/
+
+3. **TAA1co (Code Agent) + Notebook:**
+   - Analyze code quality trends over time
+   - Learn from past improvements
+   - Identify recurring anti-patterns
+   - Proactive refactoring suggestions
+
+#### Persistent Monitoring Loop
+
+```
+┌─────────────────────────────────────────────┐
+│ TAA Autonomous Analysis Cycle (Every 60s)  │
+├─────────────────────────────────────────────┤
+│ 1. Read episodic_memory.db (new entries)   │
+│ 2. TAA1st: Statistical analysis             │
+│ 3. TAA1sc: Hypothesis generation            │
+│ 4. TAA1co: Code pattern analysis            │
+│ 5. Consensus decision (all 3 TAA agents)    │
+│ 6. Experiment design (if hypothesis strong) │
+│ 7. Run experiment (isolated environment)    │
+│ 8. Validate results (H0M protocol)          │
+│ 9. KIO decision (Keep/Integrate/Omit)       │
+│ 10. Create PR or update_locks/ if KEEP      │
+└─────────────────────────────────────────────┘
+```
+
+#### Implementation Roadmap
+
+**Phase 1: Scientific Notebook Reader** ⏳
+- TAA agents read episodic_memory.db
+- Parse VERBATIM activity logs
+- Build activity timeline and patterns
+
+**Phase 2: Analysis Engine** ⏳
+- TAA1st: Statistical pattern detection
+- TAA1sc: Hypothesis generation
+- TAA1co: Code quality correlation
+
+**Phase 3: Autonomous Experimentation** ⏳
+- Isolated experiment execution
+- H0M protocol validation
+- Outcome lock generation
+
+**Phase 4: System Integration** ⏳
+- Automatic PR creation for improvements
+- Self-improving code quality
+- Continuous learning from all agents
+
 ### TAA1st (Statistician) - Planned
 - Automated hypothesis validation
 - Sample size verification
 - Power analysis checks
 - Statistical significance testing
+- **+ Scientific Notebook statistical analysis**
 
 ### TAA1sc (Scientist) - Planned
 - H0M protocol enforcement
 - KIO score validation
 - Experiment design review
 - Evidence timestamp verification
+- **+ Autonomous experimentation from Notebook insights**
 
 ### Enhanced TAA1co Features - Roadmap
 - Multi-language support (JavaScript, TypeScript, Go, Java)
@@ -269,14 +375,16 @@ Check:
 - Machine learning-based code review
 - Integration with Tu Agent for approval workflow
 - Automated code improvement suggestions
+- **+ Learn from historical code quality trends in Notebook**
 
 ## References
 
-- **SOP v13:** `/DevAge/SOP_v13.md`
+- **SOP v22:** `/DevAge/docs/SOP_V22.md`
+- **SOP v13 (Legacy):** `/DevAge/SOP_v13.md`
+- **Workflow:** `.github/workflows/taa-code-review.yml`
 - **PR Templates:** 
   - `.github/pull_request_template.md`
   - `.github/PULL_REQUEST_TEMPLATE_SOP_V22.md`
-- **Workflow:** `.github/workflows/taa-code-review.yml`
 - **Dashboard:** Producer console shows TAA agent status
 
 ## Support
@@ -284,7 +392,7 @@ Check:
 For issues or questions about TAA code review:
 1. Check workflow run logs in GitHub Actions
 2. Review TAA1co PR comment for specific issues
-3. Consult SOP v13 §3, §6, §12 for requirements
+3. Consult SOP v22 §1, §8, §9 for requirements
 4. Contact repository maintainers
 
 ---

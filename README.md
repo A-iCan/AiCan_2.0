@@ -36,9 +36,10 @@ A production-ready multi-agent orchestration system with enterprise-grade infras
 
 ## Code Quality & Review
 
-All pull requests are automatically reviewed by **TAA (Triple Assessment Agents)**:
+All pull requests are automatically reviewed by **TAA (Triple Assessment Agents)** per SOP v22:
 - **TAA1co (Code Agent):** Automated code quality checks, security scanning
 - Quality threshold: ≥ 0.70 required to merge
+- **Scientific Notebook Integration (Planned):** TAA agents will autonomously analyze all agent activities
 - See [TAA Code Review Documentation](./docs/TAA_CODE_REVIEW.md) for details
 
 ## Production Features

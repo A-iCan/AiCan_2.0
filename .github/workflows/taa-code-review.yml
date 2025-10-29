@@ -232,4 +232,4 @@ jobs:
           fi
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "---" >> $GITHUB_STEP_SUMMARY
-          echo "*TAA agents validate all code changes per SOP v13 §3, §6, §12*" >> $GITHUB_STEP_SUMMARY
+          echo "*TAA agents validate all code changes per SOP v22 §1, §8, §9*" >> $GITHUB_STEP_SUMMARY
