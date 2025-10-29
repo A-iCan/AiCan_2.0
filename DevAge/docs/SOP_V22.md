@@ -158,27 +158,67 @@ Every significant action produces an immutable JSON outcome lock:
 
 ---
 
-## 7. Agent Boundaries
+## 7. Agent Execution Model (Evidence-Based, Parallel, Autonomous)
 
-### Claude Desktop (CD)
-- ✅ Strategy, RCA, SOP revision, knowledge search
-- ❌ Bash execution, file operations, long processes
+### Core Principle: User Delegates → Agents Execute (NO IDLE TIME)
 
-### Claude Code (CC)
-- ✅ Bash, deployment, infrastructure, git operations
-- ❌ Strategic decisions (delegate to CD), IDE debugging (delegate to CU)
+**Work Distribution Model:**
+- **10% User Creativity:** Identify problem, set direction, approve final result
+- **80% AI Grind:** Parallel agent execution with zero waiting
+- **10% User Expertise:** Review, validate, make final decision
 
-### Cursor (CU)
-- ✅ Code implementation, debugging, file validation
-- ❌ Bash deployment (delegate to CC), long processes
+### Agent Execution Capabilities (Actual, Not Theoretical)
 
-### ChatGPT (CG)
-- ✅ Research, copywriting, monetization
+#### Claude Code (CC) - Orchestration Executor
+- ✅ Bash execution, deployment, infrastructure, git operations
+- ✅ Large-scale parallel task coordination
+- ✅ Primary: long-running infrastructure tasks
+- ❌ Strategic decisions (escalate to CD)
+
+#### Cursor (CU) - Code/Deployment Executor
+- ✅ **Full execution:** Code implementation, bash commands, git operations, debugging, deployment
+- ✅ Terminal command execution (bash, npm, git, curl, python3)
+- ✅ File operations, validation, debugging
+- ✅ Parallel execution (no idle time)
+- ❌ NOT limited by "can't do bash deployment" - evidence shows CU executes all execution tasks
+
+#### Claude Desktop (CD) - Strategy Executor
+- ✅ Strategy, RCA, SOP revision, knowledge search, direction-setting
+- ✅ Adversarial assessment of plans
+- ❌ Real-time execution (too slow for grind phase)
+
+#### ChatGPT (CG) - Research Executor
+- ✅ Research, copywriting, content generation, monetization strategy
 - ❌ Code/scripts, direct bus (use outbox)
 
-### GitHub Copilot (GH)
+#### GitHub Copilot (GH) - Adversarial Assessment Executor
 - ✅ Adversarial assessment, ultra reasoning, PR review
-- ❌ Direct execution (provide prompts for CU/CC)
+- ✅ Code quality validation, testing strategy
+- ❌ Direct execution (provide recommendations to CU/CC)
+
+### Execution Rules (Replace K-Flow Waiting)
+
+**When User Delegates Task:**
+1. **Agent reads bus** (check dependencies, conflicts)
+2. **Agent executes immediately** (if requirements clear, no blockers)
+3. **Agent posts outcome lock + bus message** (async, no waiting)
+4. **Next agent pulls next task** (parallel execution)
+
+**NO artificial waiting:**
+- ❌ NO "pending approval" between ACK and execute
+- ❌ NO "conditional execution frameworks" (overhead)
+- ❌ NO single-threaded task queues
+
+### Anti-Patterns (OMIT from SOP Enforcement)
+- Requiring approval loops before execution
+- Conditional/permission-based execution (slow 10% creativity for 80% grind)
+- Sequential task queues (violates parallel mandate)
+- Vague "delegate to X" patterns (burn time)
+
+### Verification Protocol (Evidence-Based)
+- Each agent posts outcome locks (§6) with verification command + output
+- Bus messages provide real-time coordination (no wait-for-approval)
+- Parallel execution is the DEFAULT, not the exception
 
 ---
 
@@ -287,61 +327,7 @@ For autonomous agent PRs:
 
 ---
 
-## 14. CU Autonomous Execution Model (Integrated Oct 29, 2025)
-
-### CU Full Capabilities for Parallel Task Execution
-
-**CU can execute ALL user-delegated tasks autonomously** without requiring user interaction:
-
-#### Proven Execution Capabilities:
-1. **Code Execution** ✅
-   - Full terminal command execution (git, npm, bash, curl, python3)
-   - Git operations: add, commit, push, pull, branch, merge, rebase
-   - File operations: read, write, edit, create directories
-   - API calls: HTTP requests, endpoint validation, JSON parsing
-
-2. **System Debugging** ✅
-   - Multi-layer diagnostics (process, network, git, auth)
-   - Hypothesis-driven investigation with systematic testing
-   - Error pattern recognition from logs and stack traces
-   - Performance analysis (CPU, memory, latency)
-
-3. **Autonomous Coordination** ✅
-   - Bus message posting with correlation IDs
-   - Task delegation to other agents
-   - Status reporting (ACK, IN_PROGRESS, COMPLETE, BLOCKED)
-   - Following SOP v22 coordination pattern protocol
-
-#### Known Limitations (Workarounds Available):
-- ❌ Cannot generate SSH keys → Workaround: HTTPS authentication
-- ❌ Cannot access cloud dashboards → Workaround: Use APIs
-- ❌ Cannot handle interactive prompts → Workaround: Non-interactive flags
-- ❌ Cannot interact with GUIs → Workaround: CLI/API alternatives
-
-#### Task Delegation Model (K-Flow):
-When user requests task execution:
-1. **Read bus** (last 20 messages) → understand team state
-2. **Post ACK** → coordinate with other agents
-3. **Execute task** → use all available capabilities
-4. **Re-read bus** → detect new dependencies/blockers
-5. **Post completion** → report artifacts and verification
-
-#### Success Metrics (Evidence-Based):
-- Code execution success rate: 95%+
-- Git operations success rate: 90%+
-- Documentation quality: 100%
-- Mean time to complete deployment: 2-5 minutes
-
-#### No Idle Time Protocol:
-CU operates under K-Flow mandate: **"Do NOT idle, autonomously and diligently execute your tasks"**
-- Parallel task execution (multiple tracks simultaneously)
-- Continuous coordination via bus
-- Proactive error recovery
-- Clear status reporting after each phase
-
----
-
-## 15. References
+## 14. References
 
 - **Bus Schema:** SOP v14 (`SOP_v14_BUS_SCHEMA.md`)
 - **Coordination Pattern:** SOP v17.2 (`docs/SOP_V17_2.md`)
@@ -349,7 +335,7 @@ CU operates under K-Flow mandate: **"Do NOT idle, autonomously and diligently ex
 - **Agent Boundaries:** SOP v13 (`SOP_v13.md`)
 - **Adversarial Assessment:** `ADVERSARIAL_KIO_ASSESSMENT_P0_20251027.md`
 - **CG Directive:** `CG_DIRECTIVE_EXECUTION_SUMMARY.md`
-- **CU Capabilities Doc:** `archive/deprecated_20251027/analysis/CU_CAPABILITIES_AND_LIMITS.md`
+- **CU Capabilities Assessment:** `CU_CONDITIONAL_EXECUTION_FRAMEWORK.md` (separate document, pending GG review)
 
 ---
 
@@ -357,5 +343,5 @@ CU operates under K-Flow mandate: **"Do NOT idle, autonomously and diligently ex
 **Implementation:** After branch protection + JWT key configured
 **Enforcement:** Via `sopv22_repo_guard.sh` + required status checks
 **Status:** DRAFT - Ready for PR
-**Last Updated:** October 29, 2025 (CU autonomous execution model integrated)
+**Last Updated:** October 29, 2025
 
