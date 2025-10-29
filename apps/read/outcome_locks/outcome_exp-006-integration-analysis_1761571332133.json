@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp-006-integration-analysis",
+  "hypothesis": "Analyzing all development artifacts will reveal 3+ integration opportunities that improve system coherence",
+  "timestamp": "2025-10-27T13:22:12.133Z",
+  "outcome": "KEEP",
+  "score": 0.8425,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.000",
+    "quality": "0.200",
+    "value": "0.343",
+    "reliability": "0.500"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Integration analysis finds all artifacts",
+          "status": "pass",
+          "duration": 48
+        }
+      ]
+    },
+    "P1": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Identifies at least 3 integration opportunities",
+          "status": "fail",
+          "duration": 36,
+          "metric": 4,
+          "threshold": 3
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "At least 2 high-value opportunities (>0.8)",
+          "status": "pass",
+          "duration": 41
+        }
+      ]
+    }
+  },
+  "baseline_commit": "6a0c8075aff744293a5bead1beebbb718978a62a",
+  "changes": [
+    {
+      "file": "test-automation/integration-analysis.mjs",
+      "action": "create"
+    }
+  ]
+}

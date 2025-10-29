@@ -1,0 +1,21 @@
+{
+  "experiment_id": "exp-013-direct-story-generation",
+  "timestamp": "2025-10-27T13:33:33.019Z",
+  "verdict": "OMIT",
+  "score": 0.4125,
+  "lessons": [
+    {
+      "type": "anti_pattern",
+      "message": "Hypothesis rejected: Generating complete stories using frontend script (bypassing store complexity) will produce text+images+audio matching original prototype",
+      "avoid": [
+        "test-automation/full-story-generator.mjs"
+      ]
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Try different approach to same problem",
+      "confidence": "low"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "exp-021-end-to-end-pipeline",
+  "hypothesis": "Adding URL input UI to PromptScreen will enable complete URL → Manifest → Viewer pipeline without disrupting existing story generation flow",
+  "rationale": "Final integration piece: Add 'Import from URL' option. Separate from text generation = 0 interference, parallel feature.",
+  "changes": [
+    {
+      "file": "src/components/PromptScreen.tsx",
+      "action": "modify",
+      "search": "  const { prompt, setPrompt, handleGenerateStory, isLoading, loadingMessage, storyLength, setStoryLength, voice, setVoice } = useStoryStore();",
+      "replace": "  const { prompt, setPrompt, handleGenerateStory, isLoading, loadingMessage, storyLength, setStoryLength, voice, setVoice, loadFromUrl, isLoadingUrl, urlError } = useStoryStore();\n  const [showUrlInput, setShowUrlInput] = React.useState(false);\n  const [urlValue, setUrlValue] = React.useState('');"
+    },
+    {
+      "file": "src/components/PromptScreen.tsx",
+      "action": "modify",
+      "search": "      <button",
+      "replace": "      {/* NEW: URL Import Option */}\n      <div style={{ marginTop: '1rem', borderTop: '1px solid #e0e0e0', paddingTop: '1rem' }}>\n        <button\n          onClick={() => setShowUrlInput(!showUrlInput)}\n          style={{ background: 'transparent', border: '1px solid #ccc', padding: '0.5rem 1rem', borderRadius: '8px', cursor: 'pointer' }}\n        >\n          {showUrlInput ? '← Back to Story Generation' : '📥 Import from URL'}\n        </button>\n        {showUrlInput && (\n          <div style={{ marginTop: '1rem' }}>\n            <input\n              type=\"text\"\n              value={urlValue}\n              onChange={(e) => setUrlValue(e.target.value)}\n              placeholder=\"Enter Gemini Storybook URL...\"\n              style={{ width: '100%', padding: '0.75rem', borderRadius: '8px', border: '1px solid #ccc', fontSize: '1rem' }}\n            />\n            <button\n              onClick={() => urlValue && loadFromUrl(urlValue)}\n              disabled={!urlValue || isLoadingUrl}\n              style={{ marginTop: '0.5rem', padding: '0.75rem 2rem', background: '#1a73e8', color: 'white', border: 'none', borderRadius: '8px', cursor: urlValue ? 'pointer' : 'not-allowed', fontSize: '1rem' }}\n            >\n              {isLoadingUrl ? 'Importing...' : 'Import Story'}\n            </button>\n            {urlError && (\n              <div style={{ marginTop: '0.5rem', padding: '0.75rem', background: '#fee', border: '1px solid #fcc', borderRadius: '8px', color: '#c00' }}>\n                Error: {urlError}\n              </div>\n            )}\n          </div>\n        )}\n      </div>\n      <button"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "PromptScreen compiles with URL input",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npm run build 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 120000,
+        "expect_success": true,
+        "expected_output": "0"
+      }
+    ],
+    "P1": [
+      {
+        "name": "URL input UI added",
+        "command": "grep -c 'Import from URL' /Users/nguythe/DevAge/projects/AiCan_Read/src/components/PromptScreen.tsx",
+        "timeout": 1000,
+        "threshold": 1
+      }
+    ],
+    "P2": [
+      {
+        "name": "loadFromUrl hook used",
+        "command": "grep -c 'loadFromUrl' /Users/nguythe/DevAge/projects/AiCan_Read/src/components/PromptScreen.tsx",
+        "timeout": 1000,
+        "threshold": 2
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.90,
+    "critical_path": true,
+    "overlap": 0.85,
+    "description": "Completes end-to-end pipeline. Separate UI = existing flow untouched, 0 regression guaranteed."
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Revert PromptScreen.tsx to baseline"
+  }
+}
+
