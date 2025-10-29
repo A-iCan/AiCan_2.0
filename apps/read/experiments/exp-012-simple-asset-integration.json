@@ -1,0 +1,56 @@
+{
+  "id": "exp-012-simple-asset-integration",
+  "hypothesis": "Creating a separate asset enhancement hook after story generation (instead of modifying store directly) will enable progressive loading without compilation errors",
+  "rationale": "Previous approach failed P0 due to store modification. Simpler: create a separate function that enhances stories after generation.",
+  "changes": [
+    {
+      "file": "src/hooks/useAssetEnhancer.ts",
+      "action": "create",
+      "content": "// Asset Enhancer Hook - Progressive loading of images/audio\nimport { useEffect, useState } from 'react';\nimport { generatePageAssets } from '../utils/assetGenerator';\nimport type { StoryPage } from '../types';\n\nexport interface EnhancedPage extends StoryPage {\n  isEnhancing?: boolean;\n  enhancementError?: string;\n}\n\n/**\n * Hook to progressively enhance story pages with images and audio\n */\nexport function useAssetEnhancer(\n  pages: StoryPage[],\n  voice: string,\n  enabled: boolean = true\n): EnhancedPage[] {\n  const [enhancedPages, setEnhancedPages] = useState<EnhancedPage[]>(pages);\n\n  useEffect(() => {\n    if (!enabled || !pages.length) return;\n\n    // Initialize enhanced pages\n    setEnhancedPages(pages.map(p => ({ ...p, isEnhancing: false })));\n\n    // Enhance each page progressively\n    pages.forEach(async (page, idx) => {\n      // Skip if already has assets\n      if (page.imageUrl && page.audioData) return;\n\n      try {\n        // Mark as enhancing\n        setEnhancedPages(prev => {\n          const updated = [...prev];\n          updated[idx] = { ...updated[idx], isEnhancing: true };\n          return updated;\n        });\n\n        // Generate assets\n        const assets = await generatePageAssets(page.text, voice);\n\n        // Update with assets\n        setEnhancedPages(prev => {\n          const updated = [...prev];\n          updated[idx] = {\n            ...updated[idx],\n            imageUrl: assets.imageUrl || page.imageUrl,\n            audioData: assets.audioData || page.audioData,\n            isEnhancing: false\n          };\n          return updated;\n        });\n      } catch (err) {\n        console.error(`Enhancement failed for page ${idx}:`, err);\n        setEnhancedPages(prev => {\n          const updated = [...prev];\n          updated[idx] = {\n            ...updated[idx],\n            isEnhancing: false,\n            enhancementError: err instanceof Error ? err.message : 'Unknown error'\n          };\n          return updated;\n        });\n      }\n    });\n  }, [pages, voice, enabled]);\n\n  return enhancedPages;\n}\n"
+    },
+    {
+      "file": "src/types.ts",
+      "action": "modify",
+      "search": "export interface StoryPage {",
+      "replace": "export interface StoryPage {\n  isEnhancing?: boolean;\n  enhancementError?: string;"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Hook compiles without errors",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npx tsc --noEmit 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 30000,
+        "expect_success": true,
+        "expected_output": "0"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Hook exports useAssetEnhancer",
+        "command": "grep -c 'export.*useAssetEnhancer' /Users/nguythe/DevAge/projects/AiCan_Read/src/hooks/useAssetEnhancer.ts",
+        "timeout": 1000,
+        "threshold": 1
+      }
+    ],
+    "P2": [
+      {
+        "name": "Types file updated",
+        "command": "grep -c 'isEnhancing' /Users/nguythe/DevAge/projects/AiCan_Read/src/types.ts",
+        "timeout": 1000,
+        "expected_output": "1"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.92,
+    "critical_path": true,
+    "overlap": 0.88,
+    "description": "Enables progressive asset loading via React hook pattern instead of store mutation"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Delete useAssetEnhancer.ts and revert types.ts"
+  }
+}
+

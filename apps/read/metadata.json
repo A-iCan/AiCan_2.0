@@ -1,0 +1,5 @@
+{
+  "name": "Gemini Storybook",
+  "description": "An interactive storybook generator powered by Gemini. Creates stories with text, images, and audio from a single prompt.",
+  "requestFramePermissions": []
+}

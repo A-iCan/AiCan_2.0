@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-017-automated-validation",
+  "timestamp": "2025-10-27T13:58:17.620Z",
+  "verdict": "KEEP",
+  "score": 0.81,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Automated validation can verify deployment, code structure, and build success, but cannot validate real API functionality without browser testing",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}
