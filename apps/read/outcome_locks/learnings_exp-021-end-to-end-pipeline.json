@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-021-end-to-end-pipeline",
+  "timestamp": "2025-10-27T14:11:01.256Z",
+  "verdict": "KEEP",
+  "score": 0.9425000000000001,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Adding URL input UI to PromptScreen will enable complete URL → Manifest → Viewer pipeline without disrupting existing story generation flow",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "timestamp": "2025-10-27T12:49:15.574Z",
+  "options": {
+    "languages": [
+      "en",
+      "es",
+      "vi"
+    ],
+    "withAudio": false,
+    "length": 4,
+    "parallel": false
+  },
+  "results": [
+    {
+      "success": true,
+      "language": "en",
+      "languageName": "English",
+      "title": "Whiskers and the Whispering Books",
+      "pageCount": 4,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2510,
+      "data": {
+        "title": "Whiskers and the Whispering Books",
+        "pages": [
+          {
+            "text": "Whiskers, a small tabby cat with eyes full of curiosity, loved exploring. One sunny afternoon, he wandered further than usual, sniffing at unfamiliar scents behind Mrs. Gable's garden.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "He squeezed through a gap in the fence and found himself in a hidden clearing. There, nestled amongst the trees, was a tiny, crooked cottage – a library unlike any he’d ever seen.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "The door creaked open as Whiskers approached, and he padded inside. Books lined the walls from floor to ceiling, their pages whispering secrets only he could hear.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "A book with a picture of a purrfect fish jumped off the shelf and landed at his paws. Whiskers knew this magical library held endless adventures, and he couldn't wait to begin reading!",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/en_Whiskers_and_the_Whispering_Books.json"
+    },
+    {
+      "success": true,
+      "language": "es",
+      "languageName": "Spanish",
+      "title": "Tito's Flying Bicycle",
+      "pageCount": 4,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2330,
+      "data": {
+        "title": "Tito's Flying Bicycle",
+        "pages": [
+          {
+            "text": "Tito was a small boy with a big imagination and even bigger dreams of flying. He tinkered in his workshop, filled with gears, springs, and the remnants of old toys. One day, he decided he would build a flying bicycle!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "He started with his grandpa's rusty old bicycle frame. Then, he added bright red wings made of lightweight plastic and a propeller powered by a wind-up toy engine. It looked a little silly, but Tito was determined.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "He pedaled as hard as he could, winding the engine at the same time. The propeller whirred, and the wings flapped, but the bicycle just wobbled on the ground. Tito slumped, feeling discouraged.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Suddenly, a gust of wind caught the wings! The bicycle lifted off the ground, just a little at first, then higher and higher. Tito laughed, soaring through the sky on his amazing, flying bicycle, waving to all his friends below!",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/es_Tito_s_Flying_Bicycle.json"
+    },
+    {
+      "success": true,
+      "language": "vi",
+      "languageName": "Vietnamese",
+      "title": "Timmy the Turtle's Big Adventure",
+      "pageCount": 4,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2923,
+      "data": {
+        "title": "Timmy the Turtle's Big Adventure",
+        "pages": [
+          {
+            "text": "Timmy the turtle lived under a big, leafy water lily. He was a very shy turtle, and he rarely left his cozy home. He worried the big, wide world was too scary for him.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "One day, a juicy red strawberry floated past Timmy's lily pad! Timmy's tummy rumbled, but the strawberry was drifting towards the deep part of the pond. He knew he had to be brave to get it.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Taking a deep breath, Timmy slowly paddled out of his safe spot. He closed his eyes tightly at first, then peeked to see where he was going. The water felt cool and refreshing on his shell!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "He reached the strawberry and munched it happily. It was the tastiest thing he had ever eaten! Timmy realized being brave wasn't so scary after all, and he smiled, ready for more adventures.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/vi_Timmy_the_Turtle_s_Big_Adventure.json"
+    }
+  ],
+  "summary": {
+    "successful": 3,
+    "failed": 0,
+    "total": 3,
+    "totalTimeMs": 9775
+  }
+}
