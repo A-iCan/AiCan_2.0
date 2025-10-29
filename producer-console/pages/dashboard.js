@@ -107,7 +107,7 @@ export default function Dashboard() {
             icon="⚙️"
           />
           <AgentCard
-            name="Statistical Agent"
+            name="Statistical Agent (TAA1st)"
             pid={taa1Status?.statistician?.pid || 98363}
             cpu={taa1Status?.statistician?.cpu || 0.0}
             memory={taa1Status?.statistician?.memory || 2}
@@ -116,12 +116,12 @@ export default function Dashboard() {
             icon="📊"
           />
           <AgentCard
-            name="Code Agent Daemon"
-            pid={taa1Status?.codeAgent?.pid || 98155}
+            name="Code Agent (TAA1co)"
+            pid={taa1Status?.codeAgent?.pid || 'GitHub Actions'}
             cpu={taa1Status?.codeAgent?.cpu || 0.0}
             memory={taa1Status?.codeAgent?.memory || 5}
-            status={taa1Status?.codeAgent?.status || 'RUNNING'}
-            uptime="10+ days"
+            status="ACTIVE"
+            uptime="Automated PR Reviews"
             icon="💻"
           />
         </div>
