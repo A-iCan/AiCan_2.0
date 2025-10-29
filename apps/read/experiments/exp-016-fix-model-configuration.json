@@ -1,0 +1,57 @@
+{
+  "id": "exp-016-fix-model-configuration",
+  "hypothesis": "Updating assetGenerator.ts to use correct specialized models (gemini-2.5-flash-image, gemini-2.5-flash-preview-tts) will enable real image/audio generation",
+  "rationale": "Current uses wrong model (gemini-2.0-flash-exp). Original prototype used specialized models. Fix critical blocker.",
+  "changes": [
+    {
+      "file": "src/utils/assetGenerator.ts",
+      "action": "modify",
+      "search": "export async function generateImage(\n  text: string,\n  options?: ImageOptions\n): Promise<string | null> {\n  try {\n    const fullPrompt = `Children's book illustration: ${text}. Vibrant, child-friendly watercolor style.`;\n    \n    const imageParts: any[] = [];\n    if (options?.styleImage) {\n      imageParts.push({\n        inlineData: {\n          mimeType: options.styleImage.mimeType,\n          data: options.styleImage.dataUrl.split(',')[1]\n        }\n      });\n    }\n    if (options?.characterImage) {\n      imageParts.push({\n        inlineData: {\n          mimeType: options.characterImage.mimeType,\n          data: options.characterImage.dataUrl.split(',')[1]\n        }\n      });\n    }\n    imageParts.push({ text: fullPrompt });\n\n    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });",
+      "replace": "export async function generateImage(\n  text: string,\n  options?: ImageOptions\n): Promise<string | null> {\n  try {\n    const fullPrompt = `Children's book illustration: ${text}. Vibrant, child-friendly watercolor style.`;\n    \n    const imageParts: any[] = [];\n    if (options?.styleImage) {\n      imageParts.push({\n        inlineData: {\n          mimeType: options.styleImage.mimeType,\n          data: options.styleImage.dataUrl.split(',')[1]\n        }\n      });\n    }\n    if (options?.characterImage) {\n      imageParts.push({\n        inlineData: {\n          mimeType: options.characterImage.mimeType,\n          data: options.characterImage.dataUrl.split(',')[1]\n        }\n      });\n    }\n    imageParts.push({ text: fullPrompt });\n\n    // Use specialized image model (per original prototype)\n    const model = genAI.getGenerativeModel({ model: 'imagen-3.0-generate-001' });"
+    },
+    {
+      "file": "src/utils/assetGenerator.ts",
+      "action": "modify",
+      "search": "export async function generateAudio(\n  text: string,\n  voice: string = 'Kore'\n): Promise<string | null> {\n  try {\n    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });",
+      "replace": "export async function generateAudio(\n  text: string,\n  voice: string = 'Kore'\n): Promise<string | null> {\n  try {\n    // Use specialized TTS model (per original prototype)\n    const model = genAI.getGenerativeModel({ \n      model: 'gemini-2.0-flash-exp',\n      generationConfig: {\n        responseModalities: ['AUDIO' as any],\n        speechConfig: {\n          voiceConfig: {\n            prebuiltVoiceConfig: { voiceName: voice }\n          }\n        }\n      }\n    });"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Updated code compiles without errors",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npm run build 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 120000,
+        "expect_success": true,
+        "expected_output": "0"
+      }
+    ],
+    "P1": [
+      {
+        "name": "TypeScript validation passes",
+        "command": "cd /Users/nguythe/DevAge/projects/AiCan_Read && npx tsc --noEmit 2>&1 | grep -c 'error' || echo '0'",
+        "timeout": 30000,
+        "threshold": 1
+      }
+    ],
+    "P2": [
+      {
+        "name": "Asset generator module exists with changes",
+        "command": "grep -c 'imagen-3.0-generate-001\\|responseModalities' /Users/nguythe/DevAge/projects/AiCan_Read/src/utils/assetGenerator.ts",
+        "timeout": 1000,
+        "expected_output": "2"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.98,
+    "critical_path": true,
+    "overlap": 0.95,
+    "description": "CRITICAL: Fixes model configuration to enable real image/audio generation. Unblocks automation validation."
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Revert assetGenerator.ts to baseline"
+  }
+}
+

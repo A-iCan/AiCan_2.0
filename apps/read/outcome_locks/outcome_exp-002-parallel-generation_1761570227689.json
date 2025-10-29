@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp-002-parallel-generation",
+  "hypothesis": "Parallel story generation (3 stories simultaneously) is faster than sequential without API rate limits",
+  "timestamp": "2025-10-27T13:03:47.667Z",
+  "outcome": "KEEP",
+  "score": 1.06,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.250",
+    "quality": "0.200",
+    "value": "0.310",
+    "reliability": "0.750"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Parallel generation succeeds",
+          "status": "pass",
+          "duration": 4914
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Parallel faster than 3x sequential (7s threshold)",
+          "status": "pass",
+          "duration": 2252,
+          "metric": 2196,
+          "threshold": 7000
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "No rate limit errors",
+          "status": "pass",
+          "duration": 2093
+        }
+      ]
+    }
+  },
+  "baseline_commit": "b7529dd5039d5c9b489ebc0de0de02c66c04559c",
+  "changes": [
+    {
+      "file": "test-automation/temp-parallel-test.mjs",
+      "action": "create"
+    }
+  ]
+}

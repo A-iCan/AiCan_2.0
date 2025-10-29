@@ -1,0 +1,21 @@
+{
+  "experiment_id": "exp-014-deploy-asset-generator",
+  "timestamp": "2025-10-27T13:37:47.091Z",
+  "verdict": "OMIT",
+  "score": 0.5725,
+  "lessons": [
+    {
+      "type": "anti_pattern",
+      "message": "Hypothesis rejected: Deploying assetGenerator.ts to production will enable live testing of image/audio generation without integration complexity",
+      "avoid": [
+        "package.json"
+      ]
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Try different approach to same problem",
+      "confidence": "low"
+    }
+  ]
+}

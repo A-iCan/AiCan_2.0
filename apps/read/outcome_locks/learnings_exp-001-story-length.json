@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-001-story-length",
+  "timestamp": "2025-10-27T13:05:41.785Z",
+  "verdict": "KEEP",
+  "score": 1.02,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: 5-page stories will generate faster than 3-page stories while maintaining quality",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}
