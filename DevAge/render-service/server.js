@@ -68,8 +68,18 @@ app.post("/render", async (req, res) => {
 
     // P2 Gate: render_time_s ≤ 120 @ 13 slides
     const renderTimeS = (Date.now() - startTime) / 1000;
-    if (assets.length === 13 && renderTimeS > 120) {
-      console.warn(`P2 gate warning: render took ${renderTimeS}s for 13 slides (target ≤120s)`);
+    
+    // Dynamic P2 gate (CG directive: cg-bandit-metadata-20251029-01)
+    // Per-slide timing instead of fixed 120s threshold
+    const EXPECTED_TIME_PER_SLIDE = 7;   // Baseline from measurements
+    const OVERHEAD = 15;                  // Concat/upload prep baseline
+    const expected = assets.length * EXPECTED_TIME_PER_SLIDE + OVERHEAD;
+    const threshold = expected * 1.2;     // 20% buffer
+    
+    if (renderTimeS > threshold) {
+      console.warn(`P2 gate warning: ${renderTimeS}s > ${threshold}s (expected: ${expected}s for ${assets.length} slides)`);
+      // Future: emit metric for monitoring
+      // metrics.emit('render_time_exceeded', { slides: assets.length, actual: renderTimeS, expected });
     }
 
     // YouTube upload with bandit-selected metadata

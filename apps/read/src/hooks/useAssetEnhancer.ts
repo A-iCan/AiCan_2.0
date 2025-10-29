@@ -1,9 +1,9 @@
 // Asset Enhancer Hook - Progressive loading of images/audio
 import { useEffect, useState } from 'react';
 import { generatePageAssets } from '../utils/assetGenerator';
-import type { StoryPage } from '../types';
+import type { StorySlide } from '../types/story';
 
-export interface EnhancedPage extends StoryPage {
+export interface EnhancedPage extends StorySlide {
   isEnhancing?: boolean;
   enhancementError?: string;
 }
@@ -12,7 +12,7 @@ export interface EnhancedPage extends StoryPage {
  * Hook to progressively enhance story pages with images and audio
  */
 export function useAssetEnhancer(
-  pages: StoryPage[],
+  pages: StorySlide[],
   voice: string,
   enabled: boolean = true
 ): EnhancedPage[] {
@@ -27,7 +27,7 @@ export function useAssetEnhancer(
     // Enhance each page progressively
     pages.forEach(async (page, idx) => {
       // Skip if already has assets
-      if (page.imageUrl && page.audioData) return;
+      if (page.image && page.audio) return;
 
       try {
         // Mark as enhancing
@@ -37,16 +37,17 @@ export function useAssetEnhancer(
           return updated;
         });
 
-        // Generate assets
-        const assets = await generatePageAssets(page.text, voice);
+        // Generate assets (uses caption/title as text)
+        const text = page.caption || page.title || 'Story slide';
+        const assets = await generatePageAssets(text, voice);
 
-        // Update with assets
+        // Update with assets (map GeneratedAssets properties to StorySlide properties)
         setEnhancedPages(prev => {
           const updated = [...prev];
           updated[idx] = {
             ...updated[idx],
-            imageUrl: assets.imageUrl || page.imageUrl,
-            audioData: assets.audioData || page.audioData,
+            image: assets.imageUrl || page.image,
+            audio: assets.audioData || page.audio,
             isEnhancing: false
           };
           return updated;

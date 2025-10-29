@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bridge-egress
+  namespace: aican-bridge
+spec:
+  podSelector: { matchLabels: { app: trusted-bridge } }
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector: {}   # allow intra-ns
+      ports:
+        - protocol: TCP
+          port: 9091
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0       # tighten to your Redis IP(s)
+      ports:
+        - protocol: TCP
+          port: 6380              # TLS Redis
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0       # tighten to GitHub IPs if you pin
+      ports:
+        - protocol: TCP
+          port: 443
+
