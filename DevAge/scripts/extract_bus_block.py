@@ -18,11 +18,28 @@ def main():
     src = sys.stdin.read()
     
     # Extract first ```bus ... ``` block
-    pattern = r'```bus\s*\n([\s\S]*?)\n```'
-    match = re.search(pattern, src, re.IGNORECASE)
+    # More robust: allows optional space around 'bus' and trailing whitespace
+    patterns = [
+        # Standard: ```bus\n...\n```
+        r'```bus\s*\n([\s\S]*?)\n```',
+        # With space: ``` bus\n...\n```
+        r'```\s*bus\s*\n([\s\S]*?)\n```',
+        # Inline start: ```bus ...\n```
+        r'```bus\s+([\s\S]*?)\n```',
+        # Extra whitespace before closing
+        r'```bus\s*\n([\s\S]*?)\s*```',
+    ]
+    
+    match = None
+    for pattern in patterns:
+        match = re.search(pattern, src, re.IGNORECASE)
+        if match:
+            break
     
     if not match:
-        print("::error::No ```bus block found in comment", file=sys.stderr)
+        # Better error message with sample of input
+        sample = src[:200] if len(src) > 200 else src
+        print(f"::error::No ```bus block found in comment. Input sample: {sample}", file=sys.stderr)
         sys.exit(1)
     
     raw = match.group(1).strip()
