@@ -253,7 +253,7 @@ async function flush(tabId, autoPost){
     return;
   }
 
-  const { BACKEND_URL } = await chrome.storage.sync.get(['BACKEND_URL']);
+  const { BACKEND_URL, API_KEY } = await chrome.storage.sync.get(['BACKEND_URL', 'API_KEY']);
   if (!BACKEND_URL) return;
 
   // Get the current tab URL to send as sourceUrl
@@ -266,9 +266,16 @@ async function flush(tabId, autoPost){
   }
 
   try {
+    const headers = { 'content-type': 'application/json' };
+    
+    // Add X-AiCan-Key header if API_KEY is configured (per Protocol v0.2)
+    if (API_KEY) {
+      headers['x-aican-key'] = API_KEY;
+    }
+    
     const res = await fetch(BACKEND_URL, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers,
       body: JSON.stringify({ 
         sourceUrl,  // New API format
         manifest    // Keep manifest for backward compat/debugging
