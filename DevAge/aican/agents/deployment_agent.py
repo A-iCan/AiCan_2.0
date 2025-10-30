@@ -4,6 +4,8 @@ Deployment Agent - Controls actual push-to-production of all project artifacts.
 
 This agent uses n8n for CI triggers, Vercel v0 for publishing, and coordinates
 with workflow and orchestrator agents to ensure safe, logged deployments.
+
+ADSM Integration: Records deployment decisions to outcome_locks/ for full auditability.
 """
 
 import asyncio
@@ -12,6 +14,7 @@ import logging
 import os
 import subprocess
 import time
+import uuid
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -69,9 +72,12 @@ class DeploymentAgent:
     - Deployment logging and rollback plans
     """
 
-    def __init__(self, config_path: str = None):
-        self.config_path = config_path or "/Users/nguythe/AiCan_2.0/config/deployment_config.json"
-        self.log_path = "/Users/nguythe/AiCan_2.0/logs/deployment/"
+    def __init__(self, config_path: str = None, base_dir: str = None):
+        # Use environment variables or provided base_dir, fallback to DevAge root
+        self.base_dir = base_dir or os.getenv('DEVAGE_ROOT', '/Users/nguythe/DevAge')
+        
+        self.config_path = config_path or os.path.join(self.base_dir, 'config/deployment_config.json')
+        self.log_path = os.path.join(self.base_dir, 'logs/deployment/')
         self.configs: Dict[str, DeploymentConfig] = {}
         self.deployment_history: List[DeploymentResult] = []
 
@@ -207,6 +213,10 @@ class DeploymentAgent:
             )
 
             self._log_deployment(result)
+            
+            # ADSM Integration: Record outcome_lock
+            self._record_outcome_lock(result, config_name, "vercel")
+            
             return result
 
         except Exception as e:
@@ -304,6 +314,47 @@ class DeploymentAgent:
 
         with open(log_file, "w") as f:
             json.dump(asdict(result), f, indent=2)
+    
+    def _record_outcome_lock(self, result: DeploymentResult, config_name: str, deployment_type: str):
+        """Record deployment outcome to ADSM outcome_locks for full auditability
+        
+        This enables ADSM experiments to track deployment decisions and outcomes.
+        """
+        try:
+            outcome_locks_dir = Path(self.base_dir) / "outcome_locks"
+            outcome_locks_dir.mkdir(parents=True, exist_ok=True)
+            
+            outcome_lock = {
+                "deployment_id": result.deployment_id,
+                "correlation_id": f"deployment-{result.deployment_id}",
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "agent": "DeploymentAgent",
+                "decision": "DEPLOY" if result.status == "success" else "FAILED",
+                "deployment_type": deployment_type,
+                "config_name": config_name,
+                "outcome": {
+                    "status": result.status,
+                    "url": result.url,
+                    "duration_seconds": result.duration,
+                    "logs": result.logs,
+                    "rollback_plan": result.rollback_plan
+                },
+                "metrics": {
+                    "deployment_success": result.status == "success",
+                    "has_rollback_plan": result.rollback_plan is not None
+                },
+                "sop": "v22.1",
+                "framework": "ADSM"
+            }
+            
+            outcome_file = outcome_locks_dir / f"deployment_{result.deployment_id}.json"
+            with open(outcome_file, "w") as f:
+                json.dump(outcome_lock, f, indent=2)
+            
+            logger.info(f"Recorded outcome_lock: {outcome_file}")
+            
+        except Exception as e:
+            logger.warning(f"Failed to record outcome_lock: {e}")
 
         # Add to history
         self.deployment_history.append(result)
