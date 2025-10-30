@@ -10,6 +10,7 @@ permissions:
   contents: write
   issues: read
   pull-requests: read
+  actions: write
 
 # Concurrency: prevent duplicate runs per issue
 concurrency:
