@@ -1,0 +1,60 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'aican-dev'
+    environment: 'development'
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+rule_files: []
+
+scrape_configs:
+  # Prometheus self-monitoring
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Node exporter (system metrics)
+  - job_name: 'node'
+    static_configs:
+      - targets: ['localhost:9100']
+
+  # Docker/cadvisor (container metrics)
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['localhost:8080']
+
+  # API metrics (application instrumentation)
+  - job_name: 'aican-api'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['localhost:8000', 'localhost:8001']
+    relabel_configs:
+      - source_labels: [__scheme__]
+        target_label: __scheme__
+        replacement: 'http'
+
+  # Loki (logs-as-metrics)
+  - job_name: 'loki'
+    static_configs:
+      - targets: ['localhost:3100']
+
+  # Jaeger (traces)
+  - job_name: 'jaeger'
+    static_configs:
+      - targets: ['localhost:16686']
+
+  # Golden Signals SLO tracking (custom app metrics)
+  - job_name: 'golden-signals'
+    metrics_path: '/api/metrics'
+    scrape_interval: 10s
+    static_configs:
+      - targets: ['localhost:9090']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'aican-dev'
