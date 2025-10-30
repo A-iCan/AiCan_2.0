@@ -14,6 +14,17 @@ const exf = promisify(execFile);
 const app = express();
 app.use(express.json({ limit:"50mb" }));
 
+// Optional auth for /render endpoint
+app.use((req, res, next) => {
+  const required = process.env.RENDER_API_KEY;
+  if (!required) return next();
+  if (req.path === "/render") {
+    const got = req.get("x-render-key");
+    if (got !== required) return res.status(401).json({ error:"unauthorized" });
+  }
+  next();
+});
+
 // Health check
 app.get("/health", (req, res) => res.json({ ok:true, service:"aican-render", ffmpeg:!!ffmpegPath }));
 
@@ -180,7 +191,7 @@ async function concatenateSegments(segments, outputPath) {
     "-bsf:a", "aac_adtstoasc",
     "-movflags", "+faststart",
     outputPath
-  ]);
+  ], { maxBuffer: 10 * 1024 * 1024 }); // 10MB buffer for stderr
 }
 
 function buildSrt(manifest){
@@ -210,12 +221,16 @@ async function ffmpegImageAudioToTs(img, aud, out){
     "-c:v","libx264","-preset","fast","-crf","18","-pix_fmt","yuv420p","-vf",vf,
     ...(aud?["-c:a","aac","-b:a","192k","-shortest"]:["-t","3.5"]),
     "-f","mpegts", out];
-  await exf(ffmpegPath, args);
+  await exf(ffmpegPath, args, { maxBuffer: 10 * 1024 * 1024 }); // 10MB buffer for stderr
 }
 
 async function uploadYouTube(mp4Path, srtPath, banditMeta){
   // Check YouTube env vars
-  const { YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN } = process.env;
+  // Support both YT_* and YOUTUBE_* env families
+  const pick = (a, b) => process.env[a] || process.env[b];
+  const YT_CLIENT_ID = pick('YT_CLIENT_ID', 'YOUTUBE_CLIENT_ID');
+  const YT_CLIENT_SECRET = pick('YT_CLIENT_SECRET', 'YOUTUBE_CLIENT_SECRET');
+  const YT_REFRESH_TOKEN = pick('YT_REFRESH_TOKEN', 'YOUTUBE_REFRESH_TOKEN');
   if (!YT_CLIENT_ID || !YT_CLIENT_SECRET || !YT_REFRESH_TOKEN) {
     console.warn("YouTube credentials not configured; skipping upload");
     return null;
@@ -245,7 +260,7 @@ async function uploadYouTube(mp4Path, srtPath, banditMeta){
           defaultLanguage: 'en'
         },
         status: {
-          privacyStatus: 'public',
+          privacyStatus: process.env.YT_UPLOAD_PRIVACY || 'private',
           selfDeclaredMadeForKids: false
         }
       },
