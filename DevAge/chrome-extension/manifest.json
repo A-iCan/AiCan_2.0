@@ -1,20 +1,42 @@
 {
   "manifest_version": 3,
-  "name": "AiCan Rec — Auto Pipeline",
-  "version": "1.2.0",
-  "description": "Auto-detect Gemini Storybook and trigger the render→YouTube pipeline.",
-  "permissions": ["storage", "notifications", "activeTab", "scripting"],
-  "host_permissions": ["https://gemini.google.com/*", "https://*/*", "http://*/*"],
-  "background": { "service_worker": "service_worker.js" },
+  "name": "AiCan Storybook Capture",
+  "version": "1.0.0",
+  "description": "Automatic storybook capture from Gemini with screen recording and interactive playback.",
+  "permissions": [
+    "storage",
+    "notifications",
+    "activeTab",
+    "scripting",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background/sw.js"
+  },
   "content_scripts": [
     {
-      "matches": ["https://gemini.google.com/*"],
-      "js": ["content_script.js"],
-      "run_at": "document_idle"
+      "matches": ["<all_urls>"],
+      "js": ["src/content/main.js"],
+      "run_at": "document_start",
+      "all_frames": false
     }
   ],
-  "action": { "default_title": "AiCan Rec" },
+  "action": {
+    "default_title": "AiCan Storybook Capture",
+    "default_popup": "popup.html"
+  },
   "icons": {
-    "128": "icon128.png"
-  }
+    "128": "icons/icon-128.png"
+  },
+  "offscreen_pages": [
+    {
+      "document": "offscreen.html",
+      "reasons": ["MEDIA_SESSION"]
+    }
+  ]
 }

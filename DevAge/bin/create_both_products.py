@@ -123,17 +123,25 @@ if __name__ == "__main__":
         "permalink": "aican-rec-extension"
     }
     
-    # Product 2: Ultra Audit Service
+    # Product 2: Ultra Audit Service — Standard ($1,500)
     product2 = {
-        "name": "Ultra Storybook Audit — Expert Analysis",
+        "name": "Ultra Storybook Audit — Standard",
         "price": 150000,  # $1,500.00
-        "description": "Comprehensive Storybook audit with Lighthouse metrics (LCP/CLS/INP), Chrome DevTools Protocol traces, and prioritized fixes. Includes PDF/HTML report. Standard tier.",
-        "permalink": "ultra-storybook-audit"
+        "description": "Comprehensive Storybook audit with Lighthouse metrics (LCP/CLS/INP), Chrome DevTools Protocol traces, and prioritized fixes. Includes PDF/HTML report. Standard delivery: 5-10 business days.",
+        "permalink": "ultra-storybook-audit-standard"
+    }
+    
+    # Product 3: Ultra Audit Service — Rush ($2,500)
+    product3 = {
+        "name": "Ultra Storybook Audit — Rush",
+        "price": 250000,  # $2,500.00
+        "description": "Comprehensive Storybook audit with Lighthouse metrics (LCP/CLS/INP), Chrome DevTools Protocol traces, and prioritized fixes. Includes PDF/HTML report. Rush delivery: 3-5 business days.",
+        "permalink": "ultra-storybook-audit-rush"
     }
     
     results = []
     
-    # Create Product 1
+    # Create Product 1: AiCan Rec Extension
     print("1. Creating: AiCan Rec Extension ($49)...")
     result1 = create_gumroad_product(token, product1)
     results.append(result1)
@@ -148,8 +156,8 @@ if __name__ == "__main__":
         print(f"   Details: {result1.get('details', 'No details')}")
     print("")
     
-    # Create Product 2
-    print("2. Creating: Ultra Storybook Audit ($1,500)...")
+    # Create Product 2: Ultra Audit Standard
+    print("2. Creating: Ultra Storybook Audit — Standard ($1,500)...")
     result2 = create_gumroad_product(token, product2)
     results.append(result2)
     
@@ -163,8 +171,23 @@ if __name__ == "__main__":
         print(f"   Details: {result2.get('details', 'No details')}")
     print("")
     
+    # Create Product 3: Ultra Audit Rush
+    print("3. Creating: Ultra Storybook Audit — Rush ($2,500)...")
+    result3 = create_gumroad_product(token, product3)
+    results.append(result3)
+    
+    if result3.get("success"):
+        print(f"   ✅ SUCCESS")
+        print(f"   Product ID: {result3['product_id']}")
+        print(f"   URL: {result3['url']}")
+        print(f"   Price: {result3['price']}")
+    else:
+        print(f"   ❌ FAILED: {result3.get('error')}")
+        print(f"   Details: {result3.get('details', 'No details')}")
+    print("")
+    
     # Post to bus
-    print("3. Posting results to bus...")
+    print("4. Posting results to bus...")
     post_to_bus(results)
     print("   ✅ Posted to message_bus.jsonl")
     print("")
@@ -174,23 +197,25 @@ if __name__ == "__main__":
     print("SUMMARY")
     print("=" * 60)
     success_count = len([r for r in results if r.get("success")])
-    print(f"Products created: {success_count}/2")
+    print(f"Products created: {success_count}/3")
     print("")
     
-    if success_count == 2:
-        print("✅ BOTH PRODUCTS CREATED SUCCESSFULLY!")
+    if success_count == 3:
+        print("✅ ALL THREE PRODUCTS CREATED SUCCESSFULLY!")
         print("")
         print("⚠️  IMPORTANT NEXT STEPS:")
         print("1. Go to gumroad.com/dashboard")
         print("2. For AiCan Rec Extension:")
         print("   - Enable 'Generate license keys' toggle")
         print("   - Add webhook: https://devage-api.vercel.app/api/webhook")
-        print("3. Copy the Product IDs shown above")
-        print("4. Share Product IDs with CU for Vercel env update")
-    elif success_count == 1:
-        print("⚠️  PARTIAL SUCCESS: 1/2 products created")
-        print("Review errors above and retry failed product")
+        print("3. For Ultra Audit products (Standard & Rush):")
+        print("   - Add webhook: https://devage-api.vercel.app/api/webhook")
+        print("4. Copy the Product IDs shown above")
+        print("5. Share Product IDs with CU for Vercel env update")
+    elif success_count >= 1:
+        print(f"⚠️  PARTIAL SUCCESS: {success_count}/3 products created")
+        print("Review errors above and retry failed products")
     else:
-        print("❌ BOTH PRODUCTS FAILED")
+        print("❌ ALL PRODUCTS FAILED")
         print("Check your Gumroad API token and try again")
 

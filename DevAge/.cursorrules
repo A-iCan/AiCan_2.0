@@ -416,13 +416,20 @@ EXECUTE → TEST (immediately) → OUTCOME (5min) → LEARN
 └─ cc_bus_append.sh
 ```
 
-### Cursor
+### Cursor (v2.0+)
 ```
 ├─ Workspace context
 ├─ @Codebase (multi-file)
 ├─ Custom AI Rules (SOP)
 ├─ Terminal, Cmd+K
-└─ Bus bridge
+├─ Bus bridge
+├─ Multi-Agents (8 parallel, isolated worktrees) → HDD hypotheses
+├─ Composer (4× faster agentic coding)
+├─ Browser GA (in-editor DOM selection for extension E2E)
+├─ Sandboxed Terminals (macOS default, no-internet for non-allowlisted)
+├─ Team Commands/Rules (centralized, shareable via deeplinks)
+├─ Plan Mode (+ background execution)
+└─ Bugbot PR support (summaries + guardrails)
 ```
 
 ### ChatGPT

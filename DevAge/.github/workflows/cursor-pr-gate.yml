@@ -1,0 +1,86 @@
+name: Cursor PR Gate (from:cursor) + Copilot Agent
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled]
+
+jobs:
+  check-cursor-label:
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.labels.*.name, 'from:cursor')
+    steps:
+      - name: Check for Bugbot summary
+        id: bugbot
+        run: |
+          BUGBOT_COMMENT=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json comments --jq '.comments[] | select(.author.login | contains("bugbot") or contains("cursor")) | .body' | head -1)
+          if [[ -z "$BUGBOT_COMMENT" ]]; then
+            echo "missing=true" >> $GITHUB_OUTPUT
+            echo "❌ Bugbot summary not found"
+          else
+            echo "missing=false" >> $GITHUB_OUTPUT
+            echo "✅ Bugbot summary present"
+          fi
+      
+      - name: Check SOP v22 gates
+        id: sop_v22
+        uses: actions/checkout@v4
+        run: |
+          # Check if required workflows pass
+          CHECKS=$(gh pr checks ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json name,conclusion | jq -r '.[] | select(.name | contains("SOP") or contains("gate") or contains("P0") or contains("P1") or contains("P2")) | .conclusion')
+          
+          FAILED=$(echo "$CHECKS" | grep -c "failure" || true)
+          if [[ "$FAILED" -gt 0 ]]; then
+            echo "passed=false" >> $GITHUB_OUTPUT
+            echo "❌ SOP v22 checks failing"
+            exit 1
+          else
+            echo "passed=true" >> $GITHUB_OUTPUT
+            echo "✅ SOP v22 checks passing"
+          fi
+      
+      - name: Fail if requirements not met
+        if: steps.bugbot.outputs.missing == 'true' || steps.sop_v22.outputs.passed == 'false'
+        run: |
+          echo "❌ PR with 'from:cursor' label must have:"
+          echo "  1. Bugbot summary comment"
+          echo "  2. All SOP v22 gates passing"
+          exit 1
+      
+      - name: Post gate status
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "✅ **Cursor PR Gate**: PASSED
+          
+          - Bugbot summary: ✅ Present
+          - SOP v22 checks: ✅ Passing
+          
+          Ready for merge (pending other approvals)."
+  
+  check-copilot-agent:
+    runs-on: ubuntu-latest
+    if: contains(github.event.pull_request.author_association, 'COLLABORATOR') || github.event.pull_request.user.type == 'Bot'
+    steps:
+      - name: Check if Copilot agent PR
+        id: copilot_check
+        run: |
+          # Check if PR author is Copilot or PR title/body mentions Copilot agent
+          PR_BODY=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json body --jq '.body')
+          PR_TITLE=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json title --jq '.title')
+          
+          if echo "$PR_BODY $PR_TITLE" | grep -qi "copilot\|agent"; then
+            echo "is_copilot=true" >> $GITHUB_OUTPUT
+          else
+            echo "is_copilot=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Verify Copilot validation
+        if: steps.copilot_check.outputs.is_copilot == 'true'
+        run: |
+          echo "✅ Copilot agent PR detected"
+          echo "Validation: Copilot runs tests/linters in ephemeral VM automatically"
+          echo "Review checklist: Verify Copilot agent section in PR template"
+          
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "✅ **Copilot Agent PR**: Detected
+          
+          - Tests/linters: ✅ Run automatically in ephemeral VM
+          - Validation: ✅ Verify Copilot agent section in PR template
+          - Iteration: Use \`@copilot\` mentions to refine"

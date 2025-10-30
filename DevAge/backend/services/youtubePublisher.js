@@ -5,10 +5,14 @@ const { google } = require('googleapis');
 const fs = require('node:fs');
 
 // Configuration (Load securely from environment variables or a secret manager)
-const CLIENT_ID = process.env.YOUTUBE_CLIENT_ID;
-const CLIENT_SECRET = process.env.YOUTUBE_CLIENT_SECRET;
+const CLIENT_ID = process.env.YOUTUBE_CLIENT_ID || process.env.YT_CLIENT_ID;
+const CLIENT_SECRET = process.env.YOUTUBE_CLIENT_SECRET || process.env.YT_CLIENT_SECRET;
 // The REFRESH_TOKEN must be obtained via an initial OAuth flow and stored securely for headless access.
-const REFRESH_TOKEN = process.env.YOUTUBE_REFRESH_TOKEN;
+const REFRESH_TOKEN = process.env.YOUTUBE_REFRESH_TOKEN || process.env.YT_REFRESH_TOKEN;
+
+if (!process.env.YOUTUBE_CLIENT_ID && process.env.YT_CLIENT_ID) {
+  console.warn("[YOUTUBE AUTH] Using YT_* env fallback (compat). Prefer YOUTUBE_* in future.");
+}
 
 // Initialize OAuth2 Client for server-to-server communication
 const oauth2Client = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET);
@@ -42,7 +46,7 @@ async function uploadToYouTube(videoPath, srtPath, metadata) {
             categoryId: '28', // Science & Technology
         },
         status: {
-            privacyStatus: 'private', // Start as private to ensure checks/thumbnails/captions are processed.
+            privacyStatus: process.env.YT_UPLOAD_PRIVACY || 'private', // Start as private for canary safety
         },
     };
 

@@ -24,13 +24,20 @@
 - [ ] Extension tested in Chrome (if applicable)
 - [ ] Browser console errors checked
 
-## SOP v13 Gates (Zero-Regression Mandate)
+## SOP v22 Gates (Zero-Regression Mandate)
 <!-- All must pass before merge -->
 - [ ] **P0: Security** - No new security vulnerabilities
 - [ ] **P1: Performance** - Maintains or improves performance (no regression)
 - [ ] **P2: Quality** - Linting passes, no hallucination risk
 - [ ] **Hypothesis Testing** (if applicable) - n≥30 for alpha, power analysis for production
 - [ ] **Verification** - Evidence included (<5min freshness)
+
+## GitHub Copilot Agent (if applicable)
+<!-- If this PR was created by GitHub Copilot coding agent -->
+- [ ] Copilot ran tests/linters in ephemeral VM
+- [ ] CodeQL checks passed (if enabled)
+- [ ] Draft PR iteration complete (via `@copilot` comments)
+- [ ] Ready for human review
 
 ## Verification
 <!-- Provide verification artifacts per SOP §5.2 -->
