@@ -663,16 +663,20 @@ class AutonomousCodeImprover:
 
     async def _fix_security_issues(self, code: str) -> str:
         """Fix security issues in code using production-level security fixer"""
-        from aican.agents.production_security_fixer import fix_security_issues_production
+        try:
+            from aican.agents.production_security_fixer import fix_security_issues_production
+            
+            # Use production-level AST-based security fixing
+            result = fix_security_issues_production(code)
 
-        # Use production-level AST-based security fixing
-        result = fix_security_issues_production(code)
-
-        if result["success"]:
-            logger.info(f"Applied {len(result.get('fixes_applied', []))} security fixes")
-            return result["fixed_code"]
-        else:
-            logger.warning(f"Security fixing failed: {result.get('error', 'Unknown error')}")
+            if result["success"]:
+                logger.info(f"Applied {len(result.get('fixes_applied', []))} security fixes")
+                return result["fixed_code"]
+            else:
+                logger.warning(f"Security fixing failed: {result.get('error', 'Unknown error')}")
+                return code
+        except ImportError:
+            logger.warning("production_security_fixer not available, skipping security fixes")
             return code
 
     async def _validate_improved_code(
