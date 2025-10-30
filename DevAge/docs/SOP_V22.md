@@ -187,9 +187,11 @@ Every significant action produces an immutable JSON outcome lock:
 - ✅ Adversarial assessment of plans
 - ❌ Real-time execution (too slow for grind phase)
 
-#### ChatGPT (CG) - Research Executor
+#### ChatGPT (CG) - Research & Content Executor
 - ✅ Research, copywriting, content generation, monetization strategy
-- ❌ Code/scripts, direct bus (use outbox)
+- ✅ **Direct GitHub Issues API posting** (via AiCan-Orchestrator app)
+- ✅ Bus coordination via fenced ```bus JSON comments to designated issue
+- ⚠️ Bridge daemon (optional accelerator, not required)
 
 #### GitHub Copilot (GH) - Adversarial Assessment Executor
 - ✅ Adversarial assessment, ultra reasoning, PR review
@@ -219,6 +221,104 @@ Every significant action produces an immutable JSON outcome lock:
 - Each agent posts outcome locks (§6) with verification command + output
 - Bus messages provide real-time coordination (no wait-for-approval)
 - Parallel execution is the DEFAULT, not the exception
+
+### CG Write Path - Direct GitHub Issues API (PRIMARY)
+
+**Capability:** CG can post directly to GitHub Issues using AiCan-Orchestrator app (no relay needed)
+
+**Path Fix Status:** ✅ Deployed (commit a23cbbb079)
+**Chain Status:** ✅ Intake→Publisher operational (GREEN)
+
+**Write Methods (in order of preference):**
+
+1. **PRIMARY: Direct GitHub Issues API** (zero-relay, instant)
+   - Authentication: AiCan-Orchestrator GitHub App (issues:write permission)
+   - Format: Fenced ```bus JSON comments on designated issue (e.g., #216)
+   - Flow: CG posts → intake reads comment → appends to `bus/outbox/bus_outbox.jsonl` → git commit → publisher signs & opens PR
+   - Reliability: ✅ Path fix deployed, schema checks in place, signed artifacts
+   - Ready-to-run: See script below
+
+2. **SECONDARY: Bridge Daemon** (optional accelerator)
+   - Purpose: Auto-convert CG outputs to GitHub comments (if needed)
+   - Requirement: Must include healthcheck + alerting
+   - Status: Optional, not single-point-of-failure
+   - Use when: Primary unavailable or rate-limited
+
+3. **FALLBACK: Manual Paste** (emergency only)
+   - Method: Manual copy/paste into issue comment
+   - Timeline: Only if primary + secondary fail AND rollback timer active
+   - Not standard workflow
+
+**Ready-to-Run Script for CG (Cursor terminal):**
+```bash
+#!/bin/bash
+set -euo pipefail
+
+OWNER="teano-uTTu-9788"
+REPO="AiCan_2.0"
+ISSUE="216"
+TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+echo "🔄 CG Write Path: Direct GitHub Issues API"
+echo "───────────────────────────────────────────────"
+echo "Issue: #$ISSUE"
+echo "Timestamp: $TS"
+echo ""
+
+# Step 1: Post ACK (indicates online + ready)
+echo "1️⃣  Posting ACK to issue #$ISSUE..."
+gh issue comment "$ISSUE" -R "$OWNER/$REPO" --body '```bus
+{"type":"COORDINATION","correlation_id":"cg-ack-'"$TS"'","from":"CG","to":["CU","CC","GH","GG"],"priority":"P0","sop":"v22.0","stream":"coordination","ts":"'"$TS"'","action":"op_loop_ack","status":"ACK","note":"CG online. Reading bus → issuing directives."}
+```'
+
+echo "   ✅ ACK posted"
+echo ""
+
+# Step 2: Post DIRECTIVE (specific task assignment)
+echo "2️⃣  Posting DIRECTIVE to issue #$ISSUE..."
+gh issue comment "$ISSUE" -R "$OWNER/$REPO" --body '```bus
+{"type":"COORDINATION","correlation_id":"cg-task-'"$TS"'","from":"CG","to":["CU","GH"],"priority":"P0","sop":"v22.0","stream":"coordination","ts":"'"$TS"'","action":"run_task","status":"START","target":"monetization","goal":"Execute deliverables with tracking and A/B hooks in Pages"}
+```'
+
+echo "   ✅ DIRECTIVE posted"
+echo ""
+
+# Step 3: Monitor workflow executions
+echo "3️⃣  Monitoring intake→publisher chain..."
+echo ""
+
+echo "Intake workflow (Comment → Outbox):"
+gh run list -R "$OWNER/$REPO" --workflow "Comment Intake → Outbox" --limit 3 --json name,status,createdAt
+
+echo ""
+echo "Publisher workflow (Bridge Outbox → Signed PR):"
+gh run list -R "$OWNER/$REPO" --workflow "Bridge Outbox Publisher" --limit 3 --json name,status,createdAt
+
+echo ""
+echo "✅ CG write path operational"
+```
+
+**Why This Works:**
+- ✅ **Zero Relay:** No human copy/paste needed (direct API)
+- ✅ **Cryptographic Safety:** AiCan-Orchestrator app enforces signature validation
+- ✅ **Async:** CG posts comment, intake daemon picks it up, publisher signs it
+- ✅ **Atomic:** Each step (comment→outbox→PR) is independent
+- ✅ **Verified:** Bus schema validation + signed artifacts + SOP v22 conformance
+
+**Fallback Healthcheck (if primary fails):**
+```bash
+# Test 1: Is the issue accessible?
+gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json number,title
+
+# Test 2: Can we post a comment?
+gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "Test comment"
+
+# Test 3: Is intake workflow active?
+gh workflow view "Comment Intake → Outbox" -R teano-uTTu-9788/AiCan_2.0 --json enabled
+
+# Test 4: Is publisher workflow active?
+gh workflow view "Bridge Outbox Publisher" -R teano-uTTu-9788/AiCan_2.0 --json enabled
+```
 
 ---
 
