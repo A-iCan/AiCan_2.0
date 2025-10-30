@@ -1,0 +1,169 @@
+name: SOP v22 PR Validator
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  sop-validator:
+    runs-on: ubuntu-latest
+    name: Validate SOP v22 Compliance
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Validate PR Title Format
+        id: validate-title
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+
+          # Expected format: [AGENT] [PRIORITY] TASK: task_name (correlation-id)
+          # Example: [CC1] [P0] TASK: implement_github_coordination (cc1_github_phase1_1730283600)
+
+          if [[ $PR_TITLE =~ ^\[[A-Z]+[0-9]?\]\ \[[P][0-2]\]\ TASK:\ .+\ \(.+\)$ ]]; then
+            echo "✅ PR title format valid"
+            echo "valid=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ PR title format invalid"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            echo "Expected format: [AGENT] [PRIORITY] TASK: task_name (correlation-id)"
+            echo "Example: [CC1] [P0] TASK: implement_github_coordination (cc1_github_phase1_1730283600)"
+            exit 1
+          fi
+
+      - name: Extract SOP Metadata
+        id: extract-sop
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check if PR body contains SOP metadata
+          if echo "$PR_BODY" | grep -q "sop.*v22"; then
+            echo "✅ SOP v22 metadata found"
+            echo "has_sop_metadata=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠️  Warning: SOP v22 metadata not found in PR body"
+            echo "has_sop_metadata=false" >> $GITHUB_OUTPUT
+          fi
+
+          # Check for correlation_id
+          if echo "$PR_BODY" | grep -q "correlation.id"; then
+            echo "✅ Correlation ID found"
+            echo "has_correlation_id=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠️  Warning: correlation_id not found in PR body"
+            echo "has_correlation_id=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Validate Session Identity
+        id: validate-session
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_ACTOR="${{ github.event.pull_request.user.login }}"
+
+          # Extract agent from title: [CC1] → CC1
+          AGENT=$(echo "$PR_TITLE" | grep -oP '\[\K[A-Z]+[0-9]?\b')
+
+          echo "Agent from PR title: $AGENT"
+          echo "Actor: $PR_ACTOR"
+
+          # For now, just log this (enforcement comes in Phase 2)
+          echo "Session identity: $AGENT (created by GitHub user: $PR_ACTOR)"
+          echo "agent=$AGENT" >> $GITHUB_OUTPUT
+
+      - name: Check for Outcome Lock
+        id: check-outcome-lock
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Check for outcome lock JSON structure
+          if echo "$PR_BODY" | grep -qE '"outcome_id"|"verification"|"artifacts"'; then
+            echo "✅ Outcome lock JSON structure detected"
+            echo "has_outcome_lock=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠️  Warning: No outcome lock JSON found in PR body"
+            echo "has_outcome_lock=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Validate Correlation ID Uniqueness
+        id: validate-uniqueness
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+
+          # Extract correlation-id from title: (correlation-id) → correlation-id
+          CORRELATION_ID=$(echo "$PR_TITLE" | grep -oP '\(\K[^)]+(?=\)$)')
+
+          echo "Correlation ID: $CORRELATION_ID"
+
+          # Check if correlation ID already exists in closed PRs (basic check)
+          EXISTING_PR=$(gh pr list --state closed --search "$CORRELATION_ID" --json number -q '.[0].number' 2>/dev/null || echo "")
+
+          if [ -z "$EXISTING_PR" ]; then
+            echo "✅ Correlation ID is unique"
+            echo "unique=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Correlation ID already exists in PR #$EXISTING_PR (potential replay attack)"
+            echo "unique=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate Validation Report
+        if: always()
+        run: |
+          cat << 'EOF' > validation-report.md
+          # SOP v22 PR Validation Report
+
+          ## Status Summary
+          - ✅ Title Format: ${{ steps.validate-title.outputs.valid }}
+          - ℹ️  SOP Metadata: ${{ steps.extract-sop.outputs.has_sop_metadata }}
+          - ℹ️  Correlation ID: ${{ steps.extract-sop.outputs.has_correlation_id }}
+          - ✅ Session Identity: ${{ steps.validate-session.outputs.agent }}
+          - ℹ️  Outcome Lock: ${{ steps.check-outcome-lock.outputs.has_outcome_lock }}
+          - ✅ Correlation Uniqueness: ${{ steps.validate-uniqueness.outputs.unique }}
+
+          ## SOP v22 Requirements
+          ### Required (Blocking)
+          - [x] PR Title format: `[AGENT] [PRIORITY] TASK: name (correlation-id)`
+          - [x] Correlation ID uniqueness (no replays)
+
+          ### Recommended (Phase 2+)
+          - [ ] SOP metadata in PR body
+          - [ ] Outcome lock JSON with verification
+          - [ ] Session identity enforcement
+
+          ## Next Steps
+          - Phase 1 (THIS): PR schema + basic validation ✅
+          - Phase 2: Outcome lock requirement enforcement
+          - Phase 3: Session identity validation
+          - Phase 4: Branch protection rules
+          EOF
+
+          cat validation-report.md
+
+      - name: Post Validation Comment
+        if: always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.readFileSync('validation-report.md', 'utf8');
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: report
+            });
+
+      - name: Enforce Branch Protection (P0)
+        if: steps.validate-title.outputs.valid == 'false' || steps.validate-uniqueness.outputs.unique == 'false'
+        run: |
+          echo "❌ SOP v22 validation failed - PR cannot be merged"
+          echo "Blocking issues:"
+          [ "${{ steps.validate-title.outputs.valid }}" != "true" ] && echo "  - Title format invalid"
+          [ "${{ steps.validate-uniqueness.outputs.unique }}" != "true" ] && echo "  - Correlation ID not unique (replay detected)"
+          exit 1

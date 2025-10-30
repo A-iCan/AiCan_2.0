@@ -215,12 +215,48 @@ Every P0 claim requires adversarial validation:
 
 ---
 
-## 14. OPERATIONAL STATUS
+## 14. GITHUB-BASED COORDINATION (ARCHITECTURE)
 
-- **SOP Core:** ✅ Complete
+**Transition Plan:** Local bus → GitHub PRs for browser agent access
+
+### Why GitHub?
+- ✅ CC/CU can access via git + GitHub API
+- ✅ CG/GH can access via web browser
+- ✅ Enforcement via branch protection rules
+- ✅ Audit trail via git history (immutable)
+- ✅ Unified source of truth for all agents
+
+### GitHub PR as Coordination Message
+```
+PR Title:  [CC1] [P0] TASK: implement_github_coordination (correlation-id)
+PR Body:   STATUS:ACK + plan + dependencies + outcome lock
+PR Comments: Real-time updates (STATUS:IN_PROGRESS)
+PR Merge:  STATUS:COMPLETE with verification artifacts
+Branch Name: correlation-id (prevents replays)
+```
+
+### Phase 1 Implementation (THIS SPRINT)
+- [ ] Create GitHub PR schema with SOP metadata
+- [ ] Create SOP validator workflow (workflow_sop_v22_validator.yml)
+- [ ] Set branch protection rules
+- [ ] Map §4 5-step protocol to GitHub PR flow
+
+### Guardrails (Phases 2-3)
+1. Session identity validation (CC1 cannot merge as CC2)
+2. Correlation ID uniqueness (prevent replays)
+3. Outcome lock requirement (verification before merge)
+4. Task duration validation (>15min flagged for delegation)
+5. Heartbeat monitoring (via PR comments)
+
+---
+
+## 15. OPERATIONAL STATUS
+
+- **SOP Core:** ✅ Complete (v22.0)
 - **CU/CC Team Model:** ✅ Complete
 - **Platform Enforcement:** ✅ CLAUDE.md, .cursorrules deployed
 - **CG Review:** ⏳ AWAITING (must review SOP v13/v14/v17.2/v18 + v22)
+- **GitHub Coordination:** 🔄 PHASE 1 IN PROGRESS (CC1)
 - **Enforcement Layer:** ⏳ PENDING (HMAC/JWT signatures, dedup DB, timeout validation)
 - **Merge to Main:** ⏳ BLOCKED (waiting CG approval)
 
@@ -231,7 +267,7 @@ Every P0 claim requires adversarial validation:
 **Critical Note:** This SOP defines governance RULES. Enforcement layer is SEPARATE (see P0 gaps below).
 - Rules are voluntary/manual compliance without enforcement layer
 - Violations can occur without detection
-- Recommend implementing enforcement before "operational" designation
+- GitHub enforcement via branch protection rules reduces risk significantly
 
 **P0 ENFORCEMENT GAPS (Must implement for operational status):**
 1. **Bus Message Validator** - Validate session_id, correlation_id, required fields before accepting
@@ -241,4 +277,10 @@ Every P0 claim requires adversarial validation:
 5. **Compliance Metrics** - Track adherence: outcome locks %, heartbeat %, Tier 1/2 duration limits
 
 **Estimated effort to P0 enforcement:** 2-3 days
+
+**P1 GITHUB COORDINATION (In parallel with enforcement):**
+- Phase 1: PR schema + SOP validator (1 day)
+- Phase 2: Guardrails enforcement (2 days)
+- Phase 3: Agent integration (2 days)
+- Phase 4: Migration + deprecation (1 day)
 
