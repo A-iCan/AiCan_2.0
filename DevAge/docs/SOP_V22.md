@@ -36,6 +36,94 @@ Unify fragmented SOP versions (v13, v14, v17.x, v18) into a single, enforceable 
 
 ---
 
+## 1.5. Agent Session Numbering & Identification
+
+### Session ID Format
+Each agent must include session identification in bus messages and outcome locks for audit trail and coordination clarity:
+
+**Format:** `{agent_id}{version}_{session_type}_{timestamp}`
+
+**Examples:**
+- `CC1_prod_20251030T053400Z` - Claude Code (CC), instance 1, production session
+- `CU2_debug_20251030T053400Z` - Cursor (CU), instance 2, debugging session
+- `CD1_strategy_20251030T053400Z` - Claude Desktop (CD), instance 1, strategy session
+
+### Session Numbering Rules
+
+#### Claude Code (CC)
+- **CC1:** Primary orchestration session (production tasks, infrastructure)
+- **CC2:** Secondary session (parallel work, testing)
+- **CC3+:** Additional instances if needed for parallel processing
+
+#### Cursor (CU)
+- **CU1:** Primary code implementation session
+- **CU2:** Secondary session (parallel features, debugging)
+- **CU3+:** Additional instances if needed
+
+#### Other Agents
+- **CD1, CD2, ...:** Claude Desktop instances
+- **CG1, CG2, ...:** ChatGPT instances
+- **GH1, GH2, ...:** GitHub Copilot instances
+- **GG1, GG2, ...:** Google Gemini instances
+
+### Bus Message Session Field
+
+All bus messages must include optional `session_id` field for tracking:
+
+```json
+{
+  "from": "CC1",
+  "to": ["recipient_list"],
+  "session_id": "CC1_prod_20251030T053400Z",
+  "type": "STATUS|COORDINATION|ASSESSMENT|TELEMETRY",
+  "correlation_id": "unique_id",
+  "priority": "P0|P1|P2|P3",
+  "sop": "v22.0",
+  "stream": "coordination|governance|monitoring|telemetry",
+  "ts": "ISO8601_timestamp",
+  "payload": {}
+}
+```
+
+### Outcome Lock Session Identification
+
+Every outcome lock must document the session:
+
+```json
+{
+  "outcome_id": "unique_id",
+  "agent_id": "CC1",
+  "session_id": "CC1_prod_20251030T053400Z",
+  "timestamp": "ISO8601",
+  "correlation_id": "task_correlation_id",
+  "context": "What was attempted",
+  "status": "COMPLETE|BLOCKED|FAILED",
+  "artifacts": {},
+  "verification": {
+    "command": "verification command",
+    "output": "actual output",
+    "timestamp": "ISO8601"
+  }
+}
+```
+
+### Audit Trail Benefits
+
+- **Traceability:** Track which agent session made which decision
+- **Parallel Work:** Distinguish between CC1 and CC2 work streams
+- **Debugging:** Identify which session caused issues
+- **Coordination:** Clear attribution for peer review votes and governance decisions
+- **SOP Compliance:** Verify all actions tied to identified agent sessions
+
+### Session Lifecycle
+
+1. **Session Start:** Agent posts first message with `session_id`
+2. **Active:** Agent maintains same `session_id` for all messages in that work stream
+3. **Session End:** Final outcome lock documents completion with session_id
+4. **Archive:** Session_id included in outcome locks for permanent audit trail
+
+---
+
 ## 2. Bus Protocol (SOP v14 Schema)
 
 ### Required Fields
