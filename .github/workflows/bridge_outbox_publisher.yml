@@ -45,7 +45,7 @@ jobs:
 
       - name: Commit & push inbox files to bridge-inbox branch
         env:
-          BRIDGE_PUSH_TOKEN: ${{ secrets.BRIDGE_PUSH_TOKEN }}
+          GH_TOKEN: ${{ secrets.BRIDGE_PUSH_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "bridge-publisher"
@@ -58,10 +58,8 @@ jobs:
             echo "No new directives"; exit 0
           fi
           git commit -m "bridge: materialize directives -> inbox"
-          # push via token to avoid permission issues
-          repo="${GITHUB_SERVER_URL#https://}/${GITHUB_REPOSITORY}"
-          url="https://${BRIDGE_PUSH_TOKEN}@${repo}"
-          git push "$url" bridge-inbox
+          # push using GH_TOKEN credential helper (safer than URL embedding)
+          git push -u origin bridge-inbox
       
       - name: Trigger AiCan_Read build (cross-repo dispatch)
         if: success()
