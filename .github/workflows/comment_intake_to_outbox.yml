@@ -134,8 +134,16 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # Best-effort trigger; do not fail intake if API denies
+          set +e
           gh workflow run "Bridge Outbox Publisher" --repo ${{ github.repository }}
-          echo "✅ Publisher workflow triggered"
+          rc=$?
+          set -e
+          if [ $rc -ne 0 ]; then
+            echo "⚠️  Could not trigger publisher via API (rc=$rc). Relying on push/schedule triggers."
+          else
+            echo "✅ Publisher workflow triggered"
+          fi
 
       - name: Comment confirmation
         uses: actions/github-script@v7
