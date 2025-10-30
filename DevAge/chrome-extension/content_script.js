@@ -21,3 +21,64 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   document.body.appendChild(b);
   setTimeout(()=> b.remove(), 8000);
 })();
+
+// Auto-capture module
+class AutoCaptureMonitor {
+  constructor() {
+    this.apiEndpoint = '/api/content/capture';
+  }
+
+  start() {
+    this.monitorGeminiCompletion();
+    console.log('✅ Auto-capture active on Gemini');
+  }
+
+  monitorGeminiCompletion() {
+    const observer = new MutationObserver(() => {
+      const completionIndicators = document.querySelectorAll(
+        '[data-state="complete"], .generation-complete'
+      );
+      if (completionIndicators.length > 0) {
+        this.captureContent();
+      }
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-state', 'class'],
+    });
+  }
+
+  async captureContent() {
+    try {
+      const title = this.extractTitle();
+      const content = {
+        timestamp: new Date().toISOString(),
+        title: title,
+        url: window.location.href,
+        source: 'gemini-storybook',
+      };
+
+      // Send to backend
+      chrome.runtime.sendMessage({
+        action: 'capture_content',
+        data: content,
+      });
+
+      console.log('✅ Content captured:', title);
+    } catch (error) {
+      console.error('❌ Capture failed:', error);
+    }
+  }
+
+  extractTitle() {
+    const h1 = document.querySelector('h1');
+    return h1?.textContent || 'Gemini Storybook';
+  }
+}
+
+// Start monitoring
+const monitor = new AutoCaptureMonitor();
+monitor.start();
