@@ -190,13 +190,35 @@ async function concatenateSegments(segments, outputPath) {
   const listPath = outputPath.replace(".mp4", "_concat.txt");
   fs.writeFileSync(listPath, segments.map(s=>`file '${path.basename(s)}'`).join("\n"));
   
-  await exf(ffmpegPath, [
+  // Check if any segment has audio stream
+  let hasAudio = false;
+  for (const seg of segments) {
+    try {
+      const result = await execFile(ffmpegPath, [
+        "-v", "error",
+        "-select_streams", "a:0",
+        "-show_entries", "stream=codec_type",
+        "-of", "csv=p=0",
+        seg
+      ]);
+      if (result.stdout && result.stdout.trim()) {
+        hasAudio = true;
+        break;
+      }
+    } catch (e) {
+      // No audio stream in this segment, continue checking
+    }
+  }
+  
+  const args = [
     "-y", "-f", "concat", "-safe", "0", "-i", listPath,
-    "-c", "copy", 
-    "-bsf:a", "aac_adtstoasc",
+    "-c", "copy",
+    ...(hasAudio ? ["-bsf:a", "aac_adtstoasc"] : []),
     "-movflags", "+faststart",
     outputPath
-  ], { maxBuffer: 10 * 1024 * 1024 }); // 10MB buffer for stderr
+  ];
+  
+  await exf(ffmpegPath, args, { maxBuffer: 10 * 1024 * 1024 }); // 10MB buffer for stderr
 }
 
 function buildSrt(manifest){
