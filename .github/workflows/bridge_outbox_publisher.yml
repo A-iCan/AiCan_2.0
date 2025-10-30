@@ -60,7 +60,7 @@ jobs:
           git commit -m "bridge: materialize directives -> inbox"
           # push using GH_TOKEN credential helper (safer than URL embedding)
           git push -u origin bridge-inbox
-      
+
       - name: Trigger AiCan_Read build (cross-repo dispatch)
         if: success()
         uses: peter-evans/repository-dispatch@v3
