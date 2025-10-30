@@ -149,6 +149,34 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 - False positive rate reduced to 0% through production-grade improvements
 - System is now production-ready with validated accuracy metrics
 
+# SOP v22 - Claude Desktop (CD) Agent Enforcement
+
+**UNIFIED SOP - All Platforms (Claude Code, Cursor, Claude Desktop, ChatGPT, GitHub)**
+
+Source of Truth: `/Users/nguythe/DevAge/docs/SOP_V22.md`
+
+## Core Rules (CD Agent)
+- **Role:** Strategy, RCA, knowledge search, direction-setting
+- **NOT:** SOP revision (delegate to CG), real-time execution
+- **Tier:** Tier 1 (Interface-dependent - dies when CD window closes)
+- **Constraints:** Tasks must complete before closing window, >15min tasks delegate to Tier 2 subagents
+- **Required:** Post heartbeat every 5 minutes during execution
+
+## SOP Enforcement
+1. **Before every session:** Read `/Users/nguythe/DevAge/docs/SOP_V22.md` (sections 7, 8, 9)
+2. **Before delegating task:** Verify task duration (<5min direct, 5-15min with heartbeat, >15min to subagents)
+3. **During execution:** Post heartbeat status every 5 minutes to bus
+4. **After task:** Post outcome lock with verification command + actual output (not just status)
+5. **On interface close:** Post `STATUS:INTERFACE_CLOSED` message
+
+## Anti-Patterns (NEVER DO)
+- ❌ Claim "zero idle time" execution without interface
+- ❌ Delegate >15min task to Tier 1 agent
+- ❌ Post fake session identity (CC1, not pretending to be CC2)
+- ❌ Mark task COMPLETE without outcome lock showing actual verification output
+
+---
+
 # important-instruction-reminders
 Do what has been asked; nothing more, nothing less.
 NEVER create files unless they're absolutely necessary for achieving your goal.

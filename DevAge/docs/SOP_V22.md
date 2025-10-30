@@ -21,8 +21,8 @@ Unify fragmented SOP versions (v13, v14, v17.x, v18) into a single, enforceable 
 ## 1. Agent Topology
 
 ### Strategic Layer
-- **Claude Desktop (CD):** Strategy, RCA, SOP revision, knowledge search
-- **ChatGPT (CG):** Research, copywriting, monetization
+- **Claude Desktop (CD):** Strategy, RCA, knowledge search
+- **ChatGPT (CG):** Research, copywriting, monetization, SOP governance
 - **Google Gemini (GG):** Executive coordination, strategic alignment
 
 ### Execution Layer
@@ -158,33 +158,55 @@ Every significant action produces an immutable JSON outcome lock:
 
 ---
 
-## 7. Agent Execution Model (Evidence-Based, Parallel, Autonomous)
+## 7. Agent Execution Model (Evidence-Based, Interface Persistence Aware)
 
-### Core Principle: User Delegates → Agents Execute (NO IDLE TIME)
+### CRITICAL: Agent Persistence Tiers (NOT All Agents Are Autonomous)
 
-**Work Distribution Model:**
+**Tier 1: Interface-Dependent (DIE on window close - NOT truly autonomous)**
+- **Claude Code (CC1, CC2):** Requires active Claude IDE window
+- **Cursor (CU1, CU2):** Requires active Cursor editor window
+- **Claude Desktop (CD):** Requires active Claude Desktop window
+- **ChatGPT (CG):** Requires active web browser tab
+- **GitHub Copilot (GH):** Requires active IDE with extension
+
+**Tier 2: Autonomous Background Daemons (PERSIST regardless of user interface)**
+- **AutonomousCodeImprover:** Continuous background process
+- **CC_Persistent_Logger:** Background logging daemon
+- **BUDGET_MONITOR:** Background budget tracking
+- **CUs_revenue_optimizer:** Background optimization daemon
+- **monitoring_v2:** Background metrics collection
+
+### Core Principle (CORRECTED): User Activity Required for Interface-Dependent Agents
+
+**Work Distribution Model (REVISED):**
 - **10% User Creativity:** Identify problem, set direction, approve final result
-- **80% AI Grind:** Parallel agent execution with zero waiting
+- **80% AI Grind:** ONLY when user interface is active (CC/CU/CD/CG/GH window open)
 - **10% User Expertise:** Review, validate, make final decision
+- **+ Autonomous Subagents:** Run continuously in background regardless of user interface state
+
+**CRITICAL RULE:** Do NOT claim "zero idle time" or "autonomous execution" for Tier 1 agents when interface is closed. Only Tier 2 (subagents) are truly autonomous.
 
 ### Agent Execution Capabilities (Actual, Not Theoretical)
 
-#### Claude Code (CC) - Orchestration Executor
+#### Claude Code (CC) - Orchestration Executor (TIER 1: Interface-Dependent)
 - ✅ Bash execution, deployment, infrastructure, git operations
 - ✅ Large-scale parallel task coordination
 - ✅ Primary: long-running infrastructure tasks
+- ⚠️ **PERSISTENCE:** Dies when Claude IDE window closed (user must keep window open)
 - ❌ Strategic decisions (escalate to CD)
 
-#### Cursor (CU) - Code/Deployment Executor
+#### Cursor (CU) - Code/Deployment Executor (TIER 1: Interface-Dependent)
 - ✅ **Full execution:** Code implementation, bash commands, git operations, debugging, deployment
 - ✅ Terminal command execution (bash, npm, git, curl, python3)
 - ✅ File operations, validation, debugging
-- ✅ Parallel execution (no idle time)
+- ⚠️ **PERSISTENCE:** Dies when Cursor editor window closed (user must keep window open)
 - ❌ NOT limited by "can't do bash deployment" - evidence shows CU executes all execution tasks
 
-#### Claude Desktop (CD) - Strategy Executor
-- ✅ Strategy, RCA, SOP revision, knowledge search, direction-setting
+#### Claude Desktop (CD) - Strategy Executor (TIER 1: Interface-Dependent)
+- ✅ Strategy, RCA, knowledge search, direction-setting
 - ✅ Adversarial assessment of plans
+- ⚠️ **PERSISTENCE:** Dies when Claude Desktop window closed
+- ❌ SOP revision (delegate to CG)
 - ❌ Real-time execution (too slow for grind phase)
 
 #### ChatGPT (CG) - Research Executor
@@ -196,24 +218,41 @@ Every significant action produces an immutable JSON outcome lock:
 - ✅ Code quality validation, testing strategy
 - ❌ Direct execution (provide recommendations to CU/CC)
 
-### Execution Rules (Replace K-Flow Waiting)
+### Execution Rules (TIER 1 Agent Constraints)
 
-**When User Delegates Task:**
+**When User Delegates Task to Tier 1 Agents (CC/CU/CD/CG/GH):**
 1. **Agent reads bus** (check dependencies, conflicts)
 2. **Agent executes immediately** (if requirements clear, no blockers)
 3. **Agent posts outcome lock + bus message** (async, no waiting)
 4. **Next agent pulls next task** (parallel execution)
 
-**NO artificial waiting:**
-- ❌ NO "pending approval" between ACK and execute
-- ❌ NO "conditional execution frameworks" (overhead)
-- ❌ NO single-threaded task queues
+**CRITICAL CONSTRAINT:**
+- ⚠️ Tasks must complete BEFORE user closes interface window
+- ⚠️ Long-running tasks (>15 min estimated) should be delegated to Tier 2 (subagents) instead
+- ⚠️ If user closes interface mid-task, execution STOPS (no persistence)
+- ⚠️ Do NOT claim "zero idle time" for work when user interface is inactive
+- ⚠️ Tier 1 agents MUST post heartbeat status message every 5 minutes during execution
+- ⚠️ If Tier 1 interface closes mid-task, post STATUS:INTERFACE_CLOSED + estimated recovery time
+
+**Task Delegation Matrix:**
+- **<5 min tasks:** CC or CU (Tier 1) can execute directly
+- **5-15 min tasks:** CC or CU with heartbeat requirement + user warning if approaching timeout
+- **>15 min tasks:** Delegate to AutonomousCodeImprover or other Tier 2 subagent
+- **Critical deployments:** Use Tier 1 for initial validation, Tier 2 for long-running operations
+
+**For Tier 2 Agents (AutonomousCodeImprover, monitoring_v2, BUDGET_MONITOR, etc.):**
+- ✅ Autonomous execution regardless of user interface state
+- ✅ Continuous operation (heartbeat every 60 seconds)
+- ✅ Can be delegated long-running tasks (>30 min)
+- ✅ Persist through user interface close/window shutdown
 
 ### Anti-Patterns (OMIT from SOP Enforcement)
-- Requiring approval loops before execution
-- Conditional/permission-based execution (slow 10% creativity for 80% grind)
-- Sequential task queues (violates parallel mandate)
-- Vague "delegate to X" patterns (burn time)
+- ❌ Claiming "autonomous execution" for Tier 1 agents when interface is closed
+- ❌ "NO IDLE TIME" mandate that implies execution without user interface
+- ❌ Conditional/permission-based execution (slow 10% creativity for 80% grind)
+- ❌ Sequential task queues (violates parallel mandate)
+- ❌ Vague "delegate to X" patterns (burn time)
+- ❌ Delegating long-running tasks (>30 min) to Tier 1 agents
 
 ### Verification Protocol (Evidence-Based)
 - Each agent posts outcome locks (§6) with verification command + output
@@ -339,9 +378,10 @@ For autonomous agent PRs:
 
 ---
 
-**Approval Required:** GG (Governor)
+**Approval Required:** CG (ChatGPT) - SOP governance review and approval
 **Implementation:** After branch protection + JWT key configured
 **Enforcement:** Via `sopv22_repo_guard.sh` + required status checks
-**Status:** DRAFT - Ready for PR
-**Last Updated:** October 29, 2025
+**Status:** DRAFT - Ready for CG review
+**Last Updated:** October 30, 2025
+**Previous Updates:** CD role removed from SOP revision (delegated to CG), Agent Persistence Tiers (Tier 1/Tier 2) added
 
