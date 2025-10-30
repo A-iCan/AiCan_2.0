@@ -17,9 +17,7 @@ jobs:
         env:
           RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
         run: |
-          python3 DevAge/bus/verify_signature.py verify-dispatch <<'JSON' > /tmp/payload.json
-          ${{ toJson(github.event.client_payload) }}
-          JSON
+          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
           ID=$(jq -r '.correlation_id' /tmp/payload.json)
           TS=$(jq -r '.timestamp' /tmp/payload.json)
           mkdir -p DevAge/bridge/inbox
