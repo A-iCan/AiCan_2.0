@@ -583,28 +583,174 @@ For autonomous agent PRs:
 
 ---
 
-## 13. Appendix: Known Gaps from P0 Assessment
+## 13. ADSM Integration (AiCan Dev Scientific Method)
+
+### Framework Overview
+ADSM (AiCan Dev Scientific Method) is an integrated framework for rapid experimentation with AI-speed iteration while maintaining zero regression through guardrails and automated rollback.
+
+### Core Methodologies
+
+#### NNP (Neural Network Pruning)
+**Full Term:** Neural Network Pruning = Strategic context reduction before agent execution
+
+**Concept:** Generate many hypotheses, test rapidly, keep winners, prune losers (inspired by neural network training efficiency)
+
+**Application in ADSM:**
+- Generate 5+ hypotheses per iteration cycle
+- Deploy to 1% canary (minimal blast radius)
+- Test for 5 minutes
+- If succeeds: Scale to 5% → 25% → 100% (automatic progression)
+- If fails: Rollback immediately, document in outcome_locks/, move to next hypothesis
+- Result: 10-100× faster iteration than traditional development
+
+**Context Reduction Heuristics:**
+- ✅ Line-range reads (not full >64KB files)
+- ✅ Targeted queries (not full DOM dumps)
+- ✅ Memory caching (80% token savings)
+- ✅ Recent data only (<5 min freshness)
+- ❌ Full-file reads without approval
+- ❌ Stale data (>5 min)
+- ❌ Full page dumps
+
+#### F2S2 (Fail Fast to Succeed Sooner)
+**Full Term:** Fail Fast to Succeed Sooner = Rapid iteration with immediate feedback and automatic remediation
+
+**Core Doctrine:**
+- Don't wait for perfection → Deploy working hypothesis to canary
+- Don't hide failures → Report immediately to outcome_locks/
+- Don't prune winners → Scale fast what works
+- Don't cling to losers → Fail, learn, move on
+
+**Week 1 Execution Timeline:**
+- **Monday:** Deploy observability (Prometheus + Grafana baseline metrics)
+- **Tuesday:** GitOps automation (ArgoCD canary progression)
+- **Wednesday:** Logging & tracing (Loki + Jaeger context on failures)
+- **Thursday-Friday:** First hypothesis test (audio parity validation)
+- **Result:** Foundational infrastructure ready for 5+ hypothesis tests/week
+
+**Iteration Cycle (Per Hypothesis):**
+```
+Minute 0:    Generate hypothesis (AI speed)
+Minute 1:    Deploy to 1% canary (automatic)
+Minute 5:    Check guardrails (automated)
+  ├─ PASS: Scale to 5%
+  ├─ FAIL: Rollback + Log failure
+  └─ UNKNOWN: Extend monitoring 5 min
+Minute 10-30: Progression (5% → 25% → 100% with 5-min checks)
+Minute 30:   Decision complete (scale or rollback)
+```
+
+**Parallelization:**
+```
+While Hypothesis 1 in canary 5% (minutes 10-20),
+Hypothesis 2 can deploy to 1% (minute 10)
+Hypothesis 3 can generate (minute 15)
+
+Result: 3 hypotheses in flight simultaneously
+Every 30 min: One hypothesis completes (scale or rollback)
+```
+
+**Success Metrics:**
+- Week 1: Observability + automation foundation
+- Week 2-4: 5 hypotheses/week, ≥50% win rate
+- Week 5-6: DRS (Diff Risk Scoring) deployment, automation scaling
+- Week 7+: ≥3 production deployments/day, ≥70% success rate
+
+#### ADSM Safety Infrastructure (Three-Level Guardrails)
+
+**Level 1: PREVENT**
+- Pre-deployment validation (syntax, type checking)
+- DRS (Diff Risk Scoring) gates (0-25 = immediate, 25-50 = extended monitoring, 50-75 = review required, 75+ = blocked)
+- Canary deployment (never direct to 100%)
+
+**Level 2: DETECT**
+- Primary guardrail: Error rate > baseline + 2σ
+- Secondary: Latency p95 > baseline + 20%
+- Continuous validation during canary progression
+- Automatic alert → outcome_locks/ notification
+
+**Level 3: RESPOND**
+- Automatic rollback if primary guardrail breached (<5 min)
+- Manual escalation for edge cases
+- Root cause analysis logged in outcome_locks/
+- Decision: Fix + retry OR prune hypothesis
+
+#### outcome_locks/ (ADSM Audit Trail)
+
+Every hypothesis test produces immutable JSON outcome lock:
+
+```json
+{
+  "hypothesis_id": "hypothesis-1",
+  "hypothesis": "Audio parity prevents sync failures",
+  "deployment_commit": "5e70699",
+  "canary_percentage": 1,
+  "test_duration_minutes": 5,
+  "result": "PASS|FAIL",
+  "metrics": {
+    "audio_image_matches": "10/10",
+    "error_rate_pct": "0%",
+    "latency_p95_ms": 450,
+    "guardrail_breached": false
+  },
+  "decision": "PASS → Scale to 5% | FAIL → Rollback + debug",
+  "timestamp": "ISO8601",
+  "sop_version": "v22.0",
+  "framework": "ADSM"
+}
+```
+
+**Location:** `outcome_locks/hypothesis-*.json`
+**Protocol:** Atomic write (tmp file → mv)
+**Validation:** TAA (Triple Agent Assessment) polls every 60 seconds
+
+### Integration with SOP v22
+
+**Coordination:** ADSM execution follows SOP v22 coordination pattern (§3)
+- Read bus → ACK → Execute → outcome_locks/ → Complete
+
+**Quality Gates:** ADSM results validated by P1 gates (§5)
+- n ≥ 30 samples for statistical significance
+- p < 0.05 confidence threshold
+- Effect size ≥ 20%
+
+**Bus Messages:** All ADSM execution posts coordination + telemetry to bus
+- Type: COORDINATION (deployment start) or TELEMETRY (metrics)
+- Stream: coordination (human-readable) or monitoring (metrics)
+- SOP: v22.0 (conformance tag)
+
+**Outcome Locks:** ADSM hypothesis locks are P2 quality gate evidence (§5)
+- Verification command: `cat outcome_locks/hypothesis-*.json`
+- Output: Complete hypothesis metrics + decision
+- Timestamp: Test execution time
+
+---
+
+## 14. Appendix: Known Gaps from P0 Assessment
 
 ### Fixed in v22
 - ✅ Cryptographic HMAC verification (was: presence-only check)
 - ✅ JWT lane with public key validation (was: incomplete)
 - ✅ Branch protection enforcement (was: not configured)
 - ✅ SOP v22 codification (was: intent-only labels)
+- ✅ ADSM integration (was: separate, unconnected framework)
 
 ### Still P1/P2
 - Failure mode testing (invalid signatures, replay attacks)
 - Rate limiting on dispatches
 - Monitoring/alerting for workflow failures
 - Workflow consolidation (39 → 5-7)
+- DRS (Diff Risk Scoring) model implementation
 
 ---
 
-## 14. References
+## 15. References
 
 - **Bus Schema:** SOP v14 (`SOP_v14_BUS_SCHEMA.md`)
 - **Coordination Pattern:** SOP v17.2 (`docs/SOP_V17_2.md`)
 - **VAR Protocol:** SOP v18 (`docs/SOP_V18_VERIFIABLE_ACTION_PROTOCOL.md`)
 - **Agent Boundaries:** SOP v13 (`SOP_v13.md`)
+- **ADSM Fail Fast Protocol:** `ADSM_FAIL_FAST_PROTOCOL.md`
 - **Adversarial Assessment:** `ADVERSARIAL_KIO_ASSESSMENT_P0_20251027.md`
 - **CG Directive:** `CG_DIRECTIVE_EXECUTION_SUMMARY.md`
 - **CU Capabilities Assessment:** `CU_CONDITIONAL_EXECUTION_FRAMEWORK.md` (separate document, pending GG review)
