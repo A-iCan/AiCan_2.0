@@ -186,21 +186,64 @@ Every significant action produces an immutable JSON outcome lock:
 
 **CRITICAL RULE:** Do NOT claim "zero idle time" or "autonomous execution" for Tier 1 agents when interface is closed. Only Tier 2 (subagents) are truly autonomous.
 
+### CU/CC Team Collaboration Model - Execution Layer Synergy
+
+**Core Principle:** Team-based execution where CU and CC support each other
+- **CU (Cursor):** PRIMARY EXECUTOR - Drafts code, implements features, validates locally (8 parallel sessions CU1-CU8)
+- **CC (Claude Code):** SUPPORT EXECUTOR - Assesses operations CU cannot do, verifies CU work, coordinates large-scale tasks
+- **Symbiosis:** CU drafts → CC verifies/deploys → CU integrates feedback → CC orchestrates coordination
+
+**Work Allocation Example:**
+```
+User Request: "Implement feature X and deploy to production"
+                        ↓
+            CU1 drafts feature code (80% execution)
+                        ↓
+     CC1 assesses: "This deployment requires..." (critical assessment)
+                        ↓
+            CC1 executes infrastructure setup (operations CU cannot)
+                        ↓
+            CU1 integrates CC1's setup, refines code
+                        ↓
+     CC1 final verification: tests, validation, deployment to production
+                        ↓
+       Status: User approves final result (10% expertise)
+```
+
+**When CU Delegates to CC (CU → CC Protocol):**
+- "I cannot execute this bash command" → CC executes it
+- "I need infrastructure changes" → CC handles deployment/infrastructure
+- "I need verification at scale" → CC tests across multiple scenarios
+- "I need large parallel coordination" → CC coordinates CU1-CU8 sessions
+
+**When CC Delegates to CU (CC → CU Protocol):**
+- "This needs code implementation" → CU drafts it
+- "This needs debugging" → CU debugs locally
+- "This needs file validation" → CU validates with full terminal access
+
 ### Agent Execution Capabilities (Actual, Not Theoretical)
 
-#### Claude Code (CC) - Orchestration Executor (TIER 1: Interface-Dependent)
-- ✅ Bash execution, deployment, infrastructure, git operations
-- ✅ Large-scale parallel task coordination
-- ✅ Primary: long-running infrastructure tasks
-- ⚠️ **PERSISTENCE:** Dies when Claude IDE window closed (user must keep window open)
-- ❌ Strategic decisions (escalate to CD)
-
-#### Cursor (CU) - Code/Deployment Executor (TIER 1: Interface-Dependent)
+#### Cursor (CU) - Primary Code Executor & Draft Implementation (TIER 1: Interface-Dependent)
+- ✅ **Role:** PRIMARY EXECUTOR for code implementation, drafting, validation, debugging
 - ✅ **Full execution:** Code implementation, bash commands, git operations, debugging, deployment
 - ✅ Terminal command execution (bash, npm, git, curl, python3)
 - ✅ File operations, validation, debugging
+- ✅ **8 Parallel Session Capability:** Can run as CU1, CU2...CU8 for parallel draft implementations
+- ✅ **Primary Task:** Implement user's creative direction into working code/features
 - ⚠️ **PERSISTENCE:** Dies when Cursor editor window closed (user must keep window open)
 - ❌ NOT limited by "can't do bash deployment" - evidence shows CU executes all execution tasks
+- ❌ NOT a strategic planner (escalate to CD)
+
+#### Claude Code (CC) - Infrastructure Assessment & Orchestration Executor (TIER 1: Interface-Dependent)
+- ✅ **Role:** Assess commands/operations that CU cannot execute, execute large-scale coordination
+- ✅ Bash execution, deployment, infrastructure, git operations
+- ✅ Large-scale parallel task coordination across CU1-CU8 parallel sessions
+- ✅ **Primary:** Execute infrastructure tasks, commands, and operations beyond CU scope
+- ✅ Verification of CU-executed code (testing, validation, quality assessment)
+- ✅ **Team Support:** Support CU drafts by executing operations CU cannot handle
+- ⚠️ **PERSISTENCE:** Dies when Claude IDE window closed (user must keep window open)
+- ❌ Strategic decisions (escalate to CD)
+- ❌ Code drafting (primary responsibility of CU)
 
 #### Claude Desktop (CD) - Strategy Executor (TIER 1: Interface-Dependent)
 - ✅ Strategy, RCA, knowledge search, direction-setting
