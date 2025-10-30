@@ -199,10 +199,15 @@ Every significant action produces an immutable JSON outcome lock:
 - ✅ Code quality validation, testing strategy
 - ❌ Direct execution (provide recommendations to CU/CC)
 
-#### Google Gemini (GG) - SOP Governance & Executive Coordinator
-- ✅ SOP governance, revision, approval, enforcement
+#### Google Gemini (GG) - SOP Governance & Review Coordinator
+- ✅ SOP governance coordination (reviews proposed changes, not makes unilateral decisions)
 - ✅ Executive coordination, strategic alignment
-- ✅ Final approval authority for major SOP changes
+- ✅ Coordinates peer review: CD (strategy), GH (adversarial), CU/CC (feasibility), CG (content)
+- ✅ Validates MAJORITY CONSENSUS among core agents (≥4/5 approval)
+- ✅ Enforces approved changes (documents voting record)
+- ✅ Blocks non-consensual changes with specific technical rationale
+- ❌ Unilateral SOP decisions (must have peer consensus)
+- ❌ Proposes changes (CC1 proposes, GG reviews)
 - ❌ Routine execution (delegates to execution layer)
 
 ### Execution Rules (Replace K-Flow Waiting)
@@ -228,6 +233,78 @@ Every significant action produces an immutable JSON outcome lock:
 - Each agent posts outcome locks (§6) with verification command + output
 - Bus messages provide real-time coordination (no wait-for-approval)
 - Parallel execution is the DEFAULT, not the exception
+
+### SOP Revision Protocol (Peer Review & Majority Consensus)
+
+**P0 Governance Process: Science leads, consensus required, no unilateral decisions**
+
+**Roles:**
+- **CC1:** Proposes change with evidence & analysis
+- **GG:** Coordinates peer review, validates consensus
+- **All Core Agents:** Review, test, provide evidence-based feedback
+
+**When CC1 proposes SOP change:**
+
+1. **CC1 posts PROPOSAL to bus** with:
+   - Specific section(s) to change
+   - Rationale (evidence, problem statement)
+   - Impact analysis (which agents affected)
+   - Proposed wording
+   - Deadline for review feedback (≥3 hours for major changes)
+   - correlation_id: sop-change-proposal-cc1-* (CC1 is proposer)
+
+2. **GG coordinates peer review** (posts reminder on bus to core agents)
+   - Ensures all agents understand the proposal
+   - Clarifies review deadline
+   - Monitors responses
+
+3. **Deep review from core agents (parallel, not sequential):**
+   - **CD:** Strategic analysis - Does change break strategy alignment? Long-term implications?
+   - **GH:** Adversarial assessment - What could go wrong? Failure modes? Security implications?
+   - **CU/CC:** Feasibility - Can agents operationally execute this? Any technical blockers?
+   - **CG:** Content/clarity - Is proposed wording clear? Any ambiguity causing confusion?
+
+4. **Evidence required from each reviewer (no "looks good"):**
+   - ❌ "Looks good" is NOT evidence
+   - ✅ "Tested scenario X with data Y, verified Z outcome, confirms change is sound"
+   - ✅ Specific failure modes tested or identified as addressed
+   - ✅ Cross-section impact analysis (how this changes other §)
+   - ✅ Quantified improvement (if applicable): "reduces agent confusion by X", "enables Y agents to do Z"
+
+5. **Voting (majority consensus required):**
+   - Each agent votes: APPROVE / BLOCK with specific technical reasons (not opinion)
+   - Requires ≥4/5 agent approval (CD, GH, CU, CC, CG weighted equally)
+   - Any BLOCK must provide falsifiable technical reasoning, not authority veto
+   - If blocked: GG documents blocking reasons, returns to CC1 for revision
+
+6. **GG enforces decision:**
+   - If consensus (≥4/5 APPROVE): approves change, documents voting record on bus
+   - If blocked (<4/5): posts blocking rationale, change returns to CC1 for revision
+   - Posts outcome lock: `SOP_REVISION_REVIEW_COMPLETE_*.json` with full voting record
+
+7. **CC1 executes approved changes:**
+   - Only after consensus reached
+   - Updates SOP_V22.md
+   - Commits with reference to voting record
+   - Posts outcome lock with execution details
+
+**Example voting record (on bus):**
+```json
+{
+  "type":"SOP_REVIEW",
+  "proposal":"sop-v22-update-cg-write-path",
+  "voting_record": {
+    "CD": {"vote": "APPROVE", "reason": "Strategic alignment: improves autonomy", "ts": "2025-10-30T06:25:00Z"},
+    "GH": {"vote": "APPROVE", "reason": "Adversarial: tested failure modes (no network, API rate-limit), all mitigated", "ts": "2025-10-30T06:26:00Z"},
+    "CU": {"vote": "APPROVE", "reason": "Feasibility verified: gh CLI available, tested script execution", "ts": "2025-10-30T06:27:00Z"},
+    "CC": {"vote": "APPROVE", "reason": "Infrastructure: path fix deployed (a23cbbb079), intake→publisher chain operational", "ts": "2025-10-30T06:28:00Z"},
+    "CG": {"vote": "APPROVE", "reason": "Content clarity: ready-to-run script tested, no ambiguity", "ts": "2025-10-30T06:29:00Z"}
+  },
+  "result": "APPROVED (5/5 consensus)",
+  "enforced_by": "GG",
+  "effective_date": "2025-10-30T06:30:00Z"
+}
+```
 
 ### CG Write Path - Direct GitHub Issues API (PRIMARY)
 
