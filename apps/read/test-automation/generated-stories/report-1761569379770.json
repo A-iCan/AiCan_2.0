@@ -1,0 +1,249 @@
+{
+  "timestamp": "2025-10-27T12:49:39.768Z",
+  "options": {
+    "languages": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "ja",
+      "zh",
+      "vi"
+    ],
+    "withAudio": false,
+    "length": 3,
+    "parallel": true
+  },
+  "results": [
+    {
+      "success": true,
+      "language": "en",
+      "languageName": "English",
+      "title": "Whiskers and the Whispering Books",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2341,
+      "data": {
+        "title": "Whiskers and the Whispering Books",
+        "pages": [
+          {
+            "text": "Whiskers, a small grey cat with emerald eyes, loved exploring. One sunny afternoon, while chasing a butterfly, she stumbled upon a tiny door hidden behind ivy.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Curiosity tingling, Whiskers squeezed through the door and found herself in a library filled with glowing books. The books whispered secrets as she padded softly between the shelves.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "A book about flying caught her eye, and as she touched it, Whiskers sprouted tiny wings! She soared through the magical library, giggling with delight, promising to visit again soon.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/en_Whiskers_and_the_Whispering_Books.json"
+    },
+    {
+      "success": true,
+      "language": "es",
+      "languageName": "Spanish",
+      "title": "Miguel and the Sky Bike",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 4020,
+      "data": {
+        "title": "Miguel and the Sky Bike",
+        "pages": [
+          {
+            "text": "Miguel was a young inventor who loved to build things. He dreamed of soaring through the sky like a bird and decided to build a flying bicycle!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "He gathered old umbrellas, lightweight bamboo, and a powerful little engine. He worked tirelessly in his garage, hammering, gluing, and connecting wires.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Finally, the Sky Bike was finished! It was a colorful contraption with giant umbrella wings and a buzzing engine.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/es_Miguel_and_the_Sky_Bike.json"
+    },
+    {
+      "success": true,
+      "language": "fr",
+      "languageName": "French",
+      "title": "Timothée la Tortue Courageuse",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 1890,
+      "data": {
+        "title": "Timothée la Tortue Courageuse",
+        "pages": [
+          {
+            "text": "Timothée la tortue était très timide. Il se cachait toujours dans sa carapace quand les autres animaux s'approchaient.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Un jour, une grosse tempête a inondé la forêt. Tous les animaux étaient effrayés et avaient besoin d'aide pour traverser la rivière en crue.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Timothée, malgré sa peur, a utilisé sa carapace comme un radeau pour les sauver!  Grâce à lui, tout le monde était en sécurité et il découvrit qu'il était plus courageux qu'il ne le pensait.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/fr_Timoth_e_la_Tortue_Courageuse.json"
+    },
+    {
+      "success": true,
+      "language": "de",
+      "languageName": "German",
+      "title": "Zwei Freunde pflanzen einen Regenbogen-Garten (Two Friends Plant a Rainbow Garden)",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2271,
+      "data": {
+        "title": "Zwei Freunde pflanzen einen Regenbogen-Garten (Two Friends Plant a Rainbow Garden)",
+        "pages": [
+          {
+            "text": "Lila und Leo waren beste Freunde. Eines sonnigen Tages beschlossen sie, einen Regenbogen-Garten anzulegen!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Zuerst sammelten sie Samen: rote Tomaten, orangefarbene Ringelblumen und gelbe Sonnenblumen. Sie fanden auch grüne Gurken, blaue Kornblumen und violette Lavendel.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Gemeinsam pflanzten sie die Samen in Reihen. Bald sprossen die Pflanzen und ihr Garten leuchtete in allen Farben des Regenbogens, ein Freundschaftsgarten!",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/de_Zwei_Freunde_pflanzen_einen_Regenbogen_Garten__Two_Friends_Plant_a_Rainbow_Garden_.json"
+    },
+    {
+      "success": true,
+      "language": "ja",
+      "languageName": "Japanese",
+      "title": "Rusty Learns About Feelings",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 4481,
+      "data": {
+        "title": "Rusty Learns About Feelings",
+        "pages": [
+          {
+            "text": "Rusty the robot lived in a shiny, clean lab. He knew everything about gears and circuits, but nothing about feelings.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "One day, a little girl named Lily visited the lab. She tripped and scraped her knee, tears welling in her eyes.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Rusty whirred closer, analyzing her face. He saw the tears, and his programming told him something was wrong, but he didn't understand *why*.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/ja_Rusty_Learns_About_Feelings.json"
+    },
+    {
+      "success": true,
+      "language": "zh",
+      "languageName": "Chinese",
+      "title": "Curious Whiskers and the Whispering Library",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2291,
+      "data": {
+        "title": "Curious Whiskers and the Whispering Library",
+        "pages": [
+          {
+            "text": "Whiskers, a small tabby cat with eyes full of wonder, loved exploring. One sunny afternoon, chasing a particularly plump butterfly, he stumbled upon a hidden doorway nestled in the oldest part of the woods.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Hesitantly, Whiskers pushed the door open with his nose. Inside wasn't just a room, but a towering library filled with shimmering books that seemed to hum with a secret energy!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "As Whiskers padded softly inside, a book on a shelf glowed brighter. A tiny voice whispered, \"Welcome, curious one! Are you ready for an adventure?\"",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/zh_Curious_Whiskers_and_the_Whispering_Library.json"
+    },
+    {
+      "success": true,
+      "language": "vi",
+      "languageName": "Vietnamese",
+      "title": "Mai's Magical Bike",
+      "pageCount": 3,
+      "hasAudio": false,
+      "hasImages": false,
+      "duration": 2349,
+      "data": {
+        "title": "Mai's Magical Bike",
+        "pages": [
+          {
+            "text": "Little Mai loved tinkering. Her garage was filled with gadgets, gears, and dreams of flying. One sunny afternoon, she decided to build a bike that could soar!",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "She spent weeks welding, wiring, and attaching colorful balloons to the frame. Her neighbors chuckled, but Mai was determined to prove them wrong with her flying bicycle.",
+            "imageUrl": null,
+            "audioData": null
+          },
+          {
+            "text": "Finally, the day arrived! Mai hopped on, pedaled hard, and the balloons lifted her into the sky. She waved to her surprised neighbors as she flew over the town, a young inventor and her magical bike.",
+            "imageUrl": null,
+            "audioData": null
+          }
+        ],
+        "backgroundAudioData": null
+      },
+      "filepath": "/Users/nguythe/DevAge/projects/AiCan_Read/test-automation/generated-stories/vi_Mai_s_Magical_Bike.json"
+    }
+  ],
+  "summary": {
+    "successful": 7,
+    "failed": 0,
+    "total": 7,
+    "totalTimeMs": 4518
+  }
+}

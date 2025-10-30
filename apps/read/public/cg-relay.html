@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CG → Team Relay</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+    }
+    
+    h1 {
+      color: #2d3748;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      color: #718096;
+      margin-bottom: 32px;
+      font-size: 14px;
+    }
+    
+    label {
+      display: block;
+      color: #4a5568;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    
+    textarea, input, select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s;
+      margin-bottom: 20px;
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    #status {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.6;
+      display: none;
+    }
+    
+    #status.success {
+      background: #c6f6d5;
+      color: #22543d;
+      border: 1px solid #9ae6b4;
+    }
+    
+    #status.error {
+      background: #fed7d7;
+      color: #742a2a;
+      border: 1px solid #fc8181;
+    }
+    
+    .info-box {
+      background: #ebf8ff;
+      border: 1px solid #bee3f8;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #2c5282;
+    }
+    
+    .info-box strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #2b6cb0;
+    }
+    
+    code {
+      background: #edf2f7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🤖 CG → Team Relay</h1>
+    <p class="subtitle">Zero-relay browser communication for ChatGPT</p>
+    
+    <div class="info-box">
+      <strong>📡 How it works:</strong>
+      Your message → HMAC signed → <code>repository_dispatch</code> → <code>coordination-dispatch.yml</code> → team bus
+      <br><br>
+      <strong>⏱️ Latency:</strong> ~30 seconds (GitHub Actions startup)
+      <br>
+      <strong>✅ Validation:</strong> Check <a href="https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml" target="_blank">workflow runs</a>
+    </div>
+    
+    <form id="relayForm">
+      <div>
+        <label for="note">Message to Team *</label>
+        <textarea 
+          id="note" 
+          name="note" 
+          required 
+          placeholder="Example: CG online. Ready to coordinate on ADSM first experiment cycle."
+        ></textarea>
+      </div>
+      
+      <div>
+        <label for="action">Action Type</label>
+        <select id="action" name="action">
+          <option value="coordination">Coordination</option>
+          <option value="ack">Acknowledgment</option>
+          <option value="status_update">Status Update</option>
+          <option value="question">Question</option>
+          <option value="directive">Directive</option>
+        </select>
+      </div>
+      
+      <div>
+        <label for="recipients">Recipients</label>
+        <input 
+          id="recipients" 
+          name="recipients" 
+          type="text" 
+          placeholder="ALL (or comma-separated: CU2,CC2,GG)"
+          value="ALL"
+        />
+      </div>
+      
+      <button type="submit" id="submitBtn">
+        📤 Send to Team
+      </button>
+    </form>
+    
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('relayForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusDiv = document.getElementById('status');
+    
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Disable button during submission
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Sending...';
+      statusDiv.style.display = 'none';
+      
+      try {
+        // Prepare payload
+        const note = document.getElementById('note').value;
+        const action = document.getElementById('action').value;
+        const recipientsInput = document.getElementById('recipients').value;
+        const to = recipientsInput === 'ALL' 
+          ? ['ALL'] 
+          : recipientsInput.split(',').map(r => r.trim()).filter(Boolean);
+        
+        // Send to relay API
+        const response = await fetch('/api/cg-relay', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ note, action, to })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          // Success
+          statusDiv.className = 'success';
+          statusDiv.innerHTML = `
+            <strong>✅ Message Sent Successfully!</strong><br><br>
+            <strong>Correlation ID:</strong> <code>${data.correlation_id}</code><br>
+            <strong>Workflow:</strong> ${data.workflow}<br><br>
+            <a href="${data.check_url}" target="_blank">🔍 View workflow runs →</a><br><br>
+            Your message will be processed in ~30 seconds and materialized to the team bus.
+          `;
+          statusDiv.style.display = 'block';
+          
+          // Clear form
+          form.reset();
+        } else {
+          // Error
+          throw new Error(data.error || 'Unknown error');
+        }
+        
+      } catch (error) {
+        statusDiv.className = 'error';
+        statusDiv.innerHTML = `
+          <strong>❌ Error</strong><br><br>
+          ${error.message}<br><br>
+          Please try again or contact the team.
+        `;
+        statusDiv.style.display = 'block';
+      } finally {
+        // Re-enable button
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📤 Send to Team';
+      }
+    });
+    
+    // Auto-focus on message field
+    document.getElementById('note').focus();
+  </script>
+</body>
+</html>
+

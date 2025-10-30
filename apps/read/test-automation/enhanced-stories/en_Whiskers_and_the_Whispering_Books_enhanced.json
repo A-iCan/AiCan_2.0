@@ -1,0 +1,30 @@
+{
+  "title": "Whiskers and the Whispering Books",
+  "pages": [
+    {
+      "text": "Whiskers, a small grey cat with emerald eyes, loved exploring. One sunny afternoon, while chasing a butterfly, she stumbled upon a tiny door hidden behind ivy.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 1</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Whiskers, a small grey cat with emerald ...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    },
+    {
+      "text": "Curiosity tingling, Whiskers squeezed through the door and found herself in a library filled with glowing books. The books whispered secrets as she padded softly between the shelves.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 2</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>Curiosity tingling, Whiskers squeezed th...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    },
+    {
+      "text": "A book about flying caught her eye, and as she touched it, Whiskers sprouted tiny wings! She soared through the magical library, giggling with delight, promising to visit again soon.",
+      "imageUrl": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300'><rect fill='%23f0f0f0' width='400' height='300'/><text x='50%' y='50%' text-anchor='middle' fill='%23333' font-size='16' font-family='Arial'>Image: Page 3</text><text x='50%' y='60%' text-anchor='middle' fill='%23666' font-size='12' font-family='Arial'>A book about flying caught her eye, and ...</text></svg>",
+      "audioData": null,
+      "enhanced": true,
+      "enhancementTime": 1761572289231
+    }
+  ],
+  "backgroundAudioData": null,
+  "enhanced": true,
+  "enhancementDate": "2025-10-27T13:38:09.231Z",
+  "originalFile": "en_Whiskers_and_the_Whispering_Books.json"
+}

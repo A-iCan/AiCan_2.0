@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp-014-deploy-asset-generator",
+  "hypothesis": "Deploying assetGenerator.ts to production will enable live testing of image/audio generation without integration complexity",
+  "timestamp": "2025-10-27T13:37:36.135Z",
+  "outcome": "OMIT",
+  "score": 0.5725,
+  "breakdown": {
+    "stability": "0.000",
+    "performance": "0.000",
+    "quality": "0.200",
+    "value": "0.372",
+    "reliability": "0.200"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Production build succeeds",
+          "status": "fail",
+          "duration": 5057,
+          "reason": "Output mismatch"
+        }
+      ]
+    },
+    "P1": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Asset generator included in build",
+          "status": "fail",
+          "duration": 8,
+          "metric": 0
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Production deployment accessible",
+          "status": "pass",
+          "duration": 407
+        }
+      ]
+    }
+  },
+  "baseline_commit": "d9113cb1b7c14d51cd30a1d7be836bcd8f538398",
+  "changes": [
+    {
+      "file": "package.json",
+      "action": "verify"
+    }
+  ]
+}

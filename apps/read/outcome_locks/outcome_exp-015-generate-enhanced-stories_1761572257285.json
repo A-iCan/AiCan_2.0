@@ -1,0 +1,63 @@
+{
+  "experiment_id": "exp-015-generate-enhanced-stories",
+  "hypothesis": "Using existing text stories + manual API calls will generate complete storybooks (text+images+audio) for comparison with original prototype",
+  "timestamp": "2025-10-27T13:37:37.285Z",
+  "outcome": "OMIT",
+  "score": 0.6475,
+  "breakdown": {
+    "stability": "0.000",
+    "performance": "0.250",
+    "quality": "0.000",
+    "value": "0.398",
+    "reliability": "0.250"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Enhancement script runs successfully",
+          "status": "fail",
+          "duration": 42,
+          "reason": "Output mismatch"
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "At least 3 stories enhanced",
+          "status": "pass",
+          "duration": 10,
+          "metric": 1,
+          "threshold": 3
+        }
+      ]
+    },
+    "P2": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "Enhanced stories saved with images",
+          "status": "fail",
+          "duration": 7
+        }
+      ]
+    }
+  },
+  "baseline_commit": "d9113cb1b7c14d51cd30a1d7be836bcd8f538398",
+  "changes": [
+    {
+      "file": "test-automation/enhance-existing-stories.mjs",
+      "action": "create"
+    },
+    {
+      "file": "test-automation/COMPARISON_REPORT.md",
+      "action": "create"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "exp-004-enable-client-side-assets",
+  "hypothesis": "Enabling client-side image/audio generation from existing sourceCode.ts will produce complete storybooks without timeout issues",
+  "rationale": "Code already exists in sourceCode.ts and worked in Google AI Studio. Moving to client-side avoids Vercel 60s timeout.",
+  "changes": [
+    {
+      "file": "api/generateStory.js",
+      "action": "modify",
+      "search": "imageUrl: null, // TODO: Generate with Imagen API\n        audioData: null // TODO: Generate with TTS API",
+      "replace": "imageUrl: null, // Will be generated client-side\n        audioData: null, // Will be generated client-side\n        imagePrompt: `Children's book illustration: ${text}` // Client uses this"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "API still returns valid story structure",
+        "command": "curl -X POST https://ai-can-read.vercel.app/api/generateStory -H 'Content-Type: application/json' -d '{\"prompt\":\"test\",\"storyLength\":2}' | jq -r '.pages[0].imagePrompt'",
+        "timeout": 10000,
+        "expect_success": true,
+        "expected_output": "Children"
+      }
+    ],
+    "P1": [
+      {
+        "name": "API responds within 5 seconds (no timeout)",
+        "command": "time curl -X POST https://ai-can-read.vercel.app/api/generateStory -H 'Content-Type: application/json' -d '{\"prompt\":\"test\",\"storyLength\":2}' 2>&1 | grep real | awk '{print $2}' | sed 's/0m//;s/s//' | awk '{if($1<5) print \"pass\"; else print \"fail\"}'",
+        "timeout": 10000,
+        "threshold": 5000
+      }
+    ],
+    "P2": [
+      {
+        "name": "Response includes image prompts for client generation",
+        "command": "curl -X POST https://ai-can-read.vercel.app/api/generateStory -H 'Content-Type: application/json' -d '{\"prompt\":\"test\",\"storyLength\":2}' | jq '.pages | length'",
+        "timeout": 10000,
+        "expected_output": "2"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.95,
+    "critical_path": true,
+    "overlap": 0.8,
+    "description": "Restores full storybook capability (text+images+audio) without breaking existing text-only functionality"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Revert API changes, keep text-only version"
+  }
+}
+
