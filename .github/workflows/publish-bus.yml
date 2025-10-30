@@ -2,7 +2,7 @@ name: Publish bus & coordination (Pages)
 
 on:
   pull_request:
-    if: false
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [ "main" ]
     paths:
@@ -22,7 +22,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  noop-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR context: skipping Pages build/deploy; noop success."
+
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -62,6 +69,7 @@ jobs:
          path: './DevAge/docs'
 
   deploy:
+    if: github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     environment:
