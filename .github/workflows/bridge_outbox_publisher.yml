@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "DevAge/bus/outbox/bus_outbox.jsonl"
+      - "bus/outbox/bus_outbox.jsonl"
       - "DevAge/scripts/outbox_to_inbox.py"
 
 permissions:
@@ -39,7 +39,7 @@ jobs:
         env:
           BRIDGE_HMAC_SECRET: ${{ secrets.BRIDGE_HMAC_SECRET }}
           SIGN_FORMAT: ${{ vars.SIGN_FORMAT || 'hex' }}
-          OUTBOX_FILE: DevAge/bus/outbox/bus_outbox.jsonl
+          OUTBOX_FILE: bus/outbox/bus_outbox.jsonl
         run: |
           python3 DevAge/scripts/outbox_to_inbox.py
 
