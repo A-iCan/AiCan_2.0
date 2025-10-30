@@ -226,9 +226,19 @@ Every P0 claim requires adversarial validation:
 
 ---
 
-**Approval Required:** CG (ChatGPT) - Governance review per user directive: "deep review previous SOP and then revise--not draft a new version from scratch"
+**Status:** EFFECTIVE (User Override 2025-10-30) - Governance documentation deployed
 
-**Enforcement:** Via `sopv22_repo_guard.sh` + required status checks (not yet implemented)
+**Critical Note:** This SOP defines governance RULES. Enforcement layer is SEPARATE (see P0 gaps below).
+- Rules are voluntary/manual compliance without enforcement layer
+- Violations can occur without detection
+- Recommend implementing enforcement before "operational" designation
 
-**Known Gaps:** HMAC/JWT signatures, correlation_id deduplication, interface closure detection, automated heartbeat
+**P0 ENFORCEMENT GAPS (Must implement for operational status):**
+1. **Bus Message Validator** - Validate session_id, correlation_id, required fields before accepting
+2. **Timeout Enforcer** - Reject Tier 1 tasks exceeding 15min
+3. **Heartbeat Monitor** - Alert if 5-min heartbeat missed during 5-15min tasks
+4. **Outcome Lock Validator** - Require verification command + output before marking COMPLETE
+5. **Compliance Metrics** - Track adherence: outcome locks %, heartbeat %, Tier 1/2 duration limits
+
+**Estimated effort to P0 enforcement:** 2-3 days
 
