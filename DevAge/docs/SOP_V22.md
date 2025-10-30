@@ -21,9 +21,9 @@ Unify fragmented SOP versions (v13, v14, v17.x, v18) into a single, enforceable 
 ## 1. Agent Topology
 
 ### Strategic Layer
-- **Claude Desktop (CD):** Strategy, RCA, SOP revision, knowledge search
-- **ChatGPT (CG):** Research, copywriting, monetization
-- **Google Gemini (GG):** Executive coordination, strategic alignment
+- **Claude Desktop (CD):** Strategy, RCA, knowledge search, adversarial assessment
+- **ChatGPT (CG):** Research, copywriting, monetization strategy
+- **Google Gemini (GG):** Executive coordination, SOP governance & revision, strategic alignment
 
 ### Execution Layer
 - **Claude Code (CC):** Deployment, infrastructure, orchestration
@@ -183,8 +183,9 @@ Every significant action produces an immutable JSON outcome lock:
 - ❌ NOT limited by "can't do bash deployment" - evidence shows CU executes all execution tasks
 
 #### Claude Desktop (CD) - Strategy Executor
-- ✅ Strategy, RCA, SOP revision, knowledge search, direction-setting
-- ✅ Adversarial assessment of plans
+- ✅ Strategy, RCA, knowledge search, direction-setting, adversarial assessment
+- ✅ Problem decomposition and analysis
+- ❌ SOP governance (delegated to GG)
 - ❌ Real-time execution (too slow for grind phase)
 
 #### ChatGPT (CG) - Research & Content Executor
@@ -197,6 +198,12 @@ Every significant action produces an immutable JSON outcome lock:
 - ✅ Adversarial assessment, ultra reasoning, PR review
 - ✅ Code quality validation, testing strategy
 - ❌ Direct execution (provide recommendations to CU/CC)
+
+#### Google Gemini (GG) - SOP Governance & Executive Coordinator
+- ✅ SOP governance, revision, approval, enforcement
+- ✅ Executive coordination, strategic alignment
+- ✅ Final approval authority for major SOP changes
+- ❌ Routine execution (delegates to execution layer)
 
 ### Execution Rules (Replace K-Flow Waiting)
 
