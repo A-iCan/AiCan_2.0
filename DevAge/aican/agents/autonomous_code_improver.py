@@ -96,8 +96,9 @@ class CodeMetrics:
 class AutonomousCodeImprover:
     """Orchestrates autonomous code improvement across the organization"""
 
-    def __init__(self, tu_agent: TuAgentSupervisor) -> None:
+    def __init__(self, tu_agent: TuAgentSupervisor, config: dict = None) -> None:
         self.tu_agent = tu_agent
+        self.config = config or {}
         self.code_agent = ProductionCodeAgent()
         self.production_improver = ProductionCodeImprover()
         self.quality_scorer = CodeQualityScorer()
@@ -114,9 +115,9 @@ class AutonomousCodeImprover:
         self.improvement_history: List[Dict[str, Any]] = []
 
         # Configuration with validation - read from config first, then apply bounds
-        scan_interval_raw = config.get('scan_interval', 300)
-        min_quality_threshold_raw = config.get('min_quality_threshold', 0.7)
-        auto_fix_threshold_raw = config.get('auto_fix_threshold', 0.9)
+        scan_interval_raw = self.config.get('scan_interval', 300)
+        min_quality_threshold_raw = self.config.get('min_quality_threshold', 0.7)
+        auto_fix_threshold_raw = self.config.get('auto_fix_threshold', 0.9)
         
         self.scan_interval = max(60, min(3600, scan_interval_raw))  # Clamp between 1min-1hour
         self.min_quality_threshold = max(0.5, min(1.0, min_quality_threshold_raw))
