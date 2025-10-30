@@ -1,0 +1,36 @@
+name: Coordination Dispatch (HMAC)
+on:
+  repository_dispatch:
+    types: [coordination-loop]
+permissions:
+  contents: write
+jobs:
+  verify-and-materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify HMAC + Materialize Inbox
+        env:
+          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
+        run: |
+          python3 DevAge/bus/verify_signature.py verify-dispatch <<'JSON' > /tmp/payload.json
+          ${{ toJson(github.event.client_payload) }}
+          JSON
+          ID=$(jq -r '.correlation_id' /tmp/payload.json)
+          TS=$(jq -r '.timestamp' /tmp/payload.json)
+          mkdir -p DevAge/bridge/inbox
+          jq -c '.' /tmp/payload.json > "DevAge/bridge/inbox/${ID}.json"
+          echo "$(jq -c '{from:"CG",to:["ALL"],type:"COORDINATION",sop:"v22.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",body:.}' /tmp/payload.json)" >> DevAge/bus/outbox/bus_outbox.jsonl
+          git config user.name "AiCan-Orchestrator[bot]"
+          git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
+          git add DevAge/bridge/inbox/*.json DevAge/bus/outbox/bus_outbox.jsonl || true
+          if ! git diff --cached --quiet; then
+            git commit -m "dispatch: inbox+outbox materialization [$ID]"
+            git push
+          else
+            echo "No changes to commit."
+          fi
