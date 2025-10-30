@@ -6,7 +6,13 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from .production_code_agent import PerformanceIssue, ProductionCodeAgent, SecurityIssue
-from .production_security_fixer import fix_security_issues_production
+# production_security_fixer is optional - imported when needed to avoid import errors
+try:
+    from .production_security_fixer import fix_security_issues_production
+    HAS_SECURITY_FIXER = True
+except ImportError:
+    HAS_SECURITY_FIXER = False
+    logger.warning("production_security_fixer not available, security fixes will be skipped")
 
 logger = logging.getLogger(__name__)
 
@@ -334,7 +340,11 @@ class ProductionCodeImprover:
 
     async def _apply_security_fixes(self, code: str) -> Dict[str, Any]:
         """Apply security fixes using production security fixer"""
-        return fix_security_issues_production(code)
+        if HAS_SECURITY_FIXER:
+            return fix_security_issues_production(code)
+        else:
+            logger.warning("Security fixer not available")
+            return {"success": False, "error": "Module not available"}
 
     async def _apply_documentation_improvements(self, code: str) -> Dict[str, Any]:
         """Apply documentation improvements"""
