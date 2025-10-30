@@ -1,0 +1,22 @@
+{
+  "action": "sop_vote",
+  "body": {
+    "decision": "APPROVE",
+    "notes": "Approve with guardrail additions: service_catalog, route_manifest, CI contract checks, bus_direct_write dispatch.",
+    "proposal": "SOP v22 Governance Protocol"
+  },
+  "correlation_id": "cg-sopv22-approval-20251030T090100Z",
+  "from": "CG",
+  "status": "APPROVE",
+  "target_path": "DevAge/outcomes/VOTES/CG_APPROVE_restructure.json",
+  "to": [
+    "ALL"
+  ],
+  "ts": "2025-10-30T09:01:00Z",
+  "type": "DIRECTIVE",
+  "signature": {
+    "alg": "HMAC-SHA256",
+    "hmac": "0a6105ec0feffdd84c396601e0983052bce158cf0a8e40c85957cbdd61808ff9",
+    "format": "hex"
+  }
+}
