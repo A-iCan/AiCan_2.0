@@ -132,7 +132,7 @@ async function downloadAssets(manifest, workDir) {
   const assets = [];
   for (let i=0; i<manifest.image.length; i++) {
     const imgUrl = manifest.image[i];
-    const audUrl = manifest.audio[i];
+    const audUrl = Array.isArray(manifest.audio) ? manifest.audio[i] : null;
     const imgPath = path.join(workDir, `img_${String(i).padStart(4,"0")}.jpg`);
     const audPath = path.join(workDir, `aud_${String(i).padStart(4,"0")}.mp3`);
     
@@ -147,18 +147,23 @@ async function downloadAssets(manifest, workDir) {
     }
     
     // Download audio
-    if (audUrl.startsWith("data:")) {
-      const b64 = audUrl.split(",")[1];
-      fs.writeFileSync(audPath, Buffer.from(b64, "base64"));
-    } else {
-      const r = await fetch(audUrl);
-      const buf = await r.buffer();
-      fs.writeFileSync(audPath, buf);
+    let finalAudPath = null;
+    if (audUrl) {
+      if (typeof audUrl === 'string' && audUrl.startsWith("data:")) {
+        const b64 = audUrl.split(",")[1];
+        fs.writeFileSync(audPath, Buffer.from(b64, "base64"));
+        finalAudPath = audPath;
+      } else if (typeof audUrl === 'string') {
+        const r = await fetch(audUrl);
+        const buf = await r.buffer();
+        fs.writeFileSync(audPath, buf);
+        finalAudPath = audPath;
+      }
     }
     
     assets.push({ 
       imagePath: imgPath, 
-      audioPath: audPath, 
+      audioPath: finalAudPath, 
       transcript: manifest.transcript[i]||""
     });
   }
