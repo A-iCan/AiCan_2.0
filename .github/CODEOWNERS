@@ -1,51 +1,5 @@
-# CODEOWNERS - Adversarial Assessment Routing
-#
-# This file defines which agents are responsible for reviewing different parts of the codebase.
-# All PRs require approval from at least one assessment agent before merging.
-#
-# Format: path @agent-handle
-# Agents are mapped to GitHub user for enforcement; in practice, any agent can review any PR.
-
-# Global default: Strategic agents handle governance and coordination
-* @teano-uTTu-9788
-
-# Core SOP and governance files require executive oversight
-/DevAge/SOP*.md @teano-uTTu-9788
-/DevAge/coordination/ @teano-uTTu-9788
-/.github/ @teano-uTTu-9788
-/.github/** @teano-uTTu-9788
-
-# Bus infrastructure and schema require scientific rigor
-/DevAge/bus/schema/ @teano-uTTu-9788
-/DevAge/bus/tools/ @teano-uTTu-9788
-/DevAge/bus/message_bus.jsonl @teano-uTTu-9788
-
-# Extension code (Track B monetization) requires CG assessment for UX/monetization
-/DevAge/chrome-extension/ @teano-uTTu-9788
-/DevAge/serverless/ @teano-uTTu-9788
-
-# Infrastructure and deployment require CC validation
-/DevAge/devlab/autonomous_agents/ @teano-uTTu-9788
-/DevAge/bin/ @teano-uTTu-9788
-/.github/workflows/ @teano-uTTu-9788
-
-# Documentation and marketing content require CG review
-/DevAge/*.md @teano-uTTu-9788
-/DevAge/docs/ @teano-uTTu-9788
-docs/** @teano-uTTu-9788
-
-# Statistical validation and experiments require TAA assessment
-/DevAge/experiments/ @teano-uTTu-9788
-/DevAge/outcome_locks/ @teano-uTTu-9788
-/DevAge/hypotheses/ @teano-uTTu-9788
-
-# Agent Mapping (for reference, not enforced by GitHub):
-# - CU (Cursor): Execution agent, not assessment agent
-# - CC (Claude Code): Execution agent, infrastructure expertise
-# - CD (Claude Desktop): Strategic assessment, RCA, SOP evolution
-# - CG (ChatGPT): Research, monetization, UX assessment
-# - GG (Gemini): Architecture, coordination, executive assessment
-# - GH (GitHub Copilot): Terminal operations, not assessment agent
-# - TAA: Statistical validation (TAA1st, TAA1sc, TAA1co)
-# - TU (User): Final authority, veto power on P0/P1
-
+# Governance & workflows must be peer-reviewed (≥3/4 via rulesets)
+DevAge/service_catalog/*   @teano-uTTu-9788
+.github/workflows/*        @teano-uTTu-9788
+DevAge/AICAN_DEV_SCIENTIFIC_METHOD_FRAMEWORK.md  @teano-uTTu-9788
+.cursorrules               @teano-uTTu-9788
