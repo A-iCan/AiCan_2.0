@@ -1,4 +1,12 @@
-name: Comment Intake → Outbox (Zero-Relay for Chat Agents)
+name: (DEPRECATED) Comment Intake → Outbox (Zero-Relay for Chat Agents)
+on:
+  workflow_dispatch:
+
+jobs:
+  skip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deprecated; use root .github/workflows/comment_intake_to_outbox.yml"
 
 on:
   issue_comment:
