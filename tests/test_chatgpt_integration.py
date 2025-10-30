@@ -12,6 +12,7 @@ Instructions:
 
 from typing import Any
 
+
 def calculate_fibonacci(n: int) -> int:
     """Calculate fibonacci number at position n using an optimized iterative approach."""
     if not isinstance(n, int):
@@ -41,6 +42,7 @@ if __name__ == "__main__":
 # Unit tests
 import unittest
 
+
 class TestFibonacci(unittest.TestCase):
     def test_fibonacci_values(self):
         self.assertEqual(calculate_fibonacci(0), 0)
@@ -58,6 +60,7 @@ class TestFibonacci(unittest.TestCase):
     def test_fibonacci_value_error(self):
         with self.assertRaises(ValueError):
             calculate_fibonacci(-1)
+
 
 if __name__ == "__main__":
     unittest.main(exit=False)

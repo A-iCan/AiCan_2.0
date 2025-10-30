@@ -67,5 +67,7 @@ if __name__ == "__main__":
     for num_issues, num_critical, expected_score in test_cases:
         actual_score = calculate_quality_score(num_issues, num_critical)
         status = "✓" if actual_score == expected_score else "✗"
-        print(f"{status} Issues: {num_issues}, Critical: {num_critical}, "
-              f"Score: {actual_score} (expected: {expected_score})")
+        print(
+            f"{status} Issues: {num_issues}, Critical: {num_critical}, "
+            f"Score: {actual_score} (expected: {expected_score})"
+        )

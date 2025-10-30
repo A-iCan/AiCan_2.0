@@ -8,24 +8,25 @@ workflow activities, execution metrics, and performance analytics.
 
 import asyncio
 import json
+import os
 import sqlite3
+import sys
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Dict, List, Any, Optional
-import os
-import sys
+from typing import Any, Dict, List, Optional
 
 # Web framework imports
 try:
-    from flask import Flask, render_template_string, jsonify
+    from flask import Flask, jsonify, render_template_string
     from flask_cors import CORS
+
     FLASK_AVAILABLE = True
 except ImportError:
     FLASK_AVAILABLE = False
     print("Installing Flask for web dashboard...")
     os.system(f"{sys.executable} -m pip install flask flask-cors")
-    from flask import Flask, render_template_string, jsonify
+    from flask import Flask, jsonify, render_template_string
     from flask_cors import CORS
 
 app = Flask(__name__)
@@ -606,29 +607,30 @@ DASHBOARD_HTML = """
 </html>
 """
 
+
 class DashboardData:
     """Collect and prepare dashboard data"""
-    
+
     def __init__(self):
         self.db_path = "data/workflows"
         self.databases = {
-            'production': 'production_workflows.db',
-            'live_demo': 'live_demo.db',
-            'performance': 'performance_test.db',
-            'validation': 'validation_test.db'
+            "production": "production_workflows.db",
+            "live_demo": "live_demo.db",
+            "performance": "performance_test.db",
+            "validation": "validation_test.db",
         }
-    
+
     def get_dashboard_data(self) -> Dict[str, Any]:
         """Collect all dashboard data"""
         data = {
-            'summary': self.get_summary_stats(),
-            'databases': self.get_database_stats(),
-            'recent_activity': self.get_recent_activity(),
-            'performance': self.get_performance_metrics(),
-            'timestamp': datetime.now().isoformat()
+            "summary": self.get_summary_stats(),
+            "databases": self.get_database_stats(),
+            "recent_activity": self.get_recent_activity(),
+            "performance": self.get_performance_metrics(),
+            "timestamp": datetime.now().isoformat(),
         }
         return data
-    
+
     def get_summary_stats(self) -> Dict[str, Any]:
         """Get overall system statistics"""
         total_workflows = 0
@@ -637,7 +639,7 @@ class DashboardData:
         total_failed = 0
         total_running = 0
         total_tasks = 0
-        
+
         for db_name, db_file in self.databases.items():
             db_path = Path(self.db_path) / db_file
             if db_path.exists():
@@ -646,56 +648,59 @@ class DashboardData:
                         # Count workflows
                         cursor = conn.execute("SELECT COUNT(*) FROM workflows")
                         total_workflows += cursor.fetchone()[0]
-                        
+
                         # Count executions
-                        cursor = conn.execute("""
+                        cursor = conn.execute(
+                            """
                             SELECT 
                                 COUNT(*) as total,
                                 COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
                                 COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed,
                                 COUNT(CASE WHEN status = 'running' THEN 1 END) as running
                             FROM executions
-                        """)
+                        """
+                        )
                         row = cursor.fetchone()
                         total_executions += row[0]
                         total_completed += row[1]
                         total_failed += row[2]
                         total_running += row[3]
-                        
+
                         # Count tasks from execution data
                         cursor = conn.execute("SELECT execution_data FROM executions")
                         for row in cursor.fetchall():
                             if row[0]:
                                 try:
                                     data = json.loads(row[0])
-                                    total_tasks += len(data.get('completed_tasks', []))
+                                    total_tasks += len(data.get("completed_tasks", []))
                                 except:
                                     pass
                 except Exception as e:
                     print(f"Error reading {db_name}: {e}")
-        
+
         success_rate = (total_completed / total_executions * 100) if total_executions > 0 else 0
-        
+
         return {
-            'total_workflows': total_workflows,
-            'total_executions': total_executions,
-            'total_completed': total_completed,
-            'total_failed': total_failed,
-            'running_count': total_running,
-            'total_tasks': total_tasks,
-            'success_rate': success_rate
+            "total_workflows": total_workflows,
+            "total_executions": total_executions,
+            "total_completed": total_completed,
+            "total_failed": total_failed,
+            "running_count": total_running,
+            "total_tasks": total_tasks,
+            "success_rate": success_rate,
         }
-    
+
     def get_database_stats(self) -> Dict[str, Dict]:
         """Get statistics for each database"""
         stats = {}
-        
+
         for db_name, db_file in self.databases.items():
             db_path = Path(self.db_path) / db_file
             if db_path.exists():
                 try:
                     with sqlite3.connect(str(db_path)) as conn:
-                        cursor = conn.execute("""
+                        cursor = conn.execute(
+                            """
                             SELECT 
                                 (SELECT COUNT(*) FROM workflows) as workflows,
                                 COUNT(*) as executions,
@@ -703,53 +708,56 @@ class DashboardData:
                                 COUNT(CASE WHEN status = 'failed' THEN 1 END) as failed,
                                 COUNT(CASE WHEN status = 'running' THEN 1 END) as running
                             FROM executions
-                        """)
+                        """
+                        )
                         row = cursor.fetchone()
                         stats[db_name] = {
-                            'workflows': row[0],
-                            'executions': row[1],
-                            'completed': row[2],
-                            'failed': row[3],
-                            'running': row[4]
+                            "workflows": row[0],
+                            "executions": row[1],
+                            "completed": row[2],
+                            "failed": row[3],
+                            "running": row[4],
                         }
                 except Exception as e:
                     stats[db_name] = {
-                        'workflows': 0,
-                        'executions': 0,
-                        'completed': 0,
-                        'failed': 0,
-                        'running': 0
+                        "workflows": 0,
+                        "executions": 0,
+                        "completed": 0,
+                        "failed": 0,
+                        "running": 0,
                     }
             else:
                 stats[db_name] = {
-                    'workflows': 0,
-                    'executions': 0,
-                    'completed': 0,
-                    'failed': 0,
-                    'running': 0
+                    "workflows": 0,
+                    "executions": 0,
+                    "completed": 0,
+                    "failed": 0,
+                    "running": 0,
                 }
-        
+
         return stats
-    
+
     def get_recent_activity(self) -> List[Dict]:
         """Get recent workflow executions across all databases"""
         activities = []
-        
+
         for db_name, db_file in self.databases.items():
             db_path = Path(self.db_path) / db_file
             if db_path.exists():
                 try:
                     with sqlite3.connect(str(db_path)) as conn:
-                        cursor = conn.execute("""
+                        cursor = conn.execute(
+                            """
                             SELECT id, workflow_id, status, started_at, completed_at, execution_data
                             FROM executions
                             ORDER BY started_at DESC
                             LIMIT 5
-                        """)
-                        
+                        """
+                        )
+
                         for row in cursor.fetchall():
                             exec_id, workflow_id, status, started_at, completed_at, exec_data = row
-                            
+
                             # Calculate duration
                             duration = "N/A"
                             if started_at and completed_at:
@@ -759,63 +767,72 @@ class DashboardData:
                                     duration = f"{(end - start).total_seconds():.2f}s"
                                 except:
                                     pass
-                            
+
                             # Extract task counts
                             completed_tasks = 0
                             total_tasks = 0
                             if exec_data:
                                 try:
                                     data = json.loads(exec_data)
-                                    completed_tasks = len(data.get('completed_tasks', []))
-                                    total_tasks = completed_tasks + len(data.get('failed_tasks', []))
+                                    completed_tasks = len(data.get("completed_tasks", []))
+                                    total_tasks = completed_tasks + len(
+                                        data.get("failed_tasks", [])
+                                    )
                                 except:
                                     pass
-                            
-                            activities.append({
-                                'database': db_name.replace('_', ' ').title(),
-                                'id': exec_id[:8] + '...' if exec_id else 'N/A',
-                                'workflow_id': workflow_id,
-                                'status': status,
-                                'duration': duration,
-                                'completed_tasks': completed_tasks,
-                                'total_tasks': total_tasks,
-                                'started_at': started_at
-                            })
+
+                            activities.append(
+                                {
+                                    "database": db_name.replace("_", " ").title(),
+                                    "id": exec_id[:8] + "..." if exec_id else "N/A",
+                                    "workflow_id": workflow_id,
+                                    "status": status,
+                                    "duration": duration,
+                                    "completed_tasks": completed_tasks,
+                                    "total_tasks": total_tasks,
+                                    "started_at": started_at,
+                                }
+                            )
                 except Exception as e:
                     print(f"Error reading activities from {db_name}: {e}")
-        
+
         # Sort by start time and return top 10
-        activities.sort(key=lambda x: x.get('started_at', ''), reverse=True)
+        activities.sort(key=lambda x: x.get("started_at", ""), reverse=True)
         return activities[:10]
-    
+
     def get_performance_metrics(self) -> Dict[str, Any]:
         """Get performance metrics"""
         # Calculate current execution rate (simulated)
         # In production, this would track actual execution rates
         import random
+
         current_rate = random.uniform(35, 45)  # Simulated rate around our peak of 41.07
-        
+
         return {
-            'current_rate': current_rate,
-            'peak_rate': 41.07,
-            'avg_duration': 0.85  # Average execution duration
+            "current_rate": current_rate,
+            "peak_rate": 41.07,
+            "avg_duration": 0.85,  # Average execution duration
         }
 
+
 # Flask routes
-@app.route('/')
+@app.route("/")
 def index():
     """Serve the main dashboard page"""
     return render_template_string(DASHBOARD_HTML)
 
-@app.route('/api/dashboard-data')
+
+@app.route("/api/dashboard-data")
 def get_dashboard_data():
     """API endpoint for dashboard data"""
     dashboard = DashboardData()
     return jsonify(dashboard.get_dashboard_data())
 
-def run_web_dashboard(host='127.0.0.1', port=5000):
+
+def run_web_dashboard(host="127.0.0.1", port=5000):
     """Run the web dashboard server"""
-    print(f"""
+    print(
+        f"""
     ╔══════════════════════════════════════════════════════════════╗
     ║          AiCan Workflow System - Web Dashboard               ║
     ╠══════════════════════════════════════════════════════════════╣
@@ -832,19 +849,21 @@ def run_web_dashboard(host='127.0.0.1', port=5000):
     ║  Press Ctrl+C to stop the server                            ║
     ║                                                              ║
     ╚══════════════════════════════════════════════════════════════╝
-    """)
-    
+    """
+    )
+
     try:
         app.run(host=host, port=port, debug=False)
     except KeyboardInterrupt:
         print("\n✅ Dashboard server stopped")
 
+
 if __name__ == "__main__":
     import argparse
-    
-    parser = argparse.ArgumentParser(description='AiCan Workflow System Web Dashboard')
-    parser.add_argument('--host', default='127.0.0.1', help='Host to bind to')
-    parser.add_argument('--port', type=int, default=5000, help='Port to bind to')
-    
+
+    parser = argparse.ArgumentParser(description="AiCan Workflow System Web Dashboard")
+    parser.add_argument("--host", default="127.0.0.1", help="Host to bind to")
+    parser.add_argument("--port", type=int, default=5000, help="Port to bind to")
+
     args = parser.parse_args()
     run_web_dashboard(host=args.host, port=args.port)

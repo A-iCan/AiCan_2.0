@@ -56,8 +56,7 @@ def validate_urr_structure(content):
     # Validate that there's at least some evidence per claim
     if len(claims) > 0 and len(evidences) < len(claims):
         errors.append(
-            f"Insufficient evidence: {len(evidences)} evidence items "
-            f"for {len(claims)} claims"
+            f"Insufficient evidence: {len(evidences)} evidence items " f"for {len(claims)} claims"
         )
 
     return errors
@@ -70,9 +69,7 @@ def validate_evidence_quality(content):
 
     # Check for verifiable artifact types
     artifact_patterns = {
-        "file_references": (
-            r"(?:\*\*File:\*\*|\*\*Path:\*\*|\*\*Directory:\*\*)\s+`[^`]+`"
-        ),
+        "file_references": (r"(?:\*\*File:\*\*|\*\*Path:\*\*|\*\*Directory:\*\*)\s+`[^`]+`"),
         "urls": r"https?://[^\s\)]+",
         "verification_commands": r"```bash\n.*?\n```",
         "json_snippets": r"```json\n.*?\n```",

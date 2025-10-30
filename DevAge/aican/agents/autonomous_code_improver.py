@@ -936,6 +936,8 @@ if __name__ == "__main__":
 
 # Auto-added outbox smoke call (idempotent)
 try:
-    post_bus_message("CG","CU,ALL","STATUS",{"status":"agent-start","note":"auto-added outbox writer"})
+    post_bus_message(
+        "CG", "CU,ALL", "STATUS", {"status": "agent-start", "note": "auto-added outbox writer"}
+    )
 except Exception as _e:
     print("outbox write failed:", _e)

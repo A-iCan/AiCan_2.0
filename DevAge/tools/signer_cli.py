@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
-import argparse, json, hmac, hashlib, sys, datetime
+import argparse
+import datetime
+import hashlib
+import hmac
+import json
+import sys
 
 # Deterministic canonical JSON: sort keys, no spaces
 
+
 def canonical(obj):
     return json.dumps(obj, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
+
 
 parser = argparse.ArgumentParser(description="Sign a SOPv17 directive using HMAC-SHA256")
 parser.add_argument("--secret", required=True, help="HMAC shared secret")
@@ -35,4 +42,3 @@ with open(args.out, "w", encoding="utf-8") as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
 
 print(f"Signed → {args.out}")
-

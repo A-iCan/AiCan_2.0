@@ -20,15 +20,15 @@ Notes:
 - This script is conservative: default allowed path regexes are only .github/workflows/ and DevAge/bus/outbox/
 """
 
+import argparse
+import json
+import logging
 import os
+import re
 import sys
 import time
-import json
-import argparse
-import re
-import logging
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
 
 try:
     import requests
@@ -52,6 +52,7 @@ API_BASE = "https://api.github.com"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("auto_merge_safe")
 
+
 # ---------- Helpers ----------
 def gh_headers(token: str) -> Dict[str, str]:
     return {
@@ -60,6 +61,7 @@ def gh_headers(token: str) -> Dict[str, str]:
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "auto-merge-safe-script/1.0",
     }
+
 
 def api_get(url: str, token: str, params: dict = None, retries: int = 3, backoff: int = 1):
     for attempt in range(retries):
@@ -71,6 +73,7 @@ def api_get(url: str, token: str, params: dict = None, retries: int = 3, backoff
             time.sleep(backoff * (attempt + 1))
     raise RuntimeError(f"GET {url} failed after {retries} attempts")
 
+
 def api_post(url: str, token: str, data: dict, retries: int = 3, backoff: int = 1):
     for attempt in range(retries):
         r = requests.post(url, headers=gh_headers(token), json=data)
@@ -81,6 +84,7 @@ def api_post(url: str, token: str, data: dict, retries: int = 3, backoff: int = 
             time.sleep(backoff * (attempt + 1))
     raise RuntimeError(f"POST {url} failed after {retries} attempts")
 
+
 def api_patch(url: str, token: str, data: dict, retries: int = 3, backoff: int = 1):
     for attempt in range(retries):
         r = requests.patch(url, headers=gh_headers(token), json=data)
@@ -90,6 +94,7 @@ def api_patch(url: str, token: str, data: dict, retries: int = 3, backoff: int =
             logger.warning("PATCH %s returned %s: %s", url, r.status_code, r.text)
             time.sleep(backoff * (attempt + 1))
     raise RuntimeError(f"PATCH {url} failed after {retries} attempts")
+
 
 # ---------- Core logic ----------
 class AutoMergeSafe:
@@ -144,11 +149,17 @@ class AutoMergeSafe:
         data, _ = api_get(url, self.token)
         check_runs = data.get("check_runs", [])
         if not check_runs:
-            logger.info("No check runs for %s — treat as passing only if no required checks configured", sha)
+            logger.info(
+                "No check runs for %s — treat as passing only if no required checks configured", sha
+            )
             # conservative: return False so human review required if no checks are present
             return False
         for cr in check_runs:
-            if cr["conclusion"] not in ("success", "skipped", None) and cr["status"] == "completed" and cr["conclusion"] != "success":
+            if (
+                cr["conclusion"] not in ("success", "skipped", None)
+                and cr["status"] == "completed"
+                and cr["conclusion"] != "success"
+            ):
                 logger.info("Check-run %s concluded %s — failing", cr["name"], cr["conclusion"])
                 return False
             # if still in_progress, treat as not passing
@@ -157,11 +168,13 @@ class AutoMergeSafe:
                 return False
         return True
 
-    def pr_requested_reviewers(self, pr: Dict[str,Any]) -> bool:
+    def pr_requested_reviewers(self, pr: Dict[str, Any]) -> bool:
         # returns True if there are requested reviewers outstanding
         req_rev = pr.get("requested_reviewers", [])
         if req_rev:
-            logger.info("PR #%s has requested reviewers: %s", pr["number"], [r["login"] for r in req_rev])
+            logger.info(
+                "PR #%s has requested reviewers: %s", pr["number"], [r["login"] for r in req_rev]
+            )
             return True
         return False
 
@@ -175,9 +188,9 @@ class AutoMergeSafe:
                 return False
         return True
 
-    def matches_title_or_label(self, pr: Dict[str,Any]) -> bool:
-        title = pr.get("title","").lower()
-        labels = [lbl["name"] for lbl in pr.get("labels",[])]
+    def matches_title_or_label(self, pr: Dict[str, Any]) -> bool:
+        title = pr.get("title", "").lower()
+        labels = [lbl["name"] for lbl in pr.get("labels", [])]
         if AUTO_MERGE_LABEL in labels:
             return True
         for tok in SAFE_TITLE_TOKENS:
@@ -185,7 +198,7 @@ class AutoMergeSafe:
                 return True
         return False
 
-    def pr_is_draft(self, pr: Dict[str,Any]) -> bool:
+    def pr_is_draft(self, pr: Dict[str, Any]) -> bool:
         return pr.get("draft", False)
 
     def pr_mergeable_state_clean(self, pr_number: int) -> bool:
@@ -194,10 +207,13 @@ class AutoMergeSafe:
         pr_full, _ = api_get(url, self.token)
         state = pr_full.get("mergeable_state")
         logger.info("PR #%s mergeable_state=%s", pr_number, state)
-        return state in ("clean", "unstable")  # 'unstable' may indicate checks not required but no conflicts
+        return state in (
+            "clean",
+            "unstable",
+        )  # 'unstable' may indicate checks not required but no conflicts
 
-    def label_has_no_auto_merge(self, pr: Dict[str,Any]) -> bool:
-        labels = [lbl["name"] for lbl in pr.get("labels",[])]
+    def label_has_no_auto_merge(self, pr: Dict[str, Any]) -> bool:
+        labels = [lbl["name"] for lbl in pr.get("labels", [])]
         return NO_AUTO_MERGE_LABEL in labels
 
     def evaluate_candidates(self):
@@ -304,11 +320,20 @@ class AutoMergeSafe:
             logger.info("[dry-run] Would merge PR #%s with method %s", pr_number, method)
             return {"dry_run": True}
         url = f"{API_BASE}/repos/{self.owner}/{self.name}/pulls/{pr_number}/merge"
-        data = {"merge_method": method, "commit_title": f"Auto-merge PR #{pr_number} by auto-merge-safe", "commit_message": f"Auto-merged by auto-merge-safe run {self.run_id}"}
+        data = {
+            "merge_method": method,
+            "commit_title": f"Auto-merge PR #{pr_number} by auto-merge-safe",
+            "commit_message": f"Auto-merged by auto-merge-safe run {self.run_id}",
+        }
         return api_put_or_post_merge(url, self.token, data)
 
     def run(self):
-        logger.info("Starting auto-merge-safe run=%s repo=%s dry_run=%s", self.run_id, self.repo, self.dry_run)
+        logger.info(
+            "Starting auto-merge-safe run=%s repo=%s dry_run=%s",
+            self.run_id,
+            self.repo,
+            self.dry_run,
+        )
         self.evaluate_candidates()
         # For each eligible PR, record an intended action and (in non-dry-run) perform it
         for c in self.results["candidates"]:
@@ -329,6 +354,7 @@ class AutoMergeSafe:
         print("Dry-run results JSON:", json_path)
         print("Dry-run log file:", log_path)
 
+
 # Use put/post to merge to handle different API responses
 def api_put_or_post_merge(url: str, token: str, data: dict):
     # try PUT (some APIs accept PUT), fallback to POST
@@ -340,15 +366,24 @@ def api_put_or_post_merge(url: str, token: str, data: dict):
         return r2.json()
     raise RuntimeError(f"Merge API failed: {r.status_code} {r.text} / {r2.status_code} {r2.text}")
 
+
 # CLI
 def parse_args():
     p = argparse.ArgumentParser(description="Auto-merge safe PRs (dry-run by default).")
     p.add_argument("--repo", required=True, help="owner/repo")
-    p.add_argument("--dry-run", action="store_true", default=True, help="Do not perform merges; just record what would be done.")
-    p.add_argument("--no-dry-run", dest="dry_run", action="store_false", help="Perform merges (dangerous).")
+    p.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=True,
+        help="Do not perform merges; just record what would be done.",
+    )
+    p.add_argument(
+        "--no-dry-run", dest="dry_run", action="store_false", help="Perform merges (dangerous)."
+    )
     p.add_argument("--token", default=None, help="GitHub token (or set GITHUB_TOKEN env var)")
     p.add_argument("--verbose", action="store_true", default=False)
     return p.parse_args()
+
 
 def main():
     args = parse_args()
@@ -359,6 +394,6 @@ def main():
     runner = AutoMergeSafe(repo=args.repo, token=token, dry_run=args.dry_run, verbose=args.verbose)
     runner.run()
 
+
 if __name__ == "__main__":
     main()
-
