@@ -113,10 +113,14 @@ class AutonomousCodeImprover:
         self.improvement_tasks: Dict[str, CodeImprovementTask] = {}
         self.improvement_history: List[Dict[str, Any]] = []
 
-        # Configuration with validation
-        self.scan_interval = max(60, min(3600, 300))  # Clamp between 1min-1hour
-        self.min_quality_threshold = max(0.5, min(1.0, 0.7))
-        self.auto_fix_threshold = max(0.8, min(1.0, 0.9))
+        # Configuration with validation - read from config first, then apply bounds
+        scan_interval_raw = config.get('scan_interval', 300)
+        min_quality_threshold_raw = config.get('min_quality_threshold', 0.7)
+        auto_fix_threshold_raw = config.get('auto_fix_threshold', 0.9)
+        
+        self.scan_interval = max(60, min(3600, scan_interval_raw))  # Clamp between 1min-1hour
+        self.min_quality_threshold = max(0.5, min(1.0, min_quality_threshold_raw))
+        self.auto_fix_threshold = max(0.8, min(1.0, auto_fix_threshold_raw))
 
         # Statistics
         self.stats = {
@@ -551,7 +555,9 @@ class AutonomousCodeImprover:
         )
 
         # Check approval status
-        await asyncio.sleep(0.5)  # Give Tu Agent time to process
+        # Wait for Tu Agent response (configurable timeout, default 5s for realistic processing)
+        timeout = self.config.get('tu_agent_timeout_seconds', 5.0)
+        await asyncio.sleep(timeout)
 
         response = await self.tu_agent.get_approval_status(request_id)
         if response and response.decision.value == "approved":
@@ -720,7 +726,9 @@ class AutonomousCodeImprover:
                     "code": original_code,
                 }
         except Exception as e:
-            logger.warning(f"Quality validation failed for {file_path}: {e}")
+            # Don't silently accept bad code - raise on unexpected errors
+            logger.error(f"Quality validation failed for {file_path}: {e}")
+            raise ValueError(f"Unable to validate code quality: {e}") from e
             # Continue with syntax-valid code if quality check fails
 
         # 5. Final validation - ensure code is functionally equivalent for critical functions
@@ -756,9 +764,19 @@ class AutonomousCodeImprover:
 
     def _is_safe_file_path(self, file_path: str) -> bool:
         """Check if file path is safe to analyze."""
-        # Prevent path traversal attacks
-        normalized_path = os.path.normpath(file_path)
-        if ".." in normalized_path or normalized_path.startswith("/"):
+        # Prevent path traversal attacks - use realpath to resolve symlinks and relative paths
+        try:
+            real_path = os.path.realpath(file_path)
+            
+            # Get project root (assume it's set in config or use current working directory)
+            project_root = os.path.realpath(self.config.get('project_root', os.getcwd()))
+            
+            # Ensure file is within project root
+            if not real_path.startswith(project_root):
+                logger.warning(f"Path {file_path} resolves outside project root: {real_path}")
+                return False
+        except Exception as e:
+            logger.warning(f"Path validation error for {file_path}: {e}")
             return False
 
         # Check for suspicious file names
