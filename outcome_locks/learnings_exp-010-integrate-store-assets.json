@@ -1,0 +1,21 @@
+{
+  "experiment_id": "exp-010-integrate-store-assets",
+  "timestamp": "2025-10-27T13:32:05.502Z",
+  "verdict": "OMIT",
+  "score": 0.40499999999999997,
+  "lessons": [
+    {
+      "type": "anti_pattern",
+      "message": "Hypothesis rejected: Integrating assetGenerator into useStoryStore will enable progressive asset loading without breaking existing text generation",
+      "avoid": [
+        "src/store/useStoryStore.ts"
+      ]
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Try different approach to same problem",
+      "confidence": "low"
+    }
+  ]
+}

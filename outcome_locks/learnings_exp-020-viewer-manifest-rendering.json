@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-020-viewer-manifest-rendering",
+  "timestamp": "2025-10-27T14:10:51.841Z",
+  "verdict": "KEEP",
+  "score": 0.9625,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Adding manifest.slides[] rendering to StoryViewer will display imported stories while keeping existing story generation UI intact",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}

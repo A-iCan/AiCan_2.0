@@ -1,0 +1,59 @@
+{
+  "experiment_id": "exp-004-enable-client-side-assets",
+  "hypothesis": "Enabling client-side image/audio generation from existing sourceCode.ts will produce complete storybooks without timeout issues",
+  "timestamp": "2025-10-27T13:21:09.479Z",
+  "outcome": "OMIT",
+  "score": 0.8474999999999999,
+  "breakdown": {
+    "stability": "0.000",
+    "performance": "0.250",
+    "quality": "0.200",
+    "value": "0.397",
+    "reliability": "0.450"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "API still returns valid story structure",
+          "status": "fail",
+          "duration": 3958,
+          "reason": "Output mismatch"
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "API responds within 5 seconds (no timeout)",
+          "status": "pass",
+          "duration": 1583,
+          "metric": 0,
+          "threshold": 5000
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Response includes image prompts for client generation",
+          "status": "pass",
+          "duration": 2166
+        }
+      ]
+    }
+  },
+  "baseline_commit": "6a0c8075aff744293a5bead1beebbb718978a62a",
+  "changes": [
+    {
+      "file": "api/generateStory.js",
+      "action": "modify"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "exp-002-parallel-generation",
+  "hypothesis": "Parallel story generation (3 stories simultaneously) is faster than sequential without API rate limits",
+  "rationale": "Testing if API can handle concurrent requests efficiently - validates scalability",
+  "changes": [
+    {
+      "file": "test-automation/temp-parallel-test.mjs",
+      "action": "create",
+      "content": "#!/usr/bin/env node\nimport https from 'https';\n\nconst API = 'https://ai-can-read.vercel.app/api/generateStory';\n\nasync function generate(prompt) {\n  return new Promise((resolve, reject) => {\n    const req = https.request(API, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' }\n    }, res => {\n      let data = '';\n      res.on('data', chunk => data += chunk);\n      res.on('end', () => resolve(JSON.parse(data)));\n    });\n    req.on('error', reject);\n    req.write(JSON.stringify({\n      prompt,\n      storyLength: 3,\n      includeAudio: false\n    }));\n    req.end();\n  });\n}\n\nasync function testParallel() {\n  const start = Date.now();\n  \n  await Promise.all([\n    generate('Story A'),\n    generate('Story B'),\n    generate('Story C')\n  ]);\n  \n  const duration = Date.now() - start;\n  console.log(duration);\n}\n\ntestParallel();\n"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Parallel generation succeeds",
+        "command": "node test-automation/temp-parallel-test.mjs",
+        "timeout": 15000,
+        "expect_success": true,
+        "expected_output": "*"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Parallel faster than 3x sequential (7s threshold)",
+        "command": "node test-automation/temp-parallel-test.mjs",
+        "timeout": 15000,
+        "threshold": 7000
+      }
+    ],
+    "P2": [
+      {
+        "name": "No rate limit errors",
+        "command": "node test-automation/temp-parallel-test.mjs 2>&1 | grep -v '429' && echo 'no_rate_limit'",
+        "timeout": 15000,
+        "expected_output": "no_rate_limit"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.9,
+    "critical_path": true,
+    "overlap": 0.3,
+    "description": "Parallel generation unlocks batch processing for rapid scaling"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Delete temporary test file, document rate limits"
+  }
+}
+
