@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arlo and the Ghostly Gala</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .book-container {
+      perspective: 1500px;
+      max-width: 1400px;
+      width: 100%;
+    }
+
+    .book {
+      position: relative;
+      background: #f4e8d0;
+      border-radius: 8px;
+      box-shadow:
+        0 0 0 15px #8B4513,
+        0 0 0 16px #D2691E,
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 0 30px rgba(139,69,19,0.1);
+      padding: 20px;
+      min-height: 700px;
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+      transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .book:hover {
+      transform: rotateY(-2deg);
+    }
+
+    .book::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: linear-gradient(180deg,
+        rgba(139,69,19,0.3) 0%,
+        rgba(139,69,19,0.7) 50%,
+        rgba(139,69,19,0.3) 100%);
+      box-shadow:
+        -2px 0 3px rgba(0,0,0,0.2),
+        2px 0 3px rgba(0,0,0,0.2);
+    }
+
+    .book::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(90deg,
+          transparent 0px,
+          transparent 1px,
+          rgba(139,69,19,0.02) 1px,
+          rgba(139,69,19,0.02) 2px);
+      pointer-events: none;
+      border-radius: 8px;
+    }
+
+    .page-left {
+      flex: 1;
+      position: relative;
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-color: #f0f0f0;
+      border-radius: 8px 0 0 8px;
+      box-shadow: inset -3px 0 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .page-right {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+      background: linear-gradient(to left,
+        rgba(255,250,240,0.95),
+        rgba(255,250,240,1));
+      border-radius: 0 8px 8px 0;
+      box-shadow: inset 3px 0 8px rgba(0,0,0,0.1);
+    }
+
+    .page-right::before {
+      content: '';
+      position: absolute;
+      top: 80px;
+      right: 60px;
+      left: 60px;
+      bottom: 80px;
+      background-image: repeating-linear-gradient(
+        transparent 0px,
+        transparent 39px,
+        rgba(139,69,19,0.08) 39px,
+        rgba(139,69,19,0.08) 40px
+      );
+      pointer-events: none;
+    }
+
+    .story-image {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      transition: transform 0.3s;
+      object-fit: cover;
+    }
+
+    .story-image:hover {
+      transform: scale(1.02);
+    }
+
+    .story-text {
+      font-size: 28px;
+      line-height: 2;
+      color: #2c1810;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      text-align: justify;
+      position: relative;
+      z-index: 1;
+      text-indent: 50px;
+      hyphens: auto;
+    }
+
+    .page-number {
+      position: absolute;
+      bottom: 20px;
+      font-size: 14px;
+      color: #8B4513;
+      font-style: italic;
+      opacity: 0.6;
+    }
+
+    .page-left .page-number {
+      left: 30px;
+    }
+
+    .page-right .page-number {
+      right: 30px;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      background: rgba(139,69,19,0.95);
+      padding: 15px 30px;
+      border-radius: 40px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      backdrop-filter: blur(10px);
+    }
+
+    button {
+      background: linear-gradient(135deg, #D2691E, #8B4513);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      font-family: 'Georgia', serif;
+    }
+
+    button:hover:not(:disabled) {
+      background: linear-gradient(135deg, #FF8C42, #D2691E);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .page-indicator {
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      min-width: 100px;
+      text-align: center;
+      font-family: 'Georgia', serif;
+    }
+
+    .audio-status {
+      position: fixed;
+      top: 30px;
+      right: 30px;
+      background: rgba(139,69,19,0.95);
+      color: white;
+      padding: 12px 24px;
+      border-radius: 25px;
+      font-size: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4CAF50;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(0.9); }
+    }
+
+    .language-badge {
+      position: fixed;
+      top: 30px;
+      left: 30px;
+      background: rgba(59,130,246,0.95);
+      color: white;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .hide-on-cover {
+      transition: opacity 0.3s;
+    }
+
+    body.showing-cover .hide-on-cover {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Hide text and page numbers on cover, show only illustration */
+    body.showing-cover .page-right {
+      display: none;
+    }
+
+    @media (max-width: 800px) {
+      .book {
+        flex-direction: column;
+        padding: 30px;
+      }
+
+      .page-left, .page-right {
+        border-radius: 8px;
+        box-shadow: none;
+      }
+
+      .book::before {
+        display: none;
+      }
+
+      .story-text {
+        font-size: 22px;
+        line-height: 1.8;
+      }
+    }
+
+    @media (min-width: 801px) {
+      .book {
+        display: flex !important;
+        flex-direction: row !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="language-badge hide-on-cover" id="languageBadge">
+    🇬🇧 English
+  </div>
+
+  <div class="audio-status hide-on-cover" id="audioStatus">
+    <div class="audio-icon"></div>
+    <span>Ready</span>
+  </div>
+
+  <div class="book-container">
+    <div class="book">
+      <div class="page-left">
+        <img id="storyImage" class="story-image" src="assets/image_01.png" alt="Story illustration">
+        <div class="page-number hide-on-cover" id="pageNumLeft"></div>
+      </div>
+
+      <div class="page-right">
+        <div class="story-text" id="storyText">
+          Loading story...
+        </div>
+        <div class="page-number hide-on-cover" id="pageNumRight"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prevBtn">◀ Previous</button>
+    <div class="page-indicator" id="pageIndicator">Page 1 / 26</div>
+    <button id="nextBtn">Next ▶</button>
+  </div>
+
+  <audio id="audioPlayer"></audio>
+
+  <script>
+    const story = {
+  "title": "Arlo and the Ghostly Gala",
+  "description": "A spooky yet heartwarming adventure with Arlo, Pip, and Bao",
+  "pages": [
+    {
+      "image": "assets/image_01.png",
+      "text": "Arlo and the Ghostly Gala",
+      "audio": "assets/audio_02.mp3"
+    },
+    {
+      "image": "assets/image_02.webp",
+      "text": "year had passed. Arlo, Pip, and Bao were decorating pumpkins on a crisp autumn evening, remembering their maze adventure. \"I miss Whisper,\" said Pip, painting a friendly face on her pumpkin.",
+      "audio": "assets/audio_02.mp3"
+    },
+    {
+      "image": "assets/image_03.png",
+      "text": "\"And Echo and Glimmer!\" added Bao, tumbling into a pile of colorful leaves. Papa Rex watched them, his heart full.",
+      "audio": "assets/audio_03.mp3"
+    },
+    {
+      "image": "assets/image_04.png",
+      "text": "Just then, a shimmery, translucent leaf drifted down from the sky. It swirled and danced before landing gently in front of them, It was an invitation!",
+      "audio": "assets/audio_04.mp3"
+    },
+    {
+      "image": "assets/image_05.png",
+      "text": "Papa Rex read the glowing words. \"You are cordially invited to the Ghostly Gala at the Whispering Willow tonight!\"",
+      "audio": "assets/audio_05.mp3"
+    },
+    {
+      "image": "assets/image_06.png",
+      "text": "They followed a path of floating jack- o'-lanterns. Soon, they heard a quiet rustle. It was Whisper the fox, also holding a shimmery invitation!",
+      "audio": "assets/audio_06.mp3"
+    },
+    {
+      "image": "assets/image_07.png",
+      "text": "\"I was hoping I'd see you!\" whispered Whisper. A moment later, a familiar squeak came from above. Echo the bat swooped down, followed by a tiny, brilliant light.",
+      "audio": "assets/audio_07.mp3"
+    },
+    {
+      "image": "assets/image_08.png",
+      "text": "\"Glimmer's here too!\" buzzed the little firefly, zipping around their heads like a tiny star. The whole team was back together!",
+      "audio": "assets/audio_08.mp3"
+    },
+    {
+      "image": "assets/image_09.png",
+      "text": "At the end of the path stood the Whispering Willow, a colossal, ancient tree. Its branches were draped with friendly, sheet-like ghosts that glowed softly.",
+      "audio": "assets/audio_09.mp3"
+    },
+    {
+      "image": "assets/image_10.png",
+      "text": "A kind ghost with a warm smile floated towards them. \"Welcome, little ones,\" she sighed. \"I am Willowisp. But I'm afraid our Gala is in trouble.\"",
+      "audio": "assets/audio_10.mp3"
+    },
+    {
+      "image": "assets/image_11.png",
+      "text": "She pointed a wispy hand to the center of the clearing. \"Our Gala Glow has gone out. The music has stopped, and we cannot dance.\"",
+      "audio": "assets/audio_11.mp3"
+    },
+    {
+      "image": "assets/image_12.png",
+      "text": "\"The Glow is powered by three Moon- Petal Flowers,\" Willowisp explained. \"But mischievous Shadow Sprouts have tangled their roots. They don't like parties.\" il",
+      "audio": "assets/audio_12.mp3"
+    },
+    {
+      "image": "assets/image_13.png",
+      "text": "Arlo looked at his friends. They had solved a maze together. Surely, they could solve this! \"We'll help you!\" he declared.",
+      "audio": "assets/audio_13.mp3"
+    },
+    {
+      "image": "assets/image_14.png",
+      "text": "Echo flew high above the roots of the great tree. \"I see one!\" he called down. \"It's over by that big, mossy stone!\"",
+      "audio": "assets/audio_14.mp3"
+    },
+    {
+      "image": "assets/image_15.png",
+      "text": "Whisper tiptoed silently towards the stone, his paws making no sound. He peeked behind it and saw grumpy little root-creatures, the Shadow Sprouts, guarding a tangled flower stem.",
+      "audio": "assets/audio_15.mp3"
+    },
+    {
+      "image": "assets/image_16.png",
+      "text": "\"We need light!\" whispered Pip. Glimmer flew over and shone her brightest beam onto the tangled mess. Now they could see the knots!",
+      "audio": "assets/audio_16.mp3"
+    },
+    {
+      "image": "assets/image_17.png",
+      "text": "\"I can get that one!\" said Pip. With her nimble paws, she began to gently work at the first knot, carefully loosening the tangled vine.",
+      "audio": "assets/audio_17.mp3"
+    },
+    {
+      "image": "assets/image_18.png",
+      "text": "Bao saw a pile of loose pebbles in the way. He did a soft, quiet roll, nudging the pebbles aside so Arlo could get closer.",
+      "audio": "assets/audio_18.mp3"
+    },
+    {
+      "image": "assets/image_19.png",
+      "text": "The last root was stuck fast. Arlo lowered his head and used his strong, little snout to nudge it carefully. With a soft pop, the root sprang free!",
+      "audio": "assets/audio_19.mp3"
+    },
+    {
+      "image": "assets/image_20.png",
+      "text": "The first Moon-Petal Flower unfurled, releasing a soft, beautiful light. One by one, the friends worked together to free the other two flowers.",
+      "audio": "assets/audio_20.mp3"
+    },
+    {
+      "image": "assets/image_21.png",
+      "text": "With all three flowers free, a wave of warm, colorful light washed over the clearing. The Gala Glow was back! The ghosts began to hum a happy tune.",
+      "audio": "assets/audio_21.mp3"
+    },
+    {
+      "image": "assets/image_22.png",
+      "text": "\"You did it!\" cheered Willowisp. She and the other ghosts began to swirl and dance, twirling through the air like joyful ribbons. a",
+      "audio": "assets/audio_22.mp3"
+    },
+    {
+      "image": "assets/image_23.png",
+      "text": "The friends were the guests of honor. They danced and played with the happy ghosts under the magical light of the Whispering Willow.",
+      "audio": "assets/audio_23.mp3"
+    },
+    {
+      "image": "assets/image_24.png",
+      "text": "Even the Shadow Sprouts peeked out from the roots. Seeing how much fun everyone was having, they tapped their little root-feet to the music.",
+      "audio": "assets/audio_24.mp3"
+    },
+    {
+      "image": "assets/image_25.png",
+      "text": "Papa Rex arrived to take them home. He saw his little dinosaur dancing with a ghost and smiled the biggest smile of the night.",
+      "audio": "assets/audio_25.mp3"
+    },
+    {
+      "image": "assets/image_26.png",
+      "text": "Arlo snuggled close to Papa Rex on the way home. He learned that even when things seem dark, a little teamwork can always bring back the light. EES . Startover KS ze",
+      "audio": "assets/audio_26.mp3"
+    }
+  ]
+};
+
+    let currentPage = 0;
+
+    const storyImage = document.getElementById('storyImage');
+    const storyText = document.getElementById('storyText');
+    const pageIndicator = document.getElementById('pageIndicator');
+    const audioPlayer = document.getElementById('audioPlayer');
+    const audioStatus = document.getElementById('audioStatus');
+    const languageBadge = document.getElementById('languageBadge');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const pageNumLeft = document.getElementById('pageNumLeft');
+    const pageNumRight = document.getElementById('pageNumRight');
+
+    function detectLanguage(text) {
+      const englishWords = ['the', 'a', 'and', 'is', 'are', 'with', 'to', 'i', 'he', 'she', 'it'];
+      const lowerText = text.toLowerCase();
+      const count = englishWords.filter(w => new RegExp(`\\b${w}\\b`).test(lowerText)).length;
+      return count > 3 ? 'en' : 'unknown';
+    }
+
+    function updatePage() {
+      const pageData = story.pages[currentPage];
+      const pageNum = currentPage + 1;
+
+      storyImage.src = pageData.image;
+      storyText.textContent = pageData.text;
+
+      const lang = detectLanguage(pageData.text);
+      const langNames = { en: '🇬🇧 English', unknown: '🌐 Unknown' };
+      languageBadge.textContent = langNames[lang] || '🌐 Unknown';
+      languageBadge.style.background = lang === 'en' ? 'rgba(59,130,246,0.95)' : 'rgba(220,38,38,0.95)';
+
+      pageIndicator.textContent = `Page ${pageNum} / ${story.pages.length}`;
+      pageNumLeft.textContent = `${pageNum}`;
+      pageNumRight.textContent = `${pageNum}`;
+
+      prevBtn.disabled = currentPage === 0;
+      nextBtn.disabled = currentPage === story.pages.length - 1;
+
+      document.body.classList.toggle('showing-cover', currentPage === 0);
+
+      playAudio(pageData.audio);
+    }
+
+    function playAudio(audioFile) {
+      audioPlayer.src = audioFile;
+      audioPlayer.play().then(() => {
+        audioStatus.querySelector('span').textContent = 'Playing';
+      }).catch(err => {
+        audioStatus.querySelector('span').textContent = 'Ready';
+      });
+    }
+
+    audioPlayer.onended = () => {
+      audioStatus.querySelector('span').textContent = 'Ready';
+      if (currentPage < story.pages.length - 1) {
+        setTimeout(() => {
+          currentPage++;
+          updatePage();
+        }, 500);
+      }
+    };
+
+    prevBtn.addEventListener('click', () => {
+      if (currentPage > 0) {
+        currentPage--;
+        updatePage();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentPage < story.pages.length - 1) {
+        currentPage++;
+        updatePage();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && currentPage > 0) {
+        currentPage--;
+        updatePage();
+      } else if (e.key === 'ArrowRight' && currentPage < story.pages.length - 1) {
+        currentPage++;
+        updatePage();
+      }
+    });
+
+    updatePage();
+  </script>
+</body>
+</html>
