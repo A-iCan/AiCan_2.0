@@ -43,6 +43,99 @@
 
 ---
 
+## § 0.1 CURSOR V2.0 FEATURES & RESOURCE MAXIMIZATION
+
+### Cursor Auto-Complete & Intelligence Features
+**ACTIVATED:**
+- ✅ Multi-file context awareness (@Codebase, @Docs)
+- ✅ Background agents for parallel analysis
+- ✅ Intelligent task decomposition
+- ✅ Real-time code validation
+- ✅ Diff-based incremental updates
+
+### Background Agents (New in V2.0)
+These agents run continuously in Cursor and must be tracked in coordination:
+
+1. **Refactoring Agent** (@refactor)
+   - Identifies code smell patterns
+   - Suggests architectural improvements
+   - CONSTRAINT: Must request user approval before refactoring >10% of file
+
+2. **Testing Agent** (@test)
+   - Generates test cases from code
+   - Identifies coverage gaps
+   - Reports: Coverage %, missing edge cases
+
+3. **Documentation Agent** (@doc)
+   - Auto-generates docstrings and READMEs
+   - Keeps docs in sync with code changes
+   - Flags deprecated patterns
+
+4. **Performance Analysis Agent** (@perf)
+   - Profiles code for bottlenecks
+   - Suggests optimizations with complexity analysis
+   - Reports: Time complexity, space complexity
+
+5. **Security Scanning Agent** (@security)
+   - Detects dependency vulnerabilities
+   - Identifies injection risks, auth issues
+   - Generates security patch PRs
+
+### Resource Maximization Protocol
+**To "max resources" per user directive:**
+
+1. **Parallel Background Agent Execution**
+   - Launch @refactor, @test, @doc, @perf, @security in parallel on relevant files
+   - Each agent posts findings to coordination bus
+   - Aggregate results before presenting to user
+
+2. **Multi-File Context Utilization**
+   - Use @Codebase for repository-wide pattern matching
+   - Use @Docs for consistency validation
+   - Reference all related files simultaneously (not sequentially)
+
+3. **Incremental Diff Mode**
+   - Apply only changes needed, not full rewrites
+   - Reduces token usage by 60-80%
+   - Enables smaller, reviewable PRs
+
+4. **Async Background Analysis**
+   - While waiting for user input: run @perf, @security scans
+   - Results available when needed
+   - No idle time
+
+### Background Agent Coordination
+All background agents MUST post to message bus:
+```json
+{
+  "type": "BACKGROUND_AGENT_RESULT",
+  "source": "CURSOR_V2.0",
+  "agent": "@refactor|@test|@doc|@perf|@security",
+  "timestamp": "2025-10-31T07:10:00Z",
+  "findings": [...],
+  "verification": {
+    "command": "cursor_agent_result",
+    "output": "findings_collected",
+    "timestamp": "2025-10-31T07:10:00Z"
+  }
+}
+```
+
+### Cursor IDE Terminal Power Features
+- ✅ Split terminals (code in editor, terminal in side panel)
+- ✅ One-click debug (Cmd+Shift+D)
+- ✅ Integrated Git diff visualization
+- ✅ Cmd+K for inline chat (use for quick questions)
+- ✅ Rules (@rules file) for consistent formatting
+
+### Resource Budget Tracking (V2.0 New)
+Cursor V2.0 includes token usage tracking:
+- Monitor token_used vs token_plan
+- Alert if >120% of expected usage
+- Optimize @Codebase queries to reduce token waste
+
+---
+
 ## §1. Core Framework
 
 **Clear Instructions**
