@@ -72,7 +72,7 @@ jobs:
           echo "=== EXTRACTED correlation_id: $CORRELATION_ID ==="
           
           # Append to outbox (IN SAME STEP - /tmp is preserved)
-          mkdir -p bus/outbox
+          mkdir -p DevAge/bus/outbox
           
           if [ ! -s /tmp/directive.json ]; then
             echo "❌ FATAL: /tmp/directive.json is empty"
@@ -84,18 +84,18 @@ jobs:
           echo "📄 Directive content:"
           cat /tmp/directive.json
           
-          rm -f bus/outbox/bus_outbox.jsonl
-          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
+          rm -f DevAge/bus/outbox/bus_outbox.jsonl
+          cat /tmp/directive.json >> DevAge/bus/outbox/bus_outbox.jsonl
           
           if [ ! -s bus/outbox/bus_outbox.jsonl ]; then
             echo "❌ FATAL: Write failed"
             exit 1
           fi
           
-          OUTBOX_SIZE=$(wc -c < bus/outbox/bus_outbox.jsonl)
+          OUTBOX_SIZE=$(wc -c < DevAge/bus/outbox/bus_outbox.jsonl)
           echo "✅ Write validated: ${OUTBOX_SIZE} bytes"
           echo "📄 Outbox content:"
-          cat bus/outbox/bus_outbox.jsonl
+          cat DevAge/bus/outbox/bus_outbox.jsonl
           
           if [ "$DIRECTIVE_SIZE" -ne "$OUTBOX_SIZE" ]; then
             echo "⚠️  Size mismatch"
@@ -114,7 +114,7 @@ jobs:
           git checkout -B comment-intake
           
           # FORCE git add (ensures file is staged even if git thinks no changes)
-          git add -f bus/outbox/bus_outbox.jsonl
+          git add -f DevAge/bus/outbox/bus_outbox.jsonl
           
           # VERIFY file is staged
           git diff --cached --name-only | grep bus_outbox || {
