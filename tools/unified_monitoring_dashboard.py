@@ -39,6 +39,14 @@ except ImportError:
     import streamlit as st
     from plotly.subplots import make_subplots
 
+# Import Prometheus integration for Golden Signals
+try:
+    from tools.prometheus_integration import DashboardMetricsProvider
+    PROMETHEUS_AVAILABLE = True
+except ImportError:
+    PROMETHEUS_AVAILABLE = False
+    DashboardMetricsProvider = None
+
 logger = logging.getLogger(__name__)
 
 
@@ -247,11 +255,11 @@ class StreamlitDashboard:
         )
 
         # Auto-refresh controls
-        auto_refresh = st.sidebar.checkbox("Auto-refresh", value=True)
+        auto_refresh = st.sidebar.checkbox("Auto-refresh", value=False)
         if auto_refresh:
             refresh_interval = st.sidebar.slider("Refresh interval (seconds)", 5, 60, 10)
-            time.sleep(refresh_interval)
-            st.rerun()
+        else:
+            refresh_interval = None
 
         # Get dashboard data
         data = self.monitor.get_dashboard_data()
@@ -412,9 +420,93 @@ class StreamlitDashboard:
         st.plotly_chart(fig, use_container_width=True)
 
     def _render_performance_metrics(self, data: Dict):
-        """Render performance metrics page"""
-        st.header("Performance Metrics")
+        """Render performance metrics page with Golden Signals"""
+        st.header("Performance Metrics - Golden Signals")
 
+        # Try to load Prometheus metrics if available
+        prometheus_data = None
+        if PROMETHEUS_AVAILABLE and DashboardMetricsProvider:
+            try:
+                provider = DashboardMetricsProvider()
+                prometheus_data = provider.get_agent_metrics_summary()
+            except Exception as e:
+                st.warning(f"Could not connect to Prometheus: {e}")
+
+        # Display Prometheus Golden Signals if available
+        if prometheus_data and prometheus_data.get("total_agents", 0) > 0:
+            st.subheader("Real-time Golden Signals from Prometheus")
+
+            agents = prometheus_data.get("agents", {})
+
+            for agent_id, agent_data in agents.items():
+                st.subheader(f"Agent: {agent_id}")
+
+                # Health score gauge
+                health_score = agent_data.get("health_score", 0)
+                col1, col2, col3, col4, col5 = st.columns(5)
+
+                # Calculate color based on health score
+                if health_score >= 80:
+                    color = "🟢"
+                    status = "Healthy"
+                elif health_score >= 60:
+                    color = "🟡"
+                    status = "Degraded"
+                else:
+                    color = "🔴"
+                    status = "Unhealthy"
+
+                with col1:
+                    st.metric(
+                        "Health Score",
+                        f"{health_score:.1f}/100",
+                        delta=f"{status}",
+                    )
+
+                # Display individual signals
+                signals = agent_data.get("signals", {})
+
+                with col2:
+                    latency_data = signals.get("latency", {})
+                    signal_status = latency_data.get("status", "gray")
+                    signal_emoji = "🟢" if signal_status == "green" else ("🟡" if signal_status == "yellow" else "🔴" if signal_status == "red" else "⚪")
+                    st.metric(
+                        f"{signal_emoji} Latency (P95)",
+                        f"{latency_data.get('value', 0):.3f}s",
+                    )
+
+                with col3:
+                    error_data = signals.get("error_rate", {})
+                    signal_status = error_data.get("status", "gray")
+                    signal_emoji = "🟢" if signal_status == "green" else ("🟡" if signal_status == "yellow" else "🔴" if signal_status == "red" else "⚪")
+                    st.metric(
+                        f"{signal_emoji} Error Rate",
+                        f"{error_data.get('value', 0):.2f}%",
+                    )
+
+                with col4:
+                    throughput_data = signals.get("throughput", {})
+                    signal_status = throughput_data.get("status", "gray")
+                    signal_emoji = "🟢" if signal_status == "green" else ("🟡" if signal_status == "yellow" else "🔴" if signal_status == "red" else "⚪")
+                    st.metric(
+                        f"{signal_emoji} Throughput (QPS)",
+                        f"{throughput_data.get('value', 0):.2f}",
+                    )
+
+                with col5:
+                    saturation_data = signals.get("saturation", {})
+                    signal_status = saturation_data.get("status", "gray")
+                    signal_emoji = "🟢" if signal_status == "green" else ("🟡" if signal_status == "yellow" else "🔴" if signal_status == "red" else "⚪")
+                    st.metric(
+                        f"{signal_emoji} Saturation",
+                        f"{saturation_data.get('value', 0):.1f}%",
+                    )
+
+                st.markdown("---")
+        else:
+            st.info("Prometheus metrics not available. Showing fallback metrics.")
+
+        # Fallback: Display traditional metrics if Prometheus not available
         if not data["health_status"]:
             st.info("No performance data available")
             return
@@ -424,6 +516,7 @@ class StreamlitDashboard:
         error_rates = [h.get("error_rate", 0) for h in data["health_status"].values()]
         agent_names = list(data["health_status"].keys())
 
+        st.subheader("Legacy Metrics")
         col1, col2 = st.columns(2)
 
         with col1:
