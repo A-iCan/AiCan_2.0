@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import toast from 'react-hot-toast'
+import dynamic from 'next/dynamic'
 import { 
   MusicalNoteIcon, 
   MicrophoneIcon, 
@@ -12,10 +13,26 @@ import {
   LanguageIcon,
 } from '@heroicons/react/24/outline'
 import URLInput from '@/components/URLInput'
-import ProcessingStatus from '@/components/ProcessingStatus'
-import KaraokePlayer from '@/components/KaraokePlayer'
 import FeatureCard from '@/components/FeatureCard'
 import { getVietnameseLyrics } from '@/lib/vietnamese-lyrics-api'
+
+const KaraokePlayer = dynamic(() => import('@/components/KaraokePlayer'), {
+  ssr: false,
+  loading: () => (
+    <div className="glass rounded-2xl p-12 text-center text-gray-300">
+      Preparing karaoke player...
+    </div>
+  ),
+})
+
+const ProcessingStatus = dynamic(() => import('@/components/ProcessingStatus'), {
+  ssr: false,
+  loading: () => (
+    <div className="glass rounded-2xl p-8 mb-8 text-center text-gray-300">
+      Initializing processing pipeline...
+    </div>
+  ),
+})
 
 export default function Home() {
   const [url, setUrl] = useState('')

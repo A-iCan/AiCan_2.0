@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import WaveSurfer from 'wavesurfer.js'
 import { 
   PlayIcon, 
   PauseIcon, 
@@ -13,6 +12,17 @@ import {
 } from '@heroicons/react/24/solid'
 import LyricsDisplay from './LyricsDisplay'
 import { type VietnameseLyrics } from '@/lib/vietnamese-lyrics-api'
+
+type WaveSurferInstance = {
+  load: (url: string) => void
+  destroy: () => void
+  on: (event: string, callback: (...args: any[]) => void) => void
+  getDuration: () => number
+  getCurrentTime: () => number
+  playPause: () => void
+  setVolume: (volume: number) => void
+  seekTo: (progress: number) => void
+}
 
 interface LyricLine {
   time: number
@@ -39,7 +49,7 @@ interface KaraokePlayerProps {
 
 export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   const waveformRef = useRef<HTMLDivElement>(null)
-  const wavesurfer = useRef<WaveSurfer | null>(null)
+  const wavesurfer = useRef<WaveSurferInstance | null>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   
   const [isPlaying, setIsPlaying] = useState(false)
@@ -51,37 +61,68 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   const [showVietnameseLyrics, setShowVietnameseLyrics] = useState(false)
 
   useEffect(() => {
-    if (!waveformRef.current) return
+    let isMounted = true
+    let instance: WaveSurferInstance | null = null
 
-    wavesurfer.current = WaveSurfer.create({
-      container: waveformRef.current,
-      waveColor: '#8b5cf6',
-      progressColor: '#d946ef',
-      cursorColor: '#ec4899',
-      barWidth: 3,
-      barRadius: 3,
-      cursorWidth: 2,
-      height: 100,
-      barGap: 3,
-      normalize: true,
-      backend: 'WebAudio',
-    })
+    setIsPlaying(false)
+    setCurrentTime(0)
+    setDuration(0)
 
-    wavesurfer.current.load(data.audioUrl)
+    async function initializeWaveform() {
+      if (!waveformRef.current) return
 
-    wavesurfer.current.on('ready', () => {
-      setDuration(wavesurfer.current!.getDuration())
-    })
+      try {
+        const WaveSurferModule = await import('wavesurfer.js')
+        const WaveSurfer = WaveSurferModule.default
 
-    wavesurfer.current.on('audioprocess', () => {
-      setCurrentTime(wavesurfer.current!.getCurrentTime())
-    })
+        if (!WaveSurfer || !isMounted || !waveformRef.current) return
 
-    wavesurfer.current.on('play', () => setIsPlaying(true))
-    wavesurfer.current.on('pause', () => setIsPlaying(false))
+        instance = WaveSurfer.create({
+          container: waveformRef.current,
+          waveColor: '#8b5cf6',
+          progressColor: '#d946ef',
+          cursorColor: '#ec4899',
+          barWidth: 3,
+          barRadius: 3,
+          cursorWidth: 2,
+          height: 100,
+          barGap: 3,
+          normalize: true,
+          backend: 'WebAudio',
+        }) as WaveSurferInstance
+
+        wavesurfer.current = instance
+        instance.load(data.audioUrl)
+
+        instance.on('ready', () => {
+          if (!isMounted || !wavesurfer.current) return
+          setDuration(wavesurfer.current.getDuration())
+        })
+
+        instance.on('audioprocess', () => {
+          if (!isMounted || !wavesurfer.current) return
+          setCurrentTime(wavesurfer.current.getCurrentTime())
+        })
+
+        instance.on('play', () => {
+          if (!isMounted) return
+          setIsPlaying(true)
+        })
+        instance.on('pause', () => {
+          if (!isMounted) return
+          setIsPlaying(false)
+        })
+      } catch (error) {
+        console.error('Failed to initialize waveform', error)
+      }
+    }
+
+    initializeWaveform()
 
     return () => {
-      wavesurfer.current?.destroy()
+      isMounted = false
+      instance?.destroy()
+      wavesurfer.current = null
     }
   }, [data.audioUrl])
 
@@ -114,31 +155,39 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
   }
 
   const togglePlayPause = () => {
-    wavesurfer.current?.playPause()
+    if (!wavesurfer.current) return
+
+    wavesurfer.current.playPause()
   }
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newVolume = parseFloat(e.target.value)
     setVolume(newVolume)
-    wavesurfer.current?.setVolume(newVolume)
+    if (!wavesurfer.current) return
+
+    wavesurfer.current.setVolume(newVolume)
     if (videoRef.current) {
       videoRef.current.volume = newVolume
     }
   }
 
   const toggleMute = () => {
+    if (!wavesurfer.current) return
+
     if (isMuted) {
-      wavesurfer.current?.setVolume(volume)
+      wavesurfer.current.setVolume(volume)
       if (videoRef.current) videoRef.current.volume = volume
     } else {
-      wavesurfer.current?.setVolume(0)
+      wavesurfer.current.setVolume(0)
       if (videoRef.current) videoRef.current.volume = 0
     }
     setIsMuted(!isMuted)
   }
 
   const restart = () => {
-    wavesurfer.current?.seekTo(0)
+    if (!wavesurfer.current) return
+
+    wavesurfer.current.seekTo(0)
     if (videoRef.current) {
       videoRef.current.currentTime = 0
     }
@@ -278,7 +327,7 @@ export default function KaraokePlayer({ data }: KaraokePlayerProps) {
                       {/* Chorus indicator */}
                       {lyric.isChorus && (
                         <span className="ml-2 text-xs text-purple-400 align-super">
-                          ♪
+                          ?
                         </span>
                       )}
                     </p>
