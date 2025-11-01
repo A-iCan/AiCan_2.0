@@ -6,7 +6,7 @@ on:
   push:
     branches: [ "main" ]
     paths:
-      - "DevAge/bus/outbox/**"
+      - "bus/outbox/**"
       - "DevAge/coordination/**"
       - "DevAge/SOP_v13.md"
       - ".github/workflows/publish-bus.yml"
@@ -41,7 +41,7 @@ jobs:
           mkdir -p site
           # Curated artifacts (avoid large archives)
           mkdir -p site/bus/outbox
-          cp -f DevAge/bus/outbox/bus_outbox.jsonl site/bus/outbox/ || true
+          cp -f bus/outbox/bus_outbox.jsonl site/bus/outbox/ || true
           mkdir -p site/coordination
           cp -f DevAge/coordination/CG_ASSESS_CU.jsonl site/coordination/ || true
           cp -f DevAge/coordination/CU_LIVE_TRANSCRIPT.md site/coordination/ || true
