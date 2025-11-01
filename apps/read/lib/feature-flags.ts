@@ -1,11 +1,8 @@
 /**
  * H21: Feature Flag System for MAB Rollout Control
- * 
- * Lightweight feature flag system for YouTube MVP
- * Enables safe rollout with instant rollback capability
- * 
- * Scientific Method: Iteration 4
- * Correlation: cu1-feature-flags-h21-20251029
+ * Extended with H1/H2/H3 monetization experiment flags
+ *
+ * NOTE: Deterministic evaluator only. For production consider a remote flag service.
  */
 
 export interface FeatureFlags {
@@ -14,28 +11,44 @@ export interface FeatureFlags {
   enable_mab_titles: boolean;
   enable_mab_thumbnails: boolean;
   enable_auto_publish: boolean;
-  
+
   // Render Service Features
   enable_cloud_run_render: boolean;
   enable_two_pass_ffmpeg: boolean;
   enable_parallel_segment_render: boolean;
-  
+
   // Monitoring & Telemetry
   enable_detailed_logging: boolean;
   enable_bandit_decision_logging: boolean;
   enable_performance_tracking: boolean;
-  
+
   // Safety & Rollback
   enable_sentiment_guardrails: boolean;
   enable_p0_gates: boolean;
   enable_enhanced_canary: boolean;
+
+  // --- Monetization experiments (H1, H2, H3) ---
+  // H1: Pricing Compare Table
+  enable_pricing_compare_table: boolean; // global toggle
+  pricing_compare_table_variant: 'control' | 'three_column' | string; // variant key
+  pricing_compare_table_rollout_pct: number; // 0-100
+
+  // H2: First-session Annual Discount
+  enable_first_session_annual_discount: boolean; // toggle
+  first_session_annual_discount_pct: number; // e.g. 40
+  first_session_annual_discount_rollout_pct: number; // 0-100
+
+  // H3: Pause-at-Cancel
+  enable_pause_at_cancel: boolean; // toggle
+  pause_at_cancel_rollout_pct: number; // 0-100
 }
 
 export interface FeatureFlagConfig {
   flags: FeatureFlags;
-  environment: 'development' | 'staging' | 'production';
-  lastUpdated: string;
-  version: string;
+  environment?: 'development' | 'staging' | 'production';
+  lastUpdated?: string;
+  version?: string;
+  name?: string;
 }
 
 // Default flags (conservative - safety first)
@@ -44,167 +57,78 @@ const DEFAULT_FLAGS: FeatureFlags = {
   enable_mab_titles: false,
   enable_mab_thumbnails: false,
   enable_auto_publish: false,
-  
+
   enable_cloud_run_render: true,
   enable_two_pass_ffmpeg: true,
   enable_parallel_segment_render: true,
-  
+
   enable_detailed_logging: true,
   enable_bandit_decision_logging: true,
   enable_performance_tracking: true,
-  
+
   enable_sentiment_guardrails: true,
   enable_p0_gates: true,
-  enable_enhanced_canary: true
+  enable_enhanced_canary: true,
+
+  // Monetization experiments defaults: off, 0% rollout
+  enable_pricing_compare_table: false,
+  pricing_compare_table_variant: 'control',
+  pricing_compare_table_rollout_pct: 0,
+
+  enable_first_session_annual_discount: false,
+  first_session_annual_discount_pct: 40,
+  first_session_annual_discount_rollout_pct: 0,
+
+  enable_pause_at_cancel: false,
+  pause_at_cancel_rollout_pct: 0,
 };
 
-// Alpha flags (gradual rollout)
+// Example alpha flags
 const ALPHA_FLAGS: FeatureFlags = {
   ...DEFAULT_FLAGS,
-  enable_youtube_upload: true,
-  enable_mab_titles: true, // Start with titles only
-  enable_mab_thumbnails: false, // Wait for n≥100
-  enable_auto_publish: false // Manual approval for alpha
+  // For staging you can set:
+  // enable_mab_titles: true,
+  // enable_pricing_compare_table: true,
+  // pricing_compare_table_rollout_pct: 10,
 };
 
-// Production flags (full feature set)
-const PRODUCTION_FLAGS: FeatureFlags = {
-  ...ALPHA_FLAGS,
-  enable_mab_thumbnails: true,
-  enable_auto_publish: true
-};
+export { DEFAULT_FLAGS, ALPHA_FLAGS };
 
 /**
- * Feature Flag Manager
+ * Deterministic rollout helpers
+ * - deterministicBucket can be exported for unit testing.
  */
-export class FeatureFlagManager {
-  private flags: FeatureFlags;
-  private environment: string;
-  
-  constructor(environment?: string) {
-    this.environment = environment || process.env.NODE_ENV || 'development';
-    
-    // Load flags based on environment
-    this.flags = this.loadFlags();
-    
-    // Allow environment variable overrides
-    this.applyEnvOverrides();
+export function deterministicBucket(id: string | number): number {
+  const s = String(id);
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
   }
-  
-  private loadFlags(): FeatureFlags {
-    const env = this.environment;
-    
-    if (env === 'production') {
-      return { ...PRODUCTION_FLAGS };
-    } else if (env === 'staging' || env === 'alpha') {
-      return { ...ALPHA_FLAGS };
-    } else {
-      return { ...DEFAULT_FLAGS };
-    }
-  }
-  
-  private applyEnvOverrides(): void {
-    // Allow individual flag overrides via env vars
-    // Format: FF_ENABLE_YOUTUBE_UPLOAD=true
-    const envPrefix = 'FF_';
-    
-    Object.keys(this.flags).forEach(key => {
-      const envKey = `${envPrefix}${key.toUpperCase()}`;
-      const envValue = process.env[envKey];
-      
-      if (envValue !== undefined) {
-        this.flags[key as keyof FeatureFlags] = envValue === 'true';
-      }
-    });
-  }
-  
-  /**
-   * Check if a feature is enabled
-   */
-  isEnabled(feature: keyof FeatureFlags): boolean {
-    return this.flags[feature] ?? false;
-  }
-  
-  /**
-   * Get all flags (read-only)
-   */
-  getFlags(): Readonly<FeatureFlags> {
-    return { ...this.flags };
-  }
-  
-  /**
-   * Get configuration summary
-   */
-  getConfig(): FeatureFlagConfig {
-    return {
-      flags: this.getFlags() as FeatureFlags,
-      environment: this.environment as any,
-      lastUpdated: new Date().toISOString(),
-      version: '1.0.0'
-    };
-  }
-  
-  /**
-   * Export flags for logging
-   */
-  toJSON(): Record<string, any> {
-    return {
-      environment: this.environment,
-      flags: this.flags,
-      timestamp: new Date().toISOString()
-    };
-  }
+  return h % 100; // 0-99
 }
 
-// Singleton instance
-let _instance: FeatureFlagManager | null = null;
+export function isInRollout(rolloutPct: number, identifier?: string | number): boolean {
+  if (!rolloutPct || rolloutPct <= 0) return false;
+  if (rolloutPct >= 100) return true;
 
-/**
- * Get feature flag manager instance
- */
-export function getFeatureFlags(): FeatureFlagManager {
-  if (!_instance) {
-    _instance = new FeatureFlagManager();
-  }
-  return _instance;
+  const bucket = identifier !== undefined && identifier !== null
+    ? deterministicBucket(identifier)
+    : Math.floor(Math.random() * 100);
+
+  return bucket < rolloutPct;
 }
 
 /**
- * Check if feature is enabled (convenience)
+ * Evaluate monetization-related flags for a user/session.
+ * Returns stable booleans and variant keys where applicable.
  */
-export function isFeatureEnabled(feature: keyof FeatureFlags): boolean {
-  return getFeatureFlags().isEnabled(feature);
+export function evaluateMonetizationFlags(flags: FeatureFlags, userId?: string | number) {
+  return {
+    pricingCompareEnabled: flags.enable_pricing_compare_table && isInRollout(flags.pricing_compare_table_rollout_pct, userId),
+    pricingCompareVariant: flags.pricing_compare_table_variant,
+    firstSessionDiscountEnabled: flags.enable_first_session_annual_discount && isInRollout(flags.first_session_annual_discount_rollout_pct, userId),
+    firstSessionDiscountPct: flags.first_session_annual_discount_pct,
+    pauseAtCancelEnabled: flags.enable_pause_at_cancel && isInRollout(flags.pause_at_cancel_rollout_pct, userId),
+  };
 }
-
-/**
- * Alpha rollout helper
- */
-export function isAlphaReady(): boolean {
-  const ff = getFeatureFlags();
-  return (
-    ff.isEnabled('enable_youtube_upload') &&
-    ff.isEnabled('enable_mab_titles') &&
-    ff.isEnabled('enable_sentiment_guardrails') &&
-    ff.isEnabled('enable_p0_gates')
-  );
-}
-
-/**
- * Production readiness check
- */
-export function isProductionReady(): boolean {
-  const ff = getFeatureFlags();
-  return (
-    isAlphaReady() &&
-    ff.isEnabled('enable_mab_thumbnails') &&
-    ff.isEnabled('enable_auto_publish')
-  );
-}
-
-// Export preset configurations
-export const PRESETS = {
-  development: DEFAULT_FLAGS,
-  alpha: ALPHA_FLAGS,
-  production: PRODUCTION_FLAGS
-};
-
