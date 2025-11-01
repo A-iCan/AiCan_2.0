@@ -89,29 +89,30 @@ echo ""
 # Gate 5: Workflow path validation (THE CRITICAL FIX)
 echo "[5/5] Checking workflow path configuration..."
 PATH_STATUS="OK"
-INCORRECT_PATHS=$(grep -r "bus/outbox" .github/workflows/ --include="*.yml" | \
-    grep -v "DevAge/bus/outbox" | \
-    grep -v "site/bus/outbox" | \
+
+# Check for INCORRECT usage of DevAge/bus/outbox (should be bus/outbox)
+INCORRECT_PATHS=$(grep -r "DevAge/bus/outbox" .github/workflows/ --include="*.yml" | \
     grep -v ".deprecated" | \
-    grep -v "Append payload to bus/outbox" | \
-    grep -v "href=" | \
+    grep -v "DevAge/bridge/inbox" | \
     wc -l)
 
 if [ "$INCORRECT_PATHS" -eq 0 ]; then
-    echo "✅ All workflows use correct path: DevAge/bus/outbox"
+    echo "✅ All workflows use canonical path: bus/outbox"
+    echo "   (Workflows should create bus/outbox/, not use DevAge/bus/outbox/)"
     
-    # Verify the directory actually exists
-    if [ -d "DevAge/bus/outbox" ]; then
-        echo "✅ DevAge/bus/outbox directory exists"
-        ls -la "DevAge/bus/outbox/" 2>/dev/null | head -5 || echo "   (directory exists but may be empty)"
+    # Check that workflows reference the canonical path
+    CANONICAL_REFS=$(grep -r "mkdir -p bus/outbox\|>> bus/outbox/bus_outbox.jsonl" .github/workflows/ --include="*.yml" | wc -l)
+    if [ "$CANONICAL_REFS" -gt 0 ]; then
+        echo "✅ Found $CANONICAL_REFS references to canonical bus/outbox path"
     else
-        PATH_STATUS="FIX"
-        echo "❌ DevAge/bus/outbox directory missing"
+        PATH_STATUS="WARN"
+        echo "⚠️  No workflows reference bus/outbox (verify intake workflow exists)"
     fi
 else
     PATH_STATUS="FIX"
-    echo "❌ Found $INCORRECT_PATHS workflow(s) still using incorrect path 'bus/outbox'"
-    echo "   Run: grep -r 'bus/outbox' .github/workflows/ --include='*.yml' | grep -v 'DevAge/bus/outbox'"
+    echo "❌ Found $INCORRECT_PATHS workflow(s) incorrectly using 'DevAge/bus/outbox'"
+    echo "   Canonical path is 'bus/outbox' (at repo root)"
+    echo "   Run: grep -r 'DevAge/bus/outbox' .github/workflows/ --include='*.yml'"
 fi
 echo ""
 
