@@ -4,7 +4,6 @@ from datetime import timedelta
 
 try:
     from aican.validation.ci_gates import (
-        GateStatus,
         Milestone,
         TestCase,
         TestSuite,
@@ -17,7 +16,6 @@ except ImportError:
     # Fallback if AiCan modules are not available
     AICAN_AVAILABLE = False
     import subprocess
-    import sys
     from datetime import datetime
 
 
@@ -34,7 +32,12 @@ async def main():
             auto_advance=False,
         )
 
-        unit = TestSuite(id="unit", name="Unit Tests", parallel_execution=True, fail_fast=False)
+        unit = TestSuite(
+            id="unit",
+            name="Unit Tests",
+            parallel_execution=True,
+            fail_fast=False,
+        )
         unit.add_test(
             TestCase(
                 id="pytest",
@@ -72,7 +75,10 @@ async def main():
         # Run basic syntax checks
         tests = [
             ("pytest --collect-only -q", "Test Collection"),
-            ("python -m py_compile aican/policy/policy_engine.py", "Policy Engine Syntax"),
+            (
+                "python -m py_compile aican/policy/policy_engine.py",
+                "Policy Engine Syntax",
+            ),
         ]
 
         passed = 0
