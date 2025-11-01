@@ -38,7 +38,6 @@ except ImportError:
     import plotly.graph_objects as go
     import streamlit as st
     from plotly.subplots import make_subplots
-<<<<<<< HEAD
 
 # Import Prometheus integration for Golden Signals
 try:
@@ -47,8 +46,6 @@ try:
 except ImportError:
     PROMETHEUS_AVAILABLE = False
     DashboardMetricsProvider = None
-=======
->>>>>>> f5cb919a35c4383d6aeef89b5431affb716ce775
 
 logger = logging.getLogger(__name__)
 
@@ -261,13 +258,8 @@ class StreamlitDashboard:
         auto_refresh = st.sidebar.checkbox("Auto-refresh", value=False)
         if auto_refresh:
             refresh_interval = st.sidebar.slider("Refresh interval (seconds)", 5, 60, 10)
-<<<<<<< HEAD
         else:
             refresh_interval = None
-=======
-            time.sleep(refresh_interval)
-            st.rerun()
->>>>>>> f5cb919a35c4383d6aeef89b5431affb716ce775
 
         # Get dashboard data
         data = self.monitor.get_dashboard_data()
@@ -428,7 +420,6 @@ class StreamlitDashboard:
         st.plotly_chart(fig, use_container_width=True)
 
     def _render_performance_metrics(self, data: Dict):
-<<<<<<< HEAD
         """Render performance metrics page with Golden Signals"""
         st.header("Performance Metrics - Golden Signals")
 
@@ -516,11 +507,6 @@ class StreamlitDashboard:
             st.info("Prometheus metrics not available. Showing fallback metrics.")
 
         # Fallback: Display traditional metrics if Prometheus not available
-=======
-        """Render performance metrics page"""
-        st.header("Performance Metrics")
-
->>>>>>> f5cb919a35c4383d6aeef89b5431affb716ce775
         if not data["health_status"]:
             st.info("No performance data available")
             return
@@ -530,10 +516,7 @@ class StreamlitDashboard:
         error_rates = [h.get("error_rate", 0) for h in data["health_status"].values()]
         agent_names = list(data["health_status"].keys())
 
-<<<<<<< HEAD
         st.subheader("Legacy Metrics")
-=======
->>>>>>> f5cb919a35c4383d6aeef89b5431affb716ce775
         col1, col2 = st.columns(2)
 
         with col1:
