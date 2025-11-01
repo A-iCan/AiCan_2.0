@@ -66,9 +66,11 @@ class UnifiedAgentMonitor:
             try:
                 self._collect_system_metrics()
                 self._check_agent_health()
+                self._log_activity("metrics_collected", {"timestamp": datetime.now().isoformat()})
                 time.sleep(5)  # Collect metrics every 5 seconds
             except Exception as e:
                 logger.error(f"Monitoring error: {e}")
+                self._log_activity("monitoring_error", {"error": str(e)})
                 time.sleep(10)
 
     def _collect_system_metrics(self):
@@ -153,6 +155,15 @@ class UnifiedAgentMonitor:
         """Add an alert to the alert queue"""
         alert = {"timestamp": datetime.now(), "message": message, "level": level}
         self.alerts.append(alert)
+
+    def _log_activity(self, activity_type: str, metadata: Dict = None):
+        """Internal method to log system activities"""
+        activity_entry = {
+            "timestamp": datetime.now().isoformat(),
+            "type": activity_type,
+            "metadata": metadata or {},
+        }
+        self.activity_log.append(activity_entry)
 
     def register_agent(self, agent_id: str, agent_info: Dict):
         """Register an agent for monitoring"""
@@ -240,7 +251,7 @@ class StreamlitDashboard:
         if auto_refresh:
             refresh_interval = st.sidebar.slider("Refresh interval (seconds)", 5, 60, 10)
             time.sleep(refresh_interval)
-            st.experimental_rerun()
+            st.rerun()
 
         # Get dashboard data
         data = self.monitor.get_dashboard_data()
