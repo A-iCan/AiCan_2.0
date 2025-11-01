@@ -40,8 +40,8 @@ if not hmac.compare_digest(calc, sig):
     print("HMAC MISMATCH", file=sys.stderr)
     sys.exit(1)
 
-os.makedirs("DevAge/bus/outbox", exist_ok=True)
-with open("DevAge/bus/outbox/bus_outbox.jsonl", "a", encoding="utf-8") as f:
+os.makedirs("bus/outbox", exist_ok=True)
+with open("bus/outbox/bus_outbox.jsonl", "a", encoding="utf-8") as f:
     f.write(json.dumps(body, ensure_ascii=False) + "\n")
 print("OK: appended to outbox")
 PY
@@ -50,7 +50,7 @@ PY
         run: |
           git config user.name "AiCan-Orchestrator[bot]"
           git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
-          git add DevAge/bus/outbox/bus_outbox.jsonl
+          git add bus/outbox/bus_outbox.jsonl
           git commit -m "bus:intake from dispatch [${{ github.run_id }}]" || echo "No changes"
           git push
 
