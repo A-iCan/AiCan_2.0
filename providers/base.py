@@ -7,10 +7,10 @@ from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
 import httpx
-from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential_jitter
 
 from configs.settings import settings
-from observability.metrics import TOKENS, COST, PROVIDER_ERRORS
+from observability.metrics import COST, PROVIDER_ERRORS, TOKENS
 
 
 class ProviderError(Exception): ...

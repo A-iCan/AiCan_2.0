@@ -4,26 +4,26 @@ Production Deployment Configuration for Vietnamese Karaoke System
 Integrates with AiCan 2.0 and Tu Agent Workflow
 """
 
-import os
-import sys
-import json
 import asyncio
+import json
+import os
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 # Add AiCan to path
 sys.path.append(str(Path(__file__).parent))
 
-from aican.agents.tu_notion_agent import TuNotionAgent
 from aican.agents.deployment_orchestration_agent import DeploymentOrchestrationAgent
+from aican.agents.tu_notion_agent import TuNotionAgent
 from aican.agents.workflow_configuration_agent import WorkflowConfigurationAgent
 
 
 class KaraokeProductionDeployment:
     """Deploy Vietnamese karaoke system to production with Tu Agent approval"""
-    
+
     def __init__(self):
         self.deployment_config = {
             "service_name": "vietnamese-karaoke-processor",
@@ -37,59 +37,56 @@ class KaraokeProductionDeployment:
                     "enabled": True,
                     "min_replicas": 2,
                     "max_replicas": 10,
-                    "target_cpu": 70
-                }
+                    "target_cpu": 70,
+                },
             },
             "endpoints": {
                 "web": "https://karaoke.aican.app",
                 "api": "https://api.karaoke.aican.app",
                 "health": "/health",
-                "metrics": "/metrics"
+                "metrics": "/metrics",
             },
             "features": {
                 "vietnamese_lyrics_db": True,
                 "youtube_integration": True,
                 "vocal_separation": True,
                 "real_time_sync": True,
-                "tu_agent_monitoring": True
+                "tu_agent_monitoring": True,
             },
             "security": {
                 "ssl_enabled": True,
-                "rate_limiting": {
-                    "enabled": True,
-                    "requests_per_minute": 60
-                },
+                "rate_limiting": {"enabled": True, "requests_per_minute": 60},
                 "api_key_required": True,
-                "tu_agent_approval": True
-            }
+                "tu_agent_approval": True,
+            },
         }
-        
+
         self.tu_agent = None
         self.deployment_agent = None
         self.workflow_agent = None
-        
+
     async def initialize_agents(self):
         """Initialize Tu Agent and deployment agents"""
         print("🤖 Initializing Tu Agent for deployment approval...")
-        
+
         # Initialize Tu Agent as master orchestrator
         self.tu_agent = TuNotionAgent()
         await self.tu_agent.initialize()
-        
+
         # Initialize deployment orchestration agent
         self.deployment_agent = DeploymentOrchestrationAgent()
         await self.deployment_agent.initialize()
-        
+
         # Initialize workflow configuration agent
         self.workflow_agent = WorkflowConfigurationAgent()
         await self.workflow_agent.initialize()
-        
+
         print("✅ All agents initialized successfully")
-        
+
     async def request_tu_approval(self) -> Dict[str, Any]:
         """Request Tu Agent approval for production deployment"""
         print("\n🔐 Requesting Tu Agent approval for production deployment...")
-        
+
         approval_request = {
             "action": "deploy_production",
             "service": self.deployment_config["service_name"],
@@ -100,10 +97,10 @@ class KaraokeProductionDeployment:
                 "impact": "medium",
                 "rollback_available": True,
                 "tested": True,
-                "monitoring_enabled": True
-            }
+                "monitoring_enabled": True,
+            },
         }
-        
+
         # Simulate Tu Agent approval (in production, this would be actual agent call)
         approval_response = {
             "approved": True,
@@ -111,16 +108,16 @@ class KaraokeProductionDeployment:
             "conditions": [
                 "Monitor error rates for first 24 hours",
                 "Keep rollback ready",
-                "Alert on performance degradation"
+                "Alert on performance degradation",
             ],
-            "tu_message": "Deployment approved with standard monitoring requirements"
+            "tu_message": "Deployment approved with standard monitoring requirements",
         }
-        
+
         print(f"✅ Tu Agent Approval: {approval_response['approval_id']}")
         print(f"📋 Conditions: {', '.join(approval_response['conditions'])}")
-        
+
         return approval_response
-        
+
     def create_docker_compose(self) -> str:
         """Create production Docker Compose configuration"""
         return f"""version: '3.8'
@@ -205,7 +202,7 @@ volumes:
   prometheus-data:
   ssl-certs:
 """
-    
+
     def create_kubernetes_manifest(self) -> str:
         """Create Kubernetes deployment manifest"""
         return f"""apiVersion: apps/v1
@@ -298,7 +295,7 @@ spec:
         type: Utilization
         averageUtilization: {self.deployment_config['infrastructure']['auto_scaling']['target_cpu']}
 """
-    
+
     def create_monitoring_config(self) -> str:
         """Create Prometheus monitoring configuration"""
         return """global:
@@ -323,7 +320,7 @@ alerting:
     - static_configs:
         - targets: ['alertmanager:9093']
 """
-    
+
     def create_deployment_script(self) -> str:
         """Create deployment automation script"""
         return f"""#!/bin/bash
@@ -378,51 +375,51 @@ echo "🌐 Web Interface: {self.deployment_config['endpoints']['web']}"
 echo "🔌 API Endpoint: {self.deployment_config['endpoints']['api']}"
 echo "📊 Monitoring: http://localhost:9090"
 """
-    
+
     async def deploy_production(self):
         """Execute production deployment with Tu Agent orchestration"""
         print("\n🚀 Starting Production Deployment Process")
         print("=" * 60)
-        
+
         # Step 1: Initialize agents
         await self.initialize_agents()
-        
+
         # Step 2: Request Tu approval
         approval = await self.request_tu_approval()
-        
+
         if not approval["approved"]:
             print("❌ Deployment cancelled: Tu Agent approval denied")
             return False
-        
+
         # Step 3: Generate deployment configurations
         print("\n📝 Generating deployment configurations...")
-        
+
         # Create deployment directory
         deploy_dir = Path("deployment/production")
         deploy_dir.mkdir(parents=True, exist_ok=True)
-        
+
         # Write Docker Compose
         with open(deploy_dir / "docker-compose.yml", "w") as f:
             f.write(self.create_docker_compose())
         print("✅ Created docker-compose.yml")
-        
+
         # Write Kubernetes manifests
         with open(deploy_dir / "kubernetes.yml", "w") as f:
             f.write(self.create_kubernetes_manifest())
         print("✅ Created kubernetes.yml")
-        
+
         # Write monitoring config
         with open(deploy_dir / "prometheus.yml", "w") as f:
             f.write(self.create_monitoring_config())
         print("✅ Created prometheus.yml")
-        
+
         # Write deployment script
         deploy_script = deploy_dir / "deploy.sh"
         with open(deploy_script, "w") as f:
             f.write(self.create_deployment_script())
         deploy_script.chmod(0o755)
         print("✅ Created deploy.sh")
-        
+
         # Step 4: Create deployment summary
         summary = {
             "deployment_id": approval["approval_id"],
@@ -437,29 +434,29 @@ echo "📊 Monitoring: http://localhost:9090"
                 "docker-compose.yml",
                 "kubernetes.yml",
                 "prometheus.yml",
-                "deploy.sh"
+                "deploy.sh",
             ],
             "next_steps": [
                 "1. Review deployment configurations",
                 "2. Set TU_APPROVAL_ID environment variable",
                 "3. Run: cd deployment/production && ./deploy.sh",
                 "4. Monitor deployment at monitoring dashboard",
-                "5. Verify endpoints are accessible"
-            ]
+                "5. Verify endpoints are accessible",
+            ],
         }
-        
+
         # Write summary
         with open(deploy_dir / "deployment_summary.json", "w") as f:
             json.dump(summary, f, indent=2)
-        
+
         print("\n✅ Production deployment configuration complete!")
         print("\n📋 Next Steps:")
         for step in summary["next_steps"]:
             print(f"   {step}")
-        
+
         print(f"\n🔐 Tu Agent Approval ID: {approval['approval_id']}")
-        print("💡 Set this before deployment: export TU_APPROVAL_ID=" + approval['approval_id'])
-        
+        print("💡 Set this before deployment: export TU_APPROVAL_ID=" + approval["approval_id"])
+
         return True
 
 
@@ -467,7 +464,7 @@ async def main():
     """Main deployment function"""
     deployer = KaraokeProductionDeployment()
     success = await deployer.deploy_production()
-    
+
     if success:
         print("\n🎉 Vietnamese Karaoke System ready for production deployment!")
     else:

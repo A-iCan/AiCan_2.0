@@ -7,4 +7,3 @@ def test_behalf_cli_runner_returns_completed_result():
     assert res.get("success") is True
     assert res.get("completed") is True
     assert int(res.get("attempts") or 0) >= 1
-

@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reconstructor</title>
+  <style>
+    body { width: 320px; margin: 0; font: 13px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:#0b0c10; color:#e6edf3; }
+    .wrap { padding:12px; }
+    .row { display:flex; gap:8px; align-items:center; }
+    button { padding:8px 10px; border:1px solid #1f2630; border-radius:10px; background:#1a2330; color:#e6edf3; cursor:pointer; }
+    button.primary { background: linear-gradient(180deg, #1f9bff, #0d67ff); border-color:#0d67ff; }
+    .muted { color:#9aa4af; font-size:12px; }
+    label { display:block; font-size:12px; color:#9aa4af; margin-top:8px; }
+    input[type=number] { width: 80px; padding:6px; border-radius:8px; border:1px solid #1f2630; background:#0e1116; color:#e6edf3; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="row">
+      <button id="start" class="primary">Start Capture</button>
+      <button id="stop">Stop & Export</button>
+    </div>
+    <label>Max Pages <input id="pages" type="number" min="1" max="64" value="24" /></label>
+    <label>Wait per Page (ms) <input id="wait" type="number" min="1000" step="500" value="6000" /></label>
+    <div id="status" class="muted" style="margin-top:8px;">Ready.</div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
+

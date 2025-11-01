@@ -1,0 +1,31 @@
+# Next.js build artifacts
+.next
+out
+build
+
+# Dependencies
+node_modules
+/.pnp
+.pnp.js
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Testing
+.jest_cache
+.coverage
+
+# Vercel
+.vercel
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

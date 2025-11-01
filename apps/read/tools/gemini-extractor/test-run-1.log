@@ -1,0 +1,62 @@
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+🧪 SYSTEMATIC TESTING SUITE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+URLs to test: 2
+Target: n≥30 for statistical validation
+
+Starting test suite...
+
+
+━━━ Test test-001 ━━━
+URL: https://gemini.google.com/share/b3c73940a8ed
+Expected: known-success
+  📡 Loading page...
+  🎵 Starting playback...
+  📖 Extracting pages...
+  💾 Saving files...
+  ✅ SUCCESS
+     Images: 13
+     Audio: 13
+     Text: 13
+     Duration: 111s
+
+⏳ Waiting 5s before next test...
+
+━━━ Test test-002 ━━━
+URL: https://gemini.google.com/gem/storybook/ee1ee8389f2760b3
+Expected: known-failure
+  📡 Loading page...
+  🎵 Starting playback...
+  ⚠️  No Listen button
+  📖 Extracting pages...
+  💾 Saving files...
+  ✅ SUCCESS
+     Images: 0
+     Audio: 0
+     Text: 13
+     Duration: 117s
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📊 TEST SUMMARY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Total tests: 2
+Successful: 2 (100.0%)
+Failed: 0
+Avg duration: 114s
+
+Average extraction (successful only):
+  Images: 6.5
+  Audio: 6.5
+  Text: 13.0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📄 Results saved to: ./test-results.jsonl
+📁 Test outputs in: ./test-outputs/
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  STATISTICAL NOTE:
+   Current n=2, need n≥30 for valid statistics
+   Need 28 more tests
+

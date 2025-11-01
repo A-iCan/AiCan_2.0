@@ -1,0 +1,25 @@
+{
+  "id": "exp-032-rate-limit-ux",
+  "hypothesis": "Displaying user-friendly rate limit message improves UX and reduces confusion",
+  "rationale": "ADV-002 revealed silent failure on 429 - users need clear feedback",
+  "priority": "P1",
+  "type": "enhancement",
+  "changes": [
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify",
+      "description": "Parse 429 responses and show helpful retry message"
+    }
+  ],
+  "validation": {
+    "test": "npx playwright test e2e-tests/03-adversarial-suite.spec.ts --grep ADV-002",
+    "criteria": ["Test passes", "Error message contains '429' or 'rate limit'", "Suggests retry time"]
+  },
+  "mergeproof_criteria": {
+    "tests_pass": true,
+    "user_experience_score": ">baseline"
+  },
+  "rollback": "git revert HEAD",
+  "time_estimate_sec": 180
+}
+

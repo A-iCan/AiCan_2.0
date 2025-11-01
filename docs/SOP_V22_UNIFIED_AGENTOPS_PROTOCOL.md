@@ -1,413 +1,576 @@
-# SOP v22: Unified AgentOps Protocol
+# SOP v22: The Unified AgentOps Protocol
 
 **Version:** 22.0  
-**Effective:** 2025-10-27  
-**Authority:** AiCan DSM Governance Team  
-**Purpose:** Canonical, authoritative SOP unifying all prior protocols with two-tier architecture, Orchestrated C2 lifecycle, and AiDSM methods
+**Owner:** Governance Group (GG)  
+**Status:** Active  
+**Effective Date:** 2025-10-28  
+**Supersedes:** All previous SOPs (see Compatibility Map for details)
 
 ---
 
-## §1. Overview and Supersession
+## Executive Summary
 
-### 1.1 Purpose
+SOP v22 is the final, authoritative governance protocol for the AiCan DSM (Distributed State Machine) system. It synthesizes all validated learnings from operational history into a single, unified, and non-negotiable framework for autonomous agent operations.
 
-SOP v22 is the **single canonical source of truth** for AiCan DSM agent operations, integrating:
+**Core Principle:** True autonomy is not the absence of human oversight, but the presence of verifiable, immutable proof.
 
-- Two-tier architecture (Core Agents as interfaces; Subagents as execution)
-- Five-phase Orchestrated C2 lifecycle
-- Dynamic Thinking/Non-Thinking routing
-- AiDSM decision frameworks (H0M, KASD, RCA, SVC, KIO/NNP)
-- F²S² enforcement (Fast, Safe, Simple, Scalable)
-- GitHub App and Trusted Bridge (Dual-Lane) integration
-
-### 1.2 Superseded Documents
-
-SOP v22 **functionally supersedes** narrative-only SOPs while **preserving and referencing**:
-
-- ✅ **SOP v14** ([Bus Communication Schema](../DevAge/SOP_v14_BUS_SCHEMA.md)) - Active, referenced
-- ✅ **SOP v18** ([Verifiable Action Protocol](./SOP_V18_VERIFIABLE_ACTION_PROTOCOL.md)) - Active, referenced
-- ✅ **SOP v17.2** ([MergeProof](./MERGEPROOF_SOP_V17_2.md) + [Canary Rollout](./CANARY_ROLLOUT_SOP_V17_2.md)) - Active, referenced
-- ✅ **SOP v17.3.1** (Dual-Lane Secure Relay, HMAC Verification) - Active, referenced via [HMAC Guide](../DevAge/docs/HMAC_VERIFICATION_GUIDE.md)
-- ⚠️ **SOP v17.6** (Readiness Report) - Functionally replaced by Orchestrator Mission Synthesis (§6)
-
-See [SOP v22 Compatibility Map](./SOP_V22_COMPATIBILITY_MAP.md) for detailed migration guidance.
+This protocol establishes a "Scientific Notebook" brought to life—an evidence-first system where every action is auditable, every decision is traceable, and every claim is backed by data.
 
 ---
 
-## §2. Core Principles: F²S²
+## Table of Contents
 
-All agent operations MUST satisfy F²S²:
-
-| Principle | Definition | Enforcement |
-|-----------|------------|-------------|
-| **Fast** | P95 latency ≤ 360ms for coordination, ≤ 2s for execution | Golden Signals (§9) |
-| **Safe** | Zero-tolerance for security violations, verified actions only | VAP (SOP v18), HMAC verification |
-| **Simple** | Minimal coupling, single responsibility, clear interfaces | Two-tier architecture (§3) |
-| **Scalable** | Horizontal scaling, stateless where possible, bounded resources | Subagent pooling, budget limits |
-
----
-
-## §3. Two-Tier Architecture
-
-### 3.1 Core Agents (Interface Layer)
-
-**Core Agents** are user-facing interfaces with **no direct execution capability**. They:
-
-- Receive user directives
-- Emit structured commands to the Orchestrator
-- Present execution results to users
-- Maintain user context and conversation state
-
-**Core Agent Roster:**
-
-| Agent ID | Platform | Role | Boundaries |
-|----------|----------|------|------------|
-| **CU** | Cursor IDE | Development interface | ❌ No deployment, no direct file writes without Orchestrator |
-| **CC** | Claude Code | Infrastructure interface | ❌ No code changes without Orchestrator |
-| **CD** | Claude Desktop | Strategic interface | ❌ No execution, assessment only |
-| **CG** | ChatGPT | Research interface | ❌ No code/infra execution |
-| **GG** | Google Gemini | Coordination interface | ❌ No direct execution |
-
-**Obligations:**
-- MUST emit directives with `correlation_id` and `sop: v22.0`
-- MUST NOT execute without Orchestrator mediation
-- MUST include `AGENT_META` in PRs (see §7)
-
-### 3.2 Subagents (Execution Layer)
-
-**Subagents** are execution-only workers managed by the Orchestrator. They:
-
-- Execute single, bounded tasks (build, test, deploy, lint)
-- Emit Verifiable Action Records (VARs per SOP v18)
-- Have no user interaction or coordination capability
-- Are ephemeral and disposable
-
-**Subagent Examples:**
-- `BuildAgent` - Runs `npm run build`, emits VAR
-- `TestAgent` - Runs `pytest`, captures output
-- `LintAgent` - Runs `eslint`, reports violations
-- `DeployAgent` - Executes `vercel deploy --prod`
-
-**Orchestrator Responsibilities:**
-- Task decomposition (Core Agent directive → Subagent tasks)
-- Dependency resolution (order execution based on DAG)
-- Error handling and retry logic
-- Provenance linking (VARs → Bus messages → PRs)
+1. [Core Architecture: The Two-Tiered System](#1-core-architecture-the-two-tiered-system)
+2. [The Workflow: Verifiable Command & Control Lifecycle](#2-the-workflow-verifiable-command--control-lifecycle)
+3. [F²S² Principles: Fast, Safe, Simple, Scalable](#3-f²s²-principles-fast-safe-simple-scalable)
+4. [Decision Framework: KASD → H0M → KIO](#4-decision-framework-kasd--h0m--kio)
+5. [Dynamic Routing: Thinking/Non-Thinking](#5-dynamic-routing-thinkingnon-thinking)
+6. [Quality Gates: Zero Regression](#6-quality-gates-zero-regression)
+7. [AGENT_META: Comprehensive Provenance](#7-agent_meta-comprehensive-provenance)
+8. [GitHub App and Trusted Bridge](#8-github-app-and-trusted-bridge)
+9. [Observability & Secrets Management](#9-observability--secrets-management)
+10. [Migration Guide](#10-migration-guide)
+11. [Enforcement & Compliance](#11-enforcement--compliance)
 
 ---
 
-## §4. Orchestrated C2 Lifecycle (Five Phases)
+## 1. Core Architecture: The Two-Tiered System
 
-All agent work follows this lifecycle:
+Our system is formally defined by a strict separation of powers between two agent tiers, communicating via **GitHub-Native Infrastructure** (AiCan-Orchestrator App + Dual-Lane Trusted Bridge).
 
-### Phase 1: MISSION INTAKE
-- **Input:** User directive to Core Agent
-- **Output:** Structured mission with `correlation_id`, H0M hypothesis (if experimental)
-- **Example:** User asks CU to "add API endpoint for user profile"
+### 1.1 Tier 1: Core Agents (The Interfaces)
 
-### Phase 2: ORCHESTRATOR DECOMPOSITION
-- **Input:** Mission from Core Agent
-- **Output:** Directed Acyclic Graph (DAG) of Subagent tasks
-- **Methods:** KASD analysis, dependency mapping, SVC context
-- **Example:** DAG = [LintAgent(existing_code) → CodeAgent(new_endpoint) → TestAgent(unit) → DeployAgent(canary)]
+**Agents:** `GG`, `CG`, `CC`, `CU`, `CD`
 
-### Phase 3: SUBAGENT EXECUTION
-- **Input:** DAG of tasks
-- **Output:** VARs for each completed task
-- **Enforcement:** VAP (SOP v18) mandatory, HMAC verification for sensitive ops
-- **Example:** BuildAgent emits VAR with `exit_code: 0`, artifacts: `["dist/bundle.js"]`
+**Sole Functions:**
+- Interact with the user
+- Translate strategic intent into formal directives
+- Present final results to users
+- **MUST NOT** execute tasks directly
 
-### Phase 4: ORCHESTRATOR SYNTHESIS
-- **Input:** VARs, Golden Signals, SVC metrics
-- **Output:** Mission completion report, H0M gate decision, KIO/NNP score
-- **Example:** Mission succeeds, H0M gate opens (SVC_compliant ≥ 0.90), KIO score = 0.85 (INTEGRATE)
+**Output:** Single, formal, machine-readable directive to the Master Orchestrator
 
-### Phase 5: CORE AGENT DELIVERY
-- **Input:** Synthesis report
-- **Output:** User-facing result (PR, deployment URL, error summary)
-- **Example:** CU presents PR #456 with AGENT_META, ready for review
+### 1.2 Tier 2: Subagents (The Autonomous Execution Layer)
 
----
+**Agents:** `Tu`, `Master Orchestrator`, `PCA`, `Cs`, and other execution workers
 
-## §5. Dynamic Thinking/Non-Thinking Routing
+**Functions:**
+- Execute complex, multi-step missions
+- Perform autonomous operations
+- Generate Verifiable Action Records (VARs)
+- **MUST NOT** interact with users directly
 
-The Orchestrator routes tasks based on complexity:
+**Orchestration:** All subagent activity is coordinated by the `Master Orchestrator`
 
-### 5.1 Thinking Tasks (High-Complexity)
-- Require multi-step reasoning, context synthesis, tradeoff analysis
-- Use Claude Sonnet 4 (or higher) with extended thinking time
-- Examples: KASD decomposition, RCA for ambiguous failures, architecture design
+### 1.3 Communication Protocol
 
-### 5.2 Non-Thinking Tasks (Low-Complexity)
-- Deterministic, single-step, well-defined scope
-- Use Claude Haiku 4.5 for cost efficiency
-- Examples: Lint checks, syntax validation, file read/write, database queries
-
-### 5.3 Routing Policy
-- Default: Non-Thinking (Haiku 4.5)
-- Escalate to Thinking if:
-  - Task contains ambiguous requirements
-  - Prior attempt failed with non-obvious error
-  - User explicitly requests reasoning (`--thinking` flag)
-  - KASD analysis required
-
-**Budget Enforcement:** Thinking tasks count 3x against token budget. Requires user approval for Opus.
+All inter-tier communication occurs through:
+- **Message Bus:** JSONL-based coordination (SOP v14 schema)
+- **GitHub API:** PR creation, status checks, issue updates
+- **Dual-Lane Trusted Bridge:** HMAC and JWT verification for secure relay
 
 ---
 
-## §6. AiDSM Decision Frameworks
+## 2. The Workflow: Verifiable Command & Control Lifecycle
 
-All agent decisions MUST apply these methods:
+This is the mandatory, five-phase workflow for every system operation.
 
-### 6.1 H0M (Hypothesis-Outcome-Measurement)
-- State hypothesis for experimental work
-- Define success criteria (quantitative where possible)
-- Measure actual outcomes
-- Compare against baseline (H0M gate)
+### Phase 1: User Intent (User → Core Agent)
 
-**Example:**
-```json
-{
-  "h0m": {
-    "hypothesis": "New caching layer reduces API latency by 30%",
-    "baseline_p95_ms": 450,
-    "target_p95_ms": 315,
-    "measured_p95_ms": 310,
-    "gate_decision": "OPEN",
-    "confidence": 0.95
-  }
-}
-```
+**Process:**
+1. User defines a goal
+2. Core Agent translates intent
+3. Core Agent outputs a single, formal, machine-readable directive
 
-### 6.2 KASD (Know → Assess → Strategize → Delegate)
-- **Know:** Gather context, constraints, current state
-- **Assess:** Evaluate risks, dependencies, feasibility
-- **Strategize:** Decompose into phases, prioritize, plan
-- **Delegate:** Assign to Subagents with success criteria
+**Mandatory Protocol:**
+- All governance-level directives from GG must be the product of **"Ultra" Reasoning Mode** (SOP v19.1)
+- If external data is required, use **Live Intelligence Ingestion Protocol** (SOP v19.2)
 
-### 6.3 RCA (Root Cause Analysis)
-- Systematic diagnosis of failures
-- Five Whys, fault tree analysis, timeline reconstruction
-- Document in PR or incident report
+**Output:** Directive posted to message bus with:
+- `type: COORDINATION`
+- `from: [Core Agent ID]`
+- `to: Master Orchestrator`
+- `sop: v22.0`
+- `correlation_id: [unique ID]`
 
-### 6.4 SVC (Service-Value-Capability)
-- Formula: `SVC = passed_count / evaluated_count`
-- Compliant cohort only (has AGENT_META, not WIP, CI passing)
-- Wilson 95% confidence interval required for production gates
+### Phase 2: Autonomous Orchestration (Master Orchestrator)
 
-### 6.5 KIO/NNP (Keep-Integrate-Omit / Net New Positive)
-- Score alternatives on NNP (0.0 to 1.0)
+**Process:**
+1. Master Orchestrator ingests the directive
+2. Decomposes mission into tasks
+3. Assigns tasks to appropriate subagents
+4. Manages dependencies and sequencing
+
+**Mandatory Protocols:**
+- Log **Reasoning Trace Record (RTR)** (SOP v19)
+- Use **"Thinking/Non-Thinking"** dynamic routing for cost optimization
+- Fund operations using **Student Pack Cloud Credits** (SOP v20.2)
+
+**Framework:** Built using **LangGraph** for stateful, multi-agent logic
+
+**Output:** Mission plan with task assignments
+
+### Phase 3: Autonomous & Verifiable Execution (Subagents)
+
+**Process:**
+1. Subagents receive task assignments
+2. Execute tasks autonomously
+3. Log all actions as VARs
+
+**Mandatory Protocols:**
+- Every action **MUST** be logged to the bus as a **Verifiable Action Record (VAR)** via **Verifiable Tool Protocol (VTP / SOP v18.1)**
+- All shell commands **MUST** be generated via **Cursor's Terminal AI (`Cmd+K`)** and logged in the VAR (SOP v19.1)
+
+**Output:** VARs containing:
+- `agent_id`
+- `correlation_id`
+- `command`
+- `exit_code`
+- `stdout`
+- `stderr`
+- `artifacts` (file paths, URLs)
+
+### Phase 4: Automated Validation (GitHub Actions)
+
+**Process:**
+1. All PRs generated by subagents are automatically checked
+2. Required status checks must pass:
+   - SOP v22 conformance
+   - VAP validation
+   - Unified Readiness Report (URR)
+   - CodeQL security scan
+   - Code coverage (Codecov)
+3. CI/CD pipeline executes
+
+**Mandatory Checks:**
+- Conformance workflow (`.github/workflows/sop-v22-conformance.yml`)
+- AGENT_META validation
+- Bus message schema validation
+- Security gates (P0: Zero tolerance)
+
+**Output:** Pass/fail status for each check
+
+### Phase 5: Synthesis & Reporting (Master Orchestrator → Core Agent → User)
+
+**Process:**
+1. Master Orchestrator synthesizes verified results
+2. Generates "Mission Complete" status
+3. Core Agent presents results to user
+
+**Mandatory Protocol:**
+- Include comprehensive AGENT_META in PR description
+- Link all provenance (Bus messages, VARs)
+- Calculate KIO score and SVC metrics
+- Include H0M gates status
+
+**Output:** Final report with full audit trail
+
+---
+
+## 3. F²S² Principles: Fast, Safe, Simple, Scalable
+
+All system components must adhere to the F²S² principles:
+
+### 3.1 Fast
+- **Coordination:** P95 ≤ 360ms
+- **Execution:** P95 ≤ 2s
+- **Total Latency:** P95 ≤ 5s (end-to-end)
+
+### 3.2 Safe
+- **Security:** Zero-tolerance for secrets in code
+- **Validation:** VAP mandatory for all execution
+- **Audit Trail:** Immutable provenance logs
+
+### 3.3 Simple
+- **Single Responsibility:** Each agent has one clear purpose
+- **Minimal Coupling:** Loose dependencies between components
+- **Clear Interfaces:** Well-defined contracts
+
+### 3.4 Scalable
+- **Stateless:** Agents do not maintain session state
+- **Horizontal Scaling:** Can add more workers
+- **Bounded Resources:** Resource limits enforced
+
+---
+
+## 4. Decision Framework: KASD → H0M → KIO
+
+All strategic decisions must follow this framework:
+
+### 4.1 KASD (Know → Assess → Strategize → Delegate)
+
+**KNOW:**
+- Context, constraints, current state
+- Running processes and dependencies
+- Historical data and patterns
+
+**ASSESS:**
+- State, risks, dependencies
+- Impact analysis (blast radius)
+- Resource requirements
+
+**STRATEGIZE:**
+- Decompose into tasks
+- Prioritize by criticality
+- Plan execution sequence
+
+**DELEGATE:**
+- Assign to correct agent
+- Define success criteria
+- Set monitoring thresholds
+
+### 4.2 H0M (Hypothesis-Outcome-Measurement)
+
+Every change must:
+1. **State a clear hypothesis:** "If X, then Y"
+2. **Define success criteria:** Measurable outcomes
+3. **Measure actual outcomes:** Collect data (n ≥ 30 for alpha, power analysis for production)
+4. **Compare against baseline (H0M):** Statistical validation (p < 0.05, effect size ≥ 20%)
+
+### 4.3 KIO (Keep / Integrate / Omit)
+
+Rate changes on NNP (Net New Positive) score (0.0-1.0):
+
 - **≥0.70:** KEEP (deploy, strengthen, scale)
-- **0.40-0.69:** INTEGRATE (adapt, test, merge with caution)
-- **<0.40:** OMIT (prune, document, do not deploy)
+- **0.40-0.69:** INTEGRATE (adapt, test, merge)
+- **<0.40:** OMIT (prune, document, archive)
+
+**Criteria Weights:**
+- Trust & Security: 40%
+- Strategic Alignment: 30%
+- Business Value: 20%
+- Technical Feasibility: 10%
 
 ---
 
-## §7. AGENT_META and Provenance
+## 5. Dynamic Routing: Thinking/Non-Thinking
 
-All PRs opened by Core Agents MUST include `<!--AGENT_META-->` block:
+### 5.1 Default: Non-Thinking (Haiku 4.5)
 
-```json
+Use for:
+- CRUD operations
+- Simple transformations
+- Template filling
+- Known-good patterns
+
+**Budget:** 1x cost multiplier
+
+### 5.2 Thinking Mode (Sonnet)
+
+Use for:
+- Complex reasoning
+- Novel problems
+- Multi-step logic
+- Adversarial analysis
+
+**Budget:** 3x cost multiplier
+**Requires:** Orchestrator approval
+
+### 5.3 Opus Mode
+
+**Requires:** Explicit user authorization
+**Budget:** 10x cost multiplier
+**Reserved for:** Critical governance decisions only
+
+### 5.4 Budget Enforcement
+
+- Track cumulative costs per mission
+- Alert at 80% of budget
+- Hard stop at 100% of budget
+- Funded by **Student Pack Cloud Credits**
+
+---
+
+## 6. Quality Gates: Zero Regression
+
+### 6.1 P0: Security (Zero Tolerance)
+
+**Gates:**
+- No secrets in code (100% detection)
+- No API keys in files (100% detection)
+- Exploit success rate = 0.0%
+
+**Enforcement:**
+- CodeQL security scanning
+- Secret scanning alerts
+- Manual review for cryptographic code
+
+**Violation Response:** Immediate rollback, incident report
+
+### 6.2 P1: Performance
+
+**Gates:**
+- Hypothesis testing required (n ≥ 30 for alpha)
+- Statistical significance: p < 0.05
+- Effect size: ≥ 20%
+- No regression in Golden Signals
+
+**Metrics:**
+- Latency (P95)
+- Error rate (%)
+- Throughput (req/s)
+- Saturation (CPU/memory %)
+
+**Enforcement:** Automated benchmarking, canary rollout
+
+### 6.3 P2: Quality
+
+**Gates:**
+- Hallucination ratio ≤ 5%
+- Zero-Fake principle: Never fabricate metrics
+- All claims require verification
+
+**Enforcement:**
+- Manual review
+- VAR validation
+- Bus message audit
+
+---
+
+## 7. AGENT_META: Comprehensive Provenance
+
+All agent-generated PRs must include AGENT_META in the PR description:
+
+```html
 <!--AGENT_META
 {
   "sop": "v22.0",
-  "correlation_id": "cu-api-endpoint-20251027-001",
-  "agent_id": "CU",
-  "orchestrator_mission_id": "om-12345",
+  "correlation_id": "uuid-v4",
+  "agent_id": "CC|CU|GH|...",
+  "orchestrator_mission_id": "mission-uuid",
   "subagent_tasks": [
-    {"id": "build-001", "agent": "BuildAgent", "var_id": "var-67890"},
-    {"id": "test-001", "agent": "TestAgent", "var_id": "var-67891"}
+    {
+      "subagent_id": "BuildAgent",
+      "task_description": "Compile TypeScript",
+      "var_id": "var-uuid",
+      "status": "completed"
+    }
   ],
-  "h0m": {
-    "hypothesis": "New endpoint increases user engagement by 15%",
-    "gates": {
-      "p0_security": true,
-      "p1_performance": true,
-      "p2_quality": true
-    },
-    "decision": "INTEGRATE"
-  },
   "kio_score": 0.85,
   "svc_context": {
-    "compliant_cohort_svc": 0.92,
-    "ci95_low": 0.88,
-    "ci95_high": 0.96
+    "svc": 0.92,
+    "ci_lower": 0.87,
+    "ci_upper": 0.95,
+    "cohort_size": 100
+  },
+  "h0m_gates": {
+    "p0_security": "pass",
+    "p1_performance": "pass",
+    "p2_quality": "pass"
   },
   "golden_signals": {
-    "latency_p95_ms": 310,
-    "error_rate_pct": 0.2,
-    "throughput_per_hour": 24,
-    "saturation_cpu_pct": 55
+    "latency_p95_ms": 1250,
+    "error_rate_pct": 0.5,
+    "throughput_rps": 150,
+    "saturation_cpu_pct": 45,
+    "saturation_memory_pct": 60
   },
   "provenance": {
-    "bus_messages": ["DevAge/bus/message_bus.jsonl#L456"],
-    "var_records": ["DevAge/bus/var_bus.jsonl#L789", "DevAge/bus/var_bus.jsonl#L790"]
-  },
-  "ts": "2025-10-27T12:00:00Z"
+    "bus_messages": [
+      "DevAge/bus/message_bus.jsonl:12345",
+      "DevAge/bus/message_bus.jsonl:12350"
+    ],
+    "var_records": [
+      "DevAge/bus/var_bus.jsonl:789",
+      "DevAge/bus/var_bus.jsonl:790"
+    ]
+  }
 }
 -->
 ```
 
-**Provenance Links:** Enable audit trail from PR → Bus → VARs → Execution logs.
+### 7.1 Required Fields
+
+- `sop`: Protocol version (must be `"v22.0"` or higher)
+- `correlation_id`: Unique mission identifier
+- `agent_id`: Agent that created the PR
+
+### 7.2 Recommended Fields
+
+- `orchestrator_mission_id`: Link to orchestrator mission
+- `subagent_tasks`: Array of subagent executions
+- `kio_score`: KIO decision score
+- `svc_context`: Statistical validation context
+- `h0m_gates`: Quality gate status
+- `golden_signals`: Observability metrics
+- `provenance`: Links to bus messages and VARs
 
 ---
 
-## §8. GitHub App and Trusted Bridge Integration
+## 8. GitHub App and Trusted Bridge
 
-### 8.1 GitHub App (Orchestrator App)
+### 8.1 GitHub App: AiCan-Orchestrator
 
-**Purpose:** Enable programmatic PR management, workflow dispatch, status checks
-
-**Required Secrets:**
-- `GITHUB_APP_PRIVATE_KEY` - PEM format, never commit
-- `GITHUB_APP_ID` - Numeric app ID
-- `GITHUB_INSTALLATION_ID` - Per-repo installation ID
+**Purpose:** Secure, privileged access to GitHub API
 
 **Capabilities:**
-- Create/update PRs with AGENT_META
-- Post status checks (conformance, H0M gate)
-- Dispatch workflows via `repository_dispatch`
+- Create PRs
+- Update issue status
+- Trigger workflows
+- Manage repository settings
 
-**Setup:** See [GitHub App Integration Guide](./GITHUB_APP_AND_TRUSTED_BRIDGE.md)
+**Installation:** Required for production use
 
-### 8.2 Trusted Bridge (Dual-Lane per SOP v17.3.1)
+### 8.2 Dual-Lane Trusted Bridge (SOP v17.3.1)
 
-**Purpose:** Secure, verified communication between agents and GitHub Actions
+**HMAC Lane:**
+- For sandbox/browser agents
+- Uses `RELAY_HMAC_SECRET`
+- HMAC-SHA256 signatures
+- Signature verification via `repository_dispatch`
 
-**Lane 1: HMAC (Sandbox/Browser Agents)**
-- Secret: `RELAY_HMAC_SECRET`
-- Used by: CU, CC when relaying user commands
-- Verification: HMAC-SHA256 signature on payload
-- See: [HMAC Verification Guide](../DevAge/docs/HMAC_VERIFICATION_GUIDE.md)
+**JWT Lane:**
+- For server agents (Orchestrator)
+- Uses `SERVICE_JWT_PUBLIC_KEY`
+- RS256 signatures
+- Privileged operations
 
-**Lane 2: JWT RS256 (Server Agents)**
-- Public key: `SERVICE_JWT_PUBLIC_KEY`
-- Used by: Orchestrator, backend services
-- Verification: RS256 signature, expiration, audience claims
-
-**Enforcement:**
-- All `repository_dispatch` events MUST include `signature` field
-- High-risk actions (`merge`, `deploy_prod`) require human approval if origin is `user_relay`
-- Provenance logged to `DevAge/bus/var_bus.jsonl`
-
-**Smoke Test:** See §9 in [GitHub App Integration Guide](./GITHUB_APP_AND_TRUSTED_BRIDGE.md)
+**Enforcement:** All `repository_dispatch` events must include valid signature
 
 ---
 
-## §9. Golden Signals and Telemetry
+## 9. Observability & Secrets Management
 
-All operations MUST report or explain null for these signals:
+### 9.1 Observability Platform
 
-| Signal | Metric | Target | Alert Threshold |
-|--------|--------|--------|-----------------|
-| **Latency** | P95 response time (ms) | ≤360 | >500 |
-| **Errors** | Error rate (%) | 0 | >1 |
-| **Traffic** | Operations per hour | ≥12 | <6 |
-| **Saturation** | CPU utilization (%) | <80 | >90 |
+**Tool:** Sentry (or approved Student Pack alternative)
 
-**Zero-Fake Policy:** If metric is unknown, set to `null`. Never fabricate values.
+**Data Sources:**
+- RTRs (Reasoning Trace Records)
+- VARs (Verifiable Action Records)
+- Bus messages
+- GitHub Actions logs
 
-**Telemetry Endpoints:**
-- Bus: `DevAge/bus/telemetry_bus.jsonl`
-- VARs: `DevAge/bus/var_bus.jsonl` (includes execution metrics)
-- Prometheus: `/metrics` endpoint (if applicable)
+**Dashboard:** Live "Scientific Notebook" view
 
----
+**Metrics:**
+- Golden Signals (latency, errors, traffic, saturation)
+- Agent activity timeline
+- Mission success rate
+- Budget consumption
 
-## §10. Quality Gates (Zero Regression)
+### 9.2 Secrets Management
 
-### 10.1 P0: Security (Zero Tolerance)
-- No secrets in code
-- No API keys in files
-- Exploit success rate = 0.0%
-- CodeQL alerts = 0 (critical/high)
+**Tool:** Doppler (or approved Student Pack alternative)
 
-### 10.2 P1: Performance
-- Hypothesis testing required (n ≥ 30 for production)
-- p < 0.05 (statistical significance)
-- Effect size ≥ 20% (practical significance)
+**Managed Secrets:**
+- API keys (Anthropic, OpenAI, etc.)
+- GitHub App keys
+- HMAC secrets
+- JWT keys
+- Database credentials
 
-### 10.3 P2: Quality
-- Hallucination ratio ≤ 5%
-- SVC_compliant ≥ 0.90 (for auto-merge)
-- AGENT_META present in all PRs
-
-**Enforcement:** See `.github/workflows/sop-v22-conformance.yml` (§11)
+**Access Control:**
+- Environment-based isolation
+- Least-privilege principle
+- Audit logging
 
 ---
 
-## §11. SOP v22 Conformance Workflow
+## 10. Migration Guide
 
-**File:** `.github/workflows/sop-v22-conformance.yml`
+### 10.1 Immediate (All Agents)
 
-**Triggers:** All PRs
+1. ✅ Read SOP v22 and Compatibility Map
+2. ✅ Emit `sop: v22.0` in new Bus messages
+3. ✅ Include AGENT_META in new PRs
 
-**Checks:**
-1. ✅ PR body contains `sop: v22` or `sop: "v22.0"`
-2. ✅ PR body contains `<!--AGENT_META` JSON block
-3. ✅ AGENT_META JSON is valid (parsable)
-4. ✅ Canonical SOP file exists (`docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md`)
+### 10.2 Week 1 (Core Agents)
 
-**Enforcement:** Required status check (configure in repo rulesets)
+1. Update directive logic to emit to Orchestrator
+2. Link provenance in AGENT_META
+3. Adopt Thinking/Non-Thinking routing policy
 
-**Bypass:** Add label `sop-v22-exempt` for legacy/emergency PRs
+### 10.3 Week 2 (Subagents + Orchestrator)
 
----
+1. Deploy Orchestrator with Phase 1-5 lifecycle
+2. Migrate Subagents to emit VARs
+3. Enable conformance workflow
 
-## §12. Migration Checklist
+### 10.4 Week 3 (Integration)
 
-### For Per-Agent Adoption
+1. Add GitHub App secrets
+2. Add Trusted Bridge secrets
+3. Run smoke tests
 
-- [ ] Read SOP v22 and compatibility map
-- [ ] Update agent code to emit `sop: v22.0` in Bus messages
-- [ ] Include `AGENT_META` in all new PRs
-- [ ] Link provenance (Bus → VARs)
-- [ ] Use Orchestrator for execution (no direct Subagent calls)
-- [ ] Report Golden Signals or justify null
+### 10.5 Week 4 (Enforcement)
 
-### For Repository Setup
-
-- [ ] Add `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_ID`, `GITHUB_INSTALLATION_ID` secrets
-- [ ] Add `RELAY_HMAC_SECRET` secret (HMAC lane)
-- [ ] Add `SERVICE_JWT_PUBLIC_KEY` secret (JWT lane, if applicable)
-- [ ] Enable `.github/workflows/sop-v22-conformance.yml` as required status check
-- [ ] Test with smoke test (see Integration Guide)
-
-### For Governance Team
-
-- [ ] Review SOP v22 adoption across all agents
-- [ ] Monitor SVC metrics for regressions
-- [ ] Quarterly review of Golden Signals
-- [ ] Update SOP as needed (v22.1, v22.2, etc.)
+1. Enable conformance workflow as required status check
+2. Monitor SVC metrics for regressions
+3. Quarterly governance review
 
 ---
 
-## §13. References
+## 11. Enforcement & Compliance
 
-- **SOP v14:** [Bus Communication Schema](../DevAge/SOP_v14_BUS_SCHEMA.md)
-- **SOP v18:** [Verifiable Action Protocol](./SOP_V18_VERIFIABLE_ACTION_PROTOCOL.md)
-- **SOP v17.2:** [MergeProof](./MERGEPROOF_SOP_V17_2.md), [Canary Rollout](./CANARY_ROLLOUT_SOP_V17_2.md)
-- **SOP v17.3.1:** [HMAC Verification Guide](../DevAge/docs/HMAC_VERIFICATION_GUIDE.md)
-- **Compatibility Map:** [SOP v22 Compatibility Map](./SOP_V22_COMPATIBILITY_MAP.md)
-- **Integration Guide:** [GitHub App and Trusted Bridge](./GITHUB_APP_AND_TRUSTED_BRIDGE.md)
-- **Agent Overlays:** [CC.md](./agents/CC.md), [CU.md](./agents/CU.md)
+### 11.1 Required Status Checks
+
+All PRs must pass:
+1. **SOP v22 Conformance** (`.github/workflows/sop-v22-conformance.yml`)
+2. **VAP Validation** (VAR schema compliance)
+3. **CodeQL Security Scan** (zero critical vulnerabilities)
+4. **Codecov** (no coverage regression)
+
+### 11.2 Exemptions
+
+Use label `sop-v22-exempt` to bypass conformance checks for:
+- Emergency hotfixes
+- Documentation-only changes
+- Non-agent PRs
+
+**Note:** Exemptions are logged and reviewed quarterly
+
+### 11.3 Violations
+
+**Response Protocol:**
+1. Automated rollback (if deployed)
+2. Incident report to governance team
+3. Root cause analysis (RCA)
+4. Protocol update (if systemic issue)
+
+### 11.4 Quarterly Review
+
+Governance team reviews:
+- Golden Signals trends
+- Exemption usage
+- Protocol effectiveness
+- Budget consumption
 
 ---
 
-## Changelog
+## Appendices
 
-### v22.0 (2025-10-27)
-- Initial unified protocol
-- Two-tier architecture formalized
-- Five-phase Orchestrated C2 lifecycle
-- Dynamic Thinking/Non-Thinking routing
-- F²S² principles
-- GitHub App + Trusted Bridge integration
-- AGENT_META with provenance
-- SOP v22 conformance workflow
+### A. Glossary
+
+- **Core Agent:** User-facing interface, no execution
+- **Subagent:** Execution-only worker
+- **Orchestrator:** Mediates Core Agents → Subagents
+- **VAR:** Verifiable Action Record
+- **RTR:** Reasoning Trace Record
+- **H0M:** Hypothesis-Outcome-Measurement
+- **KIO:** Keep-Integrate-Omit
+- **F²S²:** Fast, Safe, Simple, Scalable
+- **SVC:** Statistical Validation Confidence
+
+### B. Related Documents
+
+- [SOP v22 Compatibility Map](./SOP_V22_COMPATIBILITY_MAP.md)
+- [SOP v14: Bus Communication Schema](../DevAge/SOP_v14_BUS_SCHEMA.md)
+- [SOP v18: Verifiable Action Protocol](./SOP_V18_VERIFIABLE_ACTION_PROTOCOL.md)
+- [SOP v17.2: MergeProof](./MERGEPROOF_SOP_V17_2.md)
+- [GitHub App and Trusted Bridge](./GITHUB_APP_AND_TRUSTED_BRIDGE.md)
+
+### C. Change Log
+
+- **v22.0** (2025-10-28): Initial comprehensive protocol release
+- **v22.1** (TBD): Future enhancements
 
 ---
 
 **Maintained by:** AiCan DSM Governance Team  
-**Last Updated:** 2025-10-27  
-**Status:** Active, canonical
+**Last Updated:** 2025-10-28  
+**Status:** Active
+
+---
+
+**End of Document**

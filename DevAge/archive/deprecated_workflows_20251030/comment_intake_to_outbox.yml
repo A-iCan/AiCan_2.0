@@ -1,0 +1,160 @@
+name: (DEPRECATED) Comment Intake → Outbox (Zero-Relay for Chat Agents)
+on:
+  workflow_dispatch:
+
+jobs:
+  skip:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deprecated; use root .github/workflows/comment_intake_to_outbox.yml"
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+# Concurrency: prevent duplicate runs per issue
+concurrency:
+  group: bus-intake-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  intake:
+    # Trigger on comments containing fenced ```bus block
+    if: contains(github.event.comment.body, '```bus')
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract and validate bus directive
+        id: extract
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+        run: |
+          # Use dedicated parser script for better maintainability
+          echo "$COMMENT_BODY" | python3 scripts/extract_bus_block.py > /tmp/directive.json
+          
+          # Add metadata
+          python3 - <<'PY' < /tmp/directive.json > /tmp/directive_with_meta.json
+          import os, json, sys
+          from datetime import datetime, timezone
+          
+          directive = json.load(sys.stdin)
+          author = os.getenv("COMMENT_AUTHOR", "unknown")
+          comment_id = os.getenv("COMMENT_ID", "unknown")
+          
+          # Auto-add timestamp if missing
+          if "ts" not in directive and "timestamp" not in directive:
+            directive["ts"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+          
+          # Add metadata
+          if "meta" not in directive:
+            directive["meta"] = {}
+          directive["meta"]["source"] = "github-comment"
+          directive["meta"]["comment_id"] = comment_id
+          directive["meta"]["comment_author"] = author
+          
+          # Output
+          print(json.dumps(directive, ensure_ascii=False))
+          
+          # Save correlation_id for commit message
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f"correlation_id={directive.get('correlation_id', 'unknown')}\n")
+            f.write(f"directive_type={directive.get('type', 'unknown')}\n")
+          PY
+          
+          # Move final directive for next step
+          mv /tmp/directive_with_meta.json /tmp/directive.json
+
+      - name: Append to outbox
+        id: append
+        run: |
+          mkdir -p bus/outbox
+          # Append canonical JSON from previous step
+          cat /tmp/directive.json >> bus/outbox/bus_outbox.jsonl
+          echo "✅ Directive appended to outbox"
+          
+          # CRITICAL: Force git to detect the change
+          git add -f bus/outbox/bus_outbox.jsonl
+          git diff --cached --name-only | grep bus_outbox || echo "⚠️ No change detected even with force add"
+
+      - name: Diagnose git state (why "nothing to commit"?)
+        run: |
+          echo "== DIAG: PWD / Repo Root =="
+          pwd && git rev-parse --show-toplevel
+
+          echo "== DIAG: File exists? & size =="
+          ls -l bus/outbox/bus_outbox.jsonl || true
+          stat bus/outbox/bus_outbox.jsonl || true
+          sha256sum bus/outbox/bus_outbox.jsonl || true
+
+          echo "== DIAG: Ignore / index flags =="
+          git check-ignore -v bus/outbox/bus_outbox.jsonl || echo "not ignored"
+          git ls-files -v -- bus/outbox/bus_outbox.jsonl || true
+
+          echo "== DIAG: Working tree =="
+          git status --porcelain=v1
+
+          echo "== DIAG: After staging =="
+          git add bus/outbox/bus_outbox.jsonl
+          git status --porcelain=v1
+
+      - name: Commit and push to publisher branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Create/switch to comment-intake branch
+          git checkout -B comment-intake
+
+          # Surgical remediation: clear any git index masks (skip-worktree, assume-unchanged)
+          git update-index --no-skip-worktree --no-assume-unchanged bus/outbox/bus_outbox.jsonl
+
+          # Force-stage the file to ensure changes are captured
+          git add -f bus/outbox/bus_outbox.jsonl
+
+          # Verify the file is now staged
+          echo "== Final status before commit =="
+          git status --porcelain=v1
+
+          # Commit with correlation ID
+          git commit -m "bus:intake from comment ${{ github.event.comment.id }} (corr: ${{ steps.extract.outputs.correlation_id }})" || {
+            echo "No changes to commit"
+            exit 0
+          }
+
+          # Push to comment-intake branch
+          git push -f origin comment-intake
+
+      - name: Trigger publisher workflow
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run "Bridge Outbox Publisher" --repo ${{ github.repository }}
+          echo "✅ Publisher workflow triggered"
+
+      - name: Comment confirmation
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `✅ **Bus directive received**\n\n- Correlation ID: \`${{ steps.extract.outputs.correlation_id }}\`\n- Type: \`${{ steps.extract.outputs.directive_type }}\`\n- Status: Appended to outbox → Publisher triggered\n\n*Your directive will be processed by the zero-relay pipeline (HMAC signing → verification → PR creation).*`
+            });
+

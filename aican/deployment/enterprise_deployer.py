@@ -1171,6 +1171,50 @@ DEPLOYMENT_CONFIGS = {
             "retention_days": 30,
         },
     ),
+    "enterprise_trial": DeploymentConfig(
+        mode=DeploymentMode.ENTERPRISE,
+        target_environment="enterprise_trial",
+        components=[
+            "memory_optimizer",
+            "state_manager",
+            "security_framework",
+            "orchestration_framework",
+            "execution_engine",
+        ],
+        infrastructure={
+            "target_memory_percent": 65.0,
+            "min_memory_gb": 12,
+            "min_disk_gb": 75,
+            "cleanup_interval": 12,
+            "network": {"ports": [8501, 8502, 8503, 8504]},
+            "ha_enabled": True,
+            "backup_enabled": True,
+        },
+        security_settings={
+            "auth_required": True,
+            "ssl_enabled": True,
+            "constitutional_ai": True,
+            "nist_cisa_compliance": True,
+            "audit_logging": True,
+        },
+        scaling_config={"max_agents": 100, "auto_scale": True, "load_balancing": True},
+        monitoring_config={
+            "enabled": True,
+            "alerting": {
+                "memory_threshold": 75,
+                "cpu_threshold": 80,
+                "error_threshold": 2,
+                "response_time_threshold": 5.0,
+            },
+            "metrics_retention_days": 60,
+            "log_level": "INFO",
+        },
+        backup_config={
+            "backup_dir": "/var/backups/aican-trial",
+            "backup_frequency": "daily",
+            "retention_days": 14,
+        },
+    ),
 }
 
 

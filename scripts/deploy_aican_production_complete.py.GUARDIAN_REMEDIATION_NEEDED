@@ -1,0 +1,21 @@
+# Operation GUARDIAN - Remediation Required
+
+This file was flagged for direct Anthropic API usage bypassing MCP budget controls.
+
+## Required Changes:
+1. Replace: from anthropic import Anthropic
+   With: from devlab.mcp_budget_control.mcp_client import get_mcp_client
+
+2. Replace: client = Anthropic()
+   With: client = get_mcp_client()
+
+3. Update calls: client.messages.create() already works with MCP client
+
+## MCP Client Location:
+/Users/nguythe/DevAge/devlab/mcp_budget_control/mcp_client.py
+
+## Backup Location:
+/Users/nguythe/DevAge/devlab/mcp_budget_control/backups/20251024_070212/deploy_aican_production_complete.py.backup
+
+## Flagged: Fri Oct 24 07:02:12 PDT 2025
+## Correlation: gg-operation-lifeline-002

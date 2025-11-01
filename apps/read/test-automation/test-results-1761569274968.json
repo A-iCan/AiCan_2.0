@@ -1,0 +1,66 @@
+{
+  "timestamp": "2025-10-27T12:47:54.944Z",
+  "deployment": "https://ai-can-read.vercel.app",
+  "results": {
+    "deployment": {
+      "success": true,
+      "duration": 372,
+      "statusCode": 200
+    },
+    "api": {
+      "success": true,
+      "duration": 421,
+      "note": "Endpoint exists, needs POST"
+    },
+    "storyGeneration": {
+      "success": true,
+      "duration": 2019,
+      "title": "Rusty's Rainbow",
+      "pageCount": 3,
+      "sample": "Rusty the robot loved making new friends. He lived in a colorful town, but Rusty felt a little gray "
+    },
+    "multiLanguage": {
+      "results": [
+        {
+          "language": "English",
+          "success": true,
+          "duration": 2276,
+          "title": "Sparky's Shiny Surprise",
+          "pageCount": 3,
+          "sample": "Sparky the dragon loved shiny things! He had a whole cave full of glittering gems, sparkling stones,"
+        },
+        {
+          "language": "Spanish",
+          "skipped": true
+        },
+        {
+          "language": "French",
+          "skipped": true
+        },
+        {
+          "language": "German",
+          "skipped": true
+        },
+        {
+          "language": "Japanese",
+          "skipped": true
+        },
+        {
+          "language": "Chinese",
+          "skipped": true
+        },
+        {
+          "language": "Vietnamese",
+          "skipped": true
+        }
+      ],
+      "successful": 1,
+      "total": 1
+    }
+  },
+  "summary": {
+    "passed": 3,
+    "total": 4,
+    "percentage": 75
+  }
+}

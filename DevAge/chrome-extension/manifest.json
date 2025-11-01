@@ -1,43 +1,37 @@
 {
   "manifest_version": 3,
-  "name": "AiCan Rec Extension",
-  "version": "1.2.2",
-  "description": "Record a Chrome tab (with optional audio) to WebM via offscreen + MediaRecorder.",
-  "homepage_url": "https://devage-api.vercel.app/api/privacy",
-  "icons": {
-    "16": "icons/icon-16.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
-  },
+  "name": "AiCan Rec \u2014 Auto Pipeline",
+  "version": "1.2.0",
+  "description": "Auto-detect Gemini Storybook and trigger the render\u2192YouTube pipeline.",
   "permissions": [
-    "offscreen",
-    "downloads",
-    "activeTab",
-    "tabs",
-    "tabCapture",
-    "scripting",
     "storage",
-    "alarms",
-    "permissions"
+    "activeTab",
+    "scripting"
   ],
   "host_permissions": [
     "https://gemini.google.com/*",
-    "https://*.chromatic.com/*"
+    "https://*/*",
+    "http://*/*"
   ],
   "background": {
-    "service_worker": "src/background/sw.js",
-    "type": "module"
+    "service_worker": "service_worker.js"
   },
-  "action": {
-    "default_title": "AiCan Rec",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon-16.png",
-      "48": "icons/icon-48.png",
-      "128": "icons/icon-128.png"
+  "content_scripts": [
+    {
+      "matches": [
+        "https://ai-can-read.vercel.app/*",
+        "http://localhost:3000/*"
+      ],
+      "js": [
+        "content_script.js"
+      ],
+      "run_at": "document_idle"
     }
+  ],
+  "action": {
+    "default_title": "AiCan Rec"
   },
-  "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src https://devage-api.vercel.app https://ai-can-read.vercel.app"
+  "icons": {
+    "128": "icon128.png"
   }
 }

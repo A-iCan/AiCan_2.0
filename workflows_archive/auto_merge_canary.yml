@@ -1,0 +1,65 @@
+name: Auto-Merge Canary Test (Live - Docs Only)
+
+on:
+  pull_request:
+    if: false
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run mode (safe, no actual merges)'
+        required: false
+        type: boolean
+        default: true
+      canary_mode:
+        description: 'Enable canary mode (check all PRs, not just labeled)'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+
+jobs:
+  canary-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run canary test
+        env:
+          TARGET_REPO: ${{ github.repository }}
+          OUTPUT_FILE: canary_test_results.json
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CANARY_MODE: ${{ github.event.inputs.canary_mode || 'false' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'true' }}
+        run: |
+          python3 scripts/auto_merge_canary_test.py
+
+      - name: Upload canary results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: canary-test-results
+          path: canary_test_results.json
+          retention-days: 30
+
+      - name: Post result to bus (if live merge occurred)
+        if: github.event.inputs.dry_run == 'false'
+        run: |
+          echo "Canary merge completed - check artifact for details"
+

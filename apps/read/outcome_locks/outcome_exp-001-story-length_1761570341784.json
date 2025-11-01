@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp-001-story-length",
+  "hypothesis": "5-page stories will generate faster than 3-page stories while maintaining quality",
+  "timestamp": "2025-10-27T13:05:41.784Z",
+  "outcome": "KEEP",
+  "score": 1.02,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.250",
+    "quality": "0.200",
+    "value": "0.270",
+    "reliability": "0.750"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "API responds successfully",
+          "status": "pass",
+          "duration": 2686
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "5-page generation under 3 seconds",
+          "status": "pass",
+          "duration": 2254,
+          "metric": 2213,
+          "threshold": 3000
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Story has correct page count",
+          "status": "pass",
+          "duration": 3191
+        }
+      ]
+    }
+  },
+  "baseline_commit": "b7529dd5039d5c9b489ebc0de0de02c66c04559c",
+  "changes": [
+    {
+      "file": "test-automation/temp-test-story-length.mjs",
+      "action": "create"
+    }
+  ]
+}

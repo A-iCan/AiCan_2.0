@@ -1,0 +1,56 @@
+{
+  "id": "exp-028-restore-ai-full",
+  "hypothesis": "Replacing placeholder enrichment with AI generation restores full storybook functionality",
+  "type": "integration",
+  "priority": "P0",
+  "depends_on": ["exp-024-extract-ai-generation", "exp-025-client-side-ai-images", "exp-026-client-side-ai-audio"],
+  "changes": [
+    {
+      "file": "src/store/useStoryStore.ts",
+      "action": "modify",
+      "content": "Replace normalizeToOpenStoryManifest with AI asset generation"
+    },
+    {
+      "file": "src/utils/manifestNormalize.ts",
+      "action": "delete",
+      "content": "Remove placeholder generation"
+    },
+    {
+      "file": "api/enhanceAssets.js",
+      "action": "delete",
+      "content": "Remove server-side placeholder API"
+    }
+  ],
+  "validation": {
+    "commands": [
+      "npm run build",
+      "npx playwright test e2e-tests/01-diagnostic.spec.ts",
+      "grep 'imagesRendering.*true' test-results/diagnostic-report.json"
+    ],
+    "criteria": [
+      "Build succeeds",
+      "E2E tests pass",
+      "Images are AI-generated (not gradients)",
+      "Audio is narration (not beeps)",
+      "Generation time <60 seconds total",
+      "Zero regressions (all existing features work)"
+    ]
+  },
+  "rollback": {
+    "commands": [
+      "git checkout HEAD -- src/store/useStoryStore.ts src/utils/manifestNormalize.ts api/enhanceAssets.js"
+    ]
+  },
+  "metrics": {
+    "timeEstimate": 1200,
+    "riskLevel": "medium",
+    "value": "critical"
+  },
+  "successCriteria": {
+    "stability": 0.9,
+    "goalContribution": 1.0,
+    "criticalPath": 1.0,
+    "failureSeverity": 0.2
+  }
+}
+

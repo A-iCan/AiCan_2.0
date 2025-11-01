@@ -1,9 +1,10 @@
 from __future__ import annotations
-from prometheus_client import Counter, Histogram, Gauge, start_http_server
-import time
-import functools
-from typing import Callable, Any
 
+import functools
+import time
+from typing import Any, Callable
+
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 # Core metrics
 TOKENS = Counter("aican_tokens_total", "Tokens used", ["direction", "model"])
@@ -37,6 +38,7 @@ def track_cost(model: str, cost: float) -> None:
 
 def track_step(step: str) -> Callable:
     """Decorator to track step latency."""
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         def wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -47,12 +49,15 @@ def track_step(step: str) -> Callable:
             finally:
                 duration = time.time() - start_time
                 STEP_LATENCY.labels(step=step).observe(duration)
+
         return wrapper
+
     return decorator
 
 
 def track_agent_execution(agent_type: str) -> Callable:
     """Decorator to track agent execution metrics."""
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -62,15 +67,12 @@ def track_agent_execution(agent_type: str) -> Callable:
                 result = await func(*args, **kwargs)
                 return result
             except Exception as e:
-                AGENT_ERRORS.labels(
-                    agent_type=agent_type,
-                    error_type=type(e).__name__
-                ).inc()
+                AGENT_ERRORS.labels(agent_type=agent_type, error_type=type(e).__name__).inc()
                 raise
             finally:
                 duration = time.time() - start_time
                 AGENT_DURATION.labels(agent_type=agent_type).observe(duration)
-        
+
         @functools.wraps(func)
         def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
             AGENT_INVOCATIONS.labels(agent_type=agent_type).inc()
@@ -79,25 +81,25 @@ def track_agent_execution(agent_type: str) -> Callable:
                 result = func(*args, **kwargs)
                 return result
             except Exception as e:
-                AGENT_ERRORS.labels(
-                    agent_type=agent_type,
-                    error_type=type(e).__name__
-                ).inc()
+                AGENT_ERRORS.labels(agent_type=agent_type, error_type=type(e).__name__).inc()
                 raise
             finally:
                 duration = time.time() - start_time
                 AGENT_DURATION.labels(agent_type=agent_type).observe(duration)
-        
+
         # Return async wrapper if the function is a coroutine
         import asyncio
+
         if asyncio.iscoroutinefunction(func):
             return async_wrapper
         return sync_wrapper
+
     return decorator
 
 
 def track_tool_execution(tool_name: str) -> Callable:
     """Decorator to track tool execution metrics."""
+
     def decorator(func: Callable) -> Callable:
         @functools.wraps(func)
         async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
@@ -112,7 +114,7 @@ def track_tool_execution(tool_name: str) -> Callable:
             finally:
                 duration = time.time() - start_time
                 TOOL_DURATION.labels(tool_name=tool_name).observe(duration)
-        
+
         @functools.wraps(func)
         def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
             TOOL_INVOCATIONS.labels(tool_name=tool_name).inc()
@@ -126,12 +128,14 @@ def track_tool_execution(tool_name: str) -> Callable:
             finally:
                 duration = time.time() - start_time
                 TOOL_DURATION.labels(tool_name=tool_name).observe(duration)
-        
+
         # Return async wrapper if the function is a coroutine
         import asyncio
+
         if asyncio.iscoroutinefunction(func):
             return async_wrapper
         return sync_wrapper
+
     return decorator
 
 

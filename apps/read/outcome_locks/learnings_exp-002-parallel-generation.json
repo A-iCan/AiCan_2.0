@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-002-parallel-generation",
+  "timestamp": "2025-10-27T13:05:49.791Z",
+  "verdict": "KEEP",
+  "score": 1.06,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Parallel story generation (3 stories simultaneously) is faster than sequential without API rate limits",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}
