@@ -22,10 +22,10 @@ jobs:
           TS=$(jq -r '.timestamp' /tmp/payload.json)
           mkdir -p DevAge/bridge/inbox
           jq -c '.' /tmp/payload.json > "DevAge/bridge/inbox/${ID}.json"
-          echo "$(jq -c '{from:"CG",to:["ALL"],type:"COORDINATION",sop:"v22.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",body:.}' /tmp/payload.json)" >> bus/outbox/bus_outbox.jsonl
+          echo "$(jq -c '{from:"CG",to:["ALL"],type:"COORDINATION",sop:"v22.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",body:.}' /tmp/payload.json)" >> DevAge/bus/outbox/bus_outbox.jsonl
           git config user.name "AiCan-Orchestrator[bot]"
           git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
-          git add DevAge/bridge/inbox/*.json bus/outbox/bus_outbox.jsonl || true
+          git add DevAge/bridge/inbox/*.json DevAge/bus/outbox/bus_outbox.jsonl || true
           if ! git diff --cached --quiet; then
             git commit -m "dispatch: inbox+outbox materialization [$ID]"
             git push
