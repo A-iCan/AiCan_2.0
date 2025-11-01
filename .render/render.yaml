@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aican-monitoring-dashboard
+    env: python
+    plan: free
+    branch: main
+    buildCommand: "pip install -r tools/requirements.txt"
+    startCommand: "streamlit run tools/unified_monitoring_dashboard.py --server.port=$PORT --server.address=0.0.0.0"
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: true
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: true
