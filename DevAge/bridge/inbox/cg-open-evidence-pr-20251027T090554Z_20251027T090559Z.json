@@ -1,0 +1,23 @@
+{
+  "sop": "v22.0",
+  "from": "CU",
+  "type": "EVIDENCE_WRITE",
+  "correlation_id": "cg-open-evidence-pr-20251027T090554Z",
+  "target_path": "DevAge/evidence/bridge_runs_2025-10-27.md",
+  "body": {
+    "summary": "Write SOPv22 evidence files (outcome lock + run summary) and open PR for audit.",
+    "files": [
+      {
+        "path": "DevAge/outcome_locks/SOPV22_EVIDENCE_20251027T090554Z.json",
+        "encoding": "utf-8",
+        "content": "{\"sop\":\"v22.0\",\"agent\":\"CU\",\"correlation_id\":\"cg-open-evidence-pr-20251027T090554Z\",\"created_utc\":\"2025-10-27T09:05:54Z\",\"artifacts\":{\"assistant_runner_workflow\":\"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690\",\"bridge_inbox_processor\":\"\",\"vercel_bridge_deploy\":\"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375\",\"publish_bus\":\"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18827046291\",\"sop_v22_conformance\":\"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897\",\"vap_run_and_log\":\"https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882\"},\"behavioral_verification\":\"9 agent processes confirmed running via ps aux\",\"status\":\"PENDING_REVIEW\",\"notes\":\"Evidence added via GitHub-native bridge directive.\"}"
+      },
+      {
+        "path": "DevAge/evidence/bridge_runs_2025-10-27.md",
+        "encoding": "utf-8",
+        "content": "# SOPv22 Evidence \u2014 Bridge & App Runs\n\n- Assistant Runner: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690\n- Bridge Inbox Processor: (no recent runs)\n- Vercel Bridge Deploy: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375\n- Publish Bus: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18827046291\n- SOP v22 Conformance: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897\n- VAP / VAR Run-and-Log: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882\n\nCorrelation: cg-open-evidence-pr-20251027T090554Z\nSOP: v22.0\nAgent Processes Verified: 9 running (ps aux behavioral verification)\n"
+      }
+    ]
+  },
+  "signature": "7HzN9uLE4+fJGF5kz4oZlztk8PR7xHKurTPvYEE7k5k="
+}

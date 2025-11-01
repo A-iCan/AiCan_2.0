@@ -158,67 +158,27 @@ Every significant action produces an immutable JSON outcome lock:
 
 ---
 
-## 7. Agent Execution Model (Evidence-Based, Parallel, Autonomous)
+## 7. Agent Boundaries
 
-### Core Principle: User Delegates → Agents Execute (NO IDLE TIME)
+### Claude Desktop (CD)
+- ✅ Strategy, RCA, SOP revision, knowledge search
+- ❌ Bash execution, file operations, long processes
 
-**Work Distribution Model:**
-- **10% User Creativity:** Identify problem, set direction, approve final result
-- **80% AI Grind:** Parallel agent execution with zero waiting
-- **10% User Expertise:** Review, validate, make final decision
+### Claude Code (CC)
+- ✅ Bash, deployment, infrastructure, git operations
+- ❌ Strategic decisions (delegate to CD), IDE debugging (delegate to CU)
 
-### Agent Execution Capabilities (Actual, Not Theoretical)
+### Cursor (CU)
+- ✅ Code implementation, debugging, file validation
+- ❌ Bash deployment (delegate to CC), long processes
 
-#### Claude Code (CC) - Orchestration Executor
-- ✅ Bash execution, deployment, infrastructure, git operations
-- ✅ Large-scale parallel task coordination
-- ✅ Primary: long-running infrastructure tasks
-- ❌ Strategic decisions (escalate to CD)
-
-#### Cursor (CU) - Code/Deployment Executor
-- ✅ **Full execution:** Code implementation, bash commands, git operations, debugging, deployment
-- ✅ Terminal command execution (bash, npm, git, curl, python3)
-- ✅ File operations, validation, debugging
-- ✅ Parallel execution (no idle time)
-- ❌ NOT limited by "can't do bash deployment" - evidence shows CU executes all execution tasks
-
-#### Claude Desktop (CD) - Strategy Executor
-- ✅ Strategy, RCA, SOP revision, knowledge search, direction-setting
-- ✅ Adversarial assessment of plans
-- ❌ Real-time execution (too slow for grind phase)
-
-#### ChatGPT (CG) - Research Executor
-- ✅ Research, copywriting, content generation, monetization strategy
+### ChatGPT (CG)
+- ✅ Research, copywriting, monetization
 - ❌ Code/scripts, direct bus (use outbox)
 
-#### GitHub Copilot (GH) - Adversarial Assessment Executor
+### GitHub Copilot (GH)
 - ✅ Adversarial assessment, ultra reasoning, PR review
-- ✅ Code quality validation, testing strategy
-- ❌ Direct execution (provide recommendations to CU/CC)
-
-### Execution Rules (Replace K-Flow Waiting)
-
-**When User Delegates Task:**
-1. **Agent reads bus** (check dependencies, conflicts)
-2. **Agent executes immediately** (if requirements clear, no blockers)
-3. **Agent posts outcome lock + bus message** (async, no waiting)
-4. **Next agent pulls next task** (parallel execution)
-
-**NO artificial waiting:**
-- ❌ NO "pending approval" between ACK and execute
-- ❌ NO "conditional execution frameworks" (overhead)
-- ❌ NO single-threaded task queues
-
-### Anti-Patterns (OMIT from SOP Enforcement)
-- Requiring approval loops before execution
-- Conditional/permission-based execution (slow 10% creativity for 80% grind)
-- Sequential task queues (violates parallel mandate)
-- Vague "delegate to X" patterns (burn time)
-
-### Verification Protocol (Evidence-Based)
-- Each agent posts outcome locks (§6) with verification command + output
-- Bus messages provide real-time coordination (no wait-for-approval)
-- Parallel execution is the DEFAULT, not the exception
+- ❌ Direct execution (provide prompts for CU/CC)
 
 ---
 
@@ -335,13 +295,11 @@ For autonomous agent PRs:
 - **Agent Boundaries:** SOP v13 (`SOP_v13.md`)
 - **Adversarial Assessment:** `ADVERSARIAL_KIO_ASSESSMENT_P0_20251027.md`
 - **CG Directive:** `CG_DIRECTIVE_EXECUTION_SUMMARY.md`
-- **CU Capabilities Assessment:** `CU_CONDITIONAL_EXECUTION_FRAMEWORK.md` (separate document, pending GG review)
 
 ---
 
-**Approval Required:** GG (Governor)
-**Implementation:** After branch protection + JWT key configured
-**Enforcement:** Via `sopv22_repo_guard.sh` + required status checks
+**Approval Required:** GG (Governor)  
+**Implementation:** After branch protection + JWT key configured  
+**Enforcement:** Via `sopv22_repo_guard.sh` + required status checks  
 **Status:** DRAFT - Ready for PR
-**Last Updated:** October 29, 2025
 

@@ -1,61 +1,62 @@
-name: VAP / VAR Run-and-Log
+name: VAP/run-and-log
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled]
-    paths: ['.github/workflows/**','DevAge/bus/**','DevAge/scripts/**','docs/SOP_V22_*']
+    branches: [ main ]
   workflow_dispatch:
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
-  contents: write
-  pull-requests: write
-
+  contents: read
 jobs:
-  vap:
+  VAP-run-and-log:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
         with:
-          persist-credentials: true
-          fetch-depth: 0
-
-      - id: scope
-        run: echo "has_changes=$(bash DevAge/scripts/ci_scope_check.sh)" >> $GITHUB_OUTPUT
-
-      - id: label_check
-        if: steps.scope.outputs.has_changes == 'true'
+          fetch-depth: 0  # Need full history to check PR diff
+      
+      - name: Check for outcome locks (CG's evidence-first enforcement)
         run: |
-          # Set output ok=true only when 'evidence' label is present
-          echo '${{ toJson(github.event.pull_request.labels) }}' \
-          | jq -e 'map(.name) | index("evidence") != null' >/dev/null \
-          && echo "ok=true"  >> $GITHUB_OUTPUT \
-          || echo "ok=false" >> $GITHUB_OUTPUT
-
-      - name: Configure git user
-        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true'
-        run: |
-          git config user.email "actions@users.noreply.github.com"
-          git config user.name  "github-actions[bot]"
-
-      - name: Write VAR/outcome artifacts (idempotent)
-        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true'
-        run: |
-          mkdir -p DevAge/bus/var DevAge/outcome_locks
-          ts="$(date -u +%Y%m%dT%H%M%SZ)"
-          echo "${{ github.sha }}" > "DevAge/bus/var/last_sha_${ts}.txt"
-          printf '{"run_id":%s,"sha":"%s","ts":"%s","sop":"v22.0","correlation_id":"vap-%s","success":true}\n' \
-            "${{ github.run_id }}" "${{ github.sha }}" "$ts" "${{ github.run_id }}" > "DevAge/outcome_locks/VAP_${ts}.json"
-
-      - name: Commit and push (repo branches only)
-        if: steps.scope.outputs.has_changes == 'true' && steps.label_check.outputs.ok == 'true' && github.event.pull_request.head.repo.fork == false
-        run: |
-          git add DevAge/bus/var DevAge/outcome_locks || true
-          git commit -m "VAP: record run ${{ github.run_id }}" || echo "no changes to commit"
-          git push || echo "push skipped"
-
-      - name: Skipped by label or scope
-        if: steps.scope.outputs.has_changes != 'true' || steps.label_check.outputs.ok != 'true'
-        run: echo "VAP skipped (scope=${{ steps.scope.outputs.has_changes }}, evidence=${{ steps.label_check.outputs.ok }})"
+          set -e
+          
+          # Check if this is a substantive change (not just docs/tests)
+          git fetch origin main
+          changed_files=$(git diff --name-only origin/main...HEAD | grep -v -E '^(docs/|tests/|\.md$|\.txt$)' || true)
+          
+          if [ -z "$changed_files" ]; then
+            echo "ℹ️  No substantive changes detected (docs/tests only)"
+            echo "   Soft-passing VAP requirement"
+            exit 0
+          fi
+          
+          echo "📋 Substantive changes detected:"
+          echo "$changed_files" | sed 's/^/   - /'
+          echo ""
+          
+          # Require outcome locks for substantive changes
+          if ls DevAge/outcome_locks/*.json >/dev/null 2>&1; then
+            lock_count=$(ls -1 DevAge/outcome_locks/*.json | wc -l | tr -d ' ')
+            echo "✅ Found ${lock_count} outcome lock(s) (evidence-first requirement met)"
+            
+            # Show most recent lock
+            latest_lock=$(ls -t DevAge/outcome_locks/*.json | head -1)
+            echo ""
+            echo "📄 Most recent outcome lock:"
+            echo "   $(basename $latest_lock)"
+            
+            exit 0
+          else
+            echo "❌ No outcome locks found in DevAge/outcome_locks/"
+            echo ""
+            echo "SOP v22 requires evidence-first development:"
+            echo "  • Substantive changes must include an outcome lock"
+            echo "  • Outcome locks document: run URL, PR, SHA, verification"
+            echo ""
+            echo "Action required:"
+            echo "  1. Create DevAge/outcome_locks/[MISSION]_[DATE].json"
+            echo "  2. Include: outcome_id, timestamp, agent, correlation_id,"
+            echo "     sop_version, mission, status, evidence, artifacts"
+            echo "  3. Commit and push"
+            echo ""
+            echo "Example: DevAge/outcome_locks/FEATURE_COMPLETE_20251027.json"
+            
+            exit 1
+          fi

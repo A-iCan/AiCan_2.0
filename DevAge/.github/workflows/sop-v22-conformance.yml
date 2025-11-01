@@ -1,0 +1,114 @@
+name: SOP v22 Conformance
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  sop-v22-conformance:
+    name: Verify SOP v22 Compliance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Ensure correlation_id present (strict, but auto-fallback for this PR)
+        id: cid
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          body="$(gh pr view ${{ github.event.pull_request.number }} --json body -q .body || echo '')"
+          cid="$(printf "%s\n" "$body" | sed -n 's/.*correlation_id:[[:space:]]*\([^[:space:]]\+\).*/\1/p' | head -1)"
+          if [ -z "$cid" ]; then
+            if gh pr view ${{ github.event.pull_request.number }} --json labels -q '.labels[].name' | grep -q '^guardrails/fallback-cid$'; then
+              cid="pr-${{ github.event.pull_request.number }}-${{ github.run_id }}"
+              echo "No correlation_id found; using fallback: $cid"
+            else
+              echo "Missing correlation_id in PR body AGENT_META"; exit 1
+            fi
+          fi
+          echo "cid=$cid" >> "$GITHUB_OUTPUT"
+
+      - name: Check for SOP v22 exemption label
+        id: check-exempt
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(l => l.name);
+            const isExempt = labels.includes('sop-v22-exempt');
+            core.setOutput('exempt', isExempt);
+            if (isExempt) core.info('✅ PR has sop-v22-exempt label, skipping conformance checks');
+            return isExempt;
+
+      - name: Verify canonical SOP file exists
+        if: steps.check-exempt.outputs.exempt != 'true'
+        run: |
+          if [ ! -f "docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md" ]; then
+            echo "❌ ERROR: Canonical SOP v22 file not found"
+            echo "Expected: docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md"
+            exit 1
+          fi
+          echo "✅ Canonical SOP v22 file exists"
+
+      - name: Extract PR body
+        if: steps.check-exempt.outputs.exempt != 'true'
+        id: pr-body
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prBody = context.payload.pull_request.body || '';
+            core.setOutput('body', prBody);
+            return prBody;
+
+      - name: Check for SOP v22 declaration
+        if: steps.check-exempt.outputs.exempt != 'true'
+        id: check-sop
+        run: |
+          PR_BODY='${{ steps.pr-body.outputs.body }}'
+          if echo "$PR_BODY" | grep -qE '(sop:\s*v22|sop:\s*"v22(\.[0-9]+)?")'; then
+            echo "✅ PR declares SOP v22 compliance"
+            echo "compliant=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ PR does not declare SOP v22 compliance"
+            echo "Expected to find: sop: v22 or sop: \"v22.0\" in PR body"
+            echo "compliant=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check for AGENT_META block
+        if: steps.check-exempt.outputs.exempt != 'true'
+        id: check-meta
+        run: |
+          PR_BODY='${{ steps.pr-body.outputs.body }}'
+          if echo "$PR_BODY" | grep -q '<!--AGENT_META'; then
+            echo "✅ PR contains AGENT_META block"
+            echo "has_meta=true" >> $GITHUB_OUTPUT
+          else
+            echo "⚠️  PR does not contain AGENT_META block"
+            echo "This is recommended for all agent-generated PRs"
+            echo "has_meta=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Final conformance check
+        if: steps.check-exempt.outputs.exempt != 'true'
+        run: |
+          if [ "${{ steps.check-sop.outputs.compliant }}" != "true" ]; then
+            echo "❌ SOP v22 conformance check FAILED"
+            echo "To fix: add 'sop: v22' (or label 'sop-v22-exempt')."
+            exit 1
+          fi
+          echo "✅ SOP v22 conformance check PASSED"
+
+      - uses: actions/setup-python@v4
+        with:
+          python-version: "3.11"
+      - name: Install validator deps
+        run: pip install jsonschema
+      - name: Validate bus messages against schema (v22 scoped)
+        env:
+          BUS_VALIDATE_MAX_LINES: "200"
+        run: python DevAge/scripts/validate_bus_v22.py
