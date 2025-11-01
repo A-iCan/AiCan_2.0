@@ -1,7 +1,12 @@
 function storyReady() {
-  const title = document.querySelector('[data-qa="share-title"], h1, [role="heading"]');
-  const slides = [...document.querySelectorAll("img, audio, video")];
-  return !!title && slides.length >= 3;
+  // Check for AiCan Read storybook container and story content
+  const storyContainer = document.querySelector('.storybook-container, [class*="story"]');
+  const title = document.querySelector('h1, [class*="title"]');
+  const pageContent = document.querySelector('.book, .page, [class*="page"]');
+  const images = [...document.querySelectorAll('img')];
+
+  // Check if we have story structure with at least one page and an image
+  return !!storyContainer && !!title && !!pageContent && images.length > 0;
 }
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
@@ -54,20 +59,23 @@ class AutoCaptureMonitor {
   async captureContent() {
     try {
       const title = this.extractTitle();
+      const pages = this.extractPages();
+
       const content = {
         timestamp: new Date().toISOString(),
         title: title,
+        pages: pages,
         url: window.location.href,
-        source: 'gemini-storybook',
+        source: 'aican-read-storybook',
       };
 
-      // Send to backend
+      // Send to backend/popup for processing
       chrome.runtime.sendMessage({
         action: 'capture_content',
         data: content,
       });
 
-      console.log('✅ Content captured:', title);
+      console.log('✅ Story captured:', title, 'Pages:', pages.length);
     } catch (error) {
       console.error('❌ Capture failed:', error);
     }
@@ -75,7 +83,28 @@ class AutoCaptureMonitor {
 
   extractTitle() {
     const h1 = document.querySelector('h1');
-    return h1?.textContent || 'Gemini Storybook';
+    const titleEl = document.querySelector('[class*="title"]');
+    return h1?.textContent?.trim() || titleEl?.textContent?.trim() || 'AiCan Storybook';
+  }
+
+  extractPages() {
+    // Extract all pages with their content (images, text, audio)
+    const pages = [];
+    const pageElements = document.querySelectorAll('.page, [class*="page"]');
+
+    pageElements.forEach((pageEl, idx) => {
+      const img = pageEl.querySelector('img');
+      const text = pageEl.querySelector('.page-text, p, [class*="text"]');
+
+      pages.push({
+        index: idx,
+        imageUrl: img?.src || '',
+        text: text?.textContent?.trim() || '',
+        hasAudio: !!pageEl.querySelector('audio, [data-audio]'),
+      });
+    });
+
+    return pages;
   }
 }
 

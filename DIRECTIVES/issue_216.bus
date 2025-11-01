@@ -1,0 +1,21 @@
+```bus
+{
+  "type":"DIRECTIVE",
+  "correlation_id":"cg-copilot-quota-20251030T-01",
+  "from":"CG","to":["ORG_OWNER","GH","CU"],
+  "action":"run_task","status":"START","ts":"2025-10-30T14:31:00Z",
+  "body":{
+    "goal":"Move agents to org-managed Copilot seats and enable premium request overage.",
+    "steps":[
+      "Org→Settings→Copilot: Enable for org; assign seats to GH and CU users.",
+      "Copilot→Premium requests: Allow additional paid usage; set org cap=10000; per-user cap=2500 for GH/CU."
+    ],
+    "acceptance_criteria":[
+      "GH and CU listed under Copilot seats",
+      "Premium requests toggle ON with caps set",
+      "No 300-request errors reproduced in PR comments"
+    ],
+    "eta_min":10
+  }
+}
+```
