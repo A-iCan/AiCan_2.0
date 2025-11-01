@@ -5,6 +5,7 @@ Here's a comprehensive function:
 ```python
 import re
 
+
 def validate_email(email):
     # Define the result dictionary
     result = {

@@ -15,13 +15,13 @@ TAA1 Agents (can use this API):
 - Code Agent: Code pattern and architecture analysis
 """
 
-import sqlite3
 import json
 import logging
-from pathlib import Path
+import sqlite3
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Any, Tuple
-from dataclasses import dataclass, asdict
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Activity:
     """Single activity entry from Scientific Notebook"""
+
     timestamp: str
     agent_id: str
     agent_name: Optional[str]
@@ -42,6 +43,7 @@ class Activity:
 @dataclass
 class Metric:
     """Metric entry from Scientific Notebook"""
+
     timestamp: str
     metric_name: str
     metric_value: float
@@ -51,6 +53,7 @@ class Metric:
 @dataclass
 class AgentStats:
     """Statistics for a single agent"""
+
     agent_id: str
     total_activities: int
     activity_types: Dict[str, int]
@@ -62,7 +65,7 @@ class AgentStats:
 class ScientificNotebookAPI:
     """Read-only API for TAA1 access to consolidated notebook"""
 
-    DB_PATH = Path('/Users/nguythe/DevAge/scientific_notebook.db')
+    DB_PATH = Path("/Users/nguythe/DevAge/scientific_notebook.db")
 
     def __init__(self):
         """Initialize API client"""
@@ -88,11 +91,14 @@ class ScientificNotebookAPI:
             self.conn = None
             self.cursor = None
 
-    def get_activities(self, agent_id: Optional[str] = None,
-                       start_time: Optional[str] = None,
-                       end_time: Optional[str] = None,
-                       action_type: Optional[str] = None,
-                       limit: int = 1000) -> List[Activity]:
+    def get_activities(
+        self,
+        agent_id: Optional[str] = None,
+        start_time: Optional[str] = None,
+        end_time: Optional[str] = None,
+        action_type: Optional[str] = None,
+        limit: int = 1000,
+    ) -> List[Activity]:
         """
         Query activities from Scientific Notebook
 
@@ -137,14 +143,14 @@ class ScientificNotebookAPI:
 
             activities = [
                 Activity(
-                    timestamp=row['timestamp'],
-                    agent_id=row['agent_id'],
-                    agent_name=row['agent_name'],
-                    action_type=row['action_type'],
-                    action_detail=row['action_detail'],
-                    status=row['status'],
-                    result=row['result'],
-                    correlation_id=row['correlation_id']
+                    timestamp=row["timestamp"],
+                    agent_id=row["agent_id"],
+                    agent_name=row["agent_name"],
+                    action_type=row["action_type"],
+                    action_detail=row["action_detail"],
+                    status=row["status"],
+                    result=row["result"],
+                    correlation_id=row["correlation_id"],
                 )
                 for row in rows
             ]
@@ -170,10 +176,9 @@ class ScientificNotebookAPI:
 
             # Count total activities
             self.cursor.execute(
-                "SELECT COUNT(*) as count FROM activities WHERE agent_id = ?",
-                (agent_id,)
+                "SELECT COUNT(*) as count FROM activities WHERE agent_id = ?", (agent_id,)
             )
-            total = self.cursor.fetchone()['count']
+            total = self.cursor.fetchone()["count"]
 
             if total == 0:
                 return None
@@ -181,25 +186,25 @@ class ScientificNotebookAPI:
             # Count by action type
             self.cursor.execute(
                 "SELECT action_type, COUNT(*) as count FROM activities WHERE agent_id = ? GROUP BY action_type",
-                (agent_id,)
+                (agent_id,),
             )
-            action_types = {row['action_type']: row['count'] for row in self.cursor.fetchall()}
+            action_types = {row["action_type"]: row["count"] for row in self.cursor.fetchall()}
 
             # Get first and last activity
             self.cursor.execute(
                 "SELECT MIN(timestamp) as first, MAX(timestamp) as last FROM activities WHERE agent_id = ?",
-                (agent_id,)
+                (agent_id,),
             )
             row = self.cursor.fetchone()
-            first_activity = row['first']
-            last_activity = row['last']
+            first_activity = row["first"]
+            last_activity = row["last"]
 
             # Calculate success rate
             self.cursor.execute(
                 "SELECT COUNT(*) as success FROM activities WHERE agent_id = ? AND status IN ('success', 'communicated')",
-                (agent_id,)
+                (agent_id,),
             )
-            success_count = self.cursor.fetchone()['success']
+            success_count = self.cursor.fetchone()["success"]
             success_rate = (success_count / total * 100) if total > 0 else None
 
             return AgentStats(
@@ -208,7 +213,7 @@ class ScientificNotebookAPI:
                 activity_types=action_types,
                 first_activity=first_activity,
                 last_activity=last_activity,
-                success_rate=success_rate
+                success_rate=success_rate,
             )
 
         except Exception as e:
@@ -223,9 +228,7 @@ class ScientificNotebookAPI:
             if not self.connect():
                 return []
 
-            self.cursor.execute(
-                "SELECT DISTINCT agent_id FROM activities ORDER BY agent_id"
-            )
+            self.cursor.execute("SELECT DISTINCT agent_id FROM activities ORDER BY agent_id")
             agents = [row[0] for row in self.cursor.fetchall()]
             return agents
 
@@ -243,7 +246,7 @@ class ScientificNotebookAPI:
 
             self.cursor.execute(
                 "SELECT agent_id, COUNT(*) as count FROM activities GROUP BY agent_id ORDER BY count DESC LIMIT ?",
-                (limit,)
+                (limit,),
             )
             return [(row[0], row[1]) for row in self.cursor.fetchall()]
 
@@ -271,37 +274,36 @@ class ScientificNotebookAPI:
 
             # Total activities
             self.cursor.execute("SELECT COUNT(*) as count FROM activities")
-            total_activities = self.cursor.fetchone()['count']
+            total_activities = self.cursor.fetchone()["count"]
 
             # Active agents
             self.cursor.execute("SELECT COUNT(DISTINCT agent_id) as count FROM activities")
-            active_agents = self.cursor.fetchone()['count']
+            active_agents = self.cursor.fetchone()["count"]
 
             # Date range
             self.cursor.execute(
                 "SELECT MIN(timestamp) as start, MAX(timestamp) as end FROM activities"
             )
             row = self.cursor.fetchone()
-            start_time = row['start']
-            end_time = row['end']
+            start_time = row["start"]
+            end_time = row["end"]
 
             # Success rate
             self.cursor.execute(
                 "SELECT COUNT(*) as success FROM activities WHERE status IN ('success', 'communicated')"
             )
-            success_count = self.cursor.fetchone()['success']
+            success_count = self.cursor.fetchone()["success"]
             success_rate = (success_count / total_activities * 100) if total_activities > 0 else 0
 
             metrics = {
-                'total_activities': total_activities,
-                'active_agents': active_agents,
-                'date_range': {
-                    'start': start_time,
-                    'end': end_time
-                },
-                'activities_per_agent': total_activities / active_agents if active_agents > 0 else 0,
-                'success_rate': success_rate,
-                'timestamp': datetime.now().isoformat()
+                "total_activities": total_activities,
+                "active_agents": active_agents,
+                "date_range": {"start": start_time, "end": end_time},
+                "activities_per_agent": (
+                    total_activities / active_agents if active_agents > 0 else 0
+                ),
+                "success_rate": success_rate,
+                "timestamp": datetime.now().isoformat(),
             }
 
             return metrics
@@ -320,20 +322,20 @@ class ScientificNotebookAPI:
 
             self.cursor.execute(
                 "SELECT * FROM activities WHERE correlation_id = ? ORDER BY timestamp",
-                (correlation_id,)
+                (correlation_id,),
             )
             rows = self.cursor.fetchall()
 
             activities = [
                 Activity(
-                    timestamp=row['timestamp'],
-                    agent_id=row['agent_id'],
-                    agent_name=row['agent_name'],
-                    action_type=row['action_type'],
-                    action_detail=row['action_detail'],
-                    status=row['status'],
-                    result=row['result'],
-                    correlation_id=row['correlation_id']
+                    timestamp=row["timestamp"],
+                    agent_id=row["agent_id"],
+                    agent_name=row["agent_name"],
+                    action_type=row["action_type"],
+                    action_detail=row["action_detail"],
+                    status=row["status"],
+                    result=row["result"],
+                    correlation_id=row["correlation_id"],
                 )
                 for row in rows
             ]
@@ -361,7 +363,7 @@ class ScientificNotebookAPI:
             # Get stats
             stats = self.get_agent_stats(agent_id)
             if not stats:
-                return {'error': f'No data for agent {agent_id}'}
+                return {"error": f"No data for agent {agent_id}"}
 
             # Get recent activities
             activities = self.get_agent_activities(agent_id, hours=hours)
@@ -374,25 +376,21 @@ class ScientificNotebookAPI:
                 by_action_type[activity.action_type].append(asdict(activity))
 
             return {
-                'agent_id': agent_id,
-                'analysis_timestamp': datetime.now().isoformat(),
-                'time_window_hours': hours,
-                'stats': asdict(stats),
-                'activities_count': len(activities),
-                'by_action_type': {
-                    action: len(items)
-                    for action, items in by_action_type.items()
+                "agent_id": agent_id,
+                "analysis_timestamp": datetime.now().isoformat(),
+                "time_window_hours": hours,
+                "stats": asdict(stats),
+                "activities_count": len(activities),
+                "by_action_type": {action: len(items) for action, items in by_action_type.items()},
+                "recent_activities": [asdict(a) for a in activities[:100]],
+                "action_type_samples": {
+                    action: items[:5] for action, items in by_action_type.items()
                 },
-                'recent_activities': [asdict(a) for a in activities[:100]],
-                'action_type_samples': {
-                    action: items[:5]
-                    for action, items in by_action_type.items()
-                }
             }
 
         except Exception as e:
             logger.error(f"Failed to export for analysis: {e}")
-            return {'error': str(e)}
+            return {"error": str(e)}
 
 
 def get_notebook_api() -> ScientificNotebookAPI:
@@ -400,7 +398,7 @@ def get_notebook_api() -> ScientificNotebookAPI:
     return ScientificNotebookAPI()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     """Demo/test the API"""
     api = ScientificNotebookAPI()
 
@@ -435,7 +433,7 @@ if __name__ == '__main__':
         # Get export for analysis
         print(f"\n4. Export for TAA1 Analysis:")
         export = api.export_for_analysis(top_agent, hours=24)
-        if 'error' not in export:
+        if "error" not in export:
             print(f"   Analysis Timestamp: {export['analysis_timestamp']}")
             print(f"   Total Activities (24h): {export['activities_count']}")
             print(f"   Action Types: {export['by_action_type']}")

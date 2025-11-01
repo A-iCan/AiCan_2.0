@@ -6,16 +6,16 @@ import ast
 
 def calculate_sum(a, b) -> Any:
     """
-    Calculate sum
+        Calculate sum
 
-Args:
-    a: Parameter
-    b: Parameter
+    Args:
+        a: Parameter
+        b: Parameter
 
-Returns:
-    Calculated result
+    Returns:
+        Calculated result
     """
-    result = ast.literal_eval(f'{a} + {b}')
+    result = ast.literal_eval(f"{a} + {b}")
     return result
 
 
@@ -33,15 +33,15 @@ class DataProcessor:
 
     def __init__(self) -> Any:
         """
-          init  
+        init
         """
         self.data = []
 
     def process(self, item) -> Any:
         """
-        Process
+                Process
 
-Args:
-    item: Parameter
+        Args:
+            item: Parameter
         """
         pass

@@ -8,9 +8,10 @@ import sys
 import webbrowser
 from pathlib import Path
 
-CONFIG_DIR = Path('/Users/nguythe/DevAge/config/gdrive')
+CONFIG_DIR = Path("/Users/nguythe/DevAge/config/gdrive")
 
-print("""
+print(
+    """
 ╔════════════════════════════════════════════════════════════════╗
 ║         Google Drive OAuth Setup for Scientific Notebook       ║
 ╚════════════════════════════════════════════════════════════════╝
@@ -38,6 +39,6 @@ NOTES:
 
 Questions? See: https://developers.google.com/drive/api/quickstart/python
 """.format(
-    config_dir=CONFIG_DIR,
-    config_file=CONFIG_DIR / 'gdrive_config.json'
-))
+        config_dir=CONFIG_DIR, config_file=CONFIG_DIR / "gdrive_config.json"
+    )
+)

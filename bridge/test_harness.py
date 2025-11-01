@@ -23,7 +23,7 @@ import os
 import sys
 import time
 import uuid
-from typing import Dict, Any
+from typing import Any, Dict
 
 import requests
 
@@ -33,11 +33,7 @@ OLD_TIMESTAMP_SECONDS = 600  # 10 minutes for testing (service rejects > 5 minut
 
 def generate_hmac_signature(payload: bytes, secret: str) -> str:
     """Generate HMAC-SHA256 signature for the payload."""
-    signature = hmac.new(
-        secret.encode('utf-8'),
-        payload,
-        hashlib.sha256
-    ).hexdigest()
+    signature = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
     return f"sha256={signature}"
 
 
@@ -48,7 +44,7 @@ def create_test_payload(
     files: list = None,
     pr_title: str = "Test PR",
     pr_body: str = "Test PR body",
-    base_branch: str = "main"
+    base_branch: str = "main",
 ) -> Dict[str, Any]:
     """Create a test payload for the bridge."""
     if nonce is None:
@@ -61,14 +57,12 @@ def create_test_payload(
         files = [
             {
                 "path": "DevAge/coordination/test_proof.json",
-                "content": json.dumps({
-                    "test": "proof",
-                    "timestamp": timestamp,
-                    "nonce": nonce
-                }, indent=2)
+                "content": json.dumps(
+                    {"test": "proof", "timestamp": timestamp, "nonce": nonce}, indent=2
+                ),
             }
         ]
-    
+
     return {
         "nonce": nonce,
         "timestamp": timestamp,
@@ -78,33 +72,31 @@ def create_test_payload(
             "files": files,
             "pr_title": pr_title,
             "pr_body": pr_body,
-            "base_branch": base_branch
-        }
+            "base_branch": base_branch,
+        },
     }
 
 
 def test_valid_request(bridge_url: str, hmac_secret: str) -> bool:
     """Test a valid request to the bridge."""
     print("\n=== Test 1: Valid Request ===")
-    
+
     payload = create_test_payload(
         pr_title="[TEST] Trusted Bridge Test Request",
-        pr_body="This is a test PR created by the bridge test harness.\nCorrelation: test-harness-" + str(int(time.time()))
+        pr_body="This is a test PR created by the bridge test harness.\nCorrelation: test-harness-"
+        + str(int(time.time())),
     )
-    
-    payload_bytes = json.dumps(payload).encode('utf-8')
+
+    payload_bytes = json.dumps(payload).encode("utf-8")
     signature = generate_hmac_signature(payload_bytes, hmac_secret)
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         response = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 201:
             print("✓ Valid request accepted")
             return True
@@ -119,23 +111,20 @@ def test_valid_request(bridge_url: str, hmac_secret: str) -> bool:
 def test_invalid_signature(bridge_url: str, hmac_secret: str) -> bool:
     """Test request with invalid HMAC signature."""
     print("\n=== Test 2: Invalid Signature ===")
-    
+
     payload = create_test_payload()
-    payload_bytes = json.dumps(payload).encode('utf-8')
-    
+    payload_bytes = json.dumps(payload).encode("utf-8")
+
     # Use wrong secret
     signature = generate_hmac_signature(payload_bytes, "wrong-secret")
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         response = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 401:
             print("✓ Invalid signature rejected")
             return True
@@ -150,28 +139,20 @@ def test_invalid_signature(bridge_url: str, hmac_secret: str) -> bool:
 def test_invalid_schema(bridge_url: str, hmac_secret: str) -> bool:
     """Test request with invalid schema (missing required fields)."""
     print("\n=== Test 3: Invalid Schema ===")
-    
+
     # Missing required 'timestamp' field
-    payload = {
-        "nonce": str(uuid.uuid4()),
-        "directive": {
-            "action": "create_pr"
-        }
-    }
-    
-    payload_bytes = json.dumps(payload).encode('utf-8')
+    payload = {"nonce": str(uuid.uuid4()), "directive": {"action": "create_pr"}}
+
+    payload_bytes = json.dumps(payload).encode("utf-8")
     signature = generate_hmac_signature(payload_bytes, hmac_secret)
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         response = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 400:
             print("✓ Invalid schema rejected")
             return True
@@ -186,29 +167,21 @@ def test_invalid_schema(bridge_url: str, hmac_secret: str) -> bool:
 def test_forbidden_path(bridge_url: str, hmac_secret: str) -> bool:
     """Test request with forbidden path (.github/)."""
     print("\n=== Test 4: Forbidden Path ===")
-    
+
     payload = create_test_payload(
-        files=[
-            {
-                "path": ".github/workflows/malicious.yml",
-                "content": "# malicious workflow"
-            }
-        ]
+        files=[{"path": ".github/workflows/malicious.yml", "content": "# malicious workflow"}]
     )
-    
-    payload_bytes = json.dumps(payload).encode('utf-8')
+
+    payload_bytes = json.dumps(payload).encode("utf-8")
     signature = generate_hmac_signature(payload_bytes, hmac_secret)
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         response = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 403:
             print("✓ Forbidden path rejected")
             return True
@@ -223,29 +196,26 @@ def test_forbidden_path(bridge_url: str, hmac_secret: str) -> bool:
 def test_replay_attack(bridge_url: str, hmac_secret: str) -> bool:
     """Test replay protection by sending same request twice."""
     print("\n=== Test 5: Replay Attack ===")
-    
+
     nonce = str(uuid.uuid4())
     payload = create_test_payload(nonce=nonce)
-    
-    payload_bytes = json.dumps(payload).encode('utf-8')
+
+    payload_bytes = json.dumps(payload).encode("utf-8")
     signature = generate_hmac_signature(payload_bytes, hmac_secret)
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         # First request
         response1 = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"First request - Status: {response1.status_code}")
-        
+
         # Second request with same nonce (replay)
         time.sleep(1)
         response2 = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Second request - Status: {response2.status_code}")
         print(f"Response: {response2.json()}")
-        
+
         # If Redis is not configured, both might succeed
         # If Redis is configured, second should fail
         if response2.status_code == 403:
@@ -265,24 +235,21 @@ def test_replay_attack(bridge_url: str, hmac_secret: str) -> bool:
 def test_old_timestamp(bridge_url: str, hmac_secret: str) -> bool:
     """Test request with old timestamp (> 5 minutes old)."""
     print("\n=== Test 6: Old Timestamp ===")
-    
+
     # Timestamp from 10 minutes ago (OLD_TIMESTAMP_SECONDS)
     old_timestamp = int(time.time()) - OLD_TIMESTAMP_SECONDS
     payload = create_test_payload(timestamp=old_timestamp)
-    
-    payload_bytes = json.dumps(payload).encode('utf-8')
+
+    payload_bytes = json.dumps(payload).encode("utf-8")
     signature = generate_hmac_signature(payload_bytes, hmac_secret)
-    
-    headers = {
-        "Content-Type": "application/json",
-        "X-Bridge-Signature": signature
-    }
-    
+
+    headers = {"Content-Type": "application/json", "X-Bridge-Signature": signature}
+
     try:
         response = requests.post(bridge_url, data=payload_bytes, headers=headers)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 403:
             print("✓ Old timestamp rejected")
             return True
@@ -297,14 +264,14 @@ def test_old_timestamp(bridge_url: str, hmac_secret: str) -> bool:
 def test_health_endpoint(bridge_url: str) -> bool:
     """Test the health check endpoint."""
     print("\n=== Test 0: Health Check ===")
-    
+
     health_url = bridge_url.replace("/v1/outbox/submit", "/health")
-    
+
     try:
         response = requests.get(health_url)
         print(f"Status: {response.status_code}")
         print(f"Response: {response.json()}")
-        
+
         if response.status_code == 200:
             print("✓ Health check passed")
             return True
@@ -320,25 +287,25 @@ def main():
     """Run all tests."""
     bridge_url = os.getenv("BRIDGE_URL")
     hmac_secret = os.getenv("BRIDGE_HMAC_SECRET")
-    
+
     if not bridge_url:
         print("Error: BRIDGE_URL environment variable not set")
         print("Usage: export BRIDGE_URL='https://your-bridge.example.com/v1/outbox/submit'")
         sys.exit(1)
-    
+
     if not hmac_secret:
         print("Error: BRIDGE_HMAC_SECRET environment variable not set")
         print("Usage: export BRIDGE_HMAC_SECRET='your-secret'")
         sys.exit(1)
-    
+
     print("=" * 60)
     print("Trusted Bridge Test Harness")
     print("=" * 60)
     print(f"Bridge URL: {bridge_url}")
     print(f"HMAC Secret: {'*' * len(hmac_secret)}")
-    
+
     results = []
-    
+
     # Run tests
     results.append(("Health Check", test_health_endpoint(bridge_url)))
     results.append(("Valid Request", test_valid_request(bridge_url, hmac_secret)))
@@ -347,21 +314,21 @@ def main():
     results.append(("Forbidden Path", test_forbidden_path(bridge_url, hmac_secret)))
     results.append(("Replay Attack", test_replay_attack(bridge_url, hmac_secret)))
     results.append(("Old Timestamp", test_old_timestamp(bridge_url, hmac_secret)))
-    
+
     # Summary
     print("\n" + "=" * 60)
     print("Test Summary")
     print("=" * 60)
-    
+
     passed = sum(1 for _, result in results if result)
     total = len(results)
-    
+
     for test_name, result in results:
         status = "✓ PASS" if result else "✗ FAIL"
         print(f"{status} - {test_name}")
-    
+
     print(f"\nTotal: {passed}/{total} tests passed")
-    
+
     if passed == total:
         print("\n✓ All tests passed!")
         sys.exit(0)

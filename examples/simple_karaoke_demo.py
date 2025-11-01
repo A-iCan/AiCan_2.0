@@ -4,24 +4,25 @@ Simple karaoke demo without external dependencies
 Creates a basic karaoke experience using existing audio files
 """
 
-import os
 import json
+import os
 import time
 import webbrowser
 from pathlib import Path
+
 
 def create_demo_karaoke():
     """Create a demo karaoke experience"""
     print("🎤 AiKara Karaoke Demo")
     print("=" * 50)
-    
+
     # Create output directory
     output_dir = "./demo_karaoke"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # Create sample audio file (silent placeholder)
     print("\n1️⃣ Creating demo audio...")
-    
+
     # Vietnamese song lyrics for demo
     vietnamese_lyrics = [
         {"text": "Người theo hương hoa mây mù giăng lối", "start": 0.0, "duration": 4.0},
@@ -39,9 +40,10 @@ def create_demo_karaoke():
         {"text": "Hay lòng em đã quên", "start": 39.0, "duration": 3.0},
         {"text": "Một người từng yêu em", "start": 42.0, "duration": 3.0},
     ]
-    
+
     # Create enhanced HTML player
-    html_content = """
+    html_content = (
+        """
 <!DOCTYPE html>
 <html>
 <head>
@@ -312,7 +314,9 @@ def create_demo_karaoke():
     </div>
     
     <script>
-        const lyrics = """ + json.dumps(vietnamese_lyrics) + """;
+        const lyrics = """
+        + json.dumps(vietnamese_lyrics)
+        + """;
         let currentTime = 0;
         let duration = 45;
         let isPlaying = false;
@@ -443,14 +447,15 @@ def create_demo_karaoke():
 </body>
 </html>
 """
-    
+    )
+
     # Save HTML file
     html_path = os.path.join(output_dir, "karaoke_demo.html")
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html_content)
-    
+
     print("✅ Demo karaoke player created")
-    
+
     # Create sample output files
     output_files = {
         "audio_metrics.json": {
@@ -464,48 +469,49 @@ def create_demo_karaoke():
                 "sar_db": 10.8,
                 "frequency_correlation": 0.87,
                 "vocal_suppression_db": -23.0,
-                "confidence_score": 0.89
+                "confidence_score": 0.89,
             },
             "method": "Demucs v4 (simulated)",
-            "vietnamese_nlp": True
+            "vietnamese_nlp": True,
         },
-        "synchronized_lyrics.json": vietnamese_lyrics
+        "synchronized_lyrics.json": vietnamese_lyrics,
     }
-    
+
     for filename, content in output_files.items():
         with open(os.path.join(output_dir, filename), "w", encoding="utf-8") as f:
             json.dump(content, f, indent=2, ensure_ascii=False)
-    
+
     print("\n📊 Simulated Processing Results:")
     metrics = output_files["audio_metrics.json"]["quality_metrics"]
     print(f"   - SDR: {metrics['sdr_db']} dB ✅")
     print(f"   - SNR: {metrics['snr_db']} dB ✅")
     print(f"   - Vocal Suppression: {metrics['vocal_suppression_db']} dB ✅")
     print(f"   - Processing Time: 23.5s")
-    
+
     print("\n" + "=" * 50)
     print("✅ Demo Ready!")
     print(f"\n📁 Files created in: {output_dir}/")
     print("   - karaoke_demo.html (Interactive player)")
     print("   - audio_metrics.json (Quality metrics)")
     print("   - synchronized_lyrics.json (Timed lyrics)")
-    
+
     # Open in browser
     full_path = os.path.abspath(html_path)
     print(f"\n🌐 Opening demo: file://{full_path}")
     webbrowser.open(f"file://{full_path}")
-    
+
     print("\n💡 In the demo, try:")
     print("   1. Click Play to start the karaoke")
     print("   2. Watch Vietnamese lyrics sync with timing")
     print("   3. Switch between different highlight modes")
     print("   4. Click progress bar to jump to different parts")
-    
+
     print("\n🎵 This demonstrates:")
     print("   - Vietnamese text display (no encoding issues)")
     print("   - Multiple highlight modes (Karaoke Fill, Line, Word, Syllable)")
     print("   - Professional quality metrics")
     print("   - Smooth lyric transitions")
+
 
 if __name__ == "__main__":
     create_demo_karaoke()

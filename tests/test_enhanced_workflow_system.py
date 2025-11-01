@@ -1,4 +1,5 @@
 import os
+
 #!/usr/bin/env python3
 """
 Comprehensive Test Suite for Enhanced Workflow System
@@ -7,11 +8,12 @@ Comprehensive Test Suite for Enhanced Workflow System
 
 import asyncio
 import json
-import aiohttp
-import pytest
-from typing import Dict, Any, List
 import time
 from datetime import datetime
+from typing import Any, Dict, List
+
+import aiohttp
+import pytest
 
 # Test configuration
 BASE_URL = "http://localhost:8000"

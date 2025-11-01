@@ -12,6 +12,15 @@ function bad(msg: string, extra: Record<string, unknown> = {}) {
 }
 
 export async function POST(req: NextRequest) {
+  // X-AiCan-Key authentication (per Protocol v0.2)
+  const apiKey = req.headers.get('x-aican-key');
+  if (!apiKey || apiKey.length < 8) {
+    return NextResponse.json(
+      { ok: false, error: 'Missing/invalid X-AiCan-Key' }, 
+      { status: 401 }
+    );
+  }
+
   let payload: Payload;
   try {
     payload = await req.json();
