@@ -5,18 +5,9 @@
 
 set -euo pipefail
 
-# Detect environment and set BUS_FILE accordingly
-if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
-  # GitHub Actions environment
-  BUS_FILE="/home/runner/work/AiCan_2.0/AiCan_2.0/DevAge/bus/message_bus.jsonl"
-elif [[ -d "/Users/nguythe/DevAge/bus" ]]; then
-  # Local Mac environment
-  BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
-else
-  # Fallback: relative to script location
-  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  BUS_FILE="${SCRIPT_DIR}/message_bus.jsonl"
-fi
+# Source shared bus path detection
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/bus_path.sh"
 
 INPUT="${1:-}"
 
