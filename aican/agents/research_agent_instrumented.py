@@ -24,6 +24,13 @@ from aican.agents.prometheus_mixin import PrometheusMetricsMixin, track_method
 from aican.agents.specialized import ResearchAgent
 from aican.state.models import AiCanAgentState
 
+# Import integration bridge to use exporter's registry
+try:
+    from aican.agents.prometheus_integration import use_exporter_metrics
+    INTEGRATION_AVAILABLE = True
+except ImportError:
+    INTEGRATION_AVAILABLE = False
+
 
 class InstrumentedResearchAgent(PrometheusMetricsMixin, ResearchAgent):
     """
@@ -35,14 +42,22 @@ class InstrumentedResearchAgent(PrometheusMetricsMixin, ResearchAgent):
     - research_agent_errors_total{error_type}: Error count
     - research_agent_active_tasks: Currently executing tasks
     - research_agent_tokens_total{token_type}: Token usage
+    
+    Metrics are exported via the shared exporter at http://localhost:9104/metrics
     """
     
-    def __init__(self, agent_id: str = "research_agent", llm_model=None):
+    def __init__(self, agent_id: str = "research_agent", llm_model=None, use_shared_registry: bool = True):
         # Initialize parent classes
         ResearchAgent.__init__(self, agent_id=agent_id, llm_model=llm_model)
         
         # Initialize Prometheus metrics
         self.init_metrics(agent_name="research_agent")
+        
+        # Integrate with exporter's shared registry if requested
+        if use_shared_registry and INTEGRATION_AVAILABLE:
+            success = use_exporter_metrics(self)
+            if not success:
+                print(f"⚠️  Could not integrate with exporter, using own registry")
     
     @track_method
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
