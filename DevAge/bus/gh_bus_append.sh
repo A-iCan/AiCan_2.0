@@ -1,11 +1,23 @@
 #!/usr/bin/env bash
 # GH (GitHub Copilot) bus append script
-# Usage: /Users/nguythe/DevAge/bus/gh_bus_append.sh '{"from":"GH","to":[...],"type":"...",...}'
+# Usage: ./gh_bus_append.sh '{"from":"GH","to":[...],"type":"...",...}'
 # Per SOP §5 Bus Coordination
 
 set -euo pipefail
 
-BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
+# Detect environment and set BUS_FILE accordingly
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then
+  # GitHub Actions environment
+  BUS_FILE="/home/runner/work/AiCan_2.0/AiCan_2.0/DevAge/bus/message_bus.jsonl"
+elif [[ -d "/Users/nguythe/DevAge/bus" ]]; then
+  # Local Mac environment
+  BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
+else
+  # Fallback: relative to script location
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  BUS_FILE="${SCRIPT_DIR}/message_bus.jsonl"
+fi
+
 INPUT="${1:-}"
 
 if [[ -z "$INPUT" ]]; then
