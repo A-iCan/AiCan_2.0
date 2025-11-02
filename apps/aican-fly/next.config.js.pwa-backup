@@ -1,0 +1,97 @@
+/** @type {import('next').NextConfig} */
+import withPWA from 'next-pwa';
+
+const pwaConfig = withPWA({
+  dest: 'public',
+  disable: process.env.NODE_ENV === 'development',
+  register: true,
+  skipWaiting: true,
+  runtimeCaching: [
+    {
+      urlPattern: /^https:\/\/api\.duffel\.com\/.*/i,
+      handler: 'NetworkFirst',
+      options: {
+        cacheName: 'duffel-flight-api-cache',
+        expiration: {
+          maxEntries: 64,
+          maxAgeSeconds: 30 * 60 // 30 minutes for fresh flight data
+        },
+        networkTimeoutSeconds: 10,
+        cacheKeyWillBeUsed: async ({ request }) => {
+          const url = new URL(request.url);
+          url.searchParams.delete('timestamp'); // Remove timestamp for better caching
+          return url.href;
+        }
+      }
+    },
+    {
+      urlPattern: /^https:\/\/generativelanguage\.googleapis\.com\/.*/i,
+      handler: 'NetworkFirst',
+      options: {
+        cacheName: 'gemini-ai-cache',
+        expiration: {
+          maxEntries: 32,
+          maxAgeSeconds: 2 * 60 * 60 // 2 hours for AI recommendations
+        }
+      }
+    },
+    {
+      urlPattern: /\/api\/flights\/.*/i,
+      handler: 'NetworkFirst',
+      options: {
+        cacheName: 'flight-search-cache',
+        expiration: {
+          maxEntries: 128,
+          maxAgeSeconds: 15 * 60 // 15 minutes for flight searches
+        }
+      }
+    },
+    {
+      urlPattern: /\/api\/purchase\/.*/i,
+      handler: 'NetworkOnly' // Never cache purchase requests
+    },
+    {
+      urlPattern: /\.(png|jpg|jpeg|svg|gif|webp|ico)$/,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'images-cache',
+        expiration: {
+          maxEntries: 200,
+          maxAgeSeconds: 30 * 24 * 60 * 60 // 30 days
+        }
+      }
+    },
+    {
+      urlPattern: /\.(js|css|woff|woff2|ttf|eot)$/,
+      handler: 'StaleWhileRevalidate',
+      options: {
+        cacheName: 'static-resources'
+      }
+    }
+  ]
+});
+
+const nextConfig = {
+  experimental: {
+    serverComponentsExternalPackages: ['redis']
+  },
+  env: {
+    CUSTOM_KEY: process.env.CUSTOM_KEY,
+  },
+  // PWA configuration
+  async headers() {
+    return [
+      {
+        source: '/manifest.json',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      }
+    ]
+  }
+};
+
+export default pwaConfig(nextConfig);

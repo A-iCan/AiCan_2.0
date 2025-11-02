@@ -1,0 +1,19 @@
+name: Duffel Cheapest Smoke
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "17 1 * * *" }]
+jobs:
+  check:
+    runs-on: macos-13
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node (cache not required)
+        uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - name: jq
+        run: brew install jq
+      - name: Scan 3 days (non-blocking)
+        env:
+          DUFFEL_ACCESS_TOKEN: ${{ secrets.DUFFEL_ACCESS_TOKEN }}
+          WINDOW_DAYS: 3
+        run: bash scripts/fly.sh cheap || true

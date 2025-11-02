@@ -1,0 +1,20 @@
+# S² Enterprise Cursor Rules
+# These rules enforce architecture compliance during development
+
+## Mandatory Requirements
+- All API routes must include error handling
+- SRE endpoints (/api/sre/*) must never be modified without approval
+- Golden Signals must be instrumented in all services
+- No direct database calls in components - use services layer
+
+## Code Style  
+- Use TypeScript for all new files
+- Follow Next.js 14+ app router patterns
+- Implement proper error boundaries
+- Add JSDoc comments for public functions
+
+## Security
+- Validate all inputs with Zod schemas
+- Use environment variables for secrets
+- Implement rate limiting for APIs
+- Add CSRF protection for mutations

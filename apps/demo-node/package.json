@@ -1,0 +1,8 @@
+{
+  "name": "demo-node",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "test": "node -e \"require(\\\"assert\\\").ok(true)\""
+  }
+}

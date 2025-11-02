@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 AiCan Fly SRE Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            line-height: 1.6;
+        }
+
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .natural-commands {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .natural-commands h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .command-input-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .command-input:focus {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+
+        .command-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-chip {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-chip:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .execute-btn {
+            padding: 1rem 2rem;
+            background: #10b981;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .execute-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6);
+        }
+
+        .metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-icon {
+            font-size: 1.5rem;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #fff, #e0e7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .metric-trend {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .trend-positive {
+            color: #10b981;
+        }
+
+        .trend-neutral {
+            color: #f59e0b;
+        }
+
+        .trend-negative {
+            color: #ef4444;
+        }
+
+        .metric-detail {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-operational {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .infrastructure-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .infrastructure-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .automation-list {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .automation-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .automation-list li:last-child {
+            border-bottom: none;
+        }
+
+        .real-time-indicator {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .command-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="real-time-indicator">
+        <div class="pulse"></div>
+        Live Data
+    </div>
+
+    <div class="dashboard-container">
+        <header class="header">
+            <h1>🚀 AiCan Fly SRE Dashboard</h1>
+            <p>AI-Powered Site Reliability Engineering with Natural Language Automation</p>
+            <p style="font-size: 0.9rem; opacity: 0.7;">Enhanced with AI / AI-Powered Automation System</p>
+        </header>
+
+        <section class="natural-commands">
+            <h2>🤖 AiCan Natural Language Commands</h2>
+            <div class="command-input-container">
+                <input type="text" class="command-input" placeholder="Try: 'Scale agents due to high utilization' or 'Check system health'" />
+            </div>
+            <div class="command-actions">
+                <button class="action-chip">🔄 Scale Agents</button>
+                <button class="action-chip">🔄 Restart Service</button>
+                <button class="action-chip">⚡ Optimize Workflow</button>
+                <button class="action-chip">🔍 Investigate Alerts</button>
+                <button class="action-chip">📊 System Health</button>
+            </div>
+            <button class="execute-btn" onclick="executeCommand()">Execute AI Command</button>
+        </section>
+
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">🎯</span>
+                        Agent Status
+                    </h3>
+                    <span class="status-badge status-operational">Current Utilization</span>
+                </div>
+                <div class="metric-value" id="agent-status">77.8%</div>
+                <div class="metric-trend trend-negative">🔴 High Load - Automation Triggered</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Auto-scale when >85% utilization</li>
+                        <li>📈 Response time threshold: 2.5s</li>
+                        <li>🔄 Natural language: "Scale agents"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">🏥</span>
+                        Service Health
+                    </h3>
+                    <span class="status-badge status-warning">Availability (SLA: 95%)</span>
+                </div>
+                <div class="metric-value" id="service-health">97.5%</div>
+                <div class="metric-trend trend-neutral">🟡 Minor SLA - Recovery Needed</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Auto-restart when <95% availability</li>
+                        <li>🔄 Rolling restart strategy</li>
+                        <li>🔄 Natural language: "Restart service"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">⚡</span>
+                        Workflow Engine
+                    </h3>
+                    <span class="status-badge status-critical">Processing Efficiency</span>
+                </div>
+                <div class="metric-value" id="workflow-engine">80.2%</div>
+                <div class="metric-trend trend-negative">🔴 Suboptimal - Optimization Required</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Auto-optimize when <90% efficiency</li>
+                        <li>📊 Triggers performance optimization</li>
+                        <li>🔄 Natural language: "Optimize workflow"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">⏱️</span>
+                        Response Times
+                    </h3>
+                    <span class="status-badge status-critical">P95 Response Time</span>
+                </div>
+                <div class="metric-value" id="response-times">3.4s</div>
+                <div class="metric-trend trend-negative">🔴 High Latency - Action Required</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Alert when >2.5s response time</li>
+                        <li>📈 Triggers performance optimization</li>
+                        <li>🔄 Natural language: "Improve response time"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">🚨</span>
+                        Error Tracking
+                    </h3>
+                    <span class="status-badge status-warning">Current Error Rate</span>
+                </div>
+                <div class="metric-value" id="error-tracking">11.3%</div>
+                <div class="metric-trend trend-negative">🔴 High Errors - Investigation Needed</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Auto-investigate when >5% error rate</li>
+                        <li>🔍 Collects error logs and metrics</li>
+                        <li>🔄 Natural language: "Investigate errors"</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <h3 class="metric-title">
+                        <span class="metric-icon">🏗️</span>
+                        Infrastructure
+                    </h3>
+                    <span class="status-badge status-operational">Cloud Health Score</span>
+                </div>
+                <div class="metric-value" id="infrastructure">99.0%</div>
+                <div class="metric-trend trend-positive">🟢 Healthy - All Systems Operational</div>
+                <div class="metric-detail">
+                    <ul class="automation-list">
+                        <li>🤖 AiCan Automation: Monitor resource utilization</li>
+                        <li>🔄 Auto-scale infrastructure</li>
+                        <li>🔄 Natural language: "Scale infrastructure"</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function executeCommand() {
+            const input = document.querySelector('.command-input');
+            const command = input.value.trim();
+            
+            if (!command) {
+                alert('Please enter a command');
+                return;
+            }
+
+            // Simulate command execution
+            const executeBtn = document.querySelector('.execute-btn');
+            executeBtn.textContent = 'Executing...';
+            executeBtn.disabled = true;
+
+            setTimeout(() => {
+                alert(`Executed: "${command}"\n\nAiCan Automation processed your natural language command and initiated the appropriate actions.`);
+                executeBtn.textContent = 'Execute AI Command';
+                executeBtn.disabled = false;
+                input.value = '';
+            }, 2000);
+        }
+
+        // Real-time data simulation
+        function updateMetrics() {
+            const agentStatus = document.getElementById('agent-status');
+            const serviceHealth = document.getElementById('service-health');
+            const workflowEngine = document.getElementById('workflow-engine');
+            const responseTimes = document.getElementById('response-times');
+            const errorTracking = document.getElementById('error-tracking');
+            const infrastructure = document.getElementById('infrastructure');
+
+            // Simulate real-time updates with small variations
+            const baseValues = {
+                agent: 77.8,
+                service: 97.5,
+                workflow: 80.2,
+                response: 3.4,
+                error: 11.3,
+                infra: 99.0
+            };
+
+            setInterval(() => {
+                agentStatus.textContent = (baseValues.agent + (Math.random() - 0.5) * 2).toFixed(1) + '%';
+                serviceHealth.textContent = (baseValues.service + (Math.random() - 0.5) * 0.5).toFixed(1) + '%';
+                workflowEngine.textContent = (baseValues.workflow + (Math.random() - 0.5) * 1).toFixed(1) + '%';
+                responseTimes.textContent = (baseValues.response + (Math.random() - 0.5) * 0.2).toFixed(1) + 's';
+                errorTracking.textContent = (baseValues.error + (Math.random() - 0.5) * 0.5).toFixed(1) + '%';
+                infrastructure.textContent = (baseValues.infra + (Math.random() - 0.5) * 0.1).toFixed(1) + '%';
+            }, 3000);
+        }
+
+        // Initialize real-time updates
+        updateMetrics();
+
+        // Command input event handlers
+        document.querySelector('.command-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                executeCommand();
+            }
+        });
+
+        // Action chip handlers
+        document.querySelectorAll('.action-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelector('.command-input').value = this.textContent.substring(2);
+            });
+        });
+    </script>
+</body>
+</html>

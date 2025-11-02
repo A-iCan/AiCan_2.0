@@ -1,0 +1,35 @@
+# macOS CI/CD Terminal Automation Framework Brewfile
+# Generated: 2025-09-08T14:16:48.204Z
+
+# Homebrew Taps
+tap "homebrew/bundle"
+tap "homebrew/services"
+tap "microsoft/git"
+tap "github/gh"
+tap "homebrew/services"
+
+# CLI Tools and Development Dependencies
+brew "git"
+brew "node"
+brew "pnpm"
+brew "gh"
+brew "jq"
+brew "curl"
+brew "wget"
+brew "tree"
+brew "htop"
+brew "mas"
+brew "chezmoi"
+brew "vitest"
+brew "jq"
+brew "curl"
+
+# GUI Applications
+cask "visual-studio-code"
+cask "docker"
+cask "github-desktop"
+cask "iterm2"
+cask "postman"
+
+# Mac App Store Applications
+mas "App", id: 497799835

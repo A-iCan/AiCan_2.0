@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+
+/**
+ * Universal Todo CLI
+ * Integrated task management for all terminals
+ * Usage: todo [command] [args...]
+ */
+
+const { todoMain } = require('../lib/terminal-orchestration/universal-todo-system.ts');
+
+todoMain().catch(console.error);

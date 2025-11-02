@@ -1,0 +1,40 @@
+app = "aican-enhanced-sre-dashboard"
+primary_region = "sjc"
+
+[build]
+
+[env]
+  PORT = "8080"
+  AICAN_LANE = "4.DevOps"
+  REPO_ROOT = "/app"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["web"]
+
+  [http_service.concurrency]
+    type = "connections"
+    hard_limit = 1000
+    soft_limit = 800
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/health"
+
+[machine]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[processes]
+  web = "python main.py"
+
+[deploy]
+  strategy = "rolling"

@@ -1,0 +1,299 @@
+#!/usr/bin/env npx ts-node
+
+/**
+ * S2 Terminal with Integrated Todo Management
+ * Enhanced terminal experience with task coordination and monitoring
+ * Usage: s2-term [command] [args...]
+ */
+
+import { S2TodoClient, s2TodoIntegration } from '../lib/terminal-orchestration/s2-todo-integration';
+import { universalTodos } from '../lib/terminal-orchestration/universal-todo-system';
+import * as readline from 'readline';
+import * as process from 'process';
+
+class S2TerminalSession {
+  private client: S2TodoClient;
+  private rl: readline.Interface;
+  private sessionId: string;
+
+  constructor(serverUrl: string = 'ws://localhost:8080') {
+    this.sessionId = `s2-${process.env.USER || 'user'}-${Date.now()}`;
+    this.client = new S2TodoClient(serverUrl, this.sessionId);
+    
+    this.rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      prompt: `S2[${this.sessionId.split('-').pop()?.substr(0, 6)}]> `
+    });
+
+    this.initialize();
+  }
+
+  private initialize(): void {
+    console.log('🚀 S2 Terminal with Integrated Todo Management');
+    console.log('=' .repeat(60));
+    console.log(`📱 Session ID: ${this.sessionId}`);
+    console.log(`📁 Project: ${process.cwd().split('/').pop()}`);
+    console.log('💡 Type "help" for available commands\n');
+
+    this.setupCommands();
+    this.startInteractiveMode();
+  }
+
+  private setupCommands(): void {
+    this.rl.on('line', (input: string) => {
+      const [command, ...args] = input.trim().split(' ');
+      
+      switch (command.toLowerCase()) {
+        case 'help':
+          this.showHelp();
+          break;
+          
+        case 't.create':
+        case 'tc':
+          this.handleCreateTodo(args);
+          break;
+          
+        case 't.list':
+        case 'tl':
+          this.handleListTodos(args);
+          break;
+          
+        case 't.start':
+        case 'ts':
+          this.handleStartTodo(args);
+          break;
+          
+        case 't.complete':
+        case 'tdone':
+          this.handleCompleteTodo(args);
+          break;
+          
+        case 't.status':
+        case 'tstatus':
+          this.handleTodoStatus();
+          break;
+          
+        case 'dashboard':
+        case 'dash':
+          this.showDashboard();
+          break;
+          
+        case 'sync':
+          this.handleSync();
+          break;
+          
+        case 'clear':
+          console.clear();
+          break;
+          
+        case 'exit':
+        case 'quit':
+          this.handleExit();
+          return;
+          
+        default:
+          if (input.trim()) {
+            console.log(`❌ Unknown command: ${command}. Type "help" for available commands.`);
+          }
+      }
+      
+      this.rl.prompt();
+    });
+  }
+
+  private showHelp(): void {
+    console.log('\n📖 S2 TERMINAL TODO COMMANDS');
+    console.log('=' .repeat(40));
+    console.log('Todo Management:');
+    console.log('  t.create <content>     Create new todo');
+    console.log('  t.list [status]        List todos (pending/in_progress/completed)');
+    console.log('  t.start <id>           Start working on todo');
+    console.log('  t.complete <id>        Mark todo as completed');
+    console.log('  t.status               Show todo statistics');
+    console.log('');
+    console.log('Session Management:');
+    console.log('  dashboard              Show S2 integration dashboard');
+    console.log('  sync                   Sync todos with server');
+    console.log('  clear                  Clear terminal screen');
+    console.log('  exit/quit              Exit S2 terminal');
+    console.log('');
+    console.log('Shortcuts:');
+    console.log('  tc = t.create, tl = t.list, ts = t.start, tdone = t.complete');
+    console.log('');
+  }
+
+  private async handleCreateTodo(args: string[]): Promise<void> {
+    if (args.length === 0) {
+      console.log('❌ Usage: t.create <todo content>');
+      return;
+    }
+
+    const content = args.join(' ');
+    console.log(`📝 Creating todo: ${content}`);
+    
+    // Create via S2 integration
+    this.client.createTodo(content, 'medium', ['s2-terminal']);
+  }
+
+  private async handleListTodos(args: string[]): Promise<void> {
+    const status = args[0];
+    console.log('📋 Loading todos...');
+    
+    try {
+      const todos = await universalTodos.getTerminalTodos(this.sessionId);
+      
+      if (todos.length === 0) {
+        console.log('📭 No todos found for this session. Create one with: t.create <content>');
+        return;
+      }
+
+      const filteredTodos = status 
+        ? todos.filter(t => t.status === status)
+        : todos;
+
+      console.log(`\n📋 TODOS${status ? ` (${status})` : ''}`);
+      console.log('-'.repeat(50));
+      
+      const statusEmojis = {
+        pending: '⏳',
+        in_progress: '⚡',
+        completed: '✅',
+        blocked: '🚫'
+      };
+
+      filteredTodos.forEach((todo, index) => {
+        const emoji = statusEmojis[todo.status] || '📝';
+        const timeInfo = todo.actualHours ? ` (${todo.actualHours}h)` : '';
+        console.log(`${index + 1}. ${emoji} ${todo.content}${timeInfo}`);
+        console.log(`   ID: ${todo.id.split('-').pop()?.substr(0, 8)} | Priority: ${todo.priority}`);
+      });
+
+    } catch (error) {
+      console.error('❌ Failed to load todos:', error);
+    }
+  }
+
+  private handleStartTodo(args: string[]): void {
+    if (args.length === 0) {
+      console.log('❌ Usage: t.start <todo-id>');
+      return;
+    }
+
+    const todoId = args[0];
+    console.log(`⚡ Starting todo: ${todoId}`);
+    this.client.updateTodo(todoId, 'in_progress');
+  }
+
+  private handleCompleteTodo(args: string[]): void {
+    if (args.length === 0) {
+      console.log('❌ Usage: t.complete <todo-id> [hours]');
+      return;
+    }
+
+    const todoId = args[0];
+    const hours = args[1] ? parseFloat(args[1]) : undefined;
+    
+    console.log(`✅ Completing todo: ${todoId}${hours ? ` (${hours}h)` : ''}`);
+    this.client.completeTodo(todoId, hours);
+  }
+
+  private async handleTodoStatus(): Promise<void> {
+    try {
+      await universalTodos.displayTodos({ terminal: this.sessionId });
+    } catch (error) {
+      console.error('❌ Failed to show todo status:', error);
+    }
+  }
+
+  private showDashboard(): void {
+    try {
+      const dashboardData = s2TodoIntegration.getDashboardData();
+      
+      console.log('\n📊 S2 INTEGRATION DASHBOARD');
+      console.log('=' .repeat(50));
+      console.log(`🖥️  Active Sessions: ${dashboardData.sessions.active}/${dashboardData.sessions.total}`);
+      console.log(`📝 Total Todos: ${dashboardData.todos.total}`);
+      console.log(`✅ Completed: ${dashboardData.todos.completed} (${dashboardData.todos.completion_rate}%)`);
+      console.log(`⚡ In Progress: ${dashboardData.todos.active}`);
+      console.log(`📁 Active Projects: ${dashboardData.projects.join(', ')}`);
+      console.log(`🕒 Last Activity: ${dashboardData.lastActivity.toLocaleString()}`);
+      
+    } catch (error) {
+      console.error('❌ Failed to load dashboard:', error);
+    }
+  }
+
+  private handleSync(): void {
+    console.log('🔄 Syncing todos with S2 server...');
+    // Sync is handled automatically by the WebSocket connection
+  }
+
+  private handleExit(): void {
+    console.log('\n👋 Closing S2 Terminal session...');
+    console.log('📊 Session summary:');
+    this.handleTodoStatus().finally(() => {
+      this.client.disconnect();
+      this.rl.close();
+      process.exit(0);
+    });
+  }
+
+  private startInteractiveMode(): void {
+    console.log('🎯 S2 Terminal ready! Start by creating a todo: t.create <your task>');
+    this.rl.prompt();
+  }
+}
+
+// CLI entry point
+async function main(): Promise<void> {
+  const args = process.argv.slice(2);
+  
+  if (args.includes('--help') || args.includes('-h')) {
+    console.log('S2 Terminal with Todo Integration');
+    console.log('Usage: s2-term [options]');
+    console.log('');
+    console.log('Options:');
+    console.log('  --help, -h     Show this help message');
+    console.log('  --server URL   Connect to custom S2 Todo server (default: ws://localhost:8080)');
+    console.log('');
+    return;
+  }
+
+  const serverUrl = args.includes('--server') 
+    ? args[args.indexOf('--server') + 1] 
+    : 'ws://localhost:8080';
+
+  // Start S2 integration server if not running
+  try {
+    console.log('🚀 Starting S2 Todo Integration Server...');
+    // Server is started automatically by the import
+    
+    // Wait a moment for server to start
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+  } catch (error) {
+    console.warn('⚠️  S2 Todo Integration Server may already be running');
+  }
+
+  // Start S2 terminal session
+  new S2TerminalSession(serverUrl);
+}
+
+// Handle graceful shutdown
+process.on('SIGINT', async () => {
+  console.log('\n🛑 Shutting down S2 Terminal...');
+  await s2TodoIntegration.shutdown();
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  console.log('\n🛑 Shutting down S2 Terminal...');
+  await s2TodoIntegration.shutdown();
+  process.exit(0);
+});
+
+// Run if called directly
+if (require.main === module) {
+  main().catch(console.error);
+}

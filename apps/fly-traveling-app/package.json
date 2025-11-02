@@ -1,0 +1,41 @@
+{
+  "name": "fly-traveling-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "deploy-cloud": "./deploy-cloud-agents.sh",
+    "deploy-serverless": "./serverless-deploy.sh",
+    "deploy-google": "DEPLOY_GOOGLE=true ./serverless-deploy.sh",
+    "deploy-azure": "DEPLOY_AZURE=true ./serverless-deploy.sh",
+    "deploy-github": "DEPLOY_GITHUB=true ./serverless-deploy.sh",
+    "setup-agents": "node cloud-agent-runner.js",
+    "start-cloud-agents": "pm2 start ecosystem.cloud.config.js",
+    "deploy-gcf-health": "gcloud functions deploy aican-fly-health --runtime nodejs20 --trigger-http --allow-unauthenticated --entry-point health --source .",
+    "deploy-gcf-search": "gcloud functions deploy aican-fly-search --runtime nodejs20 --trigger-http --allow-unauthenticated --entry-point search --source .",
+    "deploy-gcf-agents": "gcloud functions deploy aican-fly-agents --runtime nodejs20 --trigger-http --allow-unauthenticated --entry-point agents --source ."
+  },
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.0.0",
+    "@notionhq/client": "^5.0.0",
+    "cors": "^2.8.5",
+    "cross-spawn": "^7.0.3",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "redis": "^5.8.2",
+    "stripe": "^14.25.0",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.1",
+    "@types/react": "^19.1.12",
+    "chokidar": "^4.0.3",
+    "express": "^5.1.0",
+    "http-proxy-middleware": "^3.0.5",
+    "pm2": "^6.0.10",
+    "typescript": "^5.9.2"
+  }
+}

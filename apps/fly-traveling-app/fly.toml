@@ -1,0 +1,46 @@
+app = "fly-traveling-app-t3"
+primary_region = "sea"
+
+[build]
+  builder = "heroku/buildpacks:20"
+  buildpacks = ["heroku/nodejs"]
+
+[env]
+  NODE_ENV = "production"
+  AICAN_LANE = "3.DevAge"
+  ENTERPRISE_MODE = "true"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/api/health"
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET" 
+  timeout = "5s"
+  path = "/api/ready"
+
+[metrics]
+  port = 9091
+  path = "/metrics"
+
+[machine]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[[statics]]
+  guest_path = "/app/public"
+  url_prefix = "/static/"

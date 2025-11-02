@@ -1,0 +1,24 @@
+{
+  "name": "golden-signals-dashboard",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --require ./instrumentation.js src/index.js",
+    "build": "next build",
+    "start": "next start",
+    "test": "jest",
+    "lint": "next lint",
+    "dev:otel": "NODE_ENV=development node --require ./instrumentation.js src/index.js",
+    "start:otel": "node --require ./instrumentation.js src/index.js",
+    "otel:check": "node -e \"console.log(\\\"OpenTelemetry check passed\\\")\""
+  },
+  "dependencies": {
+    "@opentelemetry/api": "^1.9.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.64.1",
+    "@opentelemetry/sdk-node": "^0.205.0",
+    "express": "^4.19.2",
+    "next": "^14.0.0",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  }
+}

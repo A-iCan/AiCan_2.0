@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""
+S2 Terminal Coordination CLI
+Command-line interface for coordinating multiple terminals in AiCan Fly development
+"""
+
+import sys
+import json
+import asyncio
+from pathlib import Path
+import argparse
+from terminal_coordinator import S2TerminalCoordinator, TerminalRole
+
+def setup_argparser():
+    parser = argparse.ArgumentParser(description='S2 Terminal Coordination System')
+    subparsers = parser.add_subparsers(dest='command', help='Available commands')
+    
+    # Start coordination
+    start_parser = subparsers.add_parser('start', help='Start terminal coordination')
+    start_parser.add_argument('terminal_id', help='Unique terminal identifier')
+    start_parser.add_argument('--role', choices=['production_validator', 'local_cleanup', 'coordinator', 'tester'], 
+                             default='coordinator', help='Terminal role')
+    
+    # Status commands
+    status_parser = subparsers.add_parser('status', help='Show coordination status')
+    status_parser.add_argument('--terminal', help='Show specific terminal status')
+    
+    # Task commands
+    task_parser = subparsers.add_parser('tasks', help='Task management')
+    task_parser.add_argument('--available', action='store_true', help='Show available tasks')
+    task_parser.add_argument('--mine', action='store_true', help='Show my tasks')
+    task_parser.add_argument('--claim', help='Claim a task by ID')
+    
+    # Message commands
+    msg_parser = subparsers.add_parser('message', help='Send message to coordination bus')
+    msg_parser.add_argument('terminal_id', help='Your terminal ID')
+    msg_parser.add_argument('message_type', help='Message type')
+    msg_parser.add_argument('content', help='Message content (JSON string)')
+    
+    # Quick setup
+    setup_parser = subparsers.add_parser('setup', help='Quick setup for AiCan Fly coordination')
+    
+    return parser
+
+def show_status(args):
+    """Show coordination status"""
+    s2_path = Path("/Users/nguythe/AiCan_2.0/apps/aican-fly/.claude/s2")
+    
+    if not s2_path.exists():
+        print("❌ S2 coordination not initialized. Run 's2 setup' first.")
+        return
+    
+    # Show terminal registry
+    registry_file = s2_path / "terminal_registry.json"
+    if registry_file.exists():
+        with open(registry_file, 'r') as f:
+            registry = json.load(f)
+        
+        print("🖥️  Terminal Registry:")
+        print("=" * 50)
+        for terminal_id, info in registry.items():
+            status_icon = "🟢" if info.get('status') == 'active' else "🔴"
+            print(f"{status_icon} {terminal_id} ({info.get('role', 'unknown')})")
+            print(f"   Last heartbeat: {info.get('last_heartbeat', 'never')}")
+            print()
+    
+    # Show task board
+    task_file = s2_path / "task_board.json"
+    if task_file.exists():
+        with open(task_file, 'r') as f:
+            tasks = json.load(f)
+        
+        print("📋 Task Board:")
+        print("=" * 50)
+        for task_id, task in tasks.items():
+            status_icons = {
+                'available': '⏳',
+                'claimed': '👤',
+                'in_progress': '🔄',
+                'completed': '✅',
+                'failed': '❌'
+            }
+            icon = status_icons.get(task.get('status', ''), '❓')
+            
+            print(f"{icon} {task_id}")
+            print(f"   Description: {task.get('description', 'No description')}")
+            print(f"   Status: {task.get('status', 'unknown')}")
+            print(f"   Assigned to: {task.get('assigned_to', 'unassigned')}")
+            print(f"   Role required: {task.get('role_required', 'any')}")
+            print()
+
+def setup_coordination():
+    """Quick setup for AiCan Fly coordination"""
+    print("🚀 Setting up S2 Terminal Coordination for AiCan Fly")
+    print("=" * 50)
+    
+    # Create coordinator instance to initialize files
+    coordinator = S2TerminalCoordinator("setup", TerminalRole.COORDINATOR)
+    
+    print("✅ S2 coordination system initialized")
+    print("\n📋 Available terminal roles:")
+    print("   • production_validator - Tests Vercel deployment")
+    print("   • local_cleanup - Manages local server conflicts") 
+    print("   • coordinator - Orchestrates development workflow")
+    print("   • tester - Continuous API endpoint testing")
+    
+    print("\n🚀 Start coordination with:")
+    print("   s2 start <terminal_id> --role <role>")
+    print("\n📊 Check status with:")
+    print("   s2 status")
+
+async def send_message(args):
+    """Send message to coordination bus"""
+    try:
+        content = json.loads(args.content)
+    except json.JSONDecodeError:
+        print("❌ Invalid JSON content")
+        return
+    
+    coordinator = S2TerminalCoordinator(args.terminal_id, TerminalRole.COORDINATOR)
+    coordinator.send_message(args.message_type, content)
+    print(f"📨 Message sent: {args.message_type}")
+
+def show_tasks(args):
+    """Show task information"""
+    s2_path = Path("/Users/nguythe/AiCan_2.0/apps/aican-fly/.claude/s2")
+    task_file = s2_path / "task_board.json"
+    
+    if not task_file.exists():
+        print("❌ No task board found. Run 's2 setup' first.")
+        return
+    
+    with open(task_file, 'r') as f:
+        tasks = json.load(f)
+    
+    if args.available:
+        available = [task for task in tasks.values() if task.get('status') == 'available']
+        print(f"📋 Available Tasks ({len(available)}):")
+        print("=" * 40)
+        for task in available:
+            priority = task.get('details', {}).get('priority', 5)
+            print(f"🔸 {task['task_id']} (Priority: {priority})")
+            print(f"   {task.get('description', 'No description')}")
+            print(f"   Role: {task.get('role_required', 'any')}")
+            print()
+    
+    elif args.mine:
+        # This would need terminal_id, for now just show all assigned tasks
+        assigned = [task for task in tasks.values() if task.get('assigned_to')]
+        print(f"👤 Assigned Tasks ({len(assigned)}):")
+        print("=" * 40)
+        for task in assigned:
+            status_icon = {'claimed': '👤', 'in_progress': '🔄', 'completed': '✅', 'failed': '❌'}.get(task.get('status'), '❓')
+            print(f"{status_icon} {task['task_id']} → {task.get('assigned_to', 'unknown')}")
+            print(f"   {task.get('description', 'No description')}")
+            print()
+
+async def start_coordination(args):
+    """Start terminal coordination"""
+    try:
+        role = TerminalRole(args.role)
+    except ValueError:
+        print(f"❌ Invalid role: {args.role}")
+        print("Valid roles:", [r.value for r in TerminalRole])
+        return
+    
+    print(f"🚀 Starting S2 Terminal Coordination")
+    print(f"📍 Terminal ID: {args.terminal_id}")
+    print(f"🎭 Role: {args.role}")
+    print("=" * 50)
+    
+    coordinator = S2TerminalCoordinator(args.terminal_id, role)
+    
+    # Send startup message
+    coordinator.send_message("terminal_startup", {
+        "terminal_id": args.terminal_id,
+        "role": args.role,
+        "message": f"Terminal {args.terminal_id} online as {args.role}"
+    }, priority=9)
+    
+    try:
+        await coordinator.start_coordination_loop()
+    except KeyboardInterrupt:
+        print("\n🛑 S2 Coordination stopped")
+        coordinator.update_status("stopped")
+
+def main():
+    parser = setup_argparser()
+    args = parser.parse_args()
+    
+    if not args.command:
+        parser.print_help()
+        return
+    
+    if args.command == 'setup':
+        setup_coordination()
+    elif args.command == 'status':
+        show_status(args)
+    elif args.command == 'tasks':
+        show_tasks(args)
+    elif args.command == 'message':
+        asyncio.run(send_message(args))
+    elif args.command == 'start':
+        asyncio.run(start_coordination(args))
+    else:
+        print(f"❌ Unknown command: {args.command}")
+        parser.print_help()
+
+if __name__ == "__main__":
+    main()

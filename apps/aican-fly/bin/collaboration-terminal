@@ -1,0 +1,592 @@
+#!/usr/bin/env npx ts-node
+
+/**
+ * Collaboration Terminal - Synergistic Development Interface
+ * Connects to Terminal Collaboration Hub for coordinated development
+ * Usage: collaboration-terminal [options]
+ */
+
+import { WebSocket } from 'ws';
+import * as readline from 'readline';
+import * as process from 'process';
+import * as os from 'os';
+import { spawn } from 'child_process';
+
+interface CollaborationClient {
+  sessionId: string;
+  name: string;
+  type: string;
+  capabilities: string[];
+  project: string;
+  ws: WebSocket | null;
+  connected: boolean;
+}
+
+class CollaborationTerminal {
+  private client: CollaborationClient;
+  private rl: readline.Interface;
+  private currentTask: string | null = null;
+  private knowledgeBase: Map<string, any> = new Map();
+
+  constructor(options: {
+    name?: string;
+    type?: string;
+    capabilities?: string[];
+    project?: string;
+    serverUrl?: string;
+  } = {}) {
+    const sessionId = `collab-${process.env.USER || 'user'}-${Date.now()}`;
+    const projectName = options.project || process.cwd().split('/').pop() || 'default';
+
+    this.client = {
+      sessionId,
+      name: options.name || `${os.hostname()}-terminal`,
+      type: options.type || 'dev',
+      capabilities: options.capabilities || ['general', 'code', 'git', 'npm'],
+      project: projectName,
+      ws: null,
+      connected: false
+    };
+
+    this.rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
+      prompt: `🤝[${this.client.name.split('-')[0]}]> `
+    });
+
+    this.initialize(options.serverUrl || 'ws://localhost:8081');
+  }
+
+  private initialize(serverUrl: string): void {
+    console.log('🚀 COLLABORATION TERMINAL - SYNERGISTIC DEVELOPMENT');
+    console.log('=' .repeat(60));
+    console.log(`📱 Terminal: ${this.client.name}`);
+    console.log(`🏗️  Type: ${this.client.type}`);
+    console.log(`💪 Capabilities: ${this.client.capabilities.join(', ')}`);
+    console.log(`📁 Project: ${this.client.project}`);
+    console.log(`🔗 Connecting to: ${serverUrl}\n`);
+
+    this.connectToHub(serverUrl);
+    this.setupCommands();
+    this.startInteractiveMode();
+  }
+
+  private connectToHub(serverUrl: string): void {
+    const params = new URLSearchParams({
+      sessionId: this.client.sessionId,
+      name: this.client.name,
+      type: this.client.type,
+      capabilities: this.client.capabilities.join(','),
+      project: this.client.project,
+      user: process.env.USER || 'unknown',
+      pwd: process.cwd(),
+      env: process.env.NODE_ENV || 'development',
+      branch: this.getCurrentBranch(),
+      pid: process.pid.toString()
+    });
+
+    this.client.ws = new WebSocket(`${serverUrl}?${params.toString()}`);
+
+    this.client.ws.on('open', () => {
+      this.client.connected = true;
+      console.log('🔗 Connected to Terminal Collaboration Hub!');
+      console.log('💡 Type "help" for collaboration commands\n');
+      this.rl.prompt();
+    });
+
+    this.client.ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        this.handleHubMessage(message);
+      } catch (error) {
+        console.error('Invalid message from hub:', error);
+      }
+    });
+
+    this.client.ws.on('close', () => {
+      this.client.connected = false;
+      console.log('\n🔌 Disconnected from Collaboration Hub');
+      this.attemptReconnect(serverUrl);
+    });
+
+    this.client.ws.on('error', (error) => {
+      console.error('🚨 Connection error:', error);
+    });
+  }
+
+  private handleHubMessage(message: any): void {
+    console.log(`\n📨 ${message.type.toUpperCase()}: ${message.from}`);
+    
+    switch (message.type) {
+      case 'task_assignment':
+        this.handleTaskAssignment(message);
+        break;
+        
+      case 'task_update':
+        this.handleTaskUpdate(message);
+        break;
+        
+      case 'resource_request':
+        this.handleResourceRequest(message);
+        break;
+        
+      case 'knowledge_share':
+        this.handleKnowledgeShare(message);
+        break;
+        
+      case 'status_broadcast':
+        this.handleStatusBroadcast(message);
+        break;
+        
+      default:
+        console.log(`   ${message.payload.message || JSON.stringify(message.payload, null, 2)}`);
+    }
+    
+    this.rl.prompt();
+  }
+
+  private handleTaskAssignment(message: any): void {
+    const { todo, assignedBy, reason } = message.payload;
+    
+    console.log(`🎯 New Task Assignment:`);
+    console.log(`   Task: ${todo.content}`);
+    console.log(`   Assigned by: ${assignedBy}`);
+    console.log(`   Priority: ${todo.priority}`);
+    console.log(`   Reason: ${reason}`);
+    console.log(`   Estimated: ${todo.estimatedHours || 'Unknown'} hours`);
+    console.log('');
+    console.log('   Commands:');
+    console.log('   • hub.accept_task() - Accept this task');
+    console.log('   • hub.decline_task("reason") - Decline with reason');
+    console.log('   • hub.request_clarification("question") - Ask for details');
+  }
+
+  private handleTaskUpdate(message: any): void {
+    const payload = message.payload;
+    
+    if (payload.status) {
+      console.log(`📊 Task Status: ${payload.status}`);
+      if (payload.assignedTo) console.log(`   Assigned to: ${payload.assignedTo}`);
+      if (payload.progress) console.log(`   Progress: ${payload.progress}%`);
+      if (payload.message) console.log(`   Message: ${payload.message}`);
+    }
+  }
+
+  private handleResourceRequest(message: any): void {
+    const { requester, resourceType, resourceName, reason, urgency } = message.payload;
+    
+    console.log(`📦 Resource Request:`);
+    console.log(`   Requester: ${requester}`);
+    console.log(`   Resource: ${resourceType}:${resourceName}`);
+    console.log(`   Reason: ${reason}`);
+    console.log(`   Urgency: ${urgency}`);
+    console.log('');
+    console.log('   Commands:');
+    console.log('   • hub.share_resource("path/to/resource") - Share the resource');
+    console.log('   • hub.decline_resource("reason") - Decline to share');
+  }
+
+  private handleKnowledgeShare(message: any): void {
+    const { contributor, topic, knowledge, relevanceScore } = message.payload;
+    
+    console.log(`💡 Knowledge Shared:`);
+    console.log(`   From: ${contributor}`);
+    console.log(`   Topic: ${topic}`);
+    console.log(`   Relevance: ${relevanceScore}%`);
+    console.log(`   Knowledge: ${knowledge.substring(0, 200)}${knowledge.length > 200 ? '...' : ''}`);
+    
+    // Store in local knowledge base
+    this.knowledgeBase.set(topic, { contributor, knowledge, timestamp: new Date() });
+  }
+
+  private handleStatusBroadcast(message: any): void {
+    const payload = message.payload;
+    
+    if (payload.terminal && payload.status) {
+      console.log(`🔄 ${payload.terminal}: ${payload.status}`);
+      if (payload.task) console.log(`   Current task: ${payload.task}`);
+      if (payload.progress) console.log(`   Progress: ${payload.progress}%`);
+    } else {
+      console.log(`   ${payload.message || JSON.stringify(payload)}`);
+    }
+  }
+
+  private setupCommands(): void {
+    this.rl.on('line', (input: string) => {
+      const [command, ...args] = input.trim().split(' ');
+      
+      switch (command.toLowerCase()) {
+        case 'help':
+          this.showHelp();
+          break;
+          
+        case 'hub.share_task':
+          this.shareTask(args.join(' '));
+          break;
+          
+        case 'hub.request_help':
+          this.requestHelp(args.join(' '));
+          break;
+          
+        case 'hub.assign_task':
+          this.assignTask(args.join(' '));
+          break;
+          
+        case 'hub.update_status':
+          this.updateStatus(args[0], args.slice(1).join(' '));
+          break;
+          
+        case 'hub.share_knowledge':
+          this.shareKnowledge(args[0], args.slice(1).join(' '));
+          break;
+          
+        case 'hub.list_terminals':
+          this.listTerminals();
+          break;
+          
+        case 'hub.synergy_status':
+          this.getSynergyStatus();
+          break;
+          
+        case 'hub.execute':
+          this.executeCommand(args.join(' '));
+          break;
+          
+        case 'clear':
+          console.clear();
+          break;
+          
+        case 'exit':
+        case 'quit':
+          this.handleExit();
+          return;
+          
+        default:
+          if (input.trim()) {
+            // Try to execute as regular shell command with collaboration awareness
+            this.executeCollaborativeCommand(input);
+          }
+      }
+      
+      this.rl.prompt();
+    });
+  }
+
+  private showHelp(): void {
+    console.log('\n🤝 COLLABORATION TERMINAL COMMANDS');
+    console.log('=' .repeat(50));
+    console.log('Collaboration Commands:');
+    console.log('  hub.share_task <description>     Share current task with hub');
+    console.log('  hub.request_help <description>   Request help from other terminals');
+    console.log('  hub.assign_task <description>    Assign task to optimal terminal');
+    console.log('  hub.update_status <status> <msg> Update task status');
+    console.log('  hub.share_knowledge <topic> <info> Share knowledge with team');
+    console.log('  hub.list_terminals               List all connected terminals');
+    console.log('  hub.synergy_status              Show collaboration metrics');
+    console.log('  hub.execute <command>           Execute command collaboratively');
+    console.log('');
+    console.log('Standard Commands:');
+    console.log('  clear                           Clear terminal screen');
+    console.log('  exit/quit                       Exit collaboration terminal');
+    console.log('  <any shell command>             Execute with collaboration awareness');
+    console.log('');
+    console.log('Current Status:');
+    console.log(`  Connected: ${this.client.connected ? '✅' : '❌'}`);
+    console.log(`  Current Task: ${this.currentTask || 'None'}`);
+    console.log(`  Knowledge Items: ${this.knowledgeBase.size}`);
+    console.log('');
+  }
+
+  private shareTask(description: string): void {
+    if (!this.client.connected || !description) {
+      console.log('❌ Not connected or no task description provided');
+      return;
+    }
+
+    this.currentTask = description;
+    this.sendMessage({
+      type: 'task_update',
+      to: 'broadcast',
+      payload: {
+        description,
+        status: 'in_progress',
+        terminal: this.client.name,
+        capabilities: this.client.capabilities
+      },
+      priority: 'medium',
+      requiresResponse: false
+    });
+
+    console.log(`📢 Shared task: ${description}`);
+  }
+
+  private requestHelp(description: string): void {
+    if (!this.client.connected || !description) {
+      console.log('❌ Not connected or no help description provided');
+      return;
+    }
+
+    this.sendMessage({
+      type: 'help_request',
+      to: 'broadcast',
+      payload: {
+        description,
+        requester: this.client.name,
+        urgency: 'medium',
+        context: {
+          currentTask: this.currentTask,
+          workingDirectory: process.cwd(),
+          capabilities: this.client.capabilities
+        }
+      },
+      priority: 'high',
+      requiresResponse: true
+    });
+
+    console.log(`🆘 Help requested: ${description}`);
+  }
+
+  private assignTask(description: string): void {
+    if (!this.client.connected || !description) {
+      console.log('❌ Not connected or no task description provided');
+      return;
+    }
+
+    this.sendMessage({
+      type: 'task_assignment',
+      to: 'broadcast',
+      payload: {
+        taskDescription: description,
+        requiredCapabilities: ['general'],
+        priority: 'medium',
+        estimatedDuration: 60,
+        instructions: 'Please complete when available'
+      },
+      priority: 'medium',
+      requiresResponse: true
+    });
+
+    console.log(`🎯 Task assigned to optimal terminal: ${description}`);
+  }
+
+  private updateStatus(status: string, message: string): void {
+    if (!this.client.connected) {
+      console.log('❌ Not connected');
+      return;
+    }
+
+    this.sendMessage({
+      type: 'task_update',
+      to: 'broadcast',
+      payload: {
+        status,
+        message,
+        terminal: this.client.name,
+        timestamp: new Date()
+      },
+      priority: 'low',
+      requiresResponse: false
+    });
+
+    console.log(`📊 Status updated: ${status} - ${message}`);
+  }
+
+  private shareKnowledge(topic: string, knowledge: string): void {
+    if (!this.client.connected || !topic || !knowledge) {
+      console.log('❌ Not connected or missing topic/knowledge');
+      return;
+    }
+
+    this.sendMessage({
+      type: 'knowledge_share',
+      to: 'broadcast',
+      payload: {
+        topic,
+        knowledge,
+        tags: [this.client.type, this.client.project],
+        visibility: 'project'
+      },
+      priority: 'low',
+      requiresResponse: false
+    });
+
+    console.log(`💡 Knowledge shared: ${topic}`);
+  }
+
+  private executeCollaborativeCommand(command: string): void {
+    console.log(`🔧 Executing: ${command}`);
+    
+    // Notify other terminals about command execution
+    if (this.client.connected) {
+      this.sendMessage({
+        type: 'status_broadcast',
+        to: 'broadcast',
+        payload: {
+          message: `Executing: ${command}`,
+          terminal: this.client.name,
+          command
+        },
+        priority: 'low',
+        requiresResponse: false
+      });
+    }
+
+    // Execute the actual command
+    const childProcess = spawn('bash', ['-c', command], {
+      stdio: 'inherit',
+      cwd: process.cwd()
+    });
+
+    childProcess.on('exit', (code) => {
+      console.log(`\n✅ Command completed with code: ${code}`);
+      
+      // Share results if successful
+      if (code === 0 && this.client.connected) {
+        this.sendMessage({
+          type: 'status_broadcast',
+          to: 'broadcast',
+          payload: {
+            message: `Successfully completed: ${command}`,
+            terminal: this.client.name,
+            exitCode: code
+          },
+          priority: 'low',
+          requiresResponse: false
+        });
+      }
+    });
+  }
+
+  private sendMessage(message: any): void {
+    if (this.client.ws && this.client.connected) {
+      const fullMessage = {
+        ...message,
+        from: this.client.sessionId,
+        sessionId: this.client.sessionId,
+        timestamp: new Date()
+      };
+      
+      this.client.ws.send(JSON.stringify(fullMessage));
+    }
+  }
+
+  private listTerminals(): void {
+    console.log('📋 Requesting terminal list from hub...');
+    // This would be implemented with a specific hub command
+  }
+
+  private getSynergyStatus(): void {
+    console.log('📊 Requesting synergy status from hub...');
+    // This would be implemented with a specific hub command
+  }
+
+  private executeCommand(command: string): void {
+    console.log(`⚡ Collaborative execution: ${command}`);
+    this.executeCollaborativeCommand(command);
+  }
+
+  private getCurrentBranch(): string {
+    try {
+      const { execSync } = require('child_process');
+      return execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
+    } catch (error) {
+      return 'main';
+    }
+  }
+
+  private attemptReconnect(serverUrl: string): void {
+    console.log('🔄 Attempting to reconnect in 5 seconds...');
+    setTimeout(() => {
+      this.connectToHub(serverUrl);
+    }, 5000);
+  }
+
+  private startInteractiveMode(): void {
+    console.log('🎯 Collaboration Terminal ready!');
+    console.log('💡 Share your work: hub.share_task "your current task"');
+    console.log('🆘 Need help: hub.request_help "what you need help with"');
+    console.log('');
+    this.rl.prompt();
+  }
+
+  private handleExit(): void {
+    console.log('\n👋 Disconnecting from Collaboration Hub...');
+    
+    if (this.client.connected) {
+      this.sendMessage({
+        type: 'status_broadcast',
+        to: 'broadcast',
+        payload: {
+          message: `${this.client.name} is disconnecting`,
+          terminal: this.client.name
+        },
+        priority: 'low',
+        requiresResponse: false
+      });
+    }
+
+    if (this.client.ws) {
+      this.client.ws.close();
+    }
+    
+    this.rl.close();
+    process.exit(0);
+  }
+}
+
+// CLI entry point
+function main(): void {
+  const args = process.argv.slice(2);
+  const options: any = {};
+
+  // Parse command line arguments
+  for (let i = 0; i < args.length; i += 2) {
+    const flag = args[i];
+    const value = args[i + 1];
+    
+    switch (flag) {
+      case '--name':
+        options.name = value;
+        break;
+      case '--type':
+        options.type = value;
+        break;
+      case '--capabilities':
+        options.capabilities = value.split(',');
+        break;
+      case '--project':
+        options.project = value;
+        break;
+      case '--server':
+        options.serverUrl = value;
+        break;
+      case '--help':
+      case '-h':
+        console.log('Collaboration Terminal - Synergistic Development');
+        console.log('Usage: collaboration-terminal [options]');
+        console.log('');
+        console.log('Options:');
+        console.log('  --name <name>           Terminal name');
+        console.log('  --type <type>           Terminal type (dev, test, deploy, etc.)');
+        console.log('  --capabilities <list>   Comma-separated capabilities');
+        console.log('  --project <project>     Project name');
+        console.log('  --server <url>          Collaboration hub URL');
+        console.log('  --help, -h              Show this help message');
+        process.exit(0);
+    }
+  }
+
+  // Start collaboration terminal
+  new CollaborationTerminal(options);
+}
+
+// Handle graceful shutdown
+process.on('SIGINT', () => {
+  console.log('\n🛑 Shutting down Collaboration Terminal...');
+  process.exit(0);
+});
+
+// Run if called directly
+if (require.main === module) {
+  main();
+}

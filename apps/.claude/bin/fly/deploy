@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd apps/aican-fly
+npm install
+npm run build
+npx vercel --prod

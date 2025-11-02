@@ -1,0 +1,102 @@
+# AiCan Fly Production Deployment Configuration
+# LANE 4 (DevOps) - Production Environment with CI/CD
+
+app = "aican-fly-production"
+primary_region = "sea"  # Seattle for optimal US coverage
+
+[build]
+  builder = "heroku/buildpacks:20"
+  buildpacks = ["heroku/nodejs"]
+
+[env]
+  NODE_ENV = "production"
+  PORT = "8080"
+  
+  # S² Lane Configuration
+  S2_LANES_ENABLED = "true"
+  S2_API_URL = "https://aican-fly-production.fly.dev/api/s2"
+  
+  # Production API endpoints
+  AMADEUS_HOSTNAME = "production"
+  STRIPE_PUBLISHABLE_KEY = "pk_live_..."  # To be set via secrets
+
+[experimental]
+  auto_rollback = true
+  enable_consul = true
+
+[[services]]
+  http_checks = []
+  internal_port = 8080
+  processes = ["app"]
+  protocol = "tcp"
+  script_checks = []
+  
+  [services.concurrency]
+    hard_limit = 250
+    soft_limit = 200
+    type = "connections"
+
+  [[services.ports]]
+    force_https = true
+    handlers = ["http"]
+    port = 80
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  [[services.tcp_checks]]
+    grace_period = "1s"
+    interval = "15s"
+    restart_limit = 0
+    timeout = "2s"
+
+  [[services.http_checks]]
+    interval = "10s"
+    grace_period = "5s"
+    method = "get"
+    path = "/api/health"
+    protocol = "https"
+    restart_limit = 0
+    timeout = "2s"
+    tls_skip_verify = false
+
+# Production scaling configuration
+[processes]
+  app = "npm start"
+
+[[statics]]
+  guest_path = "/app/public"
+  url_prefix = "/static/"
+
+# Resource allocation for production workloads
+[compute]
+  cpu_kind = "performance"
+  cpus = 2
+  memory_mb = 4096
+
+# Production monitoring and observability
+[metrics]
+  port = 9091
+  path = "/metrics"
+
+[logging]
+  level = "info"
+  format = "json"
+
+# Security configuration
+[security]
+  force_https = true
+  hsts_max_age = 31536000
+
+# Volume for persistent storage
+[[mounts]]
+  source = "aican_fly_data"
+  destination = "/data"
+
+# Environment variables (secrets handled separately)
+[env.production]
+  FLIGHT_CACHE_TTL = "300"
+  PAYMENT_TIMEOUT = "30000"
+  AI_RESPONSE_TIMEOUT = "10000"
+  MAX_CONCURRENT_BOOKINGS = "100"

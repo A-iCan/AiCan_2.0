@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="89" failures="0" errors="0" time="1.389">
+    <testsuite name="tests/enterprise-test-suite.test.ts" timestamp="2025-09-08T19:10:58.578Z" hostname="RNB10033" tests="89" failures="0" errors="0" skipped="0" time="0.146050042">
+        <testcase classname="tests/enterprise-test-suite.test.ts" name="Unit Tests - Core Components &gt; Page Components &gt; Test 1: should render home page with V0 integration" time="0.000641167">

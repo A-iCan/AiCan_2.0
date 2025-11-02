@@ -1,0 +1,98 @@
+# iRAD Framework Configuration for AiCan Fly
+# Production-ready CI/CD automation configuration
+
+project_name: "aican-fly"
+environment: "development"
+homebrew_bundle: "../../irad-framework/Brewfile"
+log_level: "INFO"
+dry_run: false
+github_actions_enabled: true
+
+# Deployment Configuration
+deployment:
+  platform: "vercel"
+  health_check_endpoints:
+    - "/api/health"
+    - "/api/status"
+    - "/"
+  timeout: 300
+  retry_attempts: 3
+  
+# Testing Configuration  
+testing:
+  test_command: "npm test"
+  build_command: "npm run build"
+  lint_command: "npm run lint"
+  type_check_command: "npx tsc --noEmit"
+  comprehensive_tests:
+    - "python3 definitive-88-test.py"
+    - "python3 final-88-test.py"
+    - "python3 critical-flight-booking-88-test.py"
+
+# Development Tools
+development:
+  server_command: "npm run dev"
+  server_port: 3007
+  hot_reload: true
+  debug_mode: false
+
+# CI/CD Configuration
+ci_cd:
+  matrix_testing:
+    node_versions: [18, 20]
+    os_targets: ["ubuntu-latest", "macos-latest"]
+  security_scanning:
+    enabled: true
+    tools: ["super-linter", "trufflehog", "npm-audit"]
+  performance_testing:
+    lighthouse_enabled: true
+    performance_budget: 90
+  
+# Monitoring and Observability
+monitoring:
+  health_check_interval: "5m"
+  alert_channels:
+    - "slack"
+    - "email"
+  metrics:
+    - "response_time"
+    - "error_rate"
+    - "uptime"
+    - "cpu_usage"
+    - "memory_usage"
+
+# Security Settings
+security:
+  secret_scanning: true
+  dependency_checking: true
+  vulnerability_alerts: true
+  automated_updates: true
+
+# Environment-specific configurations
+environments:
+  development:
+    deploy_on_push: false
+    require_approval: false
+    health_check_required: false
+    
+  staging:
+    deploy_on_push: true
+    require_approval: false  
+    health_check_required: true
+    auto_rollback: true
+    
+  production:
+    deploy_on_push: false
+    require_approval: true
+    health_check_required: true
+    auto_rollback: true
+    canary_deployment: true
+    
+# Feature Flags
+features:
+  automated_rollback: true
+  canary_deployments: true
+  blue_green_deployment: false
+  performance_monitoring: true
+  security_scanning: true
+  integration_tests: true
