@@ -7,21 +7,22 @@ Pattern: Continuous polling daemon (60s interval)
 Part of the Red Team Blocker #2 solution for end-to-end customer journey.
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional
 
-# Paths
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_sales.json")
+# Paths - use environment variables with fallbacks for local development
+BUS_PATH = Path(os.getenv('BUS_PATH', '/Users/nguythe/DevAge/bus/message_bus.jsonl'))
+STATE_FILE = Path(os.getenv('STATE_FILE', '/Users/nguythe/DevAge/aican/agents/processed_sales.json'))
 
 # Import outbox writer for posting triggers
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "gumroad_sale_listener"
-POLL_INTERVAL = 60  # seconds
+POLL_INTERVAL = int(os.getenv('POLL_INTERVAL', 60))  # seconds
 
 
 def load_processed_sales() -> set:

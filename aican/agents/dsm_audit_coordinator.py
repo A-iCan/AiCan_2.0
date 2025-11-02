@@ -19,8 +19,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "dsm_audit_coordinator"
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_audits.json")
+BUS_PATH = Path(os.getenv('BUS_PATH', '/Users/nguythe/DevAge/bus/message_bus.jsonl'))
+STATE_FILE = Path(os.getenv('STATE_FILE', '/Users/nguythe/DevAge/aican/agents/processed_audits.json'))
 
 
 def load_processed_audits() -> set:
