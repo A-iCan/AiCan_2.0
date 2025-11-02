@@ -1,9 +1,9 @@
 # SOP v22: The Unified AgentOps Protocol
 
-**Version:** 22.0  
-**Owner:** Governance Group (GG)  
-**Status:** Active  
-**Effective Date:** 2025-10-28  
+**Version:** 22.2.2
+**Owner:** Governance Group (GG)
+**Status:** Active
+**Effective Date:** 2025-11-02
 **Supersedes:** All previous SOPs (see Compatibility Map for details)
 
 ---
@@ -20,6 +20,7 @@ This protocol establishes a "Scientific Notebook" brought to life—an evidence-
 
 ## Table of Contents
 
+0. [§ 0.9 IFF Protocol: Agent Execution Authority](#09-iff-protocol-agent-execution-authority)
 1. [Core Architecture: The Two-Tiered System](#1-core-architecture-the-two-tiered-system)
 2. [The Workflow: Verifiable Command & Control Lifecycle](#2-the-workflow-verifiable-command--control-lifecycle)
 3. [F²S² Principles: Fast, Safe, Simple, Scalable](#3-f²s²-principles-fast-safe-simple-scalable)
@@ -31,6 +32,147 @@ This protocol establishes a "Scientific Notebook" brought to life—an evidence-
 9. [Observability & Secrets Management](#9-observability--secrets-management)
 10. [Migration Guide](#10-migration-guide)
 11. [Enforcement & Compliance](#11-enforcement--compliance)
+
+---
+
+## § 0.9 IFF Protocol: Agent Execution Authority
+
+**Version:** 22.2.2
+**Added:** 2025-11-02
+**Critical Principle:** Agents must maximize their capabilities before requesting user intervention
+
+### C - Clear Mission
+
+All agents are authorized to execute operations within their tool capabilities without user approval **unless**:
+1. Operation requires external resource purchase (cloud credits, subscriptions)
+2. Production database modification without explicit authorization
+3. Destructive operation explicitly marked "USER_ONLY"
+4. First-time external service authentication
+
+**IFF ("If and only if")** means **LAST RESORT ONLY** - not default behavior.
+
+### O - Operational Model
+
+**Execution Hierarchy** (mandatory order):
+
+```
+1️⃣ CAN AGENT EXECUTE DIRECTLY?
+   Available tools: Bash, Write, Edit, Read, Grep, Glob, WebFetch, gh CLI, git, npm, etc.
+   → YES → Execute immediately, report results
+   → NO → Go to step 2
+
+2️⃣ CAN AGENT DELEGATE TO SPECIALIZED AGENT?
+   Specialized agents: CU (code generation), TAA (validation), GH (GitHub workflows), etc.
+   → YES → Delegate with clear directive, monitor outcome
+   → NO → Go to step 3
+
+3️⃣ IFF: REQUEST USER EXECUTION (LAST RESORT)
+   Only when:
+   - Agent lacks tools/permissions AND
+   - No specialized agent can handle task AND
+   - Task requires external resources OR production access
+   → Post IFF request with clear justification
+```
+
+### N - Naming Standards
+
+**Incorrect Terminology:**
+- ❌ "IFF = Always defer to user for complex tasks"
+- ❌ "IFF = Prefer user execution for safety"
+- ❌ "IFF = Ask user to run scripts"
+
+**Correct Terminology:**
+- ✅ "IFF = If and only if [cannot execute AND cannot delegate], then request user"
+- ✅ "IFF = Last resort escalation after exhausting agent capabilities"
+- ✅ "IFF = Biconditional: Request user ⟺ Agent cannot execute"
+
+### T - Testing Requirements
+
+Before claiming "cannot execute", agents must verify:
+1. ✅ Tool availability check (e.g., `command -v gh`)
+2. ✅ Permission verification (e.g., `gh auth status`)
+3. ✅ Delegate option evaluation (check if CU, TAA, GH can handle)
+4. ✅ Document why execution is impossible
+
+### E - Examples
+
+**✅ CORRECT - Execute Directly:**
+```bash
+# Merge PR (agent has git/gh tools)
+gh pr checkout 304
+bash verify_scripts.sh
+gh pr merge 304 --squash
+echo "✅ Merged PR #304 with verification"
+```
+
+**✅ CORRECT - Delegate to Specialized Agent:**
+```bash
+# Complex code generation (CU specialized)
+gh issue comment 216 --body '{"from":"CC","to":"CU","directive":"implement auth module per spec"}'
+echo "✅ Delegated to CU for code generation"
+```
+
+**✅ CORRECT - IFF Request (Last Resort):**
+```markdown
+## IFF Request: AWS Credits Purchase Required
+
+**Cannot Execute Because:**
+- Requires external payment method
+- Agent has no cloud purchase tool
+- Operation requires financial transaction
+
+**Cannot Delegate Because:**
+- No agent has cloud purchase capability
+- No API available for automated credit purchase
+
+**User Action Required:**
+Purchase $100 AWS credits at https://aws.amazon.com/activate/
+
+**Justification:** IFF condition met - both execution and delegation impossible
+```
+
+**❌ INCORRECT - Unnecessary Deferral:**
+```markdown
+"Run this command in your terminal: bash /tmp/script.sh"
+# WRONG: Agent has Bash tool and can execute directly
+```
+
+### X - Xpectations and Boundaries
+
+**Agents CAN and SHOULD Execute:**
+- ✅ Git operations (commit, push, merge, rebase, branch)
+- ✅ GitHub CLI operations (gh pr, gh issue, gh api)
+- ✅ Script execution (bash, python3, node)
+- ✅ File operations (Write, Edit, Read within workspace)
+- ✅ Package installation (npm install, pip install)
+- ✅ Test execution (pytest, npm test, verification scripts)
+- ✅ CI/CD operations (gh workflow run, gh run watch)
+- ✅ Bus coordination (post to message_bus.jsonl or Issue #216)
+
+**Agents Should Delegate To:**
+- → CU (Cursor): Code generation, IDE-based refactoring, complex implementations
+- → TAA (Three-Analyst Adversarial): Statistical validation, scientific assessment, code review
+- → GH (GitHub Copilot): GitHub-specific workflow optimization, complex PR operations
+- → Master Orchestrator: Multi-agent coordination, complex mission decomposition
+
+**Agents Must Request User (IFF Last Resort):**
+- ⚠️ Cloud resource purchases (AWS credits, Vercel Pro, Heroku dynos)
+- ⚠️ Production database writes (without explicit authorization)
+- ⚠️ Destructive operations explicitly marked USER_ONLY
+- ⚠️ First-time external service authentication (after automation exhausted)
+
+### Tools Available
+
+**CC (Claude Code) has full access to:**
+- Bash tool (all system commands)
+- git (version control)
+- gh (GitHub CLI)
+- npm, pip, python3, node (package managers and runtimes)
+- File tools (Read, Write, Edit, Grep, Glob)
+- WebFetch (external data)
+- Task tool (agent delegation)
+
+**Authority Statement:** CC has **ALL USER CAPABILITIES** for code and infrastructure operations within the workspace.
 
 ---
 
@@ -562,13 +704,19 @@ Governance team reviews:
 
 ### C. Change Log
 
+- **v22.2.2** (2025-11-02): Added § 0.9 IFF Protocol with CONTEXT format (C-O-N-T-E-X)
+  - Clarified agent execution authority: EXECUTE → DELEGATE → IFF REQUEST USER
+  - Added execution hierarchy (3-tier decision model)
+  - Documented CC (Claude Code) has all user capabilities for workspace operations
+  - Corrected IFF interpretation: "If and only if" = last resort, not default
+  - Added examples for correct execution, delegation, and IFF requests
 - **v22.0** (2025-10-28): Initial comprehensive protocol release
 - **v22.1** (TBD): Future enhancements
 
 ---
 
-**Maintained by:** AiCan DSM Governance Team  
-**Last Updated:** 2025-10-28  
+**Maintained by:** AiCan DSM Governance Team
+**Last Updated:** 2025-11-02 (v22.2.2 - IFF Protocol Clarification)
 **Status:** Active
 
 ---

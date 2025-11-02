@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # CG (ChatGPT) bus append script  
-# Usage: /Users/nguythe/DevAge/bus/cg_bus_append.sh '{"from":"CG","to":[...],"type":"...",...}'
+# Usage: ./cg_bus_append.sh '{"from":"CG","to":[...],"type":"...",...}'
 # Per SOP §5 Bus Coordination
 
 set -euo pipefail
 
-BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
+# Source shared bus path detection
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/bus_path.sh"
+
 INPUT="${1:-}"
 
 if [[ -z "$INPUT" ]]; then
