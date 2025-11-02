@@ -59,7 +59,8 @@ class ScientificNotebookReader:
         limit: Optional[int] = None,
     ) -> List[NotebookActivity]:
         rows = self._fetch_rows(since=since, limit=limit)
-        return [self._parser.parse(row) for row in rows]
+        normalized_rows = [self._normalize_row(row) for row in rows]
+        return [self._parser.parse(row) for row in normalized_rows]
 
     def stream_new_activities(
         self,
@@ -172,3 +173,11 @@ class ScientificNotebookReader:
         if isinstance(since, str):
             return since
         raise TypeError("since must be a datetime or ISO-8601 string")
+
+    @staticmethod
+    def _normalize_row(row: sqlite3.Row) -> dict[str, object]:
+        if isinstance(row, sqlite3.Row):
+            return {key: row[key] for key in row.keys()}
+        if isinstance(row, dict):
+            return row
+        raise TypeError(f"Unexpected row type: {type(row).__name__}")
