@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import List, Dict, Any, Optional
 from uuid import uuid4
 
-from git_worktree_manager import GitWorktreeManager
-from semantic_search import SemanticSearchTool
+from aican.agents.taa.git_worktree_manager import GitWorktreeManager
+from aican.agents.taa.semantic_search import SemanticSearchTool
 
 logger = logging.getLogger(__name__)
 
