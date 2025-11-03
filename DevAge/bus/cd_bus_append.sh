@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # CD (Claude Desktop) bus append script
-# Usage: /Users/nguythe/DevAge/bus/cd_bus_append.sh '{"from":"CD","to":["CU"],...}'
+# Usage: ./cd_bus_append.sh '{"from":"CD","to":["CU"],...}'
 # Per SOP §5 Bus Coordination
 
 set -euo pipefail
 
-BUS_FILE="/Users/nguythe/DevAge/bus/message_bus.jsonl"
+# Source shared bus path detection
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "${SCRIPT_DIR}/bus_path.sh"
+
 INPUT="${1:-}"
 
 if [[ -z "$INPUT" ]]; then
