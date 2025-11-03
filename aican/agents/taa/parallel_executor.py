@@ -14,7 +14,7 @@ from typing import List, Dict, Any, Optional, Callable
 from datetime import datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from hypothesis_evaluator import HypothesisEvaluator, Hypothesis, TestResult, EvaluationOutcome
+from .hypothesis_evaluator import HypothesisEvaluator, Hypothesis, TestResult, EvaluationOutcome
 
 
 @dataclass(frozen=True)

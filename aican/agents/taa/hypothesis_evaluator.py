@@ -14,8 +14,13 @@ from typing import Optional, List, Dict, Any
 from datetime import datetime
 from uuid import uuid4
 
-from git_worktree_manager import GitWorktreeManager, GitWorktreeManagerError
-from semantic_search_tool import SemanticSearchTool
+from .git_worktree_manager import GitWorktreeManager, GitWorktreeManagerError
+
+try:
+    from aican.agents.taa.semantic_search import SemanticSearchTool
+except ImportError:
+    # Fallback for direct execution
+    from semantic_search import SemanticSearchTool
 
 
 @dataclass(frozen=True)
