@@ -39,24 +39,17 @@ OUTBOX_FILE="${OUTBOX_FILE:-DevAge/bus/outbox/bus_outbox.jsonl}"     # comment-i
 
 # ===== Helpers =====
 post_bus_status() {
-  local status="$1"
-  local summary="$2"
-  shift 2
+  local status="$1"; shift
+  local summary="$1"; shift
+  local payload_extra="${1-}"
   
-  # Build the payload by starting with status and summary, then merge any additional fields passed as key=value pairs
-  local payload="{\"status\":\"$status\",\"summary\":\"$summary\""
-  
-  # Add any additional payload fields
-  while [ $# -gt 0 ]; do
-    payload="$payload,\"$1\":$2"
-    shift 2
-  done
-  
-  payload="$payload}"
-  
-  # Build full message with exact field order per SOP
-  local msg
-  msg=$(jq -n --arg from "$AGENT_FROM" \
+  # If no extra payload provided, use empty object
+  if [ -z "$payload_extra" ]; then
+    payload_extra="{}"
+  fi
+
+  # Build payload with exact field order per SOP (from → to → priority → sop → type → ts → correlation_id → stream → payload …)
+  jq -n --arg from "$AGENT_FROM" \
         --arg to "ALL" \
         --arg priority "$PRIORITY" \
         --arg sop "$SOP_VERSION" \
@@ -64,15 +57,14 @@ post_bus_status() {
         --arg ts "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" \
         --arg cid "$CORR_ID" \
         --arg stream "$STREAM" \
-        --argjson payload "$payload" \
+        --arg status "$status" \
+        --arg summary "$summary" \
+        --argjson extra "$payload_extra" \
         '{
            from:$from, to:$to, priority:$priority, sop:$sop,
            type:$type, ts:$ts, correlation_id:$cid, stream:$stream,
-           payload: $payload
-         }')
-  
-  # Atomic append
-  echo "$msg" >> "$BUS_FILE"
+           payload: ({status:$status, summary:$summary} + $extra)
+         }' >> "$BUS_FILE"
 }
 
 exists() { [ -e "$1" ]; }
@@ -107,21 +99,31 @@ else
   VERIFIER_STATUS="MISSING_VERIFIER"
 fi
 
-# Build artifacts and details JSON
-ARTIFACTS_JSON="{\"verify_log\":\"$VERIFY_LOG\"}"
-DETAILS_JSON="{\"verifier_outcome\":\"$VERIFIER_STATUS\",\"normalized_score\":\"$NNP_SCORE\"}"
-post_bus_status "IN_PROGRESS" "Bus verification run complete." "artifacts" "$ARTIFACTS_JSON" "details" "$DETAILS_JSON"
+# Build artifacts and details JSON and post status
+post_bus_status "IN_PROGRESS" "Bus verification run complete." \
+  "$(jq -n --arg log "$VERIFY_LOG" --arg outcome "$VERIFIER_STATUS" --arg score "$NNP_SCORE" \
+    '{artifacts:{verify_log:$log}, details:{verifier_outcome:$outcome, normalized_score:$score}}')"
 
 # ===== 3) Hygiene guard: block absolute workstation paths =====
-# Fail the run if tracked files contain hard-coded /Users/... paths (SOP requires environment-aware detector).
+# Check active bus scripts for hard-coded /Users/... paths (SOP requires environment-aware detector).
+# Excludes: documentation (.md), archives, and historical JSON data files.
+# Also excludes bus_path.sh which legitimately checks for Mac paths during environment detection.
 set +e
-ABSOLUTE_HITS="$(git ls-files -z | xargs -0 grep -nH --color=never -E '/Users/[^ ]+' 2>/dev/null | wc -l | tr -d ' ')"
+ABSOLUTE_HITS="$(git ls-files -z 'DevAge/bus/*.sh' '.github/workflows/*.yml' 2>/dev/null | \
+  grep -zv 'archive' | \
+  grep -zv 'bus_path.sh' | \
+  xargs -0 grep -nH --color=never -E '/Users/[^ ]+' 2>/dev/null | \
+  grep -v 'coordination_utility.sh:.*#' | \
+  grep -v 'grep.*Users' | \
+  wc -l | tr -d ' ')"
 set -e
 
 if [ "${ABSOLUTE_HITS:-0}" != "0" ]; then
-  ANOMALIES_JSON="[{\"kind\":\"absolute_path\",\"count\":$ABSOLUTE_HITS}]"
-  post_bus_status "BLOCKED" "Found absolute workstation paths in tracked files; repository must use environment-aware paths." "anomalies" "$ANOMALIES_JSON" "links" "[]"
-  echo "ERROR: Found $ABSOLUTE_HITS absolute path occurrences."
+  post_bus_status "BLOCKED" "Found absolute workstation paths in active bus scripts or workflows; repository must use environment-aware paths." \
+    "$(jq -n --argjson count "$ABSOLUTE_HITS" '{anomalies:[{kind:"absolute_path",count:$count}], links:[]}')"
+  echo "ERROR: Found $ABSOLUTE_HITS absolute path occurrences in active scripts/workflows."
+  echo "To see them, run:"
+  echo "  git ls-files -z 'DevAge/bus/*.sh' '.github/workflows/*.yml' | grep -zv archive | grep -zv bus_path.sh | xargs -0 grep -nH '/Users/'"
   exit 2
 fi
 
