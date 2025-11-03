@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Anti-Abbreviation Guardrail - BSD GREP COMPATIBLE
+# Per SOP v22.2.3 § 1.1.3 Communication Standards
+# Enforces: Concise, Clear, Unambiguous, No Abbreviations
+
 set -euo pipefail
 
 HOOK_NAME="Anti-Abbreviation Guard"

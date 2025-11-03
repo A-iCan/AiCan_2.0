@@ -40,7 +40,7 @@ if grep -qiE "let me (try to )?explain|I will now|I am going to" "$PROMPT_FILE" 
 fi
 
 # Check for excessive context setting
-CONTEXT_COUNT=$(grep -ciE "in order to|for the purpose of|with the goal of" "$PROMPT_FILE" 2>/dev/null || echo 0)
+CONTEXT_COUNT=$(grep -ciE "in order to|for the purpose of|with the goal of" "$PROMPT_FILE" 2>/dev/null)
 if [[ $CONTEXT_COUNT -gt 2 ]]; then
   WARNINGS=$((WARNINGS + 1))
   WARNING_LIST="${WARNING_LIST}\n  - Excessive context phrases ($CONTEXT_COUNT occurrences, limit 2)"
@@ -53,7 +53,7 @@ if [[ $WARNINGS -gt 0 ]]; then
   echo "Per SOP v22.2.3 § 1.1.3:"
   echo "  ✅ Concise: Brief, direct, essential information only"
   echo ""
-  echo "Issues:${WARNING_LIST}"
+  printf "Issues:%b\n" "$WARNING_LIST"
   echo ""
   echo "Examples:"
   echo "  ❌ 'Let me try to explain... It's worth noting that...'"

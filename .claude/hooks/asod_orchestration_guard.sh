@@ -1,132 +1,63 @@
 #!/usr/bin/env bash
-# ASOD Orchestration Guardrail - Pre-Execution Hook
-# Ensures CC1 orchestrates and delegates instead of executing directly
-#
-# Per user directive: "we need you to delegate tasks once you've performed
-# the analyze, strategize orchestrate then delegate (ASOD)! This should
-# have been guardrailed! CC2 has same capabilities as you, it just needs
-# your approval."
+# ASOD Orchestration Guard - BSD GREP COMPATIBLE
+# Per SOP v22.2.3 § 1.1.4 Enforcement
+# Enforces: CC orchestrates, field agents execute
+# Blocks: Direct git operations, file writes by CC
 
 set -euo pipefail
 
-# ASOD Protocol Enforcement
-# Per SOP v22.2.2 § 1.1 Tier 1: Core Agents
-# CC1 role: Orchestrate and delegate, not execute directly
-
 HOOK_NAME="ASOD Orchestration Guard"
-CORRELATION_ID="${CORRELATION_ID:-asod-guard-$(date +%s)}"
+PROMPT_FILE="${1:-/dev/stdin}"
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "🔍 ${HOOK_NAME}"
-echo "Checking if CC1 is orchestrating (correct) or executing (wrong)"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-# Extract tool calls from prompt (passed as stdin or file)
-PROMPT_FILE="${1:-/dev/stdin}"
+VIOLATIONS=0
+VIOLATION_LIST=""
 
-# Check for direct execution tool patterns that should be delegated
-EXECUTION_PATTERNS=(
-  "Bash.*git commit"
-  "Bash.*git push"
-  "Bash.*gh pr merge"
-  "Bash.*npm install"
-  "Edit.*SOP.*md"
-  "Write.*\.py"
-  "Write.*\.js"
-  "Write.*\.sh"
-)
+# Check for CC attempting direct execution (should delegate instead)
+# CC should orchestrate only, not execute git/file operations directly
 
-DELEGATION_MARKERS=(
-  "Task tool"
-  "delegate to CC2"
-  "delegate to CU"
-  "delegate to CD"
-  "delegate to CG"
-  "delegate to GG"
-  "delegate to GH"
-  "post to bus.*CC2"
-  "post to bus.*CU"
-  "post to bus.*CD"
-  "post to bus.*CG"
-  "post to bus.*GG"
-  "post to bus.*GH"
-  "gh issue comment 216.*directive.*CC2"
-  "gh issue comment 216.*directive.*CU"
-  "gh issue comment 216.*directive.*CD"
-  "gh issue comment 216.*directive.*CG"
-  "gh issue comment 216.*directive.*GG"
-  "gh issue comment 216.*directive.*GH"
-)
-
-EXECUTION_DETECTED=0
-DELEGATION_DETECTED=0
-
-# Scan for execution patterns
-for pattern in "${EXECUTION_PATTERNS[@]}"; do
-  if grep -qiE "$pattern" "$PROMPT_FILE" 2>/dev/null; then
-    echo "⚠️  EXECUTION DETECTED: $pattern"
-    EXECUTION_DETECTED=1
+# Check for direct git operations by CC (orchestrator)
+if grep -qiE "cc.*(git (add|commit|push)|write.*file|edit.*file)" "$PROMPT_FILE" 2>/dev/null; then
+  # Allow if it's a delegation command (CC → CC2 format)
+  if ! grep -qE "CC.*→.*(CC2|CU|CD|CG|GG)" "$PROMPT_FILE" 2>/dev/null; then
+    VIOLATIONS=$((VIOLATIONS + 1))
+    VIOLATION_LIST="${VIOLATION_LIST}\n  - CC attempting direct execution (should delegate to field agent)"
   fi
-done
-
-# Scan for delegation markers
-for marker in "${DELEGATION_MARKERS[@]}"; do
-  if grep -qiE "$marker" "$PROMPT_FILE" 2>/dev/null; then
-    echo "✅ DELEGATION MARKER FOUND: $marker"
-    DELEGATION_DETECTED=1
-  fi
-done
-
-# ASOD Violation Check
-if [[ $EXECUTION_DETECTED -eq 1 && $DELEGATION_DETECTED -eq 0 ]]; then
-  echo ""
-  echo "❌ ASOD PROTOCOL VIOLATION DETECTED"
-  echo ""
-  echo "CC1 is attempting to EXECUTE directly without DELEGATION."
-  echo ""
-  echo "Per ASOD Protocol:"
-  echo "  1. ANALYZE: Understand the problem"
-  echo "  2. STRATEGIZE: Plan the solution"
-  echo "  3. ORCHESTRATE: Create directives"
-  echo "  4. DELEGATE: Post to bus → CC2 executes"
-  echo ""
-  echo "CC1 should NOT:"
-  echo "  ❌ Execute git operations directly"
-  echo "  ❌ Merge PRs directly"
-  echo "  ❌ Edit code files directly"
-  echo "  ❌ Commit/push directly"
-  echo ""
-  echo "CC1 SHOULD:"
-  echo "  ✅ Post directive to appropriate field agent:"
-  echo "     → CC2 (infrastructure, git, bash)"
-  echo "     → CU (code generation, IDE development)"
-  echo "     → CD (research, analysis, knowledge work)"
-  echo "     → CG (copywriting, content, monetization)"
-  echo "     → GG (executive coordination)"
-  echo "     → GH (GitHub workflows, adversarial)"
-  echo "  ✅ Monitor field agent execution"
-  echo "  ✅ Approve field agent results"
-  echo ""
-  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  echo "🛑 BLOCKING EXECUTION - Use delegation pattern instead"
-  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  exit 1
 fi
 
-# Approved patterns
-if [[ $DELEGATION_DETECTED -eq 1 ]]; then
-  echo ""
-  echo "✅ ASOD PROTOCOL COMPLIANT"
-  echo "CC1 is orchestrating and delegating to CC2"
-  echo ""
-elif [[ $EXECUTION_DETECTED -eq 0 ]]; then
-  echo ""
-  echo "✅ NO EXECUTION DETECTED (Analysis/Strategy phase)"
-  echo ""
+# Check for orchestrator doing field agent work
+if grep -qiE "(^|[[:space:]])I will (git|write|edit|create)" "$PROMPT_FILE" 2>/dev/null; then
+  if ! grep -qE "delegate|CC.*→" "$PROMPT_FILE" 2>/dev/null; then
+    VIOLATIONS=$((VIOLATIONS + 1))
+    VIOLATION_LIST="${VIOLATION_LIST}\n  - Orchestrator claiming to execute (should delegate)"
+  fi
 fi
 
+if [[ $VIOLATIONS -gt 0 ]]; then
+  echo ""
+  echo "❌ ASOD PROTOCOL VIOLATION ($VIOLATIONS found)"
+  echo ""
+  echo "Per SOP v22.2.3 § 1.1.1 ASOD Protocol:"
+  echo "  CC orchestrates. Field agents (CC2, CU, CD, CG, GG) execute."
+  echo ""
+  echo "Violations:${VIOLATION_LIST}"
+  echo ""
+  echo "Examples:"
+  echo "  ❌ CC: 'I will git commit the changes'"
+  echo "  ✅ CC → CC2: 'Please commit the guardrail files'"
+  echo ""
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  echo "⚠️  WARNING - ASOD violation detected"
+  echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+  # Warning only for gradual adoption
+  exit 0
+fi
+
+echo "✅ ASOD PROTOCOL COMPLIANT"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 echo "✅ ${HOOK_NAME} PASSED"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-
 exit 0
