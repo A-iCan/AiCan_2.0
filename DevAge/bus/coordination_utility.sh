@@ -49,7 +49,7 @@ post_bus_status() {
   fi
 
   # Build payload with exact field order per SOP (from → to → priority → sop → type → ts → correlation_id → stream → payload …)
-  jq -n --arg from "$AGENT_FROM" \
+  jq -cn --arg from "$AGENT_FROM" \
         --arg to "ALL" \
         --arg priority "$PRIORITY" \
         --arg sop "$SOP_VERSION" \

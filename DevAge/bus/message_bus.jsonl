@@ -1,36 +1,10 @@
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:25:05Z",
-  "correlation_id": "coordination-utility-20251103T012505Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133105","ts":"2025-11-03T01:25:05Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133105","ts":"2025-11-03T01:25:05Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133105","ts":"2025-11-03T01:25:05Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133105","ts":"2025-11-03T01:25:05Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133105","ts":"2025-11-03T01:25:05Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:26:10Z",
-  "correlation_id": "coordination-utility-20251103T012610Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133170","ts":"2025-11-03T01:26:10Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133170","ts":"2025-11-03T01:26:10Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133170","ts":"2025-11-03T01:26:10Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
@@ -42,283 +16,66 @@
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133285","ts":"2025-11-03T01:28:05Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133285","ts":"2025-11-03T01:28:05Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:28:13Z",
-  "correlation_id": "coordination-utility-20251103T012813Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133293","ts":"2025-11-03T01:28:13Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133293","ts":"2025-11-03T01:28:13Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133293","ts":"2025-11-03T01:28:13Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133293","ts":"2025-11-03T01:28:13Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133293","ts":"2025-11-03T01:28:13Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:28:13Z",
-  "correlation_id": "coordination-utility-20251103T012813Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "IN_PROGRESS",
-    "summary": "Bus verification run complete.",
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T012813Z.log"
-    },
-    "details": {
-      "verifier_outcome": "KEEP",
-      "normalized_score": "1.00"
-    }
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:28:14Z",
-  "correlation_id": "coordination-utility-20251103T012813Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "BLOCKED",
-    "summary": "Found absolute workstation paths in tracked files; repository must use environment-aware paths.",
-    "anomalies": [
-      {
-        "kind": "absolute_path",
-        "count": 91655
-      }
-    ],
-    "links": []
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:29:25Z",
-  "correlation_id": "coordination-utility-20251103T012925Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133365","ts":"2025-11-03T01:29:25Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133365","ts":"2025-11-03T01:29:25Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133365","ts":"2025-11-03T01:29:25Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133365","ts":"2025-11-03T01:29:25Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133365","ts":"2025-11-03T01:29:25Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:29:25Z",
-  "correlation_id": "coordination-utility-20251103T012925Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "IN_PROGRESS",
-    "summary": "Bus verification run complete.",
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T012925Z.log"
-    },
-    "details": {
-      "verifier_outcome": "KEEP",
-      "normalized_score": "1.00"
-    }
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:29:26Z",
-  "correlation_id": "coordination-utility-20251103T012925Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "BLOCKED",
-    "summary": "Found absolute workstation paths in scripts/config files; repository must use environment-aware paths.",
-    "anomalies": [
-      {
-        "kind": "absolute_path",
-        "count": 83781
-      }
-    ],
-    "links": []
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:30:02Z",
-  "correlation_id": "coordination-utility-20251103T013002Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133402","ts":"2025-11-03T01:30:02Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133402","ts":"2025-11-03T01:30:02Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133402","ts":"2025-11-03T01:30:02Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133402","ts":"2025-11-03T01:30:02Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133402","ts":"2025-11-03T01:30:02Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:30:02Z",
-  "correlation_id": "coordination-utility-20251103T013002Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "IN_PROGRESS",
-    "summary": "Bus verification run complete.",
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T013002Z.log"
-    },
-    "details": {
-      "verifier_outcome": "KEEP",
-      "normalized_score": "1.00"
-    }
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:30:02Z",
-  "correlation_id": "coordination-utility-20251103T013002Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "BLOCKED",
-    "summary": "Found absolute workstation paths in active bus scripts or workflows; repository must use environment-aware paths.",
-    "anomalies": [
-      {
-        "kind": "absolute_path",
-        "count": 6
-      }
-    ],
-    "links": []
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:30:38Z",
-  "correlation_id": "coordination-utility-20251103T013038Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133438","ts":"2025-11-03T01:30:38Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133438","ts":"2025-11-03T01:30:38Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133438","ts":"2025-11-03T01:30:38Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133438","ts":"2025-11-03T01:30:38Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133438","ts":"2025-11-03T01:30:38Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:30:38Z",
-  "correlation_id": "coordination-utility-20251103T013038Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "IN_PROGRESS",
-    "summary": "Bus verification run complete.",
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T013038Z.log"
-    },
-    "details": {
-      "verifier_outcome": "KEEP",
-      "normalized_score": "1.00"
-    }
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:33:59Z",
-  "correlation_id": "coordination-utility-20251103T013359Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "ACK",
-    "summary": "Coordination Utility online. Beginning verification and hygiene checks."
-  }
-}
 {"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133639","ts":"2025-11-03T01:33:59Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
 {"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133640","ts":"2025-11-03T01:33:59Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
 {"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133640","ts":"2025-11-03T01:33:59Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
 {"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133640","ts":"2025-11-03T01:33:59Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
 {"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133640","ts":"2025-11-03T01:33:59Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:34:00Z",
-  "correlation_id": "coordination-utility-20251103T013359Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "IN_PROGRESS",
-    "summary": "Bus verification run complete.",
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T013359Z.log"
-    },
-    "details": {
-      "verifier_outcome": "KEEP",
-      "normalized_score": "1.00"
-    }
-  }
-}
 {
-  "from": "Coordination Utility",
-  "to": "ALL",
-  "priority": "P1",
-  "sop": "v22.2.2",
-  "type": "STATUS",
-  "ts": "2025-11-03T01:34:00Z",
-  "correlation_id": "coordination-utility-20251103T013359Z",
-  "stream": "coordination",
-  "payload": {
-    "status": "COMPLETE",
-    "summary": "Coordination Utility checks passed. Repository is environment-aware; verification run posted; optional experiment scaffolded if enabled.",
-    "links": [],
-    "artifacts": {
-      "verify_log": ".artifacts/verify_bus_scripts_20251103T013359Z.log"
-    }
-  }
-}
+{
+{"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133697","ts":"2025-11-03T01:34:57Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
+{"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133697","ts":"2025-11-03T01:34:57Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
+{"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133697","ts":"2025-11-03T01:34:57Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
+{"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133697","ts":"2025-11-03T01:34:57Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
+{"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133697","ts":"2025-11-03T01:34:57Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
+{
+{
+{
+{
+{"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133719","ts":"2025-11-03T01:35:19Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
+{"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133719","ts":"2025-11-03T01:35:19Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
+{"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133719","ts":"2025-11-03T01:35:19Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
+{"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133719","ts":"2025-11-03T01:35:19Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
+{"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133719","ts":"2025-11-03T01:35:19Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
+{
+{
+{"from":"Coordination Utility","to":"ALL","priority":"P1","sop":"v22.2.2","type":"STATUS","ts":"2025-11-03T01:35:59Z","correlation_id":"coordination-utility-20251103T013559Z","stream":"coordination","payload":{"status":"ACK","summary":"Coordination Utility online. Beginning verification and hygiene checks."}}
+{"from":"GH","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gh-1762133759","ts":"2025-11-03T01:35:59Z","payload":{"status":"ACK","summary":"Verification test for GH"}}
+{"from":"CG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cg-1762133759","ts":"2025-11-03T01:35:59Z","payload":{"status":"ACK","summary":"Verification test for CG"}}
+{"from":"GG","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-gg-1762133759","ts":"2025-11-03T01:35:59Z","payload":{"status":"ACK","summary":"Verification test for GG"}}
+{"from":"CC","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cc-1762133759","ts":"2025-11-03T01:35:59Z","payload":{"status":"ACK","summary":"Verification test for CC"}}
+{"from":"CD","to":["ALL"],"type":"STATUS","priority":"P3","sop":"v13","stream":"infrastructure","correlation_id":"verify-cd-1762133759","ts":"2025-11-03T01:35:59Z","payload":{"status":"ACK","summary":"Verification test for CD"}}
+{"from":"Coordination Utility","to":"ALL","priority":"P1","sop":"v22.2.2","type":"STATUS","ts":"2025-11-03T01:35:59Z","correlation_id":"coordination-utility-20251103T013559Z","stream":"coordination","payload":{"status":"IN_PROGRESS","summary":"Bus verification run complete.","artifacts":{"verify_log":".artifacts/verify_bus_scripts_20251103T013559Z.log"},"details":{"verifier_outcome":"KEEP","normalized_score":"1.00"}}}
+{"from":"Coordination Utility","to":"ALL","priority":"P1","sop":"v22.2.2","type":"STATUS","ts":"2025-11-03T01:35:59Z","correlation_id":"coordination-utility-20251103T013559Z","stream":"coordination","payload":{"status":"COMPLETE","summary":"Coordination Utility checks passed. Repository is environment-aware; verification run posted; optional experiment scaffolded if enabled.","links":[],"artifacts":{"verify_log":".artifacts/verify_bus_scripts_20251103T013559Z.log"}}}
