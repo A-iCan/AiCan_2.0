@@ -180,17 +180,77 @@ Purchase $100 AWS credits at https://aws.amazon.com/activate/
 
 Our system is formally defined by a strict separation of powers between two agent tiers, communicating via **GitHub-Native Infrastructure** (AiCan-Orchestrator App + Dual-Lane Trusted Bridge).
 
-### 1.1 Tier 1: Core Agents (The Interfaces)
+### 1.1 Tier 1: Core Agents (Orchestrators)
 
-**Agents:** `GG`, `CG`, `CC`, `CU`, `CD`
+**Agents:** `CC1`, `GG`, `CG`, `CU`, `CD`
 
-**Sole Functions:**
-- Interact with the user
-- Translate strategic intent into formal directives
-- Present final results to users
-- **MUST NOT** execute tasks directly
+**Function:** Analyze → Strategize → Orchestrate → Delegate (ASOD)
 
-**Output:** Single, formal, machine-readable directive to the Master Orchestrator
+**CC1 Role:** Orchestrator only. **Never execute directly.**
+
+---
+
+#### 1.1.1 ASOD Protocol (Mandatory)
+
+```
+1. ANALYZE: Problem, context, requirements
+2. STRATEGIZE: Tasks, priorities, dependencies
+3. ORCHESTRATE: Formal directives, success criteria
+4. DELEGATE: Route to field agent → Monitor → Approve
+```
+
+**Rule:** CC1 orchestrates. CU sessions (Cursor IDE) execute.
+
+```
+❌ CC1: git commit    → WRONG
+✅ CC1 → CC2: commit  → CORRECT
+```
+
+---
+
+#### 1.1.2 Delegation Matrix
+
+| Task | Agent | Example |
+|------|-------|---------|
+| Git, bash, infrastructure | CC2 | "CC2: Merge PR #304" |
+| Code, IDE development | CU | "CU: Implement auth" |
+| Research, analysis | CD | "CD: Analyze approach" |
+| Content, monetization | CG | "CG: Write copy" |
+| Strategic coordination | GG | "GG: Review strategy" |
+| GitHub, adversarial | GH | "GH: Validate PR" |
+
+**Multi-Agent:** CC1 posts parallel directives for complex tasks.
+
+---
+
+#### 1.1.3 Communication Standards
+
+**All agents must communicate:**
+- **Concise:** Brief, direct, essential information only
+- **Clear:** Plain language, specific instructions
+- **Unambiguous:** Single interpretation, no vague terms
+- **No abbreviations:** Write full words (except standard tech terms)
+
+**Examples:**
+```
+❌ "Pls impl auth ASAP w/ JWT"
+✅ "Implement authentication using JSON Web Tokens"
+
+❌ "Fix PR stuff, thx"
+✅ "Review pull request 304 for code quality"
+```
+
+**Applies to:** All directives, commits, bus messages, reports
+
+---
+
+#### 1.1.4 Enforcement
+
+**Guardrail:** `.claude/hooks/asod_orchestration_guard.sh`
+
+**Blocks:** CC1 direct execution (git, bash, edits)
+
+**Output:** Directives to field agents via Issue #216
 
 ### 1.2 Tier 2: Subagents (The Autonomous Execution Layer)
 
