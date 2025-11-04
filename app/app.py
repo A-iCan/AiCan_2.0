@@ -416,6 +416,13 @@ def main():
         )
 
         st.markdown("---")
+        st.header("⚙️ Settings")
+
+        if st.button("🗑️ Clear Conversation"):
+            st.session_state.clear()
+            st.rerun()
+
+        st.markdown("---")
         st.header("📊 Workflow Phases")
         st.markdown(
             """
