@@ -1,0 +1,1067 @@
+{
+  "suite": "Phase 3 Suite 4: True Count Validation",
+  "timestamp": "2025-11-04T15:00:01.337947+00:00",
+  "gate_4_1_criterion": {
+    "name": "Accuracy >= 99%",
+    "threshold": 0.99,
+    "passed": true
+  },
+  "summary": {
+    "total_test_cases": 105,
+    "passed": 104,
+    "failed": 1,
+    "accuracy": 0.9904761904761905
+  },
+  "results": [
+    {
+      "test_case_id": 1,
+      "inputs": {
+        "running_count": 7,
+        "decks_remaining": 3.4
+      },
+      "expected_true_count": 2.0588,
+      "actual_true_count": 2.0588,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 2,
+      "inputs": {
+        "running_count": -9,
+        "decks_remaining": 4.8
+      },
+      "expected_true_count": -1.875,
+      "actual_true_count": -1.875,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 3,
+      "inputs": {
+        "running_count": 11,
+        "decks_remaining": 7.0
+      },
+      "expected_true_count": 1.5714,
+      "actual_true_count": 1.5714,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 4,
+      "inputs": {
+        "running_count": -18,
+        "decks_remaining": 2.0
+      },
+      "expected_true_count": -9.0,
+      "actual_true_count": -9.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 5,
+      "inputs": {
+        "running_count": 0,
+        "decks_remaining": 5.1
+      },
+      "expected_true_count": 0.0,
+      "actual_true_count": 0.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 6,
+      "inputs": {
+        "running_count": -11,
+        "decks_remaining": 6.1
+      },
+      "expected_true_count": -1.8033,
+      "actual_true_count": -1.8033,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 7,
+      "inputs": {
+        "running_count": -6,
+        "decks_remaining": 7.0
+      },
+      "expected_true_count": -0.8571,
+      "actual_true_count": -0.8571,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 8,
+      "inputs": {
+        "running_count": 7,
+        "decks_remaining": 2.3
+      },
+      "expected_true_count": 3.0435,
+      "actual_true_count": 3.0435,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 9,
+      "inputs": {
+        "running_count": 11,
+        "decks_remaining": 0.7
+      },
+      "expected_true_count": 15.7143,
+      "actual_true_count": 16.095,
+      "status": "FAIL"
+    },
+    {
+      "test_case_id": 10,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 4.3
+      },
+      "expected_true_count": -1.6279,
+      "actual_true_count": -1.6279,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 11,
+      "inputs": {
+        "running_count": -5,
+        "decks_remaining": 1.9
+      },
+      "expected_true_count": -2.6316,
+      "actual_true_count": -2.6316,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 12,
+      "inputs": {
+        "running_count": -14,
+        "decks_remaining": 2.7
+      },
+      "expected_true_count": -5.1852,
+      "actual_true_count": -5.1852,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 13,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 4.3
+      },
+      "expected_true_count": -1.6279,
+      "actual_true_count": -1.6279,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 14,
+      "inputs": {
+        "running_count": 2,
+        "decks_remaining": 7.8
+      },
+      "expected_true_count": 0.2564,
+      "actual_true_count": 0.2564,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 15,
+      "inputs": {
+        "running_count": 3,
+        "decks_remaining": 4.4
+      },
+      "expected_true_count": 0.6818,
+      "actual_true_count": 0.6818,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 16,
+      "inputs": {
+        "running_count": 1,
+        "decks_remaining": 6.2
+      },
+      "expected_true_count": 0.1613,
+      "actual_true_count": 0.1613,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 17,
+      "inputs": {
+        "running_count": 19,
+        "decks_remaining": 2.5
+      },
+      "expected_true_count": 7.6,
+      "actual_true_count": 7.6,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 18,
+      "inputs": {
+        "running_count": -12,
+        "decks_remaining": 3.0
+      },
+      "expected_true_count": -4.0,
+      "actual_true_count": -4.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 19,
+      "inputs": {
+        "running_count": 14,
+        "decks_remaining": 2.3
+      },
+      "expected_true_count": 6.087,
+      "actual_true_count": 6.087,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 20,
+      "inputs": {
+        "running_count": -6,
+        "decks_remaining": 1.5
+      },
+      "expected_true_count": -4.0,
+      "actual_true_count": -4.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 21,
+      "inputs": {
+        "running_count": -6,
+        "decks_remaining": 7.4
+      },
+      "expected_true_count": -0.8108,
+      "actual_true_count": -0.8108,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 22,
+      "inputs": {
+        "running_count": 7,
+        "decks_remaining": 2.8
+      },
+      "expected_true_count": 2.5,
+      "actual_true_count": 2.5,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 23,
+      "inputs": {
+        "running_count": -10,
+        "decks_remaining": 6.9
+      },
+      "expected_true_count": -1.4493,
+      "actual_true_count": -1.4493,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 24,
+      "inputs": {
+        "running_count": -18,
+        "decks_remaining": 7.5
+      },
+      "expected_true_count": -2.4,
+      "actual_true_count": -2.4,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 25,
+      "inputs": {
+        "running_count": 0,
+        "decks_remaining": 4.6
+      },
+      "expected_true_count": 0.0,
+      "actual_true_count": 0.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 26,
+      "inputs": {
+        "running_count": 14,
+        "decks_remaining": 4.0
+      },
+      "expected_true_count": 3.5,
+      "actual_true_count": 3.5,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 27,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 1.2
+      },
+      "expected_true_count": -5.8333,
+      "actual_true_count": -5.8333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 28,
+      "inputs": {
+        "running_count": 18,
+        "decks_remaining": 6.2
+      },
+      "expected_true_count": 2.9032,
+      "actual_true_count": 2.9032,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 29,
+      "inputs": {
+        "running_count": 16,
+        "decks_remaining": 2.8
+      },
+      "expected_true_count": 5.7143,
+      "actual_true_count": 5.7143,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 30,
+      "inputs": {
+        "running_count": -17,
+        "decks_remaining": 5.8
+      },
+      "expected_true_count": -2.931,
+      "actual_true_count": -2.931,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 31,
+      "inputs": {
+        "running_count": -13,
+        "decks_remaining": 6.9
+      },
+      "expected_true_count": -1.8841,
+      "actual_true_count": -1.8841,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 32,
+      "inputs": {
+        "running_count": 12,
+        "decks_remaining": 7.2
+      },
+      "expected_true_count": 1.6667,
+      "actual_true_count": 1.6667,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 33,
+      "inputs": {
+        "running_count": -19,
+        "decks_remaining": 6.2
+      },
+      "expected_true_count": -3.0645,
+      "actual_true_count": -3.0645,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 34,
+      "inputs": {
+        "running_count": -5,
+        "decks_remaining": 2.3
+      },
+      "expected_true_count": -2.1739,
+      "actual_true_count": -2.1739,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 35,
+      "inputs": {
+        "running_count": -17,
+        "decks_remaining": 5.4
+      },
+      "expected_true_count": -3.1481,
+      "actual_true_count": -3.1481,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 36,
+      "inputs": {
+        "running_count": -6,
+        "decks_remaining": 5.3
+      },
+      "expected_true_count": -1.1321,
+      "actual_true_count": -1.1321,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 37,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 1.8
+      },
+      "expected_true_count": 8.3333,
+      "actual_true_count": 8.3333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 38,
+      "inputs": {
+        "running_count": -4,
+        "decks_remaining": 0.9
+      },
+      "expected_true_count": -4.4444,
+      "actual_true_count": -4.4444,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 39,
+      "inputs": {
+        "running_count": 14,
+        "decks_remaining": 0.6
+      },
+      "expected_true_count": 23.3333,
+      "actual_true_count": 23.3333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 40,
+      "inputs": {
+        "running_count": 11,
+        "decks_remaining": 6.8
+      },
+      "expected_true_count": 1.6176,
+      "actual_true_count": 1.6176,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 41,
+      "inputs": {
+        "running_count": 3,
+        "decks_remaining": 3.8
+      },
+      "expected_true_count": 0.7895,
+      "actual_true_count": 0.7895,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 42,
+      "inputs": {
+        "running_count": -18,
+        "decks_remaining": 7.2
+      },
+      "expected_true_count": -2.5,
+      "actual_true_count": -2.5,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 43,
+      "inputs": {
+        "running_count": -16,
+        "decks_remaining": 2.2
+      },
+      "expected_true_count": -7.2727,
+      "actual_true_count": -7.2727,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 44,
+      "inputs": {
+        "running_count": 16,
+        "decks_remaining": 3.7
+      },
+      "expected_true_count": 4.3243,
+      "actual_true_count": 4.3243,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 45,
+      "inputs": {
+        "running_count": 13,
+        "decks_remaining": 1.4
+      },
+      "expected_true_count": 9.2857,
+      "actual_true_count": 9.2857,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 46,
+      "inputs": {
+        "running_count": 19,
+        "decks_remaining": 0.7
+      },
+      "expected_true_count": 27.1429,
+      "actual_true_count": 27.1429,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 47,
+      "inputs": {
+        "running_count": 14,
+        "decks_remaining": 2.7
+      },
+      "expected_true_count": 5.1852,
+      "actual_true_count": 5.1852,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 48,
+      "inputs": {
+        "running_count": 6,
+        "decks_remaining": 1.4
+      },
+      "expected_true_count": 4.2857,
+      "actual_true_count": 4.2857,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 49,
+      "inputs": {
+        "running_count": 6,
+        "decks_remaining": 2.0
+      },
+      "expected_true_count": 3.0,
+      "actual_true_count": 3.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 50,
+      "inputs": {
+        "running_count": -12,
+        "decks_remaining": 5.2
+      },
+      "expected_true_count": -2.3077,
+      "actual_true_count": -2.3077,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 51,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 4.4
+      },
+      "expected_true_count": -1.5909,
+      "actual_true_count": -1.5909,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 52,
+      "inputs": {
+        "running_count": -9,
+        "decks_remaining": 5.0
+      },
+      "expected_true_count": -1.8,
+      "actual_true_count": -1.8,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 53,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 3.3
+      },
+      "expected_true_count": 4.5455,
+      "actual_true_count": 4.5455,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 54,
+      "inputs": {
+        "running_count": -8,
+        "decks_remaining": 3.9
+      },
+      "expected_true_count": -2.0513,
+      "actual_true_count": -2.0513,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 55,
+      "inputs": {
+        "running_count": -12,
+        "decks_remaining": 3.6
+      },
+      "expected_true_count": -3.3333,
+      "actual_true_count": -3.3333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 56,
+      "inputs": {
+        "running_count": 8,
+        "decks_remaining": 3.4
+      },
+      "expected_true_count": 2.3529,
+      "actual_true_count": 2.3529,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 57,
+      "inputs": {
+        "running_count": 20,
+        "decks_remaining": 6.1
+      },
+      "expected_true_count": 3.2787,
+      "actual_true_count": 3.2787,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 58,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 1.6
+      },
+      "expected_true_count": 9.375,
+      "actual_true_count": 9.375,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 59,
+      "inputs": {
+        "running_count": 5,
+        "decks_remaining": 6.9
+      },
+      "expected_true_count": 0.7246,
+      "actual_true_count": 0.7246,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 60,
+      "inputs": {
+        "running_count": -15,
+        "decks_remaining": 0.8
+      },
+      "expected_true_count": -18.75,
+      "actual_true_count": -18.75,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 61,
+      "inputs": {
+        "running_count": 19,
+        "decks_remaining": 2.7
+      },
+      "expected_true_count": 7.037,
+      "actual_true_count": 7.037,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 62,
+      "inputs": {
+        "running_count": -17,
+        "decks_remaining": 2.9
+      },
+      "expected_true_count": -5.8621,
+      "actual_true_count": -5.8621,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 63,
+      "inputs": {
+        "running_count": 7,
+        "decks_remaining": 3.4
+      },
+      "expected_true_count": 2.0588,
+      "actual_true_count": 2.0588,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 64,
+      "inputs": {
+        "running_count": -16,
+        "decks_remaining": 7.7
+      },
+      "expected_true_count": -2.0779,
+      "actual_true_count": -2.0779,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 65,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 6.5
+      },
+      "expected_true_count": -1.0769,
+      "actual_true_count": -1.0769,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 66,
+      "inputs": {
+        "running_count": 17,
+        "decks_remaining": 3.5
+      },
+      "expected_true_count": 4.8571,
+      "actual_true_count": 4.8571,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 67,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 3.9
+      },
+      "expected_true_count": 3.8462,
+      "actual_true_count": 3.8462,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 68,
+      "inputs": {
+        "running_count": 7,
+        "decks_remaining": 4.3
+      },
+      "expected_true_count": 1.6279,
+      "actual_true_count": 1.6279,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 69,
+      "inputs": {
+        "running_count": -7,
+        "decks_remaining": 4.4
+      },
+      "expected_true_count": -1.5909,
+      "actual_true_count": -1.5909,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 70,
+      "inputs": {
+        "running_count": -17,
+        "decks_remaining": 7.0
+      },
+      "expected_true_count": -2.4286,
+      "actual_true_count": -2.4286,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 71,
+      "inputs": {
+        "running_count": 18,
+        "decks_remaining": 2.7
+      },
+      "expected_true_count": 6.6667,
+      "actual_true_count": 6.6667,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 72,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 1.7
+      },
+      "expected_true_count": 8.8235,
+      "actual_true_count": 8.8235,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 73,
+      "inputs": {
+        "running_count": -17,
+        "decks_remaining": 7.1
+      },
+      "expected_true_count": -2.3944,
+      "actual_true_count": -2.3944,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 74,
+      "inputs": {
+        "running_count": 6,
+        "decks_remaining": 7.9
+      },
+      "expected_true_count": 0.7595,
+      "actual_true_count": 0.7595,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 75,
+      "inputs": {
+        "running_count": 10,
+        "decks_remaining": 3.5
+      },
+      "expected_true_count": 2.8571,
+      "actual_true_count": 2.8571,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 76,
+      "inputs": {
+        "running_count": -9,
+        "decks_remaining": 0.7
+      },
+      "expected_true_count": -12.8571,
+      "actual_true_count": -12.8571,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 77,
+      "inputs": {
+        "running_count": 8,
+        "decks_remaining": 7.3
+      },
+      "expected_true_count": 1.0959,
+      "actual_true_count": 1.0959,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 78,
+      "inputs": {
+        "running_count": -8,
+        "decks_remaining": 2.5
+      },
+      "expected_true_count": -3.2,
+      "actual_true_count": -3.2,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 79,
+      "inputs": {
+        "running_count": 0,
+        "decks_remaining": 3.2
+      },
+      "expected_true_count": 0.0,
+      "actual_true_count": 0.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 80,
+      "inputs": {
+        "running_count": 1,
+        "decks_remaining": 7.5
+      },
+      "expected_true_count": 0.1333,
+      "actual_true_count": 0.1333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 81,
+      "inputs": {
+        "running_count": 14,
+        "decks_remaining": 6.2
+      },
+      "expected_true_count": 2.2581,
+      "actual_true_count": 2.2581,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 82,
+      "inputs": {
+        "running_count": -5,
+        "decks_remaining": 5.1
+      },
+      "expected_true_count": -0.9804,
+      "actual_true_count": -0.9804,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 83,
+      "inputs": {
+        "running_count": -4,
+        "decks_remaining": 3.9
+      },
+      "expected_true_count": -1.0256,
+      "actual_true_count": -1.0256,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 84,
+      "inputs": {
+        "running_count": -16,
+        "decks_remaining": 2.1
+      },
+      "expected_true_count": -7.619,
+      "actual_true_count": -7.619,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 85,
+      "inputs": {
+        "running_count": -12,
+        "decks_remaining": 1.6
+      },
+      "expected_true_count": -7.5,
+      "actual_true_count": -7.5,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 86,
+      "inputs": {
+        "running_count": 15,
+        "decks_remaining": 7.9
+      },
+      "expected_true_count": 1.8987,
+      "actual_true_count": 1.8987,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 87,
+      "inputs": {
+        "running_count": 16,
+        "decks_remaining": 3.1
+      },
+      "expected_true_count": 5.1613,
+      "actual_true_count": 5.1613,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 88,
+      "inputs": {
+        "running_count": 0,
+        "decks_remaining": 2.2
+      },
+      "expected_true_count": 0.0,
+      "actual_true_count": 0.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 89,
+      "inputs": {
+        "running_count": 9,
+        "decks_remaining": 6.7
+      },
+      "expected_true_count": 1.3433,
+      "actual_true_count": 1.3433,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 90,
+      "inputs": {
+        "running_count": 20,
+        "decks_remaining": 5.0
+      },
+      "expected_true_count": 4.0,
+      "actual_true_count": 4.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 91,
+      "inputs": {
+        "running_count": 9,
+        "decks_remaining": 0.9
+      },
+      "expected_true_count": 10.0,
+      "actual_true_count": 10.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 92,
+      "inputs": {
+        "running_count": -19,
+        "decks_remaining": 3.8
+      },
+      "expected_true_count": -5.0,
+      "actual_true_count": -5.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 93,
+      "inputs": {
+        "running_count": 4,
+        "decks_remaining": 6.9
+      },
+      "expected_true_count": 0.5797,
+      "actual_true_count": 0.5797,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 94,
+      "inputs": {
+        "running_count": -14,
+        "decks_remaining": 3.3
+      },
+      "expected_true_count": -4.2424,
+      "actual_true_count": -4.2424,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 95,
+      "inputs": {
+        "running_count": 4,
+        "decks_remaining": 4.2
+      },
+      "expected_true_count": 0.9524,
+      "actual_true_count": 0.9524,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 96,
+      "inputs": {
+        "running_count": -18,
+        "decks_remaining": 7.0
+      },
+      "expected_true_count": -2.5714,
+      "actual_true_count": -2.5714,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 97,
+      "inputs": {
+        "running_count": -11,
+        "decks_remaining": 3.3
+      },
+      "expected_true_count": -3.3333,
+      "actual_true_count": -3.3333,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 98,
+      "inputs": {
+        "running_count": 8,
+        "decks_remaining": 2.0
+      },
+      "expected_true_count": 4.0,
+      "actual_true_count": 4.0,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 99,
+      "inputs": {
+        "running_count": -13,
+        "decks_remaining": 3.4
+      },
+      "expected_true_count": -3.8235,
+      "actual_true_count": -3.8235,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 100,
+      "inputs": {
+        "running_count": -15,
+        "decks_remaining": 7.8
+      },
+      "expected_true_count": -1.9231,
+      "actual_true_count": -1.9231,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 101,
+      "inputs": {
+        "running_count": 5,
+        "decks_remaining": 6.4
+      },
+      "expected_true_count": 0.7812,
+      "actual_true_count": 0.7812,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 102,
+      "inputs": {
+        "running_count": 19,
+        "decks_remaining": 4.7
+      },
+      "expected_true_count": 4.0426,
+      "actual_true_count": 4.0426,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 103,
+      "inputs": {
+        "running_count": -2,
+        "decks_remaining": 7.5
+      },
+      "expected_true_count": -0.2667,
+      "actual_true_count": -0.2667,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 104,
+      "inputs": {
+        "running_count": -13,
+        "decks_remaining": 2.0
+      },
+      "expected_true_count": -6.5,
+      "actual_true_count": -6.5,
+      "status": "PASS"
+    },
+    {
+      "test_case_id": 105,
+      "inputs": {
+        "running_count": 12,
+        "decks_remaining": 6.8
+      },
+      "expected_true_count": 1.7647,
+      "actual_true_count": 1.7647,
+      "status": "PASS"
+    }
+  ]
+}
