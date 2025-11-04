@@ -120,6 +120,7 @@ class ExecutionStep:
     start_time: Optional[datetime] = None
     end_time: Optional[datetime] = None
     actual_cost: float = 0.0
+    agents_used: int = 1
 
 
 @dataclass
@@ -133,6 +134,7 @@ class ExecutionPlan:
     estimated_total_cost: float
     estimated_total_latency: timedelta
     budget_constraints: BudgetConstraints
+    double_after_split: bool = False
 
     # Plan metadata
     created_at: datetime = field(default_factory=datetime.now)
@@ -349,6 +351,9 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
         # Create budget constraints from state
         budget_constraints = self._extract_budget_constraints(state)
 
+        # Get DAS flag from context
+        enable_das = state.get("context", {}).get("double_after_split", False)
+
         plan = ExecutionPlan(
             plan_id=f"plan_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
             steps=steps,
@@ -357,6 +362,7 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
             estimated_total_cost=total_cost,
             estimated_total_latency=total_latency,
             budget_constraints=budget_constraints,
+            double_after_split=enable_das,
             description=f"Execution plan for: {task_description[:100]}...",
             tags=complexity_analysis.get("tags", []),
         )
@@ -691,9 +697,13 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
         """Execute plan sequentially"""
 
         results = {}
+        split_point = len(plan.steps) // 2
 
         for i, step in enumerate(plan.steps):
             plan.current_step = i
+
+            if plan.double_after_split and i >= split_point:
+                step.agents_used = 2
 
             try:
                 step_result = await self._execute_step(step, state, results)
@@ -723,12 +733,16 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
 
         results = {}
         parallel_groups = self._group_parallel_steps(plan.steps)
+        split_point = len(plan.steps) // 2
+        steps_processed = 0
 
         for group in parallel_groups:
             # Execute group in parallel
             group_tasks = []
 
             for step in group:
+                if plan.double_after_split and steps_processed >= split_point:
+                    step.agents_used = 2
                 task = asyncio.create_task(self._execute_step(step, state, results))
                 group_tasks.append((step, task))
 
@@ -742,6 +756,8 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
                     step.status = TaskStatus.FAILED
                     step.error = str(e)
                     plan.failed_steps += 1
+
+            steps_processed += len(group)
 
             # Check if we should continue
             if plan.failed_steps > len(plan.steps) * 0.3:

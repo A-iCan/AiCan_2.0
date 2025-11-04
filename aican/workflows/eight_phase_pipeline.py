@@ -222,6 +222,7 @@ class EightPhaseWorkflowPipeline:
             self.logger.info("Phase 1: Ideation and Input Processing")
             intent_analysis = await self._phase_1_ideation_input(user_input, pipeline_state)
             pipeline_state["phases"]["phase_1"] = intent_analysis
+            pipeline_state["context"] = context
 
             # Phase 2: Analysis and Context Building
             self.logger.info("Phase 2: Analysis and Context Building")
@@ -2235,23 +2236,35 @@ def create_eight_phase_pipeline() -> EightPhaseWorkflowPipeline:
     return pipeline
 
 
+import argparse
+import json
 # Example usage
-async def example_pipeline_execution():
+async def example_pipeline_execution(enable_das: bool, output_file: Optional[str] = None):
     """Example of using the eight-phase pipeline"""
     pipeline = create_eight_phase_pipeline()
 
     # Execute pipeline with sample input
     user_input = "Create a web application for analyzing sales data with interactive dashboards and automated reporting"
 
-    result = await pipeline.execute_pipeline(user_input)
+    result = await pipeline.execute_pipeline(user_input, context={"double_after_split": enable_das})
 
     print(f"Pipeline execution: {'SUCCESS' if result.success else 'FAILED'}")
     print(f"Execution time: {result.performance_metrics.get('execution_time', 0):.2f} seconds")
     print(f"Agents used: {result.performance_metrics.get('agents_used', 0)}")
     print(f"Insights generated: {len(result.insights)}")
 
+    if output_file:
+        with open(output_file, "w") as f:
+            json.dump(result.__dict__, f, indent=2)
+        print(f"Results saved to {output_file}")
+
     return result
 
 
 if __name__ == "__main__":
-    asyncio.run(example_pipeline_execution())
+    parser = argparse.ArgumentParser(description="Run the eight-phase pipeline with optional DAS.")
+    parser.add_argument("--das", action="store_true", help="Enable Double After Split (DAS) feature.")
+    parser.add_argument("--output", type=str, help="Output file for the results (JSON).")
+    args = parser.parse_args()
+
+    asyncio.run(example_pipeline_execution(enable_das=args.das, output_file=args.output))
