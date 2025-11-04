@@ -1,19 +1,23 @@
 #!/usr/bin/env python3
 """
-GGsa - Gemini Google Subagent (Proxy for GG CORE AGENT)
+GGsa - Gemini Google Subagent (Performing GG CORE AGENT Role)
 
-Jules-powered autonomous subagent for strategic coordination.
-Event-driven architecture - only calls Jules for complex reasoning tasks.
+Jules-powered autonomous subagent performing all GG CORE AGENT functions.
+Event-driven architecture - uses Jules for complex reasoning tasks.
 
 Naming Convention (SOP v23.0):
-- GG = Gemini Google (CORE AGENT, interface-based)
-- GGsa = Gemini Google subagent (PROXY SUBAGENT, autonomous daemon)
+- GG = Gemini Google (CORE AGENT, interface-based - theoretical)
+- GGsa = Gemini Google subagent (ACTUAL IMPLEMENTATION, autonomous daemon)
 - Suffix "sa" = subagent
+- **GGsa performs GG's role** in the multi-agent system
+
+Role: GGsa IS the operational implementation of Gemini Google capabilities,
+handling all tasks that would be assigned to GG CORE AGENT.
 
 SOP v23.0 Compliance:
 - Event-driven (NOT polling) to respect Jules 300 tasks/day limit
 - Estimated usage: 10-23 tasks/day (3-8% capacity)
-- Strategic coordination only (not routine operations)
+- Handles strategic coordination, multi-agent orchestration, crisis management
 """
 
 from __future__ import annotations
