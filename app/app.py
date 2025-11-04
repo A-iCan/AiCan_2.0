@@ -66,7 +66,7 @@ class BaseAgent(ABC):
 
 # Page configuration
 st.set_page_config(
-    page_title="AiCan 2.0 Demo", page_icon="🤖", layout="wide", initial_sidebar_state="expanded"
+    page_title="Untraced. ", page_icon="🤖", layout="wide", initial_sidebar_state="expanded"
 )
 
 
@@ -402,8 +402,8 @@ def main():
     # Create seed run if it doesn't exist
     create_seed_run()
 
-    st.title("🤖 AiCan 2.0 Demo")
-    st.markdown("**10→80→10 Workflow System with Intelligent Agents**")
+    st.title("Untraced. ")
+    st.header("financial transactions")
 
     # Sidebar
     with st.sidebar:
