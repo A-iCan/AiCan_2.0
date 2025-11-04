@@ -1,0 +1,6 @@
+{
+  "total_valid_games": 10,
+  "baseline_win_rate": 0.3,
+  "swap_front_middle_win_rate": 0.1,
+  "swap_middle_back_win_rate": 0.0
+}
