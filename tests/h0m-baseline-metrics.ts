@@ -22,6 +22,7 @@
 
 import { createCard, getBestAction, calculateTrueCount } from '../lib/blackjack.js';
 import type { Card, GameRules, Rank } from '../lib/types.js';
+import { PersistentShoe } from './persistent-shoe.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -112,37 +113,14 @@ const H0M_GATES = {
 };
 
 // ============================================================================
-// SIMULATION ENGINE
+// SIMULATION ENGINE (USING PERSISTENT SHOE)
 // ============================================================================
 
-function createDeck(): Map<Rank, number> {
-  const deck = new Map<Rank, number>();
-  const ranks: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'];
-  for (const rank of ranks) {
-    deck.set(rank, RULES.decks! * 4);
-  }
-  return deck;
-}
-
-function drawCard(deck: Map<Rank, number>): Rank {
-  const remaining = Array.from(deck.entries()).filter(([_, count]) => count > 0);
-  if (remaining.length === 0) {
-    return 'T'; // Default fallback
-  }
-
-  const totalCards = remaining.reduce((sum, [_, count]) => sum + count, 0);
-  let random = Math.random() * totalCards;
-
-  for (const [rank, count] of remaining) {
-    if (random < count) {
-      deck.set(rank, count - 1);
-      return rank;
-    }
-    random -= count;
-  }
-
-  return remaining[0][0];
-}
+// NOTE: Deck management now uses PersistentShoe class which:
+// 1. Persists across multiple hands (doesn't reset per hand)
+// 2. Tracks Hi-Lo running count
+// 3. Implements deck penetration threshold (80%)
+// 4. Calculates accurate true count
 
 function calculateHandValue(cards: Card[]): { total: number; isSoft: boolean } {
   let total = 0;
@@ -161,35 +139,31 @@ function calculateHandValue(cards: Card[]): { total: number; isSoft: boolean } {
   return { total, isSoft: aces > 0 };
 }
 
-function simulateHand(
-  deck: Map<Rank, number>,
-  runningCount: number,
-  cardsDealt: number,
-  totalCards: number
-): GameOutcome {
-  // Deal initial hands
-  const playerCard1 = drawCard(deck);
-  const playerCard2 = drawCard(deck);
-  const dealerUpCard = createCard(drawCard(deck));
-  const dealerHoleCard = createCard(drawCard(deck));
+function simulateHand(shoe: PersistentShoe): GameOutcome {
+  // Deal initial hands from persistent shoe
+  const playerCard1 = shoe.drawCard();
+  const playerCard2 = shoe.drawCard();
+  const dealerUpCard = shoe.drawCard();
+  const dealerHoleCard = shoe.drawCard();
 
-  const playerHand = [createCard(playerCard1), createCard(playerCard2)];
-  const decksRemaining = (totalCards - cardsDealt - 4) / 52;
-  const trueCount = calculateTrueCount(runningCount, Math.max(decksRemaining, 0.5));
+  const playerHand = [playerCard1, playerCard2];
+
+  // Get true count from shoe (accounts for running count and remaining cards)
+  const trueCount = shoe.getTrueCount();
 
   // Get expected action from strategy
   const expectedAction = getBestAction(playerHand, [dealerUpCard], trueCount, RULES);
 
-  // Simulate player play (simplified: single decision)
+  // Simulate player play (simplified: single decision, perfect play assumption)
   const playerValue = calculateHandValue(playerHand).total;
   const actualAction = expectedAction; // For baseline, assume perfect play
 
-  // Simulate dealer play
+  // Simulate dealer play (always follow hard 17 rule)
   let dealerHand = [dealerUpCard, dealerHoleCard];
   while (true) {
     const { total: dealerValue } = calculateHandValue(dealerHand);
     if (dealerValue >= 17) break;
-    dealerHand.push(createCard(drawCard(deck)));
+    dealerHand.push(shoe.drawCard());
   }
 
   // Determine outcome
@@ -228,7 +202,9 @@ function simulateHand(
 
 function runBaseline(): H0MMetrics {
   const startTime = Date.now();
-  const totalCards = RULES.decks! * 52;
+
+  // Create a single persistent shoe that persists across all hands
+  const shoe = new PersistentShoe(RULES.decks!);
 
   let playerWins = 0;
   let dealerWins = 0;
@@ -243,8 +219,7 @@ function runBaseline(): H0MMetrics {
   let totalWinValue = 0;
 
   for (let i = 0; i < BASELINE_GAMES; i++) {
-    const deck = createDeck();
-    const outcome = simulateHand(deck, 0, i * 4, totalCards);
+    const outcome = simulateHand(shoe);
 
     // Record outcome
     if (outcome.result === 'win') playerWins++;
