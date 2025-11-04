@@ -1,8 +1,29 @@
-# SOP v22 - Cursor (CU) Agent Enforcement
+# SOP v22.2.3 - Cursor (CU) Agent Enforcement
 
 **UNIFIED SOP - All Platforms (Claude Code, Cursor, Claude Desktop, ChatGPT, GitHub)**
 
-Source of Truth: `/Users/nguythe/DevAge/docs/SOP_V22.md`
+**Source of Truth:** `/Users/nguythe/DevAge/projects/AiCan_2.0/docs/SOP_V22_2_3.md`
+**Version:** 22.2.3 (Updated 2025-11-02)
+
+## § 0.9 IFF Protocol (from SOP v22.2.3)
+
+**Execution Hierarchy:**
+```
+1️⃣ CAN YOU EXECUTE DIRECTLY? (Cursor has bash terminal)
+   → YES → Execute immediately, report results
+   → NO → Go to step 2
+
+2️⃣ CAN YOU DELEGATE? (Claude Code, TAA agents)
+   → YES → Delegate with clear directive, monitor
+   → NO → Go to step 3
+
+3️⃣ IFF: REQUEST USER (Last resort only)
+   → Post with clear justification
+```
+
+**Authority:** CU has all terminal execution capabilities.
+
+---
 
 ## Core Rules (CU Agent)
 - **Role:** Code implementation, debugging, validation, deployment
