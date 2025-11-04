@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test:harness": "tsx tests/harness.ts",
     "test:baseline": "tsx tests/harness.ts --write-baseline",
+    "test:h0m-metrics": "tsx tests/h0m-baseline-metrics.ts",
     "test:experiments": "tsx scripts/subagents.ts",
     "test:workhorse": "tsx tests/test_harness.ts"
   },
