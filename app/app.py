@@ -18,6 +18,8 @@ from typing import Any, Dict, List, Optional
 
 import streamlit as st
 
+RUNS_DIR = Path(__file__).parent.parent / "runs"
+
 
 class Message:
     """Demo message format"""
@@ -307,12 +309,11 @@ class WorkflowEngine:
 
 def save_workflow_run(results: Dict[str, Any]) -> str:
     """Save workflow results to runs directory"""
-    runs_dir = Path(__file__).parent.parent / "runs"
-    runs_dir.mkdir(exist_ok=True)
+    RUNS_DIR.mkdir(exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     filename = f"run_{timestamp}_{results['workflow_id'][:8]}.json"
-    filepath = runs_dir / filename
+    filepath = RUNS_DIR / filename
 
     with open(filepath, "w") as f:
         json.dump(results, f, indent=2, default=str)
@@ -322,12 +323,11 @@ def save_workflow_run(results: Dict[str, Any]) -> str:
 
 def load_workflow_runs() -> List[Dict[str, Any]]:
     """Load all workflow runs from runs directory"""
-    runs_dir = Path(__file__).parent.parent / "runs"
-    if not runs_dir.exists():
+    if not RUNS_DIR.exists():
         return []
 
     runs = []
-    for file_path in runs_dir.glob("run_*.json"):
+    for file_path in RUNS_DIR.glob("run_*.json"):
         try:
             with open(file_path, "r") as f:
                 run_data = json.load(f)
@@ -387,10 +387,9 @@ def create_seed_run():
         ],
     }
 
-    runs_dir = Path(__file__).parent.parent / "runs"
-    runs_dir.mkdir(exist_ok=True)
+    RUNS_DIR.mkdir(exist_ok=True)
 
-    seed_file = runs_dir / "run_seed_example.json"
+    seed_file = RUNS_DIR / "run_seed_example.json"
     if not seed_file.exists():
         with open(seed_file, "w") as f:
             json.dump(seed_run, f, indent=2)
