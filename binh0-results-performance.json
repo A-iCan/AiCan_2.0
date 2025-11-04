@@ -1,0 +1,17 @@
+{
+    "test_name": "game_simulation_performance",
+    "duration_seconds": 0.36010050773620605,
+    "total_games_simulated": 10000,
+    "successful_simulations": 10000,
+    "failed_simulations": 0,
+    "games_per_second": 27770.02471578175,
+    "average_response_time_ms": 1.7896577358245849,
+    "median_response_time_ms": 1.7633438110351562,
+    "p95_response_time_ms": 1.9593238830566406,
+    "p99_response_time_ms": 2.673416137695313,
+    "max_response_time_ms": 4.045963287353516,
+    "min_response_time_ms": 1.0242462158203125,
+    "error_rate": 0.0,
+    "average_memory_usage_mb": 74.4609375,
+    "average_cpu_usage_percent": 0.0
+}
