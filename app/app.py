@@ -7,6 +7,7 @@ A demo implementation of the 10→80→10 workflow with agents
 import asyncio
 import json
 import os
+import re
 import uuid
 
 # Self-contained agent implementation for demo
@@ -396,6 +397,22 @@ def create_seed_run():
             json.dump(seed_run, f, indent=2)
 
 
+def save_contact_submission(data: Dict[str, Any]) -> str:
+    """Save contact form submission to submissions directory"""
+    submissions_dir = Path(__file__).parent.parent / "submissions"
+    submissions_dir.mkdir(exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    submission_id = str(uuid.uuid4())[:8]
+    filename = f"submission_{timestamp}_{submission_id}.json"
+    filepath = submissions_dir / filename
+
+    with open(filepath, "w") as f:
+        json.dump(data, f, indent=2, default=str)
+
+    return str(filepath)
+
+
 def main():
     """Main Streamlit application"""
 
@@ -441,9 +458,7 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3, tab4 = st.tabs(
-        ["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"]
-    )
+    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"])
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -565,23 +580,28 @@ def main():
 
     with tab4:
         st.header("📬 Contact Us")
+        st.markdown("We'd love to hear from you! Please fill out the form below.")
 
         with st.form(key="contact_form"):
-            name = st.text_input("Name")
-            email = st.text_input("Email")
+            name = st.text_input("Your Name")
+            email = st.text_input("Your Email")
             message = st.text_area("Message")
             submit_button = st.form_submit_button(label="Submit")
 
             if submit_button:
-                if name and email and message:
-                    st.success("Thank you for your message!")
-                    # For demo purposes, print to console
-                    print(f"Contact Form Submission:")
-                    print(f"Name: {name}")
-                    print(f"Email: {email}")
-                    print(f"Message: {message}")
+                if not all([name, email, message]):
+                    st.error("Please fill out all fields before submitting.")
+                elif not re.match(r"[^@]+@[^@]+\.[^@]+", email):
+                    st.error("Please enter a valid email address.")
                 else:
-                    st.error("Please fill in all fields.")
+                    submission_data = {
+                        "name": name,
+                        "email": email,
+                        "message": message,
+                        "timestamp": datetime.now().isoformat(),
+                    }
+                    filepath = save_contact_submission(submission_data)
+                    st.success(f"Thank you for your message! Your submission has been saved.")
 
 
 if __name__ == "__main__":
