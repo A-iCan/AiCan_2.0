@@ -15,7 +15,7 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Hard-21-': 'S', 'Hard-20-': 'S', 'Hard-19-': 'S', 'Hard-18-': 'S', 'Hard-17-': 'S',
   'Hard-18-9': 'H', // FIX: Hard 18 vs 9 should be Hit, not Stand (bug fix)
   'Hard-16-2': 'S', 'Hard-16-3': 'S', 'Hard-16-4': 'S', 'Hard-16-5': 'S', 'Hard-16-6': 'S',
-  'Hard-16-7': 'H', 'Hard-16-8': 'H', 'Hard-16-9': 'Sur', 'Hard-16-T': 'Sur', 'Hard-16-A': 'Sur',
+  'Hard-16-7': 'H', 'Hard-16-8': 'H', 'Hard-16-9': 'H', 'Hard-16-T': 'Sur', 'Hard-16-A': 'Sur', // 16v9 only surrenders at TC≥5 (I18 deviation)
   'Hard-15-2': 'S', 'Hard-15-3': 'S', 'Hard-15-4': 'S', 'Hard-15-5': 'S', 'Hard-15-6': 'S',
   'Hard-15-7': 'H', 'Hard-15-8': 'H', 'Hard-15-9': 'H', 'Hard-15-T': 'Sur', 'Hard-15-A': 'H',
   'Hard-14-2': 'S', 'Hard-14-3': 'S', 'Hard-14-4': 'S', 'Hard-14-5': 'S', 'Hard-14-6': 'S',
@@ -25,7 +25,7 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Hard-12-2': 'H', 'Hard-12-3': 'H', 'Hard-12-4': 'S', 'Hard-12-5': 'S', 'Hard-12-6': 'S',
   'Hard-12-7': 'H', 'Hard-12-8': 'H', 'Hard-12-9': 'H', 'Hard-12-T': 'H', 'Hard-12-A': 'H',
   'Hard-11-2': 'D', 'Hard-11-3': 'D', 'Hard-11-4': 'D', 'Hard-11-5': 'D', 'Hard-11-6': 'D',
-  'Hard-11-7': 'D', 'Hard-11-8': 'D', 'Hard-11-9': 'D', 'Hard-11-T': 'D', 'Hard-11-A': 'D',
+  'Hard-11-7': 'D', 'Hard-11-8': 'D', 'Hard-11-9': 'D', 'Hard-11-T': 'D', 'Hard-11-A': 'H', // S17: Hit vs A (only double at TC≥1)
   'Hard-10-2': 'D', 'Hard-10-3': 'D', 'Hard-10-4': 'D', 'Hard-10-5': 'D', 'Hard-10-6': 'D',
   'Hard-10-7': 'D', 'Hard-10-8': 'D', 'Hard-10-9': 'D', 'Hard-10-T': 'H', 'Hard-10-A': 'H',
   'Hard-9-2': 'H', 'Hard-9-3': 'D', 'Hard-9-4': 'D', 'Hard-9-5': 'D', 'Hard-9-6': 'D',
@@ -90,7 +90,7 @@ const ILLUSTRIOUS_18_DEVIATIONS: Deviation[] = [
   { playerHand: 'Hard-16', dealerUpCard: ['T'], action: 'S', index: 0, direction: 'gte' },
   { playerHand: 'Hard-15', dealerUpCard: ['T'], action: 'S', index: 4, direction: 'gte' },
   { playerHand: 'Pair-T', dealerUpCard: ['5'], action: 'Sp', index: 6, direction: 'gte' },
-  { playerHand: 'Pair-T', dealerUpCard: ['6'], action: 'Sp', index: 4, direction: 'gte' },
+  { playerHand: 'Pair-T', dealerUpCard: ['6'], action: 'Sp', index: 5, direction: 'gte' },
   { playerHand: 'Hard-10', dealerUpCard: ['T'], action: 'D', index: 4, direction: 'gte' },
   { playerHand: 'Hard-12', dealerUpCard: ['3'], action: 'S', index: 2, direction: 'gte' },
   { playerHand: 'Hard-12', dealerUpCard: ['2'], action: 'S', index: 3, direction: 'gte' },
@@ -103,6 +103,7 @@ const ILLUSTRIOUS_18_DEVIATIONS: Deviation[] = [
   { playerHand: 'Hard-12', dealerUpCard: ['6'], action: 'H', index: -1, direction: 'lte' },
   { playerHand: 'Hard-13', dealerUpCard: ['2'], action: 'H', index: -1, direction: 'lte' },
   { playerHand: 'Hard-13', dealerUpCard: ['3'], action: 'H', index: -2, direction: 'lte' },
+  { playerHand: 'Hard-16', dealerUpCard: ['9'], action: 'Sur', index: 5, direction: 'gte' }, // I18: Surrender 16 vs 9 at TC≥5
 ];
 
 function getHandValue(hand: Card[]): { total: number; isSoft: boolean } {
@@ -152,8 +153,7 @@ export function getBestAction(
   }
 
   if (rules.shuffleType !== 'CSM') {
-    if (dealerUpCard.rank === 'A' && trueCount >= 3) return 'Insurance';
-
+    // Check deviations FIRST, then insurance (deviations take priority)
     for (const dev of ILLUSTRIOUS_18_DEVIATIONS) {
       // Normalize 'Pair-T' for deviation check
       const devPlayerHand = (handType === 'Pair' && playerValue === 10) ? 'Pair-T' : handTypeStr;
@@ -205,5 +205,12 @@ export function getBestAction(
   if (action === 'D' && playerHand.length > 2) action = 'H';
   if (action === 'Sur' && rules.surrender === 'none') action = 'H';
   
-  return { 'S': 'Stand', 'H': 'Hit', 'D': 'Double', 'Sp': 'Split', 'Sur': 'Surrender' }[action] || action;
+  const finalAction = { 'S': 'Stand', 'H': 'Hit', 'D': 'Double', 'Sp': 'Split', 'Sur': 'Surrender' }[action] || action;
+  
+  // Insurance check: Only return Insurance if dealer shows Ace, TC≥3, AND player would stand anyway
+  if (rules.shuffleType !== 'CSM' && dealerUpCard.rank === 'A' && trueCount >= 3 && finalAction === 'Stand') {
+    return 'Insurance';
+  }
+  
+  return finalAction;
 }

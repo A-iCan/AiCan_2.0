@@ -68,9 +68,9 @@ const ILLUSTRIOUS_18_TEST_CASES: I18TestCase[] = [
   { id: 'I18-10', label: '9v2 Double @ TC=1', player: ['5','4'], dealer: '2', trueCount: 1, expectedAction: 'DOUBLE', deviationType: 'double' },
   { id: 'I18-10b', label: '9v2 Hit @ TC=0', player: ['5','4'], dealer: '2', trueCount: 0, expectedAction: 'HIT', deviationType: 'hit' },
   
-  // 10 vs A: Double at TC ≥ 3
-  { id: 'I18-11', label: '10vA Double @ TC=3', player: ['6','4'], dealer: 'A', trueCount: 3, expectedAction: 'DOUBLE', deviationType: 'double' },
-  { id: 'I18-11b', label: '10vA Hit @ TC=2', player: ['6','4'], dealer: 'A', trueCount: 2, expectedAction: 'HIT', deviationType: 'hit' },
+  // 10 vs A: Double at TC ≥ 4
+  { id: 'I18-11', label: '10vA Double @ TC=4', player: ['6','4'], dealer: 'A', trueCount: 4, expectedAction: 'DOUBLE', deviationType: 'double' },
+  { id: 'I18-11b', label: '10vA Hit @ TC=3', player: ['6','4'], dealer: 'A', trueCount: 3, expectedAction: 'HIT', deviationType: 'hit' },
   
   // 9 vs 7: Double at TC ≥ 3
   { id: 'I18-12', label: '9v7 Double @ TC=3', player: ['5','4'], dealer: '7', trueCount: 3, expectedAction: 'DOUBLE', deviationType: 'double' },
