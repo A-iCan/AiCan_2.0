@@ -1,4 +1,4 @@
-name: sop-v22-conformance
+name: sop-v23-conformance
 on:
   pull_request:
     branches: [ main ]
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  sop-v22-conformance:
+  sop-v23-conformance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,6 +101,6 @@ jobs:
                   print(f"  ... and {len(errors) - 10} more")
               sys.exit(1)
           
-          print(f"✅ SOP v22 conformance check passed")
+          print(f"✅ SOP v23.0 conformance check passed")
           print(f"   Validated {valid_count} bus messages against schema")
           PY
