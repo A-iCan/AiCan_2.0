@@ -506,13 +506,14 @@ def main():
 
                     # Download button for individual run
                     run_json = json.dumps(run, indent=2, default=str)
-                    st.download_button(
-                        label="📥 Download Run",
-                        data=run_json,
-                        file_name=f"run_{run.get('workflow_id', 'unknown')}.json",
-                        mime="application/json",
-                        key=f"download_{i}",
-                    )
+                    with st.fragment():
+                        st.download_button(
+                            label="📥 Download Run",
+                            data=run_json,
+                            file_name=f"run_{run.get('workflow_id', 'unknown')}.json",
+                            mime="application/json",
+                            key=f"download_{i}",
+                        )
 
     with tab3:
         st.header("📋 About AiCan 2.0 Demo")
