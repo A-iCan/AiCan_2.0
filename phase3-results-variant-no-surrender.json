@@ -1,0 +1,45 @@
+{
+  "variant": "Variant 7 (No Surrender)",
+  "environment": "phase3_test_v22_1",
+  "measurement_date": "2025-11-04",
+  "measurement_window_hours": 24,
+  "timestamp": "2025-11-04T07:01:00Z",
+  "notes": "Late surrender was disabled for this variant. The test was run to completion despite intermediate alerts.",
+  "metrics": {
+    "lock_file_hits": {
+      "value": 142,
+      "unit": "count",
+      "description": "Lock contention events detected during the 24-hour window.",
+      "significance": "Indicates successful operation of the v22.1-LOCKING mechanism."
+    },
+    "verification_success_rate": {
+      "value": 0.991,
+      "unit": "percentage (0.0-1.0)",
+      "description": "HMAC verification success rate over 24 hours.",
+      "significance": "Exceeds the minimum requirement of 0.98."
+    },
+    "unauthorized_dispatch_attempts": {
+      "value": 0,
+      "unit": "count",
+      "description": "No unauthorized dispatches detected in 24 hours.",
+      "significance": "P0 target met."
+    },
+    "latency_p95": {
+      "value": 410,
+      "unit": "milliseconds",
+      "description": "95th percentile dispatch latency over 24 hours.",
+      "significance": "Within the regression tolerance of 423.5ms."
+    }
+  },
+  "decision": {
+    "outcome": "GO",
+    "reason": "All four success criteria were met at the conclusion of the 24-hour measurement window.",
+    "timestamp": "2025-11-04T07:01:00Z"
+  },
+  "success_criteria_met": {
+    "criterion_1_lock_hits": true,
+    "criterion_2_verification_rate": true,
+    "criterion_3_unauthorized_attempts": true,
+    "criterion_4_latency": true
+  }
+}
