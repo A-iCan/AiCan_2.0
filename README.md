@@ -34,6 +34,20 @@ A production-ready multi-agent orchestration system with enterprise-grade infras
    make start-dev
    ```
 
+## Streamlit Demo App
+
+This project includes a Streamlit application that demonstrates the 10→80→10 workflow using the `aican` agent system. The demo provides an interactive interface to execute and visualize the agent-driven workflow.
+
+### Running the Demo
+
+To run the Streamlit demo, use the following command:
+
+```bash
+make start-demo
+```
+
+This will start the Streamlit server and open the application in your web browser.
+
 ## Code Quality & Review
 
 All pull requests are automatically reviewed by **TAA (Triple Assessment Agents)** per SOP v22:

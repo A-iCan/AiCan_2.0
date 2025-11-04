@@ -224,7 +224,7 @@ class WorkflowEngine:
         self, task_description: str, autopilot: bool = False
     ) -> Dict[str, Any]:
         """Execute the complete 10-80-10 workflow"""
-        workflow_id = str(uuid.uuid4())
+        workflow_.pyid = str(uuid.uuid4())
         results = {
             "workflow_id": workflow_id,
             "task_description": task_description,

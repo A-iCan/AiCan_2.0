@@ -2,7 +2,8 @@
 
 install:
 	pip install -U pip
-	pip install -e .[dev]
+	pip install -e '.[dev,streamlit]'
+	pip install pre-commit
 	pre-commit install
 
 lint:
@@ -79,6 +80,9 @@ start-production:
 
 start-dev:
 	uvicorn aican.api:app --reload --host 0.0.0.0 --port 8000
+
+start-demo:
+	streamlit run app/app.py
 
 start-metrics:
 	python -c "from observability.metrics import start_metrics_server; start_metrics_server(8001); import time; time.sleep(3600)"
