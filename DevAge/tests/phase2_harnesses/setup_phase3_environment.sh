@@ -16,6 +16,8 @@ SETUP_TIMESTAMP="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 ENVIRONMENT_DIR="${ENVIRONMENT_DIR:-.}"
 SETUP_LOG="${ENVIRONMENT_DIR}/phase3_environment_setup_${SETUP_TIMESTAMP}.log"
 
+PHASE3_MEASUREMENTS_FILENAME=${PHASE3_MEASUREMENTS_FILENAME:-"$(date -u +%Y-%m-%d)_phase3_measurements.json"}
+
 # Color output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -35,23 +37,9 @@ echo ""
 
 echo "▶ STEP 1: Creating directory structure..."
 
-mkdir -p /tmp/phase3_environment/{
-  v22_1_crypto_code,
-  v22_1_locking_code,
-  v14_baseline_reference,
-  measurement_data,
-  logs,
-  metrics,
-  alerts,
-  rollback_snapshots
-}
+mkdir -p /tmp/phase3_environment/{v22_1_crypto_code,v22_1_locking_code,v14_baseline_reference,measurement_data,logs,metrics,alerts,rollback_snapshots}
 
-mkdir -p /Users/nguythe/DevAge/phase3/{
-  deployment,
-  monitoring,
-  measurement_results,
-  analysis
-}
+mkdir -p /tmp/DevAge/phase3/{deployment,monitoring,measurement_results,analysis}
 
 echo "✅ Directory structure created"
 echo ""
@@ -524,7 +512,7 @@ echo ""
 
 echo "▶ STEP 7: Creating measurement protocol documentation..."
 
-cat > /Users/nguythe/DevAge/phase3/measurement_protocol.md << 'PROTOCOL'
+cat > /tmp/DevAge/phase3/measurement_protocol.md << 'PROTOCOL'
 # Phase 3: Empirical Measurement Protocol
 
 ## Overview
@@ -675,10 +663,10 @@ def evaluate_phase_3():
 
 ## Measurement Data Files
 
-All measurement data is stored in `/Users/nguythe/DevAge/phase3/measurement_results/`:
+All measurement data is stored in `/tmp/DevAge/phase3/measurement_results/`:
 
 ```
-├── 2025-10-28_phase3_measurements.json      # Complete 24h dataset
+├── ${PHASE3_MEASUREMENTS_FILENAME}      # Complete 24h dataset
 ├── hourly_summaries/                        # 24 hourly JSON files
 ├── decision_analysis.json                   # Final verdict + RCA
 └── comparison_vs_baseline.json              # v14 vs v22.1 detailed comparison
@@ -711,13 +699,13 @@ echo "PHASE 3 ENVIRONMENT SETUP COMPLETE"
 echo "════════════════════════════════════════════════════════════════════"
 echo ""
 echo "Deliverables Created:"
-echo "  ✅ Directory structure (/tmp/phase3_environment + /Users/nguythe/DevAge/phase3)"
+echo "  ✅ Directory structure (/tmp/phase3_environment + /tmp/DevAge/phase3)"
 echo "  ✅ Environment configuration (.env.phase3)"
 echo "  ✅ Deployment checklist (deployment_checklist.md)"
 echo "  ✅ Monitoring configuration (monitoring_config.yaml)"
 echo "  ✅ Auto-rollback automation (auto_rollback_triggers.sh)"
 echo "  ✅ Baseline reference data (v14_baseline.json)"
-echo "  ✅ Measurement protocol (/Users/nguythe/DevAge/phase3/measurement_protocol.md)"
+echo "  ✅ Measurement protocol (/tmp/DevAge/phase3/measurement_protocol.md)"
 echo ""
 echo "Phase 3 Ready For: T+120 minutes (after Phase 2 completes)"
 echo ""
