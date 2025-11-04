@@ -327,13 +327,14 @@ def load_workflow_runs() -> List[Dict[str, Any]]:
         return []
 
     runs = []
-    for file_path in runs_dir.glob("run_*.json"):
+    for file_path in runs_dir.glob("*.json"):
         try:
             with open(file_path, "r") as f:
                 run_data = json.load(f)
-                runs.append(run_data)
-        except Exception as e:
-            st.error(f"Error loading {file_path}: {e}")
+                if "workflow_id" in run_data and "task_description" in run_data:
+                    runs.append(run_data)
+        except (json.JSONDecodeError, Exception) as e:
+            st.error(f"Error loading or parsing {file_path}: {e}")
 
     return sorted(runs, key=lambda x: x.get("timestamp", ""), reverse=True)
 
