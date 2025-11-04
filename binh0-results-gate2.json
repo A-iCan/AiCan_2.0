@@ -1,0 +1,10 @@
+{
+    "gate_name": "Gate 2.0 Arrangement Optimization",
+    "metric": "win_rate_improvement",
+    "baseline_strategy": "random",
+    "optimized_strategy": "greedy_best_hand_search",
+    "num_games": 1000,
+    "optimized_win_rate": 0.887,
+    "win_rate_improvement": 0.387,
+    "passed": true
+}
