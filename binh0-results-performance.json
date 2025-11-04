@@ -1,0 +1,7 @@
+{
+    "num_games": 10000,
+    "total_time_seconds": 1.5859489440917969,
+    "average_time_per_game_seconds": 0.0001585948944091797,
+    "peak_memory_usage_bytes": 3865,
+    "peak_memory_usage_mb": 0.0036859512329101562
+}
