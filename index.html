@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Blackjack Multiplayer Workhorse (H17, Hi-Lo)</title>
+<style>
+  :root{--bg:#0d1320;--panel:#121a2b;--muted:#7c8aa5;--ink:#e8eefc;--hi:#33d17a;--warn:#ffb000;--err:#f25f5c;--brand:#5865f2;}
+  *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  .wrap{max-width:920px;margin:24px auto;padding:16px}
+  h1{font-size:20px;margin:0 0 12px}
+  .grid{display:grid;gap:12px}
+  .g-2{grid-template-columns:repeat(2,1fr)}
+  .g-3{grid-template-columns:repeat(3,1fr)}
+  .panel{background:var(--panel);border-radius:12px;padding:12px}
+  .kpi{display:flex;gap:12px}
+  .kpi .box{flex:1;background:#0f1a31;border-radius:10px;padding:12px;text-align:center}
+  .kpi .v{font-size:24px;font-weight:800}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  select,button,input{width:100%;padding:10px;border-radius:10px;border:0;background:#0f1a31;color:var(--ink)}
+  button.primary{background:var(--brand);font-weight:700}
+  button.good{background:var(--hi);color:#062b1a}
+  button.ghost{background:transparent;border:1px solid #20304f}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pill{display:inline-flex;gap:8px;align-items:center;padding:8px 10px;background:#0f1a31;border-radius:999px}
+  .seat{border:1px dashed #20304f;border-radius:12px;padding:10px}
+  .cards{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{padding:6px 10px;border-radius:999px;background:#182545;color:#cfe0ff}
+  .advice{font-size:18px;font-weight:800}
+  .danger{color:var(--err)}
+  .muted{color:var(--muted)}
+  .help{font-size:12px;color:var(--muted)}
+  .card-buttons { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .card-buttons button { width: auto; flex-grow: 1; background: #0f1a31; color: var(--ink); border: 1px solid #20304f; padding: 8px; cursor: pointer; }
+  .card-buttons button.active { background: var(--brand); border-color: var(--brand); font-weight: 700; }
+</style>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Blackjack Multiplayer Workhorse (H17, No Surrender)</h1>
+
+  <div class="panel grid g-3">
+    <div>
+      <label>Decks</label>
+      <select id="decks">
+        <option>1</option><option>2</option><option selected>6</option><option>8</option>
+      </select>
+    </div>
+    <div>
+      <label>Shuffler</label>
+      <select id="shuffler">
+        <option value="hand" selected>Shoe Game (Hand / Auto Shuffled)</option>
+        <option value="csm">Continuous Shuffling Machine (CSM)</option>
+      </select>
+    </div>
+     <div>
+      <label>Dealer Rule</label>
+      <div class="tag" style="padding: 10px; width: 100%; text-align: center; background: #182545;">Hits Soft 17 (H17)</div>
+    </div>
+  </div>
+
+  <div class="panel kpi">
+    <div class="box"><div class="muted">Running Count</div><div id="rc" class="v">0</div></div>
+    <div class="box"><div class="muted">True Count</div><div id="tc" class="v">0</div></div>
+    <div class="box"><div class="muted">Recommended Bet (units)</div><div id="bet" class="v">1</div></div>
+  </div>
+
+  <div class="panel grid g-3">
+    <div>
+      <label>Dealer Up-Card</label>
+      <div id="dealerUpButtons" class="card-buttons"></div>
+      <div class="help">Insurance prompt appears at True Count ≥ +3 vs Ace.</div>
+    </div>
+    <div>
+      <label>Seats</label>
+      <select id="seatCount">
+        <option>1</option><option>2</option><option selected>4</option><option>5</option><option>6</option><option>7</option>
+      </select>
+    </div>
+    <div class="grid g-3">
+      <div>
+        <label class="muted">Hi-Lo +1 (2–6)</label>
+        <button id="tapPlus" class="good">+1</button>
+      </div>
+      <div>
+        <label class="muted">Hi-Lo 0 (7–9)</label>
+        <button id="tapZero" class="ghost">0</button>
+      </div>
+      <div>
+        <label class="muted">Hi-Lo −1 (10–A)</label>
+        <button id="tapMinus" class="ghost">−1</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="seats" class="grid g-2"></div>
+
+  <div class="panel row">
+    <button id="undo" class="ghost">Undo Last</button>
+    <button id="reset" class="danger">Reset Shoe</button>
+    <span class="help">Counting includes all exposed player cards and the dealer up-card. CSM disables count value (trials ≈ independent). </span>
+  </div>
+
+  <div class="help">
+    Math sources: H17 basic strategy (Wizard of Odds), public summaries of Illustrious-18; True Count normalization and ~0.5%/TC rule-of-thumb; CSM neutralizes counting by re-randomization.
+  </div>
+</div>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
