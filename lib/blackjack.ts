@@ -79,7 +79,7 @@ const ILLUSTRIOUS_18_DEVIATIONS: Deviation[] = [
   { playerHand: 'Hard-16', dealerUpCard: ['T'], action: 'S', index: 0, direction: 'gte' },
   { playerHand: 'Hard-15', dealerUpCard: ['T'], action: 'S', index: 4, direction: 'gte' },
   { playerHand: 'Pair-T', dealerUpCard: ['5'], action: 'Sp', index: 6, direction: 'gte' },
-  { playerHand: 'Pair-T', dealerUpCard: ['6'], action: 'Sp', index: 5, direction: 'gte' },
+  { playerHand: 'Pair-T', dealerUpCard: ['6'], action: 'Sp', index: 4, direction: 'gte' },
   { playerHand: 'Hard-10', dealerUpCard: ['T'], action: 'D', index: 4, direction: 'gte' },
   { playerHand: 'Hard-12', dealerUpCard: ['3'], action: 'S', index: 2, direction: 'gte' },
   { playerHand: 'Hard-12', dealerUpCard: ['2'], action: 'S', index: 3, direction: 'gte' },

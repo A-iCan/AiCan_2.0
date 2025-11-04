@@ -72,7 +72,7 @@
     "action": "Stand"
   },
   {
-    "label": "I18: 10,10 vs 6 @ TC=5 → Split",
+    "label": "I18: 10,10 vs 6 @ TC≥4 → Split (testing at TC=5)",
     "action": "Split"
   },
   {

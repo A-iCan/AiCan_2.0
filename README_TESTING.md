@@ -114,7 +114,16 @@ blackjack-multiplayer-ais/
 
 ## Test Coverage
 
-### Current Matrix (22 Cases)
+### Current Matrix (22 Cases = 8.1% of Full Decision Space)
+
+**IMPORTANT**: This test matrix covers 22 strategic scenarios out of ~270 total blackjack decision points:
+- Full decision space: Hard 5-21 × 10 dealer cards + Soft 13-21 × 10 dealer cards + 10 pairs × 10 dealer cards ≈ 270 situations
+- Current coverage: 22/270 = **8.1%**
+- Coverage type: **Strategic sampling** of key decision points, NOT exhaustive testing
+
+For production confidence, consider generating the full sweep test matrix (see "Optional Expansions" below).
+
+### Current Matrix (22 Strategic Cases)
 
 **Hard Totals** (7 cases):
 - Hard 16 vs 6 → Stand
@@ -141,7 +150,7 @@ blackjack-multiplayer-ais/
 **Illustrious 18 Deviations** (6 cases):
 - 16 vs 10 @ TC=0 → Stand
 - 15 vs 10 @ TC=4 → Stand
-- 10,10 vs 6 @ TC=5 → Split
+- 10,10 vs 6 @ TC≥4 → Split (index corrected from +5 to +4 per canonical I18)
 - 12 vs 3 @ TC=2 → Stand
 - 11 vs A @ TC=1 → Double
 - Insurance @ TC=3+ → Insurance
@@ -174,7 +183,7 @@ Every test case is a hypothesis:
 
 ## F²S² Principles Compliance
 
-- **Fast**: Tests run in ~200ms locally
+- **Fast**: Tests execute quickly (exact timing requires benchmarking with n≥30 samples for statistical validity)
 - **Safe**: Zero-tolerance for regressions (snapshot gate)
 - **Simple**: Single responsibility per file, no coupling
 - **Scalable**: Stateless test runner, parallelizable

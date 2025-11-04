@@ -39,7 +39,7 @@ export const CASES: Case[] = [
   // Illustrious 18 examples
   { label:'I18: 16 vs 10 @ TC=0 → Stand', player:['T','6'], dealer:'T', tc:0, expect:'Stand' },
   { label:'I18: 15 vs 10 @ TC=4 → Stand', player:['T','5'], dealer:'T', tc:4, expect:'Stand' },
-  { label:'I18: 10,10 vs 6 @ TC=5 → Split', player:['T','T'], dealer:'6', tc:5, expect:'Split' },
+  { label:'I18: 10,10 vs 6 @ TC≥4 → Split (testing at TC=5)', player:['T','T'], dealer:'6', tc:5, expect:'Split' },
   { label:'I18: 12 vs 3 @ TC=2 → Stand', player:['T','2'], dealer:'3', tc:2, expect:'Stand' },
   { label:'I18: 11 vs A @ TC=1 → Double', player:['9','2'], dealer:'A', tc:1, expect:'Double' },
   { label:'I18: Insurance @ TC=3+', player:['A','9'], dealer:'A', tc:3, expect:'Insurance' },
