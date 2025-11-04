@@ -256,5 +256,32 @@ program
     }
   });
 
+// Optimizer Command
+program
+  .command("optimize-arrangement")
+  .description("Run card arrangement optimizer")
+  .option("-i, --iterations <iterations>", "Number of iterations per strategy", "100")
+  .option("-o, --output <output>", "Output file path", "binh0-results-optimizer.json")
+  .action(async (options) => {
+    const { runOptimizer, randomStrategy, greedyStrategy, balancedStrategy } = await import("./ArrangementOptimizer.js");
+    const iterations = parseInt(options.iterations, 10);
+
+    console.log(chalk.blue("🃏 Running Arrangement Optimizer..."));
+    console.log(chalk.gray(`Iterations: ${iterations}`));
+
+    const randomResults = runOptimizer(randomStrategy, iterations);
+    const greedyResults = runOptimizer(greedyStrategy, iterations);
+    const balancedResults = runOptimizer(balancedStrategy, iterations);
+
+    const output = {
+      random: randomResults,
+      greedy: greedyResults,
+      balanced: balancedResults,
+    };
+
+    fs.writeFileSync(options.output, JSON.stringify(output, null, 2));
+    console.log(chalk.green(`✅ Results saved to ${options.output}`));
+  });
+
 // Parse and execute
 program.parse();
