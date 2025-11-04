@@ -181,7 +181,7 @@ langgraph:
         - ["load_balancer", "agent_allocator"]
       config:
         parallel_execution: true
-        max_agents: 5
+        max_agents: 60
 
     # Result Synthesis Graph
     result_synthesis:
