@@ -1,0 +1,42 @@
+{
+    "royal_flush": {
+        "count": 4,
+        "probability": 1.5390771693292702e-06
+    },
+    "straight_flush": {
+        "count": 36,
+        "probability": 1.3851694523963431e-05
+    },
+    "four_of_a_kind": {
+        "count": 624,
+        "probability": 0.00024009603841536616
+    },
+    "full_house": {
+        "count": 3744,
+        "probability": 0.0014405762304921968
+    },
+    "flush": {
+        "count": 5108,
+        "probability": 0.001965401545233478
+    },
+    "straight": {
+        "count": 10200,
+        "probability": 0.003924646781789639
+    },
+    "three_of_a_kind": {
+        "count": 54912,
+        "probability": 0.02112845138055222
+    },
+    "two_pair": {
+        "count": 123552,
+        "probability": 0.0475390156062425
+    },
+    "one_pair": {
+        "count": 1098240,
+        "probability": 0.4225690276110444
+    },
+    "high_card": {
+        "count": 1302540,
+        "probability": 0.5011773940345369
+    }
+}
