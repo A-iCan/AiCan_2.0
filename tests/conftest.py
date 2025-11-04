@@ -537,4 +537,3 @@ def cleanup_test_environment():
     yield
     # Cleanup code here
     # Reset global state, clear caches, etc.
-    asyncio.get_event_loop().close_if_alive = lambda: None
