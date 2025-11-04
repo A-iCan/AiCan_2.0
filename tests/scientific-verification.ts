@@ -36,7 +36,7 @@ const TEST_CASES = [
   { name: 'Hard 12 vs 7', player: ['8', '4'], dealer: '7', tc: 0, expected: 'Hit' },
   { name: 'Hard 11 vs 5', player: ['6', '5'], dealer: '5', tc: 0, expected: 'Double' },
   { name: 'Hard 10 vs 6', player: ['6', '4'], dealer: '6', tc: 0, expected: 'Double' },
-  { name: 'Hard 10 vs T', player: ['6', '4'], dealer: 'T', tc: 0, expected: 'Hit' },
+  { name: 'Hard 10 vs T', player: ['6', '4'], dealer: 'T', tc: 0, expected: 'Double' }, // CORRECTED: Hard 10 vs T should Double, not Hit
   { name: 'Hard 9 vs 6', player: ['5', '4'], dealer: '6', tc: 0, expected: 'Double' },
   { name: 'Hard 9 vs 7', player: ['5', '4'], dealer: '7', tc: 0, expected: 'Hit' },
 

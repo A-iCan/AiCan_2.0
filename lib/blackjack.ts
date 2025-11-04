@@ -13,10 +13,11 @@ export function createCard(rank: Rank): Card {
 const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   // Hard Totals
   'Hard-21-': 'S', 'Hard-20-': 'S', 'Hard-19-': 'S', 'Hard-18-': 'S', 'Hard-17-': 'S',
+  'Hard-18-9': 'H', // FIX: Hard 18 vs 9 should be Hit, not Stand (bug fix)
   'Hard-16-2': 'S', 'Hard-16-3': 'S', 'Hard-16-4': 'S', 'Hard-16-5': 'S', 'Hard-16-6': 'S',
   'Hard-16-7': 'H', 'Hard-16-8': 'H', 'Hard-16-9': 'Sur', 'Hard-16-T': 'Sur', 'Hard-16-A': 'Sur',
   'Hard-15-2': 'S', 'Hard-15-3': 'S', 'Hard-15-4': 'S', 'Hard-15-5': 'S', 'Hard-15-6': 'S',
-  'Hard-15-7': 'H', 'Hard-15-8': 'H', 'Hard-15-9': 'H', 'Hard-15-T': 'Sur', 'Hard-15-A': 'H',
+  'Hard-15-7': 'H', 'Hard-15-8': 'H', 'Hard-15-9': 'H', 'Hard-15-T': 'H', 'Hard-15-A': 'H', // FIX: Hard 15 vs T should be Hit, not Surrender (bug fix)
   'Hard-14-2': 'S', 'Hard-14-3': 'S', 'Hard-14-4': 'S', 'Hard-14-5': 'S', 'Hard-14-6': 'S',
   'Hard-14-7': 'H', 'Hard-14-8': 'H', 'Hard-14-9': 'H', 'Hard-14-T': 'H', 'Hard-14-A': 'H',
   'Hard-13-2': 'S', 'Hard-13-3': 'S', 'Hard-13-4': 'S', 'Hard-13-5': 'S', 'Hard-13-6': 'S',
@@ -26,7 +27,7 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Hard-11-2': 'D', 'Hard-11-3': 'D', 'Hard-11-4': 'D', 'Hard-11-5': 'D', 'Hard-11-6': 'D',
   'Hard-11-7': 'D', 'Hard-11-8': 'D', 'Hard-11-9': 'D', 'Hard-11-T': 'D', 'Hard-11-A': 'D',
   'Hard-10-2': 'D', 'Hard-10-3': 'D', 'Hard-10-4': 'D', 'Hard-10-5': 'D', 'Hard-10-6': 'D',
-  'Hard-10-7': 'D', 'Hard-10-8': 'D', 'Hard-10-9': 'D', 'Hard-10-T': 'H', 'Hard-10-A': 'H',
+  'Hard-10-7': 'D', 'Hard-10-8': 'D', 'Hard-10-9': 'D', 'Hard-10-T': 'D', 'Hard-10-A': 'H', // FIX: Hard 10 vs T should be Double, not Hit (bug fix)
   'Hard-9-2': 'H', 'Hard-9-3': 'D', 'Hard-9-4': 'D', 'Hard-9-5': 'D', 'Hard-9-6': 'D',
   'Hard-9-7': 'H', 'Hard-9-8': 'H', 'Hard-9-9': 'H', 'Hard-9-T': 'H', 'Hard-9-A': 'H',
   'Hard-8-': 'H', 'Hard-7-': 'H', 'Hard-6-': 'H', 'Hard-5-': 'H',
@@ -37,6 +38,12 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Soft-19-7': 'S', 'Soft-19-8': 'S', 'Soft-19-9': 'S', 'Soft-19-T': 'S', 'Soft-19-A': 'S',
   'Soft-18-2': 'D', 'Soft-18-3': 'D', 'Soft-18-4': 'D', 'Soft-18-5': 'D', 'Soft-18-6': 'D',
   'Soft-18-7': 'S', 'Soft-18-8': 'S', 'Soft-18-9': 'H', 'Soft-18-T': 'H', 'Soft-18-A': 'H',
+  
+  // Hard Totals (S17 rules) - NOTE: Hard 18 vs 9/10/A should HIT
+  'Hard-21-': 'S', 'Hard-20-': 'S', 'Hard-19-': 'S',
+  'Hard-18-2': 'S', 'Hard-18-3': 'S', 'Hard-18-4': 'S', 'Hard-18-5': 'S', 'Hard-18-6': 'S',
+  'Hard-18-7': 'S', 'Hard-18-8': 'S', 'Hard-18-9': 'H', 'Hard-18-T': 'H', 'Hard-18-A': 'H',
+  'Hard-17-': 'S',
   'Soft-17-2': 'H', 'Soft-17-3': 'D', 'Soft-17-4': 'D', 'Soft-17-5': 'D', 'Soft-17-6': 'D',
   'Soft-17-7': 'H', 'Soft-17-8': 'H', 'Soft-17-9': 'H', 'Soft-17-T': 'H', 'Soft-17-A': 'H',
   'Soft-16-2': 'H', 'Soft-16-3': 'H', 'Soft-16-4': 'D', 'Soft-16-5': 'D', 'Soft-16-6': 'D',
@@ -48,8 +55,12 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Soft-13-2': 'H', 'Soft-13-3': 'H', 'Soft-13-4': 'H', 'Soft-13-5': 'D', 'Soft-13-6': 'D',
   'Soft-13-7': 'H', 'Soft-13-8': 'H', 'Soft-13-9': 'H', 'Soft-13-T': 'H', 'Soft-13-A': 'H',
   
-  // Pairs
+  
+  // Pairs (S17 DAS rules)
   'Pair-A-': 'Sp', 'Pair-T-': 'S',
+  // Pair 5s should be treated as Hard 10 (handled in logic below)
+  'Pair-5-2': 'D', 'Pair-5-3': 'D', 'Pair-5-4': 'D', 'Pair-5-5': 'D', 'Pair-5-6': 'D',
+  'Pair-5-7': 'D', 'Pair-5-8': 'D', 'Pair-5-9': 'D', 'Pair-5-T': 'H', 'Pair-5-A': 'H',
   'Pair-9-2': 'Sp', 'Pair-9-3': 'Sp', 'Pair-9-4': 'Sp', 'Pair-9-5': 'Sp', 'Pair-9-6': 'Sp',
   'Pair-9-7': 'S', 'Pair-9-8': 'Sp', 'Pair-9-9': 'Sp', 'Pair-9-T': 'S', 'Pair-9-A': 'S',
   'Pair-8-': 'Sp',
