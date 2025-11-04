@@ -441,7 +441,9 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4, tab5 = st.tabs(
+        ["🚀 New Workflow", "📁 Saved Runs", "👀 Trace", "🌳 Tree", "📋 About"]
+    )
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -515,6 +517,87 @@ def main():
                     )
 
     with tab3:
+        st.header("👀 Trace View")
+
+        runs = load_workflow_runs()
+
+        if not runs:
+            st.info("No saved runs found. Complete a workflow to see trace details here.")
+        else:
+            run_options = {
+                run.get("workflow_id"): f"{run.get('task_description', 'Unknown Task')} - {run.get('workflow_id', '')[:8]}"
+                for run in runs
+            }
+            selected_run_id = st.selectbox(
+                "Select a workflow run to trace:",
+                options=list(run_options.keys()),
+                format_func=lambda x: run_options[x],
+                key="trace_view_selectbox",
+            )
+
+            if selected_run_id:
+                selected_run = next(
+                    (run for run in runs if run.get("workflow_id") == selected_run_id), None
+                )
+
+                if selected_run:
+                    st.write(f"### Trace for: {selected_run.get('task_description')}")
+
+                    for i, step in enumerate(selected_run.get("steps", [])):
+                        with st.container():
+                            st.markdown(f"**Step {i+1}: {step['name']}**")
+                            col1, col2, col3 = st.columns(3)
+                            with col1:
+                                st.metric("Agent", step["agent"])
+                            with col2:
+                                st.metric("Duration", f"{step['duration']:.2f}s")
+                            with col3:
+                                st.metric("Phase", f"{step['phase'].title()} ({step['percentage']}%)")
+
+                            with st.expander("Show Result", expanded=False):
+                                st.code(step["result"], language="markdown")
+                            st.markdown("---")
+
+    with tab4:
+        st.header("🌳 Tree View")
+
+        runs = load_workflow_runs()
+
+        if not runs:
+            st.info("No saved runs found. Complete a workflow to see the tree view here.")
+        else:
+            run_options = {
+                run.get("workflow_id"): f"{run.get('task_description', 'Unknown Task')} - {run.get('workflow_id', '')[:8]}"
+                for run in runs
+            }
+            selected_run_id = st.selectbox(
+                "Select a workflow run to visualize:",
+                options=list(run_options.keys()),
+                format_func=lambda x: run_options[x],
+                key="tree_view_selectbox",
+            )
+
+            if selected_run_id:
+                selected_run = next(
+                    (run for run in runs if run.get("workflow_id") == selected_run_id), None
+                )
+
+                if selected_run:
+                    st.write(f"### Workflow Tree for: {selected_run.get('task_description')}")
+
+                    graph_definition = "digraph { "
+                    steps = selected_run.get("steps", [])
+                    for i, step in enumerate(steps):
+                        graph_definition += (
+                            f'"{step["name"]}" [label="{step["name"]}\\n({step["agent"]})"];'
+                        )
+                        if i > 0:
+                            graph_definition += f' "{steps[i-1]["name"]}" -> "{step["name"]}";'
+                    graph_definition += " }"
+
+                    st.graphviz_chart(graph_definition)
+
+    with tab5:
         st.header("📋 About AiCan 2.0 Demo")
 
         st.markdown(
