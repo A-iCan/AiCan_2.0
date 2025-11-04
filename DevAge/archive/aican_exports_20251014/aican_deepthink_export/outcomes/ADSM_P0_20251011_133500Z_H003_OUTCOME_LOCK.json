@@ -107,7 +107,7 @@
       "priority": "P2_MEDIUM",
       "estimated_fix": "1 day"
     }
-  },
+  ],
 
   "capacity_model": {
     "optimal_users": "< 800 users (p95 < 100ms, CPU < 60%)",
