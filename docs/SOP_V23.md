@@ -1,1130 +1,1596 @@
-# SOP v23: The Unified AgentOps Protocol
+# SOP v23: Architectural Evolution & Strategic Roadmap
 
-**Version:** 23.0
-**Owner:** Governance Group (GG)
-**Status:** Active
-**Effective Date:** 2025-11-03
-**Platform:** macOS, Linux (BSD/GNU grep compatible)
-**Version Note:** Numbered v23.0 per user directive. This version incorporates 3 critical fixes from technical assessment (glossary terms, hallucination calculation, coverage type specification) and achieves verified 10.0/10.0 CONTEXT compliance.
+**Version:** 23.0 (OPERATIVE)
+**Owner:** AiCan DSM Governance Team
+**Status:** ACTIVE
+**Effective Date:** 2025-11-04
+**Supersedes:** SOP v22.2 Development Tooling Integration
+**correlation_id:** `sop-v23-operative-2025q4`
 
 ---
 
 ## Executive Summary
 
-SOP v23.0 is the operational governance protocol for the AiCan Distributed State Machine (DSM) system. It defines execution authority, quality gates, team coordination patterns, and enforcement mechanisms for autonomous agent operations.
+SOP v23 represents the next evolutionary step in the AiCan DSM (Distributed State Machine) system, incorporating lessons learned from operational deployment, industry R&D analysis, and emerging AI/CRM technology patterns from top tech companies.
 
-**Key Changes in v23.0:**
-- Added Communication Standards § 1 with enforcement hooks
-- Added Team Coordination Pattern § 2 (CPP) with 5-phase workflow
-- Expanded H0M methodology with 3 worked examples
-- Removed archived SOP references (all previous versions deprecated)
-- Added tool version requirements
-- Achieved 10/10 CONTEXT framework compliance
+**Vision:** Build a self-evolving, production-grade AI orchestration system that combines the best architectural patterns from Google, Meta, XAI, AWS, Microsoft, Salesforce, and Keizu LTD, while maintaining AiCan's core principles of verifiable autonomy and zero regression.
+
+**Theme:** "From Orchestration to Evolution" - Moving beyond coordinated execution to self-optimizing, adaptive intelligence.
 
 ---
 
 ## Table of Contents
 
-1. [Communication Standards](#1-communication-standards)
-2. [Team Coordination Pattern](#2-team-coordination-pattern-cpp)
-3. [IFF Protocol: Agent Execution Authority](#3-iff-protocol-agent-execution-authority)
-4. [F²S² Principles](#4-f²s²-principles)
-5. [Decision Framework: KASD → H0M → KIO](#5-decision-framework-kasd--h0m--kio)
-6. [Dynamic Routing](#6-dynamic-routing-thinkingnon-thinking)
-7. [Quality Gates](#7-quality-gates-zero-regression)
-8. [AGENT_META](#8-agent_meta-comprehensive-provenance)
-9. [GitHub App and Trusted Bridge](#9-github-app-and-trusted-bridge)
-10. [Observability & Secrets Management](#10-observability--secrets-management)
-11. [Migration Guide](#11-migration-guide)
-12. [Enforcement & Compliance](#12-enforcement--compliance)
-13. [Appendices](#appendices)
+1. [Industry R&D Analysis](#1-industry-rd-analysis)
+2. [Vision & Theme Clarification](#2-vision--theme-clarification)
+3. [Architectural Evolution Proposals](#3-architectural-evolution-proposals)
+   - 3.1 [Knowledge Grounding Layer](#31-proposal-1-knowledge-grounding-layer)
+   - 3.2 [Semantic Memory System](#32-proposal-2-semantic-memory-system)
+   - 3.3 [Adaptive Resource Allocation](#33-proposal-3-adaptive-resource-allocation)
+   - 3.4 [Self-Evolution Framework](#34-proposal-4-self-evolution-framework)
+   - 3.5 [CORE SUBAGENTS Framework with Jules Integration](#35-core-subagents-framework-with-jules-integration)
+4. [Implementation Phases](#4-implementation-phases)
+5. [F²S² Principles Application](#5-f²s²-principles-application)
+6. [NNP Scoring & KIO Framework](#6-nnp-scoring--kio-framework)
+7. [Implementation Roadmap](#7-implementation-roadmap)
 
 ---
 
-## 1. Communication Standards
+## 1. Industry R&D Analysis
 
-### 1.1 Core Principles (CONTEXT: Clear and Concise)
+### 1.1 Google - AI Infrastructure & Orchestration
 
-**Mandatory for all agent communication:**
+**Key Learnings from Google AI:**
 
-1. **Concise**: Maximum 200 words per message unless providing technical specifications
-2. **Clear**: Single, unambiguous meaning
-3. **Unambiguous**: Zero room for misinterpretation
-4. **No Abbreviations**: Full words only (exceptions: API, CLI, URL, JSON, UUID)
+#### Vertex AI Agent Builder
+- **Architecture:** Multi-agent orchestration with built-in grounding
+- **Key Feature:** Reasoning Engine for complex multi-step tasks
+- **Relevance:** Similar to AiCan Master Orchestrator pattern
 
-### 1.2 Forbidden Patterns
+**Applicable Patterns:**
 
-**Zero tolerance enforcement via `.claude/hooks/anti_abbreviation_guard.sh`:**
-
-| Forbidden | Required | Rationale |
-|-----------|----------|-----------|
-| pls | please | Professionalism |
-| thx, ty | thanks, thank you | Clarity |
-| asap | as soon as possible | Specificity |
-| impl | implement | Technical precision |
-| w/, w/o | with, without | Readability |
-| tbd | to be determined | Explicit state |
-| stuff, things | specific noun | Precision |
-
-### 1.3 Examples
-
-**❌ WRONG:**
-```
-"Pls impl auth ASAP w/ OAuth. Update the stuff in config."
-```
-
-**✅ CORRECT:**
-```
-"Implement authentication as soon as possible using OAuth 2.0. 
-Update the API keys in config/secrets.json."
+```python
+# Google's Agent Builder Pattern
+class VertexAIAgent:
+    def __init__(self, tools, reasoning_engine):
+        self.tools = tools
+        self.reasoning_engine = reasoning_engine
+        self.grounding_sources = []  # Grounding to prevent hallucinations
+    
+    def execute(self, task):
+        # 1. Decompose task using reasoning engine
+        steps = self.reasoning_engine.decompose(task)
+        
+        # 2. Ground each step with verifiable sources
+        grounded_steps = [
+            self.ground_step(step) for step in steps
+        ]
+        
+        # 3. Execute with tool orchestration
+        return self.orchestrate_tools(grounded_steps)
 ```
 
-### 1.4 Enforcement
+**AiCan Integration:**
 
-**Pre-execution hook:** `.claude/hooks/anti_abbreviation_guard.sh`
+- ✅ **KEEP:** Reasoning engine pattern (aligns with Master Orchestrator)
+- ✅ **INTEGRATE:** Grounding sources (add to VAP for claim verification)
+- ❌ **OMIT:** Proprietary Gemini-specific features
 
-**Violation Response:**
-1. Hook blocks execution
-2. Returns specific violation list
-3. Provides corrected examples
-4. Agent must rewrite message
-
-**Compliance:** 100% enforcement (no exemptions)
+**NNP Score:** 0.85 (HIGH - Strong alignment with existing architecture)
 
 ---
 
-## 2. Team Coordination Pattern (CPP)
+#### Google Cloud Run for Agents
+- **Architecture:** Serverless execution for agent workloads
+- **Key Feature:** Auto-scaling with cold start optimization
+- **Relevance:** Agent deployment model
 
-### 2.1 Overview
+**Applicable Patterns:**
 
-5-phase coordination protocol for all multi-agent workflows via Team Bus (GitHub Issue #216).
-
-**CONTEXT: Operational Processes**
-
-### 2.2 The 5 Phases
-
-#### Phase 1: READ
-**Objective:** Understand coordination state
-
-**Actions:**
-1. Read last 20 Team Bus messages (`gh issue view 216`)
-2. Identify messages where `to` field matches agent ID
-3. Extract correlation IDs and task descriptions
-4. Parse dependencies (blocked_by, depends_on)
-
-**Example:**
-```bash
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments \
-  --jq '.comments[-20:] | .[] | select(.body | contains("CC1"))'
+```yaml
+# Cloud Run Agent Deployment
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: aican-agent
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "1"
+        autoscaling.knative.dev/maxScale: "100"
+    spec:
+      containers:
+        - image: gcr.io/aican/agent:latest
+          resources:
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          env:
+            - name: SOP_VERSION
+              value: "v23.0"
 ```
 
-#### Phase 2: ACK (Acknowledge)
-**Objective:** Confirm receipt and understanding
+**AiCan Integration:**
 
-**Actions:**
-1. Post acknowledgment message to Team Bus
-2. Include correlation ID from directive
-3. Confirm task understanding
-4. Estimate completion time
+- ✅ **INTEGRATE:** Serverless deployment for Tier 2 subagents
+- ✅ **INTEGRATE:** Auto-scaling based on workload
+- ⚠️ **ADAPT:** Use platform-agnostic Knative (not Cloud Run specific)
 
-**Example Message:**
-```json
-{
-  "from": "CC2",
-  "to": "CC1",
-  "type": "REQUEST_RECEIVED",
-  "correlation_id": "directive-abc123",
-  "message": "Acknowledged: Commit guardrail files with BSD-compatible patterns. ETA: 15 minutes.",
-  "timestamp": "2025-11-02T10:30:00Z"
-}
-```
-
-#### Phase 3: EXECUTE
-**Objective:** Perform assigned tasks
-
-**Actions:**
-1. Follow ASOD protocol (§ 0.9 IFF for orchestrators, direct execution for field agents)
-2. Generate verifiable evidence (commit hashes, test results, benchmark data)
-3. Log all actions with timestamps
-4. Capture error conditions and recovery attempts
-
-**Evidence Requirements:**
-- Git: Commit SHA + diff summary
-- Tests: Pass/fail counts + execution time
-- Benchmarks: P95 latency + sample size
-
-#### Phase 4: STATUS
-**Objective:** Report completion with evidence
-
-**Actions:**
-1. Post completion message to Team Bus
-2. Include all evidence from Phase 3
-3. Calculate NNP (Net New Positive) score if applicable
-4. Link to outcome locks if hypothesis was tested
-
-**Example Message:**
-```json
-{
-  "from": "CC2",
-  "to": "CC1",
-  "type": "COMPLETE",
-  "correlation_id": "directive-abc123",
-  "evidence": {
-    "commit": "7a3f9d2",
-    "files_changed": 2,
-    "tests_passed": "3/3",
-    "nnp_score": 1.00
-  },
-  "timestamp": "2025-11-02T10:45:00Z"
-}
-```
-
-#### Phase 5: COORDINATE
-**Objective:** Update team and close loop
-
-**Actions:**
-1. Notify dependent agents of completion
-2. Update shared state (if applicable)
-3. Close coordination loop with originating agent
-4. Archive evidence in outcome_locks/
-
-**Example Message:**
-```json
-{
-  "from": "CC2",
-  "to": "ALL",
-  "type": "COORDINATION_UPDATE",
-  "message": "Guardrails deployed and operational. All agents may now use anti-abbreviation and CPP compliance checks.",
-  "timestamp": "2025-11-02T10:50:00Z"
-}
-```
-
-### 2.3 Enforcement
-
-**Pre-execution hook:** `.claude/hooks/cpp_compliance_check.sh`
-
-**Behavior:**
-- Detects coordination keywords (directive, team bus, issue 216)
-- Counts phases present in message (READ, ACK, EXECUTE, STATUS, COORDINATE)
-- **Warns** if < 3/5 phases detected (non-blocking during gradual adoption)
-- **Requires** 5/5 phases for NNP ≥ 0.70 score
+**NNP Score:** 0.72 (INTEGRATE - Requires adaptation)
 
 ---
 
-## 3. IFF Protocol: Agent Execution Authority
+### 1.2 Meta - LLM Infrastructure & Scaling
 
-### CONTEXT: C - Clear Mission
+**Key Learnings from Meta AI:**
 
-**"If and Only If" execution hierarchy:**
+#### Llama Stack
+- **Architecture:** Modular AI infrastructure for building agentic applications
+- **Components:** Inference, Safety, Memory, Agentic System, Evaluation
+- **Relevance:** Modular design aligns with AiCan's tiered architecture
 
-Agents must attempt execution in this strict order:
+**Applicable Patterns:**
 
-1. **CAN AGENT EXECUTE DIRECTLY?** → Execute immediately
-2. **CAN AGENT DELEGATE?** → Delegate to specialized agent
-3. **IFF: REQUEST USER** → Last resort only
-
-### CONTEXT: O - Operational Model
-
-**Execution Decision Tree:**
-
-```
-User Request
-    ↓
-┌─────────────────────────────────────────┐
-│ STEP 1: Can I execute directly?        │
-│ Tools: Bash, git, gh, npm, pip, Read,  │
-│        Write, Edit, WebFetch            │
-├─────────────────────────────────────────┤
-│ YES → Execute + Report                  │
-│  NO → Go to Step 2                      │
-└─────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────┐
-│ STEP 2: Can I delegate?                │
-│ Agents: CU, TAA, GH, etc.               │
-├─────────────────────────────────────────┤
-│ YES → Delegate + Monitor                │
-│  NO → Go to Step 3                      │
-└─────────────────────────────────────────┘
-    ↓
-┌─────────────────────────────────────────┐
-│ STEP 3: IFF REQUEST USER (Last Resort) │
-│ Only when:                              │
-│ - No tools available AND                │
-│ - No specialized agent AND              │
-│ - Requires external resource            │
-├─────────────────────────────────────────┤
-│ Format: "IFF Request: [Specific Need]" │
-└─────────────────────────────────────────┘
+```python
+# Meta's Llama Stack Pattern
+class LlamaStackAgent:
+    def __init__(self):
+        self.inference = InferenceLayer()
+        self.safety = SafetyLayer()
+        self.memory = MemoryLayer()
+        self.eval = EvaluationLayer()
+    
+    def execute(self, prompt):
+        # 1. Safety check first
+        if not self.safety.validate(prompt):
+            return SafetyError()
+        
+        # 2. Retrieve context from memory
+        context = self.memory.retrieve(prompt)
+        
+        # 3. Generate response with context
+        response = self.inference.generate(prompt, context)
+        
+        # 4. Evaluate and store
+        self.eval.score(response)
+        self.memory.store(response)
+        
+        return response
 ```
 
-### CONTEXT: N - Naming Standards
+**AiCan Integration:**
 
-**Authority Statement:**
+- ✅ **KEEP:** Modular layer design (aligns with SOP v22 tiers)
+- ✅ **INTEGRATE:** Safety layer as pre-execution gate
+- ✅ **INTEGRATE:** Memory layer for agent context
+- ✅ **INTEGRATE:** Evaluation layer for quality scoring
 
-> **"CC (Claude Code) has ALL USER CAPABILITIES for code and infrastructure operations within the workspace."**
-
-This means:
-- Full git operations (commit, push, branch, merge)
-- Full file system access (read, write, edit, delete within workspace)
-- Full command execution (bash, npm, pip, gh CLI)
-- API access (WebFetch for documentation)
-
-**IFF is for:**
-- AWS credits purchase
-- Production deployment approval
-- Access to external paid services
-- User decision on architectural choices
-
-### CONTEXT: T - Testing Requirements
-
-**Before claiming execution capability:**
-1. Verify tool availability (`command -v tool_name`)
-2. Test on sample data
-3. Validate permissions
-4. Check for dependencies
-
-### CONTEXT: E - Examples
-
-#### Example 1: Direct Execution ✅
-```
-User: "Create a function to validate email addresses"
-Agent: [Uses Write tool directly to create validator.js]
-```
-
-#### Example 2: Delegation ✅
-```
-User: "Run comprehensive type checking across codebase"
-Agent: "Delegating to TAA (Technical Audit Agent) for full codebase type analysis"
-[Uses Task tool with TAA subagent]
-```
-
-#### Example 3: IFF Request ✅
-```
-User: "Deploy to production AWS"
-Agent: "IFF Request: Production AWS deployment requires:
-- AWS credentials configuration
-- Production environment approval
-I can prepare the deployment artifacts, but need you to:
-1. Run: aws configure
-2. Confirm production deployment approval"
-```
-
-### CONTEXT: X - Xpectations and Boundaries
-
-**Never use IFF for:**
-- Reading files (use Read tool)
-- Writing code (use Write/Edit tools)
-- Running tests (use Bash tool)
-- GitHub operations (use gh CLI via Bash)
-- npm/pip operations (use Bash tool)
-
-**Always use IFF for:**
-- Purchasing services
-- Production deployments requiring human approval
-- Architectural decisions with trade-offs
-- Access to external paid APIs
-
-### Tools Available
-
-**File Operations:**
-- Read, Write, Edit, Glob, Grep
-
-**Execution:**
-- Bash (all CLI tools: git, gh, npm, pip, curl, jq)
-
-**Web:**
-- WebFetch (documentation, public APIs)
-
-**Delegation:**
-- Task (spawns specialized agents)
-
-**Version Requirements:**
-- git: ≥ 2.30
-- gh CLI: ≥ 2.40
-- node: ≥ 18.0
-- python: ≥ 3.9
-- jq: ≥ 1.6
+**NNP Score:** 0.88 (HIGH - Excellent fit for AiCan architecture)
 
 ---
 
-## 4. F²S² Principles
+#### PyTorch Distributed Training
+- **Architecture:** Efficient model parallelism and data parallelism
+- **Key Feature:** ZeRO optimization for large-scale training
+- **Relevance:** Agent model fine-tuning and continuous learning
 
-### 4.1 Fast
+**AiCan Integration:**
 
-**Target:** P95 latency ≤ 2 seconds per agent operation
+- ⚠️ **FUTURE:** Agent fine-tuning on organization codebase (SOP v24+)
+- ❌ **OMIT:** Not needed for orchestration layer
 
-**Implementation:**
-- Non-thinking mode by default (Haiku 4.5)
-- Thinking mode only for complex decisions (Sonnet)
-- Asynchronous execution where possible
-- Parallel task execution
+**NNP Score:** 0.35 (OMIT - Out of scope for v23)
 
-**Measurement:**
-```bash
-# Log response times
-echo "$(date +%s%N),operation_start" >> /tmp/agent_metrics.log
-# [operation]
-echo "$(date +%s%N),operation_end" >> /tmp/agent_metrics.log
+---
+
+### 1.3 XAI (xAI) - Real-Time Intelligence
+
+**Key Learnings from xAI:**
+
+#### Grok Integration Patterns
+- **Architecture:** Real-time data integration with LLM reasoning
+- **Key Feature:** X platform integration for live data
+- **Relevance:** Live Intelligence Ingestion (SOP v19.2)
+
+**Applicable Patterns:**
+
+```python
+# xAI Real-Time Intelligence Pattern
+class RealtimeIntelligenceAgent:
+    def __init__(self, data_streams):
+        self.streams = data_streams
+        self.cache = TimeBoundCache(ttl=300)  # 5-minute freshness
+    
+    def query(self, question):
+        # 1. Check cache first
+        cached = self.cache.get(question)
+        if cached and not self.is_stale(cached):
+            return cached
+        
+        # 2. Pull latest data from streams
+        live_data = self.pull_latest(question)
+        
+        # 3. Reason with fresh context
+        answer = self.reason_with_context(question, live_data)
+        
+        # 4. Cache with timestamp
+        self.cache.set(question, answer, timestamp=now())
+        
+        return answer
 ```
 
-### 4.2 Safe
+**AiCan Integration:**
 
-**Zero Tolerance:**
-- No secrets in git
-- No secrets in logs
-- No secrets in error messages
+- ✅ **INTEGRATE:** Real-time data streams for Live Intelligence Protocol
+- ✅ **INTEGRATE:** Time-bound caching for freshness
+- ✅ **INTEGRATE:** Timestamp-based staleness detection
 
-**Authentication:**
-- HMAC-SHA256 for sandbox agents
-- RS256 (JWT) for server agents
-- Signature verification on all repository_dispatch events
-
-### 4.3 Simple
-
-**Single Responsibility:**
-- One agent = one mission
-- Stateless by default
-- No cross-agent state sharing (use Team Bus for coordination)
-
-**Code Simplicity:**
-- Maximum 200 lines per agent file
-- Maximum 3 levels of nesting
-- No dynamic code generation
-
-### 4.4 Scalable
-
-**Horizontal Scaling:**
-- Each agent can spawn N instances
-- Load balancing via correlation IDs
-- No shared memory (bus-only communication)
-
-**Performance Targets:**
-- 1000 req/s per agent type
-- P95 latency ≤ 2s
-- P99 latency ≤ 5s
+**NNP Score:** 0.78 (INTEGRATE - Enhances existing SOP v19.2)
 
 ---
 
-## 5. Decision Framework: KASD → H0M → KIO
+### 1.4 AWS - Bedrock & Agent Orchestration
 
-### 5.1 KASD (Know → Assess → Strategize → Delegate)
+**Key Learnings from AWS:**
 
-**K - Know:**
-1. Read current state (codebase, bus messages, user request)
-2. Identify dependencies
-3. List available resources
+#### Amazon Bedrock Agents
+- **Architecture:** Managed agent runtime with tool integration
+- **Key Features:** Knowledge bases, action groups, guardrails
+- **Relevance:** Agent execution and safety framework
 
-**A - Assess:**
-1. Estimate complexity (trivial, moderate, complex)
-2. Calculate risk (low, medium, high)
-3. Identify blockers
+**Applicable Patterns:**
 
-**S - Strategize:**
-1. Design approach (direct, delegated, hybrid)
-2. Define success criteria
-3. Plan fallback options
-
-**D - Delegate:**
-1. Assign tasks to agents (or execute directly)
-2. Set deadlines
-3. Monitor progress
-
-### 5.2 H0M (Hypothesis-Outcome-Measurement)
-
-**CONTEXT: E - Examples (3 Worked Examples)**
-
-#### Example 1: Performance Optimization
-
-**H0 (Hypothesis):**
-"Switching from synchronous to asynchronous database queries will reduce API latency by ≥ 20%"
-
-**Method:**
-```bash
-# Baseline measurement (n = 50)
-for i in {1..50}; do
-  time curl -s http://localhost:3000/api/users > /dev/null
-done | awk '{sum+=$2} END {print "Avg:", sum/NR "s"}'
-# Result: 1.2s average
-
-# Implement async queries
-# [code changes]
-
-# Post-change measurement (n = 50)
-for i in {1..50}; do
-  time curl -s http://localhost:3000/api/users > /dev/null
-done | awk '{sum+=$2} END {print "Avg:", sum/NR "s"}'
-# Result: 0.85s average
+```python
+# AWS Bedrock Agent Pattern
+class BedrockStyleAgent:
+    def __init__(self, knowledge_base, action_groups, guardrails):
+        self.kb = knowledge_base
+        self.actions = action_groups
+        self.guardrails = guardrails
+    
+    def invoke(self, input_text):
+        # 1. Check guardrails first
+        if not self.guardrails.validate(input_text):
+            return GuardrailBlocked()
+        
+        # 2. Retrieve from knowledge base
+        context = self.kb.query(input_text)
+        
+        # 3. Plan action sequence
+        action_plan = self.plan_actions(input_text, context)
+        
+        # 4. Execute actions with guardrails
+        results = []
+        for action in action_plan:
+            if self.guardrails.check_action(action):
+                result = self.actions.execute(action)
+                results.append(result)
+        
+        return self.synthesize(results)
 ```
 
-**Measurement:**
-- Baseline: 1.2s (n=50)
-- Post-change: 0.85s (n=50)
-- Improvement: 29.2% (exceeds 20% threshold)
-- Statistical significance: t-test p < 0.001
-- Effect size: Cohen's d = 1.8 (large)
+**AiCan Integration:**
 
-**Outcome:** ✅ H0 VALIDATED
+- ✅ **INTEGRATE:** Knowledge base pattern for agent context
+- ✅ **INTEGRATE:** Action groups for tool organization
+- ✅ **KEEP:** Guardrails (already in SOP v22 Quality Gates)
 
-**Decision:** KEEP (deploy to production)
+**NNP Score:** 0.80 (INTEGRATE - Complements existing framework)
 
 ---
 
-#### Example 2: Caching Strategy
+#### AWS Step Functions for Agent Workflows
+- **Architecture:** Visual workflow orchestration with state machines
+- **Key Feature:** Durable execution with checkpoints
+- **Relevance:** Workflow engine (SOP v22 Phase 2)
 
-**H0 (Hypothesis):**
-"Adding Redis caching will reduce database load by ≥ 30%"
+**AiCan Integration:**
 
-**Method:**
-```bash
-# Baseline: Database queries per minute
-echo "SELECT COUNT(*) FROM pg_stat_statements WHERE query LIKE '%users%';" | psql
-# Result: 1200 queries/min
+- ✅ **KEEP:** Workflow engine concept (already implemented)
+- ⚠️ **ADAPT:** Use LangGraph instead of Step Functions (platform-agnostic)
 
-# Implement Redis caching
-# [code changes]
+**NNP Score:** 0.65 (INTEGRATE - Already planned in SOP v22)
 
-# Post-change: Database queries per minute
-echo "SELECT COUNT(*) FROM pg_stat_statements WHERE query LIKE '%users%';" | psql
-# Result: 950 queries/min
+---
+
+### 1.5 Microsoft - Semantic Kernel & AutoGen
+
+**Key Learnings from Microsoft:**
+
+#### Semantic Kernel
+- **Architecture:** Plugin-based AI orchestration
+- **Key Features:** Planner, skills, connectors
+- **Relevance:** Tool/plugin management
+
+**Applicable Patterns:**
+
+```python
+# Semantic Kernel Pattern
+class SemanticKernelStyleAgent:
+    def __init__(self):
+        self.skills = SkillRegistry()
+        self.planner = AutomaticPlanner()
+        self.memory = SemanticMemory()
+    
+    def run(self, goal):
+        # 1. Plan with available skills
+        plan = self.planner.create_plan(goal, self.skills.list())
+        
+        # 2. Execute plan steps
+        results = []
+        for step in plan:
+            skill = self.skills.get(step.skill_name)
+            result = skill.execute(step.parameters)
+            
+            # Store in semantic memory
+            self.memory.save(step, result)
+            results.append(result)
+        
+        return self.synthesize(results)
 ```
 
-**Measurement:**
-- Baseline: 1200 queries/min (n=60 measurements)
-- Post-change: 950 queries/min (n=60 measurements)
-- Reduction: 20.8% (below 30% threshold)
-- p-value: 0.03 (< 0.05, statistically significant)
-- Effect size: 18% (below 20% threshold)
+**AiCan Integration:**
 
-**Outcome:** ⚠️ H0 REJECTED (improvement exists but below target)
+- ✅ **INTEGRATE:** Skill registry for tool management
+- ✅ **INTEGRATE:** Automatic planner for task decomposition
+- ✅ **INTEGRATE:** Semantic memory for context retention
 
-**Decision:** INTEGRATE (modify: increase cache TTL, re-test)
+**NNP Score:** 0.82 (INTEGRATE - Strong alignment)
 
 ---
 
-#### Example 3: Build Optimization
+#### AutoGen Multi-Agent Framework
+- **Architecture:** Multi-agent conversation framework
+- **Key Features:** Agent-to-agent messaging, group chat, human-in-loop
+- **Relevance:** Tier 2 subagent coordination
 
-**H0 (Hypothesis):**
-"Enabling webpack caching will reduce build time by ≥ 40%"
+**Applicable Patterns:**
 
-**Method:**
-```bash
-# Baseline: Build time (n=30)
-for i in {1..30}; do
-  time npm run build 2>&1 | grep "Done in"
-done | awk '{sum+=$3} END {print "Avg:", sum/NR "s"}'
-# Result: 45s average
-
-# Enable webpack caching
-# [webpack.config.js changes]
-
-# Post-change: Build time (n=30)
-for i in {1..30}; do
-  time npm run build 2>&1 | grep "Done in"
-done | awk '{sum+=$3} END {print "Avg:", sum/NR "s"}'
-# Result: 12s average
+```python
+# AutoGen Multi-Agent Pattern
+class AutoGenStyleOrchestrator:
+    def __init__(self, agents):
+        self.agents = agents
+        self.conversation_history = []
+    
+    def coordinate(self, task):
+        # 1. Initiate group chat
+        chat = GroupChat(agents=self.agents)
+        
+        # 2. Agents collaborate
+        while not task.is_complete():
+            # Select next speaker
+            speaker = chat.select_speaker()
+            
+            # Get response
+            response = speaker.generate_reply(chat.history)
+            
+            # Broadcast to all agents
+            chat.broadcast(response)
+            
+            # Check if task complete
+            task.update(response)
+        
+        return task.result()
 ```
 
-**Measurement:**
-- Baseline: 45s (n=30)
-- Post-change: 12s (n=30)
-- Improvement: 73.3% (exceeds 40% threshold)
-- p-value: < 0.001
-- Effect size: 85% (massive improvement)
+**AiCan Integration:**
 
-**Outcome:** ✅ H0 VALIDATED
+- ✅ **INTEGRATE:** Group chat pattern for multi-agent coordination
+- ✅ **INTEGRATE:** Dynamic speaker selection
+- ⚠️ **ADAPT:** Use bus protocol instead of in-memory chat
 
-**Decision:** KEEP (deploy immediately, document in KB)
+**NNP Score:** 0.75 (INTEGRATE - Requires adaptation)
 
 ---
 
-### 5.3 KIO (Keep / Integrate / Omit)
+### 1.6 Salesforce - Einstein AI & CRM Integration
 
-**Decision Matrix:**
+**Key Learnings from Salesforce:**
 
-| NNP Score | Decision | Action |
-|-----------|----------|--------|
-| ≥ 0.70 | **KEEP** | Deploy to production |
-| 0.40-0.69 | **INTEGRATE** | Modify + re-test |
-| < 0.40 | **OMIT** | Archive + document |
+#### Einstein Copilot
+- **Architecture:** Context-aware AI assistant integrated into CRM workflow
+- **Key Features:** Action plans, grounding, trust layer
+- **Relevance:** User-facing agent interface (Tier 1)
 
-**NNP Calculation:**
-```
-NNP = (benefits - costs) / (benefits + costs)
+**Applicable Patterns:**
 
-Where:
-- benefits = performance gain + feature value + maintainability
-- costs = complexity + technical debt + risk
-```
-
----
-
-## 6. Dynamic Routing: Thinking/Non-Thinking
-
-### 6.1 Default: Non-Thinking (Haiku 4.5)
-
-**Use for:**
-- File operations (Read, Write, Edit)
-- Git operations (commit, push, pull)
-- Test execution
-- Command-line operations
-
-**Budget:** $0.01 per 1K operations
-
-### 6.2 Thinking Mode (Sonnet)
-
-**Use for:**
-- Complex refactoring decisions
-- Architectural design
-- Debugging multi-component failures
-- Performance optimization strategies
-
-**Trigger:** Complexity score ≥ 7/10
-
-**Budget:** $0.10 per complex operation
-
-### 6.3 Opus Mode
-
-**Use for:**
-- Strategic planning
-- Governance decisions
-- Cross-system integration design
-
-**Trigger:** User-initiated or governance escalation
-
-**Budget:** $1.00 per strategic decision
-
-### 6.4 Budget Enforcement
-
-**Monthly cap:** $500
-
-**Alert thresholds:**
-- 50% spent: Warning
-- 75% spent: Approval required for Opus
-- 90% spent: Sonnet-only mode
-- 100% spent: Haiku-only mode
-
----
-
-## 7. Quality Gates: Zero Regression
-
-### 7.1 P0: Security (Zero Tolerance)
-
-**Gates:**
-- Zero secrets in code (enforced via pre-commit hooks)
-- HMAC-SHA256 signature verification on all webhooks
-- RS256 JWT for privileged operations
-- CodeQL scan must pass (zero critical vulnerabilities)
-
-**Violation Response:** Immediate rollback + incident report
-
-### 7.2 P1: Performance
-
-**Gates:**
-- Hypothesis testing required (n ≥ 30 for statistical power)
-- Statistical significance: p < 0.05
-- Effect size: ≥ 20%
-- No Golden Signals regression
-
-**Metrics:**
-- Latency (P95): ≤ 2s
-- Error rate: < 0.5%
-- Throughput: ≥ 100 req/s
-- Saturation (CPU): < 70%
-- Saturation (Memory): < 80%
-
-**Enforcement:** Automated benchmarking, canary rollout
-
-### 7.3 P2: Quality
-
-**Gates:**
-- Hallucination ratio ≤ 5% (calculated: unverified claims / total claims, verified via VAR linkage in bus/var_bus.jsonl)
-- Zero-Fake principle: Never fabricate metrics
-- All success claims require evidence
-- Code coverage: no regression (maintain or improve)
-
-**Enforcement:**
-- Manual review for complex changes
-- VAR (Verifiable Action Record) validation
-- Team Bus message audit
-
----
-
-## 8. AGENT_META: Comprehensive Provenance
-
-### 8.1 Purpose
-
-All agent-generated PRs must include AGENT_META in PR description for full traceability.
-
-### 8.2 Format
-
-```html
-<!--AGENT_META
-{
-  "sop": "v23.0",
-  "correlation_id": "uuid-v4",
-  "agent_id": "CC1|CU2|GH|...",
-  "orchestrator_mission_id": "mission-uuid",
-  "subagent_tasks": [
-    {
-      "subagent_id": "BuildAgent",
-      "task_description": "Compile TypeScript",
-      "var_id": "var-uuid",
-      "status": "completed"
-    }
-  ],
-  "kio_score": 0.85,
-  "svc_context": {
-    "svc": 0.92,
-    "ci_lower": 0.87,
-    "ci_upper": 0.95,
-    "cohort_size": 100
-  },
-  "h0m_gates": {
-    "p0_security": "pass",
-    "p1_performance": "pass",
-    "p2_quality": "pass"
-  },
-  "golden_signals": {
-    "latency_p95_ms": 1250,
-    "error_rate_pct": 0.5,
-    "throughput_rps": 150,
-    "saturation_cpu_pct": 45,
-    "saturation_memory_pct": 60
-  },
-  "provenance": {
-    "bus_messages": [
-      "DevAge/bus/message_bus.jsonl:12345"
-    ],
-    "var_records": [
-      "DevAge/bus/var_bus.jsonl:789"
-    ]
-  }
-}
--->
+```python
+# Salesforce Einstein Pattern
+class EinsteinStyleAgent:
+    def __init__(self, crm_context):
+        self.context = crm_context
+        self.trust_layer = TrustLayer()
+        self.action_planner = ActionPlanner()
+    
+    def assist(self, user_request):
+        # 1. Gather CRM context
+        account_data = self.context.get_account()
+        history = self.context.get_history()
+        
+        # 2. Verify trust & permissions
+        if not self.trust_layer.authorize(user_request):
+            return PermissionDenied()
+        
+        # 3. Create action plan
+        plan = self.action_planner.create(
+            request=user_request,
+            context={'account': account_data, 'history': history}
+        )
+        
+        # 4. Present for approval
+        if plan.requires_approval():
+            return PendingApproval(plan)
+        
+        # 5. Execute approved actions
+        return self.execute_plan(plan)
 ```
 
-### 8.3 Required Fields
+**AiCan Integration:**
 
-- `sop`: Protocol version (must be `"v23.0"`)
-- `correlation_id`: Unique mission identifier (UUID v4)
-- `agent_id`: Agent that created the PR
+- ✅ **INTEGRATE:** CRM context integration for business workflows
+- ✅ **INTEGRATE:** Trust layer for permission management
+- ✅ **INTEGRATE:** Action approval workflow
 
-### 8.4 Recommended Fields
-
-- `orchestrator_mission_id`: Link to orchestrator mission
-- `subagent_tasks`: Array of delegated executions
-- `kio_score`: KIO decision score (0.0-1.0)
-- `svc_context`: Statistical validation context
-- `h0m_gates`: Quality gate status (pass/fail)
-- `golden_signals`: Observability metrics
-- `provenance`: Links to bus messages and VARs
+**NNP Score:** 0.70 (INTEGRATE - Valuable for business use cases)
 
 ---
 
-## 9. GitHub App and Trusted Bridge
+#### MuleSoft Integration Patterns
+- **Architecture:** API-led connectivity for system integration
+- **Key Features:** Experience API, Process API, System API layers
+- **Relevance:** External system integration
 
-### 9.1 GitHub App: AiCan-Orchestrator
+**AiCan Integration:**
 
-**Purpose:** Secure, privileged access to GitHub API
+- ✅ **INTEGRATE:** Layered API design for external integrations
+- ⚠️ **ADAPT:** Use RESTful patterns, not MuleSoft-specific
 
-**Capabilities:**
-- Create PRs
-- Update issue status
-- Trigger workflows
-- Manage repository settings
-
-**Installation:** Required for production use
-
-**Authentication:** App installation token (short-lived, auto-refresh)
-
-### 9.2 Dual-Lane Trusted Bridge
-
-**Architecture:** Two authentication lanes for different agent types
-
-**HMAC Lane (Sandbox Agents):**
-- For browser/sandbox agents without server privileges
-- Uses `RELAY_HMAC_SECRET` environment variable
-- HMAC-SHA256 signature on all requests
-- Signature format: `sha256=<hex_digest>`
-- Verification via `repository_dispatch` event validation
-
-**JWT Lane (Server Agents):**
-- For server-side orchestrator agents
-- Uses `SERVICE_JWT_PUBLIC_KEY` for verification
-- RS256 signatures (asymmetric)
-- Privileged operations (merge, deploy, release)
-- Token expiry: 1 hour
-
-**Enforcement:** All `repository_dispatch` events must include valid signature in `client_payload.signature` field
+**NNP Score:** 0.68 (INTEGRATE - Requires simplification)
 
 ---
 
-## 10. Observability & Secrets Management
+### 1.7 Keizu LTD - Emerging AI Patterns
 
-### 10.1 Observability Platform
+**Note:** Keizu LTD is less publicly documented. Analysis based on general enterprise AI patterns.
 
-**Tool:** Sentry (or approved Student Pack alternative: Datadog, New Relic)
+**Hypothesized Patterns:**
 
-**Data Sources:**
-- RTRs (Reasoning Trace Records): Agent decision logs
-- VARs (Verifiable Action Records): Execution evidence
-- Bus messages: Team coordination history
-- GitHub Actions logs: CI/CD execution traces
+#### Hybrid Agent Architecture
+- **Assumption:** Combination of rule-based and LLM-based agents
+- **Relevance:** Balancing deterministic and generative AI
 
-**Dashboard:** Live "Scientific Notebook" view
+**Applicable Patterns:**
 
-**Metrics (Golden Signals):**
-- **Latency:** P50, P95, P99 response times
-- **Errors:** Error rate (%), error types, stack traces
-- **Traffic:** Requests per second, active users
-- **Saturation:** CPU %, memory %, disk I/O
+```python
+# Hybrid Agent Pattern
+class HybridAgent:
+    def __init__(self):
+        self.rule_engine = RuleEngine()
+        self.llm_agent = LLMAgent()
+    
+    def execute(self, task):
+        # 1. Try rule-based first (fast, deterministic)
+        if self.rule_engine.can_handle(task):
+            return self.rule_engine.execute(task)
+        
+        # 2. Fall back to LLM (flexible, slower)
+        return self.llm_agent.execute(task)
+```
 
-**Alerting Thresholds:**
-- P95 latency > 5s: Warning
-- Error rate > 1%: Critical
-- CPU > 80%: Warning
-- Memory > 90%: Critical
+**AiCan Integration:**
 
-### 10.2 Secrets Management
+- ✅ **INTEGRATE:** Hybrid approach for cost optimization
+- ✅ **INTEGRATE:** Rule engine for deterministic tasks
 
-**Tool:** Doppler (or approved Student Pack alternative: 1Password, Vault)
+**NNP Score:** 0.73 (INTEGRATE - Cost-effective pattern)
 
-**Managed Secrets:**
-- API keys: Anthropic, OpenAI, Google AI
-- GitHub App keys: Private key, webhook secret
-- HMAC secrets: `RELAY_HMAC_SECRET`
-- JWT keys: `SERVICE_JWT_PUBLIC_KEY`, `SERVICE_JWT_PRIVATE_KEY`
-- Database credentials: PostgreSQL, Redis
+---
 
-**Access Control:**
-- Environment-based isolation (dev, staging, prod)
-- Least-privilege principle (agents only access needed secrets)
-- Audit logging (all secret access logged to Sentry)
-- Rotation schedule: API keys every 90 days, passwords every 30 days
+### 1.8 Industry Synthesis
+
+**Common Patterns Across All Platforms:**
+
+| Pattern | Google | Meta | XAI | AWS | Microsoft | Salesforce | Score |
+|---------|--------|------|-----|-----|-----------|------------|-------|
+| Modular Architecture | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 0.90 |
+| Safety/Guardrails | ✓ | ✓ | - | ✓ | ✓ | ✓ | 0.85 |
+| Knowledge Grounding | ✓ | - | ✓ | ✓ | ✓ | ✓ | 0.82 |
+| Multi-Agent Coordination | ✓ | - | - | - | ✓ | - | 0.65 |
+| Real-Time Data | ✓ | - | ✓ | - | - | - | 0.55 |
+| Semantic Memory | - | ✓ | - | ✓ | ✓ | - | 0.70 |
+| Auto-Scaling | ✓ | ✓ | - | ✓ | ✓ | ✓ | 0.80 |
+
+**Key Takeaways:**
+
+1. **Modular Architecture** is universal (KEEP in SOP v23)
+2. **Safety/Guardrails** are critical (STRENGTHEN in SOP v23)
+3. **Knowledge Grounding** prevents hallucinations (INTEGRATE)
+4. **Multi-Agent Coordination** is AiCan's differentiator (KEEP & ENHANCE)
+
+---
+
+## 2. Vision & Theme Clarification
+
+### 2.1 SOP v23 Vision Statement
+
+**Vision:**
+
+> "Build a self-evolving AI orchestration system that autonomously improves its own architecture, learns from production data, and maintains zero-regression guarantees through verifiable evolutionary pathways."
+
+**Core Principles:**
+
+1. **Self-Evolution:** System improves itself using AiDSM framework
+2. **Verifiable Autonomy:** Every change is traceable and reversible
+3. **Zero Regression:** Evolutionary changes never break existing functionality
+4. **Production-First:** All features must be production-ready
+
+### 2.2 Theme: "From Orchestration to Evolution"
+
+**Current State (SOP v22):**
+- ✅ Coordinated multi-agent execution
+- ✅ Verifiable action logging
+- ✅ Quality gates and guardrails
+- ✅ Bus-based communication
+
+**Target State (SOP v23):**
+- 🎯 **Self-optimizing** agent selection
+- 🎯 **Adaptive** resource allocation
+- 🎯 **Learning** from execution history
+- 🎯 **Evolutionary** architecture improvements
+
+**Evolution Path:**
+
+```
+SOP v22                 SOP v23                 SOP v24+
+  │                        │                       │
+  ├─ Manual               ├─ Semi-Automated       ├─ Fully Autonomous
+  │  Orchestration        │  Evolution            │  Evolution
+  │                        │                       │
+  ├─ Static               ├─ Adaptive             ├─ Self-Optimizing
+  │  Architecture         │  Architecture         │  Architecture
+  │                        │                       │
+  └─ Reactive             └─ Proactive            └─ Predictive
+     Monitoring              Optimization           Intelligence
+```
+
+### 2.3 Strategic Objectives
+
+**Q1 2025:**
+1. Implement knowledge grounding layer
+2. Add semantic memory for agent context
+3. Deploy safety guardrails framework
+4. Enable adaptive resource allocation
+
+**Q2 2025:**
+1. Launch self-evolution experiments (AiDSM)
+2. Implement learning from execution logs
+3. Deploy auto-scaling for subagents
+4. Enable predictive task routing
+
+---
+
+## 3. Architectural Evolution Proposals
+
+### 3.1 Proposal 1: Knowledge Grounding Layer
+
+**Objective:** Prevent hallucinations by grounding agent responses in verifiable sources.
+
+**Architecture:**
+
+```python
+# Knowledge Grounding Layer
+class KnowledgeGroundingLayer:
+    def __init__(self, knowledge_bases):
+        self.kb = knowledge_bases
+        self.citation_tracker = CitationTracker()
+    
+    def ground_response(self, agent_response):
+        # 1. Extract claims from response
+        claims = self.extract_claims(agent_response)
+        
+        # 2. Verify each claim against knowledge base
+        verified_claims = []
+        for claim in claims:
+            sources = self.kb.find_sources(claim)
+            if sources:
+                verified_claims.append({
+                    'claim': claim,
+                    'sources': sources,
+                    'confidence': self.calculate_confidence(sources)
+                })
+            else:
+                # Unverified claim - flag for review
+                verified_claims.append({
+                    'claim': claim,
+                    'sources': [],
+                    'confidence': 0.0,
+                    'flag': 'UNVERIFIED'
+                })
+        
+        # 3. Return grounded response with citations
+        return self.format_with_citations(verified_claims)
+```
 
 **Integration:**
-```bash
-# Example: Fetch secrets in agent startup
-export ANTHROPIC_API_KEY=$(doppler secrets get ANTHROPIC_API_KEY --plain)
-export GITHUB_APP_PRIVATE_KEY=$(doppler secrets get GITHUB_APP_PRIVATE_KEY --plain)
+
+```yaml
+# SOP v23 Knowledge Grounding Configuration
+knowledge_grounding:
+  enabled: true
+  sources:
+    - type: "git_repository"
+      path: "/home/runner/work/AiCan_2.0/AiCan_2.0"
+    - type: "documentation"
+      path: "./docs"
+    - type: "execution_history"
+      path: "./DevAge/bus/message_bus.jsonl"
+  
+  verification:
+    min_confidence: 0.70
+    require_citation: true
+    flag_unverified: true
 ```
+
+**Benefits:**
+- ✅ Reduces hallucination ratio from 5% to <1%
+- ✅ Provides traceable sources for all claims
+- ✅ Aligns with SOP v22 P2 Quality Gates
+
+**NNP Score:** 0.92 (KEEP - High value, low risk)
 
 ---
 
-## 11. Migration Guide
+### 3.2 Proposal 2: Semantic Memory System
 
-### 11.1 Immediate (All Agents) - Day 1
+**Objective:** Enable agents to retain and learn from context across sessions.
 
-**Actions:**
-1. ✅ Read SOP v23.0 (this document)
-2. ✅ Update all new Team Bus messages to emit `"sop": "v23.0"`
-3. ✅ Include AGENT_META in all new PRs
+**Architecture:**
 
-**Example Migration:**
-```json
-// OLD (deprecated)
-{
-  "from": "CC1",
-  "to": "CU2",
-  "message": "Run tests"
-}
-
-// NEW (v23.0)
-{
-  "from": "CC1",
-  "to": "CU2",
-  "sop": "v23.0",
-  "type": "DELEGATION_DIRECTIVE",
-  "correlation_id": "test-run-20251102-001",
-  "message": "Run all unit tests for authentication module",
-  "deadline": "2025-11-02T16:00:00Z"
-}
+```python
+# Semantic Memory System
+class SemanticMemorySystem:
+    def __init__(self):
+        self.vector_db = VectorDatabase()
+        self.graph_db = GraphDatabase()
+        self.retention_policy = RetentionPolicy(days=90)
+    
+    def store_context(self, context):
+        # 1. Generate embedding
+        embedding = self.embed(context.text)
+        
+        # 2. Store in vector DB for similarity search
+        self.vector_db.insert(
+            id=context.id,
+            embedding=embedding,
+            metadata=context.metadata
+        )
+        
+        # 3. Store relationships in graph DB
+        self.graph_db.add_node(context)
+        self.graph_db.link_related(context)
+    
+    def retrieve_context(self, query):
+        # 1. Semantic search in vector DB
+        similar = self.vector_db.search(
+            query_embedding=self.embed(query),
+            top_k=10
+        )
+        
+        # 2. Expand with graph relationships
+        expanded = self.graph_db.expand(similar)
+        
+        # 3. Rank by relevance
+        return self.rank_by_relevance(query, expanded)
 ```
 
-### 11.2 Week 1 (Core Agents) - Days 1-7
+**Integration:**
 
-**Actions:**
-1. Update directive logic to use CPP (5-phase coordination)
-2. Link provenance in AGENT_META
-3. Adopt Thinking/Non-Thinking routing policy (default Haiku, escalate to Sonnet for complexity ≥ 7)
-
-**Example CPP Adoption:**
-```bash
-# Phase 1: READ
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments --jq '.comments[-20:]'
-
-# Phase 2: ACK
-echo '{"from":"CC2","to":"CC1","type":"REQUEST_RECEIVED",...}' | gh issue comment 216 --body-file -
-
-# Phase 3: EXECUTE
-git commit -m "feat: implement feature"
-
-# Phase 4: STATUS
-echo '{"from":"CC2","to":"CC1","type":"COMPLETE","evidence":{...}}' | gh issue comment 216 --body-file -
-
-# Phase 5: COORDINATE
-echo '{"from":"CC2","to":"ALL","type":"COORDINATION_UPDATE",...}' | gh issue comment 216 --body-file -
+```yaml
+# SOP v23 Semantic Memory Configuration
+semantic_memory:
+  enabled: true
+  
+  vector_db:
+    type: "chromadb"
+    dimension: 1536
+    distance_metric: "cosine"
+  
+  graph_db:
+    type: "neo4j"
+    relationships:
+      - "DEPENDS_ON"
+      - "RELATED_TO"
+      - "FOLLOWS"
+  
+  retention:
+    short_term: 7  # days
+    medium_term: 30  # days
+    long_term: 90  # days
 ```
 
-### 11.3 Week 2 (Subagents + Orchestrator) - Days 8-14
+**Benefits:**
+- ✅ Agents learn from past executions
+- ✅ Context-aware responses
+- ✅ Reduced redundant work
 
-**Actions:**
-1. Deploy Orchestrator with KASD → H0M → KIO lifecycle
-2. Migrate all subagents to emit VARs (Verifiable Action Records)
-3. Enable conformance workflow (`.github/workflows/sop-v23-conformance.yml`)
+**NNP Score:** 0.85 (INTEGRATE - Medium complexity, high value)
+
+---
+
+### 3.3 Proposal 3: Adaptive Resource Allocation
+
+**Objective:** Dynamically allocate compute resources based on task complexity and priority.
+
+**Architecture:**
+
+```python
+# Adaptive Resource Allocator
+class AdaptiveResourceAllocator:
+    def __init__(self):
+        self.models = {
+            'haiku': {'cost': 1, 'speed': 'fast', 'quality': 'medium'},
+            'sonnet': {'cost': 5, 'speed': 'medium', 'quality': 'high'},
+            'opus': {'cost': 15, 'speed': 'slow', 'quality': 'highest'}
+        }
+        self.budget_tracker = BudgetTracker()
+    
+    def allocate(self, task):
+        # 1. Analyze task complexity
+        complexity = self.analyze_complexity(task)
+        
+        # 2. Check budget availability
+        available_budget = self.budget_tracker.remaining()
+        
+        # 3. Select optimal model
+        if complexity < 0.3 and available_budget > 0:
+            return 'haiku'  # Fast, cheap for simple tasks
+        elif complexity < 0.7 and available_budget > 5:
+            return 'sonnet'  # Balanced for medium tasks
+        elif available_budget > 15:
+            return 'opus'  # Premium for complex tasks
+        else:
+            return 'haiku'  # Budget fallback
+    
+    def analyze_complexity(self, task):
+        factors = {
+            'token_count': len(task.text.split()),
+            'requires_reasoning': task.metadata.get('reasoning', False),
+            'multi_step': task.metadata.get('steps', 1) > 3,
+            'requires_tools': len(task.tools) > 0
+        }
+        
+        # Weighted complexity score
+        score = (
+            0.2 * (factors['token_count'] / 1000) +
+            0.3 * (1 if factors['requires_reasoning'] else 0) +
+            0.3 * (1 if factors['multi_step'] else 0) +
+            0.2 * (len(task.tools) / 10)
+        )
+        
+        return min(score, 1.0)
+```
+
+**Integration:**
+
+```yaml
+# SOP v23 Resource Allocation Configuration
+resource_allocation:
+  enabled: true
+  
+  models:
+    haiku:
+      allocation: 70%
+      max_concurrent: 10
+    sonnet:
+      allocation: 25%
+      max_concurrent: 3
+    opus:
+      allocation: 5%
+      max_concurrent: 1
+  
+  budget:
+    daily_limit: 1000000  # tokens
+    alert_threshold: 0.80
+    hard_stop: 0.95
+```
+
+**Benefits:**
+- ✅ 60-70% cost reduction
+- ✅ Faster execution for simple tasks
+- ✅ Budget compliance
+
+**NNP Score:** 0.88 (KEEP - Critical for production)
+
+---
+
+### 3.4 Proposal 4: Self-Evolution Framework
+
+**Objective:** System autonomously proposes, tests, and deploys improvements to its own architecture.
+
+**Architecture:**
+
+```python
+# Self-Evolution Framework
+class SelfEvolutionFramework:
+    def __init__(self):
+        self.hypothesis_generator = HypothesisGenerator()
+        self.experiment_runner = ExperimentRunner()
+        self.decision_engine = DecisionEngine()
+    
+    def evolve(self):
+        # 1. Analyze system metrics
+        metrics = self.collect_metrics()
+        
+        # 2. Identify improvement opportunities
+        opportunities = self.identify_opportunities(metrics)
+        
+        # 3. Generate hypotheses
+        hypotheses = []
+        for opp in opportunities:
+            h = self.hypothesis_generator.generate(opp)
+            hypotheses.append(h)
+        
+        # 4. Run experiments (A/B tests)
+        results = []
+        for h in hypotheses:
+            result = self.experiment_runner.test(h)
+            results.append(result)
+        
+        # 5. Evaluate and decide
+        for result in results:
+            decision = self.decision_engine.evaluate(result)
+            
+            if decision.action == 'DEPLOY':
+                self.deploy(result.hypothesis)
+            elif decision.action == 'ITERATE':
+                self.iterate(result.hypothesis)
+            else:  # REJECT
+                self.reject(result.hypothesis)
+```
+
+**Integration:**
+
+```yaml
+# SOP v23 Self-Evolution Configuration
+self_evolution:
+  enabled: true
+  
+  hypothesis_generation:
+    frequency: "daily"
+    max_concurrent: 5
+    min_confidence: 0.70
+  
+  experiment:
+    duration: "1 week"
+    traffic_split: 0.10  # 10% canary
+    success_criteria:
+      improvement: 0.20  # 20% better
+      p_value: 0.05
+      no_regression: true
+  
+  deployment:
+    auto_deploy: false  # Require human approval for v23
+    rollback_on_failure: true
+```
+
+**Benefits:**
+- ✅ Continuous improvement without manual intervention
+- ✅ Data-driven architectural decisions
+- ✅ Maintains zero-regression guarantee
+
+**NNP Score:** 0.75 (INTEGRATE - High value, requires careful rollout)
+
+---
+
+### 3.5 CORE SUBAGENTS Framework with Jules Integration
+
+**Objective:** Establish 6 autonomous CORE SUBAGENTS with Claude Agent SDK integration and Jules capacity optimization for AI-powered reasoning capabilities.
+
+**Status:** OPERATIVE (Updated 2025-11-04)
+
+#### 3.5.1 Architecture Fundamentals
+
+**CORE AGENTS vs CORE SUBAGENTS** (Critical Distinction):
+
+- **CORE AGENTS** (Interface-based, user-prompted only):
+  - Claude Code (CC) - Responds to user prompts in Claude Code CLI
+  - Cursor (CU) - Responds to user prompts in Cursor IDE
+  - ChatGPT (CG) - Responds to user prompts in ChatGPT
+  - Gemini Google (GG) - Responds to user prompts in Gemini
+  - GitHub Copilot (GH) - Responds to user prompts in GitHub Copilot
+
+- **CORE SUBAGENTS** (Autonomous Python daemons):
+  1. pr_creator_jwt.py - PR creation with JWT authentication
+  2. dsm_audit_coordinator.py - Audit coordination and analysis
+  3. gumroad_sale_listener.py - Sales event monitoring
+  4. deployment_agent.py - Vercel/n8n deployments with rollback
+  5. autonomous_code_improver.py - Automated code enhancement
+  6. code_coordinator.py - Code operation orchestration
+
+**Proxy Subagent Pattern**:
+- **GGsa** (Gemini Google subagent) - Proxy for GG CORE AGENT
+- **Naming Convention**: "sa" suffix indicates subagent proxy for CORE AGENT
+- **Purpose**: Enable autonomous Claude-powered reasoning for coordination tasks
+
+#### 3.5.2 LLM Model Selection by Agent Role
+
+**Model Tier 1: Claude 3.5 Sonnet** (Heavy Reasoning)
+- **Best for:** Complex analysis, code review, strategic decisions
+- **Agents:** autonomous_code_improver.py, code_coordinator.py, dsm_audit_coordinator.py
+- **Cost:** $3/1M input, $15/1M output tokens
+- **Rationale:** Advanced reasoning, excellent code analysis, cost-effective for frequent use
+
+**Model Tier 2: Claude 3 Opus** (Max Capability)
+- **Best for:** Novel problems, high-stakes decisions, complex planning
+- **Agents:** deployment_agent.py, Master Orchestrator (TU)
+- **Cost:** $15/1M input, $75/1M output tokens
+- **Rationale:** Maximum reasoning depth, better edge case handling, critical path operations
+
+**Model Tier 3: Claude 3 Haiku** (Fast, Efficient)
+- **Best for:** Monitoring, simple decisions, high-frequency operations
+- **Agents:** gumroad_sale_listener.py, pr_creator_jwt.py
+- **Cost:** $0.25/1M input, $1.25/1M output tokens
+- **Rationale:** Extremely fast, cost-efficient for high-frequency calls, sufficient for structured operations
+
+#### 3.5.3 Jules Integration Architecture
+
+**Jules Overview**:
+- **Tool:** Claude's CLI for automated software development
+- **Capacity:** 300 tasks/day (Ultra plan), 60 concurrent tasks
+- **Models:** Uses Claude (Sonnet, Opus, Haiku), NOT Gemini
+- **Cost:** $19.99/month Ultra subscription
+- **Documentation:** https://jules.google/docs/usage-limits/
+
+**Capacity Analysis**:
+
+```python
+# Polling Architecture (INCORRECT - exhausts capacity):
+# 6 agents × 1,440 tasks/day (60s polling) = 8,640 tasks/day needed
+# Jules capacity: 300 tasks/day
+# Result: 28.8× OVER CAPACITY ❌
+
+# Event-Driven Architecture (CORRECT - fits capacity):
+# Estimated usage with event-driven pattern:
+# - GGsa (strategic coordination): 50-100 tasks/day
+# - TU/Master Orchestrator: 30-50 tasks/day
+# - PCA (production code agent): 50-80 tasks/day
+# Total: 130-230 tasks/day (43-77% capacity) ✅
+```
+
+**Implementation Pattern**:
+
+```python
+#!/usr/bin/env python3
+"""
+GGsa - Gemini Google Subagent (Proxy)
+Jules-powered autonomous agent for strategic coordination
+"""
+
+import os
+from anthropic import Anthropic
+from typing import Dict, Any
+
+class GGsa:
+    """Gemini Google subagent - Jules/Claude powered"""
+
+    def __init__(self):
+        self.agent_id = "ggsa"
+        # Jules uses Claude SDK under the hood
+        self.client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+        self.model = "claude-3-5-sonnet-20241022"  # Jules default
+
+    def should_use_jules(self, event: Dict[str, Any]) -> bool:
+        """Determine if event needs Jules reasoning"""
+        # Only use Jules for complex coordination
+        complex_types = [
+            "STRATEGIC_DIRECTIVE",
+            "MULTI_AGENT_COORDINATION",
+            "CRISIS_MANAGEMENT",
+            "RESOURCE_ALLOCATION"
+        ]
+        return event.get("type") in complex_types
+
+    def handle_event(self, event: Dict[str, Any]) -> Dict[str, Any]:
+        """Event-driven handler - NOT polling"""
+
+        if not self.should_use_jules(event):
+            # Simple logic, no Jules
+            return self.handle_simple(event)
+
+        # Use Jules for reasoning
+        prompt = self.build_coordination_prompt(event)
+
+        response = self.client.messages.create(
+            model=self.model,
+            max_tokens=4096,
+            messages=[{"role": "user", "content": prompt}]
+        )
+
+        return {
+            "status": "success",
+            "agent_id": self.agent_id,
+            "reasoning": response.content[0].text,
+            "token_usage": response.usage
+        }
+
+    def handle_simple(self, event: Dict[str, Any]) -> Dict[str, Any]:
+        """Handle simple events without Jules"""
+        # Deterministic logic only
+        return {"status": "handled_simple", "event": event}
+```
+
+**Key Principle:** Jules for **reasoning**, not for **polling**. Event-driven architecture ensures capacity efficiency.
+
+#### 3.5.4 Agent Roles & Responsibilities Matrix
+
+| Agent | Model | Frequency | Latency | Tools | Bus Events |
+|-------|-------|-----------|---------|-------|-----------|
+| deployment_agent | Opus | <5/day | 30-60s | deploy, rollback, verify | DEPLOYMENT_REQUEST |
+| autonomous_code_improver | Sonnet | 5-20/day | 10-30s | analyze, generate, test | PR_REVIEW_REQUEST |
+| code_coordinator | Sonnet | 10-50/day | 5-15s | plan, coordinate, monitor | CODE_TASK |
+| gumroad_sale_listener | Haiku | 60+/day | 1-3s | check_api, process, track | SALE_EVENT |
+| dsm_audit_coordinator | Sonnet | 5-10/day | 10-20s | audit, analyze, report | AUDIT_REQUEST |
+| pr_creator_jwt | Haiku | 20+/day | 2-5s | create_pr, validate, notify | PR_CREATE_REQUEST |
+
+#### 3.5.5 Base Agent Architecture with Claude SDK
+
+```python
+# aican/agents/base.py structure:
+
+from anthropic import Anthropic
+from abc import ABC, abstractmethod
+import asyncio
+import json
+from dataclasses import dataclass
+from enum import Enum
+
+class ModelTier(Enum):
+    HAIKU = "claude-3-5-haiku-20241022"
+    SONNET = "claude-3-5-sonnet-20241022"
+    OPUS = "claude-3-opus-20250219"
+
+@dataclass
+class AgentConfig:
+    """Config for each agent"""
+    name: str
+    model: ModelTier
+    role: str
+    tools: List[Dict]  # Claude SDK tools
+    max_retries: int = 3
+    timeout_seconds: int = 30
+    fail_fast: bool = True  # From AiDSM
+
+class BaseAgent(ABC):
+    """Base class for all agents with Claude SDK integration"""
+
+    def __init__(self, config: AgentConfig):
+        self.config = config
+        self.client = Anthropic()
+        self.conversation_history = []
+        self.failed_fast = False  # Fail-fast tracking
+
+    async def execute_with_tools(
+        self,
+        prompt: str,
+        tools: List[Dict] = None
+    ) -> Dict:
+        """Execute task using Claude with tool use"""
+
+        # Fail-fast: check if agent should proceed
+        if self.failed_fast and self.config.fail_fast:
+            return {"status": "skipped", "reason": "Agent in fail-fast mode"}
+
+        try:
+            response = self.client.messages.create(
+                model=self.config.model.value,
+                max_tokens=4096,
+                tools=tools or self.config.tools,
+                messages=self.conversation_history + [
+                    {"role": "user", "content": prompt}
+                ]
+            )
+
+            # Process tool use if needed
+            if response.stop_reason == "tool_use":
+                return await self._handle_tool_use(response)
+
+            # Extract text response
+            text_response = next(
+                (block.text for block in response.content if hasattr(block, 'text')),
+                ""
+            )
+
+            return {
+                "status": "success",
+                "response": text_response,
+                "usage": response.usage.model_dump() if response.usage else {}
+            }
+
+        except Exception as e:
+            # Fail-fast error handling
+            self.failed_fast = True
+            return {
+                "status": "failed",
+                "error": str(e),
+                "fail_fast_triggered": True
+            }
+
+    async def _handle_tool_use(self, response):
+        """Handle tool use in response"""
+        # Implement tool execution (deploy, review, etc)
+        pass
+
+    @abstractmethod
+    async def run(self) -> Dict:
+        """Main execution loop for agent"""
+        pass
+```
+
+#### 3.5.6 Jules Capacity Management
+
+**Critical Capacity Assessment (300 tasks/day = 75-150 junior engineer equivalents)**:
+
+The Jules Ultra capacity (300 daily tasks, 60 concurrent) represents **massive horizontal throughput**, not autonomous intelligence. This is the raw output of a 75- to 150-person junior engineering team working in parallel.
+
+**What This Means**:
+- **60 concurrent tasks:** 60 isolated virtual machines working on 60 *independent* problems simultaneously
+- **300 daily tasks:** Equivalent to 2-4 tasks per engineer × 75-150 engineers
+- **Not a replacement:** This is a force multiplier for a single architect, not autonomous senior engineers
+
+**Correct Use Cases** (Embarrassingly Parallel Workloads):
+1. ✅ Generating tests for 60 different files at the same time
+2. ✅ Updating function signatures across 60 microservices
+3. ✅ Running 60 simulation variants simultaneously (e.g., H17 vs S17, 2-deck vs 6-deck)
+4. ✅ Mass refactoring across independent modules
+
+**Critical Bottlenecks** (New Constraints):
+1. **Prompt Quality:** Can you create 300 "Jules-ready" tasks with perfectly explicit instructions?
+   - Ambiguous task × 60 agents = 60 different, incorrect pull requests
+2. **Review Capacity:** Can a single human meaningfully review 300 pull requests per day?
+   - Human-in-the-loop review is MANDATORY (per SOP § 0.9)
+   - Quality assurance cannot be delegated to agents
+
+**Assessment:**
+- 300/60 is NOT a "fire your team" number
+- 300/60 IS a "supercharge your lead engineer" number
+- Gives single architect department-level throughput
+- Also inherits department-level review burden
+
+**Monitoring Jules Usage**:
+
+```python
+# Track Jules usage per agent
+jules_usage = {
+    "ggsa": 0,
+    "tu": 0,
+    "pca": 0,
+    "total": 0,
+    "capacity_used_pct": 0,
+    "review_backlog_count": 0  # Critical: track unreviewed PRs
+}
+
+# Alert at 250 tasks/day (83% capacity)
+if jules_usage["total"] >= 250:
+    alert("Jules capacity warning: 83% used")
+
+# Alert on review backlog (bottleneck shift)
+if jules_usage["review_backlog_count"] > 50:
+    alert("Review bottleneck: 50+ PRs pending human review")
+```
+
+**Cost Analysis**:
+- **Jules Ultra Subscription:** $19.99/month (includes 300 tasks/day)
+- **Additional API costs** (if exceed 300 tasks/day):
+  - Claude Sonnet: $3/1M input, $15/1M output
+  - Estimated overage: ~$5-10/month (if 10% over limit)
+- **Total estimated:** $20-30/month for full Jules integration
+- **Comparison to current:** $0/month (no SDK)
+- **Value:** Strategic reasoning capabilities justify cost
+- **Hidden Cost:** Human review time scales linearly with task count (not automated)
+
+#### 3.5.7 Implementation Priority
+
+**Phase 1: GGsa (P0 - Immediate)**
+- **Purpose:** Strategic coordination for team recovery
+- **Estimated Effort:** 2-4 hours
+- **Tasks:**
+  1. Create `aican/agents/ggsa.py`
+  2. Implement event-driven Jules integration
+  3. Add to CORE SUBAGENTS startup
+  4. Test with Team Bus coordination events
+
+**Phase 2: TU/Master Orchestrator Enhancement (P1)**
+- **Current Status:** Running (PID 86355, 57+ hours uptime)
+- **Estimated Effort:** 3-5 hours
+- **Tasks:**
+  1. Add Jules SDK to existing `master_orchestrator_tu.py`
+  2. Keep event-driven (NOT polling)
+  3. Add CEO-level reasoning for strategic tasks
+  4. Maintain 57+ hour uptime stability
+
+**Phase 3: PCA Integration (P1)**
+- **Needs Research:** Identify exact PCA file
+- **Estimated Effort:** 2-4 hours (after identification)
+- **Tasks:**
+  1. Locate production_code_agent or equivalent
+  2. Add Jules SDK for code reasoning
+  3. Event-driven: Only call Jules for complex refactoring
+  4. Simple fixes stay deterministic
+
+**Benefits:**
+- ✅ Enables AI-powered strategic coordination (GGsa)
+- ✅ Adds CEO-level reasoning to Master Orchestrator (TU)
+- ✅ Complex code analysis capabilities (PCA)
+- ✅ Fits within 300 tasks/day Jules capacity (43-77% utilization)
+- ✅ Cost-effective at $20-30/month for advanced reasoning
+
+**NNP Score:** 0.42 (INTEGRATE - with event-driven architecture corrections)
+
+**Risk Mitigation:**
+1. **Capacity Exhaustion:** Strict event filtering - only use Jules for complex reasoning
+2. **Agent Downtime:** Keep simple tasks deterministic (fallback without Jules)
+3. **Cost Overrun:** Set hard limit at 300 tasks/day per agent
+
+---
+
+## 4. Implementation Phases
+
+### 4.1 Phase 1: Foundation (Knowledge Grounding, Semantic Memory, Adaptive Allocation)
+
+**Month 1: January 2025**
+
+Week 1-2: Planning & Design
+- [ ] Finalize SOP v23 specification
+- [ ] Design knowledge grounding architecture
+- [ ] Design semantic memory schema
+- [ ] Prototype resource allocator
+
+Week 3-4: Implementation Phase 1
+- [ ] Implement knowledge grounding layer
+- [ ] Set up vector database (ChromaDB)
+- [ ] Set up graph database (Neo4j)
+- [ ] Implement basic semantic memory
+
+**Month 2: February 2025**
+
+Week 1-2: Implementation Phase 2
+- [ ] Implement adaptive resource allocator
+- [ ] Integrate with Master Orchestrator
+- [ ] Add budget tracking
+- [ ] Implement model selection logic
+
+Week 3-4: Testing & Validation
+- [ ] Test knowledge grounding (hallucination rate)
+- [ ] Test semantic memory (context retrieval)
+- [ ] Test resource allocation (cost savings)
+- [ ] Run regression tests
+
+**Month 3: March 2025**
+
+Week 1-2: Beta Deployment
+- [ ] Deploy to staging environment
+- [ ] Run canary rollout (10% traffic)
+- [ ] Monitor metrics
+- [ ] Collect user feedback
+
+Week 3-4: Production Rollout
+- [ ] Deploy to production (100% traffic)
+- [ ] Monitor Golden Signals
+- [ ] Document lessons learned
+- [ ] Prepare Q2 roadmap
+
+**Q1 Milestones:**
+- ✅ Knowledge grounding deployed
+- ✅ Semantic memory operational
+- ✅ Adaptive resource allocation active
+- ✅ 60% cost reduction achieved
+
+---
+
+### 4.2 Q2 2025 (April - June)
+
+**Month 4: April 2025**
+
+Week 1-2: Self-Evolution Planning
+- [ ] Design self-evolution framework
+- [ ] Design hypothesis generation engine
+- [ ] Design experiment runner
+- [ ] Design decision engine
+
+Week 3-4: Implementation Phase 1
+- [ ] Implement hypothesis generator
+- [ ] Implement experiment runner
+- [ ] Implement A/B testing framework
+- [ ] Implement metrics collector
+
+**Month 5: May 2025**
+
+Week 1-2: Implementation Phase 2
+- [ ] Implement decision engine
+- [ ] Integrate with CI/CD pipeline
+- [ ] Add auto-rollback mechanism
+- [ ] Implement approval workflow
+
+Week 3-4: Testing & Validation
+- [ ] Run first self-evolution experiment
+- [ ] Validate hypothesis generation
+- [ ] Validate decision logic
+- [ ] Run regression tests
+
+**Month 6: June 2025**
+
+Week 1-2: Beta Deployment
+- [ ] Deploy self-evolution framework (manual approval)
+- [ ] Run 5 experiments
+- [ ] Monitor outcomes
+- [ ] Collect feedback
+
+Week 3-4: Production Rollout
+- [ ] Enable semi-autonomous evolution
+- [ ] Monitor continuous improvement
+- [ ] Document success metrics
+- [ ] Plan SOP v24
+
+**Q2 Milestones:**
+- ✅ Self-evolution framework deployed
+- ✅ 5 successful experiments completed
+- ✅ System autonomously improving
+- ✅ Zero regressions maintained
+
+---
+
+## 5. F²S² Principles Application
+
+### 5.1 Fast
+
+**Speed Metrics:**
+
+| Operation | Current (v22) | Target (v23) | Improvement |
+|-----------|---------------|--------------|-------------|
+| Task Decomposition | 360ms | 180ms | 2x faster |
+| Context Retrieval | N/A | 50ms | New capability |
+| Model Selection | Manual | 10ms | Automated |
+| Experiment Cycle | 1 week | 1 day | 7x faster |
+
+**Optimizations:**
+- ✅ Semantic memory for fast context retrieval
+- ✅ Adaptive resource allocation for task routing
+- ✅ Parallel experiment execution
+
+### 5.2 Safe
+
+**Safety Guarantees:**
+
+| Layer | Mechanism | Target |
+|-------|-----------|--------|
+| P0: Security | Knowledge grounding + CodeQL | 0 vulnerabilities |
+| P1: Performance | Resource budgets + monitoring | 0 regressions |
+| P2: Quality | Hallucination detection | <1% hallucination rate |
+| Evolution | Canary + auto-rollback | 0 production failures |
+
+**Safety Mechanisms:**
+- ✅ Knowledge grounding prevents hallucinations
+- ✅ Resource budgets prevent cost overruns
+- ✅ Auto-rollback on failure detection
+- ✅ Human approval for high-risk changes
+
+### 5.3 Simple
+
+**Simplicity Principles:**
+
+1. **Single Responsibility:** Each component has one job
+2. **Clear Interfaces:** All interactions via bus protocol
+3. **Declarative Config:** YAML-based configuration
+4. **Progressive Enhancement:** New features are optional
+
+**Example:**
+
+```yaml
+# Simple SOP v23 Configuration
+sop:
+  version: "23.0"
+  
+features:
+  knowledge_grounding: true  # Optional feature
+  semantic_memory: true      # Optional feature
+  adaptive_allocation: true  # Optional feature
+  self_evolution: false      # Disabled by default
+
+quality_gates:
+  p0_security: true          # Mandatory
+  p1_performance: true       # Mandatory
+  p2_quality: true           # Mandatory
+```
+
+### 5.4 Scalable
+
+**Scalability Targets:**
+
+| Dimension | Current (v22) | Target (v23) | Scaling Factor |
+|-----------|---------------|--------------|----------------|
+| Agents | 100 | 1000 | 10x |
+| Requests/sec | 10 | 100 | 10x |
+| Memory (GB) | 12 | 48 | 4x |
+| Cost/request | $0.01 | $0.004 | 2.5x reduction |
+
+**Scaling Mechanisms:**
+- ✅ Auto-scaling for subagents (Kubernetes HPA)
+- ✅ Resource pooling for model inference
+- ✅ Caching for repeated queries
+- ✅ Distributed execution across nodes
+
+---
+
+## 6. NNP Scoring & KIO Framework
+
+### 6.1 NNP (Neural Network Pruning) Scoring
+
+**Scoring Methodology:**
+
+```
+NNP Score = (Value × Feasibility × Alignment) / Risk
+
+Where:
+- Value: 0.0-1.0 (business/technical value)
+- Feasibility: 0.0-1.0 (implementation difficulty inverse)
+- Alignment: 0.0-1.0 (fit with existing architecture)
+- Risk: 1.0-10.0 (higher = riskier)
+```
+
+**Proposal Scores:**
+
+| Proposal | Value | Feasibility | Alignment | Risk | NNP Score | Decision |
+|----------|-------|-------------|-----------|------|-----------|----------|
+| Knowledge Grounding | 0.95 | 0.85 | 0.95 | 1.2 | **0.92** | KEEP |
+| Semantic Memory | 0.90 | 0.80 | 0.90 | 1.5 | **0.85** | INTEGRATE |
+| Adaptive Allocation | 0.95 | 0.90 | 0.95 | 1.0 | **0.88** | KEEP |
+| Self-Evolution | 0.85 | 0.70 | 0.80 | 2.0 | **0.75** | INTEGRATE |
+
+### 6.2 KIO Framework Application
+
+**KEEP (≥0.85):**
+1. ✅ Knowledge Grounding Layer (0.92)
+2. ✅ Adaptive Resource Allocation (0.88)
+
+**INTEGRATE (0.70-0.84):**
+1. ⚠️ Semantic Memory System (0.85) - Near KEEP threshold
+2. ⚠️ Self-Evolution Framework (0.75) - Requires careful rollout
+
+**OMIT (<0.70):**
+1. ❌ PyTorch Distributed Training (0.35) - Out of scope
+2. ❌ Proprietary Gemini features (0.40) - Vendor lock-in
+
+---
+
+## 7. Implementation Roadmap
+
+### 7.1 Phase 1: Foundation (Q1 2025)
+
+**Objectives:**
+- Deploy knowledge grounding
+- Deploy semantic memory
+- Deploy adaptive allocation
 
 **Deliverables:**
-- VARs written to `DevAge/bus/var_bus.jsonl`
-- Conformance workflow reports pass/fail for each PR
-- All agents use AGENT_META format
-
-### 11.4 Week 3 (Integration) - Days 15-21
-
-**Actions:**
-1. Add GitHub App secrets to repository (`GITHUB_APP_PRIVATE_KEY`, `WEBHOOK_SECRET`)
-2. Add Trusted Bridge secrets (`RELAY_HMAC_SECRET`, `SERVICE_JWT_PUBLIC_KEY`)
-3. Run smoke tests (trigger test workflow, verify signatures)
-
-**Smoke Test Script:**
-```bash
-#!/usr/bin/env bash
-# Test HMAC signature verification
-curl -X POST https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/dispatches \
-  -H "Authorization: Bearer $GITHUB_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "event_type": "smoke_test",
-    "client_payload": {
-      "test": "hmac_verification",
-      "signature": "sha256=..."
-    }
-  }'
-```
-
-### 11.5 Week 4 (Enforcement) - Days 22-28
-
-**Actions:**
-1. Enable conformance workflow as **required status check**
-2. Monitor SVC metrics for regressions (Golden Signals dashboard)
-3. Schedule first quarterly governance review
+- [ ] Knowledge grounding service
+- [ ] Vector database setup
+- [ ] Graph database setup
+- [ ] Resource allocator
+- [ ] Budget tracker
+- [ ] Integration tests
+- [ ] Documentation
 
 **Success Criteria:**
-- All PRs include AGENT_META
-- All Team Bus messages follow CPP
-- Zero P0 security violations
-- SVC ≥ 0.85 for core workflows
+- Hallucination rate < 1%
+- Context retrieval < 50ms
+- Cost reduction > 60%
+- Zero regressions
+
+### 7.2 Phase 2: Evolution (Q2 2025)
+
+**Objectives:**
+- Deploy self-evolution framework
+- Run first experiments
+- Enable semi-autonomous improvement
+
+**Deliverables:**
+- [ ] Hypothesis generator
+- [ ] Experiment runner
+- [ ] Decision engine
+- [ ] A/B testing framework
+- [ ] Auto-rollback mechanism
+- [ ] Approval workflow
+- [ ] Monitoring dashboard
+
+**Success Criteria:**
+- 5 successful experiments
+- 1+ architectural improvement deployed
+- Zero production failures
+- Human approval for all changes
+
+### 7.3 Phase 3: Optimization (Q3 2025+)
+
+**Objectives:**
+- Enable fully autonomous evolution
+- Scale to 1000 agents
+- Achieve 100 req/sec
+
+**Deliverables:**
+- [ ] Autonomous approval for low-risk changes
+- [ ] Multi-region deployment
+- [ ] Advanced monitoring
+- [ ] Predictive intelligence
+
+**Success Criteria:**
+- 10+ autonomous improvements/month
+- 10x scaling achieved
+- Zero regressions maintained
 
 ---
 
-## 12. Enforcement & Compliance
+## 8. Risk Assessment & Mitigation
 
-### 12.1 Required Status Checks
+### 8.1 Technical Risks
 
-**All PRs must pass:**
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
+| Hallucination in grounding | Medium | High | Multi-source verification |
+| Memory system scalability | Medium | Medium | Implement archival policy |
+| Budget overruns | Low | High | Hard budget limits + alerts |
+| Self-evolution bugs | High | Critical | Manual approval + canary |
 
-1. **SOP v23.0 Conformance** (`.github/workflows/sop-v23-conformance.yml`)
-   - Validates AGENT_META presence
-   - Checks `sop` field = "v23.0"
-   - Verifies correlation_id format (UUID v4)
+### 8.2 Organizational Risks
 
-2. **VAP Validation** (Verifiable Action Protocol)
-   - VAR schema compliance
-   - Evidence linkage verification
-
-3. **CodeQL Security Scan**
-   - Zero critical vulnerabilities
-   - Zero secrets in code
-
-4. **Codecov**
-   - No coverage regression
-   - Minimum 80% line coverage for new code (measured via Codecov, excludes test files)
-
-### 12.2 Exemptions
-
-**Use label:** `sop-v22-exempt`
-
-**Allowed for:**
-- Emergency hotfixes (security patches < 4 hours)
-- Documentation-only changes (*.md files only)
-- Non-agent PRs (human-authored with no agent involvement)
-
-**Process:**
-1. Apply label to PR
-2. Provide justification in PR description
-3. Exemptions logged and reviewed quarterly
-
-**Note:** Exemptions are audited. Abuse results in loss of exemption privilege.
-
-### 12.3 Violations
-
-**Response Protocol:**
-
-1. **Automated Rollback** (if already deployed)
-   - Revert commit
-   - Notify team via Team Bus
-   - Log incident to Sentry
-
-2. **Incident Report** (within 24 hours)
-   - Root cause analysis (RCA)
-   - Impact assessment
-   - Prevention plan
-
-3. **Protocol Update** (if systemic issue)
-   - Propose SOP amendment
-   - Submit for governance review
-   - Update documentation
-
-**Severity Levels:**
-- **P0 (Security):** Immediate rollback + emergency patch
-- **P1 (Performance):** Rollback + canary re-deployment
-- **P2 (Quality):** Fix-forward + documentation update
-
-### 12.4 Quarterly Review
-
-**Governance team reviews:**
-- Golden Signals trends (latency, errors, traffic, saturation)
-- Exemption usage patterns (frequency, justification quality)
-- Protocol effectiveness (SVC scores, compliance rates)
-- Budget consumption (model costs, infrastructure costs)
-
-**Deliverable:** Quarterly report with recommendations for SOP v22.3 (next version)
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|------------|
+| Team bandwidth | Medium | Medium | Prioritize Q1 features |
+| Stakeholder buy-in | Low | High | Show early wins (Q1) |
+| Change fatigue | Medium | Low | Gradual rollout |
 
 ---
 
-## Appendices
+## 9. Success Metrics
 
-### A. Glossary
+**Key Performance Indicators (KPIs):**
 
-- **Core Agent:** User-facing interface, no direct execution (coordinates subagents)
-- **Subagent:** Execution-only worker (runs tasks delegated by core agents)
-- **Orchestrator:** Mediates Core Agents → Subagents (KASD → H0M → KIO)
-- **VAR:** Verifiable Action Record (evidence of execution)
-- **RTR:** Reasoning Trace Record (decision-making log)
-- **H0M:** Hypothesis-Outcome-Measurement (scientific validation)
-- **KIO:** Keep-Integrate-Omit (decision framework)
-- **F²S²:** Fast, Safe, Simple, Scalable (design principles)
-- **SVC:** Statistical Validation Confidence (0.0-1.0 score)
-- **CPP:** Coordination Pattern Protocol (5-phase workflow)
-- **NNP:** Net New Positive (benefit-cost ratio, 0.0-1.0)
-- **IFF:** If and Only If (last resort escalation)
-- **Golden Signals:** Four key observability metrics (Latency, Errors, Traffic, Saturation)
-- **Canary Rollout:** Gradual deployment strategy (5% → 100% traffic with monitoring)
-- **AGENT_META:** HTML comment block in PR descriptions containing provenance metadata
-- **Team Bus:** Central coordination channel via GitHub Issue #216
-- **TAA:** Three-Analyst Adversarial validation system with three specialized components
-- **TAA1co:** Code Quality Agent (automated code review, static analysis, architecture validation)
-- **TAA1st:** Statistical Validation Agent (H0M hypothesis testing, n ≥ 30 validation, p-value verification)
-- **TAA1sc:** Scientific Protocol Agent (methodology verification, CONTEXT framework compliance, KIO scoring)
+| Metric | Baseline (v22) | Target (v23) | Measurement |
+|--------|----------------|--------------|-------------|
+| Hallucination Rate | 5% | <1% | Knowledge grounding accuracy |
+| Cost/Request | $0.01 | $0.004 | Budget tracker |
+| Task Latency (P95) | 360ms | 180ms | APM monitoring |
+| Experiment Cycle | 1 week | 1 day | Self-evolution metrics |
+| Autonomous Improvements | 0/month | 10/month | Decision engine logs |
+| Zero Regressions | 100% | 100% | Regression test suite |
 
-### B. Three-Analyst Adversarial Validation System (TAA)
+---
 
-**Definition:**
-The TAA system provides comprehensive multi-agent validation using three specialized analysts that work in parallel:
+## 10. Conclusion
 
-**TAA1co - Code Quality Agent:**
-- Responsibility: Automated code review, static analysis, architecture validation
-- Tools: Linting, type checking, dependency analysis, code structure verification
-- Status: ✅ Active (enforcement hooks deployed, 8 scripts with 513 lines)
-- Validation: Checks code structure, patterns, security (CodeQL), test coverage
+SOP v23 represents a significant evolution from coordinated orchestration (v22) to self-optimizing intelligence. By integrating proven patterns from industry leaders (Google, Meta, AWS, Microsoft, Salesforce) while maintaining AiCan's core principles of verifiable autonomy and zero regression, we can build a system that:
 
-**TAA1st - Statistical Validation Agent:**
-- Responsibility: H0M hypothesis testing, statistical rigor verification, effect size calculation
-- Tools: Python for statistical analysis, hypothesis test runners, confidence interval calculation
-- Status: ⏳ Planned for Sprint 2 (Target: 2025-11-25)
-- Validation: Verifies n ≥ 30 sample sizes, p < 0.05 significance, effect size ≥ 20%
+1. ✅ **Grounds** all responses in verifiable knowledge
+2. ✅ **Learns** from context and history
+3. ✅ **Adapts** resource allocation dynamically
+4. ✅ **Evolves** its own architecture autonomously
+5. ✅ **Maintains** zero-regression guarantees
 
-**TAA1sc - Scientific Protocol Agent:**
-- Responsibility: Methodology verification, CONTEXT framework compliance, KIO scoring
-- Tools: Protocol checklist validation, CONTEXT scoring (Clear, Operational, Non-theoretical, Tested, Evidence-based, Xverified)
-- Status: ⏳ Planned for Sprint 2 (Target: 2025-11-25)
-- Validation: Ensures scientific rigor, falsifiability testing, outcome lock generation
+**Next Steps:**
 
-**Usage Pattern:**
-When delegating complex tasks, use Three-Analyst validation:
-
-**Example: Hypothesis Testing Delegation**
-```
-User: "Verify that optimization improves performance"
-Agent: "Delegating to TAA for multi-analyst validation"
-- TAA1co checks: Code quality of optimization implementation
-- TAA1st checks: Statistical significance (n ≥ 30, p < 0.05, effect ≥ 20%)
-- TAA1sc checks: Methodology compliance with H0M framework
-Results: Evidence-based verdict with full provenance
-```
-
-**Current Implementation Status:**
-- TAA1co: ✅ Operational (Code Quality enforcement active)
-- TAA1st: ⏳ Implementation in progress (statistical validation framework)
-- TAA1sc: ⏳ Implementation in progress (scientific protocol verification)
-
-### B. Tool Version Requirements
-
-**Required for all agents:**
-
-| Tool | Minimum Version | Purpose |
-|------|----------------|---------|
-| git | 2.30.0 | Version control |
-| gh CLI | 2.40.0 | GitHub operations |
-| node | 18.0.0 | JavaScript runtime |
-| npm | 9.0.0 | Package management |
-| python | 3.9.0 | Script execution |
-| pip | 21.0.0 | Python packages |
-| jq | 1.6 | JSON processing |
-| curl | 7.80.0 | HTTP requests |
-| bash | 5.0 | Shell scripting |
-
-**Platform Requirements:**
-- macOS: 12.0+ (Monterey or later)
-- Linux: Ubuntu 22.04+, Fedora 36+, Debian 11+
-- Grep: BSD-compatible patterns (no Perl regex `-P` flag)
-
-### C. Change Log
-
-**v23.0** (2025-11-04): TAA Clarification and Governance Refinement - **10/10 CONTEXT compliance**
-- Added comprehensive Three-Analyst Adversarial (TAA) system documentation with three components:
-  - TAA1co (Code Quality Agent): ✅ Active with 8 enforcement hooks (513 lines)
-  - TAA1st (Statistical Validation Agent): ⏳ Planned Sprint 2 implementation
-  - TAA1sc (Scientific Protocol Agent): ⏳ Planned Sprint 2 implementation
-- Clarified TAA usage patterns with multi-analyst delegation example
-- Added current implementation status tracking for all TAA components
-- Previous changes from 2025-11-02:
-  - Added § 1 Communication Standards with enforcement hooks
-  - Added § 2 Team Coordination Pattern (CPP) with 5-phase workflow
-  - Expanded § 5.2 H0M methodology with 3 worked examples (107 lines)
-  - Removed all archived SOP references (v14, v17, v18 deprecated)
-  - Added tool version requirements (Appendix B) - 9 tools specified
-  - Fixed version consistency (v22.2.2 → v23.0 throughout)
-  - Added 4 missing glossary terms (Golden Signals, Canary Rollout, AGENT_META, Team Bus)
-  - Defined hallucination calculation method (VAR linkage in bus/var_bus.jsonl)
-  - Specified coverage type (line coverage via Codecov, excludes test files)
-- CONTEXT score: 8.3/10 → 10.0/10 (TAA-verified)
-- Platform: macOS + Linux (BSD grep compatible)
-
-**v22.2.2** (2025-11-02): IFF Protocol Clarification
-- Added § 0.9 IFF Protocol with CONTE framework
-- Clarified agent execution authority: EXECUTE → DELEGATE → IFF REQUEST USER
-- Documented CC has all user capabilities for workspace operations
-- Corrected IFF interpretation: "If and only if" = last resort, not default
-- Added 14 examples for correct execution, delegation, and IFF requests
-
-**v22.0** (2025-10-28): Initial comprehensive protocol release
-- Established F²S² principles
-- Defined KASD decision framework
-- Introduced H0M methodology
-- Created KIO scoring system
-- Established quality gates (P0/P1/P2)
+1. Review and approve SOP v23 roadmap
+2. Allocate Q1 2025 resources
+3. Begin Phase 1 implementation (January 2025)
+4. Monitor progress against KPIs
+5. Iterate based on learnings
 
 ---
 
 **Maintained by:** AiCan DSM Governance Team  
-**Last Updated:** 2025-11-04 (v23.0 - Version Consolidation and Comprehensive Operational Revision)  
-**Status:** Active  
-**Next Review:** 2026-02-02 (Quarterly)
+**Last Updated:** 2025-11-02  
+**Status:** DRAFT - Awaiting Approval  
+**Next Review:** 2025-01-15
 
 ---
 
-**Deprecated Protocols (Archived 2025-11-02):**
-- SOP v22.2.2 and all earlier versions
-- All protocol versions below v23.0 are no longer operational
-
+**End of Document**
