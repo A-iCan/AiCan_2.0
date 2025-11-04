@@ -441,7 +441,9 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4 = st.tabs(
+        ["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"]
+    )
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -560,6 +562,26 @@ def main():
 
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
+
+    with tab4:
+        st.header("📬 Contact Us")
+
+        with st.form(key="contact_form"):
+            name = st.text_input("Name")
+            email = st.text_input("Email")
+            message = st.text_area("Message")
+            submit_button = st.form_submit_button(label="Submit")
+
+            if submit_button:
+                if name and email and message:
+                    st.success("Thank you for your message!")
+                    # For demo purposes, print to console
+                    print(f"Contact Form Submission:")
+                    print(f"Name: {name}")
+                    print(f"Email: {email}")
+                    print(f"Message: {message}")
+                else:
+                    st.error("Please fill in all fields.")
 
 
 if __name__ == "__main__":
