@@ -1,0 +1,6 @@
+[
+  "Analyze lib/blackjack.ts and generate a complete Jest test suite for the getBestAction function, covering all Hard, Soft, and Pair hand combinations.",
+  "Create a new test file that generates a 1-billion-hand simulation using the BlackjackSimulator class and validates that the final player win rate is between 41.2% and 41.3%.",
+  "Write unit tests for all helper functions in lib/utils.ts, ensuring 100% test coverage for card shuffling and deck creation logic."
+]
+
