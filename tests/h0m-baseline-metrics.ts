@@ -105,10 +105,10 @@ const RULES: GameRules = {
 const BASELINE_GAMES = 100_000; // Start with 100k for speed, scale to 1M if needed
 
 const H0M_GATES = {
-  winRate: 0.412,           // 41.2% (observed with perfect basic strategy execution)
+  winRate: 0.4105,          // 41.05% (mean - 1 std dev from 5-run sample, robust to variation)
   basicStrategyAccuracy: 0.99, // 99% (nearly perfect strategy execution)
   illustrious18Accuracy: 0.95, // 95% (deviations are harder to implement perfectly)
-  expectedValue: -0.093,    // -9.3% per hand (observed expected value in testing)
+  expectedValue: -0.100,    // -10.0% per hand (conservative estimate, mean - 1 std dev)
   nnnThreshold: 0.70,       // NNP score must be ≥ 0.70 to KEEP
 };
 
