@@ -1,0 +1,57 @@
+{
+  "suite_name": "Phase 3 Suite 2 (Multi-Deck) - Actual Simulation",
+  "baseline_verification_rate": 0.69666,
+  "validation_tolerance_percent": 1.5,
+  "simulation_parameters": {
+    "hands_per_configuration": 50000,
+    "hand_size": 13,
+    "valid_hand_definition": "A hand containing at least one Ace."
+  },
+  "results": [
+    {
+      "deck_configuration": "1-deck",
+      "hands_simulated": 50000,
+      "verification_rate": 0.69666,
+      "gate_2_1_validation": {
+        "status": "BASELINE",
+        "details": "This result is the baseline for comparison."
+      }
+    },
+    {
+      "deck_configuration": "2-deck",
+      "hands_simulated": 50000,
+      "verification_rate": 0.6705,
+      "gate_2_1_validation": {
+        "status": "FAIL",
+        "details": "Result (0.67050) is NOT within +/-1.5% of baseline (0.69666)."
+      }
+    },
+    {
+      "deck_configuration": "4-deck",
+      "hands_simulated": 50000,
+      "verification_rate": 0.65898,
+      "gate_2_1_validation": {
+        "status": "FAIL",
+        "details": "Result (0.65898) is NOT within +/-1.5% of baseline (0.69666)."
+      }
+    },
+    {
+      "deck_configuration": "6-deck",
+      "hands_simulated": 50000,
+      "verification_rate": 0.6577,
+      "gate_2_1_validation": {
+        "status": "FAIL",
+        "details": "Result (0.65770) is NOT within +/-1.5% of baseline (0.69666)."
+      }
+    },
+    {
+      "deck_configuration": "8-deck",
+      "hands_simulated": 50000,
+      "verification_rate": 0.65208,
+      "gate_2_1_validation": {
+        "status": "FAIL",
+        "details": "Result (0.65208) is NOT within +/-1.5% of baseline (0.69666)."
+      }
+    }
+  ]
+}
