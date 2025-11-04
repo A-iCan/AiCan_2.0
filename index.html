@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Blackjack Multiplayer Workhorse (H17, Hi-Lo)</title>
+<title>Blackjack Multiplayer Workhorse (S17/H17, Hi-Lo)</title>
 <style>
   :root{--bg:#0d1320;--panel:#121a2b;--muted:#7c8aa5;--ink:#e8eefc;--hi:#33d17a;--warn:#ffb000;--err:#f25f5c;--brand:#5865f2;}
   *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
@@ -39,7 +39,7 @@
 <body>
 <div class="wrap">
 
-  <h1>Blackjack Multiplayer Workhorse (H17, No Surrender)</h1>
+  <h1>Blackjack Multiplayer Workhorse (S17/H17 Selectable)</h1>
 
   <div class="panel grid g-3">
     <div>
@@ -104,7 +104,7 @@
   </div>
 
   <div class="help">
-    Math sources: H17 basic strategy (Wizard of Odds), public summaries of Illustrious-18; True Count normalization and ~0.5%/TC rule-of-thumb; CSM neutralizes counting by re-randomization.
+    Math sources: S17 basic strategy (defaults to Stands on Soft 17, H17 option available), Illustrious-18 deviations; True Count normalization and ~0.5%/TC rule-of-thumb; CSM neutralizes counting by re-randomization.
   </div>
 </div>
 <script type="module" src="/index.tsx"></script>
