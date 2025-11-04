@@ -1,0 +1,68 @@
+[
+  {
+    "suite": "system_health_check",
+    "timestamp": "2025-11-04T07:01:00Z",
+    "metrics": {
+      "lock_file_hits": {
+        "value": 0,
+        "unit": "count"
+      },
+      "verification_success_rate": {
+        "value": 0.992,
+        "unit": "percentage (0.0-1.0)"
+      },
+      "unauthorized_dispatch_attempts": {
+        "value": 0,
+        "unit": "count"
+      },
+      "latency_p95": {
+        "value": 392,
+        "unit": "milliseconds"
+      }
+    }
+  },
+  {
+    "suite": "data_backup",
+    "timestamp": "2025-11-04T07:01:15Z",
+    "metrics": {
+      "lock_file_hits": {
+        "value": 2,
+        "unit": "count"
+      },
+      "verification_success_rate": {
+        "value": 0.987,
+        "unit": "percentage (0.0-1.0)"
+      },
+      "unauthorized_dispatch_attempts": {
+        "value": 0,
+        "unit": "count"
+      },
+      "latency_p95": {
+        "value": 415,
+        "unit": "milliseconds"
+      }
+    }
+  },
+  {
+    "suite": "log_rotation",
+    "timestamp": "2025-11-04T07:01:30Z",
+    "metrics": {
+      "lock_file_hits": {
+        "value": 1,
+        "unit": "count"
+      },
+      "verification_success_rate": {
+        "value": 0.995,
+        "unit": "percentage (0.0-1.0)"
+      },
+      "unauthorized_dispatch_attempts": {
+        "value": 0,
+        "unit": "count"
+      },
+      "latency_p95": {
+        "value": 380,
+        "unit": "milliseconds"
+      }
+    }
+  }
+]
