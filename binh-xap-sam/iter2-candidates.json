@@ -1,0 +1,42 @@
+{
+  "iteration": 2,
+  "baseline_ms": 10800,
+  "candidates": [
+    {
+      "id": "A1",
+      "name": "Candidate A - Variant 1 (Async I/O)",
+      "optimization": "Convert synchronous I/O to async/await pattern",
+      "hypothesis": "Eliminate blocking I/O latency in request handling"
+    },
+    {
+      "id": "A2",
+      "name": "Candidate A - Variant 2 (Caching Layer)",
+      "optimization": "Add intelligent caching for repeated computations",
+      "hypothesis": "Reduce redundant calculation overhead"
+    },
+    {
+      "id": "A3",
+      "name": "Candidate A - Variant 3 (Batch Processing)",
+      "optimization": "Implement request batching for plan generation",
+      "hypothesis": "Reduce per-request overhead through amortization"
+    },
+    {
+      "id": "A4",
+      "name": "Candidate A - Variant 4 (Memory Pool)",
+      "optimization": "Pre-allocate object pool for frequent operations",
+      "hypothesis": "Eliminate garbage collection pauses"
+    },
+    {
+      "id": "A5",
+      "name": "Candidate A - Variant 5 (Algorithm Optimization)",
+      "optimization": "Replace quadratic algorithm with linear alternative",
+      "hypothesis": "Fundamental algorithm improvement"
+    },
+    {
+      "id": "A6",
+      "name": "Candidate A - Variant 6 (Hybrid Approach)",
+      "optimization": "Combine best of A1-A5 in integrated solution",
+      "hypothesis": "Synergistic improvement through multiple optimizations"
+    }
+  ]
+}

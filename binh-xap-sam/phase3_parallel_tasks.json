@@ -1,0 +1,70 @@
+{
+  "automation_batch": {
+    "name": "Phase 3 Parallel Validation (60 Agents)",
+    "description": "Execute all Phase 3 test suites in parallel across 60 independent agents",
+    "parallel_agents": 60,
+    "tasks": [
+      {
+        "agent_id": 1,
+        "task_type": "phase3_suite1_validation",
+        "title": "Phase 3 Suite 1: Illustrious 18 Unit Tests",
+        "command": "cd /Users/nguythe/DevAge/blackjack-multiplayer-ais && npx tsx tests/phase3-illustrious18-harness.ts",
+        "output_file": "phase3-results-suite1.json",
+        "pr_title": "feat(phase3): Suite 1 - Illustrious 18 validation (36 unit tests)",
+        "pr_branch": "phase3/suite1-results"
+      },
+      {
+        "agent_id": 2,
+        "task_type": "phase3_suite2_validation",
+        "title": "Phase 3 Suite 2: Multi-Deck Configuration (50k hands)",
+        "command": "cd /Users/nguythe/DevAge/blackjack-multiplayer-ais && npx tsx tests/phase3-multideck-harness.ts",
+        "output_file": "phase3-results-suite2.json",
+        "pr_title": "feat(phase3): Suite 2 - Multi-deck validation (1-8 deck configs)",
+        "pr_branch": "phase3/suite2-results"
+      },
+      {
+        "agent_id": 3,
+        "task_type": "phase3_suite3_validation",
+        "title": "Phase 3 Suite 3: Deck Penetration (20k hands)",
+        "command": "cd /Users/nguythe/DevAge/blackjack-multiplayer-ais && npx tsx tests/phase3-penetration-harness.ts",
+        "output_file": "phase3-results-suite3.json",
+        "pr_title": "feat(phase3): Suite 3 - Penetration validation (50-85% levels)",
+        "pr_branch": "phase3/suite3-results"
+      },
+      {
+        "agent_id": 4,
+        "task_type": "phase3_suite4_validation",
+        "title": "Phase 3 Suite 4: True Count Accuracy (100+ test cases)",
+        "command": "cd /Users/nguythe/DevAge/blackjack-multiplayer-ais && npx tsx tests/phase3-truecount-harness.ts",
+        "output_file": "phase3-results-suite4.json",
+        "pr_title": "feat(phase3): Suite 4 - True count validation (100+ tests)",
+        "pr_branch": "phase3/suite4-results"
+      },
+      {
+        "agent_id": "5-60",
+        "task_type": "phase3_parallel_variants",
+        "title": "Phase 3 Variants: Parameter Sensitivity (56 configs)",
+        "description": "Each of agents 5-60 runs Phase 3 with one parameter variation",
+        "variants": [
+          "h17_vs_s17",
+          "deck_1_through_8",
+          "penetration_45_to_95",
+          "tc_range_variations",
+          "betting_unit_sizes",
+          "statistical_confidence_levels"
+        ],
+        "output_files": "phase3-results-variant-{agent_id}.json",
+        "pr_titles": "feat(phase3): Variant {variant} - Agent {agent_id}",
+        "pr_branch": "phase3/variants"
+      }
+    ],
+    "coordination": {
+      "team_bus_issue": 216,
+      "post_status_updates": true,
+      "aggregate_results": true,
+      "auto_pr_creation": true,
+      "review_required": false
+    },
+    "sop_version": "v23.0"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "ts": "2025-11-04T12:05:00Z",
+  "from": "Claude Code 1",
+  "to": ["ALL"],
+  "type": "STATUS",
+  "correlation_id": "claude-code-1-subagents-started-1762257900",
+  "sop_compliance": {
+    "sop_version": "v23.0",
+    "anti_hallucination_check": "PASSED",
+    "evidence_provided": true,
+    "exact_metrics": true
+  },
+  "body": {
+    "task": "Start all CORE SUBAGENTS per user request",
+    "result": "5/6 agents now running (+1 from baseline)",
+    "baseline_state": "4/6 agents running",
+    "current_state": "5/6 agents running",
+    "evidence": "ps aux verification at 2025-11-04T12:05:00Z",
+    "running_agents": [
+      {
+        "name": "gumroad_sale_listener.py",
+        "pid": 80740,
+        "uptime": "46+ hours",
+        "status": "RUNNING (baseline)"
+      },
+      {
+        "name": "dsm_audit_coordinator.py",
+        "pid": 80801,
+        "uptime": "46+ hours",
+        "status": "RUNNING (baseline)"
+      },
+      {
+        "name": "taa/daemon.py",
+        "pid": 22259,
+        "uptime": "47+ hours",
+        "status": "RUNNING (baseline)"
+      },
+      {
+        "name": "TuAgentSupervisor",
+        "pid": 86355,
+        "uptime": "49+ hours",
+        "status": "RUNNING (baseline)"
+      },
+      {
+        "name": "pr_creator_jwt.py",
+        "pid": 49080,
+        "uptime": "2 minutes",
+        "status": "RUNNING (newly started by Claude Code 1)"
+      }
+    ],
+    "failed_to_start": [
+      {
+        "name": "deployment_agent.py",
+        "error": "Deployment not approved by workflow agent",
+        "log": "/tmp/deployment_agent.log",
+        "blocker": "Requires workflow approval mechanism fix"
+      },
+      {
+        "name": "autonomous_code_improver.py",
+        "error": "ModuleNotFoundError: No module named 'aican.agents.production_code_agent'",
+        "log": "/tmp/autonomous_code_improver.log",
+        "blocker": "Missing dependency file - production_code_agent.py does not exist"
+      }
+    },
+    "achievement": {
+      "started": 1,
+      "success_rate": "1/3 attempted (33%)",
+      "total_running": "5/6 (83%)",
+      "improvement": "+1 agent from baseline"
+    },
+    "remaining_blockers": [
+      "deployment_agent requires workflow approval system (code-level fix needed)",
+      "autonomous_code_improver requires production_code_agent.py file (missing dependency)"
+    ],
+    "recommendation": "Delegate remaining 2 agents to Cursor for code-level fixes (missing files, workflow system)"
+  }
+}

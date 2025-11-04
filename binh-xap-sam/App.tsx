@@ -1,0 +1,191 @@
+
+import React, { useState, useRef, useCallback } from 'react';
+import { InputMode, AnalysisResult } from './types';
+import { analyzeBinhHand } from './services/geminiService';
+import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
+import AnalysisDisplay from './components/AnalysisDisplay';
+
+const App: React.FC = () => {
+  const [inputMode, setInputMode] = useState<InputMode>(InputMode.None);
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [capturedImage, setCapturedImage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  const stopStream = useCallback(() => {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      setStream(null);
+    }
+  }, [stream]);
+
+  const handleSetInputMode = async (mode: InputMode) => {
+    stopStream();
+    setCapturedImage(null);
+    setAnalysisResult(null);
+    setError(null);
+    setInputMode(mode);
+
+    try {
+      let mediaStream: MediaStream;
+      if (mode === InputMode.Camera) {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      } else if (mode === InputMode.Screen) {
+        mediaStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      } else {
+        return;
+      }
+      setStream(mediaStream);
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+      }
+    } catch (err) {
+      console.error("Error accessing media devices.", err);
+      setError("Could not access media device. Please check permissions and try again.");
+      setInputMode(InputMode.None);
+    }
+  };
+  
+  const handleCapture = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      if (context) {
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageDataUrl = canvas.toDataURL('image/jpeg');
+        setCapturedImage(imageDataUrl);
+        stopStream();
+      }
+    }
+  };
+
+  const handleAnalyze = async () => {
+    if (!capturedImage) return;
+
+    setIsLoading(true);
+    setError(null);
+    setAnalysisResult(null);
+
+    try {
+      const result = await analyzeBinhHand(capturedImage);
+      setAnalysisResult(result);
+    } catch (err) {
+      console.error(err);
+      setError("Failed to analyze the hand. The AI model might be busy or the image unclear. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const handleReset = () => {
+      stopStream();
+      setInputMode(InputMode.None);
+      setCapturedImage(null);
+      setAnalysisResult(null);
+      setError(null);
+      setIsLoading(false);
+  }
+
+  const renderContent = () => {
+    if (isLoading) {
+      return (
+        <div className="flex flex-col items-center justify-center text-center p-8">
+            <LoadingIcon className="w-16 h-16 animate-spin text-gold-accent" />
+            <h2 className="text-2xl font-bold mt-4 text-gold-accent">Analyzing Your Hand...</h2>
+            <p className="mt-2 text-light-slate max-w-md">Our AI strategist is calculating probabilities and finding the optimal arrangement. This may take a moment.</p>
+        </div>
+      );
+    }
+    
+    if (error) {
+       return (
+        <div className="flex flex-col items-center justify-center text-center p-8 bg-navy-blue rounded-lg shadow-xl">
+            <h2 className="text-2xl font-bold text-red-400">An Error Occurred</h2>
+            <p className="mt-2 text-light-slate max-w-md">{error}</p>
+            <button
+                onClick={handleReset}
+                className="mt-6 flex items-center justify-center px-6 py-3 bg-gold-accent text-royal-blue font-bold rounded-lg shadow-md hover:bg-yellow-500 transition-colors duration-300"
+            >
+                <RetryIcon className="w-5 h-5 mr-2" />
+                Try Again
+            </button>
+        </div>
+      );
+    }
+
+    if (analysisResult) {
+      return <AnalysisDisplay result={analysisResult} onReset={handleReset} />;
+    }
+
+    if (capturedImage) {
+      return (
+        <div className="w-full max-w-2xl mx-auto flex flex-col items-center">
+          <h2 className="text-2xl font-bold text-gold-accent mb-4">Captured Image</h2>
+          <img src={capturedImage} alt="Captured cards" className="rounded-lg shadow-lg mb-6 w-full" />
+          <div className="flex space-x-4">
+             <button onClick={() => setCapturedImage(null)} className="px-6 py-3 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600 transition-colors">
+                Retake
+            </button>
+            <button onClick={handleAnalyze} className="px-8 py-3 bg-gold-accent text-royal-blue font-bold rounded-lg shadow-md hover:bg-yellow-500 transition-colors">
+                Analyze Hand
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (stream) {
+      return (
+        <div className="w-full max-w-2xl mx-auto flex flex-col items-center">
+            <video ref={videoRef} autoPlay playsInline className="w-full rounded-lg shadow-lg mb-6 bg-black"></video>
+            <button onClick={handleCapture} className="flex items-center justify-center w-20 h-20 bg-red-600 rounded-full hover:bg-red-700 transition-colors duration-300 focus:outline-none focus:ring-4 focus:ring-red-400 shadow-xl">
+               <CaptureIcon className="w-10 h-10 text-white" />
+            </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="text-center">
+          <h2 className="text-3xl font-bold text-gold-accent mb-2">Choose Your Input Method</h2>
+          <p className="mb-8 text-light-slate">Use your camera or record your screen to capture your 13 cards.</p>
+          <div className="flex flex-col sm:flex-row justify-center gap-6">
+              <button onClick={() => handleSetInputMode(InputMode.Camera)} className="group flex flex-col items-center p-8 bg-navy-blue rounded-lg shadow-lg hover:bg-opacity-80 hover:scale-105 transition-all duration-300 w-64">
+                  <CameraIcon className="w-16 h-16 mb-4 text-gold-accent group-hover:text-yellow-400 transition-colors" />
+                  <span className="text-xl font-semibold text-white-smoke">Use Camera</span>
+              </button>
+              <button onClick={() => handleSetInputMode(InputMode.Screen)} className="group flex flex-col items-center p-8 bg-navy-blue rounded-lg shadow-lg hover:bg-opacity-80 hover:scale-105 transition-all duration-300 w-64">
+                  <ScreenIcon className="w-16 h-16 mb-4 text-gold-accent group-hover:text-yellow-400 transition-colors" />
+                  <span className="text-xl font-semibold text-white-smoke">Record Screen</span>
+              </button>
+          </div>
+      </div>
+    );
+  };
+  
+
+  return (
+    <div className="min-h-screen bg-royal-blue flex flex-col items-center justify-center p-4 sm:p-6">
+      <header className="w-full max-w-5xl mx-auto text-center mb-8">
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-gold-accent tracking-wide">Binh Xap Sam AI Guide</h1>
+        <p className="mt-2 text-lg text-light-slate">Your Personal Card Game Strategist</p>
+      </header>
+      <main className="w-full max-w-5xl mx-auto bg-navy-blue/50 rounded-xl shadow-2xl p-6 sm:p-10 flex items-center justify-center min-h-[500px]">
+        {renderContent()}
+        <canvas ref={canvasRef} className="hidden"></canvas>
+      </main>
+      <footer className="w-full max-w-5xl mx-auto text-center mt-8 text-sm text-light-slate/70">
+        <p>This tool provides suggestions based on probability. Ultimate success depends on game context and opponent behavior.</p>
+      </footer>
+    </div>
+  );
+};
+
+export default App;

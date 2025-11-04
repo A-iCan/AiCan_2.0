@@ -1,0 +1,68 @@
+{
+  "iteration": 4,
+  "strategy": "orthogonal_optimization",
+  "context": "Existing bottleneck analysis suggests new directions beyond A5.5",
+  "candidates": [
+    {
+      "id": "B1",
+      "name": "Architecture B1: Connection pooling + keep-alive optimization",
+      "description": "Optimize HTTP connections, reduce overhead per request",
+      "expected_improvement": 5.5,
+      "baseline": 26000,
+      "expected": 23636,
+      "improvement_percent": 9,
+      "complexity": "Low",
+      "risk": "Low",
+      "orthogonal_to": "A5.5"
+    },
+    {
+      "id": "B2",
+      "name": "Architecture B2: Worker thread pool for parallel processing",
+      "description": "Use worker threads to parallelize asset preparation",
+      "expected_improvement": 6.0,
+      "baseline": 26000,
+      "expected": 21667,
+      "improvement_percent": 17,
+      "complexity": "High",
+      "risk": "Medium",
+      "orthogonal_to": "A5.5"
+    },
+    {
+      "id": "B3",
+      "name": "Architecture B3: Memory-mapped file access for asset loading",
+      "description": "Use mmap for faster file I/O and reduced memory allocation",
+      "expected_improvement": 5.8,
+      "baseline": 26000,
+      "expected": 22069,
+      "improvement_percent": 15,
+      "complexity": "Medium",
+      "risk": "Low",
+      "orthogonal_to": "A5.5"
+    },
+    {
+      "id": "B4",
+      "name": "Architecture B4: Zero-copy optimization with buffer sharing",
+      "description": "Eliminate data copying during asset processing pipeline",
+      "expected_improvement": 6.25,
+      "baseline": 26000,
+      "expected": 20800,
+      "improvement_percent": 20,
+      "complexity": "High",
+      "risk": "High",
+      "orthogonal_to": "A5.5"
+    },
+    {
+      "id": "B5",
+      "name": "Architecture B5: Combined (A5.5 + B1 + B3) - full stack v2",
+      "description": "Integrate connection pooling and memory mapping with existing stack",
+      "expected_improvement": 7.5,
+      "baseline": 26000,
+      "expected": 17333,
+      "improvement_percent": 33,
+      "complexity": "High",
+      "risk": "Medium",
+      "orthogonal_to": "A5.5"
+    }
+  ],
+  "generated_at": "2025-11-02T14:30:00.000Z"
+}
