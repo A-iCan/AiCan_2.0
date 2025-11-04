@@ -338,6 +338,26 @@ def load_workflow_runs() -> List[Dict[str, Any]]:
     return sorted(runs, key=lambda x: x.get("timestamp", ""), reverse=True)
 
 
+def save_contact_submission(data: Dict[str, str]):
+    """Save contact form submission to contacts directory"""
+    contacts_dir = Path(__file__).parent.parent / "contacts"
+    contacts_dir.mkdir(exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"contact_{timestamp}_{str(uuid.uuid4())[:8]}.json"
+    filepath = contacts_dir / filename
+
+    submission_data = {
+        "name": data["name"],
+        "email": data["email"],
+        "message": data["message"],
+        "timestamp": datetime.now().isoformat(),
+    }
+
+    with open(filepath, "w") as f:
+        json.dump(submission_data, f, indent=2, default=str)
+
+
 def create_seed_run():
     """Create a seed run example"""
     seed_run = {
@@ -441,7 +461,7 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact"])
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -560,6 +580,23 @@ def main():
 
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
+
+    with tab4:
+        st.header("📬 Contact Us")
+
+        with st.form(key="contact_form"):
+            name = st.text_input("Name")
+            email = st.text_input("Email")
+            message = st.text_area("Message")
+            submit_button = st.form_submit_button(label="Submit")
+
+            if submit_button:
+                if name and email and message:
+                    submission_data = {"name": name, "email": email, "message": message}
+                    save_contact_submission(submission_data)
+                    st.success("Thank you for your message! We will get back to you soon.")
+                else:
+                    st.error("Please fill out all fields.")
 
 
 if __name__ == "__main__":
