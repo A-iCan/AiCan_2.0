@@ -91,6 +91,11 @@ export const getAdvice = (player: Card[], dealer: Card, trueCount: number, deale
     if (r === '9') { if (![7,10,11].includes(du)) return 'SPLIT'; else /* 9 vs 7/10/A */ return 'STAND'; }
     if (r === '7') { if (du <= 7) return 'SPLIT'; }
     if (r === '6') { if (du <= 6) return 'SPLIT'; }
+    // Pair of 5s: treat as Hard 10 (never split, follow hard 10 logic below)
+    if (r === '5') {
+      // Hard 10 vs 2-9 = Double, vs 10/A = Hit
+      return (du <= 9) ? 'DOUBLE' : 'HIT';
+    }
     if (r === '4') { if (du === 5 || du === 6) return 'SPLIT'; }
     if (r === '2' || r === '3') { if (du <= 7) return 'SPLIT'; }
   }
@@ -141,7 +146,13 @@ export const getAdvice = (player: Card[], dealer: Card, trueCount: number, deale
   }
 
   // Hard totals
-  if (pv.total >= 17) return 'STAND';
+  if (pv.total >= 19) return 'STAND';  // 19-21 always stand
+  if (pv.total === 18) {
+    // 18 vs 9,10,A = Hit (Basic Strategy exception)
+    if (du >= 9) return 'HIT';
+    return 'STAND';
+  }
+  if (pv.total === 17) return 'STAND';
   if (pv.total <= 8) return 'HIT';
   if (pv.total === 12) {
     // 12 vs 4,5,6 = Stand; 12 vs 2,3,7-A = Hit (Basic Strategy)
@@ -152,7 +163,17 @@ export const getAdvice = (player: Card[], dealer: Card, trueCount: number, deale
   if (pv.total === 10) return (du <= 9) ? 'DOUBLE' : 'HIT';
   if (pv.total === 9)  return (du >= 3 && du <= 6) ? 'DOUBLE' : 'HIT';
   // 13–16
-  if (du <= 6) return 'STAND';
+  if (pv.total >= 13 && pv.total <= 16) {
+    // Against dealer 2-6: Stand
+    if (du >= 2 && du <= 6) return 'STAND';
+    // Against dealer 7-A: Hit (unless surrender available and advantageous)
+    // 15 vs 10 and 16 vs 9/10/A can surrender at TC=0 with late surrender
+    if (rules.surrender === 'late') {
+      if (pv.total === 15 && du === 10) return 'SURRENDER';
+      if (pv.total === 16 && du >= 9) return 'SURRENDER';
+    }
+    return 'HIT';
+  }
   return 'HIT';
 };
 

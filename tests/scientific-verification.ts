@@ -31,12 +31,12 @@ const TEST_CASES = [
   { name: 'Hard 17 vs 7', player: ['T', '7'], dealer: '7', tc: 0, expected: 'Stand' },
   { name: 'Hard 16 vs 7', player: ['9', '7'], dealer: '7', tc: 0, expected: 'Hit' },
   { name: 'Hard 16 vs 6', player: ['9', '7'], dealer: '6', tc: 0, expected: 'Stand' },
-  { name: 'Hard 15 vs 10', player: ['9', '6'], dealer: 'T', tc: 0, expected: 'Hit' },
+  { name: 'Hard 15 vs 10', player: ['9', '6'], dealer: 'T', tc: 0, expected: 'Surrender' }, // With late surrender, correct play is surrender
   { name: 'Hard 12 vs 6', player: ['8', '4'], dealer: '6', tc: 0, expected: 'Stand' },
   { name: 'Hard 12 vs 7', player: ['8', '4'], dealer: '7', tc: 0, expected: 'Hit' },
   { name: 'Hard 11 vs 5', player: ['6', '5'], dealer: '5', tc: 0, expected: 'Double' },
   { name: 'Hard 10 vs 6', player: ['6', '4'], dealer: '6', tc: 0, expected: 'Double' },
-  { name: 'Hard 10 vs T', player: ['6', '4'], dealer: 'T', tc: 0, expected: 'Double' }, // CORRECTED: Hard 10 vs T should Double, not Hit
+  { name: 'Hard 10 vs T', player: ['6', '4'], dealer: 'T', tc: 0, expected: 'Hit' }, // Basic Strategy: Hard 10 vs 10 = Hit (not double)
   { name: 'Hard 9 vs 6', player: ['5', '4'], dealer: '6', tc: 0, expected: 'Double' },
   { name: 'Hard 9 vs 7', player: ['5', '4'], dealer: '7', tc: 0, expected: 'Hit' },
 
@@ -61,7 +61,7 @@ const TEST_CASES = [
   { name: '77 vs 7', player: ['7', '7'], dealer: '7', tc: 0, expected: 'Split' },
   { name: '66 vs 2', player: ['6', '6'], dealer: '2', tc: 0, expected: 'Split' },
   { name: '66 vs 7', player: ['6', '6'], dealer: '7', tc: 0, expected: 'Hit' },
-  { name: '55 vs T', player: ['5', '5'], dealer: 'T', tc: 0, expected: 'Double' },
+  { name: '55 vs T', player: ['5', '5'], dealer: 'T', tc: 0, expected: 'Hit' }, // Pair 5s = Hard 10; Hard 10 vs 10 = Hit (not double)
   { name: '44 vs 5', player: ['4', '4'], dealer: '5', tc: 0, expected: 'Split' },
   { name: '33 vs 7', player: ['3', '3'], dealer: '7', tc: 0, expected: 'Split' },
   { name: '22 vs 7', player: ['2', '2'], dealer: '7', tc: 0, expected: 'Split' },

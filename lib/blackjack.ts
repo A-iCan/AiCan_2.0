@@ -17,7 +17,7 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Hard-16-2': 'S', 'Hard-16-3': 'S', 'Hard-16-4': 'S', 'Hard-16-5': 'S', 'Hard-16-6': 'S',
   'Hard-16-7': 'H', 'Hard-16-8': 'H', 'Hard-16-9': 'Sur', 'Hard-16-T': 'Sur', 'Hard-16-A': 'Sur',
   'Hard-15-2': 'S', 'Hard-15-3': 'S', 'Hard-15-4': 'S', 'Hard-15-5': 'S', 'Hard-15-6': 'S',
-  'Hard-15-7': 'H', 'Hard-15-8': 'H', 'Hard-15-9': 'H', 'Hard-15-T': 'H', 'Hard-15-A': 'H', // FIX: Hard 15 vs T should be Hit, not Surrender (bug fix)
+  'Hard-15-7': 'H', 'Hard-15-8': 'H', 'Hard-15-9': 'H', 'Hard-15-T': 'Sur', 'Hard-15-A': 'H',
   'Hard-14-2': 'S', 'Hard-14-3': 'S', 'Hard-14-4': 'S', 'Hard-14-5': 'S', 'Hard-14-6': 'S',
   'Hard-14-7': 'H', 'Hard-14-8': 'H', 'Hard-14-9': 'H', 'Hard-14-T': 'H', 'Hard-14-A': 'H',
   'Hard-13-2': 'S', 'Hard-13-3': 'S', 'Hard-13-4': 'S', 'Hard-13-5': 'S', 'Hard-13-6': 'S',
@@ -27,7 +27,7 @@ const BASIC_STRATEGY_S17_DAS_LS: Record<string, string> = {
   'Hard-11-2': 'D', 'Hard-11-3': 'D', 'Hard-11-4': 'D', 'Hard-11-5': 'D', 'Hard-11-6': 'D',
   'Hard-11-7': 'D', 'Hard-11-8': 'D', 'Hard-11-9': 'D', 'Hard-11-T': 'D', 'Hard-11-A': 'D',
   'Hard-10-2': 'D', 'Hard-10-3': 'D', 'Hard-10-4': 'D', 'Hard-10-5': 'D', 'Hard-10-6': 'D',
-  'Hard-10-7': 'D', 'Hard-10-8': 'D', 'Hard-10-9': 'D', 'Hard-10-T': 'D', 'Hard-10-A': 'H', // FIX: Hard 10 vs T should be Double, not Hit (bug fix)
+  'Hard-10-7': 'D', 'Hard-10-8': 'D', 'Hard-10-9': 'D', 'Hard-10-T': 'H', 'Hard-10-A': 'H',
   'Hard-9-2': 'H', 'Hard-9-3': 'D', 'Hard-9-4': 'D', 'Hard-9-5': 'D', 'Hard-9-6': 'D',
   'Hard-9-7': 'H', 'Hard-9-8': 'H', 'Hard-9-9': 'H', 'Hard-9-T': 'H', 'Hard-9-A': 'H',
   'Hard-8-': 'H', 'Hard-7-': 'H', 'Hard-6-': 'H', 'Hard-5-': 'H',
