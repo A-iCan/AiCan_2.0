@@ -250,9 +250,14 @@ class WorkflowEngine:
                 if step.completed:
                     st.success(f"✅ {step.name} completed")
                     if step.result:
-                        st.text_area(
-                            f"{step.name} Results", step.result, height=200, key=f"result_{i}"
-                        )
+                        _, c2, _ = st.columns([0.1, 0.8, 0.1])
+                        with c2:
+                            st.text_area(
+                                f"{step.name} Results",
+                                step.result,
+                                height=200,
+                                key=f"result_{i}",
+                            )
 
         if all(step.completed for step in self.workflow_steps):
             results["status"] = "completed"
@@ -447,11 +452,13 @@ def main():
         st.header("🚀 Start New Workflow")
 
         # Task input
-        task_description = st.text_area(
-            "📝 Describe your task or project:",
-            placeholder="e.g., Build a customer analytics dashboard, Create a mobile app for food delivery, Design a machine learning pipeline...",
-            height=100,
-        )
+        _, c2, _ = st.columns([0.1, 0.8, 0.1])
+        with c2:
+            task_description = st.text_area(
+                "📝 Describe your task or project:",
+                placeholder="e.g., Build a customer analytics dashboard, Create a mobile app for food delivery, Design a machine learning pipeline...",
+                height=100,
+            )
 
         if st.button("▶️ Start Workflow", disabled=not task_description.strip()):
             if task_description.strip():
