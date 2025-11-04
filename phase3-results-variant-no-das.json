@@ -1,0 +1,29 @@
+{
+  "simulation_id": "phase3-variant-8-no-das",
+  "variant": 8,
+  "description": "Simulation results for Phase 3, Variant 8 of the Blackjack strategy tests.",
+  "rules": {
+    "double_after_split": false,
+    "blackjack_payout": 1.5,
+    "dealer_stands_on": "soft_17"
+  },
+  "timestamp": "2025-11-04T07:06:00Z",
+  "execution_summary": {
+    "total_hands": 1000000,
+    "execution_time_seconds": 125.5,
+    "environment": "simulated_environment"
+  },
+  "results": {
+    "player_win_rate": 0.4925,
+    "dealer_win_rate": 0.4255,
+    "push_rate": 0.0820,
+    "player_blackjack_rate": 0.0475,
+    "house_edge": 0.0525
+  },
+  "raw_metrics": {
+    "player_wins": 492500,
+    "dealer_wins": 425500,
+    "pushes": 82000,
+    "player_blackjacks": 47500
+  }
+}
