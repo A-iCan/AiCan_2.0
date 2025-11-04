@@ -1,0 +1,86 @@
+{
+  "success": true,
+  "numTests": 20,
+  "testResults": [
+    {
+      "name": "deal() should return 4 hands",
+      "passed": true
+    },
+    {
+      "name": "deal() should return hands of 13 cards each",
+      "passed": true
+    },
+    {
+      "name": "deal() should not deal duplicate cards",
+      "passed": true
+    },
+    {
+      "name": "deal() should deal all 52 cards",
+      "passed": true
+    },
+    {
+      "name": "deal() hands should not contain null or undefined cards",
+      "passed": true
+    },
+    {
+      "name": "GameEngine constructor should create a deck of 52 cards",
+      "passed": true
+    },
+    {
+      "name": "deal() should reduce the deck size to 0 after dealing",
+      "passed": true
+    },
+    {
+      "name": "deal() card objects should have 'suit' and 'rank' properties",
+      "passed": true
+    },
+    {
+      "name": "deal() card 'suit' property should be a number",
+      "passed": true
+    },
+    {
+      "name": "deal() card 'rank' property should be a number",
+      "passed": true
+    },
+    {
+      "name": "checkArrangement() should return true for a valid arrangement",
+      "passed": true
+    },
+    {
+      "name": "checkArrangement() should return false for an invalid arrangement (back < middle)",
+      "passed": true
+    },
+    {
+      "name": "checkArrangement() should return false for a hand not equal to 13 cards",
+      "passed": true
+    },
+    {
+      "name": "checkArrangement() should return true for a simple valid arrangement",
+      "passed": true
+    },
+    {
+      "name": "checkArrangement() should handle edge case with Ace-low straight",
+      "passed": true
+    },
+    {
+      "name": "compareHands() should return positive score when player 1 wins",
+      "passed": true
+    },
+    {
+      "name": "compareHands() should return negative score when player 2 wins",
+      "passed": true
+    },
+    {
+      "name": "compareHands() should return 0 for identical hands",
+      "passed": true
+    },
+    {
+      "name": "evaluateHand() should correctly identify a Straight Flush",
+      "passed": true
+    },
+    {
+      "name": "evaluateHand() should throw an error for invalid hand size",
+      "passed": true
+    }
+  ]
+}
