@@ -10,6 +10,7 @@ import path from "node:path";
 import { TerminalAgent } from "./agent.js";
 import { SessionLogger, saveTextToNotion } from "./notionHub.js";
 import { Tracer } from "./tracing/langfuse.js";
+import SimulationEngine from "./SimulationEngine.js";
 
 const program = new Command();
 
@@ -254,6 +255,18 @@ program
       console.error(chalk.red("Error:"), error);
       process.exit(1);
     }
+  });
+
+// Simulate Command
+program
+  .command("simulate")
+  .description("Run a 10,000-hand game simulation")
+  .action(() => {
+    console.log(chalk.blue("🃏 Running card game simulation..."));
+    const engine = new SimulationEngine();
+    const results = engine.run();
+    console.log(chalk.green("✅ Simulation complete!"));
+    console.log(results);
   });
 
 // Parse and execute
