@@ -16,7 +16,7 @@ from typing import Any, AsyncGenerator, Dict, Generator, List, Optional
 from unittest.mock import AsyncMock, MagicMock, Mock, patch
 
 import pytest
-
+import pytest_asyncio
 from aican.agents.tu_agent.core import TuAgent, create_tu_agent
 
 # Import AiCan modules
@@ -133,7 +133,7 @@ def test_logger():
 # Core Component Fixtures
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def orchestrator():
     """Create and initialize AiCan orchestrator for testing"""
     orchestrator = AiCanOrchestrator()
@@ -142,7 +142,7 @@ async def orchestrator():
     await orchestrator.shutdown()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def workflow_executor() -> WorkflowExecutor:
     """Create workflow executor for testing"""
     return WorkflowExecutor()
@@ -154,7 +154,7 @@ def task_manager() -> TaskManager:
     return TaskManager()
 
 
-@pytest.fixture
+@pytest_asyncio.fixture
 async def tu_agent() -> AsyncGenerator[TuAgent, None]:
     """Create Tu Agent for testing"""
     agent = create_tu_agent("test_tu_agent")
