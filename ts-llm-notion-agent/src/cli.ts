@@ -118,6 +118,51 @@ program
     }
   });
 
+function handleError(error: any) {
+  console.error(chalk.red("Error:"), error.message || error);
+  process.exit(1);
+}
+
+export async function readFromSource(options: {
+  file?: string;
+  clipboard?: boolean;
+  text?: string;
+}): Promise<{ content: string; sourceDescription: string }> {
+  if (options.file && (options.clipboard || options.text)) {
+    throw new Error("Cannot specify more than one source (--file, --clipboard, or --text)");
+  }
+
+  if (options.file) {
+    if (!fs.existsSync(options.file)) {
+      throw new Error(`File ${options.file} does not exist`);
+    }
+    const content = fs.readFileSync(options.file, "utf-8");
+    return { content, sourceDescription: `file: ${options.file}` };
+  }
+
+  if (options.clipboard) {
+    const content = await clipboardy.read();
+    return { content, sourceDescription: "clipboard" };
+  }
+
+  if (options.text) {
+    return { content: options.text, sourceDescription: "provided text" };
+  }
+
+  // Default to reading from the last session
+  const logger = new SessionLogger();
+  const lastDir = logger.lastSessionDir();
+  if (!lastDir) {
+    throw new Error("No last session found. Use --file, --clipboard, or --text");
+  }
+  const transcriptPath = path.join(lastDir, "transcript.md");
+  if (!fs.existsSync(transcriptPath)) {
+    throw new Error("No transcript found in last session");
+  }
+  const content = fs.readFileSync(transcriptPath, "utf-8");
+  return { content, sourceDescription: `last session: ${lastDir}` };
+}
+
 // Save to Notion Command
 program
   .command("save-notion")
@@ -130,55 +175,20 @@ program
   .option("--tags <tags>", "Comma-separated tags")
   .option("--model <model>", "Model used (for metadata)")
   .action(async (options) => {
-    let text = "";
-    let title = options.title;
-
     try {
-      if (options.file && options.clipboard) {
-        console.error(chalk.red("Error: Cannot specify both --file and --clipboard"));
-        process.exit(1);
-      }
+      const { content, sourceDescription } = await readFromSource(options);
+      console.log(chalk.blue(`📖 Reading from ${sourceDescription}`));
 
-      if (options.file) {
-        if (!fs.existsSync(options.file)) {
-          console.error(chalk.red(`Error: File ${options.file} does not exist`));
-          process.exit(1);
-        }
-        text = fs.readFileSync(options.file, "utf-8");
-        title = title || path.basename(options.file);
-        console.log(chalk.blue(`📖 Reading from file: ${options.file}`));
-      } else if (options.clipboard) {
-        text = await clipboardy.read();
-        title = title || "Clipboard content";
-        console.log(chalk.blue("📋 Reading from clipboard"));
-      } else {
-        // Read from last session
-        const logger = new SessionLogger();
-        const lastDir = logger.lastSessionDir();
-        if (!lastDir) {
-          console.error(chalk.red("Error: No last session found. Use --file or --clipboard"));
-          process.exit(1);
-        }
-        const transcriptPath = path.join(lastDir, "transcript.md");
-        if (!fs.existsSync(transcriptPath)) {
-          console.error(chalk.red("Error: No transcript found in last session"));
-          process.exit(1);
-        }
-        text = fs.readFileSync(transcriptPath, "utf-8");
-        title = title || "Last session";
-        console.log(chalk.blue(`📖 Reading from last session: ${lastDir}`));
-      }
-
-      if (!text.trim()) {
-        console.error(chalk.red("Error: No content to save"));
-        process.exit(1);
+      if (!content.trim()) {
+        handleError("No content to save");
       }
 
       console.log(chalk.yellow("🔄 Saving to Notion..."));
 
+      const title = options.title || (options.file ? path.basename(options.file) : `Content from ${sourceDescription}`);
       const tags = options.tags ? options.tags.split(",").map((t: string) => t.trim()) : undefined;
       const result = await saveTextToNotion({
-        text,
+        text: content,
         source: options.source,
         title,
         repoRoot: options.repo,
@@ -191,12 +201,10 @@ program
         console.log(chalk.gray(`📄 Page ID: ${result.page_id}`));
         console.log(chalk.gray(`📝 Title: ${result.title}`));
       } else {
-        console.error(chalk.red(`❌ Failed to save: ${result.error}`));
-        process.exit(1);
+        handleError(`Failed to save: ${result.error}`);
       }
     } catch (error) {
-      console.error(chalk.red("Error:"), error);
-      process.exit(1);
+      handleError(error);
     }
   });
 
@@ -207,54 +215,23 @@ program
   .option("-f, --file <file>", "File to copy to clipboard")
   .option("-t, --text <text>", "Text to copy to clipboard")
   .action(async (options) => {
-    let text = "";
-
     try {
-      if (options.file && options.text) {
-        console.error(chalk.red("Error: Cannot specify both --file and --text"));
-        process.exit(1);
+      const { content, sourceDescription } = await readFromSource(options);
+      console.log(chalk.blue(`📖 Reading from ${sourceDescription}`));
+
+      if (!content.trim()) {
+        handleError("No content to save");
       }
 
-      if (options.file) {
-        if (!fs.existsSync(options.file)) {
-          console.error(chalk.red(`Error: File ${options.file} does not exist`));
-          process.exit(1);
-        }
-        text = fs.readFileSync(options.file, "utf-8");
-        console.log(chalk.blue(`📖 Reading from file: ${options.file}`));
-      } else if (options.text) {
-        text = options.text;
-        console.log(chalk.blue("📝 Using provided text"));
-      } else {
-        // Read from last session
-        const logger = new SessionLogger();
-        const lastDir = logger.lastSessionDir();
-        if (!lastDir) {
-          console.error(chalk.red("Error: No last session found. Use --file or --text"));
-          process.exit(1);
-        }
-        const transcriptPath = path.join(lastDir, "transcript.md");
-        if (!fs.existsSync(transcriptPath)) {
-          console.error(chalk.red("Error: No transcript found in last session"));
-          process.exit(1);
-        }
-        text = fs.readFileSync(transcriptPath, "utf-8");
-        console.log(chalk.blue(`📖 Reading from last session: ${lastDir}`));
-      }
-
-      if (!text.trim()) {
-        console.error(chalk.red("Error: No content to save"));
-        process.exit(1);
-      }
-
-      await clipboardy.write(text);
+      await clipboardy.write(content);
       console.log(chalk.green("✅ Copied to clipboard successfully"));
-      console.log(chalk.gray(`📝 Length: ${text.length} characters`));
+      console.log(chalk.gray(`📝 Length: ${content.length} characters`));
     } catch (error) {
-      console.error(chalk.red("Error:"), error);
-      process.exit(1);
+      handleError(error);
     }
   });
 
 // Parse and execute
-program.parse();
+if (process.env.JEST_WORKER_ID === undefined) {
+  program.parse();
+}
