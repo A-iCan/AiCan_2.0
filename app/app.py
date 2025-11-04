@@ -7,8 +7,9 @@ A demo implementation of the 10→80→10 workflow with agents
 import asyncio
 import json
 import os
-import re
+import smtplib
 import uuid
+from email.mime.text import MIMEText
 
 # Self-contained agent implementation for demo
 from abc import ABC, abstractmethod
@@ -397,20 +398,20 @@ def create_seed_run():
             json.dump(seed_run, f, indent=2)
 
 
-def save_contact_submission(data: Dict[str, Any]) -> str:
-    """Save contact form submission to submissions directory"""
-    submissions_dir = Path(__file__).parent.parent / "submissions"
-    submissions_dir.mkdir(exist_ok=True)
+def send_email(name, email, message):
+    """Sends an email with the contact form data."""
+    smtp_server = "localhost"
+    smtp_port = 1025
+    sender_email = "noreply@example.com"
+    receiver_email = "contact@example.com"
 
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    submission_id = str(uuid.uuid4())[:8]
-    filename = f"submission_{timestamp}_{submission_id}.json"
-    filepath = submissions_dir / filename
+    msg = MIMEText(f"Name: {name}\nEmail: {email}\n\n{message}")
+    msg["Subject"] = "New Contact Form Submission"
+    msg["From"] = sender_email
+    msg["To"] = receiver_email
 
-    with open(filepath, "w") as f:
-        json.dump(data, f, indent=2, default=str)
-
-    return str(filepath)
+    with smtplib.SMTP(smtp_server, smtp_port) as server:
+        server.send_message(msg)
 
 
 def main():
@@ -458,7 +459,7 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact Us"])
+    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📬 Contact"])
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -580,28 +581,22 @@ def main():
 
     with tab4:
         st.header("📬 Contact Us")
-        st.markdown("We'd love to hear from you! Please fill out the form below.")
 
         with st.form(key="contact_form"):
-            name = st.text_input("Your Name")
-            email = st.text_input("Your Email")
-            message = st.text_area("Message")
-            submit_button = st.form_submit_button(label="Submit")
+            name = st.text_input("Your Name", key="name")
+            email = st.text_input("Your Email", key="email")
+            message = st.text_area("Message", key="message")
+            submit_button = st.form_submit_button(label="Submit", key="submit")
 
             if submit_button:
-                if not all([name, email, message]):
-                    st.error("Please fill out all fields before submitting.")
-                elif not re.match(r"[^@]+@[^@]+\.[^@]+", email):
-                    st.error("Please enter a valid email address.")
+                if name and email and message:
+                    try:
+                        send_email(name, email, message)
+                        st.success("Thank you for your message! We will get back to you shortly.")
+                    except OSError as e:
+                        st.error(f"Error sending email: {e}")
                 else:
-                    submission_data = {
-                        "name": name,
-                        "email": email,
-                        "message": message,
-                        "timestamp": datetime.now().isoformat(),
-                    }
-                    filepath = save_contact_submission(submission_data)
-                    st.success(f"Thank you for your message! Your submission has been saved.")
+                    st.error("Please fill out all fields.")
 
 
 if __name__ == "__main__":
