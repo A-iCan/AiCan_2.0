@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import streamlit as st
+from chatbot import create_chatbot
 
 
 class Message:
@@ -441,7 +442,9 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4 = st.tabs(
+        ["🚀 New Workflow", "📁 Saved Runs", "🤖 Chatbot", "📋 About"]
+    )
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -515,6 +518,9 @@ def main():
                     )
 
     with tab3:
+        create_chatbot()
+
+    with tab4:
         st.header("📋 About AiCan 2.0 Demo")
 
         st.markdown(
