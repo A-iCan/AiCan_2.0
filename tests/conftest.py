@@ -537,4 +537,13 @@ def cleanup_test_environment():
     yield
     # Cleanup code here
     # Reset global state, clear caches, etc.
-    asyncio.get_event_loop().close_if_alive = lambda: None
+    try:
+        loop = asyncio.get_running_loop()
+        if loop.is_running():
+            # Create a future and run the loop until it's complete
+            # to ensure all tasks are finished before closing.
+            future = asyncio.ensure_future(asyncio.sleep(0))
+            loop.run_until_complete(future)
+    except RuntimeError:
+        # No running loop, nothing to do
+        pass
