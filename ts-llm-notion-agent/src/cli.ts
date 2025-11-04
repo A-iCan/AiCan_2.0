@@ -8,6 +8,7 @@ import * as readline from "node:readline";
 import fs from "node:fs";
 import path from "node:path";
 import { TerminalAgent } from "./agent.js";
+import { GeminiAdapter } from "./GeminiAdapter.js";
 import { SessionLogger, saveTextToNotion } from "./notionHub.js";
 import { Tracer } from "./tracing/langfuse.js";
 
@@ -194,6 +195,37 @@ program
         console.error(chalk.red(`❌ Failed to save: ${result.error}`));
         process.exit(1);
       }
+    } catch (error) {
+      console.error(chalk.red("Error:"), error);
+      process.exit(1);
+    }
+  });
+
+// Binh Command
+program
+  .command("binh")
+  .description("Get card arrangement advice from Gemini")
+  .argument("<cards>", "Comma-separated list of 13 cards")
+  .option("-o, --output <file>", "Output file", "binh0-results-gemini-api.json")
+  .action(async (cards, options) => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      console.error(chalk.red("Error: GEMINI_API_KEY not set"));
+      process.exit(1);
+    }
+
+    const cardList = cards.split(",").map((c: string) => c.trim());
+    if (cardList.length !== 13) {
+      console.error(chalk.red("Error: Please provide exactly 13 cards."));
+      process.exit(1);
+    }
+
+    try {
+      const adapter = new GeminiAdapter(apiKey);
+      const advice = await adapter.getCardArrangementAdvice(cardList);
+      const output = JSON.stringify(advice, null, 2);
+      fs.writeFileSync(options.output, output);
+      console.log(chalk.green(`✅ Advice saved to ${options.output}`));
     } catch (error) {
       console.error(chalk.red("Error:"), error);
       process.exit(1);
