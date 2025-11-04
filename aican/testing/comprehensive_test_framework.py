@@ -17,6 +17,7 @@ References:
 import asyncio
 import json
 import logging
+import random
 import tempfile
 import time
 from dataclasses import asdict, dataclass
@@ -105,6 +106,22 @@ class AgentTestingFramework:
     def _initialize_test_scenarios(self) -> List[TestScenario]:
         """Initialize comprehensive test scenarios"""
         return [
+            # Phase 3 Robustness Test
+            TestScenario(
+                id="phase3_robustness_hand_sequences",
+                name="Phase 3 Robustness Test with Hand Sequences",
+                description="Run all suites with 10 different random hand sequences",
+                category="robustness",
+                priority="critical",
+                setup_data={
+                    "num_sequences": 10,
+                    "output_file": "phase3-robustness-hand-sequences.json"
+                },
+                expected_outcomes={"all_suites_passed": True},
+                validation_rules=[
+                    {"field": "all_suites_passed", "operator": "equals", "value": True}
+                ],
+            ),
             # Agent Coordination Tests
             TestScenario(
                 id="agent_coord_001",
@@ -264,7 +281,12 @@ class AgentTestingFramework:
         report = self._generate_test_report(all_results, execution_time)
 
         # Save results
-        await self._save_test_results(report)
+        # Find the robustness scenario if it was run
+        robustness_scenario = next((s for s in self.test_scenarios if s.id == "phase3_robustness_hand_sequences"), None)
+        if any(r.scenario_id == "phase3_robustness_hand_sequences" for r in all_results):
+            await self._save_test_results(report, robustness_scenario)
+        else:
+            await self._save_test_results(report)
 
         return report
 
@@ -278,27 +300,30 @@ class AgentTestingFramework:
             groups[category].append(scenario)
         return groups
 
-    async def _execute_tests_parallel(self, scenarios: List[TestScenario]) -> List[TestResult]:
+    async def _execute_tests_parallel(self, scenarios: List[TestScenario], hand_sequence: List[str] = None) -> List[TestResult]:
         """Execute tests in parallel for performance"""
         semaphore = asyncio.Semaphore(self.config["max_workers"])
 
         async def execute_with_semaphore(scenario):
             async with semaphore:
-                return await self._execute_test_scenario(scenario)
+                return await self._execute_test_scenario(scenario, hand_sequence)
 
         tasks = [execute_with_semaphore(scenario) for scenario in scenarios]
         return await asyncio.gather(*tasks, return_exceptions=True)
 
-    async def _execute_tests_sequential(self, scenarios: List[TestScenario]) -> List[TestResult]:
+    async def _execute_tests_sequential(self, scenarios: List[TestScenario], hand_sequence: List[str] = None) -> List[TestResult]:
         """Execute tests sequentially for debugging"""
         results = []
         for scenario in scenarios:
-            result = await self._execute_test_scenario(scenario)
+            result = await self._execute_test_scenario(scenario, hand_sequence)
             results.append(result)
         return results
 
-    async def _execute_test_scenario(self, scenario: TestScenario) -> TestResult:
+    async def _execute_test_scenario(self, scenario: TestScenario, hand_sequence: List[str] = None) -> TestResult:
         """Execute individual test scenario"""
+        if hand_sequence:
+            scenario.setup_data["hand_sequence"] = hand_sequence
+
         start_time = time.time()
         errors = []
         details = {}
@@ -320,6 +345,8 @@ class AgentTestingFramework:
                 result = await self._test_integration_workflow(scenario)
             elif scenario.category == "reliability":
                 result = await self._test_error_handling(scenario)
+            elif scenario.category == "robustness":
+                result = await self._test_robustness_hand_sequences(scenario)
             else:
                 result = {"status": "skipped", "reason": "Unknown test category"}
 
@@ -601,6 +628,45 @@ class AgentTestingFramework:
             "recovery_scenarios_tested": len(recovery_results),
         }
 
+    async def _test_robustness_hand_sequences(self, scenario: TestScenario) -> Dict[str, Any]:
+        """Run all test suites with different random hand sequences for robustness."""
+        setup_data = scenario.setup_data
+        num_sequences = setup_data["num_sequences"]
+
+        all_runs_passed = True
+        sequence_results = []
+
+        scenarios_to_run = [s for s in self.test_scenarios if s.category != "robustness"]
+
+        for i in range(num_sequences):
+            hand_sequence = [f"Card-{random.randint(1, 10)}" for _ in range(5)]
+            self.logger.info(f"Starting robustness run {i+1}/{num_sequences} with sequence: {hand_sequence}")
+
+            # Pass the hand_sequence to the test execution
+            run_results = await self._execute_tests_parallel(scenarios_to_run, hand_sequence)
+
+            passed_count = sum(1 for r in run_results if r.status == "passed")
+            failed_count = len(run_results) - passed_count
+
+            run_summary = {
+                "sequence_number": i + 1,
+                "hand_sequence": hand_sequence,
+                "passed": passed_count,
+                "failed": failed_count,
+                "total": len(run_results),
+                "run_passed": failed_count == 0,
+            }
+            sequence_results.append(run_summary)
+
+            if failed_count > 0:
+                all_runs_passed = False
+
+        return {
+            "all_suites_passed": all_runs_passed,
+            "total_sequences": num_sequences,
+            "sequences": sequence_results,
+        }
+
     # Simulation methods for testing
     async def _simulate_authorization_check(self, level: str, operations: List[str]) -> bool:
         """Simulate authorization check"""
@@ -764,15 +830,21 @@ class AgentTestingFramework:
 
         return recommendations
 
-    async def _save_test_results(self, report: Dict[str, Any]):
+    async def _save_test_results(self, report: Dict[str, Any], scenario: TestScenario = None):
         """Save test results to file"""
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        report_file = self.test_data_dir / f"test_report_{timestamp}.json"
+        if scenario and scenario.id == "phase3_robustness_hand_sequences":
+            output_file = scenario.setup_data.get("output_file", "phase3-robustness-hand-sequences.json")
+            with open(output_file, "w") as f:
+                json.dump(report, f, indent=2, default=str)
+            self.logger.info(f"Robustness test report saved to: {output_file}")
+        else:
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            report_file = self.test_data_dir / f"test_report_{timestamp}.json"
 
-        with open(report_file, "w") as f:
-            json.dump(report, f, indent=2, default=str)
+            with open(report_file, "w") as f:
+                json.dump(report, f, indent=2, default=str)
 
-        self.logger.info(f"Test report saved to: {report_file}")
+            self.logger.info(f"Test report saved to: {report_file}")
 
 
 # Pytest integration
@@ -823,6 +895,13 @@ class TestAiCanAgentSystem:
     async def test_error_handling(self, test_framework):
         """Test error handling"""
         scenario = next(s for s in test_framework.test_scenarios if s.id == "error_handling_001")
+        result = await test_framework._execute_test_scenario(scenario)
+        assert result.status == "passed", f"Test failed: {result.errors}"
+
+    @pytest.mark.asyncio
+    async def test_phase3_robustness_hand_sequences(self, test_framework):
+        """Test Phase 3 robustness with hand sequences"""
+        scenario = next(s for s in test_framework.test_scenarios if s.id == "phase3_robustness_hand_sequences")
         result = await test_framework._execute_test_scenario(scenario)
         assert result.status == "passed", f"Test failed: {result.errors}"
 
