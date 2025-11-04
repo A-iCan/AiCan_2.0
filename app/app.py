@@ -7,7 +7,12 @@ A demo implementation of the 10→80→10 workflow with agents
 import asyncio
 import json
 import os
+import sys
 import uuid
+from pathlib import Path
+
+# Add project root to path
+sys.path.append(str(Path(__file__).parent.parent))
 
 # Self-contained agent implementation for demo
 from abc import ABC, abstractmethod
@@ -15,8 +20,127 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import random
 
 import streamlit as st
+
+def get_card_value(card: str, strategy: str = "hi-lo") -> int:
+    """Returns the card counting value for a given card."""
+    if strategy == "hi-lo":
+        if card in ["2", "3", "4", "5", "6"]:
+            return 1
+        elif card in ["10", "J", "Q", "K", "A"]:
+            return -1
+        else:
+            return 0
+    elif strategy == "wong-halves":
+        if card in ["2", "7"]:
+            return 0.5
+        elif card in ["3", "4", "6"]:
+            return 1
+        elif card == "5":
+            return 1.5
+        elif card == "8":
+            return 0
+        elif card == "9":
+            return -0.5
+        else: # 10, J, Q, K, A
+            return -1
+
+
+def simulate_hand(
+    deck: List[str], penetration: float
+) -> tuple[List[str], int, int, int]:
+    """
+    Simulates a single hand of blackjack, returning the updated deck,
+    the running count for the hand, and the number of cards dealt.
+    """
+    num_decks = 8
+    total_cards = num_decks * 52
+    cards_to_deal = int(total_cards * penetration)
+
+    if len(deck) < cards_to_deal:
+        # Not enough cards to continue, reshuffle
+        deck = create_deck(num_decks)
+        random.shuffle(deck)
+
+    dealt_cards = 0
+    running_count_hilo = 0
+    running_count_wong = 0
+
+    # Simulate dealing a hand (e.g., 2 cards for player, 2 for dealer)
+    for _ in range(4):
+        if not deck:
+            break
+        card = deck.pop()
+        running_count_hilo += get_card_value(card, "hi-lo")
+        running_count_wong += get_card_value(card, "wong-halves")
+        dealt_cards += 1
+
+    return deck, running_count_hilo, running_count_wong, dealt_cards
+
+
+def run_simulation_for_penetration(
+    penetration: float, num_hands: int
+) -> Dict[str, float]:
+    """
+    Runs the simulation for a given penetration level and returns the MAE.
+    """
+    num_decks = 8
+    deck = create_deck(num_decks)
+    random.shuffle(deck)
+
+    running_count_hilo = 0
+    running_count_wong = 0
+    total_cards_dealt = 0
+    true_count_errors = []
+
+    for _ in range(num_hands):
+        deck, hand_hilo, hand_wong, cards_dealt = simulate_hand(deck, penetration)
+        running_count_hilo += hand_hilo
+        running_count_wong += hand_wong
+        total_cards_dealt += cards_dealt
+
+        decks_remaining = (len(deck)) / 52
+        if decks_remaining > 0:
+            true_count_hilo = running_count_hilo / decks_remaining
+            true_count_wong = running_count_wong / decks_remaining
+            true_count_errors.append(abs(true_count_hilo - true_count_wong))
+
+    mae = sum(true_count_errors) / len(true_count_errors) if true_count_errors else 0
+
+    return {"penetration": penetration, "true_count_mae": mae}
+
+
+def create_deck(num_decks: int) -> List[str]:
+    """Creates a deck of cards."""
+    ranks = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+    suits = ["H", "D", "C", "S"]
+    deck = [rank for rank in ranks for _ in range(4 * num_decks)]
+    return deck
+
+def run_phase3_suite3_simulation() -> Dict[str, List[Dict[str, float]]]:
+    """
+    Executes Phase 3 Suite 3 (Penetration): Simulates 20,000 hands at
+    50%, 65%, 75%, 85% penetration levels. Calculates true count MAE for each.
+    Validates Gate 3.1: MAE <= 0.15 all levels.
+    """
+    penetration_levels = [0.50, 0.65, 0.75, 0.85]
+    num_hands = 20000
+    results = []
+
+    for pen in penetration_levels:
+        result = run_simulation_for_penetration(pen, num_hands)
+        result["gate_3_1_passed"] = result["true_count_mae"] <= 0.15
+        results.append(result)
+
+    output = {"phase3_suite3_results": results}
+
+    # Save to file
+    with open("phase3-results-suite3.json", "w") as f:
+        json.dump(output, f, indent=2)
+
+    return output
 
 
 class Message:
@@ -441,7 +565,7 @@ def main():
         )
 
     # Main content tabs
-    tab1, tab2, tab3 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About"])
+    tab1, tab2, tab3, tab4 = st.tabs(["🚀 New Workflow", "📁 Saved Runs", "📋 About", "📈 Simulation"])
 
     with tab1:
         st.header("🚀 Start New Workflow")
@@ -560,6 +684,25 @@ def main():
 
         st.markdown("---")
         st.markdown("*Built with ❤️ using AiCan 2.0 and Streamlit*")
+
+    with tab4:
+        st.header("📈 Phase 3 Suite 3 (Penetration) Simulation")
+
+        if st.button("▶️ Run Simulation"):
+            with st.spinner("Running simulation..."):
+                results = run_phase3_suite3_simulation()
+                st.success("Simulation complete!")
+
+                st.json(results)
+
+                # Provide a download button for the results
+                with open("phase3-results-suite3.json", "r") as f:
+                    st.download_button(
+                        label="📥 Download Results",
+                        data=f.read(),
+                        file_name="phase3-results-suite3.json",
+                        mime="application/json",
+                    )
 
 
 if __name__ == "__main__":
