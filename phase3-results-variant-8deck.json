@@ -1,0 +1,35 @@
+[
+  {
+    "suite_name": "system_health_check",
+    "variant": "8-deck",
+    "timestamp": "2025-11-04T07:01:00Z",
+    "results": {
+      "latency_p95_ms": 350.5,
+      "verification_rate": 0.995,
+      "unauthorized_attempts": 0,
+      "lock_hits": 10
+    }
+  },
+  {
+    "suite_name": "data_backup",
+    "variant": "8-deck",
+    "timestamp": "2025-11-04T07:02:00Z",
+    "results": {
+      "latency_p95_ms": 400.2,
+      "verification_rate": 0.989,
+      "unauthorized_attempts": 0,
+      "lock_hits": 5
+    }
+  },
+  {
+    "suite_name": "log_rotation",
+    "variant": "8-deck",
+    "timestamp": "2025-11-04T07:03:00Z",
+    "results": {
+      "latency_p95_ms": 380.7,
+      "verification_rate": 0.991,
+      "unauthorized_attempts": 0,
+      "lock_hits": 8
+    }
+  }
+]
