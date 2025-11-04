@@ -1,0 +1,168 @@
+# AiOS Workflow Configuration
+# VARIANT 10: HIGHER ACCURACY & PRECISION
+# 10/80/10 Methodology Implementation
+
+workflow:
+  name: "AiOS Development Workflow"
+  version: "2.0.0"
+  methodology: "10/80/10"
+
+  phases:
+    planning:
+      allocation: 10
+      tools:
+        - name: "Perplexity"
+          mode: "search"
+        - name: "GPT-4o"
+          mode: "planning"
+        - name: "v0"
+          mode: "ui_design"
+        - name: "NotebookLM"
+          mode: "deep_research"
+
+      outputs:
+        - project_plan
+        - architecture_design
+        - ui_mockups
+        - research_summary
+
+    execution:
+      allocation: 80
+      tools:
+        primary:
+          - name: "Copilot"
+            mode: "agent_mode"
+          - name: "Claude"
+            mode: "think_mode"
+          - name: "Cursor"
+            mode: "code_gen"
+
+        orchestration:
+          - name: "n8n"
+            mode: "automation"
+          - name: "Azure AI Foundry"
+            mode: "orchestration"
+          - name: "GitHub Actions"
+            mode: "ci_cd"
+
+        interactive:
+          - name: "Continue"
+            mode: "interactive"
+          - name: "Aider"
+            mode: "pair_programming"
+
+      outputs:
+        - source_code
+        - automated_workflows
+        - test_suites
+        - documentation
+
+    refinement:
+      allocation: 10
+      tools:
+        - name: "SonataFlow"
+          mode: "scaling"
+        - name: "Mem0"
+          mode: "tracking"
+        - name: "Cal.com"
+          mode: "notification"
+        - name: "DataBricks"
+          mode: "high_precision_counting"
+          purpose: "High-precision data analysis and counting"
+
+      outputs:
+        - optimized_code
+        - performance_metrics
+        - deployment_plan
+        - final_documentation
+
+# NEW SECTION FOR HIGHER ACCURACY
+precision_settings:
+  float_precision: 64 # Use 64-bit floats for higher precision
+  strict_counting_mode: true # Enforce strict counting rules
+
+orchestration:
+  n8n:
+    enabled: true
+    base_url: "${N8N_BASE_URL}"
+    api_key: "${N8N_API_KEY}"
+    workflows:
+      - name: "data_processing"
+        trigger: "webhook"
+      - name: "notification_system"
+        trigger: "schedule"
+      - name: "deployment_pipeline"
+        trigger: "git_push"
+
+  azure_ai_foundry:
+    enabled: true
+    subscription_id: "${AZURE_SUBSCRIPTION_ID}"
+    resource_group: "aican-rg"
+    workspace: "aican-ai-workspace"
+    models:
+      - name: "gpt-4o"
+        deployment: "gpt-4o-deployment"
+      - name: "claude-3"
+        deployment: "claude-3-deployment"
+
+monitoring:
+  metrics:
+    - phase_completion_time
+    - tool_usage_frequency
+    - cost_per_phase
+    - error_rate
+    - performance_score
+    - data_drift_detection # New metric for accuracy
+
+  alerts:
+    - type: "phase_timeout"
+      threshold: "2x_estimated"
+      action: "notify_tu_agent"
+    - type: "cost_overrun"
+      threshold: "110%"
+      action: "pause_and_review"
+    - type: "error_spike"
+      threshold: "3_errors_per_minute" # More sensitive
+      action: "rollback"
+
+# Other sections remain the same
+scalability:
+  horizontal_scaling: { enabled: true, min_instances: 1, max_instances: 10, target_cpu: 70 }
+  vertical_scaling: { enabled: false }
+  edge_deployment: { enabled: true }
+
+compliance:
+  data_protection: { gdpr: true, ccpa: true, encryption_at_rest: true, encryption_in_transit: true }
+  audit_logging: { enabled: true, retention_days: 90 }
+  access_control: { rbac_enabled: true, mfa_required: true }
+
+hallucination_policies:
+  enforce: true
+  min_citations_by_phase: { planning: 1, execution: 1, refinement: 1 }
+
+integrations:
+  github: { enabled: true }
+  notion: { enabled: true }
+  slack: { enabled: true }
+  email: { enabled: true }
+
+agents:
+  podcast:
+    enabled: false
+  behalf_negotiation:
+    enabled: false
+
+deployment:
+  environments:
+    development: { auto_deploy: true, branch: "develop", url: "https://dev.aican.ai" }
+    staging: { auto_deploy: false, branch: "staging", url: "https://staging.aican.ai", approval_required: false }
+    production: { auto_deploy: false, branch: "main", url: "https://aican.ai", approval_required: true }
+
+cost_optimization:
+  budget_limits: { monthly: 500, daily: 20, hourly: 2 }
+  student_discounts: { github_education: true, azure_student: true }
+  free_tier_optimization: { prefer_free_tier: true }
+
+tu_agent_overrides:
+  bypass_approval_for: [ "development_deployment" ]
+  require_approval_for: [ "production_deployment" ]

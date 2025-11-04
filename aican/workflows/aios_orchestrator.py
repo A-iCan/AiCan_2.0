@@ -853,6 +853,11 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser(description="Run AiOS Orchestrator")
+    parser.add_argument(
+        "--config",
+        default="configs/aios_workflow_config.yaml",
+        help="Path to the workflow configuration file",
+    )
     parser.add_argument("--name", default="AiOS Development Pipeline")
     parser.add_argument(
         "--description", default="Implement complete AiOS workflow with 10/80/10 methodology"
@@ -879,7 +884,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     async def main():
-        orch = AiOSOrchestrator()
+        orch = AiOSOrchestrator(config_path=args.config)
         # Apply CLI override if provided
         exec_cfg = (
             orch.config.setdefault("workflow", {})
