@@ -1,0 +1,53 @@
+{
+  "version": "2025-11-04",
+  "owner": "ChatGPT",
+  "tracks": {
+    "blackjack": [
+      {
+        "id": "bj-001",
+        "goal": "Expand engine test matrix to 381 cases (S17 + Illustrious 18).",
+        "path": "apps/blackjack/lib/blackjack.ts",
+        "expected_artifacts": ["tests/blackjack.engine.spec.ts", "coverage>=85%:lib/blackjack.ts"],
+        "ci_commands": ["pnpm test -- --runInBand"],
+        "labels": ["jules", "automation", "blackjack"]
+      },
+      {
+        "id": "bj-002",
+        "goal": "AIS no-build harness (index.html + main.js) with multiplayer context and single-seat advice.",
+        "path": "apps/blackjack-harness/",
+        "expected_artifacts": ["index.html", "main.js", "README.md"],
+        "ci_commands": ["node scripts/html-lint.mjs apps/blackjack-harness/index.html"],
+        "labels": ["jules", "automation", "blackjack", "ais"]
+      }
+    ],
+    "aican_read": [
+      {
+        "id": "read-001",
+        "goal": "Hardening: cg-relay error paths and HMAC verification tests.",
+        "path": "apps/read/app/api/cg-relay/route.ts",
+        "expected_artifacts": ["apps/read/tests/cg-relay.hmac.spec.ts"],
+        "ci_commands": ["pnpm test -- --runInBand"],
+        "labels": ["jules", "automation", "relay"]
+      },
+      {
+        "id": "read-002",
+        "goal": "Comment-intake fencing validator (```bus) to >95% reliability.",
+        "path": ".github/workflows/comment_intake_to_outbox.yml",
+        "expected_artifacts": ["DevAge/tools/fence-validate.js", "DevAge/tests/fence-validate.spec.ts"],
+        "ci_commands": ["pnpm test -- --runInBand"],
+        "labels": ["jules", "automation", "intake"]
+      }
+    ],
+    "mergeproof": [
+      {
+        "id": "mp-001",
+        "goal": "Repo-wide typecheck/lint/test ensure green before merge (labels: jules).",
+        "path": ".github/workflows/mergeproof.yml",
+        "expected_artifacts": [".github/workflows/mergeproof.yml"],
+        "ci_commands": ["echo 'mergeproof wired'"],
+        "labels": ["jules", "automation", "mergeproof"]
+      }
+    ]
+  }
+}
+
