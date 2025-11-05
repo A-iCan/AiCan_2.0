@@ -1,3 +1,0 @@
-{"ts":"2025-10-29T09:30:00Z","hypothesis":"h1-fast-alpha","phase":"START","action":"autonomous_execution","score_prediction":0.75,"rollback_sha":"pending"}
-
-{"phase":"preflight","result":"PASS","decision":"proceed_to_deploy"}

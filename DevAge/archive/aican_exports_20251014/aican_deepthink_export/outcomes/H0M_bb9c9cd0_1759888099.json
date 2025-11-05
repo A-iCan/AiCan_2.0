@@ -1,8 +1,0 @@
-{
-  "lock_id": "bb9c9cd0",
-  "h1": "Agent pooling reduces spawn 50%",
-  "result": {
-    "latency": 0.45,
-    "errors": 0
-  }
-}

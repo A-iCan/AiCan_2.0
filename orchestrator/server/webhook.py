@@ -57,13 +57,20 @@ async def webhook(request: Request):
     tmp.write_text(json.dumps({"event": event, "payload": payload}, indent=2))
     tmp.replace(ledger)
 
-    # Minimal routing: only accept explicit agent mentions
+    # HARDENED ROUTING: All intake MUST pass through Subscription-First router (mandatory gate)
+    # Respects SUBSCRIPTION_ROUTING_ENABLED environment variable for consistency
     if event in {"issue_comment", "pull_request_review_comment"}:
         comment = payload.get("comment", {}).get("body", "")
         if "@AiCan-Orchestrator" in comment:
-            # Enqueue task for orchestrator (append to message bus)
+            # MANDATORY: Route through Subscription-First router before any dispatch
+            from orchestrator.services.subscription_router import SubscriptionRouter
             from orchestrator.services.bus import append_task
-            append_task({
+
+            # Check if subscription routing is enabled (respects environment variable)
+            subscription_routing_enabled = os.environ.get("SUBSCRIPTION_ROUTING_ENABLED", "true").lower() == "true"
+
+            # Create task payload for routing
+            task_payload = {
                 "source": "github",
                 "delivery": delivery,
                 "event": event,
@@ -71,7 +78,36 @@ async def webhook(request: Request):
                 "comment": comment,
                 "repo": payload.get("repository", {}).get("full_name"),
                 "issue": payload.get("issue", {}).get("number") or payload.get("pull_request", {}).get("number"),
-            })
+                "correlation_id": f"webhook-{delivery}",
+                "routing_enabled": subscription_routing_enabled,
+            }
+
+            # Route through subscription-first gate (enforces quotas, prioritizes subscriptions)
+            try:
+                router = SubscriptionRouter()
+                routed_task = router.route(task_payload) if subscription_routing_enabled else task_payload
+
+                # Only append if routing succeeded (quotas not exhausted)
+                if routed_task:
+                    append_task(routed_task)
+                else:
+                    # Routing failed due to quota exhaustion or subscription unavailability
+                    return JSONResponse(
+                        {"error": "subscription_router_quota_exhausted", "ok": False},
+                        status_code=429
+                    )
+            except Exception as router_error:
+                # Router service unavailable - return 503 so GitHub retries
+                import traceback
+                error_trace = traceback.format_exc()
+                return JSONResponse(
+                    {
+                        "error": "routing_service_unavailable",
+                        "ok": False,
+                        "detail": str(router_error)
+                    },
+                    status_code=503
+                )
     return JSONResponse({"ok": True})
 
 app = Starlette(debug=False, routes=[Route("/webhook", webhook, methods=["POST"])])
