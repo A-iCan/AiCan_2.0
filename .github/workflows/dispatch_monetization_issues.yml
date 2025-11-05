@@ -1,0 +1,90 @@
+name: Dispatch Monetization Sprint (Issue-Driven Pattern)
+
+# Approach B (Fallback if Approach A fails)
+# NNP: 0.28 (lower than Approach A's 0.42)
+# Creates issues for app/google-labs-jules bot to process
+
+on:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for monetization sprint'
+        required: false
+        default: 'Issue-driven monetization sprint'
+
+permissions:
+  issues: write
+
+jobs:
+  create-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create Monetization Issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Creating 8 monetization issues for Jules bot..."
+          
+          # Task 1
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Desktop Electron bootstrap" \
+            --body "Implement Electron packaging for desktop distribution" \
+            --label "monetization,jules-task"
+          
+          # Task 2
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - PWA manifest" \
+            --body "Add PWA manifest for mobile installability" \
+            --label "monetization,jules-task"
+          
+          # Task 3
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Telemetry stub" \
+            --body "Create telemetry infrastructure for evidence collection" \
+            --label "monetization,jules-task"
+          
+          # Task 4
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Revenue hooks" \
+            --body "Add revenue tracking hooks for monetization measurement" \
+            --label "monetization,jules-task"
+          
+          # Task 5
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Desktop build CI" \
+            --body "Create GitHub Actions workflow for Electron builds" \
+            --label "monetization,jules-task"
+          
+          # Task 6
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - PWA testing" \
+            --body "Add test suite for PWA validation" \
+            --label "monetization,jules-task"
+          
+          # Task 7
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Analytics dashboard" \
+            --body "Create analytics dashboard for revenue metrics" \
+            --label "monetization,jules-task"
+          
+          # Task 8
+          gh issue create --repo A-iCan/AiCan_2.0 \
+            --title "Jules: Monetization Sprint - Payment integration" \
+            --body "Add payment integration stub for revenue streams" \
+            --label "monetization,jules-task"
+          
+          echo "✅ 8 monetization issues created"
+          echo "Monitor: https://github.com/A-iCan/AiCan_2.0/issues?q=label%3Ajules-task"
+      
+      - name: Post to Team Bus
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "## Monetization Sprint (Issue-Driven)
+          
+          8 issues created for app/google-labs-jules bot
+          Pattern: Replicates Platform Test format
+          Expected: Bot creates PRs within 1-24 hours
+          
+          Monitor: https://github.com/A-iCan/AiCan_2.0/issues?q=label%3Ajules-task"
+
