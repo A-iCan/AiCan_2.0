@@ -11,8 +11,9 @@ Handles subscription lifecycle:
 
 import os
 import logging
+import threading
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 from enum import Enum
 from dataclasses import dataclass, asdict
 
@@ -150,6 +151,8 @@ class Subscription:
             "concurrent_tasks": 0,
         }
         self.last_updated = datetime.utcnow()
+        # Thread-safe lock for atomic quota operations
+        self._quota_lock = threading.RLock()
 
     def get_quota(self) -> TierQuota:
         """Get quota limits for current tier."""
@@ -190,7 +193,10 @@ class Subscription:
 
     def use_quota(self, resource_type: str, amount: int = 1) -> bool:
         """
-        Deduct quota usage.
+        Deduct quota usage atomically (thread-safe).
+
+        This operation is atomic to prevent race conditions in concurrent
+        environments. The check and increment happen together under lock.
 
         Args:
             resource_type: Type of resource
@@ -199,19 +205,22 @@ class Subscription:
         Returns:
             True if successful, False if would exceed quota
         """
-        if not self.check_quota(resource_type, amount):
-            logger.warning(
-                f"Quota exceeded for {self.customer_id}: {resource_type}"
-            )
-            return False
+        with self._quota_lock:
+            # Check quota while holding lock to prevent concurrent access
+            if not self.check_quota(resource_type, amount):
+                logger.warning(
+                    f"Quota exceeded for {self.customer_id}: {resource_type}"
+                )
+                return False
 
-        self.usage[resource_type] = self.usage.get(resource_type, 0) + amount
-        self.last_updated = datetime.utcnow()
-        logger.info(
-            f"Used {amount} {resource_type} for {self.customer_id} "
-            f"(tier: {self.tier})"
-        )
-        return True
+            # Increment usage while still holding lock
+            self.usage[resource_type] = self.usage.get(resource_type, 0) + amount
+            self.last_updated = datetime.utcnow()
+            logger.info(
+                f"Used {amount} {resource_type} for {self.customer_id} "
+                f"(tier: {self.tier})"
+            )
+            return True
 
     def reset_monthly_usage(self):
         """Reset usage counters for new billing period."""

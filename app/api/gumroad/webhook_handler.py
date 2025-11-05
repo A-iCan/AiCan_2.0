@@ -15,9 +15,10 @@ import hmac
 import hashlib
 import json
 from datetime import datetime, timedelta
-from typing import Dict, Optional, Tuple
+from typing import Dict, Optional, Tuple, Set
 import uuid
 import logging
+import threading
 
 from fastapi import FastAPI, Request, HTTPException, BackgroundTasks
 import httpx
@@ -34,18 +35,78 @@ if not GUMROAD_WEBHOOK_SECRET:
     # Don't exit - allow graceful degradation for testing
 
 
+class EventDeduplicationStore:
+    """
+    Persistent event deduplication store to prevent webhook replay attacks.
+
+    Maintains a time-windowed cache of processed event IDs with automatic
+    expiration. In production, this should be backed by a database or Redis.
+    """
+
+    def __init__(self, ttl_seconds: int = 86400):  # 24 hours default
+        """
+        Initialize deduplication store.
+
+        Args:
+            ttl_seconds: Time-to-live for event entries (default: 24 hours)
+        """
+        self.ttl_seconds = ttl_seconds
+        # Store: {event_id: timestamp_when_added}
+        self.processed_events: Dict[str, datetime] = {}
+        self._lock = threading.RLock()
+
+    def is_duplicate(self, event_id: str) -> bool:
+        """Check if event has been processed before."""
+        with self._lock:
+            if event_id not in self.processed_events:
+                return False
+
+            # Check if entry has expired
+            added_at = self.processed_events[event_id]
+            age_seconds = (datetime.utcnow() - added_at).total_seconds()
+
+            if age_seconds > self.ttl_seconds:
+                # Expired entry, remove it
+                del self.processed_events[event_id]
+                return False
+
+            return True
+
+    def mark_processed(self, event_id: str) -> None:
+        """Mark an event as processed."""
+        with self._lock:
+            self.processed_events[event_id] = datetime.utcnow()
+            # Clean up expired entries periodically
+            self._cleanup_expired()
+
+    def _cleanup_expired(self) -> None:
+        """Remove expired entries from store."""
+        now = datetime.utcnow()
+        expired_ids = [
+            eid for eid, timestamp in self.processed_events.items()
+            if (now - timestamp).total_seconds() > self.ttl_seconds
+        ]
+        for eid in expired_ids:
+            del self.processed_events[eid]
+
+        if expired_ids:
+            logger.info(f"Cleaned up {len(expired_ids)} expired webhook event IDs")
+
+
 class GumroadWebhookHandler:
     """Handle Gumroad webhook events with signature verification."""
 
-    def __init__(self, webhook_secret: bytes):
+    def __init__(self, webhook_secret: bytes, dedup_store: Optional[EventDeduplicationStore] = None):
         """
         Initialize webhook handler.
 
         Args:
             webhook_secret: Gumroad webhook secret for HMAC verification
+            dedup_store: Event deduplication store (creates new if not provided)
         """
         self.webhook_secret = webhook_secret
-        self.processed_events = set()  # Prevent duplicate processing
+        # Use provided store or create new one for thread-safe replay protection
+        self.dedup_store = dedup_store or EventDeduplicationStore()
 
     def verify_signature(self, payload: str, signature: str) -> bool:
         """
@@ -297,13 +358,18 @@ async def gumroad_webhook(request: Request, background_tasks: BackgroundTasks):
             logger.error(f"Error parsing webhook event: {e}")
             raise HTTPException(status_code=400, detail=str(e))
 
-        # Prevent duplicate processing
+        # Prevent duplicate processing with persistent deduplication
         event_id = data.get("id")
-        if event_id in handler.processed_events:
-            logger.info(f"Duplicate webhook event ignored: {event_id}")
+        if not event_id:
+            logger.error("Missing event ID in webhook payload")
+            raise HTTPException(status_code=400, detail="Missing event ID")
+
+        if handler.dedup_store.is_duplicate(event_id):
+            logger.warning(f"Duplicate webhook event detected and blocked: {event_id}")
             return {"success": True, "duplicate": True}
 
-        handler.processed_events.add(event_id)
+        # Mark event as processed for future deduplication
+        handler.dedup_store.mark_processed(event_id)
 
         # Handle event based on type
         if event_type == "purchase":
