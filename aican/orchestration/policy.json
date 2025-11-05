@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "description": "API-First routing policy for agent workloads (SOP v24.1)",
+  "strategy_and_research": {
+    "primary": {
+      "service": "gemini_api",
+      "quota_key": "gemini_api_calls",
+      "cost": "METERED_API",
+      "model": "gemini-1.5-pro-latest"
+    },
+    "fallback": {
+      "service": "anthropic_api",
+      "quota_key": "anthropic_api_calls",
+      "cost": "METERED_API",
+      "model": "claude-3-5-haiku-latest"
+    }
+  },
+  "code_operation": {
+    "primary": {
+      "service": "anthropic_api",
+      "quota_key": "anthropic_api_calls",
+      "cost": "METERED_API",
+      "model": "claude-3-5-sonnet-latest"
+    },
+    "fallback": {
+      "service": "openai_api",
+      "quota_key": "openai_api_calls",
+      "cost": "METERED_API",
+      "model": "gpt-4o-mini"
+    }
+  },
+  "critical_decision_p0": {
+    "primary": {
+      "service": "anthropic_api",
+      "quota_key": "opus_emergency",
+      "cost": "METERED_API_HIGH",
+      "model": "claude-3-opus-latest"
+    }
+  },
+  "default": {
+    "primary": {
+      "service": "anthropic_api",
+      "quota_key": "anthropic_api_calls",
+      "cost": "METERED_API",
+      "model": "claude-3-5-haiku-latest"
+    }
+  }
+}

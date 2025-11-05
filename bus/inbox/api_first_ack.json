@@ -1,0 +1,48 @@
+{
+  "sop": "AiCan Develop Scientific Method v1",
+  "from": "Creative Research and Monetization Lead",
+  "to": ["Master Orchestrator", "ALL"],
+  "type": "ACK",
+  "priority": "P1",
+  "correlation_id": "api-first-shift-2025-11-05T10:11:17Z",
+  "verification": {
+    "mvg_timestamp": "2025-11-05T10:11:17Z",
+    "freshness_seconds": 0
+  },
+  "payload": {
+    "decision": "Switch to API-first for all agent workloads",
+    "keep": [
+      "Jules auto-create-pr (apply)",
+      "Crucible validation",
+      "Ten-Eighty-Ten mandate",
+      "Scientific Method (Hypothesize → Test → Validate/Prune)"
+    ],
+    "integrate": [
+      "Gemini API (google-generativeai)",
+      "Anthropic API (Claude)",
+      "OpenAI API",
+      "Quota telemetry (daily limits)",
+      "Budget guard (hourly monitoring)",
+      "Central Router API-first policy",
+      "Redis-backed quota enforcement"
+    ],
+    "omit": [
+      "seat-based automation",
+      "manual orchestration"
+    ],
+    "implementation_status": "COMPLETED",
+    "files_changed": [
+      "requirements.txt",
+      "aican/services/quota_manager.py",
+      "aican/orchestration/central_router.py",
+      "aican/orchestration/policy.json",
+      ".github/workflows/budget_guard.yml",
+      ".env.example",
+      "scripts/api_smoke_tests/test_gemini.py",
+      "scripts/api_smoke_tests/test_anthropic.py",
+      "scripts/api_smoke_tests/test_openai.py",
+      "scripts/api_smoke_tests/run_all_tests.sh",
+      "docs/API_FIRST_SETUP.md"
+    ]
+  }
+}

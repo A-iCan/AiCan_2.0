@@ -1,0 +1,49 @@
+{
+  "sop": "AiCan Develop Scientific Method v1",
+  "from": "Creative Research and Monetization Lead",
+  "to": ["Master Orchestrator", "ALL"],
+  "type": "STATUS",
+  "priority": "P1",
+  "correlation_id": "api-first-shift-2025-11-05T10:11:17Z",
+  "payload": {
+    "secrets": [
+      "GEMINI_API_KEY",
+      "ANTHROPIC_API_KEY",
+      "OPENAI_API_KEY"
+    ],
+    "secrets_status": "AWAITING_CONFIGURATION",
+    "secrets_instructions": "Run: gh secret set GEMINI_API_KEY --body 'YOUR_KEY' (repeat for all three APIs)",
+    "router_policy": "API-first with ordered fallbacks",
+    "router_config": "aican/orchestration/policy.json",
+    "quotas": [
+      "gemini_api_calls (5000/day)",
+      "anthropic_api_calls (5000/day)",
+      "openai_api_calls (5000/day)"
+    ],
+    "budget_guard": {
+      "workflow": ".github/workflows/budget_guard.yml",
+      "schedule": "hourly",
+      "daily_limit_usd": 25,
+      "alert_threshold_pct": 80
+    },
+    "smoke_tests": {
+      "location": "scripts/api_smoke_tests/",
+      "run_command": "./scripts/api_smoke_tests/run_all_tests.sh",
+      "tests": ["test_gemini.py", "test_anthropic.py", "test_openai.py"]
+    },
+    "documentation": "docs/API_FIRST_SETUP.md",
+    "next": [
+      "Set API keys as GitHub secrets",
+      "Run API smoke tests locally",
+      "Kick off hypothesis generator via API",
+      "Run CI Crucible validation",
+      "Human review of validation:PASS PRs"
+    ],
+    "estimated_cost_impact": {
+      "before": "Fixed subscription costs (seats)",
+      "after": "Variable PAYG API costs (~$0.001-$0.015/request)",
+      "daily_cap": "$25 (configurable)",
+      "monthly_estimate": "$750 maximum (with current quotas)"
+    }
+  }
+}
