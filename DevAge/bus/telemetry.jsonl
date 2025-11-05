@@ -7,3 +7,4 @@
 {"timestamp": "2025-11-05T02:20:36.146318Z", "event_type": "task_routed", "metrics": {"cost": "METERED_API_HIGH"}, "metadata": {"task_id": "test-003", "route": "primary", "service": "metered_anthropic"}}
 {"timestamp": "2025-11-05T03:24:11.765672Z", "event_type": "task_routed", "metrics": {"cost": "SUBSCRIPTION"}, "metadata": {"task_id": "verify-001", "route": "primary", "service": "jules_executor"}}
 {"timestamp": "2025-11-05T03:24:11.766089Z", "event_type": "task_routed", "metrics": {"cost": "SUBSCRIPTION"}, "metadata": {"task_id": "verify-002", "route": "primary", "service": "gemini_ultra_oauth"}}
+{"timestamp": "2025-11-05T10:14:22.229308Z", "event_type": "task_routed", "metrics": {"cost": "METERED_API"}, "metadata": {"task_id": "test-task-123", "route": "primary", "service": "anthropic_api"}}
