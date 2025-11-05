@@ -43,12 +43,20 @@ jobs:
           BUDGET="${{ env.DAILY_BUDGET_USD }}"
           
           if [ -n "$USED" ] && [ -n "$BUDGET" ]; then
-            THRESHOLD=$(echo "$BUDGET * 0.8" | bc)
-            if (( $(echo "$USED > $THRESHOLD" | bc -l) )); then
-              echo "::warning::Budget alert: Used $USED of $BUDGET USD (>80%)"
-            else
-              echo "::notice::Budget ok: Used $USED of $BUDGET USD"
-            fi
+            # Use Python for calculations (always available on ubuntu-latest)
+            python3 << EOF
+import sys
+used = float("$USED")
+budget = float("$BUDGET")
+threshold = budget * 0.8
+
+if used > threshold:
+    print(f"::warning::Budget alert: Used {used} of {budget} USD (>{threshold:.2f}, >80%)")
+    sys.exit(0)
+else:
+    print(f"::notice::Budget ok: Used {used} of {budget} USD (<{threshold:.2f}, <80%)")
+    sys.exit(0)
+EOF
           else
             echo "::notice::Budget monitoring active, awaiting telemetry data"
           fi
