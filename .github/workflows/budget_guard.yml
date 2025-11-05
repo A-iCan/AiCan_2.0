@@ -1,0 +1,137 @@
+name: Budget Guard (hourly)
+on:
+  schedule:
+    - cron: "0 * * * *"  # Run every hour
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    env:
+      DAILY_BUDGET_USD: ${{ secrets.DAILY_BUDGET_USD || '25' }}
+      DAILY_GEMINI_LIMIT: ${{ secrets.DAILY_GEMINI_LIMIT || '5000' }}
+      DAILY_ANTHROPIC_LIMIT: ${{ secrets.DAILY_ANTHROPIC_LIMIT || '5000' }}
+      DAILY_OPENAI_LIMIT: ${{ secrets.DAILY_OPENAI_LIMIT || '5000' }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install redis
+      
+      - name: Compute API usage (stub)
+        id: compute
+        run: |
+          # TODO: Replace with real telemetry rollup from Redis or bus logs
+          # For now, return placeholder values
+          GEMINI_USED=0
+          ANTHROPIC_USED=0
+          OPENAI_USED=0
+          TOTAL_USD=0
+          
+          # Try to read from quota state files if they exist
+          if [ -f .github/agent_state/quotas/gemini_api.json ]; then
+            GEMINI_USED=$(jq -r '.used // 0' .github/agent_state/quotas/gemini_api.json)
+          fi
+          
+          if [ -f .github/agent_state/quotas/anthropic_api.json ]; then
+            ANTHROPIC_USED=$(jq -r '.used // 0' .github/agent_state/quotas/anthropic_api.json)
+          fi
+          
+          if [ -f .github/agent_state/quotas/openai_api.json ]; then
+            OPENAI_USED=$(jq -r '.used // 0' .github/agent_state/quotas/openai_api.json)
+          fi
+          
+          # Estimate costs (rough approximations)
+          # Gemini: ~$0.001 per request, Anthropic: ~$0.003 per request, OpenAI: ~$0.002 per request
+          TOTAL_USD=$(echo "scale=2; ($GEMINI_USED * 0.001) + ($ANTHROPIC_USED * 0.003) + ($OPENAI_USED * 0.002)" | bc)
+          
+          echo "gemini_used=$GEMINI_USED" >> $GITHUB_OUTPUT
+          echo "anthropic_used=$ANTHROPIC_USED" >> $GITHUB_OUTPUT
+          echo "openai_used=$OPENAI_USED" >> $GITHUB_OUTPUT
+          echo "total_usd=$TOTAL_USD" >> $GITHUB_OUTPUT
+          
+          # Calculate percentage of budget
+          BUDGET_PCT=$(echo "scale=2; ($TOTAL_USD / $DAILY_BUDGET_USD) * 100" | bc)
+          echo "budget_pct=$BUDGET_PCT" >> $GITHUB_OUTPUT
+          
+          echo "✅ Usage computation complete"
+          echo "Gemini API calls: $GEMINI_USED / $DAILY_GEMINI_LIMIT"
+          echo "Anthropic API calls: $ANTHROPIC_USED / $DAILY_ANTHROPIC_LIMIT"
+          echo "OpenAI API calls: $OPENAI_USED / $DAILY_OPENAI_LIMIT"
+          echo "Estimated spend: \$${TOTAL_USD} / \$${DAILY_BUDGET_USD} (${BUDGET_PCT}%)"
+      
+      - name: Alert if above 80% budget
+        if: steps.compute.outputs.budget_pct != '' && steps.compute.outputs.budget_pct > 80
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const budgetPct = Number('${{ steps.compute.outputs.budget_pct }}');
+            const totalUsd = Number('${{ steps.compute.outputs.total_usd }}');
+            const budgetLimit = Number('${{ env.DAILY_BUDGET_USD }}');
+            
+            const body = [
+              "## ⚠️ Budget Alert: API Usage Above 80%",
+              "",
+              `**Current Spend**: $${totalUsd.toFixed(2)} / $${budgetLimit.toFixed(2)} (${budgetPct.toFixed(1)}%)`,
+              "",
+              "### API Usage Breakdown:",
+              `- **Gemini API**: ${{ steps.compute.outputs.gemini_used }} / ${{ env.DAILY_GEMINI_LIMIT }} calls`,
+              `- **Anthropic API**: ${{ steps.compute.outputs.anthropic_used }} / ${{ env.DAILY_ANTHROPIC_LIMIT }} calls`,
+              `- **OpenAI API**: ${{ steps.compute.outputs.openai_used }} / ${{ env.DAILY_OPENAI_LIMIT }} calls`,
+              "",
+              "### Action Required:",
+              "- Monitor usage closely",
+              "- Prioritize critical tasks only",
+              "- Consider pausing non-essential automation",
+              "",
+              `**Timestamp**: ${new Date().toISOString()}`,
+              "**Reset**: Daily at midnight UTC"
+            ].join("\n");
+            
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[AUTO] Budget alert: ${budgetPct.toFixed(0)}% of daily budget used`,
+              body,
+              labels: ['budget-monitoring', 'auto-generated', 'P1']
+            });
+      
+      - name: Log to telemetry
+        run: |
+          mkdir -p bus
+          echo "{
+            \"event\": \"budget_guard\",
+            \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
+            \"budget\": {
+              \"limit_usd\": ${{ env.DAILY_BUDGET_USD }},
+              \"used_usd\": ${{ steps.compute.outputs.total_usd }},
+              \"percent\": ${{ steps.compute.outputs.budget_pct }}
+            },
+            \"api_usage\": {
+              \"gemini\": {
+                \"used\": ${{ steps.compute.outputs.gemini_used }},
+                \"limit\": ${{ env.DAILY_GEMINI_LIMIT }}
+              },
+              \"anthropic\": {
+                \"used\": ${{ steps.compute.outputs.anthropic_used }},
+                \"limit\": ${{ env.DAILY_ANTHROPIC_LIMIT }}
+              },
+              \"openai\": {
+                \"used\": ${{ steps.compute.outputs.openai_used }},
+                \"limit\": ${{ env.DAILY_OPENAI_LIMIT }}
+              }
+            }
+          }" | tee -a bus/telemetry.jsonl

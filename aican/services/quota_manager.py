@@ -20,11 +20,15 @@ logging.basicConfig(level=logging.INFO, format='[AVE-QuotaManager] %(asctime)s -
 
 class QuotaManager:
     def __init__(self):
-        # Define limits (Standard Operating Procedure v23.3)
+        # Define limits (Standard Operating Procedure v24.1 - API-First)
         self.limits = {
-            "jules_tasks": 300,          # Subscription (Claude Max)
-            "gemini_deep_think": 50,     # Subscription (Google Ultra Estimate)
+            "jules_tasks": 300,          # Subscription (Claude Max) - Keep for manual UI
+            "gemini_deep_think": 50,     # Subscription (Google Ultra Estimate) - Keep for manual UI
             "opus_emergency": 5,         # Metered (Budget Guardrail)
+            # API-First quotas (INTEGRATE)
+            "gemini_api_calls": 5000,    # Google Generative AI API (daily)
+            "anthropic_api_calls": 5000, # Anthropic API (daily)
+            "openai_api_calls": 5000,    # OpenAI API (daily)
         }
         self.redis = None
         self.active = False
