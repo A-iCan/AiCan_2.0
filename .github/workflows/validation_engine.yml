@@ -1,148 +1,67 @@
 name: Validation Engine (Crucible 3.0)
 
-# This workflow enforces H0M statistical validation for experimental hypotheses
-# Part of the Autonomous Validation Engine (AVE) - Option A+ Integration
-
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  workflow_dispatch:
-    inputs:
-      data_path:
-        description: 'Path to experimental data CSV'
-        required: false
-        default: 'results/raw_data.csv'
-      alpha:
-        description: 'Significance threshold (default: 0.05)'
-        required: false
-        default: '0.05'
 
 jobs:
-  statistical-validation:
+  statistical_validation:
     runs-on: ubuntu-latest
-    
     steps:
-      - name: Checkout code
+      - name: Checkout
         uses: actions/checkout@v4
-      
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      
-      - name: Install dependencies
+
+      - name: Install Dependencies
+        # Install Python dependencies and jq for JSON parsing
         run: |
-          pip install pandas scipy numpy
-          sudo apt-get update && sudo apt-get install -y jq
-      
-      - name: Generate demo data (if no data provided)
+          pip install scipy numpy pandas redis
+          sudo apt-get update && sudo apt-get install jq -y
+
+      # --- PHASE 1: Hypothesis Definition Check ---
+      - name: Verify Hypothesis Definition
+        run: echo "Checking for structured hypothesis file (H0, H1, Methodology)..."
+        # Placeholder: Ensure PR contains automation/experiments/definition.json
+
+      # --- PHASE 2: Experiment Execution (The Grind) ---
+      - name: Execute Experiment (Sandboxed)
+        # Placeholder: Run the experimental code path, generating results/raw_data.csv
+        # For DEMO: Generate mock data by running the analyzer without arguments
+        run: python3 aican/platform/validation/statistical_analyzer.py
+
+      # --- PHASE 3: Statistical Analysis (The Rigor) ---
+      - name: Run Statistical Significance Tests
+        run: python3 aican/platform/validation/statistical_analyzer.py results/raw_data.csv
+
+      # --- PHASE 4: Verdict (Keep or Prune) ---
+      - name: Enforce Statistical Gates (H0M Enforcement)
         run: |
-          if [ ! -f "${{ github.event.inputs.data_path || 'results/raw_data.csv' }}" ]; then
-            echo "No experimental data found. Generating demo data for validation..."
-            python3 aican/platform/validation/statistical_analyzer.py
-          fi
-      
-      - name: Run statistical analysis
-        id: analyze
-        run: |
-          DATA_PATH="${{ github.event.inputs.data_path || 'results/raw_data.csv' }}"
-          ALPHA="${{ github.event.inputs.alpha || '0.05' }}"
-          
-          echo "Analyzing $DATA_PATH with alpha=$ALPHA"
-          python3 aican/platform/validation/statistical_analyzer.py "$DATA_PATH" "$ALPHA"
-          
-          # Extract key results
           REPORT="results/statistical_report.json"
-          if [ -f "$REPORT" ]; then
-            H0_REJECTED=$(jq -r .h0_rejected $REPORT)
-            P_VALUE=$(jq -r .p_value $REPORT)
-            TEST_NAME=$(jq -r .test_name $REPORT)
-            EFFECT_SIZE=$(jq -r .effect_size $REPORT)
-            
-            echo "h0_rejected=$H0_REJECTED" >> $GITHUB_OUTPUT
-            echo "p_value=$P_VALUE" >> $GITHUB_OUTPUT
-            echo "test_name=$TEST_NAME" >> $GITHUB_OUTPUT
-            echo "effect_size=$EFFECT_SIZE" >> $GITHUB_OUTPUT
-            
-            echo "✅ Analysis complete"
-            echo "Test: $TEST_NAME"
-            echo "p-value: $P_VALUE"
-            echo "H0 rejected: $H0_REJECTED"
-            echo "Effect size: $EFFECT_SIZE"
-          else
-            echo "❌ No statistical report generated"
+          if [ ! -f "$REPORT" ]; then 
+            echo "::error::Statistical report not found."
             exit 1
           fi
-      
-      - name: Upload statistical report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: statistical-report
-          path: results/statistical_report.json
-      
-      - name: Enforce significance gate (configurable)
-        id: gate
-        run: |
-          REPORT="results/statistical_report.json"
-          H0_REJECTED=$(jq -r .h0_rejected $REPORT)
-          P_VALUE=$(jq -r .p_value $REPORT)
-          ALPHA="${{ github.event.inputs.alpha || '0.05' }}"
           
-          echo "## Statistical Validation Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Test:** ${{ steps.analyze.outputs.test_name }}" >> $GITHUB_STEP_SUMMARY
-          echo "**p-value:** $P_VALUE" >> $GITHUB_STEP_SUMMARY
-          echo "**Alpha:** $ALPHA" >> $GITHUB_STEP_SUMMARY
-          echo "**H0 Rejected:** $H0_REJECTED" >> $GITHUB_STEP_SUMMARY
-          echo "**Effect Size:** ${{ steps.analyze.outputs.effect_size }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
+          H0_REJECTED=$(jq .h0_rejected $REPORT)
+          P_VALUE=$(jq .p_value $REPORT)
+
+          echo "P-Value: $P_VALUE. H0 Rejected: $H0_REJECTED."
+
+          # PRODUCTION ENFORCEMENT ENABLED (Standard Operating Procedure v24.1)
+          # Zero-Regression Gate: Block if statistically significant harm detected
+          EFFECT_SIZE=$(jq .effect_size $REPORT)
           
-          # NOTE: This gate is currently informational only
-          # To enforce, uncomment the following lines:
-          # if [ "$H0_REJECTED" != "true" ]; then
-          #   echo "::error::H0 not rejected (p=$P_VALUE). Experiment did not achieve statistical significance."
-          #   exit 1
-          # fi
-          
-          if [ "$H0_REJECTED" == "true" ]; then
-            echo "✅ Hypothesis achieved statistical significance (p=$P_VALUE < $ALPHA)"
-            echo "**Status:** ✅ PASSED (Statistically Significant)" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "⚠️ Hypothesis did NOT achieve statistical significance (p=$P_VALUE >= $ALPHA)"
-            echo "**Status:** ⚠️ INFORMATIONAL (Not Significant)" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Note: Statistical gate is currently informational only. To enforce, update validation_engine.yml" >> $GITHUB_STEP_SUMMARY
+          # Block merge if p < alpha AND effect < 0 (statistically significant harm)
+          if [ "$H0_REJECTED" = "true" ] && (( $(echo "$EFFECT_SIZE < 0" | bc -l) )); then
+            echo "::error::ZERO-REGRESSION GATE FAILED: Statistically significant negative effect detected (p=$P_VALUE, effect=$EFFECT_SIZE)"
+            echo "::error::This change would cause measurable harm. Blocking merge per Standard Operating Procedure v24.1 Performance Gate."
+            exit 1
           fi
-      
-      - name: Comment on PR
-        if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const report = require('./results/statistical_report.json');
-            const body = `## 📊 Statistical Validation Report
-
-**Test:** ${report.test_name}
-**p-value:** ${report.p_value.toFixed(4)}
-**Alpha:** ${report.alpha}
-**H0 Rejected:** ${report.h0_rejected ? '✅ YES' : '❌ NO'}
-**Effect Size:** ${report.effect_size.toFixed(4)}
-
-**Control:** n=${report.control_n}, mean=${report.control_mean.toFixed(2)}
-**Treatment:** n=${report.treatment_n}, mean=${report.treatment_mean.toFixed(2)}
-
-${report.h0_rejected ? 
-  '✅ This hypothesis achieved statistical significance.' : 
-  '⚠️ This hypothesis did NOT achieve statistical significance. Consider revising or gathering more data.'}
-
-*Generated by Validation Engine (Crucible 3.0)*`;
-            
-            await github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: body
-            });
+          
+          echo "✅ Statistical Validation PASSED: No statistically significant harm detected."
+          echo "P-Value: $P_VALUE, H0 Rejected: $H0_REJECTED, Effect Size: $EFFECT_SIZE"
 

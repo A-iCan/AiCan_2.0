@@ -1,0 +1,68 @@
+name: Bus Schema Enforcer
+on:
+  push:
+    paths:
+      - 'DevAge/bus/message_bus.jsonl'
+      - 'scripts/validate_bus_messages*.py'
+  schedule:
+    - cron: '*/30 * * * *'  # every 30 minutes
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate-bus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run bus validator
+        run: |
+          python scripts/validate_bus_messages_with_report.py --input DevAge/bus/message_bus.jsonl --report ./bus_report.json
+        continue-on-error: true
+
+      - name: Read report
+        id: report
+        run: |
+          if [ -f ./bus_report.json ]; then
+            echo "report=$(cat ./bus_report.json | tr -d '\n' | sed 's/"/\\"/g')" >> $GITHUB_OUTPUT
+          else
+            echo "report={\"status\":\"MISSING\",\"violations\":[]}" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create GitHub Issue when violations detected
+        if: contains(steps.report.outputs.report, '"violations":[') && !contains(steps.report.outputs.report, '"violations":[]')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const reportStr = `${{ steps.report.outputs.report }}`.replace(/\\"/g, '"');
+            const report = JSON.parse(reportStr);
+            const body = [
+              "## Bus Schema Violations Detected",
+              "This was created automatically by **Bus Schema Enforcer**.",
+              "",
+              "**Violation Count**: " + report.count,
+              "",
+              "```json",
+              JSON.stringify(report, null, 2),
+              "```",
+              "",
+              "**Action Required**: Update messages to include all required fields:",
+              "- from, to, priority, sop, type, correlation_id",
+              "- verification.mvg_timestamp, verification.freshness_seconds"
+            ].join("\n");
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[AUTO] Bus schema violations detected: ${report.count} messages (${new Date().toISOString().split('T')[0]})`,
+              body,
+              labels: ['bus-compliance', 'auto-generated']
+            })
+

@@ -637,22 +637,110 @@ class StreamlitDashboard:
 def main():
     """Main entry point for the unified monitoring dashboard"""
 
-    # Sample data for demonstration
+    # Register CORE SUBAGENTS from SOP v23.0 § 3.5
+    # Total: 8 agents (6 autonomous daemons + 2 Jules-powered)
+
+    # === TIER 3: HAIKU (Fast, High-Frequency) ===
+
+    # 1. Gumroad Sale Listener - Webhook monitoring (port 8000+)
     monitor.register_agent(
-        "code-agent-001",
+        "gumroad_sale_listener",
         {
-            "name": "Code Generation Agent",
-            "type": "code_generation",
-            "capabilities": ["python", "javascript", "typescript"],
+            "name": "Gumroad Sale Listener",
+            "type": "webhook_monitor",
+            "model": "claude-3-5-haiku",
+            "capabilities": ["webhook", "event_processing", "sales_monitoring"],
+            "description": "Monitors Gumroad sale webhooks (high-frequency polling)"
         },
     )
 
+    # 2. PR Creator JWT - Automated PR creation (Haiku-tier)
     monitor.register_agent(
-        "deploy-agent-001",
+        "pr_creator_jwt",
+        {
+            "name": "PR Creator JWT",
+            "type": "github_automation",
+            "model": "claude-3-5-haiku",
+            "capabilities": ["github", "jwt_auth", "pr_automation"],
+            "description": "Creates PRs from validated directives (structured operation)"
+        },
+    )
+
+    # 3. DSM Audit Coordinator - Polling/monitoring functions (Haiku)
+    monitor.register_agent(
+        "dsm_audit_coordinator",
+        {
+            "name": "DSM Audit Coordinator",
+            "type": "governance_monitor",
+            "model": "claude-3-5-haiku",
+            "capabilities": ["audit_polling", "status_checks", "compliance"],
+            "description": "Decision Support Model audit status polling"
+        },
+    )
+
+    # === TIER 2: SONNET (Heavy Reasoning) ===
+
+    # 4. Autonomous Code Improver - Code analysis & refactoring (Sonnet)
+    monitor.register_agent(
+        "autonomous_code_improver",
+        {
+            "name": "Autonomous Code Improver",
+            "type": "code_quality",
+            "model": "claude-3-5-sonnet",
+            "capabilities": ["deep_analysis", "refactoring", "optimization", "testing"],
+            "description": "Deep code analysis and auto-enhancement (Sonnet reasoning)"
+        },
+    )
+
+    # 5. Code Coordinator - Multi-agent orchestration (Sonnet)
+    monitor.register_agent(
+        "code_coordinator",
+        {
+            "name": "Code Coordinator",
+            "type": "orchestration",
+            "model": "claude-3-5-sonnet",
+            "capabilities": ["multi_agent", "workflow", "coordination"],
+            "description": "Coordinates multi-step code operations across agents"
+        },
+    )
+
+    # === TIER 1: OPUS (Max Capability, Critical Path) ===
+
+    # 6. Deployment Agent - Multi-target deployments & rollbacks (Opus)
+    monitor.register_agent(
+        "deployment_agent",
         {
             "name": "Deployment Agent",
-            "type": "deployment",
-            "capabilities": ["docker", "kubernetes", "terraform"],
+            "type": "production_deployment",
+            "model": "claude-3-opus",
+            "capabilities": ["vercel", "n8n", "kubernetes", "rollback", "safety_checks"],
+            "description": "Critical path production deployments (Opus for safety)"
+        },
+    )
+
+    # === JULES-POWERED (Google Gemini API, CEO-level) ===
+
+    # 7. GGsa (Gemini Google Subagent) - Strategic coordination (Jules API)
+    monitor.register_agent(
+        "ggsa",
+        {
+            "name": "Gemini Google Subagent (GGsa)",
+            "type": "strategic_coordinator",
+            "model": "gemini-pro (Jules API)",
+            "capabilities": ["strategic_planning", "multi_agent_orchestration", "crisis_management", "resource_allocation"],
+            "description": "Jules-powered strategic coordination (performing GG CORE AGENT functions)"
+        },
+    )
+
+    # 8. TU (Master Orchestrator) - CEO-level oversight (Jules API)
+    monitor.register_agent(
+        "master_tu_orchestrator",
+        {
+            "name": "Master Orchestrator TU",
+            "type": "ceo_orchestrator",
+            "model": "gemini-pro (Jules API)",
+            "capabilities": ["ceo_reasoning", "resource_optimization", "innovation", "crisis_response"],
+            "description": "CEO-level strategic oversight and master orchestration"
         },
     )
 

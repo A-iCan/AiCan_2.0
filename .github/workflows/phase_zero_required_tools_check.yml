@@ -1,0 +1,32 @@
+name: Phase-Zero — Required Tools Check
+on:
+  workflow_dispatch: {}
+  pull_request:
+    types: [opened, synchronize]
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Google Jules command line interface
+        run: |
+          set -euo pipefail
+          echo "Validating Google Jules command line interface..."
+          if ! command -v jules >/dev/null; then
+            echo "::error title=Missing Jules::Install and authenticate Google Jules command line interface"
+            exit 1
+          fi
+          jules --version || { echo "::error::Jules command line interface failed to run"; exit 1; }
+          jules auth status || { echo "::error::Jules command line interface not authenticated"; exit 1; }
+      - name: Validate Google Gemini command line interface
+        run: |
+          set -euo pipefail
+          echo "Validating Google Gemini command line interface..."
+          if ! command -v gemini >/dev/null; then
+            echo "::error title=Missing Gemini::Install and authenticate Google Gemini command line interface"
+            exit 1
+          fi
+          gemini --help >/dev/null || { echo "::error::Gemini command line interface failed to run"; exit 1; }
+          gemini whoami || { echo "::error::Gemini command line interface not authenticated"; exit 1; }
+      - name: All Required Tools validated
+        run: echo "✅ All Required Tools validated successfully."

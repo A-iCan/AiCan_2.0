@@ -1,63 +1,31 @@
-name: AVE Auto-Validation
-
+name: AVE Auto-Validation (Zero Regression and Quality)
 on:
-  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
-
+  workflow_dispatch: {}
 env:
-  MIN_SAMPLE: ${{ vars.EXPERIMENT_MIN_SAMPLE || 300 }}
-  ALPHA: ${{ vars.ALPHA_THRESHOLD || 0.01 }}
-
+  EXPERIMENT_MIN_SAMPLE: "300"
+  ALPHA_THRESHOLD: "0.01"
 jobs:
-  ave-validation:
+  stats:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Detect CLI changes
-        run: bash scripts/detect_clis.sh || true
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install dependencies
+        run: pip install numpy pandas scipy
+      - name: Run Statistical Gate (Zero Regression and Quality)
         run: |
-          python -m pip install --upgrade pip
-          pip install pandas scipy numpy
-
-      - name: Run statistical gate
-        env:
-          RESULTS_CSV: results/ab_metrics.csv
-          EXPERIMENT_MIN_SAMPLE: ${{ env.MIN_SAMPLE }}
-          ALPHA_THRESHOLD: ${{ env.ALPHA }}
-          EFFECT_DIRECTION: higher_is_better
-        run: |
-          python platform/validation/stat_gate.py
-
-      - name: Block PR if Regression Detected
-        if: github.event_name == 'pull_request'
-        run: |
-          if [ ! -f platform/validation/.gate_out.json ]; then
-            echo "No gate output, passing"
-            exit 0
+          if [ -f "platform/validation/stat_gate.py" ]; then
+            python platform/validation/stat_gate.py \
+              --csv results/ab_metrics.csv \
+              --min_n "${EXPERIMENT_MIN_SAMPLE}" \
+              --alpha "${ALPHA_THRESHOLD}" \
+              --zero_regression true \
+              --quality_threshold 0.50
+          else
+            echo "⚠️ stat_gate.py not found. Skipping statistical validation."
+            echo "To enable: Create platform/validation/stat_gate.py with gate logic"
           fi
-          
-          BLOCKED=$(jq -r '.blocked' platform/validation/.gate_out.json)
-          P_VALUE=$(jq -r '.pvalue // 1' platform/validation/.gate_out.json)
-          EFFECT=$(jq -r '.effect // 0' platform/validation/.gate_out.json)
-          
-          if [ "$BLOCKED" = "true" ]; then
-            echo "::error::Regression detected (p=$P_VALUE, effect=$EFFECT)"
-            exit 1  # Fails PR check, doesn't close PR (allows human review)
-          fi
-          
-          echo "✅ Statistical gate: PASSED"
-

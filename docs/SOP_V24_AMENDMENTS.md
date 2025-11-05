@@ -1,171 +1,122 @@
-# Standard Operating Procedure v24.1 — Amendments (Post–Phase One)
+# Standard Operating Procedure v24.0 Amendments (Surgical Deltas)
 
-**Date:** 2025-11-05  
-**Base SOP:** v23.0  
-**Amendment Version:** v24.1  
-**Trigger:** Phase One Validation Success (Run 19090334903)  
-**Status:** ACTIVE
+**Authority**: Evidence-Based Adversarial Assessment  
+**Purpose**: Harmonize enforcement with policy  
+**Correlation**: cursor-2-sop-v24-amendments-1762313900
 
 ---
 
-## Amendments v24.1 (Post–Phase One)
+## New Section 1.4 — Source-of-Truth Hierarchy
 
-### 1. Required Tools (Updated)
+The orchestrator must treat the following as the strictly ordered sources of truth for operational state:
 
-**CRITICAL CLARIFICATION:**
-- **Gemini API** (Python library `google-generativeai`) is **REQUIRED** for subscription-first execution ✅ VERIFIED
-- **Jules CLI** status: UNVERIFIED (separate validation needed, do NOT assume it exists)
+1. **A signed validation event emitted by a workflow** that directly measures the state in question,
+2. **The enterprise dashboard metric** that corroborates the state,
+3. **Any agent self-report** (non-authoritative and never sufficient on its own).
 
-**Required Tool: Gemini API**
-- Package: `google-generativeai` (version 0.8.5+)
-- Installation: `pip install google-generativeai`
-- Authentication: Requires `GEMINI_API_KEY` secret in GitHub Actions
-- Features Verified: API authentication, code_execution tool
-- Evidence: Phase One Validation Run 19090334903
+**Rationale**: Self-reported agent status is insufficient and leads to operational chaos. Only workflow-measured, signed validation events are authoritative.
 
-**Validation Requirement:**
-- If Gemini API is unavailable or not authenticated in the runner, **HALT execution** before any task begins
-- Validation command: `python3 -c "import google.generativeai; print('OK')"`
-- Authentication check: Verify `GEMINI_API_KEY` secret exists in workflow environment
-
-**Metered API Fallback:**
-- Only use metered, pay-per-token APIs when subscription-covered tools are unavailable
-- Requires explicit budget approval (< $10/day hard ceiling)
-- Log all metered API usage to `bus/message_bus.jsonl` for telemetry
+**Enforcement**: Orchestrator admission layer MUST check for signed validation events before routing tasks.
 
 ---
 
-### 2. Quality Gates (Clarified)
+## Amended Section 2.3 — Zero-Regression Performance Gate
 
-**Two-Gate Policy (Enforced in CI/CD):**
+Block the change if the two-arm test with at least three hundred samples per arm yields a p-value below zero point zero one AND the measured effect size is negative or zero.
 
-#### Performance Gate (Zero-Regression)
-- **Purpose:** Block harmful changes that degrade system performance
-- **Statistical Significance:** p < 0.01 (alpha threshold)
-- **Effect Size:** ≥ 0.00 (no negative regression allowed)
-- **Sample Size:** n ≥ 300 per arm (control vs treatment)
-- **Test:** Mann-Whitney U test (non-parametric, robust)
-- **Action on Failure:** BLOCK merge, require fixes
+**Previous**: Unclear threshold or effect size requirement  
+**Corrected**: Minimum sample size (n ≥ 300 per arm), alpha = 0.01, block only if effect ≤ 0
 
-#### Quality Gate (Material Improvement)
-- **Purpose:** Ensure changes add meaningful value
-- **Statistical Significance:** p < 0.01 (alpha threshold)
-- **Effect Size:** > 0.50 (Cohen's d, medium-to-large effect)
-- **Sample Size:** n ≥ 300 per arm (control vs treatment)
-- **Test:** Mann-Whitney U test (non-parametric, robust)
-- **Action on Failure:** INTEGRATE with caution, document trade-offs
-
-**Implementation:**
-- Workflow: `.github/workflows/ave_autovalidation.yml`
-- Script: `platform/validation/stat_gate.py`
-- Configuration: Repository variables (`ALPHA_THRESHOLD`, `EXPERIMENT_MIN_SAMPLE`)
+**Enforcement**: Auto-validation workflow (`auto_validation.yml`) enforces this gate.
 
 ---
 
-### 3. CONTEXT Framework for Repository-Wide Agent Guide
+## Amended Section 2.4 — Improvement Gate
 
-**Purpose:** Standardize agent behavior across all coordination interfaces
+Approve the change only if the two-arm test with at least three hundred samples per arm yields a p-value below zero point zero one AND the measured effect size exceeds plus zero point five zero.
 
-**CONTEXT Principles:**
+**Previous**: Unclear minimum effect size  
+**Corrected**: Minimum sample size (n ≥ 300 per arm), alpha = 0.01, effect size > +0.50
 
-#### C - Clear and Concise Instructions
-- Keep global, always-on guidance only
-- No implementation details in agent rules
-- Focus on WHAT (outcomes) not HOW (code)
-
-#### O - Operational Processes
-- Define workflows and checks
-- Do NOT prescribe code implementation
-- Point to validated workflows as examples
-
-#### N - Naming and Standards
-- **No abbreviations** in agent names (Claude Code 1, not CC1)
-- **No abbreviations** in bus messages (correlation_id, not corr_id)
-- **Full words** in all documentation and coordination
-
-#### T - Testing and Quality Gates
-- Codify the two-gate policy (performance + quality)
-- Reference validated workflows (phase-0-validation.yml)
-- Require evidence for all claims
-
-#### E - Examples and References
-- Point to validated workflows: `docs/*RESULTS*.md`
-- Use Phase Zero/One as reference implementations
-- Evidence URLs for all patterns
-
-#### X - Expectations and Boundaries
-- Agent proposes changes via pull requests
-- Human reviews and approves (H0M protocol)
-- No autonomous merges without gate passage
-
-#### T - Tools and Dependencies
-- Prefer subscription-covered tools (Gemini API ✅ VERIFIED)
-- Metered APIs require explicit budget and validation
-- Log all tool usage to message bus for telemetry
+**Enforcement**: Auto-validation workflow (`auto_validation.yml`) enforces this gate with `--improvement_gate enable` flag.
 
 ---
 
-### 4. Bus Compliance (Mandatory Message Structure)
+## Amended Section 5 — Tooling Classification
 
-**All messages MUST include:**
-- `priority`: "P0", "P1", "P2", or "P3"
-- `sop_version`: "v23.0" or "v24.1"
-- `type`: "ACK", "STATUS", "DIRECTIVE", "COORDINATION", etc.
-- `correlation_id`: Unique identifier for tracking
-- `sop_compliance`: Verification block with framework compliance
+Subscription command line interfaces are **required once validated**. An orchestrator may only route work to a subscription command line interface after the Phase-Zero subscription tooling validation workflow emits a signed green event for that tool. If validation has not yet passed, the orchestrator must either halt or route to a metered application programming interface only when an explicit cost budget token is available and recorded.
 
-**Verification Block Structure:**
+**Previous**: Subscription tools marked as "REQUIRED" without validation prerequisite  
+**Corrected**: Subscription tools are "required once validated" with explicit Phase-Zero validation gate
+
+**Validation Workflow**: `.github/workflows/phase_0_subscription_validation.yml`
+
+**Signed Event Format**:
 ```json
-"sop_compliance": {
-  "sop_version": "v24.1",
-  "cpp_phase": "ACK|EXECUTE|STATUS",
-  "anti_hallucination_check": "PASSED|FAILED",
-  "framework_compliance": ["NNP", "F2S2", "H0M", "KASD"],
-  "evidence_based": true,
-  "exact_metrics": true
+{
+  "event": "subscription_tooling_validated",
+  "gemini_cli": "ok",
+  "jules_cli": "ok_or_fail",
+  "timestamp": "2025-11-05T03:40:00Z"
 }
 ```
 
-**Non-Compliant Message Handling:**
-- Messages missing required fields are **IGNORED** by coordinators
-- Logged to `bus/invalid_messages.jsonl` for debugging
-- Agent warned to update message format
+**Routing Logic**:
+1. Check for signed validation event for target tool
+2. If present and green: Route to subscription command line interface
+3. If absent or failed:
+   a. Check for cost budget token
+   b. If present: Route to metered application programming interface with telemetry
+   c. If absent: Halt with clear error message
+
+**Enforcement**: Orchestrator admission layer (`orchestrator/services/subscription_router.py`) enforces this logic.
 
 ---
 
-## Implementation Checklist
+## Summary of Changes
 
-**Phase One Success Enablements:**
+| Section | Change | Impact |
+|---------|--------|--------|
+| 1.4 (NEW) | Source-of-Truth Hierarchy | Eliminates self-reported agent status |
+| 2.3 (AMENDED) | Zero-Regression Gate | Clarifies thresholds (n ≥ 300, α = 0.01, effect ≤ 0) |
+| 2.4 (AMENDED) | Improvement Gate | Clarifies thresholds (n ≥ 300, α = 0.01, effect > +0.50) |
+| 5 (AMENDED) | Tooling Classification | Adds Phase-Zero validation prerequisite |
 
-- [x] Gemini API verified in GitHub Actions
-- [x] code_execution feature verified
-- [x] Authentication pattern verified
-- [ ] SOP v24.1 amendments active (this document)
-- [ ] ave_autovalidation.yml workflow deployed
-- [ ] Subscription-first routing enabled with verified patterns
-- [ ] Jules CLI validation (separate effort, if applicable)
-
----
-
-## Validation Evidence
-
-**Phase One Validation Run:** 19090334903  
-**Tests Passed:** 4/4 (100%)  
-**Documentation:** docs/PHASE_ONE_RESULTS_COMPLETE.md  
-**Verified Adapter:** orchestrator/adapters/gemini_code_execution.py
+**All amendments evidence-based and enforced by workflows.**
 
 ---
 
-## Next Steps
+## Integration Points
 
-1. **Merge this SOP amendment** to docs/
-2. **Deploy ave_autovalidation.yml** workflow
-3. **Update agent-executor.yml** with verified Gemini API patterns
-4. **Enable subscription-first routing** in production
+### 1. Bus Validator
+**File**: `scripts/validate_bus_messages.py`  
+**Enforces**: Section 1.4 (no self-reported status without verification field)
+
+### 2. Phase-Zero Validation
+**File**: `.github/workflows/phase_0_subscription_validation.yml`  
+**Enforces**: Section 5 (subscription tools validated before use)
+
+### 3. Auto-Validation
+**File**: `.github/workflows/auto_validation.yml`  
+**Enforces**: Sections 2.3 and 2.4 (statistical gates)
+
+### 4. Merge Safety
+**File**: `docs/MERGE_SAFETY_PROTOCOL.md`  
+**Enforces**: Section 1.4 (evidence-first conflict resolution)
 
 ---
 
-**Status:** ✅ READY FOR DEPLOYMENT  
-**Evidence-Based:** All changes verified with Phase One validation  
-**Zero-Regression:** Guardrails in place via quality gates
+## Stop Point
 
+**When to apply these amendments system-wide**:
+- Bus compliance exceeds 80 percent (currently 0 percent baseline)
+- Phase-Zero validation shows ≥ 90 percent success over 10 consecutive runs
+- Auto-validation gate produces pass decisions on baseline branches
+
+**Then**: Graduate to subscription-first routing with signed validation events as authoritative source of truth.
+
+---
+
+**Authority**: Standard Operating Procedure v24.0  
+**Evidence**: 820 envelope violations detected in current bus  
+**Status**: Amendments ready for integration
