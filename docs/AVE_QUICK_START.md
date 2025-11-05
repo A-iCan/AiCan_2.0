@@ -1,8 +1,8 @@
 # AVE Quick Start Guide
 
-**Version:** 24.0  
+**Version:** 24.1  
 **Date:** 2025-11-05  
-**Status:** PRODUCTION READY
+**Status:** ENHANCED (Blocking gates active, effect size thresholds, confidence intervals)
 
 ---
 
@@ -220,13 +220,15 @@ cat platform/validation/.gate_out.json
 
 ## ⚠️ Important Notes
 
-### Jules CLI
+### ~~Jules CLI~~ (REMOVED - Fictional Tool)
 
-**Status:** Fictional (does not exist publicly)
+**Status:** ❌ Jules CLI does not exist publicly
 
-**Alternative:** Use Gemini API directly via `gemini_code_execution.py`
+**Use Instead**: Gemini API or Jules API directly
+- **Gemini API**: Via `aican/agents/jules_integration.py` (enhanced with backoff + logging)
+- **Jules API**: Direct calls to `https://jules.googleapis.com/v1alpha/sessions`
 
-**Detection:** `scripts/detect_clis.sh` will warn if Jules not found
+**Authentication**: Use `X-Goog-Api-Key` header with JULES_API_KEY or GEMINI_API_KEY
 
 ### Effect Direction
 

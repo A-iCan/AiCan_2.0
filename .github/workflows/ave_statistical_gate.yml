@@ -37,52 +37,48 @@ jobs:
             echo "has_data=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run statistical gate (Mann-Whitney U for non-normal)
+      - name: Run statistical gate (using stat_gate.py)
         if: steps.check_data.outputs.has_data == 'true'
         id: stat
         run: |
-          python - <<'PY'
-          import os, sys, json
-          import pandas as pd
-          from scipy.stats import mannwhitneyu
-          alpha = float(os.environ.get("ALPHA_THRESHOLD","0.01"))
-          min_n = int(os.environ["EXPERIMENT_MIN_SAMPLE"])
-          
-          # Expect results/ab_metrics.csv with columns: arm, metric
-          df = pd.read_csv("results/ab_metrics.csv")
-          a = df[df.arm=="control"]["metric"].dropna()
-          b = df[df.arm=="treatment"]["metric"].dropna()
-          
-          if len(a) < min_n or len(b) < min_n:
-              result = {"status": "INSUFFICIENT_SAMPLE", "n_control": len(a), "n_treatment": len(b), "min_required": min_n}
-              print(json.dumps(result))
-              sys.exit(78)  # neutral - not enough data yet
-          
-          stat, p = mannwhitneyu(a, b, alternative="two-sided")
-          effect = b.mean() - a.mean()
-          
-          # Zero-regression gate: Block if statistically significant AND harmful
-          verdict = "PASS" if not (p < alpha and effect < 0) else "FAIL"
-          
-          result = {"status": verdict, "p_value": p, "effect_size": effect, "alpha": alpha, "n_control": len(a), "n_treatment": len(b)}
-          print(json.dumps(result))
-          
-          if verdict != "PASS":
-              sys.exit(1)
-          PY
-        continue-on-error: true
+          # Use the enhanced stat_gate.py instead of inline Python
+          python platform/validation/stat_gate.py
+          # stat_gate.py now exits 0 (pass) or 1 (block) correctly
 
       - name: Comment with results
         if: always() && steps.check_data.outputs.has_data == 'true'
         uses: actions/github-script@v7
         with:
           script: |
+            const fs = require('fs');
             const outcome = `${{ steps.stat.outcome }}`;
-            let body = `## Statistical Gate Result: **${outcome.toUpperCase()}**\n\n`;
-            body += `- Minimum sample: ${{ env.EXPERIMENT_MIN_SAMPLE }}\n`;
-            body += `- Alpha threshold: ${{ env.ALPHA_THRESHOLD }}\n`;
-            body += `- Gate: Zero-Regression (block only if p < alpha AND effect < 0)\n\n`;
-            body += `See job logs for detailed p-value and effect size.\n`;
+            let body = `## 🔬 AVE Statistical Gate v24.1 - ${outcome.toUpperCase()}\n\n`;
+            
+            // Read detailed results from stat_gate.py output
+            try {
+              const result = JSON.parse(fs.readFileSync('platform/validation/.gate_out.json', 'utf8'));
+              
+              body += `**Statistics**:\n`;
+              body += `- Test: ${result.test_used}\n`;
+              body += `- Sample: n_control=${result.n_control}, n_treatment=${result.n_treatment}\n`;
+              body += `- Effect: ${result.effect.toFixed(4)} (${result.effect_direction})\n`;
+              body += `- Cohen's d: ${result.cohens_d.toFixed(3)}\n`;
+              body += `- 95% CI: [${result.confidence_interval[0].toFixed(4)}, ${result.confidence_interval[1].toFixed(4)}]\n`;
+              body += `- p-value: ${result.pvalue.toExponential(3)}\n`;
+              body += `- Decision: **${result.decision}**\n\n`;
+              
+              if (result.blocked) {
+                body += '🚫 **This PR is BLOCKED** due to statistically significant regression.\n';
+              } else {
+                body += '✅ Statistical validation passed.\n';
+              }
+            } catch (e) {
+              body += `Configuration:\n`;
+              body += `- Minimum sample: ${{ env.EXPERIMENT_MIN_SAMPLE }}\n`;
+              body += `- Alpha threshold: ${{ env.ALPHA_THRESHOLD }}\n`;
+              body += `- Gate: Zero-Regression with effect size threshold\n\n`;
+              body += `See job logs for detailed statistics.\n`;
+            }
             
             await github.rest.issues.createComment({
               owner: context.repo.owner,
