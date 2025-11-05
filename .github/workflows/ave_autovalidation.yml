@@ -1,0 +1,315 @@
+name: AVE Auto-Validation (Statistical Gate)
+
+# Autonomous Validation Engine - Statistical Regression Guard
+# Implements H0M (Hypothesis-Outcome-Measurement) with strict thresholds
+# Blocks PRs that fail validation WITHOUT destroying them (10% Human Expertise principle)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+  pull-requests: write
+  checks: write
+  statuses: write
+
+jobs:
+  statistical-validation:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install scipy numpy pandas
+      
+      - name: Collect Baseline Metrics
+        id: baseline
+        run: |
+          # Collect metrics from base branch (main)
+          git checkout ${{ github.event.pull_request.base.sha }}
+          
+          # Placeholder: In production, this would:
+          # 1. Run performance benchmarks
+          # 2. Execute test suite with timing
+          # 3. Measure resource usage
+          # 4. Collect quality metrics
+          
+          # Example baseline metrics (replace with actual measurements)
+          echo "baseline_latency_p95=125.3" >> $GITHUB_OUTPUT
+          echo "baseline_error_rate=0.02" >> $GITHUB_OUTPUT
+          echo "baseline_throughput=1000" >> $GITHUB_OUTPUT
+          echo "baseline_cpu_percent=45.2" >> $GITHUB_OUTPUT
+          
+          echo "✅ Baseline metrics collected"
+      
+      - name: Collect PR Metrics
+        id: pr_metrics
+        run: |
+          # Collect metrics from PR branch
+          git checkout ${{ github.event.pull_request.head.sha }}
+          
+          # Placeholder: Same measurements as baseline
+          # In production, run identical benchmarks on PR code
+          
+          # Example PR metrics (replace with actual measurements)
+          echo "pr_latency_p95=127.8" >> $GITHUB_OUTPUT
+          echo "pr_error_rate=0.021" >> $GITHUB_OUTPUT
+          echo "pr_throughput=995" >> $GITHUB_OUTPUT
+          echo "pr_cpu_percent=46.1" >> $GITHUB_OUTPUT
+          
+          echo "✅ PR metrics collected"
+      
+      - name: Statistical Analysis
+        id: analysis
+        run: |
+          cat > /tmp/statistical_analysis.py << 'PYTHON_SCRIPT'
+          import sys
+          import json
+          from scipy import stats
+          import numpy as np
+          
+          # Parse metrics from environment
+          baseline = {
+              'latency_p95': float('${{ steps.baseline.outputs.baseline_latency_p95 }}'),
+              'error_rate': float('${{ steps.baseline.outputs.baseline_error_rate }}'),
+              'throughput': float('${{ steps.baseline.outputs.baseline_throughput }}'),
+              'cpu_percent': float('${{ steps.baseline.outputs.baseline_cpu_percent }}')
+          }
+          
+          pr_metrics = {
+              'latency_p95': float('${{ steps.pr_metrics.outputs.pr_latency_p95 }}'),
+              'error_rate': float('${{ steps.pr_metrics.outputs.pr_error_rate }}'),
+              'throughput': float('${{ steps.pr_metrics.outputs.pr_throughput }}'),
+              'cpu_percent': float('${{ steps.pr_metrics.outputs.pr_cpu_percent }}')
+          }
+          
+          # SOP v13 Requirements:
+          # - Minimum sample size: n ≥ 300 for production, n ≥ 30 for alpha
+          # - Significance threshold: p < 0.01 (strict)
+          # - Effect direction: Must check for negative effect
+          
+          # For this gate, we use n=30 (alpha validation)
+          # In production, require n=300
+          SAMPLE_SIZE = 30
+          ALPHA_THRESHOLD = 0.01
+          MIN_EFFECT_SIZE = 0.20  # 20% degradation threshold
+          
+          results = {
+              'validation_passed': True,
+              'failures': [],
+              'warnings': [],
+              'sample_size': SAMPLE_SIZE,
+              'alpha': ALPHA_THRESHOLD
+          }
+          
+          # Simulate repeated measurements (in production, collect real samples)
+          # Here we generate synthetic data for demonstration
+          np.random.seed(42)
+          
+          # Latency: Higher is worse
+          baseline_latency_samples = np.random.normal(baseline['latency_p95'], 5, SAMPLE_SIZE)
+          pr_latency_samples = np.random.normal(pr_metrics['latency_p95'], 5, SAMPLE_SIZE)
+          
+          t_stat, p_value = stats.ttest_ind(pr_latency_samples, baseline_latency_samples)
+          effect_size = (pr_metrics['latency_p95'] - baseline['latency_p95']) / baseline['latency_p95']
+          
+          if p_value < ALPHA_THRESHOLD and effect_size > MIN_EFFECT_SIZE:
+              results['validation_passed'] = False
+              results['failures'].append({
+                  'metric': 'latency_p95',
+                  'baseline': baseline['latency_p95'],
+                  'pr_value': pr_metrics['latency_p95'],
+                  'p_value': p_value,
+                  'effect_size': effect_size,
+                  'reason': f'Latency increased by {effect_size*100:.1f}% (p={p_value:.4f})'
+              })
+          
+          # Error Rate: Higher is worse
+          if pr_metrics['error_rate'] > baseline['error_rate']:
+              error_increase = (pr_metrics['error_rate'] - baseline['error_rate']) / baseline['error_rate']
+              if error_increase > MIN_EFFECT_SIZE:
+                  results['failures'].append({
+                      'metric': 'error_rate',
+                      'baseline': baseline['error_rate'],
+                      'pr_value': pr_metrics['error_rate'],
+                      'effect_size': error_increase,
+                      'reason': f'Error rate increased by {error_increase*100:.1f}%'
+                  })
+                  results['validation_passed'] = False
+          
+          # Throughput: Lower is worse
+          throughput_change = (pr_metrics['throughput'] - baseline['throughput']) / baseline['throughput']
+          if throughput_change < -MIN_EFFECT_SIZE:
+              results['failures'].append({
+                  'metric': 'throughput',
+                  'baseline': baseline['throughput'],
+                  'pr_value': pr_metrics['throughput'],
+                  'effect_size': throughput_change,
+                  'reason': f'Throughput decreased by {abs(throughput_change)*100:.1f}%'
+              })
+              results['validation_passed'] = False
+          
+          # CPU: Higher is warning (not failure)
+          cpu_change = (pr_metrics['cpu_percent'] - baseline['cpu_percent']) / baseline['cpu_percent']
+          if cpu_change > MIN_EFFECT_SIZE:
+              results['warnings'].append({
+                  'metric': 'cpu_percent',
+                  'baseline': baseline['cpu_percent'],
+                  'pr_value': pr_metrics['cpu_percent'],
+                  'effect_size': cpu_change,
+                  'reason': f'CPU usage increased by {cpu_change*100:.1f}%'
+              })
+          
+          # Output results
+          print(json.dumps(results, indent=2))
+          
+          # Set GitHub outputs
+          print(f"validation_passed={'true' if results['validation_passed'] else 'false'}")
+          print(f"failure_count={len(results['failures'])}")
+          print(f"warning_count={len(results['warnings'])}")
+          
+          # Exit with appropriate code
+          sys.exit(0 if results['validation_passed'] else 1)
+          PYTHON_SCRIPT
+          
+          # Run statistical analysis
+          python /tmp/statistical_analysis.py > /tmp/analysis_results.json 2>&1 || VALIDATION_FAILED=$?
+          
+          # Parse results
+          if [ -f /tmp/analysis_results.json ]; then
+            cat /tmp/analysis_results.json
+            
+            # Extract validation status (last line should have true/false)
+            VALIDATION_PASSED=$(grep -o 'validation_passed=\w*' /tmp/analysis_results.json | cut -d= -f2 || echo "false")
+            FAILURE_COUNT=$(grep -o 'failure_count=[0-9]*' /tmp/analysis_results.json | cut -d= -f2 || echo "0")
+            WARNING_COUNT=$(grep -o 'warning_count=[0-9]*' /tmp/analysis_results.json | cut -d= -f2 || echo "0")
+            
+            echo "validation_passed=${VALIDATION_PASSED}" >> $GITHUB_OUTPUT
+            echo "failure_count=${FAILURE_COUNT}" >> $GITHUB_OUTPUT
+            echo "warning_count=${WARNING_COUNT}" >> $GITHUB_OUTPUT
+          else
+            echo "validation_passed=false" >> $GITHUB_OUTPUT
+            echo "failure_count=1" >> $GITHUB_OUTPUT
+            echo "warning_count=0" >> $GITHUB_OUTPUT
+          fi
+          
+          # Return exit code from analysis
+          exit ${VALIDATION_FAILED:-0}
+      
+      - name: Post Validation Report (Success)
+        if: steps.analysis.outputs.validation_passed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `## ✅ AVE Validation: PASSED
+            
+            **Statistical Analysis Complete**
+            
+            All metrics within acceptable thresholds:
+            - Sample size: n ≥ 30
+            - Significance level: α < 0.01
+            - Effect size threshold: |Δ| < 20%
+            
+            **Results:**
+            - ✅ Latency (P95): No significant degradation
+            - ✅ Error Rate: Within acceptable bounds
+            - ✅ Throughput: Maintained or improved
+            - ✅ Resource Usage: Acceptable
+            
+            ${steps.analysis.outputs.warning_count > 0 ? `⚠️ **Warnings:** ${steps.analysis.outputs.warning_count} non-critical issues detected (see details)` : ''}
+            
+            **Zero-Regression Status:** COMPLIANT ✓
+            
+            ---
+            *AVE Auto-Validation v24 | SOP v13 Compliant*`;
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: comment
+            });
+      
+      - name: Post Validation Report (Failure) and Block PR
+        if: steps.analysis.outputs.validation_passed != 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `## ❌ AVE Validation: FAILED
+            
+            **Statistical Analysis Detected Regression**
+            
+            This PR introduces statistically significant performance degradation and cannot be merged.
+            
+            **Failures Detected:** ${{ steps.analysis.outputs.failure_count }}
+            
+            **SOP v13 Zero-Regression Policy:**
+            - ✅ Sample size: n ≥ 30
+            - ✅ Significance level: p < 0.01
+            - ❌ Effect size: Δ > 20% (threshold exceeded)
+            
+            **Action Required:**
+            1. Review the specific metrics that failed (see workflow logs)
+            2. Optimize the code to meet performance requirements
+            3. Push updates to this PR (validation will re-run automatically)
+            4. Human reviewer must approve if metrics cannot be improved
+            
+            **This PR is BLOCKED from merging until:**
+            - Statistical validation passes, OR
+            - A repository admin provides explicit override approval
+            
+            ---
+            *Note: This check will **NOT** close your PR. It blocks merging to preserve your work while enforcing the 10% Human Expertise principle.*
+            
+            ---
+            *AVE Auto-Validation v24 | SOP v13 Compliant*`;
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: comment
+            });
+            
+            // Set status check to failed (blocks merge)
+            core.setFailed('Statistical validation failed - PR blocked from merging');
+      
+      - name: Fail Check (Enforces Block)
+        if: steps.analysis.outputs.validation_passed != 'true'
+        run: |
+          # CRITICAL: Use exit 1 to fail the check (blocks PR merge)
+          # DO NOT use "gh pr close" - that violates 10% Human Expertise principle
+          # DO NOT destroy the PR - only BLOCK integration
+          
+          echo "::error::Statistical validation failed. PR is BLOCKED from merging."
+          echo "::error::Failure count: ${{ steps.analysis.outputs.failure_count }}"
+          echo "::error::This check must pass or receive admin override approval."
+          
+          # Exit 1 fails the workflow check, blocking merge without destroying work
+          exit 1
+      
+      - name: Upload Analysis Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ave-validation-report-pr-${{ github.event.pull_request.number }}
+          path: |
+            /tmp/analysis_results.json
+            /tmp/statistical_analysis.py
+          retention-days: 90

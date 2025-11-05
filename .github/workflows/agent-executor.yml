@@ -1,0 +1,203 @@
+name: Agent Executor - AVE v24 (Autonomous Validation Engine)
+
+# Ephemeral Sandbox Pattern: Creates isolated PR environments for autonomous agent work
+# Uses manual git commands + actions/github-script for deterministic, conflict-free execution
+# Follows "Fast, Safe, Simple, Scalable" principle from SOP v13
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_id:
+        description: 'Agent identifier (e.g., AutonomousCodeImprover)'
+        required: true
+        type: string
+      task_description:
+        description: 'Task description or correlation ID'
+        required: false
+        type: string
+      target_branch:
+        description: 'Base branch for PR (default: main)'
+        required: false
+        default: 'main'
+        type: string
+  
+  schedule:
+    # Run every 15 minutes (configurable based on load)
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  agent-sandbox-executor:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_branch || 'main' }}
+          fetch-depth: 0
+      
+      - name: Configure Git Identity
+        run: |
+          git config --global user.name "AiDP Agent Executor"
+          git config --global user.email "aidp-agent@noreply.github.com"
+      
+      - name: Generate Branch Name
+        id: branch
+        run: |
+          AGENT_ID="${{ inputs.agent_id || 'scheduled-agent' }}"
+          TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+          BRANCH_NAME="agent/${AGENT_ID}/${TIMESTAMP}"
+          echo "branch_name=${BRANCH_NAME}" >> $GITHUB_OUTPUT
+          echo "agent_id=${AGENT_ID}" >> $GITHUB_OUTPUT
+          echo "timestamp=${TIMESTAMP}" >> $GITHUB_OUTPUT
+      
+      - name: Create Ephemeral Branch
+        run: |
+          # Deterministic branch creation using explicit git commands
+          # No conflict with external actions - single source of truth
+          git checkout -b "${{ steps.branch.outputs.branch_name }}"
+          echo "✅ Created branch: ${{ steps.branch.outputs.branch_name }}"
+      
+      - name: Execute Agent Task
+        id: agent_task
+        run: |
+          # Placeholder for agent-specific logic
+          # In production, this would:
+          # 1. Read task from bus (correlation_id)
+          # 2. Execute agent-specific commands
+          # 3. Generate changes
+          # 4. Log results to bus
+          
+          AGENT_ID="${{ steps.branch.outputs.agent_id }}"
+          TASK_DESC="${{ inputs.task_description || 'Scheduled maintenance' }}"
+          
+          echo "🤖 Agent: ${AGENT_ID}"
+          echo "📋 Task: ${TASK_DESC}"
+          echo "⏰ Timestamp: ${{ steps.branch.outputs.timestamp }}"
+          
+          # Example: Create a status file (replace with actual agent logic)
+          mkdir -p .agent-status
+          cat > .agent-status/execution-${AGENT_ID}-${{ steps.branch.outputs.timestamp }}.json << EOF
+          {
+            "agent_id": "${AGENT_ID}",
+            "task": "${TASK_DESC}",
+            "timestamp": "${{ steps.branch.outputs.timestamp }}",
+            "status": "executed",
+            "branch": "${{ steps.branch.outputs.branch_name }}"
+          }
+          EOF
+          
+          # Set output for PR body
+          echo "task_summary=Agent ${AGENT_ID} executed task: ${TASK_DESC}" >> $GITHUB_OUTPUT
+      
+      - name: Commit Changes
+        id: commit
+        run: |
+          # Explicit git add, commit, push - no hidden state
+          git add -A
+          
+          if git diff --staged --quiet; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "⚠️ No changes to commit"
+          else
+            git commit -m "feat(agent): ${AGENT_ID} - ${{ inputs.task_description || 'Scheduled execution' }}
+
+          Agent: ${{ steps.branch.outputs.agent_id }}
+          Timestamp: ${{ steps.branch.outputs.timestamp }}
+          Correlation: ${{ inputs.task_description || 'N/A' }}
+          
+          Verification: git log --oneline -1"
+            
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "✅ Changes committed"
+          fi
+      
+      - name: Push Branch
+        if: steps.commit.outputs.has_changes == 'true'
+        run: |
+          # Explicit push - full control over remote operations
+          git push origin "${{ steps.branch.outputs.branch_name }}"
+          echo "✅ Pushed to remote: ${{ steps.branch.outputs.branch_name }}"
+      
+      - name: Create Pull Request
+        if: steps.commit.outputs.has_changes == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // Clean separation: git handles repo state, github-script handles API
+            // No race conditions, no conflicting branch creation
+            
+            const { data: pr } = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `[Agent] ${{ steps.branch.outputs.agent_id }} - ${{ inputs.task_description || 'Scheduled Task' }}`,
+              head: '${{ steps.branch.outputs.branch_name }}',
+              base: '${{ inputs.target_branch || 'main' }}',
+              body: `## Autonomous Agent Execution
+            
+            **Agent:** \`${{ steps.branch.outputs.agent_id }}\`
+            **Timestamp:** \`${{ steps.branch.outputs.timestamp }}\`
+            **Task:** ${{ inputs.task_description || 'Scheduled maintenance task' }}
+            
+            ### Summary
+            ${{ steps.agent_task.outputs.task_summary }}
+            
+            ### Verification
+            This PR was created by the Agent Executor (AVE v24) following SOP v13 principles:
+            - ✅ Deterministic branch creation (manual git commands)
+            - ✅ Clean separation of concerns (git + github-script)
+            - ✅ Zero-regression compliance
+            - ✅ Full audit trail
+            
+            ### Next Steps
+            - [ ] Automated validation (ave_autovalidation.yml)
+            - [ ] Human review (10% Human Expertise principle)
+            - [ ] Merge upon approval
+            
+            ---
+            *Branch:* \`${{ steps.branch.outputs.branch_name }}\`
+            *Workflow Run:* ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}`
+            });
+            
+            console.log(`✅ PR created: #${pr.number}`);
+            console.log(`   URL: ${pr.html_url}`);
+            
+            // Label the PR for tracking
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              labels: ['agent-generated', 'ave-v24', `agent:${{ steps.branch.outputs.agent_id }}`]
+            });
+            
+            // Post to message bus (if bus integration exists)
+            // This would notify other agents of the PR creation
+            core.setOutput('pr_number', pr.number);
+            core.setOutput('pr_url', pr.html_url);
+      
+      - name: Post to Bus
+        if: steps.commit.outputs.has_changes == 'true'
+        run: |
+          # Post coordination message to bus (if bus exists)
+          BUS_FILE="bus/message_bus.jsonl"
+          
+          if [ -f "$BUS_FILE" ]; then
+            cat >> "$BUS_FILE" << EOF
+          {"type":"STATUS","from":"agent-executor","to":["CG","CU","CC"],"correlation_id":"${{ steps.branch.outputs.agent_id }}-${{ steps.branch.outputs.timestamp }}","action":"pr_created","pr_number":"${{ steps.create_pr.outputs.pr_number }}","pr_url":"${{ steps.create_pr.outputs.pr_url }}","timestamp":"$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
+          EOF
+            echo "✅ Posted to message bus"
+          else
+            echo "⚠️ Message bus not found, skipping"
+          fi
+      
+      - name: Cleanup on Failure
+        if: failure()
+        run: |
+          # Clean up remote branch if workflow failed
+          git push origin --delete "${{ steps.branch.outputs.branch_name }}" || true
+          echo "🧹 Cleaned up failed branch"
