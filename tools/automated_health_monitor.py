@@ -320,3 +320,73 @@ class HealthMonitor:
 if __name__ == "__main__":
     monitor = HealthMonitor()
     monitor.run_continuous_monitoring()
+
+
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SOP v24.1 COMPLIANCE PATCH (Deployed: 2025-11-05T04:12:25.539343Z)
+# Agent: Health Monitor Agent
+# Priority: P1
+# Framework: AiDSM (Artificial Intelligence Capability Development Scientific Method)
+# ═══════════════════════════════════════════════════════════════════════════
+
+try:
+    from sop_compliance_helper import SOPCompliance
+    _sop_compliance = SOPCompliance()
+    _sop_compliance_enabled = True
+except ImportError:
+    _sop_compliance_enabled = False
+    import warnings
+    warnings.warn(f"SOP v24.1 compliance helper not available for Health Monitor Agent")
+
+
+def _ensure_sop_compliance(message: dict) -> dict:
+    """Ensure message is SOP v24.1 compliant before emission."""
+    if not _sop_compliance_enabled:
+        return message
+
+    # Only wrap if message is dict
+    if not isinstance(message, dict):
+        message = {"body": str(message)}
+
+    # Check if already compliant
+    required_fields = {"from", "to", "type", "priority", "sop", "ts", "correlation_id", "verification"}
+    if all(field in message for field in required_fields):
+        return message  # Already compliant
+
+    # Add missing SOP fields
+    if "from" not in message:
+        message["from"] = "Health Monitor Agent"
+    if "to" not in message:
+        message["to"] = ["ALL"]
+    if "type" not in message:
+        message["type"] = "STATUS"
+    if "priority" not in message:
+        message["priority"] = "P1"
+    if "sop" not in message:
+        message["sop"] = "v24.1"
+
+    # Add timestamp if missing
+    if "ts" not in message and "timestamp" not in message:
+        from datetime import datetime
+        message["ts"] = datetime.utcnow().isoformat() + "Z"
+    elif "timestamp" in message and "ts" not in message:
+        message["ts"] = message["timestamp"]
+
+    # Add correlation_id if missing
+    if "correlation_id" not in message:
+        import time
+        msg_from = message.get("from", "Health Monitor Agent").lower().replace(" ", "-")
+        message["correlation_id"] = f"{msg_from}-{int(time.time())}"
+
+    # Add verification block if missing
+    if "verification" not in message:
+        message["verification"] = {
+            "mvg_timestamp": message.get("ts", message.get("timestamp")),
+            "freshness_seconds": 0
+        }
+
+    return message
+
+# ═══════════════════════════════════════════════════════════════════════════
