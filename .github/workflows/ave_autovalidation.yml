@@ -1,119 +1,63 @@
-name: AVE Auto-Validation (Zero Regression Gate)
-
-# Statistical gate that BLOCKS merges on statistically significant regressions
-# Requires n ≥ EXPERIMENT_MIN_SAMPLE per arm before enforcing
-# Part of AVE v24 zero-regression enforcement
+name: AVE Auto-Validation
 
 on:
+  workflow_dispatch:
   pull_request:
     types: [opened, synchronize, reopened]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pull-requests: write
 
 env:
-  RESULTS_CSV: results/ab_metrics.csv
-  EXPERIMENT_MIN_SAMPLE: ${{ vars.EXPERIMENT_MIN_SAMPLE || '300' }}
-  ALPHA_THRESHOLD: ${{ vars.ALPHA_THRESHOLD || '0.01' }}
-  EFFECT_DIRECTION: higher_is_better # Change to "lower_is_better" for latency, error rates
+  MIN_SAMPLE: ${{ vars.EXPERIMENT_MIN_SAMPLE || 300 }}
+  ALPHA: ${{ vars.ALPHA_THRESHOLD || 0.01 }}
 
 jobs:
-  stat-gate:
-    name: Statistical Zero-Regression Gate
+  ave-validation:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
 
     steps:
-      - name: Checkout code
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+
+      - name: Detect CLI changes
+        run: bash scripts/detect_clis.sh || true
 
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Install validation dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pandas scipy numpy
 
       - name: Run statistical gate
-        id: gate
         env:
-          RESULTS_CSV: ${{ env.RESULTS_CSV }}
-          EXPERIMENT_MIN_SAMPLE: ${{ env.EXPERIMENT_MIN_SAMPLE }}
-          ALPHA_THRESHOLD: ${{ env.ALPHA_THRESHOLD }}
-          EFFECT_DIRECTION: ${{ env.EFFECT_DIRECTION }}
+          RESULTS_CSV: results/ab_metrics.csv
+          EXPERIMENT_MIN_SAMPLE: ${{ env.MIN_SAMPLE }}
+          ALPHA_THRESHOLD: ${{ env.ALPHA }}
+          EFFECT_DIRECTION: higher_is_better
         run: |
           python platform/validation/stat_gate.py
 
-      - name: Post gate summary on PR
-        if: always() && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const fs = require('fs');
-            const gatePath = 'platform/validation/.gate_out.json';
-            
-            let body = '';
-            if (fs.existsSync(gatePath)) {
-              const gate = JSON.parse(fs.readFileSync(gatePath, 'utf8'));
-              
-              const icon = gate.blocked ? '🚫' : '✅';
-              const status = gate.blocked ? '**BLOCKED**' : '**PASSED**';
-              
-              body = [
-                '## ' + icon + ' AVE Auto-Validation Gate',
-                '',
-                '**Status:** ' + status,
-                '**Test:** ' + gate.test_used,
-                '**Sample Sizes:** control n=' + gate.n_control + ', treatment n=' + gate.n_treatment,
-                '**Effect:** ' + gate.effect.toFixed(6) + ' (' + gate.effect_direction + ')',
-                '**p-value:** ' + gate.pvalue.toFixed(6),
-                '**Alpha:** ' + process.env.ALPHA_THRESHOLD,
-                '',
-                '**Decision:** ' + gate.decision,
-                '',
-                gate.blocked ? 
-                  '🚫 **This PR is blocked due to statistically significant regression.**' :
-                  '✅ No regression detected. This PR may proceed.',
-                '',
-                '_Enforced by AVE Auto-Validation (Crucible 3.0)_'
-              ].join('\n');
-            } else {
-              body = [
-                '## ℹ️ AVE Auto-Validation',
-                '',
-                '**Status:** NOT ENFORCED',
-                '',
-                'No gate output found. Validation script likely soft-skipped due to:',
-                '- Missing ab_metrics.csv file',
-                '- Insufficient sample size (n < ' + process.env.EXPERIMENT_MIN_SAMPLE + ' per arm)',
-                '',
-                '_Gate will activate once experimental data meets minimum requirements._'
-              ].join('\n');
-            }
-            
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body: body
-            });
-
-      - name: Fail job if blocked
-        if: always()
+      - name: Block PR if Regression Detected
+        if: github.event_name == 'pull_request'
         run: |
-          if [ -f platform/validation/.gate_out.json ]; then
-            BLOCKED=$(jq -r '.blocked' platform/validation/.gate_out.json)
-            if [ "$BLOCKED" = "true" ]; then
-              echo "::error::Merge blocked by statistical gate (statistically significant regression detected)"
-              exit 1
-            fi
+          if [ ! -f platform/validation/.gate_out.json ]; then
+            echo "No gate output, passing"
+            exit 0
           fi
+          
+          BLOCKED=$(jq -r '.blocked' platform/validation/.gate_out.json)
+          P_VALUE=$(jq -r '.pvalue // 1' platform/validation/.gate_out.json)
+          EFFECT=$(jq -r '.effect // 0' platform/validation/.gate_out.json)
+          
+          if [ "$BLOCKED" = "true" ]; then
+            echo "::error::Regression detected (p=$P_VALUE, effect=$EFFECT)"
+            exit 1  # Fails PR check, doesn't close PR (allows human review)
+          fi
+          
           echo "✅ Statistical gate: PASSED"
 
