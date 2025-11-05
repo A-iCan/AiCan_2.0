@@ -1,0 +1,36 @@
+# Subscription Quotas and Limits
+# Version: 1.0 (Standard Operating Procedure v24.1)
+# Purpose: Predictable spend management for subscription services
+
+jules:
+  tasks_per_day: 200   # reserve headroom; increase after week 1
+  concurrent_max: 60
+  reset_schedule: "daily_midnight_utc"
+
+gemini:
+  deep_think_calls: 150
+  deep_research_calls: 80
+  code_execution_calls: 500
+  reset_schedule: "daily_midnight_utc"
+
+claude:
+  review_calls: 60
+  sonnet_calls: 200
+  opus_emergency: 5   # production go/no-go only
+  reset_schedule: "daily_midnight_utc"
+
+openai:
+  team_tasks: 40
+  gpt4_calls: 20
+  reset_schedule: "daily_midnight_utc"
+
+github_actions:
+  minutes_per_month: 50000
+  reset_schedule: "monthly_first_day"
+
+# Alert thresholds (percentage of limit)
+alerts:
+  warning: 80  # 80% usage
+  critical: 90  # 90% usage
+  emergency: 95  # 95% usage
+
