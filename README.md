@@ -174,3 +174,31 @@ AiCan follows **SOP v22: Unified AgentOps Protocol** for multi-agent coordinatio
 **Agent Overlays:**
 - [CC (Claude Code)](./docs/agents/CC.md) - Infrastructure interface
 - [CU (Cursor)](./docs/agents/CU.md) - Development interface
+
+## Zero-Relay Coordination (SOP v24.1)
+
+Execute agent coordination directly via GitHub's native APIs - no intermediate relay endpoints required.
+
+**Quick Start:**
+```bash
+# Install GitHub CLI
+brew install gh && gh auth login
+
+# Single coordination cycle
+./scripts/quick_relay.sh "Test task" "echo hello"
+
+# Batch task execution
+./scripts/burst_task_launcher.sh tasks.txt
+```
+
+**Key Features:**
+- ✅ ACK → EXECUTE → STATUS pattern with full bus protocol
+- ✅ Correlation ID tracking for auditability
+- ✅ Zero-relay path (repository_dispatch + workflow_dispatch)
+- ✅ Subscription-first execution (Gemini API, zero marginal cost)
+- ✅ SOP v24.1 compliant
+
+**Documentation:**
+- 📖 [Quick Start Guide](./docs/ZERO_RELAY_QUICKSTART.md)
+- 📖 [Complete Documentation](./docs/ZERO_RELAY_PATTERN.md)
+- 📋 [Issue #216 (Bus)](https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216)
