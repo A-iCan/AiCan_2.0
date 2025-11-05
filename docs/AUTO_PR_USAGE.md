@@ -20,8 +20,22 @@ The Auto-PR system enables agents to automatically create pull requests for comp
 ## How It Works
 
 ```
-Agent Task → Dispatcher → repository_dispatch → Workflow → PR Created → Team Bus
+Agent Task → Dispatcher → repository_dispatch → Workflow → Branch/PR → Team Bus
 ```
+
+**Two Modes:**
+
+1. **Manual Mode (Default):** `automation_mode` not set
+   - Creates feature branch
+   - Commits changes
+   - Pushes branch
+   - **Does NOT create PR** (manual PR creation)
+
+2. **Auto-PR Mode:** `automation_mode: "AUTO_CREATE_PR"`
+   - Creates feature branch
+   - Commits changes
+   - Pushes branch
+   - **Automatically creates PR** (full automation)
 
 **Flow:**
 1. Agent completes task (e.g., code generation, bug fix)
@@ -37,18 +51,33 @@ Agent Task → Dispatcher → repository_dispatch → Workflow → PR Created �
 
 ### Example 1: Python Dispatcher
 
+**Auto-PR Mode (Explicit Opt-In):**
 ```python
 from orchestrator.services.auto_pr_dispatcher import dispatch_auto_pr
 
-# Dispatch auto-PR creation
+# Dispatch with AUTO_CREATE_PR (creates PR automatically)
 result = dispatch_auto_pr(
     correlation_id="cursor-user-1-fix-routing",
     pr_title="fix: Correct Gemini API routing logic",
     pr_body="This PR fixes the routing issue where Jules CLI was referenced instead of Gemini API",
-    task_script="sed -i 's/jules_cli/gemini_api/g' orchestrator/services/subscription_router.py"
+    task_script="sed -i 's/jules_cli/gemini_api/g' orchestrator/services/subscription_router.py",
+    automation_mode="AUTO_CREATE_PR"  # REQUIRED for auto-PR
 )
 
-print(f"✅ Dispatched: {result['correlation_id']}")
+print(f"✅ PR auto-created: {result['correlation_id']}")
+```
+
+**Manual Mode (Default - Branch Only):**
+```python
+# Default: Only pushes branch, no PR
+result = dispatch_auto_pr(
+    correlation_id="cursor-user-1-branch-only",
+    pr_title="fix: Update config",
+    pr_body="Configuration update",
+    # automation_mode NOT set - only creates branch
+)
+
+print(f"✅ Branch pushed (PR manual): {result['correlation_id']}")
 ```
 
 ### Example 2: Command Line

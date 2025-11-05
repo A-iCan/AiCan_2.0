@@ -21,6 +21,10 @@ on:
       correlation_id:
         description: 'Correlation ID for tracking'
         required: true
+      automation_mode:
+        description: 'Automation mode: AUTO_CREATE_PR or empty (default: empty, no auto-PR)'
+        required: false
+        default: ''
 
 # Auto-PR automation inspired by enterprise patterns
 # Integrates with Agent Proxy for autonomous PR creation
@@ -99,8 +103,22 @@ Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
           git push origin "$BRANCH_NAME"
           echo "✅ Pushed branch: $BRANCH_NAME"
       
+      - name: Check automation mode
+        id: check_mode
+        run: |
+          AUTOMATION_MODE="${{ github.event.inputs.automation_mode || github.event.client_payload.automation_mode || '' }}"
+          echo "automation_mode=$AUTOMATION_MODE" >> $GITHUB_OUTPUT
+          
+          if [ "$AUTOMATION_MODE" = "AUTO_CREATE_PR" ]; then
+            echo "should_create_pr=true" >> $GITHUB_OUTPUT
+            echo "✅ AUTO_CREATE_PR mode enabled"
+          else
+            echo "should_create_pr=false" >> $GITHUB_OUTPUT
+            echo "ℹ️  automationMode not set - PR will not be created (push only)"
+          fi
+      
       - name: Create Pull Request
-        if: steps.commit.outputs.has_changes == 'true'
+        if: steps.commit.outputs.has_changes == 'true' && steps.check_mode.outputs.should_create_pr == 'true'
         id: create_pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -139,8 +157,8 @@ $PR_BODY
           echo "pr_url=$PR_URL" >> $GITHUB_OUTPUT
           echo "✅ PR created: $PR_URL"
       
-      - name: Post status to Team Bus
-        if: steps.commit.outputs.has_changes == 'true'
+      - name: Post status to Team Bus (PR created)
+        if: steps.commit.outputs.has_changes == 'true' && steps.create_pr.outputs.pr_url != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -162,6 +180,31 @@ Agent Proxy successfully created pull request for review.
           
           echo "✅ Status posted to Team Bus (Issue #216)"
       
+      - name: Post status to Team Bus (branch only)
+        if: steps.commit.outputs.has_changes == 'true' && steps.check_mode.outputs.should_create_pr == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CORRELATION_ID="${{ github.event.inputs.correlation_id || github.event.client_payload.correlation_id }}"
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          BRANCH_NAME="${{ steps.branch.outputs.branch_name }}"
+          
+          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ✅ BRANCH CREATED (Manual PR Mode)
+
+**Correlation ID:** $CORRELATION_ID  
+**Branch:** $BRANCH_NAME  
+**Timestamp:** $TIMESTAMP  
+**Mode:** Manual (automationMode not set)
+
+Changes committed to branch. PR not automatically created.
+
+**To create PR manually:**
+\`\`\`bash
+gh pr create --base main --head $BRANCH_NAME --title \"Your title\" --body \"Description\"
+\`\`\`"
+          
+          echo "ℹ️  Branch created, PR creation manual"
+      
       - name: Handle no changes
         if: steps.commit.outputs.has_changes == 'false'
         env:
@@ -170,13 +213,13 @@ Agent Proxy successfully created pull request for review.
           CORRELATION_ID="${{ github.event.inputs.correlation_id || github.event.client_payload.correlation_id }}"
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ⚠️ AUTO-PR SKIPPED
+          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ⚠️ NO CHANGES
 
 **Correlation ID:** $CORRELATION_ID  
 **Reason:** No changes to commit  
 **Timestamp:** $TIMESTAMP
 
-Agent task completed but produced no file changes. No PR created."
+Agent task completed but produced no file changes."
           
-          echo "⚠️ No PR created (no changes)"
+          echo "⚠️ No changes to commit"
 

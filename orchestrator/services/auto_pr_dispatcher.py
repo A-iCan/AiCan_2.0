@@ -39,7 +39,8 @@ class AutoPRDispatcher:
         pr_title: str,
         pr_body: str = "",
         source_branch: str = "main",
-        task_script: Optional[str] = None
+        task_script: Optional[str] = None,
+        automation_mode: str = ""
     ) -> Dict[str, Any]:
         """
         Dispatch a repository_dispatch event to create PR automatically.
@@ -50,12 +51,17 @@ class AutoPRDispatcher:
             pr_body: Description for the pull request
             source_branch: Base branch (default: main)
             task_script: Optional bash script to execute before creating PR
+            automation_mode: 'AUTO_CREATE_PR' to auto-create PR, '' to only push branch (default: '')
         
         Returns:
             Dictionary with dispatch status and details
         
         Raises:
             requests.HTTPError: If GitHub API request fails
+        
+        Note:
+            By default (automation_mode=''), only creates and pushes branch.
+            Set automation_mode='AUTO_CREATE_PR' to automatically create pull request.
         """
         
         payload = {
@@ -66,7 +72,7 @@ class AutoPRDispatcher:
                 "pr_body": pr_body,
                 "source_branch": source_branch,
                 "timestamp": datetime.now(timezone.utc).isoformat(),
-                "automation_mode": "AUTO_CREATE_PR",
+                "automation_mode": automation_mode,  # By default empty string (no auto-PR)
                 "sourceContext": {
                     "source": f"sources/github/{self.repo}",
                     "githubRepoContext": {
@@ -110,19 +116,30 @@ def dispatch_auto_pr(
     pr_body: str = "",
     source_branch: str = "main",
     task_script: Optional[str] = None,
+    automation_mode: str = "",
     github_token: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Convenience function to dispatch auto-PR creation.
     
-    Example:
+    Args:
+        automation_mode: 'AUTO_CREATE_PR' to auto-create PR (default: '' - push branch only)
+    
+    Example (auto-create PR):
         result = dispatch_auto_pr(
             correlation_id="agent-fix-123",
             pr_title="fix: Correct subscription router logic",
             pr_body="This PR fixes the routing issue identified in CPP #57",
-            task_script="sed -i 's/jules/gemini/g' orchestrator/services/subscription_router.py"
+            task_script="sed -i 's/jules/gemini/g' orchestrator/services/subscription_router.py",
+            automation_mode="AUTO_CREATE_PR"  # Explicit opt-in
         )
-        print(f"Dispatched: {result['correlation_id']}")
+    
+    Example (push branch only, no PR):
+        result = dispatch_auto_pr(
+            correlation_id="agent-fix-123",
+            pr_title="fix: Correct subscription router logic",
+            # automation_mode not set - only pushes branch, no PR
+        )
     """
     dispatcher = AutoPRDispatcher(github_token=github_token)
     return dispatcher.dispatch(
@@ -130,7 +147,8 @@ def dispatch_auto_pr(
         pr_title=pr_title,
         pr_body=pr_body,
         source_branch=source_branch,
-        task_script=task_script
+        task_script=task_script,
+        automation_mode=automation_mode
     )
 
 
