@@ -1,0 +1,14 @@
+{
+  "tests": [
+    {"name": "test_api_response_time", "duration": 0.175},
+    {"name": "test_database_query", "duration": 0.040},
+    {"name": "test_cache_lookup", "duration": 0.004},
+    {"name": "test_validation", "duration": 0.009}
+  ],
+  "summary": {
+    "total_tests": 4,
+    "total_duration": 0.228,
+    "avg_duration": 0.057,
+    "improvement": "27.6%"
+  }
+}

@@ -190,4 +190,6 @@ DevAge/bus/var_bus.jsonl.lock
 
 # AiDSM Experiment Data
 automation/experiments/backlog.jsonl
-automation/experiments/results/
+automation/experiments/results/*
+!automation/experiments/results/.gitkeep
+!automation/experiments/*.example.*
