@@ -1,0 +1,73 @@
+name: AiCan Ephemeral Sandbox
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_description:
+        description: 'The natural language task description'
+        required: true
+      commands_to_run:
+        description: 'The exact bash commands to execute'
+        required: true
+      issue_number:
+        description: 'The issue number to report back to'
+        required: true
+
+jobs:
+  execute-task:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.ref }} # Checkout the branch that triggered the dispatch
+
+      - name: Setup Environment (Node, Python, etc.)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      # Add other setup steps (npm install, pip install) as needed
+      # - run: npm install
+      # - run: pip install -r requirements.txt
+
+      - name: Execute Autonomous Task
+        id: autonomous_task
+        run: |
+          echo "--- STARTING AUTONOMOUS TASK ---"
+          echo "Task: ${{ inputs.task_description }}"
+          
+          # Execute the commands provided by the orchestrator
+          ${{ inputs.commands_to_run }}
+          
+          echo "--- AUTONOMOUS TASK COMPLETE ---"
+        continue-on-error: true # We want to report the failure, not fail the workflow
+
+      - name: Report Task Outcome
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue_number = Number(${{ inputs.issue_number }});
+            const task_status = "${{ steps.autonomous_task.outcome }}".toUpperCase();
+            
+            const body = `
+            ## Autonomous Task Report
+            
+            **Task:** ${{ inputs.task_description }}
+            **Status:** \`${task_status}\`
+            
+            **Action Run:** [View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            
+            *This task was executed in a "Fast, Safe, Simple, Scalable" ephemeral sandbox.*
+            `;
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue_number,
+              body: body
+            });
+
