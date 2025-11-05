@@ -127,7 +127,7 @@ Evidence: GitHub file URL
 
 **Phase 1: READ**
 - Cursor User 1: Can read Issue #216 via `gh issue view 216`
-- ChatGPT: Cannot read directly, needs content provided
+- Claude Desktop Agent: Cannot read directly, needs content provided
 
 **Phase 2: ACK**
 - Cursor User 1: Can post ACK via `gh issue comment 216`
