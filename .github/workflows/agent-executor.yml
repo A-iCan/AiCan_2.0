@@ -111,7 +111,7 @@ jobs:
           Timestamp: ${{ steps.branch.outputs.timestamp }}
           Correlation: ${{ inputs.task_description || 'N/A' }}
           
-          Verification: git log --oneline -1"
+          Verification command: git log --oneline -1"
             
             echo "has_changes=true" >> $GITHUB_OUTPUT
             echo "✅ Changes committed"

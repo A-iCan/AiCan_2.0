@@ -192,6 +192,7 @@ jobs:
           PYTHON_SCRIPT
           
           # Run statistical analysis
+          VALIDATION_FAILED=0
           python /tmp/statistical_analysis.py || VALIDATION_FAILED=$?
           
           # Display results for workflow logs
@@ -202,7 +203,7 @@ jobs:
           fi
           
           # Return exit code from analysis
-          exit ${VALIDATION_FAILED:-0}
+          exit ${VALIDATION_FAILED}
       
       - name: Post Validation Report (Success)
         if: steps.analysis.outputs.validation_passed == 'true'
