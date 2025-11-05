@@ -21,6 +21,10 @@
     {
       "src": "api/privacy.js",
       "use": "@vercel/node"
+    },
+    {
+      "src": "api/github_agent_proxy.js",
+      "use": "@vercel/node"
     }
   ],
   "rewrites": [
@@ -47,6 +51,10 @@
     {
       "source": "/api/privacy",
       "destination": "/api/privacy.js"
+    },
+    {
+      "source": "/api/github/webhook",
+      "destination": "/api/github_agent_proxy.js"
     }
   ],
   "env": {

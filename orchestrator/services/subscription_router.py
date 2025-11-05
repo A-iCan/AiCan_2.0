@@ -91,7 +91,7 @@ class SubscriptionRouter:
                 self.local_quotas = json.load(f)
         else:
             self.local_quotas = {
-                "gemini_ultra": {"used": 0, "date": datetime.now(timezone.utc).date().isoformat()},
+                "gemini_api": {"used": 0, "date": datetime.now(timezone.utc).date().isoformat()},
                 "github_actions_minutes": {"used": 0, "month": datetime.now(timezone.utc).strftime("%Y-%m")}
             }
             self._save_local_quotas()
@@ -183,28 +183,30 @@ class SubscriptionRouter:
                     "task_type": task_type
                 })
         
-        # PRIORITY 1: Google Ultra (Gemini API with subscription)
+        # PRIORITY 1: Google Gemini API (with Code Execution - VERIFIED in Phase One)
         # CODE tasks → Gemini with code_execution feature
-        if task_type == "code" and self._check_quota("gemini_ultra"):
+        if task_type == "code" and self._check_quota("gemini_api"):
             if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
                 return {
-                    "provider": "google_ultra",
+                    "provider": "google_gemini",
                     "adapter": "gemini_code_execution",
                     "quota_ok": True,
-                    "model": self.quotas_config["gemini_ultra"]["model"],
+                    "model": self.quotas_config["gemini_api"]["model"],
                     "features": ["code_execution"],
+                    "verification_url": self.quotas_config["gemini_api"]["verification_url"],
                     "marginal_cost": 0.0  # Covered by subscription
                 }
         
         # RESEARCH/ANALYSIS tasks → Gemini with grounding
-        if task_type in ["research", "analysis", "strategic"] and self._check_quota("gemini_ultra"):
+        if task_type in ["research", "analysis", "strategic"] and self._check_quota("gemini_api"):
             if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
                 return {
-                    "provider": "google_ultra",
+                    "provider": "google_gemini",
                     "adapter": "gemini_grounding",
                     "quota_ok": True,
-                    "model": self.quotas_config["gemini_ultra"]["model"],
+                    "model": self.quotas_config["gemini_api"]["model"],
                     "features": ["grounding"],
+                    "verification_url": self.quotas_config["gemini_api"]["verification_url"],
                     "marginal_cost": 0.0  # Covered by subscription
                 }
         

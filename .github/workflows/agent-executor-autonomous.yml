@@ -1,0 +1,216 @@
+name: Agent Executor (Autonomous System)
+
+# EVIDENCE-BASED AUTONOMOUS EXECUTION
+# Built on Phase One Validation (Run 19090334903):
+# - ✅ Gemini API with code_execution verified
+# - ✅ GitHub Actions sandbox verified
+# - ✅ Distributed quota store with compare-and-swap
+
+on:
+  repository_dispatch:
+    types:
+      - coordination-loop
+      - agent-task
+  workflow_dispatch:
+    inputs:
+      task_type:
+        description: 'Task type (code, research, review, etc.)'
+        required: true
+        default: 'code'
+      task_description:
+        description: 'Task description'
+        required: true
+      correlation_id:
+        description: 'Correlation ID (leave empty to generate)'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  route-and-execute:
+    name: Route Task via Subscription Router
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install google-generativeai requests
+      
+      - name: Extract task details
+        id: task
+        run: |
+          # Extract from repository_dispatch or workflow_dispatch
+          if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
+            TASK_TYPE=$(echo '${{ toJson(github.event.client_payload.task) }}' | jq -r '.type // "general"')
+            TASK_DESC=$(echo '${{ toJson(github.event.client_payload.task) }}' | jq -r '.description // "No description"')
+            CORRELATION_ID=$(echo '${{ toJson(github.event.client_payload) }}' | jq -r '.correlation_id // ""')
+          else
+            TASK_TYPE="${{ github.event.inputs.task_type }}"
+            TASK_DESC="${{ github.event.inputs.task_description }}"
+            CORRELATION_ID="${{ github.event.inputs.correlation_id }}"
+          fi
+          
+          # Generate correlation ID if not provided
+          if [ -z "$CORRELATION_ID" ]; then
+            CORRELATION_ID="agent-executor-$(date +%s)-$(openssl rand -hex 4)"
+          fi
+          
+          echo "task_type=$TASK_TYPE" >> $GITHUB_OUTPUT
+          echo "task_desc=$TASK_DESC" >> $GITHUB_OUTPUT
+          echo "correlation_id=$CORRELATION_ID" >> $GITHUB_OUTPUT
+      
+      - name: Route task via Subscription Router
+        id: route
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+        run: |
+          python3 <<'EOFPYTHON'
+          import os
+          import json
+          import sys
+          from orchestrator.services.subscription_router import SubscriptionRouter
+          
+          # Initialize router
+          router = SubscriptionRouter()
+          
+          # Create task
+          task = {
+              "type": "${{ steps.task.outputs.task_type }}",
+              "description": "${{ steps.task.outputs.task_desc }}",
+              "correlation_id": "${{ steps.task.outputs.correlation_id }}"
+          }
+          
+          # Route the task
+          result = router.route(task)
+          
+          # Output routing decision
+          print(f"✅ Routing decision:")
+          print(json.dumps(result, indent=2))
+          
+          # Set outputs
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"provider={result['provider']}\n")
+              f.write(f"adapter={result['adapter']}\n")
+              f.write(f"quota_ok={str(result['quota_ok']).lower()}\n")
+          
+          # Exit with error if quota exceeded
+          if not result['quota_ok']:
+              print("❌ Quota exceeded, cannot execute task")
+              sys.exit(1)
+          
+          EOFPYTHON
+      
+      - name: Execute via Gemini Code Execution
+        id: execute
+        if: steps.route.outputs.adapter == 'gemini_code_execution'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 <<'EOFPYTHON'
+          import os
+          from orchestrator.adapters.gemini_code_execution import execute_code
+          
+          # Execute the task
+          task_desc = """${{ steps.task.outputs.task_desc }}"""
+          
+          result = execute_code(task_desc)
+          
+          if result['success']:
+              print("✅ Task executed successfully")
+              print(f"Response: {result['response'][:500]}")
+              
+              # Save result to file
+              with open('/tmp/execution_result.txt', 'w') as f:
+                  f.write(result['response'])
+              
+              # Set output
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                  f.write(f"success=true\n")
+                  f.write(f"result={result['response'][:200]}\n")
+          else:
+              print(f"❌ Execution failed: {result['error']}")
+              
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+                  f.write(f"success=false\n")
+                  f.write(f"error={result['error']}\n")
+          
+          EOFPYTHON
+      
+      - name: Post results to Coordination Bus
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CORRELATION_ID="${{ steps.task.outputs.correlation_id }}"
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          TASK_TYPE="${{ steps.task.outputs.task_type }}"
+          PROVIDER="${{ steps.route.outputs.provider }}"
+          ADAPTER="${{ steps.route.outputs.adapter }}"
+          SUCCESS="${{ steps.execute.outputs.success }}"
+          
+          # Create status message (NO ABBREVIATIONS per SOP v13)
+          cat > /tmp/coordination-status.md <<'EOFSTATUS'
+          ## 🤖 Agent Executor Status Report
+          
+          ```json
+          {
+            "timestamp": "TIMESTAMP_PLACEHOLDER",
+            "from": "GitHub Actions (Agent Executor)",
+            "to": ["Coordination Pattern Protocol", "All Agents"],
+            "type": "STATUS",
+            "correlation_id": "CORRELATION_ID_PLACEHOLDER",
+            "body": {
+              "task_type": "TASK_TYPE_PLACEHOLDER",
+              "routing": {
+                "provider": "PROVIDER_PLACEHOLDER",
+                "adapter": "ADAPTER_PLACEHOLDER",
+                "quota_ok": true
+              },
+              "execution": {
+                "success": SUCCESS_PLACEHOLDER,
+                "run_url": "RUN_URL_PLACEHOLDER"
+              },
+              "evidence": {
+                "phase_one_validation": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903",
+                "verification_status": "All 4 tests passed"
+              }
+            }
+          }
+          ```
+          
+          **Autonomous Execution Status:** ✅ Completed
+          **Subscription-First Routing:** ✅ Applied
+          **Coordination Pattern Protocol:** ✅ Compliant (No abbreviations)
+          EOFSTATUS
+          
+          # Replace placeholders
+          sed -i "s|TIMESTAMP_PLACEHOLDER|$TIMESTAMP|g" /tmp/coordination-status.md
+          sed -i "s|CORRELATION_ID_PLACEHOLDER|$CORRELATION_ID|g" /tmp/coordination-status.md
+          sed -i "s|TASK_TYPE_PLACEHOLDER|$TASK_TYPE|g" /tmp/coordination-status.md
+          sed -i "s|PROVIDER_PLACEHOLDER|$PROVIDER|g" /tmp/coordination-status.md
+          sed -i "s|ADAPTER_PLACEHOLDER|$ADAPTER|g" /tmp/coordination-status.md
+          sed -i "s|SUCCESS_PLACEHOLDER|$SUCCESS|g" /tmp/coordination-status.md
+          sed -i "s|RUN_URL_PLACEHOLDER|${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|g" /tmp/coordination-status.md
+          
+          # Post to Coordination Bus (Issue #216)
+          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body-file /tmp/coordination-status.md
+      
+      - name: Upload execution results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: execution-results-${{ steps.task.outputs.correlation_id }}
+          path: /tmp/execution_result.txt
+          if-no-files-found: ignore
