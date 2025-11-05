@@ -14,6 +14,8 @@ on:
 
 permissions:
   issues: write
+  contents: read  # Required for gh issue create to check default branch
+  metadata: read  # Required for repository metadata access
 
 jobs:
   create-issues:
