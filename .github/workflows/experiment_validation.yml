@@ -3,11 +3,13 @@ name: AiDSM Validation Gate
 on:
   pull_request:
     branches: [main]
-    paths:
-      - 'exp/**'  # Experiment branches only
+    # Triggers when a PR is opened from any branch
+    # For experiment branches, they should be named exp/*
 
 jobs:
   statistical_validation:
+    # Only run on PRs from exp/* branches
+    if: startsWith(github.head_ref, 'exp/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,9 +47,19 @@ jobs:
             --baseline baseline_results.json \
             --experiment experiment_results.json \
             --alpha 0.01 \
-            --min_effect 0.20
+            --min_effect 0.20 > stats_output.txt 2>&1
           DECISION_EXIT_CODE=$?
-          echo "exit_code=$DECISION_EXIT_CODE" >> $GITHUB_OUTPUT
+          
+          # Parse output for GitHub Actions
+          if [ -f stats_output.txt ]; then
+            cat stats_output.txt
+            # Extract values from output
+            DECISION=$(grep "^decision=" stats_output.txt | cut -d'=' -f2)
+            echo "decision=$DECISION" >> $GITHUB_OUTPUT
+            echo "exit_code=$DECISION_EXIT_CODE" >> $GITHUB_OUTPUT
+          else
+            echo "exit_code=$DECISION_EXIT_CODE" >> $GITHUB_OUTPUT
+          fi
       
       - name: Auto-Decision
         env:

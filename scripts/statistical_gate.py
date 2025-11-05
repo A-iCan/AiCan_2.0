@@ -57,10 +57,10 @@ def analyze(baseline_file, experiment_file, alpha=0.01, min_effect=0.20):
     
     if n < 300:
         print(f"::warning::Sample size {n} < 300 (baseline: {n_baseline}, experiment: {n_experiment})")
-        print(f"::set-output name=decision::MANUAL")
-        print(f"::set-output name=p_value::null")
-        print(f"::set-output name=effect_size::null")
-        print(f"::set-output name=reason::Insufficient sample size")
+        print(f"decision=MANUAL")
+        print(f"p_value=null")
+        print(f"effect_size=null")
+        print(f"reason=Insufficient sample size")
         return "MANUAL", None, None
     
     if not baseline_times or not experiment_times:
@@ -93,14 +93,14 @@ def analyze(baseline_file, experiment_file, alpha=0.01, min_effect=0.20):
             decision = "PRUNE"  # Regression detected
             reason = f"Regression detected: p={p_value:.6f}, effect={effect_size:.4f}"
     else:
-        decision = "PRUNE"  # Not statistically significant
+        decision = "MANUAL"  # Not statistically significant - requires review
         reason = f"Not statistically significant: p={p_value:.6f}"
     
-    # Output for GitHub Actions
-    print(f"::set-output name=decision::{decision}")
-    print(f"::set-output name=p_value::{p_value:.6f}")
-    print(f"::set-output name=effect_size::{effect_size:.4f}")
-    print(f"::set-output name=reason::{reason}")
+    # Output for GitHub Actions (using environment files)
+    print(f"decision={decision}")
+    print(f"p_value={p_value:.6f}")
+    print(f"effect_size={effect_size:.4f}")
+    print(f"reason={reason}")
     
     # Summary output
     print(f"\n=== Statistical Analysis Results ===")
