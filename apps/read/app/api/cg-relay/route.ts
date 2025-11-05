@@ -12,6 +12,8 @@ interface RelayPayload {
   note: string;
   action?: string;
   to?: string[];
+  priority?: string;
+  sop?: string;
 }
 
 export async function POST(request: NextRequest) {
@@ -33,11 +35,18 @@ export async function POST(request: NextRequest) {
     const message = {
       type: 'DIRECTIVE',
       correlation_id: correlationId,
-      from: 'CG',
+      from: 'ChatGPT', // No abbreviations for agents
       to: body.to || ['ALL'],
       action: body.action || 'coordination',
-      status: 'START',
+      status: 'ACK',
       ts,
+      // Standard Operating Procedure fields (v24 compliance)
+      priority: body.priority ?? "P1",
+      sop: body.sop ?? "v24.1",
+      verification: {
+        mvg_timestamp: new Date().toISOString(),
+        freshness_seconds: 0
+      },
       target_path: `DevAge/outcomes/cg_relay_${Date.now()}.json`,
       body: {
         note: body.note,
