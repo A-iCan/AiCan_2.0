@@ -59,8 +59,8 @@ jobs:
             exit 0
           }
           
-          # Add tracking label
-          gh pr edit $PR_NUMBER --add-label "auto-merge-enabled" --repo ${{ github.repository }}
+          # Add tracking labels (auto-merge-enabled + jules for mergeproof workflow)
+          gh pr edit $PR_NUMBER --add-label "auto-merge-enabled" --add-label "jules" --repo ${{ github.repository }}
           
           echo "✅ Auto-merge enabled for PR #$PR_NUMBER"
           echo "⏳ Will auto-merge when all required checks pass"
