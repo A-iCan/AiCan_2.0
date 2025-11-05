@@ -27,7 +27,7 @@ from pathlib import Path
 # Import existing Jules integration
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-from aican.agents.jules_integration import JulesClient, JulesTaskResult
+from aican.agents.jules_integration import JulesClient
 from aican.security.guardrails import SafetyGuardrails
 
 
