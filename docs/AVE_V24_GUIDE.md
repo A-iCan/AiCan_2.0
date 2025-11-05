@@ -319,6 +319,7 @@ gh workflow run agent-executor.yml \
 - **Problem Statement:** Issue requesting AVE v24 workflows
 - **Analysis Source:** DevAge/ADVERSARIAL_KIO_ASSESSMENT_P0_20251027.md
 - **SOP:** docs/SOP_V23.md (operative version)
+- **This Document:** docs/AVE_V24_GUIDE.md
 - **Workflow Files:**
   - `.github/workflows/agent-executor.yml`
   - `.github/workflows/ave_autovalidation.yml`

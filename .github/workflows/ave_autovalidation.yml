@@ -176,37 +176,29 @@ jobs:
                   'reason': f'CPU usage increased by {cpu_change*100:.1f}%'
               })
           
-          # Output results
-          print(json.dumps(results, indent=2))
+          # Output results to JSON file
+          with open('/tmp/analysis_results.json', 'w') as f:
+              json.dump(results, f, indent=2)
           
-          # Set GitHub outputs
-          print(f"validation_passed={'true' if results['validation_passed'] else 'false'}")
-          print(f"failure_count={len(results['failures'])}")
-          print(f"warning_count={len(results['warnings'])}")
+          # Set GitHub outputs via environment file
+          import os
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"validation_passed={'true' if results['validation_passed'] else 'false'}\n")
+              f.write(f"failure_count={len(results['failures'])}\n")
+              f.write(f"warning_count={len(results['warnings'])}\n")
           
           # Exit with appropriate code
           sys.exit(0 if results['validation_passed'] else 1)
           PYTHON_SCRIPT
           
           # Run statistical analysis
-          python /tmp/statistical_analysis.py > /tmp/analysis_results.json 2>&1 || VALIDATION_FAILED=$?
+          python /tmp/statistical_analysis.py || VALIDATION_FAILED=$?
           
-          # Parse results
+          # Display results for workflow logs
           if [ -f /tmp/analysis_results.json ]; then
+            echo "=== Statistical Analysis Results ==="
             cat /tmp/analysis_results.json
-            
-            # Extract validation status (last line should have true/false)
-            VALIDATION_PASSED=$(grep -o 'validation_passed=\w*' /tmp/analysis_results.json | cut -d= -f2 || echo "false")
-            FAILURE_COUNT=$(grep -o 'failure_count=[0-9]*' /tmp/analysis_results.json | cut -d= -f2 || echo "0")
-            WARNING_COUNT=$(grep -o 'warning_count=[0-9]*' /tmp/analysis_results.json | cut -d= -f2 || echo "0")
-            
-            echo "validation_passed=${VALIDATION_PASSED}" >> $GITHUB_OUTPUT
-            echo "failure_count=${FAILURE_COUNT}" >> $GITHUB_OUTPUT
-            echo "warning_count=${WARNING_COUNT}" >> $GITHUB_OUTPUT
-          else
-            echo "validation_passed=false" >> $GITHUB_OUTPUT
-            echo "failure_count=1" >> $GITHUB_OUTPUT
-            echo "warning_count=0" >> $GITHUB_OUTPUT
+            echo "==================================="
           fi
           
           # Return exit code from analysis
