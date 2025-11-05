@@ -13,16 +13,16 @@ function wavBeepBase64({ seconds = 2, freq = 440, sampleRate = 44100, amp = 0.2 
   const buffer = new ArrayBuffer(headerSize + samples * 2);
   const view = new DataView(buffer);
 
-  function writeStr(off, s) {
-    for (let i = 0; i < s.length; i++) {
-      view.setUint8(off + i, s.charCodeAt(i));
+  function writeStr(offset, str) {
+    for (let i = 0; i < str.length; i++) {
+      view.setUint8(offset + i, str.charCodeAt(i));
     }
   }
-  function write16(off, v) {
-    view.setInt16(off, v, true);
+  function write16(offset, value) {
+    view.setInt16(offset, value, true);
   }
-  function write32(off, v) {
-    view.setInt32(off, v, true);
+  function write32(offset, value) {
+    view.setInt32(offset, value, true);
   }
 
   // RIFF header
@@ -43,9 +43,9 @@ function wavBeepBase64({ seconds = 2, freq = 440, sampleRate = 44100, amp = 0.2 
   // Generate sine wave
   let offset = 44;
   for (let i = 0; i < samples; i++) {
-    const t = i / sampleRate;
-    const s = Math.sin(2 * Math.PI * freq * t) * amp;
-    view.setInt16(offset, Math.max(-1, Math.min(1, s)) * 0x7fff, true);
+    const time = i / sampleRate;
+    const sampleValue = Math.sin(2 * Math.PI * freq * time) * amp;
+    view.setInt16(offset, Math.max(-1, Math.min(1, sampleValue)) * 0x7fff, true);
     offset += 2;
   }
 
@@ -64,8 +64,8 @@ function wavBeepBase64({ seconds = 2, freq = 440, sampleRate = 44100, amp = 0.2 
  * @returns {string} Base64-encoded SVG
  */
 function svgCardBase64({ title = '', caption = '' }) {
-  const esc = (x = '') =>
-    x.replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+  const escapeHtml = (text = '') =>
+    text.replace(/[&<>"]/g, (match) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[match]));
   
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900">
   <defs>
@@ -76,8 +76,8 @@ function svgCardBase64({ title = '', caption = '' }) {
   </defs>
   <rect width="1600" height="900" fill="url(#g)"/>
   <g font-family="ui-sans-serif,system-ui,Segoe UI,Roboto" fill="#fff">
-    <text x="80" y="240" font-size="80" font-weight="700">${esc(title)}</text>
-    <text x="80" y="340" font-size="40" opacity="0.9">${esc(caption)}</text>
+    <text x="80" y="240" font-size="80" font-weight="700">${escapeHtml(title)}</text>
+    <text x="80" y="340" font-size="40" opacity="0.9">${escapeHtml(caption)}</text>
   </g>
 </svg>`;
   

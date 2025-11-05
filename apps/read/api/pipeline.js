@@ -34,29 +34,29 @@ export default async function handler(req, res) {
 
     // Save data URLs -> files, collect durations
     for (let i = 0; i < manifest.slides.length; i++) {
-      const s = manifest.slides[i];
-      if (s.image?.startsWith('data:')) {
-        const { ext, buf } = dataToBin(s.image); const p = `assets/slide_${i+1}.image.${ext}`;
-        writeFileSync(join(outDir, p), buf); s.image = p;
+      const slide = manifest.slides[i];
+      if (slide.image?.startsWith('data:')) {
+        const { ext, buf } = dataToBin(slide.image); const filePath = `assets/slide_${i+1}.image.${ext}`;
+        writeFileSync(join(outDir, filePath), buf); slide.image = filePath;
       }
-      if (s.audio?.startsWith('data:')) {
-        const { ext, buf } = dataToBin(s.audio); const p = `assets/slide_${i+1}.audio.${ext}`;
-        writeFileSync(join(outDir, p), buf); s.audio = p;
+      if (slide.audio?.startsWith('data:')) {
+        const { ext, buf } = dataToBin(slide.audio); const filePath = `assets/slide_${i+1}.audio.${ext}`;
+        writeFileSync(join(outDir, filePath), buf); slide.audio = filePath;
       }
     }
 
     // Determine durations (use audio if present; fallback to 3.5s)
     for (let i = 0; i < manifest.slides.length; i++) {
-      const s = manifest.slides[i];
-      if (s.audio) {
-        const p = join(outDir, s.audio);
+      const slide = manifest.slides[i];
+      if (slide.audio) {
+        const audioPath = join(outDir, slide.audio);
         try {
-          const meta = await mm.parseFile(p);
-          const sec = Math.max(0.5, Math.min(60, meta.format.duration || 0));
-          s.durationSec = +sec.toFixed(2);
-        } catch { s.durationSec = s.durationSec || 3.5; }
+          const metadata = await mm.parseFile(audioPath);
+          const seconds = Math.max(0.5, Math.min(60, metadata.format.duration || 0));
+          slide.durationSec = +seconds.toFixed(2);
+        } catch { slide.durationSec = slide.durationSec || 3.5; }
       } else {
-        s.durationSec = s.durationSec || 3.5;
+        slide.durationSec = slide.durationSec || 3.5;
       }
     }
 
@@ -64,18 +64,18 @@ export default async function handler(req, res) {
 
     // Render MP4 + SRT
     await renderVideo(outDir, manifest);
-    const ret = { ok: true, job, outDir, mp4: join(outDir, 'output.mp4'), srt: join(outDir, 'captions.srt') };
-    return res.json(ret);
-  } catch (e) {
-    return res.status(500).send(String(e));
+    const result = { ok: true, job, outDir, mp4: join(outDir, 'output.mp4'), srt: join(outDir, 'captions.srt') };
+    return res.json(result);
+  } catch (error) {
+    return res.status(500).send(String(error));
   }
 }
 
 function dataToBin(dataUrl) {
-  const [meta, b64] = dataUrl.split(',');
-  const mime = (meta.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
-  const ext = (mime.split('/')[1] || 'bin').replace('mpeg','mp3');
-  return { ext, buf: Buffer.from(b64, 'base64') };
+  const [metaInfo, base64Data] = dataUrl.split(',');
+  const mimeType = (metaInfo.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  const extension = (mimeType.split('/')[1] || 'bin').replace('mpeg','mp3');
+  return { ext: extension, buf: Buffer.from(base64Data, 'base64') };
 }
 
 function renderVideo(outDir, manifest) {

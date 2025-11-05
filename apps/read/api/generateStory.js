@@ -82,7 +82,7 @@ Keep it simple and concise. Each page should be exactly 2-3 sentences.`;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 50000); // 50s timeout
 
-    const r = await fetch(url, {
+    const response = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -97,12 +97,12 @@ Keep it simple and concise. Each page should be exactly 2-3 sentences.`;
 
     clearTimeout(timeoutId);
 
-    const text = await r.text();
+    const text = await response.text();
     let json;
     try { json = JSON.parse(text); }
     catch { return res.status(502).json({ error: 'Upstream non-JSON', body: text.slice(0, 200) }); }
 
-    if (!r.ok) return res.status(r.status).json(json);
+    if (!response.ok) return res.status(response.status).json(json);
 
     // Parse Gemini response into frontend-compatible format
     const generatedText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
