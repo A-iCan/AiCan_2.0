@@ -28,6 +28,9 @@ jobs:
         id: baseline_tests
         working-directory: baseline
         run: |
+          # Note: If package.json test script is a placeholder ("No tests yet"),
+          # this will create a minimal JSON result. Update package.json with
+          # actual tests for real validation.
           npm test --json > ../baseline.json 2>&1 || true
           # Ensure baseline.json exists even if tests fail
           if [ ! -f ../baseline.json ]; then
@@ -49,6 +52,9 @@ jobs:
         id: experiment_tests
         working-directory: experiment
         run: |
+          # Note: If package.json test script is a placeholder ("No tests yet"),
+          # this will create a minimal JSON result. Update package.json with
+          # actual tests for real validation.
           npm test --json > ../experiment.json 2>&1 || true
           # Ensure experiment.json exists even if tests fail
           if [ ! -f ../experiment.json ]; then

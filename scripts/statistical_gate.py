@@ -24,15 +24,15 @@ def load_test_results(filepath: str) -> Dict[str, Any]:
         with open(filepath, 'r') as f:
             return json.load(f)
     except FileNotFoundError:
-        # If file doesn't exist, return default empty results
+        # Missing file indicates test failure
         return {
             "numTotalTests": 0,
             "numPassedTests": 0,
-            "numFailedTests": 0,
-            "success": True
+            "numFailedTests": 1,
+            "success": False
         }
     except json.JSONDecodeError:
-        # If JSON is invalid, treat as failure
+        # Invalid JSON indicates test failure
         return {
             "numTotalTests": 0,
             "numPassedTests": 0,

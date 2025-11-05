@@ -119,12 +119,12 @@ def main():
     # Check statistical gate
     gate_path = "scripts/statistical_gate.py"
     if check_file_exists(gate_path, "Statistical gate script"):
-        if os.access(gate_path, os.X_OK):
+        is_executable = os.access(gate_path, os.X_OK)
+        if is_executable:
             print(f"✅ Statistical gate is executable")
-            checks.append(True)
         else:
-            print(f"⚠️  Statistical gate not executable (may need chmod +x)")
-            checks.append(True)  # Not a critical failure
+            print(f"⚠️  Statistical gate not executable (run: chmod +x {gate_path})")
+        checks.append(is_executable)
     else:
         checks.append(False)
     
