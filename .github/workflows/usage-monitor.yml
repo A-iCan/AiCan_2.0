@@ -1,0 +1,80 @@
+name: GitHub Actions Usage Monitor
+on:
+  schedule:
+    # Run every 6 hours
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-usage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Check Actions Usage
+        id: usage
+        run: |
+          # Get current month's usage
+          MINUTES=$(gh api /repos/${{ github.repository }}/actions/billing/usage --jq '.total_minutes_used')
+          echo "minutes=$MINUTES" >> $GITHUB_OUTPUT
+          
+          # Get included minutes (3000 for Education)
+          INCLUDED=3000
+          PERCENT=$((MINUTES * 100 / INCLUDED))
+          echo "percent=$PERCENT" >> $GITHUB_OUTPUT
+          
+          echo "Usage: $MINUTES / $INCLUDED minutes ($PERCENT%)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      
+      - name: Post to Team Bus
+        if: steps.usage.outputs.percent > 80
+        run: |
+          CORRELATION_ID="usage-monitor-$(date +%s)"
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          
+          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "## ⚠️ GitHub Actions Usage Alert
+
+          \`\`\`json
+          {
+            \"ts\": \"$TIMESTAMP\",
+            \"from\": \"GitHub Actions Usage Monitor\",
+            \"to\": [\"ALL\"],
+            \"type\": \"STATUS\",
+            \"correlation_id\": \"$CORRELATION_ID\",
+            \"body\": {
+              \"alert\": \"Usage threshold exceeded\",
+              \"minutes_used\": ${{ steps.usage.outputs.minutes }},
+              \"minutes_included\": 3000,
+              \"usage_percent\": ${{ steps.usage.outputs.percent }},
+              \"recommendation\": \"Optimize workflows or consider GitHub Enterprise\"
+            }
+          }
+          \`\`\`
+
+          **Action Required:** Usage at ${{ steps.usage.outputs.percent }}% of included quota"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Update Quota File
+        run: |
+          mkdir -p orchestrator
+          cat > orchestrator/github_actions_usage.json << EOF
+          {
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "minutes_used": ${{ steps.usage.outputs.minutes }},
+            "minutes_included": 3000,
+            "usage_percent": ${{ steps.usage.outputs.percent }}
+          }
+          EOF
+          
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add orchestrator/github_actions_usage.json
+          git commit -m "chore: Update GitHub Actions usage data" || true
+          git push || true
+
