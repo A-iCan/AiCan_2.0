@@ -10,9 +10,9 @@ import os
 # Ensure services are in the Python path (adjust based on actual project structure)
 try:
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-    from services.authentication_manager import AuthenticationManager
-    from services.quota_manager import QuotaManager
-    from services.telemetry_service import TelemetryService
+    from aican.services.authentication_manager import AuthenticationManager
+    from aican.services.quota_manager import QuotaManager
+    from aican.services.telemetry_service import TelemetryService
 except ImportError as e:
     logging.error(f"Failed to import core services: {e}. Check PYTHONPATH.")
     sys.exit(1)
