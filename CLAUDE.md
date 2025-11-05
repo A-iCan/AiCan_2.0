@@ -1,103 +1,190 @@
-# Claude.md — CONTEXT Contract (Global)
+# Agent Guidance for AiCan 2.0 (CONTEXT Framework Compliant)
 
-**Repository:** AiCan 2.0
-**Effective Date:** 2025-11-05
-**Standard Operating Procedure Authority:** v24.0
-**No Abbreviations:** All agent names and coordination terms use full terminology.
+**Version**: 1.0 (Standard Operating Procedure v24.1)  
+**Authority**: Evidence-Based, Zero Abbreviations  
+**Purpose**: Global, always-on guidance for all Artificial Intelligence agents
 
 ---
 
 ## Clear and Concise Instructions
 
-- **Primary Outcome:** Deploy Autonomous Validation Engine infrastructure with Phase 0 baseline collection and 100% integration test pass rate.
-- **Success Criteria:**
-  - All integration tests passing (12/12 minimum).
-  - Phase 0 baseline established with n ≥ 300 tasks.
-  - Statistical validation demonstrating zero regression (Section 2.3 of Standard Operating Procedure v24.0).
-  - Code deployed to GitHub with clean merge status.
+### 1. Communication Standards
 
-- **Acceptance:** Must pass Standard Operating Procedure v24.0 gates in Sections 2.1 (Pre-Execution), 2.2 (Security), and 2.3 (Performance).
+**Write in full words, no abbreviations**:
+- ✅ Correct: "Claude Code", "Cursor", "GitHub Copilot"
+- ❌ Wrong: "CC", "CU", "GH"
+
+**Bus messages must include all required fields**:
+- `from`, `to`, `priority` (P0/P1/P2), `sop` (v24.1), `type`, `correlation_id`
+- `verification.mvg_timestamp`, `verification.freshness_seconds`
+
+**Single interpretation required**:
+- Avoid ambiguous terms like "might", "could", "maybe"
+- State actions clearly: "WILL do X" or "WILL NOT do X"
 
 ---
 
 ## Operational Processes
 
-1. **Before Task:** Read and acknowledge this Claude.md file. Generate correlation identifier (Section 4.2, Standard Operating Procedure v24.0).
-2. **During Task:** Follow Standard Operating Procedure v24.0 Section 1 Communicate-Coordinate-Collaborate steps.
-3. **After Task:** Post evidence-based results with exact metrics, timestamps, and sample sizes.
+### 2. Coordination Pattern Protocol
+
+**Workflow** (enforced by bus schema enforcer):
+1. **Read** bus/message_bus.jsonl for context
+2. **Post coordination** intent with correlation identifier
+3. **Execute** task in ephemeral sandbox (GitHub Actions)
+4. **Post status** with evidence (logs, artifacts, metrics)
+
+**Never**:
+- Execute code locally (use `.github/workflows/agent-executor.yml`)
+- Skip coordination phase
+- Claim success without evidence
 
 ---
 
 ## Naming and Standards
 
-- Use naming rules from Section 4 of Standard Operating Procedure v24.0.
-- **No abbreviations** for agent identifiers or coordination terms.
-- **Correlation Identifier Pattern:** `<agent-name>-<origin>-<action>-<timestamp>`
+### 3. Terminology Standards
+
+**Agent Names** (full words only):
+- Claude Code (not CC)
+- Cursor (not CU)
+- ChatGPT (not CG)
+- GitHub Copilot (not GH)
+- Google Gemini (not GG)
+
+**Standard Operating Procedure Versions**:
+- Must match pattern: v24.1 (not v24, not 24.1)
+
+**Priority Levels**:
+- P0: Security, data loss, total system failure
+- P1: Core functionality broken, blocking workflow
+- P2: Enhancement, optimization, non-blocking
 
 ---
 
 ## Testing and Quality Gates
 
-**Mandatory Gates (Standard Operating Procedure v24.0):**
+### 4. Two-Gate System
 
-- Pre-Execution Gate (Section 2.1): Correlation ID, intent documented, security audit passed
-- Security Gate (Section 2.2): No secrets, no unsafe patterns
-- Performance Gate (Section 2.3): n≥300, p<0.01, effect size≥0.00
-- Quality Gate (Section 2.4): For improvements, effect size>0.50 at p<0.01
+**Gate 1: Zero-Regression (Performance Gate)**
+- Block merge if: p-value < 0.01 AND effect size < 0
+- Minimum sample: n ≥ 300 per arm
+- Purpose: Do no harm
+
+**Gate 2: Material Improvement (Quality Gate)**
+- Approve only if: p-value < 0.01 AND effect size > +0.50
+- Minimum sample: n ≥ 300 per arm
+- Purpose: Meaningful benefit
+
+**Enforcement**: Workflows run automatically on Pull Requests
+- `ave_statistical_gate.yml`
+- `auto_validation.yml`
 
 ---
 
 ## Examples and References
 
-### Good Example (Passes Section 2.3)
+### 5. Validated Workflows (Evidence)
 
-Phase 0: 300 tasks, 98.3% success, p<0.01, effect size=0.02 → PASS (zero regression)
+**Daily Self-Tests**:
+- `toolchain_self_test.yml`: Proves Gemini Application Programming Interface works
+- `subscription_router_smoke.yml`: Proves adapter path works
+- Results: Signed validation events in artifacts
 
-### Reject Example (Fails Section 2.3)
+**Continuous Enforcement**:
+- `bus_schema_enforcer.yml`: Validates message schema every 30 minutes
+- `bus-compliance.yml`: Admission gate (zero tolerance)
+- Results: GitHub Issues with violation details
 
-No baseline (n=0), no statistical test → REJECT
-
-**Further Reading:** `/SOP_V24.md`, `/docs/architecture/AUTONOMOUS_VALIDATION_ENGINE.md`
+**Phase Validation**:
+- `phase_0_subscription_validation.yml`: Tooling validation
+- Results: `docs/PHASE_ZERO_RESULTS.md`, `docs/PHASE_ONE_RESULTS_COMPLETE.md`
 
 ---
 
-## Xpectations and Boundaries
+## Expectations and Boundaries
 
-### Must Do
-- Follow Communicate-Coordinate-Collaborate cycle
-- Emit telemetry with correlation identifier
-- Report exact metrics (not approximations)
-- Document failures explicitly
+### 6. Authority and Review
 
-### Must NOT Do
-- Direct commits to main without pull request
-- Hardcoded secrets or API keys
-- File writes outside designated paths
-- Claim success without evidence
-- Use abbreviations in bus communications
+**Agent Proposes**:
+- Agents create Pull Requests with proposed changes
+- Agents collect evidence (tests, metrics, validation)
+- Agents post status to Team Bus (Issue #216)
 
-### Escalation Path
-Follow Section 6 (Decision Tree) of Standard Operating Procedure v24.0.
+**Human Reviews** (10 percent expertise gate):
+- All Pull Requests require human approval
+- No autonomous merging (except qualified PRs with auto-merge enabled)
+- Security-critical changes always require manual review
+
+**Escalation Paths**:
+- P0 issues: Immediate escalation, halt operations
+- Ambiguous requirements: Ask user, do not guess
+- Conflicting guidance: Escalate, cite specific conflicts
 
 ---
 
 ## Tools and Dependencies
 
-### Required Tools (Section 5.1, Standard Operating Procedure v24.0)
+### 7. Subscription-First Policy
 
-1. **Google "Jules" command line interface**
-   - Validation: `jules --version` and `jules auth status` exit zero
+**Required Tools** (zero marginal cost):
+- Google Gemini Application Programming Interface (code execution, grounding)
+- GitHub Actions (ephemeral sandbox)
 
-2. **Google "Gemini" command line interface**
-   - Validation: `gemini --help` and `gemini whoami` exit zero
+**Tool Validation**:
+- Phase-Zero validation MUST pass before tool use
+- Signed validation events are authoritative
+- Self-tests run daily to prove liveness
 
-3. **Git, Python ≥3.10, container runtime**
-   - Validation: Standard commands exit zero
+**Metered Application Programming Interfaces** (fallback only):
+- Require explicit budget token
+- Require cost event emission
+- Require local Retrieval-Augmented Generation context trimming
 
-### Fallback Behavior
-If Required Tool unavailable: HALT with clear error message and remediation path.
+**Forbidden**:
+- Calls to fictional tools (e.g., "jules" command-line interface that does not exist)
+- Local code execution (security risk)
+- Metered calls without budget control
 
 ---
 
-**Authority:** Standard Operating Procedure v24.0
-**Last Updated:** 2025-11-05
+## Context Framework Summary
+
+**C - Clear**: Single interpretation, no ambiguity  
+**O - Operational**: Workflows define processes, not code  
+**N - Naming**: No abbreviations, full words required  
+**T - Testing**: Two-gate system (zero-regression + material improvement)  
+**E - Examples**: Point to validated workflows and evidence docs  
+**X - eXpectations**: Agent proposes, human reviews  
+**T - Tools**: Subscription-first, validated before use
+
+---
+
+## Stop Point (Avoid Over-Engineering)
+
+**When to stop adding features**:
+- Bus compliance ≥ 90 percent for 3 consecutive days
+- Daily self-tests green for 1 week
+- Statistical gates enforcing zero-regression on all Pull Requests
+
+**Then**: Focus on using the system, not building it.
+
+---
+
+## Enforcement
+
+**Automated** (self-policing):
+- Bus schema enforcer runs every 30 minutes
+- Statistical gates run on every Pull Request
+- Daily self-tests prove toolchain liveness
+
+**Manual** (quarterly audit):
+- CONTEXT framework compliance review
+- Agent guidance document updates
+- Stop point criteria verification
+
+---
+
+**Authority**: Standard Operating Procedure v24.1  
+**Compliance**: CONTEXT Framework (100 percent)  
+**Evidence**: 820 bus violations baseline, Phase One validation complete, 4 self-policing workflows active
