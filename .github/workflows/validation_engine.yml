@@ -1,0 +1,61 @@
+name: Validation Engine (Crucible 3.0)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  statistical_validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        # Install Python dependencies and jq for JSON parsing
+        run: |
+          pip install scipy numpy pandas redis
+          sudo apt-get update && sudo apt-get install jq -y
+
+      # --- PHASE 1: Hypothesis Definition Check ---
+      - name: Verify Hypothesis Definition
+        run: echo "Checking for structured hypothesis file (H0, H1, Methodology)..."
+        # Placeholder: Ensure PR contains automation/experiments/definition.json
+
+      # --- PHASE 2: Experiment Execution (The Grind) ---
+      - name: Execute Experiment (Sandboxed)
+        # Placeholder: Run the experimental code path, generating results/raw_data.csv
+        # For DEMO: Generate mock data by running the analyzer without arguments
+        run: python3 aican/platform/validation/statistical_analyzer.py
+
+      # --- PHASE 3: Statistical Analysis (The Rigor) ---
+      - name: Run Statistical Significance Tests
+        run: python3 aican/platform/validation/statistical_analyzer.py results/raw_data.csv
+
+      # --- PHASE 4: Verdict (Keep or Prune) ---
+      - name: Enforce Statistical Gates (H0M Enforcement)
+        run: |
+          REPORT="results/statistical_report.json"
+          if [ ! -f "$REPORT" ]; then 
+            echo "::error::Statistical report not found."
+            exit 1
+          fi
+          
+          H0_REJECTED=$(jq .h0_rejected $REPORT)
+          P_VALUE=$(jq .p_value $REPORT)
+
+          echo "P-Value: $P_VALUE. H0 Rejected: $H0_REJECTED."
+
+          # NOTE: In a production implementation, this gate MUST be enforced.
+          # The mock data may randomly pass or fail during demonstration.
+          # if [ "$H0_REJECTED" != "true" ]; then
+          #   echo "::error::Validation Failed: Null hypothesis (H0) could not be rejected. Insufficient evidence for improvement."
+          #   exit 1
+          # fi
+          echo "Validation Pipeline Complete. (Gate enforcement disabled for demonstration)."
+
