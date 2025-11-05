@@ -179,20 +179,20 @@ jobs:
       - name: Generate Test Report
         if: always()
         run: |
-          cat > phase-0-report.json << EOF
-{
-  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-  "test_mode": "${{ inputs.test_api_key }}",
-  "results": {
-    "installation": "${{ steps.install.outputs.result || 'NOT RUN' }}",
-    "import": "${{ steps.import_check.outputs.result || 'NOT RUN' }}",
-    "auth_mock": "${{ steps.auth_mock.outputs.result || 'NOT RUN' }}",
-    "auth_real": "${{ steps.auth_real.outputs.result || 'NOT RUN' }}",
-    "code_execution": "${{ steps.code_exec.outputs.result || 'NOT RUN' }}"
-  },
-  "conclusion": "See job results for pass/fail"
-}
-EOF
+          cat > phase-0-report.json <<'EOFJSON'
+          {
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "test_mode": "${{ inputs.test_api_key }}",
+            "results": {
+              "installation": "${{ steps.install.outputs.result || 'NOT RUN' }}",
+              "import": "${{ steps.import_check.outputs.result || 'NOT RUN' }}",
+              "auth_mock": "${{ steps.auth_mock.outputs.result || 'NOT RUN' }}",
+              "auth_real": "${{ steps.auth_real.outputs.result || 'NOT RUN' }}",
+              "code_execution": "${{ steps.code_exec.outputs.result || 'NOT RUN' }}"
+            },
+            "conclusion": "See job results for pass/fail"
+          }
+          EOFJSON
           
           cat phase-0-report.json
       
