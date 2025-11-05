@@ -3,7 +3,7 @@
 
 // ---------- Card model ----------
 const RANKS = ["A","K","Q","J","T","9","8","7","6","5","4","3","2"];
-const SUITS = [{k:"S", sym:"♠"}, {k:"H", sym:"♥"}, {k:"D", sym:"♦"}, {k:"C", sym:"♣"}];
+const SUITS = [{key:"S", sym:"♠"}, {key:"H", sym:"♥"}, {key:"D", sym:"♦"}, {key:"C", sym:"♣"}];
 const RANK_VAL = Object.fromEntries(RANKS.map((r,i)=>[r, 14 - i])); // A=14, K=13,...,2=2
 
 function toCard(str) {
@@ -20,109 +20,109 @@ function toCard(str) {
     else if (str.endsWith("♣")) suit = "C";
     else return null;
   }
-  return { r: rank, s: suit };
+  return { rank: rank, suit: suit };
 }
 
-function cardStr(c) { return c ? `${c.r}${c.s}` : ""; }
-function showCardPill(c) {
-  const sym = SUITS.find(x=>x.k===c.s)?.sym ?? c.s;
-  const color = (c.s==="H"||c.s==="D") ? "text-red-300 border-red-500" : "text-gray-200 border-gray-400";
-  return `<span class="px-2 py-1 border ${color} rounded font-mono">${c.r}${sym}</span>`;
+function cardStr(card) { return card ? `${card.rank}${card.suit}` : ""; }
+function showCardPill(card) {
+  const symbol = SUITS.find(suitObj=>suitObj.key===card.suit)?.sym ?? card.suit;
+  const color = (card.suit==="H"||card.suit==="D") ? "text-red-300 border-red-500" : "text-gray-200 border-gray-400";
+  return `<span class="px-2 py-1 border ${color} rounded font-mono">${card.rank}${symbol}</span>`;
 }
 
 // ---------- Hand evaluation ----------
 function eval5(cards) {
   // Returns {cat, ranks} where higher cat, then lexicographically higher ranks => stronger.
   // cat order: 8 SF, 7 Four, 6 Full, 5 Flush, 4 Straight, 3 Trips, 2 TwoPair, 1 Pair, 0 High
-  const rs = cards.map(c=>RANK_VAL[c.r]).sort((a,b)=>b-a);
+  const rankValues = cards.map(card=>RANK_VAL[card.rank]).sort((a,b)=>b-a);
   const suitMap = new Map(); const rankMap = new Map();
-  for (const c of cards) {
-    suitMap.set(c.s, (suitMap.get(c.s)||0)+1);
-    rankMap.set(c.r, (rankMap.get(c.r)||0)+1);
+  for (const card of cards) {
+    suitMap.set(card.suit, (suitMap.get(card.suit)||0)+1);
+    rankMap.set(card.rank, (rankMap.get(card.rank)||0)+1);
   }
   const isFlush = Array.from(suitMap.values()).some(v=>v===5);
-  const uniq = [...new Set(rs)];
+  const uniqueRanks = [...new Set(rankValues)];
   const isStraight = (() => {
     // Handle A-5 straight: ranks e.g. [14,5,4,3,2]
     const straight = (arr) => arr.every((v,i)=> i===0 || arr[i-1]===v+1);
-    if (uniq.length !== 5) return false;
-    if (straight(uniq)) return true;
+    if (uniqueRanks.length !== 5) return false;
+    if (straight(uniqueRanks)) return true;
     // A-5 wheel
     const wheel = [5,4,3,2,1]; // represent A as 1
-    const rsA1 = rs.map(v => v === 14 ? 1 : v).sort((a,b)=>b-a);
-    const uniqA1 = [...new Set(rsA1)];
-    return uniqA1.length===5 && straight(uniqA1);
+    const rankValuesAceAsOne = rankValues.map(v => v === 14 ? 1 : v).sort((a,b)=>b-a);
+    const uniqueRanksAceAsOne = [...new Set(rankValuesAceAsOne)];
+    return uniqueRanksAceAsOne.length===5 && straight(uniqueRanksAceAsOne);
   })();
 
   // Count ranks
   const counts = [...rankMap.entries()]  // [rankChar, count]
-    .map(([rc, ct]) => ({ rc, rv:RANK_VAL[rc], ct }))
-    .sort((a,b)=> (b.ct - a.ct) || (b.rv - a.rv)); // by count desc then rank desc
+    .map(([rankChar, count]) => ({ rankChar, rankValue:RANK_VAL[rankChar], count }))
+    .sort((a,b)=> (b.count - a.count) || (b.rankValue - a.rankValue)); // by count desc then rank desc
 
   // Straight Flush
   if (isFlush && isStraight) {
-    return { cat:8, ranks:rankLexOrderForStraight(rs) };
+    return { cat:8, ranks:rankLexOrderForStraight(rankValues) };
   }
   // Four of a kind
-  if (counts[0].ct === 4) {
-    const kicker = counts.find(x=>x.ct===1).rv;
-    return { cat:7, ranks:[counts[0].rv, kicker] };
+  if (counts[0].count === 4) {
+    const kicker = counts.find(x=>x.count===1).rankValue;
+    return { cat:7, ranks:[counts[0].rankValue, kicker] };
   }
   // Full house
-  if (counts[0].ct === 3 && counts[1].ct === 2) {
-    return { cat:6, ranks:[counts[0].rv, counts[1].rv] };
+  if (counts[0].count === 3 && counts[1].count === 2) {
+    return { cat:6, ranks:[counts[0].rankValue, counts[1].rankValue] };
   }
   // Flush
   if (isFlush) {
-    return { cat:5, ranks:rs };
+    return { cat:5, ranks:rankValues };
   }
   // Straight
   if (isStraight) {
-    return { cat:4, ranks:rankLexOrderForStraight(rs) };
+    return { cat:4, ranks:rankLexOrderForStraight(rankValues) };
   }
   // Trips
-  if (counts[0].ct === 3) {
-    const kickers = counts.filter(x=>x.ct===1).map(x=>x.rv);
-    return { cat:3, ranks:[counts[0].rv, ...kickers] };
+  if (counts[0].count === 3) {
+    const kickers = counts.filter(x=>x.count===1).map(x=>x.rankValue);
+    return { cat:3, ranks:[counts[0].rankValue, ...kickers] };
   }
   // Two pair
-  if (counts[0].ct === 2 && counts[1].ct === 2) {
-    const kicker = counts.find(x=>x.ct===1).rv;
-    return { cat:2, ranks:[counts[0].rv, counts[1].rv, kicker] };
+  if (counts[0].count === 2 && counts[1].count === 2) {
+    const kicker = counts.find(x=>x.count===1).rankValue;
+    return { cat:2, ranks:[counts[0].rankValue, counts[1].rankValue, kicker] };
   }
   // One pair
-  if (counts[0].ct === 2) {
-    const kickers = counts.filter(x=>x.ct===1).map(x=>x.rv);
-    return { cat:1, ranks:[counts[0].rv, ...kickers] };
+  if (counts[0].count === 2) {
+    const kickers = counts.filter(x=>x.count===1).map(x=>x.rankValue);
+    return { cat:1, ranks:[counts[0].rankValue, ...kickers] };
   }
   // High
-  return { cat:0, ranks:rs };
+  return { cat:0, ranks:rankValues };
 }
 
-function rankLexOrderForStraight(rsDesc) {
+function rankLexOrderForStraight(rankValuesDescending) {
   // Normalize A-5 as the lowest straight
-  const uniq = [...new Set(rsDesc)];
-  const rsA1 = rsDesc.map(v => v===14 ? 1 : v).sort((a,b)=>b-a);
-  const uniqA1 = [...new Set(rsA1)];
-  if (uniq.length===5 && uniqA1.length===5 && uniqA1[0]===5 && uniqA1[4]===1) {
+  const uniqueRanks = [...new Set(rankValuesDescending)];
+  const rankValuesAceAsOne = rankValuesDescending.map(v => v===14 ? 1 : v).sort((a,b)=>b-a);
+  const uniqueRanksAceAsOne = [...new Set(rankValuesAceAsOne)];
+  if (uniqueRanks.length===5 && uniqueRanksAceAsOne.length===5 && uniqueRanksAceAsOne[0]===5 && uniqueRanksAceAsOne[4]===1) {
     return [5,4,3,2,1]; // represent wheel lowest
   }
-  return uniq;
+  return uniqueRanks;
 }
 
 function eval3(cards) {
   // 3-card top hand: Trips (2), Pair (1), High (0)
-  const rs = cards.map(c=>RANK_VAL[c.r]).sort((a,b)=>b-a);
+  const rankValues = cards.map(card=>RANK_VAL[card.rank]).sort((a,b)=>b-a);
   const rankMap = new Map();
-  for (const c of cards) rankMap.set(c.r, (rankMap.get(c.r)||0)+1);
-  const counts = [...rankMap.entries()].map(([rc, ct])=>({rc, rv:RANK_VAL[rc], ct}))
-                .sort((a,b)=> (b.ct - a.ct) || (b.rv - a.rv));
-  if (counts[0].ct===3) return { cat:2, ranks:[counts[0].rv] };
-  if (counts[0].ct===2) {
-    const kicker = counts.find(x=>x.ct===1).rv;
-    return { cat:1, ranks:[counts[0].rv, kicker] };
+  for (const card of cards) rankMap.set(card.rank, (rankMap.get(card.rank)||0)+1);
+  const counts = [...rankMap.entries()].map(([rankChar, count])=>({rankChar, rankValue:RANK_VAL[rankChar], count}))
+                .sort((a,b)=> (b.count - a.count) || (b.rankValue - a.rankValue));
+  if (counts[0].count===3) return { cat:2, ranks:[counts[0].rankValue] };
+  if (counts[0].count===2) {
+    const kicker = counts.find(x=>x.count===1).rankValue;
+    return { cat:1, ranks:[counts[0].rankValue, kicker] };
   }
-  return { cat:0, ranks:rs };
+  return { cat:0, ranks:rankValues };
 }
 
 function cmpEval(a,b) {
@@ -165,18 +165,18 @@ function isValidOrder(top3, mid5, bot5) {
 
 function heuristicScore(top3, mid5, bot5) {
   // Monotone weights encourage strong bottom, then strong middle, then strong top.
-  const t = eval3(top3), m = eval5(mid5), b = eval5(bot5);
+  const topEval = eval3(top3), midEval = eval5(mid5), botEval = eval5(bot5);
   // Convert eval → numeric strength
-  const strength = (e, base) => e.cat*1e6 + e.ranks.reduce((acc,v,i)=> acc + v*Math.pow(100,(base-i)),0);
-  const sb = strength(b,5), sm = strength(m,5), st = strength(t,3);
+  const strength = (evaluation, baseRankCount) => evaluation.cat*1e6 + evaluation.ranks.reduce((acc,v,i)=> acc + v*Math.pow(100,(baseRankCount-i)),0);
+  const strengthBottom = strength(botEval,5), strengthMiddle = strength(midEval,5), strengthTop = strength(topEval,3);
   // Weighting: bottom 3x, middle 2x, top 1x; small bonus for strong ordering margins
-  let score = 3*sb + 2*sm + 1*st;
+  let score = 3*strengthBottom + 2*strengthMiddle + 1*strengthTop;
 
   // Margin bonuses to prefer safer order (reduce foul risks against unknown opponents)
-  const midVsBot = cmpEval(m,b);
+  const midVsBot = cmpEval(midEval,botEval);
   if (midVsBot<0) score += 500; // bottom strictly stronger than middle
   // If top ≤ middle "pair-lattice" give small bonus
-  if (t.cat<=1 && m.cat>=1) score += 100;
+  if (topEval.cat<=1 && midEval.cat>=1) score += 100;
 
   return score;
 }
@@ -185,37 +185,37 @@ function chooseArrangement(cards13) {
   if (cards13.length !== 13) return { ok:false, reason:"Need exactly 13 cards." };
   // Enumerate: choose bottom 5 (1287), middle 5 from remaining (56), top = remaining 3 => ~72K candidates (fast in browser)
   let best = null;
-  let iter = 0;
+  let iterationCount = 0;
 
-  for (const bot of combos(cards13, 5)) {
-    const rem8 = diffSet(cards13, bot);
-    for (const mid of combos(rem8, 5)) {
-      const top = diffSet(rem8, mid); // 3 cards
-      iter++;
-      if (!isValidOrder(top, mid, bot)) continue;
-      const score = heuristicScore(top, mid, bot);
+  for (const bottomHand of combos(cards13, 5)) {
+    const remaining8 = diffSet(cards13, bottomHand);
+    for (const middleHand of combos(remaining8, 5)) {
+      const topHand = diffSet(remaining8, middleHand); // 3 cards
+      iterationCount++;
+      if (!isValidOrder(topHand, middleHand, bottomHand)) continue;
+      const score = heuristicScore(topHand, middleHand, bottomHand);
       if (!best || score > best.score) {
-        best = { top, mid, bot, score };
+        best = { top: topHand, mid: middleHand, bot: bottomHand, score };
       }
     }
   }
-  if (!best) return { ok:false, reason:"All valid arrangements foul. Try a different composition.", iter };
-  return { ok:true, ...best, iter };
+  if (!best) return { ok:false, reason:"All valid arrangements foul. Try a different composition.", iter: iterationCount };
+  return { ok:true, ...best, iter: iterationCount };
 }
 
-function diffSet(a, b) {
+function diffSet(setA, setB) {
   // multiset difference by identity index
-  const used = new Array(a.length).fill(false);
-  for (const x of b) {
+  const used = new Array(setA.length).fill(false);
+  for (const element of setB) {
     let found = false;
-    for (let i=0;i<a.length;i++) {
-      if (!used[i] && a[i].r===x.r && a[i].s===x.s) { used[i]=true; found=true; break; }
+    for (let i=0;i<setA.length;i++) {
+      if (!used[i] && setA[i].rank===element.rank && setA[i].suit===element.suit) { used[i]=true; found=true; break; }
     }
     if (!found) throw new Error("diffSet: element not found");
   }
-  const out = [];
-  for (let i=0;i<a.length;i++) if (!used[i]) out.push(a[i]);
-  return out;
+  const result = [];
+  for (let i=0;i<setA.length;i++) if (!used[i]) result.push(setA[i]);
+  return result;
 }
 
 // ---------- UI wiring ----------
@@ -245,14 +245,14 @@ let pendingRank = null;
 let pendingSuit = null;
 let yourCards = [];
 
-function pillHtml(c, i, mine=true, seatIndex=null) {
-  const btn = `<button data-idx="${i}" data-seat="${seatIndex??""}"
-     class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 border border-gray-600 font-mono">${c.r}${SUITS.find(x=>x.k===c.s).sym}</button>`;
+function pillHtml(card, index, isMine=true, seatIndex=null) {
+  const btn = `<button data-idx="${index}" data-seat="${seatIndex??""}"
+     class="px-2 py-1 rounded bg-gray-700 hover:bg-gray-600 border border-gray-600 font-mono">${card.rank}${SUITS.find(suitObj=>suitObj.key===card.suit).sym}</button>`;
   return btn;
 }
 
 function renderYourCards() {
-  yourCardsDiv.innerHTML = yourCards.map((c,i)=> pillHtml(c,i)).join("");
+  yourCardsDiv.innerHTML = yourCards.map((card,index)=> pillHtml(card,index)).join("");
   cardCountSpan.textContent = `${yourCards.length}`;
   // remove handler
   yourCardsDiv.querySelectorAll("button").forEach(btn=>{
@@ -266,24 +266,24 @@ function renderYourCards() {
 
 function renderContext() {
   contextSeatsDiv.innerHTML = "";
-  for (let s=0;s<SEAT_COUNT;s++){
+  for (let seatIndex=0;seatIndex<SEAT_COUNT;seatIndex++){
     const seatBox = document.createElement("div");
     seatBox.className = "bg-gray-900 rounded p-3";
     seatBox.innerHTML = `
       <div class="flex items-center justify-between">
-        <div class="text-sm text-gray-300 font-semibold">Seat ${s+1}</div>
+        <div class="text-sm text-gray-300 font-semibold">Seat ${seatIndex+1}</div>
         <button class="px-2 py-1 text-xs bg-gray-700 hover:bg-gray-600 rounded add-seat-card">Add</button>
       </div>
       <div class="mt-2 flex flex-wrap gap-2 seat-cards"></div>
     `;
     const cardsWrap = seatBox.querySelector(".seat-cards");
-    cardsWrap.innerHTML = seatCards[s].map((c,i)=> pillHtml(c,i,false,s)).join("");
+    cardsWrap.innerHTML = seatCards[seatIndex].map((card,index)=> pillHtml(card,index,false,seatIndex)).join("");
     // add handlers
     seatBox.querySelector(".add-seat-card").addEventListener("click", ()=>{
       // add last selected (if any)
-      const pc = getPendingCardObj();
-      if (pc) {
-        seatCards[s].push(pc);
+      const pendingCard = getPendingCardObj();
+      if (pendingCard) {
+        seatCards[seatIndex].push(pendingCard);
         renderContext();
       } else {
         status("Select a rank and suit first.");
@@ -293,9 +293,9 @@ function renderContext() {
 
     cardsWrap.querySelectorAll("button").forEach(btn=>{
       btn.addEventListener("click", ()=>{
-        const i = parseInt(btn.dataset.idx,10);
-        const si = parseInt(btn.dataset.seat,10);
-        seatCards[si].splice(i,1);
+        const cardIndex = parseInt(btn.dataset.idx,10);
+        const seatIdx = parseInt(btn.dataset.seat,10);
+        seatCards[seatIdx].splice(cardIndex,1);
         renderContext();
       });
     });
@@ -305,42 +305,42 @@ function renderContext() {
 function status(msg) { statusSpan.textContent = msg ?? ""; }
 
 function setSelectedView() {
-  const pc = getPendingCardObj();
-  selectedCardSpan.textContent = pc ? `${pc.r}${SUITS.find(x=>x.k===pc.s).sym}` : "—";
-  addCardBtn.disabled = !pc || yourCards.length>=13;
+  const pendingCard = getPendingCardObj();
+  selectedCardSpan.textContent = pendingCard ? `${pendingCard.rank}${SUITS.find(suitObj=>suitObj.key===pendingCard.suit).sym}` : "—";
+  addCardBtn.disabled = !pendingCard || yourCards.length>=13;
 }
 
 function getPendingCardObj(){
   if (!pendingRank || !pendingSuit) return null;
-  return { r: pendingRank, s: pendingSuit };
+  return { rank: pendingRank, suit: pendingSuit };
 }
 
 function initInputs() {
   // Ranks
   rankButtons.innerHTML = "";
-  RANKS.forEach(r=>{
-    const b = document.createElement("button");
-    b.textContent = r;
-    b.className = "px-2 py-1 rounded bg-gray-700 hover:bg-gray-600";
-    b.addEventListener("click", ()=>{ pendingRank = r; setSelectedView();});
-    rankButtons.appendChild(b);
+  RANKS.forEach(rankChar=>{
+    const button = document.createElement("button");
+    button.textContent = rankChar;
+    button.className = "px-2 py-1 rounded bg-gray-700 hover:bg-gray-600";
+    button.addEventListener("click", ()=>{ pendingRank = rankChar; setSelectedView();});
+    rankButtons.appendChild(button);
   });
   // Suits
   suitButtons.innerHTML = "";
-  SUITS.forEach(s=>{
-    const b = document.createElement("button");
-    b.textContent = s.sym;
-    b.className = "px-2 py-1 rounded " + ((s.k==="H"||s.k==="D")? "bg-red-900 hover:bg-red-800" : "bg-gray-700 hover:bg-gray-600");
-    b.addEventListener("click", ()=>{ pendingSuit = s.k; setSelectedView();});
-    suitButtons.appendChild(b);
+  SUITS.forEach(suitObj=>{
+    const button = document.createElement("button");
+    button.textContent = suitObj.sym;
+    button.className = "px-2 py-1 rounded " + ((suitObj.key==="H"||suitObj.key==="D")? "bg-red-900 hover:bg-red-800" : "bg-gray-700 hover:bg-gray-600");
+    button.addEventListener("click", ()=>{ pendingSuit = suitObj.key; setSelectedView();});
+    suitButtons.appendChild(button);
   });
 
   addCardBtn.addEventListener("click", ()=>{
-    const pc = getPendingCardObj();
-    if (!pc) return;
+    const pendingCard = getPendingCardObj();
+    if (!pendingCard) return;
     if (yourCards.length>=13) { status("You already have 13 cards."); return; }
     // prevent duplicate beyond deck rules? We assume single deck; allow duplicates for speed (you can enforce if needed)
-    yourCards.push(pc);
+    yourCards.push(pendingCard);
     renderYourCards();
     setSelectedView();
     status("");
@@ -359,23 +359,23 @@ function initInputs() {
     if (yourCards.length!==13) { status("Enter exactly 13 cards first."); return; }
     status("Computing...");
     // Deduplicate to avoid impossible duplicates (optional)
-    const res = chooseArrangement(yourCards);
-    if (!res.ok) { status(res.reason || "No valid arrangement."); return; }
-    status(`OK • Searched ${res.iter.toLocaleString()} candidates.`);
+    const result = chooseArrangement(yourCards);
+    if (!result.ok) { status(result.reason || "No valid arrangement."); return; }
+    status(`OK • Searched ${result.iter.toLocaleString()} candidates.`);
     // Render
-    topHandDiv.innerHTML = res.top.map(c=> showCardPill(c)).join("");
-    midHandDiv.innerHTML = res.mid.map(c=> showCardPill(c)).join("");
-    botHandDiv.innerHTML = res.bot.map(c=> showCardPill(c)).join("");
+    topHandDiv.innerHTML = result.top.map(card=> showCardPill(card)).join("");
+    midHandDiv.innerHTML = result.mid.map(card=> showCardPill(card)).join("");
+    botHandDiv.innerHTML = result.bot.map(card=> showCardPill(card)).join("");
 
-    const tE = eval3(res.top), mE = eval5(res.mid), bE = eval5(res.bot);
-    topMetaDiv.textContent = `Top: ${label3(tE)}`;
-    midMetaDiv.textContent = `Middle: ${label5(mE)}`;
-    botMetaDiv.textContent = `Bottom: ${label5(bE)}`;
+    const topEvaluation = eval3(result.top), midEvaluation = eval5(result.mid), botEvaluation = eval5(result.bot);
+    topMetaDiv.textContent = `Top: ${label3(topEvaluation)}`;
+    midMetaDiv.textContent = `Middle: ${label5(midEvaluation)}`;
+    botMetaDiv.textContent = `Bottom: ${label5(botEvaluation)}`;
 
-    const note = (!isValidOrder(res.top, res.mid, res.bot))
+    const note = (!isValidOrder(result.top, result.mid, result.bot))
       ? "Warning: This arrangement fouls."
       : "Valid ordering (bottom ≥ middle ≥ top).";
-    explanationDiv.textContent = `${note} Heuristic score: ${res.score}`;
+    explanationDiv.textContent = `${note} Heuristic score: ${result.score}`;
   });
 
   renderYourCards();
@@ -383,13 +383,13 @@ function initInputs() {
   setSelectedView();
 }
 
-function label5(e){
+function label5(evaluation){
   const names = ["High","Pair","Two Pair","Trips","Straight","Flush","Full House","Four of a Kind","Straight Flush"];
-  return `${names[e.cat]} ${e.ranks.map(n=>n).join("-")}`;
+  return `${names[evaluation.cat]} ${evaluation.ranks.map(n=>n).join("-")}`;
 }
-function label3(e){
+function label3(evaluation){
   const names = ["High","Pair","Trips"];
-  return `${names[e.cat]} ${e.ranks.map(n=>n).join("-")}`;
+  return `${names[evaluation.cat]} ${evaluation.ranks.map(n=>n).join("-")}`;
 }
 
 initInputs();
@@ -397,20 +397,20 @@ initInputs();
 // ---------- Jules guardrails (tiny vectors) ----------
 export function _test_eval() {
   // Minimal correctness sanity checks; subagents will expand this suite.
-  const to = (s)=> toCard(s);
-  const hand = (...xs)=> xs.map(to);
+  const toCardHelper = (cardString)=> toCard(cardString);
+  const hand = (...cardStrings)=> cardStrings.map(toCardHelper);
   // Flush > straight (not SF)
-  const f = eval5(hand("AS","QS","7S","5S","2S"));
-  const st = eval5(hand("9C","8D","7H","6C","5S"));
-  if (!(f.cat>st.cat)) throw new Error("Flush should beat Straight");
+  const flushHand = eval5(hand("AS","QS","7S","5S","2S"));
+  const straightHand = eval5(hand("9C","8D","7H","6C","5S"));
+  if (!(flushHand.cat>straightHand.cat)) throw new Error("Flush should beat Straight");
   // Four > Full
-  const fo = eval5(hand("9C","9D","9H","9S","2S"));
-  const fu = eval5(hand("TD","TH","TS","9S","9H"));
-  if (!(fo.cat>fu.cat)) throw new Error("Four should beat Full House");
+  const fourOfKindHand = eval5(hand("9C","9D","9H","9S","2S"));
+  const fullHouseHand = eval5(hand("TD","TH","TS","9S","9H"));
+  if (!(fourOfKindHand.cat>fullHouseHand.cat)) throw new Error("Four should beat Full House");
   // 3-card: trips > pair > high
-  const t3 = eval3(hand("KH","KD","KC"));
-  const p3 = eval3(hand("QH","QD","3C"));
-  const h3 = eval3(hand("AS","8D","4C"));
-  if (!(t3.cat>p3.cat && p3.cat>h3.cat)) throw new Error("3-card ranking order failed");
+  const tripsHand = eval3(hand("KH","KD","KC"));
+  const pairHand = eval3(hand("QH","QD","3C"));
+  const highCardHand = eval3(hand("AS","8D","4C"));
+  if (!(tripsHand.cat>pairHand.cat && pairHand.cat>highCardHand.cat)) throw new Error("3-card ranking order failed");
   return "ok";
 }
