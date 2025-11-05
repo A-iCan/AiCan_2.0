@@ -333,6 +333,7 @@ class WorkflowConfig:
     default_strategy: str = "adaptive"
     enable_rollback: bool = True
     snapshot_interval: int = 60
+    basic_strategy: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -576,6 +577,17 @@ class ConfigurationManager:
         for key, value in defaults.items():
             if self.get(key) is None:
                 self.set(key, value, source=ConfigSource.DEFAULTS)
+
+        # Load basic strategy from YAML file
+        try:
+            basic_strategy_path = self.config_dir / "basic_strategy.yml"
+            if not basic_strategy_path.exists():
+                basic_strategy_path = Path("aican/config/basic_strategy.yml")
+            with open(basic_strategy_path, "r") as f:
+                basic_strategy_config = yaml.safe_load(f)
+                self.set("workflows.basic_strategy", basic_strategy_config)
+        except Exception as e:
+            self.logger.error(f"Failed to load basic_strategy.yml: {e}")
 
     def _get_all_keys(self) -> List[str]:
         """Get all configuration keys from all providers"""

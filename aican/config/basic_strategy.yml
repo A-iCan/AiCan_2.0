@@ -1,0 +1,12 @@
+workflow_id: basic_fallback_workflow
+execution_strategy: sequential
+steps:
+  - id: step_1
+    type: logging
+    message: "Fallback to basic strategy initiated."
+  - id: step_2
+    type: simple_task
+    task_name: "perform_essential_operation"
+  - id: step_3
+    type: logging
+    message: "Basic strategy execution complete."

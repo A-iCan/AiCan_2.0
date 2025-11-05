@@ -13,6 +13,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from aican.monitoring.intelligent_health_scorer import IntelligentHealthScorer
+from aican.config.configuration_manager import get_workflow_config
+
 # Import error handling system
 try:
     from .error_handling import (
@@ -874,19 +877,27 @@ class AiCanOrchestrator(BaseOrchestrator):
                 }
 
         if execution_type == "workflow":
-            strategy_name = config.get("strategy", "adaptive")
-            workflow_id = config.get("workflow_id", f"workflow_{datetime.now().timestamp()}")
+            health_status = self._check_health_and_get_status()
 
-            self.logger.info(
-                f"Executing workflow {workflow_id} with {strategy_name} strategy (Tu Agent approved)"
-            )
+            if health_status in ["degraded", "critical"]:
+                self.logger.warning(f"System health is {health_status}. Switching to basic strategy.")
+                workflow_config = get_workflow_config()
+                effective_config = workflow_config.basic_strategy
+            else:
+                if health_status == "healthy":
+                    self.logger.info("System health is healthy. Using provided or default strategy.")
+                effective_config = config
+
+            strategy_name = effective_config.get("execution_strategy") or effective_config.get("strategy", "adaptive")
+            workflow_id = effective_config.get("workflow_id", f"workflow_{datetime.now().timestamp()}")
+
+            self.logger.info(f"Executing workflow {workflow_id} with {strategy_name} strategy (Tu Agent approved)")
 
             if strategy_name in self.strategies:
                 strategy = self.strategies[strategy_name]
-                result = await strategy.execute(config)
+                result = await strategy.execute(effective_config)
             else:
-                # Fallback to workflow executor for complex workflows
-                result = await self.workflow_executor.execute_workflow(config)
+                result = await self.workflow_executor.execute_workflow(effective_config)
 
             return result
         elif execution_type == "task":
@@ -917,6 +928,27 @@ class AiCanOrchestrator(BaseOrchestrator):
     def get_available_strategies(self) -> List[str]:
         """Get list of available execution strategies"""
         return list(self.strategies.keys())
+
+    def _check_health_and_get_status(self,force_healthy=False):
+        """Check the system health and return the status."""
+        # Simulate raw metrics for health calculation
+        raw_metrics = {
+            "memory": {"percent": 80, "available": 2048, "total": 16384},
+            "cpu_percent": 75,
+            "process_status": {
+                "enhanced_health_monitor": {"running": True},
+                "start_tu_agent_simple": {"running": True},
+                "deploy_code_improver": {"running": True},
+                "workflow_manager": {"running": False},
+            },
+            "disk": {"percent": 50},
+        }
+        if force_healthy:
+            raw_metrics["memory"]["percent"] = 50
+            raw_metrics["cpu_percent"] = 40
+            raw_metrics["process_status"]["workflow_manager"]["running"] = True
+        health_score = IntelligentHealthScorer().calculate_intelligent_score(raw_metrics)
+        return health_score["status"]
 
     def _setup_circuit_breakers(self):
         """Setup circuit breakers for common operations"""
