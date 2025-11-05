@@ -57,13 +57,16 @@ async def webhook(request: Request):
     tmp.write_text(json.dumps({"event": event, "payload": payload}, indent=2))
     tmp.replace(ledger)
 
-    # Minimal routing: only accept explicit agent mentions
+    # HARDENED ROUTING: All intake MUST pass through Subscription-First router (mandatory gate)
     if event in {"issue_comment", "pull_request_review_comment"}:
         comment = payload.get("comment", {}).get("body", "")
         if "@AiCan-Orchestrator" in comment:
-            # Enqueue task for orchestrator (append to message bus)
+            # MANDATORY: Route through Subscription-First router before any dispatch
+            from orchestrator.services.subscription_router import SubscriptionRouter
             from orchestrator.services.bus import append_task
-            append_task({
+
+            # Create task payload for routing
+            task_payload = {
                 "source": "github",
                 "delivery": delivery,
                 "event": event,
@@ -71,7 +74,22 @@ async def webhook(request: Request):
                 "comment": comment,
                 "repo": payload.get("repository", {}).get("full_name"),
                 "issue": payload.get("issue", {}).get("number") or payload.get("pull_request", {}).get("number"),
-            })
+                "correlation_id": f"webhook-{delivery}",
+            }
+
+            # Route through subscription-first gate (enforces quotas, prioritizes subscriptions)
+            router = SubscriptionRouter()
+            routed_task = router.route(task_payload)
+
+            # Only append if routing succeeded (quotas not exhausted)
+            if routed_task:
+                append_task(routed_task)
+            else:
+                # Routing failed due to quota exhaustion or subscription unavailability
+                return JSONResponse(
+                    {"error": "subscription router quota exhausted", "ok": False},
+                    status_code=429
+                )
     return JSONResponse({"ok": True})
 
 app = Starlette(debug=False, routes=[Route("/webhook", webhook, methods=["POST"])])
