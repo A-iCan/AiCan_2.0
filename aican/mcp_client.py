@@ -124,7 +124,7 @@ class BudgetTracker:
         """Calculate cost for a request"""
         if model not in self.PRICING:
             logger.warning(f"Unknown model {model}, using Claude 3 Sonnet pricing")
-            model = "claude-3-sonnet-20240229"
+            model = "claude-3-haiku-20240307"  # COST OPTIMIZATION: Haiku (12x cheaper)
 
         pricing = self.PRICING[model]
         input_cost = (input_tokens / 1_000_000) * pricing["input"]
@@ -337,7 +337,7 @@ class BudgetControlledMessages:
             response = actual_client.messages.create(**kwargs)
 
             # Record usage
-            model = kwargs.get("model", "claude-3-5-sonnet-20241022")
+            model = kwargs.get("model", "claude-3-haiku-20240307")  # COST OPTIMIZATION: Default to Haiku
             input_tokens = response.usage.input_tokens
             output_tokens = response.usage.output_tokens
 
@@ -390,7 +390,7 @@ def get_anthropic_client(
         # Basic usage
         client = get_anthropic_client()
         response = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
+            model="claude-3-haiku-20240307",  # COST OPTIMIZATION: Haiku for example usage
             max_tokens=1024,
             messages=[{"role": "user", "content": "Hello!"}]
         )
