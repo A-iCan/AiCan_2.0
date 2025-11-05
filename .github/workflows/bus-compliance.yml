@@ -18,17 +18,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - name: Run validator
-        env:
-          C3_BUS_IN: DevAge/bus/message_bus.jsonl
-          BUS_COMPLIANCE_THRESHOLD: "0.80"
+      
+      - name: Run strict validator (admission gate)
         run: |
-          python scripts/validate_bus_messages.py || echo "::error::Bus compliance check failed"
-      - name: Upload artifacts
-        if: always()
+          python scripts/validate_bus_messages.py /Users/nguythe/DevAge/bus/message_bus.jsonl || {
+            echo "::error::Bus compliance check failed - invalid envelopes detected"
+            echo "ADMISSION RULE: No tasks may proceed until bus is compliant"
+            exit 1
+          }
+      
+      - name: Upload violation report
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: bus-compliance
+          name: bus-violations
           path: |
-            results/bus_compliance.csv
-            results/bus_compliance.summary.json
+            /tmp/bus_violations.txt
