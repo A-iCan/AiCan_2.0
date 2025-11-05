@@ -1,6 +1,6 @@
 name: "Phase 0: Validate Subscription Tooling"
 
-on:
+'on':
   workflow_dispatch: # Allows manual triggering
   push:
     branches: [main]
