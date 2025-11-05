@@ -135,12 +135,15 @@ print('OpenAI:', r.choices[0].message.content.strip())
 ## Configuration Files
 
 ### Central Router Policy
-Location: `aican/orchestration/policy.json`
+Location: `aican/orchestration/central_router.py` (hardcoded)  
+Reference: `aican/orchestration/policy.example.json`
 
 Defines routing rules:
 - **strategy_and_research**: Gemini API (primary) → Anthropic API (fallback)
 - **code_operation**: Anthropic API (primary) → OpenAI API (fallback)
 - **critical_decision_p0**: Anthropic API (Sonnet)
+
+The policy is embedded in the `_load_routing_policy()` method for simplicity and performance. See `policy.example.json` for the configuration structure.
 
 ### Quota Manager
 Location: `aican/services/quota_manager.py`

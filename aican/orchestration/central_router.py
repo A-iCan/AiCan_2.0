@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The Central Router.
-Enforces Subscription-First policy. Integrates Authentication, Quota, and Telemetry.
+Enforces API-First policy (SOP v24.1). Integrates Authentication, Quota, and Telemetry.
 """
 import logging
 import sys
