@@ -2,7 +2,7 @@ name: AVE Auto-Validation (Statistical Gate)
 
 # Autonomous Validation Engine - Statistical Regression Guard
 # Implements H0M (Hypothesis-Outcome-Measurement) with strict thresholds
-# Blocks PRs that fail validation WITHOUT destroying them (10% Human Expertise principle)
+# Blocks PRs that fail validation WITHOUT destroying them (10% Human Expertise principle from SOP v24)
 
 on:
   pull_request:
@@ -99,7 +99,7 @@ jobs:
               'cpu_percent': float('${{ steps.pr_metrics.outputs.pr_cpu_percent }}')
           }
           
-          # SOP v13 Requirements:
+          # SOP v24 Requirements:
           # - Minimum sample size: n ≥ 300 for production, n ≥ 30 for alpha
           # - Significance threshold: p < 0.01 (strict)
           # - Effect direction: Must check for negative effect
@@ -230,7 +230,7 @@ jobs:
             **Zero-Regression Status:** COMPLIANT ✓
             
             ---
-            *AVE Auto-Validation v24 | SOP v13 Compliant*`;
+            *AVE Auto-Validation v24 | SOP v24 Compliant*`;
             
             await github.rest.issues.createComment({
               owner: context.repo.owner,
@@ -252,7 +252,7 @@ jobs:
             
             **Failures Detected:** ${{ steps.analysis.outputs.failure_count }}
             
-            **SOP v13 Zero-Regression Policy:**
+            **SOP v24 Zero-Regression Policy:**
             - ✅ Sample size: n ≥ 30
             - ✅ Significance level: p < 0.01
             - ❌ Effect size: Δ > 20% (threshold exceeded)
@@ -271,7 +271,7 @@ jobs:
             *Note: This check will **NOT** close your PR. It blocks merging to preserve your work while enforcing the 10% Human Expertise principle.*
             
             ---
-            *AVE Auto-Validation v24 | SOP v13 Compliant*`;
+            *AVE Auto-Validation v24 | SOP v24 Compliant*`;
             
             await github.rest.issues.createComment({
               owner: context.repo.owner,

@@ -2,7 +2,7 @@ name: Agent Executor - AVE v24 (Autonomous Validation Engine)
 
 # Ephemeral Sandbox Pattern: Creates isolated PR environments for autonomous agent work
 # Uses manual git commands + actions/github-script for deterministic, conflict-free execution
-# Follows "Fast, Safe, Simple, Scalable" principle from SOP v13
+# Follows "Fast, Safe, Simple, Scalable" principle from SOP v24
 
 on:
   workflow_dispatch:
@@ -149,7 +149,7 @@ jobs:
             ${{ steps.agent_task.outputs.task_summary }}
             
             ### Verification
-            This PR was created by the Agent Executor (AVE v24) following SOP v13 principles:
+            This PR was created by the Agent Executor (AVE v24) following SOP v24 principles:
             - ✅ Deterministic branch creation (manual git commands)
             - ✅ Clean separation of concerns (git + github-script)
             - ✅ Zero-regression compliance
