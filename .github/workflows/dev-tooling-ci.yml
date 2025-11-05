@@ -16,7 +16,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Setup Node.js
         uses: actions/setup-node@v3
@@ -52,11 +52,12 @@ jobs:
           cat .cursor/analysis.json | jq '.'
           
       - name: Upload Cursor Analysis
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: cursor-analysis
           path: .cursor/analysis.json
           retention-days: 30
+          if-no-files-found: error
 
   copilot-metrics:
     name: GitHub Copilot Metrics
@@ -64,7 +65,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Collect Copilot Metrics
         run: |
@@ -94,11 +95,12 @@ jobs:
           cat .copilot/suggestions.json | jq '.'
           
       - name: Upload Copilot Metrics
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: copilot-metrics
           path: .copilot/suggestions.json
           retention-days: 30
+          if-no-files-found: error
 
   quality-gates:
     name: SOP v22.2 Quality Gates
@@ -107,10 +109,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Download Artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         
       - name: Setup Node.js
         uses: actions/setup-node@v3
@@ -150,10 +152,10 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Download Artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         
       - name: Run SOP v22.2 Conformance
         run: |
@@ -216,7 +218,7 @@ jobs:
     
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         
       - name: Run Security Scan
         run: |
@@ -247,7 +249,7 @@ jobs:
     
     steps:
       - name: Download All Artifacts
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         
       - name: Generate Summary
         run: |
