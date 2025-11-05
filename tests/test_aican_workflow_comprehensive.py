@@ -18,8 +18,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from unittest.mock import AsyncMock, MagicMock, patch
 
-# Add current directory to path for imports
-sys.path.append(str(Path(__file__).parent))
+# Add project root to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 
 # Configure logging
 logging.basicConfig(
@@ -77,25 +78,29 @@ class AiCanWorkflowTestRunner:
         """Test basic system functionality"""
         tests = []
 
-        # Test 1: Import validation
+        # Test 1: Core Orchestrator Instantiation
         try:
-            # Mock imports since we don't have actual implementations
-            from unittest.mock import MagicMock
+            from aican.orchestrator.core import create_orchestrator
 
-            # Mock workflow components
-            workflow_engine = MagicMock()
-            workflow_engine.execute = AsyncMock(return_value={"status": "completed"})
+            orchestrator = create_orchestrator()
+            assert orchestrator is not None, "Orchestrator creation failed"
+            assert hasattr(orchestrator, "initialize"), "Orchestrator missing initialize method"
+            assert hasattr(orchestrator, "execute"), "Orchestrator missing execute method"
 
             tests.append(
                 {
-                    "name": "Import Validation",
+                    "name": "Core Orchestrator Instantiation",
                     "status": "passed",
-                    "message": "All required modules imported successfully",
+                    "message": "Successfully imported and instantiated AiCanOrchestrator.",
                 }
             )
         except Exception as e:
             tests.append(
-                {"name": "Import Validation", "status": "failed", "message": f"Import error: {e}"}
+                {
+                    "name": "Core Orchestrator Instantiation",
+                    "status": "failed",
+                    "message": f"Failed to import or instantiate AiCanOrchestrator: {e}",
+                }
             )
 
         # Test 2: Configuration validation
