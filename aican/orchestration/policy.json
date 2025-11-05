@@ -1,0 +1,108 @@
+{
+  "version": "2.0",
+  "policy": "API-First",
+  "description": "API-first routing for agent automation. Subscriptions reserved for human UI only.",
+  "effective_date": "2025-11-05",
+  "sop_compliance": "v24.0",
+  
+  "routing_strategy": {
+    "strategy_and_research": {
+      "primary": {
+        "service": "gemini_api",
+        "model": "gemini-1.5-pro-latest",
+        "quota_key": "gemini_api_calls",
+        "cost": "METERED_API",
+        "description": "Google Generative AI for research and strategy"
+      },
+      "fallback": {
+        "service": "anthropic_api",
+        "model": "claude-3-5-haiku-latest",
+        "quota_key": "anthropic_api_calls",
+        "cost": "METERED_API",
+        "description": "Anthropic Claude Haiku fallback"
+      }
+    },
+    
+    "code_operation": {
+      "primary": {
+        "service": "anthropic_api",
+        "model": "claude-3-5-haiku-latest",
+        "quota_key": "anthropic_api_calls",
+        "cost": "METERED_API",
+        "description": "Anthropic Claude for code operations"
+      },
+      "fallback": {
+        "service": "openai_api",
+        "model": "gpt-4o-mini",
+        "quota_key": "openai_api_calls",
+        "cost": "METERED_API",
+        "description": "OpenAI GPT-4o-mini fallback"
+      }
+    },
+    
+    "critical_decision_p0": {
+      "primary": {
+        "service": "anthropic_api",
+        "model": "claude-3-5-sonnet-latest",
+        "quota_key": "anthropic_api_calls",
+        "cost": "METERED_API_HIGH",
+        "description": "Claude Sonnet for critical P0 decisions"
+      },
+      "fallback": {
+        "service": "openai_api",
+        "model": "gpt-4o",
+        "quota_key": "openai_api_calls",
+        "cost": "METERED_API_HIGH",
+        "description": "OpenAI GPT-4o fallback for P0"
+      }
+    },
+    
+    "default": {
+      "primary": {
+        "service": "anthropic_api",
+        "model": "claude-3-5-haiku-latest",
+        "quota_key": "anthropic_api_calls",
+        "cost": "METERED_API",
+        "description": "Default to Claude Haiku for efficiency"
+      },
+      "fallback": {
+        "service": "gemini_api",
+        "model": "gemini-1.5-pro-latest",
+        "quota_key": "gemini_api_calls",
+        "cost": "METERED_API",
+        "description": "Gemini fallback"
+      }
+    }
+  },
+  
+  "budget_constraints": {
+    "daily_budget_usd": 25,
+    "alert_thresholds": {
+      "warning": 0.80,
+      "critical": 0.90,
+      "emergency": 0.95
+    }
+  },
+  
+  "quota_limits": {
+    "gemini_api_calls": 5000,
+    "anthropic_api_calls": 5000,
+    "openai_api_calls": 5000,
+    "reset_schedule": "daily_midnight_utc"
+  },
+  
+  "provider_config": {
+    "gemini": {
+      "rate_limit_per_minute": 60,
+      "concurrency_max": 10
+    },
+    "anthropic": {
+      "rate_limit_per_minute": 50,
+      "concurrency_max": 5
+    },
+    "openai": {
+      "rate_limit_per_minute": 60,
+      "concurrency_max": 10
+    }
+  }
+}
