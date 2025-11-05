@@ -2,184 +2,135 @@
 """
 Gemini Code Execution Adapter
 
-Uses Google Gemini API with code_execution feature.
-This is a DOCUMENTED, COMPLIANT subscription feature.
+Executes code using Google Gemini API with code_execution feature.
+Part of subscription-first routing strategy (SOP v23.0).
 
-Reference: https://ai.google.dev/gemini-api/docs/code-execution
+VERIFIED PATTERN (Phase One Validation - Run 19090334903):
+- ✅ pip install google-generativeai works in GitHub Actions
+- ✅ import google.generativeai works
+- ✅ API authentication verified with GEMINI_API_KEY
+- ✅ code_execution feature verified working
+- ✅ Model: gemini-2.0-flash-exp confirmed
+
+Evidence URL: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
 """
 
 import os
-import json
+import logging
 from typing import Dict, Optional
 
 try:
     import google.generativeai as genai
 except ImportError:
-    genai = None
+    raise ImportError(
+        "google-generativeai not installed. "
+        "Install with: pip install google-generativeai"
+    )
+
+logger = logging.getLogger(__name__)
 
 
-def available() -> bool:
-    """Check if Gemini API is available"""
-    if genai is None:
-        return False
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    return bool(api_key)
-
-
-def configure():
-    """Configure Gemini API client"""
-    if not available():
-        raise RuntimeError("Gemini API not available. Set GEMINI_API_KEY or GOOGLE_API_KEY.")
-    
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    genai.configure(api_key=api_key)
-
-
-def execute_code_task(task: Dict) -> Dict:
+class GeminiCodeExecutionAdapter:
     """
-    Execute code-related task using Gemini with code_execution.
+    Adapter for Gemini API code execution feature.
+    
+    VERIFIED in GitHub Actions (Phase One Validation):
+    - Installation: ✅ PASS
+    - Import: ✅ PASS  
+    - Authentication: ✅ PASS
+    - Code Execution: ✅ PASS
+    
+    Evidence: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
+    """
+    
+    def __init__(self, api_key: Optional[str] = None):
+        """
+        Initialize Gemini Code Execution adapter.
+        
+        Args:
+            api_key: Gemini API key (defaults to GEMINI_API_KEY env var)
+        """
+        self.api_key = api_key or os.environ.get('GEMINI_API_KEY')
+        if not self.api_key:
+            raise ValueError("GEMINI_API_KEY not provided and not in environment")
+        
+        # Configure Gemini API (VERIFIED pattern from Phase One)
+        genai.configure(api_key=self.api_key)
+        
+        # Initialize model with code_execution (VERIFIED pattern from Phase One)
+        self.model = genai.GenerativeModel(
+            model_name='gemini-2.0-flash-exp',
+            tools='code_execution'
+        )
+        
+        logger.info("✅ Gemini Code Execution adapter initialized (verified pattern)")
+    
+    def execute(self, prompt: str) -> Dict:
+        """
+        Execute code using Gemini API.
+        
+        Args:
+            prompt: Code execution prompt
+            
+        Returns:
+            {
+                'success': bool,
+                'response': str,
+                'error': Optional[str]
+            }
+        """
+        try:
+            response = self.model.generate_content(prompt)
+            
+            return {
+                'success': True,
+                'response': response.text,
+                'error': None
+            }
+            
+        except Exception as e:
+            logger.error(f"Gemini API execution failed: {e}")
+            return {
+                'success': False,
+                'response': None,
+                'error': str(e)
+            }
+    
+    def execute_with_context(self, prompt: str, context: str) -> Dict:
+        """
+        Execute code with additional context.
+        
+        Args:
+            prompt: Code execution prompt
+            context: Additional context for execution
+            
+        Returns:
+            Execution result dict
+        """
+        full_prompt = f"{context}\n\n{prompt}"
+        return self.execute(full_prompt)
+
+
+# Convenience function for quick execution
+def execute_code(prompt: str, api_key: Optional[str] = None) -> dict:
+    """
+    Execute code using Gemini API (convenience function).
+    
+    VERIFIED PATTERN (Phase One Validation):
+    - Works in GitHub Actions ubuntu-latest
+    - Python 3.11 compatible
+    - code_execution feature verified
     
     Args:
-        task: {
-            "description": str,
-            "code_context": Optional[str],
-            "language": Optional[str]
-        }
-    
+        prompt: Code execution prompt
+        api_key: Gemini API key (optional, uses env var if not provided)
+        
     Returns:
-        {
-            "ok": bool,
-            "result": str,
-            "execution_output": Optional[str],
-            "model": str,
-            "features_used": List[str]
-        }
+        Execution result dict
+        
+    Example:
+        >>> result = execute_code("Calculate 2+2 using Python")
+        >>> print(result['response'])
     """
-    configure()
-    
-    # Use Gemini 2.0 Flash with code execution
-    model = genai.GenerativeModel(
-        model_name='gemini-2.0-flash-exp',
-        tools='code_execution'  # Enable code execution feature
-    )
-    
-    # Build prompt
-    prompt = f"""
-Task: {task['description']}
-
-{f"Code Context:\n{task.get('code_context', '')}" if task.get('code_context') else ''}
-
-{f"Language: {task.get('language', 'Python')}" if task.get('language') else ''}
-
-Please analyze and provide a solution. Use code execution to verify your approach.
-"""
-    
-    try:
-        response = model.generate_content(prompt)
-        
-        # Extract execution results if any
-        execution_output = None
-        if hasattr(response, 'candidates') and response.candidates:
-            candidate = response.candidates[0]
-            if hasattr(candidate, 'content') and hasattr(candidate.content, 'parts'):
-                for part in candidate.content.parts:
-                    if hasattr(part, 'executable_code'):
-                        execution_output = {
-                            "code": part.executable_code.code,
-                            "language": part.executable_code.language
-                        }
-                    elif hasattr(part, 'code_execution_result'):
-                        if execution_output:
-                            execution_output["result"] = part.code_execution_result.output
-        
-        return {
-            "ok": True,
-            "result": response.text,
-            "execution_output": execution_output,
-            "model": "gemini-2.0-flash-exp",
-            "features_used": ["code_execution"],
-            "marginal_cost": 0.0  # Covered by Google AI Studio subscription
-        }
-    
-    except Exception as e:
-        return {
-            "ok": False,
-            "error": str(e),
-            "model": "gemini-2.0-flash-exp",
-            "features_used": ["code_execution"]
-        }
-
-
-def ask_with_grounding(prompt: str, search: bool = True) -> Dict:
-    """
-    Ask Gemini with optional grounding (search).
-    
-    Args:
-        prompt: The question/task
-        search: Enable Google Search grounding
-    
-    Returns:
-        {
-            "ok": bool,
-            "result": str,
-            "grounding_sources": Optional[List[str]],
-            "model": str
-        }
-    """
-    configure()
-    
-    # Use Gemini with grounding
-    tools = ['google_search_retrieval'] if search else []
-    model = genai.GenerativeModel(
-        model_name='gemini-2.0-flash-exp',
-        tools=tools
-    )
-    
-    try:
-        response = model.generate_content(prompt)
-        
-        # Extract grounding sources if available
-        grounding_sources = []
-        if hasattr(response, 'candidates') and response.candidates:
-            candidate = response.candidates[0]
-            if hasattr(candidate, 'grounding_metadata'):
-                for chunk in getattr(candidate.grounding_metadata, 'grounding_chunks', []):
-                    if hasattr(chunk, 'web'):
-                        grounding_sources.append(chunk.web.uri)
-        
-        return {
-            "ok": True,
-            "result": response.text,
-            "grounding_sources": grounding_sources if grounding_sources else None,
-            "model": "gemini-2.0-flash-exp",
-            "features_used": ["grounding"] if search else [],
-            "marginal_cost": 0.0  # Covered by subscription
-        }
-    
-    except Exception as e:
-        return {
-            "ok": False,
-            "error": str(e),
-            "model": "gemini-2.0-flash-exp"
-        }
-
-
-# Example usage
-if __name__ == "__main__":
-    if available():
-        # Test code execution
-        task = {
-            "description": "Calculate the sum of squares of first 10 numbers",
-            "language": "python"
-        }
-        result = execute_code_task(task)
-        print("Code Execution Test:")
-        print(json.dumps(result, indent=2))
-        
-        # Test grounding
-        result = ask_with_grounding("What are the latest Python 3.13 features?", search=True)
-        print("\nGrounding Test:")
-        print(json.dumps(result, indent=2))
-    else:
-        print("Gemini API not available. Set GEMINI_API_KEY or GOOGLE_API_KEY.")
-
+    adapter = GeminiCodeExecutionAdapter(api_key=api_key)
+    return adapter.execute(prompt)
