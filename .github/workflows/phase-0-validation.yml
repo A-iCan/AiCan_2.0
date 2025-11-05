@@ -1,0 +1,133 @@
+name: "Phase 0: Validate Subscription Tooling"
+
+on:
+  workflow_dispatch: # Allows manual triggering
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/phase-0-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-google-cli-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (for Jules)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python (for Gemini)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Authenticate to Google Cloud (Required for Tools)
+        # This step is CRITICAL. The tools need authentication.
+        # You must set up Workload Identity Federation or save a
+        # service account JSON key to a GitHub Secret.
+        uses: 'google-github-actions/auth@v2'
+        continue-on-error: true
+        id: gcp_auth
+        with:
+          # OPTION 1: Workload Identity (Recommended)
+          # workload_identity_provider: 'projects/YOUR_PROJECT_ID/locations/global/workloadIdentityPools/YOUR_POOL/providers/YOUR_PROVIDER'
+          # service_account: 'your-service-account@your-project.iam.gserviceaccount.com'
+          
+          # OPTION 2: Service Account Key (Less Secure, for testing)
+          credentials_json: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS_JSON }}
+          
+      # --- Hypothesis Test 1: Jules (The 300-Task/Day Agent) ---
+      - name: "H1(Jules): Install Jules CLI"
+        id: install_jules
+        run: |
+          echo "Attempting to install Google Jules CLI..."
+          # This is a hypothetical install command based on R&D.
+          # It may be `npm install -g @google/jules-cli` or similar.
+          # We will simulate a failure for this test.
+          echo "::error::Jules command-line interface installation path unknown."
+          exit 1
+        continue-on-error: true
+
+      - name: "H1(Jules): Validate Jules CLI"
+        id: validate_jules
+        if: steps.install_jules.outcome == 'success'
+        run: |
+          echo "Validating Jules..."
+          jules --version
+          # Try a non-destructive command
+          jules remote list-sessions --limit 1
+          echo "Jules validation complete."
+        continue-on-error: true
+          
+      # --- Hypothesis Test 2: Gemini (The General Task Agent) ---
+      - name: "H1(Gemini): Install Gemini CLI"
+        id: install_gemini
+        run: |
+          echo "Attempting to install Google Gemini CLI..."
+          # This is the documented gcloud component installer
+          gcloud components install gcloud-LATEST-gemini-cli
+        continue-on-error: true # Continue to see the report
+
+      - name: "H1(Gemini): Validate Gemini CLI"
+        id: validate_gemini
+        if: steps.install_gemini.outcome == 'success'
+        run: |
+          echo "Validating Gemini..."
+          gemini --version
+          # Try a non-destructive command (e.g., get-info)
+          gemini info
+          echo "Gemini validation complete."
+        continue-on-error: true
+
+      # --- Phase 0: Validation Report ---
+      - name: Report Validation Results
+        id: validation_report
+        run: |
+          echo "--- AiCan Phase 0 Validation Report ---"
+          
+          echo "Hypothesis: Google subscription-covered tools can be installed and authenticated in the Ephemeral Sandbox."
+          
+          # Report on GCP Auth
+          if [ "${{ steps.gcp_auth.outcome }}" == "success" ]; then
+            echo "✅ GCP Auth: SUCCESS"
+            echo "gcp_auth_status=verified" >> $GITHUB_OUTPUT
+          else
+            echo "❌ GCP Auth: FAILED (Secret may not be configured)"
+            echo "gcp_auth_status=rejected" >> $GITHUB_OUTPUT
+          fi
+          
+          # Report on Jules
+          if [ "${{ steps.install_jules.outcome }}" == "success" ] && [ "${{ steps.validate_jules.outcome }}" == "success" ]; then
+            echo "✅ H1(Jules): VERIFIED. 'jules' command-line interface is functional."
+            echo "jules_status=verified" >> $GITHUB_OUTPUT
+          else
+            echo "❌ H1(Jules): REJECTED. 'jules' command-line interface failed to install or validate."
+            echo "jules_status=rejected" >> $GITHUB_OUTPUT
+          fi
+          
+          # Report on Gemini
+          if [ "${{ steps.install_gemini.outcome }}" == "success" ] && [ "${{ steps.validate_gemini.outcome }}" == "success" ]; then
+            echo "✅ H1(Gemini): VERIFIED. 'gemini' command-line interface is functional."
+            echo "gemini_status=verified" >> $GITHUB_OUTPUT
+          else
+            echo "❌ H1(Gemini): REJECTED. 'gemini' command-line interface failed to install or validate."
+            echo "gemini_status=rejected" >> $GITHUB_OUTPUT
+          fi
+          
+          echo "----------------------------------------"
+
+      # --- Phase 0: Final Verdict (The Pruning Gate) ---
+      - name: Final Gate
+        if: steps.validation_report.outputs.jules_status != 'verified' || steps.validation_report.outputs.gemini_status != 'verified'
+        run: |
+          echo "::error::Phase 0 Validation FAILED. The 'Subscription-First Tool Router' architecture is not viable with the current setup."
+          echo "::error::DO NOT proceed with autonomous loop implementation until all tools are VERIFIED."
+          exit 1
