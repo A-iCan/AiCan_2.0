@@ -211,7 +211,7 @@ jobs:
           
           gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "## 🧪 Phase Zero Validation Results
 
-\`\`\`json
+\\\`\\\`\\\`json
 {
   \"ts\": \"$TIMESTAMP\",
   \"from\": \"GitHub Actions (Phase Zero Validation)\",
@@ -228,7 +228,7 @@ jobs:
     \"run_url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
   }
 }
-\`\`\`
+\\\`\\\`\\\`
 
 **Foundational assumptions tested in actual GitHub Actions environment.**"
 
