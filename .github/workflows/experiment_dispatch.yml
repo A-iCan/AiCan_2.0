@@ -42,6 +42,41 @@ jobs:
           fi
         id: count
       
+      - name: Dispatch to Jules API
+        if: steps.count.outputs.hypothesis_count > 0
+        env:
+          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
+        run: |
+          python3 <<'JULES_DISPATCH'
+          import sys, json
+          from pathlib import Path
+          sys.path.insert(0, '.')
+          from aican.agents.jules_integration import JulesClient
+          
+          # Read hypotheses from queue
+          with open('automation/hypotheses/queue.jsonl') as f:
+              tasks = [json.loads(line) for line in f if line.strip()]
+          
+          print(f"📊 Dispatching {len(tasks)} experiments to Jules API...")
+          
+          # Initialize Jules client
+          client = JulesClient()
+          
+          success_count = 0
+          for task in tasks:
+              result = client.dispatch_task(
+                  prompt=f"Task: {task['title']}\n\nSpecification: {task['spec']}\n\nTarget file: {task.get('file', 'Not specified')}\n\nExpected benefit: {task.get('expected_benefit', 'Not specified')}",
+                  title=f"[Monetization] {task['id']}: {task['title'][:50]}"
+              )
+              if result.status == "success":
+                  print(f"✅ {task['id']}: Session {result.session_id}")
+                  success_count += 1
+              else:
+                  print(f"❌ {task['id']}: {result.error}")
+          
+          print(f"\n📊 Jules Dispatch: {success_count}/{len(tasks)} successful")
+          JULES_DISPATCH
+      
       - name: Post to Team Bus
         if: steps.count.outputs.hypothesis_count > 0
         env:
@@ -51,7 +86,9 @@ jobs:
           
           **Trigger:** \`${{ github.event.action }}\`
           **Hypotheses Generated:** ${{ steps.count.outputs.hypothesis_count }}
+          **Jules API:** Experiments dispatched (check workflow logs)
           **Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
           **Workflow:** ${{ github.run_id }}
           
-          Next: Jules will process queue and create PRs automatically."
+          Monitor PRs at: https://github.com/teano-uTTu-9788/AiCan_2.0/pulls?q=label%3AAiDSM
+          Monitor Jules: https://jules.google.com"
