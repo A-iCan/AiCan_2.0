@@ -19,7 +19,7 @@ const { mintInstallationToken } = require('./lib/github_app_token');
 // Configuration
 const ARTIFACT_DIR = path.join('/tmp', 'webhook-artifacts');
 const EXPECTED_PRODUCT_ID = process.env.GUMROAD_PRODUCT_ID;
-const TARGET_REPO = process.env.TARGET_REPO || 'teano-uTTu-9788/AiCan_2.0';
+const TARGET_REPO = process.env.TARGET_REPO || 'A-iCan/AiCan_2.0';
 
 /**
  * Main webhook handler
