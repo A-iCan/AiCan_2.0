@@ -43,20 +43,22 @@ jobs:
           BUDGET="${{ env.DAILY_BUDGET_USD }}"
           
           if [ -n "$USED" ] && [ -n "$BUDGET" ]; then
-            # Use Python for calculations (always available on ubuntu-latest)
-            python3 << EOF
+            # Use Python for calculations (safe from command injection)
+            python3 -c "
 import sys
-used = float("$USED")
-budget = float("$BUDGET")
-threshold = budget * 0.8
-
-if used > threshold:
-    print(f"::warning::Budget alert: Used {used} of {budget} USD (>{threshold:.2f}, >80%)")
-    sys.exit(0)
-else:
-    print(f"::notice::Budget ok: Used {used} of {budget} USD (<{threshold:.2f}, <80%)")
-    sys.exit(0)
-EOF
+try:
+    used = float(sys.argv[1])
+    budget = float(sys.argv[2])
+    threshold = budget * 0.8
+    
+    if used > threshold:
+        print(f'::warning::Budget alert: Used {used} of {budget} USD (>{threshold:.2f}, >80%)')
+    else:
+        print(f'::notice::Budget ok: Used {used} of {budget} USD (<{threshold:.2f}, <80%)')
+except (ValueError, IndexError) as e:
+    print(f'::error::Budget calculation error: {e}')
+    sys.exit(1)
+" "$USED" "$BUDGET"
           else
             echo "::notice::Budget monitoring active, awaiting telemetry data"
           fi
