@@ -13,10 +13,20 @@ Purpose: Create positive feedback loop for hypothesis quality improvement
 import json
 import logging
 import sqlite3
+import os
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+# Gemini API imports
+try:
+    import google.generativeai as genai
+    GEMINI_AVAILABLE = True
+except ImportError:
+    GEMINI_AVAILABLE = False
+    logger = logging.getLogger(__name__)
+    logger.warning("Gemini API not available - feedback loop will use fallback analysis")
 
 # Setup logging
 logging.basicConfig(
@@ -75,7 +85,8 @@ class HypothesisFeedbackLoop:
         self,
         metrics_db: str = "automation/monitoring/hypothesis_metrics.db",
         decision_db: str = "automation/decision/decision_log.db",
-        feedback_db: str = "automation/feedback/feedback_history.db"
+        feedback_db: str = "automation/feedback/feedback_history.db",
+        gemini_api_key: Optional[str] = None
     ):
         self.metrics_db = Path(metrics_db)
         self.decision_db = Path(decision_db)
@@ -83,6 +94,38 @@ class HypothesisFeedbackLoop:
 
         self.feedback_db.parent.mkdir(parents=True, exist_ok=True)
         self._init_database()
+
+        # Initialize Gemini API
+        self.gemini_model = None
+        if GEMINI_AVAILABLE:
+            api_key = gemini_api_key or os.getenv("GEMINI_API_KEY")
+            if api_key:
+                try:
+                    genai.configure(api_key=api_key)
+                    # Try multiple model names for compatibility
+                    model_options = [
+                        'models/gemini-1.5-flash',
+                        'models/gemini-1.5-pro',
+                        'gemini-1.5-flash',
+                        'gemini-pro'
+                    ]
+
+                    for model_name in model_options:
+                        try:
+                            self.gemini_model = genai.GenerativeModel(model_name)
+                            # Test if model works
+                            test_response = self.gemini_model.generate_content("test")
+                            logger.info(f"✅ Gemini API initialized with model: {model_name}")
+                            break
+                        except Exception as model_error:
+                            logger.debug(f"Model {model_name} not available: {model_error}")
+                            continue
+                    else:
+                        logger.warning("No Gemini models available - using fallback")
+                except Exception as e:
+                    logger.error(f"Failed to initialize Gemini API: {e}")
+            else:
+                logger.warning("GEMINI_API_KEY not found - using fallback analysis")
 
     def _init_database(self):
         """Initialize SQLite database for feedback tracking."""
@@ -388,12 +431,226 @@ class HypothesisFeedbackLoop:
             logger.error(f"Failed to calculate weekly metrics: {e}")
             return {}
 
+    def generate_learning_signal(
+        self,
+        outcomes: List[HypothesisOutcome],
+        signals: List[LearningSignal]
+    ) -> str:
+        """
+        Generate learning signal using Gemini API to analyze outcomes and improve future hypotheses.
+
+        Takes hypothesis validation results and uses Gemini to generate insights for
+        improving next batch generation.
+
+        Args:
+            outcomes: List of hypothesis outcomes from validation
+            signals: Pattern analysis signals from analyze_patterns()
+
+        Returns:
+            JSON-formatted learning signal with recommendations for next hypothesis batch
+        """
+        if not outcomes:
+            logger.warning("No outcomes provided for learning signal generation")
+            return json.dumps({
+                "status": "no_data",
+                "recommendation": "Generate more hypotheses to collect outcome data"
+            })
+
+        # Prepare context for Gemini
+        context = self._prepare_gemini_context(outcomes, signals)
+
+        # Use Gemini if available, otherwise fallback to rule-based
+        if self.gemini_model:
+            try:
+                learning_signal = self._generate_with_gemini(context)
+                logger.info("✅ Learning signal generated using Gemini API")
+                return learning_signal
+            except Exception as e:
+                logger.error(f"Gemini generation failed: {e}, using fallback")
+                return self._generate_fallback_signal(context)
+        else:
+            logger.info("Using fallback learning signal generation")
+            return self._generate_fallback_signal(context)
+
+    def _prepare_gemini_context(
+        self,
+        outcomes: List[HypothesisOutcome],
+        signals: List[LearningSignal]
+    ) -> Dict[str, Any]:
+        """Prepare context data for Gemini analysis."""
+        # Calculate aggregate metrics
+        total = len(outcomes)
+        both_gates_passed = sum(1 for o in outcomes if o.gate1_passed and o.gate2_passed)
+        gate1_only = sum(1 for o in outcomes if o.gate1_passed and not o.gate2_passed)
+        failed = sum(1 for o in outcomes if not o.gate1_passed)
+
+        # Group by file
+        by_file: Dict[str, List[HypothesisOutcome]] = {}
+        for outcome in outcomes:
+            if outcome.file_target not in by_file:
+                by_file[outcome.file_target] = []
+            by_file[outcome.file_target].append(outcome)
+
+        # Calculate per-file metrics
+        file_metrics = []
+        for file, file_outcomes in by_file.items():
+            file_total = len(file_outcomes)
+            file_passed = sum(1 for o in file_outcomes if o.gate1_passed and o.gate2_passed)
+            avg_effect = sum(abs(o.effect_size) for o in file_outcomes) / file_total
+            avg_pvalue = sum(o.p_value for o in file_outcomes) / file_total
+
+            file_metrics.append({
+                "file": file,
+                "total_hypotheses": file_total,
+                "passed_both_gates": file_passed,
+                "passage_rate": file_passed / file_total if file_total > 0 else 0,
+                "avg_effect_size": avg_effect,
+                "avg_p_value": avg_pvalue
+            })
+
+        return {
+            "aggregate_metrics": {
+                "total_hypotheses": total,
+                "both_gates_passed": both_gates_passed,
+                "gate1_only_passed": gate1_only,
+                "failed": failed,
+                "overall_passage_rate": both_gates_passed / total if total > 0 else 0
+            },
+            "file_metrics": file_metrics,
+            "pattern_signals": [
+                {
+                    "type": s.signal_type,
+                    "file": s.file_pattern,
+                    "success_rate": s.success_rate,
+                    "recommendation": s.recommendation,
+                    "confidence": s.confidence,
+                    "data_points": s.data_points
+                }
+                for s in signals
+            ]
+        }
+
+    def _generate_with_gemini(self, context: Dict[str, Any]) -> str:
+        """Generate learning signal using Gemini API."""
+        prompt = f"""You are an expert AI system analyzing hypothesis validation results for a blackjack strategy optimization framework.
+
+CONTEXT:
+{json.dumps(context, indent=2)}
+
+TASK:
+Analyze these hypothesis validation outcomes and generate actionable learning signals to improve future hypothesis generation.
+
+GATES:
+- Gate 1: Statistical significance (p-value < 0.01)
+- Gate 2: Material improvement (Cohen's d > 0.50)
+
+ANALYSIS REQUIRED:
+1. Identify which files/strategies are most promising (high passage rates)
+2. Identify which files/strategies are systematic failures (low passage rates)
+3. Detect patterns in effect sizes (too small, too large, inconsistent)
+4. Assess if hypotheses are targeting the right metrics
+5. Provide specific recommendations for next batch generation
+
+OUTPUT FORMAT (JSON):
+{{
+    "status": "success",
+    "key_insights": [
+        "insight 1",
+        "insight 2",
+        "insight 3"
+    ],
+    "high_impact_files": ["file1.py", "file2.py"],
+    "avoid_files": ["file3.py"],
+    "generation_strategy": {{
+        "focus_areas": ["area1", "area2"],
+        "hypothesis_characteristics": ["characteristic1", "characteristic2"],
+        "effect_size_target": 0.60,
+        "expected_improvements": ["improvement1", "improvement2"]
+    }},
+    "confidence": 0.85
+}}
+
+Generate the learning signal now:"""
+
+        # Call Gemini API
+        response = self.gemini_model.generate_content(prompt)
+
+        # Extract and validate JSON response
+        try:
+            # Try to parse response as JSON
+            response_text = response.text.strip()
+
+            # Remove markdown code blocks if present
+            if response_text.startswith("```json"):
+                response_text = response_text.replace("```json", "").replace("```", "").strip()
+            elif response_text.startswith("```"):
+                response_text = response_text.replace("```", "").strip()
+
+            learning_signal = json.loads(response_text)
+            return json.dumps(learning_signal, indent=2)
+
+        except json.JSONDecodeError as e:
+            logger.error(f"Failed to parse Gemini response as JSON: {e}")
+            # Return raw response wrapped in JSON
+            return json.dumps({
+                "status": "partial",
+                "raw_analysis": response.text,
+                "error": f"Failed to parse structured response: {str(e)}"
+            })
+
+    def _generate_fallback_signal(self, context: Dict[str, Any]) -> str:
+        """Generate learning signal using rule-based fallback when Gemini unavailable."""
+        aggregate = context["aggregate_metrics"]
+        file_metrics = context["file_metrics"]
+
+        # Identify high and low performing files
+        high_impact = [f for f in file_metrics if f["passage_rate"] > 0.20]
+        avoid = [f for f in file_metrics if f["passage_rate"] < 0.05 and f["total_hypotheses"] >= 3]
+
+        # Generate insights
+        insights = []
+        if aggregate["overall_passage_rate"] < 0.10:
+            insights.append("Overall passage rate is low - hypotheses may be too conservative or targeting wrong metrics")
+        if aggregate["gate1_only_passed"] > aggregate["both_gates_passed"]:
+            insights.append("Many hypotheses pass statistical significance but lack material impact - aim for larger effect sizes")
+        if high_impact:
+            insights.append(f"Focus on high-performing files: {', '.join([f['file'] for f in high_impact])}")
+        if avoid:
+            insights.append(f"Avoid or rethink approaches for: {', '.join([f['file'] for f in avoid])}")
+
+        # Build learning signal
+        signal = {
+            "status": "fallback",
+            "key_insights": insights,
+            "high_impact_files": [f["file"] for f in high_impact],
+            "avoid_files": [f["file"] for f in avoid],
+            "generation_strategy": {
+                "focus_areas": [f["file"] for f in high_impact[:3]],
+                "hypothesis_characteristics": [
+                    "Target Cohen's d > 0.60 for material impact",
+                    "Focus on algorithmic changes rather than parameter tweaks",
+                    "Consider multi-metric optimizations"
+                ],
+                "effect_size_target": 0.60,
+                "expected_improvements": [
+                    "Increase effect sizes by 20%",
+                    "Improve passage rate from {:.1%} to {:.1%}".format(
+                        aggregate["overall_passage_rate"],
+                        min(aggregate["overall_passage_rate"] * 1.5, 0.30)
+                    )
+                ]
+            },
+            "confidence": 0.65
+        }
+
+        return json.dumps(signal, indent=2)
+
     def run_feedback_cycle(self) -> Dict[str, Any]:
         """
         Execute complete feedback cycle:
         1. Collect outcomes from last 24 hours
         2. Analyze patterns
-        3. Generate learning signals
+        3. Generate learning signals with Gemini
         4. Save to database
         5. Calculate weekly metrics
 
@@ -409,22 +666,27 @@ class HypothesisFeedbackLoop:
 
         # Step 2: Analyze patterns
         signals = self.analyze_patterns(outcomes)
-        logger.info(f"Step 2: Generated {len(signals)} learning signals")
+        logger.info(f"Step 2: Generated {len(signals)} pattern signals")
 
-        # Step 3: Save signals
+        # Step 3: Generate AI learning signal with Gemini
+        learning_signal_json = self.generate_learning_signal(outcomes, signals)
+        logger.info(f"Step 3: Generated AI learning signal")
+
+        # Step 4: Save signals
         saved = self.save_learning_signals(signals)
-        logger.info(f"Step 3: Saved signals - {saved}")
+        logger.info(f"Step 4: Saved pattern signals - {saved}")
 
-        # Step 4: Calculate metrics
+        # Step 5: Calculate metrics
         metrics = self.calculate_weekly_metrics(days=7)
-        logger.info(f"Step 4: Calculated weekly metrics")
+        logger.info(f"Step 5: Calculated weekly metrics")
 
-        # Step 5: Generate prompt context
+        # Step 6: Generate prompt context
         prompt_context = self.generate_gemini_prompt_context(signals)
 
         summary = {
             "outcomes_collected": len(outcomes),
             "signals_generated": len(signals),
+            "ai_learning_signal": json.loads(learning_signal_json) if learning_signal_json else None,
             "weekly_metrics": metrics,
             "gemini_prompt_context": prompt_context,
             "timestamp": datetime.now(timezone.utc).isoformat()

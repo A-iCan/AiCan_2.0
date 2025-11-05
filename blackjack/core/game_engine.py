@@ -318,7 +318,7 @@ class BlackjackGame:
             }
 
         # Player plays out hand
-        while player_hand.value() < 17:  # Hit until 17+
+        while True:
             recommendation = self.strategy_func(player_hand, dealer_hand.cards[0])
 
             if recommendation == "P":  # Split
@@ -343,8 +343,14 @@ class BlackjackGame:
                     "dealer_value": dealer_hand.value(),
                 }
 
+            if recommendation == "S":  # Stand
+                break
+
             if recommendation in ["H", "D"]:  # Hit or Double
                 player_hand.cards.append(self.deck.deal_card())
+
+                if recommendation == "D":  # Double down - only one card then stand
+                    break
 
             if player_hand.is_bust():
                 return {
@@ -353,6 +359,10 @@ class BlackjackGame:
                     "player_value": player_hand.value(),
                     "dealer_value": dealer_hand.cards[0].value(),
                 }
+
+            # Auto-stand on 21
+            if player_hand.value() >= 21:
+                break
 
         # Dealer plays out hand (dealer must hit on 16 or less)
         while dealer_hand.value() < 17:
@@ -401,14 +411,24 @@ class BlackjackGame:
             Payout for this split hand (-1.0, 0.0, or 1.0)
         """
         # Play out the split hand
-        while split_hand.value() < 17:
+        while True:
             recommendation = self.strategy_func(split_hand, dealer_hand.cards[0])
+
+            if recommendation == "S":  # Stand
+                break
 
             if recommendation in ["H", "D"]:  # Hit or Double
                 split_hand.cards.append(self.deck.deal_card())
 
+                if recommendation == "D":  # Double down - only one card
+                    break
+
             if split_hand.is_bust():
                 return -1.0
+
+            # Auto-stand on 21
+            if split_hand.value() >= 21:
+                break
 
         # Compare with dealer
         if split_hand.value() > dealer_hand.value():

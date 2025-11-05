@@ -304,6 +304,78 @@ class EnhancedHypothesisExecutor:
         else:
             return "large"
 
+    def execute_hypothesis(
+        self,
+        hypothesis: Dict[str, Any],
+        baseline_games: int = 1000,
+        hypothesis_games: int = 1000
+    ) -> Dict[str, Any]:
+        """
+        Execute hypothesis dict against baseline and return comparison.
+
+        Expected by hypothesis_execution_pipeline.py
+
+        Args:
+            hypothesis: Hypothesis dict with code_patch
+            baseline_games: Number of games for baseline
+            hypothesis_games: Number of games for hypothesis
+
+        Returns:
+            Dict with baseline_win_rate, hypothesis_win_rate, sample_size
+        """
+        hypothesis_id = hypothesis.get('id', 'unknown')
+        code_patch = hypothesis.get('code_patch', '')
+
+        logger.info(f"Executing hypothesis {hypothesis_id}...")
+
+        # Execute baseline
+        baseline_exec = self.execute_baseline_strategy(num_hands=baseline_games)
+
+        # Execute hypothesis by creating strategy function from code_patch
+        try:
+            # Create namespace and execute code patch to get strategy function
+            namespace = {}
+            exec(code_patch, namespace)
+
+            # Get the hypothesis_strategy function from namespace
+            strategy_func = namespace.get('hypothesis_strategy')
+
+            if strategy_func is None:
+                logger.error(f"No hypothesis_strategy function found in code_patch for {hypothesis_id}")
+                # Return baseline results (no improvement)
+                return {
+                    "hypothesis_id": hypothesis_id,
+                    "baseline_win_rate": baseline_exec.win_rate,
+                    "hypothesis_win_rate": baseline_exec.win_rate,
+                    "sample_size": baseline_games,
+                    "error": "No hypothesis_strategy function"
+                }
+
+            # Execute hypothesis strategy
+            hypothesis_exec = self.execute_hypothesis_strategy(
+                hypothesis_id=hypothesis_id,
+                strategy_func=strategy_func,
+                num_hands=hypothesis_games
+            )
+
+            return {
+                "hypothesis_id": hypothesis_id,
+                "baseline_win_rate": baseline_exec.win_rate,
+                "hypothesis_win_rate": hypothesis_exec.win_rate,
+                "sample_size": hypothesis_games
+            }
+
+        except Exception as e:
+            logger.error(f"Failed to execute hypothesis {hypothesis_id}: {e}")
+            # Return baseline results (no improvement)
+            return {
+                "hypothesis_id": hypothesis_id,
+                "baseline_win_rate": baseline_exec.win_rate,
+                "hypothesis_win_rate": baseline_exec.win_rate,
+                "sample_size": baseline_games,
+                "error": str(e)
+            }
+
     def _mock_execution(self, hypothesis_id: str, num_hands: int) -> HypothesisExecution:
         """
         Return mock execution data when game engine unavailable.

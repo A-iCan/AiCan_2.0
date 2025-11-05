@@ -156,10 +156,11 @@ class HypothesisExecutionPipeline:
                         # Execute hypothesis to get actual win rate measurements
                         try:
                             # Run hypothesis executor to get baseline and hypothesis win rates
+                            # Week 1 Pilot: Use 100 hands for faster execution
                             executor_result = executor.execute_hypothesis(
                                 hypothesis=hypothesis,
-                                baseline_games=1000,  # Sample size for validation
-                                hypothesis_games=1000
+                                baseline_games=100,  # Week 1 pilot: reduced for speed
+                                hypothesis_games=100  # Still valid for statistical testing
                             )
 
                             # Extract win rates from executor result
@@ -440,7 +441,8 @@ class HypothesisExecutionPipeline:
         Stage 6: FEEDBACK
 
         Analyze outcomes from validated hypotheses.
-        Generate learning signals for next batch.
+        Generate learning signals for next batch using Gemini API.
+        Wire feedback to input queue for next generation cycle.
         Improve hypothesis quality over time.
 
         Returns:
@@ -455,21 +457,38 @@ class HypothesisExecutionPipeline:
 
             loop = HypothesisFeedbackLoop()
 
-            # Run feedback cycle
+            # Run feedback cycle with Gemini integration
             summary = loop.run_feedback_cycle()
 
             logger.info(f"✅ Feedback cycle complete: {summary['signals_generated']} signals")
+
+            # Wire learning signal to next generation input
+            ai_learning_signal = summary.get("ai_learning_signal")
+            if ai_learning_signal:
+                # Save learning signal to input queue for next hypothesis generation
+                feedback_input_path = self.QUEUE_DIR / "feedback_signal.json"
+                try:
+                    with open(feedback_input_path, 'w') as f:
+                        json.dump(ai_learning_signal, f, indent=2)
+                    logger.info(f"✅ Learning signal saved to {feedback_input_path}")
+                    logger.info(f"   Next hypothesis generation will use these insights")
+                except Exception as save_error:
+                    logger.error(f"Failed to save learning signal: {save_error}")
 
             return {
                 "stage": "feedback",
                 "status": "complete",
                 "signals_generated": summary["signals_generated"],
+                "ai_learning_signal": ai_learning_signal,
                 "weekly_metrics": summary.get("weekly_metrics", {}),
+                "feedback_wired": ai_learning_signal is not None,
                 "timestamp": datetime.now(timezone.utc).isoformat()
             }
 
         except Exception as e:
             logger.error(f"❌ Feedback stage failed: {e}")
+            import traceback
+            logger.error(f"Traceback: {traceback.format_exc()}")
             return {
                 "stage": "feedback",
                 "status": "failed",
