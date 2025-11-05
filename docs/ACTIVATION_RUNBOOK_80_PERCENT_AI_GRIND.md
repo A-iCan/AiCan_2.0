@@ -386,7 +386,7 @@ curl http://localhost:8000/metrics | grep research_agent
 **Action:** Activate 30-day GitHub Enterprise trial.
 
 **Prerequisites:**
-- You must be an **organization admin** for `teano-uTTu-9788`
+- You must be an **organization admin** for `A-iCan`
 - Organization must not have had Enterprise trial before
 
 **Steps:**
@@ -397,10 +397,10 @@ curl http://localhost:8000/metrics | grep research_agent
    gh api \
      --method POST \
      -H "Accept: application/vnd.github+json" \
-     /orgs/teano-uTTu-9788/enterprise/trial
+     /orgs/A-iCan/enterprise/trial
    
    # Or via web UI:
-   # https://github.com/organizations/teano-uTTu-9788/settings/billing
+   # https://github.com/organizations/A-iCan/settings/billing
    ```
 
 2. **Assign Seats**
@@ -411,13 +411,13 @@ curl http://localhost:8000/metrics | grep research_agent
    gh api \
      --method PUT \
      -H "Accept: application/vnd.github+json" \
-     /orgs/teano-uTTu-9788/outside_collaborators/aican-bot
+     /orgs/A-iCan/outside_collaborators/aican-bot
    ```
 
 3. **Verify Trial Active**
    ```bash
    # Check org plan
-   gh api /orgs/teano-uTTu-9788 | jq -r '.plan.name'
+   gh api /orgs/A-iCan | jq -r '.plan.name'
    
    # Expected: "enterprise_cloud" or "enterprise_trial"
    ```
@@ -462,7 +462,7 @@ ps aux | grep research_agent_sdk | grep -v grep
 
 ### ✅ GitHub Enterprise Trial Active
 ```bash
-gh api /orgs/teano-uTTu-9788 | jq -r '.plan.name'
+gh api /orgs/A-iCan | jq -r '.plan.name'
 # Expected: "enterprise_cloud" or "enterprise_trial"
 ```
 

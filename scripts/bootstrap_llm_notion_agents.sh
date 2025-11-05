@@ -6,7 +6,7 @@ set -euo pipefail
 # - git installed
 # - You have permission to create repos under your user
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 PY_REPO="llm-notion-agent"
 TS_REPO="ts-llm-notion-agent"
 VISIBILITY="--private" # change to --public if you prefer
@@ -125,7 +125,7 @@ def save_session_to_notion(
     trace_url = build_trace_url(trace_id)
 
     model = meta.get("model") or "unknown"
-    repo = meta.get("repo") or "teano-uTTu-9788"
+    repo = meta.get("repo") or "A-iCan"
     source = meta.get("source") or "llm-notion-agent"
     created_at = meta.get("created_at") or datetime.now(timezone.utc).isoformat()
     tags = meta.get("tags") or []
@@ -236,7 +236,7 @@ def main():
     logger = SessionLogger(run_dir)
 
     model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-    repo = os.getenv("REPO_SLUG", "teano-uTTu-9788/llm-notion-agent")
+    repo = os.getenv("REPO_SLUG", "A-iCan/llm-notion-agent")
     tags = [t.strip() for t in os.getenv("TAGS", "python,notion,langfuse").split(",") if t.strip()]
 
     trace_id = start_trace()
@@ -289,7 +289,7 @@ LANGFUSE_SECRET_KEY=
 LANGFUSE_TRACE_URL_PREFIX=
 
 # Metadata
-REPO_SLUG=teano-uTTu-9788/llm-notion-agent
+REPO_SLUG=A-iCan/llm-notion-agent
 TAGS=python,notion,langfuse
 PROMPT=Summarize what this project does in one sentence.
 EOF
@@ -476,7 +476,7 @@ export async function saveSessionToNotion(meta: Record<string, any>, messages: M
   const traceId = meta.trace_id as string | undefined;
   const traceUrl = buildTraceUrl(traceId);
   const model = meta.model || "unknown";
-  const repo = meta.repo || "teano-uTTu-9788/ts-llm-notion-agent";
+  const repo = meta.repo || "A-iCan/ts-llm-notion-agent";
   const source = meta.source || "ts-llm-notion-agent";
   const createdAt = meta.created_at || new Date().toISOString();
   const tags: string[] = Array.isArray(meta.tags) ? meta.tags : [];
@@ -530,7 +530,7 @@ async function run() {
   const meta: Record<string, any> = {
     created_at: new Date().toISOString(),
     model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-    repo: process.env.REPO_SLUG || "teano-uTTu-9788/ts-llm-notion-agent",
+    repo: process.env.REPO_SLUG || "A-iCan/ts-llm-notion-agent",
     source: "ts-llm-notion-agent",
     tags: (process.env.TAGS || "typescript,notion,langfuse").split(",").map((t) => t.trim())
   };
@@ -594,7 +594,7 @@ LANGFUSE_SECRET_KEY=
 LANGFUSE_TRACE_URL_PREFIX=
 
 # Metadata
-REPO_SLUG=teano-uTTu-9788/ts-llm-notion-agent
+REPO_SLUG=A-iCan/ts-llm-notion-agent
 TAGS=typescript,notion,langfuse
 PROMPT=Summarize what this project does in one sentence.
 EOF
@@ -680,7 +680,7 @@ write_file "scripts/set_secrets.sh" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 repos=("llm-notion-agent" "ts-llm-notion-agent")
 
 # Required env vars to be exported before running (unset ones are skipped):
