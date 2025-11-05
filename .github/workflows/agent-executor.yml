@@ -3,6 +3,10 @@ name: AiCan Ephemeral Sandbox Executor
 on:
   workflow_dispatch:
     inputs:
+      correlation_id:
+        description: 'Correlation ID for tracking this task execution'
+        required: false
+        type: string
       task_description:
         description: 'The natural language task description from the agent'
         required: true
@@ -11,7 +15,8 @@ on:
         required: true
       issue_number:
         description: 'The issue number to report back to'
-        required: true
+        required: false
+        default: '216'
       branch_name:
         description: 'The branch to check out and push to'
         required: false
@@ -66,6 +71,11 @@ jobs:
         run: |
           echo "--- STARTING AUTONOMOUS TASK (SUBSCRIPTION-FIRST) ---"
           echo "Task: ${{ inputs.task_description }}"
+          CORRELATION_ID="${{ inputs.correlation_id }}"
+          if [ -z "$CORRELATION_ID" ]; then
+            CORRELATION_ID="aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
+          fi
+          echo "Correlation ID: $CORRELATION_ID"
           
           # Configure Git for the bot
           git config user.name "AiCan Orchestrator Bot"
@@ -113,10 +123,11 @@ jobs:
 Execution: Subscription-First (Gemini API code execution)
 Cost: Zero marginal cost (subscription-covered)
 Issue: #${{ inputs.issue_number }}
-Correlation: aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
+Correlation: $CORRELATION_ID"
             git push origin $NEW_BRANCH
             echo "push_complete=true" >> $GITHUB_OUTPUT
             echo "new_branch=$NEW_BRANCH" >> $GITHUB_OUTPUT
+            echo "correlation_id=$CORRELATION_ID" >> $GITHUB_OUTPUT
           else
             echo "No changes detected."
             echo "push_complete=false" >> $GITHUB_OUTPUT

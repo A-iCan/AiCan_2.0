@@ -7,6 +7,18 @@ on:
       - first_customer
       - merge_sequence
       - validation
+      - cg-relay
+  workflow_dispatch:
+    inputs:
+      correlation_id:
+        description: 'Correlation ID for tracking this coordination cycle'
+        required: true
+        type: string
+      mode:
+        description: 'Execution mode (standard, fast, debug)'
+        required: false
+        type: string
+        default: 'standard'
 
 permissions:
   contents: write
