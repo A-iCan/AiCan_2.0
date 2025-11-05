@@ -51,7 +51,12 @@ class CoordinationProtocolEnforcer:
         self.coordination_issue = os.environ.get("COORDINATION_ISSUE", "216")
         
         # Local message bus for telemetry
-        self.bus_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        # Use temp directory if /Users/nguythe is not accessible
+        default_bus_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        if not default_bus_path.parent.exists() and not os.access("/Users", os.W_OK):
+            # Fallback to temp directory
+            default_bus_path = Path("/tmp/aican/bus/message_bus.jsonl")
+        self.bus_path = default_bus_path
         
         # SOP v13 compliance rules
         self.banned_abbreviations = [

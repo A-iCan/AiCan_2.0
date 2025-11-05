@@ -16,8 +16,16 @@ from typing import Iterable, Dict
 from adapters.oboe_writer import append_jsonl, read_jsonl
 
 # C³ Bus paths (configurable via environment)
-BUS_IN = os.environ.get("C3_BUS_IN", "/Users/nguythe/DevAge/bus/message_bus.jsonl")
-BUS_OUT = os.environ.get("C3_BUS_OUT", "/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl")
+# Fallback to /tmp if /Users is not accessible
+def get_bus_path(env_var: str, default_path: str, fallback_path: str):
+    """Get bus path with fallback for non-accessible directories"""
+    path = os.environ.get(env_var, default_path)
+    if not os.path.exists(os.path.dirname(path)) and not os.access("/Users", os.W_OK):
+        path = fallback_path
+    return path
+
+BUS_IN = get_bus_path("C3_BUS_IN", "/Users/nguythe/DevAge/bus/message_bus.jsonl", "/tmp/aican/bus/message_bus.jsonl")
+BUS_OUT = get_bus_path("C3_BUS_OUT", "/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl", "/tmp/aican/bus/outbox/bus_outbox.jsonl")
 
 
 def emit(event_type: str, payload: Dict):

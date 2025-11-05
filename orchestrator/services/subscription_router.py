@@ -39,7 +39,12 @@ class SubscriptionRouter:
     
     def __init__(self, gh_client: Optional[GitHubClient] = None):
         # Telemetry configuration (AVE integration)
-        self.telemetry_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        # Use temp directory if /Users/nguythe is not accessible
+        default_bus_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        if not default_bus_path.parent.exists() and not os.access("/Users", os.W_OK):
+            # Fallback to temp directory
+            default_bus_path = Path("/tmp/aican/bus/message_bus.jsonl")
+        self.telemetry_path = default_bus_path
         
         # C³ Bus integration (AVE v24)
         self.c3_bus_enabled = _HAS_C3_BUS
