@@ -1,8 +1,0 @@
-{
-  "lock_id": "631efdf7",
-  "h1": "Outcome batching 10x write speed",
-  "result": {
-    "latency": 0.45,
-    "errors": 0
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "id": "EXP_AUTO_002",
-  "name": "checkpoint_rollback_system",
-  "timestamp": "2025-10-10T00:43:00.878161",
-  "phase": "shadow_mode",
-  "status": "testing",
-  "h0m_validation": true
-}
