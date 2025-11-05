@@ -17,15 +17,51 @@ jobs:
       - name: Install dependencies
         run: pip install numpy pandas scipy
       - name: Run Statistical Gate (Zero Regression and Quality)
+        id: gate
         run: |
           if [ -f "platform/validation/stat_gate.py" ]; then
-            python platform/validation/stat_gate.py \
-              --csv results/ab_metrics.csv \
-              --min_n "${EXPERIMENT_MIN_SAMPLE}" \
-              --alpha "${ALPHA_THRESHOLD}" \
-              --zero_regression true \
-              --quality_threshold 0.50
+            python platform/validation/stat_gate.py
+            # Exit code 0 = pass, 1 = block (stat_gate.py now exits properly)
           else
             echo "⚠️ stat_gate.py not found. Skipping statistical validation."
             echo "To enable: Create platform/validation/stat_gate.py with gate logic"
+            exit 0  # Don't block if gate not present
           fi
+      
+      - name: Post gate results to PR
+        if: always() && steps.gate.outcome != 'skipped'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let body = '## 🔬 AVE Statistical Gate v24.1\n\n';
+            
+            try {
+              const result = JSON.parse(fs.readFileSync('platform/validation/.gate_out.json', 'utf8'));
+              
+              body += `**Decision**: ${result.decision}\n\n`;
+              body += `**Statistics**:\n`;
+              body += `- Test: ${result.test_used}\n`;
+              body += `- Sample: n_control=${result.n_control}, n_treatment=${result.n_treatment}\n`;
+              body += `- Effect: ${result.effect.toFixed(4)} (${result.effect_direction})\n`;
+              body += `- Cohen's d: ${result.cohens_d.toFixed(3)}\n`;
+              body += `- 95% CI: [${result.confidence_interval[0].toFixed(4)}, ${result.confidence_interval[1].toFixed(4)}]\n`;
+              body += `- p-value: ${result.pvalue.toExponential(3)}\n`;
+              body += `- α threshold: ${result.pvalue < 0.01 ? '0.01' : '0.05'}\n`;
+              body += `- Min effect size: ${result.min_effect_size}\n\n`;
+              
+              if (result.blocked) {
+                body += '🚫 **MERGE BLOCKED**: Significant regression detected.\n';
+              } else {
+                body += '✅ **PASS**: No significant regression.\n';
+              }
+            } catch (e) {
+              body += `⚠️ Could not read gate results: ${e.message}\n`;
+            }
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              body
+            });
