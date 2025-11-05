@@ -40,6 +40,19 @@ jobs:
           python-version: '3.11'
       # Add other setup steps (npm install, pip install) as needed
 
+      - name: Preflight (Subscription Tools)
+        run: |
+          # Enforce subscription-first tools are available
+          # Jules CLI check (optional with graceful degradation per AGENTS.md)
+          if ! command -v jules >/dev/null 2>&1; then
+            echo "::warning::Jules CLI not available - will use Gemini API fallback"
+          fi
+          # Gemini CLI check (optional, using SDK instead)
+          if ! command -v gemini >/dev/null 2>&1; then
+            echo "::notice::Gemini CLI not installed - using Python SDK (google-generativeai)"
+          fi
+          echo "✅ Preflight check complete"
+      
       - name: Install Subscription-Covered Tools
         run: |
           # Install Gemini API (subscription-first, zero marginal cost)
