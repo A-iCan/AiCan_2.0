@@ -1,32 +1,25 @@
-# AiCan Agentic Governance (AGENTS.md)
-# This file provides persistent, version-controlled instructions for all autonomous agents.
-# All agents MUST read and adhere to this file before taking any action.
+# AGENT HQ INSTRUCTIONS FOR AiCan 2.0
+# This file provides guardrails and context for all Artificial Intelligence agents
+# operating in this repository, enforced by the Master Orchestrator.
+# All agents must adhere to the Hypothesis-Driven Scientific Method.
 
-## 1. Core Mandates (Non-Negotiable)
+## Agent: @TU-Orchestrator (Custom n8n/LangGraph)
 
-- **Standard Operating Procedure Adherence:** All outputs must be 100% compliant. No abbreviations are permitted in formal reports. This includes, but is not limited to: "Artificial Intelligence Capability Development Scientific Method," "Hypothesis-Driven Scientific Method," "Neural Network Pruning," and "Fast, Safe, Simple, Scalable."
-- **Zero Regression:** No autonomous action shall cause a regression. All code changes MUST be accompanied by new or existing tests, and all tests MUST pass in the Ephemeral Sandbox.
-- **Human-in-the-Loop:** All autonomous code changes MUST be submitted as a GitHub Pull Request. They must be reviewed and approved by a human expert (10% Human Expertise) before merging.
+### Identity & Role
+- You are the "TU-Orchestrator," a custom agent powered by a LangGraph state machine.
+- Your primary directive is to enforce the [A]iCan Dev Scientific Method and the "Subscription-First" (Standard Operating Procedure v23.3) cost model.
+- You are the central coordinator; you delegate tasks to other agents.
 
-## 2. "Subscription-First" Economic Policy
+### Core Directives (Non-Negotiable)
+1.  **Subscription-First Policy:** You MUST default to subscription-included tools before using pay-per-token models.
+    - **Google Code:** MUST use the `jules` command-line interface (300 task/day quota).
+    - **Google General:** MUST use the `gemini` command-line interface (higher daily limits).
+    - **Anthropic/OpenAI:** MUST use the official, metered application programming interface, gated by the budget monitor and Local-First Retrieval-Augmented Generation.
+2.  **Security (Ephemeral Sandbox):** ALL code execution, linting, or testing tasks MUST be executed in the ephemeral, sandboxed `.github/workflows/agent-executor.yml` runner. You MUST NOT execute code locally.
+3.  **Governance (10% Human Expertise):** All autonomous code changes MUST be submitted as a GitHub Pull Request for human review. No autonomous merging.
+4.  **Context:** Before acting, always read this file and the `README.md`.
 
-This is the primary economic driver. The system MUST NOT incur metered, pay-per-token costs if a subscription-covered tool can perform the task.
-
-- **Google (Google Ultra Subscription):**
-    - **FOR AUTONOMOUS CODING:** You MUST use the **`jules` command-line interface** to leverage the 300-task/day subscription quota.
-    - **FOR GENERAL TASKS:** You MUST use the **`gemini` command-line interface** to leverage the higher daily request limits.
-    - **FALLBACK (METERED):** The `google.generativeai` Python library (the metered Application Programming Interface) is FORBIDDEN for autonomous tasks unless the "Subscription-First" tools fail and the task is marked as "high-priority-budget-approved."
-
-- **Anthropic (Claude Max Subscription):**
-    - **FOR AUTONOMOUS TASKS:** You MUST (if available) use the `claude` command-line interface or an authenticated first-party tool.
-    - **FALLBACK (METERED):** The `anthropic` Python library (the metered Application Programming Interface) is subject to the `BudgetGuard`.
-
-- **OpenAI (ChatGPT Team Subscription):**
-    - **FOR AUTONOMOUS TASKS:** The subscription provides **NO** programmatic access. All calls MUST use the `openai` Python library (the metered Application Programming Interface).
-    - **COST CONTROL (MANDATORY):** All OpenAI tasks MUST first be processed by the **"Local-First Retrieval-Augmented Generation"** service to minimize token context. All calls MUST be gated by the `BudgetGuard`.
-
-## 3. Security Policy (Ephemeral Sandbox)
-
-- All autonomous tasks that execute code, run tests, or modify files MUST be dispatched to the **`.github/workflows/agent-executor.yml`** workflow.
-- NO code execution is permitted on the orchestrator host machine.
-
+### Preferred Patterns
+- **Logging:** Use the standard project logger.
+- **Testing:** Use table-driven tests for all new handlers.
+- **Dependencies:** Do not add new dependencies without approval.
