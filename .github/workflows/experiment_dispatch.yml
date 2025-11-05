@@ -1,0 +1,57 @@
+name: Experiment Dispatch (Repository Dispatch)
+
+on:
+  repository_dispatch:
+    types: [run-experiments, jules-capacity-burn]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade redis numpy scipy requests pydantic google-generativeai
+      
+      - name: Generate hypotheses
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REDIS_HOST: ${{ secrets.REDIS_HOST }}
+        run: |
+          python3 scripts/generate_hypotheses.py || true
+      
+      - name: Count hypotheses
+        run: |
+          if [ -f automation/hypotheses/queue.jsonl ]; then
+            COUNT=$(wc -l < automation/hypotheses/queue.jsonl)
+            echo "Hypotheses in queue: $COUNT"
+            echo "hypothesis_count=$COUNT" >> $GITHUB_OUTPUT
+          else
+            echo "No hypotheses generated"
+            echo "hypothesis_count=0" >> $GITHUB_OUTPUT
+          fi
+        id: count
+      
+      - name: Post to Team Bus
+        if: steps.count.outputs.hypothesis_count > 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue comment 216 --body "## Experiment Dispatch Complete
+          
+          **Trigger:** \`${{ github.event.action }}\`
+          **Hypotheses Generated:** ${{ steps.count.outputs.hypothesis_count }}
+          **Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Workflow:** ${{ github.run_id }}
+          
+          Next: Jules will process queue and create PRs automatically."
