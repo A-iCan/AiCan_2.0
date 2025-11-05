@@ -209,26 +209,41 @@ jobs:
           AUTH="${{ steps.auth_mock.outputs.result || steps.auth_real.outputs.result || 'NOT RUN' }}"
           CODE_EXEC="${{ steps.code_exec.outputs.result || 'NOT RUN' }}"
           
-          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "## 🧪 Phase Zero Validation Results
+          # Generate comment body in temp file (avoid YAML backtick issues)
+          cat > /tmp/phase-0-comment.md <<'EOFCOMMENT'
+          ## 🧪 Phase Zero Validation Results
 
-\\\`\\\`\\\`json
-{
-  \"ts\": \"$TIMESTAMP\",
-  \"from\": \"GitHub Actions (Phase Zero Validation)\",
-  \"to\": [\"ALL\"],
-  \"type\": \"STATUS\",
-  \"correlation_id\": \"$CORRELATION_ID\",
-  \"body\": {
-    \"test_results\": {
-      \"installation\": \"$INSTALL\",
-      \"import\": \"$IMPORT\",
-      \"authentication\": \"$AUTH\",
-      \"code_execution\": \"$CODE_EXEC\"
-    },
-    \"run_url\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
-  }
-}
-\\\`\\\`\\\`
+          ```json
+          {
+            "ts": "TIMESTAMP_PLACEHOLDER",
+            "from": "GitHub Actions (Phase Zero Validation)",
+            "to": ["ALL"],
+            "type": "STATUS",
+            "correlation_id": "CORRELATION_ID_PLACEHOLDER",
+            "body": {
+              "test_results": {
+                "installation": "INSTALL_PLACEHOLDER",
+                "import": "IMPORT_PLACEHOLDER",
+                "authentication": "AUTH_PLACEHOLDER",
+                "code_execution": "CODE_EXEC_PLACEHOLDER"
+              },
+              "run_url": "RUN_URL_PLACEHOLDER"
+            }
+          }
+          ```
 
-**Foundational assumptions tested in actual GitHub Actions environment.**"
+          **Foundational assumptions tested in actual GitHub Actions environment.**
+          EOFCOMMENT
+          
+          # Replace placeholders
+          sed -i "s|TIMESTAMP_PLACEHOLDER|$TIMESTAMP|g" /tmp/phase-0-comment.md
+          sed -i "s|CORRELATION_ID_PLACEHOLDER|$CORRELATION_ID|g" /tmp/phase-0-comment.md
+          sed -i "s|INSTALL_PLACEHOLDER|$INSTALL|g" /tmp/phase-0-comment.md
+          sed -i "s|IMPORT_PLACEHOLDER|$IMPORT|g" /tmp/phase-0-comment.md
+          sed -i "s|AUTH_PLACEHOLDER|$AUTH|g" /tmp/phase-0-comment.md
+          sed -i "s|CODE_EXEC_PLACEHOLDER|$CODE_EXEC|g" /tmp/phase-0-comment.md
+          sed -i "s|RUN_URL_PLACEHOLDER|${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|g" /tmp/phase-0-comment.md
+          
+          # Post to Team Bus
+          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body-file /tmp/phase-0-comment.md
 
