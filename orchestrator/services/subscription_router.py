@@ -13,6 +13,7 @@ COMPLIANT IMPLEMENTATION:
 import os
 import json
 import time
+import hashlib
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, Optional
@@ -20,6 +21,13 @@ from typing import Dict, Optional
 # Import existing orchestrator components
 from orchestrator.services.quota_store_github import GitHubQuotaStore
 from orchestrator.services.github_client import GitHubClient
+
+# AVE v24 additions
+try:
+    from adapters.c3_bus import emit as c3_emit
+    _HAS_C3_BUS = True
+except ImportError:
+    _HAS_C3_BUS = False
 
 
 class SubscriptionRouter:
@@ -32,6 +40,9 @@ class SubscriptionRouter:
     def __init__(self, gh_client: Optional[GitHubClient] = None):
         # Telemetry configuration (AVE integration)
         self.telemetry_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        
+        # C³ Bus integration (AVE v24)
+        self.c3_bus_enabled = _HAS_C3_BUS
         
         self.quotas_config = {
             # Google Ultra subscription quotas (documented limits)
@@ -82,12 +93,33 @@ class SubscriptionRouter:
             }
             self._save_local_quotas()
     
+    def _get_ab_bucket(self, correlation_id: str) -> str:
+        """
+        Assign A/B bucket based on correlation ID.
+        
+        Uses stable hashing to ensure same ID always gets same bucket.
+        Part of AVE v24 experimentation framework.
+        
+        Args:
+            correlation_id: Unique identifier for task/request
+        
+        Returns:
+            "control" or "treatment"
+        """
+        # Hash the correlation ID
+        hash_value = int(hashlib.md5(correlation_id.encode()).hexdigest(), 16)
+        
+        # Return bucket based on hash parity
+        return "treatment" if (hash_value % 2) == 1 else "control"
+    
     def _log_telemetry(self, event_type: str, data: dict):
         """
         Log telemetry event to message bus.
         
         Tracks route decisions, quota usage, costs, and latency.
         Part of AVE (Autonomous Validation Engine) integration.
+        
+        AVE v24: Also emits to C³ Bus when available.
         """
         try:
             telemetry = {
@@ -98,8 +130,14 @@ class SubscriptionRouter:
                 "data": data
             }
             
+            # Local telemetry (existing)
             with open(self.telemetry_path, "a") as f:
                 f.write(json.dumps(telemetry) + "\n")
+            
+            # C³ Bus emit (AVE v24 addition)
+            if self.c3_bus_enabled:
+                c3_emit(f"router.{event_type}", data)
+                
         except Exception as e:
             # Telemetry failures should not break routing
             print(f"Warning: Telemetry logging failed: {e}")
@@ -115,17 +153,32 @@ class SubscriptionRouter:
         Route task to optimal subscription-covered tool.
         
         Logs telemetry for all routing decisions.
+        AVE v24: Includes A/B bucket assignment for experiments.
         
         Returns:
             {
                 "provider": str,
                 "adapter": str,
                 "quota_ok": bool,
-                "fallback_reason": Optional[str]
+                "fallback_reason": Optional[str],
+                "ab_bucket": str (if correlation_id provided)
             }
         """
         start_time = time.time()
         task_type = task.get("type", "general")
+        correlation_id = task.get("correlation_id")
+        
+        # AVE v24: A/B bucket assignment for experiments
+        ab_bucket = None
+        if correlation_id:
+            ab_bucket = self._get_ab_bucket(correlation_id)
+            # Emit to C³ Bus for experiment tracking
+            if self.c3_bus_enabled:
+                c3_emit("router.ab_assign", {
+                    "correlation_id": correlation_id,
+                    "bucket": ab_bucket,
+                    "task_type": task_type
+                })
         
         # PRIORITY 1: Google Ultra (Gemini API with subscription)
         # CODE tasks → Gemini with code_execution feature
@@ -182,16 +235,27 @@ class SubscriptionRouter:
             "budget_protected": True
         }
         
-        # Log telemetry
+        # Add A/B bucket to result (AVE v24)
+        if ab_bucket:
+            result["ab_bucket"] = ab_bucket
+        
+        # Log telemetry (enhanced with A/B info)
         latency_ms = (time.time() - start_time) * 1000
-        self._log_telemetry("route_decision", {
+        telemetry_data = {
             "task_type": task_type,
             "provider": result["provider"],
             "adapter": result["adapter"],
             "quota_ok": result["quota_ok"],
             "latency_ms": latency_ms,
             "fallback": result.get("fallback_reason") is not None
-        })
+        }
+        
+        if ab_bucket:
+            telemetry_data["ab_bucket"] = ab_bucket
+        if correlation_id:
+            telemetry_data["correlation_id"] = correlation_id
+        
+        self._log_telemetry("route_decision", telemetry_data)
         
         return result
     

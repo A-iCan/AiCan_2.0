@@ -1,0 +1,28 @@
+experiments:
+  - id: baseline_measurements
+    correlation_id: exp-baseline-20251104
+    description: Baseline measurements for hallucination rate and cost per task
+    goals:
+      - hallucination_rate
+      - cost_per_task
+    sample_min: 300
+    status: planned
+    
+  - id: subscription_routing_ab
+    correlation_id: exp-route-20251104
+    description: A/B test of subscription-first routing vs metered API
+    arms: [control, treatment]
+    metric: cost_per_task
+    sample_min: 300
+    status: planned
+    hypothesis: "Subscription-first routing reduces cost by ≥70%"
+    
+  - id: gemini_code_execution_validation
+    correlation_id: exp-gemini-code-20251105
+    description: Validate Gemini code_execution feature effectiveness
+    arms: [baseline, gemini_code_exec]
+    metric: task_success_rate
+    sample_min: 100
+    status: planned
+    hypothesis: "Gemini code_execution improves success rate by ≥20%"
+
