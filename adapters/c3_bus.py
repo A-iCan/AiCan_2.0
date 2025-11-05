@@ -20,7 +20,7 @@ from adapters.oboe_writer import append_jsonl, read_jsonl
 def get_bus_path(env_var: str, default_path: str, fallback_path: str):
     """Get bus path with fallback for non-accessible directories"""
     path = os.environ.get(env_var, default_path)
-    if not os.path.exists(os.path.dirname(path)) and not os.access("/Users", os.W_OK):
+    if not os.path.exists(os.path.dirname(path)) or not os.access("/Users", os.W_OK):
         path = fallback_path
     return path
 

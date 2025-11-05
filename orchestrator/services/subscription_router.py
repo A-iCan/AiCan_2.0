@@ -41,7 +41,7 @@ class SubscriptionRouter:
         # Telemetry configuration (AVE integration)
         # Use temp directory if /Users/nguythe is not accessible
         default_bus_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-        if not default_bus_path.parent.exists() and not os.access("/Users", os.W_OK):
+        if not default_bus_path.parent.exists() or not os.access("/Users", os.W_OK):
             # Fallback to temp directory
             default_bus_path = Path("/tmp/aican/bus/message_bus.jsonl")
         self.telemetry_path = default_bus_path
