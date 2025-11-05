@@ -390,7 +390,7 @@ def get_anthropic_client(
         # Basic usage
         client = get_anthropic_client()
         response = client.messages.create(
-            model="claude-3-5-sonnet-20241022",
+            model="claude-3-haiku-20240307",  # COST OPTIMIZATION: Haiku for example usage
             max_tokens=1024,
             messages=[{"role": "user", "content": "Hello!"}]
         )

@@ -49,7 +49,7 @@ class ResearchAgentSDK(PrometheusMetricsMixin):
         self,
         agent_id: str = "research_agent_sdk",
         api_key: Optional[str] = None,
-        model: str = "claude-3-5-sonnet-20241022",
+        model: str = "claude-3-haiku-20240307",  # COST OPTIMIZATION: Haiku (12x cheaper than Sonnet)
         use_shared_registry: bool = True
     ):
         self.agent_id = agent_id
