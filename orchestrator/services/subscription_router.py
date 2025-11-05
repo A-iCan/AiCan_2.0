@@ -33,7 +33,9 @@ class SubscriptionRouter:
             "gemini_ultra": {
                 "daily_requests": 1500,  # Gemini API tier limit
                 "concurrent": 15,
-                "model": "gemini-2.0-flash-exp"  # Actual model name
+                "model": "gemini-2.0-flash-exp",  # Actual model name
+                "features": ["code_execution", "grounding", "function_calling"],
+                "api_endpoint": "https://generativelanguage.googleapis.com/v1beta/"
             },
             # GitHub Actions (Education tier: 3000 minutes/month)
             "github_actions": {
@@ -96,13 +98,28 @@ class SubscriptionRouter:
         task_type = task.get("type", "general")
         
         # PRIORITY 1: Google Ultra (Gemini API with subscription)
-        if task_type in ["research", "analysis", "strategic"] and self._check_quota("gemini_ultra"):
-            if os.environ.get("GEMINI_API_KEY"):
+        # CODE tasks → Gemini with code_execution feature
+        if task_type == "code" and self._check_quota("gemini_ultra"):
+            if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
                 return {
                     "provider": "google_ultra",
-                    "adapter": "gemini_cli",
+                    "adapter": "gemini_code_execution",
                     "quota_ok": True,
-                    "model": self.quotas_config["gemini_ultra"]["model"]
+                    "model": self.quotas_config["gemini_ultra"]["model"],
+                    "features": ["code_execution"],
+                    "marginal_cost": 0.0  # Covered by subscription
+                }
+        
+        # RESEARCH/ANALYSIS tasks → Gemini with grounding
+        if task_type in ["research", "analysis", "strategic"] and self._check_quota("gemini_ultra"):
+            if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+                return {
+                    "provider": "google_ultra",
+                    "adapter": "gemini_grounding",
+                    "quota_ok": True,
+                    "model": self.quotas_config["gemini_ultra"]["model"],
+                    "features": ["grounding"],
+                    "marginal_cost": 0.0  # Covered by subscription
                 }
         
         # PRIORITY 2: GitHub Actions (for code execution in sandbox)
@@ -115,12 +132,15 @@ class SubscriptionRouter:
         
         # PRIORITY 3: Claude subscription (manual use only, no automation)
         # NOTE: This requires human to use desktop app/first-party tool
+        # CRITICAL: Session key extraction is a ToS violation and NOT implemented
         if task_type == "interactive" and self.quotas_config["claude_subscription"]["active"]:
             return {
                 "provider": "claude_subscription",
                 "adapter": "manual_desktop_app",
                 "quota_ok": True,
-                "note": "Requires human interaction via desktop app"
+                "note": "Requires human interaction via desktop app",
+                "automation": "NOT_SUPPORTED",
+                "tos_compliance": "Session extraction violates Anthropic ToS § 2.3"
             }
         
         # FALLBACK: Metered API (with budget protection)
