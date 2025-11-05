@@ -142,9 +142,9 @@
 - Require local Retrieval-Augmented Generation context trimming
 
 **Forbidden**:
-- Calls to fictional tools (e.g., "jules" command-line interface that does not exist)
-- Local code execution (security risk)
+- Local code execution without sandboxing (security risk)
 - Metered calls without budget control
+- Unvalidated tool usage (Phase-Zero validation required)
 
 ---
 
@@ -185,6 +185,6 @@
 
 ---
 
-**Authority**: Standard Operating Procedure v24.1  
-**Compliance**: CONTEXT Framework (100 percent)  
-**Evidence**: 820 bus violations baseline, Phase One validation complete, 4 self-policing workflows active
+**Authority**: Standard Operating Procedure v24.1
+**Compliance**: CONTEXT Framework (100 percent)
+**Evidence**: 38 bus violations out of 747 messages (94.9 percent compliant, measured 2025-11-05T04:50:00Z), Phase One validation complete, 4 self-policing workflows active
