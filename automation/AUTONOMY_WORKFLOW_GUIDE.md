@@ -39,14 +39,14 @@ schedule:
 **How to trigger from CLI:**
 
 ```bash
-# Using GitHub CLI
-gh api repos/:owner/:repo/dispatches \
+# Using GitHub CLI (for this repository)
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -F event_type=autonomy-run \
   -F client_payload='{"source":"cli","priority":"P1","reason":"capacity-burn"}'
 
-# For this repository specifically:
+# Alternative with different event type
 gh api repos/A-iCan/AiCan_2.0/dispatches \
-  -F event_type=autonomy-run \
+  -F event_type=jules-backlog-run \
   -F client_payload='{"source":"manual","reason":"test"}'
 ```
 

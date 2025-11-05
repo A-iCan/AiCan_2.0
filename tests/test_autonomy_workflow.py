@@ -9,6 +9,7 @@ import json
 import os
 import tempfile
 import pytest
+import yaml
 
 
 def test_backlog_directory_exists():
@@ -78,8 +79,6 @@ def test_workflow_file_exists():
 
 def test_workflow_syntax_valid():
     """Verify the workflow file has valid YAML syntax."""
-    import yaml
-    
     workflow_path = ".github/workflows/autonomy.yml"
     with open(workflow_path) as f:
         try:
@@ -148,9 +147,9 @@ def test_backlog_processing_logic():
                     task = json.loads(line)
                     result = run_task(task)
                     results.append(result)
-                except Exception as e:
-                    # Should handle bad JSON gracefully
-                    assert "bad jsonl" in str(e) or isinstance(e, json.JSONDecodeError)
+                except json.JSONDecodeError:
+                    # Bad JSON should raise JSONDecodeError which workflow handles gracefully
+                    pass
     
     # Should have processed some tasks
     assert len(results) > 0, "Should have processed at least one task from backlog"

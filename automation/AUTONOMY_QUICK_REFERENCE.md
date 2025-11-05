@@ -93,6 +93,7 @@ python3 tests/test_autonomy_workflow.py
 
 ### Simulate Workflow Locally
 ```bash
+# Requires Python 3.8+ (workflow uses Python 3.11)
 python3 <<'PY'
 import glob, json
 
