@@ -1,0 +1,36 @@
+name: Bus Compliance
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "adapters/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+jobs:
+  check-bus:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Run validator
+        env:
+          C3_BUS_IN: DevAge/bus/message_bus.jsonl
+          BUS_COMPLIANCE_THRESHOLD: "0.80"
+        run: |
+          python3 scripts/validate_bus_messages.py || echo "::error::Bus compliance check failed"
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bus-compliance
+          path: |
+            results/bus_compliance.csv
+            results/bus_compliance.summary.json
+
