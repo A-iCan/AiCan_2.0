@@ -56,7 +56,8 @@ class JulesClient:
         api_key: Optional[str] = None,
         source_repo: str = "sources/github/teano-uTTu-9788/AiCan_2.0",
         starting_branch: str = "main",
-        daily_task_limit: int = 300
+        daily_task_limit: int = 300,
+        default_automation_mode: str = "AUTO_CREATE_PR"
     ):
         """
         Initialize Jules API client.
@@ -66,12 +67,14 @@ class JulesClient:
             source_repo: GitHub repo in format sources/github/owner/repo
             starting_branch: Git branch to work from
             daily_task_limit: Maximum tasks per day (Jules Ultra = 300)
+            default_automation_mode: Default automation mode for PRs ("AUTO_CREATE_PR" or None)
         """
         self.api_key = api_key or os.getenv("JULES_API_KEY")
         self.api_endpoint = "https://jules.googleapis.com/v1alpha/sessions"
         self.source_repo = source_repo
         self.starting_branch = starting_branch
         self.daily_task_limit = daily_task_limit
+        self.default_automation_mode = default_automation_mode
 
         # Capacity tracking
         self.daily_task_count = 0
@@ -107,6 +110,7 @@ class JulesClient:
         self,
         prompt: str,
         title: str,
+        automation_mode: Optional[str] = None,
         timeout: int = 30
     ) -> JulesSessionResult:
         """
@@ -115,6 +119,7 @@ class JulesClient:
         Args:
             prompt: Detailed task instructions
             title: Short description (max 80 chars)
+            automation_mode: "AUTO_CREATE_PR" to auto-create PRs (default), or None to disable
             timeout: Request timeout in seconds
 
         Returns:
@@ -136,17 +141,24 @@ class JulesClient:
                 error="JULES_API_KEY not configured (set env var or pass to __init__)"
             )
 
-        # Build payload (working format from CC2's implementation)
+        # Build payload with automationMode support
+        sourceContext = {
+            "source": self.source_repo,
+            "githubRepoContext": {
+                "startingBranch": self.starting_branch
+            }
+        }
+        
+        # Add automationMode (defaults to instance default, typically "AUTO_CREATE_PR")
+        # User can override per-task by passing automation_mode parameter
+        mode = automation_mode if automation_mode is not None else self.default_automation_mode
+        if mode:
+            sourceContext["automationMode"] = mode
+        
         payload = {
             "prompt": prompt,
             "title": title[:80],  # Enforce 80 char limit
-            "sourceContext": {
-                "source": self.source_repo,
-                "githubRepoContext": {
-                    "startingBranch": self.starting_branch
-                }
-            }
-            # Note: NOT including automationMode - "doesn't work" per CC2
+            "sourceContext": sourceContext
         }
 
         try:
