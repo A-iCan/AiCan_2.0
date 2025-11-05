@@ -40,10 +40,18 @@ jobs:
           python-version: '3.11'
       # Add other setup steps (npm install, pip install) as needed
 
-      - name: Execute Autonomous Task
-        id: autonomous_task
+      - name: Install Subscription-Covered Tools
         run: |
-          echo "--- STARTING AUTONOMOUS TASK ---"
+          # Install Gemini API (subscription-first, zero marginal cost)
+          pip install google-generativeai
+          echo "✅ Gemini API installed (subscription-covered)"
+
+      - name: Execute Autonomous Task (Subscription-First)
+        id: autonomous_task
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: |
+          echo "--- STARTING AUTONOMOUS TASK (SUBSCRIPTION-FIRST) ---"
           echo "Task: ${{ inputs.task_description }}"
           
           # Configure Git for the bot
@@ -54,14 +62,45 @@ jobs:
           NEW_BRANCH="aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
           git checkout -b $NEW_BRANCH
           
-          # Execute the commands provided by the orchestrator
+          # SUBSCRIPTION-FIRST EXECUTION via Gemini Code Execution Adapter
+          # This ensures zero marginal cost for code-touching automation
+          python3 - <<'SUBSCRIPTION_FIRST'
+          import os
+          import sys
+          sys.path.insert(0, '.')
+          from orchestrator.adapters.gemini_code_execution import execute_code
+          
+          # Execute via subscription-covered Gemini API
+          task = """${{ inputs.task_description }}
+          
+          Execute the following bash commands and report results:
+          ${{ inputs.bash_commands }}
+          """
+          
+          result = execute_code(task)
+          
+          if result['success']:
+              print("✅ SUBSCRIPTION-FIRST EXECUTION SUCCESS")
+              print(result['response'])
+          else:
+              print("❌ SUBSCRIPTION-FIRST EXECUTION FAILED")
+              print(result['error'])
+              sys.exit(1)
+          SUBSCRIPTION_FIRST
+          
+          # Also execute bash commands directly (fallback for non-code tasks)
           ${{ inputs.bash_commands }}
           
           # Check for changes
           if ! git diff --quiet; then
             echo "Changes detected. Committing and pushing..."
             git add .
-            git commit -m "Autonomous task: ${{ inputs.task_description }}"
+            git commit -m "Autonomous task: ${{ inputs.task_description }}
+
+Execution: Subscription-First (Gemini API code execution)
+Cost: Zero marginal cost (subscription-covered)
+Issue: #${{ inputs.issue_number }}
+Correlation: aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
             git push origin $NEW_BRANCH
             echo "push_complete=true" >> $GITHUB_OUTPUT
             echo "new_branch=$NEW_BRANCH" >> $GITHUB_OUTPUT
@@ -70,7 +109,7 @@ jobs:
             echo "push_complete=false" >> $GITHUB_OUTPUT
           fi
           
-          echo "--- AUTONOMOUS TASK COMPLETE ---"
+          echo "--- AUTONOMOUS TASK COMPLETE (SUBSCRIPTION-FIRST) ---"
         continue-on-error: true # We want to report the failure, not fail the workflow
 
       - name: Create Pull Request
