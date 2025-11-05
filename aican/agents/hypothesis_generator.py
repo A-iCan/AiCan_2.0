@@ -12,7 +12,7 @@ SOP v13 Compliance:
 """
 
 import json
-import subprocess
+# import subprocess  # Reserved for future Gemini API integration
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List

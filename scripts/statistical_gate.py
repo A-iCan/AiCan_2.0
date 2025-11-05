@@ -133,7 +133,7 @@ class StatisticalGate:
 
         # Effect size (relative improvement)
         effect_size = (experiment_pass_rate - baseline_pass_rate) / baseline_pass_rate \
-            if baseline_pass_rate > 0 else None
+            if baseline_pass_rate != 0 else None
 
         # Sample size check
         sample_size = baseline.get("total_tests", 0)

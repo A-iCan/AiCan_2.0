@@ -18,8 +18,24 @@ set -euo pipefail
 # Configuration
 JULES_CONFIG="${JULES_CONFIG:-.jules/config.json}"
 HYPOTHESIS_QUEUE="${HYPOTHESIS_QUEUE:-automation/hypotheses/queue.jsonl}"
+
+# Parse and validate arguments
 MAX_EXPERIMENTS="${1:-300}"
 CONCURRENT="${2:-60}"
+
+# Validate MAX_EXPERIMENTS is a number
+if ! [[ "$MAX_EXPERIMENTS" =~ ^[0-9]+$ ]]; then
+    echo -e "${RED}ERROR: MAX_EXPERIMENTS must be a positive integer${NC}"
+    echo "Usage: $0 [max_experiments] [concurrent]"
+    exit 1
+fi
+
+# Validate CONCURRENT is a number
+if ! [[ "$CONCURRENT" =~ ^[0-9]+$ ]]; then
+    echo -e "${RED}ERROR: CONCURRENT must be a positive integer${NC}"
+    echo "Usage: $0 [max_experiments] [concurrent]"
+    exit 1
+fi
 
 # Colors for output
 RED='\033[0;31m'
