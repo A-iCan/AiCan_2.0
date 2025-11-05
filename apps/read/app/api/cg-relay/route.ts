@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     const message = {
       type: 'DIRECTIVE',
       correlation_id: correlationId,
-      from: 'CG',
+      from: 'CreativeResearchAndMonetizationLead',
       to: body.to || ['ALL'],
       action: body.action || 'coordination',
       status: 'START',
