@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "sourceContext": {
+    "source": "sources/github/teano-uTTu-9788/AiCan_2.0",
+    "githubRepoContext": {
+      "startingBranch": "main"
+    }
+  },
+  "automationMode": "AUTO_CREATE_PULL_REQUEST",
+  "concurrency": 60,
+  "dailyLimit": 300,
+  "experiments": {
+    "backlogPath": "automation/hypotheses/queue.jsonl",
+    "branchPrefix": "exp/",
+    "autoLabel": [
+      "experiment",
+      "needs-validation"
+    ]
+  }
+}

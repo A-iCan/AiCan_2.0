@@ -1,0 +1,10 @@
+{"id":"HYP-001","file":"README.md","change":"verify readme structure","test_cmd":"npm test","priority":"P1","hypothesis":"README validation ensures documentation integrity"}
+{"id":"HYP-002","file":"package.json","change":"verify package metadata","test_cmd":"npm test","priority":"P1","hypothesis":"Package validation prevents deployment issues"}
+{"id":"HYP-003","file":".github/workflows","change":"verify workflow syntax","test_cmd":"npm test","priority":"P2","hypothesis":"Workflow validation prevents CI failures"}
+{"id":"HYP-004","file":"scripts/statistical_gate.py","change":"verify statistical gate logic","test_cmd":"npm test","priority":"P1","hypothesis":"Statistical gate ensures zero regression"}
+{"id":"HYP-005","file":".jules/config.json","change":"verify jules configuration","test_cmd":"npm test","priority":"P1","hypothesis":"Jules config validation ensures automation reliability"}
+{"id":"HYP-006","file":"automation","change":"verify automation structure","test_cmd":"npm test","priority":"P2","hypothesis":"Automation structure validation prevents runtime errors"}
+{"id":"HYP-007","file":"tests","change":"verify test infrastructure","test_cmd":"npm test","priority":"P1","hypothesis":"Test infrastructure validation ensures quality gates"}
+{"id":"HYP-008","file":"serverless","change":"verify serverless functions","test_cmd":"npm test","priority":"P2","hypothesis":"Serverless validation prevents deployment failures"}
+{"id":"HYP-009","file":"docs","change":"verify documentation completeness","test_cmd":"npm test","priority":"P2","hypothesis":"Documentation validation improves developer experience"}
+{"id":"HYP-010","file":"scripts","change":"verify script executability","test_cmd":"npm test","priority":"P2","hypothesis":"Script validation prevents runtime errors"}
