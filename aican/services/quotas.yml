@@ -1,0 +1,6 @@
+jules.tasks_per_day: 200   # reserve headroom; increase after week 1
+gemini.deep_think_calls: 150
+gemini.deep_research_calls: 80
+claude.review_calls: 60
+claude.opus_emergency: 5   # production go/no-go only
+openai.team_tasks: 40
