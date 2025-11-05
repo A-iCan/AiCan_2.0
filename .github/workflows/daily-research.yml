@@ -1,0 +1,158 @@
+name: Daily Research Fan-Out (Gemini Deep Research)
+
+on:
+  schedule:
+    - cron: '0 9 * * *'  # 9 AM UTC daily
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'Number of parallel research tasks'
+        required: false
+        default: '12'
+      research_topics:
+        description: 'Comma-separated research topics (optional)'
+        required: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  research-fanout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install google-generativeai requests
+      
+      - name: Execute Research Tasks
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BATCH_SIZE: ${{ github.event.inputs.batch_size || '12' }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import time
+          from datetime import datetime
+          import google.generativeai as genai
+          
+          genai.configure(api_key=os.environ["GEMINI_API_KEY"])
+          
+          # Default research topics for monetization
+          RESEARCH_TOPICS = [
+              "Blackjack AI training platforms: competitive landscape analysis",
+              "AI-assisted gaming tools: pricing models and willingness-to-pay",
+              "Casino card-counting detection methods: technical deep-dive",
+              "Binh Xap Xam (Chinese Poker): GTO strategy synthesis",
+              "Gaming AI distribution channels: app stores vs web vs extensions",
+              "User demographics: serious blackjack players willingness-to-pay",
+              "Legal considerations: AI gambling tools jurisdictional restrictions",
+              "Partnership opportunities: gaming platforms and educational institutions",
+              "Conversion optimization: freemium to paid gaming tools",
+              "Content marketing: SEO strategies for card game strategy tools",
+              "Affiliate programs: revenue sharing models in gaming industry",
+              "Mobile app monetization: subscription vs one-time purchase",
+          ]
+          
+          batch_size = int(os.environ.get("BATCH_SIZE", "12"))
+          topics = RESEARCH_TOPICS[:batch_size]
+          
+          model = genai.GenerativeModel('gemini-2.0-flash-exp')
+          
+          results = []
+          for i, topic in enumerate(topics, 1):
+              print(f"[{i}/{len(topics)}] Researching: {topic[:60]}...")
+              try:
+                  response = model.generate_content(
+                      f"Research brief: {topic}\n\n"
+                      f"Provide a concise, actionable brief (300-500 words) with:\n"
+                      f"1. Key findings\n"
+                      f"2. Market insights\n"
+                      f"3. Actionable recommendations\n"
+                      f"4. Data sources (if available)"
+                  )
+                  results.append({
+                      "topic": topic,
+                      "brief": response.text,
+                      "timestamp": datetime.utcnow().isoformat() + "Z",
+                      "model": "gemini-2.0-flash-exp"
+                  })
+                  print(f"  ✅ Completed ({len(response.text)} chars)")
+                  time.sleep(2)  # Rate limiting
+              except Exception as e:
+                  print(f"  ❌ Error: {e}")
+                  results.append({
+                      "topic": topic,
+                      "error": str(e),
+                      "timestamp": datetime.utcnow().isoformat() + "Z"
+                  })
+          
+          # Save results
+          os.makedirs("research_briefs", exist_ok=True)
+          output_file = f"research_briefs/daily_{datetime.utcnow().strftime('%Y%m%d')}.json"
+          with open(output_file, "w") as f:
+              json.dump({
+                  "generated_at": datetime.utcnow().isoformat() + "Z",
+                  "batch_size": len(topics),
+                  "success_count": len([r for r in results if "error" not in r]),
+                  "results": results
+              }, f, indent=2)
+          
+          print(f"\n✅ Research complete: {output_file}")
+          print(f"Success: {len([r for r in results if 'error' not in r])}/{len(results)}")
+          PY
+      
+      - name: Commit Research Briefs
+        run: |
+          git config user.name "AiCan Bot"
+          git config user.email "bot@aican.dev"
+          git add research_briefs/
+          git diff --staged --quiet || git commit -m "feat: Daily research briefs $(date -u +%Y-%m-%d)"
+          git push
+      
+      - name: Post Status to Team Bus
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const files = fs.readdirSync('research_briefs');
+            const latest = files.sort().reverse()[0];
+            const data = JSON.parse(fs.readFileSync(`research_briefs/${latest}`, 'utf8'));
+            
+            const body = [
+              '## 📊 Daily Research Status',
+              '',
+              `**Timestamp**: ${data.generated_at}`,
+              `**Batch Size**: ${data.batch_size}`,
+              `**Success Rate**: ${data.success_count}/${data.results.length}`,
+              '',
+              '**Topics Researched**:',
+              ...data.results.slice(0, 5).map((r, i) => 
+                `${i+1}. ${r.topic.substring(0, 80)}... ${r.error ? '❌' : '✅'}`
+              ),
+              '',
+              `**Artifact**: \`research_briefs/${latest}\``,
+              '**Engine**: Gemini 2.0 Flash (subscription-covered)',
+              '**SOP**: v24.1',
+            ].join('\n');
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: 216,
+              body
+            });
+
