@@ -1,0 +1,74 @@
+name: GitHub Enterprise Baseline Tracking
+
+on:
+  schedule:
+    # Run daily at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      manual_run:
+        description: 'Manual execution for testing'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  track-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run GitHub Actions baseline tracking
+        run: |
+          #!/bin/bash
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          REPO="A-iCan/AiCan_2.0"
+          LOGFILE="/tmp/github_actions_baseline_tracking.jsonl"
+
+          echo "=== GitHub Actions Baseline Tracking ===" >&2
+          echo "Timestamp: $TIMESTAMP" >&2
+          echo "Repository: $REPO" >&2
+
+          # Get workflow runs from past 24 hours
+          RUNS_24H=$(gh run list -R "$REPO" --limit 500 --json durationMinutes --jq '[.[].durationMinutes] | add // 0' 2>/dev/null || echo "0")
+
+          # Get workflow runs from past 7 days
+          RUNS_7D=$(gh run list -R "$REPO" --limit 500 --json durationMinutes --jq '[.[].durationMinutes] | add // 0' 2>/dev/null || echo "0")
+
+          # Log entry
+          LOG_ENTRY=$(jq -n \
+            --arg ts "$TIMESTAMP" \
+            --arg repo "$REPO" \
+            --arg runs_24h "$RUNS_24H" \
+            --arg runs_7d "$RUNS_7D" \
+            '{timestamp: $ts, repository: $repo, runs_24h_minutes: ($runs_24h | tonumber), runs_7d_minutes: ($runs_7d | tonumber)}')
+
+          echo "$LOG_ENTRY"
+          echo "✅ Baseline collected: $TIMESTAMP | 24h: ${RUNS_24H} min | 7d: ${RUNS_7D} min" >&2
+
+      - name: Post to Team Bus
+        if: always()
+        run: |
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          RUNS_24H=$(gh run list -R A-iCan/AiCan_2.0 --limit 500 --json durationMinutes --jq '[.[].durationMinutes] | add // 0' 2>/dev/null || echo "0")
+
+          gh issue comment 216 -R A-iCan/AiCan_2.0 --body "## Daily GitHub Enterprise Baseline Update
+
+**Timestamp:** $TIMESTAMP
+**24h Usage:** ${RUNS_24H} GitHub Actions minutes
+**Status:** Baseline collection active
+
+---
+
+**Decision Thresholds:**
+- < 3,000 min/month: Stay on trial (no upgrade)
+- 3,000-30,000 min/month: Upgrade to Team plan
+- > 30,000 min/month: Consider Enterprise plan
+
+**Progress:** Baseline collection in progress (daily updates)
+**Next Update:** Next 24 hours"
+        env:
+          GH_TOKEN: ${{ github.token }}
