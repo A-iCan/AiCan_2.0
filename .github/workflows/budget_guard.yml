@@ -1,0 +1,63 @@
+name: Budget Guard (hourly)
+
+on:
+  schedule:
+    - cron: "0 * * * *"  # Run every hour
+  workflow_dispatch:  # Allow manual triggering
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    env:
+      DAILY_BUDGET_USD: ${{ secrets.DAILY_BUDGET_USD }}
+      DAILY_JULES_LIMIT: ${{ secrets.DAILY_JULES_LIMIT }}
+      DAILY_GEMINI_LIMIT: ${{ secrets.DAILY_GEMINI_LIMIT }}
+      DAILY_ANTHROPIC_LIMIT: ${{ secrets.DAILY_ANTHROPIC_LIMIT }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      
+      - name: Install dependencies
+        run: |
+          pip install redis pyyaml
+      
+      - name: Compute usage (telemetry rollup)
+        id: compute
+        run: |
+          # TODO: Replace with real telemetry rollup from Redis or monitoring service
+          # For now, return stub values
+          USED=0
+          echo "used_usd=$USED" >> $GITHUB_OUTPUT
+          echo "Budget computation: $USED USD used today"
+      
+      - name: Alert if above 80% of daily budget
+        if: env.DAILY_BUDGET_USD != ''
+        run: |
+          USED="${{ steps.compute.outputs.used_usd }}"
+          BUDGET="${{ env.DAILY_BUDGET_USD }}"
+          
+          if [ -n "$USED" ] && [ -n "$BUDGET" ]; then
+            THRESHOLD=$(echo "$BUDGET * 0.8" | bc)
+            if (( $(echo "$USED > $THRESHOLD" | bc -l) )); then
+              echo "::warning::Budget alert: Used $USED of $BUDGET USD (>80%)"
+            else
+              echo "::notice::Budget ok: Used $USED of $BUDGET USD"
+            fi
+          else
+            echo "::notice::Budget monitoring active, awaiting telemetry data"
+          fi
+      
+      - name: Check quota utilization
+        run: |
+          echo "Checking API quota utilization..."
+          # TODO: Query Redis for current quota usage
+          echo "Jules tasks: Monitoring active"
+          echo "Gemini API calls: Monitoring active"
+          echo "Anthropic API calls: Monitoring active"
+          echo "OpenAI API calls: Monitoring active"

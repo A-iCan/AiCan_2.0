@@ -25,6 +25,10 @@ class QuotaManager:
             "jules_tasks": 300,          # Subscription (Claude Max)
             "gemini_deep_think": 50,     # Subscription (Google Ultra Estimate)
             "opus_emergency": 5,         # Metered (Budget Guardrail)
+            # API-first automation limits (API keys)
+            "gemini_api_calls": 5000,    # Daily API calls for Gemini
+            "anthropic_api_calls": 5000, # Daily API calls for Anthropic (Claude)
+            "openai_api_calls": 5000,    # Daily API calls for OpenAI
         }
         self.redis = None
         self.active = False

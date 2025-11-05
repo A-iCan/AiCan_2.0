@@ -1,7 +1,15 @@
 # Subscription Quotas and Limits
-# Version: 1.0 (Standard Operating Procedure v24.1)
-# Purpose: Predictable spend management for subscription services
+# Version: 2.0 (Standard Operating Procedure v24.1 - API-First Automation)
+# Purpose: Predictable spend management for API-first automation
 
+# API-First Automation (PAYG - Pay As You Go)
+api_limits:
+  gemini_api_calls: 5000       # Google Generative AI API
+  anthropic_api_calls: 5000    # Anthropic Claude API
+  openai_api_calls: 5000       # OpenAI API
+  reset_schedule: "daily_midnight_utc"
+
+# Subscriptions (Human UI only - minimal seats)
 jules:
   tasks_per_day: 200   # reserve headroom; increase after week 1
   concurrent_max: 60
@@ -27,6 +35,13 @@ openai:
 github_actions:
   minutes_per_month: 50000
   reset_schedule: "monthly_first_day"
+
+# Budget limits (USD per day)
+budget_limits:
+  daily_budget_usd: 25
+  daily_jules_limit: 300
+  daily_gemini_limit: 50
+  daily_anthropic_limit: 2000
 
 # Alert thresholds (percentage of limit)
 alerts:
