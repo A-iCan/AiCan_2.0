@@ -126,23 +126,25 @@ jobs:
             NEXT_STEPS="This experiment did not meet statistical significance criteria. **Not recommended for merge.**"
           fi
           
-          # Post comment
-          gh pr comment ${{ github.event.number }} -b "## $EMOJI Experiment Validation
-
-$MESSAGE
-
-### Next Steps
-$NEXT_STEPS
-
-### Validation Details
-\`\`\`json
-$(cat result.json 2>/dev/null || echo '{\"error\": \"Analysis failed to complete\"}'  | python3 -m json.tool)
-\`\`\`
-
----
-**Workflow:** experiment_validation.yml  
-**Framework:** H0M Statistical Gate (SOP v13)  
-**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # Post comment (simplified to avoid YAML heredoc issues)
+          echo "## $EMOJI Experiment Validation" > /tmp/comment.md
+          echo "" >> /tmp/comment.md
+          echo "$MESSAGE" >> /tmp/comment.md
+          echo "" >> /tmp/comment.md
+          echo "### Next Steps" >> /tmp/comment.md
+          echo "$NEXT_STEPS" >> /tmp/comment.md
+          echo "" >> /tmp/comment.md
+          echo "### Validation Details" >> /tmp/comment.md
+          echo '```json' >> /tmp/comment.md
+          cat result.json 2>/dev/null | python3 -m json.tool >> /tmp/comment.md || echo '{"error": "Analysis failed"}' >> /tmp/comment.md
+          echo '```' >> /tmp/comment.md
+          echo "" >> /tmp/comment.md
+          echo "---" >> /tmp/comment.md
+          echo "**Workflow:** experiment_validation.yml" >> /tmp/comment.md
+          echo "**Framework:** H0M Statistical Gate (SOP v13)" >> /tmp/comment.md
+          echo "**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> /tmp/comment.md
+          
+          gh pr comment ${{ github.event.number }} -F /tmp/comment.md
       
       - name: Upload validation artifacts
         if: always()
