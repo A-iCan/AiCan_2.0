@@ -37,3 +37,6 @@ pillow>=10.0.0
 
 # Workflow and orchestration
 python-dateutil>=2.8anthropic>=0.25.0
+pandas
+scipy
+numpy

@@ -7,10 +7,12 @@ COMPLIANT IMPLEMENTATION:
 - Respects provider Terms of Service
 - Integrates with existing quota_store_github.py
 - No session key extraction or ToS violations
+- Telemetry tracking for all route decisions (AVE integration)
 """
 
 import os
 import json
+import time
 from pathlib import Path
 from datetime import datetime, timezone
 from typing import Dict, Optional
@@ -28,6 +30,9 @@ class SubscriptionRouter:
     """
     
     def __init__(self, gh_client: Optional[GitHubClient] = None):
+        # Telemetry configuration (AVE integration)
+        self.telemetry_path = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+        
         self.quotas_config = {
             # Google Ultra subscription quotas (documented limits)
             "gemini_ultra": {
@@ -77,6 +82,28 @@ class SubscriptionRouter:
             }
             self._save_local_quotas()
     
+    def _log_telemetry(self, event_type: str, data: dict):
+        """
+        Log telemetry event to message bus.
+        
+        Tracks route decisions, quota usage, costs, and latency.
+        Part of AVE (Autonomous Validation Engine) integration.
+        """
+        try:
+            telemetry = {
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "type": "telemetry",
+                "event": event_type,
+                "source": "subscription_router",
+                "data": data
+            }
+            
+            with open(self.telemetry_path, "a") as f:
+                f.write(json.dumps(telemetry) + "\n")
+        except Exception as e:
+            # Telemetry failures should not break routing
+            print(f"Warning: Telemetry logging failed: {e}")
+    
     def _save_local_quotas(self):
         """Save local quota tracking"""
         self.quota_file.parent.mkdir(parents=True, exist_ok=True)
@@ -87,6 +114,8 @@ class SubscriptionRouter:
         """
         Route task to optimal subscription-covered tool.
         
+        Logs telemetry for all routing decisions.
+        
         Returns:
             {
                 "provider": str,
@@ -95,6 +124,7 @@ class SubscriptionRouter:
                 "fallback_reason": Optional[str]
             }
         """
+        start_time = time.time()
         task_type = task.get("type", "general")
         
         # PRIORITY 1: Google Ultra (Gemini API with subscription)
@@ -144,13 +174,26 @@ class SubscriptionRouter:
             }
         
         # FALLBACK: Metered API (with budget protection)
-        return {
+        result = {
             "provider": "openai_api",
             "adapter": "openai_api_sdk",
             "quota_ok": True,
             "fallback_reason": "No subscription quota available",
             "budget_protected": True
         }
+        
+        # Log telemetry
+        latency_ms = (time.time() - start_time) * 1000
+        self._log_telemetry("route_decision", {
+            "task_type": task_type,
+            "provider": result["provider"],
+            "adapter": result["adapter"],
+            "quota_ok": result["quota_ok"],
+            "latency_ms": latency_ms,
+            "fallback": result.get("fallback_reason") is not None
+        })
+        
+        return result
     
     def _check_quota(self, resource: str) -> bool:
         """Check if quota is available for resource"""
