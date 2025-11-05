@@ -55,11 +55,11 @@ jobs:
         id: import_check
         run: |
           echo "=== Test 2: Import and Version ==="
-          python3 << 'EOF'
-import google.generativeai as genai
-print(f"✅ Import successful")
-print(f"Version: {genai.__version__ if hasattr(genai, '__version__') else 'unknown'}")
-EOF
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          print(f"✅ Import successful")
+          print(f"Version: {genai.__version__ if hasattr(genai, '__version__') else 'unknown'}")
+          EOFPYTHON
           
           if [ $? -eq 0 ]; then
             echo "result=✅ PASS" >> $GITHUB_OUTPUT
@@ -73,21 +73,21 @@ EOF
         if: inputs.test_api_key == 'false'
         run: |
           echo "=== Test 3: API Authentication (Mock Mode) ==="
-          python3 << 'EOF'
-import google.generativeai as genai
-import os
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
 
-# Mock mode - test configuration without real API call
-try:
-    # This will fail without real key, but tests import structure
-    genai.configure(api_key="mock-key-for-structure-test")
-    print("✅ API configuration structure works")
-    print("⚠️  Skipping actual API call (mock mode)")
-    print("Set test_api_key=true and add GEMINI_API_KEY secret to test real authentication")
-except Exception as e:
-    print(f"❌ Configuration error: {e}")
-    exit(1)
-EOF
+          # Mock mode - test configuration without real API call
+          try:
+              # This will fail without real key, but tests import structure
+              genai.configure(api_key="mock-key-for-structure-test")
+              print("✅ API configuration structure works")
+              print("⚠️  Skipping actual API call (mock mode)")
+              print("Set test_api_key=true and add GEMINI_API_KEY secret to test real authentication")
+          except Exception as e:
+              print(f"❌ Configuration error: {e}")
+              exit(1)
+          EOFPYTHON
           
           if [ $? -eq 0 ]; then
             echo "result=✅ PASS (mock)" >> $GITHUB_OUTPUT
@@ -109,25 +109,25 @@ EOF
             exit 1
           fi
           
-          python3 << 'EOF'
-import google.generativeai as genai
-import os
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
 
-api_key = os.environ.get("GEMINI_API_KEY")
-genai.configure(api_key=api_key)
+          api_key = os.environ.get("GEMINI_API_KEY")
+          genai.configure(api_key=api_key)
 
-try:
-    # Simple API test
-    model = genai.GenerativeModel('gemini-2.0-flash-exp')
-    response = model.generate_content("Say 'test successful' if you can read this.")
-    
-    print(f"✅ API authentication successful")
-    print(f"Response: {response.text[:100]}")
-    
-except Exception as e:
-    print(f"❌ API call failed: {e}")
-    exit(1)
-EOF
+          try:
+              # Simple API test
+              model = genai.GenerativeModel('gemini-2.0-flash-exp')
+              response = model.generate_content("Say 'test successful' if you can read this.")
+              
+              print(f"✅ API authentication successful")
+              print(f"Response: {response.text[:100]}")
+              
+          except Exception as e:
+              print(f"❌ API call failed: {e}")
+              exit(1)
+          EOFPYTHON
           
           if [ $? -eq 0 ]; then
             echo "result=✅ PASS (real)" >> $GITHUB_OUTPUT
@@ -143,31 +143,31 @@ EOF
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           echo "=== Test 4: Code Execution Feature ==="
-          python3 << 'EOF'
-import google.generativeai as genai
-import os
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
 
-api_key = os.environ.get("GEMINI_API_KEY")
-genai.configure(api_key=api_key)
+          api_key = os.environ.get("GEMINI_API_KEY")
+          genai.configure(api_key=api_key)
 
-try:
-    model = genai.GenerativeModel(
-        model_name='gemini-2.0-flash-exp',
-        tools='code_execution'
-    )
-    
-    response = model.generate_content(
-        "Calculate the sum of squares of first 5 numbers using Python. "
-        "Execute the code to verify the answer."
-    )
-    
-    print(f"✅ Code execution feature works")
-    print(f"Response preview: {response.text[:200]}")
-    
-except Exception as e:
-    print(f"❌ Code execution failed: {e}")
-    exit(1)
-EOF
+          try:
+              model = genai.GenerativeModel(
+                  model_name='gemini-2.0-flash-exp',
+                  tools='code_execution'
+              )
+              
+              response = model.generate_content(
+                  "Calculate the sum of squares of first 5 numbers using Python. "
+                  "Execute the code to verify the answer."
+              )
+              
+              print(f"✅ Code execution feature works")
+              print(f"Response preview: {response.text[:200]}")
+              
+          except Exception as e:
+              print(f"❌ Code execution failed: {e}")
+              exit(1)
+          EOFPYTHON
           
           if [ $? -eq 0 ]; then
             echo "result=✅ PASS" >> $GITHUB_OUTPUT
