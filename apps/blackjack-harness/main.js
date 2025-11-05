@@ -104,46 +104,46 @@ function classifyHand(cards){
 }
 
 function bestAction(player, dealerUp, trueCount){
-  const h = classifyHand(player);
-  const d = dealerUp==='A'?'A':(cardValue(dealerUp)===10?'T':dealerUp);
+  const handClassification = classifyHand(player);
+  const dealerCard = dealerUp==='A'?'A':(cardValue(dealerUp)===10?'T':dealerUp);
   
   // Illustrious 18 deviations first
-  for (const dev of I18) {
-    const handMatch = dev.hand === `${h.type}-${h.val}` || (dev.hand==='Pair-T' && h.type==='Pair' && cardValue(h.val)===10);
-    if (handMatch && dev.dealer.includes(d)) {
-      const ok = dev.dir==='gte' ? trueCount>=dev.index : trueCount<=dev.index;
+  for (const deviation of I18) {
+    const handMatch = deviation.hand === `${handClassification.type}-${handClassification.val}` || (deviation.hand==='Pair-T' && handClassification.type==='Pair' && cardValue(handClassification.val)===10);
+    if (handMatch && deviation.dealer.includes(dealerCard)) {
+      const ok = deviation.dir==='gte' ? trueCount>=deviation.index : trueCount<=deviation.index;
       if(ok) {
-        const map={S:'Stand',H:'Hit',D:'Double',Sp:'Split',Sur:'Surrender'};
-        return map[dev.action] || dev.action;
+        const actionMap={S:'Stand',H:'Hit',D:'Double',Sp:'Split',Sur:'Surrender'};
+        return actionMap[deviation.action] || deviation.action;
       }
     }
   }
   
   // Basic strategy lookup
-  let key = `${h.type}-${h.val}-${d}`;
-  let a = BASIC_S17[key];
+  let key = `${handClassification.type}-${handClassification.val}-${dealerCard}`;
+  let action = BASIC_S17[key];
   
   // Fallbacks for hard/soft totals
-  if(!a && h.type==='Hard'){
-    a = BASIC_S17[`Hard-${h.val}`];
-    if(!a && h.val>=17) a = 'S';
-    if(!a && h.val<=8) a = 'H';
+  if(!action && handClassification.type==='Hard'){
+    action = BASIC_S17[`Hard-${handClassification.val}`];
+    if(!action && handClassification.val>=17) action = 'S';
+    if(!action && handClassification.val<=8) action = 'H';
   }
-  if(!a && h.type==='Soft'){
-    a = BASIC_S17[`Soft-${h.val}-${d}`];
-    if(!a && h.val>=20) a = 'S';
+  if(!action && handClassification.type==='Soft'){
+    action = BASIC_S17[`Soft-${handClassification.val}-${dealerCard}`];
+    if(!action && handClassification.val>=20) action = 'S';
   }
-  if(!a && h.type==='Pair'){
-    a = BASIC_S17[`Pair-${h.val}-${d}`] || BASIC_S17[`Pair-${h.val}`];
+  if(!action && handClassification.type==='Pair'){
+    action = BASIC_S17[`Pair-${handClassification.val}-${dealerCard}`] || BASIC_S17[`Pair-${handClassification.val}`];
   }
   
-  const map = {S:'Stand',H:'Hit',D:'Double',Sp:'Split',Sur:'Surrender'};
-  return map[a] || 'Hit';
+  const actionMap = {S:'Stand',H:'Hit',D:'Double',Sp:'Split',Sur:'Surrender'};
+  return actionMap[action] || 'Hit';
 }
 
 // Simple UI helpers
-const el = (t,attrs,kids)=>{const e=document.createElement(t); Object.assign(e,attrs||{}); if(kids) kids.forEach(k=>e.append(k)); return e;};
-const txt = t=>document.createTextNode(t);
+const createElement = (tagName,attrs,children)=>{const element=document.createElement(tagName); Object.assign(element,attrs||{}); if(children) children.forEach(child=>element.append(child)); return element;};
+const createTextNode = textContent=>document.createTextNode(textContent);
 const root = document.getElementById('app')||document.body;
 
 const state = { runningCount:0, decks:6, decksRemaining:6, seatIdx:0 };
@@ -155,32 +155,32 @@ function render(){
   const tc = (state.runningCount/Math.max(0.5,state.decksRemaining)).toFixed(2);
   const betSpread = Math.max(1, Math.floor(parseFloat(tc))-1);
   
-  const header = el('div',{style:'margin-bottom:20px;padding:12px;background:#f0f0f0;border-radius:4px'},[
-    el('h3',{},[ txt('Count Status')]),
-    el('div',{},[ txt(`Running Count: ${state.runningCount}`)]),
-    el('div',{},[ txt(`True Count: ${tc}`)]),
-    el('div',{},[ txt(`Bet Spread (TC-1): ${betSpread} units`)])
+  const header = createElement('div',{style:'margin-bottom:20px;padding:12px;background:#f0f0f0;border-radius:4px'},[
+    createElement('h3',{},[ createTextNode('Count Status')]),
+    createElement('div',{},[ createTextNode(`Running Count: ${state.runningCount}`)]),
+    createElement('div',{},[ createTextNode(`True Count: ${tc}`)]),
+    createElement('div',{},[ createTextNode(`Bet Spread (TC-1): ${betSpread} units`)])
   ]);
   
   // Target selector
-  const select=el('select',{onchange:e=>{state.seatIdx=e.target.value; render()}});
-  seats.forEach((seat,i)=>select.append(el('option',{value:i},[txt(seat.name)])));
-  select.append(el('option',{value:'dealer'},[txt('Dealer Up-Card')]));
-  const tgt = el('div',{style:'margin:12px 0'},[txt('Add card to: '), select]);
+  const select=createElement('select',{onchange:e=>{state.seatIdx=e.target.value; render()}});
+  seats.forEach((seat,i)=>select.append(createElement('option',{value:i},[createTextNode(seat.name)])));
+  select.append(createElement('option',{value:'dealer'},[createTextNode('Dealer Up-Card')]));
+  const tgt = createElement('div',{style:'margin:12px 0'},[createTextNode('Add card to: '), select]);
   
   // Rank buttons
-  const ranks = el('div',{style:'margin:12px 0'}, RANKS.map(r=>el('button',{innerText:r,onclick:()=>addRank(r)})));
+  const ranks = createElement('div',{style:'margin:12px 0'}, RANKS.map(r=>createElement('button',{innerText:r,onclick:()=>addRank(r)})));
   
   // Table display
-  const board = el('div',{style:'margin:20px 0;padding:12px;background:#fafafa;border-radius:4px'},[
-    el('h3',{},[ txt('Table')]),
-    el('div',{},[ txt(`Dealer: ${dealer.up||'(none)'}`)]),
-    ...seats.map(s=>el('div',{},[ txt(`${s.name}: ${s.hand.join(' ') || '(empty)'}`)])),
-    el('hr',{style:'margin:12px 0'}),
-    el('div',{className:'advice'},[ txt(`Advice: ${computeAdvice()}`)])
+  const board = createElement('div',{style:'margin:20px 0;padding:12px;background:#fafafa;border-radius:4px'},[
+    createElement('h3',{},[ createTextNode('Table')]),
+    createElement('div',{},[ createTextNode(`Dealer: ${dealer.up||'(none)'}`)]),
+    ...seats.map(s=>createElement('div',{},[ createTextNode(`${s.name}: ${s.hand.join(' ') || '(empty)'}`)])),
+    createElement('hr',{style:'margin:12px 0'}),
+    createElement('div',{className:'advice'},[ createTextNode(`Advice: ${computeAdvice()}`)])
   ]);
   
-  const clear = el('button',{onclick:()=>{seats.forEach(s=>s.hand=[]);dealer.up=null;state.runningCount=0;state.decksRemaining=state.decks;render();},style:'background:#ff6666;color:white'},[txt('Clear All')]);
+  const clear = createElement('button',{onclick:()=>{seats.forEach(s=>s.hand=[]);dealer.up=null;state.runningCount=0;state.decksRemaining=state.decks;render();},style:'background:#ff6666;color:white'},[createTextNode('Clear All')]);
   
   root.append(header,tgt,ranks,board,clear);
 }
