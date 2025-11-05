@@ -19,7 +19,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
-import aioredis
+# Handle aioredis Python 3.13 compatibility
+try:
+    import redis.asyncio as aioredis
+except ImportError:
+    try:
+        import aioredis
+    except (ImportError, TypeError):
+        # Fallback: Redis not available
+        aioredis = None
+
 import psutil
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -98,11 +107,19 @@ class AutonomousAgent:
             # Create agent instance
             self.agent = create_agent(self.agent_type)
 
-            # Initialize Redis connection
-            self.redis = await aioredis.create_redis_pool("redis://localhost", encoding="utf-8")
+            # Initialize Redis connection (redis.asyncio API) - optional
+            try:
+                if aioredis:
+                    self.redis = aioredis.from_url("redis://localhost", decode_responses=True)
+                else:
+                    self.redis = None
+            except Exception as e:
+                logger.warning(f"Redis not available: {e}. Continuing without service discovery.")
+                self.redis = None
 
-            # Register agent in service registry
-            await self._register_agent()
+            # Register agent in service registry (if Redis available)
+            if self.redis:
+                await self._register_agent()
 
             # Initialize FastAPI app
             self._setup_api()
@@ -207,8 +224,7 @@ class AutonomousAgent:
         # Deregister from service registry
         if self.redis:
             await self._deregister_agent()
-            self.redis.close()
-            await self.redis.wait_closed()
+            await self.redis.aclose()
 
         # Stop server
         if self.server:
@@ -320,37 +336,55 @@ class AutonomousAgent:
         )
 
     async def _register_agent(self):
-        """Register agent in service registry"""
-        agent_info = {
-            "type": self.agent_type,
-            "host": "localhost",
-            "port": self.config.port,
-            "status": "running",
-            "registered_at": datetime.now().isoformat(),
-        }
+        """Register agent in service registry (gracefully handle Redis unavailability)"""
+        try:
+            agent_info = {
+                "type": self.agent_type,
+                "host": "localhost",
+                "port": self.config.port,
+                "status": "running",
+                "registered_at": datetime.now().isoformat(),
+            }
 
-        await self.redis.setex(
-            f"agent:{self.agent_type}", 300, json.dumps(agent_info)  # 5 minute TTL
-        )
+            await self.redis.setex(
+                f"agent:{self.agent_type}", 300, json.dumps(agent_info)  # 5 minute TTL
+            )
+            logger.info(f"Registered {self.agent_type} in service registry")
+        except Exception as e:
+            logger.warning(f"Service registry unavailable for {self.agent_type}: {e}")
+            # Continue without service registry
+            pass
 
     async def _deregister_agent(self):
-        """Remove agent from service registry"""
-        await self.redis.delete(f"agent:{self.agent_type}")
+        """Remove agent from service registry (gracefully handle Redis unavailability)"""
+        try:
+            await self.redis.delete(f"agent:{self.agent_type}")
+            logger.info(f"Deregistered {self.agent_type} from service registry")
+        except Exception as e:
+            logger.warning(f"Could not deregister {self.agent_type}: {e}")
+            pass
 
     async def _update_health_status(self, resource_usage: Dict[str, float]):
-        """Update health status in Redis"""
-        health_info = {
-            "status": "healthy",
-            "resource_usage": resource_usage,
-            "tasks_completed": self.tasks_completed,
-            "tasks_failed": self.tasks_failed,
-            "current_tasks": len(self.current_tasks),
-            "timestamp": datetime.now().isoformat(),
-        }
+        """Update health status in Redis (gracefully handle Redis unavailability)"""
+        if not self.redis:
+            return  # Skip if Redis not available
+            
+        try:
+            health_info = {
+                "status": "healthy",
+                "resource_usage": resource_usage,
+                "tasks_completed": self.tasks_completed,
+                "tasks_failed": self.tasks_failed,
+                "current_tasks": len(self.current_tasks),
+                "timestamp": datetime.now().isoformat(),
+            }
 
-        await self.redis.setex(
-            f"health:{self.agent_type}", 60, json.dumps(health_info)  # 1 minute TTL
-        )
+            await self.redis.setex(
+                f"health:{self.agent_type}", 60, json.dumps(health_info)  # 1 minute TTL
+            )
+        except Exception as e:
+            logger.warning(f"Could not update health status for {self.agent_type}: {e}")
+            pass
 
     async def _publish_result(self, task_id: str, result: Dict[str, Any]):
         """Publish task result to Redis"""
@@ -425,8 +459,15 @@ class AutonomousAgentManager:
 
     async def initialize(self):
         """Initialize the agent manager"""
-        # Initialize Redis
-        self.redis = await aioredis.create_redis_pool("redis://localhost", encoding="utf-8")
+        # Initialize Redis (redis.asyncio API) - optional
+        try:
+            if aioredis:
+                self.redis = aioredis.from_url("redis://localhost", decode_responses=True)
+            else:
+                self.redis = None
+        except Exception as e:
+            logger.warning(f"Redis not available: {e}. Continuing without service discovery.")
+            self.redis = None
 
         # Create autonomous agents
         for agent_type, config in self.config.items():
@@ -471,10 +512,9 @@ class AutonomousAgentManager:
 
         await asyncio.gather(*tasks, return_exceptions=True)
 
-        # Close Redis
+        # Close Redis (redis.asyncio API)
         if self.redis:
-            self.redis.close()
-            await self.redis.wait_closed()
+            await self.redis.aclose()
 
         logger.info("All agents stopped")
 

@@ -15,7 +15,16 @@ from typing import Any, Dict, List, Optional
 # Add project root to path
 sys.path.append("/app")
 
-import aioredis
+# Handle aioredis Python 3.13 compatibility
+try:
+    import redis.asyncio as aioredis
+except ImportError:
+    try:
+        import aioredis
+    except (ImportError, TypeError):
+        # Fallback: Redis not available
+        aioredis = None
+
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import JSONResponse

@@ -12,7 +12,16 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
-import aioredis
+# Handle aioredis Python 3.13 compatibility
+try:
+    import redis.asyncio as aioredis
+except ImportError:
+    try:
+        import aioredis
+    except (ImportError, TypeError):
+        # Fallback: Redis not available
+        aioredis = None
+
 import etcd3
 from consul import Consul
 
@@ -52,14 +61,20 @@ class RedisServiceRegistry(ServiceRegistry):
         self.health_check_interval = 30
 
     async def initialize(self):
-        """Initialize Redis connection"""
-        self.redis = await aioredis.create_redis_pool(self.redis_url, encoding="utf-8")
+        """Initialize Redis connection (redis.asyncio API) - optional"""
+        try:
+            if aioredis:
+                self.redis = aioredis.from_url(self.redis_url, decode_responses=True)
+            else:
+                self.redis = None
+        except Exception as e:
+            logger.warning(f"Redis not available: {e}. Service registry disabled.")
+            self.redis = None
 
     async def close(self):
-        """Close Redis connection"""
+        """Close Redis connection (redis.asyncio API)"""
         if self.redis:
-            self.redis.close()
-            await self.redis.wait_closed()
+            await self.redis.aclose()
 
     async def register(self, service_id: str, service_info: Dict[str, Any], ttl: int = 60):
         """Register a service in Redis"""

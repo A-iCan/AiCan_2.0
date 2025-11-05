@@ -1,0 +1,41 @@
+name: AiCan Ephemeral Agent Executor
+on:
+  workflow_dispatch:
+    inputs:
+      bash_commands:
+        required: true
+        type: string
+      report_path:
+        required: true
+        type: string
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run in sandbox
+        run: |
+          set -euo pipefail
+          eval "${{ inputs.bash_commands }}"
+      - name: Persist report
+        if: always()
+        run: |
+          mkdir -p .github/agent_state/reports
+          if [ -f "${{ inputs.report_path }}" ]; then
+            cp "${{ inputs.report_path }}" .github/agent_state/reports/last.json || true
+          else
+            echo '{"note":"no report file"}' > .github/agent_state/reports/last.json
+          fi
+      - name: Commit report
+        if: always()
+        run: |
+          git config user.name "AiCan Orchestrator"
+          git config user.email "orchestrator@users.noreply.github.com"
+          git add .github/agent_state/reports/last.json
+          git commit -m "agent report" || true
+          git push || true
+

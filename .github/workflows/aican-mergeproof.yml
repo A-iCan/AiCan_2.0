@@ -1,0 +1,21 @@
+name: AiCan Merge Gate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Agent Report
+        run: |
+          test -f .github/agent_state/reports/last.json || (echo "no report"; exit 1)
+          python3 - <<'PY'
+import json
+r = json.load(open('.github/agent_state/reports/last.json'))
+# Fail the gate if a zero‑regression flag is missing
+if not r.get('zero_regression_passed', False):
+    raise SystemExit(2)
+print('merge gate ok')
+PY
+
