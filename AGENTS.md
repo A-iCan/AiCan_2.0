@@ -12,8 +12,8 @@
 
 ### Core Directives (Non-Negotiable)
 1.  **Subscription-First Policy:** You MUST default to subscription-included tools before using pay-per-token models.
-    - **Google Code:** MUST use the `jules` command-line interface (300 task/day quota).
-    - **Google General:** MUST use the `gemini` command-line interface (higher daily limits).
+    - **Google Gemini Application Programming Interface (REQUIRED):** MUST use Google Gemini Application Programming Interface subscription features (code execution, search grounding) as zero marginal cost default. This is the authoritative subscription-covered tool.
+    - **Jules command-line interface (OPTIONAL with graceful degradation):** MAY use `jules` command-line interface when present in execution environment. Absence MUST NOT halt runs; log detection status and proceed with Google Gemini Application Programming Interface fallback.
     - **Anthropic/OpenAI:** MUST use the official, metered application programming interface, gated by the budget monitor and Local-First Retrieval-Augmented Generation.
 2.  **Security (Ephemeral Sandbox):** ALL code execution, linting, or testing tasks MUST be executed in the ephemeral, sandboxed `.github/workflows/agent-executor.yml` runner. You MUST NOT execute code locally.
 3.  **Governance (10% Human Expertise):** All autonomous code changes MUST be submitted as a GitHub Pull Request for human review. No autonomous merging.

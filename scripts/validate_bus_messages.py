@@ -12,7 +12,7 @@ Bus Message Validator - Clear, Coordinate, Confirm compliance
 import os, json, time, sys, csv
 from datetime import datetime, timezone, timedelta
 
-BUS_IN = os.environ.get("C3_BUS_IN", "DevAge/bus/message_bus.jsonl")
+BUS_IN = os.environ.get("C3_BUS_IN", "/Users/nguythe/DevAge/bus/message_bus.jsonl")
 REQUIRED_FIELDS = ["timestamp","from","to","priority","sop","type","correlation_id","verification"]
 ACK_WAIT_SECONDS = int(os.environ.get("C3_ACK_WAIT_SECONDS", "30"))
 THRESHOLD = float(os.environ.get("BUS_COMPLIANCE_THRESHOLD", "0.80"))
@@ -24,10 +24,15 @@ def parse_jsonl(path, limit=5000):
     with open(path, "r") as f:
         for i, line in enumerate(f):
             if i >= limit: break
+            line = line.strip()
+            if not line:
+                continue
             try:
-                msgs.append(json.loads(line))
+                obj = json.loads(line)
+                if isinstance(obj, dict):
+                    msgs.append(obj)
             except Exception:
-                pass
+                continue
     return msgs
 
 def has_required_fields(m):
@@ -108,4 +113,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
