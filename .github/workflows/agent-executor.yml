@@ -1,41 +1,119 @@
-name: AiCan Ephemeral Agent Executor
+name: AiCan Ephemeral Sandbox Executor
+
+# Zero-trust executor: creates branch, runs commands, opens PR, reports to issue
+# Part of AVE v24 ephemeral sandbox pattern
+
 on:
   workflow_dispatch:
     inputs:
+      task_description:
+        description: 'Natural language task description'
+        required: true
       bash_commands:
+        description: 'Exact, non-interactive bash commands to execute'
         required: true
-        type: string
-      report_path:
+      issue_number:
+        description: 'GitHub issue number to report back to'
         required: true
-        type: string
+      branch_name:
+        description: 'Base branch to check out before creating a task branch'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
 jobs:
-  run:
+  execute-task:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    permissions:
-      contents: write
-      pull-requests: write
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Run in sandbox
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch_name }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Detect subscription CLIs (optional)
+        run: |
+          bash scripts/detect_clis.sh || true
+
+      - name: Execute autonomous task in isolated branch
+        id: exec
+        env:
+          ISSUE: ${{ inputs.issue_number }}
+          DESC: ${{ inputs.task_description }}
         run: |
           set -euo pipefail
-          eval "${{ inputs.bash_commands }}"
-      - name: Persist report
-        if: always()
-        run: |
-          mkdir -p .github/agent_state/reports
-          if [ -f "${{ inputs.report_path }}" ]; then
-            cp "${{ inputs.report_path }}" .github/agent_state/reports/last.json || true
-          else
-            echo '{"note":"no report file"}' > .github/agent_state/reports/last.json
-          fi
-      - name: Commit report
-        if: always()
-        run: |
-          git config user.name "AiCan Orchestrator"
-          git config user.email "orchestrator@users.noreply.github.com"
-          git add .github/agent_state/reports/last.json
-          git commit -m "agent report" || true
-          git push || true
 
+          echo "=== Autonomous Task ==="
+          echo "Issue: ${ISSUE}"
+          echo "Desc : ${DESC}"
+          echo "======================="
+
+          git config user.name  "AiCan Orchestrator Bot"
+          git config user.email "bot@aican.ai"
+
+          NEW_BRANCH="aican-task-${ISSUE}-${GITHUB_RUN_ID}"
+          git checkout -b "$NEW_BRANCH"
+
+          echo "--- begin commands ---"
+          bash -lc "${{ inputs.bash_commands }}"
+          echo "--- end commands ---"
+
+          if ! git diff --quiet; then
+            git add -A
+            git commit -m "Autonomous task: ${DESC}"
+            git push --set-upstream origin "$NEW_BRANCH"
+            echo "pushed=true" >> $GITHUB_OUTPUT
+            echo "branch=$NEW_BRANCH" >> $GITHUB_OUTPUT
+          else
+            echo "No file changes detected."
+            echo "pushed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Open Pull Request
+        if: steps.exec.outputs.pushed == 'true'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const issue = Number(process.env.ISSUE_NUMBER || "${{ inputs.issue_number }}");
+            const desc  = process.env.DESC || "${{ inputs.task_description }}";
+            const head  = "${{ steps.exec.outputs.branch }}";
+            const base  = "${{ inputs.branch_name }}";
+
+            const { data: pr } = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo:  context.repo.repo,
+              title: `[AI Task] ${desc}`,
+              head,
+              base,
+              body: `Fixes #${issue}. Executed in an ephemeral runner.\n\n**Task:** ${desc}\n\n_This PR was created by the AiCan Orchestrator in a secure, isolated sandbox._`
+            });
+
+            core.setOutput('pr_number', pr.number);
+
+      - name: Comment outcome to issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ "${{ steps.exec.outputs.pushed }}" = "true" ]; then
+            MSG="**Task:** ${{ inputs.task_description }}%0A**Branch:** ${{ steps.exec.outputs.branch }}%0A**Run:** ${RUN_URL}"
+          else
+            MSG="**Task:** ${{ inputs.task_description }}%0A**Note:** No changes detected%0A**Run:** ${RUN_URL}"
+          fi
+          gh issue comment "${{ inputs.issue_number }}" --body "${MSG}"

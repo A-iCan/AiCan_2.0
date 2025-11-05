@@ -1,0 +1,119 @@
+name: AVE Auto-Validation (Zero Regression Gate)
+
+# Statistical gate that BLOCKS merges on statistically significant regressions
+# Requires n ≥ EXPERIMENT_MIN_SAMPLE per arm before enforcing
+# Part of AVE v24 zero-regression enforcement
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  RESULTS_CSV: results/ab_metrics.csv
+  EXPERIMENT_MIN_SAMPLE: ${{ vars.EXPERIMENT_MIN_SAMPLE || '300' }}
+  ALPHA_THRESHOLD: ${{ vars.ALPHA_THRESHOLD || '0.01' }}
+  EFFECT_DIRECTION: higher_is_better # Change to "lower_is_better" for latency, error rates
+
+jobs:
+  stat-gate:
+    name: Statistical Zero-Regression Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install validation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas scipy numpy
+
+      - name: Run statistical gate
+        id: gate
+        env:
+          RESULTS_CSV: ${{ env.RESULTS_CSV }}
+          EXPERIMENT_MIN_SAMPLE: ${{ env.EXPERIMENT_MIN_SAMPLE }}
+          ALPHA_THRESHOLD: ${{ env.ALPHA_THRESHOLD }}
+          EFFECT_DIRECTION: ${{ env.EFFECT_DIRECTION }}
+        run: |
+          python platform/validation/stat_gate.py
+
+      - name: Post gate summary on PR
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const gatePath = 'platform/validation/.gate_out.json';
+            
+            let body = '';
+            if (fs.existsSync(gatePath)) {
+              const gate = JSON.parse(fs.readFileSync(gatePath, 'utf8'));
+              
+              const icon = gate.blocked ? '🚫' : '✅';
+              const status = gate.blocked ? '**BLOCKED**' : '**PASSED**';
+              
+              body = [
+                '## ' + icon + ' AVE Auto-Validation Gate',
+                '',
+                '**Status:** ' + status,
+                '**Test:** ' + gate.test_used,
+                '**Sample Sizes:** control n=' + gate.n_control + ', treatment n=' + gate.n_treatment,
+                '**Effect:** ' + gate.effect.toFixed(6) + ' (' + gate.effect_direction + ')',
+                '**p-value:** ' + gate.pvalue.toFixed(6),
+                '**Alpha:** ' + process.env.ALPHA_THRESHOLD,
+                '',
+                '**Decision:** ' + gate.decision,
+                '',
+                gate.blocked ? 
+                  '🚫 **This PR is blocked due to statistically significant regression.**' :
+                  '✅ No regression detected. This PR may proceed.',
+                '',
+                '_Enforced by AVE Auto-Validation (Crucible 3.0)_'
+              ].join('\n');
+            } else {
+              body = [
+                '## ℹ️ AVE Auto-Validation',
+                '',
+                '**Status:** NOT ENFORCED',
+                '',
+                'No gate output found. Validation script likely soft-skipped due to:',
+                '- Missing ab_metrics.csv file',
+                '- Insufficient sample size (n < ' + process.env.EXPERIMENT_MIN_SAMPLE + ' per arm)',
+                '',
+                '_Gate will activate once experimental data meets minimum requirements._'
+              ].join('\n');
+            }
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: body
+            });
+
+      - name: Fail job if blocked
+        if: always()
+        run: |
+          if [ -f platform/validation/.gate_out.json ]; then
+            BLOCKED=$(jq -r '.blocked' platform/validation/.gate_out.json)
+            if [ "$BLOCKED" = "true" ]; then
+              echo "::error::Merge blocked by statistical gate (statistically significant regression detected)"
+              exit 1
+            fi
+          fi
+          echo "✅ Statistical gate: PASSED"
+
