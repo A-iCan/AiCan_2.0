@@ -1,5 +1,5 @@
 name: Budget Guard (hourly)
-on:
+'on':
   schedule:
     - cron: "0 * * * *"  # Run every hour
   workflow_dispatch: {}
