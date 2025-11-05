@@ -44,15 +44,18 @@ class SubscriptionRouter:
         # C³ Bus integration (AVE v24)
         self.c3_bus_enabled = _HAS_C3_BUS
         
-        self.quotas_config = {
-            # Google Ultra subscription quotas (documented limits)
-            "gemini_ultra": {
-                "daily_requests": 1500,  # Gemini API tier limit
-                "concurrent": 15,
-                "model": "gemini-2.0-flash-exp",  # Actual model name
-                "features": ["code_execution", "grounding", "function_calling"],
-                "api_endpoint": "https://generativelanguage.googleapis.com/v1beta/"
-            },
+               self.quotas_config = {
+                   # Google Gemini API subscription quotas (VERIFIED in Phase One)
+                   # Evidence: Run 19090334903 (4/4 tests passed)
+                   "gemini_api": {
+                       "daily_requests": 1500,  # Gemini API tier limit
+                       "concurrent": 15,
+                       "model": "gemini-2.0-flash-exp",  # VERIFIED model
+                       "features_verified": ["code_execution"],  # VERIFIED in Phase One
+                       "features_untested": ["grounding", "function_calling"],  # Not tested yet
+                       "api_endpoint": "https://generativelanguage.googleapis.com/v1beta/",
+                       "verification_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903"
+                   },
             # GitHub Actions (Education tier: 3000 minutes/month)
             "github_actions": {
                 "monthly_minutes": 3000,
