@@ -1,0 +1,156 @@
+name: Statistical Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+# Only run for PRs labeled with 'experiment'
+# Jules auto-creates PRs with this label when using AUTO_CREATE_PR mode
+
+jobs:
+  validate:
+    if: contains(github.event.pull_request.labels.*.name, 'experiment')
+    runs-on: ubuntu-latest
+    
+    permissions:
+      contents: read
+      pull-requests: write
+    
+    steps:
+      - name: Checkout baseline (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: baseline
+      
+      - name: Setup Node.js for baseline
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Run baseline tests
+        working-directory: baseline
+        run: |
+          # Run tests and capture results
+          # Note: Adjust test command based on your project
+          npm test --json > ../baseline.json || echo '{"numTotalTests":0,"numPassedTests":0,"numFailedTests":0}' > ../baseline.json
+        continue-on-error: true
+      
+      - name: Checkout experiment (PR branch)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+          path: experiment
+      
+      - name: Setup Node.js for experiment
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      
+      - name: Run experiment tests
+        working-directory: experiment
+        run: |
+          # Run tests and capture results
+          npm test --json > ../experiment.json || echo '{"numTotalTests":0,"numPassedTests":0,"numFailedTests":0}' > ../experiment.json
+        continue-on-error: true
+      
+      - name: Setup Python for statistical analysis
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Statistical Analysis
+        id: analysis
+        run: |
+          # Use statistical gate from experiment branch
+          python3 experiment/scripts/statistical_gate.py \
+            baseline.json experiment.json > result.json
+          
+          # Extract decision
+          DECISION=$(python3 -c "import json; print(json.load(open('result.json'))['decision'])")
+          echo "decision=$DECISION" >> $GITHUB_OUTPUT
+          
+          # Display results
+          echo "=== Statistical Validation Result ==="
+          cat result.json | python3 -m json.tool
+        continue-on-error: true
+      
+      - name: Label PR with validation result
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DECISION="${{ steps.analysis.outputs.decision }}"
+          
+          # Default to FAIL if analysis didn't run
+          if [ -z "$DECISION" ]; then
+            DECISION="FAIL"
+          fi
+          
+          # Remove old validation labels
+          gh pr edit ${{ github.event.number }} \
+            --remove-label "validation:PASS" \
+            --remove-label "validation:REVIEW" \
+            --remove-label "validation:FAIL" \
+            2>/dev/null || true
+          
+          # Add new validation label
+          gh pr edit ${{ github.event.number }} --add-label "validation:$DECISION"
+          
+          echo "✅ PR labeled as validation:$DECISION"
+      
+      - name: Comment validation summary
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          DECISION="${{ steps.analysis.outputs.decision }}"
+          
+          if [ -z "$DECISION" ]; then
+            DECISION="FAIL"
+          fi
+          
+          # Create comment based on decision
+          if [ "$DECISION" = "PASS" ]; then
+            EMOJI="✅"
+            MESSAGE="**Statistical validation PASSED**"
+            NEXT_STEPS="This experiment shows statistically significant improvement (p < 0.05, effect size ≥ 20%). **Ready for human review and merge.**"
+          elif [ "$DECISION" = "REVIEW" ]; then
+            EMOJI="⚠️"
+            MESSAGE="**Statistical validation requires REVIEW**"
+            NEXT_STEPS="This experiment shows improvement but below the 20% effect size threshold. **Human expertise gate required.**"
+          else
+            EMOJI="❌"
+            MESSAGE="**Statistical validation FAILED**"
+            NEXT_STEPS="This experiment did not meet statistical significance criteria. **Not recommended for merge.**"
+          fi
+          
+          # Post comment
+          gh pr comment ${{ github.event.number }} -b "## $EMOJI Experiment Validation
+
+$MESSAGE
+
+### Next Steps
+$NEXT_STEPS
+
+### Validation Details
+\`\`\`json
+$(cat result.json 2>/dev/null || echo '{\"error\": \"Analysis failed to complete\"}'  | python3 -m json.tool)
+\`\`\`
+
+---
+**Workflow:** experiment_validation.yml  
+**Framework:** H0M Statistical Gate (SOP v13)  
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-results
+          path: |
+            baseline.json
+            experiment.json
+            result.json
+          retention-days: 30

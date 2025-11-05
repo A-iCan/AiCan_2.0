@@ -187,3 +187,9 @@ infographics/
 *.mov
 DevAge/bus/var_bus.jsonl
 DevAge/bus/var_bus.jsonl.lock
+
+# Automation artifacts (Jules experiment system)
+automation/hypotheses/queue.jsonl
+automation/hypotheses/queue.jsonl.backup
+automation/results/
+automation/logs/
