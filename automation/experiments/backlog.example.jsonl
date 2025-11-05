@@ -1,0 +1,24 @@
+{
+  "id": "EXP-20251105-001",
+  "hypothesis": "Replacing synchronous API calls with async/await will improve response time by 30%",
+  "test_spec": "Modify api/client.py to use async methods, measure endpoint response times, compare baseline",
+  "baseline_metric": "avg_response_time_ms: 250",
+  "success_criteria": "p<0.01 AND effect>0.20",
+  "estimated_impact": "high"
+}
+{
+  "id": "EXP-20251105-002",
+  "hypothesis": "Implementing connection pooling will reduce database query latency by 20%",
+  "test_spec": "Add connection pool to database client, measure query times for 1000 queries, compare baseline",
+  "baseline_metric": "avg_query_time_ms: 50",
+  "success_criteria": "p<0.01 AND effect>0.20",
+  "estimated_impact": "medium"
+}
+{
+  "id": "EXP-20251105-003",
+  "hypothesis": "Caching frequently accessed configuration will improve startup time by 40%",
+  "test_spec": "Add in-memory cache for config values, measure application startup time over 100 restarts, compare baseline",
+  "baseline_metric": "avg_startup_time_ms: 1500",
+  "success_criteria": "p<0.01 AND effect>0.20",
+  "estimated_impact": "high"
+}
