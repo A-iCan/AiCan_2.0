@@ -1,1 +1,0 @@
-{"schema":"s2-req.v2","request_id":"METRICS_SNAPSHOT","idempotency_key":"MTR_20251009T114020","priority":"P1_HIGH","action":"EXEC_PLAN","params":{"commands":["curl -s localhost:5050/api/golden_signals","top -l 1 | grep CPU"]}}

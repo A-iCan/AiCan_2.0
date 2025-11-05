@@ -1,3 +1,0 @@
-{"test":1,"case":"valid_hmac","result":"FAIL"}
-{"test":2,"case":"missing_secret","result":"FAIL"}
-{"test":3,"case":"invalid_signature","result":"FAIL"}

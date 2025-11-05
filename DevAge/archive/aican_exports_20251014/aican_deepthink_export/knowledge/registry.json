@@ -1,8 +1,0 @@
-{
-  "agents": {
-    "s2_heartbeat": {"port": 9201, "status": "running", "function": "staleness_monitor"},
-    "s2_rollback": {"port": 9202, "status": "running", "function": "regression_detector"},
-    "s2_sop_monitor": {"port": 9203, "status": "running", "function": "ack_only_tracker"}
-  },
-  "last_update": "2025-10-11T04:52:36Z"
-}
