@@ -106,7 +106,14 @@ jobs:
           cat /tmp/directive.json
 
           # Add routing metadata to directive before append
-          jq --arg status "$ROUTING_STATUS" '.routing_status = $status | .intake_timestamp = now | fromdate | todate' < /tmp/directive.json > /tmp/directive_routed.json
+          # Fixed jq: use simple assignment (now | fromdate | todate was invalid jq syntax)
+          INTAKE_TS=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          jq --arg status "$ROUTING_STATUS" --arg ts "$INTAKE_TS" \
+            '.routing_status = $status | .intake_timestamp = $ts' \
+            < /tmp/directive.json > /tmp/directive_routed.json || {
+            echo "❌ ERROR: jq metadata injection failed"
+            exit 1
+          }
 
           rm -f bus/outbox/bus_outbox.jsonl
           printf '%s\n' "$(cat /tmp/directive_routed.json)" >> bus/outbox/bus_outbox.jsonl
