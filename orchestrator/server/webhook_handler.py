@@ -36,36 +36,80 @@ async def verify_signature(request: Request):
 
 async def process_webhook_task(payload: dict):
     """
-    Asynchronous task processing.
+    Asynchronous task processing with distributed quota checking.
     This is where the 80% Artificial Intelligence Grind happens.
+
+    Implementation phases:
+    1. Parse payload and validate
+    2. Initialize GitHub App Client
+    3. Create Distributed Quota Store
+    4. Atomically check subscription quota
+    5. Route task to subscription-first router if quota available
+    6. Post quota-exceeded message if not available
     """
     print(f"Processing task for issue #{payload.get('issue', {}).get('number')}")
-    
+
     # Extract key information
     installation_id = payload.get("installation", {}).get("id")
     repo_owner = payload.get("repository", {}).get("owner", {}).get("login")
     repo_name = payload.get("repository", {}).get("name")
     issue_number = payload.get("issue", {}).get("number")
     task_prompt = payload.get("comment", {}).get("body", "")
-    
+
     if not all([installation_id, repo_owner, repo_name, issue_number, task_prompt]):
         print("Incomplete payload, skipping.")
         return
 
-    # 1. Initialize the correct, distributed-safe router
-    router = TaskRouter(
-        installation_id=installation_id,
-        owner=repo_owner,
-        repo=repo_name
-    )
-    
-    # 2. Route the task
-    # This will check quotas and dispatch to the correct tool (Jules, Gemini, or API)
-    # The router itself handles dispatching to the ephemeral sandbox.
-    await router.route_and_dispatch_task(
-        task_prompt=task_prompt,
-        issue_number=issue_number
-    )
+    try:
+        # 1. Initialize GitHub App Client
+        github_client = GitHubAppClient(
+            app_id=GITHUB_APP_ID,
+            installation_id=installation_id,
+            private_key_path=GITHUB_APP_PRIVATE_KEY_PATH,
+            owner=repo_owner,
+            repo=repo_name
+        )
+
+        # 2. Initialize Distributed Quota Store
+        try:
+            from orchestrator.services.distributed_quota_store import DistributedQuotaStore
+            quota_store = DistributedQuotaStore(github_client=github_client)
+        except ImportError:
+            print("WARNING: DistributedQuotaStore not available, skipping quota check")
+            quota_store = None
+
+        # 3. Atomic Quota Check (if available)
+        quota_available = True
+        if quota_store:
+            resource_name = "jules_tasks"
+            limit = 300  # Jules daily limit
+            quota_available = await quota_store.check_and_increment(resource_name, limit)
+
+        if quota_available:
+            # 4. Route the task
+            print(f"Quota available. Routing task for issue #{issue_number}")
+            router = TaskRouter(
+                installation_id=installation_id,
+                owner=repo_owner,
+                repo=repo_name
+            )
+
+            await router.route_and_dispatch_task(
+                task_prompt=task_prompt,
+                issue_number=issue_number
+            )
+        else:
+            # 5. Post quota-exceeded message
+            print(f"Quota EXCEEDED for issue #{issue_number}")
+            await github_client.post_comment(
+                issue_number=issue_number,
+                body="⚠️ Quota Exceeded: My daily subscription limit has been reached. This task will be deferred."
+            )
+
+    except Exception as e:
+        print(f"ERROR processing task: {e}")
+        import traceback
+        traceback.print_exc()
 
 @app.post("/webhook")
 async def github_webhook(request: Request, background_tasks: BackgroundTasks):
