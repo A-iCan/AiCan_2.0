@@ -3,6 +3,12 @@ name: Experiment Dispatch (Repository Dispatch)
 on:
   repository_dispatch:
     types: [run-experiments, jules-capacity-burn]
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: 'Reason for manual trigger'
+        required: false
+        default: 'Manual execution'
 
 permissions:
   contents: write
