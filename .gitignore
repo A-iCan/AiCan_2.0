@@ -187,3 +187,7 @@ infographics/
 *.mov
 DevAge/bus/var_bus.jsonl
 DevAge/bus/var_bus.jsonl.lock
+
+# AiDSM Experiment Data
+automation/experiments/backlog.jsonl
+automation/experiments/results/

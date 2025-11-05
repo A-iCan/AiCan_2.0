@@ -1,0 +1,68 @@
+name: AiDSM Validation Gate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'exp/**'  # Experiment branches only
+
+jobs:
+  statistical_validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          pip install scipy numpy pandas
+      
+      - name: Run Baseline Tests
+        id: baseline
+        run: |
+          # Placeholder for running baseline tests
+          # Adapt this to your actual test command
+          echo '{"tests": [{"duration": 1.0}, {"duration": 1.1}]}' > baseline_results.json
+          echo "Created baseline_results.json"
+          
+      - name: Run Experiment Tests  
+        id: experiment
+        run: |
+          # Placeholder for running experiment tests
+          # Adapt this to your actual test command
+          echo '{"tests": [{"duration": 0.8}, {"duration": 0.9}]}' > experiment_results.json
+          echo "Created experiment_results.json"
+          
+      - name: Statistical Analysis
+        id: stats
+        continue-on-error: true
+        run: |
+          python3 scripts/statistical_gate.py \
+            --baseline baseline_results.json \
+            --experiment experiment_results.json \
+            --alpha 0.01 \
+            --min_effect 0.20
+          DECISION_EXIT_CODE=$?
+          echo "exit_code=$DECISION_EXIT_CODE" >> $GITHUB_OUTPUT
+      
+      - name: Auto-Decision
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXIT_CODE="${{ steps.stats.outputs.exit_code }}"
+          
+          if [ "$EXIT_CODE" = "0" ]; then
+            echo "✓ KEPT: Merging automatically"
+            gh pr merge --auto --squash
+          elif [ "$EXIT_CODE" = "1" ]; then
+            echo "✗ PRUNED: Closing automatically"
+            gh pr close
+            gh pr comment --body "Experiment failed statistical gates and was automatically pruned."
+          else
+            echo "⚠ MANUAL: Requires human review"
+            gh pr comment --body "Experiment results require manual review. Statistical thresholds not clearly met."
+          fi
