@@ -15,6 +15,12 @@
 
 set -euo pipefail
 
+# Colors for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
 # Configuration
 JULES_CONFIG="${JULES_CONFIG:-.jules/config.json}"
 HYPOTHESIS_QUEUE="${HYPOTHESIS_QUEUE:-automation/hypotheses/queue.jsonl}"
@@ -36,12 +42,6 @@ if ! [[ "$CONCURRENT" =~ ^[0-9]+$ ]]; then
     echo "Usage: $0 [max_experiments] [concurrent]"
     exit 1
 fi
-
-# Colors for output
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-NC='\033[0m' # No Color
 
 echo "=== Jules Experiment Executor ==="
 echo "Config: $JULES_CONFIG"
