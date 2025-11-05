@@ -166,7 +166,7 @@ $PR_BODY
           PR_URL="${{ steps.create_pr.outputs.pr_url }}"
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ✅ AUTO-PR CREATED
+          gh issue comment 216 -R A-iCan/AiCan_2.0 -b "## ✅ AUTO-PR CREATED
 
 **Correlation ID:** $CORRELATION_ID  
 **PR:** $PR_URL  
@@ -189,7 +189,7 @@ Agent Proxy successfully created pull request for review.
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           BRANCH_NAME="${{ steps.branch.outputs.branch_name }}"
           
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ✅ BRANCH CREATED (Manual PR Mode)
+          gh issue comment 216 -R A-iCan/AiCan_2.0 -b "## ✅ BRANCH CREATED (Manual PR Mode)
 
 **Correlation ID:** $CORRELATION_ID  
 **Branch:** $BRANCH_NAME  
@@ -213,7 +213,7 @@ gh pr create --base main --head $BRANCH_NAME --title \"Your title\" --body \"Des
           CORRELATION_ID="${{ github.event.inputs.correlation_id || github.event.client_payload.correlation_id }}"
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "## ⚠️ NO CHANGES
+          gh issue comment 216 -R A-iCan/AiCan_2.0 -b "## ⚠️ NO CHANGES
 
 **Correlation ID:** $CORRELATION_ID  
 **Reason:** No changes to commit  

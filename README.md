@@ -5,7 +5,7 @@ A production-ready multi-agent orchestration system with enterprise-grade infras
 - Agent and Tool contracts with schema validation  
 - Provider abstraction with deterministic record/replay and budget enforcement
 
-[![Notion JS Starter](https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/notion-js-starter.yml/badge.svg)](https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/notion-js-starter.yml)
+[![Notion JS Starter](https://github.com/A-iCan/AiCan_2.0/actions/workflows/notion-js-starter.yml/badge.svg)](https://github.com/A-iCan/AiCan_2.0/actions/workflows/notion-js-starter.yml)
 
 ## Quick Start
 

@@ -166,7 +166,7 @@ echo ""
 
 # Post to GitHub
 echo "Posting to GitHub Issue #216..."
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 --repo A-iCan/AiCan_2.0 \
   --body "$(printf '```bus\n%s\n```' "$(echo "$KIO_MESSAGE" | jq -c .)")"
 
 echo ""

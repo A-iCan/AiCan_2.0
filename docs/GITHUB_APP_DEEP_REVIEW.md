@@ -2,7 +2,7 @@
 
 **Agent**: Cursor 2  
 **Timestamp**: 2025-11-05T02:48:00Z  
-**Repository**: teano-uTTu-9788/AiCan_2.0  
+**Repository**: A-iCan/AiCan_2.0  
 **Protocol**: Standard Operating Procedure v24.0 (Adversarial Security Assessment)  
 **Mode**: Adversarial, Devil's Advocate, Security, Programmer  
 **Correlation**: cursor-2-github-app-review-1762310945
@@ -320,7 +320,7 @@ from aican.policies.autonomy_policy import is_safe_for_automerge
 
 ```bash
 # Enable required status checks on main branch
-gh api -X PUT /repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
+gh api -X PUT /repos/A-iCan/AiCan_2.0/branches/main/protection \
   --input - <<'EOF'
 {
   "required_status_checks": {
@@ -492,7 +492,7 @@ The newly deployed Autonomous Validation Engine provides the foundation for safe
 
 1. **Add Required Status Checks**:
 ```bash
-gh api -X PUT /repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
+gh api -X PUT /repos/A-iCan/AiCan_2.0/branches/main/protection \
   -f required_status_checks[strict]=true \
   -f required_status_checks[contexts][]=validation_engine \
   -f required_status_checks[contexts][]=mergeproof
@@ -500,7 +500,7 @@ gh api -X PUT /repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
 
 2. **Verify Configuration**:
 ```bash
-gh api /repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection | \
+gh api /repos/A-iCan/AiCan_2.0/branches/main/protection | \
   jq '.required_status_checks'
 ```
 

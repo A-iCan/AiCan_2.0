@@ -98,5 +98,5 @@ print()
 print("Next steps:")
 print("1. Commit this file: git add automation/hypotheses/queue.jsonl scripts/run_monetization_sprint.py")
 print("2. Push: git commit -m 'feat: Load monetization sprint tasks' && git push")
-print("3. Trigger: gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches -F event_type=run-experiments")
+print("3. Trigger: gh api repos/A-iCan/AiCan_2.0/dispatches -F event_type=run-experiments")
 

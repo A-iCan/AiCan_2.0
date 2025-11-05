@@ -23,13 +23,13 @@ echo "✅ Posted to local bus"
 echo ""
 
 # Post to GitHub
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR1")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR1")"
 echo "✅ Posted Directive 1 (P1 Benchmark)"
 
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR2")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR2")"
 echo "✅ Posted Directive 2 (P1 Monetization)"
 
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR3")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$DIR3")"
 echo "✅ Posted Directive 3 (Manual Video)"
 
 echo ""

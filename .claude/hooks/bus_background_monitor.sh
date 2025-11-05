@@ -32,7 +32,7 @@ fi
 
 # Try to post heartbeat to Team Bus (non-blocking)
 {
-  gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "🫀 Agent heartbeat: $(whoami) $(date -u +%Y-%m-%dT%H:%M:%SZ)" 2>/dev/null || true
+  gh issue comment 216 -R A-iCan/AiCan_2.0 --body "🫀 Agent heartbeat: $(whoami) $(date -u +%Y-%m-%dT%H:%M:%SZ)" 2>/dev/null || true
 } &
 
 exit 0  # Always succeed (non-blocking)

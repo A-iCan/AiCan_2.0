@@ -34,7 +34,7 @@ This document defines the precise signals that trigger automatic Jules dispatch 
 gh label create jules \
   --description "Triggers automatic dispatch to Jules for code work (PR-only delivery)" \
   --color "0E8A16" \
-  -R teano-uTTu-9788/AiCan_2.0
+  -R A-iCan/AiCan_2.0
 ```
 
 ---
@@ -212,7 +212,7 @@ if jules_client.get_usage_today() >= 300:
     "jules_session_id": "session-abc123",
     "status": "complete",
     "pr_number": 385,
-    "pr_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/385",
+    "pr_url": "https://github.com/A-iCan/AiCan_2.0/pull/385",
     "files_changed": 3,
     "lines_added": 150,
     "tests_added": 42,

@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 class AutoPRDispatcher:
     """Dispatches repository_dispatch events for auto-PR creation"""
     
-    def __init__(self, github_token: Optional[str] = None, repo: str = "teano-uTTu-9788/AiCan_2.0"):
+    def __init__(self, github_token: Optional[str] = None, repo: str = "A-iCan/AiCan_2.0"):
         self.github_token = github_token or os.environ.get("GITHUB_TOKEN")
         self.repo = repo
         self.base_url = f"https://api.github.com/repos/{repo}/dispatches"

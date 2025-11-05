@@ -17,14 +17,14 @@
 - **Latency:** ~2-3 seconds per API call (acceptable)
 - **Cost observations:** Covered by Google AI Studio subscription (zero marginal cost)
 
-**Evidence URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
+**Evidence URL:** https://github.com/A-iCan/AiCan_2.0/actions/runs/19090334903
 
 ---
 
 ## Evidence
 
 ### Link to Actions Run Logs
-https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
+https://github.com/A-iCan/AiCan_2.0/actions/runs/19090334903
 
 ### Snippet: Successful Authentication Message
 ```

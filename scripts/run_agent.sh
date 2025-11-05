@@ -3,7 +3,7 @@
 # Usage:
 #  - Create a Python virtualenv in the repo root: python3 -m venv .venv
 #  - Activate and install requirements: source .venv/bin/activate && pip install -r requirements.txt
-#  - Export required env vars: export GITHUB_TOKEN=..., export REPO=teano-uTTu-9788/AiCan_2.0, export ISSUE_NUMBER=216
+#  - Export required env vars: export GITHUB_TOKEN=..., export REPO=A-iCan/AiCan_2.0, export ISSUE_NUMBER=216
 #  - Run: ./scripts/run_agent.sh
 
 set -euo pipefail

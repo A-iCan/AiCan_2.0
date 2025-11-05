@@ -222,7 +222,7 @@ python3 scripts/start-agents.py \
 ```bash
 # Instead of coding locally, trigger autonomous execution:
 gh workflow run agent-executor.yml \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   -f task_description="Implement feature X" \
   -f bash_commands="python3 generate_feature.py"
 ```

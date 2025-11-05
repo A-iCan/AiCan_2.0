@@ -16,7 +16,7 @@ https://vercel.com/new
 ### 1.2 Import Git Repository
 1. Click "Add New Project"
 2. Select "Import Git Repository"
-3. Search for: `teano-uTTu-9788/AiCan_2.0`
+3. Search for: `A-iCan/AiCan_2.0`
 4. Click "Import"
 
 ### 1.3 Configure Project Settings

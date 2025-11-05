@@ -151,7 +151,7 @@ response = requests.post(
 // n8n HTTP Request node
 {
   "method": "POST",
-  "url": "https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches",
+  "url": "https://api.github.com/repos/A-iCan/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches",
   "authentication": "headerAuth",
   "headers": {
     "Authorization": "Bearer {{$credentials.githubToken}}",

@@ -35,7 +35,7 @@ This means the GitHub App is either:
 3. **Click on the App** to view its configuration
 
 4. **Check "Repository access" section:**
-   - If you see `teano-uTTu-9788/AiCan_2.0` listed → ✅ **App is installed**
+   - If you see `A-iCan/AiCan_2.0` listed → ✅ **App is installed**
    - If you don't see it → ❌ **App needs to be added**
 
 ### Check Via API (Alternative)
@@ -45,7 +45,7 @@ This means the GitHub App is either:
 gh api /user/installations
 
 # Check specific repository installation (requires user auth, may fail)
-gh api /repos/teano-uTTu-9788/AiCan_2.0/installation
+gh api /repos/A-iCan/AiCan_2.0/installation
 ```
 
 **Note:** The API endpoint requires GitHub App authentication, not user authentication, so it may fail with HTTP 401. Use the web UI method instead.
@@ -65,7 +65,7 @@ gh api /repos/teano-uTTu-9788/AiCan_2.0/installation
 
 3. **Select "Repository access":**
    - Choose **"Only select repositories"**
-   - Click the dropdown and select: **`teano-uTTu-9788/AiCan_2.0`**
+   - Click the dropdown and select: **`A-iCan/AiCan_2.0`**
 
 4. **Click "Save"**
 
@@ -88,7 +88,7 @@ After installing the App, add these secrets to your repository:
 ### Navigate to Repository Secrets
 
 ```
-https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 ```
 
 ### Add Required Secrets
@@ -123,7 +123,7 @@ https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
 
 1. **Navigate to Actions:**
    ```
-   https://github.com/teano-uTTu-9788/AiCan_2.0/actions
+   https://github.com/A-iCan/AiCan_2.0/actions
    ```
 
 2. **Find "Assistant Runner (GitHub App auth)"** workflow
@@ -156,7 +156,7 @@ If a workflow failed previously:
 **Solution:**
 1. Go to https://github.com/settings/installations
 2. Click "AiCan-Orchestrator"
-3. Add `teano-uTTu-9788/AiCan_2.0` to repository access
+3. Add `A-iCan/AiCan_2.0` to repository access
 4. Save changes
 
 ### Error: "Failed to get installation id: 401"
@@ -196,7 +196,7 @@ If a workflow failed previously:
 Before running workflows that require GitHub App authentication:
 
 - [ ] GitHub App "AiCan-Orchestrator" is installed
-- [ ] Repository `teano-uTTu-9788/AiCan_2.0` is added to App access
+- [ ] Repository `A-iCan/AiCan_2.0` is added to App access
 - [ ] App has required permissions (Contents, PRs, Issues)
 - [ ] `ORCHESTRATOR_APP_ID` secret is set
 - [ ] `ORCHESTRATOR_PRIVATE_KEY` secret is set

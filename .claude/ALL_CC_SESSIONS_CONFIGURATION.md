@@ -103,7 +103,7 @@
 ## TEAM BUS COORDINATION
 
 **Hub:** GitHub Issue #216 (SSOT - Single Source of Truth)
-**Repo:** teano-uTTu-9788/AiCan_2.0
+**Repo:** A-iCan/AiCan_2.0
 **Protocol:** C³ (Clear → Coordinate → Confirm)
 **Agents Visible:** All 6 agents tracked
 
@@ -220,7 +220,7 @@ cat /tmp/team_bus_agent_registry.json | jq .
 
 **Check Team Bus:**
 ```bash
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments --jq '.comments | length'
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments --jq '.comments | length'
 ```
 
 **Check Hook Configuration:**
