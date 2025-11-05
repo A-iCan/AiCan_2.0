@@ -14,28 +14,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-      
+
       - name: Verify backlog exists
         run: |
           if [ ! -f automation/hypotheses/queue.jsonl ]; then
             echo "❌ Backlog file not found: automation/hypotheses/queue.jsonl"
             exit 1
           fi
-          
+
           # Count hypotheses in backlog
           HYPOTHESIS_COUNT=$(wc -l < automation/hypotheses/queue.jsonl)
           echo "📊 Found ${HYPOTHESIS_COUNT} hypotheses in backlog"
-          
+
           if [ "$HYPOTHESIS_COUNT" -eq 0 ]; then
             echo "⚠️  Backlog is empty, nothing to process"
             exit 0
           fi
-      
+
       - name: Display Jules configuration
         run: |
           echo "📋 Jules Configuration:"
           cat .jules/config.json
-      
+
       - name: Placeholder for Jules batch execution
         run: |
           echo "🔄 Jules batch execution placeholder"
@@ -51,7 +51,7 @@ jobs:
           echo ""
           echo "📊 Backlog preview (first 5 lines):"
           head -n 5 automation/hypotheses/queue.jsonl || echo "Empty backlog"
-      
+
       - name: Report execution summary
         run: |
           echo "✅ Jules MergeProof workflow completed"

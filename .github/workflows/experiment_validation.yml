@@ -18,12 +18,12 @@ jobs:
         with:
           ref: 'main'
           path: 'baseline'
-      
+
       - name: Setup Node.js for baseline
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-      
+
       - name: Run baseline tests
         id: baseline_tests
         working-directory: baseline
@@ -33,18 +33,18 @@ jobs:
           if [ ! -f ../baseline.json ]; then
             echo '{"success":false,"numTotalTests":0,"numPassedTests":0,"numFailedTests":1}' > ../baseline.json
           fi
-      
+
       - name: Checkout experiment branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref }}
           path: 'experiment'
-      
+
       - name: Setup Node.js for experiment
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-      
+
       - name: Run experiment tests
         id: experiment_tests
         working-directory: experiment
@@ -54,31 +54,31 @@ jobs:
           if [ ! -f ../experiment.json ]; then
             echo '{"success":false,"numTotalTests":0,"numPassedTests":0,"numFailedTests":1}' > ../experiment.json
           fi
-      
+
       - name: Setup Python for statistical analysis
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      
+
       - name: Run statistical gate and apply label
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # Run statistical analysis
           python3 baseline/scripts/statistical_gate.py baseline.json experiment.json > result.json || true
-          
+
           # Extract decision
           DECISION=$(jq -r .decision result.json 2>/dev/null || echo "FAIL")
-          
+
           # Display results
           echo "Statistical Gate Result:"
           cat result.json
-          
+
           # Apply validation label
           gh pr edit ${{ github.event.number }} \
             --repo ${{ github.repository }} \
             --add-label "validation:${DECISION}"
-          
+
           # Exit with appropriate code
           if [ "$DECISION" = "PASS" ]; then
             echo "✅ Validation PASSED"
