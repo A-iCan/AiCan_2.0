@@ -191,52 +191,37 @@
 
 ---
 
-## Jules Bot Automation Configuration
+## Jules Bot (Google Labs)
 
-### 8. Jules Bot (Google Labs) Integration
+### 8. Capacity Limits and Delegation
 
-**Service Limits:**
+**Hard Limits:**
 - Maximum concurrent sessions: 60
-- Automation mode: AUTO_CREATE_PR
-- Source context: GitHub repository integration
+- Exceeding limit blocks all new tasks
 
-**Configuration Schema:**
+**Before Delegating:**
+```bash
+# Verify capacity available
+gh pr list -R owner/repo --state open --author app/google-labs-jules | wc -l
+# Must be <60
+```
+
+**Task Configuration:**
 ```json
 {
   "sourceContext": {
     "source": "sources/github/owner/repo",
-    "githubRepoContext": {
-      "startingBranch": "main"
-    }
+    "githubRepoContext": {"startingBranch": "main"}
   },
   "automationMode": "AUTO_CREATE_PR"
 }
 ```
 
-**Automation Modes:**
-- `AUTO_CREATE_PR`: Automatically creates Pull Request after task completion
-- Default (not set): Manual PR creation required
+**automationMode Values:**
+- `AUTO_CREATE_PR`: Creates Pull Request automatically
+- Omitted: No Pull Request created
 
-**Capacity Management:**
-- Monitor active sessions: 60/60 indicates capacity limit reached
-- Wait for session completion before dispatching new tasks
-- Coordinate with other agents to avoid capacity contention
-
-**Integration with Workflow Dispatch:**
-When automationMode is set to AUTO_CREATE_PR, Jules bot will:
-1. Complete assigned task in ephemeral session
-2. Automatically create Pull Request with changes
-3. Post PR link to coordination channel
-4. Mark task as complete
-
-**Verification:**
-```bash
-# Check Jules bot open PRs
-gh pr list -R owner/repo --state open --author app/google-labs-jules --json number,title
-```
-
-**Delegation Protocol:**
-- Before dispatching to Jules bot, verify capacity: <60 active sessions
-- Specify automation mode in task configuration
-- Monitor PR creation (expect within 2-5 minutes of task completion)
-- Review automated PRs with same rigor as human-created PRs
+**Never:**
+- Dispatch if capacity ≥ 60
+- Assume Pull Request created without automationMode
+- Skip Pull Request review (automated or manual)
