@@ -157,6 +157,41 @@ rank_results() {
     echo "$results_file"
 }
 
+# Auto-revert on failure
+auto_revert() {
+    local winner_slot=$1
+    log "Regression detected - executing auto-revert..."
+
+    # Check if git is available
+    if ! command -v git &> /dev/null; then
+        warn "Git not available - manual revert required"
+        return 1
+    fi
+
+    # Check if we're in a git repo
+    if ! git rev-parse --git-dir &> /dev/null; then
+        warn "Not in git repository - manual revert required"
+        return 1
+    fi
+
+    # Get current branch
+    local current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+    # Stash any changes
+    if git diff --quiet && git diff --cached --quiet; then
+        log "No changes to revert"
+    else
+        log "Stashing changes..."
+        git stash push -m "AiDSM auto-revert: slot $winner_slot failed regression gates"
+        success "Changes stashed - use 'git stash pop' to restore"
+    fi
+
+    # Create revert tag
+    local revert_tag="aidsm-revert-$(date +%Y%m%d-%H%M%S)"
+    git tag "$revert_tag"
+    log "Created revert tag: $revert_tag"
+}
+
 # Execute regression gates on winner
 validate_winner() {
     local rankings_file=$1
@@ -179,24 +214,39 @@ validate_winner() {
         return 1
     fi
 
-    # Execute regression gates
-    if "$SCRIPT_DIR/regression_gates.sh" "$winner_slot" "$AIDSM_ROOT"; then
-        success "Regression gates passed"
-
-        jq --arg status "passed" \
-           '. + {validation_status: "approved", regression_gates: $status}' \
+    # Execute Gate 1: Development Validation
+    log "Executing Gate 1: Development Validation..."
+    if ! "$SCRIPT_DIR/gate_1_dev_validation/gate_1_dev_validation.sh" "$winner_slot" "$AIDSM_ROOT"; then
+        error "Gate 1 (Dev Validation) failed"
+        jq --arg status "rejected" \
+           --arg reason "Gate 1 (Dev Validation) failed" \
+           '. + {validation_status: $status, reason: $reason}' \
            "$rankings_file" > "${rankings_file}.tmp" && mv "${rankings_file}.tmp" "$rankings_file"
-
-        return 0
-    else
-        error "Regression gates failed"
-
-        jq --arg status "failed" \
-           '. + {validation_status: "rejected", regression_gates: $status}' \
-           "$rankings_file" > "${rankings_file}.tmp" && mv "${rankings_file}.tmp" "$rankings_file"
-
+        auto_revert "$winner_slot"
         return 1
     fi
+    success "Gate 1 (Dev Validation) passed"
+
+    # Execute Gate 2: Production Readiness
+    log "Executing Gate 2: Production Readiness..."
+    if ! "$SCRIPT_DIR/gate_2_production_readiness/gate_2_production_readiness.sh" "$winner_slot" "$AIDSM_ROOT"; then
+        error "Gate 2 (Production Readiness) failed"
+        jq --arg status "rejected" \
+           --arg reason "Gate 2 (Production Readiness) failed" \
+           '. + {validation_status: $status, reason: $reason}' \
+           "$rankings_file" > "${rankings_file}.tmp" && mv "${rankings_file}.tmp" "$rankings_file"
+        auto_revert "$winner_slot"
+        return 1
+    fi
+    success "Gate 2 (Production Readiness) passed"
+
+    # All gates passed
+    success "All gates passed"
+    jq --arg status "approved" \
+       '. + {validation_status: $status, regression_gates: "passed"}' \
+       "$rankings_file" > "${rankings_file}.tmp" && mv "${rankings_file}.tmp" "$rankings_file"
+
+    return 0
 }
 
 # Generate final report
