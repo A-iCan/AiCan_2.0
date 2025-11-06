@@ -19,8 +19,27 @@ jobs:
     name: BenchDriver - Test Matrix Expansion
     runs-on: ubuntu-latest
     if: github.event.inputs.agent == 'bench-driver' || github.event.inputs.agent == 'both' || github.event_name == 'schedule'
+    
+    # Workload Identity Federation permissions
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+    
     steps:
       - uses: actions/checkout@v4
+      
+      # Authenticate to Google Cloud via Workload Identity
+      - id: 'auth'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: 'projects/448945015343/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'github-actions-accessor@gen-lang-client-0749691400.iam.gserviceaccount.com'
+      
+      # Fetch JULES_API_KEY from Secret Manager
+      - id: 'get-secret'
+        uses: 'google-github-actions/get-secretmanager-secrets@v2'
+        with:
+          secrets: 'JULES_API_KEY:projects/gen-lang-client-0749691400/secrets/JULES_API_KEY/versions/latest'
       
       - uses: actions/setup-node@v4
         with:
@@ -31,7 +50,7 @@ jobs:
       
       - name: Post ACK to Team Bus
         run: |
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+          gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
           {
             "kind": "ACK",
             "correlation_id": "bench-driver-${{ github.run_id }}",
@@ -64,7 +83,7 @@ jobs:
         if: always()
         run: |
           if [ $? -eq 0 ]; then
-            gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+            gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
             {
               "kind": "STATUS",
               "correlation_id": "bench-driver-${{ github.run_id }}",
@@ -74,7 +93,7 @@ jobs:
             }
             ```'
           else
-            gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+            gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
             {
               "kind": "STATUS",
               "correlation_id": "bench-driver-${{ github.run_id }}",
@@ -91,8 +110,27 @@ jobs:
     name: StrategySynth - Deviation Proposals
     runs-on: ubuntu-latest
     if: github.event.inputs.agent == 'strategy-synth' || github.event.inputs.agent == 'both' || github.event_name == 'schedule'
+    
+    # Workload Identity Federation permissions
+    permissions:
+      contents: 'read'
+      id-token: 'write'
+    
     steps:
       - uses: actions/checkout@v4
+      
+      # Authenticate to Google Cloud via Workload Identity
+      - id: 'auth'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: 'projects/448945015343/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'github-actions-accessor@gen-lang-client-0749691400.iam.gserviceaccount.com'
+      
+      # Fetch JULES_API_KEY from Secret Manager
+      - id: 'get-secret'
+        uses: 'google-github-actions/get-secretmanager-secrets@v2'
+        with:
+          secrets: 'JULES_API_KEY:projects/gen-lang-client-0749691400/secrets/JULES_API_KEY/versions/latest'
       
       - uses: actions/setup-node@v4
         with:
@@ -103,7 +141,7 @@ jobs:
       
       - name: Post ACK to Team Bus
         run: |
-          gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+          gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
           {
             "kind": "ACK",
             "correlation_id": "strategy-synth-${{ github.run_id }}",
@@ -136,7 +174,7 @@ jobs:
         if: always()
         run: |
           if [ $? -eq 0 ]; then
-            gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+            gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
             {
               "kind": "STATUS",
               "correlation_id": "strategy-synth-${{ github.run_id }}",
@@ -146,7 +184,7 @@ jobs:
             }
             ```'
           else
-            gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b '```json
+            gh issue comment 216 -R A-iCan/AiCan_2.0 -b '```json
             {
               "kind": "STATUS",
               "correlation_id": "strategy-synth-${{ github.run_id }}",
