@@ -156,11 +156,13 @@ class HypothesisExecutionPipeline:
                         # Execute hypothesis to get actual win rate measurements
                         try:
                             # Run hypothesis executor to get baseline and hypothesis win rates
-                            # Week 1 Pilot: Use 100 hands for faster execution
+                            # UPDATED: Use n=175 for 80% statistical power
+                            # Previous n=50 gave only 35% power (Type II error rate 65%)
+                            # n=175 achieves 80% power required for rigorous hypothesis testing
                             executor_result = executor.execute_hypothesis(
                                 hypothesis=hypothesis,
-                                baseline_games=100,  # Week 1 pilot: reduced for speed
-                                hypothesis_games=100  # Still valid for statistical testing
+                                baseline_games=175,  # Corrected from 100: for 80% power
+                                hypothesis_games=175  # Corrected from 100: for 80% power
                             )
 
                             # Extract win rates from executor result

@@ -103,10 +103,13 @@ class HypothesisFeedbackLoop:
                 try:
                     genai.configure(api_key=api_key)
                     # Try multiple model names for compatibility
+                    # NOTE: gemini-1.5-flash is deprecated; use gemini-2.5-flash (current stable)
                     model_options = [
-                        'models/gemini-1.5-flash',
-                        'models/gemini-1.5-pro',
-                        'gemini-1.5-flash',
+                        'models/gemini-2.5-flash',     # Recommended: Fast, efficient
+                        'models/gemini-2.5-pro',        # Alternative: More capable
+                        'models/gemini-2.0-flash',      # Fallback: Still available
+                        'models/gemini-1.5-flash',      # Old: May not work
+                        'gemini-2.5-flash',
                         'gemini-pro'
                     ]
 

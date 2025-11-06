@@ -134,6 +134,34 @@ class NNPDecisionEngine:
 
         return score
 
+    def make_decision(
+        self,
+        hypothesis_id: str,
+        effect_size: float,
+        implementation_complexity: float = 0.3,
+        confidence: float = 0.80
+    ) -> NNPScore:
+        """
+        Make NNP decision for a hypothesis (convenience method, calls score_hypothesis).
+
+        This method provides an alternative API for consistency with pipeline expectations.
+
+        Args:
+            hypothesis_id: Hypothesis identifier
+            effect_size: Cohen's d or similar (0.0 to 1.0+)
+            implementation_complexity: Effort estimate (0.0 to 1.0)
+            confidence: Confidence in measurement (0.0 to 1.0)
+
+        Returns:
+            NNPScore with KEEP/INTEGRATE/OMIT decision
+        """
+        return self.score_hypothesis(
+            hypothesis_id=hypothesis_id,
+            effect_size=effect_size,
+            implementation_complexity=implementation_complexity,
+            confidence=confidence
+        )
+
     def get_decision_thresholds(self) -> Dict[str, Any]:
         """Return current decision thresholds for logging."""
         return {
