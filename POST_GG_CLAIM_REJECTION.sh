@@ -64,7 +64,7 @@ echo "$MESSAGE" | jq -c . >> /Users/nguythe/DevAge/bus/message_bus.jsonl
 
 # Post to GitHub
 if command -v gh >/dev/null 2>&1; then
-    gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+    gh issue comment 216 --repo A-iCan/AiCan_2.0 \
         --body "$(printf '```bus\n%s\n```' "$(echo "$MESSAGE" | jq -c .)")"
     echo ""
     echo "✅ Posted to GitHub Issue #216"

@@ -59,7 +59,7 @@ echo "✅ Appended to message_bus.jsonl"
 echo ""
 
 # Post to GitHub
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 --repo A-iCan/AiCan_2.0 \
   --body "$(printf '```bus\n%s\n```' "$(echo "$ACK_MSG" | jq -c .)")"
 echo "✅ Posted ACK to GitHub Issue #216"
 echo ""
@@ -71,8 +71,8 @@ echo ""
 
 # Task 1: Monitor merged PRs
 echo "[TASK 1] Verify PR merge status..."
-PR304_STATUS=$(gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt | jq -r '{state, merged_at: .mergedAt}')
-PR305_STATUS=$(gh pr view 305 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt | jq -r '{state, merged_at: .mergedAt}')
+PR304_STATUS=$(gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,mergedAt | jq -r '{state, merged_at: .mergedAt}')
+PR305_STATUS=$(gh pr view 305 --repo A-iCan/AiCan_2.0 --json state,mergedAt | jq -r '{state, merged_at: .mergedAt}')
 echo "  PR #304: $PR304_STATUS"
 echo "  PR #305: $PR305_STATUS"
 echo "  ✅ Both PRs verified merged"
@@ -107,7 +107,7 @@ echo "PHASE 5: RE-READ TEAM BUS (Verify ACK Posted)"
 echo "=========================================================="
 echo ""
 
-LATEST_COMMENT=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate | jq -r '.[-1] | {created: .created_at, user: .user.login, has_cu1: (.body | contains("Claude-Cursor-1"))}')
+LATEST_COMMENT=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate | jq -r '.[-1] | {created: .created_at, user: .user.login, has_cu1: (.body | contains("Claude-Cursor-1"))}')
 echo "Latest GitHub comment:"
 echo "$LATEST_COMMENT"
 echo "✅ ACK posting verified"
@@ -202,7 +202,7 @@ echo "✅ Appended STATUS to message_bus.jsonl"
 echo ""
 
 # Post to GitHub
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 --repo A-iCan/AiCan_2.0 \
   --body "$(printf '```bus\n%s\n```' "$(echo "$STATUS_MSG" | jq -c .)")"
 echo "✅ Posted STATUS to GitHub Issue #216"
 echo ""

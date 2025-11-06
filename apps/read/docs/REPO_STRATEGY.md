@@ -105,7 +105,7 @@ jobs:
         uses: peter-evans/create-or-update-comment@v3
         with:
           token: ${{ secrets.GH_PAT }}
-          repository: teano-uTTu-9788/AiCan_2.0
+          repository: A-iCan/AiCan_2.0
           issue-number: 216
           body: |
             ```bus

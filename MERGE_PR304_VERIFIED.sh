@@ -16,7 +16,7 @@ echo ""
 
 # Step 1: Reopen PR #304
 echo "[1/5] Reopening PR #304..."
-if gh pr reopen 304 --repo teano-uTTu-9788/AiCan_2.0; then
+if gh pr reopen 304 --repo A-iCan/AiCan_2.0; then
     echo "✅ PR #304 reopened"
 else
     echo "⚠️ Failed to reopen (may already be open or merged)"
@@ -25,16 +25,16 @@ echo ""
 
 # Step 2: Verify current state
 echo "[2/5] Verifying PR state..."
-gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,isDraft,mergeable | jq .
+gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,isDraft,mergeable | jq .
 echo ""
 
 # Step 3: Merge PR #304
 echo "[3/5] Merging PR #304..."
-if gh pr merge 304 --repo teano-uTTu-9788/AiCan_2.0 --merge --delete-branch=false; then
+if gh pr merge 304 --repo A-iCan/AiCan_2.0 --merge --delete-branch=false; then
     echo "✅ PR #304 merged successfully"
 else
     echo "❌ Merge failed - checking status..."
-    gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt
+    gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,mergedAt
     exit 1
 fi
 echo ""

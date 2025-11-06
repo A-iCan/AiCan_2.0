@@ -186,9 +186,9 @@
 
 1. **Run 3 Workflows Manually** (IMMEDIATE)
    ```bash
-   gh workflow run bus_schema_enforcer.yml -R teano-uTTu-9788/AiCan_2.0
-   gh workflow run toolchain_self_test.yml -R teano-uTTu-9788/AiCan_2.0
-   gh workflow run subscription_router_smoke.yml -R teano-uTTu-9788/AiCan_2.0
+   gh workflow run bus_schema_enforcer.yml -R A-iCan/AiCan_2.0
+   gh workflow run toolchain_self_test.yml -R A-iCan/AiCan_2.0
+   gh workflow run subscription_router_smoke.yml -R A-iCan/AiCan_2.0
    ```
    **Purpose**: Seed initial evidence, emit signed validation events
 
@@ -241,9 +241,9 @@
 
 ```bash
 # Seed evidence (run these 3 commands)
-gh workflow run bus_schema_enforcer.yml -R teano-uTTu-9788/AiCan_2.0
-gh workflow run toolchain_self_test.yml -R teano-uTTu-9788/AiCan_2.0
-gh workflow run subscription_router_smoke.yml -R teano-uTTu-9788/AiCan_2.0
+gh workflow run bus_schema_enforcer.yml -R A-iCan/AiCan_2.0
+gh workflow run toolchain_self_test.yml -R A-iCan/AiCan_2.0
+gh workflow run subscription_router_smoke.yml -R A-iCan/AiCan_2.0
 ```
 
 **Expected Results**:
@@ -255,17 +255,17 @@ gh workflow run subscription_router_smoke.yml -R teano-uTTu-9788/AiCan_2.0
 
 ```bash
 # Check workflow status
-gh run list -R teano-uTTu-9788/AiCan_2.0 --limit 10
+gh run list -R A-iCan/AiCan_2.0 --limit 10
 
 # Watch specific workflow
-gh run watch --repo teano-uTTu-9788/AiCan_2.0
+gh run watch --repo A-iCan/AiCan_2.0
 ```
 
 ### 3. Verify Variables (Confirmation)
 
 ```bash
 # Confirm corrected values
-gh variable list -R teano-uTTu-9788/AiCan_2.0 | grep -E "ALPHA|EXPERIMENT"
+gh variable list -R A-iCan/AiCan_2.0 | grep -E "ALPHA|EXPERIMENT"
 ```
 
 **Expected**:

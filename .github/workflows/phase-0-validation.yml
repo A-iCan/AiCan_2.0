@@ -245,5 +245,5 @@ jobs:
           sed -i "s|RUN_URL_PLACEHOLDER|${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|g" /tmp/phase-0-comment.md
           
           # Post to Team Bus
-          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body-file /tmp/phase-0-comment.md
+          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body-file /tmp/phase-0-comment.md
 

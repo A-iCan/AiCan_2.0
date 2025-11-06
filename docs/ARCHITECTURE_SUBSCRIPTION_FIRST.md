@@ -289,7 +289,7 @@ Route to Google Gemini API with code_execution feature
 
 3. **Dispatch Task**
    ```bash
-   gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches \
+   gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches \
      -f ref=main \
      -f inputs[task_description]="Implement feature X" \
      -f inputs[bash_commands]="python scripts/implement_x.py" \

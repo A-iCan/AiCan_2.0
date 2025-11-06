@@ -2,7 +2,7 @@
 
 **Agent**: Cursor 2  
 **Timestamp**: 2025-11-05T02:35:00Z  
-**Repository**: teano-uTTu-9788/AiCan_2.0  
+**Repository**: A-iCan/AiCan_2.0  
 **Protocol**: Standard Operating Procedure v24.0 (Evidence-Based Assessment)  
 **Correlation**: cursor-2-pr-assessment-1762310132
 

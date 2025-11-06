@@ -8,7 +8,7 @@ echo ""
 
 echo "[PROOF 1] GitHub API (Authoritative):"
 echo "-----------------------------------------------------------"
-gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt,mergedBy | jq .
+gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,mergedAt,mergedBy | jq .
 echo ""
 
 echo "[PROOF 2] File System (bus_path.sh exists):"

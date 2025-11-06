@@ -69,7 +69,7 @@ class GeminiSubagent(BaseAgent):
 
         # Initialize Jules client
         self.jules_client = JulesClient(
-            source_repo="sources/github/teano-uTTu-9788/AiCan_2.0",
+            source_repo="sources/github/A-iCan/AiCan_2.0",
             starting_branch="main"
         )
 
@@ -179,7 +179,7 @@ Strategic Coordination Task
 - Zero-regression requirement (P0 security, P1 performance, P2 quality)
 - Communication: Concise, Clear, Unambiguous, No abbreviations
 
-**Repository:** sources/github/teano-uTTu-9788/AiCan_2.0
+**Repository:** sources/github/A-iCan/AiCan_2.0
 **Branch:** main
 """
         return prompt

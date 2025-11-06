@@ -32,10 +32,10 @@ echo ""
 
 # Quality Gate 3: Verify Issue #216 accessible
 echo "[GATE 3/6] Verify Issue #216 accessible..."
-COMMENT_COUNT=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq '. | length' || echo "0")
+COMMENT_COUNT=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq '. | length' || echo "0")
 if [ "$COMMENT_COUNT" -gt 0 ]; then
     echo "✅ Issue #216 accessible: $COMMENT_COUNT total comments"
-    LATEST_COMMENT=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate | jq -r '.[-1] | {created: .created_at, user: .user.login}')
+    LATEST_COMMENT=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate | jq -r '.[-1] | {created: .created_at, user: .user.login}')
     echo "Latest comment: $LATEST_COMMENT"
 else
     echo "❌ Issue #216 NOT accessible"
