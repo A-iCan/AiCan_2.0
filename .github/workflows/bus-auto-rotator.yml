@@ -36,6 +36,7 @@ jobs:
         id: new-bus
         if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
         run: |
+          set -e
           ISSUE_URL=$(gh issue create -R ${{ github.repository }} \
             --title "Team Bus #216 (Continuation) - Overflow at ${{ steps.timestamp.outputs.ts }}" \
             --body "## Team Bus #216 - Continuation (Overflow Channel)
@@ -66,23 +67,41 @@ This is a continuation of Team Bus #216. All coordination uses the #216 designat
 
 **Primary Context:**
 See Team Bus #216 (primary) for full coordination history and context.
-" 2>&1 | grep -o 'https://github.com/[^[:space:]]*')
-          echo "new_bus_url=$ISSUE_URL" >> $GITHUB_OUTPUT
-          echo "Created overflow continuation: $ISSUE_URL"
+" 2>&1)
+          if [ $? -ne 0 ] || [ -z "$ISSUE_URL" ]; then
+            echo "ERROR: Failed to create Team Bus continuation" >&2
+            exit 1
+          fi
+          NEW_BUS_URL=$(echo "$ISSUE_URL" | grep -o 'https://github.com/[^[:space:]]*' | head -1)
+          if [ -z "$NEW_BUS_URL" ]; then
+            echo "ERROR: Could not extract issue URL from response: $ISSUE_URL" >&2
+            exit 1
+          fi
+          echo "new_bus_url=$NEW_BUS_URL" >> $GITHUB_OUTPUT
+          echo "Created overflow continuation: $NEW_BUS_URL"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Post rotation notification to #216
         if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
+        continue-on-error: true
         run: |
-          gh issue comment 216 -R ${{ github.repository }} --body "## 🔄 Team Bus Rotated
+          RESULT=$(gh issue comment 216 -R ${{ github.repository }} --body "## 🔄 Team Bus Rotated
 
 **Timestamp:** ${{ steps.timestamp.outputs.ts }}
 **Trigger:** Auto-rotation at comment limit (2000+)
 
 New Team Bus created: ${{ steps.new-bus.outputs.new_bus_url }}
 
-All future coordination posts should go to the new bus." 2>&1 || echo "Note: Could not post to #216 (archive state)"
+All future coordination posts should go to the new bus." 2>&1)
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "Successfully posted rotation notice to Team Bus #216"
+          else
+            echo "Note: Could not post to Team Bus #216 (read-only archive state)"
+            echo "Exit code: $EXIT_CODE"
+            echo "Response: $RESULT"
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
