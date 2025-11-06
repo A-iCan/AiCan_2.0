@@ -1,0 +1,85 @@
+name: Team Bus Auto-Rotator
+
+on:
+  schedule:
+    # Run at 6:00 AM UTC
+    - cron: '0 6 * * *'
+    # Run at 6:00 PM UTC (18:00)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  rotate-bus:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get current timestamp
+        id: timestamp
+        run: echo "ts=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_OUTPUT
+
+      - name: Check Team Bus #216 comment count
+        id: bus-check
+        run: |
+          COMMENTS=$(gh issue view 216 -R ${{ github.repository }} --json comments | jq '.comments | length' 2>/dev/null || echo "0")
+          echo "comment_count=$COMMENTS" >> $GITHUB_OUTPUT
+          echo "Bus #216 has $COMMENTS comments"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create new Team Bus if needed
+        id: new-bus
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
+        run: |
+          ISSUE_URL=$(gh issue create -R ${{ github.repository }} \
+            --title "Team Bus #${{ github.run_number }} - Auto-Rotated at ${{ steps.timestamp.outputs.ts }}" \
+            --body "## Auto-Rotated Team Bus
+
+**Timestamp:** ${{ steps.timestamp.outputs.ts }}
+**Trigger:** Bus rotation schedule (6:00 AM / 6:00 PM UTC)
+**Previous Bus:** Issue #216 (2000+ comment archive)
+
+### Active Coordination
+
+All agent coordination continues here.
+
+**Bus Rotation Schedule:**
+- Every day at 06:00 UTC
+- Every day at 18:00 UTC
+- When comment count exceeds 2000
+
+**Previous Context:**
+See Team Bus #216 for historical messages (read-only archive).
+" 2>&1 | grep -o 'https://github.com/[^[:space:]]*')
+          echo "new_bus_url=$ISSUE_URL" >> $GITHUB_OUTPUT
+          echo "Created new Team Bus: $ISSUE_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post rotation notification to #216
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
+        run: |
+          gh issue comment 216 -R ${{ github.repository }} --body "## 🔄 Team Bus Rotated
+
+**Timestamp:** ${{ steps.timestamp.outputs.ts }}
+**Trigger:** Auto-rotation at comment limit (2000+)
+
+New Team Bus created: ${{ steps.new-bus.outputs.new_bus_url }}
+
+All future coordination posts should go to the new bus." 2>&1 || echo "Note: Could not post to #216 (archive state)"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Monitor bus status
+        run: |
+          echo "## Team Bus Status Report"
+          echo "**Timestamp:** ${{ steps.timestamp.outputs.ts }}"
+          echo "**Bus #216 Comments:** ${{ steps.bus-check.outputs.comment_count }}"
+          echo "**Rotation Threshold:** 2000"
+          echo "**Status:** $([ ${{ steps.bus-check.outputs.comment_count }} -gt 2000 ] && echo 'ROTATED ✓' || echo 'ACTIVE ✓')"
+
