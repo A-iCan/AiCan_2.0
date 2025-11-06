@@ -1,7 +1,7 @@
 # ✅ **EXTRACTOR TOOL - PUBLISHED TO GITHUB**
 
 **Date:** 2025-10-28  
-**Repository:** https://github.com/teano-uTTu-9788/gemini-storybook-extractor
+**Repository:** https://github.com/A-iCan/gemini-storybook-extractor
 
 ---
 
@@ -23,7 +23,7 @@
 
 ## 📊 **REPOSITORY INFO:**
 
-**URL:** https://github.com/teano-uTTu-9788/gemini-storybook-extractor  
+**URL:** https://github.com/A-iCan/gemini-storybook-extractor  
 **Visibility:** Public  
 **Branch:** main  
 **Commits:** 3  
@@ -37,7 +37,7 @@
 
 ### **Clone & Run:**
 ```bash
-git clone https://github.com/teano-uTTu-9788/gemini-storybook-extractor.git
+git clone https://github.com/A-iCan/gemini-storybook-extractor.git
 cd gemini-storybook-extractor
 npm install
 npx playwright install chromium
@@ -122,7 +122,7 @@ Extract images → Import to app → Add narration → Deploy
 
 ## 🌐 **SHARE THE TOOL:**
 
-**GitHub URL:** https://github.com/teano-uTTu-9788/gemini-storybook-extractor
+**GitHub URL:** https://github.com/A-iCan/gemini-storybook-extractor
 
 Anyone can now:
 - Clone the repo
@@ -147,7 +147,7 @@ Anyone can now:
 ## 🎯 **BOTTOM LINE:**
 
 **Extractor Tool:**
-- ✅ Published to GitHub: https://github.com/teano-uTTu-9788/gemini-storybook-extractor
+- ✅ Published to GitHub: https://github.com/A-iCan/gemini-storybook-extractor
 - ✅ Fully functional (proven with real extraction)
 - ✅ Local folder opened for your access
 - ✅ 13 AI images ready to use

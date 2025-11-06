@@ -60,7 +60,7 @@ git pull origin main
 cd /path/to/AiCan_2.0
 
 # Add remote for AiCan_Read
-git remote add read-origin https://github.com/teano-uTTu-9788/AiCan_Read.git
+git remote add read-origin https://github.com/A-iCan/AiCan_Read.git
 
 # Fetch all history
 git fetch read-origin

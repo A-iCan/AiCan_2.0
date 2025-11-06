@@ -446,7 +446,7 @@ echo "https://github.com/A-iCan/AiCan_2.0/actions"
 gh api /app | jq '.id'
 
 # Verify installation
-gh api /app/installations | jq '.[] | select(.account.login=="teano-uTTu-9788")'
+gh api /app/installations | jq '.[] | select(.account.login=="A-iCan")'
 
 # Regenerate private key if needed
 # (GitHub App settings → Generate new private key)

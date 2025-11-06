@@ -151,7 +151,7 @@ echo $GEMINI_API_KEY | head -c 12
 
 **Status:** ✅ WORKING (authenticated)  
 **Type:** Personal Access Token (PAT)  
-**User:** teano-uTTu-9788  
+**User:** A-iCan  
 **Scopes:** repo, workflow, read:org, gist  
 **Location:** ~/.config/gh/hosts.yml (keyring)
 

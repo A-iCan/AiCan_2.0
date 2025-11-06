@@ -36,7 +36,7 @@
 |--------|-------|------------|------|
 | **app/google-labs-jules** | 73 | 73.00% | Google Jules (Autonomous Agent) |
 | **app/copilot-swe-agent** | 21 | 21.00% | GitHub Copilot (Autonomous Agent) |
-| **teano-uTTu-9788** | 6 | 6.00% | User (Human) |
+| **A-iCan** | 6 | 6.00% | User (Human) |
 | **TOTAL** | 100 | 100.00% | |
 
 **Autonomous Agent Activity**: 94 Pull Requests (94.00%)  

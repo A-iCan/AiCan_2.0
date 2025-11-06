@@ -4,7 +4,7 @@ set -euo pipefail
 # Jules Issue Creation Script - SOP v24.1 Compliant
 # Features: Batched creation, verification, fail-fast, H0M compliance
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 BJ_REPO="Black_Jack_v2"
 AC_REPO="AiCan_2.0"
 BATCH_SIZE=10

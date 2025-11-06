@@ -142,7 +142,7 @@ echo "**Timestamp:** $TIMESTAMP"
 echo ""
 
 # Post to Team Bus
-gh issue comment 216 -R teano-uTTu-9788/$REPO -b "## ✅ Enterprise Setup Complete
+gh issue comment 216 -R A-iCan/$REPO -b "## ✅ Enterprise Setup Complete
 
 **Correlation ID:** $CORRELATION_ID  
 **Timestamp:** $TIMESTAMP  

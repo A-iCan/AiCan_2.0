@@ -6,7 +6,7 @@
 
 set -euo pipefail
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 REPO_BJ="Black_Jack_v2"
 REPO_AI="AiCan_2.0"
 

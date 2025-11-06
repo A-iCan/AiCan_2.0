@@ -9,7 +9,7 @@
 
 ### **Repository:**
 ```
-https://github.com/teano-uTTu-9788/AiCan_Read
+https://github.com/A-iCan/AiCan_Read
 ```
 
 ### **Path in Repo:**
@@ -112,7 +112,7 @@ open http://localhost:8787
 - [x] Sample extraction included
 - [x] Folder opened in Finder
 
-**GitHub URL:** https://github.com/teano-uTTu-9788/AiCan_Read/tree/main/tools/gemini-extractor
+**GitHub URL:** https://github.com/A-iCan/AiCan_Read/tree/main/tools/gemini-extractor
 
 ---
 
