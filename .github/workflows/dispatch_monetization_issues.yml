@@ -12,14 +12,14 @@ on:
         required: false
         default: 'Issue-driven monetization sprint'
 
-permissions:
-  issues: write
-  contents: read  # Required for gh issue create to check default branch
-  metadata: read  # Required for repository metadata access
-
 jobs:
   create-issues:
     runs-on: ubuntu-latest
+    
+    permissions:
+      issues: write
+      contents: read
+      metadata: read
     steps:
       - name: Create Monetization Issues
         env:
