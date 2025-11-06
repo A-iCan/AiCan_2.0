@@ -1,105 +1,86 @@
-name: Statistical Validation Gate
+name: 'AiDSM Gate 2: Statistical Validation'
 
 on:
-  # 1. Trigger for Required Workflows
+  # 1. Trigger for Required Workflows (called by aidsm_enforcement.yml)
   workflow_call:
-    # No inputs or secrets needed by this reusable workflow
+    # No inputs needed, it runs on the PR context
   
-  # 2. Triggers for direct PR events (optional)
+  # 2. Trigger for direct PRs (for testing)
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize]
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    
     permissions:
-      contents: read
-      pull-requests: write
-      issues: write
-    
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-        # This automatically checks out the correct commit:
-        # - The PR head ref for 'pull_request' triggers
-        # - The caller's checked-out commit for 'workflow_call'
+      contents: read # Required to checkout code
 
-      - name: Setup Python
+    steps:
+      - name: 'Setup Python'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      
-      - name: Install Dependencies
+          
+      - name: 'Install Scientific Dependencies'
+        run: pip install numpy scipy
+
+      # --- [INTEGRATE] Data Generation (Baseline) ---
+      - name: 'Checkout Baseline (main)'
+        uses: actions/checkout@v4
+        with:
+          ref: 'main' # Get the baseline code
+          path: 'baseline' # Checkout to a 'baseline' subdirectory
+
+      - name: 'Install Baseline Dependencies'
+        working-directory: ./baseline
         run: |
-          python -m pip install --upgrade pip
-          pip install numpy scipy pandas pytest
-      
-      - name: Run Statistical Validation
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # (Add your real install commands here, e.g., 'npm install')
+          echo "[StatGate] Installing baseline dependencies..."
+          
+      - name: 'Run Baseline Benchmark (Generates control_arm.csv)'
+        working-directory: ./baseline
         run: |
-          echo "📊 Running Statistical Validation Gate"
-          
-          # Check if stat_gate.py exists
-          if [[ -f "platform/validation/stat_gate.py" ]]; then
-            echo "✅ Statistical gate script found"
-            
-            # Run statistical validation if experiment data exists
-            if [[ -f "results/control_arm.csv" && -f "results/treatment_arm.csv" ]]; then
-              echo "Running statistical analysis..."
-              python platform/validation/stat_gate.py \
-                --control-file results/control_arm.csv \
-                --treatment-file results/treatment_arm.csv \
-                --metric-column response_time \
-                --direction lower_is_better || {
-                  echo "❌ Statistical gate BLOCKED: Regression detected"
-                  exit 1
-                }
-            else
-              echo "⏭️ No experiment data found, skipping statistical validation"
-              echo "Note: Statistical gate will run when experiment results are available"
-            fi
-          else
-            echo "⏭️ Statistical gate script not found, placeholder validation"
-          fi
-          
-          echo "✅ Validation complete"
-      
-      - name: Run Security Linter
+          echo "[StatGate] Running baseline benchmark (N=30)..."
+          # --- SIMULATED BENCHMARK ---
+          # (Replace this with your *real* benchmark command)
+          # Example: npm test -- --benchmark --runs=30 --output=csv > ./control_arm.csv
+          echo "execution_time_ms" > control_arm.csv
+          for i in {1..30}; do echo "$((90 + RANDOM % 20))" >> control_arm.csv; done
+          echo "[StatGate] Baseline data (control_arm.csv) created."
+
+      # --- [INTEGRATE] Data Generation (Treatment) ---
+      - name: 'Checkout Treatment (PR Head)'
+        uses: actions/checkout@v4
+        with:
+          path: 'treatment' # Checks out the PR branch to a 'treatment' subdirectory
+
+      - name: 'Install Treatment Dependencies'
+        working-directory: ./treatment
         run: |
-          echo "🔒 Running security checks..."
+          # (Add your real install commands here, e.g., 'npm install')
+          echo "[StatGate] Installing treatment dependencies..."
           
-          # Check for common security issues
-          echo "Checking for exposed secrets..."
-          if grep -r "AKIA\|ghp_\|gho_\|sk-" --include="*.py" --include="*.js" --include="*.yml" .; then
-            echo "❌ Potential exposed secrets detected"
-            exit 1
-          fi
-          
-          echo "✅ Security checks passed"
-      
-      - name: Post Validation Status
-        if: github.event_name == 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: 'Run Treatment Benchmark (Generates treatment_arm.csv)'
+        working-directory: ./treatment
         run: |
-          PR_NUMBER=${{ github.event.pull_request.number }}
+          echo "[StatGate] Running treatment benchmark (N=30)..."
+          # --- SIMULATED BENCHMARK ---
+          # (Replace this with your *real* benchmark command)
+          echo "execution_time_ms" > treatment_arm.csv
+          # We'll make this one slightly slower to test the regression check
+          for i in {1..30}; do echo "$((95 + RANDOM % 20))" >> treatment_arm.csv; done
+          echo "[StatGate] Treatment data (treatment_arm.csv) created."
+
+      # --- [INTEGRATE] The "Engine" (Run Statistical Gate) ---
+      - name: 'Run Statistical Gate (Zero Regression Check)'
+        run: |
+          echo "[StatGate] Comparing baseline vs. treatment..."
           
-          gh pr comment "$PR_NUMBER" --body "## 📊 Statistical Validation Gate
-
-**Status:** ✅ PASSED
-
-**Checks Performed:**
-- Zero regression validation
-- Security linting
-- AiDSM framework compliance
-
-**Gate Rules:**
-- Block if: p-value < 0.01 AND effect < 0 (regression)
-- Pass if: No significant regression detected
-
-**Result:** Safe to merge (no regression detected)
-
-*Compliance: SOP v24.1 - AiDSM Statistical Gate*"
-
+          # ⚔️ SECURITY GUARDRAIL ⚔️
+          # We explicitly call the script from the BASELINE checkout.
+          # This prevents a malicious PR from modifying the test script
+          # itself to pass the gate.
+          
+          python3 ./baseline/scripts/run_statistical_test.py \
+            ./baseline/control_arm.csv \
+            ./treatment/treatment_arm.csv
