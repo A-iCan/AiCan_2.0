@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 BJ_REPO="Black_Jack_v2"
 AC_REPO="AiCan_2.0"
 TOTAL=0

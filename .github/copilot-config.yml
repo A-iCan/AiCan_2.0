@@ -4,7 +4,7 @@
 copilot:
   enterprise:
     enabled: true
-    organization: "teano-uTTu-9788"
+    organization: "A-iCan"
     
   code_generation:
     model: "gpt-4-turbo"

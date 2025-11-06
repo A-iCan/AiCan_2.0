@@ -238,7 +238,7 @@ git push origin main
 **Cause:** Missing `RELAY_HMAC_SECRET` or `GITHUB_TOKEN` in Vercel env vars
 
 **Fix:**
-1. Go to: https://vercel.com/teano-uTTu-9788/aican-read/settings/environment-variables
+1. Go to: https://vercel.com/A-iCan/aican-read/settings/environment-variables
 2. Add `RELAY_HMAC_SECRET` (get from `~/.relay_hmac_secret.env`)
 3. Add `GITHUB_TOKEN` (create at https://github.com/settings/tokens/new)
 4. Redeploy

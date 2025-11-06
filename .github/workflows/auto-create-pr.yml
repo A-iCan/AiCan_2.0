@@ -146,7 +146,7 @@ $PR_BODY
 **Workflow:** auto-create-pr.yml  
 **Status:** Ready for review
 
-/cc @teano-uTTu-9788"
+/cc @A-iCan"
           
           PR_URL=$(gh pr create \
             --base main \

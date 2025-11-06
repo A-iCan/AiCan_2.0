@@ -3,10 +3,10 @@
 # Coordination loop: read bus -> ACK -> respond & coordinate -> guard & consolidation -> re-check bus -> ACK
 # Usage:
 #   export GH_APP_INSTALL_TOKEN="..."    # installation token (preferred) or GITHUB_TOKEN (PAT)
-#   OWNER=teano-uTTu-9788 REPO=AiCan_2.0 BRANCH=main bash ./scripts/coordination_loop_run.sh
+#   OWNER=A-iCan REPO=AiCan_2.0 BRANCH=main bash ./scripts/coordination_loop_run.sh
 set -euo pipefail
 
-OWNER="${OWNER:-teano-uTTu-9788}"
+OWNER="${OWNER:-A-iCan}"
 REPO="${REPO:-AiCan_2.0}"
 BRANCH="${BRANCH:-main}"
 TOKEN="${GH_APP_INSTALL_TOKEN:-${GITHUB_TOKEN:-}}"

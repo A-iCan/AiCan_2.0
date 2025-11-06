@@ -14,7 +14,7 @@ NC='\033[0m'
 
 REPO_URL="https://github.com/A-iCan/AiCan_2.0"
 REPO_NAME="AiCan_2.0"
-USERNAME="teano-uTTu-9788"
+USERNAME="A-iCan"
 
 echo -e "${PURPLE}🚀 Executing logical next steps automatically...${NC}"
 
