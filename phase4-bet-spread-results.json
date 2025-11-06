@@ -1,0 +1,243 @@
+{
+  "timestamp": "2025-11-06T11:12:32.817Z",
+  "executionTime": 1073,
+  "configurations": [
+    {
+      "configName": "Flat Betting (1:1)",
+      "ratio": 1,
+      "totalHands": 100000,
+      "playerWins": 41052,
+      "dealerWins": 50645,
+      "pushes": 8303,
+      "winRate": 0.41052,
+      "totalBetsPlaced": 1000000,
+      "totalWinnings": -95930,
+      "totalProfit": -95930,
+      "profitPer100kHands": -95930,
+      "roi": -9.593,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 10.95930000000344,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.018090367233969024,
+      "tcStdDev": 0.6148052886293197
+    },
+    {
+      "configName": "Conservative Spread (1:6)",
+      "ratio": 6,
+      "totalHands": 100000,
+      "playerWins": 40786,
+      "dealerWins": 51051,
+      "pushes": 8163,
+      "winRate": 0.40786,
+      "totalBetsPlaced": 1015700,
+      "totalWinnings": -103330,
+      "totalProfit": -103330,
+      "profitPer100kHands": -103330,
+      "roi": -10.17327951166683,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 11.190300000003312,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.0213590096073401,
+      "tcStdDev": 0.6090568071892353
+    },
+    {
+      "configName": "Moderate Spread (1:12)",
+      "ratio": 12,
+      "totalHands": 100000,
+      "playerWins": 40927,
+      "dealerWins": 50781,
+      "pushes": 8292,
+      "winRate": 0.40927,
+      "totalBetsPlaced": 1016680,
+      "totalWinnings": -100070,
+      "totalProfit": -100070,
+      "profitPer100kHands": -100070,
+      "roi": -9.842821733485463,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 11.16749999998659,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.02140245784137504,
+      "tcStdDev": 0.6139764739260776
+    },
+    {
+      "configName": "Balanced Spread (1:25)",
+      "ratio": 25,
+      "totalHands": 100000,
+      "playerWins": 40732,
+      "dealerWins": 50996,
+      "pushes": 8272,
+      "winRate": 0.40732,
+      "totalBetsPlaced": 1048550,
+      "totalWinnings": -104120,
+      "totalProfit": -104120,
+      "profitPer100kHands": -104120,
+      "roi": -9.92990319965667,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 11.526700000002633,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.026066941262102523,
+      "tcStdDev": 0.6097344813518408
+    },
+    {
+      "configName": "Aggressive Spread (1:50)",
+      "ratio": 50,
+      "totalHands": 100000,
+      "playerWins": 40905,
+      "dealerWins": 50735,
+      "pushes": 8360,
+      "winRate": 0.40905,
+      "totalBetsPlaced": 1112550,
+      "totalWinnings": -108800,
+      "totalProfit": -108800,
+      "profitPer100kHands": -108800,
+      "roi": -9.779335760190554,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 12.213499999988597,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.02830201242500054,
+      "tcStdDev": 0.6117227991403384
+    },
+    {
+      "configName": "Very Aggressive (1:100)",
+      "ratio": 100,
+      "totalHands": 100000,
+      "playerWins": 40856,
+      "dealerWins": 50954,
+      "pushes": 8190,
+      "winRate": 0.40856,
+      "totalBetsPlaced": 1237040,
+      "totalWinnings": -112240,
+      "totalProfit": -112240,
+      "profitPer100kHands": -112240,
+      "roi": -9.073271680786393,
+      "strategicDecisions": 100000,
+      "correctDecisions": 100000,
+      "accuracy": 1,
+      "standardDeviation": 13.492799999994357,
+      "riskOfRuin": 1,
+      "kellyFraction": 0,
+      "recommendedMaxBet": 0,
+      "avgTrueCount": -0.016196413118862794,
+      "tcStdDev": 0.6125242841542536
+    }
+  ],
+  "ranking": [
+    {
+      "configName": "Flat Betting (1:1)",
+      "rank": 1,
+      "metric": "profit"
+    },
+    {
+      "configName": "Moderate Spread (1:12)",
+      "rank": 2,
+      "metric": "profit"
+    },
+    {
+      "configName": "Conservative Spread (1:6)",
+      "rank": 3,
+      "metric": "profit"
+    },
+    {
+      "configName": "Balanced Spread (1:25)",
+      "rank": 4,
+      "metric": "profit"
+    },
+    {
+      "configName": "Aggressive Spread (1:50)",
+      "rank": 5,
+      "metric": "profit"
+    },
+    {
+      "configName": "Very Aggressive (1:100)",
+      "rank": 6,
+      "metric": "profit"
+    },
+    {
+      "configName": "Very Aggressive (1:100)",
+      "rank": 1,
+      "metric": "roi"
+    },
+    {
+      "configName": "Flat Betting (1:1)",
+      "rank": 2,
+      "metric": "roi"
+    },
+    {
+      "configName": "Aggressive Spread (1:50)",
+      "rank": 3,
+      "metric": "roi"
+    },
+    {
+      "configName": "Moderate Spread (1:12)",
+      "rank": 4,
+      "metric": "roi"
+    },
+    {
+      "configName": "Balanced Spread (1:25)",
+      "rank": 5,
+      "metric": "roi"
+    },
+    {
+      "configName": "Conservative Spread (1:6)",
+      "rank": 6,
+      "metric": "roi"
+    },
+    {
+      "configName": "Very Aggressive (1:100)",
+      "rank": 1,
+      "metric": "risk_adjusted"
+    },
+    {
+      "configName": "Flat Betting (1:1)",
+      "rank": 2,
+      "metric": "risk_adjusted"
+    },
+    {
+      "configName": "Aggressive Spread (1:50)",
+      "rank": 3,
+      "metric": "risk_adjusted"
+    },
+    {
+      "configName": "Moderate Spread (1:12)",
+      "rank": 4,
+      "metric": "risk_adjusted"
+    },
+    {
+      "configName": "Balanced Spread (1:25)",
+      "rank": 5,
+      "metric": "risk_adjusted"
+    },
+    {
+      "configName": "Conservative Spread (1:6)",
+      "rank": 6,
+      "metric": "risk_adjusted"
+    }
+  ],
+  "recommendations": [
+    "✅ Best by Profit: Flat Betting (1:1) ($-95930)",
+    "✅ Best by ROI: Very Aggressive (1:100) (-9.07%)",
+    "✅ Best Risk-Adjusted: Very Aggressive (1:100)",
+    "⚠️ Strategy Accuracy maintained ≥99% across all configurations: YES",
+    "⚠️ Win Rate baseline (≥41.05%) maintained: NO"
+  ]
+}
