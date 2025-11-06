@@ -110,7 +110,7 @@ task = {
     """,
     "title": "Generate Basic Strategy Tests",
     "sourceContext": {
-        "source": "sources/github/teano-uTTu-9788/AiCan_2.0",
+        "source": "sources/github/A-iCan/AiCan_2.0",
         "githubRepoContext": {
             "startingBranch": "main"
         }
@@ -365,7 +365,7 @@ class GGsa:
         self.agent_id = "ggsa"
         self.api_key = os.getenv("JULES_API_KEY")
         self.api_endpoint = "https://jules.googleapis.com/v1alpha/sessions"
-        self.source_repo = "sources/github/teano-uTTu-9788/AiCan_2.0"
+        self.source_repo = "sources/github/A-iCan/AiCan_2.0"
 
     def should_use_jules(self, event: Dict[str, Any]) -> bool:
         """Determine if event needs Jules reasoning"""
@@ -533,7 +533,7 @@ curl -X POST "https://jules.googleapis.com/v1alpha/sessions" \
     "prompt": "Test task: Echo hello world",
     "title": "API Test",
     "sourceContext": {
-      "source": "sources/github/teano-uTTu-9788/AiCan_2.0",
+      "source": "sources/github/A-iCan/AiCan_2.0",
       "githubRepoContext": {
         "startingBranch": "main"
       }

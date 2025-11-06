@@ -224,7 +224,7 @@ My action:
 - Diagnostic script: `/tmp/verify_and_post_pr216.sh`
 - Repair script: `/tmp/repair_and_verify_gh_auth.sh`
 - This guide: `/tmp/GITHUB_CLI_DIAGNOSTICS_SUMMARY.md`
-- Coordination hub: Issue #216 on `teano-uTTu-9788/AiCan_2.0`
+- Coordination hub: Issue #216 on `A-iCan/AiCan_2.0`
 - Local fallback: `/tmp/coordination_bus.md` (updated while you run diagnostics)
 
 ---

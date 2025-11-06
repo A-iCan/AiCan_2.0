@@ -162,7 +162,7 @@ CC1's delegation stated:
 **Verification:** AutoBus successfully executed during testing
 
 **Evidence URLs:**
-- ACK: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3484127828
-- STATUS: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3484128388
+- ACK: https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3484127828
+- STATUS: https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3484128388
 
 🤖 Generated per SOP v23.0 CPP Compliance

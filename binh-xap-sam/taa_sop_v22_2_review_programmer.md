@@ -281,13 +281,13 @@ echo "======================================="
 # Check 1: Branch Protection Rules
 echo ""
 echo "1. Branch Protection Rules"
-PROTECTION=$(gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection 2>/dev/null || echo "NONE")
+PROTECTION=$(gh api repos/A-iCan/AiCan_2.0/branches/main/protection 2>/dev/null || echo "NONE")
 
 if [[ "$PROTECTION" == "NONE" ]]; then
   echo "   ❌ FAIL: No branch protection on main"
   if [[ "$MODE" == "--enforce" ]]; then
     echo "   🔧 Applying branch protection..."
-    gh api -X PUT repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
+    gh api -X PUT repos/A-iCan/AiCan_2.0/branches/main/protection \
       -f required_status_checks='{"strict":true,"contexts":["ci"]}' \
       -f enforce_admins=true \
       -f required_pull_request_reviews='{"required_approving_review_count":1}'

@@ -18,7 +18,7 @@
     ],
     "artifacts": {
       "commit": "7ec118780a",
-      "commit_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/commit/7ec118780a",
+      "commit_url": "https://github.com/A-iCan/AiCan_2.0/commit/7ec118780a",
       "workflow_file": ".github/workflows/bus-load-probe.yml",
       "bus_script": "DevAge/bus/cu_bus_append.sh"
     },

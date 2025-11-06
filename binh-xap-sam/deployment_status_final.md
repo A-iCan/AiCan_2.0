@@ -10,7 +10,7 @@
 **Branch:** `fix/cg-intake-path` ✅  
 **Commit:** `0c302a144` ✅  
 **File:** `apps/read/app/stories/[slug]/page.tsx` (77 lines) ✅  
-**Remote:** https://github.com/teano-uTTu-9788/AiCan_2.0
+**Remote:** https://github.com/A-iCan/AiCan_2.0
 
 **Evidence:**
 ```
@@ -33,7 +33,7 @@ Writing objects: 100% (15/15), 14.64 KiB
 ### 📋 DEPLOYMENT OPTIONS FOR USER
 
 **OPTION 1: Create PR via Web UI** (Fastest — 30 seconds)
-1. Visit: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/new/fix/cg-intake-path
+1. Visit: https://github.com/A-iCan/AiCan_2.0/pull/new/fix/cg-intake-path
 2. Click "Create pull request"
 3. Review and merge
 4. Vercel auto-deploys
@@ -80,7 +80,7 @@ git push origin main
   "commit": "0c302a144",
   "pr_auto_create": false,
   "reason": "branch_diverged",
-  "manual_pr_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/new/fix/cg-intake-path",
+  "manual_pr_url": "https://github.com/A-iCan/AiCan_2.0/pull/new/fix/cg-intake-path",
   "stories_ready": 3,
   "deployment_ready": true,
   "correlation": "cu-deployment-status-1761973600",

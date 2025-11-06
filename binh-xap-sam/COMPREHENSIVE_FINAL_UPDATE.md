@@ -117,7 +117,7 @@
 **P0 (UNBLOCKS EVERYTHING) - USER:**
 ```
 Create PR (30 seconds):
-https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 ```
 
 **P1 (POST-PR) - CU:**

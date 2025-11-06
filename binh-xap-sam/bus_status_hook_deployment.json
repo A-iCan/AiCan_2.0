@@ -25,7 +25,7 @@
       "Validation: 2/2 tests pass (violation denied, allowed command permitted)"
     ],
     "backup_created": "/Users/nguythe/.claude/hooks.json.backup-1762254780",
-    "deployment_report": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3485379907"
+    "deployment_report": "https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3485379907"
   },
   "next_actions": [
     "User should start NEW Claude Code session for hooks to activate",

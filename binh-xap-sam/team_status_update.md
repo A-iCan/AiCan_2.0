@@ -57,7 +57,7 @@
 cd /Users/nguythe/DevAge
 unset GITHUB_TOKEN
 gh pr create \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --base main \
   --head fix/cg-intake-path \
   --title "fix(vercel): correct Next.js build configuration" \
@@ -66,7 +66,7 @@ gh pr create \
 
 **Step 3:** Execute Track 2 (5 min) → +7% = 85% = B
 ```bash
-export GITHUB_REPOSITORY="teano-uTTu-9788/AiCan_2.0"
+export GITHUB_REPOSITORY="A-iCan/AiCan_2.0"
 export GITHUB_TOKEN="YOUR_TOKEN"
 cd /Users/nguythe/DevAge
 python3 scripts/auto_merge_dry_run.py --repo "$GITHUB_REPOSITORY" --out auto_merge_results.json

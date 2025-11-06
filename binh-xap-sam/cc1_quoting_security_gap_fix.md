@@ -216,7 +216,7 @@ safe_gh issue comment 216 --body "Test from CC1" 2>&1 | grep BLOCKED
 ### Test Case 3: With Repository Flag
 ```bash
 source ~/.claude/safe_bash_functions.sh
-safe_gh issue comment 216 -R "teano-uTTu-9788/AiCan_2.0" --body="From CC1"
+safe_gh issue comment 216 -R "A-iCan/AiCan_2.0" --body="From CC1"
 # Expected: ❌ BLOCKED (currently: bypasses)
 ```
 

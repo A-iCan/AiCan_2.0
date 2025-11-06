@@ -93,7 +93,7 @@
 **Workaround:** Manual PR creation via web UI (30 seconds)
 
 **Manual PR Creation Instructions:**
-1. Visit: https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+1. Visit: https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 2. Click "Create pull request"
 3. Title: `feat: Stories route with Gumroad CTA (Track 3)`
 4. Merge when ready
@@ -152,14 +152,14 @@
 **Access Method:**
 ```bash
 # Read PR #216 (via GitHub CLI)
-gh pr view 216 --repo teano-uTTu-9788/AiCan_2.0 --comments
+gh pr view 216 --repo A-iCan/AiCan_2.0 --comments
 
 # Post comment to PR #216
-gh pr comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "YOUR_MESSAGE_HERE"
+gh pr comment 216 --repo A-iCan/AiCan_2.0 --body "YOUR_MESSAGE_HERE"
 ```
 
 **Coordination Protocol (CD Must Follow):**
-1. **READ BUS:** `gh pr view 216 --repo teano-uTTu-9788/AiCan_2.0 --comments | tail -50`
+1. **READ BUS:** `gh pr view 216 --repo A-iCan/AiCan_2.0 --comments | tail -50`
 2. **ACK:** Post acknowledgment before starting task
 3. **COORDINATE:** Assign owners, request reviews
 4. **COLLABORATE:** Post progress updates
@@ -257,8 +257,8 @@ osascript -e 'do shell script "/Users/nguythe/DevAge/bus/cd_bus_append.sh '"'"'{
 
 **RECOMMENDATION:** Create PR now (30 seconds via web UI), then deploy and monetize!
 
-**All Updates:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216  
-**PR URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+**All Updates:** https://github.com/A-iCan/AiCan_2.0/issues/216  
+**PR URL:** https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 **Momentum:** 🟢🟢🟢 **MAXIMUM**
 

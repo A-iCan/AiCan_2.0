@@ -340,7 +340,7 @@ Enhanced Engine: ROI = -4.293% ± 0.15% (95% CI)
 
 ```bash
 # Check every 5 minutes:
-gh pr list -R teano-uTTu-9788/AiCan_2.0 --state open --author google-labs-jules
+gh pr list -R A-iCan/AiCan_2.0 --state open --author google-labs-jules
 
 # When results arrive:
 git pull

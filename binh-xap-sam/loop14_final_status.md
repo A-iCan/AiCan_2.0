@@ -8,7 +8,7 @@
 
 ### ✅ VERIFIED: CG Posted Loop #14 to #216
 
-**Evidence:** gh issue view confirms Loop #14 posted by teano-uTTu-9788 ✅
+**Evidence:** gh issue view confirms Loop #14 posted by A-iCan ✅
 
 **What CG Requested:**
 - ACK bus messages

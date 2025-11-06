@@ -203,7 +203,7 @@ bash /tmp/CURSOR_IDE_EXECUTION_SCRIPT_PHASE3.sh
 
 ### Step 7: Post Results to Team Bus
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 -R A-iCan/AiCan_2.0 \
   --body "$(cat /tmp/TEAM_BUS_STATUS_MESSAGE.json)"
 ```
 

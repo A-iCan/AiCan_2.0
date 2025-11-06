@@ -103,7 +103,7 @@ bash CG_D1_E2E_SMOKE_TEST.sh       # ⏳ DEFERRED (awaiting deployment)
 **Blocker:** `fix/cg-intake-path` not merged → No deployment → 404 errors
 
 **Resolution Path:**
-1. **USER:** Create PR via https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+1. **USER:** Create PR via https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 2. **USER:** Merge PR to main
 3. **Vercel:** Auto-deploys in ~2 min
 4. **CU:** Re-run `verify_env_and_endpoints.sh` (should show 200)

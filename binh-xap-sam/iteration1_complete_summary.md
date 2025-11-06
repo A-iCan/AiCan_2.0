@@ -160,7 +160,7 @@ Successfully implemented and validated the AiCan Dev Scientific Method framework
 
 ## TEAM BUS POST
 
-Posted to: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3485002266
+Posted to: https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3485002266
 
 **Correlation:** cc1-iter1-complete-1762251425
 

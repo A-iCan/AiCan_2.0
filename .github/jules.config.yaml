@@ -285,8 +285,8 @@ workflows:
 
 # Jules configuration for GitHub integration
 github:
-  repository: "teano-uTTu-9788/AiCan_2.0"  # Parent repository for Team Bus
-  blackjack_repo: "teano-uTTu-9788/blackjack-multiplayer-ais"
+  repository: "A-iCan/AiCan_2.0"  # Parent repository for Team Bus
+  blackjack_repo: "A-iCan/blackjack-multiplayer-ais"
   labels:
     - "jules:phase-2b"
     - "jules:phase-2c"

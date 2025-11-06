@@ -178,7 +178,7 @@ Parallel Execution Model: NOT ACTIVE
 ## WHAT NEEDS TO HAPPEN NEXT
 
 **User Action Required (Non-negotiable):**
-1. Visit GitHub PR: https://github.com/teano-uTTu-9788/AiCan_2.0/pulls
+1. Visit GitHub PR: https://github.com/A-iCan/AiCan_2.0/pulls
 2. Approve and merge PR: feature/arlo-cover-page-analysis → main
 3. Wait for Vercel automatic deployment (3-5 minutes)
 4. Verify live storybook displays cover image correctly

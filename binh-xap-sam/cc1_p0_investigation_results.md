@@ -82,7 +82,7 @@ STEP 3: Click "Repository permissions"
 STEP 4: Find "Issues" permission
 STEP 5: Change from "Read-only" (or "No access") to "Read & Write"
 STEP 6: Click "Save changes"
-STEP 7: If prompted, reinstall app to teano-uTTu-9788/AiCan_2.0 repo
+STEP 7: If prompted, reinstall app to A-iCan/AiCan_2.0 repo
 
 VERIFICATION: After fix, agents will post to Issue #216 automatically
 ```

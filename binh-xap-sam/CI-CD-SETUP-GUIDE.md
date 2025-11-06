@@ -99,7 +99,7 @@ Checks if all required secrets are properly configured in GitHub
 
 **Expected output:**
 ```
-Repository: teano-uTTu-9788/AiCan_Read
+Repository: A-iCan/AiCan_Read
 
 Configured secrets:
   RENDER_API_KEY (updated: Nov 1 2025)
@@ -201,7 +201,7 @@ Real-time GitHub Actions workflow monitoring
 **Example:**
 ```
 Monitoring GitHub Actions workflow for branch: develop
-Repo: teano-uTTu-9788/AiCan_Read
+Repo: A-iCan/AiCan_Read
 
 Latest run ID: 18931354394
 

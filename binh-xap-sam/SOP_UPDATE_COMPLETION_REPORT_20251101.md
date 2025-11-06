@@ -24,7 +24,7 @@ Successfully updated SOP v22.2 with GitHub Issue #216 as the centralized Single 
 #### § 2.3.1 Primary Communication Channel
 - GitHub Issue #216 is now primary SSOT for all team operations
 - Replaces `/tmp/message_bus.jsonl` as primary coordination channel
-- URL: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+- URL: https://github.com/A-iCan/AiCan_2.0/issues/216
 - Format: BUS block structured messages (JSON) in issue comments
 
 #### § 2.3.2 Deprecation Notice

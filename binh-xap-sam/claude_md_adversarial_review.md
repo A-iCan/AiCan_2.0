@@ -304,7 +304,7 @@ grep -o "❌\|FAILED\|NOT TESTED\|OMIT" ~/.claude/CLAUDE.md | wc -l
 **Issue 1: Heredoc String Interpolation Bug (Line 65-75)**
 ```bash
 # CURRENT (BUGGY):
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "$(cat <<'EOF'
+gh issue comment 216 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
 🫀 **AutoBus Heartbeat**
 **Time:** $(date -u +%Y-%m-%dT%H:%M:%SZ)  # ❌ WON'T EXPAND (quoted heredoc)
 **Interval:** ${BUS_INTERVAL}s            # ❌ WON'T EXPAND
@@ -319,7 +319,7 @@ EOF
 
 **Recommended Fix:**
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "$(cat <<EOF
+gh issue comment 216 -R A-iCan/AiCan_2.0 --body "$(cat <<EOF
 🫀 **AutoBus Heartbeat**
 **Time:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
 **Interval:** ${BUS_INTERVAL}s

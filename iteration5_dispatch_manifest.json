@@ -1,0 +1,16 @@
+{
+  "timestamp": "2025-11-06T10:05:37.146845+00:00",
+  "iteration": 5,
+  "total": 47,
+  "created": 7,
+  "failed": 40,
+  "sessions": [
+    "106:Iter5 Kelly 0.4 Spread 16u:1769466340915010097",
+    "108:Iter5 Kelly 0.4 Spread 24u:13272259367416741277",
+    "116:Iter5 Kelly 0.5 Spread 16u:1055166272988096564",
+    "120:Iter5 Kelly 0.5 Spread 32u:5578719111723156602",
+    "134:Iter5 Kelly 0.65 Spread 28u:6803587176684381497",
+    "143:Iter5 Soft 15:120678953846583071",
+    "144:Iter5 Soft 16:2446467372371236306"
+  ]
+}

@@ -11,7 +11,7 @@ import time
 from datetime import datetime
 
 API_KEY = "AQ.Ab8RN6JpZpkZ8O8Hbx7sG9OIwsUQ-5BVLlsDI2lzy6zvON8Nog"
-REPO_URL = "https://github.com/teano-uTTu-9788/AiCan_2.0"
+REPO_URL = "https://github.com/A-iCan/AiCan_2.0"
 BASE_BRANCH = "main"
 TASKS_FILE = "automation_backlog.json"
 

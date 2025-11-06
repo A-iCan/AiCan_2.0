@@ -219,7 +219,7 @@ improvement_ratio = baseline_p95 / mean_latency
 ```bash
 # Post Gate 3 validation results to Issue #216
 gh issue comment 216 \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --body "**✅ CC2 GATE 3 PRODUCTION VALIDATION COMPLETE**
 
 ...statistical results...

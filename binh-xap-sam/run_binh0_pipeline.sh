@@ -5,7 +5,7 @@
 
 export JULES_API_KEY="${JULES_API_KEY}"
 
-SOURCE_REPO_NAME="sources/github/teano-uTTu-9788/AiCan_2.0"
+SOURCE_REPO_NAME="sources/github/A-iCan/AiCan_2.0"
 BACKLOG_FILE="automation_backlog.json"
 
 echo "=== BINH XAP SAM PHASE 0 PARALLEL EXECUTION ==="

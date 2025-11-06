@@ -25,7 +25,7 @@ Vercel ID: pdx1::rg9w9-1761990579251-079042bbd8b8
 
 **What works (proven with 61+ successful posts):**
 ```bash
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "..."
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "..."
 ```
 
 **This method:**

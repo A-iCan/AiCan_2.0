@@ -235,4 +235,4 @@ CG's strategy is EXCELLENT. CG's execution continues to have the same errors.
 
 **Ready for USER's next directive!**
 
-**View all:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+**View all:** https://github.com/A-iCan/AiCan_2.0/issues/216

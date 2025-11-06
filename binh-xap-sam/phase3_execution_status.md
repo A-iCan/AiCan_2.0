@@ -80,7 +80,7 @@
 ✅ Methodical tracking (session IDs and correlations)
 
 **Jules API Configuration:**
-- Repository: `sources/github/teano-uTTu-9788/AiCan_2.0`
+- Repository: `sources/github/A-iCan/AiCan_2.0`
 - Starting branch: `main`
 - Automation mode: `AUTO_CREATE_PR`
 - Rate limiting: 5-second intervals between task dispatch

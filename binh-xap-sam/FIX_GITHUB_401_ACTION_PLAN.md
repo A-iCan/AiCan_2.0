@@ -28,7 +28,7 @@ GitHub coordination requires `repository_dispatch` to Issue #216. Both token sou
 
 ### 1) **Preflight + Dispatch Probe** (`/tmp/fix_github_401.sh`)
 
-Diagnoses token validity, scopes, rate limit, and attempts a dry dispatch to `teano-uTTu-9788/AiCan_2.0/dispatches`.
+Diagnoses token validity, scopes, rate limit, and attempts a dry dispatch to `A-iCan/AiCan_2.0/dispatches`.
 
 **Execution**:
 ```bash
@@ -38,7 +38,7 @@ bash /tmp/fix_github_401.sh
 **Expected output (SUCCESS)**:
 ```
 ✅ repository_dispatch accepted (204). Auth is GOOD.
-Check workflow: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/...
+Check workflow: https://github.com/A-iCan/AiCan_2.0/actions/...
 ```
 
 **Expected output (FAILURE)**:

@@ -28,7 +28,7 @@
 
 **Option A (5 min):** Fix Track 2 only
 ```bash
-export GITHUB_REPOSITORY="teano-uTTu-9788/AiCan_2.0"
+export GITHUB_REPOSITORY="A-iCan/AiCan_2.0"
 export GITHUB_TOKEN="ghp_your_token"
 python3 scripts/auto_merge_dry_run.py --repo "$GITHUB_REPOSITORY" --out auto_merge_results.json
 ```

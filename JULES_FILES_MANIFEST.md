@@ -28,11 +28,11 @@
 **Path**: `/Users/nguythe/DevAge/blackjack-multiplayer-ais/run_automation_pipeline.sh`  
 **Size**: 3,301 bytes  
 **Executable**: Yes (chmod +x applied)  
-**Configured repo**: sources/github/teano-uTTu-9788/AiCan_2.0  
+**Configured repo**: sources/github/A-iCan/AiCan_2.0  
 **Git commit**: f7fb8de  
 
 **Configuration**:
-- GitHub repo: ✅ Configured (teano-uTTu-9788/AiCan_2.0)
+- GitHub repo: ✅ Configured (A-iCan/AiCan_2.0)
 - Backlog file: ✅ Points to automation_backlog.json
 - API key: ⏳ Requires JULES_API_KEY environment variable
 
@@ -88,7 +88,7 @@ git log --oneline -10 | grep -E "automation|Jules|backlog"
 ## EXECUTION REQUIREMENTS
 
 ### Environment
-- ✅ GitHub repo: teano-uTTu-9788/AiCan_2.0 (configured in script)
+- ✅ GitHub repo: A-iCan/AiCan_2.0 (configured in script)
 - ⏳ JULES_API_KEY: User must set (from https://jules.google.com/settings#api)
 
 ### To Execute

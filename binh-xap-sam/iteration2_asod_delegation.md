@@ -32,7 +32,7 @@
 **Step 1:** Test current behavior
 ```bash
 # Reproduce Iteration 1 issue
-bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body 'Test from Claude Code 1' 2>&1; echo \$?"
+bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R A-iCan/AiCan_2.0 --body 'Test from Claude Code 1' 2>&1; echo \$?"
 # Expected: exit 1 (blocked - Iteration 1 result)
 ```
 
@@ -40,7 +40,7 @@ bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R teano-uTTu-9788/AiC
 ```bash
 # Test gh CLI directly in non-interactive mode
 bash -c "gh auth status" 2>&1
-bash -c "gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json id" 2>&1
+bash -c "gh issue view 216 -R A-iCan/AiCan_2.0 --json id" 2>&1
 
 # Test anti_abbreviation_guard in isolation
 echo "Test from Claude Code 1" > /tmp/test_guard.txt
@@ -59,11 +59,11 @@ Option C: Use --no-verify flag for gh CLI in non-interactive context
 bash -i -c "source ~/.bashrc && type safe_gh"
 
 # Test 2: Full name passes
-bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body 'Test from Claude Code 1' 2>&1; echo \$?"
+bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R A-iCan/AiCan_2.0 --body 'Test from Claude Code 1' 2>&1; echo \$?"
 # Expected: exit 0 (success)
 
 # Test 3: Abbreviation still blocks
-bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body 'Test from CU' 2>&1; echo \$?"
+bash -i -c "source ~/.bashrc && safe_gh issue comment 216 -R A-iCan/AiCan_2.0 --body 'Test from CU' 2>&1; echo \$?"
 # Expected: exit 1 (blocked)
 ```
 

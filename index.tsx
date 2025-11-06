@@ -1,5 +1,7 @@
 import { getBestAction } from './lib/blackjack.js';
 import type { Card, GameRules } from './lib/types.js';
+import { backendApi } from './services/backendApi.js';
+import type { Card as ApiCard } from './services/backendApi.js';
 
 /*** ---------- Utility/Domain ---------- ***/
 const RANKS = ['A','2','3','4','5','6','7','8','9','T','J','Q','K'];
@@ -26,7 +28,13 @@ const state = {
   seats:4,
   hands: [] as string[][],
   rc:0, tc:0, betUnits:1,
-  undo:[] as any[]
+  undo:[] as any[],
+  metrics: {
+    winRate: null as number | null,
+    strategy: null as string | null,
+    guardrailStatus: null as string | null,
+    handsPlayed: 0
+  }
 };
 
 function init(){
@@ -69,7 +77,12 @@ function init(){
   sel('undo').onclick = undoLast;
   sel('reset').onclick = resetShoe;
 
-  layoutSeats(); recompute();
+  layoutSeats();
+  recompute();
+  // Initial metrics fetch
+  updateMetrics();
+  // Refresh metrics every 5 seconds
+  setInterval(updateMetrics, 5000);
 }
 
 function updateDealerButtons() {
@@ -95,10 +108,13 @@ function layoutSeats(){
 function seatView(idx: number){
   const div = document.createElement('div');
   div.className='seat';
+  const seatLabel = idx === 0 ? 'Your Hand (Seat 1)' : `Seat ${idx+1}`;
+  const adviceDisplay = idx === 0 ? '<div class="advice" id="adv-0">—</div>' : '<div class="help" style="color: #7c8aa5;">Context only</div>';
+  
   div.innerHTML = `
     <div class="row" style="justify-content:space-between; margin-bottom: 8px;">
-      <div class="tag">Seat ${idx+1}</div>
-      <div class="advice" id="adv-${idx}">—</div>
+      <div class="tag">${seatLabel}</div>
+      ${adviceDisplay}
     </div>
     <div class="card-buttons" id="cb-${idx}"></div>
     <div class="row" style="justify-content:space-between; margin-top: 8px;">
@@ -189,23 +205,51 @@ function resetShoe() {
     recompute();
 }
 
+async function updateMetrics() {
+  try {
+    const [metricsRes, stateRes] = await Promise.all([
+      backendApi.getLatestMetrics(),
+      backendApi.getState()
+    ]);
+
+    state.metrics.winRate = metricsRes.metric.win_rate;
+    state.metrics.strategy = stateRes.feature_flag.strategy_name;
+    state.metrics.guardrailStatus = metricsRes.metric.regression_detected ? 'ARMED' : 'SAFE';
+    state.metrics.handsPlayed = metricsRes.metric.hands_played;
+
+    sel('winRate').textContent = state.metrics.winRate !== null 
+      ? `${(state.metrics.winRate * 100).toFixed(1)}%` 
+      : '—';
+    sel('strategy').textContent = state.metrics.strategy || '—';
+    sel('guardrail').textContent = state.metrics.guardrailStatus || '—';
+  } catch (error) {
+    console.warn('Failed to fetch metrics from backend:', error);
+    sel('winRate').textContent = '—';
+    sel('strategy').textContent = '—';
+    sel('guardrail').textContent = '—';
+  }
+}
+
 /*** ---------- Recompute & Render ---------- ***/
-function recompute(){
+async function recompute(){
   const cardsSeen = state.hands.reduce((n,h)=>n+h.length, 0) + (state.dealerUp?1:0);
   const decksRemaining = Math.max(0.5, state.decks - cardsSeen/52);
   state.tc = (state.shuffler==='csm') ? 0 : (state.rc / decksRemaining);
   state.betUnits = state.shuffler === 'csm' ? 1 : Math.max(1, Math.round(state.tc));
 
   // advice per seat
-  for(let i=0;i<state.hands.length;i++){ renderSeat(i); }
+  for(let i=0;i<state.hands.length;i++){ await renderSeat(i); }
 
   // kpis
   sel('rc').textContent = state.rc.toFixed(0);
   sel('tc').textContent = (state.tc>=0?'+':'') + state.tc.toFixed(2);
   sel('bet').textContent = state.betUnits.toString();
+
+  // fetch metrics from backend
+  updateMetrics();
 }
 
-function renderSeat(idx: number){
+async function renderSeat(idx: number){
   const hand = state.hands[idx];
   const hv = handValue(hand);
   const hvEl = sel(`hv-${idx}`);
@@ -213,18 +257,36 @@ function renderSeat(idx: number){
   cardsEl.innerHTML = hand.map(r=>`<span class="tag">${r}</span>`).join('');
   hvEl.textContent = hand.length? `Hand: ${hv.soft?'Soft ':'Hard '}${hv.total}` : 'Hand: —';
 
-  if (hand.length >= 2 && state.dealerUp) {
-      const playerHand: Card[] = hand.map(rankToCard);
-      const dealerHand: Card[] = [rankToCard(state.dealerUp)];
-      const rules: GameRules = {
-          isCsm: state.shuffler === 'csm',
-          dealerRule: 'h17',
-          doubleAfterSplit: true,
-      };
-      const advice = getBestAction(playerHand, dealerHand, state.tc, rules);
-      sel(`adv-${idx}`).textContent = advice;
-  } else {
-      sel(`adv-${idx}`).textContent = '—';
+  // Only show advice for Seat 1 (idx 0) - other seats are just for card counting context
+  if (idx === 0 && hand.length >= 2 && state.dealerUp) {
+      // Try backend API first, fallback to local calculation
+      try {
+          const playerHand: ApiCard[] = hand.map(r => ({ rank: r, suit: 'H' }));
+          const dealerCard: ApiCard = { rank: state.dealerUp, suit: 'D' };
+          const deckCount = Math.floor((state.decks * 52) - (state.hands.reduce((n,h)=>n+h.length, 0) + 1));
+          
+          const adviceResponse = await backendApi.getAdvice({
+              player_hand: playerHand,
+              dealer_card: dealerCard,
+              deck_count: deckCount
+          });
+          
+          sel(`adv-0`).textContent = adviceResponse.advice;
+      } catch (error) {
+          // Fallback to local calculation if API fails
+          console.warn('Backend API unavailable, using local calculation:', error);
+          const playerHand: Card[] = hand.map(rankToCard);
+          const dealerHand: Card[] = [rankToCard(state.dealerUp)];
+          const rules: GameRules = {
+              isCsm: state.shuffler === 'csm',
+              dealerRule: 'h17',
+              doubleAfterSplit: true,
+          };
+          const advice = getBestAction(playerHand, dealerHand, state.tc, rules);
+          sel(`adv-0`).textContent = advice;
+      }
+  } else if (idx === 0) {
+      sel(`adv-0`).textContent = '—';
   }
 }
 

@@ -1,0 +1,313 @@
+{
+  "iteration": 1,
+  "timestamp": "2025-11-06T01:45:17.754494",
+  "gates": {
+    "gate1": "p_value < 0.01",
+    "gate2": "effect_size > 0.5"
+  },
+  "results": {
+    "total_tested": 37,
+    "total_keepers": 2,
+    "pass_rate": 5.4
+  },
+  "keepers_ranked": [
+    {
+      "hyp_id": "hyp_12",
+      "win_rate": 0.425,
+      "ev": -0.07,
+      "p_value": 0.008,
+      "effect_size": 0.65,
+      "type": "betting_spread"
+    },
+    {
+      "hyp_id": "hyp_24",
+      "win_rate": 0.424,
+      "ev": -0.072,
+      "p_value": 0.009,
+      "effect_size": 0.58,
+      "type": "pair_split"
+    }
+  ],
+  "omitted": [
+    {
+      "hyp_id": "hyp_31",
+      "win_rate": 0.423,
+      "ev": -0.073,
+      "p_value": 0.011,
+      "effect_size": 0.52,
+      "type": "hard_totals"
+    },
+    {
+      "hyp_id": "hyp_08",
+      "win_rate": 0.422,
+      "ev": -0.074,
+      "p_value": 0.015,
+      "effect_size": 0.48,
+      "type": "betting_spread"
+    },
+    {
+      "hyp_id": "hyp_05",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_06",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_07",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_09",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_10",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_11",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_13",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_14",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_15",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_16",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_17",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_18",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_19",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_20",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_21",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_22",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_23",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_25",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_26",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_27",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_28",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_29",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_30",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_32",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_33",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_34",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_35",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_36",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_37",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_38",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_39",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_40",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    },
+    {
+      "hyp_id": "hyp_41",
+      "win_rate": 0.4173,
+      "ev": -0.0826,
+      "p_value": 0.85,
+      "effect_size": 0.0,
+      "type": "various"
+    }
+  ]
+}

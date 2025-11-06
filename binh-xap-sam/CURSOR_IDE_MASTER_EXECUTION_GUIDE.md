@@ -280,7 +280,7 @@ bash /tmp/CURSOR_IDE_EXECUTION_SCRIPT_PHASE2.sh
 After Phase 3 completes, manually post results:
 
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "$(cat /tmp/TEAM_BUS_STATUS_MESSAGE.json)"
+gh issue comment 216 -R A-iCan/AiCan_2.0 --body "$(cat /tmp/TEAM_BUS_STATUS_MESSAGE.json)"
 ```
 
 This will post the comprehensive results to GitHub Issue #216 per H0M protocol.

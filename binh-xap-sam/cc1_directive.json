@@ -12,7 +12,7 @@
   "task": "Deploy agent monitoring with Prometheus Pushgateway",
   "deliverables": {
     "deployment_plan": "CC1_AGENT_DEPLOYMENT_PLAN.md",
-    "issue_216_directive": "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3477033210"
+    "issue_216_directive": "https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3477033210"
   },
   "steps": [
     "Install pushgateway (5 min)",

@@ -5,6 +5,7 @@ import { analyzeBinhHand } from './services/geminiService';
 import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
 import AnalysisDisplay from './components/AnalysisDisplay';
 import ManualCardInput from './components/ManualCardInput';
+import GameSimulatorPanel from './components/GameSimulatorPanel';
 
 const App: React.FC = () => {
   const [inputMode, setInputMode] = useState<InputMode>(InputMode.None);
@@ -79,7 +80,7 @@ const App: React.FC = () => {
     setAnalysisResult(null);
 
     try {
-      const result = await analyzeBinhHand(capturedImage);
+      const result = await analyzeBinhHand(capturedImage, undefined);
       setAnalysisResult(result);
     } catch (err) {
       console.error(err);
@@ -116,20 +117,45 @@ const App: React.FC = () => {
     setManualCards([]);
   };
 
-  const handleConfirmManualCards = () => {
-    if (manualCards.length > 0) {
-      // Convert manual cards to string format for Gemini analysis
-      const manualCardStrings = manualCards.map(card => {
-        const suitSymbol = card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠';
-        return `${card.rank}${suitSymbol}`;
-      });
+  const handleConfirmManualCards = async () => {
+    if (manualCards.length !== 13) {
+      setError('Please add exactly 13 cards for analysis.');
+      return;
+    }
 
-      // Log the manual cards (could be sent to Gemini for analysis)
-      console.log('Manual cards added:', manualCardStrings);
+    // Close the manual input modal
+    setShowManualInput(false);
 
-      // Clear the manual input
+    // Convert manual cards to string format for AI analysis
+    const manualCardStrings = manualCards.map(card => {
+      const suitSymbol = card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠';
+      return `${card.rank}${suitSymbol}`;
+    });
+
+    console.log('Analyzing manual cards:', manualCardStrings);
+
+    // Set loading state and trigger AI analysis
+    setIsLoading(true);
+    setError(null);
+    setAnalysisResult(null);
+
+    try {
+      // Create a text prompt with the manual cards for Gemini
+      const cardsText = manualCardStrings.join(' ');
+      const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}`;
+      
+      // Call Gemini with text-only analysis (no image needed)
+      const result = await analyzeBinhHand(null, manualPrompt);
+      setAnalysisResult(result);
+      
+      // Clear manual cards after successful analysis
       setManualCards([]);
-      setShowManualInput(false);
+    } catch (err) {
+      console.error('Manual card analysis error:', err);
+      setError("Failed to analyze the manual cards. The AI model might be busy. Please try again.");
+      setIsLoading(false);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -161,7 +187,16 @@ const App: React.FC = () => {
     }
 
     if (analysisResult) {
-      return <AnalysisDisplay result={analysisResult} onReset={handleReset} />;
+      return (
+        <div className="space-y-8">
+          <AnalysisDisplay result={analysisResult} onReset={handleReset} />
+          <GameSimulatorPanel
+            playerFront={analysisResult.frontHand}
+            playerMiddle={analysisResult.middleHand}
+            playerBottom={analysisResult.backHand}
+          />
+        </div>
+      );
     }
 
     if (capturedImage) {

@@ -39,8 +39,8 @@
         "result": "COMPLETE - AutoBus working correctly",
         "evidence": "/tmp/autobus_state.json shows last run 2025-11-04T10:50:48Z, posted 2 comments",
         "posted_comments": [
-          "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3485289816",
-          "https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3485291695"
+          "https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3485289816",
+          "https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3485291695"
         ],
         "nnp": 1.0
       },

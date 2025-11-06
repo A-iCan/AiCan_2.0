@@ -45,7 +45,7 @@ REPO_NAME="A-iCan/AiCan_2.0"  # ❌ Wrong repo
 ```
 **Fixed to:**
 ```bash
-REPO_NAME="teano-uTTu-9788/AiCan_2.0"  # ✅ Verified
+REPO_NAME="A-iCan/AiCan_2.0"  # ✅ Verified
 ```
 
 **Error 3: Bus Helper Path (P1)**
@@ -144,7 +144,7 @@ cat /Users/nguythe/DevAge/scripts/gg_gpe_v2_FIXED.sh
 
 **Fixed Issues:**
 - ✅ JSON syntax error (line with missing "to" value)
-- ✅ Repository name (A-iCan → teano-uTTu-9788)
+- ✅ Repository name (A-iCan → A-iCan)
 - ✅ Bus helper path (cd_ → cc_)
 - ✅ Error handling (added comprehensive checks)
 - ✅ Dry-run mode (safe testing)

@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 
 API_KEY = "AQ.Ab8RN6JpZpkZ8O8Hbx7sG9OIwsUQ-5BVLlsDI2lzy6zvON8Nog"
-GITHUB_REPO = "teano-uTTu-9788/AiCan_2.0"
+GITHUB_REPO = "A-iCan/AiCan_2.0"
 TASKS_FILE = "automation_backlog.json"
 
 print("=== JULES FAN-OUT DISPATCHER V2 ===")

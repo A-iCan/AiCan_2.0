@@ -57,7 +57,7 @@ scripts/collect_stats.sh (423B)
 
 Since git history is complex, manually create the route file on GitHub:
 
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0
+1. Go to: https://github.com/A-iCan/AiCan_2.0
 2. Navigate to: `apps/read/app/stories/`
 3. Create new folder: `[slug]`
 4. Create file: `page.tsx`
@@ -73,7 +73,7 @@ Force push current branch and create PR via web UI:
 git push --force-with-lease origin add-sop-v22.2-and-archive-workflow-20251101
 
 # Then create PR at:
-https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...add-sop-v22.2-and-archive-workflow-20251101
+https://github.com/A-iCan/AiCan_2.0/compare/main...add-sop-v22.2-and-archive-workflow-20251101
 ```
 
 ---

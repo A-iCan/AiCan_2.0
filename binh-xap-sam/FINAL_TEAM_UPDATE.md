@@ -175,7 +175,7 @@
 **USER (P0 - UNBLOCKS EVERYTHING):**
 ```
 Action: Create PR via web UI
-URL: https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+URL: https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 Time: 30 seconds
 Impact: Unblocks deployment + all revenue activities
 ```
@@ -304,7 +304,7 @@ All scripts saved to `/tmp/` and ready for Cursor IDE Terminal:
 **IMMEDIATE ACTION (USER):**
 ```
 Create PR now:
-https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 Takes 30 seconds → Unblocks everything
 ```
@@ -340,4 +340,4 @@ Takes 30 seconds → Unblocks everything
 **Framework:** AiDSM + §0 Anti-Hallucination  
 **Status:** ✅ COMPLETE + VERIFIED
 
-**All updates:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+**All updates:** https://github.com/A-iCan/AiCan_2.0/issues/216

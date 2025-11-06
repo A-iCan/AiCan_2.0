@@ -61,7 +61,7 @@
 - ❌ `cd_preflight.sh` — **OMIT** (0.00 score, deleted due to 0% detection accuracy)
 
 **3. Infrastructure Verified**
-- ✅ Repository: `teano-uTTu-9788/AiCan_2.0` (accessible)
+- ✅ Repository: `A-iCan/AiCan_2.0` (accessible)
 - ✅ Issue #216: OPEN (SSOT confirmed)
 - ✅ gh CLI: v2.82.1 (authenticated)
 - ✅ Bus: 13923+ messages (active coordination)

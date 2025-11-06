@@ -16,7 +16,7 @@
 
 **STEP 1:** Open this URL in your browser:
 ```
-https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 ```
 
 **STEP 2:** Click the green "Create pull request" button
@@ -62,4 +62,4 @@ Framework: AiDSM | SOP v22.2
 **SESSION COMPLETE — Ready for your PR creation!**
 
 **Correlation:** cu-pr-instructions-1761973700  
-**All updates:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+**All updates:** https://github.com/A-iCan/AiCan_2.0/issues/216

@@ -131,10 +131,10 @@ jq . /tmp/autobus_state.json > /dev/null
 **Measurement:**
 ```bash
 gh api repos/.../issues/comments/3484747387
-→ Created: 2025-11-04T09:06:52Z by teano-uTTu-9788
+→ Created: 2025-11-04T09:06:52Z by A-iCan
 
 gh api repos/.../issues/comments/3484751303
-→ Created: 2025-11-04T09:07:27Z by teano-uTTu-9788
+→ Created: 2025-11-04T09:07:27Z by A-iCan
 ```
 
 **Outcome:** ✅ CONFIRMED - Comments exist and verified

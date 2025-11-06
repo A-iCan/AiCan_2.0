@@ -81,7 +81,7 @@ echo "Test from CC1" | ~/.claude/hooks/anti_abbreviation_guard.sh
 **Example:**
 ```bash
 # Use safe wrappers explicitly
-safe_gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "Post content"
+safe_gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "Post content"
 
 # Or create aliases (optional)
 alias gh='safe_gh'    # Auto-safe all gh commands

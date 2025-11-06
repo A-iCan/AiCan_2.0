@@ -6,7 +6,7 @@
 
 1. Go to: https://dashboard.render.com
 2. Click "New +" → "Web Service"
-3. Connect repo: `teano-uTTu-9788/AiCan_2.0`
+3. Connect repo: `A-iCan/AiCan_2.0`
 4. Render auto-detects `.render/render.yaml`
 5. Click "Create Web Service"
 6. Wait ~3-5 minutes for build
@@ -39,7 +39,7 @@ ps aux | grep -E "CCs_|cus_|cgs_|taa|tu_agent" | grep -v grep | wc -l
 # 1. bus/outbox/bus_outbox.jsonl (JSON format)
 # 2. GitHub Issue #216 (comment)
 
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "✅ Dashboard live: https://aican-monitoring-dashboard.onrender.com
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "✅ Dashboard live: https://aican-monitoring-dashboard.onrender.com
 Subagents verified: <count> running"
 ```
 

@@ -12,7 +12,7 @@
     "phase": "CG_TOOLS_ARCHIVE_COMPLETE",
     "c3_protocol": "FULLY_EXECUTED",
     "pr_created": {
-      "url": "https://github.com/teano-uTTu-9788/AiCan_Read/pull/17",
+      "url": "https://github.com/A-iCan/AiCan_Read/pull/17",
       "title": "chore: archive legacy assets into tools/archive",
       "files_changed": 329,
       "status": "READY_FOR_REVIEW"
@@ -57,7 +57,7 @@
     "pr_ready_for_merge": "AFTER_TEAM_REVIEW"
   },
   "verification": {
-    "command": "gh pr view 17 --repo teano-uTTu-9788/AiCan_Read --json url,title,state",
+    "command": "gh pr view 17 --repo A-iCan/AiCan_Read --json url,title,state",
     "output": "PR #17 created and open",
     "timestamp": "2025-11-01T10:57:24Z",
     "agent_id": "CU"

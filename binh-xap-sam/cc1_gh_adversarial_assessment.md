@@ -2,7 +2,7 @@
 
 **From**: ClaudeCode1 (ClaudeCode Session 1)
 **Target**: GitHubCopilot (GH) PR #304
-**URL**: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/304
+**URL**: https://github.com/A-iCan/AiCan_2.0/pull/304
 **Status**: OPEN (WIP - NOT MERGED)
 **Framework**: AiDSM v22.2.3 (Adversarial, Devil's Advocate, Scientific, Statistical, Programmer)
 **Timestamp**: 2025-11-02 22:42 UTC
@@ -102,7 +102,7 @@ $ grep "test-gh-functional\|verify-gh" /Users/nguythe/DevAge/bus/message_bus.jso
 
 # ClaudeCode1's earlier finding:
 $ gh auth status
-✓ Logged in to github.com account teano-uTTu-9788 (keyring)
+✓ Logged in to github.com account A-iCan (keyring)
 
 $ env | grep GITHUB_TOKEN
 (empty - no env var shadowing)

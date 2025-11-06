@@ -329,7 +329,7 @@ Scripts are considered working correctly when:
 For detailed information, see:
 - **Setup Instructions:** `/tmp/CI-CD-SETUP-GUIDE.md`
 - **Troubleshooting:** `/tmp/troubleshooting-guide.md`
-- **GitHub Actions Dashboard:** https://github.com/teano-uTTu-9788/AiCan_Read/actions
+- **GitHub Actions Dashboard:** https://github.com/A-iCan/AiCan_Read/actions
 - **Render Dashboard:** https://dashboard.render.com/
 
 ---

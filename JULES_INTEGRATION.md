@@ -23,7 +23,7 @@ Jules is Google's autonomous code generation agent integrated into GitHub. This 
 ### 1.1 Prerequisites
 
 **Required:**
-- GitHub account with access to `teano-uTTu-9788/blackjack-multiplayer-ais` repository
+- GitHub account with access to `A-iCan/blackjack-multiplayer-ais` repository
 - Google AI Ultra subscription ($124.99-250/month)
 - Jules GitHub App permissions
 
@@ -41,7 +41,7 @@ https://gemini.google/subscriptions/
 https://github.com/apps/jules-ai
 
 # Click "Install"
-# Select repository: teano-uTTu-9788/blackjack-multiplayer-ais
+# Select repository: A-iCan/blackjack-multiplayer-ais
 # Grant permissions:
   - Read/write access to code
   - Read/write access to pull requests
@@ -51,7 +51,7 @@ https://github.com/apps/jules-ai
 **Step 2: Verify Installation**
 ```bash
 # Check GitHub repository settings:
-gh repo view teano-uTTu-9788/blackjack-multiplayer-ais --web
+gh repo view A-iCan/blackjack-multiplayer-ais --web
 
 # Navigate to Settings → Installed GitHub Apps
 # Confirm "Jules" is listed
@@ -100,7 +100,7 @@ gh issue create \
   --title "Phase 2B: Fix 3 getBestAction() Bugs" \
   --body "Trigger Jules Phase 2B automation: Engine bug fixes" \
   --label "jules:phase-2b" \
-  --repo teano-uTTu-9788/blackjack-multiplayer-ais
+  --repo A-iCan/blackjack-multiplayer-ais
 ```
 
 **Option B: Automatic Trigger**
@@ -178,7 +178,7 @@ gh issue create \
   --title "Phase 2C: Redesign H0M Harness" \
   --body "Trigger Jules Phase 2C automation: Harness redesign" \
   --label "jules:phase-2c" \
-  --repo teano-uTTu-9788/blackjack-multiplayer-ais
+  --repo A-iCan/blackjack-multiplayer-ais
 ```
 
 **Option B: Automatic After Phase 2B**
@@ -549,7 +549,7 @@ git push origin main
 
 **Check 1: App Installation**
 ```bash
-gh api repos/teano-uTTu-9788/blackjack-multiplayer-ais/installation/access_tokens
+gh api repos/A-iCan/blackjack-multiplayer-ais/installation/access_tokens
 # Should return valid token
 ```
 
@@ -561,7 +561,7 @@ ls -la .github/julius.config.yaml
 
 **Check 3: Labels**
 ```bash
-gh label list --repo teano-uTTu-9788/blackjack-multiplayer-ais | grep jules
+gh label list --repo A-iCan/blackjack-multiplayer-ais | grep jules
 # Should show: jules:phase-2b, jules:phase-2c, jules:phase-2d
 ```
 

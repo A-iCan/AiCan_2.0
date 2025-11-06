@@ -106,7 +106,7 @@ npm install --save-dev dotenv yargs
 **Execution:**
 ```bash
 # User creates PR (30 sec):
-# https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+# https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 # Then CU runs:
 bash /Users/nguythe/DevAge/LAUNCH.sh

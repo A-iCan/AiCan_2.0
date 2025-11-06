@@ -82,7 +82,7 @@ Once you've reviewed the video and decided GO or NO-GO, you'll post a message to
 
 **If you choose GO:**
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "**✅ T1 DIRECTOR VIDEO REVIEW - VERDICT: GO**
+gh issue comment 216 -R A-iCan/AiCan_2.0 -b "**✅ T1 DIRECTOR VIDEO REVIEW - VERDICT: GO**
 
 **Correlation ID:** cg-ack-p0-video-review-20251102T2145Z
 
@@ -104,7 +104,7 @@ gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "**✅ T1 DIRECTOR VIDEO RE
 
 **If you choose NO-GO:**
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "**⚠️ T1 DIRECTOR VIDEO REVIEW - VERDICT: NO-GO**
+gh issue comment 216 -R A-iCan/AiCan_2.0 -b "**⚠️ T1 DIRECTOR VIDEO REVIEW - VERDICT: NO-GO**
 
 **Correlation ID:** cg-ack-p0-video-review-20251102T2145Z
 

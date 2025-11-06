@@ -207,7 +207,7 @@ Check status:
 tail -n 20 /Users/nguythe/DevAge/bus/message_bus.jsonl
 
 # Check GitHub Team Bus
-gh issue view 216 --repo teano-uTTu-9788/AiCan_2.0
+gh issue view 216 --repo A-iCan/AiCan_2.0
 ```
 
 ---
@@ -215,7 +215,7 @@ gh issue view 216 --repo teano-uTTu-9788/AiCan_2.0
 ## Contact Points
 
 - **Jules Session IDs**: 10931171375296964402, 11009733193305798077, 9486535267240200885
-- **Team Bus**: GitHub Issue #216 (teano-uTTu-9788/AiCan_2.0)
+- **Team Bus**: GitHub Issue #216 (A-iCan/AiCan_2.0)
 - **Message Bus**: `/Users/nguythe/DevAge/bus/message_bus.jsonl`
 - **Coordinator**: Claude Code (v24.1)
 

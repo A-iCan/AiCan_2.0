@@ -90,7 +90,7 @@
 **Procedure:**
 ```bash
 # Count CC1 messages with [KEYPOINT] tag since guardrails implementation (commit 330104faf3)
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments | \
   grep -c "\[KEYPOINT\]"
 ```
 
@@ -345,7 +345,7 @@ ps aux | grep -E "extraction|4820|video"
 curl -v http://localhost:4820/api/pipeline 2>&1 | head -5
 
 # Check if guardrails are being used
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments | \
   grep -c "\[KEYPOINT\]"
 ```
 

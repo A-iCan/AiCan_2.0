@@ -80,7 +80,7 @@ DRY_RUN=1 ./upload_6_canaries.sh
 ./scripts/collect_stats.sh UCxxxxxxxxxxxx kpi.json
 
 # 4. Post results to #216:
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(cat video_ids.txt)"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(cat video_ids.txt)"
 ```
 
 ---

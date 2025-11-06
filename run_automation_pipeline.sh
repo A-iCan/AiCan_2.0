@@ -17,7 +17,7 @@ JULES_API_KEY="${JULES_API_KEY}"
 
 # 2. Get your Source Repo name via the Jules API `sources` endpoint.
 #    It will look like 'sources/github/your-username/your-repo-name'
-SOURCE_REPO_NAME="sources/github/teano-uTTu-9788/AiCan_2.0"
+SOURCE_REPO_NAME="sources/github/A-iCan/AiCan_2.0"
 
 # 3. The backlog file generated in Phase 1.
 BACKLOG_FILE="automation_backlog.json"

@@ -22,7 +22,7 @@ Writing objects: 100% (15/15), 14.64 KiB
 ```
 
 **GitHub PR Suggestion:**
-https://github.com/teano-uTTu-9788/AiCan_2.0/pull/new/fix/cg-intake-path
+https://github.com/A-iCan/AiCan_2.0/pull/new/fix/cg-intake-path
 
 ---
 
@@ -150,7 +150,7 @@ https://github.com/teano-uTTu-9788/AiCan_2.0/pull/new/fix/cg-intake-path
 **Option 1: Create PR & Deploy** (Recommended per §7 Type 1)
 ```bash
 # GitHub will show the PR link, or use:
-gh pr create --repo teano-uTTu-9788/AiCan_2.0 \
+gh pr create --repo A-iCan/AiCan_2.0 \
   --base main \
   --head fix/cg-intake-path \
   --title "feat: Add stories route with Gumroad CTA (CG Track 3)" \
@@ -168,6 +168,6 @@ npm run dev
 
 **RECOMMENDATION:** Create PR now (Type 1 decision - reversible, low risk)
 
-**All coordination:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+**All coordination:** https://github.com/A-iCan/AiCan_2.0/issues/216
 
 **Momentum:** 🟢🟢🟢 **MAXIMUM** — Session complete, deployment ready!

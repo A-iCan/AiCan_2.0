@@ -79,7 +79,7 @@ body.showing-cover .page-left {
 
 ### Step 1: Git Configuration ✅
 ```bash
-✅ git remote add origin https://github.com/teano-uTTu-9788/AiCan_2.0.git
+✅ git remote add origin https://github.com/A-iCan/AiCan_2.0.git
 ```
 
 ### Step 2: Branch Merge ✅

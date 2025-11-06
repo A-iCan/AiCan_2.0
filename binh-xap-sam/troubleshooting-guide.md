@@ -75,7 +75,7 @@ git push origin main
 /tmp/monitor-workflow.sh develop
 
 # View all recent runs
-gh run list -R teano-uTTu-9788/AiCan_Read --limit 5
+gh run list -R A-iCan/AiCan_Read --limit 5
 
 # Get detailed logs for a run
 gh run view <RUN_ID> --log
@@ -96,7 +96,7 @@ echo "new-value" | gh secret set RENDER_API_KEY
 ## Contact Points
 
 **GitHub Actions Dashboard:**
-https://github.com/teano-uTTu-9788/AiCan_Read/actions
+https://github.com/A-iCan/AiCan_Read/actions
 
 **Render Dashboard:**
 https://dashboard.render.com/

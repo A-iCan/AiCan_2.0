@@ -42,6 +42,32 @@ const ManualCardInput: React.FC<ManualCardInputProps> = ({
     }
   };
 
+  const handleRankClick = (rank: Rank) => {
+    setSelectedRank(rank);
+    // Auto-advance: if suit already selected, add card immediately
+    if (selectedSuit) {
+      onAddCard({
+        rank: rank,
+        suit: selectedSuit as Suit,
+      });
+      setSelectedRank('');
+      setSelectedSuit('');
+    }
+  };
+
+  const handleSuitClick = (suit: Suit) => {
+    setSelectedSuit(suit);
+    // Auto-advance: if rank already selected, add card immediately
+    if (selectedRank) {
+      onAddCard({
+        rank: selectedRank as Rank,
+        suit: suit,
+      });
+      setSelectedRank('');
+      setSelectedSuit('');
+    }
+  };
+
   const handleConfirm = () => {
     onConfirm();
     onClose();
@@ -53,116 +79,180 @@ const ManualCardInput: React.FC<ManualCardInputProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-      <div className="bg-navy-blue rounded-lg shadow-2xl p-6 max-w-md w-full border border-gold-accent">
-        {/* Header */}
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gold-accent">Manual Card Input</h2>
-          <button
-            onClick={onClose}
-            className="text-light-slate hover:text-gold-accent text-2xl font-bold"
-          >
-            ✕
-          </button>
+      <div className="bg-navy-blue rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] border-2 border-gold-accent overflow-hidden flex flex-col">
+        
+        {/* ========== HEADER ========== */}
+        <div className="bg-royal-blue px-6 py-4 border-b border-gold-accent/30 flex-shrink-0">
+          <div className="flex justify-between items-center">
+            <div>
+              <h2 className="text-3xl font-bold text-gold-accent">Quick Card Entry</h2>
+              <p className="text-sm text-light-slate mt-1">
+                Click any rank + any suit = instant add! ⚡
+              </p>
+            </div>
+            <button
+              onClick={onClose}
+              className="text-light-slate hover:text-gold-accent text-3xl font-bold transition-colors"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
-        {/* Card Selection */}
-        <div className="mb-6">
-          <p className="text-light-slate mb-3 text-sm">Select cards to add manually</p>
-          <div className="grid grid-cols-2 gap-3 mb-4">
-            {/* Rank Dropdown */}
-            <div>
-              <label className="block text-xs font-semibold text-gold-accent mb-1">Rank</label>
-              <select
-                value={selectedRank}
-                onChange={(e) => setSelectedRank(e.target.value as Rank | '')}
-                className="w-full px-3 py-2 bg-royal-blue border border-gold-accent rounded text-white text-sm"
-              >
-                <option value="">Select rank</option>
-                {RANKS.map((rank) => (
-                  <option key={rank} value={rank}>
-                    {rank}
-                  </option>
-                ))}
-              </select>
+        {/* ========== MAIN CONTENT ========== */}
+        <div className="p-6 space-y-6 overflow-y-auto flex-1">
+          
+          {/* SECTION 1: Your Hand (Cards Preview) */}
+          <div className="bg-royal-blue/50 rounded-lg p-4 border border-gold-accent/20">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-lg font-bold text-gold-accent">
+                Your Hand ({manualCards.length}/13)
+              </h3>
+              {manualCards.length === 13 && (
+                <span className="text-green-400 text-sm font-bold animate-pulse">
+                  ✓ Complete! Ready to analyze
+                </span>
+              )}
+              {manualCards.length > 0 && manualCards.length < 13 && (
+                <span className="text-yellow-400 text-sm font-semibold">
+                  Need {13 - manualCards.length} more
+                </span>
+              )}
             </div>
-
-            {/* Suit Dropdown */}
-            <div>
-              <label className="block text-xs font-semibold text-gold-accent mb-1">Suit</label>
-              <select
-                value={selectedSuit}
-                onChange={(e) => setSelectedSuit(e.target.value as Suit | '')}
-                className="w-full px-3 py-2 bg-royal-blue border border-gold-accent rounded text-white text-sm"
-              >
-                <option value="">Select suit</option>
-                {SUITS.map((suit) => (
-                  <option key={suit.value} value={suit.value}>
-                    {suit.symbol} {suit.name}
-                  </option>
+            
+            {manualCards.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {manualCards.map((card) => (
+                  <div
+                    key={card.id}
+                    className={`relative group font-bold px-4 py-3 rounded-lg text-lg transition-all shadow-md ${
+                      card.suit === 'H' || card.suit === 'D'
+                        ? 'bg-red-600 text-white'
+                        : 'bg-gray-800 text-white'
+                    }`}
+                  >
+                    <span>
+                      {card.rank}
+                      {card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠'}
+                    </span>
+                    <button
+                      onClick={() => onRemoveCard(card.id)}
+                      className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                    >
+                      ✕
+                    </button>
+                  </div>
                 ))}
-              </select>
-            </div>
+              </div>
+            ) : (
+              <div className="text-center py-8 text-light-slate/50 italic">
+                <div className="text-4xl mb-2">🃏</div>
+                <p>No cards yet. Start clicking below!</p>
+              </div>
+            )}
           </div>
 
-          {/* Add Button */}
-          <button
-            onClick={handleAddCard}
-            disabled={!selectedRank || !selectedSuit}
-            className="w-full px-4 py-2 bg-gold-accent text-royal-blue font-bold rounded hover:bg-yellow-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-          >
-            {selectedRank && selectedSuit ? `Add ${selectedRank}${selectedSuit === 'H' ? '♥' : selectedSuit === 'D' ? '♦' : selectedSuit === 'C' ? '♣' : '♠'}` : 'Add Card'}
-          </button>
-        </div>
-
-        {/* Cards Preview */}
-        {manualCards.length > 0 && (
-          <div className="mb-6">
-            <p className="text-xs font-semibold text-gold-accent mb-2">Cards to Add ({manualCards.length})</p>
-            <div className="bg-royal-blue rounded p-3 border border-gold-accent/30 flex flex-wrap gap-2">
-              {manualCards.map((card) => (
-                <div
-                  key={card.id}
-                  className="bg-gold-accent text-royal-blue font-bold px-3 py-1 rounded flex items-center gap-2 text-sm"
+          {/* SECTION 2: Suit Selection (Top) */}
+          <div>
+            <label className="block text-base font-bold text-gold-accent mb-3 text-center">
+              STEP 1: Choose Suit
+              {selectedSuit && ` - ${selectedSuit === 'H' ? '♥ Hearts' : selectedSuit === 'D' ? '♦ Diamonds' : selectedSuit === 'C' ? '♣ Clubs' : '♠ Spades'} selected`}
+            </label>
+            <div className="grid grid-cols-4 gap-4">
+              {SUITS.map((suit) => (
+                <button
+                  key={suit.value}
+                  onClick={() => handleSuitClick(suit.value)}
+                  className={`relative p-6 rounded-xl font-bold transition-colors ${
+                    selectedSuit === suit.value
+                      ? 'bg-gold-accent text-royal-blue shadow-2xl ring-4 ring-yellow-400'
+                      : suit.value === 'H' || suit.value === 'D'
+                      ? 'bg-red-900 text-red-100 hover:bg-red-800 shadow-lg border-2 border-red-700'
+                      : 'bg-gray-900 text-gray-100 hover:bg-gray-800 shadow-lg border-2 border-gray-700'
+                  }`}
+                  style={{ minHeight: '120px' }}
                 >
-                  <span>
-                    {card.rank}
-                    {card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠'}
-                  </span>
-                  <button
-                    onClick={() => onRemoveCard(card.id)}
-                    className="text-xs font-bold hover:opacity-70"
-                  >
-                    ✕
-                  </button>
-                </div>
+                  <div className="text-5xl mb-2">{suit.symbol}</div>
+                  <div className="text-sm font-semibold">{suit.name}</div>
+                  {selectedSuit === suit.value && (
+                    <div className="absolute top-2 right-2 text-2xl">✓</div>
+                  )}
+                </button>
               ))}
             </div>
           </div>
-        )}
 
-        {/* Action Buttons */}
-        <div className="flex gap-2">
-          {manualCards.length > 0 && (
-            <button
-              onClick={onClearCards}
-              className="flex-1 px-4 py-2 bg-gray-600 text-white font-bold rounded hover:bg-gray-700 transition-colors text-sm"
-            >
-              Clear All
-            </button>
+          {/* SECTION 3: Rank Selection (Bottom) */}
+          <div>
+            <label className="block text-base font-bold text-gold-accent mb-3 text-center">
+              STEP 2: Choose Rank
+              {selectedRank && ` - ${selectedRank} selected`}
+            </label>
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+              {RANKS.map((rank) => (
+                <button
+                  key={rank}
+                  onClick={() => handleRankClick(rank)}
+                  className={`py-6 px-4 font-bold text-xl rounded-xl transition-colors ${
+                    selectedRank === rank
+                      ? 'bg-gold-accent text-royal-blue shadow-2xl ring-4 ring-yellow-400'
+                      : 'bg-royal-blue text-white hover:bg-blue-800 border-2 border-gold-accent/40 shadow-lg'
+                  }`}
+                  style={{ minHeight: '70px' }}
+                >
+                  {rank}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Add Hint */}
+          {(selectedRank || selectedSuit) && (
+            <div className="text-center p-3 bg-gold-accent/10 rounded-lg border border-gold-accent/30">
+              <p className="text-gold-accent font-semibold">
+                {selectedRank && selectedSuit && '✨ Click another to add card!'}
+                {selectedRank && !selectedSuit && `${selectedRank} selected - Now choose a suit →`}
+                {!selectedRank && selectedSuit && `${selectedSuit === 'H' ? '♥' : selectedSuit === 'D' ? '♦' : selectedSuit === 'C' ? '♣' : '♠'} selected - Now choose a rank →`}
+              </p>
+            </div>
           )}
-          <button
-            onClick={handleConfirm}
-            disabled={manualCards.length === 0}
-            className="flex-1 px-4 py-2 bg-green-600 text-white font-bold rounded hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-sm"
-          >
-            Confirm & Add
-          </button>
+
         </div>
 
-        {/* Helper Text */}
-        <p className="text-xs text-light-slate mt-4 text-center">
-          These cards will be added to your hand and included in the AI analysis.
-        </p>
+        {/* ========== FOOTER ACTIONS ========== */}
+        <div className="bg-royal-blue px-6 py-4 border-t border-gold-accent/30 flex-shrink-0">
+          <div className="flex gap-3">
+            {manualCards.length > 0 && (
+              <button
+                onClick={onClearCards}
+                className="px-6 py-3 bg-gray-700 text-white font-bold rounded-lg hover:bg-gray-600 transition-all shadow-md"
+              >
+                🗑️ Clear All
+              </button>
+            )}
+            <button
+              onClick={handleConfirm}
+              disabled={manualCards.length !== 13}
+              className={`flex-1 px-8 py-4 font-bold rounded-lg transition-all shadow-xl text-lg ${
+                manualCards.length === 13
+                  ? 'bg-green-600 text-white hover:bg-green-500 animate-pulse ring-4 ring-green-400/50'
+                  : 'bg-gray-600 text-gray-400 cursor-not-allowed opacity-60'
+              }`}
+            >
+              {manualCards.length === 13 
+                ? '🎯 Analyze Hand Now!' 
+                : manualCards.length === 0
+                ? 'Add 13 cards to continue'
+                : `Add ${13 - manualCards.length} more card${13 - manualCards.length !== 1 ? 's' : ''}`
+              }
+            </button>
+          </div>
+          
+          <p className="text-xs text-light-slate/60 text-center mt-3">
+            💡 Pro tip: Click any order (rank → suit OR suit → rank) for instant add!
+          </p>
+        </div>
+
       </div>
     </div>
   );

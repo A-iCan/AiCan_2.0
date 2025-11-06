@@ -2,7 +2,7 @@
 
 **Status**: ✅ CONFIGURED AND READY  
 **Timestamp**: 2025-11-04T11:51:00Z  
-**GitHub Repo**: teano-uTTu-9788/AiCan_2.0 (auto-discovered)  
+**GitHub Repo**: A-iCan/AiCan_2.0 (auto-discovered)  
 **Correlation**: cursor-2-jules-automation-1762259430
 
 ---
@@ -12,7 +12,7 @@
 **All configuration complete**:
 - ✅ Backlog created: `automation_backlog.json` (3 tasks)
 - ✅ Script configured: `run_automation_pipeline.sh` (executable)
-- ✅ GitHub repo: `sources/github/teano-uTTu-9788/AiCan_2.0`
+- ✅ GitHub repo: `sources/github/A-iCan/AiCan_2.0`
 - ✅ Team Bus: ACK + STATUS posted to Issue #216
 - ✅ Git: All committed (commit f7fb8de)
 
@@ -113,7 +113,7 @@ cd /Users/nguythe/DevAge/blackjack-multiplayer-ais
 ```
 Starting automated backlog execution...
 Reading tasks from automation_backlog.json
-Target repository: sources/github/teano-uTTu-9788/AiCan_2.0
+Target repository: sources/github/A-iCan/AiCan_2.0
 
 --------------------------------
 Dispatching task to Jules:
@@ -146,7 +146,7 @@ Monitor https://jules.google.com for progress and review incoming Pull Requests.
 
 **Configuration**: ✅ COMPLETE  
 **Backlog**: ✅ READY (3 tasks)  
-**Script**: ✅ CONFIGURED (teano-uTTu-9788/AiCan_2.0)  
+**Script**: ✅ CONFIGURED (A-iCan/AiCan_2.0)  
 **Team Bus**: ✅ SYNCHRONIZED (ACK + STATUS posted)  
 **Git**: ✅ COMMITTED (f7fb8de)  
 

@@ -16,7 +16,7 @@
 ### Step 1: Stop New Deployments
 ```bash
 # Cancel any running deployments
-gh workflow run cancel -R teano-uTTu-9788/AiCan_Read
+gh workflow run cancel -R A-iCan/AiCan_Read
 
 # Halt incoming traffic if possible (load balancer)
 # Contact infrastructure team immediately
@@ -29,7 +29,7 @@ curl https://aican-read-prod.onrender.com/api/health
 # Response should include version info
 
 # Check recent logs
-gh run view -R teano-uTTu-9788/AiCan_Read --log | tail -100
+gh run view -R A-iCan/AiCan_Read --log | tail -100
 ```
 
 ### Step 3: Make Rollback Decision
@@ -89,7 +89,7 @@ Emergency timestamp: $(date)"
 git push origin main
 
 # Monitor deployment
-gh run watch -R teano-uTTu-9788/AiCan_Read
+gh run watch -R A-iCan/AiCan_Read
 ```
 
 ### Option C: Database Rollback (If Migrations Failed)
@@ -178,7 +178,7 @@ echo "✅ All checks passed - Recovery successful"
 ### Immediate (< 1 min)
 ```bash
 # Post to GitHub Issue #216
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 -R A-iCan/AiCan_2.0 \
   -b "🚨 EMERGENCY ROLLBACK INITIATED
   
 Reason: [describe issue]
@@ -191,7 +191,7 @@ Status: Rolling back to commit $LAST_GOOD_COMMIT"
 
 ### Updates (Every 2 minutes)
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 -R A-iCan/AiCan_2.0 \
   -b "⏳ ROLLBACK IN PROGRESS
 
 Step: [current step]
@@ -202,7 +202,7 @@ Latest status: [latest info]"
 
 ### Completion
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 -R A-iCan/AiCan_2.0 \
   -b "✅ ROLLBACK COMPLETE
 
 New version: $ROLLED_BACK_COMMIT
@@ -257,7 +257,7 @@ while true; do
     git push origin main
     
     # Alert team
-    gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 -b "🚨 AUTO-ROLLBACK TRIGGERED"
+    gh issue comment 216 -R A-iCan/AiCan_2.0 -b "🚨 AUTO-ROLLBACK TRIGGERED"
     
     break
   fi

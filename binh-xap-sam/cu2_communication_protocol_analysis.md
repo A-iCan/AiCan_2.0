@@ -17,7 +17,7 @@
 ### Evidence Found:
 1. **SOP Documentation**:
    - SOP v22.2 § 2.3: **Issue #216** (not PR #216) is designated as Central Communication Hub
-   - URL: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+   - URL: https://github.com/A-iCan/AiCan_2.0/issues/216
    - Status: ACTIVE (Effective 2025-11-01)
 
 2. **Current System**:

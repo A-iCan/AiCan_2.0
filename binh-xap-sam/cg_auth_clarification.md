@@ -35,7 +35,7 @@ repository_dispatch: ✅ HTTP 204 (accepted)
 
 **Primary Method (What We Use):**
 ```bash
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0
+gh issue comment 216 --repo A-iCan/AiCan_2.0
 ```
 - **Status:** ✅ Working (34+ successful posts)
 - **Errors:** 0 (zero 401s)

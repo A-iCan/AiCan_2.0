@@ -97,7 +97,7 @@ CG 5-Gate Diagnostic Results:
 ✅ Secrets: Present (RELAY_HMAC_SECRET, VERCEL_TOKEN)
 ✅ repository_dispatch: HTTP 204
 ✅ Rate limit: 4811/5000
-✅ Account: teano-uTTu-9788
+✅ Account: A-iCan
 ```
 
 **6. Text Stories Route** ✅ **READY**

@@ -68,6 +68,42 @@ export interface SessionStatistics {
   deviationFollowed: number;
   deviationAvailable: number;
   deviationAccuracy: number;             // % correct when deviation active
+
+  // ========== NEW: STATISTICAL METRICS FOR CONFIDENCE & VARIANCE ==========
+
+  // Hand outcome tracking for variance calculation
+  handOutcomes: number[];               // EV contribution per hand
+
+  // Variance metrics
+  varianceOfOutcomes: number;           // Sample variance of hand outcomes
+  standardDeviation: number;            // Sample std dev of hand outcomes
+
+  // Risk assessment
+  riskOfRuin: number;                   // Probability of losing entire bankroll (0-1)
+
+  // Confidence intervals (95% confidence level)
+  winRateCI95: {
+    lower: number;
+    upper: number;
+    stdError: number;
+  };
+
+  evCI95: {
+    lower: number;
+    upper: number;
+    stdError: number;
+  };
+
+  // True count uncertainty
+  trueCountCI95: {
+    lower: number;
+    upper: number;
+    stdError: number;
+  };
+
+  // Recommendation quality
+  recommendationStrength: 'WEAK' | 'MODERATE' | 'STRONG' | 'NOT_AVAILABLE';
+  confidenceLevel: number;              // 0-1, based on sample size and EV spread
 }
 
 export interface BettingRecommendation {
@@ -709,6 +745,7 @@ export function getBettingRecommendation(
 
 export class SessionStatisticsTracker {
   private stats: SessionStatistics;
+  private statisticsModule: any; // Will be imported from statistics.ts
 
   constructor() {
     this.stats = {
@@ -731,6 +768,16 @@ export class SessionStatisticsTracker {
       deviationFollowed: 0,
       deviationAvailable: 0,
       deviationAccuracy: 0,
+      // NEW: Statistical metrics
+      handOutcomes: [],
+      varianceOfOutcomes: 0,
+      standardDeviation: 0,
+      riskOfRuin: 0,
+      winRateCI95: { lower: 0, upper: 0, stdError: 0 },
+      evCI95: { lower: 0, upper: 0, stdError: 0 },
+      trueCountCI95: { lower: 0, upper: 0, stdError: 0 },
+      recommendationStrength: 'NOT_AVAILABLE',
+      confidenceLevel: 0,
     };
   }
 
@@ -796,6 +843,149 @@ export class SessionStatisticsTracker {
     return { ...this.stats };
   }
 
+  /**
+   * Calculate and update confidence intervals and variance metrics
+   * Should be called periodically (e.g., after every 100 hands) to refresh confidence bounds
+   * Requires handOutcomes array to be populated with EV per hand values
+   */
+  updateConfidenceMetrics(): void {
+    // If insufficient data, mark as not available
+    if (this.stats.totalHands < 30) {
+      this.stats.recommendationStrength = 'NOT_AVAILABLE';
+      this.stats.confidenceLevel = 0;
+      return;
+    }
+
+    // Calculate variance and standard deviation from outcomes
+    if (this.stats.handOutcomes && this.stats.handOutcomes.length > 0) {
+      const n = this.stats.handOutcomes.length;
+      const mean = this.stats.handOutcomes.reduce((a, b) => a + b, 0) / n;
+
+      // Sample variance (n-1 denominator)
+      const sumSquaredDiffs = this.stats.handOutcomes.reduce(
+        (sum, val) => sum + Math.pow(val - mean, 2),
+        0
+      );
+      this.stats.varianceOfOutcomes = sumSquaredDiffs / (n - 1);
+      this.stats.standardDeviation = Math.sqrt(this.stats.varianceOfOutcomes);
+    }
+
+    // Calculate win rate confidence interval (Agresti-Coull method)
+    // Better for small samples than normal approximation
+    const z = 1.96; // 95% confidence
+    const n_total = this.stats.totalHands;
+    const n_adj = n_total + z * z;
+    const p_adj = (this.stats.wins + z * z / 2) / n_adj;
+    const se_adj = Math.sqrt(p_adj * (1 - p_adj) / n_adj);
+    const margin = z * se_adj;
+
+    this.stats.winRateCI95 = {
+      lower: Math.max(0, p_adj - margin),
+      upper: Math.min(1, p_adj + margin),
+      stdError: Math.sqrt(
+        this.stats.winRate * (1 - this.stats.winRate) / n_total
+      ),
+    };
+
+    // Calculate EV confidence interval from hand outcomes
+    if (this.stats.handOutcomes && this.stats.handOutcomes.length >= 30) {
+      const mean = this.stats.handOutcomes.reduce((a, b) => a + b, 0) /
+                   this.stats.handOutcomes.length;
+      const n = this.stats.handOutcomes.length;
+      const stdError = this.stats.standardDeviation / Math.sqrt(n);
+
+      // Use t-distribution for small samples
+      const t_crit = n > 120 ? 1.96 : this.getTCriticalValue(n - 1);
+      const margin_ev = t_crit * stdError;
+
+      this.stats.evCI95 = {
+        lower: mean - margin_ev,
+        upper: mean + margin_ev,
+        stdError,
+      };
+    }
+
+    // Calculate true count confidence interval
+    if (this.stats.trueCountTrend.length > 0) {
+      const decksRemaining = Math.max(this.stats.penetration / 100 * 6, 0.5);
+      const runningCount = this.stats.runningCount;
+      const trueCount = runningCount / decksRemaining;
+
+      const cardsRemaining = Math.max(312 * (1 - this.stats.penetration / 100), 26);
+      const depletionFactor = Math.sqrt(this.stats.totalCardsDealt / 312);
+      const stdError_tc = depletionFactor * Math.sqrt(cardsRemaining / 52);
+      const margin_tc = z * stdError_tc;
+
+      this.stats.trueCountCI95 = {
+        lower: trueCount - margin_tc,
+        upper: trueCount + margin_tc,
+        stdError: stdError_tc,
+      };
+    }
+
+    // Calculate recommendation strength based on EV spread and confidence
+    if (this.stats.evCI95.lower !== 0 || this.stats.evCI95.upper !== 0) {
+      const evRange = this.stats.evCI95.upper - this.stats.evCI95.lower;
+      const confidenceScore = evRange > 0 ? 1 - (evRange / 2) : 0;
+      this.stats.confidenceLevel = Math.max(0, Math.min(1, confidenceScore));
+
+      // Strength classification
+      if (this.stats.confidenceLevel < 0.3 || evRange > 0.2) {
+        this.stats.recommendationStrength = 'WEAK';
+      } else if (this.stats.confidenceLevel < 0.7 || evRange > 0.1) {
+        this.stats.recommendationStrength = 'MODERATE';
+      } else {
+        this.stats.recommendationStrength = 'STRONG';
+      }
+    }
+
+    // Calculate risk of ruin if we have hand outcomes
+    if (this.stats.varianceOfOutcomes > 0 && this.stats.netProfit !== undefined) {
+      const avgEV = this.stats.evCI95?.lower ?? 0;
+      const bankroll = Math.max(this.stats.netProfit, 1); // Use net profit as proxy
+      const avgBet = this.stats.totalWagered / Math.max(this.stats.totalHands, 1);
+
+      if (avgEV > 0) {
+        const ratio = (1 - 0.5) / 0.5; // Assuming 50-50 win probability for simplicity
+        const exponent = bankroll / Math.max(avgBet, 0.01);
+        this.stats.riskOfRuin = Math.min(1, Math.pow(ratio, exponent));
+      } else {
+        const exponent = (-2 * bankroll * avgEV) / this.stats.varianceOfOutcomes;
+        this.stats.riskOfRuin = Math.min(1, Math.exp(exponent));
+      }
+    }
+  }
+
+  /**
+   * Get t-critical value for small samples
+   * Uses lookup table for common degrees of freedom
+   */
+  private getTCriticalValue(df: number): number {
+    const t_lookup: { [key: number]: number } = {
+      1: 12.706,
+      2: 4.303,
+      3: 3.182,
+      4: 2.776,
+      5: 2.571,
+      10: 2.228,
+      20: 2.086,
+      30: 2.042,
+      60: 2.0,
+      120: 1.98,
+    };
+
+    // Find closest df
+    const dfs = Object.keys(t_lookup).map(Number).sort((a, b) => a - b);
+    let closest = dfs[0];
+    for (const d of dfs) {
+      if (Math.abs(d - df) < Math.abs(closest - df)) {
+        closest = d;
+      }
+    }
+
+    return t_lookup[closest] || 1.96;
+  }
+
   reset(): void {
     this.stats = {
       totalHands: 0,
@@ -817,6 +1007,16 @@ export class SessionStatisticsTracker {
       deviationFollowed: 0,
       deviationAvailable: 0,
       deviationAccuracy: 0,
+      // NEW: Reset statistical metrics
+      handOutcomes: [],
+      varianceOfOutcomes: 0,
+      standardDeviation: 0,
+      riskOfRuin: 0,
+      winRateCI95: { lower: 0, upper: 0, stdError: 0 },
+      evCI95: { lower: 0, upper: 0, stdError: 0 },
+      trueCountCI95: { lower: 0, upper: 0, stdError: 0 },
+      recommendationStrength: 'NOT_AVAILABLE',
+      confidenceLevel: 0,
     } as any;
   }
 }

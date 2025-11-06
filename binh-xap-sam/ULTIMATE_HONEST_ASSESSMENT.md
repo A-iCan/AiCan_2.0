@@ -25,7 +25,7 @@
 ### ✅ REAL WORK (Actually Executed, Verifiable)
 
 #### 1. PR #17 Created ✅
-**Evidence:** https://github.com/teano-uTTu-9788/AiCan_Read/pull/17
+**Evidence:** https://github.com/A-iCan/AiCan_Read/pull/17
 **Actions:**
 - Created branch
 - Moved 329 files with `git mv`
@@ -35,7 +35,7 @@
 
 **Verification:**
 ```bash
-gh pr view 17 --repo teano-uTTu-9788/AiCan_Read --json url,state,changedFiles
+gh pr view 17 --repo A-iCan/AiCan_Read --json url,state,changedFiles
 # Result: PR exists, open, 329 files changed
 ```
 
@@ -410,7 +410,7 @@ CU's role per SOP:
 # 2. Render Dashboard  
 #    https://dashboard.render.com
 #    → New + → Web Service
-#    → Connect: teano-uTTu-9788/AiCan_Read
+#    → Connect: A-iCan/AiCan_Read
 #    → Deploy
 
 # 3. After Both Deployed:

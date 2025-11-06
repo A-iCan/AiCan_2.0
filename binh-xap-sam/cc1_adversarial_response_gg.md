@@ -136,7 +136,7 @@ grep -r "api/pipeline" /Users/nguythe/DevAge/projects/AiCan* 2>/dev/null | head 
 ```
 CRITICAL: T1 Director must grant GitHub App permissions manually
 Location: GitHub App Settings → Permissions → Repository permissions → Issues → Read & Write
-Repo: teano-uTTu-9788/AiCan_2.0
+Repo: A-iCan/AiCan_2.0
 Impact: Enables zero-relay automation, unblocks all agents
 ```
 

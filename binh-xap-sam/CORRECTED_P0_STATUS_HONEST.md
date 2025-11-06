@@ -68,7 +68,7 @@
 - **Without PR merge, no deployment occurs**
 
 **What Must Happen:**
-1. User visits GitHub: https://github.com/teano-uTTu-9788/AiCan_2.0/pulls
+1. User visits GitHub: https://github.com/A-iCan/AiCan_2.0/pulls
 2. User reviews PR: `feature/arlo-cover-page-analysis → main`
 3. User clicks "Approve" then "Merge pull request"
 4. Vercel automatically deploys (3-5 minutes)

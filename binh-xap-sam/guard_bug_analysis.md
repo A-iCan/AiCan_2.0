@@ -32,7 +32,7 @@ Actual:   cat << 'EOF'
 
 The command that slipped through:
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body "$(cat <<'EOF'
+gh issue comment 216 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
 ...multiline content...
 EOF
 )"

@@ -50,7 +50,7 @@ Successfully dispatched all 20 Phase 3 validation tasks to Jules API with full s
 ### Configuration
 ```
 Jules API Endpoint: https://julius.googleapis.com/v1alpha/sessions
-Repository: sources/github/teano-uTTu-9788/AiCan_2.0
+Repository: sources/github/A-iCan/AiCan_2.0
 Starting Branch: main
 Automation Mode: AUTO_CREATE_PR
 Rate Limit: 5-second intervals

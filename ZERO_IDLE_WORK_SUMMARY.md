@@ -14,7 +14,7 @@
 **Phase 1: READ**
 - ✅ Local bus: 436 lines scanned
 - ✅ Team Bus: 1,698 comments scanned
-- ✅ Last 5 comments: All from teano-uTTu-9788 (11:57-12:03 today)
+- ✅ Last 5 comments: All from A-iCan (11:57-12:03 today)
 - ✅ Pending tasks identified: 1 DIRECTIVE from Claude Code 1
 
 **Phase 2: ACK**
@@ -81,7 +81,7 @@ $ npm run test:workhorse
 **Configuration**: ✅ COMPLETE
 - Backlog: automation_backlog.json (3 tasks)
 - Script: run_automation_pipeline.sh (executable, repo configured)
-- GitHub: sources/github/teano-uTTu-9788/AiCan_2.0
+- GitHub: sources/github/A-iCan/AiCan_2.0
 - Git commit: b33ddc1
 
 **Blocking**: JULES_API_KEY environment variable (user setting up)

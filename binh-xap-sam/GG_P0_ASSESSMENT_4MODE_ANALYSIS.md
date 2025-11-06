@@ -31,7 +31,7 @@ GG's revised assessment (v5) correctly identifies:
 
 **Verification Command:**
 ```bash
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments | \
   jq '.comments[] | select(.author.login | test("copilot|gh-", "i")) | {author, ts: .createdAt, body: .body[0:80]}'
 ```
 
@@ -70,7 +70,7 @@ gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
 
 **Verification Command:**
 ```bash
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments | \
   jq '.comments[] | select(.body | contains("Cursor2") and contains("HONEST CORRECTION")) | .body'
 ```
 

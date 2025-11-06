@@ -49,7 +49,7 @@ git show 9c63e538af --stat
 **Reality Check:**
 ```bash
 # Check for recent responses from CC2 or GH
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments | \
   grep -E "MERGE_COMPLETE|CODE_PATCH|gg-p0" | wc -l
 # Expected: >0 if work is happening
 ```
@@ -70,7 +70,7 @@ gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments | \
 **Reality Check:**
 ```bash
 # Count messages with [KEYPOINT] tag in last 20 Team Bus comments
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments --jq \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments --jq \
   '.comments[-20:] | map(select(.body | contains("[KEYPOINT]"))) | length'
 # Expected: High percentage if guardrails deployed
 ```

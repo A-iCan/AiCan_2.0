@@ -71,7 +71,7 @@
 
 1. **Post ACK to Issue #216**
    ```bash
-   gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+   gh issue comment 216 --repo A-iCan/AiCan_2.0 \
      --body "ACK: CC1 Director's Toolkit activated. Full orchestration capabilities online. correlation_id: cc1-toolkit-activation-$(date +%s)"
    ```
 

@@ -74,15 +74,17 @@ const analysisSchema = {
     required: ["frontHand", "middleHand", "backHand", "reasoning"]
 };
 
-export async function analyzeBinhHand(imageBase64: string): Promise<AnalysisResult> {
-    const imagePart = base64ToGenerativePart(imageBase64, 'image/jpeg');
-
+export async function analyzeBinhHand(imageBase64: string | null, manualCardsPrompt?: string): Promise<AnalysisResult> {
+    
     const prompt = `
     You are a world-class Binh Xap Sam (Mậu Binh / Thirteen) strategist, operating from a deep understanding of Game Theory Optimal (GTO) play, adversarial adjustments, and multi-player dynamics. Your analysis is grounded in the quantitative framework detailed in "Optimal Decision-Making in Binh Xap Sam: A Framework for GTO and Adversarial Strategy."
 
     **Your Core Task:**
 
-    Analyze the 13 cards in the provided image and determine the single arrangement that maximizes the total Expected Value (EV) in a standard four-player game with 1-6 scoring (1 unit per hand, 3 unit bonus for a scoop). Your final output must be in the specified JSON format.
+    ${manualCardsPrompt 
+      ? manualCardsPrompt + '\n\nDetermine the single arrangement that maximizes the total Expected Value (EV) in a standard four-player game with 1-6 scoring (1 unit per hand, 3 unit bonus for a scoop). Your final output must be in the specified JSON format.'
+      : 'Analyze the 13 cards in the provided image and determine the single arrangement that maximizes the total Expected Value (EV) in a standard four-player game with 1-6 scoring (1 unit per hand, 3 unit bonus for a scoop). Your final output must be in the specified JSON format.'
+    }
 
     **Foundational Principles (Non-Negotiable):**
 
@@ -123,13 +125,19 @@ export async function analyzeBinhHand(imageBase64: string): Promise<AnalysisResu
     `;
 
     try {
+        // Build parts array based on input type
+        const parts: any[] = [{ text: prompt }];
+        
+        // Add image if provided (camera/screen capture mode)
+        if (imageBase64) {
+            const imagePart = base64ToGenerativePart(imageBase64, 'image/jpeg');
+            parts.push(imagePart);
+        }
+
         const response = await ai.models.generateContent({
             model: model,
             contents: {
-                parts: [
-                    { text: prompt },
-                    imagePart,
-                ]
+                parts: parts
             },
             config: {
                 responseMimeType: "application/json",

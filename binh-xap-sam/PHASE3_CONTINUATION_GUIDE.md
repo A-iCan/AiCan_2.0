@@ -46,7 +46,7 @@
 - Aggregated: `/Users/nguythe/DevAge/blackjack-multiplayer-ais/phase3-aggregate-results.json`
 
 **Team Bus:**
-- Issue #216 in teano-uTTu-9788/AiCan_2.0 repository
+- Issue #216 in A-iCan/AiCan_2.0 repository
 - Status update posted: Comment about Jules API dispatch
 
 ### All 20 Session IDs (For Reference)
@@ -215,7 +215,7 @@ A: Delete all phase3-*.json files and rerun the Jules pipeline with a fresh API 
 ### Contact Points
 
 - **Team Bus Issue:** #216 (for status updates)
-- **Repository:** teano-uTTu-9788/AiCan_2.0
+- **Repository:** A-iCan/AiCan_2.0
 - **Jules Dashboard:** https://julius.google.com
 
 ---

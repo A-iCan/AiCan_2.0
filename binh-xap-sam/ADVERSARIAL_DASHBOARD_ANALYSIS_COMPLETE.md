@@ -33,7 +33,7 @@ Create fresh commit with authorized author and test deployment
 ### Test Results
 | Iteration | Author | Result | Evidence |
 |-----------|--------|--------|----------|
-| 1 | `teano-uTTu-9788@users.noreply.github.com` (old) | ❌ BLOCKED | `"Git author must have access"` |
+| 1 | `A-iCan@users.noreply.github.com` (old) | ❌ BLOCKED | `"Git author must have access"` |
 | 2 | `The Anh Nguyen <theanhbach@gmail.com>` (fresh commit) | ✅ PASSED auth, ❌ build failed | Vite error: `vite: command not found` |
 | 3 | + explicit next build config | ✅ PASSED auth, ❌ output dir failed | `"No Output Directory dist found"` |
 | 4 | + outputDirectory: ".next" config | ✅ PASSED auth, ✅ BUILD SUCCESS | HTTP 401 on preview URL |

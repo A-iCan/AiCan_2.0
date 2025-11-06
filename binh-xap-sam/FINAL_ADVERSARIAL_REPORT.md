@@ -221,7 +221,7 @@
 ### ✅ FINAL RECOMMENDATION
 
 **For USER:**
-Create PR now: https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+Create PR now: https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 **For TEAM:**
 - 3 stories are ready for monetization

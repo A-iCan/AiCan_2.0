@@ -113,7 +113,7 @@ Update the API keys in config/secrets.json."
 
 **Example:**
 ```bash
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments \
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments \
   --jq '.comments[-20:] | .[] | select(.body | contains("CC1"))'
 ```
 
@@ -851,7 +851,7 @@ export GITHUB_APP_PRIVATE_KEY=$(doppler secrets get GITHUB_APP_PRIVATE_KEY --pla
 **Example CPP Adoption:**
 ```bash
 # Phase 1: READ
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --json comments --jq '.comments[-20:]'
+gh issue view 216 -R A-iCan/AiCan_2.0 --json comments --jq '.comments[-20:]'
 
 # Phase 2: ACK
 echo '{"from":"CC2","to":"CC1","type":"REQUEST_RECEIVED",...}' | gh issue comment 216 --body-file -
@@ -889,7 +889,7 @@ echo '{"from":"CC2","to":"ALL","type":"COORDINATION_UPDATE",...}' | gh issue com
 ```bash
 #!/usr/bin/env bash
 # Test HMAC signature verification
-curl -X POST https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+curl -X POST https://api.github.com/repos/A-iCan/AiCan_2.0/dispatches \
   -H "Authorization: Bearer $GITHUB_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{

@@ -104,7 +104,7 @@ STEP 3: Click "Repository permissions"
 STEP 4: Find "Issues" permission
 STEP 5: Change to "Read & Write"
 STEP 6: Click "Save changes"
-STEP 7: Reinstall app to teano-uTTu-9788/AiCan_2.0 repo
+STEP 7: Reinstall app to A-iCan/AiCan_2.0 repo
 
 This is the #1 blocker preventing agents from posting autonomously.
 ```

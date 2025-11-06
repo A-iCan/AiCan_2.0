@@ -100,7 +100,7 @@
 ### Pending User Action
 - ⏳ **Approve & Merge PR on GitHub**
   - PR: feature/arlo-cover-page-analysis → main
-  - Destination: https://github.com/teano-uTTu-9788/AiCan_2.0/pulls
+  - Destination: https://github.com/A-iCan/AiCan_2.0/pulls
   - Action: Review, approve, and merge (triggers Vercel deploy)
 
 ### Post-Deployment Verification (AWAITING)

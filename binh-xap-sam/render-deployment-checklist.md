@@ -30,7 +30,7 @@
 Visit: https://render.com/dashboard
 
 1. Click: **+ New** → **Web Service**
-2. Connect repository: **teano-uTTu-9788/AiCan_Read**
+2. Connect repository: **A-iCan/AiCan_Read**
 3. Select branch: **main**
 
 ### STEP 2: Configure Service

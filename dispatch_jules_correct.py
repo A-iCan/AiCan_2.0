@@ -10,7 +10,7 @@ import time
 from datetime import datetime, timezone
 
 API_KEY = "AQ.Ab8RN6JpZpkZ8O8Hbx7sG9OIwsUQ-5BVLlsDI2lzy6zvON8Nog"
-SOURCE_REPO_NAME = "sources/github/teano-uTTu-9788/AiCan_2.0"
+SOURCE_REPO_NAME = "sources/github/A-iCan/AiCan_2.0"
 STARTING_BRANCH = "main"
 TASKS_FILE = "automation_backlog.json"
 

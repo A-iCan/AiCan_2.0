@@ -50,7 +50,7 @@
 ## MONITORING
 
 **Jules Progress**: https://jules.google.com  
-**GitHub PRs**: https://github.com/teano-uTTu-9788/AiCan_2.0/pulls  
+**GitHub PRs**: https://github.com/A-iCan/AiCan_2.0/pulls  
 **Team Bus**: Coordination messages posted  
 
 ---

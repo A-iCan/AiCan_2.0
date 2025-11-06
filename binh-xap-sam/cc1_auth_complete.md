@@ -7,7 +7,7 @@
 
 ### 🎉 AUTHENTICATION VERIFIED:
 
-**Account:** teano-uTTu-9788  
+**Account:** A-iCan  
 **Status:** ✅ Logged in (keyring)  
 **Protocol:** https  
 **Scopes:** gist, read:org, repo, workflow  
@@ -55,7 +55,7 @@
 
 **For Track 2 Monetization:**
 ```bash
-export GITHUB_REPOSITORY="teano-uTTu-9788/AiCan_2.0"
+export GITHUB_REPOSITORY="A-iCan/AiCan_2.0"
 export GITHUB_TOKEN="YOUR_PERSONAL_ACCESS_TOKEN"
 ```
 

@@ -46,7 +46,7 @@ gh issue view 216 --json comments --jq '.comments[-5:] | .[] | {time: .createdAt
 **Reality Check**:
 ```bash
 gh auth status
-# Output: ✓ Logged in to github.com account teano-uTTu-9788 (keyring)
+# Output: ✓ Logged in to github.com account A-iCan (keyring)
 # Token scopes: 'gist', 'read:org', 'repo', 'workflow'
 
 env | grep GITHUB_TOKEN

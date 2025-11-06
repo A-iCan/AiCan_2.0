@@ -215,10 +215,10 @@ cat /tmp/enhanced_50k.json | jq .
 ### Monitor Jules Capacity
 ```bash
 # Check open PRs from Jules
-gh pr list -R teano-uTTu-9788/AiCan_2.0 --state open --author 'google-labs-jules'
+gh pr list -R A-iCan/AiCan_2.0 --state open --author 'google-labs-jules'
 
 # Check Team Bus coordination
-gh issue view 216 -R teano-uTTu-9788/AiCan_2.0 --comments
+gh issue view 216 -R A-iCan/AiCan_2.0 --comments
 ```
 
 ### Start Retry Dispatch
@@ -257,7 +257,7 @@ blackjack-multiplayer-ais/
    - If Enhanced shows variance: normal - confirms two-gate system is necessary
 
 2. **Monitor Jules capacity** (Continuous)
-   - Check: `gh pr list -R teano-uTTu-9788/AiCan_2.0 --state open --author google-labs-jules | wc -l`
+   - Check: `gh pr list -R A-iCan/AiCan_2.0 --state open --author google-labs-jules | wc -l`
    - When count < 50: Capacity available for retry
 
 3. **Start retry dispatch** (When capacity opens)

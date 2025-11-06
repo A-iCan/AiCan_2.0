@@ -40,7 +40,7 @@
 
 **1. USER: Create PR (30 seconds)**
 ```
-URL: https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+URL: https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 Steps:
    1. Click link
@@ -156,7 +156,7 @@ DRY_RUN=1 ./scripts/upload_6_canaries.sh ./canaries ./canaries/manifest.csv
 
 **USER: Create Pull Request NOW**
 
-**URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+**URL:** https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 
 **Time:** 30 seconds  
 **Then:** CU executes LAUNCH.sh automatically

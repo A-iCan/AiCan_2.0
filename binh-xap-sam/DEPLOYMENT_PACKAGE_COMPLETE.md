@@ -80,7 +80,7 @@ bash /Users/nguythe/DevAge/LAUNCH.sh
 ```
 
 **MANUAL (If Preferred):**
-1. Create PR: https://github.com/teano-uTTu-9788/AiCan_2.0/compare/main...fix/cg-intake-path
+1. Create PR: https://github.com/A-iCan/AiCan_2.0/compare/main...fix/cg-intake-path
 2. Merge PR
 3. Wait 2 minutes
 4. Run: `bash LAUNCH.sh` (generates links)

@@ -1,6 +1,6 @@
 {
-  "timestamp": "2025-11-06T11:31:00.191Z",
-  "executionTime": 446,
+  "timestamp": "2025-11-06T11:33:48.940Z",
+  "executionTime": 344,
   "blackjack": {
     "game": "Blackjack",
     "bestRoi": -8.49,
@@ -10,16 +10,16 @@
   "chinesePoker": {
     "game": "Chinese Poker",
     "totalGames": 10000,
-    "gamesWon": 2280,
-    "gamesTied": 2439,
-    "gamesLost": 5281,
-    "winRate": 0.228,
-    "pointsEarned": -9003,
-    "pointsPerGame": -0.9003,
-    "roi": -90.03,
-    "variance": 5.99435991000094,
-    "sharpeRatio": -0.3677188071367718,
-    "vsBlackjackImprovement": -81.54
+    "gamesWon": 2327,
+    "gamesTied": 2432,
+    "gamesLost": 5241,
+    "winRate": 0.2327,
+    "pointsEarned": -8742,
+    "pointsPerGame": -0.8742,
+    "roi": -87.42,
+    "variance": 6.0469743599999,
+    "sharpeRatio": -0.3555017464351601,
+    "vsBlackjackImprovement": -78.93
   },
   "recommendation": "Both games are disadvantageous; avoid both"
 }
