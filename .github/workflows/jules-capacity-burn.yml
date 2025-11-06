@@ -63,6 +63,7 @@ jobs:
         env:
           JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
         run: |
+          export JULES_API_KEY="${JULES_API_KEY}"
           python3 <<'PYTHON'
           import sys
           import json
