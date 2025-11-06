@@ -32,9 +32,12 @@ The **AiCan Dev Scientific Method (AiDSM)** framework enables parallel hypothesi
 │   └── slot_config.json            # Slot configuration
 ├── automation/                     # Framework automation scripts
 │   ├── parallel_executor.sh        # Main orchestrator (spawns parallel tests)
+│   ├── gate_1_dev_validation/      # Gate 1: Developer-centric checks
+│   │   └── gate_1_dev_validation.sh
+│   ├── gate_2_production_readiness/ # Gate 2: Production-readiness checks
+│   │   └── gate_2_production_readiness.sh
 │   ├── test_harness.py             # H0M methodology implementation
 │   ├── npp_scorer.py               # NNP calculation and KIO logic
-│   └── regression_gates.sh         # Zero-regression validation
 ├── results/                        # Test results and audit trail
 │   └── outcome_locks.jsonl         # Outcome locks for regression detection
 └── AIDSM_FRAMEWORK.md              # This documentation
@@ -222,31 +225,31 @@ Edit `slots/slot_config.json`:
 
 ---
 
-## Regression Gates
+## Two-Gate System
 
-The framework validates winner hypotheses through 4 gates:
+The framework validates winner hypotheses through a two-gate system for robust, zero-regression deployments.
 
-### Gate 1: Pytest Suite
-- Runs full pytest suite
-- All tests must pass (100% pass rate)
-- Skips if no tests directory found
+### Gate 1: Development Validation (TAA1co Compliant)
 
-### Gate 2: Outcome Locks
-- Validates 24 predefined outcome locks
-- Checks system invariants (e.g., no uncommitted changes)
-- Loads from `results/outcome_locks.jsonl`
+This gate focuses on developer-centric validation, ensuring code quality and correctness.
 
-### Gate 3: Golden Signals
-- **P95 Latency:** Must be ≤ 5 seconds
-- **Error Rate:** Must be < 1%
-- Skips if no metrics collected
+- **Pytest Suite:** Runs the full `pytest` suite. All tests must pass (100% pass rate). Skips if no `tests` directory is found.
+- **Outcome Locks:** Validates predefined outcome locks from `results/outcome_locks.jsonl` to check for system invariants (e.g., no uncommitted changes).
 
-### Gate 4: System Health
-- **Disk Space:** Must have > 1GB free
-- **Memory:** Must have > 100MB available
-- **Python:** Must be available
+### Gate 2: Production Readiness
 
-**Auto-Revert:** If any gate fails, changes are automatically stashed with tag `aidsm-revert-YYYYMMDD-HHMMSS`.
+This gate ensures the system is healthy and meets performance criteria before deployment.
+
+- **Golden Signals:**
+    - **P95 Latency:** Must be ≤ 5 seconds.
+    - **Error Rate:** Must be < 1%.
+    - Skips if no metrics are collected.
+- **System Health:**
+    - **Disk Space:** Must have > 1GB free.
+    - **Memory:** Must have > 100MB available.
+    - **Python:** Must be available in `PATH`.
+
+**Auto-Revert:** If any gate fails, changes are automatically stashed with the tag `aidsm-revert-YYYYMMDD-HHMMSS`.
 
 ---
 
@@ -277,10 +280,14 @@ python3 automation/test_harness.py \
   --baseline 0.30
 ```
 
-### Manual Regression Gates
+### Manual Gate Execution
 
 ```bash
-./automation/regression_gates.sh slot_1 /Users/nguythe/DevAge/aidsm
+# Execute Gate 1 (Dev Validation)
+./automation/gate_1_dev_validation/gate_1_dev_validation.sh slot_1
+
+# Execute Gate 2 (Production Readiness)
+./automation/gate_2_production_readiness/gate_2_production_readiness.sh slot_1
 ```
 
 ---
@@ -400,7 +407,8 @@ git stash pop stash@{0}
 - **Raw results:** `/Users/nguythe/DevAge/aidsm/results/run_*_slot_*.json`
 - **Rankings:** `/Users/nguythe/DevAge/aidsm/results/run_*_rankings.json`
 - **Final report:** `/Users/nguythe/DevAge/aidsm/results/run_*_final_report.json`
-- **Regression gates:** `/Users/nguythe/DevAge/aidsm/results/regression_gates_*.json`
+- **Gate 1 results:** `/Users/nguythe/DevAge/aidsm/results/gate_1_*.json`
+- **Gate 2 results:** `/Users/nguythe/DevAge/aidsm/results/gate_2_*.json`
 
 ### Cleanup
 
@@ -452,13 +460,21 @@ ls -t run_*_final_report.json | tail -n +11 | xargs rm
 
 ## Changelog
 
+### v1.1 (2025-11-06)
+
+**Features:**
+- ✅ **Two-Gate System:** Refactored regression gates into a two-gate system:
+    - **Gate 1:** Development Validation (pytest, outcome locks)
+    - **Gate 2:** Production Readiness (golden signals, system health)
+- ✅ **TAA1co Compliant:** Gate 1 is compliant with TAA1co requirements.
+
 ### v1.0 (2025-11-04)
 
 **Initial Release:**
 - ✅ Parallel hypothesis executor (3-5 slots)
 - ✅ H0M test harness (n=30, p<0.05)
 - ✅ NNP scorer with KIO logic
-- ✅ Regression gates (4 gates)
+- ✅ Single regression gate (4 checks)
 - ✅ Auto-revert on failure
 - ✅ Example hypotheses (3 slots)
 - ✅ Configuration system
