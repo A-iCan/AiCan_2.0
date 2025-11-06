@@ -60,15 +60,22 @@ jobs:
 
       - name: Dispatch Jules Tasks (Backlog Burn)
         if: success()
+        env:
+          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
         run: |
           python3 <<'PYTHON'
           import sys
           import json
+          import os
           sys.path.insert(0, '.')
           from aican.agents.jules_integration import JulesClient
           
-          # Initialize Jules client
-          client = JulesClient()
+          # Initialize Jules client with explicit API key
+          api_key = os.getenv('JULES_API_KEY')
+          if not api_key:
+              print("❌ FATAL: JULES_API_KEY not set")
+              sys.exit(1)
+          client = JulesClient(api_key=api_key)
           
           # Example: Dispatch 5 tasks from backlog
           # In production, read from automation_backlog.json
