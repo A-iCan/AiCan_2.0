@@ -12,6 +12,8 @@
     "test:h0m-metrics": "tsx tests/h0m-baseline-metrics.ts",
     "test:phase4": "tsx tests/phase4-bet-spread.ts",
     "test:phase5": "tsx tests/phase5-game-selection.ts",
+    "test:comparative": "tsx tests/comparative-chinese-poker.ts",
+    "test:all": "npm run test:harness && npm run test:h0m-metrics && npm run test:phase4 && npm run test:phase5 && npm run test:comparative",
     "test:experiments": "tsx scripts/subagents.ts",
     "test:workhorse": "tsx tests/test_harness.ts"
   },
