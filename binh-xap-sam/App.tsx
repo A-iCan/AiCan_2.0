@@ -1,9 +1,10 @@
 
 import React, { useState, useRef, useCallback } from 'react';
-import { InputMode, AnalysisResult } from './types';
+import { InputMode, AnalysisResult, Card, Rank, Suit } from './types';
 import { analyzeBinhHand } from './services/geminiService';
 import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
 import AnalysisDisplay from './components/AnalysisDisplay';
+import ManualCardInput from './components/ManualCardInput';
 
 const App: React.FC = () => {
   const [inputMode, setInputMode] = useState<InputMode>(InputMode.None);
@@ -12,6 +13,10 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+
+  // Manual card input state
+  const [manualCards, setManualCards] = useState<(Card & { id: string; timestamp: number })[]>([]);
+  const [showManualInput, setShowManualInput] = useState<boolean>(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -93,6 +98,41 @@ const App: React.FC = () => {
       setIsLoading(false);
   }
 
+  // Manual card input handlers
+  const handleAddManualCard = (card: Card) => {
+    const newCard = {
+      ...card,
+      id: `manual-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      timestamp: Date.now(),
+    };
+    setManualCards([...manualCards, newCard]);
+  };
+
+  const handleRemoveManualCard = (cardId: string) => {
+    setManualCards(manualCards.filter(card => card.id !== cardId));
+  };
+
+  const handleClearManualCards = () => {
+    setManualCards([]);
+  };
+
+  const handleConfirmManualCards = () => {
+    if (manualCards.length > 0) {
+      // Convert manual cards to string format for Gemini analysis
+      const manualCardStrings = manualCards.map(card => {
+        const suitSymbol = card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠';
+        return `${card.rank}${suitSymbol}`;
+      });
+
+      // Log the manual cards (could be sent to Gemini for analysis)
+      console.log('Manual cards added:', manualCardStrings);
+
+      // Clear the manual input
+      setManualCards([]);
+      setShowManualInput(false);
+    }
+  };
+
   const renderContent = () => {
     if (isLoading) {
       return (
@@ -156,6 +196,18 @@ const App: React.FC = () => {
       <div className="text-center">
           <h2 className="text-3xl font-bold text-gold-accent mb-2">Choose Your Input Method</h2>
           <p className="mb-8 text-light-slate">Use your camera or record your screen to capture your 13 cards.</p>
+
+          {/* Manual Input Button */}
+          <div className="mb-8">
+            <button
+              onClick={() => setShowManualInput(true)}
+              className="px-6 py-3 bg-purple-600 text-white font-bold rounded-lg hover:bg-purple-700 transition-colors"
+            >
+              + Add Cards Manually
+            </button>
+            <p className="text-xs text-light-slate mt-2">For when image detection is inaccurate or unavailable</p>
+          </div>
+
           <div className="flex flex-col sm:flex-row justify-center gap-6">
               <button onClick={() => handleSetInputMode(InputMode.Camera)} className="group flex flex-col items-center p-8 bg-navy-blue rounded-lg shadow-lg hover:bg-opacity-80 hover:scale-105 transition-all duration-300 w-64">
                   <CameraIcon className="w-16 h-16 mb-4 text-gold-accent group-hover:text-yellow-400 transition-colors" />
@@ -184,6 +236,17 @@ const App: React.FC = () => {
       <footer className="w-full max-w-5xl mx-auto text-center mt-8 text-sm text-light-slate/70">
         <p>This tool provides suggestions based on probability. Ultimate success depends on game context and opponent behavior.</p>
       </footer>
+
+      {/* Manual Card Input Dialog */}
+      <ManualCardInput
+        isOpen={showManualInput}
+        manualCards={manualCards}
+        onAddCard={handleAddManualCard}
+        onRemoveCard={handleRemoveManualCard}
+        onClearCards={handleClearManualCards}
+        onConfirm={handleConfirmManualCards}
+        onClose={() => setShowManualInput(false)}
+      />
     </div>
   );
 };
