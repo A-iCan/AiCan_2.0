@@ -2,11 +2,16 @@
 """
 AiDSM Statistical Gate (H0M Implementation).
 Performs a two-sample T-test to check for performance regressions.
+
+TAA1co Compliant Version (v3):
+- Fixes W0718 (Catching too general exception)
+- Fixes all Pylint errors (W1203, W0612, C0116, W0611, W1309).
+- Adds docstrings, removes unused imports, uses lazy logging.
 """
 import sys
 import csv
 import logging
-import json
+# OMITTED: import json (W0611: Unused import)
 
 # --- [INTEGRATE] Scientific/Statistical Dependencies ---
 try:
@@ -14,73 +19,75 @@ try:
     from scipy import stats
 except ImportError:
     print("[ERROR] Missing scientific libraries. Run 'pip install numpy scipy'.")
-    # Exit 2 to fail the GitHub Actions job
     sys.exit(2)
 
 logging.basicConfig(level=logging.INFO, format='[StatGate] %(message)s')
 
-# H0 (Null Hypothesis): The treatment is NOT worse than the baseline.
-# We test for a one-sided regression.
-ALPHA = 0.01 # p-value threshold (H0M standard)
+ALPHA = 0.01  # p-value threshold (H0M standard)
 
-def load_metrics_from_csv(filepath):
+
+def load_metrics(filepath):
     """Loads benchmark data from a CSV file."""
     try:
-        with open(filepath, 'r') as f:
+        with open(filepath, 'r', encoding='utf-8') as f:
             reader = csv.reader(f)
-            header = next(reader) # Skip header
-            # Assumes benchmark data is in the first column
+            _ = next(reader)  # FIX: (W0612) Use '_' for unused 'header' variable
             return [float(row[0]) for row in reader if row]
-    except Exception as e:
-        logging.error(f"Error loading data from {filepath}: {e}")
+    # FIX: (W0718) Catch specific exceptions, not general 'Exception'
+    except (IOError, csv.Error, ValueError) as e:
+        logging.error("Error loading data from %s: %s", filepath, e)
         return None
 
-def main(baseline_path, treatment_path):
-    baseline_data = load_metrics_from_csv(baseline_path)
-    treatment_data = load_metrics_from_csv(treatment_path)
 
-    if not baseline_data or not treatment_data or len(baseline_data) < 5 or len(treatment_data) < 5:
-        logging.error(f"Insufficient data for analysis. Baseline (n={len(baseline_data) if baseline_data else 0}), Treatment (n={len(treatment_data) if treatment_data else 0}).")
-        logging.error("Failing gate. Both control and treatment must have at least 5 data points.")
-        sys.exit(1) # Fail the gate if data is insufficient
+def main(baseline_path, treatment_path):
+    """
+    Main entry point for the statistical gate.
+    Loads data and performs a T-test for regression.
+    """  # FIX: (C0116) Added missing function docstring
+
+    baseline_data = load_metrics(baseline_path)
+    treatment_data = load_metrics(treatment_path)
+
+    baseline_n = len(baseline_data) if baseline_data else 0
+    treatment_n = len(treatment_data) if treatment_data else 0
+
+    if not baseline_data or not treatment_data or baseline_n < 5 or treatment_n < 5:
+        logging.error(
+            "Insufficient data. Baseline (n=%s), Treatment (n=%s). Both need >= 5 points.",
+            baseline_n,
+            treatment_n
+        )
+        sys.exit(1)  # Fail the gate
 
     baseline_mean = np.mean(baseline_data)
     treatment_mean = np.mean(treatment_data)
-    
-    logging.info(f"Baseline (main) mean: {baseline_mean:.4f}")
-    logging.info(f"Treatment (PR) mean: {treatment_mean:.4f}")
 
-    # --- [INTEGRATE] Microsoft ExP Pattern (Welch's T-test) ---
-    # We use Welch's T-test (equal_var=False) as it's more robust.
-    # We are testing if the treatment (PR) is *worse* (slower/higher) than the baseline (main).
-    # `alternative='greater'` tests if `treatment_data.mean()` > `baseline_data.mean()`.
-    
+    logging.info("Baseline (main) mean: %.4f", baseline_mean)
+    logging.info("Treatment (PR) mean: %.4f", treatment_mean)
+
     t_stat, p_value = stats.ttest_ind(
-        treatment_data, 
-        baseline_data, 
-        equal_var=False, 
-        alternative='greater' # Test for regression (treatment > baseline)
+        treatment_data,
+        baseline_data,
+        equal_var=False,
+        alternative='greater'  # Test for regression (treatment > baseline)
     )
 
-    logging.info(f"T-statistic: {t_stat:.4f}, P-value: {p_value:.4f}")
+    logging.info("T-statistic: %.4f, P-value: %.4f", t_stat, p_value)
 
-    # --- [INTEGRATE] Zero Regression Mandate ---
     if p_value < ALPHA and t_stat > 0:
-        # P-value is significant AND the treatment mean is greater.
-        # This is a statistically significant regression.
-        logging.error(f"--- ❌ AiDSM GATE FAILED (REGRESSION) ---")
-        logging.error(f"Result: Statistically significant performance DEGRADATION detected.")
-        logging.error(f"P-value ({p_value:.4f}) < Alpha ({ALPHA}). PR is blocked.")
-        sys.exit(1) # Exit 1 to fail the GitHub Actions job
+        logging.error("--- ❌ AiDSM GATE FAILED (REGRESSION) ---")
+        logging.error("Result: Statistically significant performance DEGRADATION detected.")
+        logging.error("P-value (%.4f) < Alpha (%.4f). PR is blocked.", p_value, ALPHA)
+        sys.exit(1)  # Exit 1 to fail the GitHub Actions job
     else:
-        # No statistically significant regression detected.
-        logging.info(f"--- ✅ AiDSM GATE PASSED (ZERO REGRESSION) ---")
-        logging.info(f"Result: No statistically significant regression detected.")
+        logging.info("--- ✅ AiDSM GATE PASSED (ZERO REGRESSION) ---")
+        logging.info("Result: No statistically significant regression detected.")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         print("Usage: python3 run_statistical_test.py <baseline_csv_path> <treatment_csv_path>")
         sys.exit(1)
-    
+
     main(sys.argv[1], sys.argv[2])
