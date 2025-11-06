@@ -1,9 +1,9 @@
 # AGENTS.md — Repository Guardrails for All Agents
 
-**Version:** 1.0.0  
+**Version:** 1.1.0  
 **Effective Date:** 2025-11-06  
 **SOP Reference:** v24.0 § CONTEXT Framework  
-**Correlation ID:** `agents-md-governance-20251106`
+**Correlation ID:** `agents-md-governance-20251106-v1.1`
 
 ---
 
@@ -53,6 +53,99 @@ task_routing:
 
 ---
 
+### 1.1 Jules Integration (Google Ultra)
+
+**Jules API Configuration:**
+
+Jules supports advanced GitHub integration for autonomous PR creation. The subscription router MUST use these configuration patterns:
+
+```python
+# Jules API payload structure (for autonomous PR creation)
+jules_task_payload = {
+    "task": "Implement feature X with test coverage",
+    "sourceContext": {
+        "source": "sources/github/{owner}/{repo}",
+        "githubRepoContext": {
+            "startingBranch": "main"  # or "develop", "staging", etc.
+        }
+    },
+    "automationMode": "AUTO_CREATE_PR"  # Enables automatic PR creation
+}
+```
+
+**Automation Modes:**
+
+| Mode | Description | Use Case |
+|------|-------------|----------|
+| `AUTO_CREATE_PR` | Jules automatically creates PR after completing task | Autonomous workflows, CI/CD integration |
+| `MANUAL` (default) | Jules presents diff, waits for human approval | Interactive development, learning mode |
+
+**Branch Strategy:**
+
+```yaml
+starting_branches:
+  production: "main"        # For hotfixes, critical patches
+  development: "develop"    # For features, enhancements
+  staging: "staging"        # For pre-production testing
+  
+# Jules will:
+# 1. Clone repo
+# 2. Check out startingBranch
+# 3. Create new branch (e.g., "jules/task-description-timestamp")
+# 4. Make changes
+# 5. Run tests
+# 6. Create PR from new branch → startingBranch
+```
+
+**Example: Autonomous Code Task with Auto-PR**
+
+```python
+from aican.orchestrator.subscription_router import SubscriptionRouter
+
+router = SubscriptionRouter()
+
+result = router.route({
+    "type": "code",
+    "description": "Add rate limiting to API endpoints with tests",
+    "priority": "PRIORITY-1",
+    "github_config": {
+        "source": "sources/github/A-iCan/AiCan_2.0",
+        "startingBranch": "develop",
+        "automationMode": "AUTO_CREATE_PR"
+    }
+})
+
+# Result:
+# {
+#   "routed_to": "Google Jules (Ultra subscription)",
+#   "pr_created": "https://github.com/A-iCan/AiCan_2.0/pull/538",
+#   "status": "awaiting_review"
+# }
+```
+
+**Jules CLI Usage:**
+
+```bash
+# Interactive mode (default)
+jules remote new --task "Add feature X" --repo .
+
+# Autonomous mode with auto-PR
+jules remote new \
+  --task "Add feature X" \
+  --repo sources/github/A-iCan/AiCan_2.0 \
+  --branch develop \
+  --auto-pr
+```
+
+**Critical Notes:**
+
+1. **Authentication:** Jules CLI must be pre-authenticated via `jules login` (human must do this once)
+2. **GitHub Permissions:** Jules requires repo write access to create PRs
+3. **Quota Consumption:** Each task (regardless of AUTO_CREATE_PR mode) consumes 1 of 300 daily tasks
+4. **PR Review:** AUTO_CREATE_PR does NOT auto-merge; human review is MANDATORY per SOP § 0.9
+
+---
+
 ### 2. Sandbox-Only Execution
 
 **CRITICAL REQUIREMENT:** All code execution MUST run inside ephemeral GitHub Actions runners.
@@ -89,7 +182,7 @@ def validate_execution_environment(task):
 
 3. **Protocol Compliance:** Follow C³ (Communicate-Coordinate-Collaborate) protocol:
    ```
-   COMMUNICATE → Post task to Team Bus (Issue #216 or successor)
+   COMMUNICATE → Post task to Team Bus (Issue #537 or successor)
    COORDINATE → Wait for ACK from relevant agents
    COLLABORATE → Execute task, post STATUS/DIRECTIVE upon completion
    ```
@@ -120,7 +213,7 @@ def validate_execution_environment(task):
 ```
 Claim: "Jules provides 300 tasks/day quota"
 Source: [Google Ultra Documentation](https://ai.google.dev/gemini-api/docs/jules)
-Evidence: AGENTS.md § Subscription-First Routing, line 23
+Evidence: AGENTS.md § 1.1 Jules Integration, line 67
 ```
 
 ---
@@ -136,6 +229,7 @@ Evidence: AGENTS.md § Subscription-First Routing, line 23
 | Daily Metered Spend | < $10 | GitHub CAS quota tracker |
 | Subscription Utilization | > 80% | Jules tasks used / 300 quota |
 | Zero Regression | 100% | All P0/P1/P2 gates pass |
+| Auto-PR Success Rate | > 90% | Jules PRs merged / Jules PRs created |
 
 **Monitoring:**
 - **Golden Signals:** Collected every 60 seconds
@@ -168,6 +262,17 @@ class SubscriptionRouter:
         Distributed quota tracking via GitHub Contents API (CAS).
         Returns True if quota available, False if exhausted.
         """
+    
+    def dispatch_jules_task(self, task: dict) -> dict:
+        """
+        Dispatch task to Jules with AUTO_CREATE_PR configuration.
+        
+        Args:
+            task: Task specification including github_config
+        
+        Returns:
+            Result with PR URL if AUTO_CREATE_PR enabled
+        """
 ```
 
 ### Agent Executor Workflow
@@ -182,6 +287,9 @@ on:
       bash_commands:
         description: "Bash commands to execute in ephemeral sandbox"
         required: true
+      jules_config:
+        description: "Jules configuration JSON (optional)"
+        required: false
 ```
 
 **Security:**
@@ -196,10 +304,11 @@ on:
 
 **Escalation Path:**
 
-1. **Coordination Failures:** Post to Team Bus (Issue #216 or successor)
+1. **Coordination Failures:** Post to Team Bus (Issue #537 or successor)
 2. **Security Violations:** Immediate workflow cancellation + post to Security Issue
 3. **Budget Overruns:** Alert Master Orchestrator (TU) via Notion logging
 4. **Zero Regression Breach:** Automatic rollback + H₀M validation required
+5. **Jules PR Failures:** Check GitHub Actions logs, verify authentication
 
 **Master Orchestrator Contact:**
 - **Agent ID:** `master_orchestrator_tu`
@@ -211,14 +320,31 @@ on:
 ## 📚 Related Documentation
 
 - **SOP v24.0:** `/docs/SOP_v24_0_OPERATIONAL.md`
+- **Jules API Reference:** https://ai.google.dev/gemini-api/docs/jules
+- **GitHub Actions API:** https://docs.github.com/en/rest/actions
 - **Subscription Analysis:** `/docs/Google_AI_Ultra_Strategic_Analysis.md`
 - **H₀M Validation Framework:** SOP v24.0 § T (Testing)
 - **C³ Protocol:** SOP v24.0 § O (Operational)
 
 ---
 
+## 🔄 Changelog
+
+**v1.1.0 (2025-11-06):**
+- Added § 1.1 Jules Integration with AUTO_CREATE_PR configuration
+- Added `automationMode` and `sourceContext` payload examples
+- Added Auto-PR Success Rate metric (>90% target)
+- Added Jules CLI autonomous mode examples
+- Added Jules PR Failures to emergency escalation path
+
+**v1.0.0 (2025-11-06):**
+- Initial deployment: Core directives, routing policy, sandbox enforcement
+- Subscription-first routing, budget enforcement, C³ protocol
+
+---
+
 **Compliance Statement:**  
 All agents MUST read and acknowledge this file before executing tasks. Violations result in immediate task cancellation and escalation to Master Orchestrator.
 
-**Last Updated:** 2025-11-06T16:05:00Z  
+**Last Updated:** 2025-11-06T16:30:00Z  
 **Maintained By:** AiCan DSM Governance Team
