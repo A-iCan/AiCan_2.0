@@ -1,19 +1,22 @@
-name: Dispatch Monetization Sprint (Issue-Driven Pattern)
+name: Monetization Backlog → Issues
 
-# Approach B (Fallback if Approach A fails)
-# NNP: 0.28 (lower than Approach A's 0.42)
-# Creates issues for app/google-labs-jules bot to process
+# Issue Factory: Convert JSONL backlog to GitHub issues (idempotent)
+# Authority: Standard Operating Procedure v24.1
+# Pattern: Zero-prompt automation (schedule + dispatch + manual)
 
 on:
   workflow_dispatch:
-    inputs:
-      reason:
-        description: 'Reason for monetization sprint'
-        required: false
-        default: 'Issue-driven monetization sprint'
+  schedule:
+    - cron: "0/30 * * * *"   # every 30 minutes (match autonomy heartbeat)
+  repository_dispatch:
+    types: [spawn-monetization-issues]
+
+permissions:
+  contents: read
+  issues: write
 
 jobs:
-  create-issues:
+  create:
     runs-on: ubuntu-latest
     
     permissions:
@@ -21,72 +24,50 @@ jobs:
       contents: read
       metadata: read
     steps:
-      - name: Create Monetization Issues
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "Creating 8 monetization issues for Jules bot..."
-          
-          # Task 1
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Desktop Electron bootstrap" \
-            --body "Implement Electron packaging for desktop distribution" \
-            --label "monetization,jules-task"
-          
-          # Task 2
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - PWA manifest" \
-            --body "Add PWA manifest for mobile installability" \
-            --label "monetization,jules-task"
-          
-          # Task 3
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Telemetry stub" \
-            --body "Create telemetry infrastructure for evidence collection" \
-            --label "monetization,jules-task"
-          
-          # Task 4
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Revenue hooks" \
-            --body "Add revenue tracking hooks for monetization measurement" \
-            --label "monetization,jules-task"
-          
-          # Task 5
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Desktop build CI" \
-            --body "Create GitHub Actions workflow for Electron builds" \
-            --label "monetization,jules-task"
-          
-          # Task 6
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - PWA testing" \
-            --body "Add test suite for PWA validation" \
-            --label "monetization,jules-task"
-          
-          # Task 7
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Analytics dashboard" \
-            --body "Create analytics dashboard for revenue metrics" \
-            --label "monetization,jules-task"
-          
-          # Task 8
-          gh issue create --repo A-iCan/AiCan_2.0 \
-            --title "Jules: Monetization Sprint - Payment integration" \
-            --body "Add payment integration stub for revenue streams" \
-            --label "monetization,jules-task"
-          
-          echo "✅ 8 monetization issues created"
-          echo "Monitor: https://github.com/A-iCan/AiCan_2.0/issues?q=label%3Ajules-task"
-      
-      - name: Post to Team Bus
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "## Monetization Sprint (Issue-Driven)
-          
-          8 issues created for app/google-labs-jules bot
-          Pattern: Replicates Platform Test format
-          Expected: Bot creates PRs within 1-24 hours
-          
-          Monitor: https://github.com/A-iCan/AiCan_2.0/issues?q=label%3Ajules-task"
+      - uses: actions/checkout@v4
 
+      - name: Create issues from backlog (idempotent)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import json, subprocess, sys, pathlib
+
+          path = pathlib.Path("automation/backlog/monetization.jsonl")
+          if not path.exists():
+              print("No backlog file found:", path)
+              sys.exit(0)
+
+          # Gather existing issue titles to avoid dupes
+          try:
+              existing = subprocess.check_output(
+                  "gh issue list --state all --limit 500 --json title | jq -r '.[].title'",
+                  shell=True, text=True
+              ).splitlines()
+          except Exception:
+              existing = []
+
+          created = 0
+          with path.open() as f:
+              for line in f:
+                  line = line.strip()
+                  if not line: continue
+                  item = json.loads(line)
+                  title = f"[mon] {item['id']} — {item['title']}"
+                  if title in existing:
+                      print("skip:", title)
+                      continue
+                  body = item.get("spec","")
+                  # Labels power autonomy routing
+                  cmd = [
+                      "gh","issue","create",
+                      "--title", title,
+                      "--body", body,
+                      "--label","jules","--label","auto:mon"
+                  ]
+                  subprocess.run(cmd, check=True)
+                  print("created:", title)
+                  created += 1
+
+          print(f"Done. Created {created} issue(s).")
+          PY

@@ -36,42 +36,148 @@ jobs:
     steps:
       - name: 'Checkout Code'
         uses: actions/checkout@v4
-        
-      - name: 'Set PR Number Dynamically'
-        id: set_pr
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Gemini SDK
+        run: |
+          pip install --quiet google-generativeai
+          python -c "import google.generativeai; print(f'✅ Gemini SDK version: {google.generativeai.__version__}')"
+      
+      - name: Determine PR number
+        id: pr
         run: |
           if [[ "${{ github.event_name }}" == "workflow_call" ]]; then
             echo "PR_NUMBER=${{ inputs.pr_number }}" >> $GITHUB_ENV
           elif [[ "${{ github.event_name }}" == "issue_comment" ]]; then
             echo "PR_NUMBER=${{ github.event.issue.number }}" >> $GITHUB_ENV
           fi
-
-      # --- PRODUCTION-READY IMPLEMENTATION ---
-      # Uses official Google Gemini CLI action (verified official)
-      # Corrected to use latest stable version and proper inputs
-      - name: 'Run Gemini PR Review (Official Action)'
-        uses: 'google-github-actions/run-gemini-cli@v0.1.14'
-        with:
-          # Use prompt input (not command - action doesn't have command input)
-          prompt: |
-            You are a code reviewer. Analyze PR #${{ env.PR_NUMBER }} in repository ${{ github.repository }}.
-            
-            Review for:
-            1. Code quality and best practices
-            2. Security vulnerabilities  
-            3. Performance issues
-            4. AiDSM compliance (Net New Positive, Fast-Safe-Simple-Scalable, Human-Orchestrated Model)
-            5. Test coverage
-            
-            Provide structured feedback with:
-            - Priority levels (Critical, High, Medium, Low)
-            - Specific line references where applicable
-            - Constructive suggestions for improvement
-            - Acknowledgment of good practices
-          
-          gemini_cli_version: 'latest'  # Use latest stable CLI version
+          echo "✅ PR Number determined: $(cat $GITHUB_OUTPUT | grep number | cut -d= -f2)"
+      
+      - name: Get PR diff
+        id: diff
         env:
-          # Use the secret from workflow_call OR fall back to repo secret
-          GEMINI_API_KEY: ${{ secrets.PASSED_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
-          # Pass GitHub context for PR access
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUM=${{ steps.pr.outputs.number }}
+          echo "Fetching diff for PR #${PR_NUM}..."
+          
+          if ! gh pr diff ${PR_NUM} > pr_diff.txt 2>&1; then
+            echo "⚠️  Could not fetch diff (may be draft or no changes)"
+            echo "No diff available" > pr_diff.txt
+          fi
+          
+          DIFF_LINES=$(wc -l < pr_diff.txt)
+          echo "diff_lines=${DIFF_LINES}" >> $GITHUB_OUTPUT
+          echo "✅ Diff size: ${DIFF_LINES} lines"
+      
+      - name: Run Gemini Review
+        id: review
+        env:
+          GOOGLE_API_KEY: ${{ secrets.PASSED_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          DIFF_LINES: ${{ steps.diff.outputs.diff_lines }}
+        run: |
+          set -e  # Exit on any error
+          
+          python << 'EOF'
+          import google.generativeai as genai
+          import os
+          import sys
+          import traceback
+          
+          # Verify API key
+          api_key = os.environ.get('GOOGLE_API_KEY')
+          if not api_key:
+              print("❌ FATAL: GOOGLE_API_KEY not set")
+              print("Required: Set organization or repository secret GEMINI_API_KEY")
+              sys.exit(1)
+          
+          print(f"✅ API key configured (length: {len(api_key)})")
+          
+          # Configure Gemini
+          try:
+              genai.configure(api_key=api_key)
+              model = genai.GenerativeModel('gemini-1.5-flash')
+              print("✅ Gemini model initialized: gemini-1.5-flash")
+          except Exception as e:
+              print(f"❌ FATAL: Failed to initialize Gemini: {e}")
+              traceback.print_exc()
+              sys.exit(1)
+          
+          # Read diff
+          try:
+              with open('pr_diff.txt', 'r') as f:
+                  diff = f.read()
+          except Exception as e:
+              print(f"⚠️  Could not read diff file: {e}")
+              diff = ""
+          
+          # Handle edge cases
+          if not diff.strip() or diff == "No diff available":
+              review = "⚠️ No code changes detected in this PR (empty diff or binary files only)."
+              print(review)
+          else:
+              # Truncate for API limits
+              diff_truncated = diff[:10000]
+              print(f"✅ Diff loaded: {len(diff)} chars (using first {len(diff_truncated)} chars)")
+              
+              # Generate review
+              prompt = f"""You are a code reviewer following Standard Operating Procedure v24.1.
+
+Review this Pull Request diff and provide:
+1. **Summary**: What changed (2-3 sentences)
+2. **Issues**: Bugs, security concerns, or code quality problems
+3. **Suggestions**: Specific improvements (be actionable)
+
+Be concise (max 400 words). Use bullet points.
+
+Diff:
+```
+{diff_truncated}
+```
+"""
+              
+              try:
+                  print("🤖 Calling Gemini API...")
+                  response = model.generate_content(prompt)
+                  review = response.text
+                  print(f"✅ Review generated ({len(review)} chars)")
+              except Exception as e:
+                  print(f"❌ Gemini API error: {e}")
+                  traceback.print_exc()
+                  review = f"⚠️ Gemini API error: {str(e)[:200]}\n\nCheck logs for details."
+          
+          # Save review
+          with open('review.txt', 'w') as f:
+              f.write(review)
+          
+          # Preview
+          print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+          print("REVIEW PREVIEW:")
+          print(review[:500])
+          print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+          EOF
+          
+          echo "review_generated=true" >> $GITHUB_OUTPUT
+      
+      - name: Post review comment
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          REVIEW=$(cat review.txt 2>/dev/null || echo "Review failed - check logs")
+          
+          gh pr comment ${{ steps.pr.outputs.number }} --body "## 🤖 Gemini PR Review (AI-Driven Scientific Method Gate 1)
+
+$REVIEW
+
+---
+**Authority**: Standard Operating Procedure v24.1  
+**Model**: gemini-1.5-flash  
+**Pattern**: Automation-first (immediate value)
+
+*Trigger manual review: Comment \`/gemini-review\`*"
