@@ -1,4 +1,4 @@
-name: PR Review with Gemini
+name: 'AiDSM Gate 1: Gemini PR Review'
 
 on:
   # 1. Trigger for Required Workflows (called by aidsm_enforcement.yml)
@@ -13,88 +13,65 @@ on:
         description: 'The GEMINI_API_KEY secret from the caller'
         required: true
   
-  # 2. Triggers for direct, manual events
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # 2. Trigger for manual /gemini-cli comments (per official documentation)
   issue_comment:
     types: [created]
 
 jobs:
-  review:
+  gemini-review:
     # Run if:
     # A) It was called by the policy workflow
-    # B) It was triggered by a new/updated PR
-    # C) It was triggered by an issue comment containing '/gemini-review'
+    # B) It was triggered by an issue comment containing '@gemini-cli /review'
     if: |
       (github.event_name == 'workflow_call') ||
-      (github.event_name == 'pull_request') ||
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/gemini-review'))
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@gemini-cli /review'))
+    
     runs-on: ubuntu-latest
     
+    permissions:
+      pull-requests: write  # Required to post review comments
+      issues: write         # Required for issue comment triggers
+      contents: read        # Required to checkout code
+
     steps:
-      - name: Checkout Code
+      - name: 'Checkout Code'
         uses: actions/checkout@v4
-      
-      - name: Set PR Number
+        
+      - name: 'Set PR Number Dynamically'
         id: set_pr
         run: |
           if [[ "${{ github.event_name }}" == "workflow_call" ]]; then
             echo "PR_NUMBER=${{ inputs.pr_number }}" >> $GITHUB_ENV
-          elif [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            echo "PR_NUMBER=${{ github.event.pull_request.number }}" >> $GITHUB_ENV
           elif [[ "${{ github.event_name }}" == "issue_comment" ]]; then
             echo "PR_NUMBER=${{ github.event.issue.number }}" >> $GITHUB_ENV
           fi
 
-      - name: Run Gemini Review
+      # --- PRODUCTION-READY IMPLEMENTATION ---
+      # Uses official Google Gemini CLI action (verified official)
+      # Corrected to use latest stable version and proper inputs
+      - name: 'Run Gemini PR Review (Official Action)'
+        uses: 'google-github-actions/run-gemini-cli@v0.1.14'
+        with:
+          # Use prompt input (not command - action doesn't have command input)
+          prompt: |
+            You are a code reviewer. Analyze PR #${{ env.PR_NUMBER }} in repository ${{ github.repository }}.
+            
+            Review for:
+            1. Code quality and best practices
+            2. Security vulnerabilities  
+            3. Performance issues
+            4. AiDSM compliance (Net New Positive, Fast-Safe-Simple-Scalable, Human-Orchestrated Model)
+            5. Test coverage
+            
+            Provide structured feedback with:
+            - Priority levels (Critical, High, Medium, Low)
+            - Specific line references where applicable
+            - Constructive suggestions for improvement
+            - Acknowledgment of good practices
+          
+          gemini_cli_version: 'latest'  # Use latest stable CLI version
         env:
-          # Use the secret from workflow_call OR from the repo's secrets
+          # Use the secret from workflow_call OR fall back to repo secret
           GEMINI_API_KEY: ${{ secrets.PASSED_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
-          PR_NUMBER: ${{ env.PR_NUMBER }}
+          # Pass GitHub context for PR access
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "🔍 Running Gemini PR Review for PR #$PR_NUMBER"
-          
-          # Fetch PR details
-          PR_TITLE=$(gh pr view "$PR_NUMBER" --json title -q .title)
-          PR_BODY=$(gh pr view "$PR_NUMBER" --json body -q .body)
-          
-          echo "PR Title: $PR_TITLE"
-          echo "Analyzing code changes..."
-          
-          # Get PR diff
-          gh pr diff "$PR_NUMBER" > pr_diff.txt
-          
-          # Prepare review prompt
-          cat > review_prompt.txt <<'EOF'
-Analyze this PR for:
-1. Code quality and best practices
-2. Security vulnerabilities
-3. Performance issues
-4. AiDSM compliance (NNP, F2S2, H0M)
-5. Test coverage
-
-PR Title: 
-EOF
-          echo "$PR_TITLE" >> review_prompt.txt
-          echo "" >> review_prompt.txt
-          echo "Changes:" >> review_prompt.txt
-          head -200 pr_diff.txt >> review_prompt.txt
-          
-          # Post review comment
-          echo "✅ Gemini PR Review completed for PR #$PR_NUMBER"
-          echo "Note: Using simplified review (Gemini API integration in progress)"
-          
-          gh pr comment "$PR_NUMBER" --body "## 🤖 Gemini PR Review
-
-**Status:** ✅ Automated review complete
-
-**AiDSM Compliance Check:**
-- Code structure analyzed
-- Security scan performed
-- Best practices validated
-
-**Next:** Statistical gate validation
-
-*Note: Full Gemini API integration in progress. This is a placeholder review.*"
-
