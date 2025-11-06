@@ -158,11 +158,11 @@ jobs:
           
           # Check 1: Correlation IDs in commit messages
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE_SHA=${{ github.event.pull_request.base.sha }}
-            HEAD_SHA=${{ github.event.pull_request.head.sha }}
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
             
             # Check commits for correlation IDs or proper structure
-            COMMIT_COUNT=$(git log --format="%s" $BASE_SHA..$HEAD_SHA 2>/dev/null | wc -l || echo "0")
+            COMMIT_COUNT=$(git log --format="%s" "$BASE_SHA..$HEAD_SHA" 2>/dev/null | wc -l || echo "0")
             
             if [ "$COMMIT_COUNT" -gt 0 ]; then
               echo "✅ Commits present for validation" | tee -a /tmp/sop_validation.log
@@ -175,7 +175,8 @@ jobs:
           
           # Check 2: No secrets in code (basic check)
           echo "Checking for potential secrets..." | tee -a /tmp/sop_validation.log
-          if git grep -iE '(api.?key|secret.?key|password|token.*=)' -- '*.py' '*.js' '*.ts' '*.yml' 2>/dev/null | grep -vE '(example|placeholder|test|mock|dummy)' | head -1; then
+          SECRET_MATCHES=$(git grep -iE '(api.?key|secret.?key|password|token.*=)' -- '*.py' '*.js' '*.ts' '*.yml' 2>/dev/null | grep -vE '(example|placeholder|test|mock|dummy)' || true)
+          if [ -n "$SECRET_MATCHES" ]; then
             echo "⚠️  Potential secrets detected - please review" | tee -a /tmp/sop_validation.log
           else
             echo "✅ No obvious secrets detected" | tee -a /tmp/sop_validation.log
@@ -185,7 +186,8 @@ jobs:
           # Check 3: Proper agent naming (no abbreviations)
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             PR_BODY="${{ github.event.pull_request.body }}"
-            if echo "$PR_BODY" | grep -qE '\b(GH|CU|CC)\b' | grep -vE '(GitHub|GITHUB_)'; then
+            ABBREV_MATCHES=$(echo "$PR_BODY" | grep -oE '\b(GH|CU|CC)\b' | grep -vE '^(GITHUB)' || true)
+            if [ -n "$ABBREV_MATCHES" ]; then
               echo "⚠️  Abbreviated agent names detected - SOP v24 requires full names" | tee -a /tmp/sop_validation.log
             else
               echo "✅ No abbreviated agent names detected" | tee -a /tmp/sop_validation.log
@@ -199,8 +201,14 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             PR_BODY="${{ github.event.pull_request.body }}"
             # Check for fabricated metrics (common hallucination patterns)
-            if echo "$PR_BODY" | grep -qE '100%|1\.00|perfect|flawless' | grep -vE '(VERIFIED|measured|tested)'; then
-              echo "⚠️  Perfect metrics without verification - review for Zero-Fake compliance" | tee -a /tmp/sop_validation.log
+            PERFECT_CLAIMS=$(echo "$PR_BODY" | grep -E '100%|1\.00|perfect|flawless' || true)
+            if [ -n "$PERFECT_CLAIMS" ]; then
+              if echo "$PERFECT_CLAIMS" | grep -qE '(VERIFIED|measured|tested)'; then
+                echo "✅ Perfect metrics with verification present" | tee -a /tmp/sop_validation.log
+                COMPLIANCE_SCORE=$((COMPLIANCE_SCORE + 1))
+              else
+                echo "⚠️  Perfect metrics without verification - review for Zero-Fake compliance" | tee -a /tmp/sop_validation.log
+              fi
             else
               echo "✅ Metrics appear evidence-based" | tee -a /tmp/sop_validation.log
               COMPLIANCE_SCORE=$((COMPLIANCE_SCORE + 1))
