@@ -27,6 +27,7 @@ export interface TableState {
   runningCount: number;
   cardsOnTable: Card[];     // all seen cards (any seat + dealer + burns)
   uncertainDetections: { rank: Rank; suit: Suit; confidence: number; reasoning?: string }[];
+  manualCards: (Card & { id: string; timestamp: number })[];  // manually added cards with tracking
 
   // players/dealer
   seats: Seat[];
@@ -37,6 +38,7 @@ export interface TableState {
   isCapturing: boolean;
   isLoading: boolean;
   error: string | null;
+  showManualInput: boolean;  // toggle manual input dialog
 
   // history
   history: { id: string; seatId: string; playerHand: Card[]; dealer: Card; advice: Advice }[];
@@ -58,5 +60,11 @@ export type Action =
   | { type: 'SET_RUNNING_COUNT'; delta: number }
   | { type: 'WRITE_HISTORY'; entry: TableState['history'][number] }
   | { type: 'CLEAR_HISTORY' }
-  | { type: 'SYNC_SEAT_ADVICE'; seatId: string; advice: Advice; isIndexPlay: boolean };
+  | { type: 'SYNC_SEAT_ADVICE'; seatId: string; advice: Advice; isIndexPlay: boolean }
+  // Manual card input actions
+  | { type: 'TOGGLE_MANUAL_INPUT' }
+  | { type: 'ADD_MANUAL_CARD'; card: Card }
+  | { type: 'REMOVE_MANUAL_CARD'; cardId: string }
+  | { type: 'CLEAR_MANUAL_CARDS' }
+  | { type: 'CONFIRM_MANUAL_CARDS' };
 

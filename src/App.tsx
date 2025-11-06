@@ -16,6 +16,7 @@ const initialState: TableState = {
   runningCount: 0,
   cardsOnTable: [],
   uncertainDetections: [],
+  manualCards: [],
 
   seats: initialSeats(3),
   dealerRank: '',
@@ -24,6 +25,7 @@ const initialState: TableState = {
   isCapturing: false,
   isLoading: false,
   error: null,
+  showManualInput: false,
 
   history: (() => {
     try { return JSON.parse(localStorage.getItem('blackjackHistoryMulti') || '[]'); } catch { return []; }
@@ -51,13 +53,39 @@ function reducer(state: TableState, action: Action): TableState {
     case 'CAPTURE_STOP': return { ...state, isCapturing: false, isLoading: false };
     case 'SET_LOADING': return { ...state, isLoading: !!action.value };
     case 'SET_ERROR': return { ...state, error: action.message, isCapturing: action.message ? false : state.isCapturing };
-    case 'RESET_SHOE': return { ...state, runningCount: 0, cardsOnTable: [], uncertainDetections: [], error: null };
+    case 'RESET_SHOE': return { ...state, runningCount: 0, cardsOnTable: [], uncertainDetections: [], manualCards: [], error: null };
     case 'PUSH_CARDS': return { ...state, cardsOnTable: [...state.cardsOnTable, ...action.cards], uncertainDetections: action.uncertain };
     case 'SET_RUNNING_COUNT': return { ...state, runningCount: state.runningCount + action.delta };
     case 'WRITE_HISTORY': return { ...state, history: [action.entry, ...state.history].slice(0, 100) };
     case 'CLEAR_HISTORY': return { ...state, history: [] };
     case 'SYNC_SEAT_ADVICE': {
       return { ...state, seats: state.seats.map(s => s.id === action.seatId ? { ...s, advice: action.advice, isIndexPlay: action.isIndexPlay } : s) };
+    }
+    // Manual card input cases
+    case 'TOGGLE_MANUAL_INPUT': {
+      return { ...state, showManualInput: !state.showManualInput };
+    }
+    case 'ADD_MANUAL_CARD': {
+      const newManualCard = { ...action.card, id: uid(), timestamp: Date.now() };
+      return { ...state, manualCards: [...state.manualCards, newManualCard] };
+    }
+    case 'REMOVE_MANUAL_CARD': {
+      return { ...state, manualCards: state.manualCards.filter(c => c.id !== action.cardId) };
+    }
+    case 'CLEAR_MANUAL_CARDS': {
+      return { ...state, manualCards: [] };
+    }
+    case 'CONFIRM_MANUAL_CARDS': {
+      if (state.manualCards.length === 0) return state;
+      const cardsToAdd = state.manualCards.map(({ id, timestamp, ...card }) => card);
+      const delta = cardsToAdd.reduce((acc, c) => acc + getCardCountValue(c), 0);
+      return {
+        ...state,
+        cardsOnTable: [...state.cardsOnTable, ...cardsToAdd],
+        runningCount: state.runningCount + delta,
+        manualCards: [],
+        showManualInput: false,
+      };
     }
     default: return state;
   }
@@ -289,6 +317,14 @@ export default function App() {
               </div>
             )}
 
+            <button onClick={() => dispatch({ type: 'TOGGLE_MANUAL_INPUT' })} className="w-full bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-md">
+              {state.showManualInput ? '✕ Close Manual Input' : '+ Add Cards Manually'}
+            </button>
+
+            {state.showManualInput && (
+              <ManualCardInputDialog state={state} dispatch={dispatch} />
+            )}
+
             <div className="bg-[#1F2937] p-4 rounded-lg border border-gray-700">
               <h3 className="text-lg font-semibold text-center mb-4">Game Rules</h3>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -414,4 +450,108 @@ const Stat: React.FC<{ label: string; value: string | number }> = ({ label, valu
     <p className="text-3xl font-bold">{value}</p>
   </div>
 );
+
+const ManualCardInputDialog: React.FC<{ state: TableState; dispatch: React.Dispatch<Action> }> = ({ state, dispatch }) => {
+  const [selectedRank, setSelectedRank] = React.useState<Rank | ''>('');
+  const [selectedSuit, setSelectedSuit] = React.useState<Suit>('H');
+
+  const handleAddCard = () => {
+    if (selectedRank) {
+      dispatch({ type: 'ADD_MANUAL_CARD', card: { rank: selectedRank, suit: selectedSuit } });
+      setSelectedRank('');
+      setSelectedSuit('H');
+    }
+  };
+
+  return (
+    <div className="bg-[#1F2937] p-4 rounded-lg border border-purple-500/50">
+      <h3 className="text-lg font-semibold text-center mb-4 text-purple-300">Manual Card Input</h3>
+
+      <div className="space-y-4">
+        <p className="text-sm text-gray-400 text-center">
+          Use this to manually add cards if image detection is inaccurate or unavailable.
+        </p>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label className="block text-sm text-gray-300 mb-2">Rank</label>
+            <select
+              value={selectedRank}
+              onChange={e => setSelectedRank(e.target.value as Rank | '')}
+              className="w-full bg-[#374151] border border-gray-600 rounded-md py-2 px-2 text-sm"
+            >
+              <option value="">--Select--</option>
+              {ALL_RANKS.map(r => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm text-gray-300 mb-2">Suit</label>
+            <select
+              value={selectedSuit}
+              onChange={e => setSelectedSuit(e.target.value as Suit)}
+              className="w-full bg-[#374151] border border-gray-600 rounded-md py-2 px-2 text-sm"
+            >
+              <option value="H">♥ Hearts</option>
+              <option value="D">♦ Diamonds</option>
+              <option value="C">♣ Clubs</option>
+              <option value="S">♠ Spades</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          onClick={handleAddCard}
+          disabled={!selectedRank}
+          className="w-full bg-purple-600 hover:bg-purple-700 disabled:bg-gray-600 text-white font-bold py-2 px-4 rounded-md"
+        >
+          {selectedRank && selectedSuit ? `Add ${selectedRank}${selectedSuit}` : 'Select Rank & Suit'}
+        </button>
+      </div>
+
+      {state.manualCards.length > 0 && (
+        <div className="mt-4 pt-4 border-t border-purple-500/30">
+          <h4 className="text-sm font-semibold text-purple-300 mb-2">Cards to Add ({state.manualCards.length})</h4>
+          <div className="flex flex-wrap gap-2 mb-3">
+            {state.manualCards.map((card, i) => (
+              <div
+                key={card.id}
+                className="bg-purple-600/20 border border-purple-400 rounded-md px-3 py-2 flex items-center gap-2"
+              >
+                <span className="font-semibold">{card.rank}{card.suit}</span>
+                <button
+                  onClick={() => dispatch({ type: 'REMOVE_MANUAL_CARD', cardId: card.id })}
+                  className="text-purple-300 hover:text-red-400 text-xs font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => dispatch({ type: 'CLEAR_MANUAL_CARDS' })}
+              className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md text-sm"
+            >
+              Clear All
+            </button>
+            <button
+              onClick={() => dispatch({ type: 'CONFIRM_MANUAL_CARDS' })}
+              className="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md text-sm"
+            >
+              Confirm & Add
+            </button>
+          </div>
+
+          <p className="text-xs text-gray-500 mt-2">
+            These cards will be added to the shoe and counted in the running count.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
 
