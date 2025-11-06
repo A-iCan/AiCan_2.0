@@ -10,8 +10,10 @@ Purpose: Accurate blackjack game simulation for hypothesis validation
 """
 
 import random
+import sqlite3
 from dataclasses import dataclass
 from enum import Enum
+from pathlib import Path
 from typing import List, Dict, Any, Optional, Tuple
 
 
@@ -264,7 +266,8 @@ class BlackjackGame:
         self,
         num_decks: int = 1,
         strategy_func: Optional[callable] = None,
-        blackjack_payout: float = 1.5
+        blackjack_payout: float = 1.5,
+        feature_flag_db_path: Optional[str] = None
     ):
         """
         Initialize game.
@@ -273,10 +276,52 @@ class BlackjackGame:
             num_decks: Number of decks in shoe
             strategy_func: Custom strategy function (overrides basic strategy)
             blackjack_payout: Payout for blackjack (1.5 = 3:2)
+            feature_flag_db_path: Path to feature flag database (defaults to automation/deployment/phase1a_state.db)
         """
         self.deck = Deck(num_decks)
-        self.strategy_func = strategy_func or BasicStrategy.get_recommendation
         self.blackjack_payout = blackjack_payout
+        self.feature_flag_db_path = feature_flag_db_path or "automation/deployment/phase1a_state.db"
+
+        # Check feature flag and set strategy accordingly
+        self.strategy_func = self._get_strategy_with_flag_check(strategy_func)
+
+    def _get_strategy_with_flag_check(self, strategy_func: Optional[callable] = None) -> callable:
+        """
+        Check feature flag and return appropriate strategy function.
+
+        Priority:
+        1. If feature flag mvp_hyp_hit_14_enabled is true → OptimizedStrategies.hit_14_vs_10
+        2. If strategy_func provided → use that
+        3. Default → BasicStrategy.get_recommendation
+
+        Args:
+            strategy_func: Custom strategy function (optional)
+
+        Returns:
+            Strategy function to use for game decisions
+        """
+        # Import here to avoid circular dependency
+        from blackjack.core.optimized_strategies import OptimizedStrategies
+
+        # Check feature flag database
+        try:
+            db_path = Path(self.feature_flag_db_path)
+            if db_path.exists():
+                with sqlite3.connect(str(db_path)) as conn:
+                    cursor = conn.cursor()
+                    cursor.execute(
+                        "SELECT enabled FROM feature_flags WHERE name='mvp_hyp_hit_14_enabled' LIMIT 1"
+                    )
+                    result = cursor.fetchone()
+
+                    if result and result[0]:  # Feature flag enabled
+                        return OptimizedStrategies.hit_14_vs_10
+        except Exception:
+            # If database doesn't exist or query fails, continue to fallback
+            pass
+
+        # Fallback to provided strategy or basic strategy
+        return strategy_func or BasicStrategy.get_recommendation
 
     def play_hand(self) -> Dict[str, Any]:
         """
