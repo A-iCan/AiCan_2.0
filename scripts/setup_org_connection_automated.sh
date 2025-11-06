@@ -90,7 +90,7 @@ fi
 echo
 
 echo "1.3 Checking for hard-coded personal references:"
-PERSONAL_REFS=$(grep -r "teano-uTTu-9788" \
+PERSONAL_REFS=$(grep -r "A-iCan" \
     --include="*.yml" --include="*.yaml" --include="*.json" \
     --include="*.sh" --include="*.py" \
     .github/ scripts/ aican/ .jules/ 2>/dev/null | \
