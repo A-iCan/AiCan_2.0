@@ -60,22 +60,19 @@ jobs:
 
       - name: Dispatch Jules Tasks (Backlog Burn)
         if: success()
-        env:
-          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
         run: |
-          export JULES_API_KEY="${JULES_API_KEY}"
-          python3 <<'PYTHON'
+          cat > /tmp/jules_dispatch.py <<'PYTHON'
           import sys
           import json
-          import os
           sys.path.insert(0, '.')
           from aican.agents.jules_integration import JulesClient
           
-          # Initialize Jules client with explicit API key
-          api_key = os.getenv('JULES_API_KEY')
-          if not api_key:
-              print("❌ FATAL: JULES_API_KEY not set")
+          # Get API key from command line argument
+          if len(sys.argv) < 2:
+              print("❌ FATAL: API key not provided as argument")
               sys.exit(1)
+          
+          api_key = sys.argv[1]
           client = JulesClient(api_key=api_key)
           
           # Example: Dispatch 5 tasks from backlog
@@ -126,6 +123,9 @@ jobs:
           if success_count == 0:
               sys.exit(1)
           PYTHON
+          
+          # Run the script with API key as argument
+          python3 /tmp/jules_dispatch.py "${{ secrets.JULES_API_KEY }}"
 
       - name: Post Status to Team Bus
         if: always()
