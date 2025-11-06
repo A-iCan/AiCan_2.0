@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The Central Router.
-Enforces Subscription-First policy. Integrates Authentication, Quota, and Telemetry.
+Enforces API-First policy (SOP v24.1). Integrates Authentication, Quota, and Telemetry.
 """
 import logging
 import sys
@@ -28,21 +28,21 @@ class CentralRouter:
         self.policy = self._load_routing_policy()
 
     def _load_routing_policy(self):
-        """Defines the Subscription-First routing logic (Standard Operating Procedure v23.3)."""
+        """Defines the API-First routing logic (Standard Operating Procedure v24.1)."""
         return {
             "strategy_and_research": {
-                "primary": {"service": "gemini_ultra_oauth", "mode": "deep_think", "quota_key": "gemini_deep_think", "cost": "SUBSCRIPTION"},
-                "fallback": {"service": "metered_gemini", "mode": "standard", "cost": "METERED_API"}
+                "primary": {"service": "gemini_api", "mode": "standard", "quota_key": "gemini_api_calls", "cost": "METERED_API"},
+                "fallback": {"service": "anthropic_api", "mode": "haiku", "quota_key": "anthropic_api_calls", "cost": "METERED_API"}
             },
             "code_operation": {
-                "primary": {"service": "jules_executor", "mode": "sonnet", "quota_key": "jules_tasks", "cost": "SUBSCRIPTION"},
-                "fallback": {"service": "metered_anthropic", "mode": "haiku", "cost": "METERED_API"} 
+                "primary": {"service": "anthropic_api", "mode": "haiku", "quota_key": "anthropic_api_calls", "cost": "METERED_API"},
+                "fallback": {"service": "openai_api", "mode": "gpt-4o-mini", "quota_key": "openai_api_calls", "cost": "METERED_API"} 
             },
             "critical_decision_p0": {
-                "primary": {"service": "metered_anthropic", "mode": "opus", "quota_key": "opus_emergency", "cost": "METERED_API_HIGH"},
+                "primary": {"service": "anthropic_api", "mode": "sonnet", "quota_key": "anthropic_api_calls", "cost": "METERED_API_HIGH"},
             },
             "default": {
-                "primary": {"service": "metered_anthropic", "mode": "haiku", "cost": "METERED_API"}
+                "primary": {"service": "anthropic_api", "mode": "haiku", "quota_key": "anthropic_api_calls", "cost": "METERED_API"}
             }
         }
 

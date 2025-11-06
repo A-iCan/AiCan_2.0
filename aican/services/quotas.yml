@@ -1,7 +1,15 @@
 # Subscription Quotas and Limits
-# Version: 1.0 (Standard Operating Procedure v24.1)
-# Purpose: Predictable spend management for subscription services
+# Version: 2.0 (Standard Operating Procedure v24.1 - API-First)
+# Purpose: Predictable spend management for API and subscription services
 
+# API-First Quotas (Primary)
+api:
+  gemini_api_calls: 5000
+  anthropic_api_calls: 5000
+  openai_api_calls: 5000
+  reset_schedule: "daily_midnight_utc"
+
+# Legacy Subscription Quotas (Human UI only)
 jules:
   tasks_per_day: 200   # reserve headroom; increase after week 1
   concurrent_max: 60
@@ -27,6 +35,13 @@ openai:
 github_actions:
   minutes_per_month: 50000
   reset_schedule: "monthly_first_day"
+
+# Budget Limits
+budgets:
+  daily_usd: 25
+  daily_jules_limit: 300
+  daily_gemini_limit: 50
+  daily_anthropic_limit: 2000
 
 # Alert thresholds (percentage of limit)
 alerts:
