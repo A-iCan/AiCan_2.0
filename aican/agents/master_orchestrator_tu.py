@@ -126,7 +126,7 @@ class MasterOrchestratorTu:
 
         # Jules integration for CEO-level strategic reasoning
         self.jules_client = JulesClient(
-            source_repo="sources/github/teano-uTTu-9788/AiCan_2.0",
+            source_repo="sources/github/A-iCan/AiCan_2.0",
             starting_branch="main"
         )
         self.jules_enabled = True  # Can be disabled if API key not set
@@ -789,7 +789,7 @@ CEO-Level Strategic Analysis Task
 - Zero-regression requirement
 - Measurable outcomes with NNP scoring
 
-**Repository:** sources/github/teano-uTTu-9788/AiCan_2.0
+**Repository:** sources/github/A-iCan/AiCan_2.0
 **Branch:** main
 """
 

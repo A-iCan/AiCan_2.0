@@ -12,7 +12,7 @@ VERIFIED PATTERN (Phase One Validation - Run 19090334903):
 - ✅ code_execution feature verified working
 - ✅ Model: gemini-2.0-flash-exp confirmed
 
-Evidence URL: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
+Evidence URL: https://github.com/A-iCan/AiCan_2.0/actions/runs/19090334903
 """
 
 import os
@@ -40,7 +40,7 @@ class GeminiCodeExecutionAdapter:
     - Authentication: ✅ PASS
     - Code Execution: ✅ PASS
     
-    Evidence: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/19090334903
+    Evidence: https://github.com/A-iCan/AiCan_2.0/actions/runs/19090334903
     """
     
     def __init__(self, api_key: Optional[str] = None):

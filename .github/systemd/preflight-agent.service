@@ -7,12 +7,12 @@ After=network.target
 [Service]
 Type=simple
 User=YOUR_USER
-WorkingDirectory=/path/to/your/repo/teano-uTTu-9788/AiCan_2.0
+WorkingDirectory=/path/to/your/repo/A-iCan/AiCan_2.0
 # Provide environment variables securely (use a drop-in file or systemd secrets if available)
 Environment=GITHUB_TOKEN=__REPLACE_WITH_INSTALLATION_TOKEN__
-Environment=REPO=teano-uTTu-9788/AiCan_2.0
+Environment=REPO=A-iCan/AiCan_2.0
 Environment=ISSUE_NUMBER=216
-ExecStart=/path/to/your/repo/teano-uTTu-9788/AiCan_2.0/scripts/run_agent.sh
+ExecStart=/path/to/your/repo/A-iCan/AiCan_2.0/scripts/run_agent.sh
 Restart=on-failure
 RestartSec=30
 StandardOutput=append:/var/log/preflight-agent.log

@@ -201,7 +201,7 @@ gh auth status
 - `GOOGLE_API_KEY` - ✅ Present (same as GEMINI)
 
 **GitHub Secrets:**
-- Repository secrets at: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+- Repository secrets at: https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 - Currently has: GEMINI_API_KEY (for GitHub Actions)
 
 ---

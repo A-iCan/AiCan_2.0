@@ -126,7 +126,7 @@ PAYLOAD_JSON='{"action":"test","origin":"CU","requester":"CU","correlation_id":"
 SIGNED_PAYLOAD=$(python3 DevAge/scripts/generate_hmac_signature.py --add-signature "$PAYLOAD_JSON")
 
 # Dispatch
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload="$SIGNED_PAYLOAD"
 ```
@@ -184,7 +184,7 @@ token = jwt.encode(payload, private_key, algorithm="RS256")
 # Dispatch with JWT
 import requests
 requests.post(
-    "https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/dispatches",
+    "https://api.github.com/repos/A-iCan/AiCan_2.0/dispatches",
     headers={"Authorization": f"Bearer {github_token}"},
     json={
         "event_type": "coordination-loop",
@@ -413,12 +413,12 @@ EOF
 SIGNED=$(python3 DevAge/scripts/generate_hmac_signature.py --add-signature "$PAYLOAD")
 
 # Dispatch
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload="$SIGNED"
 
 echo "✅ Dispatch sent, check workflow runs:"
-echo "https://github.com/teano-uTTu-9788/AiCan_2.0/actions"
+echo "https://github.com/A-iCan/AiCan_2.0/actions"
 ```
 
 **Expected artifacts:**

@@ -533,7 +533,7 @@ pytest -m "not slow"     # Skip slow tests
 
 ```bash
 # Clone repository
-git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
+git clone https://github.com/A-iCan/AiCan_2.0.git
 cd AiCan_2.0
 
 # Install dependencies

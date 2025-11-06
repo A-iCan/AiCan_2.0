@@ -153,7 +153,7 @@ def handle_agent_task_complete(task_data):
     "task_script": "bash script to execute",
     "automation_mode": "AUTO_CREATE_PR",
     "sourceContext": {
-      "source": "sources/github/teano-uTTu-9788/AiCan_2.0",
+      "source": "sources/github/A-iCan/AiCan_2.0",
       "githubRepoContext": {
         "startingBranch": "main"
       }
@@ -189,7 +189,7 @@ All auto-PR events are logged to Team Bus (Issue #216):
 ## ✅ AUTO-PR CREATED
 
 **Correlation ID:** agent-task-123
-**PR:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/XXX
+**PR:** https://github.com/A-iCan/AiCan_2.0/pull/XXX
 **Branch:** agent-automation/task-123-20251105
 **Timestamp:** 2025-11-05T12:34:56Z
 **Automation:** AUTO_CREATE_PR

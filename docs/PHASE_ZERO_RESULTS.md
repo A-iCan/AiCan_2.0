@@ -224,7 +224,7 @@ def initialize():
 **2. Run Phase Zero with Real API Key (P1)**
 ```bash
 gh workflow run phase-0-validation.yml \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   -f test_api_key=true
 ```
 

@@ -123,7 +123,7 @@ export default function handler(req, res) {
         <p>For questions about this privacy policy:</p>
         <ul>
             <li><strong>Email:</strong> support@devage.io</li>
-            <li><strong>GitHub:</strong> <a href="https://github.com/teano-uTTu-9788/AiCan_2.0/issues">Report an issue</a></li>
+            <li><strong>GitHub:</strong> <a href="https://github.com/A-iCan/AiCan_2.0/issues">Report an issue</a></li>
         </ul>
     </div>
 

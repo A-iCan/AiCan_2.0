@@ -1,93 +1,25 @@
-#!/usr/bin/env python3
-"""
-Centralized Quota Manager Service (Amazon Web Services/Redis Blueprint).
-Implements FAIL OPEN logic if Redis service is unavailable. Fails closed if dependencies are missing.
-"""
-import os
-import logging
+import os, logging
 from datetime import datetime
-import sys
-
+logging.basicConfig(level=logging.INFO, format='[Quota] %(message)s')
 try:
-    import redis
-except ImportError:
-    print("[FATAL] Redis library not installed. Run 'pip install redis'.")
-    # Exit code 2 for dependency issues (FAIL CLOSED)
-    sys.exit(2)
-    
-# Standardized Logging Format for AVE
-logging.basicConfig(level=logging.INFO, format='[AVE-QuotaManager] %(asctime)s - %(levelname)s - %(message)s')
+  import redis
+except Exception:
+  print("[ERROR] pip install redis"); exit(2)
 
-class QuotaManager:
-    def __init__(self):
-        # Define limits (Standard Operating Procedure v24.1 - API-First)
-        self.limits = {
-            "jules_tasks": 300,          # Subscription (Claude Max) - Keep for manual UI
-            "gemini_deep_think": 50,     # Subscription (Google Ultra Estimate) - Keep for manual UI
-            "opus_emergency": 5,         # Metered (Budget Guardrail)
-            # API-First quotas (INTEGRATE)
-            "gemini_api_calls": 5000,    # Google Generative AI API (daily)
-            "anthropic_api_calls": 5000, # Anthropic API (daily)
-            "openai_api_calls": 5000,    # OpenAI API (daily)
-        }
-        self.redis = None
-        self.active = False
-        self._connect_redis()
+class Quota:
+  LIMITS = {"jules_tasks":300, "gemini_hypotheses":50}
+  def __init__(self, host=os.getenv("REDIS_HOST","localhost")):
+    self.r = redis.Redis(host=host, port=6379, decode_responses=True)
+    try: self.r.ping()
+    except Exception as e: print(f"[WARN] Redis down: {e}"); self.r=None
+  def check(self, kind):
+    if not self.r or kind not in self.LIMITS: return True
+    key=f"quota:{kind}:{datetime.utcnow():%Y-%m-%d}"
+    pipe=self.r.pipeline(); pipe.incr(key); pipe.expire(key, 90000); used,_=pipe.execute()
+    remaining = self.LIMITS[kind] - used
+    logging.info(f"{kind}: {used}/{self.LIMITS[kind]} used, {remaining} remaining")
+    return used<=self.LIMITS[kind]
 
-    def _connect_redis(self):
-        try:
-            redis_host = os.getenv("REDIS_HOST", "localhost")
-            self.redis = redis.Redis(host=redis_host, port=6379, decode_responses=True)
-            self.redis.ping()
-            self.active = True
-            logging.info(f"Connected to Redis at {redis_host}:6379. Quota enforcement ACTIVE.")
-        except redis.exceptions.ConnectionError as e:
-            # CRITICAL: Implement FAIL OPEN logic if service is down
-            logging.error(f"Redis connection failed: {e}. Quota enforcement DISABLED (FAILING OPEN).")
-            self.active = False
-
-    def _get_redis_key(self, resource_type):
-        today = datetime.utcnow().strftime("%Y-%m-%d")
-        return f"quota:{resource_type}:{today}"
-
-    def check_and_increment(self, resource_type):
-        """Atomically checks the quota and increments the counter."""
-        if not self.active:
-            logging.warning(f"Redis inactive. Allowing request for {resource_type} (FAIL OPEN).")
-            return True
-
-        limit = self.limits.get(resource_type)
-        if limit is None:
-            return True # Resource not tracked
-
-        key = self._get_redis_key(resource_type)
-        
-        try:
-            pipe = self.redis.pipeline()
-            pipe.incr(key)
-            pipe.expire(key, 86400 + 3600) # 25 hours expiration
-            results = pipe.execute()
-            current_count = results[0]
-
-            if current_count > limit:
-                logging.warning(f"Quota EXCEEDED for {resource_type}. Used: {current_count}/{limit}.")
-                return False
-            
-            return True
-        except redis.exceptions.RedisError as e:
-            # CRITICAL: Implement FAIL OPEN logic on operation error
-            logging.error(f"Redis operation error: {e}. Allowing request (FAIL OPEN).")
-            return True
-
-# Command Line Interface for integration
-if __name__ == "__main__":
-    qm = QuotaManager()
-    if len(sys.argv) > 1:
-        resource = sys.argv[1]
-        if qm.check_and_increment(resource):
-            sys.exit(0) # PASS
-        else:
-            sys.exit(1) # FAIL_QUOTA
-    else:
-        sys.exit(0)
-
+if __name__=="__main__":
+  import sys; q=Quota(); 
+  exit(0 if (len(sys.argv)>1 and q.check(sys.argv[1])) or not q.r else 1)

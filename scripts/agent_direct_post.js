@@ -23,7 +23,7 @@ const token = jwt.sign({
 
 const directive = {
   action: "create_pr",
-  repo: "teano-uTTu-9788/AiCan_2.0",
+  repo: "A-iCan/AiCan_2.0",
   branch: `feat/jwt-e2e-${Date.now()}`,
   files: {
     "docs/JWT_E2E_TEST.md": `# JWT E2E Test\n\n✅ No user relay - Posted by ${agentId}\n\nTimestamp: ${new Date().toISOString()}\n`

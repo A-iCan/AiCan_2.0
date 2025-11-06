@@ -45,7 +45,7 @@ jobs:
           CORRELATION_ID="enterprise-gate-$(date +%s)"
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           
-          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "## ⚠️ GitHub Actions Usage Alert
+          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "## ⚠️ GitHub Actions Usage Alert
 
 \`\`\`json
 {

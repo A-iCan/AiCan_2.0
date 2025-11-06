@@ -54,7 +54,7 @@ class JulesClient:
     def __init__(
         self,
         api_key: Optional[str] = None,
-        source_repo: str = "sources/github/teano-uTTu-9788/AiCan_2.0",
+        source_repo: str = "sources/github/A-iCan/AiCan_2.0",
         starting_branch: str = "main",
         daily_task_limit: int = 300,
         default_automation_mode: str = "AUTO_CREATE_PR"

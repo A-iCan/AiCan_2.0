@@ -68,7 +68,7 @@ Add:
 
 ```bash
 # Dispatch a task to ephemeral sandbox
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches \
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent-executor.yml/dispatches \
   -f ref=main \
   -f inputs[task_description]="Test autonomous execution" \
   -f inputs[bash_commands]="echo 'Hello from AVE' > test.txt" \

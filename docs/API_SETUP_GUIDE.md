@@ -180,12 +180,12 @@ export REDDIT_CLIENT_ID="..."
 
 ```bash
 # Set as repository secrets for scheduled posting
-gh secret set TWITTER_BEARER_TOKEN --repo teano-uTTu-9788/AiCan_2.0 --body "..."
-gh secret set REDDIT_CLIENT_ID --repo teano-uTTu-9788/AiCan_2.0 --body "..."
-gh secret set REDDIT_CLIENT_SECRET --repo teano-uTTu-9788/AiCan_2.0 --body "..."
-gh secret set REDDIT_USERNAME --repo teano-uTTu-9788/AiCan_2.0 --body "..."
-gh secret set REDDIT_PASSWORD --repo teano-uTTu-9788/AiCan_2.0 --body "..."
-gh secret set LINKEDIN_ACCESS_TOKEN --repo teano-uTTu-9788/AiCan_2.0 --body "..."
+gh secret set TWITTER_BEARER_TOKEN --repo A-iCan/AiCan_2.0 --body "..."
+gh secret set REDDIT_CLIENT_ID --repo A-iCan/AiCan_2.0 --body "..."
+gh secret set REDDIT_CLIENT_SECRET --repo A-iCan/AiCan_2.0 --body "..."
+gh secret set REDDIT_USERNAME --repo A-iCan/AiCan_2.0 --body "..."
+gh secret set REDDIT_PASSWORD --repo A-iCan/AiCan_2.0 --body "..."
+gh secret set LINKEDIN_ACCESS_TOKEN --repo A-iCan/AiCan_2.0 --body "..."
 ```
 
 ---
