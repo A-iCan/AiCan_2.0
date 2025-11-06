@@ -1,7 +1,6 @@
 name: 'AiDSM Gate 1: Gemini PR Review'
 
 on:
-  # 1. Trigger for Required Workflows (called by aidsm_enforcement.yml)
   workflow_call:
     inputs:
       pr_number:
@@ -13,15 +12,11 @@ on:
         description: 'The GEMINI_API_KEY secret from the caller'
         required: true
   
-  # 2. Trigger for manual /gemini-cli comments (per official documentation)
   issue_comment:
     types: [created]
 
 jobs:
   gemini-review:
-    # Run if:
-    # A) It was called by the policy workflow
-    # B) It was triggered by an issue comment containing '@gemini-cli /review'
     if: |
       (github.event_name == 'workflow_call') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@gemini-cli /review'))
@@ -29,9 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     
     permissions:
-      pull-requests: write  # Required to post review comments
-      issues: write         # Required for issue comment triggers
-      contents: read        # Required to checkout code
+      pull-requests: write
+      issues: write
+      contents: read
 
     steps:
       - name: 'Checkout Code'
@@ -46,32 +41,49 @@ jobs:
             echo "PR_NUMBER=${{ github.event.issue.number }}" >> $GITHUB_ENV
           fi
 
-      # --- PRODUCTION-READY IMPLEMENTATION ---
-      # Uses official Google Gemini CLI action (verified official)
-      # Corrected to use latest stable version and proper inputs
-      - name: 'Run Gemini PR Review (Official Action)'
+      - name: 'Run Gemini PR Review (Official Google Action)'
         uses: 'google-github-actions/run-gemini-cli@v0.1.14'
         with:
-          # Use prompt input (not command - action doesn't have command input)
           prompt: |
-            You are a code reviewer. Analyze PR #${{ env.PR_NUMBER }} in repository ${{ github.repository }}.
+            You are an expert code reviewer conducting a thorough analysis of Pull Request #${{ env.PR_NUMBER }} in repository ${{ github.repository }}.
             
-            Review for:
-            1. Code quality and best practices
-            2. Security vulnerabilities  
-            3. Performance issues
-            4. AiDSM compliance (Net New Positive, Fast-Safe-Simple-Scalable, Human-Orchestrated Model)
-            5. Test coverage
+            Review the code changes for:
+            
+            1. **Code Quality & Best Practices**
+               - Clean code principles
+               - Design patterns
+               - Code maintainability
+            
+            2. **Security Vulnerabilities**
+               - Input validation
+               - Authentication/authorization
+               - Data exposure risks
+               - Dependency vulnerabilities
+            
+            3. **Performance Issues**
+               - Algorithm efficiency
+               - Resource usage
+               - Potential bottlenecks
+            
+            4. **AiDSM Compliance** (AI Development Scientific Method)
+               - Net New Positive (NNP): Does this change provide measurable value?
+               - Fast-Safe-Simple-Scalable (F2S2): Is this change elegant and maintainable?
+               - Human-Orchestrated Model (H0M): Are critical decisions left to humans?
+            
+            5. **Test Coverage**
+               - Are new features tested?
+               - Edge cases covered?
+               - Test quality
             
             Provide structured feedback with:
-            - Priority levels (Critical, High, Medium, Low)
+            - Priority levels: Critical (P0), High (P1), Medium (P2), Low (P3)
             - Specific line references where applicable
             - Constructive suggestions for improvement
-            - Acknowledgment of good practices
+            - Acknowledgment of well-written code and good practices
+            
+            Format your review as a clear, professional code review comment.
           
-          gemini_cli_version: 'latest'  # Use latest stable CLI version
+          gemini_cli_version: 'latest'
         env:
-          # Use the secret from workflow_call OR fall back to repo secret
           GEMINI_API_KEY: ${{ secrets.PASSED_GEMINI_API_KEY || secrets.GEMINI_API_KEY }}
-          # Pass GitHub context for PR access
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
