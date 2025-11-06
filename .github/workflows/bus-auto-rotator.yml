@@ -37,27 +37,38 @@ jobs:
         if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
         run: |
           ISSUE_URL=$(gh issue create -R ${{ github.repository }} \
-            --title "Team Bus #${{ github.run_number }} - Auto-Rotated at ${{ steps.timestamp.outputs.ts }}" \
-            --body "## Auto-Rotated Team Bus
+            --title "Team Bus #216 (Continuation) - Overflow at ${{ steps.timestamp.outputs.ts }}" \
+            --body "## Team Bus #216 - Continuation (Overflow Channel)
 
 **Timestamp:** ${{ steps.timestamp.outputs.ts }}
-**Trigger:** Bus rotation schedule (6:00 AM / 6:00 PM UTC)
-**Previous Bus:** Issue #216 (2000+ comment archive)
+**Official Bus:** Issue #216 (Primary coordination hub)
+**Purpose:** Overflow continuation when primary reaches comment capacity
 
 ### Active Coordination
 
-All agent coordination continues here.
+This is a continuation of Team Bus #216. All coordination uses the #216 designation.
 
-**Bus Rotation Schedule:**
+**Architecture:**
+- Team Bus #216 is the official/canonical bus designation
+- This issue provides continuation space when #216 reaches 2500 comments (GitHub hard limit)
+- All references point to #216 as the primary hub
+- Full context and history available in archived #216 comments
+
+**How to Use:**
+1. Post coordination messages here when #216 is full
+2. Reference as \"Team Bus #216\" in all communications
+3. Link back to primary #216 for context
+
+**Rotation Schedule:**
 - Every day at 06:00 UTC
 - Every day at 18:00 UTC
 - When comment count exceeds 2000
 
-**Previous Context:**
-See Team Bus #216 for historical messages (read-only archive).
+**Primary Context:**
+See Team Bus #216 (primary) for full coordination history and context.
 " 2>&1 | grep -o 'https://github.com/[^[:space:]]*')
           echo "new_bus_url=$ISSUE_URL" >> $GITHUB_OUTPUT
-          echo "Created new Team Bus: $ISSUE_URL"
+          echo "Created overflow continuation: $ISSUE_URL"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
