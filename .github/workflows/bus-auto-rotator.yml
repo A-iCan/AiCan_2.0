@@ -34,7 +34,7 @@ jobs:
 
       - name: Create new Team Bus if needed
         id: new-bus
-        if: ${{ steps.bus-check.outputs.comment_count > '2000' }}
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
         run: |
           ISSUE_URL=$(gh issue create -R ${{ github.repository }} \
             --title "Team Bus #${{ github.run_number }} - Auto-Rotated at ${{ steps.timestamp.outputs.ts }}" \
@@ -62,7 +62,7 @@ See Team Bus #216 for historical messages (read-only archive).
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Post rotation notification to #216
-        if: ${{ steps.bus-check.outputs.comment_count > '2000' }}
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
         run: |
           gh issue comment 216 -R ${{ github.repository }} --body "## 🔄 Team Bus Rotated
 
