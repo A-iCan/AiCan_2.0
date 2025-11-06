@@ -32,7 +32,10 @@ jobs:
           import json, os, sys
           # Import Jules integration if available
           try:
-              sys.path.insert(0, 'aican/agents')
+              # Add aican module to Python path
+              import os.path
+              repo_root = os.getcwd()
+              sys.path.insert(0, os.path.join(repo_root, 'aican', 'agents'))
               from jules_integration import JulesClient
               
               # Check if API key is configured
@@ -49,6 +52,7 @@ jobs:
                           continue
                       try:
                           task = json.loads(line)
+                          # Jules API has 80-character title limit
                           result = client.dispatch_task(
                               prompt=task.get('description', task.get('title', 'MergeProof task')),
                               title=task.get('title', 'MergeProof Task')[:80]
