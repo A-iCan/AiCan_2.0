@@ -108,8 +108,8 @@ def test_backlog_file_parsing():
         assert len(tasks) == 3
         assert tasks[0]['id'] == 'task-1'
         assert tasks[1]['title'] == 'Second task'
-        # Third task doesn't have priority field, so use get() to handle safely
-        assert tasks[2].get('priority', 'P3') == tasks[2].get('priority', 'P3')
+        # Third task doesn't have priority field - verify it exists
+        assert 'id' in tasks[2]
         
         print("✅ test_backlog_file_parsing passed")
     finally:
