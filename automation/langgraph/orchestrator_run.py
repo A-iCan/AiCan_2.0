@@ -9,7 +9,7 @@ def plan(task_id: str) -> Dict[str, Any]:
     return {"strategy": "automated", "steps": ["allocate","execute","verify","kio","summarize"], "ts": now()}
 
 def allocate(plan_obj: Dict[str, Any]) -> Dict[str, Any]:
-    return {"service": "subscription-first:gems>jules>claude", "cost": 0.0, "ts": now()}
+    return {"service": "subscription-first:gemini>jules>claude", "cost": 0.0, "ts": now()}
 
 def execute(allocation: Dict[str, Any], task_id: str) -> Dict[str, Any]:
     # TODO: integrate Jules/CLI/HTTP here later
