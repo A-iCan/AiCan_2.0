@@ -157,7 +157,7 @@ cat /tmp/svc_results_*/svc_summary.txt
 **Workflow still failing after fixes:**
 ```bash
 # Check latest run logs
-gh run view $(gh run list --workflow=auto_merge_dry_run.yml --limit 1 --json databaseId -q '.[0].databaseId') --log --repo teano-uTTu-9788/AiCan_2.0
+gh run view $(gh run list --workflow=auto_merge_dry_run.yml --limit 1 --json databaseId -q '.[0].databaseId') --log --repo A-iCan/AiCan_2.0
 ```
 
 **Python dependencies missing:**

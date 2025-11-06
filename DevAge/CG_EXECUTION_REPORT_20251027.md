@@ -37,8 +37,8 @@ Executed CG's comprehensive SOP v22 enforcement command pack with **partial succ
 
 **Commands:**
 ```bash
-gh pr ready 188 --repo teano-uTTu-9788/AiCan_2.0
-gh pr merge 188 --repo teano-uTTu-9788/AiCan_2.0 --auto --squash
+gh pr ready 188 --repo A-iCan/AiCan_2.0
+gh pr merge 188 --repo A-iCan/AiCan_2.0 --auto --squash
 ```
 
 **Result:** (Pending verification)
@@ -54,7 +54,7 @@ gh pr merge 188 --repo teano-uTTu-9788/AiCan_2.0 --auto --squash
 
 **Command:**
 ```bash
-gh api -X PUT repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
+gh api -X PUT repos/A-iCan/AiCan_2.0/branches/main/protection \
   -f required_status_checks.strict=true \
   -F required_status_checks.contexts[]="sop-v22-conformance" \
   -F required_status_checks.contexts[]="VAP/run-and-log" \
@@ -95,7 +95,7 @@ gh api -X PUT repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
 
 **Command:**
 ```bash
-gh secret list --repo teano-uTTu-9788/AiCan_2.0 | grep -i jwt
+gh secret list --repo A-iCan/AiCan_2.0 | grep -i jwt
 ```
 
 **Result:** (Expected to be missing)
@@ -104,7 +104,7 @@ gh secret list --repo teano-uTTu-9788/AiCan_2.0 | grep -i jwt
 
 **Next Step:** Admin must run:
 ```bash
-gh secret set SERVICE_JWT_PUBLIC_KEY --repo teano-uTTu-9788/AiCan_2.0 < /path/to/public_key.pem
+gh secret set SERVICE_JWT_PUBLIC_KEY --repo A-iCan/AiCan_2.0 < /path/to/public_key.pem
 ```
 
 **Status:** ⏳ Pending admin action

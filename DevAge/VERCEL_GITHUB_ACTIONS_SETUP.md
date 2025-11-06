@@ -77,7 +77,7 @@ find .vercel -name "project.json" 2>/dev/null | xargs cat
 
 ## Step 4: Add Secrets to GitHub
 
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 
 2. Click **"New repository secret"** for each:
 
@@ -119,7 +119,7 @@ git push origin main
 
 ## Step 6: Verify Workflow
 
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/actions
+1. Go to: https://github.com/A-iCan/AiCan_2.0/actions
 
 2. You should see:
    - **"Vercel Production Deployment"** workflow
@@ -229,7 +229,7 @@ Once GitHub Actions is working:
 **Documentation:** This file
 
 **Questions?** Check GitHub Actions logs at:  
-https://github.com/teano-uTTu-9788/AiCan_2.0/actions
+https://github.com/A-iCan/AiCan_2.0/actions
 
 ---
 

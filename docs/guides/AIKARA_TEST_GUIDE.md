@@ -112,4 +112,4 @@ For complete functionality, deploy with:
 - 8GB+ RAM for processing
 
 ---
-🎤 Happy Testing! Report issues at: https://github.com/teano-uTTu-9788/AiCan_2.0/issues
+🎤 Happy Testing! Report issues at: https://github.com/A-iCan/AiCan_2.0/issues

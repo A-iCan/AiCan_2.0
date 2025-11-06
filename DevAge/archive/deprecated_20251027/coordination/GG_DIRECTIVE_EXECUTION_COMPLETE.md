@@ -50,7 +50,7 @@ Agent: CU3
 
 **Verification:**
 ```bash
-gh pr view 159 --repo teano-uTTu-9788/AiCan_2.0 --json state
+gh pr view 159 --repo A-iCan/AiCan_2.0 --json state
 # Output: "CLOSED"
 ```
 

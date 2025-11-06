@@ -26,7 +26,7 @@ CG's adversarial, repo-grounded assessment (received 2025-10-27T07:35:00Z) perfe
 **CU3 Status:** ✅ **COMPLETE**
 
 **Evidence:**
-- **PR #187:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/187
+- **PR #187:** https://github.com/A-iCan/AiCan_2.0/pull/187
 - **Status:** MERGED (2025-10-27T07:20:00Z)
 - **Commit:** 6010f40c7
 - **Files Added:** 10 workflows in `.github/workflows/`
@@ -58,7 +58,7 @@ ls -la DevAge/.github/workflows/*.yml | grep -E "(sop-v22|vap-run|urr-gate|rtp-c
 
 **Verification:**
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection --jq '.required_status_checks.checks[].context'
+gh api repos/A-iCan/AiCan_2.0/branches/main/protection --jq '.required_status_checks.checks[].context'
 # Output: All 10 SOP v22 check names listed
 ```
 
@@ -95,7 +95,7 @@ gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection --jq '.required_
 **CU3 Status:** ✅ **COMPLETE**
 
 **Evidence:**
-- **PR #188:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/188
+- **PR #188:** https://github.com/A-iCan/AiCan_2.0/pull/188
 - **Title:** "test: SOP v22 enforcement proof"
 - **Status:** OPEN, checks running
 - **Purpose:** Validate all 10 checks gate merges correctly
@@ -218,19 +218,19 @@ fi
 ## Evidence Chain
 
 ### PR #187 (Merged)
-- **URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/187
+- **URL:** https://github.com/A-iCan/AiCan_2.0/pull/187
 - **Title:** "sopv22(governance): Add required named checks and gates"
 - **Commit:** 6010f40c7
 - **Files:** 13 (10 workflows + 3 docs)
 - **Status:** MERGED
 
 ### Branch Protection (Active)
-- **API Endpoint:** `GET /repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection`
+- **API Endpoint:** `GET /repos/A-iCan/AiCan_2.0/branches/main/protection`
 - **Verification:** `gh api` call returns 10 required checks
 - **Screenshot:** (API JSON captured in outcome lock)
 
 ### PR #188 (Proof)
-- **URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/188
+- **URL:** https://github.com/A-iCan/AiCan_2.0/pull/188
 - **Title:** "test: SOP v22 enforcement proof"
 - **Purpose:** Validate all 10 checks gate merges
 - **Status:** OPEN, checks running

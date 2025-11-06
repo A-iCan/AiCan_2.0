@@ -62,7 +62,7 @@ Validated 0 v22 message(s) successfully.
 ## Impact
 
 **PR #192:**
-- URL: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/192
+- URL: https://github.com/A-iCan/AiCan_2.0/pull/192
 - Branch: `cu/fix-v22-guardrails-clean` (repo-owned ✅)
 - Auto-merge: Enabled (squash)
 - Status: **BLOCKED** by legacy workflow failures

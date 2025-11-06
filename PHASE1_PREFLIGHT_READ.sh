@@ -16,13 +16,13 @@ echo ""
 
 # Read GitHub Issue #216 (last 10 comments)
 echo "[2/3] Reading GitHub Issue #216 (last 10 comments)..."
-gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
+gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
   jq -r '.[-10:] | .[] | "\(.created_at) | \(.user.login) | \(.body[0:80])"' | tail -10
 echo ""
 
 # Identify pending tasks for CU1
 echo "[3/3] Identifying pending CU1 tasks..."
-gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
+gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
   jq -r '.[-50:] | .[] | select(.body | contains("CU1") or contains("Cursor")) | {created: .created_at, user: .user.login, task: (.body | .[0:150])}' | \
   jq -r '"\(.created) | \(.user) | \(.task)"' | tail -5
 echo ""

@@ -57,4 +57,4 @@ if git -C "$(dirname "$LATEST_FILE")" rev-parse --git-dir > /dev/null 2>&1; then
     fi
 fi
 
-echo "📍 GitHub URL: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/GG_LATEST.md"
+echo "📍 GitHub URL: https://github.com/A-iCan/AiCan_2.0/blob/main/GG_LATEST.md"

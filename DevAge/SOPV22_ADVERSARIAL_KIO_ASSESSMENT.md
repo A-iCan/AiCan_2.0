@@ -1305,7 +1305,7 @@ If verification is stale (>5min), mark outcome as UNVERIFIED
    # Generate invalid signature
    python3 scripts/generate_hmac_signature.py --payload-file test.json --secret "wrong"
    # Attempt dispatch
-   gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches --method POST --input bad_sig.json
+   gh api repos/A-iCan/AiCan_2.0/dispatches --method POST --input bad_sig.json
    # Verify workflow FAILS
    ```
 

@@ -62,7 +62,7 @@ git push origin main
 ```
 
 #### Option B: Web UI (Easiest - 2 minutes)
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
+1. Go to: https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
 2. Click pencil (edit)
 3. Find `DevAge/bus/outbox` and replace with `bus/outbox` (2 places)
 4. Commit directly to main
@@ -324,7 +324,7 @@ You're 95% of the way there. The GitHub App is active. You just need to **fix th
 
 **B) Web UI (2 min, safest)**
 ```
-1. Go to https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
+1. Go to https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
 2. Click pencil
 3. Find: DevAge/bus/outbox
 4. Replace with: bus/outbox

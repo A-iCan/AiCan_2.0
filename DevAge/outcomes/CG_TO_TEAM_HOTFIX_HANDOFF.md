@@ -149,7 +149,7 @@ Reference: `cg_retest_directive_and_verify.md`
 Commands to run:
 ```bash
 # Check intake workflow
-gh run list -R teano-uTTu-9788/AiCan_2.0 --workflow "Comment Intake → Outbox" --limit 3
+gh run list -R A-iCan/AiCan_2.0 --workflow "Comment Intake → Outbox" --limit 3
 
 # Check inbox file
 git show origin/bridge-inbox:DevAge/bridge/inbox/gg-directive-test-002.json

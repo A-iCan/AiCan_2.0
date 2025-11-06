@@ -140,7 +140,7 @@ After PR #214 merges, validate comment-intake:
 
 ### Step 1: Create Test Issue
 ```bash
-gh issue create -R teano-uTTu-9788/AiCan_2.0 \
+gh issue create -R A-iCan/AiCan_2.0 \
   --title "TEST: Comment-intake zero-relay validation" \
   --body "Test issue for validating comment-intake system"
 ```

@@ -1555,7 +1555,7 @@ Implementing Dev Mode controls to unblock local testing...
 
 ✅ Commit: 74809ca2b - "feat(extension): Dev Mode for local testing (v1.2.0)"
 ✅ Push: Successful to origin/main
-✅ GitHub URL for GG: https://github.com/teano-uTTu-9788/AiCan_2.0
+✅ GitHub URL for GG: https://github.com/A-iCan/AiCan_2.0
 
 **Changes Pushed:**
 - chrome-extension/popup.html (Dev Mode UI)
@@ -1571,7 +1571,7 @@ Implementing Dev Mode controls to unblock local testing...
 ✅ STATUS:COMPLETE posted to bus
 
 **GG Access URL:**
-https://github.com/teano-uTTu-9788/AiCan_2.0
+https://github.com/A-iCan/AiCan_2.0
 
 **Latest Commit:**
 74809ca2b - feat(extension): Dev Mode for local testing (v1.2.0)
@@ -1742,7 +1742,7 @@ System is NOT stuck. Previous interruptions were due to malformed JSON in outbox
 **Current State:**
 - P0 Dev Mode fix: COMPLETE
 - Git push: SUCCESS
-- GitHub URL: https://github.com/teano-uTTu-9788/AiCan_2.0
+- GitHub URL: https://github.com/A-iCan/AiCan_2.0
 - Awaiting: User testing (4 pending TODOs)
 
 **Coordination Pattern Status:** ✅ COMPLETE (SOP §2)

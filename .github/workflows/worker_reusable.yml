@@ -1,0 +1,85 @@
+name: Reusable Worker
+
+# Reusable "Callee" Workflow (SOP v24.1)
+# Purpose: Generic task executor that can be called by other workflows
+# Pattern: workflow_call enables composition and org-wide reuse
+# Authority: Standard Operating Procedure v24.1
+
+on:
+  workflow_call:
+    inputs:
+      task:
+        description: 'Task to execute'
+        type: string
+        required: true
+      context:
+        description: 'Additional context (JSON string)'
+        type: string
+        required: false
+        default: '{}'
+    outputs:
+      result:
+        description: 'Task execution result'
+        value: ${{ jobs.execute.outputs.result }}
+      status:
+        description: 'Task execution status'
+        value: ${{ jobs.execute.outputs.status }}
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.run_task.outputs.result }}
+      status: ${{ steps.run_task.outputs.status }}
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Execute task
+        id: run_task
+        run: |
+          echo "════════════════════════════════════════════════════════════"
+          echo "⚙️  REUSABLE WORKER"
+          echo "════════════════════════════════════════════════════════════"
+          echo "Task: ${{ inputs.task }}"
+          echo "Context: ${{ inputs.context }}"
+          echo ""
+          
+          # TODO: Implement task routing logic
+          # Parse inputs.task and dispatch to appropriate handler
+          
+          case "${{ inputs.task }}" in
+            "review-and-ship")
+              echo "📝 Executing: Review and ship workflow"
+              ;;
+            "validate")
+              echo "✅ Executing: Validation workflow"
+              ;;
+            "deploy")
+              echo "🚀 Executing: Deployment workflow"
+              ;;
+            *)
+              echo "⚠️  Unknown task: ${{ inputs.task }}"
+              ;;
+          esac
+          
+          # Set outputs
+          echo "result=Task executed (stub)" >> $GITHUB_OUTPUT
+          echo "status=success" >> $GITHUB_OUTPUT
+          
+          echo ""
+          echo "✅ Task complete"
+      
+      - name: Post to Team Bus (TODO)
+        if: always()
+        run: |
+          echo "📝 TODO: Post coordination message to Team Bus (Issue #216)"
+          echo "   Task: ${{ inputs.task }}"
+          echo "   Status: ${{ steps.run_task.outputs.status }}"
+

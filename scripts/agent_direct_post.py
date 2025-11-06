@@ -75,7 +75,7 @@ if __name__ == "__main__":
     # Example: Create a PR via JWT lane
     directive = {
         "action": "create_pr",
-        "repo": "teano-uTTu-9788/AiCan_2.0",
+        "repo": "A-iCan/AiCan_2.0",
         "branch": f"feat/jwt-lane-test-{int(time.time())}",
         "files": {
             "docs/CHANGELOG.md": f"# Changelog\n\n## {time.strftime('%Y-%m-%d')}\n\n- chore: autonomous update via JWT lane\n- Posted by: {AGENT_ID}\n"

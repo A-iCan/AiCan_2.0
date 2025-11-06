@@ -230,8 +230,8 @@ Choose Option A, B, or C and proceed accordingly.
 ## Related Documents
 
 - [PR192_WORKFLOW_OVERLOAD_ANALYSIS.md](/Users/nguythe/DevAge/PR192_WORKFLOW_OVERLOAD_ANALYSIS.md) - Detailed analysis of workflow proliferation
-- [PR #189](https://github.com/teano-uTTu-9788/AiCan_2.0/pull/189) - Target PR with v22 changes
-- [PR #192](https://github.com/teano-uTTu-9788/AiCan_2.0/pull/192) - Previous attempt (now superseded)
+- [PR #189](https://github.com/A-iCan/AiCan_2.0/pull/189) - Target PR with v22 changes
+- [PR #192](https://github.com/A-iCan/AiCan_2.0/pull/192) - Previous attempt (now superseded)
 
 ---
 

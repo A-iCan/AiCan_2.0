@@ -10,7 +10,7 @@
 ## Commands Executed (5/5)
 
 ### ✅ Command 1: Mark PR Ready
-**Command:** `gh pr ready 188 --repo teano-uTTu-9788/AiCan_2.0`  
+**Command:** `gh pr ready 188 --repo A-iCan/AiCan_2.0`  
 **Result:** ✅ SUCCESS  
 **Output:** "Pull request is already 'ready for review'"  
 **Status:** PR #188 was already marked ready (non-draft)
@@ -29,7 +29,7 @@
     "mergeMethod": "SQUASH",
     "enabledAt": "2025-10-27T07:38:52Z",
     "enabledBy": {
-      "login": "teano-uTTu-9788"
+      "login": "A-iCan"
     }
   }
 }
@@ -188,7 +188,7 @@ The Actions permissions "failure" from repo guard is a false negative. Manual AP
 **Enabled:** 2025-10-27T07:38:52Z  
 **PR:** #188  
 **Method:** SQUASH  
-**Enabled By:** teano-uTTu-9788
+**Enabled By:** A-iCan
 
 ### Branch Protection:
 **Checks Required:** 10  

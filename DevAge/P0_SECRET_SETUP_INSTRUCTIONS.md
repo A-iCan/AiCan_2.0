@@ -14,7 +14,7 @@
 ```
 
 ### Instructions:
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 2. Click "New repository secret"
 3. Name: `RELAY_HMAC_SECRET`
 4. Value: [Paste the value from terminal]
@@ -37,7 +37,7 @@ After adding, the HMAC verification workflow will stop bypassing and start verif
 7. **COPY THE TOKEN IMMEDIATELY** (shown only once)
 
 ### Add to Repository:
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 2. Click "New repository secret"
 3. Name: `VERCEL_TOKEN`
 4. Value: [Paste the token from Vercel]
@@ -53,7 +53,7 @@ After adding, the Vercel deployment workflows will be able to deploy previews.
 Run this command to verify (will fail if secrets not accessible):
 
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/secrets | jq '.secrets[] | select(.name == "RELAY_HMAC_SECRET" or .name == "VERCEL_TOKEN") | .name'
+gh api repos/A-iCan/AiCan_2.0/actions/secrets | jq '.secrets[] | select(.name == "RELAY_HMAC_SECRET" or .name == "VERCEL_TOKEN") | .name'
 ```
 
 Expected output:

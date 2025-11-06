@@ -86,7 +86,7 @@ node extract-audio-from-network.mjs "YOUR_URL"
 
 ## ✅ **BOTH PUSHED TO GITHUB:**
 
-**Repository:** https://github.com/teano-uTTu-9788/AiCan_Read
+**Repository:** https://github.com/A-iCan/AiCan_Read
 
 **Paths:**
 - `tools/gemini-extractor/` (with sample)

@@ -32,7 +32,7 @@
 
 **API Call**:
 ```bash
-GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/pulls/214
+GET https://api.github.com/repos/A-iCan/AiCan_2.0/pulls/214
 ```
 
 **Expected Output**:
@@ -64,7 +64,7 @@ GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/pulls/214
 
 **API Call**:
 ```bash
-GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/pulls/112
+GET https://api.github.com/repos/A-iCan/AiCan_2.0/pulls/112
 ```
 
 **Expected Output**:
@@ -95,7 +95,7 @@ GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/pulls/112
 
 **API Call**:
 ```bash
-GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows
+GET https://api.github.com/repos/A-iCan/AiCan_2.0/actions/workflows
 ```
 
 **Expected Output**:
@@ -129,7 +129,7 @@ GET https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows
 
 **API Call**:
 ```bash
-POST https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/issues
+POST https://api.github.com/repos/A-iCan/AiCan_2.0/issues
 {
   "title": "Test: GH read/write validation 2025-10-28",
   "body": "Test issue created by GH browser agent to validate API write capability",
@@ -158,7 +158,7 @@ POST https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/issues
 
 **API Call**:
 ```bash
-POST https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/issues/214/comments
+POST https://api.github.com/repos/A-iCan/AiCan_2.0/issues/214/comments
 {
   "body": "Test comment from GH browser agent (2025-10-28T05:55Z) - validating API write capability"
 }

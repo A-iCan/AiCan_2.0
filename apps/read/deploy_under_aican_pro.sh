@@ -153,7 +153,7 @@ else
     echo ""
     echo "1. Open: https://vercel.com/new"
     echo "2. Click: Import Git Repository"
-    echo "3. Find: teano-uTTu-9788/AiCan_Read"
+    echo "3. Find: A-iCan/AiCan_Read"
     echo "4. ⚠️  SELECT ACCOUNT: uttu-9788 (AiCan - Pro Trial)"
     echo "5. Deploy"
     echo ""

@@ -156,8 +156,8 @@ chmod 600 ~/.ssh/id_ed25519
 ```bash
 # Git remote was configured for SSH
 git remote -v
-origin  git@github.com:teano-uTTu-9788/AiCan_2.0.git (fetch)
-origin  git@github.com:teano-uTTu-9788/AiCan_2.0.git (push)
+origin  git@github.com:A-iCan/AiCan_2.0.git (fetch)
+origin  git@github.com:A-iCan/AiCan_2.0.git (push)
 
 # But system has ZERO SSH keys
 ls ~/.ssh/
@@ -167,7 +167,7 @@ ls ~/.ssh/
 **The Solution:**
 ```bash
 # Switch to HTTPS (uses macOS Keychain credentials)
-git remote set-url origin https://github.com/teano-uTTu-9788/AiCan_2.0.git
+git remote set-url origin https://github.com/A-iCan/AiCan_2.0.git
 
 # Immediate success
 git push origin main

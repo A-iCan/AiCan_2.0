@@ -29,7 +29,7 @@ Line 78: cat >> bus/outbox/...               ✅ CORRECT
 
 ### Option A: Web UI (Easiest)
 ```
-1. Open: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
+1. Open: https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
 2. Click pencil (edit)
 3. Find: DevAge/bus/outbox
 4. Replace with: bus/outbox

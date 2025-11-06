@@ -20,7 +20,7 @@ Executed GH's unified validation plan per P0 directive. Results confirm:
 
 ### Command Executed
 ```bash
-gh workflow run auto_merge_dry_run.yml --ref main --repo teano-uTTu-9788/AiCan_2.0
+gh workflow run auto_merge_dry_run.yml --ref main --repo A-iCan/AiCan_2.0
 # Workflow Run: 18819629637
 ```
 
@@ -230,10 +230,10 @@ Current state does NOT meet GH's acceptance gates:
 
 ## Audit Trail
 
-- **SVC Dry-Run:** https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18819629637
-- **Canary Evaluation:** https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18819657363
-- **PR #158:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/158
-- **PR #155 (Proof):** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/155
+- **SVC Dry-Run:** https://github.com/A-iCan/AiCan_2.0/actions/runs/18819629637
+- **Canary Evaluation:** https://github.com/A-iCan/AiCan_2.0/actions/runs/18819657363
+- **PR #158:** https://github.com/A-iCan/AiCan_2.0/pull/158
+- **PR #155 (Proof):** https://github.com/A-iCan/AiCan_2.0/pull/155
 - **Outcome Lock:** `outcome_locks/GH_UNIFIED_VALIDATION_20251026.json`
 
 ---

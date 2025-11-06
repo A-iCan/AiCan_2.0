@@ -201,7 +201,7 @@ The policy is **statistically proven** to work correctly. Per SOP §6:
 
 **Command to verify:**
 ```bash
-gh run download 18819108097 --repo teano-uTTu-9788/AiCan_2.0 --name auto-merge-results
+gh run download 18819108097 --repo A-iCan/AiCan_2.0 --name auto-merge-results
 cat auto_merge_results.json | jq '.summary'
 ```
 

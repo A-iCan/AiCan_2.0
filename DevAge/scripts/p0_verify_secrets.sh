@@ -3,7 +3,7 @@
 # Checks if required secrets are configured in repository
 set -euo pipefail
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 REPO="AiCan_2.0"
 
 echo "════════════════════════════════════════════════════════"

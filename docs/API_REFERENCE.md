@@ -387,4 +387,4 @@ async def advanced_workflow():
 
 ---
 
-*For more examples and detailed documentation, visit the [AiCan 2.0 Wiki](https://github.com/teano-uTTu-9788/AiCan_2.0/wiki).*
+*For more examples and detailed documentation, visit the [AiCan 2.0 Wiki](https://github.com/A-iCan/AiCan_2.0/wiki).*

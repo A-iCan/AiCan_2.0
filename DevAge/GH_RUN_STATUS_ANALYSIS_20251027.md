@@ -32,7 +32,7 @@
   "headBranch": "main",
   "headSha": "6a1c62901b4119eb76645974b971c9ea83a5d5eb",
   "updatedAt": "2025-10-26T05:07:31Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690",
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18813337690",
   "id": 18813337690
 }
 ```
@@ -64,7 +64,7 @@
   "headBranch": "fix/bridge-deploy-final",
   "headSha": "30e572eb967d9a3f8f4c99a9a938ad1371a1fdd5",
   "updatedAt": "2025-10-26T16:54:43Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375",
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18820945375",
   "id": 18820945375
 }
 ```
@@ -87,7 +87,7 @@
   "headBranch": "main",
   "headSha": "f7d7b290f1701143591eb8c64b3d5632917c7312",
   "updatedAt": "2025-10-27T01:32:27Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18827046291",
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18827046291",
   "id": 18827046291
 }
 ```
@@ -112,7 +112,7 @@
   "headBranch": "test/sopv22-enforcement-proof",
   "headSha": "efa7a3cf3437e8a04f65f7b37047b1d5b01a6712",
   "updatedAt": "2025-10-27T08:38:12Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897",
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780897",
   "id": 18834780897
 }
 ```
@@ -124,7 +124,7 @@
   "conclusion": "failure",
   "startedAt": "2025-10-27T08:37:45Z",
   "completedAt": "2025-10-27T08:38:12Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897/job/53733170531"
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780897/job/53733170531"
 }
 ```
 
@@ -149,7 +149,7 @@
   "headBranch": "test/sopv22-enforcement-proof",
   "headSha": "efa7a3cf3437e8a04f65f7b37047b1d5b01a6712",
   "updatedAt": "2025-10-27T08:38:03Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882",
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780882",
   "id": 18834780882
 }
 ```
@@ -161,7 +161,7 @@
   "conclusion": "failure",
   "startedAt": "2025-10-27T08:37:45Z",
   "completedAt": "2025-10-27T08:38:02Z",
-  "url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882/job/53733170458"
+  "url": "https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780882/job/53733170458"
 }
 ```
 
@@ -222,8 +222,8 @@ All 5 most recent runs are **FAILING**:
 **Remediation Steps:**
 1. View failure logs:
    ```bash
-   gh run view 18834780897 --repo teano-uTTu-9788/AiCan_2.0 --log
-   gh run view 18834780882 --repo teano-uTTu-9788/AiCan_2.0 --log
+   gh run view 18834780897 --repo A-iCan/AiCan_2.0 --log
+   gh run view 18834780882 --repo A-iCan/AiCan_2.0 --log
    ```
 
 2. Common fixes:
@@ -294,8 +294,8 @@ All 5 most recent runs are **FAILING**:
 
 1. **Investigate SOP v22 workflow failures**
    ```bash
-   gh run view 18834780897 --repo teano-uTTu-9788/AiCan_2.0 --log > sop-v22-conformance-failure.log
-   gh run view 18834780882 --repo teano-uTTu-9788/AiCan_2.0 --log > vap-run-and-log-failure.log
+   gh run view 18834780897 --repo A-iCan/AiCan_2.0 --log > sop-v22-conformance-failure.log
+   gh run view 18834780882 --repo A-iCan/AiCan_2.0 --log > vap-run-and-log-failure.log
    ```
 
 2. **Fix identified issues:**
@@ -346,15 +346,15 @@ All 5 most recent runs are **FAILING**:
 ## Key URLs
 
 ### Infrastructure (Successful Runs):
-- Assistant Runner: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18813337690
-- Vercel Deploy: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18820945375
-- Publish Bus: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18827046291
+- Assistant Runner: https://github.com/A-iCan/AiCan_2.0/actions/runs/18813337690
+- Vercel Deploy: https://github.com/A-iCan/AiCan_2.0/actions/runs/18820945375
+- Publish Bus: https://github.com/A-iCan/AiCan_2.0/actions/runs/18827046291
 
 ### SOP v22 (Failed Runs):
-- sop-v22-conformance: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897
-  - Job: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780897/job/53733170531
-- VAP/run-and-log: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882
-  - Job: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18834780882/job/53733170458
+- sop-v22-conformance: https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780897
+  - Job: https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780897/job/53733170531
+- VAP/run-and-log: https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780882
+  - Job: https://github.com/A-iCan/AiCan_2.0/actions/runs/18834780882/job/53733170458
 
 ---
 

@@ -9,10 +9,10 @@ Purpose:
 
 Usage:
   # dry-run (recommended)
-  GITHUB_TOKEN=<token> python3 .github/scripts/auto_merge_safe.py --repo teano-uTTu-9788/AiCan_2.0 --dry-run
+  GITHUB_TOKEN=<token> python3 .github/scripts/auto_merge_safe.py --repo A-iCan/AiCan_2.0 --dry-run
 
   # real run (requires careful review & appropriate token)
-  GITHUB_TOKEN=<token> python3 .github/scripts/auto_merge_safe.py --repo teano-uTTu-9788/AiCan_2.0
+  GITHUB_TOKEN=<token> python3 .github/scripts/auto_merge_safe.py --repo A-iCan/AiCan_2.0
 
 Notes:
 - Requires Python 3.8+

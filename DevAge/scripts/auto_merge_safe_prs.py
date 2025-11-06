@@ -20,7 +20,7 @@ import requests
 from aican.policies.autonomy_policy import is_safe_for_automerge
 
 GITHUB_API = "https://api.github.com"
-REPO = os.environ.get("TARGET_REPO", "teano-uTTu-9788/AiCan_2.0")
+REPO = os.environ.get("TARGET_REPO", "A-iCan/AiCan_2.0")
 INSTALLATION_TOKEN = os.environ.get("INSTALLATION_TOKEN", "")
 AUTOMATION_AUTHOR = os.environ.get("AUTOMATION_AUTHOR", "AiCan-Orchestrator")
 POLL_INTERVAL = int(os.environ.get("POLL_INTERVAL_SEC", "30"))

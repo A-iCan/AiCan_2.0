@@ -87,7 +87,7 @@ export default function handler(req, res) {
 
 ### **Question 1: Repository Connection**
 What repository is Vercel `devage-api` (ID: `prj_9t4CZ8gUeY62N7AkpxHKc1rMlIWT`) connected to?
-- Expected: `github.com/teano-uTTu-9788/AiCan_2.0`
+- Expected: `github.com/A-iCan/AiCan_2.0`
 - Actual: **Unknown** (requires dashboard access)
 
 ### **Question 2: Branch Monitoring**

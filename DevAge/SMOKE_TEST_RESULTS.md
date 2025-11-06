@@ -67,8 +67,8 @@ bash bus/cd_bus_append.sh '{"ts":"2025-10-28T05:31:15Z","from":"CD","type":"STAT
 
 ### ⚠️ Test C: GG Comment-Intake - **PARTIAL SUCCESS**
 
-**Test Issue**: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216  
-**Comment**: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3454652617
+**Test Issue**: https://github.com/A-iCan/AiCan_2.0/issues/216  
+**Comment**: https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3454652617
 
 **Comment Posted**:
 ````markdown

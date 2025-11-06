@@ -29,7 +29,7 @@ Script harmonization will align the two implementations, making them produce con
 
 ### Experiment Design
 1. Updated dry-run script to match canary's multi-criteria logic
-2. Ran both scripts on live MergeProof repository (teano-uTTu-9788/AiCan_2.0)
+2. Ran both scripts on live MergeProof repository (A-iCan/AiCan_2.0)
 3. Evaluated all 37 open PRs
 4. Compared results for consistency
 
@@ -37,11 +37,11 @@ Script harmonization will align the two implementations, making them produce con
 ```bash
 # Dry-run evaluation
 python3 auto_merge_dry_run.py \
-  --repo "teano-uTTu-9788/AiCan_2.0" \
+  --repo "A-iCan/AiCan_2.0" \
   --out auto_merge_results.json
 
 # Canary evaluation (default mode with label filtering)
-TARGET_REPO="teano-uTTu-9788/AiCan_2.0" \
+TARGET_REPO="A-iCan/AiCan_2.0" \
 CANARY_MODE=false \
 DRY_RUN=true \
 python3 auto_merge_canary_test.py
@@ -70,7 +70,7 @@ python3 auto_merge_canary_test.py
 ### The Single PR That Passes
 
 **PR #158: "docs: canary-safe change (GH unified)"**
-- **Author**: teano-uTTu-9788
+- **Author**: A-iCan
 - **Status**: Ready for auto-merge ✅
 
 **Criteria Met**:
@@ -283,7 +283,7 @@ The harmonization of auto-merge scripts was successful. Both scripts now use ide
 ## APPENDIX: Full Test Data
 
 ### Test Environment
-- Repository: teano-uTTu-9788/AiCan_2.0
+- Repository: A-iCan/AiCan_2.0
 - Test Date: 2025-10-28 T12:17:57Z
 - GitHub Token: Authenticated (gh CLI)
 - SOP Version: v17.2

@@ -6,7 +6,7 @@ Quick reference for common development workflows.
 
 ### Clone & Setup
 ```bash
-git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
+git clone https://github.com/A-iCan/AiCan_2.0.git
 cd AiCan_2.0
 git config user.name "The Anh Nguyen"
 git config user.email "theanhbach@gmail.com"
@@ -79,7 +79,7 @@ GitHub Actions will:
 
 #### 4. Download Release
 ```bash
-# From https://github.com/teano-uTTu-9788/AiCan_2.0/releases
+# From https://github.com/A-iCan/AiCan_2.0/releases
 # Or via gh CLI:
 gh release download v1.2.2
 ```
@@ -262,7 +262,7 @@ jq '.version' chrome-extension/manifest.json
 - **SOP v13:** `/Users/nguythe/DevAge/SOP_v13.md`
 - **Bus Protocol:** `/Users/nguythe/DevAge/bus/`
 - **Extension Docs:** `chrome-extension/README.md` (if exists)
-- **GitHub Repo:** https://github.com/teano-uTTu-9788/AiCan_2.0
+- **GitHub Repo:** https://github.com/A-iCan/AiCan_2.0
 
 ---
 

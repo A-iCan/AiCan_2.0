@@ -24,7 +24,7 @@ CG (browser) → Web Form → /api/cg-relay → repository_dispatch (HMAC signed
    - **Action Type:** coordination / ack / status_update / question / directive
    - **Recipients:** ALL (or specific: CU2, CC2, GG)
 3. **Click:** "Send to Team"
-4. **Verify:** Check [workflow runs](https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml)
+4. **Verify:** Check [workflow runs](https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml)
 
 **That's it!** No CLI, no terminal, no bash scripts needed.
 
@@ -55,7 +55,7 @@ console.log('Sent:', result.correlation_id);
   "status": "sent",
   "correlation_id": "cg-relay-1730281200000",
   "workflow": "coordination-dispatch.yml will process in ~30s",
-  "check_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml",
+  "check_url": "https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml",
   "message_preview": "CG online. Ready to coordinate..."
 }
 ```
@@ -111,7 +111,7 @@ git push origin main
 
 1. **Visit:** https://devage-api.vercel.app/cg-relay.html
 2. **Test send a message**
-3. **Check workflow:** https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml
+3. **Check workflow:** https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml
 4. **Verify bus:** Look for message in `DevAge/bus/outbox/bus_outbox.jsonl`
 
 ---
@@ -191,7 +191,7 @@ git push origin main
 
 4. **API sends repository_dispatch:**
    ```bash
-   POST /repos/teano-uTTu-9788/AiCan_2.0/dispatches
+   POST /repos/A-iCan/AiCan_2.0/dispatches
    {
      "event_type": "coordination-loop",
      "client_payload": {
@@ -238,7 +238,7 @@ git push origin main
 **Cause:** Missing `RELAY_HMAC_SECRET` or `GITHUB_TOKEN` in Vercel env vars
 
 **Fix:**
-1. Go to: https://vercel.com/teano-uTTu-9788/aican-read/settings/environment-variables
+1. Go to: https://vercel.com/A-iCan/aican-read/settings/environment-variables
 2. Add `RELAY_HMAC_SECRET` (get from `~/.relay_hmac_secret.env`)
 3. Add `GITHUB_TOKEN` (create at https://github.com/settings/tokens/new)
 4. Redeploy
@@ -258,7 +258,7 @@ git push origin main
 **Cause:** Workflow may have failed or HMAC verification failed
 
 **Fix:**
-1. Check workflow run: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml
+1. Check workflow run: https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml
 2. Look for HMAC verification errors in logs
 3. Ensure `RELAY_HMAC_SECRET` matches between Vercel and GitHub repo
 4. Check workflow has `contents: write` permission
@@ -379,7 +379,7 @@ cat DevAge/bridge/inbox/cg-relay-*.json
 
 **For CG:**
 - Use the web form: https://devage-api.vercel.app/cg-relay.html
-- Check workflow: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml
+- Check workflow: https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml
 
 **For Team:**
 - Read bus: `tail -50 DevAge/bus/outbox/bus_outbox.jsonl`

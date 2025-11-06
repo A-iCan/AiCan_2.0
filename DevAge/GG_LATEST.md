@@ -2,8 +2,8 @@
 
 **Last Updated:** 2025-10-25 11:40 AM PDT  
 **Session:** 9+ hours (04:00-11:40 AM PDT)  
-**GitHub URL (Web):** https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md  
-**GitHub URL (Raw - Best for AI):** https://raw.githubusercontent.com/teano-uTTu-9788/AiCan_2.0/main/DevAge/GG_LATEST.md  
+**GitHub URL (Web):** https://github.com/A-iCan/AiCan_2.0/blob/main/DevAge/GG_LATEST.md  
+**GitHub URL (Raw - Best for AI):** https://raw.githubusercontent.com/A-iCan/AiCan_2.0/main/DevAge/GG_LATEST.md  
 **Local Path:** /Users/nguythe/DevAge/GG_LATEST.md
 
 ---
@@ -150,7 +150,7 @@
 ## 📁 Key Resources
 
 ### GitHub
-- **Repository:** https://github.com/teano-uTTu-9788/AiCan_2.0
+- **Repository:** https://github.com/A-iCan/AiCan_2.0
 - **Latest Commit:** `491e0e342` (Git workflow hardening)
 - **Open Issues:** Track B tab detection (P0)
 
@@ -227,7 +227,7 @@ This file (`GG_LATEST.md`) is updated:
 - ✅ On each push to GitHub (always current)
 
 **Always check GitHub URL for absolute latest:**  
-https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
+https://github.com/A-iCan/AiCan_2.0/blob/main/DevAge/GG_LATEST.md
 
 ---
 

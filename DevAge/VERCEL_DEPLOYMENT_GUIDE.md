@@ -63,7 +63,7 @@ https://github.com/apps/vercel/installations/new
 
 **Step 2:** Select Repository
 ```
-Choose: teano-uTTu-9788/AiCan_2.0
+Choose: A-iCan/AiCan_2.0
 ```
 
 **Step 3:** Click Install
@@ -138,7 +138,7 @@ https://vercel.com/dashboard
 
 ### Monitor at GitHub
 ```
-https://github.com/teano-uTTu-9788/AiCan_2.0/actions
+https://github.com/A-iCan/AiCan_2.0/actions
 ```
 
 ---

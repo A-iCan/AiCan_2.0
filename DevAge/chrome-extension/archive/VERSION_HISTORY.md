@@ -82,4 +82,4 @@ unzip <version-file>.zip -d ~/restore-temp  # Extract to temp dir
 
 **Maintained by:** CU (Cursor IDE AI)  
 **Coordination:** Per AiCan Unified SOP v13.0  
-**Git Repository:** `teano-uTTu-9788/AiCan_2.0`
+**Git Repository:** `A-iCan/AiCan_2.0`

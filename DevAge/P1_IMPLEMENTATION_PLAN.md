@@ -12,7 +12,7 @@
 ### Manual Configuration
 
 **GitHub UI:**
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/branches
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/branches
 2. Click "Add branch protection rule"
 3. Branch name pattern: `main`
 4. Check:
@@ -30,7 +30,7 @@
 ### CLI Alternative
 
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection -X PUT \
+gh api repos/A-iCan/AiCan_2.0/branches/main/protection -X PUT \
   -f required_status_checks[strict]=true \
   -f required_status_checks[contexts][]=ci \
   -f required_status_checks[contexts][]=code-quality \
@@ -43,7 +43,7 @@ gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection -X PUT \
 ### Verification
 
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection | jq '.required_status_checks'
+gh api repos/A-iCan/AiCan_2.0/branches/main/protection | jq '.required_status_checks'
 ```
 
 **Expected:** Status checks listed, `strict: true`
@@ -70,7 +70,7 @@ cat service_jwt_public.pem
 ### Add to GitHub Secrets
 
 **GitHub UI:**
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions
 2. Click "New repository secret"
 3. Name: `SERVICE_JWT_PUBLIC_KEY`
 4. Value: Paste contents of `service_jwt_public.pem`
@@ -78,13 +78,13 @@ cat service_jwt_public.pem
 
 **CLI Alternative:**
 ```bash
-gh secret set SERVICE_JWT_PUBLIC_KEY --repo teano-uTTu-9788/AiCan_2.0 < service_jwt_public.pem
+gh secret set SERVICE_JWT_PUBLIC_KEY --repo A-iCan/AiCan_2.0 < service_jwt_public.pem
 ```
 
 ### Verification
 
 ```bash
-gh secret list --repo teano-uTTu-9788/AiCan_2.0 | grep SERVICE_JWT_PUBLIC_KEY
+gh secret list --repo A-iCan/AiCan_2.0 | grep SERVICE_JWT_PUBLIC_KEY
 ```
 
 **Expected:** `SERVICE_JWT_PUBLIC_KEY` listed
@@ -92,7 +92,7 @@ gh secret list --repo teano-uTTu-9788/AiCan_2.0 | grep SERVICE_JWT_PUBLIC_KEY
 ### Test JWT Lane
 
 ```bash
-gh workflow run "Agent Executor — scheduled + manual (no user relay)" -R teano-uTTu-9788/AiCan_2.0
+gh workflow run "Agent Executor — scheduled + manual (no user relay)" -R A-iCan/AiCan_2.0
 ```
 
 Check run logs for JWT verification.
@@ -204,7 +204,7 @@ EOF
 
 # Dispatch
 DISPATCH=$(jq -n --argjson payload "$(cat /tmp/test_invalid.json)" '{event_type: "coordination-loop", client_payload: $payload}')
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches --method POST --input <(echo "$DISPATCH")
+gh api repos/A-iCan/AiCan_2.0/dispatches --method POST --input <(echo "$DISPATCH")
 
 # Check workflow logs - should see "Signature mismatch"
 ```

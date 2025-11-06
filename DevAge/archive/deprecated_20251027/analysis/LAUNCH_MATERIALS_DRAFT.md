@@ -233,7 +233,7 @@ Thoughts? Would love feedback from other devs! 🙏
 - [ ] **Detailed description:** (Present in CHROME_WEB_STORE_COMPLETE_GUIDE.md)
 - [ ] **Category:** Developer Tools
 - [ ] **Language:** English (United States)
-- [ ] **Homepage URL:** https://github.com/teano-uTTu-9788/AiCan_2.0 (or Gumroad product page)
+- [ ] **Homepage URL:** https://github.com/A-iCan/AiCan_2.0 (or Gumroad product page)
 - [ ] **Support URL:** https://theanhbach.gumroad.com/l/gfioii
 
 ### Privacy Section ✅

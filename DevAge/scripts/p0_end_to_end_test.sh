@@ -2,7 +2,7 @@
 # P0 End-to-End Test: Verify HMAC + Dispatch + Workflow
 set -euo pipefail
 
-OWNER="teano-uTTu-9788"
+OWNER="A-iCan"
 REPO="AiCan_2.0"
 
 echo "════════════════════════════════════════════════════════"

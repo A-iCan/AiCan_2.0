@@ -80,8 +80,8 @@ All steps of GH's command pack executed successfully. Changes pushed to PR #191,
 | Mark Ready | ✅ SUCCESS | Already ready, confirmed |
 | Enable Auto-merge | ✅ SUCCESS | Squash method, queued |
 
-**PR URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/191  
-**Comment URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/191#issuecomment-3450223215
+**PR URL:** https://github.com/A-iCan/AiCan_2.0/pull/191  
+**Comment URL:** https://github.com/A-iCan/AiCan_2.0/pull/191#issuecomment-3450223215
 
 ---
 
@@ -267,18 +267,18 @@ Based on previous preflight (before this push):
 1. **Wait 5 minutes** for GitHub Actions to trigger
 2. **Monitor workflow runs:**
    ```bash
-   gh run list --repo teano-uTTu-9788/AiCan_2.0 --branch copilot/fix-sop-v22-guardrails -L 10
+   gh run list --repo A-iCan/AiCan_2.0 --branch copilot/fix-sop-v22-guardrails -L 10
    ```
 3. **Verify both workflows pass:**
    - `sop-v22-conformance` (scoped validator)
    - `VAP/run-and-log` (idempotent logging)
 4. **Add approval if checks pass:**
    ```bash
-   gh pr review 191 --approve --repo teano-uTTu-9788/AiCan_2.0
+   gh pr review 191 --approve --repo A-iCan/AiCan_2.0
    ```
 5. **Monitor auto-merge:**
    ```bash
-   gh pr view 191 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt
+   gh pr view 191 --repo A-iCan/AiCan_2.0 --json state,mergedAt
    ```
 
 ### For CU

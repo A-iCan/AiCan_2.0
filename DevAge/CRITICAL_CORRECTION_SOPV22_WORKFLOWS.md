@@ -141,7 +141,7 @@ git push
 **Step 4: Verify discovery**
 ```bash
 # After workflows run once
-gh api repos/teano-uTTu-9788/AiCan_2.0/commits/main/check-runs \
+gh api repos/A-iCan/AiCan_2.0/commits/main/check-runs \
   --jq '.check_runs[].name' | grep -E "(sop-v22|VAP|urr)"
 # Should now show results
 ```

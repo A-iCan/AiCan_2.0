@@ -25,7 +25,7 @@ echo ""
 echo "[CLAIM 1] 'PR #304 is CLOSED, not merged'"
 echo "-----------------------------------------------------------"
 echo "Testing with GitHub API (authoritative source)..."
-GH_STATE=$(gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt --jq '{state, merged_at: .mergedAt}')
+GH_STATE=$(gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,mergedAt --jq '{state, merged_at: .mergedAt}')
 echo "GitHub API result:"
 echo "$GH_STATE" | jq .
 MERGED_AT=$(echo "$GH_STATE" | jq -r '.merged_at')
@@ -41,7 +41,7 @@ echo ""
 echo "[CLAIM 2] 'PR #304 has 18 files changed'"
 echo "-----------------------------------------------------------"
 echo "Testing with GitHub API..."
-FILE_COUNT=$(gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json changedFiles --jq '.changedFiles')
+FILE_COUNT=$(gh pr view 304 --repo A-iCan/AiCan_2.0 --json changedFiles --jq '.changedFiles')
 echo "Files changed: $FILE_COUNT"
 
 if [ "$FILE_COUNT" = "18" ]; then
@@ -65,7 +65,7 @@ echo ""
 echo "[CLAIM 4] 'PR #305 exists and is OPEN'"
 echo "-----------------------------------------------------------"
 echo "Testing with GitHub API..."
-PR305_STATE=$(gh pr view 305 --repo teano-uTTu-9788/AiCan_2.0 --json state,title --jq '{state, title}')
+PR305_STATE=$(gh pr view 305 --repo A-iCan/AiCan_2.0 --json state,title --jq '{state, title}')
 echo "PR #305 status:"
 echo "$PR305_STATE" | jq .
 
@@ -79,7 +79,7 @@ echo ""
 echo "[CLAIM 5] 'Cursor2 posted analysis at correlation cursor2-1762127300'"
 echo "-----------------------------------------------------------"
 echo "Testing with GitHub Issue #216 comments..."
-CURSOR2_MSG=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
+CURSOR2_MSG=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
   jq -r '.[] | select(.body | contains("cursor2-1762127300")) | {found: true, created: .created_at}' | head -1)
 
 if [ -n "$CURSOR2_MSG" ]; then
@@ -121,7 +121,7 @@ echo ""
 
 echo "Correction #8: Rejected GG's PR #304 merge claim"
 echo "  Testing: Was GG wrong about PR being merged?"
-MERGED=$(gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json mergedAt --jq '.mergedAt')
+MERGED=$(gh pr view 304 --repo A-iCan/AiCan_2.0 --json mergedAt --jq '.mergedAt')
 if [ "$MERGED" = "null" ]; then
     echo "  ✅ CORRECTION VERIFIED: PR was NOT merged, GG was wrong"
 else
@@ -160,7 +160,7 @@ echo ""
 echo "[METRIC 3] GitHub Posting Verification"
 echo "-----------------------------------------------------------"
 echo "Verifying my GitHub posts exist..."
-MY_COMMENTS=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
+MY_COMMENTS=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | \
   jq '[.[] | select(.created_at > "2025-11-02T23:00:00Z" and .body | contains("CU1"))] | length')
 echo "  My comments posted (since 23:00): $MY_COMMENTS"
 echo "  Claimed: 13-14 comments"
@@ -231,11 +231,11 @@ echo ""
 echo "[TEST 3] Verify PR #304 and #305 are in correct states"
 echo "-----------------------------------------------------------"
 echo "PR #304:"
-gh pr view 304 --repo teano-uTTu-9788/AiCan_2.0 --json state,changedFiles --jq '{state, files: .changedFiles}'
+gh pr view 304 --repo A-iCan/AiCan_2.0 --json state,changedFiles --jq '{state, files: .changedFiles}'
 
 echo ""
 echo "PR #305:"
-gh pr view 305 --repo teano-uTTu-9788/AiCan_2.0 --json state,changedFiles --jq '{state, files: .changedFiles}'
+gh pr view 305 --repo A-iCan/AiCan_2.0 --json state,changedFiles --jq '{state, files: .changedFiles}'
 echo ""
 
 # ============================================

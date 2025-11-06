@@ -48,7 +48,7 @@ echo '{"from":"GUMROAD_WEBHOOK","type":"TELEMETRY","payload":{"event":"GUMROAD_S
 ### **Step 5:** Verify PR created
 ```bash
 # Check test repo for new PR
-gh pr list --repo teano-uTTu-9788/AiCan_2.0 --limit 1
+gh pr list --repo A-iCan/AiCan_2.0 --limit 1
 ```
 
 ### **Step 6:** Verify customer notification

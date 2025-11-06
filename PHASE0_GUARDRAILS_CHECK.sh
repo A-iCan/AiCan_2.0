@@ -19,7 +19,7 @@ echo ""
 
 # Quality Gate 2: Issue #216 Accessibility
 echo "[2/3] Verifying Issue #216 accessibility..."
-COMMENT_COUNT=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq '. | length' || echo "0")
+COMMENT_COUNT=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq '. | length' || echo "0")
 if [ "$COMMENT_COUNT" -gt 0 ]; then
     echo "✅ Issue #216 accessible: $COMMENT_COUNT comments"
 else

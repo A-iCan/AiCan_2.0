@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/teano-uTTu-9788/AiCan_2.0/bus/schema/coordination_message.schema.json",
+  "$id": "https://github.com/A-iCan/AiCan_2.0/bus/schema/coordination_message.schema.json",
   "title": "AiDSM Coordination Message",
   "description": "Schema for SOP v14 bus messages in the AiCan multi-agent coordination system",
   "type": "object",

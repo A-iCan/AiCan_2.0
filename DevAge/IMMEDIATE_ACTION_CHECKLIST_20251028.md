@@ -36,7 +36,7 @@
    ```
 
 4. **Install for This Repo**
-   - Repository access: Select `teano-uTTu-9788/AiCan_2.0`
+   - Repository access: Select `A-iCan/AiCan_2.0`
    - Authorize
    - Done ✅
 
@@ -91,7 +91,7 @@ git show origin/main:.github/workflows/comment_intake_to_outbox.yml | grep -c "m
 
 1. **Open Workflow File on GitHub**
    ```
-   URL: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
+   URL: https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
    ```
 
 2. **Click Pencil (Edit) Icon**

@@ -7,7 +7,7 @@
   - URL: https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html
   - Verify: `curl -I https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html`
 - [x] Payment links present (Gumroad/Stripe test keys set)
-  - Verify: `gh secret list --repo teano-uTTu-9788/AiCan_2.0 | grep STRIPE`
+  - Verify: `gh secret list --repo A-iCan/AiCan_2.0 | grep STRIPE`
 - [x] Primary CTA instrumented with UTM
   - Check landing page source for utm parameters
 - [ ] Test purchase flow (end-to-end)
@@ -141,11 +141,11 @@ open https://dashboard.stripe.com/payments
 
 ```bash
 # Remove Stripe keys (reversible)
-gh secret remove STRIPE_TEST_KEY --repo teano-uTTu-9788/AiCan_2.0
-gh secret remove STRIPE_LIVE_KEY --repo teano-uTTu-9788/AiCan_2.0
+gh secret remove STRIPE_TEST_KEY --repo A-iCan/AiCan_2.0
+gh secret remove STRIPE_LIVE_KEY --repo A-iCan/AiCan_2.0
 
 # Restore later
-gh secret set STRIPE_TEST_KEY --repo teano-uTTu-9788/AiCan_2.0 --body "sk_test_..."
+gh secret set STRIPE_TEST_KEY --repo A-iCan/AiCan_2.0 --body "sk_test_..."
 ```
 
 ### Emergency Landing Page Fix
@@ -164,8 +164,8 @@ git commit -m "hotfix: landing page emergency fix"
 git push origin hotfix/landing-page
 
 # Create and merge PR immediately
-gh pr create --repo teano-uTTu-9788/AiCan_2.0 --head hotfix/landing-page --base main --title "hotfix: landing page" --body "Emergency fix"
-gh pr merge --repo teano-uTTu-9788/AiCan_2.0 --head hotfix/landing-page --squash
+gh pr create --repo A-iCan/AiCan_2.0 --head hotfix/landing-page --base main --title "hotfix: landing page" --body "Emergency fix"
+gh pr merge --repo A-iCan/AiCan_2.0 --head hotfix/landing-page --squash
 ```
 
 ### Rollback Landing Page (Nuclear Option)
@@ -327,6 +327,6 @@ tail -f /Users/nguythe/DevAge/bus/message_bus.jsonl | grep -E "purchase|inquiry"
 open https://dashboard.stripe.com/test/payments
 
 # Emergency: disable payments
-gh secret remove STRIPE_TEST_KEY --repo teano-uTTu-9788/AiCan_2.0
+gh secret remove STRIPE_TEST_KEY --repo A-iCan/AiCan_2.0
 ```
 

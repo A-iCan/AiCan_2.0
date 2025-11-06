@@ -14,7 +14,7 @@
 Implement autonomous TAA (Triple Assessment Agents) system that continuously analyzes the AiCan Scientific Notebook containing VERBATIM activities from all agents and subagents, runs experiments, and integrates improvements back into the system.
 
 ### Requirements (SOP v22)
-Per @teano-uTTu-9788:
+Per @A-iCan:
 > "there should be a AiCan Scientific Notebook that has all activitities from all agents and subagents, VERBATIM, that TAA autonomously and persistently analyze, experiment and integrate into system and agents to improve"
 
 ---
@@ -518,7 +518,7 @@ class TAA1coCodeAgent:
   "improvement_action": {
     "type": "workflow_optimization",
     "description": "Send reminder 48h before PR deadline to start quality improvements early",
-    "pr_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/XXX",
+    "pr_url": "https://github.com/A-iCan/AiCan_2.0/pull/XXX",
     "status": "pending_tu_approval"
   },
   "timestamp": "2025-10-29T14:00:00Z"
@@ -700,5 +700,5 @@ Update `producer-console/pages/dashboard.js`:
 ---
 
 **Status:** ✅ Design Complete - Ready for Implementation  
-**Next Action:** Review with @teano-uTTu-9788 for approval  
+**Next Action:** Review with @A-iCan for approval  
 **Correlation ID:** taa-scientific-notebook-design-20251029

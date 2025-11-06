@@ -56,7 +56,7 @@
 
 **Command:**
 ```bash
-gh secret list --repo teano-uTTu-9788/AiCan_2.0
+gh secret list --repo A-iCan/AiCan_2.0
 ```
 
 ### 2. HMAC Signature Generation

@@ -22,7 +22,7 @@ All `repository_dispatch` events and agent-to-agent messages **MUST** include:
 {
   "action": "first_customer",
   "correlation_id": "fc-20251027-0001",
-  "requester": "teano-uTTu-9788",
+  "requester": "A-iCan",
   "origin": "user_relay",
   "relay": "CU3",
   "timestamp": "2025-10-27T02:50:00Z",
@@ -159,7 +159,7 @@ export PAYLOAD_JSON=$(cat <<EOF
 {
   "action": "first_customer",
   "correlation_id": "fc-$(date +%s)",
-  "requester": "teano-uTTu-9788",
+  "requester": "A-iCan",
   "origin": "user_relay",
   "relay": "CU3",
   "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
@@ -174,7 +174,7 @@ EOF
 SIGNED_PAYLOAD=$(python3 scripts/generate_hmac_signature.py --add-signature "$PAYLOAD_JSON")
 
 # Send via gh CLI
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload="$SIGNED_PAYLOAD"
 ```
@@ -196,7 +196,7 @@ EOF
 
 SIGNED_PAYLOAD=$(python3 scripts/generate_hmac_signature.py --add-signature "$PAYLOAD_JSON")
 
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload="$SIGNED_PAYLOAD"
 ```
@@ -227,7 +227,7 @@ Every dispatch generates a provenance record:
 {
   "action": "first_customer",
   "origin": "user_relay",
-  "requester": "teano-uTTu-9788",
+  "requester": "A-iCan",
   "correlation_id": "fc-20251027-0001",
   "verification_status": "verified",
   "verification_reason": "signature_valid",
@@ -324,7 +324,7 @@ python3 scripts/generate_hmac_signature.py --add-signature '{
 
 ```bash
 # Send test message (will fail without secret configured)
-gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+gh api repos/A-iCan/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload='{"action":"test","origin":"CU3","requester":"CU3","correlation_id":"test-001","timestamp":"2025-10-27T00:00:00Z","signature":"GENERATED_SIGNATURE_HERE"}'
 

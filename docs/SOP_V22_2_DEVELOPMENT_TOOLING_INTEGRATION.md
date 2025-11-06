@@ -240,7 +240,7 @@ const QUALITY_GATES = {
 copilot:
   enterprise:
     enabled: true
-    organization: "teano-uTTu-9788"
+    organization: "A-iCan"
     
   code_generation:
     model: "gpt-4-turbo"
@@ -487,7 +487,7 @@ jobs:
 github_enterprise:
   trial:
     enabled: true
-    organization: "teano-uTTu-9788"
+    organization: "A-iCan"
     features:
       - advanced_security
       - copilot_enterprise
@@ -691,7 +691,7 @@ cat > .github/enterprise-trial-config.yml <<EOF
 github_enterprise:
   trial:
     enabled: true
-    organization: "teano-uTTu-9788"
+    organization: "A-iCan"
 EOF
 ```
 

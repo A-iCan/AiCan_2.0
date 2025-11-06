@@ -17,11 +17,11 @@ Summary:
 
 Next steps:
 - CU: await user confirmation after reloading the extension and report results to the bus.
-- Science Lead / @teano-uTTu-9788: act on Issue #97 for P0 decisions.
+- Science Lead / @A-iCan: act on Issue #97 for P0 decisions.
 
 References:
-- CU transcript: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/coordination/CU_LIVE_TRANSCRIPT.md
-- CG assessments: https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/DevAge/coordination/CG_ASSESS_CU.jsonl
+- CU transcript: https://github.com/A-iCan/AiCan_2.0/blob/main/DevAge/coordination/CU_LIVE_TRANSCRIPT.md
+- CG assessments: https://github.com/A-iCan/AiCan_2.0/blob/main/DevAge/coordination/CG_ASSESS_CU.jsonl
 
 ---
 

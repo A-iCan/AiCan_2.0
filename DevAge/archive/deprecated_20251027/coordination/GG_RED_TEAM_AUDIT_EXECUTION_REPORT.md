@@ -73,7 +73,7 @@ Status: COMPLETE
 ```
 Branch: docs/gg-red-team-canary-test
 PR: #159
-URL: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/159
+URL: https://github.com/A-iCan/AiCan_2.0/pull/159
 File: DevAge/docs/gg_red_team_canary.md
 AGENT_META: ✅ Present with H0M fields
 ```

@@ -59,13 +59,13 @@ POST-TASK:
 **Commands**:
 ```bash
 # Watch workflow trigger
-gh run list -R teano-uTTu-9788/AiCan_2.0 --workflow="comment_intake_to_outbox" --limit 3
+gh run list -R A-iCan/AiCan_2.0 --workflow="comment_intake_to_outbox" --limit 3
 
 # View run details
-gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
+gh run view RUN_ID -R A-iCan/AiCan_2.0 --log
 
 # Check intake PR
-gh pr list -R teano-uTTu-9788/AiCan_2.0 --head bridge-inbox --state open --limit 10
+gh pr list -R A-iCan/AiCan_2.0 --head bridge-inbox --state open --limit 10
 
 # (Optional) Verify HMAC
 export BRIDGE_HMAC_SECRET="<secret>"
@@ -124,7 +124,7 @@ python3 DevAge/bus/verify_signature.py verify-file DevAge/bridge/inbox/gg-direct
 
 **WORKFLOW TRIGGERED** ✅:
 ```
-$ gh run list -R teano-uTTu-9788/AiCan_2.0 --workflow="comment_intake_to_outbox" --limit 3
+$ gh run list -R A-iCan/AiCan_2.0 --workflow="comment_intake_to_outbox" --limit 3
 
 Status      Conclusion  Workflow                    Name
 ...         completed   comment_intake_to_outbox   [name]
@@ -133,14 +133,14 @@ in_progress -           comment_intake_to_outbox   [name]  ← NEW RUN
 
 **INTAKE PR CREATED** ✅:
 ```
-$ gh pr list -R teano-uTTu-9788/AiCan_2.0 --head bridge-inbox --state open
+$ gh pr list -R A-iCan/AiCan_2.0 --head bridge-inbox --state open
 
 #NNN  [title]  bridge-inbox  main  ← NEW PR
 ```
 
 **FILE WRITTEN** ✅:
 ```
-$ gh pr view NNN -R teano-uTTu-9788/AiCan_2.0
+$ gh pr view NNN -R A-iCan/AiCan_2.0
 
 Files changed: 1
 + docs/GG_ZERO_RELAY_TEST.md  ← FILE EXISTS

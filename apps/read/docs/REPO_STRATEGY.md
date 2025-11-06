@@ -18,7 +18,7 @@
 ### Current Structure
 
 ```
-teano-uTTu-9788/
+A-iCan/
 ├── AiCan_2.0/              # Platform + Bus + Automations
 │   ├── DevAge/bus/         # Zero-relay bus (outbox → publisher → bridge)
 │   ├── .github/workflows/  # Intake, Publisher, Bridge automations
@@ -65,7 +65,7 @@ Cloud Run (Containerized)
   uses: peter-evans/repository-dispatch@v3
   with:
     token: ${{ secrets.GH_PAT }}
-    repository: teano-uTTu-9788/AiCan_Read
+    repository: A-iCan/AiCan_Read
     event-type: aican_read_build
     client-payload: '{"source":"AiCan_2.0","correlation_id":"${{ github.run_id }}"}'
 ```
@@ -105,7 +105,7 @@ jobs:
         uses: peter-evans/create-or-update-comment@v3
         with:
           token: ${{ secrets.GH_PAT }}
-          repository: teano-uTTu-9788/AiCan_2.0
+          repository: A-iCan/AiCan_2.0
           issue-number: 216
           body: |
             ```bus
@@ -146,7 +146,7 @@ Only migrate if **change coupling** justifies it:
 
 ```bash
 # In AiCan_2.0 repository
-git remote add read-origin https://github.com/teano-uTTu-9788/AiCan_Read.git
+git remote add read-origin https://github.com/A-iCan/AiCan_Read.git
 git fetch read-origin
 git subtree add --prefix=apps/read read-origin main --squash
 

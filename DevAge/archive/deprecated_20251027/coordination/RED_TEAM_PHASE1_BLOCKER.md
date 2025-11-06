@@ -11,8 +11,8 @@
 
 **GG's Script Instruction:**
 ```bash
-gh pr merge 153 --squash --repo teano-uTTu-9788/AiCan_2.0
-gh pr merge 156 --squash --repo teano-uTTu-9788/AiCan_2.0
+gh pr merge 153 --squash --repo A-iCan/AiCan_2.0
+gh pr merge 156 --squash --repo A-iCan/AiCan_2.0
 ```
 
 **Current Reality:**
@@ -61,8 +61,8 @@ gh pr merge 156 --squash --repo teano-uTTu-9788/AiCan_2.0
 ### **Option A: Reopen and Merge PR #153**
 **Action:**
 ```bash
-gh pr reopen 153 --repo teano-uTTu-9788/AiCan_2.0
-gh pr merge 153 --squash --repo teano-uTTu-9788/AiCan_2.0
+gh pr reopen 153 --repo A-iCan/AiCan_2.0
+gh pr merge 153 --squash --repo A-iCan/AiCan_2.0
 ```
 
 **Pros:**
@@ -82,7 +82,7 @@ gh pr merge 153 --squash --repo teano-uTTu-9788/AiCan_2.0
 # Skip PR #153 merge attempt
 # PR #156 already merged
 # Proceed directly to Phase 2 (SVC dry-run)
-gh workflow run auto_merge_dry_run.yml --ref main --repo teano-uTTu-9788/AiCan_2.0
+gh workflow run auto_merge_dry_run.yml --ref main --repo A-iCan/AiCan_2.0
 ```
 
 **Pros:**
@@ -131,7 +131,7 @@ gh workflow run auto_merge_dry_run.yml --ref main --repo teano-uTTu-9788/AiCan_2
 **Next Step:**
 ```bash
 # Go directly to Phase 2
-gh workflow run auto_merge_dry_run.yml --ref main --repo teano-uTTu-9788/AiCan_2.0
+gh workflow run auto_merge_dry_run.yml --ref main --repo A-iCan/AiCan_2.0
 ```
 
 ---

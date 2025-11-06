@@ -4,7 +4,7 @@
 **Date:** 2025-10-27T06:24:47Z  
 **Status:** ✅ **SUCCESS**  
 **Correlation ID:** `p0-e2e-test-1761546263`  
-**Workflow Run:** [#18831883843](https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18831883843)
+**Workflow Run:** [#18831883843](https://github.com/A-iCan/AiCan_2.0/actions/runs/18831883843)
 
 ---
 
@@ -40,7 +40,7 @@
 
 ### 2. Dispatch Success ✅
 - Event Type: `coordination-loop`
-- Target: `repos/teano-uTTu-9788/AiCan_2.0/dispatches`
+- Target: `repos/A-iCan/AiCan_2.0/dispatches`
 - Result: `200 OK`
 
 ### 3. Workflow Execution ✅
@@ -96,7 +96,7 @@
 
 ### Workflow Discovery
 ```bash
-$ gh api repos/teano-uTTu-9788/AiCan_2.0/contents/.github/workflows/coordination-dispatch.yml
+$ gh api repos/A-iCan/AiCan_2.0/contents/.github/workflows/coordination-dispatch.yml
 {
   "name": "coordination-dispatch.yml",
   "path": ".github/workflows/coordination-dispatch.yml",
@@ -285,5 +285,5 @@ This time, it's real. We have proven end-to-end HMAC verification with a live, s
 **Confidence:** 100% (backed by workflow execution logs)  
 **Status:** ✅ **P0 COMPLETE**
 
-**View Workflow Run:** https://github.com/teano-uTTu-9788/AiCan_2.0/actions/runs/18831883843
+**View Workflow Run:** https://github.com/A-iCan/AiCan_2.0/actions/runs/18831883843
 

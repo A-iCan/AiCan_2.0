@@ -31,7 +31,7 @@ Vercel: "Git author teanowin must have access to the project on Vercel"
 
 **Analysis:**
 1. PR created by `teanowin` account (via Copilot)
-2. Repo owned by `teano-uTTu-9788` account
+2. Repo owned by `A-iCan` account
 3. Permissions mismatch causing cascading failures
 
 ### Secondary Issues:
@@ -98,7 +98,7 @@ Vercel: "Git author teanowin must have access to the project on Vercel"
 ### Option 1: Close PR #191, Apply to PR #189 Instead ✅ **RECOMMENDED**
 
 **Rationale:**
-- PR #189 is from correct account (teano-uTTu-9788)
+- PR #189 is from correct account (A-iCan)
 - Already has proper permissions
 - Checks will likely pass with correct author
 
@@ -163,19 +163,19 @@ Duration: 9s each
 
 ### Check PR Author
 ```bash
-gh pr view 191 --repo teano-uTTu-9788/AiCan_2.0 --json author
+gh pr view 191 --repo A-iCan/AiCan_2.0 --json author
 # Result: {"login": "teanowin"} ← WRONG ACCOUNT
 ```
 
 ### Check PR Labels
 ```bash
-gh pr view 191 --repo teano-uTTu-9788/AiCan_2.0 --json labels
+gh pr view 191 --repo A-iCan/AiCan_2.0 --json labels
 # Expected: Missing "Code Agent Review" label
 ```
 
 ### Check Repo Permissions
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/collaborators/teanowin
+gh api repos/A-iCan/AiCan_2.0/collaborators/teanowin
 # Expected: 404 Not Found (not a collaborator)
 ```
 
@@ -185,7 +185,7 @@ gh api repos/teano-uTTu-9788/AiCan_2.0/collaborators/teanowin
 
 | Aspect | PR #189 | PR #191 |
 |--------|---------|---------|
-| **Author** | teano-uTTu-9788 ✅ | teanowin ❌ |
+| **Author** | A-iCan ✅ | teanowin ❌ |
 | **Checks Status** | Some passing | ALL failing |
 | **Vercel** | Has access ✅ | No access ❌ |
 | **Permissions** | Owner ✅ | External ❌ |
@@ -201,25 +201,25 @@ gh api repos/teano-uTTu-9788/AiCan_2.0/collaborators/teanowin
 
 1. **Close PR #191 with explanation**
    ```bash
-   gh pr close 191 --repo teano-uTTu-9788/AiCan_2.0 \
+   gh pr close 191 --repo A-iCan/AiCan_2.0 \
      --comment "Closing: Created from wrong account (teanowin). Permissions issues causing all checks to fail. Changes will be applied to PR #189 instead."
    ```
 
 2. **Review PR #191 changes**
    ```bash
-   gh pr diff 191 --repo teano-uTTu-9788/AiCan_2.0 > /tmp/pr191_changes.diff
+   gh pr diff 191 --repo A-iCan/AiCan_2.0 > /tmp/pr191_changes.diff
    ```
 
 3. **Apply to PR #189 branch**
    ```bash
-   gh pr checkout 189 --repo teano-uTTu-9788/AiCan_2.0
+   gh pr checkout 189 --repo A-iCan/AiCan_2.0
    # Apply changes manually or via patch
    git push
    ```
 
 4. **Verify PR #189 checks**
    ```bash
-   gh pr checks 189 --repo teano-uTTu-9788/AiCan_2.0 --watch
+   gh pr checks 189 --repo A-iCan/AiCan_2.0 --watch
    ```
 
 ---

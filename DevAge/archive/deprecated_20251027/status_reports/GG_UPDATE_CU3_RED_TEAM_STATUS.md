@@ -136,7 +136,7 @@
 
 **Phase 3 (Live Canary):** PR CREATED, CI FAILING
 - PR: #159
-- URL: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/159
+- URL: https://github.com/A-iCan/AiCan_2.0/pull/159
 - Status: CI failures blocking live merge
 - Disposition: **PAUSED per GG retraction**
 

@@ -1,0 +1,83 @@
+name: Gemini PR Review
+
+# Zero-Prompt PR Review Automation (SOP v24.1)
+# Purpose: Automated code review using Google Gemini on every PR
+# Trigger: pull_request events or '/gemini-review' comment
+# Authority: Standard Operating Procedure v24.1
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created]  # allow '/gemini-review' command
+
+jobs:
+  review:
+    # Only run on PRs or when comment contains the trigger command
+    if: |
+      github.event_name == 'pull_request' ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.pull_request != null &&
+       contains(github.event.comment.body, '/gemini-review'))
+    
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # fetch full history for diff analysis
+      
+      - name: Get PR number
+        id: pr
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          else
+            echo "number=${{ github.event.issue.number }}" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Install Gemini CLI
+        run: |
+          # TODO: Install official Gemini CLI when available
+          # For now, using Google AI API directly via Python
+          pip install google-generativeai
+      
+      - name: Run Gemini Review
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          echo "════════════════════════════════════════════════════════════"
+          echo "🤖 GEMINI PR REVIEW: PR #${PR_NUMBER}"
+          echo "════════════════════════════════════════════════════════════"
+          
+          # Get PR diff
+          gh pr diff ${PR_NUMBER} > pr_diff.txt
+          
+          # TODO: Implement Gemini review logic
+          # 1. Send PR diff to Gemini API
+          # 2. Get code review feedback
+          # 3. Post as PR comment
+          
+          echo "✅ Review analysis complete (stub implementation)"
+          echo "   Next: Implement Gemini API integration"
+          echo "   Diff size: $(wc -l < pr_diff.txt) lines"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Post review comment (stub)
+        if: always()
+        run: |
+          gh pr comment ${{ steps.pr.outputs.number }} --body "🤖 **Gemini PR Review** (stub implementation)
+
+          This workflow is ready but needs Gemini API integration.
+          
+          - ✅ PR diff captured
+          - ⏳ Gemini analysis pending
+          - ⏳ Review comment generation pending
+          
+          **Next steps**: Configure GEMINI_API_KEY and implement review logic."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

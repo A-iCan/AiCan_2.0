@@ -1,0 +1,36 @@
+name: Policy Enforcer (Caller Example)
+
+# Example "Caller" Workflow (SOP v24.1)
+# Purpose: Demonstrates calling the reusable worker workflow
+# Pattern: Thin caller → reusable callee (enables org-wide policy enforcement)
+# Authority: Standard Operating Procedure v24.1
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  enforce-policy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Call reusable worker
+        uses: ./.github/workflows/worker_reusable.yml
+        with:
+          task: "review-and-ship"
+          context: |
+            {
+              "pr_number": "${{ github.event.pull_request.number }}",
+              "author": "${{ github.actor }}",
+              "ref": "${{ github.ref }}"
+            }
+      
+      - name: Display results
+        run: |
+          echo "════════════════════════════════════════════════════════════"
+          echo "📊 POLICY ENFORCEMENT RESULTS"
+          echo "════════════════════════════════════════════════════════════"
+          echo "Status: ${{ steps.call-worker.outputs.status }}"
+          echo "Result: ${{ steps.call-worker.outputs.result }}"
+

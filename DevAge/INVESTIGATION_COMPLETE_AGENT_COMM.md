@@ -283,7 +283,7 @@ gh pr merge 214 --squash --auto
 
 1. Create test issue:
 ```bash
-gh issue create -R teano-uTTu-9788/AiCan_2.0 \
+gh issue create -R A-iCan/AiCan_2.0 \
   --title "TEST: Comment-intake zero-relay validation" \
   --body "Test issue for validating ```bus block intake"
 ```
@@ -357,9 +357,9 @@ tail -20 DevAge/bus/outbox/bus_outbox.jsonl | jq 'select(.correlation_id == "gg-
 **Investigation Commands Used**:
 ```bash
 gh pr checks 214 --json name,state,link
-gh api repos/teano-uTTu-9788/AiCan_2.0/check-runs/53827531889/annotations
+gh api repos/A-iCan/AiCan_2.0/check-runs/53827531889/annotations
 gh workflow list | grep "Publish bus"
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/200951515
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/200951515
 bash bus/cc_bus_append.sh '{...}'
 tail -50 bus/message_bus.jsonl | grep "cc-comm-test-001"
 ```

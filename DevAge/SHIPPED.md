@@ -221,5 +221,5 @@ All code is **production-ready**. The only remaining steps require:
 **Quick Links:**
 - Full Guide: `/Users/nguythe/DevAge/YOUTUBE_MONETIZATION_DEPLOY.md`
 - Execution Report: `/Users/nguythe/DevAge/CU1_EXECUTION_SUMMARY_2025-10-29.md`
-- Issue #216: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+- Issue #216: https://github.com/A-iCan/AiCan_2.0/issues/216
 

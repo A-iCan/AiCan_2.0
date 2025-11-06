@@ -372,7 +372,7 @@ This project is part of the AiCan 2.0 system. See [LICENSE](../LICENSE) for deta
 ## Support
 
 For issues, questions, or contributions:
-- **Issues**: [GitHub Issues](https://github.com/teano-uTTu-9788/AiCan_2.0/issues)
+- **Issues**: [GitHub Issues](https://github.com/A-iCan/AiCan_2.0/issues)
 - **Documentation**: [AiCan Documentation](../docs/)
 - **Examples**: [Examples Directory](../examples/)
 

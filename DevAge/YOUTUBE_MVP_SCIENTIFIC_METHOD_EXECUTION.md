@@ -442,7 +442,7 @@ echo "- H3 (Statistical): $(grep h3 outcome_locks/experiment_results.jsonl)" >> 
 
 ### Minute 75-90: Post Results to Bus
 ```bash
-gh issue comment 216 -R teano-uTTu-9788/AiCan_2.0 --body-file outcome_locks/experiment_summary.md
+gh issue comment 216 -R A-iCan/AiCan_2.0 --body-file outcome_locks/experiment_summary.md
 ```
 
 ---

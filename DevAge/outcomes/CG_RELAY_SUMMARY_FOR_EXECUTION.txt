@@ -51,7 +51,7 @@ WORKFLOW MONITORING COMMANDS (Copy-Paste Ready)
 
 COMMAND #1: Watch workflow trigger
 
-gh run list -R teano-uTTu-9788/AiCan_2.0 \
+gh run list -R A-iCan/AiCan_2.0 \
   --workflow="comment_intake_to_outbox" \
   --limit 3
 
@@ -61,7 +61,7 @@ Expected: Shows recent comment_intake_to_outbox run (in_progress or completed)
 
 COMMAND #2: View workflow details (swap RUN_ID with actual number)
 
-gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
+gh run view RUN_ID -R A-iCan/AiCan_2.0 --log
 
 Expected: Shows "DIRECTIVE extracted" or error in logs
 
@@ -69,7 +69,7 @@ Expected: Shows "DIRECTIVE extracted" or error in logs
 
 COMMAND #3: Check intake PR (from bridge-inbox branch)
 
-gh pr list -R teano-uTTu-9788/AiCan_2.0 \
+gh pr list -R A-iCan/AiCan_2.0 \
   --head bridge-inbox \
   --state open \
   --limit 10

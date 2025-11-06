@@ -96,7 +96,7 @@ This will:
 
 ### Step 4: Enable GitHub Pages (One-Time)
 
-1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/pages
+1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/pages
 2. Under **"Build and deployment"**:
    - Source: **GitHub Actions** (select from dropdown)
 3. Wait for the workflow to complete (check Actions tab)

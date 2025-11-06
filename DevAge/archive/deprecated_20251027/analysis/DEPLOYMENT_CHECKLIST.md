@@ -21,7 +21,7 @@
 
 2. Fill in:
    - **GitHub App name**: `AiCan-Orchestrator`
-   - **Homepage URL**: `https://github.com/teano-uTTu-9788/AiCan_2.0`
+   - **Homepage URL**: `https://github.com/A-iCan/AiCan_2.0`
    - **Webhook URL**: Leave empty (or your bridge URL if deployed)
    - **Webhook secret**: Leave empty
 
@@ -86,7 +86,7 @@ nano .env
 **Option B**: Remove Vercel from required checks
 ```bash
 # Temporarily disable Vercel check
-gh api -X PUT repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
+gh api -X PUT repos/A-iCan/AiCan_2.0/branches/main/protection \
   -f required_status_checks='{"strict":true,"contexts":[]}' \
   -f required_pull_request_reviews='{"required_approving_review_count":0}' \
   -f restrictions='null'
@@ -95,7 +95,7 @@ gh api -X PUT repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection \
 ### Step 4: Merge PR #106 (30 seconds) ⚠️ **BLOCKING**
 
 ```bash
-gh pr merge 106 --squash --repo teano-uTTu-9788/AiCan_2.0 \
+gh pr merge 106 --squash --repo A-iCan/AiCan_2.0 \
   --body "Enable autonomy sandbox: dual-auth bridge + auto-merge worker"
 ```
 
@@ -103,14 +103,14 @@ gh pr merge 106 --squash --repo teano-uTTu-9788/AiCan_2.0 \
 
 ```bash
 # Service JWT public key
-gh secret set SERVICE_JWT_PUBLIC_KEY --repo teano-uTTu-9788/AiCan_2.0 < /Users/nguythe/DevAge/.secrets/service_jwt_public.pem
+gh secret set SERVICE_JWT_PUBLIC_KEY --repo A-iCan/AiCan_2.0 < /Users/nguythe/DevAge/.secrets/service_jwt_public.pem
 
 # Agent allowlist
-gh secret set AGENT_ALLOWLIST --repo teano-uTTu-9788/AiCan_2.0 --body "AutonomousCodeImprover,EnhancedAutonomousCodeImprover"
+gh secret set AGENT_ALLOWLIST --repo A-iCan/AiCan_2.0 --body "AutonomousCodeImprover,EnhancedAutonomousCodeImprover"
 
 # GitHub App credentials
-gh secret set ORCHESTRATOR_APP_ID --repo teano-uTTu-9788/AiCan_2.0 --body "YOUR_APP_ID"
-gh secret set ORCHESTRATOR_PRIVATE_KEY --repo teano-uTTu-9788/AiCan_2.0 < /Users/nguythe/DevAge/.secrets/github_app_private.pem
+gh secret set ORCHESTRATOR_APP_ID --repo A-iCan/AiCan_2.0 --body "YOUR_APP_ID"
+gh secret set ORCHESTRATOR_PRIVATE_KEY --repo A-iCan/AiCan_2.0 < /Users/nguythe/DevAge/.secrets/github_app_private.pem
 ```
 
 ### Step 6: Start Bridge (30 seconds)
@@ -160,7 +160,7 @@ curl -X POST http://localhost:3000/agent \
   -H "Content-Type: application/json" \
   -d '{
     "action": "create_pr",
-    "repo": "teano-uTTu-9788/AiCan_2.0",
+    "repo": "A-iCan/AiCan_2.0",
     "branch": "test/jwt-lane",
     "files": {
       "docs/jwt-test.md": "# JWT Lane Test\n\nThis PR was created via JWT lane."

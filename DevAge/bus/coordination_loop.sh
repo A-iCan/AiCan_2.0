@@ -13,7 +13,7 @@
 set -euo pipefail
 
 BUS_LOCAL="DevAge/bus/message_bus.jsonl"
-BUS_RAW_URL="https://raw.githubusercontent.com/teano-uTTu-9788/AiCan_2.0/main/DevAge/bus/message_bus.jsonl"
+BUS_RAW_URL="https://raw.githubusercontent.com/A-iCan/AiCan_2.0/main/DevAge/bus/message_bus.jsonl"
 OUTDIR="/tmp/coord_loop_$(date -u +%Y%m%dT%H%M%SZ)"
 mkdir -p "$OUTDIR"
 
@@ -142,12 +142,12 @@ while IFS= read -r raw; do
       pr=$(jq -r '.pr // .payload.pr // empty' <<<"$raw" 2>/dev/null || echo "")
       if [[ -z "$pr" ]]; then log "merge-pr missing pr number"; continue; fi
       log "Planned: merge PR #$pr (squash). EXECUTE=$EXECUTE"
-      if $EXECUTE && [[ -n "$GITHUB_TOKEN" ]]; then gh pr merge "$pr" --squash -R "teano-uTTu-9788/AiCan_2.0" || log "gh pr merge failed for $pr"; fi
+      if $EXECUTE && [[ -n "$GITHUB_TOKEN" ]]; then gh pr merge "$pr" --squash -R "A-iCan/AiCan_2.0" || log "gh pr merge failed for $pr"; fi
       ;;
     run-guard)
       mode=$(jq -r '.mode // "check"' <<<"$raw" 2>/dev/null || echo "check")
       log "Planned: run sopv22_repo_guard.sh --$mode"
-      if $EXECUTE && [[ -f "./scripts/sopv22_repo_guard.sh" ]]; then OWNER="teano-uTTu-9788" REPO="AiCan_2.0" BRANCH="main" ./scripts/sopv22_repo_guard.sh --"$mode" | tee "$OUTDIR/guard_$(date -u +%s)_$mode.log"; fi
+      if $EXECUTE && [[ -f "./scripts/sopv22_repo_guard.sh" ]]; then OWNER="A-iCan" REPO="AiCan_2.0" BRANCH="main" ./scripts/sopv22_repo_guard.sh --"$mode" | tee "$OUTDIR/guard_$(date -u +%s)_$mode.log"; fi
       ;;
     verify-hmac)
       log "Planned: run local HMAC verifier"
@@ -164,7 +164,7 @@ tail -n 200 "$BUS_PRE" | while read -r _ line; do
   if [[ -n "$pr" ]]; then
     msg="Automated coord: saw command for PR $pr from bus (agent $AGENT_ID)."
     echo "PR $pr -> $msg" >> "$COLLAB"
-    if $EXECUTE && [[ -n "$GITHUB_TOKEN" ]]; then gh pr comment "$pr" -b "$msg" -R "teano-uTTu-9788/AiCan_2.0" || log "gh pr comment failed for $pr"; fi
+    if $EXECUTE && [[ -n "$GITHUB_TOKEN" ]]; then gh pr comment "$pr" -b "$msg" -R "A-iCan/AiCan_2.0" || log "gh pr comment failed for $pr"; fi
   fi
 done
 

@@ -24,7 +24,7 @@
 - ✅ Proven (80% success rate, 4/5 test runs)
 
 ### Verify:
-Check workflow runs: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml
+Check workflow runs: https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml
 
 ---
 
@@ -32,7 +32,7 @@ Check workflow runs: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workfl
 
 ### What to Do:
 
-1. **Go to:** https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+1. **Go to:** https://github.com/A-iCan/AiCan_2.0/issues/216
 2. **Post a comment** with this format:
 
 ````markdown
@@ -110,13 +110,13 @@ Check workflow runs: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workfl
 
 ### Step 1: Wait (5 minutes)
 Vercel is deploying the web form. Check status:
-- Vercel dashboard: https://vercel.com/teano-uTTu-9788/aican-read
+- Vercel dashboard: https://vercel.com/A-iCan/aican-read
 
 ### Step 2: Test Primary Path
 Once deployed:
 1. Visit https://devage-api.vercel.app/cg-relay.html
 2. Send test message: "CG online. Testing new relay path."
-3. Check workflow: https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml
+3. Check workflow: https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml
 
 ### Step 3: Report Success or Issues
 - ✅ Success? Post coordination ACK with your experience
@@ -128,7 +128,7 @@ Once deployed:
 
 ### Web Form Not Loading?
 - **Wait:** Vercel might still be deploying
-- **Check:** https://vercel.com/teano-uTTu-9788/aican-read
+- **Check:** https://vercel.com/A-iCan/aican-read
 - **Fallback:** Use Issue #216 comment path
 
 ### Form Shows "Server Configuration Error"?

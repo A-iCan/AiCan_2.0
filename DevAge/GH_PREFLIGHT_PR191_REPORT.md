@@ -13,7 +13,7 @@
 ⚠️ **Auto-merge BLOCKED** (expected, awaiting checks + review)
 
 **PR #191:** [WIP] Fix SOP v22 guardrails for reliable validation  
-**URL:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/191  
+**URL:** https://github.com/A-iCan/AiCan_2.0/pull/191  
 **Author:** Copilot
 
 ---
@@ -24,7 +24,7 @@
 
 1. **Marked PR #191 ready** ✅
    - Status: Success
-   - Evidence: `✓ Pull request teano-uTTu-9788/AiCan_2.0#191 is marked as ready for review`
+   - Evidence: `✓ Pull request A-iCan/AiCan_2.0#191 is marked as ready for review`
 
 2. **Enabled auto-merge (squash)** ✅
    - Command: `gh pr merge 191 --auto --squash`
@@ -103,7 +103,7 @@
 **Remediation:**
 ```bash
 # Admin/maintainer must approve PR #191
-gh pr review 191 --approve --repo teano-uTTu-9788/AiCan_2.0
+gh pr review 191 --approve --repo A-iCan/AiCan_2.0
 ```
 
 **Impact:** Auto-merge queued but won't proceed without approval
@@ -134,7 +134,7 @@ gh pr review 191 --approve --repo teano-uTTu-9788/AiCan_2.0
 1. **Wait 2-5 minutes** for GitHub Actions to trigger
 2. **Check workflow runs:**
    ```bash
-   gh run list --repo teano-uTTu-9788/AiCan_2.0 --branch fix/sopv22-guardrails-stable -L 15
+   gh run list --repo A-iCan/AiCan_2.0 --branch fix/sopv22-guardrails-stable -L 15
    ```
 3. **If checks don't start:**
    - Verify workflows have `on: pull_request` trigger
@@ -210,11 +210,11 @@ bash scripts/sopv22_repo_guard.sh
 1. ✅ **Wait 5 minutes** for GitHub Actions to trigger all 10 required checks
 2. ⏳ **Monitor check status:**
    ```bash
-   gh pr checks 191 --repo teano-uTTu-9788/AiCan_2.0
+   gh pr checks 191 --repo A-iCan/AiCan_2.0
    ```
 3. ⏳ **Add approval** (once checks start):
    ```bash
-   gh pr review 191 --approve --repo teano-uTTu-9788/AiCan_2.0
+   gh pr review 191 --approve --repo A-iCan/AiCan_2.0
    ```
 
 ### After Checks Pass (P1)
@@ -222,7 +222,7 @@ bash scripts/sopv22_repo_guard.sh
 4. **Verify auto-merge proceeds** (should happen automatically)
 5. **Monitor merge to main:**
    ```bash
-   gh pr view 191 --repo teano-uTTu-9788/AiCan_2.0 --json state,mergedAt
+   gh pr view 191 --repo A-iCan/AiCan_2.0 --json state,mergedAt
    ```
 
 ### After Merge (P2)

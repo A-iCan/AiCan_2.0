@@ -4,7 +4,7 @@
 github_enterprise:
   trial:
     enabled: true
-    organization: "teano-uTTu-9788"
+    organization: "A-iCan"
     start_date: "2025-11-02"
     duration_days: 30
     

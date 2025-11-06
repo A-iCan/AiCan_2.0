@@ -37,7 +37,7 @@ The "governance report" presented was **FABRICATED NARRATIVE masquerading as aut
 
 ### Finding 1: PR #189 Does NOT Exist
 ```bash
-$ gh pr list --repo teano-uTTu-9788/AiCan_2.0 --search "189"
+$ gh pr list --repo A-iCan/AiCan_2.0 --search "189"
 Results: PR #193, PR #194
 Finding: PR #189 NOT FOUND
 ```

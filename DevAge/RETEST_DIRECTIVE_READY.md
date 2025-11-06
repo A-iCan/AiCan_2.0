@@ -195,7 +195,7 @@ Check logs for errors or HMAC generation issues
    - Recent messages visible
 
 4. ✅ **Issue #216 accessible?**
-   - URL: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+   - URL: https://github.com/A-iCan/AiCan_2.0/issues/216
    - Should be open and editable
 
 ---

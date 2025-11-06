@@ -238,7 +238,7 @@ unzip -l aican-storybook-capture-v1.1.5.zip
 
 **🚫 User Task 1: Fix Vercel** (5 min)
 1. Go to https://vercel.com/uttu-9788-projects/devage-api/settings/git
-2. Verify GitHub connection (should show: teano-uTTu-9788/AiCan_2.0)
+2. Verify GitHub connection (should show: A-iCan/AiCan_2.0)
 3. If disconnected: Click "Reconnect"
 4. Trigger manual redeploy
 5. Test: `curl -I https://devage-api.vercel.app/api/privacy` (expect 200)

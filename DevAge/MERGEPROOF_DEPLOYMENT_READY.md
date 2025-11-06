@@ -35,10 +35,10 @@ See **"Staging Test Procedures"** below before deploying to production.
 **Activation Command**:
 ```bash
 export GITHUB_TOKEN=$(gh auth token)
-export GITHUB_REPOSITORY="teano-uTTu-9788/AiCan_2.0"
+export GITHUB_REPOSITORY="A-iCan/AiCan_2.0"
 
 python3 scripts/auto_merge_with_timing_fixes.py \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --enable-wilson \
   --out auto_merge_results.json
 ```
@@ -56,7 +56,7 @@ python3 scripts/auto_merge_with_timing_fixes.py \
 ## 📊 PERFORMANCE METRICS
 
 **Validation Test Results** (Real Data):
-- Repository: teano-uTTu-9788/AiCan_2.0
+- Repository: A-iCan/AiCan_2.0
 - PRs Evaluated: 37
 - PRs Safe for Auto-merge: 1 (PR #158)
 - API Errors: 0
@@ -237,7 +237,7 @@ python3 scripts/auto_merge_with_timing_fixes.py \
 ```bash
 # Run in evaluation-only mode on production repo
 python3 scripts/auto_merge_with_timing_fixes.py \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --enable-wilson \
   --dry-run \
   --out prod_baseline.json
@@ -250,7 +250,7 @@ python3 scripts/auto_merge_with_timing_fixes.py \
 ```bash
 # Merge exactly 1 PR identified as safe
 python3 scripts/auto_merge_with_timing_fixes.py \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --enable-wilson \
   --canary-merge \
   --out prod_canary_1.json
@@ -309,18 +309,18 @@ python3 scripts/auto_merge_with_timing_fixes.py \
 ```bash
 # Disable the GitHub Actions workflow immediately
 gh workflow disable auto_merge_with_metrics.yml \
-  --repo teano-uTTu-9788/AiCan_2.0
+  --repo A-iCan/AiCan_2.0
 
 # Verify it's disabled
 gh workflow view auto_merge_with_metrics.yml \
-  --repo teano-uTTu-9788/AiCan_2.0
+  --repo A-iCan/AiCan_2.0
 # Should show: "Status: disabled"
 ```
 
 **Action 2: Revert Merged PRs (if needed)**
 ```bash
 # For each problematic merge:
-gh pr view <PR_NUMBER> --repo teano-uTTu-9788/AiCan_2.0
+gh pr view <PR_NUMBER> --repo A-iCan/AiCan_2.0
 
 # If revert is needed (rare):
 git revert <COMMIT_HASH>

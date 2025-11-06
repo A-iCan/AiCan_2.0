@@ -36,10 +36,10 @@ python3 --version     # Python 3.11+
 gh auth status
 
 # 3. Verify repo access
-gh repo view teano-uTTu-9788/AiCan_2.0
+gh repo view A-iCan/AiCan_2.0
 
 # 4. Check GitHub App installation
-gh api repos/teano-uTTu-9788/AiCan_2.0/installation
+gh api repos/A-iCan/AiCan_2.0/installation
 
 # 5. Generate JWT keys (if not exists)
 ssh-keygen -t rsa -b 4096 -m PEM -f ~/service_key.pem -N ""
@@ -71,16 +71,16 @@ The script will:
 ```bash
 # SERVICE_JWT_PRIVATE_KEY
 gh secret set SERVICE_JWT_PRIVATE_KEY \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --body "$(cat ~/service_key.pem)"
 
 # AGENT_ALLOWLIST
 gh secret set AGENT_ALLOWLIST \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --body "AutonomousCodeImprover"
 
 # Verify
-gh secret list --repo teano-uTTu-9788/AiCan_2.0
+gh secret list --repo A-iCan/AiCan_2.0
 ```
 
 ### Step 3: Monitor First Run
@@ -90,7 +90,7 @@ gh secret list --repo teano-uTTu-9788/AiCan_2.0
 ./scripts/agent_monitor.sh
 
 # Watch workflow runs
-gh run list --repo teano-uTTu-9788/AiCan_2.0 --workflow agent_executor.yml --limit 5
+gh run list --repo A-iCan/AiCan_2.0 --workflow agent_executor.yml --limit 5
 
 # Tail message bus
 tail -f /Users/nguythe/DevAge/bus/message_bus.jsonl | grep agent-exec
@@ -114,23 +114,23 @@ tail -f /Users/nguythe/DevAge/logs/agent_AutonomousCodeImprover.log
 
 ```bash
 # List runs
-gh run list --repo teano-uTTu-9788/AiCan_2.0 --workflow agent_executor.yml --limit 5
+gh run list --repo A-iCan/AiCan_2.0 --workflow agent_executor.yml --limit 5
 
 # Expected: ✓ completed (HTTP 204 dispatch)
 
 # Get latest run ID
 RUN_ID=$(gh run list \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --workflow agent_executor.yml \
   --limit 1 \
   --json databaseId \
   --jq '.[0].databaseId')
 
 # Watch run
-gh run watch $RUN_ID --repo teano-uTTu-9788/AiCan_2.0
+gh run watch $RUN_ID --repo A-iCan/AiCan_2.0
 
 # View logs
-gh run view $RUN_ID --repo teano-uTTu-9788/AiCan_2.0 --log
+gh run view $RUN_ID --repo A-iCan/AiCan_2.0 --log
 ```
 
 ### Bus Activity
@@ -167,7 +167,7 @@ Or manually:
 
 ```bash
 # Disable workflow
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent_executor.yml \
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent_executor.yml \
   --method PATCH -f state=disabled
 
 # Stop local services
@@ -190,7 +190,7 @@ Keep auto-merge in **dry_run mode** until threshold met.
 
 ```bash
 gh workflow run agent_executor.yml \
-  --repo teano-uTTu-9788/AiCan_2.0 \
+  --repo A-iCan/AiCan_2.0 \
   --ref main \
   -f agent_id=AutonomousCodeImprover
 ```
@@ -198,14 +198,14 @@ gh workflow run agent_executor.yml \
 ### Disable Workflow (Emergency)
 
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent_executor.yml \
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent_executor.yml \
   --method PATCH -f state=disabled
 ```
 
 ### Re-enable Workflow
 
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent_executor.yml \
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent_executor.yml \
   --method PATCH -f state=active
 ```
 

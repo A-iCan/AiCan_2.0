@@ -66,7 +66,7 @@ jobs:
         uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.BRIDGE_PUSH_TOKEN }}
-          repository: teano-uTTu-9788/AiCan_Read
+          repository: A-iCan/AiCan_Read
           event-type: aican_read_build
           client-payload: '{"source":"AiCan_2.0","correlation_id":"${{ github.run_id }}"}'
 

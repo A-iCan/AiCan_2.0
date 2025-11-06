@@ -79,7 +79,7 @@ def main():
                         help='HMAC secret (can also use RELAY_HMAC_SECRET env var)')
     parser.add_argument('--dispatch', action='store_true',
                         help='Actually dispatch to GitHub (requires gh CLI)')
-    parser.add_argument('--repo', default='teano-uTTu-9788/AiCan_2.0',
+    parser.add_argument('--repo', default='A-iCan/AiCan_2.0',
                         help='Target repository')
     parser.add_argument('--output', help='Write signed payload to file')
     

@@ -8,7 +8,7 @@
   "correlation_id": "gg-pr99-adversarial-review-20251026T065440Z",
   "payload": {
     "pr_number": 99,
-    "pr_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/99",
+    "pr_url": "https://github.com/A-iCan/AiCan_2.0/pull/99",
     "pr_title": "Trusted Bridge Implementation",
     "review_type": "adversarial",
     "reviewers_requested": [

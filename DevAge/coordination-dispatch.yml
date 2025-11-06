@@ -5,7 +5,7 @@ name: Coordination Dispatch
 # and dispatching events to automate PR conversion, merging, and URR validation.
 #
 # How to trigger from CLI:
-# gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
+# gh api repos/A-iCan/AiCan_2.0/dispatches \
 #   -f event_type=coordination-loop \
 #   -f client_payload='{"action":"first_customer","correlation_id":"corr-123","pr_number":"163","requester":"GH"}'
 

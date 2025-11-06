@@ -59,7 +59,7 @@
 **Step 1: Watch comment-intake run trigger**
 
 ```bash
-gh run list -R teano-uTTu-9788/AiCan_2.0 \
+gh run list -R A-iCan/AiCan_2.0 \
   --workflow="comment_intake_to_outbox" \
   --limit 3
 ```
@@ -72,7 +72,7 @@ Status  Conclusion  Workflow                    Name    Commit
 
 **Get Run Details**:
 ```bash
-gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
+gh run view RUN_ID -R A-iCan/AiCan_2.0 --log
 ```
 
 **What to Look For**:
@@ -89,7 +89,7 @@ gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
 **Step 2: Check for intake PR**
 
 ```bash
-gh pr list -R teano-uTTu-9788/AiCan_2.0 \
+gh pr list -R A-iCan/AiCan_2.0 \
   --head bridge-inbox \
   --state open \
   --limit 10
@@ -102,7 +102,7 @@ gh pr list -R teano-uTTu-9788/AiCan_2.0 \
 
 **Get PR Details**:
 ```bash
-gh pr view NNN -R teano-uTTu-9788/AiCan_2.0
+gh pr view NNN -R A-iCan/AiCan_2.0
 ```
 
 **What to Verify**:

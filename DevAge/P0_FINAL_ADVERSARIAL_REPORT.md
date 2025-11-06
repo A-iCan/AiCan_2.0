@@ -46,7 +46,7 @@ PR #174 was titled: "Add HMAC verification for coordination-dispatch"
 
 ```bash
 # Check root workflows
-$ gh api repos/teano-uTTu-9788/AiCan_2.0/contents/.github/workflows/coordination-dispatch.yml
+$ gh api repos/A-iCan/AiCan_2.0/contents/.github/workflows/coordination-dispatch.yml
 {"message":"Not Found","status":"404"}
 
 # Files changed in PR #174
@@ -200,7 +200,7 @@ GitHub Actions **only** reads workflows from `.github/workflows/` at the **repos
 ### Option A: Move Workflow to Root (Recommended)
 ```bash
 # Copy workflow from DevAge/ to root
-gh api repos/teano-uTTu-9788/AiCan_2.0/contents/DevAge/.github/workflows/coordination-dispatch.yml \
+gh api repos/A-iCan/AiCan_2.0/contents/DevAge/.github/workflows/coordination-dispatch.yml \
   --jq '.content' | base64 -d > .github/workflows/coordination-dispatch.yml
 
 git add .github/workflows/coordination-dispatch.yml

@@ -103,7 +103,7 @@ But the ACTIVE workflow is at:
 
 ```bash
 # Active workflow path:
-$ gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/201441830 | jq .path
+$ gh api repos/A-iCan/AiCan_2.0/actions/workflows/201441830 | jq .path
 ".github/workflows/comment_intake_to_outbox.yml"
 
 # Our PRs modified:

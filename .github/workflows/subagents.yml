@@ -1,0 +1,51 @@
+name: Subagent Farm
+
+# Zero-Prompt Automation (SOP v24.1)
+# Purpose: Matrix fan-out for parallel subagent execution
+# Trigger: repository_dispatch (external orchestrator) or schedule (timer)
+# Authority: Standard Operating Procedure v24.1
+
+on:
+  repository_dispatch:
+    types: [run-subagents]   # n8n/LangGraph/external orchestrator calls this
+  schedule:
+    - cron: "*/15 * * * *"   # optional: zero-prompt every 15 min
+  workflow_dispatch:         # manual trigger for testing
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: subagents-${{ github.ref }}             # avoid double work
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [planner, coder, tester, shipper]      # add more here
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Run ${{ matrix.agent }} subagent
+        run: |
+          echo "════════════════════════════════════════════════════════════"
+          echo "🤖 SUBAGENT: ${{ matrix.agent }}"
+          echo "════════════════════════════════════════════════════════════"
+          python scripts/agents/${{ matrix.agent }}.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Post results to Team Bus (TODO)
+        if: always()
+        run: |
+          echo "📝 TODO: Post coordination message to Team Bus (Issue #216)"
+          echo "   Agent: ${{ matrix.agent }}"
+          echo "   Status: ${{ job.status }}"
+          echo "   Run: ${{ github.run_id }}"
+

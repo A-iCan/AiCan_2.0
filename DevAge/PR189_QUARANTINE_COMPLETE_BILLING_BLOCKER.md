@@ -65,7 +65,7 @@ or your spending limit needs to be increased. Please check the
 
 2. **Verify Workflows Resume**
    ```bash
-   gh pr checks 189 --repo teano-uTTu-9788/AiCan_2.0 --watch
+   gh pr checks 189 --repo A-iCan/AiCan_2.0 --watch
    ```
 
 3. **Update Branch Protection** (after workflows green)

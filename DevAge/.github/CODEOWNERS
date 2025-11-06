@@ -2,37 +2,37 @@
 # Format: path/pattern @github-username
 
 # Global fallback - all files require review
-* @teano-uTTu-9788
+* @A-iCan
 
 # Extension (Track B) - CU (Cursor IDE) owns
-/chrome-extension/ @teano-uTTu-9788
-/chrome-extension/**/*.js @teano-uTTu-9788
-/chrome-extension/**/*.html @teano-uTTu-9788
-/chrome-extension/manifest.json @teano-uTTu-9788
+/chrome-extension/ @A-iCan
+/chrome-extension/**/*.js @A-iCan
+/chrome-extension/**/*.html @A-iCan
+/chrome-extension/manifest.json @A-iCan
 
 # Serverless (Tracks A, B) - CC (Claude Code) + CU shared
-/serverless/ @teano-uTTu-9788
-/serverless/api/ @teano-uTTu-9788
-/serverless/public/ @teano-uTTu-9788
+/serverless/ @A-iCan
+/serverless/api/ @A-iCan
+/serverless/public/ @A-iCan
 
 # Infrastructure & CI/CD - CC (Claude Code) owns
-/.github/ @teano-uTTu-9788
-/.github/workflows/ @teano-uTTu-9788
-/bus/ @teano-uTTu-9788
-/bin/ @teano-uTTu-9788
+/.github/ @A-iCan
+/.github/workflows/ @A-iCan
+/bus/ @A-iCan
+/bin/ @A-iCan
 
 # SOP & Documentation - CD (Claude Desktop) strategic, all review
-/SOP_v13.md @teano-uTTu-9788
-/.cursorrules @teano-uTTu-9788
-/CLAUDE.md @teano-uTTu-9788
-/README.md @teano-uTTu-9788
+/SOP_v13.md @A-iCan
+/.cursorrules @A-iCan
+/CLAUDE.md @A-iCan
+/README.md @A-iCan
 
 # Coordination & Bus Protocol - All agents
-/coordination/ @teano-uTTu-9788
-/protocols/ @teano-uTTu-9788
+/coordination/ @A-iCan
+/protocols/ @A-iCan
 
 # Critical files require explicit approval
-.mailmap @teano-uTTu-9788
-package.json @teano-uTTu-9788
-requirements.txt @teano-uTTu-9788
+.mailmap @A-iCan
+package.json @A-iCan
+requirements.txt @A-iCan
 

@@ -4,7 +4,7 @@
 # Monitors Vercel deployment and shows live status
 
 DASHBOARD_URL="https://aican-producer-console.vercel.app"
-GITHUB_REPO="teano-uTTu-9788/AiCan_2.0"
+GITHUB_REPO="A-iCan/AiCan_2.0"
 VERCEL_GITHUB_APP="https://github.com/apps/vercel/installations/new"
 
 echo "=========================================="

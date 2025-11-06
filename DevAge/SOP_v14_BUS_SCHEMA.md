@@ -189,7 +189,7 @@ All messages written to `/Users/nguythe/DevAge/bus/message_bus.jsonl` and `/User
   "payload": {
     "event_type": "ASSESSMENT_REQUEST",
     "status": "PENDING_REVIEW",
-    "artifact_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/123",
+    "artifact_url": "https://github.com/A-iCan/AiCan_2.0/pull/123",
     "assessment_scope": "SOLID compliance, bus protocol adherence",
     "assessment_criteria": ["KASD", "RCA", "SOLID"]
   },
@@ -211,7 +211,7 @@ All messages written to `/Users/nguythe/DevAge/bus/message_bus.jsonl` and `/User
   "payload": {
     "event_type": "ASSESSMENT_COMPLETE",
     "status": "APPROVED",
-    "artifact_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/123",
+    "artifact_url": "https://github.com/A-iCan/AiCan_2.0/pull/123",
     "findings": ["SOLID principles followed", "Bus protocol compliant"],
     "recommendations": [],
     "approval_status": "APPROVED"

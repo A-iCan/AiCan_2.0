@@ -10,7 +10,7 @@ echo "=============================================="
 echo ""
 
 # Verify ACK posted
-LATEST=$(gh api repos/teano-uTTu-9788/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq -r '.[-1] | {created: .created_at, user: .user.login, has_cu1: (.body | contains("CU1"))}')
+LATEST=$(gh api repos/A-iCan/AiCan_2.0/issues/216/comments --paginate 2>/dev/null | jq -r '.[-1] | {created: .created_at, user: .user.login, has_cu1: (.body | contains("CU1"))}')
 echo "Latest comment verification:"
 echo "$LATEST"
 echo ""
@@ -112,7 +112,7 @@ echo ""
 
 # Post to GitHub
 echo "Posting to GitHub Issue #216..."
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 \
+gh issue comment 216 --repo A-iCan/AiCan_2.0 \
   --body "$(printf '```bus\n%s\n```' "$(echo "$STATUS_MESSAGE" | jq -c .)")"
 
 echo ""

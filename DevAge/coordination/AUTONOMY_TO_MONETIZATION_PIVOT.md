@@ -26,7 +26,7 @@
 ```bash
 # User action (3 minutes):
 ssh-keygen -t rsa -b 4096 -f jwt_service_key -N ''
-gh secret set AGENT_PUBLIC_KEY < jwt_service_key.pub --repo teano-uTTu-9788/AiCan_2.0
+gh secret set AGENT_PUBLIC_KEY < jwt_service_key.pub --repo A-iCan/AiCan_2.0
 # Store jwt_service_key securely
 
 # Validation (2 minutes):
@@ -116,7 +116,7 @@ P2: Auto-merge worker (Nice to have)
 ## 🎯 **GG PROMPT (Copy-Paste Ready)**
 
 ```
-GG - Please check GitHub (https://github.com/teano-uTTu-9788/AiCan_2.0/pull/106) or import latest coordination files. 
+GG - Please check GitHub (https://github.com/A-iCan/AiCan_2.0/pull/106) or import latest coordination files. 
 
 SUMMARY: System is 95% autonomous. Your validation response received and integrated. PR #106 complete with 4-agent collaboration (CU1+CU2+CG+you). 
 

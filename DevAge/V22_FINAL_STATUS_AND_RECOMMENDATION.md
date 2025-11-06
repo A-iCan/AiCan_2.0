@@ -91,7 +91,7 @@ The blocker IS the **branch protection rules** requiring 8 legacy checks.
 
 ```bash
 # Option 1: Via GitHub UI (easiest)
-# 1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/branch_protection_rules
+# 1. Go to: https://github.com/A-iCan/AiCan_2.0/settings/branch_protection_rules
 # 2. Edit rule for "main"
 # 3. In "Require status checks to pass before merging"
 # 4. REMOVE these 8 legacy checks:
@@ -110,7 +110,7 @@ The blocker IS the **branch protection rules** requiring 8 legacy checks.
 
 # Option 2: Via gh CLI (if admin scope available)
 gh api --method PUT \
-  repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection/required_status_checks \
+  repos/A-iCan/AiCan_2.0/branches/main/protection/required_status_checks \
   -f strict=true \
   -f contexts[]='sop-v22-conformance' \
   -f contexts[]='VAP/run-and-log'
@@ -191,9 +191,9 @@ gh api --method PUT \
 
 ## 🔗 References
 
-- **PR #189:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/189
+- **PR #189:** https://github.com/A-iCan/AiCan_2.0/pull/189
 - **Commit:** 62cc216a275b28a15fe12c0b6bb6cbc2921fc3e8
-- **Branch Protection:** https://github.com/teano-uTTu-9788/AiCan_2.0/settings/branch_protection_rules
+- **Branch Protection:** https://github.com/A-iCan/AiCan_2.0/settings/branch_protection_rules
 - **Bus Notification:** governance stream, correlation_id: cu-v22-final-status-20251027
 
 ---

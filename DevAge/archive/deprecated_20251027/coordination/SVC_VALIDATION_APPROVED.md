@@ -195,7 +195,7 @@ None! All evaluated PRs passed.
 
 **Artifacts Available:**
 ```bash
-gh run download 18819108097 --repo teano-uTTu-9788/AiCan_2.0 --name auto-merge-results
+gh run download 18819108097 --repo A-iCan/AiCan_2.0 --name auto-merge-results
 ```
 
 ---

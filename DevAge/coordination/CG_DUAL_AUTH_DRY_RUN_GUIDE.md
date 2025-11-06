@@ -16,7 +16,7 @@ openssl genrsa -out dev_agent_key.pem 2048
 openssl rsa -in dev_agent_key.pem -pubout -out dev_agent_key_pub.pem
 
 # Add public key to GitHub secrets
-gh secret set AGENT_PUBLIC_KEY < dev_agent_key_pub.pem --repo teano-uTTu-9788/AiCan_2.0
+gh secret set AGENT_PUBLIC_KEY < dev_agent_key_pub.pem --repo A-iCan/AiCan_2.0
 ```
 
 ### 2. Create Test Directive
@@ -75,7 +75,7 @@ git push -f origin bridge-inbox
 ```bash
 # Set environment
 export INSTALLATION_TOKEN="<github-app-token>"
-export TARGET_REPO="teano-uTTu-9788/AiCan_2.0"
+export TARGET_REPO="A-iCan/AiCan_2.0"
 export DRY_RUN=1
 
 # Run worker

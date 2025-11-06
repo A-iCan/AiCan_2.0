@@ -27,7 +27,7 @@ You've successfully:
 **Steps**:
 1. **Open this link**:
    ```
-   https://github.com/teano-uTTu-9788/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
+   https://github.com/A-iCan/AiCan_2.0/blob/main/.github/workflows/comment_intake_to_outbox.yml
    ```
 
 2. **Click the pencil icon** (top right corner)

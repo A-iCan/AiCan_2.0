@@ -81,7 +81,7 @@ DevAge/
 
 ```bash
 # Clone repository
-git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
+git clone https://github.com/A-iCan/AiCan_2.0.git
 cd AiCan_2.0/DevAge
 
 # Track 1: Chrome Extension (Local Testing)
@@ -161,7 +161,7 @@ See deployment guides in each track's directory.
 This is a private development project. For questions or collaboration inquiries:
 
 **Email:** theanhbach@gmail.com  
-**GitHub:** https://github.com/teano-uTTu-9788/AiCan_2.0
+**GitHub:** https://github.com/A-iCan/AiCan_2.0
 
 ---
 

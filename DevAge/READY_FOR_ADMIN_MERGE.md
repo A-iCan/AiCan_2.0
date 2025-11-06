@@ -12,7 +12,7 @@
 
 ### Step 1: Merge PR #187 (5 minutes)
 
-**PR:** https://github.com/teano-uTTu-9788/AiCan_2.0/pull/187
+**PR:** https://github.com/A-iCan/AiCan_2.0/pull/187
 
 **Via GitHub UI:**
 1. Go to PR #187
@@ -22,7 +22,7 @@
 
 **Via CLI:**
 ```bash
-gh pr merge 187 --repo teano-uTTu-9788/AiCan_2.0 --squash
+gh pr merge 187 --repo A-iCan/AiCan_2.0 --squash
 ```
 
 **What This Does:**
@@ -54,7 +54,7 @@ gh pr create --title "test: Trigger SOP v22 checks" \
 
 **Verify Checks Are Discoverable:**
 ```bash
-OWNER=teano-uTTu-9788 REPO=AiCan_2.0
+OWNER=A-iCan REPO=AiCan_2.0
 HEAD_SHA=$(gh api repos/$OWNER/$REPO/commits/main --jq .sha)
 gh api repos/$OWNER/$REPO/commits/$HEAD_SHA/check-runs \
   --jq '.check_runs[].name' | sort -u
@@ -94,7 +94,7 @@ This script:
 
 **Option B: Manual Command**
 ```bash
-OWNER=teano-uTTu-9788 REPO=AiCan_2.0
+OWNER=A-iCan REPO=AiCan_2.0
 gh api -X PUT repos/$OWNER/$REPO/branches/main/protection --input - <<'JSON'
 {
   "required_status_checks": {
@@ -186,7 +186,7 @@ SOP: v22.0"
 ### All-in-One Sequence
 ```bash
 # Step 1: Merge PR
-gh pr merge 187 --repo teano-uTTu-9788/AiCan_2.0 --squash
+gh pr merge 187 --repo A-iCan/AiCan_2.0 --squash
 
 # Step 2: Trigger checks (test PR)
 cd /Users/nguythe

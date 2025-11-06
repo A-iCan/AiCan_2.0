@@ -35,7 +35,7 @@
 ### Check Intake Workflow Run
 
 ```bash
-gh run list -R teano-uTTu-9788/AiCan_2.0 \
+gh run list -R A-iCan/AiCan_2.0 \
   --workflow "Comment Intake → Outbox" \
   --limit 3
 ```
@@ -48,7 +48,7 @@ Status      Conclusion  Workflow                    Name
 
 **Get Logs**:
 ```bash
-gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
+gh run view RUN_ID -R A-iCan/AiCan_2.0 --log
 ```
 
 **What to See in Logs**:
@@ -133,7 +133,7 @@ abc1234 comment-intake: append 123456789 (def5678)
 ### Check Publisher Workflow Run
 
 ```bash
-gh run list -R teano-uTTu-9788/AiCan_2.0 \
+gh run list -R A-iCan/AiCan_2.0 \
   --workflow "Bridge Outbox Publisher" \
   --limit 3
 ```
@@ -146,7 +146,7 @@ Status      Conclusion  Workflow                    Name
 
 **Get Logs**:
 ```bash
-gh run view RUN_ID -R teano-uTTu-9788/AiCan_2.0 --log
+gh run view RUN_ID -R A-iCan/AiCan_2.0 --log
 ```
 
 **What to See**:

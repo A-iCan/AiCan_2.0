@@ -124,11 +124,11 @@ ssh-keygen -t rsa -b 4096 -m PEM -f ~/service_key.pem -N ""
 ssh-keygen -f ~/service_key.pem -e -m PEM > ~/service_key_pub.pem
 
 # Set secrets
-gh secret set SERVICE_JWT_PRIVATE_KEY --repo teano-uTTu-9788/AiCan_2.0 --body "$(cat ~/service_key.pem)"
-gh secret set AGENT_ALLOWLIST --repo teano-uTTu-9788/AiCan_2.0 --body "AutonomousCodeImprover"
+gh secret set SERVICE_JWT_PRIVATE_KEY --repo A-iCan/AiCan_2.0 --body "$(cat ~/service_key.pem)"
+gh secret set AGENT_ALLOWLIST --repo A-iCan/AiCan_2.0 --body "AutonomousCodeImprover"
 
 # Verify
-gh secret list --repo teano-uTTu-9788/AiCan_2.0
+gh secret list --repo A-iCan/AiCan_2.0
 ```
 
 ## Verification Checklist
@@ -137,7 +137,7 @@ After deployment:
 
 - [ ] Workflow runs successfully (HTTP 204 dispatch)
   ```bash
-  gh run list --repo teano-uTTu-9788/AiCan_2.0 --workflow agent_executor.yml --limit 5
+  gh run list --repo A-iCan/AiCan_2.0 --workflow agent_executor.yml --limit 5
   ```
 
 - [ ] JWT-signed directives appear in bus
@@ -157,7 +157,7 @@ After deployment:
 
 - [ ] Scheduled runs every 15 minutes
   ```bash
-  gh run list --repo teano-uTTu-9788/AiCan_2.0 --workflow agent_executor.yml --limit 10
+  gh run list --repo A-iCan/AiCan_2.0 --workflow agent_executor.yml --limit 10
   ```
 
 - [ ] Health checks pass
@@ -182,7 +182,7 @@ After deployment:
 
 ### Disable Workflow
 ```bash
-gh api repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/agent_executor.yml \
+gh api repos/A-iCan/AiCan_2.0/actions/workflows/agent_executor.yml \
   --method PATCH -f state=disabled
 ```
 
@@ -203,7 +203,7 @@ launchctl unload ~/Library/LaunchAgents/com.devage.agent.*.plist
 ./scripts/agent_monitor.sh
 
 # Workflow runs
-gh run list --repo teano-uTTu-9788/AiCan_2.0 --workflow agent_executor.yml
+gh run list --repo A-iCan/AiCan_2.0 --workflow agent_executor.yml
 
 # Message bus
 tail -f /Users/nguythe/DevAge/bus/message_bus.jsonl | grep agent-exec

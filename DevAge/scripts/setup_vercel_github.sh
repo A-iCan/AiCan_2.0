@@ -9,7 +9,7 @@ echo "=========================================="
 echo ""
 
 PRODUCER_CONSOLE="/Users/nguythe/DevAge/projects/AiCan_2.0/producer-console"
-GITHUB_REPO="teano-uTTu-9788/AiCan_2.0"
+GITHUB_REPO="A-iCan/AiCan_2.0"
 
 # Check current status
 echo "📊 Current Deployment Status:"
@@ -30,7 +30,7 @@ echo "STEP 1: Visit GitHub App Installation Page"
 echo "URL: https://github.com/apps/vercel/installations/new"
 echo ""
 echo "STEP 2: Select Repository"
-echo "Choose: teano-uTTu-9788/AiCan_2.0"
+echo "Choose: A-iCan/AiCan_2.0"
 echo ""
 echo "STEP 3: Authorize Installation"
 echo "Click: 'Install' to connect Vercel to your GitHub repo"

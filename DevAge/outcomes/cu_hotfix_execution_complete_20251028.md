@@ -64,14 +64,14 @@ permissions:
 ### **PR #221**
 - **Title**: fix(intake): ensure append creates real diff
 - **Branch**: cg/fix-intake-no-trigger
-- **Link**: https://github.com/teano-uTTu-9788/AiCan_2.0/pull/221
+- **Link**: https://github.com/A-iCan/AiCan_2.0/pull/221
 - **Status**: ⏳ OPEN - awaiting review
 - **Changes**: 7 lines (+7) in `.github/workflows/comment_intake_to_outbox.yml`
 - **Scope**: Minimal, surgical, rollback-safe
 
 ### **Retest DIRECTIVE Comment**
 - **Posted On**: Issue #216 (Comment-Intake Smoke Test)
-- **Comment Link**: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216#issuecomment-3454731408
+- **Comment Link**: https://github.com/A-iCan/AiCan_2.0/issues/216#issuecomment-3454731408
 - **Correlation ID**: cu-intake-retest-20251028
 - **Expected Trigger**: Upon PR #221 merge + comment appears
 - **Timeline**: Workflow trigger + extraction + append (~1-6 min total)

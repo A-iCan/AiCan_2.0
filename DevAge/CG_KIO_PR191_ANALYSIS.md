@@ -166,7 +166,7 @@ grep -E '(^|[[:space:]])sop:[[:space:]]*v22\.' pr_body.txt
 **Verification:**
 ```bash
 # Check PR body manually
-gh pr view 191 --repo teano-uTTu-9788/AiCan_2.0 --json body -q .body | grep -E 'correlation_id|sop'
+gh pr view 191 --repo A-iCan/AiCan_2.0 --json body -q .body | grep -E 'correlation_id|sop'
 ```
 
 **Remediation:** Ensure PR body has exact format expected by grep
