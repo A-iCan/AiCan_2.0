@@ -62,15 +62,15 @@ echo "Posting 3 directives to GitHub Issue #216..."
 echo ""
 
 echo "$DIR1" | jq -c . >> bus/message_bus.jsonl
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR1" | jq -c .)")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR1" | jq -c .)")"
 echo "✅ Posted Directive 1 (PR #304 merge)"
 
 echo "$DIR2" | jq -c . >> bus/message_bus.jsonl
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR2" | jq -c .)")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR2" | jq -c .)")"
 echo "✅ Posted Directive 2 (PR #305 merge)"
 
 echo "$DIR3" | jq -c . >> bus/message_bus.jsonl
-gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR3" | jq -c .)")"
+gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "$(printf '```bus\n%s\n```' "$(echo "$DIR3" | jq -c .)")"
 echo "✅ Posted Directive 3 (Manual video)"
 
 echo ""

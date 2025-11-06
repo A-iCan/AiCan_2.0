@@ -111,7 +111,7 @@ class TestWebhookProcessing:
                 }
             },
             "repository": {
-                "full_name": "teano-uTTu-9788/AiCan_2.0",
+                "full_name": "A-iCan/AiCan_2.0",
                 "name": "AiCan_2.0"
             },
             "sender": {
@@ -123,7 +123,7 @@ class TestWebhookProcessing:
         # Webhook should contain expected fields
         assert payload["action"] == "opened"
         assert payload["pull_request"]["number"] == 1
-        assert payload["repository"]["full_name"] == "teano-uTTu-9788/AiCan_2.0"
+        assert payload["repository"]["full_name"] == "A-iCan/AiCan_2.0"
 
     def test_webhook_with_invalid_action(self):
         """Test webhook with invalid action is handled gracefully."""

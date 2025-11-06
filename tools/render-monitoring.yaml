@@ -2,7 +2,7 @@ services:
   # Streamlit Monitoring Dashboard
   - type: web
     name: aican-monitoring-dashboard
-    repo: https://github.com/teano-uTTu-9788/AiCan_2.0
+    repo: https://github.com/A-iCan/AiCan_2.0
     branch: main
     runtime: python
     buildCommand: "pip install -r tools/requirements-monitoring.txt"
@@ -22,7 +22,7 @@ services:
   # Agent Metrics Exporter (Python HTTP server)
   - type: web
     name: aican-metrics-exporter
-    repo: https://github.com/teano-uTTu-9788/AiCan_2.0
+    repo: https://github.com/A-iCan/AiCan_2.0
     branch: main
     runtime: python
     buildCommand: "pip install prometheus-client"

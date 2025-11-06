@@ -5,7 +5,7 @@
 set -e
 
 cd "$(dirname "$0")"
-REPO="teano-uTTu-9788/AiCan_2.0"
+REPO="A-iCan/AiCan_2.0"
 
 # PRs to fix
 PRS=(265 263 262 261)

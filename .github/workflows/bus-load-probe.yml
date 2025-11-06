@@ -258,7 +258,7 @@ jobs:
           }
           EOF
           
-          gh issue comment 216 --repo teano-uTTu-9788/AiCan_2.0 --body "\`\`\`bus
+          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body "\`\`\`bus
           $(cat /tmp/result.json)
           \`\`\`"
           

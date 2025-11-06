@@ -230,7 +230,7 @@ pull_request:             # On PR changes
 
 ### D. Experiment Variables
 
-**Repository**: teano-uTTu-9788/AiCan_2.0
+**Repository**: A-iCan/AiCan_2.0
 
 **Variables Set** (2025-11-05T03:33:00Z):
 
@@ -319,7 +319,7 @@ When:
 
 ### Experiment Variables Verification
 
-**Command**: `gh variable list -R teano-uTTu-9788/AiCan_2.0 | grep -E "EXPERIMENT|ALPHA|BUS"`
+**Command**: `gh variable list -R A-iCan/AiCan_2.0 | grep -E "EXPERIMENT|ALPHA|BUS"`
 
 **Output**:
 ```

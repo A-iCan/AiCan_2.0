@@ -19,7 +19,7 @@ echo "════════════════════════�
 echo ""
 
 # Configuration
-REPO_URL="https://github.com/teano-uTTu-9788/AiCan_2.0"
+REPO_URL="https://github.com/A-iCan/AiCan_2.0"
 RENDER_YAML="tools/render-monitoring.yaml"
 
 echo "Repository: $REPO_URL"

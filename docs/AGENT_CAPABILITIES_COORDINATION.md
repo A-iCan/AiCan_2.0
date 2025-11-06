@@ -194,7 +194,7 @@ Evidence: GitHub file URL
 - Collaboration: Working together on monetization deployment
 
 **Evidence:**
-- Issue #216: https://github.com/teano-uTTu-9788/AiCan_2.0/issues/216
+- Issue #216: https://github.com/A-iCan/AiCan_2.0/issues/216
 - Latest comments: Credential audit, security issues
 - Repository: All changes pushed and deployed
 

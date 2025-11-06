@@ -200,13 +200,13 @@ bash .github/workflows/post-merge-monitor.yml  # Extract script portion
 
 **Get workflow runs for specific workflow:**
 ```bash
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/runs?per_page=100" \
+gh api "/repos/A-iCan/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/runs?per_page=100" \
   | jq -r '.workflow_runs[] | [.id, .conclusion, .created_at, .updated_at] | @csv'
 ```
 
 **Calculate duration for each run:**
 ```bash
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/runs?per_page=100" \
+gh api "/repos/A-iCan/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/runs?per_page=100" \
   | jq -r '.workflow_runs[] | 
       "\(.id),\(.conclusion),\(((.updated_at | fromdateiso8601) - (.created_at | fromdateiso8601)) / 60 | floor) minutes"'
 ```
@@ -214,20 +214,20 @@ gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessmen
 **Get all workflows and their runs:**
 ```bash
 # List all workflows
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows" | jq -r '.workflows[] | [.id, .name, .path] | @tsv'
+gh api "/repos/A-iCan/AiCan_2.0/actions/workflows" | jq -r '.workflows[] | [.id, .name, .path] | @tsv'
 
 # Get runs for all workflows
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/runs?per_page=100" \
+gh api "/repos/A-iCan/AiCan_2.0/actions/runs?per_page=100" \
   | jq -r '.workflow_runs[] | [.workflow_id, .name, .conclusion, .created_at, .updated_at] | @csv'
 ```
 
 **Get billing usage (requires admin permissions):**
 ```bash
 # Get actions usage for the repository
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/usage" | jq .
+gh api "/repos/A-iCan/AiCan_2.0/actions/usage" | jq .
 
 # Get workflow timing
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/timing"
+gh api "/repos/A-iCan/AiCan_2.0/actions/workflows/adversarial-assessment-gate.yml/timing"
 ```
 
 ### 3.3 Reconciliation with GitHub Billing
@@ -241,7 +241,7 @@ gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessmen
 
 1. **Export workflow run data (last 30 days):**
    ```bash
-   gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/runs?per_page=100&created=>=$(date -d '30 days ago' +%Y-%m-%d)" \
+   gh api "/repos/A-iCan/AiCan_2.0/actions/runs?per_page=100&created=>=$(date -d '30 days ago' +%Y-%m-%d)" \
      | jq -r '.workflow_runs[] | 
          [.id, .name, .run_number, .created_at, .updated_at, .conclusion, 
           ((.updated_at | fromdateiso8601) - (.created_at | fromdateiso8601))] | @csv' \
@@ -252,7 +252,7 @@ gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/workflows/adversarial-assessmen
    ```bash
    jq -r '.workflow_runs[] | 
        [.name, ((.updated_at | fromdateiso8601) - (.created_at | fromdateiso8601)) / 60] | @csv' \
-     < <(gh api "/repos/teano-uTTu-9788/AiCan_2.0/actions/runs?per_page=100") \
+     < <(gh api "/repos/A-iCan/AiCan_2.0/actions/runs?per_page=100") \
      | awk -F, '{sum[$1]+=$2} END {for (w in sum) print w","sum[w]" minutes"}' \
      | sort -t, -k2 -rn
    ```
@@ -421,13 +421,13 @@ If branch protections were temporarily relaxed for testing:
 
 #### Check Current Protection Rules
 ```bash
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" | jq .
+gh api "/repos/A-iCan/AiCan_2.0/branches/main/protection" | jq .
 ```
 
 #### Re-enable Required Status Checks
 ```bash
 # Add back required checks
-gh api --method PUT "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" \
+gh api --method PUT "/repos/A-iCan/AiCan_2.0/branches/main/protection" \
   -f required_status_checks[strict]=true \
   -f required_status_checks[contexts][]="Adversarial Assessment Gate / require-correlation-id" \
   -f required_status_checks[contexts][]="SOP v22 Conformance / sop-v22-conformance" \
@@ -436,20 +436,20 @@ gh api --method PUT "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" 
 
 #### Re-enable Dismiss Stale Reviews
 ```bash
-gh api --method PUT "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" \
+gh api --method PUT "/repos/A-iCan/AiCan_2.0/branches/main/protection" \
   -f required_pull_request_reviews[dismiss_stale_reviews]=true \
   -f required_pull_request_reviews[require_code_owner_reviews]=true
 ```
 
 #### Re-enable Admin Enforcement
 ```bash
-gh api --method PUT "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" \
+gh api --method PUT "/repos/A-iCan/AiCan_2.0/branches/main/protection" \
   -f enforce_admins=true
 ```
 
 #### Verify Restoration
 ```bash
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" \
+gh api "/repos/A-iCan/AiCan_2.0/branches/main/protection" \
   | jq '{
       required_status_checks: .required_status_checks.contexts,
       enforce_admins: .enforce_admins.enabled,
@@ -478,7 +478,7 @@ git push origin --delete test/label-gate
 gh run list --limit 10 --json conclusion,name,workflowName
 
 # Verify branch protection is restored
-gh api "/repos/teano-uTTu-9788/AiCan_2.0/branches/main/protection" | jq .
+gh api "/repos/A-iCan/AiCan_2.0/branches/main/protection" | jq .
 
 # Verify no test artifacts remain
 git status

@@ -17,7 +17,7 @@
 1. Go to [https://vercel.com/new](https://vercel.com/new)
 2. Click "Import Project"
 3. Select "Import Git Repository"
-4. Choose `teano-uTTu-9788/AiCan_2.0`
+4. Choose `A-iCan/AiCan_2.0`
 5. Select branch: `copilot/deploy-license-verification-endpoint`
 
 ### Step 2: Configure Project (3 minutes)

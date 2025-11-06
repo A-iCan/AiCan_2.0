@@ -19,7 +19,7 @@ class BusCoordinator:
     """Automate Team Bus coordination via GitHub CLI."""
 
     TEAM_BUS_ISSUE = 216
-    REPO = "teano-uTTu-9788/AiCan_2.0"
+    REPO = "A-iCan/AiCan_2.0"
 
     def __init__(self, repo_path: Optional[str | Path] = None):
         self._repo_path = Path(repo_path).resolve() if repo_path else Path.cwd()
