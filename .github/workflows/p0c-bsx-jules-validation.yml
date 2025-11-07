@@ -53,7 +53,7 @@ jobs:
           
           API_ENDPOINT = "https://jules.googleapis.com/v1alpha/sessions"
           SOURCE_REPO = "sources/github/A-iCan/AiCan_2.0"
-          TEAM_BUS_ISSUE = "535"
+          TEAM_BUS_ISSUE = "525"
           JULES_API_KEY = os.getenv("JULES_API_KEY")
           
           TASK_PROMPT = f"""
@@ -164,7 +164,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "${{ job.status }}" = "success" ]; then
-            gh issue comment 535 -R A-iCan/AiCan_2.0 --body "{
+            gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
               \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
               \"from\": \"GitHub Actions (P0.C Jules Dispatch)\",
               \"to\": [\"ALL\", \"Jules Bot\"],
@@ -175,7 +175,7 @@ jobs:
               \"body\": \"P0.C User Flow Validation task dispatched to Jules Bot via Google Cloud authentication. Session created. Monitor: https://jules.google.com. Results will be posted to Team Bus Issue #535.\"
             }"
           else
-            gh issue comment 535 -R A-iCan/AiCan_2.0 --body "{
+            gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
               \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
               \"from\": \"GitHub Actions (P0.C Jules Dispatch)\",
               \"to\": [\"ALL\"],
