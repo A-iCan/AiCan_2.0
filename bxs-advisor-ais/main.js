@@ -219,6 +219,9 @@ function diffSet(a, b) {
 }
 
 // ---------- UI wiring ----------
+import { createHistoryView } from './components/HistoryView.js';
+import { saveAnalysis } from './services/historyService.js';
+
 const rankButtons = document.getElementById("rankButtons");
 const suitButtons = document.getElementById("suitButtons");
 const addCardBtn = document.getElementById("addCardBtn");
@@ -227,7 +230,11 @@ const yourCardsDiv = document.getElementById("yourCards");
 const cardCountSpan = document.getElementById("cardCount");
 const suggestBtn = document.getElementById("suggestBtn");
 const clearBtn = document.getElementById("clearBtn");
+const historyBtn = document.getElementById("historyBtn");
 const statusSpan = document.getElementById("status");
+
+const mainContent = document.getElementById("mainContent");
+const historyContainer = document.getElementById("historyContainer");
 
 const topHandDiv = document.getElementById("topHand");
 const midHandDiv = document.getElementById("midHand");
@@ -355,7 +362,7 @@ function initInputs() {
     explanationDiv.textContent = "";
   });
 
-  suggestBtn.addEventListener("click", ()=>{
+  suggestBtn.addEventListener("click", async ()=>{
     if (yourCards.length!==13) { status("Enter exactly 13 cards first."); return; }
     status("Computing...");
     // Deduplicate to avoid impossible duplicates (optional)
@@ -376,11 +383,37 @@ function initInputs() {
       ? "Warning: This arrangement fouls."
       : "Valid ordering (bottom ≥ middle ≥ top).";
     explanationDiv.textContent = `${note} Heuristic score: ${res.score}`;
+
+    // Save to history
+    await saveAnalysis({
+      yourCards: yourCards,
+      top: res.top,
+      mid: res.mid,
+      bot: res.bot,
+      score: res.score,
+    });
   });
 
   renderYourCards();
   renderContext();
   setSelectedView();
+
+  const historyView = createHistoryView();
+  historyContainer.appendChild(historyView);
+
+  historyBtn.addEventListener('click', () => {
+    const isHistoryVisible = !historyContainer.classList.contains('hidden');
+    if (isHistoryVisible) {
+      historyContainer.classList.add('hidden');
+      mainContent.classList.remove('hidden');
+      historyBtn.textContent = 'History';
+    } else {
+      historyContainer.classList.remove('hidden');
+      mainContent.classList.add('hidden');
+      historyView.renderHistory();
+      historyBtn.textContent = 'Back to Advisor';
+    }
+  });
 }
 
 function label5(e){
