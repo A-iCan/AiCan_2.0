@@ -164,6 +164,16 @@ const App: React.FC = () => {
       
       console.log('Backend optimal arrangement:', optimalArrangement);
 
+      // Validate that optimalArrangement has all required properties
+      if (!optimalArrangement || !optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.bottomHand) {
+        throw new Error('Backend optimizer returned invalid arrangement structure');
+      }
+
+      // Validate hand lengths
+      if (optimalArrangement.frontHand.length !== 3 || optimalArrangement.middleHand.length !== 5 || optimalArrangement.bottomHand.length !== 5) {
+        throw new Error(`Invalid hand lengths: front=${optimalArrangement.frontHand?.length || 0}, middle=${optimalArrangement.middleHand?.length || 0}, bottom=${optimalArrangement.bottomHand?.length || 0}`);
+      }
+
       // STEP 2: Validate the arrangement using Chinese Poker rules
       const validation = validateArrangement(
         optimalArrangement.frontHand,

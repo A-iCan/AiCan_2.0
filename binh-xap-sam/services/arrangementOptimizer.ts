@@ -201,14 +201,17 @@ export function findOptimalArrangement(cards: Card[]): ArrangementProposal {
 
   for (const bottomHand of bottomCombinations) {
     // Get remaining 8 cards after selecting bottom hand
-    const remaining8 = cards.filter(c => !bottomHand.includes(c));
+    // Use card key comparison instead of object reference
+    const bottomHandKeys = new Set(bottomHand.map(c => `${c.rank}${c.suit}`));
+    const remaining8 = cards.filter(c => !bottomHandKeys.has(`${c.rank}${c.suit}`));
 
     // Try all possible 5-card combinations from remaining 8 for middle hand
     const middleCombinations = combinations(remaining8, 5);
 
     for (const middleHand of middleCombinations) {
       // Front hand is the remaining 3 cards
-      const frontHand = remaining8.filter(c => !middleHand.includes(c));
+      const middleHandKeys = new Set(middleHand.map(c => `${c.rank}${c.suit}`));
+      const frontHand = remaining8.filter(c => !middleHandKeys.has(`${c.rank}${c.suit}`));
 
       // Validate arrangement (Front <= Middle <= Bottom)
       // Use full Chinese Poker rules engine
