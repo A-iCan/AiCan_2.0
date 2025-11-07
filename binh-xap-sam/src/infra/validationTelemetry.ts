@@ -123,7 +123,8 @@ export function emitValidationCoordination(
 ): void {
   const correlationId = `validation-${task}-${Date.now()}`;
   // Full agent name per SOP v24.1 § 3 (no abbreviations)
-  const agentName = 'Claude Code (Cursor Agent)';
+  // Format: Agent Name (Context) - Task - Timestamp
+  const agentName = 'Claude Code (Cursor Agent - Validation Implementation Task)';
   
   const tel: Telemetry = telemetry || {
     latency_p95_ms: undefined,

@@ -30,6 +30,9 @@ app.use(express.json());
 const PORT = process.env.PORT || 8080;
 
 // Request schemas
+// NOTE: Backend accepts 'T' format (internal format), not '10' format
+// Frontend converts '10' → 'T' before calling backend optimizer directly
+// If calling this API endpoint, frontend MUST convert '10' → 'T' first
 const CardStringSchema = z.string().regex(/^[A2-9TJQK][HDCS]$/);
 const SuggestRequestSchema = z.object({
   cards: z.array(CardStringSchema).length(13),

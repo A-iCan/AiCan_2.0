@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { Request, Response, NextFunction } from "express";
 import { performance } from "node:perf_hooks";
+import fs from "fs";
+import path from "path";
 
 /**
  * Card validation schema for Binh Xập Xám (Capsa Susun)
@@ -42,6 +44,54 @@ export const AnalyzeReqSchema = z.object({
 export type AnalyzeRequest = z.infer<typeof AnalyzeReqSchema>;
 
 /**
+ * Emit coordination protocol envelope for backend validation
+ * 
+ * Per SOP v24.1 § 3, all backend actions MUST include correlation IDs and telemetry.
+ * Envelopes are prepared for Team Bus (GitHub Issue #525) per Coordination Pattern Protocol.
+ */
+function emitBackendCoordination(
+  task: string,
+  statusKind: 'ACK' | 'COMPLETE' | 'ERROR',
+  telemetry?: { latency_ms?: number; error_rate_pct?: number },
+  extra?: any
+): void {
+  const correlationId = `backend-validation-${task}-${Date.now()}`;
+  const agentName = 'Claude Code (Cursor Agent - Backend Validation Middleware)';
+  
+  const iso = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+  
+  const envelope = {
+    type: 'STATUS',
+    status_kind: statusKind,
+    protocol: 'Coordination Pattern Protocol',
+    from: agentName,
+    to: 'Team Bus',
+    correlation_id: correlationId,
+    ts: iso(),
+    telemetry: {
+      latency_p95_ms: telemetry?.latency_ms,
+      error_rate_pct: telemetry?.error_rate_pct,
+      throughput_per_hour: undefined,
+      saturation_cpu_pct: null,
+    },
+    summary: extra || {},
+  };
+  
+  // Log to console (backend environment)
+  console.debug('[Backend Coordination Protocol]', JSON.stringify(envelope));
+  
+  // Optionally write to outbox file if path is configured
+  const outboxPath = process.env.BUS_OUTBOX || '/tmp/bus_outbox.jsonl';
+  try {
+    fs.mkdirSync(path.dirname(outboxPath), { recursive: true });
+    fs.appendFileSync(outboxPath, JSON.stringify(envelope) + '\n', 'utf8');
+  } catch (error) {
+    // Fail gracefully if outbox write fails
+    console.warn('Failed to write coordination envelope to outbox:', error);
+  }
+}
+
+/**
  * Express middleware to validate analyze request payload
  * 
  * SOP Compliance: v24.1 § 3 (Governance and Auditability)
@@ -57,6 +107,9 @@ export type AnalyzeRequest = z.infer<typeof AnalyzeReqSchema>;
 export const validateAnalyze = (req: Request, res: Response, next: NextFunction) => {
   const startTime = performance.now();
   
+  // Emit STATUS:ACK per Coordination Pattern Protocol
+  emitBackendCoordination('validate_analyze_request', 'ACK');
+  
   const result = AnalyzeReqSchema.safeParse(req.body);
   
   if (!result.success) {
@@ -71,6 +124,12 @@ export const validateAnalyze = (req: Request, res: Response, next: NextFunction)
       validation_errors: result.error.format(),
       user_message: errorMessages,
     });
+    
+    // Emit STATUS:ERROR per Coordination Pattern Protocol
+    emitBackendCoordination('validate_analyze_request', 'ERROR', {
+      latency_ms: Math.round(elapsed),
+      error_rate_pct: 100,
+    }, { error: errorMessages });
     
     return res.status(400).json({
       error: "Invalid request",
@@ -91,6 +150,11 @@ export const validateAnalyze = (req: Request, res: Response, next: NextFunction)
     cards_validated: req.body.cards.length,
   });
   
+  // Emit STATUS:COMPLETE per Coordination Pattern Protocol
+  emitBackendCoordination('validate_analyze_request', 'COMPLETE', {
+    latency_ms: Math.round(elapsed),
+    error_rate_pct: 0,
+  }, { cards_validated: req.body.cards.length });
+  
   next();
 };
-
