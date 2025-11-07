@@ -174,16 +174,29 @@ jules remote new \
 
 **CRITICAL REQUIREMENT:** All code execution MUST run inside ephemeral GitHub Actions runners.
 
+**Note:** Subject to § 0 User Override Authority - User can override this requirement with explicit directive.
+
 **Enforcement:**
 
 ```python
 # Pre-execution validation (enforced by router)
 def validate_execution_environment(task):
     if task.requires_code_execution:
+        # Check for user override (§ 0)
+        if task.has_user_override:
+            logger.warning(
+                "User override invoked per AGENTS.md § 0. "
+                "Bypassing sandbox requirement. "
+                f"Override reason: {task.override_reason}"
+            )
+            return  # Allow execution per user directive
+
+        # Standard enforcement (no override)
         if not task.environment == "ephemeral_github_actions":
             raise SecurityViolation(
                 "AGENTS.md forbids non-sandbox execution. "
-                "Task MUST run in ephemeral GitHub Actions runner."
+                "Task MUST run in ephemeral GitHub Actions runner. "
+                "User can override via § 0 if needed."
             )
 ```
 
@@ -192,6 +205,7 @@ def validate_execution_environment(task):
 - **Reproducibility:** Fresh environment for each task ensures consistency
 - **Audit Trail:** GitHub Actions provides complete execution logs
 - **Zero Regression:** Failed tasks don't affect production environment
+- **Override Available:** User can bypass via § 0 for emergencies or special cases
 
 ---
 
@@ -357,6 +371,8 @@ on:
 **v1.2.0 (2025-11-07):**
 - Added § 0 User Override Authority (CRITICAL: User can always override any policy)
 - Added override protocol with documentation requirements
+- Updated § 2 enforcement code to check for user override before raising SecurityViolation
+- Added note to § 2 that it is subject to § 0 override authority
 - Updated version to 1.2.0, effective date 2025-11-07
 - Clarified that policies guide agents but don't restrict users
 
