@@ -44,6 +44,11 @@ def _find_gh_command():
     return shutil.which('gh') or 'gh'
 
 GH_COMMAND = _find_gh_command()
+
+# Configuration
+TEAM_BUS_ISSUE = 525
+TEAM_BUS_REPO = "A-iCan/AiCan_2.0"
+MESSAGE_BUS_FILE = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
 BUS_OUTBOX = Path("/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl")
 POLL_INTERVAL = 30  # seconds between reads
 
