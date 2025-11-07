@@ -26,6 +26,7 @@ import json
 import subprocess
 import re
 import time
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Set
@@ -98,7 +99,8 @@ class BusCommand:
                 capture_output=True,
                 text=True,
                 check=True,
-                timeout=10
+                timeout=10,
+                env=dict(os.environ, PATH=os.environ.get('PATH', '/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'))
             )
             data = json.loads(result.stdout)
             comments = data.get('comments', [])
@@ -270,11 +272,15 @@ class BusCommand:
 **Next:** Processing delegated tasks...
 """
             
+            # Add delay to prevent rate limiting
+            time.sleep(2)
+            
             subprocess.run(
                 ['gh', 'issue', 'comment', str(TEAM_BUS_ISSUE), 
                  '-R', TEAM_BUS_REPO, '--body', ack_body],
                 check=True,
-                timeout=10
+                timeout=10,
+                env=dict(os.environ, PATH=os.environ.get('PATH', '/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'))
             )
             
             # Write to outbox
@@ -345,8 +351,12 @@ class BusCommand:
                 ['gh', 'issue', 'comment', str(TEAM_BUS_ISSUE), 
                  '-R', TEAM_BUS_REPO, '--body', status_body],
                 check=True,
-                timeout=10
+                timeout=10,
+                env=dict(os.environ, PATH=os.environ.get('PATH', '/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'))
             )
+            
+            # Add delay to prevent rate limiting
+            time.sleep(2)
             
             print(f"✅ Status posted for {correlation_id}")
             return True

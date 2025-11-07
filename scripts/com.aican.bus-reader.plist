@@ -26,6 +26,8 @@
         <string>A-iCan/AiCan_2.0</string>
         <key>BUS_FILE</key>
         <string>/Users/nguythe/DevAge/bus/message_bus.jsonl</string>
+        <key>PATH</key>
+        <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     </dict>
     
     <key>RunAtLoad</key>
