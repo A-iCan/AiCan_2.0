@@ -145,8 +145,22 @@ export async function analyzeBinhHand(imageBase64: string | null, manualCardsPro
             }
         });
 
+        if (!response || !response.text) {
+            throw new Error("No response received from Gemini API");
+        }
+
         const jsonString = response.text.trim();
+        if (!jsonString) {
+            throw new Error("Empty response from Gemini API");
+        }
+
         const result = JSON.parse(jsonString);
+
+        // Validate that result has required structure
+        if (!result.frontHand || !result.middleHand || !result.backHand) {
+            throw new Error("Invalid response structure from Gemini API");
+        }
+
         return result as AnalysisResult;
 
     } catch (error) {
