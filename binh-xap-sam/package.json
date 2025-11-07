@@ -18,10 +18,7 @@
     "experiment:test": "npx ts-node experiments/run-experiments.ts test",
     "experiment:pipeline": "npx ts-node experiments/run-experiments.ts pipeline",
     "experiment:list": "npx ts-node experiments/run-experiments.ts list",
-    "experiment:quick-baseline": "npx ts-node experiments/quick-baseline.ts",
-    "test:api": "jest --testPathPattern=integration",
-    "test:unit": "jest --testPathPattern=unit",
-    "test:all": "jest --coverage"
+    "experiment:quick-baseline": "npx ts-node experiments/quick-baseline.ts"
   },
   "dependencies": {
     "@google/genai": "^1.25.0",
@@ -35,12 +32,13 @@
     "@babel/preset-env": "^7.24.0",
     "@babel/preset-react": "^7.24.0",
     "@babel/preset-typescript": "^7.24.0",
+    "@playwright/test": "^1.56.1",
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^15.0.0",
     "@testing-library/user-event": "^14.5.1",
     "@types/express": "^5.0.5",
     "@types/jest": "^29.5.11",
-    "@types/node": "^22.14.0",
+    "@types/node": "^22.19.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/supertest": "^6.0.3",

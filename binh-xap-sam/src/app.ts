@@ -10,9 +10,9 @@ import express, { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
 import cors from 'cors';
 import { findOptimalArrangement } from '../services/arrangementOptimizer';
-import { playGame } from '../services/gameSimulator';
-import { evaluateHand, validateArrangement } from '../services/chinesePokerRules';
-import { updateProfile, getProfile } from '../services/opponentAnalyzer';
+import { playMultipleGames } from '../services/gameSimulator';
+import { validateArrangement } from '../services/chinesePokerRules';
+import { getProfile, getOrCreateProfile, OpponentArchetype } from '../services/opponentAnalyzer';
 import { Card, Rank, Suit } from '../types';
 
 const app = express();
@@ -99,32 +99,43 @@ app.post('/api/v1/arrange', async (req: Request, res: Response, next: NextFuncti
 app.post('/api/v1/simulate', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { cards, numGames, numOpponents } = SimulateRequestSchema.parse(req.body);
-    
     const cardArray: Card[] = cards.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
-    
-    // Use existing gameSimulator service
-    const results = [];
-    for (let i = 0; i < numGames; i++) {
-      const result = playGame(cardArray, numOpponents);
-      results.push(result);
+
+    const arrangement = findOptimalArrangement(cardArray);
+    if (arrangement.frontHand.length !== 3 || arrangement.middleHand.length !== 5 || arrangement.bottomHand.length !== 5) {
+      res.status(422).json({
+        error: 'ArrangementError',
+        message: 'Unable to compute optimal arrangement from provided cards.'
+      });
+      return;
     }
-    
-    const wins = results.filter(r => r.outcome === 'win').length;
-    const losses = results.filter(r => r.outcome === 'loss').length;
-    const ties = results.filter(r => r.outcome === 'tie').length;
-    const avgScore = results.reduce((sum, r) => sum + r.playerScore, 0) / results.length;
-    
+
+    const { games, stats } = playMultipleGames(
+      arrangement.frontHand,
+      arrangement.middleHand,
+      arrangement.bottomHand,
+      numGames
+    );
+
     res.json({
       success: true,
+      arrangement: {
+        frontHand: arrangement.frontHand.map(c => `${c.rank}${c.suit}`),
+        middleHand: arrangement.middleHand.map(c => `${c.rank}${c.suit}`),
+        bottomHand: arrangement.bottomHand.map(c => `${c.rank}${c.suit}`),
+        score: arrangement.score,
+        confidence: arrangement.confidence,
+        reasoning: arrangement.reasoning
+      },
       simulation: {
         numGames,
         numOpponents,
-        wins,
-        losses,
-        ties,
-        winRate: wins / numGames,
-        averageScore: avgScore,
-        results: results.slice(0, 10) // Return first 10 for inspection
+        wins: stats.wins,
+        losses: stats.losses,
+        ties: stats.ties,
+        winRate: stats.winRate / 100,
+        averageScoreDelta: stats.averageScoreDelta,
+        sample: games.slice(0, Math.min(5, games.length))
       }
     });
   } catch (error) {
@@ -144,35 +155,28 @@ app.post('/api/v1/evaluate', async (req: Request, res: Response, next: NextFunct
     const frontCards: Card[] = frontHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
     const middleCards: Card[] = middleHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
     const bottomCards: Card[] = bottomHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
-    
-    const isValid = validateArrangement({
-      frontHand: frontCards,
-      middleHand: middleCards,
-      bottomHand: bottomCards
-    });
-    
-    const frontEval = evaluateHand(frontCards);
-    const middleEval = evaluateHand(middleCards);
-    const bottomEval = evaluateHand(bottomCards);
-    
+
+    const evaluation = validateArrangement(frontCards, middleCards, bottomCards);
+
     res.json({
       success: true,
       evaluation: {
-        isValid,
+        isValid: evaluation.isValid,
+        violations: evaluation.violations,
         frontHand: {
           cards: frontHand.map(c => `${c.rank}${c.suit}`),
-          handType: frontEval.handType,
-          score: frontEval.score
+          handType: evaluation.front.rankName,
+          score: evaluation.front.score
         },
         middleHand: {
           cards: middleHand.map(c => `${c.rank}${c.suit}`),
-          handType: middleEval.handType,
-          score: middleEval.score
+          handType: evaluation.middle.rankName,
+          score: evaluation.middle.score
         },
         bottomHand: {
           cards: bottomHand.map(c => `${c.rank}${c.suit}`),
-          handType: bottomEval.handType,
-          score: bottomEval.score
+          handType: evaluation.bottom.rankName,
+          score: evaluation.bottom.score
         }
       }
     });
@@ -218,21 +222,43 @@ app.post('/api/v1/profiles/update', async (req: Request, res: Response, next: Ne
   try {
     const data = ProfileUpdateSchema.parse(req.body);
     
-    if (data.frontHand && data.middleHand && data.bottomHand && data.outcome) {
+    const profile = getOrCreateProfile(data.opponentId);
+
+    if (data.frontHand && data.middleHand && data.bottomHand) {
       const frontCards: Card[] = data.frontHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
       const middleCards: Card[] = data.middleHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
       const bottomCards: Card[] = data.bottomHand.map(c => ({ rank: c.rank as Rank, suit: c.suit as Suit }));
-      
-      updateProfile(data.opponentId, {
-        frontHand: frontCards,
-        middleHand: middleCards,
-        bottomHand: bottomCards
-      }, data.outcome);
+
+      profile.arrangements.frontHands.push(frontCards);
+      profile.arrangements.middleHands.push(middleCards);
+      profile.arrangements.bottomHands.push(bottomCards);
     }
-    
+
+    if (data.outcome) {
+      if (data.outcome === 'win') profile.wins += 1;
+      if (data.outcome === 'loss') profile.losses += 1;
+      if (data.outcome === 'tie') profile.ties += 1;
+
+      const total = profile.wins + profile.losses + profile.ties;
+      if (total > 0) {
+        profile.winRate = (profile.wins / total) * 100;
+      }
+    }
+
+    profile.totalGames += 1;
+    profile.lastUpdated = new Date();
+
     res.json({
       success: true,
-      message: 'Profile updated'
+      profile: {
+        opponentId: data.opponentId,
+        totalGames: profile.totalGames,
+        wins: profile.wins,
+        losses: profile.losses,
+        ties: profile.ties,
+        winRate: profile.winRate,
+        archetype: profile.archetype ?? OpponentArchetype.Unknown
+      }
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
@@ -245,10 +271,12 @@ app.post('/api/v1/profiles/update', async (req: Request, res: Response, next: Ne
 
 app.use(errorHandler);
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Chinese Poker API listening on port ${PORT}`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => {
+    console.log(`Chinese Poker API listening on port ${PORT}`);
+  });
+}
 
 export default app;
 
