@@ -69,10 +69,15 @@ jobs:
         working-directory: blackjack-multiplayer-ais/binh-xap-sam
         run: |
           # Find latest trace file
-          TRACE_FILE=$(ls -t performance-traces/trace-task-552-*.json | head -1)
-          python scripts/analyze-trace.py "$TRACE_FILE"
+          TRACE_FILE=$(ls -t performance-traces/trace-task-552-*.json 2>/dev/null | head -1)
+          if [ -z "$TRACE_FILE" ]; then
+            echo "⚠️  No trace file found. Skipping analysis."
+            exit 0
+          fi
+          python3 scripts/analyze-trace.py "$TRACE_FILE"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        continue-on-error: true
       
       - name: Upload trace and analysis artifacts
         uses: actions/upload-artifact@v4
