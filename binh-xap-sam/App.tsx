@@ -178,11 +178,15 @@ const App: React.FC = () => {
 
       // Convert normalized string array to Card[] format
       const cards: Card[] = normalizedCards.map(cardStr => {
-        // Handle "10" rank (two characters)
+        // Handle "10" rank (two characters) - convert to internal 'T' format
         const rank = cardStr.length === 3 ? cardStr.slice(0, 2) : cardStr[0];
         const suit = cardStr.slice(-1);
+        
+        // Convert '10' to 'T' to match internal Rank type
+        const normalizedRank = rank.toUpperCase() === '10' ? 'T' : rank.toUpperCase();
+        
         return {
-          rank: rank.toUpperCase() as Rank,
+          rank: normalizedRank as Rank,
           suit: suit.toUpperCase() as Suit
         };
       });
