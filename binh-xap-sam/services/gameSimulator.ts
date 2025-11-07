@@ -6,6 +6,7 @@
 
 import { Card, Rank, Suit } from '../types';
 import { evaluateHandStrength } from './arrangementOptimizer';
+import { validateArrangement } from './chinesePokerRules';
 
 export interface GameResult {
   playerFront: Card[];
@@ -98,6 +99,7 @@ function calculateHandScore(front: Card[], middle: Card[], bottom: Card[]): numb
 
 /**
  * Determine game outcome: compare player vs opponent arrangements
+ * Now includes validation to detect foul hands
  */
 export function determineWinner(
   playerFront: Card[],
@@ -107,8 +109,18 @@ export function determineWinner(
   opponentMiddle: Card[],
   opponentBottom: Card[]
 ): { outcome: 'win' | 'loss' | 'tie'; playerScore: number; opponentScore: number } {
-  const playerScore = calculateHandScore(playerFront, playerMiddle, playerBottom);
-  const opponentScore = calculateHandScore(opponentFront, opponentMiddle, opponentBottom);
+  // Validate arrangements (foul hands are penalized)
+  const playerValidation = validateArrangement(playerFront, playerMiddle, playerBottom);
+  const opponentValidation = validateArrangement(opponentFront, opponentMiddle, opponentBottom);
+
+  // Handle foul hands: penalize with -999 score
+  const playerScore = playerValidation.isValid 
+    ? calculateHandScore(playerFront, playerMiddle, playerBottom)
+    : -999; // Foul penalty
+  
+  const opponentScore = opponentValidation.isValid
+    ? calculateHandScore(opponentFront, opponentMiddle, opponentBottom)
+    : -999; // Foul penalty
 
   if (playerScore > opponentScore) {
     return { outcome: 'win', playerScore, opponentScore };

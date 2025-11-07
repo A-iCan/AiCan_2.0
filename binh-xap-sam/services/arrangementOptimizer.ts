@@ -18,6 +18,7 @@
  */
 
 import { Card, Rank } from '../types';
+import { evaluateHand, HandEvaluation } from './chinesePokerRules';
 
 /**
  * Hand strength evaluation for Chinese Poker
@@ -48,55 +49,40 @@ export interface ArrangementProposal {
 }
 
 /**
- * PHASE 6A STUB: Calculate hand strength for a given set of cards
- *
- * This is a placeholder for the full hand evaluation logic that will be
- * implemented during Phase 6A. Current implementation returns basic metrics.
- *
- * TODO Phase 6A:
- * - Implement complete poker hand recognition (pairs, straights, flushes, etc.)
- * - Add Chinese Poker specific hand rankings
- * - Optimize for qualifying hand detection (Front hand must be <= Middle, Middle <= Bottom)
- * - Add scoring system that accounts for bonus points (Natural 8, pair plus front, etc.)
+ * Calculate hand strength for a given set of cards
+ * 
+ * NOW USES FULL CHINESE POKER RULES ENGINE
+ * Replaced basic implementation with complete chinesePokerRules.evaluateHand()
+ * Supports all poker hand types: straights, flushes, full houses, etc.
+ * 
+ * @deprecated Use chinesePokerRules.evaluateHand() directly for new code
+ * Kept for backward compatibility with existing code
  */
 export function evaluateHandStrength(cards: Card[]): { strength: HandStrength; score: number } {
   if (cards.length === 0) {
     return { strength: HandStrength.HighCard, score: 0 };
   }
 
-  // Count card ranks for pair/three-of-a-kind detection
-  const rankCounts = new Map<Rank, number>();
-  cards.forEach(card => {
-    rankCounts.set(card.rank, (rankCounts.get(card.rank) || 0) + 1);
-  });
+  // Use full Chinese Poker rules engine
+  const evaluation = evaluateHand(cards);
+  
+  // Map HandRanking to HandStrength enum
+  const rankingToStrength: Record<number, HandStrength> = {
+    0: HandStrength.HighCard,
+    100: HandStrength.Pair,
+    200: HandStrength.TwoPair,
+    300: HandStrength.ThreeOfAKind,
+    400: HandStrength.Straight,
+    500: HandStrength.Flush,
+    600: HandStrength.FullHouse,
+    700: HandStrength.FourOfAKind,
+    800: HandStrength.StraightFlush,
+    900: HandStrength.StraightFlush, // Royal Flush maps to StraightFlush
+  };
 
-  // Check for pairs and three-of-a-kind (basic, non-optimal implementation)
-  const counts = Array.from(rankCounts.values()).sort((a, b) => b - a);
-
-  let strength = HandStrength.HighCard;
-  let score = 0;
-
-  if (counts[0] >= 4) {
-    strength = HandStrength.FourOfAKind;
-    score = 800;
-  } else if (counts[0] === 3 && counts[1] === 2) {
-    strength = HandStrength.FullHouse;
-    score = 700;
-  } else if (counts[0] === 3) {
-    strength = HandStrength.ThreeOfAKind;
-    score = 300;
-  } else if (counts[0] === 2 && counts[1] === 2) {
-    strength = HandStrength.TwoPair;
-    score = 200;
-  } else if (counts[0] === 2) {
-    strength = HandStrength.Pair;
-    score = 100;
-  } else {
-    strength = HandStrength.HighCard;
-    score = Math.max(...cards.map(c => cardRankValue(c.rank))) || 0;
-  }
-
-  return { strength, score };
+  const strength = rankingToStrength[evaluation.ranking] || HandStrength.HighCard;
+  
+  return { strength, score: evaluation.score };
 }
 
 /**
@@ -142,9 +128,10 @@ export function calculateArrangementScore(
     return -9999; // Invalid arrangement
   }
 
-  const front = evaluateHandStrength(frontHand);
-  const middle = evaluateHandStrength(middleHand);
-  const bottom = evaluateHandStrength(bottomHand);
+  // Use full Chinese Poker rules engine
+  const front = evaluateHand(frontHand);
+  const middle = evaluateHand(middleHand);
+  const bottom = evaluateHand(bottomHand);
 
   // Check constraint: Front <= Middle <= Bottom
   const isValid = front.score <= middle.score && middle.score <= bottom.score;
@@ -224,13 +211,14 @@ export function findOptimalArrangement(cards: Card[]): ArrangementProposal {
       const frontHand = remaining8.filter(c => !middleHand.includes(c));
 
       // Validate arrangement (Front <= Middle <= Bottom)
-      const frontStrength = evaluateHandStrength(frontHand);
-      const middleStrength = evaluateHandStrength(middleHand);
-      const bottomStrength = evaluateHandStrength(bottomHand);
+      // Use full Chinese Poker rules engine
+      const frontEval = evaluateHand(frontHand);
+      const middleEval = evaluateHand(middleHand);
+      const bottomEval = evaluateHand(bottomHand);
 
       // Only consider valid arrangements
-      if (frontStrength.score <= middleStrength.score && middleStrength.score <= bottomStrength.score) {
-        const score = frontStrength.score + middleStrength.score + bottomStrength.score;
+      if (frontEval.score <= middleEval.score && middleEval.score <= bottomEval.score) {
+        const score = frontEval.score + middleEval.score + bottomEval.score;
         arrangementCount++;
 
         if (score > bestScore) {

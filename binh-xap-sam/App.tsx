@@ -2,6 +2,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { InputMode, AnalysisResult, Card, Rank, Suit, OpponentArchetype } from './types';
 import { analyzeBinhHand } from './services/geminiService';
+import { validateArrangement } from './services/chinesePokerRules';
 import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
 import AnalysisDisplay from './components/AnalysisDisplay';
 import ManualCardInput from './components/ManualCardInput';
@@ -84,6 +85,19 @@ const App: React.FC = () => {
 
     try {
       const result = await analyzeBinhHand(capturedImage, undefined);
+      
+      // Validate arrangement before displaying
+      const validation = validateArrangement(
+        result.frontHand,
+        result.middleHand,
+        result.bottomHand
+      );
+
+      if (!validation.isValid) {
+        setError(`⚠️ Invalid arrangement detected: ${validation.violations.join('; ')}. Results may be incorrect.`);
+        // Still show result but warn user
+      }
+      
       setAnalysisResult(result);
     } catch (err) {
       console.error(err);
@@ -149,6 +163,19 @@ const App: React.FC = () => {
       
       // Call Gemini with text-only analysis (no image needed)
       const result = await analyzeBinhHand(null, manualPrompt);
+      
+      // Validate arrangement before displaying
+      const validation = validateArrangement(
+        result.frontHand,
+        result.middleHand,
+        result.bottomHand
+      );
+
+      if (!validation.isValid) {
+        setError(`⚠️ Invalid arrangement detected: ${validation.violations.join('; ')}. Results may be incorrect.`);
+        // Still show result but warn user
+      }
+      
       setAnalysisResult(result);
       
       // Clear manual cards after successful analysis
@@ -191,10 +218,11 @@ const App: React.FC = () => {
 
     if (analysisResult) {
       // Get opponent profile for strategy display
-      const opponentProfile = getProfile('opponent-' + Math.floor(Date.now() / 1000));
-      const archetypeToDisplay = opponentProfile?.archetype || OpponentArchetype.Unknown;
-      const winRateForDisplay = opponentProfile?.performanceMetrics?.winRate || 0;
-      const gamesPlayedForDisplay = opponentProfile?.totalGames || 0;
+      // Note: Opponent profiles are tracked across game simulations automatically via GameSimulatorPanel
+      // LearningDashboard reads directly from backend getDashboardMetrics() for real-time updates
+      const archetypeToDisplay = OpponentArchetype.Unknown;  // Will be shown from LearningDashboard
+      const winRateForDisplay = 0;  // Will be shown from LearningDashboard
+      const gamesPlayedForDisplay = 0;  // Will be shown from LearningDashboard
 
       return (
         <div className="space-y-8">

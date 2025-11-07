@@ -58,21 +58,15 @@ const GameSimulatorPanel: React.FC<GameSimulatorPanelProps> = ({
 
         // Track opponent learning
         if (trackOpponents) {
-          recordOpponentGame(opponentIdRef.current, {
-            front: opponentFront,
-            middle: opponentMiddle,
-            bottom: opponentBottom,
-          }, gameResult);
-
-          // Get updated profile and update learning weights
-          const didWeWin = gameResult.outcome === 'win';
+          // Record opponent game and get updated profile (single call, no duplication)
           const profile = recordOpponentGame(opponentIdRef.current, {
             front: opponentFront,
             middle: opponentMiddle,
             bottom: opponentBottom,
           }, gameResult);
 
-          // Classify opponent archetype and update learning
+          // Classify opponent archetype and update learning weights
+          const didWeWin = gameResult.outcome === 'win';
           const archetypeInfo = classifyOpponent(profile);
           updateLearningWeights(archetypeInfo.archetype, gameResult, didWeWin);
         }
@@ -98,6 +92,9 @@ const GameSimulatorPanel: React.FC<GameSimulatorPanelProps> = ({
       setStats(stats);
     } catch (error) {
       console.error('Simulation error:', error);
+      // Graceful error handling - inform user but don't crash
+      const errorMsg = error instanceof Error ? error.message : 'Unknown error during simulation';
+      alert(`Simulation failed: ${errorMsg}. Please check console for details.`);
     } finally {
       setIsRunning(false);
       setProgress(0);
