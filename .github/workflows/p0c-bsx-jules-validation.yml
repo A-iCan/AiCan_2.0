@@ -116,7 +116,8 @@ jobs:
                   "source": SOURCE_REPO,
                   "githubRepoContext": {
                       "startingBranch": "main"
-                  }
+                  },
+                  "automationMode": "AUTO_CREATE_PR"
               }
           }
           
