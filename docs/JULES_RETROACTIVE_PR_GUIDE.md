@@ -45,7 +45,39 @@ gh pr create --repo A-iCan/AiCan_2.0 \
 
 ---
 
-### Option 2: Automated Script (Limited Support)
+### Option 2: Automated Branch Detection (Recommended for Many Branches)
+
+**Script:** `scripts/create_prs_from_jules_branches.py`
+
+**Features:**
+- Automatically finds all Jules branches in repository
+- Checks if PRs already exist
+- Creates PRs for branches without PRs
+- Supports auto-merge
+
+**Usage:**
+```bash
+# Dry run (see what would be created)
+python3 scripts/create_prs_from_jules_branches.py \
+  --repo A-iCan/AiCan_2.0 \
+  --dry-run
+
+# Create PRs for all Jules branches
+python3 scripts/create_prs_from_jules_branches.py \
+  --repo A-iCan/AiCan_2.0 \
+  --auto-merge
+```
+
+**What it does:**
+1. Fetches all branches from GitHub
+2. Identifies Jules branches (contains "jules", "session-", etc.)
+3. Checks if each branch has a PR
+4. Creates PRs for branches without PRs
+5. Optionally enables auto-merge
+
+---
+
+### Option 3: Automated Script (Limited Support)
 
 **Script:** `scripts/create_prs_from_jules_sessions.py`
 
