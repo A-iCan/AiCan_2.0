@@ -9,7 +9,7 @@
 
 import express from 'express';
 import cors from 'cors';
-import { findOptimalArrangement } from './services/arrangementOptimizer.js';
+import { findOptimalArrangement } from './services/arrangementOptimizer.ts';
 
 const app = express();
 const PORT = process.env.PORT || 8004;
