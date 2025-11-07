@@ -1,4 +1,4 @@
-import { tokenizeCards, validateCardTokens, Cards13 } from '../validation/manualCards';
+import { tokenizeCards, validateCardTokens, Cards13 } from '../src/validation/manualCards';
 
 describe('Card Tokenization and Validation', () => {
   describe('tokenizeCards', () => {
