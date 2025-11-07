@@ -66,10 +66,10 @@ function cardsToStrings(cards: Card[]): string[] {
 }
 
 /**
- * POST /v1/arrangement/suggest
+ * POST /api/v1/arrangement/suggest
  * Fast heuristic arrangement (default mode)
  */
-app.post('/v1/arrangement/suggest', validateAnalyze, async (req: Request, res: Response) => {
+app.post('/api/v1/arrangement/suggest', validateAnalyze, async (req: Request, res: Response) => {
   try {
     const body = SuggestRequestSchema.parse(req.body);
     const cards: Card[] = body.cards.map(stringToCard);
@@ -291,7 +291,7 @@ app.post('/v1/opponent/update', async (req: Request, res: Response) => {
 });
 
 // Health check
-app.get('/health', (req: Request, res: Response) => {
+app.get('/api/health', (req: Request, res: Response) => {
   res.json({
     ok: true,
     service: 'bxs-api',
