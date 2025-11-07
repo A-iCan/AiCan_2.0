@@ -27,14 +27,23 @@ import subprocess
 import re
 import time
 import os
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Set
 
-# Configuration
-TEAM_BUS_ISSUE = 525
-TEAM_BUS_REPO = "A-iCan/AiCan_2.0"
-MESSAGE_BUS_FILE = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
+# Find gh command path (handle aliases)
+def _find_gh_command():
+    """Find the actual gh command path, handling shell aliases"""
+    import shutil
+    # Try common locations
+    for path in ['/usr/local/bin/gh', '/opt/homebrew/bin/gh', '/usr/bin/gh']:
+        if os.path.exists(path):
+            return path
+    # Fallback to shutil.which (respects PATH)
+    return shutil.which('gh') or 'gh'
+
+GH_COMMAND = _find_gh_command()
 BUS_OUTBOX = Path("/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl")
 POLL_INTERVAL = 30  # seconds between reads
 
@@ -94,7 +103,7 @@ class BusCommand:
         messages = []
         try:
             result = subprocess.run(
-                ['gh', 'issue', 'view', str(TEAM_BUS_ISSUE), 
+                [GH_COMMAND, 'issue', 'view', str(TEAM_BUS_ISSUE), 
                  '-R', TEAM_BUS_REPO, '--json', 'comments'],
                 capture_output=True,
                 text=True,
@@ -276,7 +285,7 @@ class BusCommand:
             time.sleep(2)
             
             subprocess.run(
-                ['gh', 'issue', 'comment', str(TEAM_BUS_ISSUE), 
+                [GH_COMMAND, 'issue', 'comment', str(TEAM_BUS_ISSUE), 
                  '-R', TEAM_BUS_REPO, '--body', ack_body],
                 check=True,
                 timeout=10,
@@ -348,7 +357,7 @@ class BusCommand:
         
         try:
             subprocess.run(
-                ['gh', 'issue', 'comment', str(TEAM_BUS_ISSUE), 
+                [GH_COMMAND, 'issue', 'comment', str(TEAM_BUS_ISSUE), 
                  '-R', TEAM_BUS_REPO, '--body', status_body],
                 check=True,
                 timeout=10,
