@@ -38,6 +38,7 @@ async function automatedLoadTest() {
     browser = await puppeteer.launch({
       headless: headlessMode,
       devtools: devtoolsMode,
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || undefined, // Use Chromium bundled with Puppeteer
       args: [
         '--no-sandbox', // Required for CI/CD environments
         '--disable-setuid-sandbox', // Required for CI/CD environments
@@ -74,7 +75,7 @@ async function automatedLoadTest() {
     });
     
     // Wait for app to load
-    await page.waitForTimeout(2000);
+    await new Promise(resolve => setTimeout(resolve, 2000));
     
     // Inject load test function directly into page context
     const loadTestFunction = `
