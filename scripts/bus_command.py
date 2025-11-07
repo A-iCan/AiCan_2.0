@@ -3,13 +3,22 @@
 Bus Command - Coordination Pattern Protocol Loop Implementation
 SOP v24.1 § 1.1.5 COORDINATION PATTERN PROTOCOL (CPP v24.1)
 
+CLOSED-LOOP COMMUNICATION PROTOCOL:
 READ → ACK → EXECUTE → STATUS → RE-READ → LOOP
 
-This implements the full CPP loop:
-1. Read ALL unread messages (GitHub Issue #525 + message_bus.jsonl)
-2. ACK and respond to coordination messages
-3. Perform delegated tasks
-4. Read again (continuous loop)
+This implements the full CPP loop with CLOSED-LOOP COMMUNICATION:
+1. PHASE 1: READ - Read ALL unread messages (GitHub Issue #525 + message_bus.jsonl)
+2. PHASE 2: ACK - Acknowledge and respond to coordination messages
+3. PHASE 3: EXECUTE - Perform delegated tasks
+4. PHASE 7: STATUS - Post execution status
+5. PHASE 5: RE-READ - Immediately check for new messages (closed-loop feedback)
+6. LOOP - Repeat continuously
+
+CRITICAL: PHASE 5 (RE-READ) happens IMMEDIATELY after STATUS to catch
+messages that arrived during execution. This ensures closed-loop communication
+and no messages are missed, even if they arrive mid-execution.
+
+The loop continues indefinitely, ensuring continuous coordination.
 """
 
 import sys
@@ -30,12 +39,11 @@ POLL_INTERVAL = 30  # seconds between reads
 
 # Agent name mapping
 AGENT_NAME_MAP = {
-    'CU1': 'CU1',
-    'Cursor 1': 'CU1',
-    'Cursor 1 (CU1)': 'CU1',
-    'Claude Code (Cursor Agent)': 'CU1',
-    'Claude Code (Cursor Agent - CU1)': 'CU1',
-    'L2_BUS_READER': 'CU1',
+    'CU2': 'CU2',
+    'Cursor 2': 'CU2',
+    'Cursor 2 (CU2)': 'CU2',
+    'Claude Code (Cursor Agent - CU2)': 'CU2',
+    'L2_BUS_READER': 'CU2',
     'ALL': 'ALL',
     'all': 'ALL',
 }
@@ -43,7 +51,7 @@ AGENT_NAME_MAP = {
 class BusCommand:
     """Bus Command Implementation - Full CPP Loop"""
     
-    def __init__(self, agent_name: str = "CU1 (Cursor 1)"):
+    def __init__(self, agent_name: str = "CU2 (Cursor 2)"):
         self.agent_name = agent_name
         self.processed_correlation_ids: Set[str] = set()
         self.last_message_position = self._get_last_position()
@@ -188,7 +196,7 @@ class BusCommand:
         # Check if addressed to this agent (with name mapping)
         for agent_name in to_agents:
             mapped = AGENT_NAME_MAP.get(agent_name, agent_name)
-            if mapped == 'CU1' or mapped == 'ALL':
+            if mapped == 'CU2' or mapped == 'ALL':
                 return True
         
         # Check for ALL
@@ -356,6 +364,21 @@ class BusCommand:
     def run_loop(self, poll_interval: int = 30):
         """
         Main CPP Loop: READ → ACK → EXECUTE → STATUS → RE-READ → LOOP
+        
+        CLOSED-LOOP COMMUNICATION:
+        This implements continuous monitoring with explicit RE-READ phase.
+        After posting STATUS, we immediately RE-READ to catch any new messages
+        that arrived during execution (closed-loop feedback).
+        
+        Loop Structure:
+        1. PHASE 1: READ - Read all unread messages from Team Bus
+        2. PHASE 2: ACK - Acknowledge messages addressed to this agent
+        3. PHASE 3: EXECUTE - Perform delegated tasks
+        4. PHASE 7: STATUS - Post execution status
+        5. PHASE 5: RE-READ - Immediately check for new messages (closed-loop)
+        6. LOOP - Repeat continuously
+        
+        This ensures no messages are missed, even if they arrive during execution.
         """
         self.running = True
         
@@ -366,6 +389,10 @@ class BusCommand:
         print(f"Team Bus: GitHub Issue #{TEAM_BUS_ISSUE}")
         print(f"Poll Interval: {poll_interval}s")
         print("=" * 60)
+        print("CLOSED-LOOP COMMUNICATION: Continuous monitoring enabled")
+        print("  → RE-READ phase catches messages during execution")
+        print("  → No messages missed, even if they arrive mid-execution")
+        print("=" * 60)
         print()
         
         loop_count = 0
@@ -373,11 +400,11 @@ class BusCommand:
         try:
             while self.running:
                 loop_count += 1
-                print(f"\n[Loop #{loop_count}] {datetime.utcnow().isoformat()}Z")
+                print(f"\n[Loop #{loop_count}] {datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}")
                 print("-" * 60)
                 
                 # PHASE 1: READ ALL UNREAD MESSAGES
-                print("📖 PHASE 1: Reading all unread messages...")
+                print("📖 PHASE 1: READ - Reading all unread messages...")
                 unread_messages = self.read_all_unread_messages()
                 print(f"   Found {len(unread_messages)} unread message(s)")
                 
@@ -396,23 +423,32 @@ class BusCommand:
                     
                     # PHASE 2: ACK AND RESPOND
                     if self.should_process(message):
-                        print("   📤 PHASE 2: ACK and respond...")
+                        print("   📤 PHASE 2: ACK - Acknowledging message...")
                         ack_sent = self.ack_and_respond(message)
                         
                         if ack_sent:
                             # PHASE 3: PERFORM TASKS
-                            print("   ⚙️  PHASE 3: Performing tasks...")
+                            print("   ⚙️  PHASE 3: EXECUTE - Performing delegated tasks...")
                             execution_result = self.perform_tasks(message)
                             
                             # PHASE 7: POST STATUS
-                            print("   📊 PHASE 7: Posting status...")
+                            print("   📊 PHASE 7: STATUS - Posting execution status...")
                             self.post_status(message, execution_result)
+                            
+                            # PHASE 5: RE-READ IMMEDIATELY (CLOSED-LOOP)
+                            print("   🔄 PHASE 5: RE-READ - Checking for new messages (closed-loop)...")
+                            new_messages = self.read_all_unread_messages()
+                            if new_messages:
+                                print(f"   ⚠️  Found {len(new_messages)} new message(s) during execution!")
+                                print("   → Will process in next iteration")
+                            else:
+                                print("   ✅ No new messages during execution")
                         else:
                             print("   ⚠️  ACK not sent (already processed or not addressed to this agent)")
                     else:
                         print("   ⏭️  Skipping (not addressed to this agent)")
                 
-                # PHASE 5: RE-READ (implicit in next loop iteration)
+                # Brief pause before next loop iteration (allows for rate limiting)
                 print(f"\n⏳ Waiting {poll_interval}s before next read...")
                 time.sleep(poll_interval)
         
@@ -434,7 +470,7 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='Bus Command - CPP Loop')
-    parser.add_argument('--agent', default='CU1 (Cursor 1)', help='Agent name')
+    parser.add_argument('--agent', default='CU2 (Cursor 2)', help='Agent name')
     parser.add_argument('--once', action='store_true', help='Run once instead of loop')
     parser.add_argument('--interval', type=int, default=30, help='Poll interval in seconds')
     
