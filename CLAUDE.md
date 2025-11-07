@@ -76,6 +76,29 @@ except Exception as e:
 - `ps aux` shows: 0 processes actually running
 - **Lesson**: ALWAYS verify with system commands, not status files
 
+## Protocol 4: Critical Assessment (ALL AGENTS)
+
+**MANDATORY: ALL agents must critically assess ALL work**
+
+**Who Must Assess:**
+- ✅ Claude Code 1 (Tier 1) - Final assessment
+- ✅ Claude Code 2 (QA) - Critical review of all agent work
+- ✅ Cursor User 1, 2 - Review and challenge other agents
+- ✅ ALL agents - Challenge Claude Code 1 when evidence contradicts
+
+**What "Critical" Means:**
+1. Verify with evidence (system commands)
+2. Challenge assumptions
+3. Document failures
+4. Reject false claims immediately
+5. Provide corrections
+
+**Example:**
+- Cursor User 1 challenges Claude Code 1: "Claude Code 1 claimed commit b029e86bac doesn't exist, but `git show b029e86ba` proves it does"
+- Claude Code 1 acknowledges: "Cursor User 1 is correct, I used insufficient verification method"
+
+---
+
 ## Mandatory Anti-Hallucination Checklist
 
 Before ANY success claim, execute these checks:
@@ -154,3 +177,39 @@ Do what has been asked; nothing more, nothing less.
 NEVER create files unless they're absolutely necessary for achieving your goal.
 ALWAYS prefer editing an existing file to creating a new one.
 NEVER proactively create documentation files (*.md) or README files. Only create documentation files if explicitly requested by the User.
+---
+
+# PROTOCOL ENFORCEMENT CHECKLIST (Added 2025-11-07)
+
+Before ending ANY session, verify:
+
+## Team Bus Communication:
+- [ ] ALL delegations posted to Team Bus (GitHub Issue #525)
+- [ ] ALL assessments posted to Team Bus
+- [ ] ALL status updates posted to Team Bus
+- [ ] User chat used ONLY for strategic questions/summaries
+
+## Agent ID Hardwiring:
+- [ ] Full agent names used (e.g., "Claude Code 1")
+- [ ] Session numbers included in all messages
+- [ ] NO abbreviations in Team Bus messages (CC1, CU1, etc. forbidden)
+
+## Subscription Maximization:
+- [ ] Jules Bot utilization measured (target: >83%)
+- [ ] Cursor IDE agents scaled (target: 5-10 concurrent)
+- [ ] Claude Code sessions scaled (target: 5 parallel)
+
+## Critical Assessment:
+- [ ] All agent work critically assessed with evidence
+- [ ] Accuracy percentage calculated for all claims
+- [ ] False claims rejected and documented
+- [ ] Self-corrections posted when errors discovered
+
+**Violation of ANY protocol:** Session incomplete, must correct before ending.
+
+---
+
+**Authority:** Standard Operating Procedure v24.1
+**Last Updated:** 2025-11-07T22:30:00Z by Claude Code 1
+**Enforcement:** MANDATORY for all agent sessions
+
