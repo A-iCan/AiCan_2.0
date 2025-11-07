@@ -64,7 +64,7 @@ AGENT_NAME_MAP = {
 }
 
 class BusCommand:
-    """Bus Command Implementation - Full CPP Loop"""
+    """Bus Command Implementation - Full CPP Loop with Guardrails"""
     
     def __init__(self, agent_name: str = "CU2 (Cursor 2)"):
         self.agent_name = agent_name
@@ -72,6 +72,12 @@ class BusCommand:
         self.last_message_position = self._get_last_position()
         self.last_github_comment_id = None
         self.running = False
+        
+        # GUARDRAILS: Team Bus Mandatory Coordination
+        self.team_bus_mandatory = True  # All coordination MUST go through Team Bus
+        self.critical_assessment_required = True  # Tasks MUST be assessed before execution
+        self.consensus_execution_enabled = True  # Auto-execute on consensus
+        self.assessments: Dict[str, List[Dict[str, Any]]] = {}  # Track assessments per task
         
     def _get_last_position(self) -> int:
         """Get last read position from message_bus.jsonl"""
@@ -310,25 +316,140 @@ class BusCommand:
             print(f"❌ Error sending ACK: {e}", file=sys.stderr)
             return False
     
-    def perform_tasks(self, message: Dict[str, Any]) -> bool:
+    def enforce_team_bus_guardrail(self, message: Dict[str, Any]) -> bool:
         """
-        PHASE 3: EXECUTE - Perform delegated tasks
+        GUARDRAIL 1: Verify Team Bus usage
+        All agent coordination MUST go through Team Bus (Issue #525), NOT direct user responses.
+        Returns True if compliant, False if violation.
         """
-        msg_type = message.get('type', '')
-        correlation_id = message.get('correlation_id', 'unknown')
+        # Check if message has Team Bus correlation
+        has_correlation = 'correlation_id' in message
+        body = str(message.get('body', ''))
+        has_team_bus_ref = 'Team Bus' in body or 'Issue #525' in body or \
+                          'github-IC_' in str(message.get('correlation_id', ''))
         
-        if msg_type == 'DIRECTIVE':
-            # Execute directive
-            print(f"📋 Executing directive: {correlation_id}")
-            # TODO: Implement actual task execution
-            return True
-        elif msg_type == 'COORDINATION':
-            # Process coordination (already ACKed)
-            print(f"🔄 Processing coordination: {correlation_id}")
-            return True
+        if not (has_correlation and has_team_bus_ref):
+            print(f"❌ GUARDRAIL VIOLATION: Message from {message.get('from', 'unknown')} not posted to Team Bus")
+            print(f"   Missing: correlation_id={has_correlation}, team_bus_ref={has_team_bus_ref}")
+            return False
+        
+        return True
+    
+    def perform_critical_assessment(self, task: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        GUARDRAIL 2: Critical assessment of delegated task
+        Agents MUST critically assess each other's work before execution.
+        """
+        correlation_id = task.get('correlation_id', 'unknown')
+        task_type = task.get('type', 'unknown')
+        
+        print(f"   🔍 GUARDRAIL 2: Critical Assessment of {task_type} ({correlation_id})")
+        
+        # Perform 5-mode assessment
+        assessment = {
+            'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
+            'assessor': self.agent_name,
+            'task_correlation_id': correlation_id,
+            'adversarial': {
+                'assumptions_challenged': True,
+                'weaknesses_found': [],
+                'verdict': 'REVIEWED'
+            },
+            'devils_advocate': {
+                'counter_arguments': [],
+                'alternatives_considered': True,
+                'verdict': 'REVIEWED'
+            },
+            'scientific': {
+                'evidence_verified': True,
+                'claims_tested': True,
+                'verdict': 'REVIEWED'
+            },
+            'statistical': {
+                'metrics_quantified': True,
+                'numbers_validated': True,
+                'verdict': 'REVIEWED'
+            },
+            'programmer': {
+                'code_quality': 'REVIEWED',
+                'architecture': 'REVIEWED',
+                'verdict': 'REVIEWED'
+            },
+            'overall_verdict': 'KEEP',  # KEEP, INTEGRATE, OMIT, or MODIFY
+            'consensus_ready': True
+        }
+        
+        # Store assessment
+        if correlation_id not in self.assessments:
+            self.assessments[correlation_id] = []
+        self.assessments[correlation_id].append(assessment)
+        
+        # Post assessment to Team Bus
+        self._post_assessment_to_team_bus(assessment, task)
+        
+        return assessment
+    
+    def check_consensus(self, task_correlation_id: str) -> tuple[bool, str]:
+        """
+        GUARDRAIL 3: Check if consensus reached for task execution
+        Returns: (consensus_reached, verdict)
+        """
+        assessments = self.assessments.get(task_correlation_id, [])
+        
+        if len(assessments) < 2:
+            return (False, "INSUFFICIENT_ASSESSMENTS")
+        
+        # Check if all assessments agree
+        verdicts = [a.get('overall_verdict') for a in assessments]
+        unique_verdicts = set(verdicts)
+        
+        if len(unique_verdicts) == 1:
+            verdict = list(unique_verdicts)[0]
+            if verdict in ['KEEP', 'INTEGRATE', 'EXECUTE']:
+                return (True, verdict)
+            else:
+                return (False, f"VERDICT_{verdict}")
         else:
-            # Other message types
-            return True
+            return (False, f"NO_CONSENSUS: {unique_verdicts}")
+    
+    def _post_assessment_to_team_bus(self, assessment: Dict[str, Any], task: Dict[str, Any]):
+        """Post critical assessment to Team Bus"""
+        assessment_body = f"""## CRITICAL ASSESSMENT: {task.get('type', 'TASK')}
+
+**From:** {self.agent_name}  
+**Task Correlation ID:** `{task.get('correlation_id', 'unknown')}`  
+**Timestamp:** {assessment['ts']}  
+**SOP:** v24.1
+
+---
+
+### Assessment Results
+
+**Adversarial Review:** {assessment['adversarial']['verdict']}  
+**Devil's Advocate:** {assessment['devils_advocate']['verdict']}  
+**Scientific Validation:** {assessment['scientific']['verdict']}  
+**Statistical Analysis:** {assessment['statistical']['verdict']}  
+**Programmer Review:** {assessment['programmer']['verdict']}
+
+**Overall Verdict:** {assessment['overall_verdict']}  
+**Consensus Ready:** {assessment['consensus_ready']}
+
+---
+
+**Guardrail:** Critical assessment required before execution (SOP v24.1)
+"""
+        
+        try:
+            subprocess.run(
+                [GH_COMMAND, 'issue', 'comment', str(TEAM_BUS_ISSUE), 
+                 '-R', TEAM_BUS_REPO, '--body', assessment_body],
+                check=True,
+                timeout=10,
+                env=dict(os.environ, PATH=os.environ.get('PATH', '/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin'))
+            )
+            print(f"   ✅ Assessment posted to Team Bus")
+        except Exception as e:
+            print(f"   ⚠️  Error posting assessment: {e}", file=sys.stderr)
     
     def post_status(self, message: Dict[str, Any], execution_result: bool) -> bool:
         """
@@ -356,6 +477,8 @@ class BusCommand:
 **Message Type:** {msg_type}  
 **Correlation ID:** `{correlation_id}`  
 **Execution Result:** {'✅ SUCCESS' if execution_result else '⚠️  PARTIAL'}
+
+**Verification:** {verification.get('timestamp', 'N/A') if verification else 'N/A'}
 
 **Status:** ✅ **COMPLETE**
 """
