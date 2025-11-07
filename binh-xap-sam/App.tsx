@@ -3,6 +3,7 @@ import React, { useState, useRef, useCallback } from 'react';
 import { InputMode, AnalysisResult, Card, Rank, Suit, OpponentArchetype } from './types';
 import { analyzeBinhHand } from './services/geminiService';
 import { validateArrangement } from './services/chinesePokerRules';
+import { findOptimalArrangement } from './services/arrangementOptimizer';
 import { getProfile } from './services/opponentAnalyzer';
 import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
 import AnalysisDisplay from './components/AnalysisDisplay';
@@ -144,30 +145,68 @@ const App: React.FC = () => {
     // Close the manual input modal
     setShowManualInput(false);
 
-    // Convert manual cards to string format for AI analysis
-    const manualCardStrings = manualCards.map(card => {
-      const suitSymbol = card.suit === 'H' ? '♥' : card.suit === 'D' ? '♦' : card.suit === 'C' ? '♣' : '♠';
-      return `${card.rank}${suitSymbol}`;
-    });
+    // Convert manual cards to Card[] format (remove id and timestamp)
+    const cards: Card[] = manualCards.map(({ id, timestamp, ...card }) => card);
 
-    console.log('Analyzing manual cards:', manualCardStrings);
+    console.log('Analyzing manual cards with backend optimizer:', cards);
 
-    // Set loading state and trigger AI analysis
+    // Set loading state
     setIsLoading(true);
     setError(null);
     setAnalysisResult(null);
 
     try {
-      // Create a text prompt with the manual cards for Gemini
-      const cardsText = manualCardStrings.join(' ');
-      const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}`;
+      // STEP 1: Use backend optimizer with best stats, math, and logic
+      const optimalArrangement = findOptimalArrangement(cards);
       
-      // Call Gemini with text-only analysis (no image needed)
-      const result = await analyzeBinhHand(null, manualPrompt);
-      
-      // Note: Validation requires Card[] but AnalysisResult has Hand (cards: string[])
-      // Skip validation for now - AI results are already validated by Gemini
-      // TODO: Convert Hand to Card[] for validation if needed
+      console.log('Backend optimal arrangement:', optimalArrangement);
+
+      // STEP 2: Validate the arrangement using Chinese Poker rules
+      const validation = validateArrangement({
+        frontHand: optimalArrangement.frontHand,
+        middleHand: optimalArrangement.middleHand,
+        bottomHand: optimalArrangement.bottomHand,
+      });
+
+      if (!validation.isValid) {
+        throw new Error(`Invalid arrangement: ${validation.reason}`);
+      }
+
+      // STEP 3: Convert backend result to AnalysisResult format
+      // Convert Card[] to string[] format for display
+      const cardToString = (card: Card): string => {
+        return `${card.rank}${card.suit}`;
+      };
+
+      const result: AnalysisResult = {
+        frontHand: {
+          cards: optimalArrangement.frontHand.map(cardToString),
+          handType: `Front Hand (Score: ${optimalArrangement.score})`,
+        },
+        middleHand: {
+          cards: optimalArrangement.middleHand.map(cardToString),
+          handType: `Middle Hand`,
+        },
+        backHand: {
+          cards: optimalArrangement.bottomHand.map(cardToString),
+          handType: `Bottom Hand`,
+        },
+        reasoning: `Backend Optimal Arrangement (Confidence: ${(optimalArrangement.confidence * 100).toFixed(1)}%)\n\n${optimalArrangement.reasoning}\n\nThis arrangement was calculated using the complete Chinese Poker rules engine, evaluating all valid combinations to maximize hand strength while ensuring Front ≤ Middle ≤ Bottom.`,
+      };
+
+      // STEP 4: Optionally enhance with Gemini for strategic reasoning (async, non-blocking)
+      // This provides GTO strategy insights while backend provides the optimal arrangement
+      try {
+        const cardsText = cards.map(card => `${card.rank}${card.suit}`).join(' ');
+        const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}\n\nNote: The optimal arrangement has already been calculated using mathematical optimization. Provide strategic reasoning and GTO insights for this arrangement.`;
+        const geminiResult = await analyzeBinhHand(null, manualPrompt);
+        
+        // Enhance reasoning with Gemini's strategic insights
+        result.reasoning = `${result.reasoning}\n\n--- Strategic Analysis (Gemini GTO) ---\n${geminiResult.reasoning}`;
+      } catch (geminiErr) {
+        // Gemini enhancement failed, but backend result is still valid
+        console.warn('Gemini enhancement failed, using backend result only:', geminiErr);
+      }
       
       setAnalysisResult(result);
       
@@ -175,7 +214,7 @@ const App: React.FC = () => {
       setManualCards([]);
     } catch (err) {
       console.error('Manual card analysis error:', err);
-      setError("Failed to analyze the manual cards. The AI model might be busy. Please try again.");
+      setError(`Failed to analyze the manual cards: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`);
       setIsLoading(false);
     } finally {
       setIsLoading(false);
