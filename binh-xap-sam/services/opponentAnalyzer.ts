@@ -51,7 +51,13 @@ export interface OpponentProfile {
   archetypeConfidence: number;     // 0-1 confidence score
   archetypeHistory: OpponentArchetype[];  // Track changes over time
 
-  // Performance metrics
+  // Performance metrics (direct properties for easier access)
+  wins: number;
+  losses: number;
+  ties: number;
+  winRate: number;  // Opponent's win rate against us
+
+  // Nested performance metrics (kept for backward compatibility)
   performanceMetrics: {
     wins: number;
     losses: number;
@@ -92,6 +98,12 @@ export function getOrCreateProfile(opponentId: string): OpponentProfile {
     archetype: OpponentArchetype.Unknown,
     archetypeConfidence: 0,
     archetypeHistory: [],
+    // Direct properties for easier access
+    wins: 0,
+    losses: 0,
+    ties: 0,
+    winRate: 0,
+    // Nested for backward compatibility
     performanceMetrics: {
       wins: 0,
       losses: 0,
@@ -127,17 +139,22 @@ export function recordOpponentGame(
   profile.totalGames++;
   profile.lastUpdated = new Date();
 
-  // Update performance metrics
+  // Update performance metrics (both direct and nested for backward compatibility)
   if (gameResult.outcome === 'win') {
     profile.performanceMetrics.wins++;
+    profile.wins++;
   } else if (gameResult.outcome === 'loss') {
     profile.performanceMetrics.losses++;
+    profile.losses++;
   } else {
     profile.performanceMetrics.ties++;
+    profile.ties++;
   }
 
   profile.performanceMetrics.winRate =
     (profile.performanceMetrics.wins / profile.totalGames) * 100;
+  profile.winRate =
+    (profile.wins / profile.totalGames) * 100;
 
   // Update statistics
   updateProfileStatistics(profile);

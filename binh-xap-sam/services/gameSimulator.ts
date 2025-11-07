@@ -17,6 +17,7 @@ export interface GameResult {
   opponentBottom: Card[];
   playerScore: number;
   opponentScore: number;
+  scoreDelta: number;  // Player score - Opponent score
   outcome: 'win' | 'loss' | 'tie';
   timestamp: Date;
 }
@@ -161,6 +162,7 @@ export function playGame(
     opponentBottom: opponentArrangement.bottom,
     playerScore,
     opponentScore,
+    scoreDelta: playerScore - opponentScore,
     outcome,
     timestamp: new Date(),
   };

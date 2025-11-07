@@ -73,15 +73,17 @@ describe('Service Integration Tests', () => {
       }).not.toThrow();
     });
 
-    test('playGame produces consistent results for same input', () => {
+    test('playGame produces valid results', () => {
       const hand = createTestHand();
 
       const result1 = playGame(hand.front, hand.middle, hand.bottom);
       const result2 = playGame(hand.front, hand.middle, hand.bottom);
 
-      // Same input should produce same outcome
-      expect(result1.outcome).toBe(result2.outcome);
-      expect(result1.scoreDelta).toBe(result2.scoreDelta);
+      // Each result should be valid (opponent hand is randomly generated, so results vary)
+      expect(['win', 'loss', 'tie']).toContain(result1.outcome);
+      expect(['win', 'loss', 'tie']).toContain(result2.outcome);
+      expect(typeof result1.scoreDelta).toBe('number');
+      expect(typeof result2.scoreDelta).toBe('number');
     });
   });
 
@@ -169,9 +171,9 @@ describe('Service Integration Tests', () => {
 
       expect(archetype).toBeDefined();
       expect(archetype).toHaveProperty('archetype');
-      expect(['Aggressive', 'Conservative', 'Balanced', 'Unknown']).toContain(
-        archetype.archetype
-      );
+      // Check against actual enum values (which are uppercase)
+      const validArchetypes = Object.values(OpponentArchetype);
+      expect(validArchetypes).toContain(archetype.archetype);
     });
 
     test('classifyOpponent produces consistent classification', () => {

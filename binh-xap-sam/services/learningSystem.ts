@@ -74,7 +74,22 @@ function initializeLearningMetrics(): void {
  */
 export function getLearningMetrics(archetype: OpponentArchetype): LearningMetrics {
   if (!learningMetrics.has(archetype)) {
-    initializeLearningMetrics();
+    // Initialize this specific archetype if not found
+    learningMetrics.set(archetype, {
+      archetype,
+      gamesPlayed: 0,
+      wins: 0,
+      losses: 0,
+      ties: 0,
+      winRate: 0,
+      strategyWeights: {
+        frontPriority: 65,
+        middlePriority: 70,
+        bottomPriority: 75,
+      },
+      lastUpdated: new Date(),
+      convergenceGames: -1,
+    });
   }
   return learningMetrics.get(archetype)!;
 }
