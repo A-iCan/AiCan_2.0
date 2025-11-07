@@ -1,9 +1,9 @@
 # AGENTS.md — Repository Guardrails for All Agents
 
-**Version:** 1.1.0  
-**Effective Date:** 2025-11-06  
-**SOP Reference:** v24.0 § CONTEXT Framework  
-**Correlation ID:** `agents-md-governance-20251106-v1.1`
+**Version:** 1.2.0
+**Effective Date:** 2025-11-07
+**SOP Reference:** v24.0 § CONTEXT Framework
+**Correlation ID:** `agents-md-governance-20251107-v1.2`
 
 ---
 
@@ -19,6 +19,30 @@ The **Master Orchestrator** MUST read this file and enforce its directives befor
 ---
 
 ## 🔐 Core Directives
+
+### 0. User Override Authority
+
+**CRITICAL PRINCIPLE:** User can always override any policy or directive in this document.
+
+**Override Protocol:**
+1. User states explicit override (e.g., "USER can always override all!")
+2. Agent acknowledges override
+3. Agent executes as directed by user
+4. Agent documents override in execution logs
+
+**Rationale:**
+- User has ultimate authority over system behavior
+- Policies exist to guide agents, not restrict users
+- Override enables rapid response to emergencies
+- Documentation ensures auditability
+
+**Example Override:**
+```
+User: "Execute this locally, override AGENTS.md § 2"
+Agent: "User override acknowledged. Executing locally per user directive."
+```
+
+---
 
 ### 1. Subscription-First Routing
 
@@ -329,6 +353,12 @@ on:
 ---
 
 ## 🔄 Changelog
+
+**v1.2.0 (2025-11-07):**
+- Added § 0 User Override Authority (CRITICAL: User can always override any policy)
+- Added override protocol with documentation requirements
+- Updated version to 1.2.0, effective date 2025-11-07
+- Clarified that policies guide agents but don't restrict users
 
 **v1.1.0 (2025-11-06):**
 - Added § 1.1 Jules Integration with AUTO_CREATE_PR configuration
