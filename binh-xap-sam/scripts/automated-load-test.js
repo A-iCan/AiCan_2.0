@@ -62,18 +62,7 @@ async function automatedLoadTest() {
     // Start performance tracing
     console.log('📊 Starting performance trace recording...');
     await client.send('Tracing.start', {
-      categories: [
-        '-*',
-        'devtools.timeline',
-        'v8',
-        'blink.console',
-        'blink.user_timing',
-        'disabled-by-default-devtools.timeline',
-        'disabled-by-default-devtools.timeline.frame',
-        'disabled-by-default-devtools.timeline.stack',
-        'disabled-by-default-v8.cpu_profiler',
-        'disabled-by-default-v8.cpu_profiler.hires'
-      ],
+      categories: 'devtools.timeline,v8,blink.console,blink.user_timing',
       options: 'sampling-frequency=10000'
     });
     
