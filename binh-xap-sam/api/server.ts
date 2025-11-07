@@ -18,7 +18,7 @@
 import express, { Request, Response } from 'express';
 import { z } from 'zod';
 import { findOptimalArrangement, ArrangementProposal } from '../services/arrangementOptimizer';
-import { validateArrangement } from '../services/chinesePokerRules';
+import { validateArrangement, ArrangementEvaluation } from '../services/chinesePokerRules';
 import { playGame, GameResult } from '../services/gameSimulator';
 import { recordOpponentGame } from '../services/opponentAnalyzer';
 import { Card, Rank, Suit } from '../types';
@@ -74,7 +74,7 @@ app.post('/v1/arrangement/suggest', async (req: Request, res: Response) => {
     const optimalArrangement = findOptimalArrangement(cards);
 
     // Validate arrangement (never return foul)
-    const validation = validateArrangement(
+    const validation: ArrangementEvaluation = validateArrangement(
       optimalArrangement.frontHand,
       optimalArrangement.middleHand,
       optimalArrangement.bottomHand
@@ -134,7 +134,7 @@ app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
     const heuristicArrangement = findOptimalArrangement(cards);
 
     // Validate heuristic arrangement (never return foul)
-    const heuristicValidation = validateArrangement(
+    const heuristicValidation: ArrangementEvaluation = validateArrangement(
       heuristicArrangement.frontHand,
       heuristicArrangement.middleHand,
       heuristicArrangement.bottomHand
