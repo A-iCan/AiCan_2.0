@@ -7,7 +7,7 @@
  * Authority: Standard Operating Procedure v24.1
  */
 
-import { findOptimalArrangement } from '../services/arrangementOptimizer.ts';
+import { findOptimalArrangement } from './lib/services/arrangementOptimizer.js';
 
 export default async function handler(req, res) {
   // Enable CORS
