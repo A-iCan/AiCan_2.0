@@ -145,7 +145,7 @@ export function recordOpponentGame(
   // Reclassify if enough data
   if (profile.totalGames >= 10) {
     const newArchetype = classifyOpponent(profile);
-    if (newArchetype !== profile.archetype) {
+    if (newArchetype.archetype !== profile.archetype) {
       profile.archetypeHistory.push(profile.archetype);
       profile.archetype = newArchetype.archetype;
       profile.archetypeConfidence = newArchetype.confidence;

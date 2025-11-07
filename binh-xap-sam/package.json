@@ -9,10 +9,17 @@
     "preview": "vite preview",
     "test": "jest --coverage",
     "test:watch": "jest --watch",
-    "test:no-coverage": "jest"
+    "test:no-coverage": "jest",
+    "experiment:baseline": "npx ts-node experiments/run-experiments.ts baseline",
+    "experiment:test": "npx ts-node experiments/run-experiments.ts test",
+    "experiment:pipeline": "npx ts-node experiments/run-experiments.ts pipeline",
+    "experiment:list": "npx ts-node experiments/run-experiments.ts list",
+    "experiment:quick-baseline": "npx ts-node experiments/quick-baseline.ts"
   },
   "dependencies": {
     "@google/genai": "^1.25.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
