@@ -2,7 +2,13 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { spawn, execSync, SpawnOptions } from 'child_process';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
+import { spawn, execSync } from 'child_process';
+import type { SpawnOptions } from 'child_process';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 // Define the sandbox image globally
 const SANDBOX_IMAGE = 'node:20-slim'; 

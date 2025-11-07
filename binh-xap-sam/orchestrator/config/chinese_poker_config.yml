@@ -1,0 +1,81 @@
+# Chinese Poker Phase 2 - Orchestration Configuration
+
+## Subscription Router Configuration
+
+```yaml
+# orchestrator/config/chinese_poker_routing.yml
+routing:
+  chinese_poker:
+    code_tasks:
+      service: jules
+      automation_mode: AUTO_CREATE_PR
+      auto_merge: true
+      merge_conditions:
+        - "All CI checks pass (P0/P1/P2 gates)"
+        - "Test coverage >= 40%"
+        - "No security vulnerabilities"
+        - "Bus compliance validation passes"
+      quota_limit: 300
+      fallback: gemini_api
+    research_tasks:
+      service: gemini_cli
+      quota_limit: 5000
+      fallback: openai_api
+    execution:
+      sandbox: github_actions
+      audit_trail: true
+```
+
+## Bus Compliance Configuration
+
+```yaml
+# orchestrator/config/bus_compliance.yml
+bus:
+  team_bus_issue: 535
+  schema_version: v24.1
+  required_fields:
+    - type
+    - protocol
+    - from
+    - to
+    - priority
+    - sop_version
+    - correlation_id
+    - sop_compliance
+  hmac_secret: ${BUS_HMAC_SECRET}
+  validation:
+    strict: true
+    block_invalid: true
+```
+
+## Validation Thresholds
+
+```yaml
+# orchestrator/config/validation_thresholds.yml
+gates:
+  p0_security:
+    codeql: required
+    sandbox_only: true
+    audit_trail: required
+  
+  p1_performance:
+    latency:
+      evaluate_ms: 360
+      arrange_ms: 1500
+      simulate_ms: 1500
+  
+  p2_quality:
+    test_coverage_percent: 40
+    hallucination_rate_percent: 1
+    nnp_threshold: 0.40
+    f2s2_check: required
+    hom_gates: required
+
+statistical_validation:
+  alpha_threshold: 0.01
+  min_sample_size: 300
+  zero_regression: true
+  material_improvement: true
+  effect_size_threshold: 0.50
+```
+
