@@ -1,0 +1,60 @@
+name: CG Relay Shim
+
+on:
+  issue_comment:
+    types: [created]
+
+jobs:
+  shim:
+    if: contains(github.event.comment.body, 'PRIMARY_PATH_TRIGGER')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      actions: write
+      repository-projects: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Parse bus JSON
+        id: parse
+        run: |
+          set -euo pipefail
+          body=$(jq -r '.comment.body' <<<"${{ toJson(github.event) }}")
+          json=$(sed -n '/```bus/,/```/p' <<<"$body" | sed '1d;$d')
+          evt_type=$(jq -r '.payload.action' <<<"$json")
+          if [[ "$evt_type" != "PRIMARY_PATH_TRIGGER" ]]; then
+            exit 0
+          fi
+          echo "evt_type=$evt_type" >> $GITHUB_OUTPUT
+
+      - name: Trigger repository_dispatch cg-relay
+        if: steps.parse.outputs.evt_type == 'PRIMARY_PATH_TRIGGER'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api -X POST repos/${{ github.repository }}/dispatches -f event_type=cg-relay -f client_payload="{\"source\":\"cg-shim\",\"issue\":${{ github.event.issue.number }}}"
+
+      - name: Post confirmation
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment ${{ github.event.issue.number }} -R ${{ github.repository }} --body '```bus
+{
+  "schema": "v3",
+  "timestamp": "'"'"${{ github.event.issue.updated_at }}'"'"",
+  "correlation_id": "shim-${{ github.run_id }}",
+  "from": "CG_SHIM",
+  "to": "ALL",
+  "type": "STATUS",
+  "priority": "P1",
+  "idempotency_key": "shim-${{ github.run_id }}",
+  "payload": {
+    "action": "REPOSITORY_DISPATCH_SENT",
+    "data": {
+      "event_type": "cg-relay"
+    }
+  }
+}
+```'

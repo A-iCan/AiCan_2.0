@@ -1,5 +1,0 @@
-node_modules/
-dist/
-.env
-.agent_logs/
-.DS_Store
