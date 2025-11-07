@@ -121,10 +121,10 @@ app.post('/api/v1/arrangement/suggest', validateAnalyze, async (req: Request, re
 });
 
 /**
- * POST /v1/arrangement/simulate
+ * POST /api/v1/arrangement/simulate
  * Monte Carlo simulation with bounded rollouts
  */
-app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
+app.post('/api/v1/arrangement/simulate', async (req: Request, res: Response) => {
   try {
     const body = SimulateRequestSchema.parse(req.body);
     const cards: Card[] = body.cards.map(stringToCard);
@@ -228,10 +228,10 @@ app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
 });
 
 /**
- * POST /v1/opponent/update
+ * POST /api/v1/opponent/update
  * Update opponent profile (optional, for learning)
  */
-app.post('/v1/opponent/update', async (req: Request, res: Response) => {
+app.post('/api/v1/opponent/update', async (req: Request, res: Response) => {
   try {
     const body = OpponentUpdateSchema.parse(req.body);
     const { opponentId, frontHand, middleHand, bottomHand, outcome } = body;
