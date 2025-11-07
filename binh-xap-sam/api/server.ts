@@ -290,8 +290,36 @@ app.post('/api/v1/opponent/update', async (req: Request, res: Response) => {
   }
 });
 
-// Health check
+// Health check (both patterns)
 app.get('/api/health', (req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: 'bxs-api',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Fallback routes (if Vercel strips /api prefix)
+// These routes delegate to the main handlers above
+const suggestHandler = app._router.stack.find(layer => layer.route?.path === '/api/v1/arrangement/suggest' && layer.route?.methods.post);
+const simulateHandler = app._router.stack.find(layer => layer.route?.path === '/api/v1/arrangement/simulate' && layer.route?.methods.post);
+const opponentUpdateHandler = app._router.stack.find(layer => layer.route?.path === '/api/v1/opponent/update' && layer.route?.methods.post);
+const opponentGetHandler = app._router.stack.find(layer => layer.route?.path === '/api/v1/opponent/:id' && layer.route?.methods.get);
+
+if (suggestHandler) {
+  app.post('/v1/arrangement/suggest', suggestHandler.route.stack[0].handle);
+}
+if (simulateHandler) {
+  app.post('/v1/arrangement/simulate', simulateHandler.route.stack[0].handle);
+}
+if (opponentUpdateHandler) {
+  app.post('/v1/opponent/update', opponentUpdateHandler.route.stack[0].handle);
+}
+if (opponentGetHandler) {
+  app.get('/v1/opponent/:id', opponentGetHandler.route.stack[0].handle);
+}
+app.get('/health', (req: Request, res: Response) => {
   res.json({
     ok: true,
     service: 'bxs-api',
@@ -313,3 +341,33 @@ if (isMainModule) {
   });
 }
 
+
+// Fallback routes (if Vercel strips /api prefix)
+app.post('/v1/arrangement/suggest', validateAnalyze, async (req: Request, res: Response) => {
+  // Delegate to main handler
+  return app._router.handle(req, res);
+});
+
+app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
+  // Delegate to main handler
+  return app._router.handle(req, res);
+});
+
+app.post('/v1/opponent/update', async (req: Request, res: Response) => {
+  // Delegate to main handler
+  return app._router.handle(req, res);
+});
+
+app.get('/v1/opponent/:id', async (req: Request, res: Response) => {
+  // Delegate to main handler
+  return app._router.handle(req, res);
+});
+
+app.get('/health', (req: Request, res: Response) => {
+  res.json({
+    ok: true,
+    service: 'bxs-api',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
