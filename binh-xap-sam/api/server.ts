@@ -83,7 +83,7 @@ app.post('/v1/arrangement/suggest', async (req: Request, res: Response) => {
     if (!validation.isValid) {
       return res.status(400).json({
         ok: false,
-        error: `Invalid arrangement: ${validation.reason}`,
+        error: `Invalid arrangement: ${validation.violations.join(', ')}`,
       });
     }
 
@@ -105,7 +105,7 @@ app.post('/v1/arrangement/suggest', async (req: Request, res: Response) => {
       return res.status(400).json({
         ok: false,
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
     console.error('Suggest error:', error);
@@ -143,7 +143,7 @@ app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
     if (!heuristicValidation.isValid) {
       return res.status(400).json({
         ok: false,
-        error: `Heuristic arrangement is invalid: ${heuristicValidation.reason}`,
+        error: `Heuristic arrangement is invalid: ${heuristicValidation.violations.join(', ')}`,
       });
     }
 
@@ -212,7 +212,7 @@ app.post('/v1/arrangement/simulate', async (req: Request, res: Response) => {
       return res.status(400).json({
         ok: false,
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
     console.error('Simulate error:', error);
@@ -275,7 +275,7 @@ app.post('/v1/opponent/update', async (req: Request, res: Response) => {
       return res.status(400).json({
         ok: false,
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
     console.error('Opponent update error:', error);
