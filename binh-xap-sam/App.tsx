@@ -177,13 +177,22 @@ const App: React.FC = () => {
       setShowManualInput(false);
 
       // Convert normalized string array to Card[] format
+      // CRITICAL: Convert '10' rank to 'T' to match internal Rank type
+      // The validation schema accepts '10' (user-friendly), but internal types use 'T'
       const cards: Card[] = normalizedCards.map(cardStr => {
         // Handle "10" rank (two characters) - convert to internal 'T' format
         const rank = cardStr.length === 3 ? cardStr.slice(0, 2) : cardStr[0];
         const suit = cardStr.slice(-1);
         
         // Convert '10' to 'T' to match internal Rank type
+        // Type guard: validate Rank before assignment (prevents unsafe type assertion)
         const normalizedRank = rank.toUpperCase() === '10' ? 'T' : rank.toUpperCase();
+        
+        // Type guard function to ensure Rank is valid
+        const validRanks: Rank[] = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'];
+        if (!validRanks.includes(normalizedRank as Rank)) {
+          throw new Error(`Invalid rank after conversion: ${normalizedRank}`);
+        }
         
         return {
           rank: normalizedRank as Rank,
@@ -305,6 +314,12 @@ const App: React.FC = () => {
             <p className="mt-2 text-light-slate max-w-md mb-4">
               {error.includes('Manual entry invalid') 
                 ? error.replace('Manual entry invalid: ', '')
+                : error.includes('Invalid rank after conversion')
+                ? 'Card format conversion error. Please try again with valid cards.'
+                : error.includes('Invalid arrangement')
+                ? 'The card arrangement violates Chinese Poker rules. Please try different cards.'
+                : error.includes('Backend optimizer')
+                ? 'Analysis engine error. Please try again.'
                 : error}
             </p>
             <div className="bg-royal-blue p-4 rounded-lg mb-4 text-left max-w-md">

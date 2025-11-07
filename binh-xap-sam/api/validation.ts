@@ -5,11 +5,17 @@ import { performance } from "node:perf_hooks";
 /**
  * Card validation schema for Binh Xập Xám (Capsa Susun)
  * 
+ * SOP Compliance: v24.1 § 3 (Governance and Auditability)
+ * Framework: Fast Safe Simple Scalable (F2S2)
+ * 
  * Valid card format: Rank + Suit
  * - Rank: 2-9, 10, J, Q, K, A
  * - Suit: c (clubs), d (diamonds), h (hearts), s (spades)
  * 
  * Examples: "As", "Kh", "10d", "7c"
+ * 
+ * NOTE: Backend accepts '10' format (user-friendly), but internal Rank type uses 'T'
+ * Conversion from '10' to 'T' happens in frontend before sending to backend optimizer
  * 
  * Per California DOJ rules, Binh Xập Xám uses exactly 13 cards arranged 3-5-5.
  */
