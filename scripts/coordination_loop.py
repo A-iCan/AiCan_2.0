@@ -3,6 +3,7 @@
 # Coordination Pattern Loop for local bus (no external deps)
 
 import json, sys, os, datetime
+from datetime import timezone
 
 from typing import List, Dict, Any
 
@@ -18,7 +19,7 @@ TAIL_N = int(os.environ.get('BUS_TAIL_N', '20'))
 
 def iso_utc():
 
-    return datetime.datetime.utcnow().replace(microsecond=0).isoformat() + 'Z'
+    return datetime.datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace('+00:00', 'Z')
 
 
 
@@ -124,7 +125,7 @@ def compute_telemetry(items: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     # Throughput per hour from timestamps
 
-    now = datetime.datetime.utcnow()
+    now = datetime.datetime.now(timezone.utc)
 
     hour_msgs = 0
 
