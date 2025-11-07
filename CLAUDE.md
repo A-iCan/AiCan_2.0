@@ -8,7 +8,40 @@
 
 ## Clear and Concise Instructions
 
-### 1. Communication Standards
+### 1. Communication Standards (MANDATORY PROTOCOLS)
+
+**CRITICAL: ALL coordination goes to Team Bus (GitHub Issue #525)**
+
+**Team Bus (PRIMARY - 99% of messages):**
+- ✅ ALL delegations: `gh issue comment 525 -R A-iCan/AiCan_2.0 --body "[message]"`
+- ✅ ALL status updates
+- ✅ ALL assessments
+- ✅ ALL agent coordination
+
+**User Chat (SECONDARY - 1% of messages):**
+- ⚠️ Strategic questions ONLY
+- ⚠️ Authorization requests ONLY
+- ⚠️ Brief summaries ONLY
+- ❌ NEVER for delegation or coordination
+
+**Why:** Cursor User 1, Cursor User 2, Claude Code 2 CANNOT see user chat
+
+---
+
+**Agent ID Format (MANDATORY):**
+- Format: `[Agent Type] [Session Number]`
+- ✅ Correct: "Claude Code 1", "Cursor User 1"
+- ❌ Wrong: "CC1", "Claude Code" (missing session)
+
+**Message Format (REQUIRED):**
+```markdown
+**From:** Claude Code 1 (CC1 - Tier 1 Core Agent)
+**To:** Cursor User 1 (CU1), Cursor User 2 (CU2)
+**Timestamp:** 2025-11-07T22:00:00Z
+**Correlation ID:** claude-code-1-[task]-[timestamp]
+```
+
+---
 
 **Write in full words, no abbreviations**:
 - ✅ Correct: "Claude Code", "Cursor", "GitHub Copilot"
@@ -225,3 +258,129 @@ gh pr list -R owner/repo --state open --author app/google-labs-jules | wc -l
 - Dispatch if capacity ≥ 60
 - Assume Pull Request created without automationMode
 - Skip Pull Request review (automated or manual)
+
+---
+
+## Subscription Maximization (HARDWIRED TARGETS)
+
+### Jules Bot (Google Labs Ultra - $260/month)
+**Capacity:** 300 tasks/day, 60 concurrent sessions
+**TARGET:** 250 tasks/day (83% utilization)
+**MINIMUM:** 150 tasks/day (50% utilization)
+
+**Daily Breakdown:**
+- 50 P0 tasks: Revenue critical (BSX optimization, production blockers)
+- 100 P1 tasks: High value (infrastructure, security, APIs)
+- 100 P2 tasks: Moderate value (tests, docs, tech debt)
+
+**Monitoring:**
+```bash
+# Check current usage:
+gh pr list -R A-iCan/AiCan_2.0 --state open --author app/google-labs-jules | wc -l
+# Must be <60 (concurrent limit)
+
+# Check daily task count:
+gh pr list -R A-iCan/AiCan_2.0 --author app/google-labs-jules --json createdAt | jq '[.[] | select(.createdAt | startswith("2025-11-07"))] | length'
+# Target: >250
+```
+
+**Enforcement:** If utilization <50% for 3 consecutive days, escalate to user
+
+---
+
+### Cursor IDE Background Agents
+**Capacity:** 5-10 concurrent background agents
+**TARGET:** 5 active agents (minimum)
+**OPTIMAL:** 10 active agents
+
+**Agent Assignments:**
+- Cursor User 1 (CU1): Infrastructure Lead
+- Cursor User 2 (CU2): BSX Revenue Lead
+- Cursor User 3 (CU3): Testing Lead
+- Cursor User 4 (CU4): Documentation Lead
+- Cursor User 5 (CU5): Code Quality Lead
+- Cursor User 6-10 (CU6-10): Dynamic task assignment
+
+**Monitoring:**
+```bash
+# Check active Cursor processes:
+ps aux | grep cursor | grep -v grep | wc -l
+# Target: ≥5
+```
+
+**Enforcement:** If <3 agents active, coordinate activation via Team Bus
+
+---
+
+### Claude Code Parallel Sessions
+**Capacity:** 5+ parallel specialized sessions
+**TARGET:** 5 active sessions
+**MINIMUM:** 3 active sessions
+
+**Session Roles:**
+- Claude Code 1 (CC1): Tier 1 Core - Orchestration, final assessment
+- Claude Code 2 (CC2): Quality Assurance - Critical assessment, hallucination detection
+- Claude Code 3 (CC3): Jules Orchestration - 250 tasks/day generation
+- Claude Code 4 (CC4): Infrastructure Automation - CI/CD, workflows, monitoring
+- Claude Code 5 (CC5): Revenue Analytics - BSX ROI, A/B testing, forecasting
+
+**Enforcement:** User must approve and launch additional sessions
+
+---
+
+## Critical Assessment Protocol (ALL AGENTS)
+
+**MANDATORY:** ALL agents must critically assess ALL work
+
+**Who Must Assess:**
+- ✅ Claude Code 1 (Tier 1) - Final assessment of all work
+- ✅ Claude Code 2 (QA) - Critical review with evidence
+- ✅ Cursor User 1, 2 - Challenge other agents when evidence contradicts
+- ✅ ALL agents - Challenge Claude Code 1 if assessment wrong
+
+**Assessment Requirements:**
+1. Verify ALL claims with system commands
+2. Challenge assumptions and demand proof
+3. Document failures and gaps
+4. Reject false claims immediately
+5. Calculate accuracy percentage (% accurate claims)
+
+**Example (Claude Code 1 Self-Correction):**
+- Claude Code 1 claimed: "Commit b029e86bac doesn't exist"
+- Cursor User 1 verified: `git show b029e86ba` proves it exists
+- Claude Code 1 acknowledged: "Cursor User 1 is correct, I used insufficient verification"
+- Result: Self-corrected with evidence
+
+---
+
+## Protocol Enforcement Checklist
+
+Before ending ANY session, verify:
+
+**Team Bus Communication:**
+- [ ] ALL delegations posted to Team Bus (not user chat)
+- [ ] ALL assessments posted to Team Bus
+- [ ] ALL status updates posted to Team Bus
+
+**Agent ID Hardwiring:**
+- [ ] Full agent names used (e.g., "Claude Code 1")
+- [ ] Session numbers included
+- [ ] NO abbreviations in messages (CC1, CU1 forbidden)
+
+**Subscription Utilization:**
+- [ ] Jules Bot usage measured (target: >83%)
+- [ ] Cursor agents counted (target: ≥5)
+- [ ] Claude Code sessions tracked (target: ≥3)
+
+**Critical Assessment:**
+- [ ] All work assessed with evidence
+- [ ] Accuracy percentage calculated
+- [ ] False claims rejected and documented
+
+**Violation:** Session incomplete if ANY protocol not followed
+
+---
+
+**Authority:** Standard Operating Procedure v24.1
+**Last Updated:** 2025-11-07T22:40:00Z by Claude Code 1 (CC1)
+**Enforcement:** MANDATORY for all agent sessions
