@@ -55,8 +55,11 @@ def analyze_trace(trace_file: str) -> dict:
     if not api_key:
         raise ValueError('GEMINI_API_KEY environment variable not set')
     
-    genai.configure(api_key=api_key)
-    model = genai.GenerativeModel('gemini-pro')
+    try:
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel('gemini-pro')
+    except Exception as e:
+        raise ValueError(f'Failed to configure Gemini API: {str(e)}')
     
     # Prepare trace events (sample first 200 for analysis)
     trace_events = trace_data.get('traceEvents', [])[:200]
@@ -139,7 +142,14 @@ Format your response as JSON with the following structure:
     
     try:
         response = model.generate_content(prompt)
+        
+        if not response or not hasattr(response, 'text'):
+            raise ValueError('Invalid response from Gemini API - missing text attribute')
+        
         analysis_text = response.text
+        
+        if not analysis_text or len(analysis_text.strip()) == 0:
+            raise ValueError('Empty response from Gemini API')
         
         # Try to parse as JSON (Gemini might wrap in markdown)
         if '```json' in analysis_text:
@@ -147,7 +157,19 @@ Format your response as JSON with the following structure:
         elif '```' in analysis_text:
             analysis_text = analysis_text.split('```')[1].split('```')[0]
         
+        analysis_text = analysis_text.strip()
+        
+        if not analysis_text:
+            raise ValueError('No JSON content found in Gemini API response')
+        
         analysis = json.loads(analysis_text)
+        
+        # Validate analysis structure
+        if not isinstance(analysis, dict):
+            raise ValueError('Analysis result is not a dictionary')
+        
+        if 'bottlenecks' not in analysis and 'optimizations' not in analysis:
+            raise ValueError('Analysis result missing required fields (bottlenecks or optimizations)')
         
         print('✅ Analysis complete!')
         
@@ -155,22 +177,32 @@ Format your response as JSON with the following structure:
         trace_dir = Path(trace_file).parent
         analysis_file = trace_dir / f'analysis-{Path(trace_file).stem}.json'
         
-        with open(analysis_file, 'w') as f:
-            json.dump({
-                'timestamp': trace_data.get('timestamp'),
-                'correlationId': trace_data.get('correlationId'),
-                'metrics': metrics,
-                'analysis': analysis
-            }, f, indent=2)
-        
-        print(f'💾 Analysis saved to: {analysis_file}')
+        try:
+            with open(analysis_file, 'w') as f:
+                json.dump({
+                    'timestamp': trace_data.get('timestamp'),
+                    'correlationId': trace_data.get('correlationId'),
+                    'metrics': metrics,
+                    'analysis': analysis
+                }, f, indent=2)
+            
+            print(f'💾 Analysis saved to: {analysis_file}')
+        except Exception as e:
+            raise ValueError(f'Failed to save analysis file: {str(e)}')
         
         return analysis
         
+    except json.JSONDecodeError as e:
+        error_msg = f'Failed to parse JSON from Gemini API response: {str(e)}'
+        print(f'❌ {error_msg}')
+        print(f'Response text (first 500 chars): {analysis_text[:500] if "analysis_text" in locals() else "N/A"}')
+        raise ValueError(error_msg)
     except Exception as e:
-        print(f'❌ Error analyzing trace: {e}')
-        print(f'Response text: {response.text if "response" in locals() else "N/A"}')
-        raise
+        error_msg = f'Error analyzing trace: {str(e)}'
+        print(f'❌ {error_msg}')
+        if 'response' in locals() and hasattr(response, 'text'):
+            print(f'Response text (first 500 chars): {response.text[:500]}')
+        raise ValueError(error_msg)
 
 def main():
     if len(sys.argv) < 2:

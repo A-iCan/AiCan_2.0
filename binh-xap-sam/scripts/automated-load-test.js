@@ -21,14 +21,31 @@ const path = require('path');
 async function automatedLoadTest() {
   console.log('🚀 Starting automated load test for Task #552...');
   
-  const browser = await puppeteer.launch({
-    headless: false, // Required for DevTools AI features
-    devtools: true,  // Open DevTools automatically
-    args: [
-      '--disable-web-security',
-      '--disable-features=IsolateOrigins,site-per-process'
-    ]
-  });
+  // Determine headless mode based on environment
+  // CI/CD environments (GitHub Actions) are headless by default
+  const isCI = process.env.CI === 'true' || process.env.HEADLESS === 'true';
+  const headlessMode = isCI ? true : false;
+  const devtoolsMode = !isCI; // Only open DevTools in local development
+  
+  console.log(`🔧 Environment: ${isCI ? 'CI/CD (headless)' : 'Local (with DevTools)'}`);
+  
+  let browser;
+  try {
+    browser = await puppeteer.launch({
+      headless: headlessMode,
+      devtools: devtoolsMode,
+      args: [
+        '--no-sandbox', // Required for CI/CD environments
+        '--disable-setuid-sandbox', // Required for CI/CD environments
+        '--disable-dev-shm-usage', // Prevents shared memory issues in CI/CD
+        '--disable-web-security',
+        '--disable-features=IsolateOrigins,site-per-process'
+      ]
+    });
+  } catch (error) {
+    console.error('❌ Failed to launch browser:', error.message);
+    throw new Error(`Browser launch failed: ${error.message}`);
+  }
   
   try {
     const page = await browser.newPage();
@@ -210,16 +227,48 @@ async function automatedLoadTest() {
     
     // Stop tracing and collect trace data
     console.log('📊 Stopping performance trace...');
-    const traceBuffer = await new Promise((resolve) => {
-      const traceChunks = [];
-      client.on('Tracing.dataCollected', (chunk) => {
-        traceChunks.push(chunk);
+    
+    let traceBuffer;
+    try {
+      traceBuffer = await new Promise((resolve, reject) => {
+        const traceChunks = [];
+        let timeoutId;
+        
+        // Set timeout for trace collection (30 seconds)
+        timeoutId = setTimeout(() => {
+          reject(new Error('Trace collection timeout after 30 seconds'));
+        }, 30000);
+        
+        client.on('Tracing.dataCollected', (chunk) => {
+          traceChunks.push(chunk);
+        });
+        
+        client.on('Tracing.tracingComplete', () => {
+          clearTimeout(timeoutId);
+          resolve(traceChunks);
+        });
+        
+        client.on('error', (error) => {
+          clearTimeout(timeoutId);
+          reject(new Error(`CDP error: ${error.message}`));
+        });
+        
+        client.send('Tracing.end').catch((error) => {
+          clearTimeout(timeoutId);
+          reject(new Error(`Failed to stop tracing: ${error.message}`));
+        });
       });
-      client.on('Tracing.tracingComplete', () => {
-        resolve(traceChunks);
-      });
-      client.send('Tracing.end');
-    });
+      
+      // Validate trace data was collected
+      if (!traceBuffer || traceBuffer.length === 0) {
+        throw new Error('No trace data collected - trace buffer is empty');
+      }
+      
+      console.log(`✅ Trace collection complete: ${traceBuffer.length} chunks collected`);
+    } catch (error) {
+      console.error('❌ Failed to collect trace data:', error.message);
+      throw new Error(`Trace collection failed: ${error.message}`);
+    }
     
     // Save trace data for analysis
     const traceDir = path.join(__dirname, '..', 'performance-traces');
