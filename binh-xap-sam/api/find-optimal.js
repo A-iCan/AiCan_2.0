@@ -8,8 +8,13 @@
  */
 
 import { findOptimalArrangement } from './lib/services/arrangementOptimizer.js';
+import { rateLimitMiddleware } from './middleware/rateLimit.js';
+import { startRequestTracking, endRequestTracking } from './middleware/telemetry.js';
 
 export default async function handler(req, res) {
+  // Start telemetry tracking
+  const tracking = startRequestTracking(req);
+
   // Enable CORS
   res.setHeader('Access-Control-Allow-Credentials', true);
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -21,12 +26,21 @@ export default async function handler(req, res) {
 
   // Handle OPTIONS preflight
   if (req.method === 'OPTIONS') {
+    endRequestTracking(tracking, res, 200);
     res.status(200).end();
     return;
   }
 
+  // Apply rate limiting
+  const rateLimitResult = rateLimitMiddleware(req, res);
+  if (!rateLimitResult.allowed) {
+    endRequestTracking(tracking, res, 429);
+    return; // Response already sent by rate limiter
+  }
+
   // Only allow POST
   if (req.method !== 'POST') {
+    endRequestTracking(tracking, res, 405);
     return res.status(405).json({
       error: 'Method not allowed',
       message: 'Only POST requests are accepted'
@@ -38,6 +52,7 @@ export default async function handler(req, res) {
 
     // Validation
     if (!cards || !Array.isArray(cards)) {
+      endRequestTracking(tracking, res, 400);
       return res.status(400).json({
         error: 'Invalid request',
         message: 'Request body must contain a "cards" array'
@@ -45,6 +60,7 @@ export default async function handler(req, res) {
     }
 
     if (cards.length !== 13) {
+      endRequestTracking(tracking, res, 400);
       return res.status(400).json({
         error: 'Invalid card count',
         message: `Expected 13 cards, received ${cards.length}`
@@ -54,6 +70,7 @@ export default async function handler(req, res) {
     // Validate card format
     for (const card of cards) {
       if (!card.rank || !card.suit) {
+        endRequestTracking(tracking, res, 400);
         return res.status(400).json({
           error: 'Invalid card format',
           message: 'Each card must have "rank" and "suit" properties'
@@ -68,6 +85,7 @@ export default async function handler(req, res) {
     const executionTime = Math.round(endTime - startTime);
 
     // Return result
+    endRequestTracking(tracking, res, 200);
     return res.status(200).json({
       success: true,
       arrangement: {
@@ -86,6 +104,7 @@ export default async function handler(req, res) {
 
   } catch (error) {
     console.error('Error processing BSX request:', error);
+    endRequestTracking(tracking, res, 500);
     return res.status(500).json({
       error: 'Internal server error',
       message: error.message,
