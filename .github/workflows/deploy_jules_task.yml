@@ -1,0 +1,164 @@
+name: Deploy Jules Task
+
+on:
+  workflow_dispatch:
+    inputs:
+      task_id:
+        description: 'Task ID (e.g., JULES-TEST-001)'
+        required: true
+        type: string
+      task_title:
+        description: 'Task title'
+        required: true
+        type: string
+      task_prompt:
+        description: 'Task prompt/description'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  deploy_task:
+    name: Create Jules Session
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Create task payload
+        id: payload
+        run: |
+          cat > task_payload.json <<'EOF'
+          {
+            "prompt": "${{ inputs.task_prompt }}",
+            "sourceContext": {
+              "source": "sources/github/A-iCan/AiCan_2.0",
+              "githubRepoContext": {
+                "startingBranch": "main"
+              }
+            },
+            "automationMode": "AUTO_CREATE_PR",
+            "title": "${{ inputs.task_title }}"
+          }
+          EOF
+
+          echo "Task payload created:"
+          cat task_payload.json | jq .
+
+      - name: Deploy to Jules API
+        id: deploy
+        run: |
+          RESPONSE=$(curl -X POST 'https://jules.googleapis.com/v1alpha/sessions' \
+            -H "Content-Type: application/json" \
+            -H "X-Goog-Api-Key: ${{ secrets.JULES_API_KEY }}" \
+            -d @task_payload.json \
+            -w "\nHTTP_STATUS:%{http_code}")
+
+          HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS" | cut -d':' -f2)
+          BODY=$(echo "$RESPONSE" | sed '/HTTP_STATUS/d')
+
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "Response Body:"
+          echo "$BODY" | jq . || echo "$BODY"
+
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "❌ Jules API request failed with status $HTTP_STATUS"
+            exit 1
+          fi
+
+          SESSION_ID=$(echo "$BODY" | jq -r '.name')
+          SESSION_TITLE=$(echo "$BODY" | jq -r '.title')
+
+          echo "✅ Jules Session Created:"
+          echo "  - Session ID: $SESSION_ID"
+          echo "  - Title: $SESSION_TITLE"
+
+          echo "session_id=$SESSION_ID" >> $GITHUB_OUTPUT
+          echo "session_title=$SESSION_TITLE" >> $GITHUB_OUTPUT
+
+          # Save full response for monitoring
+          echo "$BODY" > jules_session_response.json
+
+      - name: Upload session response
+        uses: actions/upload-artifact@v4
+        with:
+          name: jules-session-${{ inputs.task_id }}
+          path: jules_session_response.json
+          retention-days: 30
+
+      - name: Post to Team Bus
+        run: |
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<EOF
+          ## [JULES DEPLOYED] ${{ inputs.task_id }} - ${{ inputs.task_title }}
+
+          **From:** Claude Code 1 (Tier 1 Core Agent)
+          **Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Priority:** P0 (Critical - Test Task)
+          **Authority:** Standard Operating Procedure v24.1
+
+          ---
+
+          ### Jules Session Created ✅
+
+          **Session ID:** \`${{ steps.deploy.outputs.session_id }}\`
+          **Task ID:** ${{ inputs.task_id }}
+          **Title:** ${{ inputs.task_title }}
+          **Automation Mode:** AUTO_CREATE_PR (enabled)
+
+          ---
+
+          ### Expected Timeline
+
+          - **0-4 hours:** Jules Bot creates PR
+          - **4-7 hours:** CI/CD workflows execute
+          - **7 hours:** Auto-merge triggers (target)
+
+          ---
+
+          ### Monitoring Commands
+
+          \`\`\`bash
+          # Check PR created
+          gh pr list -R A-iCan/AiCan_2.0 --author app/google-labs-jules --state open
+
+          # Check CI/CD status (once PR exists)
+          gh pr checks <PR_NUMBER> -R A-iCan/AiCan_2.0 --watch
+
+          # Verify merge
+          gh pr view <PR_NUMBER> -R A-iCan/AiCan_2.0 --json state,mergedAt
+          \`\`\`
+
+          ---
+
+          ### Success Criteria
+
+          - ✅ Phase Gate 1: PR created within 4 hours
+          - ✅ Phase Gate 2: CI/CD passes within 7 hours
+          - ✅ Phase Gate 3: PR merged within 7 hours total
+
+          **IF SUCCESS → Proceed to pilot batch (JULES-555 to JULES-559)**
+
+          ---
+
+          **Status:** Jules session active, monitoring PR creation
+          **Workflow:** https://github.com/A-iCan/AiCan_2.0/actions/runs/${{ github.run_id }}
+          **Correlation ID:** claude-code-1-jules-${{ inputs.task_id }}-$(date +%s)
+          EOF
+          )"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Summary
+        run: |
+          echo "### ✅ Jules Task Deployed Successfully" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Task ID:** ${{ inputs.task_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Session ID:** ${{ steps.deploy.outputs.session_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Title:** ${{ steps.deploy.outputs.session_title }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Next:** Monitor PR creation at https://github.com/A-iCan/AiCan_2.0/pulls" >> $GITHUB_STEP_SUMMARY
