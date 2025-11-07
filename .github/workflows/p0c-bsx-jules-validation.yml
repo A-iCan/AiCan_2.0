@@ -63,7 +63,7 @@ jobs:
           
           **Application URL:** https://binh-xap-sam.vercel.app
           
-          **Team Bus Coordination:** All results must be posted to GitHub Issue #535 (Team Bus Single Source of Truth).
+          **Team Bus Coordination:** All results must be posted to GitHub Issue #{TEAM_BUS_ISSUE} (Team Bus Single Source of Truth).
           Issue URL: https://github.com/A-iCan/AiCan_2.0/issues/{TEAM_BUS_ISSUE}
           
           **Validation Requirements:**
@@ -107,7 +107,7 @@ jobs:
           **Priority:** P0
           """
           
-          TASK_TITLE = "P0: BSX User Flow Validation - Team Bus #535"
+          TASK_TITLE = f"P0: BSX User Flow Validation - Team Bus #{TEAM_BUS_ISSUE}"
           
           payload = {
               "prompt": TASK_PROMPT,
@@ -162,9 +162,10 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEAM_BUS_ISSUE: "525"
         run: |
           if [ "${{ job.status }}" = "success" ]; then
-            gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
+            gh issue comment ${TEAM_BUS_ISSUE} -R A-iCan/AiCan_2.0 --body "{
               \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
               \"from\": \"GitHub Actions (P0.C Jules Dispatch)\",
               \"to\": [\"ALL\", \"Jules Bot\"],
@@ -172,10 +173,10 @@ jobs:
               \"priority\": \"P0\",
               \"sop_version\": \"v24.1\",
               \"correlation_id\": \"gh-actions-p0c-jules-dispatch-${{ github.run_id }}\",
-              \"body\": \"P0.C User Flow Validation task dispatched to Jules Bot via Google Cloud authentication. Session created. Monitor: https://jules.google.com. Results will be posted to Team Bus Issue #535.\"
+              \"body\": \"P0.C User Flow Validation task dispatched to Jules Bot via Google Cloud authentication. Session created. Monitor: https://jules.google.com. Results will be posted to Team Bus Issue #${TEAM_BUS_ISSUE}.\"
             }"
           else
-            gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
+            gh issue comment ${TEAM_BUS_ISSUE} -R A-iCan/AiCan_2.0 --body "{
               \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
               \"from\": \"GitHub Actions (P0.C Jules Dispatch)\",
               \"to\": [\"ALL\"],
