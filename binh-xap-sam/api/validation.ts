@@ -80,8 +80,10 @@ function emitBackendCoordination(
   // Log to console (backend environment)
   console.debug('[Backend Coordination Protocol]', JSON.stringify(envelope));
   
-  // Optionally write to outbox file if path is configured
-  const outboxPath = process.env.BUS_OUTBOX || '/tmp/bus_outbox.jsonl';
+  // Write to Team Bus outbox file per SOP v24.1 § 3
+  // Default path: /Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl
+  // Configurable via BUS_OUTBOX environment variable
+  const outboxPath = process.env.BUS_OUTBOX || '/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl';
   try {
     fs.mkdirSync(path.dirname(outboxPath), { recursive: true });
     fs.appendFileSync(outboxPath, JSON.stringify(envelope) + '\n', 'utf8');
