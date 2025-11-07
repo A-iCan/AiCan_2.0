@@ -1,16 +1,26 @@
 [Unit]
-Description=AiCan Bus Reader Agent
+Description=Bus Reader - Coordination Pattern Protocol Loop (CPP v24.1)
+Documentation=https://github.com/A-iCan/AiCan_2.0
 After=network.target
 
 [Service]
 Type=simple
-User=nguythe
+User=%i
 WorkingDirectory=/Users/nguythe/DevAge
-ExecStart=/usr/bin/python3 /Users/nguythe/DevAge/l2-agents/aican-l2-agents/src/agents/bus_reader.py
+ExecStart=/usr/bin/python3 /Users/nguythe/DevAge/scripts/bus_command.py --agent "CU1" --interval 30
 Restart=always
 RestartSec=10
-StandardOutput=append:/tmp/bus_reader.log
-StandardError=append:/tmp/bus_reader.log
+StandardOutput=journal
+StandardError=journal
+
+# Environment variables
+Environment="TEAM_BUS_ISSUE=525"
+Environment="TEAM_BUS_REPO=A-iCan/AiCan_2.0"
+Environment="BUS_FILE=/Users/nguythe/DevAge/bus/message_bus.jsonl"
+
+# Resource limits
+LimitNOFILE=65536
+MemoryMax=512M
 
 [Install]
 WantedBy=multi-user.target
