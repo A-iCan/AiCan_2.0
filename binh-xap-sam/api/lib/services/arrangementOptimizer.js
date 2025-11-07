@@ -16,7 +16,7 @@
  * - Expected improvement: 5-20 percentage points ROI improvement
  * - Estimated effort: 35-60 hours (including implementation, testing, debugging)
  */
-import { evaluateHand } from './chinesePokerRules';
+import { evaluateHand } from './chinesePokerRules.js';
 /**
  * Hand strength evaluation for Chinese Poker
  * Ranks hands based on traditional poker hand rankings with Chinese Poker modifications
