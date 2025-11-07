@@ -2,16 +2,35 @@ import { z } from "zod";
 import { Request, Response, NextFunction } from "express";
 import { performance } from "node:perf_hooks";
 
-// Card format: Rank + Suit (e.g., "AS", "TD", "7H")
-const Card = z.string().regex(/^[2-9TJQKA][CDHS]$/i, "Invalid card format");
+/**
+ * Card validation schema for Binh Xập Xám (Capsa Susun)
+ * 
+ * Valid card format: Rank + Suit
+ * - Rank: 2-9, 10, J, Q, K, A
+ * - Suit: c (clubs), d (diamonds), h (hearts), s (spades)
+ * 
+ * Examples: "As", "Kh", "10d", "7c"
+ * 
+ * Per California DOJ rules, Binh Xập Xám uses exactly 13 cards arranged 3-5-5.
+ */
+const Card = z.string().regex(
+  /^(10|[2-9]|[JQKA])[cdhs]$/i,
+  "Use tokens like As, Kh, 10d, 7c (rank+suit)"
+);
+
+/**
+ * Exactly 13 unique cards validation schema
+ */
+const Cards13 = z
+  .array(Card)
+  .length(13, "Must provide exactly 13 cards")
+  .refine(
+    (arr) => new Set(arr.map((c) => c.toUpperCase())).size === 13,
+    "Cards must be unique"
+  );
 
 export const AnalyzeReqSchema = z.object({
-  cards: z.array(Card)
-    .length(13, "Must provide exactly 13 cards")
-    .refine(
-      a => new Set(a.map(c => c.toUpperCase())).size === 13,
-      "Cards must be unique"
-    ),
+  cards: Cards13,
 });
 
 export type AnalyzeRequest = z.infer<typeof AnalyzeReqSchema>;
@@ -38,14 +57,18 @@ export const validateAnalyze = (req: Request, res: Response, next: NextFunction)
     const elapsed = performance.now() - startTime;
     
     // Emit telemetry for failed validation (SOP v24.1 § 3)
+    const errorMessages = result.error.issues.map(i => i.message).join('; ');
+    
     console.warn('Validation failed', {
       latency_ms: Math.round(elapsed),
       error_rate_pct: 100,
       validation_errors: result.error.format(),
+      user_message: errorMessages,
     });
     
     return res.status(400).json({
       error: "Invalid request",
+      message: errorMessages,
       details: result.error.format()
     });
   }

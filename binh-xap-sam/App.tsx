@@ -11,7 +11,7 @@ import ManualCardInput from './components/ManualCardInput';
 import GameSimulatorPanel from './components/GameSimulatorPanel';
 import LearningDashboard from './components/LearningDashboard';
 import StrategyExplainer from './components/StrategyExplainer';
-import { ManualCardsSchema } from './validation/manualCards';
+import { ManualCardsSchema, tokenizeCards, validateCardTokens } from './validation/manualCards';
 import { emitValidationCoordination, measureValidationPerformance } from './infra/validationTelemetry';
 
 // API Configuration
@@ -150,25 +150,22 @@ const App: React.FC = () => {
       const { result: validationResult, telemetry } = await measureValidationPerformance(
         'manual_card_validation',
         async () => {
-          // Validate input using Zod schema (prevents "Cannot read properties of undefined" errors)
-          const rawInput = {
-            cards: manualCards.map(c => `${c.rank}${c.suit}`)
-          };
+          // Convert manual cards to token strings
+          const tokens = manualCards.map(c => `${c.rank}${c.suit}`);
           
-          const parsed = ManualCardsSchema.safeParse(rawInput);
-          if (!parsed.success) {
-            const errorMessages = parsed.error.errors.map(e => e.message).join('; ');
-            throw new Error(`Invalid card input: ${errorMessages}`);
+          // Validate using strict schema (prevents "Cannot read properties of undefined" errors)
+          const validated = validateCardTokens(tokens);
+          
+          if (!validated.success) {
+            throw new Error(`Manual entry invalid: ${validated.error}`);
           }
 
-          return parsed.data;
+          return { cards: validated.data };
         }
       );
 
       // Normalize to flat array format
-      const normalizedCards = 'cards' in validationResult 
-        ? validationResult.cards
-        : [...validationResult.front, ...validationResult.middle, ...validationResult.back];
+      const normalizedCards = validationResult.cards;
 
       // Emit STATUS:COMPLETE with telemetry
       emitValidationCoordination('manual_card_validation', 'COMPLETE', telemetry, {
@@ -180,10 +177,15 @@ const App: React.FC = () => {
       setShowManualInput(false);
 
       // Convert normalized string array to Card[] format
-      const cards: Card[] = normalizedCards.map(cardStr => ({
-        rank: cardStr[0] as Rank,
-        suit: cardStr[1] as Suit
-      }));
+      const cards: Card[] = normalizedCards.map(cardStr => {
+        // Handle "10" rank (two characters)
+        const rank = cardStr.length === 3 ? cardStr.slice(0, 2) : cardStr[0];
+        const suit = cardStr.slice(-1);
+        return {
+          rank: rank.toUpperCase() as Rank,
+          suit: suit.toUpperCase() as Suit
+        };
+      });
 
       console.log('Analyzing manual cards with backend optimizer:', cards);
 
@@ -295,8 +297,23 @@ const App: React.FC = () => {
     if (error) {
        return (
         <div className="flex flex-col items-center justify-center text-center p-8 bg-navy-blue rounded-lg shadow-xl">
-            <h2 className="text-2xl font-bold text-red-400">An Error Occurred</h2>
-            <p className="mt-2 text-light-slate max-w-md">{error}</p>
+            <h2 className="text-2xl font-bold text-red-400 mb-4">Manual Cards Invalid</h2>
+            <p className="mt-2 text-light-slate max-w-md mb-4">
+              {error.includes('Manual entry invalid') 
+                ? error.replace('Manual entry invalid: ', '')
+                : error}
+            </p>
+            <div className="bg-royal-blue p-4 rounded-lg mb-4 text-left max-w-md">
+              <p className="text-sm text-light-slate mb-2">
+                <strong>Enter exactly 13 unique cards</strong> like:
+              </p>
+              <code className="text-gold-accent text-sm block mb-2">
+                As Kh Qd Jc 10h 9h 8s 7d 6c 5c 4s 3d 2h
+              </code>
+              <p className="text-xs text-light-slate">
+                Format: Rank+Suit (spaces or commas). Binh Xập Xám uses 13 cards split 5-5-3; invalid inputs cause automatic fouls or analysis failure.
+              </p>
+            </div>
             <button
                 onClick={handleReset}
                 className="mt-6 flex items-center justify-center px-6 py-3 bg-gold-accent text-royal-blue font-bold rounded-lg shadow-md hover:bg-yellow-500 transition-colors duration-300"
