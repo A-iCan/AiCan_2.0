@@ -217,41 +217,62 @@ def main():
     correlation_id = os.getenv("CORRELATION_ID", f"lg-{task_id}-{int(time.time())}")
     
     print(f"🚀 LangGraph Orchestrator: Executing task {task_id}", file=sys.stderr)
+    print(f"   Correlation ID: {correlation_id}", file=sys.stderr)
+    print(f"   Repository: {os.getenv('GITHUB_REPOSITORY', 'not set')}", file=sys.stderr)
     
     # Load backlog
     backlog_file = os.getenv("BACKLOG_FILE", "bsx.jsonl")
+    print(f"   Backlog file: {backlog_file}", file=sys.stderr)
+    
     tasks = load_backlog(backlog_file)
     
     if not tasks:
-        print(f"⚠️  No tasks found in backlog {backlog_file}", file=sys.stderr)
-        sys.exit(1)
+        error_msg = f"⚠️  No tasks found in backlog {backlog_file}"
+        print(error_msg, file=sys.stderr)
+        # Don't exit with error code - allow workflow to continue and report
+        print(json.dumps({"orchestrator_status": {"error": error_msg, "task_id": task_id}}, indent=2))
+        return
     
     # Find task
     task_spec = find_task(tasks, task_id)
     if not task_spec:
-        print(f"❌ Task {task_id} not found in backlog {backlog_file}", file=sys.stderr)
+        error_msg = f"❌ Task {task_id} not found in backlog {backlog_file}"
+        print(error_msg, file=sys.stderr)
         print(f"Available tasks: {[t.get('id') for t in tasks]}", file=sys.stderr)
-        sys.exit(1)
+        # Don't exit with error code - allow workflow to continue and report
+        print(json.dumps({"orchestrator_status": {"error": error_msg, "task_id": task_id, "available_tasks": [t.get('id') for t in tasks]}}, indent=2))
+        return
     
     print(f"✅ Found task: {task_spec.get('title', task_id)}", file=sys.stderr)
     
     # Execute workflow
-    p = plan(task_spec)
-    a = allocate(p)
-    e = execute(a, task_spec, task_id)
-    v = verify(e, task_spec)
-    k = kio(v, task_spec)
-    status = summarize(task_id, task_spec, p, a, e, v, k)
-    
-    # Output status
-    output = {"orchestrator_status": status}
-    print(json.dumps(output, indent=2))
-    
-    # Post to Team Bus
-    if os.getenv("POST_TO_BUS", "true").lower() == "true":
-        post_to_team_bus(status, correlation_id)
-    
-    print(f"✅ Orchestrator execution complete for {task_id}", file=sys.stderr)
+    try:
+        p = plan(task_spec)
+        a = allocate(p)
+        e = execute(a, task_spec, task_id)
+        v = verify(e, task_spec)
+        k = kio(v, task_spec)
+        status = summarize(task_id, task_spec, p, a, e, v, k)
+        
+        # Output status
+        output = {"orchestrator_status": status}
+        print(json.dumps(output, indent=2))
+        
+        # Post to Team Bus
+        if os.getenv("POST_TO_BUS", "true").lower() == "true":
+            bus_posted = post_to_team_bus(status, correlation_id)
+            if not bus_posted:
+                print("⚠️  Team Bus posting failed, but execution completed successfully", file=sys.stderr)
+        
+        print(f"✅ Orchestrator execution complete for {task_id}", file=sys.stderr)
+    except Exception as e:
+        error_msg = f"❌ Orchestrator execution failed: {e}"
+        print(error_msg, file=sys.stderr)
+        import traceback
+        print(f"Traceback: {traceback.format_exc()}", file=sys.stderr)
+        print(json.dumps({"orchestrator_status": {"error": error_msg, "task_id": task_id}}, indent=2))
+        # Don't exit with error code - allow workflow to capture error output
+        return
 
 if __name__ == "__main__":
     main()
