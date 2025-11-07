@@ -1,178 +1,150 @@
-name: AiCan Ephemeral Sandbox Executor
+name: Agent Executor (Ephemeral Sandbox)
+
+# Purpose: Execute agent tasks in ephemeral, isolated GitHub Actions runners
+# Security: Each run gets fresh Ubuntu VM, destroyed after execution
+# Audit: Complete execution logs preserved in GitHub Actions
+# SOP: v24.0 § AGENTS.md § Sandbox-Only Execution
 
 on:
   workflow_dispatch:
     inputs:
-      task_description:
-        description: 'The natural language task description from the agent'
-        required: true
       bash_commands:
-        description: 'The exact, non-interactive bash commands to execute'
+        description: 'Bash commands to execute in ephemeral sandbox'
         required: true
-      issue_number:
-        description: 'The issue number to report back to'
-        required: true
-      branch_name:
-        description: 'The branch to check out and push to'
+        type: string
+      correlation_id:
+        description: 'Correlation ID for tracking (format: {agent}-{action}-{timestamp}-{seq})'
         required: false
-        default: 'main'
+        type: string
+        default: 'manual-trigger'
+      priority:
+        description: 'Task priority (PRIORITY-0, PRIORITY-1, PRIORITY-2)'
+        required: false
+        type: choice
+        options:
+          - PRIORITY-0
+          - PRIORITY-1
+          - PRIORITY-2
+        default: 'PRIORITY-1'
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
 
 jobs:
-  execute-task:
+  execute:
+    name: Execute in Ephemeral Sandbox
     runs-on: ubuntu-latest
-    # Grant minimal permissions
-    permissions:
-      contents: write # To push branches and commit
-      pull-requests: write # To create pull requests
+    timeout-minutes: 30
     
     steps:
-      - name: Checkout Code
+      - name: Validate Inputs
+        id: validate
+        run: |
+          set -euo pipefail
+          
+          echo "Correlation ID: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo "Commands length: ${#BASH_COMMANDS}"
+          
+          # Validate correlation ID format (basic check)
+          if [[ ! "${{ inputs.correlation_id }}" =~ ^[a-z-]+-[a-z-]+-[0-9TZ:-]+-[0-9]+$ ]] && [[ "${{ inputs.correlation_id }}" != "manual-trigger" ]]; then
+            echo "WARNING: Correlation ID format may be invalid"
+          fi
+        env:
+          BASH_COMMANDS: ${{ inputs.bash_commands }}
+      
+      - name: Setup Environment
+        run: |
+          set -euo pipefail
+          
+          # Environment info
+          echo "Runner: $(hostname)"
+          echo "OS: $(uname -a)"
+          echo "PWD: $(pwd)"
+          echo "User: $(whoami)"
+          
+          # Install common dependencies
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq curl git python3-pip
+          
+          # Python packages
+          pip3 install --quiet requests anthropic openai
+      
+      - name: Checkout Repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.branch_name }}
-
-      - name: Setup Environment (Node, Python, etc.)
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      # Add other setup steps (npm install, pip install) as needed
-
-      - name: Preflight (Subscription Tools)
-        run: |
-          # Enforce subscription-first tools are available
-          # Jules CLI check (optional with graceful degradation per AGENTS.md)
-          if ! command -v jules >/dev/null 2>&1; then
-            echo "::warning::Jules CLI not available - will use Gemini API fallback"
-          fi
-          # Gemini CLI check (optional, using SDK instead)
-          if ! command -v gemini >/dev/null 2>&1; then
-            echo "::notice::Gemini CLI not installed - using Python SDK (google-generativeai)"
-          fi
-          echo "✅ Preflight check complete"
+          fetch-depth: 1  # Shallow clone for speed
       
-      - name: Install Subscription-Covered Tools
+      - name: Execute Task (Sandbox)
+        id: execute
+        timeout-minutes: 25
         run: |
-          # Install Gemini API (subscription-first, zero marginal cost)
-          pip install google-generativeai
-          echo "✅ Gemini API installed (subscription-covered)"
-
-      - name: Execute Autonomous Task (Subscription-First)
-        id: autonomous_task
+          set -euo pipefail
+          
+          echo "==================== TASK EXECUTION START ===================="
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Correlation: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo ""
+          
+          # Execute user-provided bash commands
+          # Security note: Commands run in ephemeral VM, destroyed after job
+          bash << 'EOF'
+          ${{ inputs.bash_commands }}
+          EOF
+          
+          echo ""
+          echo "==================== TASK EXECUTION COMPLETE ===================="
         env:
-          GEMINI_API_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          # Secrets available to task (from GitHub Actions secrets)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AICAN_REPO: ${{ github.repository }}
+      
+      - name: Post Execution Summary
+        if: always()
         run: |
-          echo "--- STARTING AUTONOMOUS TASK (SUBSCRIPTION-FIRST) ---"
-          echo "Task: ${{ inputs.task_description }}"
+          set -euo pipefail
           
-          # Configure Git for the bot
-          git config user.name "AiCan Orchestrator Bot"
-          git config user.email "bot@aican.ai"
+          echo "==================== EXECUTION SUMMARY ===================="
+          echo "Status: ${{ steps.execute.outcome }}"
+          echo "Correlation: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo "Duration: ${{ steps.execute.outputs.duration || 'N/A' }}"
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo ""
           
-          # Create a new branch for the changes
-          NEW_BRANCH="aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
-          git checkout -b $NEW_BRANCH
-          
-          # SUBSCRIPTION-FIRST EXECUTION via Gemini Code Execution Adapter
-          # This ensures zero marginal cost for code-touching automation
-          python3 - <<'SUBSCRIPTION_FIRST'
-          import os
-          import sys
-          sys.path.insert(0, '.')
-          from orchestrator.adapters.gemini_code_execution import execute_code
-          
-          # Execute via subscription-covered Gemini API
-          task = """${{ inputs.task_description }}
-          
-          Execute the following bash commands and report results:
-          ${{ inputs.bash_commands }}
-          """
-          
-          result = execute_code(task)
-          
-          if result['success']:
-              print("✅ SUBSCRIPTION-FIRST EXECUTION SUCCESS")
-              print(result['response'])
-          else:
-              print("❌ SUBSCRIPTION-FIRST EXECUTION FAILED")
-              print(result['error'])
-              sys.exit(1)
-          SUBSCRIPTION_FIRST
-          
-          # Also execute bash commands directly (fallback for non-code tasks)
-          ${{ inputs.bash_commands }}
-          
-          # Check for changes
-          if ! git diff --quiet; then
-            echo "Changes detected. Committing and pushing..."
-            git add .
-            git commit -m "Autonomous task: ${{ inputs.task_description }}
-
-Execution: Subscription-First (Gemini API code execution)
-Cost: Zero marginal cost (subscription-covered)
-Issue: #${{ inputs.issue_number }}
-Correlation: aican-task-${{ inputs.issue_number }}-${{ github.run_id }}"
-            git push origin $NEW_BRANCH
-            echo "push_complete=true" >> $GITHUB_OUTPUT
-            echo "new_branch=$NEW_BRANCH" >> $GITHUB_OUTPUT
-          else
-            echo "No changes detected."
-            echo "push_complete=false" >> $GITHUB_OUTPUT
+          # Post to Team Bus if correlation ID provided
+          if [[ "${{ inputs.correlation_id }}" != "manual-trigger" ]]; then
+            echo "Posting STATUS to Team Bus..."
+            
+            # Find latest open Team Bus issue
+            ISSUE_NUM=$(gh api "/repos/${{ github.repository }}/issues?labels=coordination-bus&state=open&per_page=1" \
+              --jq '.[0].number // empty')
+            
+            if [[ -n "$ISSUE_NUM" ]]; then
+              gh issue comment "$ISSUE_NUM" --body "$(cat << 'COMMENT'
+          \`\`\`bus
+          {
+            "type": "STATUS",
+            "from": "GitHub Actions (Ephemeral Sandbox)",
+            "action": "task_execution",
+            "status": "${{ steps.execute.outcome }}",
+            "correlation_id": "${{ inputs.correlation_id }}",
+            "priority": "${{ inputs.priority }}",
+            "timestamp_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "workflow_run": "${{ github.run_id }}",
+            "workflow_url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          \`\`\`
+          COMMENT
+          )"
+            else
+              echo "No open Team Bus issue found - skipping post"
+            fi
           fi
-          
-          echo "--- AUTONOMOUS TASK COMPLETE (SUBSCRIPTION-FIRST) ---"
-        continue-on-error: true # We want to report the failure, not fail the workflow
-
-      - name: Create Pull Request
-        if: steps.autonomous_task.outputs.push_complete == 'true'
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const newBranch = "${{ steps.autonomous_task.outputs.new_branch }}";
-            const issueNumber = Number(${{ inputs.issue_number }});
-            const taskDescription = "${{ inputs.task_description }}";
-            
-            const { data: pr } = await github.rest.pulls.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `[AI Task] ${taskDescription}`,
-              head: newBranch,
-              base: "${{ inputs.branch_name }}",
-              body: `Fixes #${issueNumber}. This Pull Request was generated autonomously by the AiCan Orchestrator in a secure sandbox. Please review for 10% Human Expertise pass.`
-            });
-            
-            await github.rest.issues.addAssignees({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issueNumber,
-              assignees: [context.actor]
-            });
-
-      - name: Report Task Outcome (Success or Failure)
-        if: always() # Always report back
-        uses: actions/github-script@v7
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const issue_number = Number(${{ inputs.issue_number }});
-            const task_status = "${{ steps.autonomous_task.outcome }}".toUpperCase();
-            
-            const body = `
-            ## Autonomous Task Report
-            
-            **Task:** ${{ inputs.task_description }}
-            **Status:** \`${task_status}\`
-            **Action Run:** [View Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
-            
-            *This task was executed in a "Fast, Safe, Simple, Scalable" ephemeral sandbox.*
-            `;
-            
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: issue_number,
-              body: body
-            });
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

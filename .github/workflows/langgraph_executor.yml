@@ -32,4 +32,3 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python -u automation/langgraph/orchestrator_run.py "${TASK_ID:-ad-hoc}"
-
