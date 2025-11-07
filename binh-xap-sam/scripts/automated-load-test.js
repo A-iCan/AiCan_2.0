@@ -239,11 +239,10 @@ async function automatedLoadTest() {
     }
     
     // Outlier detection (P95/P99 validation)
-    const latencies = results.results ? results.results.filter(r => r.success).map(r => r.latency) : [];
-    if (latencies.length > 0) {
-      const sortedLatencies = [...latencies].sort((a, b) => a - b);
-      const p95 = sortedLatencies[Math.floor(sortedLatencies.length * 0.95)];
-      const p99 = sortedLatencies[Math.floor(sortedLatencies.length * 0.99)];
+    // Note: Individual latencies not available in results summary, using calculated P95/P99
+    if (results.p95Latency && results.p99Latency) {
+      const p95 = parseFloat(results.p95Latency);
+      const p99 = parseFloat(results.p99Latency);
       
       // Check for extreme outliers (P99 > 3x P95)
       if (p99 > 0 && p95 > 0 && p99 > p95 * 3) {
