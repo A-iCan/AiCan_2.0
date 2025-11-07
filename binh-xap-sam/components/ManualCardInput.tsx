@@ -73,6 +73,30 @@ const ManualCardInput: React.FC<ManualCardInputProps> = ({
     onClose();
   };
 
+  const handleGenerateRandom = () => {
+    // Clear existing cards first
+    onClearCards();
+
+    // Create a deck of all 52 cards
+    const deck: Card[] = [];
+    for (const rank of RANKS) {
+      for (const suit of SUITS) {
+        deck.push({ rank, suit: suit.value });
+      }
+    }
+
+    // Shuffle the deck using Fisher-Yates algorithm
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+
+    // Take first 13 cards
+    for (let i = 0; i < 13; i++) {
+      onAddCard(deck[i]);
+    }
+  };
+
   if (!isOpen) {
     return null;
   }
@@ -222,6 +246,13 @@ const ManualCardInput: React.FC<ManualCardInputProps> = ({
         {/* ========== FOOTER ACTIONS ========== */}
         <div className="bg-royal-blue px-6 py-4 border-t border-gold-accent/30 flex-shrink-0">
           <div className="flex gap-3">
+            <button
+              onClick={handleGenerateRandom}
+              className="px-6 py-3 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-500 transition-all shadow-md"
+              title="Generate 13 random cards instantly"
+            >
+              🎲 Random Hand
+            </button>
             {manualCards.length > 0 && (
               <button
                 onClick={onClearCards}
@@ -239,8 +270,8 @@ const ManualCardInput: React.FC<ManualCardInputProps> = ({
                   : 'bg-gray-600 text-gray-400 cursor-not-allowed opacity-60'
               }`}
             >
-              {manualCards.length === 13 
-                ? '🎯 Analyze Hand Now!' 
+              {manualCards.length === 13
+                ? '🎯 Analyze Hand Now!'
                 : manualCards.length === 0
                 ? 'Add 13 cards to continue'
                 : `Add ${13 - manualCards.length} more card${13 - manualCards.length !== 1 ? 's' : ''}`
