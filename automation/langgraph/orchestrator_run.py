@@ -144,6 +144,12 @@ def summarize(task_id: str, task_spec: Dict[str, Any], plan_obj: Dict[str, Any],
 def post_to_team_bus(status: Dict[str, Any], correlation_id: str) -> bool:
     """Post STATUS message to Team Bus (Issue #535)."""
     try:
+        # Verify GitHub token is available
+        github_token = os.getenv("GITHUB_TOKEN")
+        if not github_token:
+            print("⚠️  GITHUB_TOKEN not found - skipping Team Bus posting", file=sys.stderr)
+            return False
+        
         # Build STATUS message
         bus_message = {
             "type": "STATUS",
@@ -177,23 +183,31 @@ def post_to_team_bus(status: Dict[str, Any], correlation_id: str) -> bool:
         message_json = json.dumps(bus_message, indent=2)
         repo = os.getenv("GITHUB_REPOSITORY", "A-iCan/AiCan_2.0")
         
-        # Use gh CLI to post comment
+        # Use gh CLI to post comment (GITHUB_TOKEN is automatically used by gh CLI)
         cmd = [
             "gh", "issue", "comment", "535",
             "-R", repo,
             "--body", message_json
         ]
         
-        result = subprocess.run(cmd, capture_output=True, text=True)
+        # Set GITHUB_TOKEN environment variable for gh CLI
+        env = os.environ.copy()
+        env["GH_TOKEN"] = github_token
+        
+        result = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if result.returncode == 0:
             print(f"✅ Posted STATUS to Team Bus (Issue #535)", file=sys.stderr)
             return True
         else:
             print(f"⚠️  Failed to post to Team Bus: {result.stderr}", file=sys.stderr)
+            print(f"   Command: {' '.join(cmd)}", file=sys.stderr)
+            print(f"   Return code: {result.returncode}", file=sys.stderr)
             return False
             
     except Exception as e:
         print(f"⚠️  Error posting to Team Bus: {e}", file=sys.stderr)
+        import traceback
+        print(f"   Traceback: {traceback.format_exc()}", file=sys.stderr)
         return False
 
 def main():

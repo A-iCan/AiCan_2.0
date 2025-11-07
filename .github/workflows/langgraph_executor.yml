@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      issues: write  # Required for Team Bus posting
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,5 +31,6 @@ jobs:
           BACKLOG_FILE: ${{ github.event.client_payload.backlog_file || 'bsx.jsonl' }}
           POST_TO_BUS: ${{ github.event.client_payload.post_to_bus || 'true' }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Required for gh CLI authentication
         run: |
           python -u automation/langgraph/orchestrator_run.py "${TASK_ID:-ad-hoc}"
