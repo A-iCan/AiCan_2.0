@@ -1,11 +1,14 @@
 
 import React, { useState, useRef, useCallback } from 'react';
-import { InputMode, AnalysisResult, Card, Rank, Suit } from './types';
+import { InputMode, AnalysisResult, Card, Rank, Suit, OpponentArchetype } from './types';
 import { analyzeBinhHand } from './services/geminiService';
 import { CameraIcon, ScreenIcon, CaptureIcon, LoadingIcon, RetryIcon } from './components/Icons';
 import AnalysisDisplay from './components/AnalysisDisplay';
 import ManualCardInput from './components/ManualCardInput';
 import GameSimulatorPanel from './components/GameSimulatorPanel';
+import LearningDashboard from './components/LearningDashboard';
+import StrategyExplainer from './components/StrategyExplainer';
+import { getProfile } from './services/opponentAnalyzer';
 
 const App: React.FC = () => {
   const [inputMode, setInputMode] = useState<InputMode>(InputMode.None);
@@ -187,9 +190,36 @@ const App: React.FC = () => {
     }
 
     if (analysisResult) {
+      // Get opponent profile for strategy display
+      const opponentProfile = getProfile('opponent-' + Math.floor(Date.now() / 1000));
+      const archetypeToDisplay = opponentProfile?.archetype || OpponentArchetype.Unknown;
+      const winRateForDisplay = opponentProfile?.performanceMetrics?.winRate || 0;
+      const gamesPlayedForDisplay = opponentProfile?.totalGames || 0;
+
       return (
         <div className="space-y-8">
           <AnalysisDisplay result={analysisResult} onReset={handleReset} />
+
+          {/* Phase 6C Frontend Integration */}
+          <div className="space-y-6">
+            {/* Learning Dashboard */}
+            <div>
+              <h3 className="text-2xl font-bold text-gold-accent mb-4">Learning Progress</h3>
+              <LearningDashboard />
+            </div>
+
+            {/* Strategy Explainer */}
+            <div>
+              <h3 className="text-2xl font-bold text-gold-accent mb-4">Counter-Strategy Analysis</h3>
+              <StrategyExplainer
+                archetype={archetypeToDisplay}
+                winRate={winRateForDisplay}
+                gamesPlayed={gamesPlayedForDisplay}
+              />
+            </div>
+          </div>
+
+          {/* Game Simulator with Opponent Tracking */}
           <GameSimulatorPanel
             playerFront={analysisResult.frontHand}
             playerMiddle={analysisResult.middleHand}

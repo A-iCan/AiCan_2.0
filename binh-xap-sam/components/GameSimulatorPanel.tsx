@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
-import { Card } from '../types';
-import { playMultipleGames, GameStats } from '../services/gameSimulator';
+import React, { useState, useRef } from 'react';
+import { Card, OpponentArchetype } from '../types';
+import { playMultipleGames, GameStats, generateRandomOpponentHand, playGame } from '../services/gameSimulator';
+import { recordOpponentGame, classifyOpponent } from '../services/opponentAnalyzer';
+import { updateLearningWeights } from '../services/learningSystem';
 import HandDisplay from './HandDisplay';
 
 interface GameSimulatorPanelProps {
@@ -18,47 +20,82 @@ const GameSimulatorPanel: React.FC<GameSimulatorPanelProps> = ({
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [stats, setStats] = useState<GameStats | null>(null);
   const [progress, setProgress] = useState<number>(0);
+  const [trackOpponents, setTrackOpponents] = useState<boolean>(true);
+  const opponentIdRef = useRef<string>(`opponent-${Date.now()}`);
 
   const runSimulation = async () => {
     setIsRunning(true);
     setProgress(0);
 
     try {
-      // Run games in batches to show progress
-      const batchSize = 10;
-      const batches = Math.ceil(gameCount / batchSize);
-      let allStats: GameStats | null = null;
+      // Run games with opponent tracking enabled
+      let totalWins = 0;
+      let totalLosses = 0;
+      let totalTies = 0;
 
-      for (let i = 0; i < batches; i++) {
-        const size = Math.min(batchSize, gameCount - i * batchSize);
-        const { stats: batchStats } = playMultipleGames(
-          playerFront,
-          playerMiddle,
-          playerBottom,
-          size
-        );
+      for (let i = 0; i < gameCount; i++) {
+        // Generate opponent hand
+        const opponentHand = generateRandomOpponentHand(playerFront.concat(playerMiddle).concat(playerBottom));
 
-        // Accumulate stats
-        if (allStats) {
-          allStats = {
-            totalGames: allStats.totalGames + batchStats.totalGames,
-            wins: allStats.wins + batchStats.wins,
-            losses: allStats.losses + batchStats.losses,
-            ties: allStats.ties + batchStats.ties,
-            winRate: 0, // Calculate below
-            averageScoreDelta: 0, // Calculate below
+        // Greedy arrangement: weakest 3 to front, next 5 to middle, strongest 5 to bottom
+        const sorted = [...opponentHand].sort((a, b) => {
+          const strengthMap: { [key: string]: number } = {
+            'A': 14, 'K': 13, 'Q': 12, 'J': 11, 'T': 10,
+            '9': 9, '8': 8, '7': 7, '6': 6, '5': 5,
+            '4': 4, '3': 3, '2': 2,
           };
-        } else {
-          allStats = batchStats;
+          const rankA = strengthMap[a.rank] || 0;
+          const rankB = strengthMap[b.rank] || 0;
+          return rankA - rankB;
+        });
+
+        const opponentFront = sorted.slice(0, 3);
+        const opponentMiddle = sorted.slice(3, 8);
+        const opponentBottom = sorted.slice(8, 13);
+
+        // Play the game
+        const gameResult = playGame(playerFront, playerMiddle, playerBottom);
+
+        // Track opponent learning
+        if (trackOpponents) {
+          recordOpponentGame(opponentIdRef.current, {
+            front: opponentFront,
+            middle: opponentMiddle,
+            bottom: opponentBottom,
+          }, gameResult);
+
+          // Get updated profile and update learning weights
+          const didWeWin = gameResult.outcome === 'win';
+          const profile = recordOpponentGame(opponentIdRef.current, {
+            front: opponentFront,
+            middle: opponentMiddle,
+            bottom: opponentBottom,
+          }, gameResult);
+
+          // Classify opponent archetype and update learning
+          const archetypeInfo = classifyOpponent(profile);
+          updateLearningWeights(archetypeInfo.archetype, gameResult, didWeWin);
         }
 
-        setProgress(((i + 1) / batches) * 100);
+        // Update win/loss counts
+        if (gameResult.outcome === 'win') totalWins++;
+        else if (gameResult.outcome === 'loss') totalLosses++;
+        else totalTies++;
+
+        setProgress(((i + 1) / gameCount) * 100);
       }
 
-      if (allStats) {
-        allStats.winRate = (allStats.wins / allStats.totalGames) * 100;
-        setStats(allStats);
-      }
+      // Prepare stats
+      const stats: GameStats = {
+        totalGames: gameCount,
+        wins: totalWins,
+        losses: totalLosses,
+        ties: totalTies,
+        winRate: (totalWins / gameCount) * 100,
+        averageScoreDelta: 0,
+      };
+
+      setStats(stats);
     } catch (error) {
       console.error('Simulation error:', error);
     } finally {
@@ -75,24 +112,41 @@ const GameSimulatorPanel: React.FC<GameSimulatorPanelProps> = ({
           Test your optimal arrangement against random opponents
         </p>
 
-        <div className="flex items-center gap-4 mb-4">
-          <label className="text-light-slate font-semibold">Number of games:</label>
-          <input
-            type="number"
-            value={gameCount}
-            onChange={(e) => setGameCount(Math.max(1, parseInt(e.target.value) || 1))}
-            disabled={isRunning}
-            className="w-24 px-3 py-2 bg-darker-blue text-white rounded border border-gold-accent/30"
-            min="1"
-            max="1000"
-          />
-          <button
-            onClick={runSimulation}
-            disabled={isRunning}
-            className="px-6 py-2 bg-gold-accent text-royal-blue font-bold rounded hover:bg-yellow-500 disabled:opacity-50 transition-colors"
-          >
-            {isRunning ? 'Running...' : 'Run Simulation'}
-          </button>
+        <div className="space-y-4 mb-4">
+          <div className="flex items-center gap-4">
+            <label className="text-light-slate font-semibold">Number of games:</label>
+            <input
+              type="number"
+              value={gameCount}
+              onChange={(e) => setGameCount(Math.max(1, parseInt(e.target.value) || 1))}
+              disabled={isRunning}
+              className="w-24 px-3 py-2 bg-darker-blue text-white rounded border border-gold-accent/30"
+              min="1"
+              max="1000"
+            />
+            <button
+              onClick={runSimulation}
+              disabled={isRunning}
+              className="px-6 py-2 bg-gold-accent text-royal-blue font-bold rounded hover:bg-yellow-500 disabled:opacity-50 transition-colors"
+            >
+              {isRunning ? 'Running...' : 'Run Simulation'}
+            </button>
+          </div>
+
+          {/* Phase 6B Opponent Tracking Checkbox */}
+          <div className="flex items-center gap-2 bg-navy-blue/40 p-3 rounded border border-light-slate/20">
+            <input
+              type="checkbox"
+              id="track-opponents"
+              checked={trackOpponents}
+              onChange={(e) => setTrackOpponents(e.target.checked)}
+              disabled={isRunning}
+              className="w-4 h-4 rounded border-gold-accent"
+            />
+            <label htmlFor="track-opponents" className="text-light-slate text-sm cursor-pointer">
+              Track opponent patterns for learning (Phase 6B)
+            </label>
+          </div>
         </div>
 
         {isRunning && (
