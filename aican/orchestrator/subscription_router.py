@@ -308,6 +308,42 @@ class SubscriptionRouter:
             "billing": "subscription (no metered cost)"
         }
     
+    def _route_devtools_ai_task(self, task: dict) -> dict:
+        """
+        Route debugging/performance task to Chrome DevTools AI (subscription-covered).
+        
+        Chrome DevTools AI:
+        - Covered by Google Ultra subscription
+        - No metered API costs
+        - Available features: Code suggestions, AI Assistance, Performance Trace AI
+        - MCP server for programmatic access
+        
+        Usage:
+        - Debugging tasks: Use "Debug with AI" in DevTools
+        - Performance tasks: Use Performance Trace AI ("Chat with Gemini")
+        - Code analysis: Use Code Suggestions in Sources panel
+        """
+        return {
+            "routed_to": "Chrome DevTools AI (Ultra subscription)",
+            "mode": "devtools_ai",
+            "quota_used": "devtools_ai",
+            "billing": "subscription (no metered cost)",
+            "instructions": [
+                "1. Open Chrome DevTools (F12)",
+                "2. Enable AI features: Settings → AI Innovations",
+                "3. For debugging: Right-click → 'Debug with AI'",
+                "4. For performance: Performance panel → 'Chat with Gemini'",
+                "5. For code: Sources panel → Use code suggestions"
+            ],
+            "features": [
+                "Code suggestions (Console/Sources)",
+                "AI Assistance ('Debug with AI')",
+                "Performance Trace AI ('Chat with Gemini')",
+                "DevTools MCP Server"
+            ],
+            "subscription_coverage": "Google Ultra ($260/mo) - CONFIRMED COVERED"
+        }
+    
     def _route_metered_api(self, task: dict) -> dict:
         """
         Route task to metered API with strict budget enforcement.
