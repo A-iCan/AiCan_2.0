@@ -165,14 +165,14 @@ const App: React.FC = () => {
       console.log('Backend optimal arrangement:', optimalArrangement);
 
       // STEP 2: Validate the arrangement using Chinese Poker rules
-      const validation = validateArrangement({
-        frontHand: optimalArrangement.frontHand,
-        middleHand: optimalArrangement.middleHand,
-        bottomHand: optimalArrangement.bottomHand,
-      });
+      const validation = validateArrangement(
+        optimalArrangement.frontHand,
+        optimalArrangement.middleHand,
+        optimalArrangement.bottomHand
+      );
 
       if (!validation.isValid) {
-        throw new Error(`Invalid arrangement: ${validation.reason}`);
+        throw new Error(`Invalid arrangement: ${validation.violations.join(', ')}`);
       }
 
       // STEP 3: Convert backend result to AnalysisResult format
@@ -180,6 +180,15 @@ const App: React.FC = () => {
       const cardToString = (card: Card): string => {
         return `${card.rank}${card.suit}`;
       };
+
+      // Ensure all hands exist and are arrays before mapping
+      if (!optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.bottomHand) {
+        throw new Error('Invalid arrangement: missing hand data');
+      }
+
+      if (!Array.isArray(optimalArrangement.frontHand) || !Array.isArray(optimalArrangement.middleHand) || !Array.isArray(optimalArrangement.bottomHand)) {
+        throw new Error('Invalid arrangement: hands must be arrays');
+      }
 
       const result: AnalysisResult = {
         frontHand: {
@@ -194,7 +203,7 @@ const App: React.FC = () => {
           cards: optimalArrangement.bottomHand.map(cardToString),
           handType: `Bottom Hand`,
         },
-        reasoning: `Backend Optimal Arrangement (Confidence: ${(optimalArrangement.confidence * 100).toFixed(1)}%)\n\n${optimalArrangement.reasoning}\n\nThis arrangement was calculated using the complete Chinese Poker rules engine, evaluating all valid combinations to maximize hand strength while ensuring Front ≤ Middle ≤ Bottom.`,
+        reasoning: `Backend Optimal Arrangement (Confidence: ${(optimalArrangement.confidence * 100).toFixed(1)}%)\n\n${optimalArrangement.reasoning || 'No reasoning provided'}\n\nThis arrangement was calculated using the complete Chinese Poker rules engine, evaluating all valid combinations to maximize hand strength while ensuring Front ≤ Middle ≤ Bottom.`,
       };
 
       // STEP 4: Optionally enhance with Gemini for strategic reasoning (async, non-blocking)
