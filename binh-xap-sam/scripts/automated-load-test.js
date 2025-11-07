@@ -67,23 +67,137 @@ async function automatedLoadTest() {
     // Wait for app to load
     await page.waitForTimeout(2000);
     
-    // Load the load test function into page context
-    const loadTestScript = fs.readFileSync(
-      path.join(__dirname, 'load-test-task-552.js'),
-      'utf-8'
-    );
+    // Inject load test function directly into page context
+    const loadTestFunction = `
+      async function loadTestBSXAPI(iterations = 100, concurrency = 10) {
+        const results = [];
+        const errors = [];
+        const startTime = performance.now();
+        
+        function generateRandomHand() {
+          const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'];
+          const suits = ['S', 'H', 'C', 'D'];
+          const cards = [];
+          const used = new Set();
+          
+          while (cards.length < 13) {
+            const rank = ranks[Math.floor(Math.random() * ranks.length)];
+            const suit = suits[Math.floor(Math.random() * suits.length)];
+            const card = rank + suit;
+            
+            if (!used.has(card)) {
+              used.add(card);
+              cards.push(card);
+            }
+          }
+          
+          return cards;
+        }
+        
+        async function processBatch(batchNum) {
+          const promises = [];
+          
+          for (let i = 0; i < concurrency; i++) {
+            const iteration = batchNum * concurrency + i;
+            if (iteration >= iterations) break;
+            
+            const promise = (async () => {
+              const testCards = generateRandomHand();
+              const start = performance.now();
+              
+              try {
+                const response = await fetch('/api/v1/arrangement/suggest', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ 
+                    cards: testCards,
+                    mode: 'heuristic'
+                  })
+                });
+                
+                if (!response.ok) {
+                  throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                }
+                
+                const data = await response.json();
+                const latency = performance.now() - start;
+                
+                return {
+                  iteration,
+                  latency,
+                  success: true,
+                  responseTime: latency,
+                  cards: testCards.length,
+                  timestamp: new Date().toISOString()
+                };
+              } catch (error) {
+                const latency = performance.now() - start;
+                errors.push({ iteration, error: error.message, latency });
+                return {
+                  iteration,
+                  latency,
+                  success: false,
+                  error: error.message,
+                  timestamp: new Date().toISOString()
+                };
+              }
+            })();
+            
+            promises.push(promise);
+          }
+          
+          return await Promise.all(promises);
+        }
+        
+        const batches = Math.ceil(iterations / concurrency);
+        console.log('Starting load test: ' + iterations + ' requests, ' + concurrency + ' concurrent, ' + batches + ' batches');
+        
+        for (let batch = 0; batch < batches; batch++) {
+          const batchResults = await processBatch(batch);
+          results.push(...batchResults);
+          console.log('Batch ' + (batch + 1) + '/' + batches + ' complete: ' + batchResults.length + ' requests');
+        }
+        
+        const totalTime = performance.now() - startTime;
+        const successful = results.filter(r => r.success).length;
+        const failed = results.filter(r => !r.success).length;
+        const latencies = results.filter(r => r.success).map(r => r.latency);
+        const avgLatency = latencies.length > 0 ? latencies.reduce((a, b) => a + b, 0) / latencies.length : 0;
+        const sortedLatencies = [...latencies].sort((a, b) => a - b);
+        const p95Latency = sortedLatencies.length > 0 ? sortedLatencies[Math.floor(sortedLatencies.length * 0.95)] : 0;
+        const p99Latency = sortedLatencies.length > 0 ? sortedLatencies[Math.floor(sortedLatencies.length * 0.99)] : 0;
+        const minLatency = sortedLatencies.length > 0 ? Math.min(...sortedLatencies) : 0;
+        const maxLatency = sortedLatencies.length > 0 ? Math.max(...sortedLatencies) : 0;
+        const throughput = (successful / (totalTime / 1000)).toFixed(2);
+        
+        return {
+          totalRequests: iterations,
+          successful,
+          failed,
+          successRate: ((successful / iterations) * 100).toFixed(2) + '%',
+          totalTime: totalTime.toFixed(2) + 'ms',
+          avgLatency: avgLatency.toFixed(2) + 'ms',
+          p95Latency: p95Latency.toFixed(2) + 'ms',
+          p99Latency: p99Latency.toFixed(2) + 'ms',
+          minLatency: minLatency.toFixed(2) + 'ms',
+          maxLatency: maxLatency.toFixed(2) + 'ms',
+          throughput: throughput + ' req/s',
+          errors: errors.length > 0 ? errors : 'None'
+        };
+      }
+    `;
     
     // Execute load test
     console.log('⚡ Executing load test (100 requests, 10 concurrent)...');
     const startTime = Date.now();
     
-    const results = await page.evaluate(async (script) => {
-      // Evaluate the load test script
-      eval(script);
+    const results = await page.evaluate(async (loadTestFn) => {
+      // Evaluate the load test function
+      eval(loadTestFn);
       
       // Run the load test
       return await loadTestBSXAPI(100, 10);
-    }, loadTestScript);
+    }, loadTestFunction);
     
     const totalTime = Date.now() - startTime;
     
