@@ -255,7 +255,13 @@ async function automatedLoadTest() {
     console.log(`⏱️  Total time: ${totalTime}ms`);
     console.log(`📈 Average latency: ${results.avgLatency}`);
     console.log(`📈 P95 latency: ${results.p95Latency}`);
+    console.log(`📈 P99 latency: ${results.p99Latency}`);
     console.log(`📈 Throughput: ${results.throughput} req/s`);
+    console.log(`📈 Success rate: ${results.successRate}`);
+    if (results.failed > 0) {
+      const errorRate = ((results.failed / results.totalRequests) * 100).toFixed(2);
+      console.log(`📈 Error rate: ${errorRate}%`);
+    }
     
     // Stop tracing and collect trace data
     console.log('📊 Stopping performance trace...');
