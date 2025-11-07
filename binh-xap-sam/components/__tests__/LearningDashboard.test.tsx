@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import LearningDashboard from '../LearningDashboard';
 import { OpponentArchetype } from '../../types';
@@ -77,8 +77,9 @@ describe('LearningDashboard Component', () => {
     (opponentService.getAllProfiles as jest.Mock).mockReturnValue(new Map());
 
     render(<LearningDashboard />);
-    expect(screen.getByText(/Aggressive Opponents/)).toBeInTheDocument();
-    expect(screen.getByText(/Conservative Opponents/)).toBeInTheDocument();
+    // Use getByRole to get tab button specifically (avoids duplicate h3 heading)
+    expect(screen.getByRole('tab', { name: /Aggressive Opponents/ })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Conservative Opponents/ })).toBeInTheDocument();
   });
 
   // Test 4: Tab switching works correctly
@@ -307,7 +308,9 @@ describe('LearningDashboard Component', () => {
     expect(learningService.getDashboardMetrics).toHaveBeenCalledTimes(1);
 
     // Advance time 5 seconds
-    jest.advanceTimersByTime(5000);
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
 
     // Should have called getDashboardMetrics again
     await waitFor(() => {
@@ -339,11 +342,15 @@ describe('LearningDashboard Component', () => {
     const { unmount } = render(<LearningDashboard />);
 
     jest.useFakeTimers();
-    jest.advanceTimersByTime(10000); // 10 seconds
+    act(() => {
+      jest.advanceTimersByTime(10000); // 10 seconds
+    });
     unmount();
 
     // After unmount, timer should be cleared
-    jest.advanceTimersByTime(5000);
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
     expect(learningService.getDashboardMetrics).toHaveBeenCalledTimes(1); // Only initial call
 
     jest.useRealTimers();
@@ -589,7 +596,9 @@ describe('LearningDashboard Component', () => {
     expect(screen.getByText('7')).toBeInTheDocument(); // 7 wins for Conservative
 
     // Advance timer 5 seconds (metrics refresh)
-    jest.advanceTimersByTime(5000);
+    act(() => {
+      jest.advanceTimersByTime(5000);
+    });
 
     // Should still show Conservative metrics
     await waitFor(() => {
