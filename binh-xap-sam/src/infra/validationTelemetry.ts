@@ -6,13 +6,11 @@
  * 
  * This module provides telemetry emission and coordination protocol envelopes
  * for validation operations to ensure full SOP compliance.
+ * 
+ * NOTE: Browser environment - uses console.log instead of filesystem writes
  */
 
 import { performance } from 'node:perf_hooks';
-import fs from 'fs';
-import path from 'path';
-
-const OUTBOX = process.env.BUS_OUTBOX || path.join(process.cwd(), 'bus/outbox/bus_outbox.jsonl');
 
 interface Telemetry {
   latency_p95_ms?: number;
@@ -44,8 +42,21 @@ function iso(): string {
 
 function writeEnvelope(envelope: CoordinationEnvelope): void {
   try {
-    fs.mkdirSync(path.dirname(OUTBOX), { recursive: true });
-    fs.appendFileSync(OUTBOX, JSON.stringify(envelope) + '\n', 'utf8');
+    // Browser environment: emit to console and optionally to localStorage/IndexedDB
+    // In production, this would be sent to a telemetry endpoint
+    console.debug('[Coordination Protocol]', JSON.stringify(envelope));
+    
+    // Store in localStorage for debugging (optional)
+    if (typeof window !== 'undefined' && window.localStorage) {
+      const key = `bus_envelope_${Date.now()}`;
+      window.localStorage.setItem(key, JSON.stringify(envelope));
+      
+      // Keep only last 100 envelopes
+      const keys = Object.keys(window.localStorage).filter(k => k.startsWith('bus_envelope_'));
+      if (keys.length > 100) {
+        keys.slice(0, keys.length - 100).forEach(k => window.localStorage.removeItem(k));
+      }
+    }
   } catch (error) {
     console.error('Failed to write coordination envelope:', error);
   }
