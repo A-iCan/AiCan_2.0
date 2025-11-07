@@ -1,0 +1,33 @@
+# .aicanrules: Chinese Poker (Binh Xập Xám) Project Brain
+version: 1.0
+sop_version: v24.1
+
+domain:
+  game: "Chinese Poker (Binh Xập Xám)"
+  rules:
+    - "13 cards per player."
+    - "Arrange into 3 hands: Front (3 cards), Middle (5 cards), Back (5 cards)."
+    - "Constraint: Back > Middle > Front (by rank)."
+    - "Violation of constraint is a 'Foul' (Binh Lủng)."
+  scoring:
+    - "Compare hands head-to-head."
+    - "Royalties (Chi Át) apply for special hands."
+    - "Mậu Binh: Instant win conditions."
+
+project_context:
+  phase: "Phase 2 (REST API Deployment)"
+  goal: "Expose Phase 1 core logic via a scalable TypeScript REST API."
+
+tech_stack:
+  language: TypeScript (Node.js)
+  framework: Express.js # Mandated framework for Phase 2
+  testing: Jest # Mandated testing framework (based on session export context)
+  ci_cd: GitHub Actions (Crucible 2.0)
+
+architecture:
+  - "Follow SOP v23.3 (Subscription-First). Use Jules for code generation."
+  - "Core Services: GameSimulator, OpponentAnalyzer, LearningSystem, ClassificationService."
+  - "Maintain separation: Core logic (services/) vs. API layer (controllers/, routes/)."
+
+coding_standards:
+  typescript: "ESLint (Strict), Prettier, Jest. Avoid 'any'. Enforce strict interfaces."

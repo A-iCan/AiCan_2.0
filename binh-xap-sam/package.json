@@ -10,6 +10,7 @@
     "test": "jest --coverage",
     "test:watch": "jest --watch",
     "test:no-coverage": "jest",
+    "test:integration": "jest --testPathPattern=integration",
     "experiment:baseline": "npx ts-node experiments/run-experiments.ts baseline",
     "experiment:test": "npx ts-node experiments/run-experiments.ts test",
     "experiment:pipeline": "npx ts-node experiments/run-experiments.ts pipeline",
@@ -21,7 +22,8 @@
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "ts-node": "^10.9.2"
   },
   "devDependencies": {
     "@babel/preset-env": "^7.24.0",
