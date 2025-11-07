@@ -17,7 +17,7 @@ import json
 import subprocess
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Dict, Any, Optional, Set
 
@@ -221,7 +221,7 @@ class BusCommand:
         
         # Create ACK message
         ack_message = {
-            'ts': datetime.utcnow().isoformat() + 'Z',
+            'ts': datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
             'from': self.agent_name,
             'to': [from_agent, 'ALL'],
             'type': 'ACK',
@@ -247,7 +247,7 @@ class BusCommand:
 **Parent Correlation ID:** `{correlation_id}`  
 **SOP:** v24.1  
 **Protocol:** Coordination Pattern Protocol  
-**Timestamp:** {datetime.utcnow().isoformat()}Z
+**Timestamp:** {datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}
 
 ---
 
@@ -319,7 +319,7 @@ class BusCommand:
 **Parent Correlation ID:** `{correlation_id}`  
 **SOP:** v24.1  
 **Protocol:** Coordination Pattern Protocol  
-**Timestamp:** {datetime.utcnow().isoformat()}Z
+**Timestamp:** {datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')}
 
 ---
 
