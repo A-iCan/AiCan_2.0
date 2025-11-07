@@ -26,6 +26,10 @@ jobs:
       - name: Execute Orchestrator
         env:
           TASK_ID: ${{ inputs.task_id || github.event.client_payload.task_id }}
+          CORRELATION_ID: ${{ github.event.client_payload.correlation_id || format('lg-{0}-{1}', inputs.task_id || 'ad-hoc', github.run_id) }}
+          BACKLOG_FILE: ${{ github.event.client_payload.backlog_file || 'bsx.jsonl' }}
+          POST_TO_BUS: ${{ github.event.client_payload.post_to_bus || 'true' }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python -u automation/langgraph/orchestrator_run.py "${TASK_ID:-ad-hoc}"
 
