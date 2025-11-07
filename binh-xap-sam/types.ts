@@ -31,3 +31,12 @@ export interface ManualCardState {
   manualCards: (Card & { id: string; timestamp: number })[];
   showManualInput: boolean;
 }
+
+// Phase 6B: Opponent archetype (re-exported for convenience)
+export enum OpponentArchetype {
+  Aggressive = 'AGGRESSIVE',
+  Conservative = 'CONSERVATIVE',
+  Balanced = 'BALANCED',
+  Adaptive = 'ADAPTIVE',
+  Unknown = 'UNKNOWN',
+}
