@@ -1,0 +1,177 @@
+name: Jules Ultra Guide - Content Generation (Task Family 2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      agent_range:
+        description: 'Agent range (e.g., 1-20, 21-40)'
+        required: true
+        default: '1-20'
+      hand_type:
+        description: 'Hand type (5-pair, 4-pair, 3-pair, nightmare, natural)'
+        required: true
+        default: '5-pair'
+
+jobs:
+  dispatch-content-generation:
+    name: Dispatch Content Generation Tasks to Jules
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - id: 'auth'
+        uses: 'google-github-actions/auth@v2'
+        with:
+          workload_identity_provider: 'projects/448945015343/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+          service_account: 'github-actions-accessor@gen-lang-client-0749691400.iam.gserviceaccount.com'
+      
+      - id: 'get-secret'
+        uses: 'google-github-actions/get-secretmanager-secrets@v2'
+        with:
+          secrets: 'JULES_API_KEY:projects/gen-lang-client-0749691400/secrets/JULES_API_KEY/versions/latest'
+      
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: pip install requests
+      
+      - name: Dispatch Content Generation Tasks
+        env:
+          JULES_API_KEY: ${{ steps.get-secret.outputs.JULES_API_KEY }}
+          AGENT_RANGE: ${{ github.event.inputs.agent_range }}
+          HAND_TYPE: ${{ github.event.inputs.hand_type }}
+        run: |
+          python3 << 'PYTHON_EOF'
+          import os
+          import json
+          import requests
+          
+          API_ENDPOINT = "https://jules.googleapis.com/v1alpha/sessions"
+          SOURCE_REPO = "sources/github/A-iCan/AiCan_2.0"
+          TEAM_BUS_ISSUE = "525"
+          JULES_API_KEY = os.getenv("JULES_API_KEY")
+          AGENT_RANGE = os.getenv("AGENT_RANGE", "1-20")
+          HAND_TYPE = os.getenv("HAND_TYPE", "5-pair")
+          
+          # Build prompt based on hand type
+          if HAND_TYPE == "5-pair":
+              prompt = f"""
+              Ultra Guide Task Family 2: Mass Content Generation - 5-Pair Hands (Agents {AGENT_RANGE})
+              
+              Generate 500 unique 13-card JSON examples per agent fitting 5-pair structure.
+              Use GTO heuristic: (Highest Pair + Kicker) / Front; (3rd & 4th pairs) / Middle; (2nd & 5th pairs) / Back.
+              
+              **Requirements:**
+              - Generate 500 unique 13-card hands per agent
+              - Follow GTO heuristic template
+              - Validate all hands (no duplicates, correct structure)
+              - Output JSON format compatible with BSX backend
+              - Include metadata: hand structure, GTO arrangement, difficulty level
+              - Performance target: < 1 minute per generation task
+              
+              **Acceptance Criteria:**
+              - 500 unique hands per agent generated
+              - All hands validated against GTO heuristics
+              - No duplicate hands
+              - JSON format compatible with BSX backend
+              - Performance: < 1 minute per generation
+              
+              **References:**
+              - docs/ULTRA_GUIDE_IMPLEMENTATION_PLAN.md
+              - docs/BSX_STRATEGY_INTEGRATION_REVIEW.md
+              
+              **Team Bus:** Post results to GitHub Issue #{TEAM_BUS_ISSUE}
+              """
+          elif HAND_TYPE == "4-pair":
+              prompt = f"""
+              Ultra Guide Task Family 2: Mass Content Generation - 4-Pair Hands (Agents {AGENT_RANGE})
+              
+              Generate 500 unique 13-card JSON examples per agent fitting 4-pair structure.
+              Use GTO heuristic: 2nd Pair / Front; Highest Pair / Middle; Two Lowest Pairs / Back.
+              
+              **Requirements:** Same as 5-pair, but for 4-pair structure.
+              """
+          elif HAND_TYPE == "nightmare":
+              prompt = f"""
+              Ultra Guide Task Family 2: Mass Content Generation - Nightmare Hands (Agents {AGENT_RANGE})
+              
+              Generate 1,000 \"nightmare\" hands per agent for complex fouling scenarios.
+              Examples: Three straights of different ranks, Full House with weak remaining cards.
+              
+              **Requirements:** Same as 5-pair, but focused on strategically challenging hands.
+              """
+          else:
+              prompt = f"""
+              Ultra Guide Task Family 2: Mass Content Generation - {HAND_TYPE} Hands (Agents {AGENT_RANGE})
+              
+              Generate hand examples per Ultra Guide Implementation Plan.
+              See docs/ULTRA_GUIDE_IMPLEMENTATION_PLAN.md for details.
+              """
+          
+          TASK_TITLE = f"Ultra Guide: {HAND_TYPE} Content Generation (Agents {AGENT_RANGE})"
+          
+          payload = {
+              "prompt": prompt,
+              "title": TASK_TITLE[:80],
+              "sourceContext": {
+                  "source": SOURCE_REPO,
+                  "githubRepoContext": {
+                      "startingBranch": "binh-xap-sam-ai"
+                  },
+                  "automationMode": "AUTO_CREATE_PR"
+              }
+          }
+          
+          print(f"🚀 Dispatching content generation task to Jules...")
+          print(f"   Hand Type: {HAND_TYPE}")
+          print(f"   Agents: {AGENT_RANGE}")
+          print()
+          
+          response = requests.post(
+              API_ENDPOINT,
+              headers={
+                  "Content-Type": "application/json",
+                  "X-Goog-Api-Key": JULES_API_KEY
+              },
+              json=payload,
+              timeout=30
+          )
+          
+          if response.status_code == 200:
+              data = response.json()
+              session_id = data.get('name', '').replace('sessions/', '')
+              print(f"✅ Task dispatched successfully!")
+              print(f"   Session ID: {session_id}")
+              print(f"   Monitor: https://jules.google.com")
+          else:
+              print(f"❌ Failed: HTTP {response.status_code}")
+              exit(1)
+          PYTHON_EOF
+      
+      - name: Post Status to Team Bus
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEAM_BUS_ISSUE: "525"
+        run: |
+          gh issue comment ${TEAM_BUS_ISSUE} -R A-iCan/AiCan_2.0 --body "$(cat <<EOF
+          ## STATUS:COMPLETE - Ultra Guide Content Generation Dispatched
+          
+          **From:** GitHub Actions (Jules Ultra Guide)  
+          **Correlation ID:** \`ultra-guide-content-${{ github.run_id }}\`  
+          **SOP:** v24.1
+          
+          **Task Family:** Mass Content Generation  
+          **Agents:** ${{ github.event.inputs.agent_range }}  
+          **Hand Type:** ${{ github.event.inputs.hand_type }}
+          
+          **Status:** ✅ **DISPATCHED**
+          EOF
+          )"
