@@ -333,10 +333,28 @@ async function automatedLoadTest() {
     }
     
   } catch (error) {
-    console.error('❌ Error during load test:', error);
+    console.error('❌ Error during load test:', error.message);
+    console.error('Stack trace:', error.stack);
+    
+    // Ensure browser is closed even on error
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (closeError) {
+        console.error('⚠️  Failed to close browser:', closeError.message);
+      }
+    }
+    
     throw error;
   } finally {
-    await browser.close();
+    // Ensure browser is always closed
+    if (browser) {
+      try {
+        await browser.close();
+      } catch (closeError) {
+        console.error('⚠️  Failed to close browser in finally block:', closeError.message);
+      }
+    }
   }
 }
 
