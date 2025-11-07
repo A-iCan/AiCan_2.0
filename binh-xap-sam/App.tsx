@@ -12,6 +12,7 @@ import GameSimulatorPanel from './components/GameSimulatorPanel';
 import LearningDashboard from './components/LearningDashboard';
 import StrategyExplainer from './components/StrategyExplainer';
 import { ManualCardsSchema } from './validation/manualCards';
+import { emitValidationCoordination, measureValidationPerformance } from './infra/validationTelemetry';
 
 // API Configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
@@ -141,40 +142,56 @@ const App: React.FC = () => {
   };
 
   const handleConfirmManualCards = async () => {
-    // Validate input using Zod schema (prevents "Cannot read properties of undefined" errors)
-    const rawInput = {
-      cards: manualCards.map(c => `${c.rank}${c.suit}`)
-    };
-    
-    const parsed = ManualCardsSchema.safeParse(rawInput);
-    if (!parsed.success) {
-      const errorMessages = parsed.error.errors.map(e => e.message).join('; ');
-      setError(`Invalid card input: ${errorMessages}`);
-      return;
-    }
-
-    // Normalize to flat array format
-    const normalizedCards = 'cards' in parsed.data 
-      ? parsed.data.cards
-      : [...parsed.data.front, ...parsed.data.middle, ...parsed.data.back];
-
-    // Close the manual input modal
-    setShowManualInput(false);
-
-    // Convert normalized string array to Card[] format
-    const cards: Card[] = normalizedCards.map(cardStr => ({
-      rank: cardStr[0] as Rank,
-      suit: cardStr[1] as Suit
-    }));
-
-    console.log('Analyzing manual cards with backend optimizer:', cards);
-
-    // Set loading state
-    setIsLoading(true);
-    setError(null);
-    setAnalysisResult(null);
+    // Emit STATUS:ACK per Coordination Pattern Protocol (SOP v24.1 § 3)
+    emitValidationCoordination('manual_card_validation', 'ACK');
 
     try {
+      // Measure performance per SOP v24.1 § 3 (Success Metrics)
+      const { result: validationResult, telemetry } = await measureValidationPerformance(
+        'manual_card_validation',
+        async () => {
+          // Validate input using Zod schema (prevents "Cannot read properties of undefined" errors)
+          const rawInput = {
+            cards: manualCards.map(c => `${c.rank}${c.suit}`)
+          };
+          
+          const parsed = ManualCardsSchema.safeParse(rawInput);
+          if (!parsed.success) {
+            const errorMessages = parsed.error.errors.map(e => e.message).join('; ');
+            throw new Error(`Invalid card input: ${errorMessages}`);
+          }
+
+          return parsed.data;
+        }
+      );
+
+      // Normalize to flat array format
+      const normalizedCards = 'cards' in validationResult 
+        ? validationResult.cards
+        : [...validationResult.front, ...validationResult.middle, ...validationResult.back];
+
+      // Emit STATUS:COMPLETE with telemetry
+      emitValidationCoordination('manual_card_validation', 'COMPLETE', telemetry, {
+        cards_validated: normalizedCards.length,
+        validation_latency_ms: telemetry.latency_p95_ms,
+      });
+
+      // Close the manual input modal
+      setShowManualInput(false);
+
+      // Convert normalized string array to Card[] format
+      const cards: Card[] = normalizedCards.map(cardStr => ({
+        rank: cardStr[0] as Rank,
+        suit: cardStr[1] as Suit
+      }));
+
+      console.log('Analyzing manual cards with backend optimizer:', cards);
+
+      // Set loading state
+      setIsLoading(true);
+      setError(null);
+      setAnalysisResult(null);
+
       // STEP 1: Use backend optimizer with best stats, math, and logic
       const optimalArrangement = findOptimalArrangement(cards);
       
@@ -232,18 +249,18 @@ const App: React.FC = () => {
         reasoning: `Backend Optimal Arrangement (Confidence: ${(optimalArrangement.confidence * 100).toFixed(1)}%)\n\n${optimalArrangement.reasoning || 'No reasoning provided'}\n\nThis arrangement was calculated using the complete Chinese Poker rules engine, evaluating all valid combinations to maximize hand strength while ensuring Front ≤ Middle ≤ Bottom.`,
       };
 
-      // STEP 4: Optionally enhance with Gemini for strategic reasoning (async, non-blocking)
-      // This provides GTO strategy insights while backend provides the optimal arrangement
+      // STEP 4: Optionally enhance with Google Gemini for strategic reasoning (async, non-blocking)
+      // This provides Game Theory Optimal strategy insights while backend provides the optimal arrangement
       try {
         const cardsText = cards.map(card => `${card.rank}${card.suit}`).join(' ');
-        const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}\n\nNote: The optimal arrangement has already been calculated using mathematical optimization. Provide strategic reasoning and GTO insights for this arrangement.`;
+        const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}\n\nNote: The optimal arrangement has already been calculated using mathematical optimization. Provide strategic reasoning and Game Theory Optimal insights for this arrangement.`;
         const geminiResult = await analyzeBinhHand(null, manualPrompt);
         
-        // Enhance reasoning with Gemini's strategic insights
-        result.reasoning = `${result.reasoning}\n\n--- Strategic Analysis (Gemini GTO) ---\n${geminiResult.reasoning}`;
+        // Enhance reasoning with Google Gemini's strategic insights
+        result.reasoning = `${result.reasoning}\n\n--- Strategic Analysis (Google Gemini Game Theory Optimal) ---\n${geminiResult.reasoning}`;
       } catch (geminiErr) {
-        // Gemini enhancement failed, but backend result is still valid
-        console.warn('Gemini enhancement failed, using backend result only:', geminiErr);
+        // Google Gemini enhancement failed, but backend result is still valid
+        console.warn('Google Gemini enhancement failed, using backend result only:', geminiErr);
       }
       
       setAnalysisResult(result);
@@ -252,8 +269,13 @@ const App: React.FC = () => {
       setManualCards([]);
     } catch (err) {
       console.error('Manual card analysis error:', err);
+      
+      // Emit STATUS:ERROR per Coordination Pattern Protocol
+      emitValidationCoordination('manual_card_validation', 'ERROR', undefined, {
+        error_message: err instanceof Error ? err.message : 'Unknown error',
+      });
+      
       setError(`Failed to analyze the manual cards: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`);
-      setIsLoading(false);
     } finally {
       setIsLoading(false);
     }
