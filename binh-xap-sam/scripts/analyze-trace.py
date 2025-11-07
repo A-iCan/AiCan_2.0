@@ -140,69 +140,106 @@ Format your response as JSON with the following structure:
     
     print('\n🤖 Sending trace to Gemini API for analysis...')
     
-    try:
-        response = model.generate_content(prompt)
-        
-        if not response or not hasattr(response, 'text'):
-            raise ValueError('Invalid response from Gemini API - missing text attribute')
-        
-        analysis_text = response.text
-        
-        if not analysis_text or len(analysis_text.strip()) == 0:
-            raise ValueError('Empty response from Gemini API')
-        
-        # Try to parse as JSON (Gemini might wrap in markdown)
-        if '```json' in analysis_text:
-            analysis_text = analysis_text.split('```json')[1].split('```')[0]
-        elif '```' in analysis_text:
-            analysis_text = analysis_text.split('```')[1].split('```')[0]
-        
-        analysis_text = analysis_text.strip()
-        
-        if not analysis_text:
-            raise ValueError('No JSON content found in Gemini API response')
-        
-        analysis = json.loads(analysis_text)
-        
-        # Validate analysis structure
-        if not isinstance(analysis, dict):
-            raise ValueError('Analysis result is not a dictionary')
-        
-        if 'bottlenecks' not in analysis and 'optimizations' not in analysis:
-            raise ValueError('Analysis result missing required fields (bottlenecks or optimizations)')
-        
-        print('✅ Analysis complete!')
-        
-        # Save analysis results
-        trace_dir = Path(trace_file).parent
-        analysis_file = trace_dir / f'analysis-{Path(trace_file).stem}.json'
-        
+    max_retries = 3
+    retry_delay = 2  # seconds
+    
+    for attempt in range(max_retries):
         try:
-            with open(analysis_file, 'w') as f:
-                json.dump({
-                    'timestamp': trace_data.get('timestamp'),
-                    'correlationId': trace_data.get('correlationId'),
-                    'metrics': metrics,
-                    'analysis': analysis
-                }, f, indent=2)
+            response = model.generate_content(prompt)
             
-            print(f'💾 Analysis saved to: {analysis_file}')
+            if not response or not hasattr(response, 'text'):
+                raise ValueError('Invalid response from Gemini API - missing text attribute')
+            
+            analysis_text = response.text
+            
+            if not analysis_text or len(analysis_text.strip()) == 0:
+                raise ValueError('Empty response from Gemini API')
+            
+            # Try to parse as JSON (Gemini might wrap in markdown)
+            if '```json' in analysis_text:
+                analysis_text = analysis_text.split('```json')[1].split('```')[0]
+            elif '```' in analysis_text:
+                analysis_text = analysis_text.split('```')[1].split('```')[0]
+            
+            analysis_text = analysis_text.strip()
+            
+            if not analysis_text:
+                raise ValueError('No JSON content found in Gemini API response')
+            
+            analysis = json.loads(analysis_text)
+            
+            # Validate analysis structure
+            if not isinstance(analysis, dict):
+                raise ValueError('Analysis result is not a dictionary')
+            
+            if 'bottlenecks' not in analysis and 'optimizations' not in analysis:
+                raise ValueError('Analysis result missing required fields (bottlenecks or optimizations)')
+            
+            print('✅ Analysis complete!')
+            
+            # Save analysis results
+            trace_dir = Path(trace_file).parent
+            analysis_file = trace_dir / f'analysis-{Path(trace_file).stem}.json'
+            
+            try:
+                with open(analysis_file, 'w') as f:
+                    json.dump({
+                        'timestamp': trace_data.get('timestamp'),
+                        'correlationId': trace_data.get('correlationId'),
+                        'metrics': metrics,
+                        'analysis': analysis
+                    }, f, indent=2)
+                
+                print(f'💾 Analysis saved to: {analysis_file}')
+            except Exception as e:
+                raise ValueError(f'Failed to save analysis file: {str(e)}')
+            
+            return analysis
+            
+        except json.JSONDecodeError as e:
+            error_msg = f'Failed to parse JSON from Gemini API response: {str(e)}'
+            if attempt < max_retries - 1:
+                print(f'⚠️  {error_msg} (attempt {attempt + 1}/{max_retries}, retrying...)')
+                import time
+                time.sleep(retry_delay * (attempt + 1))  # Exponential backoff
+                continue
+            else:
+                print(f'❌ {error_msg}')
+                print(f'Response text (first 500 chars): {analysis_text[:500] if "analysis_text" in locals() else "N/A"}')
+                raise ValueError(error_msg)
+        except ValueError as e:
+            # Check for specific API error codes
+            error_str = str(e).lower()
+            if '401' in error_str or 'unauthorized' in error_str:
+                raise ValueError('Gemini API authentication failed (401) - check GEMINI_API_KEY')
+            elif '429' in error_str or 'rate limit' in error_str or 'quota' in error_str:
+                if attempt < max_retries - 1:
+                    print(f'⚠️  Rate limit exceeded (attempt {attempt + 1}/{max_retries}, retrying in {retry_delay * (attempt + 1)}s...)')
+                    import time
+                    time.sleep(retry_delay * (attempt + 1))  # Exponential backoff
+                    continue
+                else:
+                    raise ValueError('Gemini API rate limit exceeded (429) - quota exhausted')
+            elif '500' in error_str or 'server error' in error_str:
+                if attempt < max_retries - 1:
+                    print(f'⚠️  Server error (attempt {attempt + 1}/{max_retries}, retrying in {retry_delay * (attempt + 1)}s...)')
+                    import time
+                    time.sleep(retry_delay * (attempt + 1))  # Exponential backoff
+                    continue
+                else:
+                    raise ValueError('Gemini API server error (500) - service unavailable')
+            else:
+                # Non-retryable error
+                print(f'❌ Error analyzing trace: {e}')
+                if 'response' in locals() and hasattr(response, 'text'):
+                    print(f'Response text (first 500 chars): {response.text[:500]}')
+                raise ValueError(f'Error analyzing trace: {str(e)}')
         except Exception as e:
-            raise ValueError(f'Failed to save analysis file: {str(e)}')
-        
-        return analysis
-        
-    except json.JSONDecodeError as e:
-        error_msg = f'Failed to parse JSON from Gemini API response: {str(e)}'
-        print(f'❌ {error_msg}')
-        print(f'Response text (first 500 chars): {analysis_text[:500] if "analysis_text" in locals() else "N/A"}')
-        raise ValueError(error_msg)
-    except Exception as e:
-        error_msg = f'Error analyzing trace: {str(e)}'
-        print(f'❌ {error_msg}')
-        if 'response' in locals() and hasattr(response, 'text'):
-            print(f'Response text (first 500 chars): {response.text[:500]}')
-        raise ValueError(error_msg)
+            error_msg = f'Unexpected error analyzing trace: {str(e)}'
+            print(f'❌ {error_msg}')
+            if 'response' in locals() and hasattr(response, 'text'):
+                print(f'Response text (first 500 chars): {response.text[:500]}')
+            raise ValueError(error_msg)
 
 def main():
     if len(sys.argv) < 2:

@@ -218,6 +218,39 @@ async function automatedLoadTest() {
     
     const totalTime = Date.now() - startTime;
     
+    // P1.D: Statistical validation
+    console.log('📊 Validating load test results...');
+    
+    // Validate sample size (n≥100 per SOP v24.1)
+    if (results.totalRequests < 100) {
+      console.warn(`⚠️  Warning: Sample size (${results.totalRequests}) is below recommended minimum (100) for statistical validity`);
+    }
+    
+    // Validate error rate (<5% threshold)
+    const errorRate = (results.failed / results.totalRequests) * 100;
+    if (errorRate >= 5) {
+      console.warn(`⚠️  Warning: Error rate (${errorRate.toFixed(2)}%) exceeds threshold (5%)`);
+    }
+    
+    // Validate success rate
+    const successRate = (results.successful / results.totalRequests) * 100;
+    if (successRate < 95) {
+      console.warn(`⚠️  Warning: Success rate (${successRate.toFixed(2)}%) is below threshold (95%)`);
+    }
+    
+    // Outlier detection (P95/P99 validation)
+    const latencies = results.results ? results.results.filter(r => r.success).map(r => r.latency) : [];
+    if (latencies.length > 0) {
+      const sortedLatencies = [...latencies].sort((a, b) => a - b);
+      const p95 = sortedLatencies[Math.floor(sortedLatencies.length * 0.95)];
+      const p99 = sortedLatencies[Math.floor(sortedLatencies.length * 0.99)];
+      
+      // Check for extreme outliers (P99 > 3x P95)
+      if (p99 > 0 && p95 > 0 && p99 > p95 * 3) {
+        console.warn(`⚠️  Warning: Extreme outliers detected (P99: ${p99.toFixed(2)}ms, P95: ${p95.toFixed(2)}ms). Results may be skewed.`);
+      }
+    }
+    
     console.log('✅ Load test complete!');
     console.log(`📊 Results: ${results.successful}/${results.totalRequests} successful`);
     console.log(`⏱️  Total time: ${totalTime}ms`);
@@ -264,7 +297,16 @@ async function automatedLoadTest() {
         throw new Error('No trace data collected - trace buffer is empty');
       }
       
-      console.log(`✅ Trace collection complete: ${traceBuffer.length} chunks collected`);
+      // Validate trace event count (P1.B: Enhanced trace validation)
+      const totalEvents = traceBuffer.reduce((count, chunk) => {
+        return count + (Array.isArray(chunk) ? chunk.length : (chunk && chunk.length ? chunk.length : 1));
+      }, 0);
+      
+      if (totalEvents < 10) {
+        console.warn(`⚠️  Warning: Low trace event count (${totalEvents} events). Trace may be incomplete.`);
+      }
+      
+      console.log(`✅ Trace collection complete: ${traceBuffer.length} chunks collected, ${totalEvents} total events`);
     } catch (error) {
       console.error('❌ Failed to collect trace data:', error.message);
       throw new Error(`Trace collection failed: ${error.message}`);
@@ -290,6 +332,22 @@ async function automatedLoadTest() {
       
       if (typeof results.totalRequests !== 'number' || results.totalRequests === 0) {
         throw new Error('Invalid load test results - totalRequests is invalid');
+      }
+      
+      // P1.B: Enhanced trace validation - validate file structure
+      if (!traceBuffer || !Array.isArray(traceBuffer)) {
+        throw new Error('Invalid trace buffer - must be an array');
+      }
+      
+      // P1.D: Statistical validation - validate sample size
+      if (results.totalRequests < 100) {
+        console.warn('⚠️  Warning: Sample size below recommended minimum (100) for statistical validity');
+      }
+      
+      // P1.D: Statistical validation - validate error rate
+      const errorRate = (results.failed / results.totalRequests) * 100;
+      if (errorRate >= 5) {
+        console.warn(`⚠️  Warning: Error rate (${errorRate.toFixed(2)}%) exceeds threshold (5%)`);
       }
       
       const traceData = {
