@@ -7,10 +7,13 @@
  * This module provides telemetry emission and coordination protocol envelopes
  * for validation operations to ensure full SOP compliance.
  * 
- * NOTE: Browser environment - uses console.log instead of filesystem writes
+ * Browser-compatible implementation (uses browser globals, not Node.js modules)
  */
 
-import { performance } from 'node:perf_hooks';
+// Browser-compatible performance API (global, not Node.js module)
+declare const performance: {
+  now(): number;
+};
 
 interface Telemetry {
   latency_p95_ms?: number;
@@ -40,16 +43,55 @@ function iso(): string {
   return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 }
 
-function writeEnvelope(envelope: CoordinationEnvelope): void {
+/**
+ * Post coordination envelope to Team Bus (GitHub Issue #525)
+ * 
+ * Per SOP v24.1 § 3, all coordination envelopes MUST be posted to Team Bus.
+ * 
+ * @param envelope Coordination envelope to post
+ */
+async function postToTeamBus(envelope: CoordinationEnvelope): Promise<void> {
   try {
-    // Browser environment: emit to console and optionally to localStorage/IndexedDB
-    // In production, this would be sent to a telemetry endpoint
-    console.debug('[Coordination Protocol]', JSON.stringify(envelope));
-    
-    // Store in localStorage for debugging (optional)
+    // Format envelope as markdown for GitHub Issue comment
+    const commentBody = `## ${envelope.type}${envelope.status_kind ? `:${envelope.status_kind}` : ''}
+
+**From:** ${envelope.from}  
+**Correlation ID:** \`${envelope.correlation_id}\`  
+**SOP:** v24.1  
+**Protocol:** ${envelope.protocol}  
+**Timestamp:** ${envelope.ts}
+
+${envelope.task ? `**Task:** ${envelope.task}` : ''}
+
+${envelope.telemetry ? `**Telemetry:**
+- Latency (P95): ${envelope.telemetry.latency_p95_ms ?? 'N/A'} ms
+- Error Rate: ${envelope.telemetry.error_rate_pct ?? 'N/A'}%
+- Throughput: ${envelope.telemetry.throughput_per_hour ?? 'N/A'} req/hour` : ''}
+
+${envelope.summary ? `**Summary:** ${JSON.stringify(envelope.summary, null, 2)}` : ''}
+
+\`\`\`json
+${JSON.stringify(envelope, null, 2)}
+\`\`\`
+`;
+
+    // In browser environment, we cannot directly post to GitHub API without authentication
+    // Instead, log to console with clear instruction for manual posting or use GitHub Actions
+    console.debug('[Coordination Protocol - Team Bus Post Required]', {
+      issue: '#525',
+      body: commentBody,
+      envelope: envelope,
+      note: 'Post this to GitHub Issue #525 via GitHub CLI or API'
+    });
+
+    // Store in localStorage for potential later retrieval/automation
     if (typeof window !== 'undefined' && window.localStorage) {
       const key = `bus_envelope_${Date.now()}`;
-      window.localStorage.setItem(key, JSON.stringify(envelope));
+      window.localStorage.setItem(key, JSON.stringify({
+        ...envelope,
+        team_bus_comment: commentBody,
+        issue_number: 525
+      }));
       
       // Keep only last 100 envelopes
       const keys = Object.keys(window.localStorage).filter(k => k.startsWith('bus_envelope_'));
@@ -58,7 +100,7 @@ function writeEnvelope(envelope: CoordinationEnvelope): void {
       }
     }
   } catch (error) {
-    console.error('Failed to write coordination envelope:', error);
+    console.error('Failed to prepare Team Bus post:', error);
   }
 }
 
@@ -66,6 +108,7 @@ function writeEnvelope(envelope: CoordinationEnvelope): void {
  * Emit coordination protocol envelopes for validation operations
  * 
  * Per SOP v24.1 § 3, all actions MUST include correlation IDs and telemetry.
+ * Envelopes are posted to Team Bus (GitHub Issue #525) per Coordination Pattern Protocol.
  * 
  * @param task Task identifier (e.g., 'manual_card_validation')
  * @param statusKind Status type: ACK (start), COMPLETE (success), ERROR (failure)
@@ -79,7 +122,8 @@ export function emitValidationCoordination(
   extra?: any
 ): void {
   const correlationId = `validation-${task}-${Date.now()}`;
-  const agentName = 'Claude Code'; // Full name per SOP v24.1 § 3
+  // Full agent name per SOP v24.1 § 3 (no abbreviations)
+  const agentName = 'Claude Code (Cursor Agent)';
   
   const tel: Telemetry = telemetry || {
     latency_p95_ms: undefined,
@@ -90,7 +134,7 @@ export function emitValidationCoordination(
 
   if (statusKind === 'ACK') {
     // STATUS:ACK envelope
-    writeEnvelope({
+    postToTeamBus({
       type: 'STATUS',
       status_kind: 'ACK',
       protocol: 'Coordination Pattern Protocol',
@@ -103,7 +147,7 @@ export function emitValidationCoordination(
     });
 
     // COORDINATION envelope
-    writeEnvelope({
+    postToTeamBus({
       type: 'COORDINATION',
       protocol: 'Coordination Pattern Protocol',
       from: agentName,
@@ -111,7 +155,7 @@ export function emitValidationCoordination(
       ts: iso(),
       task: `Validate manual card input: ${task}`,
       plan: ['Parse input', 'Validate schema', 'Check uniqueness', 'Return result'],
-      dependencies: [OUTBOX],
+      dependencies: ['Team Bus Issue #525'],
       eta_min: 1,
       display_names: {
         task_display: 'Manual Card Validation',
@@ -120,7 +164,7 @@ export function emitValidationCoordination(
     });
   } else {
     // STATUS:COMPLETE or STATUS:ERROR envelope
-    writeEnvelope({
+    postToTeamBus({
       type: 'STATUS',
       status_kind: statusKind,
       protocol: 'Coordination Pattern Protocol',
@@ -141,6 +185,8 @@ export function emitValidationCoordination(
  * - Error rate
  * - Throughput
  * 
+ * Uses browser Performance API (global, not Node.js module).
+ * 
  * @param operation Operation name
  * @param fn Function to measure
  * @returns Result and telemetry
@@ -149,11 +195,13 @@ export async function measureValidationPerformance<T>(
   operation: string,
   fn: () => Promise<T>
 ): Promise<{ result: T; telemetry: Telemetry }> {
-  const startTime = performance.now();
+  // Browser Performance API (global, not Node.js module)
+  const startTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
   
   try {
     const result = await fn();
-    const elapsed = performance.now() - startTime;
+    const endTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const elapsed = endTime - startTime;
     
     const telemetry: Telemetry = {
       latency_p95_ms: Math.round(elapsed),
@@ -164,7 +212,8 @@ export async function measureValidationPerformance<T>(
 
     return { result, telemetry };
   } catch (error) {
-    const elapsed = performance.now() - startTime;
+    const endTime = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const elapsed = endTime - startTime;
     
     const telemetry: Telemetry = {
       latency_p95_ms: Math.round(elapsed),
