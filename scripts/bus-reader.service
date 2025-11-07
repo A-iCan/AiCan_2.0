@@ -1,0 +1,16 @@
+[Unit]
+Description=AiCan Bus Reader Agent
+After=network.target
+
+[Service]
+Type=simple
+User=nguythe
+WorkingDirectory=/Users/nguythe/DevAge
+ExecStart=/usr/bin/python3 /Users/nguythe/DevAge/l2-agents/aican-l2-agents/src/agents/bus_reader.py
+Restart=always
+RestartSec=10
+StandardOutput=append:/tmp/bus_reader.log
+StandardError=append:/tmp/bus_reader.log
+
+[Install]
+WantedBy=multi-user.target
