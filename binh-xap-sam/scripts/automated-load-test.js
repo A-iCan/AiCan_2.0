@@ -2,9 +2,13 @@
 // Task #552 - API Load Testing Automation
 // Correlation ID: cursor-1-automated-load-test-20251107T110000Z
 
-const puppeteer = require('puppeteer');
-const fs = require('fs');
-const path = require('path');
+import puppeteer from 'puppeteer';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 /**
  * Automated load test with performance tracing
@@ -64,7 +68,6 @@ async function automatedLoadTest() {
         'v8',
         'blink.console',
         'blink.user_timing',
-        'blink.console',
         'disabled-by-default-devtools.timeline',
         'disabled-by-default-devtools.timeline.frame',
         'disabled-by-default-devtools.timeline.stack',
@@ -422,7 +425,7 @@ async function automatedLoadTest() {
 }
 
 // Run if executed directly
-if (require.main === module) {
+if (import.meta.url === `file://${process.argv[1]}`) {
   automatedLoadTest()
     .then((output) => {
       console.log('\n✅ Automation complete!');
@@ -437,5 +440,5 @@ if (require.main === module) {
     });
 }
 
-module.exports = { automatedLoadTest };
+export { automatedLoadTest };
 
