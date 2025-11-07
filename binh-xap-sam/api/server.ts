@@ -18,6 +18,7 @@
 import express, { Request, Response } from 'express';
 import { z } from 'zod';
 import { findOptimalArrangement, ArrangementProposal } from '../services/arrangementOptimizer';
+import { validateAnalyze } from './validation';
 import { validateArrangement, ArrangementEvaluation } from '../services/chinesePokerRules';
 import { playGame, GameResult } from '../services/gameSimulator';
 import { recordOpponentGame } from '../services/opponentAnalyzer';
@@ -65,7 +66,7 @@ function cardsToStrings(cards: Card[]): string[] {
  * POST /v1/arrangement/suggest
  * Fast heuristic arrangement (default mode)
  */
-app.post('/v1/arrangement/suggest', async (req: Request, res: Response) => {
+app.post('/v1/arrangement/suggest', validateAnalyze, async (req: Request, res: Response) => {
   try {
     const body = SuggestRequestSchema.parse(req.body);
     const cards: Card[] = body.cards.map(stringToCard);

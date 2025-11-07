@@ -11,6 +11,7 @@ import ManualCardInput from './components/ManualCardInput';
 import GameSimulatorPanel from './components/GameSimulatorPanel';
 import LearningDashboard from './components/LearningDashboard';
 import StrategyExplainer from './components/StrategyExplainer';
+import { ManualCardsSchema } from './validation/manualCards';
 
 // API Configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
@@ -140,16 +141,31 @@ const App: React.FC = () => {
   };
 
   const handleConfirmManualCards = async () => {
-    if (manualCards.length !== 13) {
-      setError('Please add exactly 13 cards for analysis.');
+    // Validate input using Zod schema (prevents "Cannot read properties of undefined" errors)
+    const rawInput = {
+      cards: manualCards.map(c => `${c.rank}${c.suit}`)
+    };
+    
+    const parsed = ManualCardsSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      const errorMessages = parsed.error.errors.map(e => e.message).join('; ');
+      setError(`Invalid card input: ${errorMessages}`);
       return;
     }
+
+    // Normalize to flat array format
+    const normalizedCards = 'cards' in parsed.data 
+      ? parsed.data.cards
+      : [...parsed.data.front, ...parsed.data.middle, ...parsed.data.back];
 
     // Close the manual input modal
     setShowManualInput(false);
 
-    // Convert manual cards to Card[] format (remove id and timestamp)
-    const cards: Card[] = manualCards.map(({ id, timestamp, ...card }) => card);
+    // Convert normalized string array to Card[] format
+    const cards: Card[] = normalizedCards.map(cardStr => ({
+      rank: cardStr[0] as Rank,
+      suit: cardStr[1] as Suit
+    }));
 
     console.log('Analyzing manual cards with backend optimizer:', cards);
 
