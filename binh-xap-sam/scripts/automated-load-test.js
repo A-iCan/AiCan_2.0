@@ -272,49 +272,65 @@ async function automatedLoadTest() {
     
     // Save trace data for analysis
     const traceDir = path.join(__dirname, '..', 'performance-traces');
-    if (!fs.existsSync(traceDir)) {
-      fs.mkdirSync(traceDir, { recursive: true });
-    }
     
-    const traceFile = path.join(
-      traceDir,
-      `trace-task-552-${Date.now()}.json`
-    );
-    
-    fs.writeFileSync(traceFile, JSON.stringify({
-      timestamp: new Date().toISOString(),
-      correlationId: 'cursor-1-automated-load-test-20251107T110000Z',
-      loadTestResults: results,
-      traceEvents: traceBuffer,
-      metadata: {
-        totalRequests: results.totalRequests,
-        successful: results.successful,
-        failed: results.failed,
-        avgLatency: results.avgLatency,
-        p95Latency: results.p95Latency,
-        p99Latency: results.p99Latency,
-        throughput: results.throughput
+    try {
+      if (!fs.existsSync(traceDir)) {
+        fs.mkdirSync(traceDir, { recursive: true });
       }
-    }, null, 2));
-    
-    console.log(`💾 Trace saved to: ${traceFile}`);
-    
-    // Save results summary
-    const summaryFile = path.join(traceDir, `summary-task-552-${Date.now()}.json`);
-    fs.writeFileSync(summaryFile, JSON.stringify({
-      timestamp: new Date().toISOString(),
-      correlationId: 'cursor-1-automated-load-test-20251107T110000Z',
-      results: results,
-      traceFile: traceFile
-    }, null, 2));
-    
-    console.log(`📋 Summary saved to: ${summaryFile}`);
-    
-    return {
-      results,
-      traceFile,
-      summaryFile
-    };
+      
+      const traceFile = path.join(
+        traceDir,
+        `trace-task-552-${Date.now()}.json`
+      );
+      
+      // Validate results before saving
+      if (!results || typeof results !== 'object') {
+        throw new Error('Invalid load test results - results is not an object');
+      }
+      
+      if (typeof results.totalRequests !== 'number' || results.totalRequests === 0) {
+        throw new Error('Invalid load test results - totalRequests is invalid');
+      }
+      
+      const traceData = {
+        timestamp: new Date().toISOString(),
+        correlationId: 'cursor-1-automated-load-test-20251107T110000Z',
+        loadTestResults: results,
+        traceEvents: traceBuffer,
+        metadata: {
+          totalRequests: results.totalRequests,
+          successful: results.successful,
+          failed: results.failed,
+          avgLatency: results.avgLatency,
+          p95Latency: results.p95Latency,
+          p99Latency: results.p99Latency,
+          throughput: results.throughput
+        }
+      };
+      
+      fs.writeFileSync(traceFile, JSON.stringify(traceData, null, 2));
+      console.log(`💾 Trace saved to: ${traceFile}`);
+      
+      // Save results summary
+      const summaryFile = path.join(traceDir, `summary-task-552-${Date.now()}.json`);
+      fs.writeFileSync(summaryFile, JSON.stringify({
+        timestamp: new Date().toISOString(),
+        correlationId: 'cursor-1-automated-load-test-20251107T110000Z',
+        results: results,
+        traceFile: traceFile
+      }, null, 2));
+      
+      console.log(`📋 Summary saved to: ${summaryFile}`);
+      
+      return {
+        results,
+        traceFile,
+        summaryFile
+      };
+    } catch (error) {
+      console.error('❌ Failed to save trace data:', error.message);
+      throw new Error(`Failed to save trace: ${error.message}`);
+    }
     
   } catch (error) {
     console.error('❌ Error during load test:', error);
