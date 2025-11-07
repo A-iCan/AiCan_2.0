@@ -20,23 +20,23 @@ jest.mock('../../services/learningSystem');
 describe('GameSimulatorPanel Component', () => {
   const mockPlayerCards = {
     playerFront: [
-      { rank: 'A', suit: Suit.Hearts },
-      { rank: 'K', suit: Suit.Spades },
-      { rank: 'Q', suit: Suit.Diamonds },
+      { rank: 'A', suit: 'H' as Suit },
+      { rank: 'K', suit: 'S' as Suit },
+      { rank: 'Q', suit: 'D' as Suit },
     ],
     playerMiddle: [
-      { rank: '10', suit: Suit.Hearts },
-      { rank: '9', suit: Suit.Spades },
-      { rank: '8', suit: Suit.Diamonds },
-      { rank: '7', suit: Suit.Clubs },
-      { rank: '6', suit: Suit.Hearts },
+      { rank: '10', suit: 'H' as Suit },
+      { rank: '9', suit: 'S' as Suit },
+      { rank: '8', suit: 'D' as Suit },
+      { rank: '7', suit: 'C' as Suit },
+      { rank: '6', suit: 'H' as Suit },
     ],
     playerBottom: [
-      { rank: '5', suit: Suit.Spades },
-      { rank: '4', suit: Suit.Diamonds },
-      { rank: '3', suit: Suit.Clubs },
-      { rank: '2', suit: Suit.Hearts },
-      { rank: 'A', suit: Suit.Spades },
+      { rank: '5', suit: 'S' as Suit },
+      { rank: '4', suit: 'D' as Suit },
+      { rank: '3', suit: 'C' as Suit },
+      { rank: '2', suit: 'H' as Suit },
+      { rank: 'A', suit: 'S' as Suit },
     ],
   };
 
@@ -100,19 +100,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 3: Simulation starts on button click
   it('should start simulation when Run Simulation button clicked', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -159,19 +159,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 4: Progress bar updates during simulation
   it('should display progress bar that updates', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -221,19 +221,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 5: Results display after completion
   it('should display results after simulation completes', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -282,19 +282,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 6: Win rate calculation for tie games (50%)
   it('should calculate 50% win rate for tie games', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -345,19 +345,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 7: Opponent tracking checkbox toggles correctly
   it('should toggle opponent tracking checkbox', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -399,19 +399,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 8: Tracking enabled - recordOpponentGame called
   it('should call recordOpponentGame when tracking enabled', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -460,19 +460,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 9: Tracking disabled - recordOpponentGame not called
   it('should not call recordOpponentGame when tracking disabled', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -515,19 +515,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 10: Opponent classification called after 10+ games
   it('should call classifyOpponent when recording opponent', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -576,19 +576,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 11: Learning weights updated per game
   it('should call updateLearningWeights for each game', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -639,19 +639,19 @@ describe('GameSimulatorPanel Component', () => {
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation();
 
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockImplementation(() => {
@@ -685,19 +685,19 @@ describe('GameSimulatorPanel Component', () => {
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation();
 
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     const errorMessage = 'Backend service timeout';
@@ -732,19 +732,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 14: Progress percentage displays correctly
   it('should display correct progress percentage', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -793,19 +793,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 15: Game count validation enforces constraints
   it('should enforce min 1 and max 1000 game constraints', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -843,19 +843,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 16: Inputs disabled during simulation
   it('should disable inputs while simulation is running', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -905,19 +905,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 17: Button text changes during simulation
   it('should show \"Running...\" button text during simulation', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -959,19 +959,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 18: Consistent opponent ID throughout session
   it('should use consistent opponent ID per session', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -1023,19 +1023,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 19: Statistics accumulation across batches
   it('should accumulate stats from multiple games', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock)
@@ -1091,19 +1091,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 20: Win/loss/tie counts tracked separately
   it('should track wins, losses, and ties separately', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock)
@@ -1165,19 +1165,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 21: Opponent hand generation (13 cards)
   it('should generate opponent hands with 13 cards', async () => {
     const mockHand = [
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ];
 
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue(mockHand);
@@ -1226,19 +1226,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 22: Greedy arrangement (weakest -> strongest)
   it('should arrange opponent hands greedily (weakest to strongest)', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -1287,19 +1287,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 23: Game result recording
   it('should record each game outcome', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -1348,19 +1348,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 24: Performance metrics calculation (avg score delta)
   it('should calculate average score delta correctly', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
@@ -1409,19 +1409,19 @@ describe('GameSimulatorPanel Component', () => {
   // Test 25: Cleanup on unmount
   it('should cleanup state on unmount', async () => {
     (gameSimulator.generateRandomOpponentHand as jest.Mock).mockReturnValue([
-      { rank: 'K', suit: Suit.Hearts },
-      { rank: 'Q', suit: Suit.Spades },
-      { rank: 'J', suit: Suit.Diamonds },
-      { rank: '10', suit: Suit.Clubs },
-      { rank: '9', suit: Suit.Hearts },
-      { rank: '8', suit: Suit.Spades },
-      { rank: '7', suit: Suit.Diamonds },
-      { rank: '6', suit: Suit.Clubs },
-      { rank: '5', suit: Suit.Hearts },
-      { rank: '4', suit: Suit.Spades },
-      { rank: '3', suit: Suit.Diamonds },
-      { rank: '2', suit: Suit.Clubs },
-      { rank: 'A', suit: Suit.Hearts },
+      { rank: 'K', suit: 'H' as Suit },
+      { rank: 'Q', suit: 'S' as Suit },
+      { rank: 'J', suit: 'D' as Suit },
+      { rank: '10', suit: 'C' as Suit },
+      { rank: '9', suit: 'H' as Suit },
+      { rank: '8', suit: 'S' as Suit },
+      { rank: '7', suit: 'D' as Suit },
+      { rank: '6', suit: 'C' as Suit },
+      { rank: '5', suit: 'H' as Suit },
+      { rank: '4', suit: 'S' as Suit },
+      { rank: '3', suit: 'D' as Suit },
+      { rank: '2', suit: 'C' as Suit },
+      { rank: 'A', suit: 'H' as Suit },
     ]);
 
     (gameSimulator.playGame as jest.Mock).mockReturnValue({
