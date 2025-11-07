@@ -9,7 +9,55 @@
 
 ---
 
-## CLOSED-LOOP COMMUNICATION PROTOCOL
+## BUS COMMAND IMPLEMENTATION
+
+### Full CPP Loop Implementation
+
+The `/bus` command now implements the complete Coordination Pattern Protocol loop:
+
+**Script:** `scripts/bus_command.py`
+
+**Usage:**
+```bash
+# Run continuous loop (default)
+python3 scripts/bus_command.py
+
+# Run once
+python3 scripts/bus_command.py --once
+
+# Custom agent name
+python3 scripts/bus_command.py --agent "CU1 (Cursor 1)"
+
+# Custom poll interval
+python3 scripts/bus_command.py --interval 60
+```
+
+**CPP Loop Flow:**
+```
+PHASE 1: READ ALL UNREAD MESSAGES
+    ↓
+PHASE 2: ACK AND RESPOND
+    ↓
+PHASE 3: PERFORM TASKS
+    ↓
+PHASE 7: POST STATUS
+    ↓
+PHASE 5: RE-READ (wait POLL_INTERVAL seconds)
+    ↓
+LOOP BACK TO PHASE 1
+```
+
+**Features:**
+- ✅ Reads from both GitHub Issue #525 and message_bus.jsonl
+- ✅ Tracks processed correlation IDs (no duplicates)
+- ✅ ACKs all coordination messages addressed to this agent
+- ✅ Performs delegated tasks
+- ✅ Posts status updates
+- ✅ Continuous loop with configurable poll interval
+- ✅ Agent name mapping (CU1, Cursor 1, etc.)
+- ✅ Case-insensitive matching
+
+---
 
 ### Overview
 The `/bus` command now includes **closed-loop communication** to ensure all coordination messages are acknowledged and tracked. This prevents messages from being lost and ensures all agents are aware of coordination requests.
