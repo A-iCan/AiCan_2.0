@@ -28,6 +28,10 @@ import urllib.request
 import urllib.error
 from datetime import datetime, timezone, date
 from typing import Dict, Any, Literal
+import logging
+
+# ---- Basic Logging Setup ----
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 # ---- Configuration (Environment-Driven) ----
 ORG_REPO = os.environ.get("AICAN_REPO", os.environ.get("GITHUB_REPOSITORY", "A-iCan/AiCan_2.0"))
@@ -77,78 +81,103 @@ def gh_api(path: str, method: str = "GET", data: dict = None, etag_sha: str = No
         return json.loads(resp.read().decode("utf-8")), resp.headers
 
 
-def _quota_path(resource: str) -> str:
-    """Generate GitHub Contents API path for quota tracking."""
+def _quota_path() -> str:
+    """Generate GitHub Contents API path for the daily aggregated quota file."""
     today = date.today().isoformat()
-    return f"/repos/{ORG_REPO}/contents/.github/agent_state/quotas/{resource}/{today}.json"
+    return f"/repos/{ORG_REPO}/contents/.github/agent_state/quotas/{today}.json"
 
 
-def ensure_quota(resource: str, limit: int) -> bool:
+def ensure_quota(resource: str, limit: int, increment: int = 1) -> bool:
     """
-    Distributed-safe quota enforcement using GitHub Contents API CAS.
-    
+    Distributed-safe quota enforcement using a single daily aggregated file.
+
     Args:
         resource: Quota resource name (e.g., 'jules_tasks', 'metered_usd_cents')
-        limit: Daily quota limit
-    
+        limit: Daily quota limit for the specified resource.
+        increment: The amount to increment the quota by (default: 1).
+
     Returns:
-        True if quota available and incremented, False if exhausted
-    
+        True if quota is available and has been incremented, False if exhausted.
+
     Implementation:
-        Uses Compare-And-Swap (CAS) via GitHub Contents API:
-        1. GET current quota file (includes SHA for optimistic locking)
-        2. Check if quota exhausted
-        3. PUT updated quota with original SHA (atomic operation)
-        4. On 409 conflict, retry with exponential backoff
+        Uses Compare-And-Swap (CAS) on a single daily file (`YYYY-MM-DD.json`).
+        1. GET current daily quota file (includes SHA for optimistic locking).
+        2. Check if the specific resource's quota is exhausted.
+        3. PUT updated content with the original SHA (atomic operation).
+        4. On 409 conflict (race condition), retry with exponential backoff.
     """
-    path = _quota_path(resource)
-    
-    try:
-        # Attempt to read existing quota file
-        cur, hdr = gh_api(path, "GET")
-        content = json.loads(base64.b64decode(cur["content"]).decode("utf-8"))
-        
-        used = int(content.get("used", 0))
-        if used >= limit:
-            return False  # Quota exhausted
-        
-        # Increment quota (prepare CAS update)
-        content["used"] = used + 1
-        content["updated"] = datetime.now(timezone.utc).isoformat()
-        
-        data = {
-            "message": f"quota++: {resource} (used: {used + 1}/{limit})",
-            "content": base64.b64encode(json.dumps(content).encode("utf-8")).decode("ascii"),
-            "sha": cur["sha"]  # CAS: Must match server SHA
-        }
-        
-        # Atomic CAS update
-        gh_api(path, "PUT", data=data, etag_sha=cur["sha"])
-        return True
-    
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            # Quota file doesn't exist yet - create it
-            content = {
-                "used": 1,
-                "limit": limit,
-                "resource": resource,
-                "date": date.today().isoformat(),
-                "updated": datetime.now(timezone.utc).isoformat()
-            }
+    path = _quota_path()
+    max_retries = 5
+    base_delay = 0.1
+
+    for attempt in range(max_retries):
+        try:
+            # 1. GET current quota file
+            logging.info(f"Attempt {attempt + 1}: Fetching daily quota file: {path}")
+            cur, hdr = gh_api(path, "GET")
+            sha = cur["sha"]
+            content = json.loads(base64.b64decode(cur["content"]).decode("utf-8"))
+
+            # Initialize resource if not present
+            if resource not in content:
+                content[resource] = {"used": 0, "limit": limit}
+
+            # 2. Check if quota exhausted
+            used = content[resource].get("used", 0)
+            current_limit = content[resource].get("limit", limit) # Use file's limit if exists
+
+            if used + increment > current_limit:
+                logging.warning(f"Quota exhausted for '{resource}'. Used: {used}, Limit: {current_limit}")
+                return False
+
+            # 3. Increment quota and prepare CAS update
+            content[resource]["used"] += increment
+            content[resource]["limit"] = current_limit # Ensure limit is stored
+            content["metadata"]["last_updated"] = datetime.now(timezone.utc).isoformat()
+
             data = {
-                "message": f"quota init: {resource} (limit: {limit})",
-                "content": base64.b64encode(json.dumps(content).encode("utf-8")).decode("ascii")
+                "message": f"quota: ++{increment} for {resource}",
+                "content": base64.b64encode(json.dumps(content, indent=2).encode("utf-8")).decode("ascii"),
+                "sha": sha
             }
+
+            logging.info(f"Attempt {attempt + 1}: Updating quota for '{resource}'. New value: {content[resource]['used']}")
             gh_api(path, "PUT", data=data)
+            logging.info(f"Successfully updated quota for '{resource}'.")
             return True
-        
-        if e.code == 409:
-            # CAS conflict (another agent updated simultaneously) - retry with backoff
-            time.sleep(random.uniform(0.1, 0.5))
-            return ensure_quota(resource, limit)
-        
-        raise  # Unexpected error
+
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                # File doesn't exist, create it for the day
+                logging.info(f"Daily quota file not found. Creating new file for {date.today().isoformat()}.")
+                content = {
+                    "metadata": {
+                        "date": date.today().isoformat(),
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                        "last_updated": datetime.now(timezone.utc).isoformat()
+                    },
+                    resource: {"used": increment, "limit": limit}
+                }
+                data = {
+                    "message": f"quota: Initializing daily quota file for {date.today().isoformat()}",
+                    "content": base64.b64encode(json.dumps(content, indent=2).encode("utf-8")).decode("ascii")
+                }
+                gh_api(path, "PUT", data=data)
+                logging.info(f"Successfully created new daily quota file and logged usage for '{resource}'.")
+                return True
+
+            if e.code == 409:
+                # CAS conflict - another agent updated simultaneously. Retry with backoff.
+                delay = base_delay * (2 ** attempt) + random.uniform(0, 0.1)
+                logging.warning(f"Attempt {attempt + 1}: CAS conflict (409). Retrying in {delay:.2f} seconds.")
+                time.sleep(delay)
+                continue
+
+            logging.error(f"Unexpected HTTPError: {e}")
+            raise
+
+    logging.error(f"Failed to update quota for '{resource}' after {max_retries} attempts.")
+    return False
 
 
 # ---- GitHub Actions Job Dispatcher ----
@@ -361,7 +390,11 @@ class SubscriptionRouter:
         # Budget tracking in cents (1000 cents = $10.00)
         budget_cents = int(BUDGET_METERED_DAILY_USD * 100)
         
-        if not ensure_quota("metered_usd_cents", limit=budget_cents):
+        # A more advanced implementation would calculate the cost of the API call
+        # and pass that as the increment. For now, we'll just increment by 1 cent.
+        cost_in_cents = 1
+
+        if not ensure_quota("metered_usd_cents", limit=budget_cents, increment=cost_in_cents):
             return {
                 "blocked": "Daily metered API budget exhausted",
                 "limit_usd": BUDGET_METERED_DAILY_USD,
@@ -409,22 +442,55 @@ class SubscriptionRouter:
         }
 
 
+def get_daily_quota_summary() -> dict:
+    """
+    Retrieves and displays a summary of the current day's quota usage.
+    """
+    path = _quota_path()
+    logging.info(f"Fetching daily quota summary from: {path}")
+    try:
+        cur, hdr = gh_api(path, "GET")
+        content = json.loads(base64.b64decode(cur["content"]).decode("utf-8"))
+        return content
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            logging.warning("No quota file found for today. No usage logged yet.")
+            return {"message": "No quota usage logged for today."}
+        logging.error(f"Failed to retrieve quota summary: {e}")
+        raise
+
 # ---- CLI Interface ----
 if __name__ == "__main__":
     import sys
     
-    if len(sys.argv) < 3:
-        print("Usage: python subscription_router.py <task_type> <description>")
-        print("Task types: code, research, writing, analysis, creative")
+    if len(sys.argv) < 2:
+        print("Usage: python subscription_router.py <command> [args...]")
+        print("Commands:")
+        print("  route <task_type> <description> - Route a task")
+        print("  summary                         - Get today's quota summary")
         sys.exit(1)
-    
-    task = {
-        "type": sys.argv[1],
-        "description": " ".join(sys.argv[2:]),
-        "priority": "PRIORITY-1"
-    }
-    
-    router = SubscriptionRouter()
-    result = router.route(task)
-    
-    print(json.dumps(result, indent=2))
+
+    command = sys.argv[1]
+
+    if command == "route":
+        if len(sys.argv) < 4:
+            print("Usage: python subscription_router.py route <task_type> <description>")
+            print("Task types: code, research, writing, analysis, creative")
+            sys.exit(1)
+
+        task = {
+            "type": sys.argv[2],
+            "description": " ".join(sys.argv[3:]),
+            "priority": "PRIORITY-1"
+        }
+        router = SubscriptionRouter()
+        result = router.route(task)
+        print(json.dumps(result, indent=2))
+
+    elif command == "summary":
+        summary = get_daily_quota_summary()
+        print(json.dumps(summary, indent=2))
+
+    else:
+        print(f"Unknown command: {command}")
+        sys.exit(1)
