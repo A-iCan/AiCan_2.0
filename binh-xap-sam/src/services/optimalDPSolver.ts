@@ -330,8 +330,11 @@ export class OptimalDPSolver {
     }
 
     // Return arrangement with highest EV
+    if (evResults.length === 0) {
+      throw new Error('Failed to generate any valid arrangements');
+    }
     evResults.sort((a, b) => b.ev - a.ev);
-    return evResults[0] || evResults[evResults.length - 1];
+    return evResults[0];
   }
 
   /**
