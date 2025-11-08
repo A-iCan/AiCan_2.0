@@ -10,10 +10,14 @@
 
 import { Card, Arrangement } from '../types/chinesePoker';
 import { OptimalDPSolver, EVResult, EVConfig } from './optimalDPSolver';
-import { GTOHeuristics, GTORecommendation } from './gtoHeuristics';
+import { GTOHeuristics } from './gtoHeuristics';
 import { StatisticalProbabilityCalculator } from './statisticalProbability';
 import { OpponentDetectionSystem, CounterStrategy } from './opponentDetection';
 import { KellyCriterionBetSizing, BankrollConfig } from './kellyCriterion';
+import { HandPermutationService } from './HandPermutationService';
+import { FoulHandValidator } from './FoulHandValidator';
+import { HandEvaluator } from './HandEvaluator';
+import { OpponentProfileService } from './OpponentProfileService';
 
 export interface OptimizationResult {
   arrangement: Arrangement;
@@ -44,9 +48,19 @@ export class ArrangementOptimizer {
   private statsCalculator: StatisticalProbabilityCalculator;
   private opponentDetection: OpponentDetectionSystem;
   private kellyCriterion: KellyCriterionBetSizing;
+  private foulValidator: FoulHandValidator;
+  private permutationService: HandPermutationService;
 
   constructor() {
-    this.dpSolver = new OptimalDPSolver();
+    const evaluator = new HandEvaluator();
+    this.foulValidator = new FoulHandValidator(evaluator);
+    this.permutationService = new HandPermutationService(evaluator);
+    this.dpSolver = new OptimalDPSolver(
+      evaluator,
+      this.foulValidator,
+      this.permutationService,
+      new OpponentProfileService(evaluator)
+    );
     this.gtoHeuristics = new GTOHeuristics();
     this.statsCalculator = new StatisticalProbabilityCalculator();
     this.opponentDetection = new OpponentDetectionSystem();
@@ -114,7 +128,7 @@ export class ArrangementOptimizer {
     const avgPercentile = (frontStats.percentile + middleStats.percentile + backStats.percentile) / 3;
 
     // Enforce foul avoidance primacy
-    if (this.isFoul(bestResult.arrangement)) {
+    if (this.foulValidator.isFoul(bestResult.arrangement)) {
       // If arrangement is a foul, try to find a non-foul alternative
       const nonFoulResult = await this.findNonFoulArrangement(cards, config);
       if (nonFoulResult) {
@@ -213,25 +227,6 @@ export class ArrangementOptimizer {
   }
 
   /**
-   * Check if arrangement is a foul
-   */
-  private isFoul(arrangement: Arrangement): boolean {
-    const frontStrength = this.calculateHandStrength(arrangement.front);
-    const middleStrength = this.calculateHandStrength(arrangement.middle);
-    const backStrength = this.calculateHandStrength(arrangement.back);
-
-    return !(backStrength >= middleStrength && middleStrength >= frontStrength);
-  }
-
-  /**
-   * Calculate hand strength
-   */
-  private calculateHandStrength(hand: { cards: Card[] }): number {
-    const stats = this.statsCalculator.calculateHandStrengthStats(hand);
-    return stats.percentile * 100;
-  }
-
-  /**
    * Find a non-foul arrangement
    */
   private async findNonFoulArrangement(
@@ -239,10 +234,13 @@ export class ArrangementOptimizer {
     config: EVConfig
   ): Promise<EVResult | null> {
     // Generate arrangements and find first non-foul one with reasonable EV
-    const arrangements = this.generateAllArrangements(cards);
+    const arrangements = this.permutationService.generateAllArrangements(cards, {
+      maxFrontCombinations: 30,
+      maxMiddleCombinations: 20,
+    });
     
     for (const arrangement of arrangements.slice(0, 100)) { // Limit search
-      if (!this.isFoul(arrangement)) {
+      if (!this.foulValidator.isFoul(arrangement)) {
         const evResult = await this.dpSolver.calculateEV(arrangement, {
           ...config,
           numSimulations: (config.numSimulations || 10000) / 10, // Quick check
@@ -255,60 +253,4 @@ export class ArrangementOptimizer {
 
     return null;
   }
-
-  /**
-   * Generate all valid arrangements
-   */
-  private generateAllArrangements(cards: Card[]): Arrangement[] {
-    const arrangements: Arrangement[] = [];
-    
-    // Generate all combinations of 3 cards for front
-    const frontCombos = this.combinations(cards, 3);
-    
-    for (const frontCards of frontCombos.slice(0, 50)) { // Limit for performance
-      const remainingCards = cards.filter(c => 
-        !frontCards.some(fc => fc.suit === c.suit && fc.rank === c.rank)
-      );
-      
-      // Generate all combinations of 5 cards for middle
-      const middleCombos = this.combinations(remainingCards, 5);
-      
-      for (const middleCards of middleCombos.slice(0, 20)) { // Limit for performance
-        const backCards = remainingCards.filter(c => 
-          !middleCards.some(mc => mc.suit === c.suit && mc.rank === c.rank)
-        );
-        
-        arrangements.push({
-          front: { cards: frontCards },
-          middle: { cards: middleCards },
-          back: { cards: backCards },
-        });
-      }
-    }
-    
-    return arrangements;
-  }
-
-  /**
-   * Generate combinations (n choose k)
-   */
-  private combinations<T>(array: T[], k: number): T[][] {
-    if (k === 0) return [[]];
-    if (k > array.length) return [];
-    
-    const result: T[][] = [];
-    
-    for (let i = 0; i <= array.length - k; i++) {
-      const head = array[i];
-      const tail = array.slice(i + 1);
-      const tailCombos = this.combinations(tail, k - 1);
-      
-      for (const combo of tailCombos) {
-        result.push([head, ...combo]);
-      }
-    }
-    
-    return result;
-  }
 }
-

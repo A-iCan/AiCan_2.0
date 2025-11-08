@@ -31,6 +31,42 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
 
+      - name: "Route 'bsx' to CC (Sonnet) + CG (Monetization)"
+        if: github.event.label.name == 'bsx'
+        run: |
+          CORR_ID=router-bsx-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" \
+            --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P1",
+              "status": "DELEGATING",
+              "to": ["CC", "CG"],
+              "payload": {
+                "action": "EXECUTE_BSX_TASK",
+                "model_preference": "sonnet",
+                "data": {
+                  "task_type": "bsx",
+                  "task_details": "BSX app task - code to CC (Sonnet), monetization to CG",
+                  "deliverable_url": $issue_url,
+                  "routing": {
+                    "code": "CC (Sonnet)",
+                    "monetization": "CG"
+                  }
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
       - name: "Route 'infra' to CC (Haiku)"
         if: github.event.label.name == 'infra'
         run: |
@@ -200,6 +236,7 @@ jobs:
 
       - name: "Default route (unhandled labels) to TU"
         if: |
+          github.event.label.name != 'bsx' &&
           github.event.label.name != 'infra' &&
           github.event.label.name != 'refactor' &&
           github.event.label.name != 'bug' &&

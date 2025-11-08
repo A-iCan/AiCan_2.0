@@ -190,6 +190,11 @@ export class OptimalDPSolver {
     // Generate all valid arrangements - delegated to HandPermutationService
     const arrangements = this.permutationService.generateAllArrangements(cards);
     
+    // Guard clause: Ensure arrangements were generated
+    if (!arrangements || arrangements.length === 0) {
+      throw new Error('Failed to generate any valid arrangements');
+    }
+    
     // Calculate EV for each arrangement
     const evResults: EVResult[] = [];
     const startTime = Date.now();
@@ -207,7 +212,7 @@ export class OptimalDPSolver {
 
     // Return arrangement with highest EV
     if (evResults.length === 0) {
-      throw new Error('Failed to generate any valid arrangements');
+      throw new Error('Failed to calculate EV for any arrangements');
     }
     evResults.sort((a, b) => b.ev - a.ev);
     return evResults[0];

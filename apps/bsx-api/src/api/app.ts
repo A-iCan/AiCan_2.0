@@ -10,6 +10,11 @@ const app = express();
 app.use(helmet());
 app.use(express.json({ limit: "64kb" }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 600 }));
+
+// Health check endpoint (no auth required)
+app.get("/healthz", (_req, res) => res.json({ ok: true, service: "bsx-api", timestamp: new Date().toISOString() }));
+app.get("/ready", (_req, res) => res.json({ ready: true, service: "bsx-api", timestamp: new Date().toISOString() }));
+
 app.use(apiKeyAuth);
 
 app.use("/api/v1/arrange", arrangeRouter);
