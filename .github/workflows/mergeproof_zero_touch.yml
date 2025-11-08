@@ -33,6 +33,7 @@ jobs:
           fi
       
       - name: Regression Test Suite
+        id: regression_tests
         run: |
           echo "Running regression tests..."
           # Run existing test suites
@@ -40,6 +41,7 @@ jobs:
           pytest || true
       
       - name: Statistical Gate (Zero Regression)
+        id: statistical_gate
         env:
           ALPHA_THRESHOLD: ${{ vars.ALPHA_THRESHOLD || '0.01' }}
           EXPERIMENT_MIN_SAMPLE: ${{ vars.EXPERIMENT_MIN_SAMPLE || '300' }}
@@ -62,7 +64,16 @@ jobs:
             echo "No experiment data, skipping statistical gate"
           fi
       
-      - name: Enforce MergeProof Gate
+      - name: Create Zero-Regression Report
+        if: always()
         run: |
-          echo "All gates passed. Ready for merge."
+          mkdir -p .github/agent_state/reports
+          if [[ "${{ steps.regression_tests.outcome }}" == "success" && "${{ steps.statistical_gate.outcome }}" == "success" ]]; then
+            echo '{"zero_regression_passed": true}' > .github/agent_state/reports/last.json
+            echo "All gates passed. Ready for merge."
+          else
+            echo '{"zero_regression_passed": false}' > .github/agent_state/reports/last.json
+            echo "One or more gates failed. PR will be blocked."
+            exit 1
+          fi
 
