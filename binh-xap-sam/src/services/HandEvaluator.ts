@@ -50,6 +50,11 @@ export class HandEvaluator implements IEvaluator {
    * Get hand type (pair, two-pair, flush, etc.)
    */
   getHandType(hand: Hand): string {
+    // Handle empty hands (during arrangement scoring)
+    if (!hand.cards || hand.cards.length === 0) {
+      return 'high-card';
+    }
+
     const ranks = hand.cards.map(c => c.rank);
     const suits = hand.cards.map(c => c.suit);
     
