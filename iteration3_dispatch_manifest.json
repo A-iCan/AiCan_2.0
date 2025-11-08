@@ -1,0 +1,24 @@
+{
+  "timestamp": "2025-11-06T10:01:57.373815+00:00",
+  "iteration": 3,
+  "total": 47,
+  "created": 15,
+  "failed": 32,
+  "sessions": [
+    "1:Iter3 Kelly 0.35 Spread 16u:18046933651674498786",
+    "2:Iter3 Kelly 0.35 Spread 20u:16991241547016112392",
+    "3:Iter3 Kelly 0.35 Spread 24u:18339934650692547893",
+    "4:Iter3 Kelly 0.35 Spread 28u:7861606395887115201",
+    "5:Iter3 Kelly 0.35 Spread 32u:10966569843218861771",
+    "6:Iter3 Kelly 0.4 Spread 16u:7954049744158380420",
+    "7:Iter3 Kelly 0.4 Spread 20u:15087263899086182636",
+    "8:Iter3 Kelly 0.4 Spread 24u:7769435521101938633",
+    "9:Iter3 Kelly 0.4 Spread 28u:17528525372950889000",
+    "10:Iter3 Kelly 0.4 Spread 32u:4383183739407904932",
+    "11:Iter3 Kelly 0.45 Spread 16u:7538405058117788498",
+    "12:Iter3 Kelly 0.45 Spread 20u:6657391722569231521",
+    "27:Iter3 Kelly 0.6 Spread 20u:2210683590274844159",
+    "31:Iter3 Kelly 0.65 Spread 16u:13989209163188838107",
+    "38:Iter3 Split 4s:7210249748635772106"
+  ]
+}

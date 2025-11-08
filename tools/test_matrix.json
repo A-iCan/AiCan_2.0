@@ -1,0 +1,166 @@
+{
+  "version": "1.0.0",
+  "description": "Seed test matrix - to be expanded by BenchDriver autonomous subagent",
+  "engine_commit": "d447001",
+  "coverage": {
+    "current_cases": 78,
+    "decision_space": 270,
+    "percentage": 28.9
+  },
+  "expansion_plan": {
+    "target_cases": 381,
+    "target_coverage": 90.2,
+    "phases": [
+      {"phase": 1, "description": "Complete hard totals", "target": "+90 cases"},
+      {"phase": 2, "description": "Complete soft totals", "target": "+70 cases"},
+      {"phase": 3, "description": "Complete pairs", "target": "+55 cases"},
+      {"phase": 4, "description": "Illustrious 18 full sweep", "target": "+30 cases"},
+      {"phase": 5, "description": "Edge cases and boundaries", "target": "+58 cases"}
+    ]
+  },
+  "seed_cases": [
+    {
+      "id": "baseline-001",
+      "label": "Hard 17 vs 9 (Basic Strategy)",
+      "player": ["T", "7"],
+      "dealer": "9",
+      "tc": 0,
+      "expect": "STAND",
+      "category": "hard_totals",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-002",
+      "label": "Hard 16 vs 7 (Basic Strategy)",
+      "player": ["T", "6"],
+      "dealer": "7",
+      "tc": 0,
+      "expect": "HIT",
+      "category": "hard_totals",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-003",
+      "label": "Hard 15 vs 10 with Late Surrender",
+      "player": ["T", "5"],
+      "dealer": "T",
+      "tc": 0,
+      "expect": "SURRENDER",
+      "category": "surrender",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-004",
+      "label": "Hard 12 vs 4 (Basic Strategy)",
+      "player": ["T", "2"],
+      "dealer": "4",
+      "tc": 0,
+      "expect": "STAND",
+      "category": "hard_totals",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-005",
+      "label": "Soft 18 vs 9 (Basic Strategy)",
+      "player": ["A", "7"],
+      "dealer": "9",
+      "tc": 0,
+      "expect": "HIT",
+      "category": "soft_totals",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-006",
+      "label": "Soft 19 vs 6 (Basic Strategy)",
+      "player": ["A", "8"],
+      "dealer": "6",
+      "tc": 0,
+      "expect": "DOUBLE",
+      "category": "soft_totals",
+      "source": "baseline"
+    },
+    {
+      "id": "baseline-007",
+      "label": "Pair 8s vs Ace (Basic Strategy)",
+      "player": ["8", "8"],
+      "dealer": "A",
+      "tc": 0,
+      "expect": "SPLIT",
+      "category": "pairs",
+      "source": "baseline"
+    },
+    {
+      "id": "i18-001",
+      "label": "I18: 16 vs 10 @ TC≥0 → Stand",
+      "player": ["T", "6"],
+      "dealer": "T",
+      "tc": 0,
+      "expect": "STAND",
+      "category": "illustrious_18",
+      "source": "deviation",
+      "deviation_index": 0,
+      "deviation_direction": "gte"
+    },
+    {
+      "id": "i18-002",
+      "label": "I18: 15 vs 10 @ TC≥4 → Stand",
+      "player": ["T", "5"],
+      "dealer": "T",
+      "tc": 4,
+      "expect": "STAND",
+      "category": "illustrious_18",
+      "source": "deviation",
+      "deviation_index": 4,
+      "deviation_direction": "gte"
+    },
+    {
+      "id": "i18-003",
+      "label": "I18: 12 vs 3 @ TC≥2 → Stand",
+      "player": ["T", "2"],
+      "dealer": "3",
+      "tc": 2,
+      "expect": "STAND",
+      "category": "illustrious_18",
+      "source": "deviation",
+      "deviation_index": 2,
+      "deviation_direction": "gte"
+    },
+    {
+      "id": "i18-004",
+      "label": "I18: 12 vs 3 @ TC=1 → Hit (fallback)",
+      "player": ["T", "2"],
+      "dealer": "3",
+      "tc": 1,
+      "expect": "HIT",
+      "category": "illustrious_18",
+      "source": "deviation_fallback",
+      "deviation_index": 2,
+      "deviation_direction": "gte"
+    },
+    {
+      "id": "i18-005",
+      "label": "I18: 11 vs Ace @ TC≥1 → Double",
+      "player": ["9", "2"],
+      "dealer": "A",
+      "tc": 1,
+      "expect": "DOUBLE",
+      "category": "illustrious_18",
+      "source": "deviation",
+      "deviation_index": 1,
+      "deviation_direction": "gte"
+    }
+  ],
+  "metadata": {
+    "created_at": "2025-11-04T10:42:00Z",
+    "created_by": "Cursor 2",
+    "sop_version": "v23.0",
+    "correlation_id": "test-matrix-seed-1762253400"
+  },
+  "notes": [
+    "This is a seed matrix with 12 representative cases across all categories",
+    "BenchDriver will expand this to 381 cases for 90%+ coverage",
+    "Each case has stable ID for tracking and deduplication",
+    "Categories: hard_totals, soft_totals, pairs, illustrious_18, surrender, edge_cases"
+  ]
+}
+

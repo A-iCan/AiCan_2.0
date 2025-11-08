@@ -1,0 +1,76 @@
+{
+  "iteration": 2,
+  "base_candidate": "A",
+  "base_improvement": 4.0,
+  "context": "Variants of Candidate A (remove mandatory asset generation) to further optimize performance",
+  "candidates": [
+    {
+      "id": "A1",
+      "name": "Variant A1: Optimized API batching with request coalescing",
+      "description": "Batch multiple asset requests into single API call, coalesce duplicate requests",
+      "expected_improvement": 4.5,
+      "baseline": 45000,
+      "expected": 36000,
+      "improvement_percent": 20,
+      "complexity": "Medium",
+      "risk": "Low",
+      "depends_on": "A"
+    },
+    {
+      "id": "A2",
+      "name": "Variant A2: Streaming response with chunked delivery",
+      "description": "Stream story and assets as chunks rather than waiting for all data",
+      "expected_improvement": 4.3,
+      "baseline": 45000,
+      "expected": 40000,
+      "improvement_percent": 11,
+      "complexity": "High",
+      "risk": "Medium",
+      "depends_on": "A"
+    },
+    {
+      "id": "A3",
+      "name": "Variant A3: Client-side caching with service worker",
+      "description": "Cache generated assets on client for instant retrieval on repeat generation",
+      "expected_improvement": 4.2,
+      "baseline": 45000,
+      "expected": 42000,
+      "improvement_percent": 7,
+      "complexity": "Medium",
+      "risk": "Low",
+      "depends_on": "A"
+    },
+    {
+      "id": "A4",
+      "name": "Variant A4: Predictive prefetching with ML model",
+      "description": "Use ML model to prefetch likely next pages before user requests them",
+      "expected_improvement": 4.25,
+      "baseline": 45000,
+      "expected": 41000,
+      "improvement_percent": 9,
+      "complexity": "High",
+      "risk": "High (ML model accuracy)",
+      "depends_on": "A"
+    },
+    {
+      "id": "A5",
+      "name": "Variant A5: Hybrid optimization (A1 + A3)",
+      "description": "Combine API batching (A1) with client-side caching (A3) for maximum benefit",
+      "expected_improvement": 4.6,
+      "baseline": 45000,
+      "expected": 32000,
+      "improvement_percent": 29,
+      "complexity": "High",
+      "risk": "Medium",
+      "depends_on": "A"
+    }
+  ],
+  "generated_at": "2025-11-02T14:16:00.000Z",
+  "test_framework": {
+    "type": "chromium_headless",
+    "parallel_execution": true,
+    "metrics_collection": "automated",
+    "evidence_format": "json",
+    "base_test_setup": "All variants inherit Candidate A implementation (no asset generation)"
+  }
+}

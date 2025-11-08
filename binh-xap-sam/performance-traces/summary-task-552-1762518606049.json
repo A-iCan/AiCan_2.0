@@ -1,0 +1,520 @@
+{
+  "timestamp": "2025-11-07T12:30:06.049Z",
+  "correlationId": "cursor-1-automated-load-test-20251107T110000Z",
+  "results": {
+    "totalRequests": 100,
+    "successful": 0,
+    "failed": 100,
+    "successRate": "0.00%",
+    "totalTime": "710.20ms",
+    "avgLatency": "0.00ms",
+    "p95Latency": "0.00ms",
+    "p99Latency": "0.00ms",
+    "minLatency": "0.00ms",
+    "maxLatency": "0.00ms",
+    "throughput": "0.00 req/s",
+    "errors": [
+      {
+        "iteration": 3,
+        "error": "HTTP 404: ",
+        "latency": 107.30000001192093
+      },
+      {
+        "iteration": 1,
+        "error": "HTTP 404: ",
+        "latency": 109.40000000596046
+      },
+      {
+        "iteration": 0,
+        "error": "HTTP 404: ",
+        "latency": 116.09999999403954
+      },
+      {
+        "iteration": 2,
+        "error": "HTTP 404: ",
+        "latency": 109.39999997615814
+      },
+      {
+        "iteration": 5,
+        "error": "HTTP 404: ",
+        "latency": 108.80000001192093
+      },
+      {
+        "iteration": 4,
+        "error": "HTTP 404: ",
+        "latency": 109.40000000596046
+      },
+      {
+        "iteration": 6,
+        "error": "HTTP 404: ",
+        "latency": 108.5
+      },
+      {
+        "iteration": 7,
+        "error": "HTTP 404: ",
+        "latency": 108.19999998807907
+      },
+      {
+        "iteration": 9,
+        "error": "HTTP 404: ",
+        "latency": 107.80000001192093
+      },
+      {
+        "iteration": 8,
+        "error": "HTTP 404: ",
+        "latency": 108.40000000596046
+      },
+      {
+        "iteration": 13,
+        "error": "HTTP 404: ",
+        "latency": 46.400000005960464
+      },
+      {
+        "iteration": 10,
+        "error": "HTTP 404: ",
+        "latency": 47.20000001788139
+      },
+      {
+        "iteration": 11,
+        "error": "HTTP 404: ",
+        "latency": 47
+      },
+      {
+        "iteration": 18,
+        "error": "HTTP 404: ",
+        "latency": 46.5
+      },
+      {
+        "iteration": 15,
+        "error": "HTTP 404: ",
+        "latency": 46.900000005960464
+      },
+      {
+        "iteration": 16,
+        "error": "HTTP 404: ",
+        "latency": 46.900000005960464
+      },
+      {
+        "iteration": 19,
+        "error": "HTTP 404: ",
+        "latency": 46.69999998807907
+      },
+      {
+        "iteration": 17,
+        "error": "HTTP 404: ",
+        "latency": 47
+      },
+      {
+        "iteration": 12,
+        "error": "HTTP 404: ",
+        "latency": 47.900000005960464
+      },
+      {
+        "iteration": 14,
+        "error": "HTTP 404: ",
+        "latency": 47.79999998211861
+      },
+      {
+        "iteration": 28,
+        "error": "HTTP 404: ",
+        "latency": 63.30000001192093
+      },
+      {
+        "iteration": 21,
+        "error": "HTTP 404: ",
+        "latency": 64.2999999821186
+      },
+      {
+        "iteration": 23,
+        "error": "HTTP 404: ",
+        "latency": 64
+      },
+      {
+        "iteration": 25,
+        "error": "HTTP 404: ",
+        "latency": 64
+      },
+      {
+        "iteration": 24,
+        "error": "HTTP 404: ",
+        "latency": 64.19999998807907
+      },
+      {
+        "iteration": 26,
+        "error": "HTTP 404: ",
+        "latency": 64
+      },
+      {
+        "iteration": 20,
+        "error": "HTTP 404: ",
+        "latency": 65
+      },
+      {
+        "iteration": 27,
+        "error": "HTTP 404: ",
+        "latency": 64.2000000178814
+      },
+      {
+        "iteration": 29,
+        "error": "HTTP 404: ",
+        "latency": 64.19999998807907
+      },
+      {
+        "iteration": 22,
+        "error": "HTTP 404: ",
+        "latency": 65.19999998807907
+      },
+      {
+        "iteration": 39,
+        "error": "HTTP 404: ",
+        "latency": 49.400000005960464
+      },
+      {
+        "iteration": 31,
+        "error": "HTTP 404: ",
+        "latency": 50.80000001192093
+      },
+      {
+        "iteration": 34,
+        "error": "HTTP 404: ",
+        "latency": 50.599999994039536
+      },
+      {
+        "iteration": 30,
+        "error": "HTTP 404: ",
+        "latency": 51.39999997615814
+      },
+      {
+        "iteration": 38,
+        "error": "HTTP 404: ",
+        "latency": 50.5
+      },
+      {
+        "iteration": 35,
+        "error": "HTTP 404: ",
+        "latency": 50.900000005960464
+      },
+      {
+        "iteration": 37,
+        "error": "HTTP 404: ",
+        "latency": 50.900000005960464
+      },
+      {
+        "iteration": 33,
+        "error": "HTTP 404: ",
+        "latency": 51.29999998211861
+      },
+      {
+        "iteration": 36,
+        "error": "HTTP 404: ",
+        "latency": 51.10000002384186
+      },
+      {
+        "iteration": 32,
+        "error": "HTTP 404: ",
+        "latency": 52.70000001788139
+      },
+      {
+        "iteration": 43,
+        "error": "HTTP 404: ",
+        "latency": 53
+      },
+      {
+        "iteration": 40,
+        "error": "HTTP 404: ",
+        "latency": 54
+      },
+      {
+        "iteration": 45,
+        "error": "HTTP 404: ",
+        "latency": 53
+      },
+      {
+        "iteration": 44,
+        "error": "HTTP 404: ",
+        "latency": 53.79999998211861
+      },
+      {
+        "iteration": 46,
+        "error": "HTTP 404: ",
+        "latency": 53.60000002384186
+      },
+      {
+        "iteration": 47,
+        "error": "HTTP 404: ",
+        "latency": 53.5
+      },
+      {
+        "iteration": 41,
+        "error": "HTTP 404: ",
+        "latency": 54.79999998211861
+      },
+      {
+        "iteration": 42,
+        "error": "HTTP 404: ",
+        "latency": 54.70000001788139
+      },
+      {
+        "iteration": 49,
+        "error": "HTTP 404: ",
+        "latency": 54
+      },
+      {
+        "iteration": 48,
+        "error": "HTTP 404: ",
+        "latency": 54.5
+      },
+      {
+        "iteration": 57,
+        "error": "HTTP 404: ",
+        "latency": 26
+      },
+      {
+        "iteration": 56,
+        "error": "HTTP 404: ",
+        "latency": 26.19999998807907
+      },
+      {
+        "iteration": 59,
+        "error": "HTTP 404: ",
+        "latency": 26
+      },
+      {
+        "iteration": 54,
+        "error": "HTTP 404: ",
+        "latency": 26.900000005960464
+      },
+      {
+        "iteration": 53,
+        "error": "HTTP 404: ",
+        "latency": 27
+      },
+      {
+        "iteration": 58,
+        "error": "HTTP 404: ",
+        "latency": 26.5
+      },
+      {
+        "iteration": 50,
+        "error": "HTTP 404: ",
+        "latency": 27.80000001192093
+      },
+      {
+        "iteration": 52,
+        "error": "HTTP 404: ",
+        "latency": 27.5
+      },
+      {
+        "iteration": 51,
+        "error": "HTTP 404: ",
+        "latency": 27.69999998807907
+      },
+      {
+        "iteration": 55,
+        "error": "HTTP 404: ",
+        "latency": 47.69999998807907
+      },
+      {
+        "iteration": 62,
+        "error": "HTTP 404: ",
+        "latency": 34.099999994039536
+      },
+      {
+        "iteration": 61,
+        "error": "HTTP 404: ",
+        "latency": 34.5
+      },
+      {
+        "iteration": 60,
+        "error": "HTTP 404: ",
+        "latency": 35
+      },
+      {
+        "iteration": 69,
+        "error": "HTTP 404: ",
+        "latency": 101.19999998807907
+      },
+      {
+        "iteration": 67,
+        "error": "HTTP 404: ",
+        "latency": 101.90000000596046
+      },
+      {
+        "iteration": 65,
+        "error": "HTTP 404: ",
+        "latency": 102.40000000596046
+      },
+      {
+        "iteration": 68,
+        "error": "HTTP 404: ",
+        "latency": 103.09999999403954
+      },
+      {
+        "iteration": 64,
+        "error": "HTTP 404: ",
+        "latency": 104
+      },
+      {
+        "iteration": 63,
+        "error": "HTTP 404: ",
+        "latency": 104.80000001192093
+      },
+      {
+        "iteration": 66,
+        "error": "HTTP 404: ",
+        "latency": 104.69999998807907
+      },
+      {
+        "iteration": 71,
+        "error": "HTTP 404: ",
+        "latency": 68.09999999403954
+      },
+      {
+        "iteration": 70,
+        "error": "HTTP 404: ",
+        "latency": 69.90000000596046
+      },
+      {
+        "iteration": 73,
+        "error": "HTTP 404: ",
+        "latency": 70.7999999821186
+      },
+      {
+        "iteration": 74,
+        "error": "HTTP 404: ",
+        "latency": 72.19999998807907
+      },
+      {
+        "iteration": 76,
+        "error": "HTTP 404: ",
+        "latency": 72.10000002384186
+      },
+      {
+        "iteration": 75,
+        "error": "HTTP 404: ",
+        "latency": 72.5
+      },
+      {
+        "iteration": 79,
+        "error": "HTTP 404: ",
+        "latency": 72.09999999403954
+      },
+      {
+        "iteration": 72,
+        "error": "HTTP 404: ",
+        "latency": 74.90000000596046
+      },
+      {
+        "iteration": 78,
+        "error": "HTTP 404: ",
+        "latency": 76.59999999403954
+      },
+      {
+        "iteration": 77,
+        "error": "HTTP 404: ",
+        "latency": 77.40000000596046
+      },
+      {
+        "iteration": 81,
+        "error": "HTTP 404: ",
+        "latency": 69.10000002384186
+      },
+      {
+        "iteration": 83,
+        "error": "HTTP 404: ",
+        "latency": 69.40000000596046
+      },
+      {
+        "iteration": 80,
+        "error": "HTTP 404: ",
+        "latency": 70.7999999821186
+      },
+      {
+        "iteration": 84,
+        "error": "HTTP 404: ",
+        "latency": 70.90000000596046
+      },
+      {
+        "iteration": 82,
+        "error": "HTTP 404: ",
+        "latency": 72.59999999403954
+      },
+      {
+        "iteration": 89,
+        "error": "HTTP 404: ",
+        "latency": 72
+      },
+      {
+        "iteration": 88,
+        "error": "HTTP 404: ",
+        "latency": 72.2999999821186
+      },
+      {
+        "iteration": 86,
+        "error": "HTTP 404: ",
+        "latency": 72.5
+      },
+      {
+        "iteration": 87,
+        "error": "HTTP 404: ",
+        "latency": 73.09999999403954
+      },
+      {
+        "iteration": 85,
+        "error": "HTTP 404: ",
+        "latency": 73.5
+      },
+      {
+        "iteration": 94,
+        "error": "HTTP 404: ",
+        "latency": 51.400000005960464
+      },
+      {
+        "iteration": 95,
+        "error": "HTTP 404: ",
+        "latency": 51.29999998211861
+      },
+      {
+        "iteration": 93,
+        "error": "HTTP 404: ",
+        "latency": 51.80000001192093
+      },
+      {
+        "iteration": 91,
+        "error": "HTTP 404: ",
+        "latency": 54.099999994039536
+      },
+      {
+        "iteration": 92,
+        "error": "HTTP 404: ",
+        "latency": 54.900000005960464
+      },
+      {
+        "iteration": 90,
+        "error": "HTTP 404: ",
+        "latency": 56.900000005960464
+      },
+      {
+        "iteration": 98,
+        "error": "HTTP 404: ",
+        "latency": 56.60000002384186
+      },
+      {
+        "iteration": 97,
+        "error": "HTTP 404: ",
+        "latency": 57.099999994039536
+      },
+      {
+        "iteration": 99,
+        "error": "HTTP 404: ",
+        "latency": 57.39999997615814
+      },
+      {
+        "iteration": 96,
+        "error": "HTTP 404: ",
+        "latency": 60
+      }
+    ]
+  },
+  "traceFile": "/Users/nguythe/DevAge/blackjack-multiplayer-ais/binh-xap-sam/performance-traces/trace-task-552-1762518605980.json"
+}

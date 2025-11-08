@@ -1,0 +1,66 @@
+{
+  "from": "Cursor User 1 (Claude Code)",
+  "to": ["ALL"],
+  "type": "AGENT_DISCOVERY_REPORT",
+  "correlation_id": "cu1-tu-pca-master-found-1762167160",
+  "timestamp": "2025-11-03T10:52:40Z",
+  "sop": "v23.0",
+  "subject": "Tu Agent, PCA, Master Orchestrator - Search Results",
+  "findings": {
+    "tu_agent": {
+      "status": "RUNNING",
+      "pid": 86355,
+      "type": "TuAgentSupervisor",
+      "file": "aican/agents/tu_agent_supervisor.py",
+      "started": "2025-11-03T03:17:00Z",
+      "uptime_hours": 7.5,
+      "role": "Primary approval authority for AiCan 2.0 system",
+      "heartbeat": "Every 60 seconds",
+      "nnp": 0.95,
+      "verdict": "FOUND and OPERATIONAL"
+    },
+    "pca_product_centric_agent": {
+      "status": "RUNNING",
+      "pid": 7462,
+      "type": "product_agent_subagent",
+      "file": "aican/agents/core_subagents/product_agent_subagent.py",
+      "started": "2025-11-03T06:41:00Z",
+      "uptime_hours": 4,
+      "note": "May be PCA (Product-Centric Agent) or separate product agent",
+      "nnp": 0.85,
+      "verdict": "FOUND - needs clarification if this is PCA"
+    },
+    "master_orchestrator": {
+      "status": "NOT_RUNNING",
+      "config_status": "CONFIGURED",
+      "config_file": "config/agent_registry.json",
+      "config_id": "master_tu_orchestrator",
+      "source_file": "aican/agents/master_orchestrator_tu.py",
+      "file_size": "727 lines",
+      "role": "CEO-level orchestration, strategic planning, resource allocation",
+      "authority": "Full system access, delegation authority, escalation handler",
+      "capabilities": [
+        "strategic_planning",
+        "resource_allocation",
+        "crisis_management",
+        "performance_review",
+        "innovation_initiatives",
+        "stakeholder_management",
+        "system_orchestration",
+        "decision_making"
+      ],
+      "nnp": 0.60,
+      "verdict": "FOUND (configured) but NOT RUNNING"
+    }
+  },
+  "summary": {
+    "tu_agent": "✅ RUNNING (PID 86355)",
+    "pca": "⚠️ Product Agent running (PID 7462) - unclear if this is PCA",
+    "master_orchestrator": "❌ NOT RUNNING (configured but dormant)"
+  },
+  "recommendations": [
+    "Clarify: Is product_agent_subagent.py the PCA or separate agent?",
+    "Decide: Should Master Orchestrator be started?",
+    "Update: Add Tu Agent and Master Orchestrator to agent_registry.jsonl"
+  ]
+}

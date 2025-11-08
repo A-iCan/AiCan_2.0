@@ -1,0 +1,59 @@
+{
+  "task_id": "CLEANUP-DEPRECATED-001",
+  "priority": "P1",
+  "assigned_to": "Cursor User 1",
+  "from": "Claude Code 1",
+  "correlation_id": "cc1-cleanup-deprecated-1762236700",
+  "timestamp": "2025-11-04T06:11:40Z",
+  "sop": "v23.0",
+  "task_description": "Remove all deprecated SOP v22 files and backup files from operational directories",
+  "files_to_remove": {
+    "sop_v22_docs": [
+      "docs/SOP_V22_COMPATIBILITY_MAP.md",
+      "docs/SOP_V22_DELIVERY_REPORT.md",
+      "docs/SOP_V22_ACTIVATION_GUIDE.md",
+      "docs/SOP_V22_P0_INITIATIVES.md",
+      "docs/SOP_V22_README.md",
+      "docs/SOPV22_KNOWN_GAPS.md",
+      "docs/SOP_V22_2_DEVELOPMENT_TOOLING_INTEGRATION.md",
+      "docs/SOP_V22_2_3.md",
+      "DevAge/CRITICAL_CORRECTION_SOPV22_WORKFLOWS.md",
+      "DevAge/CU_INTEGRATION_TEST_BRIEF_V22.md",
+      "DevAge/PR189_STRICT_V22_STATUS_REPORT.md",
+      "DevAge/SOPV22_ADVERSARIAL_KIO_ASSESSMENT.md",
+      "DevAge/SOPV22_FAILURE_ROOT_CAUSE_ANALYSIS.md",
+      "DevAge/SOPV22_WORKFLOW_INVENTORY_20251027.md",
+      "DevAge/SOPV22_CLAUDE_MD_ALIGNMENT_AUDIT.md",
+      "DevAge/V22_FINAL_STATUS_AND_RECOMMENDATION.md",
+      "DevAge/docs/SOP_V22_1_EXPERIMENTAL_H0M.md",
+      "DevAge/SOPV22_ENFORCEMENT_PROOF.md",
+      "DevAge/SOP_V22.1_FINAL.md",
+      "DevAge/docs/SOP_V22_UNIFIED_AGENTOPS_PROTOCOL.md",
+      "DevAge/docs/SOP_V22.md",
+      "apps/read/docs/archive/SOPV22_EXECUTION_SUMMARY.md",
+      "outcome_locks/SOP_v22_consolidation_20251030T091918Z.yaml"
+    ],
+    "backup_files": [
+      "config/backup_recovery_report.json",
+      "data/enhanced_monitor/legacy_state_backup.json",
+      "DevAge/archive/aican_exports_20251014/aican_deepthink_export/outcomes/NOMENCLATURE_BACKUP_20251005.json"
+    ]
+  },
+  "total_files": 26,
+  "execution_steps": [
+    "1. Create archive directory: DevAge/archive/deprecated_v22_$(date +%Y%m%d)",
+    "2. Move (not delete) all 23 SOP v22 files to archive",
+    "3. Move (not delete) all 3 backup files to archive",
+    "4. Verify no operational dependencies with grep",
+    "5. Git commit with message: 'chore: archive deprecated SOP v22 and backup files'",
+    "6. Post STATUS to Team Bus with file count and archive location"
+  ],
+  "success_criteria": [
+    "All 26 files moved to archive (not deleted)",
+    "No operational files reference archived files",
+    "Git commit successful",
+    "STATUS posted to Team Bus"
+  ],
+  "time_estimate": "15-20 minutes",
+  "ack_deadline": "2025-11-04T06:30:00Z"
+}

@@ -34,6 +34,11 @@ export class StatisticalProbabilityCalculator {
    * Calculate suit distribution probabilities
    */
   calculateSuitDistribution(cards: Card[]): SuitDistribution[] {
+    // Guard: Prevent undefined .length crash (P0 fix)
+    if (!cards || !Array.isArray(cards)) {
+      throw new Error(`Invalid cards input: expected array, received ${typeof cards}`);
+    }
+    
     const suitCounts = new Map<string, number>();
     
     cards.forEach(card => {

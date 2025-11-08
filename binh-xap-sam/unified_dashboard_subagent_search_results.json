@@ -1,0 +1,96 @@
+{
+  "from": "Claude Code",
+  "type": "SEARCH_RESULTS",
+  "correlation_id": "claude-code-deep-search-1762155931",
+  "timestamp": "2025-11-03T07:45:31Z",
+  "search_scope": ["unified_dashboard", "subagent_registry"],
+  "methodology": "comprehensive_filesystem_process_config_search",
+  "findings": {
+    "unified_dashboard_candidates": [
+      {
+        "name": "tools/unified_monitoring_dashboard.py",
+        "type": "Streamlit dashboard",
+        "port": 8501,
+        "size": "24K",
+        "last_modified": "2025-11-02 16:20",
+        "status": "running (PID 99106)",
+        "assessment": "Newer Streamlit version, but NOT the one user requested"
+      },
+      {
+        "name": "experiments/s23g/ws_dashboard_server.py",
+        "type": "WebSocket dashboard", 
+        "port": 9000,
+        "status": "running (PID 66793)",
+        "assessment": "CORRECT unified dashboard (user-confirmed)"
+      },
+      {
+        "name": "archive/AiDP_repo_20251010/core/servers/dashboard/unified_dashboard.html",
+        "type": "HTML template",
+        "status": "archived",
+        "assessment": "Deprecated"
+      }
+    ],
+    "subagent_registry_findings": {
+      "config_files": [
+        {
+          "path": "config/agent_registry.json",
+          "content_sample": "master_tu_orchestrator with CEO authority",
+          "last_updated": "2025-08-06T12:18:03",
+          "status": "exists",
+          "assessment": "Contains single master orchestrator, not full subagent list"
+        },
+        {
+          "path": "aican/agents/registry.py",
+          "status": "exists",
+          "assessment": "Python registry module (not yet inspected)"
+        }
+      ],
+      "running_subagents": {
+        "total_count": 13,
+        "process_paths": [
+          "aican/agents/core_subagents/chatgpt_subagent.py (PID 7459)",
+          "aican/agents/core_subagents/gemini_subagent.py (PID 7460)",
+          "aican/agents/core_subagents/github_copilot_subagent.py (PID 7461)",
+          "aican/agents/core_subagents/product_agent_subagent.py (PID 7462)",
+          "aican/agents/core_subagents/email_agent_subagent.py (PID 7463)",
+          "aican/agents/core_subagents/facebook_agent_subagent.py (PID 7464)",
+          "aican/agents/core_subagents/instagram_agent_subagent.py (PID 7465)",
+          "aican/agents/core_subagents/claudecode1_subagent.py (PID 71911)",
+          "aican/agents/core_subagents/claudecode2_subagent.py (PID 71912)",
+          "aican/agents/core_subagents/cursor2_subagent.py (PID 71913)"
+        ],
+        "critical_finding": "FILES DO NOT EXIST at specified paths, but processes are running",
+        "working_directory": "/Users/nguythe/DevAge",
+        "hypothesis": "Files may have been moved/deleted after processes started, OR processes running from different location"
+      },
+      "documentation_references": [
+        "docs/SOP_V22_P0_INITIATIVES.md",
+        "docs/AGENT_DEPLOYMENT_GUIDE.md",
+        "docs/ARCHITECTURE.md"
+      ]
+    },
+    "ws_dashboard_server_mystery": {
+      "running_process": "PID 66793, port 9000, started 5:49AM",
+      "expected_path": "experiments/s23g/ws_dashboard_server.py",
+      "file_status": "NOT FOUND via find command",
+      "hypothesis": "File may be outside workspace, or in hidden/excluded directory"
+    }
+  },
+  "key_discoveries": [
+    "Unified dashboard is ws_dashboard_server.py on port 9000 (user-confirmed)",
+    "13 subagent processes running, but source files don't exist at paths shown in ps aux",
+    "config/agent_registry.json exists but only contains master orchestrator",
+    "aican/agents/registry.py exists and may contain full registry logic"
+  ],
+  "critical_gaps": [
+    "Cannot locate ws_dashboard_server.py file despite running process",
+    "Cannot locate core_subagents/*.py files despite 10 running processes",
+    "No comprehensive subagent registry file found yet"
+  ],
+  "recommended_next_steps": [
+    "Inspect aican/agents/registry.py for registry logic",
+    "Check lsof on PID 66793 to find actual ws_dashboard_server.py location",
+    "Search for subagent launcher/spawner script that may have moved files",
+    "Review SOP docs for registry documentation"
+  ]
+}

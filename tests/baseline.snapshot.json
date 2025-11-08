@@ -1,0 +1,90 @@
+[
+  {
+    "label": "Hard 16 vs 6",
+    "action": "Stand"
+  },
+  {
+    "label": "Hard 16 vs 7",
+    "action": "Hit"
+  },
+  {
+    "label": "Hard 15 vs 10 (Late Surrender)",
+    "action": "Surrender"
+  },
+  {
+    "label": "Hard 12 vs 4",
+    "action": "Hit"
+  },
+  {
+    "label": "Hard 12 vs 3",
+    "action": "Hit"
+  },
+  {
+    "label": "Hard 11 vs 10",
+    "action": "Double"
+  },
+  {
+    "label": "Hard 10 vs T",
+    "action": "Hit"
+  },
+  {
+    "label": "Soft 19 vs 6",
+    "action": "Double"
+  },
+  {
+    "label": "Soft 18 vs 8",
+    "action": "Stand"
+  },
+  {
+    "label": "Soft 18 vs 9",
+    "action": "Hit"
+  },
+  {
+    "label": "Soft 17 vs 3",
+    "action": "Double"
+  },
+  {
+    "label": "A,A vs T",
+    "action": "Split"
+  },
+  {
+    "label": "T,T vs 6",
+    "action": "Stand"
+  },
+  {
+    "label": "9,9 vs 8",
+    "action": "Split"
+  },
+  {
+    "label": "8,8 vs A",
+    "action": "Split"
+  },
+  {
+    "label": "4,4 vs 5",
+    "action": "Split"
+  },
+  {
+    "label": "I18: 16 vs 10 @ TC=0 → Stand",
+    "action": "Stand"
+  },
+  {
+    "label": "I18: 15 vs 10 @ TC=4 → Stand",
+    "action": "Stand"
+  },
+  {
+    "label": "I18: 10,10 vs 6 @ TC≥4 → Split (testing at TC=5)",
+    "action": "Split"
+  },
+  {
+    "label": "I18: 12 vs 3 @ TC=2 → Stand",
+    "action": "Stand"
+  },
+  {
+    "label": "I18: 11 vs A @ TC=1 → Double",
+    "action": "Double"
+  },
+  {
+    "label": "I18: Insurance @ TC=3+",
+    "action": "Insurance"
+  }
+]

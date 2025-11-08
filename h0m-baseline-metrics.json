@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-11-06T11:33:43.841Z",
+  "executionTime": 125,
+  "totalHands": 100000,
+  "playerWins": 41552,
+  "dealerWins": 50128,
+  "pushes": 8320,
+  "winRate": 0.41552,
+  "basicStrategyTests": 14858,
+  "basicStrategyCorrect": 14858,
+  "basicStrategyAccuracy": 1,
+  "illustrious18Tests": 85142,
+  "illustrious18Correct": 85142,
+  "illustrious18Accuracy": 1,
+  "totalBetValue": 100000,
+  "totalWinValue": -8576,
+  "expectedValuePerHand": -0.08576,
+  "expectedValueTotal": -8576,
+  "standardDeviation": 0.47801472569652076,
+  "riskOfRuinEstimate": 0.99,
+  "gatesPassed": {
+    "winRateGate": true,
+    "basicStrategyGate": true,
+    "illustrious18Gate": true,
+    "expectedValueGate": true
+  },
+  "nnpScore": 1,
+  "nnpThreshold": 0.7,
+  "referenceVersion": "2025-11-04",
+  "comparisonNotes": "Initial Phase 2 baseline - establishes H0M gates for Phase 3 experimentation"
+}

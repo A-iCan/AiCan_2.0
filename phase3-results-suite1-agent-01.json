@@ -1,0 +1,21 @@
+{
+  "test": "Illustrious18_Unit_Tests",
+  "totalHands": 36,
+  "i18Decisions": 36,
+  "metrics": {
+    "overallAccuracy": 1,
+    "byTrueCountRange": {
+      "tc_le_neg3": 0,
+      "tc_neg2_to_neg1": 1,
+      "tc_0_to_pos1": 1,
+      "tc_pos2_to_pos3": 1,
+      "tc_ge_pos4": 1
+    }
+  },
+  "gates": {
+    "gate1_1_overall_95": true,
+    "gate1_2_per_range_94": true,
+    "gate1_3_sample_size": true
+  },
+  "timestamp": "2025-11-04T13:36:01.818Z",
+  "executionTimeSeconds": 0

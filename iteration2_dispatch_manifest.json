@@ -1,0 +1,135 @@
+{
+  "timestamp": "2025-11-06T09:53:11.407935+00:00",
+  "iteration": 2,
+  "source_repo": "sources/github/A-iCan/AiCan_2.0",
+  "total_tasks": 40,
+  "sessions_created": 25,
+  "failed": 15,
+  "sessions": [
+    {
+      "task_number": 1,
+      "hypothesis_name": "Kelly 0.4 Spread 20u Refined",
+      "session_id": "7898901552928062697"
+    },
+    {
+      "task_number": 2,
+      "hypothesis_name": "Kelly 0.4 Spread 24u Refined",
+      "session_id": "16592482675022440280"
+    },
+    {
+      "task_number": 3,
+      "hypothesis_name": "Kelly 0.4 Spread 28u Refined",
+      "session_id": "287316818077708039"
+    },
+    {
+      "task_number": 4,
+      "hypothesis_name": "Kelly 0.45 Spread 20u Refined",
+      "session_id": "12914896870769111710"
+    },
+    {
+      "task_number": 5,
+      "hypothesis_name": "Kelly 0.45 Spread 24u Refined",
+      "session_id": "8778049013699791427"
+    },
+    {
+      "task_number": 6,
+      "hypothesis_name": "Kelly 0.45 Spread 28u Refined",
+      "session_id": "15792730327890709756"
+    },
+    {
+      "task_number": 7,
+      "hypothesis_name": "Kelly 0.5 Spread 20u Refined",
+      "session_id": "15187211776290451834"
+    },
+    {
+      "task_number": 8,
+      "hypothesis_name": "Kelly 0.5 Spread 24u Refined",
+      "session_id": "6829823843913353670"
+    },
+    {
+      "task_number": 9,
+      "hypothesis_name": "Kelly 0.5 Spread 28u Refined",
+      "session_id": "18320802189039728893"
+    },
+    {
+      "task_number": 10,
+      "hypothesis_name": "Kelly 0.55 Spread 20u Refined",
+      "session_id": "1634343565319100605"
+    },
+    {
+      "task_number": 11,
+      "hypothesis_name": "Kelly 0.55 Spread 24u Refined",
+      "session_id": "2251218059822605168"
+    },
+    {
+      "task_number": 12,
+      "hypothesis_name": "Kelly 0.55 Spread 28u Refined",
+      "session_id": "7919823211107041848"
+    },
+    {
+      "task_number": 13,
+      "hypothesis_name": "Split 3s Refined",
+      "session_id": "17101799987411685563"
+    },
+    {
+      "task_number": 14,
+      "hypothesis_name": "Split 4s Refined",
+      "session_id": "11203560901380682204"
+    },
+    {
+      "task_number": 15,
+      "hypothesis_name": "Split 6s Refined",
+      "session_id": "1379839423848443670"
+    },
+    {
+      "task_number": 16,
+      "hypothesis_name": "Split 7s Refined",
+      "session_id": "17169371552077798366"
+    },
+    {
+      "task_number": 17,
+      "hypothesis_name": "Split 9s Refined",
+      "session_id": "5742678575073295941"
+    },
+    {
+      "task_number": 18,
+      "hypothesis_name": "Hard 12 Refined",
+      "session_id": "2385040195706971757"
+    },
+    {
+      "task_number": 19,
+      "hypothesis_name": "Hard 13 Refined",
+      "session_id": "18166913575973022655"
+    },
+    {
+      "task_number": 20,
+      "hypothesis_name": "Hard 15 Refined",
+      "session_id": "1379839423848441015"
+    },
+    {
+      "task_number": 21,
+      "hypothesis_name": "Hard 16 Refined",
+      "session_id": "6213246014551854717"
+    },
+    {
+      "task_number": 22,
+      "hypothesis_name": "Soft 17 TC 0.3",
+      "session_id": "5539057004224350253"
+    },
+    {
+      "task_number": 23,
+      "hypothesis_name": "Soft 17 TC 0.6",
+      "session_id": "17760557577062985087"
+    },
+    {
+      "task_number": 29,
+      "hypothesis_name": "Deviation soft_18_vs_2",
+      "session_id": "3793700831131149995"
+    },
+    {
+      "task_number": 32,
+      "hypothesis_name": "Deviation soft_17_vs_3",
+      "session_id": "12237782187056866005"
+    }
+  ]
+}

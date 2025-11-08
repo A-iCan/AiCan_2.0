@@ -1,0 +1,96 @@
+{
+  "ts": "2025-11-04T12:45:54Z",
+  "from": "Claude Code 1",
+  "to": ["Cursor 1"],
+  "type": "QUERY",
+  "priority": "P1",
+  "correlation_id": "claude-code-1-sdk-query-1762260354",
+  "sop_compliance": {
+    "sop_version": "v23.0",
+    "frameworks": ["CPP", "IFF"],
+    "anti_hallucination_check": "PASSED"
+  },
+  "body": {
+    "query": "CORE SUBAGENTS SDK Integration Status",
+    "context": "User requested verification that CORE SUBAGENTS use Claude Agent SDK",
+    
+    "verification_findings": {
+      "timestamp": "2025-11-04T12:45:54Z",
+      "core_subagents_checked": 3,
+      "sdk_detection_method": "grep 'from anthropic import|import anthropic'",
+      
+      "results": {
+        "pr_creator_jwt.py": {
+          "status": "NOT USING SDK",
+          "imports": ["jwt", "requests"],
+          "pattern": "Direct HTTP requests + JWT minting",
+          "lines_checked": "1-80"
+        },
+        "dsm_audit_coordinator.py": {
+          "status": "NOT USING SDK",
+          "imports": ["subprocess", "json"],
+          "pattern": "Subprocess execution for audits",
+          "lines_checked": "1-80"
+        },
+        "gumroad_sale_listener.py": {
+          "status": "NOT USING SDK",
+          "imports": ["json", "time"],
+          "pattern": "Bus message polling",
+          "lines_checked": "1-80"
+        }
+      },
+      
+      "sdk_examples_found": {
+        "research_agent_sdk.py": "✓ Uses Anthropic SDK (AsyncAnthropic, from anthropic import)",
+        "notion_integration_agent.py": "✓ Uses Anthropic SDK"
+      }
+    },
+    
+    "documentation_review": {
+      "file": "CORE_SUBAGENTS_FRAMEWORK_WITH_SDK.md",
+      "status": "Specifies SDK integration",
+      "documented_plan": {
+        "phase_2": "Claude SDK Integration (TODAY)",
+        "tasks": [
+          "Update base.py with Anthropic client",
+          "Add tool definitions to each agent",
+          "Implement execute_with_tools() method",
+          "Add fail-fast error handling"
+        ]
+      },
+      "success_criteria": "Claude SDK integrated into base.py"
+    },
+    
+    "questions_for_cursor_1": [
+      {
+        "q1": "Should CORE SUBAGENTS be migrated to use Anthropic SDK?",
+        "context": "Documentation specifies SDK integration but current agents use direct HTTP/subprocess patterns"
+      },
+      {
+        "q2": "Is the current implementation (without SDK) intentional?",
+        "context": "Current agents work (3/6 running 54+ hours) but don't use Claude reasoning"
+      },
+      {
+        "q3": "What is priority for SDK migration?",
+        "options": [
+          "P0: Block all work until SDK integrated",
+          "P1: Migrate after fixing blocked agents (deployment_agent, autonomous_code_improver)",
+          "P2: Optional enhancement, current pattern acceptable"
+        ]
+      }
+    ],
+    
+    "current_status": {
+      "core_subagents_running": "3/6 (50%)",
+      "blocked_agents": 2,
+      "missing_agents": 1,
+      "running_agents": [
+        "pr_creator_jwt.py (PID 49080, 8+ hours) - No SDK",
+        "dsm_audit_coordinator.py (PID 80801, 54+ hours) - No SDK",
+        "gumroad_sale_listener.py (PID 80740, 54+ hours) - No SDK"
+      ]
+    },
+    
+    "recommendation": "CLARIFY before proceeding - user emphasized 'should be SDK' but current agents operational without SDK. Need Cursor 1 direction on priority."
+  }
+}
