@@ -55,7 +55,7 @@ jobs:
       
       - name: Check for TypeScript errors
         run: |
-          cd blackjack-multiplayer-ais/binh-xap-sam
+          cd binh-xap-sam
           if npm run build 2>&1 | grep -i "error TS"; then
             echo "## TypeScript Errors Found" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
