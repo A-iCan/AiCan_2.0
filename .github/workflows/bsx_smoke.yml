@@ -4,6 +4,10 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [bsx_smoke_test]
+  push:
+    branches: [main]
+    paths:
+      - 'blackjack-multiplayer-ais/binh-xap-sam/**'
 
 permissions:
   issues: write
@@ -12,6 +16,24 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: blackjack-multiplayer-ais/binh-xap-sam/package-lock.json
+      
+      - name: Install dependencies
+        working-directory: blackjack-multiplayer-ais/binh-xap-sam
+        run: npm ci --legacy-peer-deps || npm install --legacy-peer-deps
+      
+      - name: Verify CSS build
+        working-directory: blackjack-multiplayer-ais/binh-xap-sam
+        run: npm run build:verify
+      
       - name: Check /api/arrange
         env: 
           BSX_API_URL: ${{ secrets.BSX_API_URL || 'https://binh-xap-sam.vercel.app' }}
