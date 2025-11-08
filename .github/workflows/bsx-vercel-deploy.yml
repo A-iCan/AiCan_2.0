@@ -39,6 +39,18 @@ jobs:
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
 
+      - name: Link Vercel Project
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        working-directory: repo/blackjack-multiplayer-ais/binh-xap-sam
+        run: |
+          echo "🔗 Linking Vercel project..."
+          vercel link --yes --token "$VERCEL_TOKEN" \
+            --scope "$VERCEL_ORG_ID" \
+            --project "$VERCEL_PROJECT_ID"
+
       - name: Deploy to Vercel (Force Rebuild)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -47,7 +59,8 @@ jobs:
         working-directory: repo/blackjack-multiplayer-ais/binh-xap-sam
         run: |
           echo "🚀 Deploying BSX application to Vercel with force rebuild..."
-          vercel --prod --force --yes --token "$VERCEL_TOKEN"
+          vercel --prod --force --yes --token "$VERCEL_TOKEN" \
+            --scope "$VERCEL_ORG_ID"
           echo "✅ Deployment initiated successfully"
 
       - name: Post deployment status to Team Bus
