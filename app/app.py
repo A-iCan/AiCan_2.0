@@ -305,13 +305,16 @@ class WorkflowEngine:
         results["total_duration"] += duration
 
 
-def save_workflow_run(results: Dict[str, Any]) -> str:
-    """Save workflow results to runs directory"""
-    runs_dir = Path(__file__).parent.parent / "runs"
+def save_workflow_run(results: Dict[str, Any], base_path: Path = None) -> str:
+    """Save workflow results to a directory."""
+    if base_path is None:
+        base_path = Path(__file__).parent.parent
+    runs_dir = base_path / "runs"
     runs_dir.mkdir(exist_ok=True)
 
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"run_{timestamp}_{results['workflow_id'][:8]}.json"
+    unique_id = uuid.uuid4().hex[:8]
+    filename = f"run_{timestamp}_{results['workflow_id'][:8]}_{unique_id}.json"
     filepath = runs_dir / filename
 
     with open(filepath, "w") as f:
@@ -320,9 +323,11 @@ def save_workflow_run(results: Dict[str, Any]) -> str:
     return str(filepath)
 
 
-def load_workflow_runs() -> List[Dict[str, Any]]:
-    """Load all workflow runs from runs directory"""
-    runs_dir = Path(__file__).parent.parent / "runs"
+def load_workflow_runs(base_path: Path = None) -> List[Dict[str, Any]]:
+    """Load all workflow runs from a directory."""
+    if base_path is None:
+        base_path = Path(__file__).parent.parent
+    runs_dir = base_path / "runs"
     if not runs_dir.exists():
         return []
 
@@ -338,8 +343,10 @@ def load_workflow_runs() -> List[Dict[str, Any]]:
     return sorted(runs, key=lambda x: x.get("timestamp", ""), reverse=True)
 
 
-def create_seed_run():
-    """Create a seed run example"""
+def create_seed_run(base_path: Path = None):
+    """Create a seed run example."""
+    if base_path is None:
+        base_path = Path(__file__).parent.parent
     seed_run = {
         "workflow_id": "seed-example-001",
         "task_description": "Build a customer analytics dashboard",
@@ -387,7 +394,7 @@ def create_seed_run():
         ],
     }
 
-    runs_dir = Path(__file__).parent.parent / "runs"
+    runs_dir = base_path / "runs"
     runs_dir.mkdir(exist_ok=True)
 
     seed_file = runs_dir / "run_seed_example.json"
