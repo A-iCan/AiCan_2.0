@@ -51,6 +51,11 @@ export class HandPermutationService {
     cards: Card[],
     config: PermutationConfig = {}
   ): Arrangement[] {
+    // Guard: Prevent undefined .length crash (P0 fix)
+    if (!cards || !Array.isArray(cards)) {
+      throw new Error(`Invalid cards input: expected array, received ${typeof cards}`);
+    }
+    
     if (cards.length !== GAME_CONSTANTS.CARDS_PER_PLAYER) {
       throw new Error(`Must provide exactly ${GAME_CONSTANTS.CARDS_PER_PLAYER} cards`);
     }
