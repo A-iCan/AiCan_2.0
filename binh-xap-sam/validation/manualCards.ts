@@ -15,12 +15,24 @@ export function tokenizeCards(cardsString: string): string[] {
 }
 
 export function validateCardTokens(tokens: string[]): { valid: boolean; errors?: string[] } {
+  // P0 GUARD CLAUSE: Validate tokens exists before accessing properties
+  if (!tokens || !Array.isArray(tokens)) {
+    return {
+      valid: false,
+      errors: ['Card tokens are missing or invalid. Please re-select your cards.']
+    };
+  }
+
   const errors: string[] = [];
   const validRanks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K'];
   const validSuits = ['H', 'D', 'C', 'S'];
 
   if (tokens.length > 13) {
     errors.push('Too many cards (maximum 13)');
+  }
+
+  if (tokens.length !== 13) {
+    errors.push(`Invalid card count: expected 13 cards, got ${tokens.length}`);
   }
 
   const seen = new Set<string>();

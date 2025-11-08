@@ -146,6 +146,11 @@ const App: React.FC = () => {
     emitValidationCoordination('manual_card_validation', 'ACK');
 
     try {
+      // P0 GUARD CLAUSE: Validate manualCards exists before accessing
+      if (!manualCards || !Array.isArray(manualCards) || manualCards.length === 0) {
+        throw new Error('Card data is missing. Please re-select your cards.');
+      }
+
       // Measure performance per SOP v24.1 § 3 (Success Metrics)
       const { result: validationResult, telemetry } = await measureValidationPerformance(
         'manual_card_validation',
@@ -156,11 +161,11 @@ const App: React.FC = () => {
           // Validate using strict schema (prevents "Cannot read properties of undefined" errors)
           const validated = validateCardTokens(tokens);
           
-          if (!validated.success) {
-            throw new Error(`Manual entry invalid: ${validated.error}`);
+          if (!validated.valid) {
+            throw new Error(`Manual entry invalid: ${validated.errors?.join(', ') || 'Unknown validation error'}`);
           }
 
-          return { cards: validated.data };
+          return { cards: tokens };
         }
       );
 
