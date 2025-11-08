@@ -3,6 +3,10 @@ name: Validation Engine (Crucible 3.0)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
+    paths:
+      - 'automation/experiments/**'
+      - 'aican/platform/validation/**'
+      - 'results/**'
 
 jobs:
   statistical_validation:
