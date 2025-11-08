@@ -328,11 +328,8 @@ app.get('/health', (req: Request, res: Response) => {
   });
 });
 
-// Export app for testing
+// Vercel serverless handler - MUST be default export
 export default app;
-
-// Vercel serverless handler
-export { app as handler };
 
 // Start server (only if run directly, not when imported)
 // Check if running as CommonJS module
