@@ -198,7 +198,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
 
-
+      - name: "Route 'production' to Jules - Gemini Pro (Jules API)"
         if: github.event.label.name == 'production'
         run: |
           echo "Routing 'production' to Jules with Gemini Pro (P0 Financial)..."
@@ -317,86 +317,3 @@ jobs:
           GH_REPO: ${{ github.repository }}
 
       - name: 'Log routing success'
-        if: success()
-        run: |
-          echo "Task routing completed successfully"
-          echo "Label: ${{ github.event.label.name }}"
-          echo "Issue: ${{ github.event.issue.number }}"
-              if: github.event.label.name == 'production'
-              run: |
-                echo "Routing 'production' to Jules with Gemini Pro (P0 Financial)..."
-                CORR_ID="router-production-${{ github.run_id }}-${{ github.event.issue.number }}"
-                PAYLOAD=$(jq -n \
-                  --arg cid "$CORR_ID" \
-                  --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-                  --arg issue_url "${{ github.event.issue.html_url }}" \
-                  '{
-                    "type": "DIRECTIVE",
-                    "agent_id": "TU",
-                    "agent_name": "Task Router (Automated)",
-                    "correlation_id": $cid,
-                    "timestamp": $ts,
-                    "priority": "P0",
-                    "status": "DELEGATING",
-                    "to": ["Jules"],
-                    "payload": {
-                      "action": "EXECUTE_WITH_JULES",
-                      "model_preference": "gemini-pro",
-                      "data": {
-                        "task_type": "production",
-                        "task_details": "Production track task from issue",
-                        "deliverable_url": $issue_url
-                      }
-                    }
-                  }')
-
-                if ! RESULT=$(gh issue comment 525 --body "$PAYLOAD" 2>&1); then
-                  echo "❌ Failed: $RESULT"
-                  gh issue comment ${{ github.event.issue.number }} \
-                    --body "⚠️ Task routing failed. See Actions log for details."
-                  exit 1
-                fi
-                echo "✅ Directive posted successfully"
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                GH_REPO: ${{ github.repository }}
-
-              if: github.event.label.name == 'jules'
-              run: |
-                echo "Routing 'jules' to Jules with Gemini Pro (P0 Financial)..."
-                CORR_ID="router-jules-${{ github.run_id }}-${{ github.event.issue.number }}"
-                PAYLOAD=$(jq -n \
-                  --arg cid "$CORR_ID" \
-                  --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-                  --arg issue_url "${{ github.event.issue.html_url }}" \
-                  '{
-                    "type": "DIRECTIVE",
-                    "agent_id": "TU",
-                    "agent_name": "Task Router (Automated)",
-                    "correlation_id": $cid,
-                    "timestamp": $ts,
-                    "priority": "P0",
-                    "status": "DELEGATING",
-                    "to": ["Jules"],
-                    "payload": {
-                      "action": "EXECUTE_WITH_JULES",
-                      "model_preference": "gemini-pro",
-                      "data": {
-                        "task_type": "jules",
-                        "task_details": "Jules-specific task from issue",
-                        "deliverable_url": $issue_url
-                      }
-                    }
-                  }')
-
-                if ! RESULT=$(gh issue comment 525 --body "$PAYLOAD" 2>&1); then
-                  echo "❌ Failed: $RESULT"
-                  gh issue comment ${{ github.event.issue.number }} \
-                    --body "⚠️ Task routing failed. See Actions log for details."
-                  exit 1
-                fi
-                echo "✅ Directive posted successfully"
-              env:
-                GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                GH_REPO: ${{ github.repository }}
-
