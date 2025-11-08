@@ -40,6 +40,17 @@ export class OpponentProfileService {
     // Shuffle remaining deck
     const shuffled = this.shuffleArray(remainingCards);
     
+    // Reshuffle if not enough cards (Phase 2 fix)
+    if (remainingCards.length < GAME_CONSTANTS.CARDS_PER_PLAYER) {
+      // This is a simulation context, so we can safely reshuffle
+      const newShuffled = this.shuffleArray(allCards);
+      return {
+        front: { cards: newShuffled.slice(0, GAME_CONSTANTS.FRONT_HAND_SIZE) },
+        middle: { cards: newShuffled.slice(GAME_CONSTANTS.FRONT_HAND_SIZE, GAME_CONSTANTS.FRONT_HAND_SIZE + GAME_CONSTANTS.MIDDLE_HAND_SIZE) },
+        back: { cards: newShuffled.slice(GAME_CONSTANTS.FRONT_HAND_SIZE + GAME_CONSTANTS.MIDDLE_HAND_SIZE, GAME_CONSTANTS.CARDS_PER_PLAYER) },
+      };
+    }
+
     // Generate random arrangement from remaining cards
     return {
       front: { cards: shuffled.slice(0, GAME_CONSTANTS.FRONT_HAND_SIZE) },
