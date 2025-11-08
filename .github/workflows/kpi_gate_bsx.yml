@@ -1,0 +1,49 @@
+name: 'KPI Gate (BSX) — Require kpi: footer'
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, labeled]
+
+permissions:
+  pull-requests: read
+  issues: write
+
+jobs:
+  kpi_gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read event payload
+        id: evt
+        run: |
+          echo 'payload<<EOF' >> $GITHUB_OUTPUT
+          cat $GITHUB_EVENT_PATH >> $GITHUB_OUTPUT
+          echo 'EOF' >> $GITHUB_OUTPUT
+
+      - name: Determine if gate applies (labels include bsx or kpi-required)
+        id: labels
+        run: |
+          APPLIES=$(jq -r '\n            [ .pull_request.labels[].name | ascii_downcase ] \n            | any(. == "bsx" or . == "kpi-required") \n          ' <<< "${{ steps.evt.outputs.payload }}")
+          echo "applies=$APPLIES" >> $GITHUB_OUTPUT
+
+      - name: Skip if not applicable
+        if: steps.labels.outputs.applies != 'true'
+        run: echo 'KPI gate not applicable — skipping.'
+
+      - name: Enforce kpi: footer
+        if: steps.labels.outputs.applies == 'true'
+        run: |
+          BODY=$(jq -r '.pull_request.body // ""' <<< "${{ steps.evt.outputs.payload }}")
+          if ! grep -qiE '^kpi:\s*.+' <<< "$BODY"; then
+            echo '❌ Missing required "kpi:" footer in PR body.'
+            echo 'Add a line like: kpi: +$1,500 MRR in 60 days (utilization 85%)'
+            exit 1
+          fi
+          echo '✅ KPI footer found.'
+
+      - name: Optional: enforce utilization: or revenue: details
+        if: steps.labels.outputs.applies == 'true'
+        run: |
+          BODY=$(jq -r '.pull_request.body // ""' <<< "${{ steps.evt.outputs.payload }}")
+          if ! grep -qiE '(utilization:|revenue:)' <<< "$BODY"; then
+            echo '⚠️ Consider adding "utilization:" and/or "revenue:" details for clarity.'
+          fi
