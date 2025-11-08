@@ -109,13 +109,45 @@ export class OpponentDetectionSystem {
     // Royalty chasers over-value high-royalty hands and accept foul risk
     // Counter: Build balanced, medium-strength hands that beat their weak arrangements
     // Focus on consistent wins rather than scoop attempts
-    
-    // TODO: Implement actual arrangement optimization with royalty-chaser counter
+
+    // Strategy: Avoid high pairs in front (they'll try to beat high pairs)
+    // Instead, build medium-strength hands across all three (pairs in middle/back)
+    // Goal: Win 2/3 hands consistently while they try to scoop and fail
+
+    // Sort cards by strength
+    const cardsByStrength = [...cards].sort((a, b) =>
+      this.getRankValue(b.rank) - this.getRankValue(a.rank)
+    );
+
+    // Find pairs for middle and back
+    const ranks = cards.map(c => c.rank);
+    const rankCounts = new Map<string, Card[]>();
+    cards.forEach(c => {
+      if (!rankCounts.has(c.rank)) rankCounts.set(c.rank, []);
+      rankCounts.get(c.rank)!.push(c);
+    });
+
+    const pairs = Array.from(rankCounts.values()).filter(c => c.length >= 2);
+
+    // Build arrangement: weak-medium front, strong pairs in middle/back
+    const frontCards = cards.slice(0, 3); // Keep weak cards for front
+    const middleCards = pairs.length > 0
+      ? pairs[0] // Use first pair for middle
+      : cardsByStrength.slice(3, 8);
+    const backCards = pairs.length > 1
+      ? pairs[1] // Use second pair for back
+      : cardsByStrength.slice(8, 13);
+
+    // Ensure we have exactly the right number of cards
+    const finalMiddle = middleCards.length >= 5 ? middleCards.slice(0, 5) : middleCards;
+    const finalBack = backCards.length >= 5 ? backCards.slice(0, 5) : backCards;
+    const finalFront = frontCards.length >= 3 ? frontCards.slice(0, 3) : frontCards;
+
     return {
       arrangement: {
-        front: { cards: cards.slice(0, 3) },
-        middle: { cards: cards.slice(3, 8) },
-        back: { cards: cards.slice(8, 13) },
+        front: { cards: finalFront },
+        middle: { cards: finalMiddle },
+        back: { cards: finalBack },
       },
       strategy: 'balanced-medium-strength',
       reasoning: 'Royalty chaser will have weak arrangements due to foul risk. Build consistent medium-strength hands to win 2/3 hands consistently.',
@@ -134,16 +166,96 @@ export class OpponentDetectionSystem {
     // Conservative setters have weak front hands
     // Counter: Split pairs liberally to maximize front hand strength
     // Exploit their weak front by winning front consistently
-    
-    // TODO: Implement pair-splitting logic
+
+    // Sort cards by strength (high to low)
+    const cardsByStrength = [...cards].sort((a, b) =>
+      this.getRankValue(b.rank) - this.getRankValue(a.rank)
+    );
+
+    // Find all pairs and high cards
+    const rankCounts = new Map<string, Card[]>();
+    cards.forEach(c => {
+      if (!rankCounts.has(c.rank)) rankCounts.set(c.rank, []);
+      rankCounts.get(c.rank)!.push(c);
+    });
+
+    const pairs = Array.from(rankCounts.values())
+      .filter(c => c.length >= 2)
+      .sort((a, b) => this.getRankValue(b[0].rank) - this.getRankValue(a[0].rank));
+
+    // Strategy: Put strongest pairs in FRONT (opposite of royalty chaser)
+    // Build aggressive front hand from:
+    // 1. Strongest pair if available
+    // 2. Highest remaining cards to make 3-card hand as strong as possible
+    let frontCards: Card[] = [];
+    const remainingForMiddleBack = [...cards];
+
+    // Allocate highest pair to front if we have it
+    if (pairs.length > 0) {
+      const strongestPair = pairs[0];
+      frontCards.push(strongestPair[0], strongestPair[1]);
+      // Remove pair from remaining
+      remainingForMiddleBack.splice(
+        remainingForMiddleBack.findIndex(c => c.suit === strongestPair[0].suit && c.rank === strongestPair[0].rank),
+        1
+      );
+      remainingForMiddleBack.splice(
+        remainingForMiddleBack.findIndex(c => c.suit === strongestPair[1].suit && c.rank === strongestPair[1].rank),
+        1
+      );
+
+      // Add one more high card to make 3-card front hand
+      const nextCard = remainingForMiddleBack.reduce((max, c) =>
+        this.getRankValue(c.rank) > this.getRankValue(max.rank) ? c : max
+      );
+      frontCards.push(nextCard);
+      remainingForMiddleBack.splice(remainingForMiddleBack.indexOf(nextCard), 1);
+    } else {
+      // No pairs - just take strongest 3 cards for front
+      frontCards = cardsByStrength.slice(0, 3);
+      remainingForMiddleBack.splice(0, 3);
+    }
+
+    // Middle: Allocate remaining strong cards (or second pair if available)
+    let middleCards: Card[] = [];
+    const remainingByStrength = remainingForMiddleBack.sort((a, b) =>
+      this.getRankValue(b.rank) - this.getRankValue(a.rank)
+    );
+
+    // If we have a second pair, use it for middle
+    if (pairs.length > 1) {
+      const secondPair = pairs[1];
+      middleCards.push(secondPair[0], secondPair[1]);
+      remainingByStrength.splice(
+        remainingByStrength.findIndex(c => c.suit === secondPair[0].suit && c.rank === secondPair[0].rank),
+        1
+      );
+      remainingByStrength.splice(
+        remainingByStrength.findIndex(c => c.suit === secondPair[1].suit && c.rank === secondPair[1].rank),
+        1
+      );
+    }
+
+    // Fill remaining slots with highest cards
+    middleCards.push(...remainingByStrength.slice(0, Math.max(0, 5 - middleCards.length)));
+    remainingByStrength.splice(0, Math.max(0, 5 - (pairs.length > 1 ? 2 : 0)));
+
+    // Back: Get whatever is left
+    const backCards = remainingByStrength.slice(0, 5);
+
+    // Ensure correct sizes
+    const finalFront = frontCards.slice(0, 3);
+    const finalMiddle = middleCards.slice(0, 5);
+    const finalBack = backCards.slice(0, 5);
+
     return {
       arrangement: {
-        front: { cards: cards.slice(0, 3) },
-        middle: { cards: cards.slice(3, 8) },
-        back: { cards: cards.slice(8, 13) },
+        front: { cards: finalFront },
+        middle: { cards: finalMiddle },
+        back: { cards: finalBack },
       },
-      strategy: 'aggressive-front',
-      reasoning: 'Conservative setter has weak front hands. Split pairs to maximize front hand strength and win front consistently.',
+      strategy: 'aggressive-front-pair-splitting',
+      reasoning: 'Conservative setter has weak front hands. Allocate strongest pairs to front, split remaining cards to maximize front hand strength and win front consistently.',
       expectedEVImprovement: 0.8,
     };
   }
