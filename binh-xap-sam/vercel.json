@@ -9,9 +9,17 @@
     "api/server.ts": {
       "memory": 1024,
       "maxDuration": 30
+    },
+    "api/bsx/route.ts": {
+      "memory": 512,
+      "maxDuration": 10
     }
   },
   "routes": [
+    {
+      "src": "/api/bsx",
+      "dest": "/api/bsx/route.ts"
+    },
     {
       "src": "/api/(.*)",
       "dest": "/api/server.ts"
