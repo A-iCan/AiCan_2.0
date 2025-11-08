@@ -1,0 +1,302 @@
+[
+  {
+    "url": "https://gemini.google.com/gem/storybook/ee1ee8389f2760b3",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/cspreport/fine-allowlist",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/excm=_b/ed=1/dg=0/br=1/wt=2/ujg=1/rs=AL3bBk1Rq_qee5I9_akzZSzk9K5XArH9jA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=_b?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/googlesans/v58/4UaRrENHsxJlGDuGo1OIlJfC6l_24rlCK1Yo_Iq2vgCIhM907w.woff2",
+    "contentType": "font/woff2"
+  },
+  {
+    "url": "https://www.googletagmanager.com/gtm.js?id=GTM-KKRLL9S",
+    "contentType": "application/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/og/_/ss/k=og.qtm.6c-EVA8RIQg.L.W.O/m=qcwid/excm=qaaw,qadd,qaid,qein,qhaw,qhba,qhbr,qhch,qhga,qhid,qhin/d=1/ed=1/ct=zgms/rs=AA2YrTst1B5KY57uLFRFvf1ggmX3Hzcwtw",
+    "contentType": "text/css; charset=UTF-8"
+  },
+  {
+    "url": "https://www.googletagmanager.com/static/service_worker/5a20/sw_iframe.html?origin=https%3A%2F%2Fgemini.google.com",
+    "contentType": "text/html"
+  },
+  {
+    "url": "https://www.gstatic.com/og/_/js/k=og.qtm.en_US.wb6sB0ILOkA.2019.O/rt=j/m=qabr,q_dnp,qcwid,qapid,qads,q_dg/exm=qaaw,qadd,qaid,qein,qhaw,qhba,qhbr,qhch,qhga,qhid,qhin/d=1/ed=1/rs=AA2YrTsz4DSUr9ECkaxIpx6fDU5vd4qV6w",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=LQaXg?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.googletagmanager.com/gtag/js?id=G-WC57KJ50ZZ&cx=c&gtm=4e5ar0",
+    "contentType": "application/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.google.com/ccm/collect?frm=0&en=page_view&dl=https%3A%2F%2Fgemini.google.com%2Fgem%2Fstorybook%2Fee1ee8389f2760b3&scrsrc=www.googletagmanager.com&rnd=1427211763.1761689605&dt=%E2%80%8EGoogle%20Gemini&auid=1569653499.1761689605&navt=n&npa=0&gtm=45He5ar0v9113054662za200zd9113054662xea&gcd=13l3l3l3l1l1&dma=0&tag_exp=101509157~103116026~103200004~103233427~104527907~104528500~104684208~104684211~104948813~115480709~115938465~115938468~116217636~116217638&tft=1761689605019&tfd=614&apve=1&apvf=f",
+    "contentType": ""
+  },
+  {
+    "url": "https://apis.google.com/_/scs/abc-static/_/js/k=gapi.gapi.en.wGQ1JnvbZsA.O/m=gapi_iframes,googleapis_client/rt=j/sv=1/d=1/ed=1/rs=AHpOoo_CQByDq4M_GLyNYLaxwBcABC_4uA/cb=gapi.loaded_0",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=LQaXg,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=AdpaDf?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=AdpaDf,LQaXg,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=Z8wCif?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://ogads-pa.clients6.google.com/$rpc/google.internal.onegoogle.asyncdata.v1.AsyncDataService/GetAsyncData",
+    "contentType": "application/json+protobuf; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=otAQ7b&source-path=%2Fgem%2Fstorybook%2Fee1ee8389f2760b3&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=54806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://waa-pa.clients6.google.com/$rpc/google.internal.waa.v1.Waa/Create",
+    "contentType": "application/json+protobuf; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=L5adhe&source-path=%2Fgem%2Fstorybook%2Fee1ee8389f2760b3&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=154806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=aPya6c&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=254806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=cYRIkd&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=354806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.googletagmanager.com/gtag/destination?id=G-BF8Q35BMLM&cx=c&gtm=4e5ar0",
+    "contentType": "application/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-WC57KJ50ZZ&gtm=45je5ar0v9134258191z89113054662za200zb9113054662zd9113054662&_p=1761689604790&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1834507582.1761689605&ul=en-us&sr=1280x720&ir=1&uaa=arm&uab=64&uafvl=HeadlessChrome%3B141.0.7390.37%7CNot%253FA_Brand%3B8.0.0.0%7CChromium%3B141.0.7390.37&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=noapi&_eu=EA&_s=1&tag_exp=101509157~103116026~103200004~103233427~104527907~104528500~104684208~104684211~104948813~115480710~115616986~115938465~115938469~116217636~116217638&dl=https%3A%2F%2Fgemini.google-b197145817.com%2Fapp%2F&dt=Google%20Gemini&sid=1761689605&sct=1&seg=0&en=page_view&_fv=1&_nsi=1&_ss=1&ep.page_locale=default&ep.user_agent=Mozilla%2F5.0%20(Macintosh%3B%20Intel%20Mac%20OS%20X%2010_15_7)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F141.0.7390.37%20Safari%2F537.36&ep.is_eea=false&ep.user_onboarding_status=unauthenticated&ep.percent_scrolled=0&ep.scroll_increment=25&ep.scroll_instance=1&up.signed_in=no&up.is_u18=no&tfd=969",
+    "contentType": "text/plain"
+  },
+  {
+    "url": "https://www.google.com/js/bg/QeN6srncV6cyVeEBdECOibAhseqfLqCQhFztbLTvfEo.js",
+    "contentType": "text/javascript"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,LQaXg,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=PzWdsc?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,LxiSG,PzWdsc,TRJwtb,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=OAQis?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,LxiSG,PzWdsc,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=TRJwtb?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=AdpaDf,LQaXg,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=ABELSd?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=AdpaDf,LQaXg,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=UE0P2d?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://signaler-pa.clients6.google.com/punctual/v1/chooseServer?key=AIzaSyBWW50ghQ5qHpMg1gxHV7U9t0wHE0qIUk4",
+    "contentType": "application/json+protobuf; charset=UTF-8"
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-BF8Q35BMLM&gtm=45je5ar0v9229664005z89113054662za200zb9113054662zd9113054662&_p=1761689604790&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1834507582.1761689605&ul=en-us&sr=1280x720&uaa=arm&uab=64&uafvl=HeadlessChrome%3B141.0.7390.37%7CNot%253FA_Brand%3B8.0.0.0%7CChromium%3B141.0.7390.37&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=noapi&_s=1&tag_exp=101509157~103116026~103200004~103233427~104527907~104528500~104684208~104684211~104948813~115480710~115938465~115938469~116217636~116217638&dl=https%3A%2F%2Fgemini.google-b197145817.com%2Fapp%2F&dt=Google%20Gemini&sid=1761689605&sct=1&seg=0&en=page_view&_fv=1&_ss=1&ep.user_onboarding_status=unauthenticated&ep.user_agent=Mozilla%2F5.0%20(Macintosh%3B%20Intel%20Mac%20OS%20X%2010_15_7)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F141.0.7390.37%20Safari%2F537.36&ep.is_eea=false&ep.percent_scrolled=0&ep.scroll_increment=25&ep.scroll_instance=1&up.signed_in=no&up.is_u18=no&tfd=1085",
+    "contentType": "text/plain"
+  },
+  {
+    "url": "https://gemini.google.com/_/bscframe",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://fonts.gstatic.com/icon/font?kit=HhyqU5Ak9u-oMExPeInvcuEmPosC9zS3FYkFU68cPrjdKM1XMoDZlWmzc_IiWvF1R4oJxQmdBnvFCeyl9mm4T0vld8z0CaCBqgkakX5M017QFirgwmJAAnnwx6OtE3Gu5ckuATXWZgkQmOdLmuZGyOJzcnYBYCJo_tZWmU67K1DEkg3bNTfKC1PKjoCVYu4KVCegZYzonJRZiKf5NW3FqkXI_urwEaV1Um2MeqDHviANQJrtswKdmdpzrIOFnJtJWU1KVGU0ObBCnGIcq7LPnMmf1MZSy4Hz2OTPCuNEvTaaXhyeOGyQhqkUKn7kY097V-IdwXzsw9TedD4smQMBvgWD8JJ_CWSUF-RGc_lBEIJctQtK8XAtL8JzOhrR9XAfUc5Ve-1Cna9g80tvOG_54dKW1G-oF9oIDcj0nH60oFnUzUmUCs1Hv_B87jSbCThxQWdeeR9m4UqVsyIVbKwK8HWZ6e6X29X5I_9GlDQNwu6Ny-pum-JuJKsX_x5yJNtOyQnidmIEh6cCiFt8iH32oOimeG8WK7YbAAFG1k4r77OMRVZJp8yE2k-0Lng&skey=f8ec4d50247dc1c1&v=v367",
+    "contentType": "font/woff2"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=GPRiHf&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=454806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/monaco_editor/HYZlMEXM6ED6%2Fvs%2Floader.js",
+    "contentType": "text/javascript"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=maGuAc&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=654806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,LxiSG,OAQis,PzWdsc,TRJwtb,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=ZQlXXb?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=maGuAc&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=554806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/feedback/js/help/prod/service/lazy.min.js",
+    "contentType": "text/javascript"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,LxiSG,OAQis,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=OpU7Tc?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://signaler-pa.clients6.google.com/punctual/multi-watch/channel?VER=8&gsessionid=pYiLeYWfiwGmxQXwchg_UFnh0p94oL7Ss0ehS8tGBKk&key=AIzaSyBWW50ghQ5qHpMg1gxHV7U9t0wHE0qIUk4&RID=33049&CVER=22&zx=yks1cr28awbp&t=1",
+    "contentType": "text/plain; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,LQaXg,PzWdsc,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=HwBxOc?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=L5adhe&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=754806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://signaler-pa.clients6.google.com/punctual/multi-watch/channel?VER=8&gsessionid=pYiLeYWfiwGmxQXwchg_UFnh0p94oL7Ss0ehS8tGBKk&key=AIzaSyBWW50ghQ5qHpMg1gxHV7U9t0wHE0qIUk4&RID=rpc&SID=YCxTCfv_gfHrJVxFS8IeCg&AID=0&CI=0&TYPE=xmlhttp&zx=zd17ud5lf82l&t=1",
+    "contentType": "text/plain; charset=utf-8"
+  },
+  {
+    "url": "https://play.google.com/log?hasfast=true&authuser=0&format=json",
+    "contentType": "text/plain; charset=UTF-8"
+  },
+  {
+    "url": "https://play.google.com/log?hasfast=true&authuser=0&format=json",
+    "contentType": "text/plain; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=aPya6c&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=854806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,HwBxOc,LQaXg,LxiSG,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=ponblb?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,HwBxOc,LQaXg,LxiSG,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b,bNyBZd,ponblb/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=N9BqIf?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,HwBxOc,LQaXg,LxiSG,N9BqIf,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b,bNyBZd,ponblb/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=E3fsbf?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=o30O0e&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1054806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,LxiSG,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=DQbBYc?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://lh3.googleusercontent.com/a/default-user=s64-c",
+    "contentType": "image/png"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,HwBxOc,LQaXg,PzWdsc,UE0P2d,Z8wCif,_b/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=LxiSG?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=L5adhe&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=954806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,HwBxOc,LQaXg,LxiSG,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b,ponblb/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=bNyBZd?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=K4WWud&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1154806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=ku4Jyf&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1254806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/generate_204?bm4pBg",
+    "contentType": ""
+  },
+  {
+    "url": "https://www.gstatic.com/monaco_editor/HYZlMEXM6ED6/vs/editor/editor.main.js",
+    "contentType": "text/javascript"
+  },
+  {
+    "url": "https://www.gstatic.com/_/boq-bard-web/_/r/oUgczykKEag.json",
+    "contentType": "application/json"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=aPya6c&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1454806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,E3fsbf,HwBxOc,LQaXg,LxiSG,N9BqIf,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,Z8wCif,ZQlXXb,_b,bNyBZd,ponblb/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=XVyMsc?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://www.gstatic.com/_/mss/boq-bard-web/_/js/k=boq-bard-web.BardChatUi.en_US.5kZGq5oDYYM.2018.O/ck=boq-bard-web.BardChatUi.z0TyggztTdo.L.B1.O/am=h3AErI4nAP6_997__997bgBAIAAAAAM/d=1/exm=ABELSd,AdpaDf,DQbBYc,E3fsbf,HwBxOc,LQaXg,LxiSG,N9BqIf,OAQis,OpU7Tc,PzWdsc,TRJwtb,UE0P2d,XVyMsc,Z8wCif,ZQlXXb,_b,bNyBZd,ponblb/excm=_b/ed=1/br=1/wt=2/ujg=1/rs=AL3bBk09CEUwXSrGIKNT_NG-lp7MrtE5EA/ee=DGWCxb:CgYiQ;Pjplud:PoEs9b;QGR0gd:Mlhmy;ScI3Yc:e7Hzgb;Uvc8o:VDovNc;YIZmRd:A1yn5d;cEt90b:ws9Tlc;dowIGb:ebZ3mb;lOO0Vd:OTA3Ae;qafBPd:ovKuLd/dti=1/m=NhhJOe?wli=BardChatUi.nwmN8v6qXQ4.libheifWasm.O%3A%3BBardChatUi.Qz22CXS5eII.loadWasmSipCoca.O%3A%3B",
+    "contentType": "text/javascript; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=cYRIkd&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1554806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=CNgdBe&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1654806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/data/batchexecute?rpcids=ozz5Z&source-path=%2Fapp&bl=boq_assistant-bard-web-server_20251027.01_p0&f.sid=5743820175234049049&hl=en-US&_reqid=1354806&rt=c",
+    "contentType": "application/json; charset=utf-8"
+  },
+  {
+    "url": "https://www.gstatic.com/monaco_editor/HYZlMEXM6ED6/vs/editor/editor.main.css",
+    "contentType": "text/css"
+  },
+  {
+    "url": "https://play.google.com/log?format=json&hasfast=true",
+    "contentType": "text/plain; charset=UTF-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/jserror?script=https%3A%2F%2Fgemini.google.com%2Fapp&error=mo%60Error%20checking%20visibility%20of%20popup%20STUDENT_VERIFICATION_CARD%60&line=Not%20available",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/jserror?script=https%3A%2F%2Fgemini.google.com%2Fapp&error=mo%60Error%20checking%20visibility%20of%20popup%20ADVANCED_UPSELL_DESKTOP%60&line=Not%20available",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/googlesansmono/v15/P5sZzYWFYtnZ_Cg-t0Uq_rfivrdYNYhsAhDGVQM.woff2",
+    "contentType": "font/woff2"
+  },
+  {
+    "url": "https://gemini.google.com/_/BardChatUi/jserror?script=https%3A%2F%2Fgemini.google.com%2Fapp&error=Error%20in%20protected%20function%3A%20RpcError&line=Not%20available",
+    "contentType": "text/html; charset=utf-8"
+  },
+  {
+    "url": "https://www.google-analytics.com/g/collect?v=2&tid=G-WC57KJ50ZZ&gtm=45je5ar0v9134258191z89113054662za200zb9113054662zd9113054662&_p=1761689604790&gcd=13l3l3l3l1l1&npa=0&dma=0&cid=1834507582.1761689605&ul=en-us&sr=1280x720&ir=1&uaa=arm&uab=64&uafvl=HeadlessChrome%3B141.0.7390.37%7CNot%253FA_Brand%3B8.0.0.0%7CChromium%3B141.0.7390.37&uamb=0&uam=&uap=macOS&uapv=15.5.0&uaw=0&are=1&frm=0&pscdl=noapi&_eu=EAAAAAQ&_s=2&tag_exp=101509157~103116026~103200004~103233427~104527907~104528500~104684208~104684211~104948813~115480710~115616986~115938465~115938469~116217636~116217638&dl=https%3A%2F%2Fgemini.google-b197145817.com%2Fapp%2F&sid=1761689605&sct=1&seg=0&dt=Google%20Gemini&en=173898&ep.page_locale=default&ep.user_agent=Mozilla%2F5.0%20(Macintosh%3B%20Intel%20Mac%20OS%20X%2010_15_7)%20AppleWebKit%2F537.36%20(KHTML%2C%20like%20Gecko)%20HeadlessChrome%2F141.0.7390.37%20Safari%2F537.36&ep.is_eea=false&ep.user_onboarding_status=unauthenticated&ep.event_type=IMPRESSION&tfd=6358",
+    "contentType": "text/plain"
+  },
+  {
+    "url": "https://play.google.com/log?format=json&hasfast=true",
+    "contentType": "text/plain; charset=UTF-8"
+  },
+  {
+    "url": "https://play.google.com/log?hasfast=true&authuser=0&format=json",
+    "contentType": "text/plain; charset=UTF-8"
+  }
+]

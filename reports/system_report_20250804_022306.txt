@@ -1,0 +1,66 @@
+AiCan 2.0 System Report
+Generated: Mon Aug  4 02:23:06 PDT 2025
+========================
+
+System Status:
+[1;33m📋 Checking system status...[0m
+[0;32m✅ deploy_code_improver is running[0m
+[0;32m✅ workflow_manager is running[0m
+[0;32m✅ task_processor is running[0m
+[0;32m✅ Disk usage: 60%[0m
+[0;32m✅ No recent errors found[0m
+
+Health Check:
+[1;33m📋 Running health check...[0m
+[0;32m✅ Accuracy test passed[0m
+[1;33m📋 CPU Usage: 46.8%[0m
+[1;33m📋 Memory Usage: 79.6%[0m
+
+Recent Activity:
+================================================================================
+🚀 AiCan Autonomous System - Activity Dashboard
+================================================================================
+Timestamp: 2025-08-04 02:23:07
+
+📊 Agent Status:
+----------------------------------------
+Autonomous Code Improver: 🟢 Running
+  └─ PID: 65023
+Tu Agent Supervisor: 🔴 Stopped
+Workflow Manager: 🟢 Running
+  └─ PID: 65027
+Task Processor: 🟢 Running
+  └─ PID: 76017
+
+📈 System Metrics:
+----------------------------------------
+CPU Usage: 0.0%
+Memory: 79.2% (6.1 GB used)
+Disk: 5.6% (175.6 GB free)
+
+📁 Task Queue Status:
+----------------------------------------
+Queue file not found - using defaults
+Pending: 0
+Processing: 0
+Completed: 128
+
+✅ Approval Metrics:
+----------------------------------------
+Total Requests: 128
+Approved: 128
+Rejected: 0
+Success Rate: 100.0%
+
+📋 Recent Activities:
+----------------------------------------
+[Startup Log] File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 683,...
+[Startup Log] File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 2042...
+[Startup Log] File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/events.py", line 89, in _r...
+[Startup Log] File "/Users/nguythe/AiCan_2.0/deploy_code_improver.py", line 39, in signal_handler
+[Startup Log] SystemExit: 0
+
+================================================================================
+💡 Chain of Command: Claude Code → Tu Agent → Execution
+🔄 System Status: OPERATIONAL
+================================================================================

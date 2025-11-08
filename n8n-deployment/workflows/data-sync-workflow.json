@@ -1,0 +1,181 @@
+{
+  "name": "Data Synchronization Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{"field": "minutes", "minutesInterval": 15}]
+        }
+      },
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.schedule",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "databaseId": "{{$credentials.notionDatabaseId}}",
+        "returnAll": true,
+        "filters": {
+          "property": "Status",
+          "select": {
+            "equals": "Active"
+          }
+        }
+      },
+      "name": "Get Notion Records",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2,
+      "position": [450, 300],
+      "credentials": {
+        "notionApi": {
+          "id": "1",
+          "name": "Notion API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Transform Notion data for AiCan\nconst transformedItems = [];\n\nfor (const item of items) {\n  const record = item.json;\n  \n  transformedItems.push({\n    json: {\n      id: record.id,\n      title: record.properties?.Name?.title?.[0]?.text?.content || '',\n      status: record.properties?.Status?.select?.name || 'unknown',\n      priority: record.properties?.Priority?.select?.name || 'medium',\n      assignedAgent: record.properties?.Agent?.select?.name || 'unassigned',\n      lastModified: record.last_edited_time,\n      syncTimestamp: new Date().toISOString()\n    }\n  });\n}\n\nreturn transformedItems;"
+      },
+      "name": "Transform Data",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.AICAN_API_URL}}/api/state/sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "httpHeaderAuth": {
+          "name": "Authorization",
+          "value": "Bearer {{$env.AICAN_API_KEY}}"
+        },
+        "method": "POST",
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "source",
+              "value": "notion"
+            },
+            {
+              "name": "data",
+              "value": "={{$json}}"
+            },
+            {
+              "name": "syncType",
+              "value": "incremental"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batchSize": 50
+          }
+        }
+      },
+      "name": "Sync to AiCan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [850, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Log sync results\nconst results = {\n  totalRecords: items.length,\n  successful: 0,\n  failed: 0,\n  errors: []\n};\n\nfor (const item of items) {\n  if (item.json.success) {\n    results.successful++;\n  } else {\n    results.failed++;\n    results.errors.push(item.json.error || 'Unknown error');\n  }\n}\n\nreturn [{json: results}];"
+      },
+      "name": "Process Results",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json[\"failed\"]}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "name": "Check Errors",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    },
+    {
+      "parameters": {
+        "message": "=Data sync completed: {{$json.successful}} successful, {{$json.failed}} failed",
+        "additionalFields": {
+          "priority": "={{$json.failed > 0 ? 'high' : 'normal'}}",
+          "attachments": [
+            {
+              "color": "={{$json.failed > 0 ? '#FF0000' : '#00FF00'}}",
+              "title": "Sync Results",
+              "fields": {
+                "values": [
+                  {
+                    "short": true,
+                    "name": "Total Records",
+                    "value": "={{$json.totalRecords}}"
+                  },
+                  {
+                    "short": true,
+                    "name": "Status",
+                    "value": "={{$json.failed > 0 ? 'Failed' : 'Success'}}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "name": "Send Notification",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 1,
+      "position": [1450, 200],
+      "credentials": {
+        "slackApi": {
+          "id": "2",
+          "name": "Slack API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [[{"node": "Get Notion Records", "type": "main", "index": 0}]]
+    },
+    "Get Notion Records": {
+      "main": [[{"node": "Transform Data", "type": "main", "index": 0}]]
+    },
+    "Transform Data": {
+      "main": [[{"node": "Sync to AiCan", "type": "main", "index": 0}]]
+    },
+    "Sync to AiCan": {
+      "main": [[{"node": "Process Results", "type": "main", "index": 0}]]
+    },
+    "Process Results": {
+      "main": [[{"node": "Check Errors", "type": "main", "index": 0}]]
+    },
+    "Check Errors": {
+      "main": [
+        [{"node": "Send Notification", "type": "main", "index": 0}],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": "error-handler"
+  },
+  "tags": ["sync", "data", "notion", "scheduled"]
+}

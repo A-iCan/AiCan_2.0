@@ -1,0 +1,59 @@
+name: Phase Zero Subscription Tooling Validation
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - ".github/workflows/phase_0_subscription_validation.yml"
+
+jobs:
+  validate-subscription-tools:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Display runner info
+        run: uname -a && python3 --version && node --version || true
+
+      - name: Install required command line interfaces
+        run: |
+          echo "Installing Gemini command line interface..."
+          pipx install google-generativeai-cli || pip install google-generativeai-cli || true
+          echo "Installing Jules command line interface (placeholder)…"
+          echo "If Jules provides an official installer, add it here."
+          which gemini || true
+          which jules || true
+
+      - name: Validate environment secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || (echo "GEMINI_API_KEY missing" && exit 1)
+          echo "Secrets present."
+
+      - name: Authenticate Gemini command line interface
+        env:
+          GEMINI_API_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+        run: |
+          gemini models list >/dev/null 2>&1 || (echo "Gemini command line interface not installed or not authenticated" && exit 1)
+          echo "::notice title=Gemini::Gemini command line interface available and responsive."
+
+      - name: Probe Jules command line interface
+        run: |
+          if ! command -v jules >/dev/null 2>&1; then
+            echo "::warning title=Jules::Jules command line interface not detected on runner."
+            exit 1
+          fi
+          echo "Jules command line interface detected."
+
+      - name: Emit signed validation event
+        run: |
+          echo "{
+            \"event\": \"subscription_tooling_validated\",
+            \"gemini_cli\": \"ok\",
+            \"jules_cli\": \"ok_or_fail\",
+            \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+          }"
+

@@ -1,0 +1,14 @@
+name: RTP-check
+on:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  rtp:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Routing/Intent/Why captured
+        run: |
+          grep -R --include='*.md' -n 'AGENT_META' . >/dev/null || (echo "Missing AGENT_META block with intent/why" && exit 2)
+
+

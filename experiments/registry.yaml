@@ -1,0 +1,31 @@
+experiments:
+  - id: gemini_grounding_v1
+    hypothesis: "Grounding improves task accuracy without cost regression"
+    description: "Validate that Google Gemini API grounding feature improves accuracy on code-understanding tasks while maintaining cost efficiency"
+    sample_min_per_arm: 300
+    alpha: 0.01
+    effect_direction: "higher_is_better"
+    primary_metric: "task_accuracy_rate"
+    metrics_csv: results/ab_metrics.csv
+    status: "scheduled"
+    
+  - id: gemini_function_calling_v1
+    hypothesis: "Function calling reduces sandbox invocations without negative outcomes"
+    description: "Validate that Google Gemini API function calling reduces unnecessary tool invocations while maintaining or improving outcomes"
+    sample_min_per_arm: 300
+    alpha: 0.01
+    effect_direction: "lower_is_better"
+    primary_metric: "tool_invocations_per_task"
+    metrics_csv: results/ab_metrics.csv
+    status: "scheduled"
+
+  - id: subscription_routing_cost_efficiency_v1
+    hypothesis: "Subscription-first routing reduces average cost per task without latency regression"
+    description: "Validate that routing tasks to subscription-covered endpoints (Google Gemini, GitHub Actions) reduces costs by 30-50% vs metered alternatives"
+    sample_min_per_arm: 300
+    alpha: 0.01
+    effect_direction: "lower_is_better"
+    primary_metric: "cost_per_task_usd"
+    secondary_metrics: ["p95_latency_seconds", "error_rate"]
+    metrics_csv: results/ab_metrics.csv
+    status: "scheduled"

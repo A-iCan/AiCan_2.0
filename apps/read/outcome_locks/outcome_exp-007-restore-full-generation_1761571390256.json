@@ -1,0 +1,58 @@
+{
+  "experiment_id": "exp-007-restore-full-generation",
+  "hypothesis": "Creating a new client-side asset generator module will enable full storybook generation (text+images+audio) without breaking existing functionality",
+  "timestamp": "2025-10-27T13:23:10.256Z",
+  "outcome": "KEEP",
+  "score": 1.155,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.250",
+    "quality": "0.200",
+    "value": "0.405",
+    "reliability": "0.750"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Asset generator prototype runs without errors",
+          "status": "pass",
+          "duration": 66
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Parallel generation under 10 seconds",
+          "status": "pass",
+          "duration": 52,
+          "metric": 0,
+          "threshold": 10000
+        }
+      ]
+    },
+    "P2": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "Generates both image and audio",
+          "status": "pass",
+          "duration": 36
+        }
+      ]
+    }
+  },
+  "baseline_commit": "6a0c8075aff744293a5bead1beebbb718978a62a",
+  "changes": [
+    {
+      "file": "test-automation/asset-generator-prototype.mjs",
+      "action": "create"
+    }
+  ]
+}

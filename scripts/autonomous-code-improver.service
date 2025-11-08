@@ -1,0 +1,17 @@
+[Unit]
+Description=AiCan Autonomous Code Improvement Service
+After=network.target
+
+[Service]
+Type=simple
+User=nguythe
+WorkingDirectory=/Users/nguythe/AiCan_2.0
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/python3 /Users/nguythe/AiCan_2.0/deploy_code_improver.py /Users/nguythe/AiCan_2.0 --interval 300 --log-level INFO
+Restart=always
+RestartSec=10
+StandardOutput=append:/Users/nguythe/AiCan_2.0/logs/code-improver.log
+StandardError=append:/Users/nguythe/AiCan_2.0/logs/code-improver-error.log
+
+[Install]
+WantedBy=multi-user.target

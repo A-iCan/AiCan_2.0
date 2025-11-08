@@ -1,0 +1,25 @@
+[
+  {
+    "question": "What diagnostic accuracy did NASA and Google’s Crew Medical Officer Digital Assistant achieve for ankle injuries in simulations?",
+    "choices": ["74%", "88%", "50%", "25%"],
+    "answer": "88%",
+    "explanation": "NASA’s space doctor achieved between 74% and 88% diagnostic accuracy on ankle sprains, flank pain and earaches【692217868707862†L157-L164】."
+  },
+  {
+    "question": "What was the imaginary condition created by researchers to test whether chatbots hallucinate diagnoses?",
+    "choices": ["Casper-Lew syndrome", "Halstead-Blue syndrome", "Quantum Flu", "Marsden’s disorder"],
+    "answer": "Casper-Lew syndrome",
+    "explanation": "Mount Sinai researchers invented 'Casper-Lew syndrome' to see if AI chatbots would fabricate symptoms and treatments【659295231561275†L85-L147】."
+  },
+  {
+    "question": "What does HealthTap’s new AI-enabled direct primary care program offer?",
+    "choices": [
+      "Free microgravity training for astronauts",
+      "Nationwide access to board-certified physicians for chronic disease, mental health and everyday care",
+      "A cure for imaginary diseases",
+      "Primary care only in New York"
+    ],
+    "answer": "Nationwide access to board-certified physicians for chronic disease, mental health and everyday care",
+    "explanation": "HealthTap’s direct primary care program provides nationwide access to board-certified physicians and uses AI intake and telehealth to deliver affordable care【435038103052371†L165-L177】."
+  }
+]

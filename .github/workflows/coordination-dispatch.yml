@@ -1,0 +1,37 @@
+name: 'Coordination Dispatch (listener)'
+
+on:
+  repository_dispatch:
+    types: [coordination-dispatch]
+
+permissions:
+  issues: write
+
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Log payload
+        run: echo '${{ toJson(github.event.client_payload) }}'
+
+      - name: Post heartbeat to Team Bus (#525)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CID="${{ github.event.client_payload.correlation_id || 'unknown' }}"
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"STATUS",
+            "agent_id":"COORD",
+            "agent_name":"Coordination Dispatch Listener",
+            "correlation_id":"'"$CID"'",
+            "timestamp":"'"$TS"'",
+            "priority":"P2",
+            "status":"COORDINATION_DISPATCH_RECEIVED",
+            "pointers":["https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"]
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"

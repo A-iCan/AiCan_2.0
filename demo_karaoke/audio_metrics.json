@@ -1,0 +1,16 @@
+{
+  "input_file": "sample_vietnamese_song.mp3",
+  "output_file": "karaoke_enhanced.flac",
+  "processing_time": 23.5,
+  "quality_metrics": {
+    "sdr_db": 9.2,
+    "snr_db": 25.8,
+    "sir_db": 11.5,
+    "sar_db": 10.8,
+    "frequency_correlation": 0.87,
+    "vocal_suppression_db": -23.0,
+    "confidence_score": 0.89
+  },
+  "method": "Demucs v4 (simulated)",
+  "vietnamese_nlp": true
+}

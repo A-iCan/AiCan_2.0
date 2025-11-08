@@ -1,0 +1,231 @@
+{
+  "orchestrator_config": {
+    "name": "AiCan Multi-Claude Orchestrator",
+    "version": "2.0.0",
+    "chain_of_command": "Claude Code → Tu Agent → User",
+    "compliance_mode": "enterprise",
+    "security_level": "maximum",
+    "deployment_environment": "production"
+  },
+  
+  "execution_settings": {
+    "max_parallel_tasks": 15,
+    "default_timeout_seconds": 300,
+    "max_retries": 3,
+    "worker_count": 5,
+    "health_check_interval": 30,
+    "circuit_breaker_config": {
+      "failure_threshold": 5,
+      "recovery_timeout": 60
+    }
+  },
+  
+  "claude_instances": [
+    {
+      "name": "claude-primary",
+      "id": "claude-001",
+      "port": 8001,
+      "max_concurrent_tasks": 5,
+      "priority_weight": 1.0,
+      "capabilities": [
+        "code_generation",
+        "code_analysis", 
+        "debugging",
+        "optimization",
+        "architecture_design"
+      ],
+      "specialization": "general_purpose",
+      "resource_limits": {
+        "memory_mb": 2048,
+        "cpu_cores": 2,
+        "execution_timeout": 600
+      }
+    },
+    {
+      "name": "claude-security",
+      "id": "claude-002", 
+      "port": 8002,
+      "max_concurrent_tasks": 3,
+      "priority_weight": 1.2,
+      "capabilities": [
+        "security_analysis",
+        "vulnerability_scanning",
+        "code_review",
+        "compliance_check",
+        "penetration_testing"
+      ],
+      "specialization": "security_focused",
+      "resource_limits": {
+        "memory_mb": 1512,
+        "cpu_cores": 1,
+        "execution_timeout": 900
+      }
+    },
+    {
+      "name": "claude-testing",
+      "id": "claude-003",
+      "port": 8003,
+      "max_concurrent_tasks": 4,
+      "priority_weight": 0.9,
+      "capabilities": [
+        "test_generation",
+        "test_automation",
+        "quality_assurance",
+        "performance_testing",
+        "integration_testing"
+      ],
+      "specialization": "testing_automation",
+      "resource_limits": {
+        "memory_mb": 1024,
+        "cpu_cores": 1,
+        "execution_timeout": 450
+      }
+    },
+    {
+      "name": "claude-documentation",
+      "id": "claude-004",
+      "port": 8004,
+      "max_concurrent_tasks": 6,
+      "priority_weight": 0.8,
+      "capabilities": [
+        "documentation_generation",
+        "api_documentation",
+        "user_guides",
+        "technical_writing",
+        "markdown_processing"
+      ],
+      "specialization": "documentation",
+      "resource_limits": {
+        "memory_mb": 512,
+        "cpu_cores": 1,
+        "execution_timeout": 300
+      }
+    },
+    {
+      "name": "claude-data",
+      "id": "claude-005",
+      "port": 8005,
+      "max_concurrent_tasks": 3,
+      "priority_weight": 1.1,
+      "capabilities": [
+        "data_analysis",
+        "data_processing",
+        "database_operations",
+        "etl_operations",
+        "analytics"
+      ],
+      "specialization": "data_operations",
+      "resource_limits": {
+        "memory_mb": 3072,
+        "cpu_cores": 2,
+        "execution_timeout": 1200
+      }
+    }
+  ],
+  
+  "load_balancing": {
+    "strategy": "capability_aware",
+    "health_weight": 0.4,
+    "load_weight": 0.4,
+    "capability_weight": 0.2,
+    "fallback_strategy": "round_robin"
+  },
+  
+  "monitoring": {
+    "enable_metrics": true,
+    "enable_audit_logging": true,
+    "enable_performance_tracking": true,
+    "enable_security_monitoring": true,
+    "metrics_export": {
+      "prometheus": true,
+      "grafana_dashboard": true,
+      "json_export": true
+    },
+    "alert_thresholds": {
+      "high_failure_rate": 0.15,
+      "high_memory_usage": 0.85,
+      "high_cpu_usage": 0.90,
+      "task_backlog_warning": 20,
+      "task_backlog_critical": 50,
+      "circuit_breaker_open": true
+    }
+  },
+  
+  "security": {
+    "constitutional_ai_enabled": true,
+    "safety_validation_required": true,
+    "tu_agent_approval_required": true,
+    "audit_trail_enabled": true,
+    "encryption": {
+      "at_rest": true,
+      "in_transit": true,
+      "key_rotation_days": 30
+    },
+    "access_control": {
+      "rbac_enabled": true,
+      "api_key_required": true,
+      "rate_limiting": {
+        "requests_per_minute": 100,
+        "burst_limit": 20
+      }
+    }
+  },
+  
+  "persistence": {
+    "state_backend": "redis",
+    "backup_enabled": true,
+    "backup_interval_minutes": 30,
+    "retention_days": 90,
+    "compression_enabled": true
+  },
+  
+  "task_routing": {
+    "default_mode": "capability_aware",
+    "priority_levels": {
+      "critical": 10,
+      "high": 7,
+      "normal": 5,
+      "low": 3,
+      "background": 1
+    },
+    "capability_matching": {
+      "strict": false,
+      "partial_match_penalty": 0.2,
+      "fallback_to_general": true
+    }
+  },
+  
+  "enterprise_features": {
+    "multi_tenant_support": true,
+    "workspace_isolation": true,
+    "compliance_reporting": true,
+    "sla_monitoring": true,
+    "disaster_recovery": {
+      "enabled": true,
+      "backup_locations": ["primary", "secondary"],
+      "failover_timeout": 30
+    }
+  },
+  
+  "development_settings": {
+    "debug_mode": false,
+    "verbose_logging": false,
+    "mock_external_services": false,
+    "test_mode": false
+  },
+  
+  "integration": {
+    "github_copilot": {
+      "enabled": true,
+      "collaboration_mode": true
+    },
+    "vscode_extension": {
+      "enabled": true,
+      "auto_suggestions": true
+    },
+    "ci_cd_pipeline": {
+      "enabled": true,
+      "webhook_url": "https://api.aican.ai/webhooks/cicd"
+    }
+  }
+}

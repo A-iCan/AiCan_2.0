@@ -1,0 +1,148 @@
+{
+  "name": "AiCan Core Integration",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aican-webhook",
+        "responseMode": "onReceived",
+        "responseData": "firstEntryJson"
+      },
+      "name": "AiCan Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "aican-core-webhook"
+    },
+    {
+      "parameters": {
+        "functionCode": "// Parse incoming request\nconst data = items[0].json;\n\n// Validate request\nif (!data.task || !data.agent) {\n  throw new Error('Missing required fields: task or agent');\n}\n\n// Add metadata\ndata.timestamp = new Date().toISOString();\ndata.workflowId = $workflow.id;\ndata.executionId = $execution.id;\n\n// Route based on agent type\ndata.route = data.agent.includes('n8n') ? 'automation' : 'orchestration';\n\nreturn [{json: data}];"
+      },
+      "name": "Process Request",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"route\"]}}",
+              "operation": "equals",
+              "value2": "automation"
+            }
+          ]
+        }
+      },
+      "name": "Route Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.AICAN_API_URL}}/api/agents/n8n/execute",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "httpHeaderAuth": {
+          "name": "Authorization",
+          "value": "Bearer {{$env.AICAN_API_KEY}}"
+        },
+        "method": "POST",
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "task",
+              "value": "={{$json[\"task\"]}}"
+            },
+            {
+              "name": "context",
+              "value": "={{$json[\"context\"]}}"
+            },
+            {
+              "name": "workflowId",
+              "value": "={{$json[\"workflowId\"]}}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "name": "Execute n8n Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [850, 200]
+    },
+    {
+      "parameters": {
+        "url": "={{$env.TU_AGENT_URL}}/api/tu/notify",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "httpHeaderAuth": {
+          "name": "Authorization",
+          "value": "Bearer {{$env.TU_AGENT_KEY}}"
+        },
+        "method": "POST",
+        "bodyParametersUi": {
+          "parameter": [
+            {
+              "name": "event",
+              "value": "workflow_execution"
+            },
+            {
+              "name": "status",
+              "value": "={{$json[\"status\"]}}"
+            },
+            {
+              "name": "details",
+              "value": "={{$json}}"
+            }
+          ]
+        }
+      },
+      "name": "Notify Tu Agent",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Format response\nconst response = {\n  success: true,\n  workflowId: $json.workflowId,\n  executionId: $json.executionId,\n  result: $json.result || 'Workflow executed successfully',\n  timestamp: new Date().toISOString()\n};\n\nreturn [{json: response}];"
+      },
+      "name": "Format Response",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "AiCan Webhook": {
+      "main": [[{"node": "Process Request", "type": "main", "index": 0}]]
+    },
+    "Process Request": {
+      "main": [[{"node": "Route Decision", "type": "main", "index": 0}]]
+    },
+    "Route Decision": {
+      "main": [
+        [{"node": "Execute n8n Agent", "type": "main", "index": 0}],
+        [{"node": "Notify Tu Agent", "type": "main", "index": 0}]
+      ]
+    },
+    "Execute n8n Agent": {
+      "main": [[{"node": "Notify Tu Agent", "type": "main", "index": 0}]]
+    },
+    "Notify Tu Agent": {
+      "main": [[{"node": "Format Response", "type": "main", "index": 0}]]
+    }
+  },
+  "active": true,
+  "settings": {
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "tags": ["core", "integration", "aican"]
+}

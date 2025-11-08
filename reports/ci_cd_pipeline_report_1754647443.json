@@ -1,0 +1,80 @@
+{
+  "timestamp": "2025-08-08T03:04:03.744562",
+  "duration_seconds": 0.332324,
+  "total_stages": 6,
+  "successful_stages": 1,
+  "failed_critical_stages": 1,
+  "pipeline_log": [
+    {
+      "timestamp": "2025-08-08T03:04:03.745142",
+      "stage": "Code Quality Check",
+      "status": "SKIPPED",
+      "details": "Non-critical stage skipped",
+      "duration": 0
+    },
+    {
+      "timestamp": "2025-08-08T03:04:03.745150",
+      "stage": "Security Validation",
+      "status": "STARTED",
+      "details": "",
+      "duration": 0
+    },
+    {
+      "timestamp": "2025-08-08T03:04:04.020488",
+      "stage": "Security Validation",
+      "status": "SUCCESS",
+      "details": "All 1 scripts completed",
+      "duration": 0.27532005310058594
+    },
+    {
+      "timestamp": "2025-08-08T03:04:04.020554",
+      "stage": "88-Test Validation",
+      "status": "STARTED",
+      "details": "",
+      "duration": 0
+    },
+    {
+      "timestamp": "2025-08-08T03:04:04.076850",
+      "stage": "88-Test Validation",
+      "status": "FAILED",
+      "details": "Failed scripts: 1/1",
+      "duration": 0.05627799034118652
+    }
+  ],
+  "stage_results": [
+    {
+      "stage": "Security Validation",
+      "success": true,
+      "critical": true,
+      "duration": 0.27532005310058594,
+      "results": [
+        {
+          "script": "python3 security_remediation_system.py --scan",
+          "success": true,
+          "returncode": 0,
+          "stdout_length": 2586,
+          "stderr_length": 0,
+          "error_summary": null
+        }
+      ]
+    },
+    {
+      "stage": "88-Test Validation",
+      "success": false,
+      "critical": true,
+      "duration": 0.05627799034118652,
+      "results": [
+        {
+          "script": "python3 test_deployment_agent_88.py",
+          "success": false,
+          "returncode": 1,
+          "stdout_length": 0,
+          "stderr_length": 283,
+          "error_summary": "  File \"/Users/nguythe/AiCan_2.0/test_deployment_agent_88.py\", line 1034\n    [\"os.getenv(\"PASSWORD\", \"default_value\")os.getenv(\"API_KEY\", \"default_value\")os.getenv(\"SECRET\", \"default_value\")token=\"])\n"
+        }
+      ]
+    }
+  ],
+  "overall_success": false,
+  "deployment_ready": false
+}

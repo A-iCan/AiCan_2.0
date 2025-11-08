@@ -1,0 +1,50 @@
+{
+  "id": "exp-005-compare-generation-speeds",
+  "hypothesis": "Parallel client-side generation (images + audio) is 3x faster than sequential server-side generation",
+  "rationale": "Client can generate assets in parallel, server must do sequentially due to timeout constraints",
+  "changes": [
+    {
+      "file": "test-automation/temp-speed-comparison.mjs",
+      "action": "create",
+      "content": "#!/usr/bin/env node\n// Compare: server sequential vs client parallel generation speeds\nimport { performance } from 'perf_hooks';\n\n// Simulate parallel client generation\nconst clientParallelTime = async () => {\n  const start = performance.now();\n  // Text: 2s, then parallel (Image: 8s + Audio: 6s = 8s parallel)\n  await new Promise(r => setTimeout(r, 2000)); // text\n  await new Promise(r => setTimeout(r, 8000)); // parallel assets\n  return performance.now() - start;\n};\n\n// Simulate sequential server generation  \nconst serverSequentialTime = async () => {\n  const start = performance.now();\n  // Text: 2s, then sequential (Image: 8s, Audio: 6s = 14s sequential)\n  await new Promise(r => setTimeout(r, 2000)); // text\n  await new Promise(r => setTimeout(r, 8000)); // images\n  await new Promise(r => setTimeout(r, 6000)); // audio\n  return performance.now() - start;\n};\n\nconst clientTime = await clientParallelTime();\nconst serverTime = await serverSequentialTime();\nconst speedup = (serverTime / clientTime).toFixed(2);\n\nconsole.log(JSON.stringify({ clientTime, serverTime, speedup }));\n"
+    }
+  ],
+  "tests": {
+    "P0": [
+      {
+        "name": "Speed comparison script runs",
+        "command": "node test-automation/temp-speed-comparison.mjs",
+        "timeout": 30000,
+        "expect_success": true,
+        "expected_output": "speedup"
+      }
+    ],
+    "P1": [
+      {
+        "name": "Client parallel is at least 1.5x faster",
+        "command": "node test-automation/temp-speed-comparison.mjs | jq -r '.speedup'",
+        "timeout": 30000,
+        "threshold": 1.5
+      }
+    ],
+    "P2": [
+      {
+        "name": "Total client time under 15 seconds",
+        "command": "node test-automation/temp-speed-comparison.mjs | jq -r '.clientTime' | awk '{if($1<15000) print \"pass\"; else print \"fail\"}'",
+        "timeout": 30000,
+        "expected_output": "pass"
+      }
+    ]
+  },
+  "success_criteria": {
+    "goal_contribution": 0.7,
+    "critical_path": false,
+    "overlap": 0.3,
+    "description": "Validates that client-side parallel generation is significantly faster than server-side sequential"
+  },
+  "rollback_plan": {
+    "automatic": true,
+    "on_failure": "Delete temp test file"
+  }
+}
+

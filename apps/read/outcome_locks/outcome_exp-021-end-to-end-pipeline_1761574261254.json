@@ -1,0 +1,62 @@
+{
+  "experiment_id": "exp-021-end-to-end-pipeline",
+  "hypothesis": "Adding URL input UI to PromptScreen will enable complete URL → Manifest → Viewer pipeline without disrupting existing story generation flow",
+  "timestamp": "2025-10-27T14:11:01.254Z",
+  "outcome": "KEEP",
+  "score": 0.9425000000000001,
+  "breakdown": {
+    "stability": "0.300",
+    "performance": "0.250",
+    "quality": "0.000",
+    "value": "0.393",
+    "reliability": "0.550"
+  },
+  "test_results": {
+    "P0": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "PromptScreen compiles with URL input",
+          "status": "pass",
+          "duration": 3160
+        }
+      ]
+    },
+    "P1": {
+      "passed": 1,
+      "failed": 0,
+      "tests": [
+        {
+          "name": "URL input UI added",
+          "status": "pass",
+          "duration": 10,
+          "metric": 1,
+          "threshold": 1
+        }
+      ]
+    },
+    "P2": {
+      "passed": 0,
+      "failed": 1,
+      "tests": [
+        {
+          "name": "loadFromUrl hook used",
+          "status": "fail",
+          "duration": 14
+        }
+      ]
+    }
+  },
+  "baseline_commit": "04df37b1536918acd0009cdade9589edc3fd1300",
+  "changes": [
+    {
+      "file": "src/components/PromptScreen.tsx",
+      "action": "modify"
+    },
+    {
+      "file": "src/components/PromptScreen.tsx",
+      "action": "modify"
+    }
+  ]
+}

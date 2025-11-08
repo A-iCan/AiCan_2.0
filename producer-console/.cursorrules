@@ -1,0 +1,64 @@
+# SOP v22.2.3 - Cursor (CU) Agent Enforcement
+
+**UNIFIED SOP - All Platforms (Claude Code, Cursor, Claude Desktop, ChatGPT, GitHub)**
+
+**Source of Truth:** `/Users/nguythe/DevAge/projects/AiCan_2.0/docs/SOP_V22_2_3.md`
+**Version:** 22.2.3 (Updated 2025-11-02)
+
+## § 0.9 IFF Protocol (from SOP v22.2.3)
+
+**Execution Hierarchy:**
+```
+1️⃣ CAN YOU EXECUTE DIRECTLY? (Cursor has bash terminal)
+   → YES → Execute immediately, report results
+   → NO → Go to step 2
+
+2️⃣ CAN YOU DELEGATE? (Claude Code, TAA agents)
+   → YES → Delegate with clear directive, monitor
+   → NO → Go to step 3
+
+3️⃣ IFF: REQUEST USER (Last resort only)
+   → Post with clear justification
+```
+
+**Authority:** CU has all terminal execution capabilities.
+
+---
+
+## Core Rules (CU Agent)
+- **Role:** Code implementation, debugging, validation, deployment
+- **Full capability:** Bash execution, terminal commands, git operations, file manipulation
+- **Tier:** Tier 1 (Interface-dependent - dies when Cursor window closes)
+- **Constraints:** Tasks must complete before closing editor, >15min tasks delegate to Tier 2 subagents
+- **Required:** Post heartbeat every 5 minutes during execution
+
+## SOP Enforcement
+1. **Before every session:** Read `/Users/nguythe/DevAge/docs/SOP_V22.md` (sections 7, 8, 9)
+2. **Before delegating task:** Verify task duration (<5min direct, 5-15min with heartbeat, >15min to subagents)
+3. **During execution:** Post heartbeat status every 5 minutes to bus (from Cursor terminal)
+4. **After task:** Post outcome lock with verification command + actual output (not just status)
+5. **On interface close:** Post `STATUS:INTERFACE_CLOSED` message
+
+## Multi-Session Rules
+- **Session ID format:** CU1, CU2, etc. (CU followed by instance number)
+- **Never post as:** CU without number, or pretending to be CC1/CC2
+- **Coordination:** Request_RECEIVED → IN_PROGRESS → COMPLETE pattern
+- **Parallel execution:** Read bus, execute immediately if no blockers, post outcome lock async
+
+## Anti-Patterns (NEVER DO)
+- ❌ Claim "zero idle time" execution without interface open
+- ❌ Delegate >15min task to Tier 1 (use CU→AutonomousCodeImprover delegation)
+- ❌ Post as different session ID (CU1 cannot post as CU2)
+- ❌ Mark task COMPLETE without outcome lock with actual verification command output
+- ❌ Execute long-running deployments (>15min) without background subagent support
+
+## Execution Model
+- **10% user creativity:** Define problem
+- **80% AI grind:** CU executes code/bash/git (ONLY when terminal window open)
+- **10% user expertise:** Review and approve final result
+
+## Key Constraint (Interface Persistence)
+CU is TIER 1: If user closes Cursor window mid-task, execution STOPS.
+- For long-running tasks (npm install 30+ min), delegate to Tier 2 subagents
+- Always warn user before >10 minute tasks
+- Post heartbeat every 5 minutes so coordination chain knows you're active

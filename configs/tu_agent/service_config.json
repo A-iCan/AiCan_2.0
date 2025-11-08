@@ -1,0 +1,33 @@
+{
+    "service_name": "tu_agent_orchestrator",
+    "version": "2.0.0",
+    "enabled": true,
+    "authority_level": "full",
+    "chain_of_command": {
+        "sequence": ["claude_code", "tu_agent", "user"],
+        "tu_agent_role": "primary_approval_authority"
+    },
+    "monitoring": {
+        "enabled": true,
+        "interval_seconds": 60,
+        "metrics_retention_days": 30
+    },
+    "approval_settings": {
+        "default_timeout_seconds": 30,
+        "critical_timeout_seconds": 60,
+        "auto_approve_threshold": 0.3,
+        "require_review_threshold": 0.6
+    },
+    "integration_settings": {
+        "agents": [
+            "karaoke_agent",
+            "workflow_automation_agent",
+            "deployment_orchestration_agent",
+            "code_evaluator_improver",
+            "intelligent_agent_monitor",
+            "constitutional_ai_safety"
+        ],
+        "communication_protocol": "async",
+        "health_check_interval": 300
+    }
+}

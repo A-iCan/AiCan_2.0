@@ -1,0 +1,5 @@
+# Require expert review for all code; replace @code-experts with your team or bot account.
+*       @code-experts
+aican/** @code-experts
+tests/** @code-experts
+scripts/** @code-experts

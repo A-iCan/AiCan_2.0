@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  aikara-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3003:3000"
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_URL=http://localhost:3002
+      - NEXT_PUBLIC_PROCESSING_API=http://localhost:3001
+    restart: unless-stopped

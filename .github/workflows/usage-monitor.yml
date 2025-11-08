@@ -1,0 +1,112 @@
+name: Subscription Usage Monitor
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor-usage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Check Quota Files
+        id: quotas
+        run: |
+          echo "=== CHECKING SUBSCRIPTION USAGE ===" 
+          
+          # Read Jules quota (if exists)
+          if [ -f .github/agent_state/quotas/jules_daily.json ]; then
+            JULES_USED=$(jq -r '.used' .github/agent_state/quotas/jules_daily.json)
+            JULES_LIMIT=$(jq -r '.limit' .github/agent_state/quotas/jules_daily.json)
+            JULES_PCT=$(echo "scale=2; ($JULES_USED / $JULES_LIMIT) * 100" | bc)
+            echo "jules_used=$JULES_USED" >> $GITHUB_OUTPUT
+            echo "jules_limit=$JULES_LIMIT" >> $GITHUB_OUTPUT
+            echo "jules_pct=$JULES_PCT" >> $GITHUB_OUTPUT
+          else
+            echo "jules_used=0" >> $GITHUB_OUTPUT
+            echo "jules_limit=300" >> $GITHUB_OUTPUT
+            echo "jules_pct=0" >> $GITHUB_OUTPUT
+          fi
+          
+          # Read Gemini quota (if exists)
+          if [ -f .github/agent_state/quotas/gemini_api.json ]; then
+            GEMINI_USED=$(jq -r '.used' .github/agent_state/quotas/gemini_api.json)
+            GEMINI_LIMIT=$(jq -r '.limit' .github/agent_state/quotas/gemini_api.json)
+            GEMINI_PCT=$(echo "scale=2; ($GEMINI_USED / $GEMINI_LIMIT) * 100" | bc)
+            echo "gemini_used=$GEMINI_USED" >> $GITHUB_OUTPUT
+            echo "gemini_limit=$GEMINI_LIMIT" >> $GITHUB_OUTPUT
+            echo "gemini_pct=$GEMINI_PCT" >> $GITHUB_OUTPUT
+          else
+            echo "gemini_used=0" >> $GITHUB_OUTPUT
+            echo "gemini_limit=10000" >> $GITHUB_OUTPUT
+            echo "gemini_pct=0" >> $GITHUB_OUTPUT
+          fi
+          
+          echo "✅ Quota check complete"
+      
+      - name: Alert on High Usage
+        if: steps.quotas.outputs.jules_pct > 80 || steps.quotas.outputs.gemini_pct > 80
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const julesPct = Number('${{ steps.quotas.outputs.jules_pct }}');
+            const geminiPct = Number('${{ steps.quotas.outputs.gemini_pct }}');
+            
+            let warnings = [];
+            
+            if (julesPct > 80) {
+              warnings.push(`⚠️ **Jules Usage**: ${julesPct.toFixed(1)}% (${{ steps.quotas.outputs.jules_used }}/${{ steps.quotas.outputs.jules_limit }} tasks)`);
+            }
+            
+            if (geminiPct > 80) {
+              warnings.push(`⚠️ **Gemini API Usage**: ${geminiPct.toFixed(1)}% (${{ steps.quotas.outputs.gemini_used }}/${{ steps.quotas.outputs.gemini_limit }} requests)`);
+            }
+            
+            if (warnings.length > 0) {
+              const body = [
+                "## Subscription Usage Alert",
+                "",
+                ...warnings,
+                "",
+                "**Action Required**: Monitor usage and prioritize critical tasks.",
+                "**Reset**: Daily at midnight UTC (Jules), monthly (GitHub Actions)",
+                "",
+                `**Timestamp**: ${new Date().toISOString()}`
+              ].join("\n");
+              
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `[AUTO] Subscription usage alert: ${Math.max(julesPct, geminiPct).toFixed(0)}% capacity`,
+                body,
+                labels: ['usage-monitoring', 'auto-generated']
+              });
+            }
+      
+      - name: Log Usage to Telemetry
+        run: |
+          echo "{
+            \"event\": \"usage_monitor\",
+            \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
+            \"jules\": {
+              \"used\": ${{ steps.quotas.outputs.jules_used }},
+              \"limit\": ${{ steps.quotas.outputs.jules_limit }},
+              \"percent\": ${{ steps.quotas.outputs.jules_pct }}
+            },
+            \"gemini\": {
+              \"used\": ${{ steps.quotas.outputs.gemini_used }},
+              \"limit\": ${{ steps.quotas.outputs.gemini_limit }},
+              \"percent\": ${{ steps.quotas.outputs.gemini_pct }}
+            }
+          }" | tee -a DevAge/bus/telemetry.jsonl
+

@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "sourceContext": {
+    "source": "sources/github/A-iCan/AiCan_2.0",
+    "githubRepoContext": { "startingBranch": "main" }
+  },
+  "automationMode": "AUTO_CREATE_PR",
+  "concurrency": 60,
+  "dailyLimit": 300,
+  "experiments": {
+    "backlogPath": "automation/hypotheses/queue.jsonl",
+    "branchPrefix": "exp/aidsm/",
+    "autoLabel": ["experiment","AiDSM","needs-validation"]
+  }
+}

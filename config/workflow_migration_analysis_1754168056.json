@@ -1,0 +1,115 @@
+{
+  "analysis_date": "2025-08-02T13:54:16.584982",
+  "summary": {
+    "total_processes": 5,
+    "current_monthly_hours": 200.0,
+    "potential_savings_hours": 105.81714285714287,
+    "potential_savings_annual": 63490.28571428572,
+    "avg_automation_potential": 0.5357142857142858
+  },
+  "migration_plans": {
+    "MP001": {
+      "process_name": "Monthly Sales Report Generation",
+      "department": "Sales",
+      "workflow_type": "data_processing",
+      "automation_potential": 0.5814285714285715,
+      "time_savings": 9.302857142857144,
+      "implementation_effort": "medium",
+      "priority_score": 0.3982657142857143,
+      "prerequisites": [
+        "API access to Salesforce",
+        "API access to QuickBooks",
+        "API access to Excel",
+        "API access to PowerPoint",
+        "User training for 3 users"
+      ],
+      "custom_requirements": [
+        "Distribution list management",
+        "Custom report templates",
+        "Automated data visualization",
+        "Enhanced error handling"
+      ]
+    },
+    "MP002": {
+      "process_name": "Employee Onboarding Workflow",
+      "department": "HR",
+      "workflow_type": "approval_automation",
+      "automation_potential": 0.5714285714285715,
+      "time_savings": 9.142857142857144,
+      "implementation_effort": "medium",
+      "priority_score": 0.4052857142857143,
+      "prerequisites": [
+        "API access to HR System",
+        "API access to Email",
+        "API access to Calendar",
+        "API access to Asset Management",
+        "Approval hierarchy definition",
+        "Notification templates",
+        "User training for 5 users"
+      ],
+      "custom_requirements": [
+        "Delegation handling",
+        "Audit trail",
+        "Standardized process enforcement",
+        "Escalation rules",
+        "Real-time status tracking"
+      ]
+    },
+    "MP003": {
+      "process_name": "Customer Data Integration",
+      "department": "IT",
+      "workflow_type": "api_integration",
+      "automation_potential": 0.41000000000000003,
+      "time_savings": 16.400000000000002,
+      "implementation_effort": "medium",
+      "priority_score": 0.4017,
+      "prerequisites": [
+        "API access to Salesforce",
+        "API access to Zendesk",
+        "API access to Stripe",
+        "API access to Database",
+        "Data field mapping documentation",
+        "User training for 2 users"
+      ],
+      "custom_requirements": [
+        "Data validation rules",
+        "Error handling and retry logic",
+        "Sync conflict resolution"
+      ]
+    },
+    "MP004": {
+      "process_name": "Invoice Processing",
+      "department": "Finance",
+      "workflow_type": "document_automation",
+      "automation_potential": 0.5442857142857143,
+      "time_savings": 43.542857142857144,
+      "implementation_effort": "medium",
+      "priority_score": 0.5467,
+      "prerequisites": [
+        "API access to Email",
+        "API access to Accounting Software",
+        "API access to Document Management",
+        "User training for 4 users"
+      ],
+      "custom_requirements": []
+    },
+    "MP005": {
+      "process_name": "Marketing Campaign Analysis",
+      "department": "Marketing",
+      "workflow_type": "data_processing",
+      "automation_potential": 0.5714285714285714,
+      "time_savings": 27.428571428571427,
+      "implementation_effort": "medium",
+      "priority_score": 0.4551428571428571,
+      "prerequisites": [
+        "API access to Google Analytics",
+        "API access to Facebook Ads",
+        "API access to Email Platform",
+        "API access to Excel",
+        "Data field mapping documentation",
+        "User training for 2 users"
+      ],
+      "custom_requirements": []
+    }
+  }
+}

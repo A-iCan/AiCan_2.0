@@ -1,0 +1,46 @@
+{
+  "accounts": {
+    "gmail": {
+      "email": "theanhbach@gmail.com",
+      "imap_server": "imap.gmail.com",
+      "imap_port": 993,
+      "smtp_server": "smtp.gmail.com",
+      "smtp_port": 587
+    }
+  },
+  "automation_levels": {
+    "fully_automated": [
+      "account_notifications",
+      "subscription_confirmations",
+      "password_resets",
+      "delivery_notifications",
+      "payment_confirmations"
+    ],
+    "semi_automated": [
+      "customer_service",
+      "business_inquiries",
+      "meeting_requests",
+      "professional_emails"
+    ],
+    "manual_approval": [
+      "personal_emails",
+      "sensitive_content",
+      "legal_matters",
+      "job_related"
+    ]
+  },
+  "auto_responses": {
+    "account_notifications": "Thank you for the notification. No action needed from my end.",
+    "subscription_confirmations": "Thank you for the confirmation.",
+    "password_resets": "Password reset acknowledged.",
+    "delivery_notifications": "Delivery notification received. Thank you.",
+    "payment_confirmations": "Payment confirmation received. Thank you."
+  },
+  "maintenance": {
+    "auto_archive_days": 30,
+    "auto_delete_spam": true,
+    "organize_by_sender": true,
+    "unsubscribe_promotional": false,
+    "max_emails_per_run": 50
+  }
+}

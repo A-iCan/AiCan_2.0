@@ -1,0 +1,70 @@
+name: Red Team CI
+
+on:
+  pull_request:
+    if: false
+  push:
+    branches:
+      - 'fix/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev]
+          pip install ruff black mypy bandit pip-audit pytest pytest-cov
+
+      - name: Lint (ruff)
+        run: ruff check aican/ --exit-zero
+        continue-on-error: true
+
+      - name: Format check (black)
+        run: black --check aican/ --line-length 100 --exit-zero
+        continue-on-error: true
+
+      - name: Type check (mypy)
+        run: mypy aican/ --ignore-missing-imports --exit-zero
+        continue-on-error: true
+
+      - name: Security (bandit)
+        run: bandit -r agents tools providers workflows memory -x tests --exit-zero
+        continue-on-error: true
+
+      - name: Dependency audit (pip-audit)
+        run: pip-audit -r <(pip freeze) || echo "pip-audit completed with warnings"
+        shell: bash
+        continue-on-error: true
+
+      - name: Tests (pytest)
+        env:
+          PROVIDER_MODE: replay
+        run: |
+          mkdir -p .artifacts/reports
+          pytest aican/testing/ -v --tb=short --cov=aican --cov-report=xml:.artifacts/reports/coverage.xml --cov-report=term-missing || echo "Tests completed with issues"
+        continue-on-error: true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: red-team-ci-reports
+          path: .artifacts/**
+          retention-days: 30

@@ -1,0 +1,294 @@
+name: 'SOP v25.0 - Task Router (CORRECTED)'
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  route_task_to_agent:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: task-router-queue
+      cancel-in-progress: false
+
+    steps:
+      - name: 'Install utilities'
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: 'Validate Team Bus exists'
+        id: validate_bus
+        run: |
+          if ! gh issue view 525 > /dev/null 2>&1; then
+            echo "Team Bus (Issue #525) not found"
+            gh issue comment ${{ github.event.issue.number }} --body "Task routing failed: Team Bus not available"
+            exit 1
+          fi
+          echo "Team Bus validated"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'bsx' to Claude Code (Sonnet) + ChatGPT (Monetization)"
+        if: github.event.label.name == 'bsx'
+        run: |
+          CORR_ID=router-bsx-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" \
+            --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P1",
+              "status": "DELEGATING",
+              "to": ["Claude Code", "ChatGPT"],
+              "payload": {
+                "action": "EXECUTE_BSX_TASK",
+                "model_preference": "sonnet",
+                "data": {
+                  "task_type": "bsx",
+                  "task_details": "BSX app task - code to Claude Code (Sonnet), monetization to ChatGPT",
+                  "deliverable_url": $issue_url,
+                  "routing": {
+                    "code": "Claude Code (Sonnet)",
+                    "monetization": "ChatGPT"
+                  }
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'infra' to Claude Code (Haiku)"
+        if: github.event.label.name == 'infra'
+        run: |
+          CORR_ID=router-infra-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" \
+            --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P1",
+              "status": "DELEGATING",
+              "to": ["Claude Code"],
+              "payload": {
+                "action": "EXECUTE_WITH_HAIKU",
+                "model_preference": "haiku",
+                "data": {
+                  "task_type": "infra",
+                  "task_details": "Infrastructure task from issue",
+                  "deliverable_url": $issue_url
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'refactor' to Claude Code (Sonnet)"
+        if: github.event.label.name == 'refactor'
+        run: |
+          CORR_ID=router-refactor-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" \
+            --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P2",
+              "status": "DELEGATING",
+              "to": ["Claude Code"],
+              "payload": {
+                "action": "EXECUTE_WITH_SONNET",
+                "model_preference": "sonnet",
+                "data": {
+                  "task_type": "refactor",
+                  "task_details": "Code refactoring task from issue",
+                  "deliverable_url": $issue_url
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'bug' to Claude Code (priority by severity)"
+        if: github.event.label.name == 'bug'
+        run: |
+          LABELS=$(gh issue view ${{ github.event.issue.number }} --json labels --jq '.labels[].name' | tr '
+' ' ')
+          if echo "$LABELS" | grep -qE 'security|critical|p0'; then
+            PRIORITY=P0; MODEL=opus; ACTION=VERIFY_AND_EXECUTE_CRITICAL
+          else
+            PRIORITY=P1; MODEL=sonnet; ACTION=EXECUTE_WITH_SONNET
+          fi
+          CORR_ID=router-bug-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" --arg priority "$PRIORITY" \
+            --arg model "$MODEL" --arg action "$ACTION" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": $priority,
+              "status": "DELEGATING",
+              "to": ["Claude Code"],
+              "payload": {
+                "action": $action,
+                "model_preference": $model,
+                "data": {
+                  "task_type": "bug",
+                  "severity": $priority,
+                  "task_details": "Bug fix task from issue",
+                  "deliverable_url": $issue_url
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'docs' to Claude Code (Haiku)"
+        if: github.event.label.name == 'docs'
+        run: |
+          CORR_ID=router-docs-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P3",
+              "status": "DELEGATING",
+              "to": ["Claude Code"],
+              "payload": {
+                "action": "EXECUTE_WITH_HAIKU",
+                "model_preference": "haiku",
+                "data": {
+                  "task_type": "docs",
+                  "task_details": "Documentation task from issue",
+                  "deliverable_url": $issue_url
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Route 'security' to Task Router (Opus)"
+        if: github.event.label.name == 'security'
+        run: |
+          CORR_ID=router-security-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P0",
+              "status": "DELEGATING",
+              "to": ["Task Router"],
+              "payload": {
+                "action": "STRATEGIC_REVIEW_REQUIRED",
+                "model_preference": "opus",
+                "data": {
+                  "task_type": "security",
+                  "task_details": "Security issue requiring strategic review",
+                  "deliverable_url": $issue_url,
+                  "alert": "P0 security issue - immediate attention required"
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: "Default route (unhandled labels) to Task Router"
+        if: |
+          github.event.label.name != 'bsx' &&
+          github.event.label.name != 'infra' &&
+          github.event.label.name != 'refactor' &&
+          github.event.label.name != 'bug' &&
+          github.event.label.name != 'docs' &&
+          github.event.label.name != 'security'
+        run: |
+          CORR_ID=router-default-${{ github.run_id }}-${{ github.event.issue.number }}
+          PAYLOAD=$(jq -n \
+            --arg cid "$CORR_ID" --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --arg issue_url "${{ github.event.issue.html_url }}" --arg label "${{ github.event.label.name }}" \
+            '{
+              "schema": "v3",
+              "sop_version": "v25.0",
+              "type": "DIRECTIVE",
+              "agent_id": "TU",
+              "agent_name": "Task Router (Automated)",
+              "correlation_id": $cid,
+              "timestamp": $ts,
+              "priority": "P3",
+              "status": "DELEGATING",
+              "to": ["Task Router"],
+              "payload": {
+                "action": "TRIAGE_REQUIRED",
+                "data": {
+                  "task_type": "unhandled_label",
+                  "label": $label,
+                  "task_details": "Task with unrecognized label needs manual routing",
+                  "deliverable_url": $issue_url
+                }
+              }
+            }')
+          gh issue comment 525 --body "$PAYLOAD"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+      - name: 'Log routing success'
+        if: success()
+        run: |
+          echo "Task routing completed successfully"
+          echo "Label: ${{ github.event.label.name }}"
+          echo "Issue: ${{ github.event.issue.number }}"
+          echo "Directive posted to Team Bus (Issue #525)"

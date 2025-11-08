@@ -1,0 +1,36 @@
+name: Bus Compliance
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "adapters/**"
+      - "scripts/**"
+      - ".github/workflows/**"
+
+jobs:
+  check-bus:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      
+      - name: Run strict validator (admission gate)
+        run: |
+          python scripts/validate_bus_messages.py /Users/nguythe/DevAge/bus/message_bus.jsonl || {
+            echo "::error::Bus compliance check failed - invalid envelopes detected"
+            echo "ADMISSION RULE: No tasks may proceed until bus is compliant"
+            exit 1
+          }
+      
+      - name: Upload violation report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bus-violations
+          path: |
+            /tmp/bus_violations.txt

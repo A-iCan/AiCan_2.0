@@ -1,0 +1,44 @@
+{
+  "experiment_id": "exp010_chrome_extension_reality_check",
+  "hypothesis": "Chrome Extension v2.5.1 can extract from Gemini storybooks",
+  "implementation": "Chrome Extension with TextExtractor, DynamicWait, AudioDuration modules",
+  "ts": "2025-10-28T17:00:00Z",
+  "gates": {
+    "1s_syntax": "PASS",
+    "1m_unit": "PASS (27/27)",
+    "1h_real_test": "BLOCKED"
+  },
+  "reality_check": {
+    "claimed": "More reliable than Playwright",
+    "evidence": "NONE (never tested on real Gemini pages)",
+    "blocker": "Chrome security policy blocks debugger on *.google.com domains",
+    "documentation": "CHROME_EXTENSION_LIMITATION.md (we forgot we documented this!)",
+    "previous_testing": "Already tested and failed in earlier session"
+  },
+  "scoring": {
+    "stability": 0,
+    "goal_contribution": 0,
+    "critical_path": 0,
+    "overlap": 0,
+    "failure_severity": 100,
+    "total_value": 0,
+    "cost_hours": 5.5,
+    "reliability": 0,
+    "final_score": 0
+  },
+  "decision": "OMIT",
+  "rationale": "Chrome security policy blocks debugger on Google-owned pages. Unbypassable. We already documented this limitation but forgot during flow mode. Wasted 5.5 hours building something that can't work for Gemini.",
+  "lesson_learned": {
+    "pattern": "Check existing documentation BEFORE building",
+    "anti_pattern": "Building without validating blockers first",
+    "sop_violation": "Ignored own CHROME_EXTENSION_LIMITATION.md",
+    "correct_approach": "Should have read limitation doc in KNOW phase"
+  },
+  "correct_solution": {
+    "tool": "Playwright extractor",
+    "evidence": "13/13 success on b3c73940a8ed (PROVEN)",
+    "status": "WORKING (just needs text extraction fix)",
+    "action": "Fix Playwright text capture, validate on ee1ee8389f2760b3"
+  }
+}
+

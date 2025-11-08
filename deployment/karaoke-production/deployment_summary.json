@@ -1,0 +1,30 @@
+{
+  "deployment_id": "karaoke-deploy-20250802-135702",
+  "created_at": "2025-08-02T13:57:02.951900",
+  "configuration": {
+    "service": "vietnamese-karaoke",
+    "ports": {
+      "web": 3000,
+      "api": 8000,
+      "nginx": 80
+    },
+    "features": [
+      "Vietnamese lyrics database",
+      "YouTube integration",
+      "Tu Agent monitoring",
+      "Health checks",
+      "Auto-restart"
+    ]
+  },
+  "files_created": [
+    "docker-compose.yml",
+    "nginx.conf",
+    "Dockerfile",
+    "deploy.sh"
+  ],
+  "deployment_steps": [
+    "cd deployment/karaoke-production",
+    "./deploy.sh",
+    "Access at http://localhost"
+  ]
+}

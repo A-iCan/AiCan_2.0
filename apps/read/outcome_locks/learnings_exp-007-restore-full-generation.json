@@ -1,0 +1,19 @@
+{
+  "experiment_id": "exp-007-restore-full-generation",
+  "timestamp": "2025-10-27T13:23:10.256Z",
+  "verdict": "KEEP",
+  "score": 1.155,
+  "lessons": [
+    {
+      "type": "success_pattern",
+      "message": "Hypothesis validated: Creating a new client-side asset generator module will enable full storybook generation (text+images+audio) without breaking existing functionality",
+      "apply_to": "Similar experiments with same pattern"
+    }
+  ],
+  "next_experiments": [
+    {
+      "idea": "Scale this approach",
+      "confidence": "high"
+    }
+  ]
+}

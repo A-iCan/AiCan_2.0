@@ -1,0 +1,501 @@
+version: '3.8'
+
+services:
+  # Redis for service registry and task queues
+  redis:
+    image: redis:7-alpine
+    container_name: aican-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - aican-network
+
+  # Consul for advanced service discovery (optional)
+  consul:
+    image: consul:latest
+    container_name: aican-consul
+    ports:
+      - "8500:8500"
+      - "8600:8600/udp"
+    command: agent -server -bootstrap-expect=1 -ui -client=0.0.0.0
+    volumes:
+      - consul-data:/consul/data
+    networks:
+      - aican-network
+    profiles:
+      - advanced
+
+  # Research Agent
+  research-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-research-agent
+    environment:
+      - AGENT_TYPE=research
+      - AGENT_PORT=8001
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=10
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8001:8001"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  # Code Agent
+  code-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-code-agent
+    environment:
+      - AGENT_TYPE=code
+      - AGENT_PORT=8002
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=5
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8002:8002"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  # Data Agent
+  data-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-data-agent
+    environment:
+      - AGENT_TYPE=data
+      - AGENT_PORT=8003
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=8
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8003:8003"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 768M
+
+  # Testing Agent
+  testing-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-testing-agent
+    environment:
+      - AGENT_TYPE=testing
+      - AGENT_PORT=8004
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=10
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8004:8004"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Deployment Agent
+  deployment-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-deployment-agent
+    environment:
+      - AGENT_TYPE=deployment
+      - AGENT_PORT=8005
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=3
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8005:8005"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Monitoring Agent
+  monitoring-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-monitoring-agent
+    environment:
+      - AGENT_TYPE=monitoring
+      - AGENT_PORT=8006
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=5
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8006:8006"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Code Generation Agent
+  code-generation-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-code-generation-agent
+    environment:
+      - AGENT_TYPE=code_generation
+      - AGENT_PORT=8007
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=5
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8007:8007"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  # Code Analysis Agent
+  code-analysis-agent:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-code-analysis-agent
+    environment:
+      - AGENT_TYPE=code_analysis
+      - AGENT_PORT=8008
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - MAX_CONCURRENT_TASKS=8
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8008:8008"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8008/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+
+  # Agent Manager (coordinates all agents)
+  agent-manager:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.manager
+    container_name: aican-agent-manager
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - CONSUL_URL=http://consul:8500
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Autonomous Task Queue Service
+  task-queue:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-task-queue
+    environment:
+      - AGENT_TYPE=task_queue
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from aican.services.autonomous_task_queue import AutonomousTaskQueue; q = AutonomousTaskQueue(); print('OK' if q.get_queue_stats() else 'FAIL')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Infrastructure Scanner Service
+  infrastructure-scanner:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-infrastructure-scanner
+    environment:
+      - AGENT_TYPE=infrastructure_scanner
+      - REDIS_URL=redis://redis:6379
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+      - SCAN_INTERVAL=3600  # 1 hour
+    depends_on:
+      redis:
+        condition: service_healthy
+      task-queue:
+        condition: service_healthy
+    volumes:
+      - .:/app/codebase:ro  # Read-only access to codebase
+    healthcheck:
+      test: ["CMD", "python", "-c", "from aican.services.infrastructure_scanner import InfrastructureScanner; s = InfrastructureScanner(); print('OK')"]
+      interval: 60s
+      timeout: 30s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  # Task Dispatcher Service
+  task-dispatcher:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.agent
+    container_name: aican-task-dispatcher
+    environment:
+      - AGENT_TYPE=task_dispatcher
+      - REDIS_URL=redis://redis:6379
+      - GITHUB_TOKEN=${GITHUB_TOKEN}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+      - CONCURRENT_LIMIT=10
+    depends_on:
+      redis:
+        condition: service_healthy
+      task-queue:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from aican.services.task_dispatcher import TaskDispatcher; d = TaskDispatcher(); print('OK' if d.get_stats() else 'FAIL')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - aican-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+
+  # Prometheus for metrics
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: aican-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    networks:
+      - aican-network
+    profiles:
+      - monitoring
+
+  # Grafana for visualization
+  grafana:
+    image: grafana/grafana:latest
+    container_name: aican-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+    depends_on:
+      - prometheus
+    networks:
+      - aican-network
+    profiles:
+      - monitoring
+
+  # NGINX Load Balancer
+  nginx:
+    image: nginx:alpine
+    container_name: aican-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - agent-manager
+    networks:
+      - aican-network
+    profiles:
+      - production
+
+  # Jaeger for distributed tracing
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: aican-jaeger
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+    environment:
+      - COLLECTOR_ZIPKIN_HOST_PORT=:9411
+    networks:
+      - aican-network
+    profiles:
+      - tracing
+
+networks:
+  aican-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  redis-data:
+  consul-data:
+  prometheus-data:
+  grafana-data:

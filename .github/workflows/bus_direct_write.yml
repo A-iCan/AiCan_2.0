@@ -1,0 +1,24 @@
+name: Bus Direct Write
+on:
+  repository_dispatch:
+    types: [bus_direct_write]
+permissions:
+  contents: write
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append payload to bus/outbox
+        run: |
+          mkdir -p bus/outbox
+          echo '${{ github.event.client_payload.line }}' >> bus/outbox/bus_outbox.jsonl
+          git config user.name "AiCan-Orchestrator[bot]"
+          git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
+          git add bus/outbox/bus_outbox.jsonl
+          if ! git diff --cached --quiet; then
+            git commit -m "bus: direct write (corr: ${{ github.event.client_payload.correlation_id }})"
+            git push
+          else
+            echo "No changes to commit"
+          fi

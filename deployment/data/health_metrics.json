@@ -1,0 +1,1383 @@
+{
+  "current": {
+    "timestamp": "2025-08-04T02:37:33.446189",
+    "cpu_percent": 37.6,
+    "memory": {
+      "total": 17179869184,
+      "available": 3389685760,
+      "percent": 80.3,
+      "used": 6538477568,
+      "free": 76546048,
+      "active": 3326459904,
+      "inactive": 3282239488,
+      "wired": 3212017664
+    },
+    "disk": {
+      "total": 494384795648,
+      "used": 275501670400,
+      "free": 188484517888,
+      "percent": 59.4
+    },
+    "process_status": {
+      "deploy_code_improver": {
+        "running": true,
+        "pid": 65023,
+        "last_seen": "2025-08-04T02:37:34.470612"
+      },
+      "tu_agent_supervisor": {
+        "running": false,
+        "pid": null,
+        "last_seen": null
+      },
+      "workflow_manager": {
+        "running": true,
+        "pid": 65027,
+        "last_seen": "2025-08-04T02:37:34.504412"
+      },
+      "task_processor": {
+        "running": true,
+        "pid": 65029,
+        "last_seen": "2025-08-04T02:37:34.518329"
+      }
+    },
+    "health_score": 75,
+    "status": "healthy"
+  },
+  "history": [
+    {
+      "timestamp": "2025-08-04T02:22:28.821717",
+      "cpu_percent": 41.7,
+      "memory": {
+        "total": 17179869184,
+        "available": 3639328768,
+        "percent": 78.8,
+        "used": 6670909440,
+        "free": 66387968,
+        "active": 3582279680,
+        "inactive": 3362537472,
+        "wired": 3088629760
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275760275456,
+        "free": 188225912832,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:22:29.851954"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:22:29.883778"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:22:29.897679"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy",
+      "accuracy": {
+        "accuracy": 100.0,
+        "passed": true,
+        "timestamp": "2025-08-04T02:22:31.079716"
+      }
+    },
+    {
+      "timestamp": "2025-08-04T02:23:01.088519",
+      "cpu_percent": 43.0,
+      "memory": {
+        "total": 17179869184,
+        "available": 3503456256,
+        "percent": 79.6,
+        "used": 6572408832,
+        "free": 111263744,
+        "active": 3398795264,
+        "inactive": 3279339520,
+        "wired": 3173613568
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275621756928,
+        "free": 188364431360,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:23:02.108865"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:23:02.141124"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:23:02.154590"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:23:32.158107",
+      "cpu_percent": 27.3,
+      "memory": {
+        "total": 17179869184,
+        "available": 3396763648,
+        "percent": 80.2,
+        "used": 6091243520,
+        "free": 313344000,
+        "active": 3098296320,
+        "inactive": 2990964736,
+        "wired": 2992947200
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275420340224,
+        "free": 188565848064,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:23:33.187667"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:23:33.222508"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:23:33.235638"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:24:03.243731",
+      "cpu_percent": 32.3,
+      "memory": {
+        "total": 17179869184,
+        "available": 3263102976,
+        "percent": 81.0,
+        "used": 6223511552,
+        "free": 76152832,
+        "active": 3200368640,
+        "inactive": 3169107968,
+        "wired": 3023142912
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275435270144,
+        "free": 188550918144,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:24:04.269069"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:24:04.302641"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:24:04.315260"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:24:34.324434",
+      "cpu_percent": 27.8,
+      "memory": {
+        "total": 17179869184,
+        "available": 3388325888,
+        "percent": 80.3,
+        "used": 6331924480,
+        "free": 72826880,
+        "active": 3327197184,
+        "inactive": 3296673792,
+        "wired": 3004727296
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275436384256,
+        "free": 188549804032,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:24:35.347245"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:24:35.381619"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:24:35.395193"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:25:05.399481",
+      "cpu_percent": 27.2,
+      "memory": {
+        "total": 17179869184,
+        "available": 3692445696,
+        "percent": 78.5,
+        "used": 6538887168,
+        "free": 70025216,
+        "active": 3627106304,
+        "inactive": 3617947648,
+        "wired": 2911780864
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275437518848,
+        "free": 188548669440,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:25:06.431716"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:25:06.466120"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:25:06.479427"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:25:36.485894",
+      "cpu_percent": 29.4,
+      "memory": {
+        "total": 17179869184,
+        "available": 3505618944,
+        "percent": 79.6,
+        "used": 6360858624,
+        "free": 67698688,
+        "active": 3445850112,
+        "inactive": 3425976320,
+        "wired": 2915008512
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275438260224,
+        "free": 188547928064,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:25:37.512616"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:25:37.547664"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:25:37.561705"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:26:07.567182",
+      "cpu_percent": 32.5,
+      "memory": {
+        "total": 17179869184,
+        "available": 3232710656,
+        "percent": 81.2,
+        "used": 6165168128,
+        "free": 78561280,
+        "active": 3163914240,
+        "inactive": 3150069760,
+        "wired": 3001253888
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275437928448,
+        "free": 188548259840,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:26:08.593050"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:26:08.626732"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:26:08.640770"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:26:38.649658",
+      "cpu_percent": 27.6,
+      "memory": {
+        "total": 17179869184,
+        "available": 3332145152,
+        "percent": 80.6,
+        "used": 6127222784,
+        "free": 59310080,
+        "active": 3289055232,
+        "inactive": 3269230592,
+        "wired": 2838167552
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275445764096,
+        "free": 188540424192,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:26:39.690231"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:26:39.726113"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:26:39.739515"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:27:09.747788",
+      "cpu_percent": 46.1,
+      "memory": {
+        "total": 17179869184,
+        "available": 3240378368,
+        "percent": 81.1,
+        "used": 6184812544,
+        "free": 63553536,
+        "active": 3206905856,
+        "inactive": 3152150528,
+        "wired": 2977906688
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275447091200,
+        "free": 188539097088,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:27:10.770696"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:27:10.806594"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:27:10.819469"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:27:40.827256",
+      "cpu_percent": 32.9,
+      "memory": {
+        "total": 17179869184,
+        "available": 3409952768,
+        "percent": 80.2,
+        "used": 6271893504,
+        "free": 67239936,
+        "active": 3351330816,
+        "inactive": 3328180224,
+        "wired": 2920562688
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275447369728,
+        "free": 188538818560,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:27:41.844975"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:27:41.871485"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:27:41.883466"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy",
+      "accuracy": {
+        "accuracy": 100.0,
+        "passed": true,
+        "timestamp": "2025-08-04T02:27:42.883916"
+      }
+    },
+    {
+      "timestamp": "2025-08-04T02:28:12.889994",
+      "cpu_percent": 31.9,
+      "memory": {
+        "total": 17179869184,
+        "available": 3497967616,
+        "percent": 79.6,
+        "used": 6357336064,
+        "free": 64733184,
+        "active": 3443523584,
+        "inactive": 3429105664,
+        "wired": 2913812480
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275453497344,
+        "free": 188532690944,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:28:13.919266"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:28:13.955198"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:28:13.968273"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:28:43.978331",
+      "cpu_percent": 27.5,
+      "memory": {
+        "total": 17179869184,
+        "available": 3542597632,
+        "percent": 79.4,
+        "used": 6450741248,
+        "free": 63242240,
+        "active": 3493609472,
+        "inactive": 3458695168,
+        "wired": 2957131776
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275456233472,
+        "free": 188529954816,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:28:45.011888"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:28:45.069536"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:28:45.089019"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:29:15.112008",
+      "cpu_percent": 34.7,
+      "memory": {
+        "total": 17179869184,
+        "available": 3376005120,
+        "percent": 80.3,
+        "used": 6332661760,
+        "free": 62078976,
+        "active": 3321839616,
+        "inactive": 3264233472,
+        "wired": 3010822144
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275448721408,
+        "free": 188537466880,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:29:16.135360"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:29:16.171375"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:29:16.185008"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:29:46.208049",
+      "cpu_percent": 44.0,
+      "memory": {
+        "total": 17179869184,
+        "available": 3515924480,
+        "percent": 79.5,
+        "used": 6305021952,
+        "free": 90619904,
+        "active": 3433775104,
+        "inactive": 3417325568,
+        "wired": 2871246848
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275452092416,
+        "free": 188534095872,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:29:47.225457"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:29:47.256821"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:29:47.268440"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:30:17.282831",
+      "cpu_percent": 31.8,
+      "memory": {
+        "total": 17179869184,
+        "available": 3575775232,
+        "percent": 79.2,
+        "used": 6357647360,
+        "free": 66994176,
+        "active": 3525754880,
+        "inactive": 3506962432,
+        "wired": 2831892480
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275445141504,
+        "free": 188541046784,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:30:18.302207"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:30:18.331093"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:30:18.342837"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:30:48.350387",
+      "cpu_percent": 47.4,
+      "memory": {
+        "total": 17179869184,
+        "available": 3285483520,
+        "percent": 80.9,
+        "used": 6231670784,
+        "free": 89800704,
+        "active": 3208544256,
+        "inactive": 3166060544,
+        "wired": 3023126528
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275440484352,
+        "free": 188545703936,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:30:49.364861"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:30:49.392320"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:30:49.403610"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:31:19.415349",
+      "cpu_percent": 45.7,
+      "memory": {
+        "total": 17179869184,
+        "available": 3407986688,
+        "percent": 80.2,
+        "used": 6357663744,
+        "free": 68124672,
+        "active": 3356229632,
+        "inactive": 3336159232,
+        "wired": 3001434112
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275445325824,
+        "free": 188540862464,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:31:20.443705"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:31:20.481451"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:31:20.493188"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:31:50.503625",
+      "cpu_percent": 23.2,
+      "memory": {
+        "total": 17179869184,
+        "available": 3459317760,
+        "percent": 79.9,
+        "used": 6238830592,
+        "free": 68812800,
+        "active": 3400957952,
+        "inactive": 3386556416,
+        "wired": 2837872640
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275447767040,
+        "free": 188538421248,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:31:51.538529"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:31:51.572586"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:31:51.583865"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:32:21.590460",
+      "cpu_percent": 28.1,
+      "memory": {
+        "total": 17179869184,
+        "available": 3259170816,
+        "percent": 81.0,
+        "used": 6186041344,
+        "free": 59785216,
+        "active": 3211132928,
+        "inactive": 3168174080,
+        "wired": 2974908416
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275450105856,
+        "free": 188536082432,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:32:22.613795"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:32:22.640670"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:32:22.651122"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:32:52.658848",
+      "cpu_percent": 29.6,
+      "memory": {
+        "total": 17179869184,
+        "available": 3203989504,
+        "percent": 81.4,
+        "used": 6057115648,
+        "free": 98992128,
+        "active": 3102965760,
+        "inactive": 3087990784,
+        "wired": 2954149888
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275451449344,
+        "free": 188534738944,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:32:53.678216"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:32:53.702885"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:32:53.714437"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy",
+      "accuracy": {
+        "accuracy": 100.0,
+        "passed": true,
+        "timestamp": "2025-08-04T02:32:54.824517"
+      }
+    },
+    {
+      "timestamp": "2025-08-04T02:33:24.830442",
+      "cpu_percent": 45.9,
+      "memory": {
+        "total": 17179869184,
+        "available": 2949480448,
+        "percent": 82.8,
+        "used": 5937823744,
+        "free": 60276736,
+        "active": 2901573632,
+        "inactive": 2884075520,
+        "wired": 3036250112
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275453698048,
+        "free": 188532490240,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:33:25.852446"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:33:25.878012"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:33:25.888790"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:33:55.902282",
+      "cpu_percent": 26.7,
+      "memory": {
+        "total": 17179869184,
+        "available": 3204694016,
+        "percent": 81.3,
+        "used": 6218678272,
+        "free": 78659584,
+        "active": 3139862528,
+        "inactive": 3110649856,
+        "wired": 3078815744
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275453980672,
+        "free": 188532207616,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:33:56.916928"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:33:56.943098"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:33:56.953810"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:34:26.961184",
+      "cpu_percent": 44.6,
+      "memory": {
+        "total": 17179869184,
+        "available": 2841427968,
+        "percent": 83.5,
+        "used": 5836767232,
+        "free": 60866560,
+        "active": 2797944832,
+        "inactive": 2767536128,
+        "wired": 3038822400
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275454783488,
+        "free": 188531404800,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:34:27.984009"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:34:28.017971"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:34:28.030383"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:34:58.035533",
+      "cpu_percent": 46.3,
+      "memory": {
+        "total": 17179869184,
+        "available": 2550628352,
+        "percent": 85.2,
+        "used": 6438518784,
+        "free": 70565888,
+        "active": 2501427200,
+        "inactive": 2427781120,
+        "wired": 3937091584
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275450859520,
+        "free": 188535328768,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:34:59.067520"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:34:59.108774"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:34:59.120474"
+        }
+      },
+      "health_score": 55,
+      "status": "degraded"
+    },
+    {
+      "timestamp": "2025-08-04T02:35:29.138127",
+      "cpu_percent": 52.1,
+      "memory": {
+        "total": 17179869184,
+        "available": 2470936576,
+        "percent": 85.6,
+        "used": 7135723520,
+        "free": 57425920,
+        "active": 2427240448,
+        "inactive": 2305589248,
+        "wired": 4708483072
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275447332864,
+        "free": 188538855424,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:35:30.155074"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:35:30.181108"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:35:30.197001"
+        }
+      },
+      "health_score": 55,
+      "status": "degraded"
+    },
+    {
+      "timestamp": "2025-08-04T02:36:00.204552",
+      "cpu_percent": 43.4,
+      "memory": {
+        "total": 17179869184,
+        "available": 3412115456,
+        "percent": 80.1,
+        "used": 6600540160,
+        "free": 65093632,
+        "active": 3360276480,
+        "inactive": 3301474304,
+        "wired": 3240263680
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275473154048,
+        "free": 188513034240,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:36:01.220674"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:36:01.256337"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:36:01.268407"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:36:31.276725",
+      "cpu_percent": 46.8,
+      "memory": {
+        "total": 17179869184,
+        "available": 3652993024,
+        "percent": 78.7,
+        "used": 6519930880,
+        "free": 67911680,
+        "active": 3593224192,
+        "inactive": 3563552768,
+        "wired": 2926706688
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275424866304,
+        "free": 188561321984,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:36:32.293236"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:36:32.322403"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:36:32.332702"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:37:02.341696",
+      "cpu_percent": 51.1,
+      "memory": {
+        "total": 17179869184,
+        "available": 3581526016,
+        "percent": 79.2,
+        "used": 6501056512,
+        "free": 58736640,
+        "active": 3536289792,
+        "inactive": 3492970496,
+        "wired": 2964766720
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275452145664,
+        "free": 188534042624,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:37:03.389501"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:37:03.421622"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:37:03.434369"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    },
+    {
+      "timestamp": "2025-08-04T02:37:33.446189",
+      "cpu_percent": 37.6,
+      "memory": {
+        "total": 17179869184,
+        "available": 3389685760,
+        "percent": 80.3,
+        "used": 6538477568,
+        "free": 76546048,
+        "active": 3326459904,
+        "inactive": 3282239488,
+        "wired": 3212017664
+      },
+      "disk": {
+        "total": 494384795648,
+        "used": 275501670400,
+        "free": 188484517888,
+        "percent": 59.4
+      },
+      "process_status": {
+        "deploy_code_improver": {
+          "running": true,
+          "pid": 65023,
+          "last_seen": "2025-08-04T02:37:34.470612"
+        },
+        "tu_agent_supervisor": {
+          "running": false,
+          "pid": null,
+          "last_seen": null
+        },
+        "workflow_manager": {
+          "running": true,
+          "pid": 65027,
+          "last_seen": "2025-08-04T02:37:34.504412"
+        },
+        "task_processor": {
+          "running": true,
+          "pid": 65029,
+          "last_seen": "2025-08-04T02:37:34.518329"
+        }
+      },
+      "health_score": 75,
+      "status": "healthy"
+    }
+  ]
+}

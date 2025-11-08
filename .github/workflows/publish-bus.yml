@@ -1,0 +1,82 @@
+name: Publish bus & coordination (Pages)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [ "main" ]
+    paths:
+      - "bus/outbox/**"
+      - "DevAge/coordination/**"
+      - "DevAge/SOP_v13.md"
+      - ".github/workflows/publish-bus.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  noop-pr:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "PR context: skipping Pages build/deploy; noop success."
+
+  build:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Prepare static site
+        run: |
+          set -euo pipefail
+          mkdir -p site
+          # Curated artifacts (avoid large archives)
+          mkdir -p site/bus/outbox
+          cp -f bus/outbox/bus_outbox.jsonl site/bus/outbox/ || true
+          mkdir -p site/coordination
+          cp -f DevAge/coordination/CG_ASSESS_CU.jsonl site/coordination/ || true
+          cp -f DevAge/coordination/CU_LIVE_TRANSCRIPT.md site/coordination/ || true
+          # Minimal index
+          cat > site/index.html << 'HTML'
+          <!doctype html><meta charset="utf-8"><title>DevAge Bus Mirror</title>
+          <h1>DevAge Bus Mirror (read-only)</h1>
+          <ul>
+            <li><a href="./bus/outbox/bus_outbox.jsonl">bus_outbox.jsonl</a></li>
+            <li><a href="./coordination/CG_ASSESS_CU.jsonl">CG_ASSESS_CU.jsonl</a></li>
+            <li><a href="./coordination/CU_LIVE_TRANSCRIPT.md">CU_LIVE_TRANSCRIPT.md</a></li>
+            <li><a href="./SOP_v13.html">SOP v13 (rendered)</a></li>
+          </ul>
+          HTML
+          # Render SOP to HTML if pandoc is present; otherwise embed raw md
+          if command -v pandoc >/dev/null 2>&1; then
+            pandoc -s -f gfm -t html -o site/SOP_v13.html DevAge/SOP_v13.md
+          else
+            sed 's/&/\&amp;/g;s/</\&lt;/g' DevAge/SOP_v13.md | awk 'BEGIN{print "<pre>"}{print}END{print "</pre>"}' > site/SOP_v13.html
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+         path: './DevAge/docs'
+
+  deploy:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+

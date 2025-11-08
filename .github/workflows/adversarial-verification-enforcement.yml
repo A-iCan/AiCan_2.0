@@ -1,0 +1,228 @@
+name: Adversarial Verification Enforcement (Task 4 Deployment)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      claim:
+        description: 'Claim to verify (e.g., "file.md has 1,234 lines")'
+        required: true
+      enforce_block:
+        description: 'Block on failure (true/false)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr-description-verification:
+    name: Verify PR Claims with TAA Hook
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Copy TAA pre-claim verification hook
+        run: |
+          # Hook is already present in repository per SOP v23.0
+          if [ -f ~/.claude/hooks/pre_claim_verification.sh ]; then
+            cp ~/.claude/hooks/pre_claim_verification.sh /tmp/pre_claim_verification.sh
+            chmod +x /tmp/pre_claim_verification.sh
+            echo "✅ TAA hook copied from user hooks"
+          elif [ -f .claude/hooks/pre_claim_verification.sh ]; then
+            cp .claude/hooks/pre_claim_verification.sh /tmp/pre_claim_verification.sh
+            chmod +x /tmp/pre_claim_verification.sh
+            echo "✅ TAA hook copied from repository"
+          else
+            echo "❌ ERROR: TAA pre-claim verification hook not found"
+            echo "Expected at: ~/.claude/hooks/pre_claim_verification.sh"
+            exit 1
+          fi
+
+      - name: Extract numerical claims from PR description
+        id: extract_claims
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+
+          # Extract lines containing numerical claims
+          CLAIMS=$(echo "$PR_BODY" | grep -E '[0-9]+ (lines|files|agents|packages|PRs|workflows|tests|functions)' || echo "")
+
+          if [ -z "$CLAIMS" ]; then
+            echo "No numerical claims detected in PR description"
+            echo "claims_found=false" >> $GITHUB_OUTPUT
+          else
+            echo "Numerical claims detected:"
+            echo "$CLAIMS"
+            echo "claims_found=true" >> $GITHUB_OUTPUT
+            echo "$CLAIMS" > /tmp/pr_claims.txt
+          fi
+
+      - name: Verify all extracted claims
+        if: steps.extract_claims.outputs.claims_found == 'true'
+        run: |
+          VERIFICATION_LOG="/tmp/verification_results.txt"
+          FAILURES=0
+
+          echo "=== TAA ADVERSARIAL VERIFICATION ===" | tee $VERIFICATION_LOG
+          echo "PR: #${{ github.event.pull_request.number }}" | tee -a $VERIFICATION_LOG
+          echo "Author: ${{ github.event.pull_request.user.login }}" | tee -a $VERIFICATION_LOG
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a $VERIFICATION_LOG
+          echo "" | tee -a $VERIFICATION_LOG
+
+          while IFS= read -r claim; do
+            echo "Verifying claim: $claim" | tee -a $VERIFICATION_LOG
+
+            if /tmp/pre_claim_verification.sh "$claim" >> $VERIFICATION_LOG 2>&1; then
+              echo "✅ VERIFIED: $claim" | tee -a $VERIFICATION_LOG
+            else
+              echo "❌ FAILED: $claim" | tee -a $VERIFICATION_LOG
+              FAILURES=$((FAILURES + 1))
+            fi
+            echo "" | tee -a $VERIFICATION_LOG
+          done < /tmp/pr_claims.txt
+
+          echo "=== VERIFICATION SUMMARY ===" | tee -a $VERIFICATION_LOG
+          echo "Total failures: $FAILURES" | tee -a $VERIFICATION_LOG
+
+          # Post results as PR comment
+          gh pr comment ${{ github.event.pull_request.number }} \
+            --body "$(cat $VERIFICATION_LOG)" \
+            --repo ${{ github.repository }}
+
+          if [ $FAILURES -gt 0 ]; then
+            echo "::error::TAA verification failed: $FAILURES claims could not be verified"
+            exit 1
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  manual-claim-verification:
+    name: Manual Claim Verification (Workflow Dispatch)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install TAA pre-claim verification hook
+        run: |
+          if [ -f ~/.claude/hooks/pre_claim_verification.sh ]; then
+            cp ~/.claude/hooks/pre_claim_verification.sh /tmp/pre_claim_verification.sh
+          elif [ -f .claude/hooks/pre_claim_verification.sh ]; then
+            cp .claude/hooks/pre_claim_verification.sh /tmp/pre_claim_verification.sh
+          else
+            echo "❌ ERROR: TAA hook not found"
+            exit 1
+          fi
+          chmod +x /tmp/pre_claim_verification.sh
+
+      - name: Verify claim
+        id: verify
+        run: |
+          CLAIM="${{ github.event.inputs.claim }}"
+          echo "=== TAA MANUAL VERIFICATION ==="
+          echo "Claim: $CLAIM"
+          echo "Enforce block: ${{ github.event.inputs.enforce_block }}"
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo ""
+
+          if /tmp/pre_claim_verification.sh "$CLAIM"; then
+            echo "✅ CLAIM VERIFIED"
+            echo "verification_status=success" >> $GITHUB_OUTPUT
+          else
+            echo "❌ CLAIM FAILED VERIFICATION"
+            echo "verification_status=failure" >> $GITHUB_OUTPUT
+
+            if [ "${{ github.event.inputs.enforce_block }}" = "true" ]; then
+              exit 1
+            fi
+          fi
+
+      - name: Post verification result to Team Bus
+        if: always()
+        run: |
+          STATUS="${{ steps.verify.outputs.verification_status }}"
+          CLAIM="${{ github.event.inputs.claim }}"
+
+          MESSAGE="**TAA Adversarial Verification Result**
+
+          Claim: \`$CLAIM\`
+          Status: $STATUS
+          Workflow: adversarial-verification-enforcement.yml
+          Run ID: ${{ github.run_id }}
+          Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          Per SOP v23.0 Anti-Hallucination Protocol, all numerical claims MUST be verified before posting."
+
+          gh issue comment 216 \
+            --body "$MESSAGE" \
+            --repo A-iCan/AiCan_2.0 2>/dev/null || echo "Team Bus post skipped (Issue #216 not available)"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  hook-health-check:
+    name: TAA Hook Health Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Verify TAA hook exists and is executable
+        run: |
+          echo "=== TAA HOOK HEALTH CHECK ==="
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo ""
+
+          # Check user hooks location
+          if [ -f ~/.claude/hooks/pre_claim_verification.sh ]; then
+            echo "✅ Hook found at ~/.claude/hooks/pre_claim_verification.sh"
+            LINE_COUNT=$(wc -l < ~/.claude/hooks/pre_claim_verification.sh | xargs)
+            echo "   Line count: $LINE_COUNT"
+
+            if [ -x ~/.claude/hooks/pre_claim_verification.sh ]; then
+              echo "✅ Hook is executable"
+            else
+              echo "⚠️  Hook is not executable (will be made executable during workflow)"
+            fi
+          elif [ -f .claude/hooks/pre_claim_verification.sh ]; then
+            echo "✅ Hook found at .claude/hooks/pre_claim_verification.sh (repository)"
+            LINE_COUNT=$(wc -l < .claude/hooks/pre_claim_verification.sh | xargs)
+            echo "   Line count: $LINE_COUNT"
+          else
+            echo "❌ ERROR: TAA pre-claim verification hook not found"
+            echo "Expected locations:"
+            echo "  - ~/.claude/hooks/pre_claim_verification.sh"
+            echo "  - .claude/hooks/pre_claim_verification.sh"
+            exit 1
+          fi
+
+          echo ""
+          echo "=== TEST VERIFICATION ==="
+          echo "Testing hook with sample claim..."
+
+          if [ -f ~/.claude/hooks/pre_claim_verification.sh ]; then
+            HOOK_PATH=~/.claude/hooks/pre_claim_verification.sh
+          else
+            HOOK_PATH=.claude/hooks/pre_claim_verification.sh
+          fi
+
+          chmod +x "$HOOK_PATH"
+
+          # Test with known-good claim (this workflow file)
+          WORKFLOW_LINES=$(wc -l < .github/workflows/adversarial-verification-enforcement.yml | xargs)
+          TEST_CLAIM=".github/workflows/adversarial-verification-enforcement.yml has $WORKFLOW_LINES lines"
+
+          if "$HOOK_PATH" "$TEST_CLAIM"; then
+            echo "✅ Test verification PASSED"
+          else
+            echo "❌ Test verification FAILED"
+            exit 1
+          fi
