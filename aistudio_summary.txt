@@ -1,0 +1,75 @@
+Main Logic Backend Directory:
+
+/Users/nguythe/DevAge/blackjack-multiplayer-ais/binh-xap-sam/api/src/services/
+
+Core Math & Scoring Logic:
+
+1. Scoring Engine (scoring.ts)
+- handRank5() - Ranks 5-card poker hands (TODO: implement real ranking)
+- handRank3() - Ranks 3-card hands
+- score5() / score3() - Calculates hand scores
+- royalties5() / royalties3() - Computes bonus royalties
+- isFoul() - Detects invalid arrangements (back < middle or middle < front)
+
+2. Card Arrangement Optimizer (arranger.ts)
+- generateCandidates() - Creates candidate arrangements
+- Generates k candidate arrangements (default 3, max 10)
+- Ranks by composite score (royalties - foul penalty + shape bonus)
+- Deduplicates shapes, returns top k
+
+Heuristic Strategies:
+- heuristicPairSplit() - Pair splitting strategy
+- heuristicSetBack() - Strongest set to back hand
+- heuristicFlushChase() - Flush or straight potential
+
+3. Validation Engine (validate.ts)
+- isCard() - Validates single card format (e.g., "AH")
+- validate13() - Ensures exactly 13 unique valid cards
+- Detects duplicates, invalid ranks (2-A), invalid suits (S/H/D/C)
+
+Type Definitions (domain/types.ts)
+
+Candidate {
+front: Hand3
+middle: Hand5
+back: Hand5
+foul: boolean
+royalties: number
+score_estimate?: number
+rationale?: string
+}
+
+Hand3 { cards: Card[] } // 3-card hand
+Hand5 { cards: Card[] } // 5-card hand
+Card = "AH" | "KD" | etc // String format
+
+API Routes Using This Logic:
+
+/api/src/routes/
+├── arrange.ts ← Uses arranger.ts logic
+├── simulate.ts ← Uses scoring + arranger
+└── bsx.ts ← Main BSX endpoint
+
+Compiled JavaScript Versions (for Vercel):
+
+/api/lib/services/
+├── arrangementOptimizer.js
+├── chinesePokerRules.js
+└── types.js
+
+Additional Logic Files:
+
+- api/stats.js - Statistics calculations
+- api/find-optimal.js - Optimal arrangement finder
+- api/validation.ts - Additional validation
+- api/bsx_rest_api.ts - REST wrapper
+
+Current Implementation Status:
+
+✅ Card validation working
+✅ Arrangement generation working (greedy fallback)
+⏳ Hand ranking (scoring) - STUB (TODO implementation)
+⏳ Royalties calculation - STUB (TODO implementation)
+✅ Foul detection working
+
+All these files are located in /Users/nguythe/DevAge/blackjack-multiplayer-ais/binh-xap-sam/api/ with the core business logic in the /src/services/ subdirectory.
