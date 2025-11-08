@@ -35,9 +35,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Get telemetry and rate limit statistics
+    // Get telemetry and rate limit statistics (async with Vercel KV)
     const telemetry = getTelemetrySummary();
-    const rateLimit = getRateLimitStats();
+    const rateLimit = await getRateLimitStats();
 
     // Return combined statistics
     return res.status(200).json({
