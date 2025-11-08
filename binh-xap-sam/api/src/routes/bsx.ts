@@ -58,18 +58,18 @@ router.post('/analyze', async (req, res) => {
     // Generate explanations
     const explanations = [
       `Optimal arrangement found with EV ${evUnits.toFixed(2)} units`,
-      `Front hand: ${result.arrangement.frontHand.length} cards`,
-      `Middle hand: ${result.arrangement.middleHand.length} cards`,
-      `Back hand: ${result.arrangement.backHand.length} cards`,
+      `Front hand: ${result.arrangement.front.length} cards`,
+      `Middle hand: ${result.arrangement.middle.length} cards`,
+      `Back hand: ${result.arrangement.back.length} cards`,
       `Scoop probability: ${(result.scoopProbability * 100).toFixed(1)}%`,
       `Foul probability: ${(result.foulProbability * 100).toFixed(1)}%`,
     ];
 
     res.json({
       best_set: {
-        front: result.arrangement.frontHand.map(c => `${c.rank}${c.suit}`),
-        middle: result.arrangement.middleHand.map(c => `${c.rank}${c.suit}`),
-        back: result.arrangement.backHand.map(c => `${c.rank}${c.suit}`),
+        front: result.arrangement.front.map(c => `${c.rank}${c.suit}`),
+        middle: result.arrangement.middle.map(c => `${c.rank}${c.suit}`),
+        back: result.arrangement.back.map(c => `${c.rank}${c.suit}`),
       },
       ev_units: evUnits,
       royalties,
@@ -119,9 +119,9 @@ router.post('/suggest', async (req, res) => {
     // For now, return the optimal arrangement
     const topN = [{
       arrangement: {
-        front: result.arrangement.frontHand.map(c => `${c.rank}${c.suit}`),
-        middle: result.arrangement.middleHand.map(c => `${c.rank}${c.suit}`),
-        back: result.arrangement.backHand.map(c => `${c.rank}${c.suit}`),
+        front: result.arrangement.front.map(c => `${c.rank}${c.suit}`),
+        middle: result.arrangement.middle.map(c => `${c.rank}${c.suit}`),
+        back: result.arrangement.back.map(c => `${c.rank}${c.suit}`),
       },
       ev_delta: result.ev,
       explanation: `Optimal arrangement with EV ${result.ev.toFixed(2)} units`,
