@@ -140,36 +140,19 @@ const App: React.FC = () => {
   };
 
   const handleConfirmManualCards = async () => {
-    // Emit STATUS:ACK per Coordination Pattern Protocol (SOP v24.1 § 3)
-    emitValidationCoordination('manual_card_validation', 'ACK');
-
     try {
-      // Measure performance per SOP v24.1 § 3 (Success Metrics)
-      const { result: validationResult, telemetry } = await measureValidationPerformance(
-        'manual_card_validation',
-        async () => {
-          // Convert manual cards to token strings
-          const tokens = manualCards.map(c => `${c.rank}${c.suit}`);
-          
-          // Validate using strict schema (prevents "Cannot read properties of undefined" errors)
-          const validated = validateCardTokens(tokens);
-          
-          if (!validated.success) {
-            throw new Error(`Manual entry invalid: ${validated.error}`);
-          }
+      // Convert manual cards to token strings
+      const tokens = manualCards.map(c => `${c.rank}${c.suit}`);
 
-          return { cards: validated.data };
-        }
-      );
+      // Validate using strict schema (prevents "Cannot read properties of undefined" errors)
+      const validated = validateCardTokens(tokens);
+
+      if (!validated.success) {
+        throw new Error(`Manual entry invalid: ${validated.error}`);
+      }
 
       // Normalize to flat array format
-      const normalizedCards = validationResult.cards;
-
-      // Emit STATUS:COMPLETE with telemetry
-      emitValidationCoordination('manual_card_validation', 'COMPLETE', telemetry, {
-        cards_validated: normalizedCards.length,
-        validation_latency_ms: telemetry.latency_p95_ms,
-      });
+      const normalizedCards = validated.data;
 
       // Close the manual input modal
       setShowManualInput(false);
@@ -282,12 +265,7 @@ const App: React.FC = () => {
       setManualCards([]);
     } catch (err) {
       console.error('Manual card analysis error:', err);
-      
-      // Emit STATUS:ERROR per Coordination Pattern Protocol
-      emitValidationCoordination('manual_card_validation', 'ERROR', undefined, {
-        error_message: err instanceof Error ? err.message : 'Unknown error',
-      });
-      
+
       setError(`Failed to analyze the manual cards: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`);
     } finally {
       setIsLoading(false);
