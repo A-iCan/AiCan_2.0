@@ -1,7 +1,7 @@
 import express from 'express';
 import { z } from 'zod';
-import { findOptimalArrangement } from '../../services/arrangementOptimizer';
-import { validateArrangement } from '../../services/chinesePokerRules';
+import { findOptimalArrangement } from '../../../src/services/arrangementOptimizer';
+import { validateArrangement } from '../../../src/services/chinesePokerRules';
 
 const router = express.Router();
 
