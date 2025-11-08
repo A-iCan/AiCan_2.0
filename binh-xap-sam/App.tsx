@@ -11,7 +11,6 @@ import GameSimulatorPanel from './components/GameSimulatorPanel';
 import LearningDashboard from './components/LearningDashboard';
 import StrategyExplainer from './components/StrategyExplainer';
 import { ManualCardsSchema, tokenizeCards, validateCardTokens } from './validation/manualCards';
-import { emitValidationCoordination, measureValidationPerformance } from './infra/validationTelemetry';
 
 // API Configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
