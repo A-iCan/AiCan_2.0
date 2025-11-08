@@ -1,7 +1,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { findOptimalArrangement } from '../../../api/src/services/arrangementOptimizer';
-import { validateArrangement, ArrangementEvaluation } from '../../../api/src/services/chinesePokerRules';
-import { Card, Rank, Suit } from '../../../api/src/types';
+import { findOptimalArrangement } from '../../../api/src/services/arrangementOptimizer.ts';
+import { validateArrangement, ArrangementEvaluation } from '../../../api/src/services/chinesePokerRules.ts';
+import { Card, Rank, Suit } from '../../../api/src/types.ts';
 
 // Helper: Convert card string to Card object
 function stringToCard(cardStr: string): Card {

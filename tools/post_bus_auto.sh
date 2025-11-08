@@ -2,7 +2,7 @@
 # Automated Team Bus Poster
 # Uses curl to bypass shell connector issues
 
-GH_TOKEN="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"
+: "${GH_TOKEN:?Environment variable GH_TOKEN must be set before running this script.}"
 REPO="A-iCan/AiCan_2.0"
 ISSUE=525
 

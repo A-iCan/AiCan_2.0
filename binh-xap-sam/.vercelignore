@@ -9,3 +9,9 @@ build
 *.log
 *.swp
 .DS_Store
+src
+tests
+coverage
+.github
+api/lib
+api/src

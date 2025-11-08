@@ -21,6 +21,7 @@
     "experiment:quick-baseline": "npx ts-node experiments/quick-baseline.ts"
   },
   "dependencies": {
+    "@vercel/node": "^3.1.7",
     "@google/genai": "^1.25.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",

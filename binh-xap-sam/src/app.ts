@@ -88,7 +88,7 @@ app.post('/api/v1/arrange', async (req: Request, res: Response, next: NextFuncti
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      res.status(400).json({ error: 'Validation error', details: error.errors });
+      res.status(400).json({ error: 'Validation error', details: error.issues });
     } else {
       next(error);
     }
@@ -140,7 +140,7 @@ app.post('/api/v1/simulate', async (req: Request, res: Response, next: NextFunct
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      res.status(400).json({ error: 'Validation error', details: error.errors });
+      res.status(400).json({ error: 'Validation error', details: error.issues });
     } else {
       next(error);
     }
@@ -182,7 +182,7 @@ app.post('/api/v1/evaluate', async (req: Request, res: Response, next: NextFunct
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      res.status(400).json({ error: 'Validation error', details: error.errors });
+      res.status(400).json({ error: 'Validation error', details: error.issues });
     } else {
       next(error);
     }
@@ -262,7 +262,7 @@ app.post('/api/v1/profiles/update', async (req: Request, res: Response, next: Ne
     });
   } catch (error) {
     if (error instanceof z.ZodError) {
-      res.status(400).json({ error: 'Validation error', details: error.errors });
+      res.status(400).json({ error: 'Validation error', details: error.issues });
     } else {
       next(error);
     }

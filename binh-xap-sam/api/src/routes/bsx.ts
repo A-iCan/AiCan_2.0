@@ -2,6 +2,17 @@ import express from 'express';
 import { z } from 'zod';
 import { ArrangementOptimizer } from '../../../src/services/arrangementOptimizer';
 
+const toCardArray = (hand: unknown) => {
+  if (Array.isArray(hand)) {
+    return hand;
+  }
+  if (hand && typeof hand === 'object' && 'cards' in (hand as Record<string, unknown>)) {
+    const cards = (hand as { cards?: unknown }).cards;
+    return Array.isArray(cards) ? cards : [];
+  }
+  return [];
+};
+
 const router = express.Router();
 
 // Request schemas
@@ -56,20 +67,24 @@ router.post('/analyze', async (req, res) => {
     const evUnits = result.ev || 0;
 
     // Generate explanations
+    const frontHand = toCardArray(result.arrangement.front);
+    const middleHand = toCardArray(result.arrangement.middle);
+    const backHand = toCardArray(result.arrangement.back);
+
     const explanations = [
       `Optimal arrangement found with EV ${evUnits.toFixed(2)} units`,
-      `Front hand: ${result.arrangement.front.length} cards`,
-      `Middle hand: ${result.arrangement.middle.length} cards`,
-      `Back hand: ${result.arrangement.back.length} cards`,
+      `Front hand: ${frontHand.length} cards`,
+      `Middle hand: ${middleHand.length} cards`,
+      `Back hand: ${backHand.length} cards`,
       `Scoop probability: ${(result.scoopProbability * 100).toFixed(1)}%`,
       `Foul probability: ${(result.foulProbability * 100).toFixed(1)}%`,
     ];
 
     res.json({
       best_set: {
-        front: result.arrangement.front.map(c => `${c.rank}${c.suit}`),
-        middle: result.arrangement.middle.map(c => `${c.rank}${c.suit}`),
-        back: result.arrangement.back.map(c => `${c.rank}${c.suit}`),
+        front: frontHand.map((c: any) => `${c.rank}${c.suit}`),
+        middle: middleHand.map((c: any) => `${c.rank}${c.suit}`),
+        back: backHand.map((c: any) => `${c.rank}${c.suit}`),
       },
       ev_units: evUnits,
       royalties,
@@ -80,7 +95,7 @@ router.post('/analyze', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
 
@@ -117,11 +132,15 @@ router.post('/suggest', async (req, res) => {
 
     // TODO: Implement top-N generation (task bsx-api-003)
     // For now, return the optimal arrangement
+    const frontHand = toCardArray(result.arrangement.front);
+    const middleHand = toCardArray(result.arrangement.middle);
+    const backHand = toCardArray(result.arrangement.back);
+
     const topN = [{
       arrangement: {
-        front: result.arrangement.front.map(c => `${c.rank}${c.suit}`),
-        middle: result.arrangement.middle.map(c => `${c.rank}${c.suit}`),
-        back: result.arrangement.back.map(c => `${c.rank}${c.suit}`),
+        front: frontHand.map((c: any) => `${c.rank}${c.suit}`),
+        middle: middleHand.map((c: any) => `${c.rank}${c.suit}`),
+        back: backHand.map((c: any) => `${c.rank}${c.suit}`),
       },
       ev_delta: result.ev,
       explanation: `Optimal arrangement with EV ${result.ev.toFixed(2)} units`,
@@ -134,7 +153,7 @@ router.post('/suggest', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
 
@@ -165,7 +184,7 @@ router.post('/simulate', async (req, res) => {
     if (error instanceof z.ZodError) {
       return res.status(400).json({
         error: 'Invalid request',
-        details: error.errors,
+        details: error.issues,
       });
     }
     

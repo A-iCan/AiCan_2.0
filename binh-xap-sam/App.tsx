@@ -14,7 +14,7 @@ import { ManualCardsSchema, tokenizeCards, validateCardTokens } from './validati
 import { emitValidationCoordination, measureValidationPerformance } from './infra/validationTelemetry';
 
 // API Configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
 // Helper function to convert Hand (cards: string[]) to Card[]
 function handToCards(hand: { cards: string[] }): Card[] {
@@ -416,6 +416,42 @@ const App: React.FC = () => {
       <div className="text-center">
           <h2 className="text-3xl font-bold text-gold-accent mb-2">Choose Your Input Method</h2>
           <p className="mb-8 text-light-slate">Use your camera or record your screen to capture your 13 cards.</p>
+
+          {/* Generate Random Cards Button */}
+          <div className="mb-8">
+            <button
+              onClick={async () => {
+                setIsLoading(true);
+                setError(null);
+                try {
+                  const response = await fetch(`${API_BASE_URL}/api/v1/random-hand`);
+                  const data = await response.json();
+                  if (data.ok && data.cards && data.cards.length === 13) {
+                    // Convert string cards to Card objects
+                    const cards: (Card & { id: string; timestamp: number })[] = data.cards.map((cardStr: string, idx: number) => ({
+                      rank: cardStr[0] as Rank,
+                      suit: cardStr[1] as Suit,
+                      id: `${idx}-${Date.now()}`,
+                      timestamp: Date.now()
+                    }));
+                    setManualCards(cards);
+                    setShowManualInput(true);
+                  } else {
+                    throw new Error('Invalid response from API');
+                  }
+                } catch (err) {
+                  setError(`Failed to generate cards: ${err instanceof Error ? err.message : 'Unknown error'}`);
+                } finally {
+                  setIsLoading(false);
+                }
+              }}
+              className="px-6 py-3 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition-colors"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Generating...' : '🎲 Generate Random 13 Cards'}
+            </button>
+            <p className="text-xs text-light-slate mt-2">Instantly generate a random hand and analyze it</p>
+          </div>
 
           {/* Manual Input Button */}
           <div className="mb-8">

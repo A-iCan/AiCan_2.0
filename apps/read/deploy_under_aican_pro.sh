@@ -11,7 +11,8 @@ echo "Correlation: vercel_aican_pro_deployment_20251030"
 echo ""
 
 cd /Users/nguythe/DevAge/projects/AiCan_Read
-export VERCEL_TOKEN="K3DzJU7sA6lkrKNIrDE7OGej"
+: "${VERCEL_TOKEN:?Set VERCEL_TOKEN to a valid Vercel access token before running this script.}"
+export VERCEL_TOKEN
 
 echo "[INSIGHT] AiCan (uttu-9788) has Pro Trial"
 echo "[ISSUE] CLI auto-links to uttu-9788-projects (FREE tier)"

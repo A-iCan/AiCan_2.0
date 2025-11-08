@@ -11,7 +11,8 @@ echo "Correlation: vercel_pro_team_upgrade_20251030T101437Z"
 echo ""
 
 cd /Users/nguythe/DevAge/projects/AiCan_Read
-export VERCEL_TOKEN="K3DzJU7sA6lkrKNIrDE7OGej"
+: "${VERCEL_TOKEN:?Set VERCEL_TOKEN to a valid Vercel access token before running this script.}"
+export VERCEL_TOKEN
 
 echo "[1/6] Checking if Pro upgrade is active..."
 echo ""

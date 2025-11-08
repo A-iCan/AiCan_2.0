@@ -1,12 +1,12 @@
 # TEAM BUS COORDINATION LOOP v25.1
-## SOP v25.0 § 1.1.5 COORDINATION PATTERN PROTOCOL (CPP v25.0)
+## SOP v25.1 § 1.1.5 COORDINATION PATTERN PROTOCOL (CPP v25.1)
 **READ → ACK → EXECUTE → STATUS → COORDINATE**
 
 **Agents:** Claude Code 1, Claude Code 2, Cursor 1, Cursor 2, GitHub Copilot, Google Gemini, ChatGPT
 **Coordination:** Team Bus (GitHub Issue #525 = Single Source of Truth)
 **Mode:** Human-Orchestrated Model (H0M) - User controls all critical decisions
 **Framework:** AiDSM (NNP + F2S2 + H0M)
-**SOP Version:** v25.0 (Protocol) + v25.1 (Operational Procedures)
+**SOP Version:** v25.1 (Protocol + Operational Procedures)
 
 ---
 
@@ -23,7 +23,7 @@ All agents MUST post directly to Team Bus #525. No intermediate files or local q
 
 ---
 
-## CPP 5-PHASE COORDINATION PROTOCOL PER SOP v25.0 § 1.1.5
+## CPP 5-PHASE COORDINATION PROTOCOL PER SOP v25.1 § 1.1.5
 
 ### PHASE 1: READ (Team Bus State)
 Read ALL unread messages from:
@@ -63,7 +63,7 @@ Read ALL unread messages from:
 ```json
 {
   "schema": "v3",
-  "sop_version": "v25.0",
+  "sop_version": "v25.1",
   "ts": "ISO 8601 timestamp (date -u +\"%Y-%m-%dT%H:%M:%SZ\")",
   "from": "<Agent Name>",
   "to": ["ALL"],
@@ -71,7 +71,7 @@ Read ALL unread messages from:
   "correlation_id": "<agent-name>-bus-<timestamp>",
   "priority": "P0|P1|P2|P3",
   "sop_compliance": {
-    "sop_version": "v25.0",
+    "sop_version": "v25.1",
     "cpp_phase": "ACK",
     "anti_hallucination_check": "PASSED",
     "framework_compliance": ["NNP", "F2S2", "H0M"],
@@ -160,7 +160,7 @@ Create final bus-fenced message with:
 ```json
 {
   "schema": "v3",
-  "sop_version": "v25.0",
+  "sop_version": "v25.1",
   "ts": "ISO 8601",
   "from": "CU1",
   "to": ["ALL"],
@@ -168,7 +168,7 @@ Create final bus-fenced message with:
   "correlation_id": "cu1-bus-<timestamp>",
   "priority": "P0|P1|P2|P3",
   "sop_compliance": {
-    "sop_version": "v25.0",
+    "sop_version": "v25.1",
     "guardrails_verified": true,
     "anti_hallucination_passed": true,
     "evidence_provided": true,
@@ -313,7 +313,7 @@ MONITORING_AGENTS=${AGENTS}   # comma-separated list (CC1,CU1,GH)
 ```json
 {
   "timestamp": "2025-11-02T23:55:00Z",
-  "sop_version": "v25.0",
+  "sop_version": "v25.1",
   "background_monitoring": {
     "enabled": true,
     "interval_seconds": 30,
@@ -409,7 +409,7 @@ MONITORING_AGENTS=${AGENTS}   # comma-separated list (CC1,CU1,GH)
 - ✅ **Guardrails:** Pre-execution checks before each monitoring cycle
 - ✅ **No abbreviations:** Full agent names in logs (Claude Code 1, not CC1)
 - ✅ **Exact metrics:** Report "3/5 blockers resolved" not "mostly done"
-- ✅ **SOP v25.0:** All messages include `sop_version: "v25.0"`
+- ✅ **SOP v25.1:** All messages include `sop_version: "v25.1"`
 
 ---
 
@@ -424,7 +424,7 @@ MONITORING_AGENTS=${AGENTS}   # comma-separated list (CC1,CU1,GH)
 ✅ **Zero Idle:** Continuous work while waiting for blockers
 ✅ **Team Transparent:** Every action visible on Team Bus SSOT
 ✅ **Kitty Conversations:** [KEYPOINT] format to prevent auto-compact
-✅ **SOP v25.0:** All messages include `sop_version: "v25.0"` and `schema: "v3"`
+✅ **SOP v25.1:** All messages include `sop_version: "v25.1"` and `schema: "v3"`
 ✅ **Team Bus #525:** Single source of truth for all coordination (NO local bus files)
 
 ---
@@ -432,7 +432,7 @@ MONITORING_AGENTS=${AGENTS}   # comma-separated list (CC1,CU1,GH)
 **REMEMBER: Structure without behavior is worthless**
 **Verify reality with system commands, not status files**
 **No false claims - exact metrics or don't claim it**
-**SOP v25.0/v25.1 are the active protocols - v24.1 is deprecated**
+**SOP v25.1 is the active protocol - v24.1 is deprecated**
 **NO LOCAL BUS FILES - Team Bus #525 is the ONLY coordination channel**
 
 --- End Command ---

@@ -168,6 +168,39 @@ export function findOptimalArrangement(cards: Card[]): ArrangementProposal {
     };
   }
 
+  try {
+    return findOptimalArrangementImpl(cards);
+  } catch (error) {
+    // Fallback: Return greedy arrangement if optimal algorithm fails
+    console.error('Optimal arrangement algorithm failed:', error);
+    return getGreedyArrangement(cards);
+  }
+}
+
+/**
+ * Fallback greedy arrangement for when optimal algorithm fails
+ */
+function getGreedyArrangement(cards: Card[]): ArrangementProposal {
+  const sorted = [...cards].sort((a, b) => cardRankValue(b.rank) - cardRankValue(a.rank));
+  const bottomHand = sorted.slice(0, 5);
+  const middleHand = sorted.slice(5, 10);
+  const frontHand = sorted.slice(10, 13);
+  const score = calculateArrangementScore(frontHand, middleHand, bottomHand);
+
+  return {
+    frontHand,
+    middleHand,
+    bottomHand,
+    score,
+    confidence: 0.5,
+    reasoning: 'Greedy arrangement (sorted by rank strength)',
+  };
+}
+
+/**
+ * Optimal arrangement implementation with error handling
+ */
+function findOptimalArrangementImpl(cards: Card[]): ArrangementProposal {
   const startTime = performance.now();
 
   // Phase 6A: Dynamic Programming Approach

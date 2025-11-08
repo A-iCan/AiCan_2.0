@@ -6,7 +6,11 @@
 
 const https = require('https');
 
-const GH_TOKEN = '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';
+const GH_TOKEN = process.env.GH_TOKEN;
+if (!GH_TOKEN) {
+  console.error('Environment variable GH_TOKEN must be set before running this script.');
+  process.exit(1);
+}
 const REPO = 'A-iCan/AiCan_2.0';
 const ISSUE = 525;
 

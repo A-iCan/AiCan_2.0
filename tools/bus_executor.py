@@ -5,13 +5,16 @@ SOP v25.0 Compliant - CPP Protocol
 READ → ACK → EXECUTE → STATUS → COORDINATE
 """
 import json
+import os
 import urllib.request
 import urllib.parse
 import time
 from datetime import datetime
 from collections import defaultdict
 
-GH_TOKEN = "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"
+GH_TOKEN = os.environ.get("GH_TOKEN")
+if not GH_TOKEN:
+    raise RuntimeError("Environment variable GH_TOKEN must be set before running this script.")
 REPO = "A-iCan/AiCan_2.0"
 ISSUE = 525
 

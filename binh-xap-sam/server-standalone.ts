@@ -3,6 +3,18 @@ import express from 'express';
 const app = express();
 app.use(express.json());
 
+// Enable CORS for frontend requests
+app.use((req: any, res: any, next: any) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
+
 const PORT = process.env.PORT || 3001;
 
 /**
