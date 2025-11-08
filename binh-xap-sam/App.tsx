@@ -148,7 +148,7 @@ const App: React.FC = () => {
       const validated = validateCardTokens(tokens);
 
       if (!validated.success) {
-        throw new Error(`Manual entry invalid: ${validated.error}`);
+        throw new Error(validated.error || 'Manual entry invalid: unknown error');
       }
 
       // Normalize to flat array format
@@ -266,7 +266,22 @@ const App: React.FC = () => {
     } catch (err) {
       console.error('Manual card analysis error:', err);
 
-      setError(`Failed to analyze the manual cards: ${err instanceof Error ? err.message : 'Unknown error'}. Please try again.`);
+      // Extract error message safely from various error types
+      let errorMessage = 'Unknown error';
+      if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === 'string') {
+        errorMessage = err;
+      } else if (err && typeof err === 'object' && 'message' in err) {
+        errorMessage = String((err as any).message);
+      }
+
+      // Prevent "undefined" error message
+      if (!errorMessage || errorMessage === 'undefined') {
+        errorMessage = 'Card analysis failed. Please check your card selection and try again.';
+      }
+
+      setError(`Failed to analyze the manual cards: ${errorMessage}. Please try again.`);
     } finally {
       setIsLoading(false);
     }
