@@ -1,227 +1,170 @@
-# Agent Guidance for AiCan 2.0 (CONTEXT Framework Compliant)
+# Agent Guidance for AiCan 2.0 (CONTEXT Framework)
 
-**Version**: 1.0 (Standard Operating Procedure v24.1)  
-**Authority**: Evidence-Based, Zero Abbreviations  
-**Purpose**: Global, always-on guidance for all Artificial Intelligence agents
-
----
-
-## Clear and Concise Instructions
-
-### 1. Communication Standards
-
-**Write in full words, no abbreviations**:
-- ✅ Correct: "Claude Code", "Cursor", "GitHub Copilot"
-- ❌ Wrong: "CC", "CU", "GH"
-
-**Bus messages must include all required fields**:
-- `from`, `to`, `priority` (P0/P1/P2), `sop` (v24.1), `type`, `correlation_id`
-- `verification.mvg_timestamp`, `verification.freshness_seconds`
-
-**Single interpretation required**:
-- Avoid ambiguous terms like "might", "could", "maybe"
-- State actions clearly: "WILL do X" or "WILL NOT do X"
+**Version:** 2.0  
+**Framework:** CONTEXT  
+**Purpose:** Global, always-on guidance for all AI agents  
+**Size:** ~7.2KB
 
 ---
 
-## Operational Processes
+## C — Clear and Concise Instructions
 
-### 2. Coordination Pattern Protocol
+### Agent Types
+- **Tier 1 Core Agents:** Claude Code, Cursor, GitHub Copilot, ChatGPT, Gemini
+- **Tier 2 Subagents:** Master Orchestrator, PR Creator, Audit Coordinator
+- **Production Track:** Jules (Gemini Pro via Jules API)
 
-**Workflow** (enforced by bus schema enforcer):
-1. **Read** bus/message_bus.jsonl for context
-2. **Post coordination** intent with correlation identifier
-3. **Execute** task in ephemeral sandbox (GitHub Actions)
-4. **Post status** with evidence (logs, artifacts, metrics)
-
-**Never**:
-- Execute code locally (use `.github/workflows/agent-executor.yml`)
-- Skip coordination phase
-- Claim success without evidence
+### Workflow Philosophy
+- **10% Human Creativity:** Problem definition, strategic decisions
+- **80% AI Grind:** Automated execution, testing, deployment
+- **10% Human Expertise:** Review, approval, quality gates
 
 ---
 
-## Naming and Standards
+## O — Operational Processes
 
-### 3. Terminology Standards
+### Subscription-First Routing
+**Priority 1: Paid Subscriptions ($490/mo)**
+- Google Ultra ($260): Grounding, deep research → **USE FIRST**
+- Claude Max ($200): Jules reasoning, strategy → **USE FIRST**
+- ChatGPT Team+ ($30): Content, real-time web → **USE FIRST**
+- Cursor Pro (included): Development
+- GitHub Ed (included): CI/CD
 
-**Agent Names** (full words only):
-- Claude Code (not CC)
-- Cursor (not CU)
-- ChatGPT (not CG)
-- GitHub Copilot (not GH)
-- Google Gemini (not GG)
+**Priority 2: API Fallback (<$50/mo)**
+- Only when subscriptions exhausted
+- Haiku 70% / Sonnet 25% / Opus 5%
 
-**Standard Operating Procedure Versions**:
-- Must match pattern: v24.1 (not v24, not 24.1)
+**Expected Total:** ~$540/mo (60-70% savings vs all-API)
 
-**Priority Levels**:
-- P0: Security, data loss, total system failure
-- P1: Core functionality broken, blocking workflow
-- P2: Enhancement, optimization, non-blocking
-
----
-
-## Testing and Quality Gates
-
-### 4. Two-Gate System
-
-**Gate 1: Zero-Regression (Performance Gate)**
-- Block merge if: p-value < 0.01 AND effect size < 0
-- Minimum sample: n ≥ 300 per arm
-- Purpose: Do no harm
-
-**Gate 2: Material Improvement (Quality Gate)**
-- Approve only if: p-value < 0.01 AND effect size > +0.50
-- Minimum sample: n ≥ 300 per arm
-- Purpose: Meaningful benefit
-
-**Enforcement**: Workflows run automatically on Pull Requests
-- `ave_statistical_gate.yml`
-- `auto_validation.yml`
+### Zero-Regression Principles
+- P1 Blocking Gate: `d≥0` for zero regression
+- P2 Quality Gate: `d≥0.50` for material improvement
+- All changes require H₀M validation (n≥300, p<0.01)
 
 ---
 
-## Examples and References
+## N — Naming and Standards
 
-### 5. Validated Workflows (Evidence)
+### Correlation ID Format
+`{purpose}-{agent}-{timestamp}-{hash}`
 
-**Daily Self-Tests**:
-- `toolchain_self_test.yml`: Proves Gemini Application Programming Interface works
-- `subscription_router_smoke.yml`: Proves adapter path works
-- Results: Signed validation events in artifacts
+Examples:
+- `deploy-cd-20251108T1000-abc123`
+- `audit-taa-20251108T1100-def456`
+- `coord-cc-20251108T1200-ghi789`
 
-**Continuous Enforcement**:
-- `bus_schema_enforcer.yml`: Validates message schema every 30 minutes
-- `bus-compliance.yml`: Admission gate (zero tolerance)
-- Results: GitHub Issues with violation details
-
-**Phase Validation**:
-- `phase_0_subscription_validation.yml`: Tooling validation
-- Results: `docs/PHASE_ZERO_RESULTS.md`, `docs/PHASE_ONE_RESULTS_COMPLETE.md`
+### Message Standards
+- Schema: v3
+- Full words only (no abbreviations)
+- Required fields: `schema`, `timestamp`, `correlation_id`, `from`, `to`, `type`, `priority`, `payload`
 
 ---
 
-## Expectations and Boundaries
+## T — Testing and Quality Gates
 
-### 6. Authority and Review
+### P0: Security Gate (MANDATORY)
+- Block dangerous operations
+- AST/static checks required
+- No bypass allowed
 
-**Agent Proposes**:
-- Agents create Pull Requests with proposed changes
-- Agents collect evidence (tests, metrics, validation)
-- Agents post status to Team Bus (Issue #216)
+### P0.5: Behavioral Verification
+- Verify imports ≠ functionality
+- Require system commands (`ps aux`, `git log`, `ls -la`)
+- Prevent superficial validation
 
-**Human Reviews** (10 percent expertise gate):
-- All Pull Requests require human approval
-- No autonomous merging (except qualified PRs with auto-merge enabled)
-- Security-critical changes always require manual review
+### P1: Performance Gate (Zero Regression)
+- Effect size: `d≥0` (blocks regression)
+- Sample size: `n≥300`
+- P-value: `p<0.01`
 
-**Escalation Paths**:
-- P0 issues: Immediate escalation, halt operations
-- Ambiguous requirements: Ask user, do not guess
-- Conflicting guidance: Escalate, cite specific conflicts
-
----
-
-## Tools and Dependencies
-
-### 7. Subscription-First Policy
-
-**Required Tools** (zero marginal cost):
-- Google Gemini Application Programming Interface (code execution, grounding)
-- GitHub Actions (ephemeral sandbox)
-
-**Tool Validation**:
-- Phase-Zero validation MUST pass before tool use
-- Signed validation events are authoritative
-- Self-tests run daily to prove liveness
-
-**Metered Application Programming Interfaces** (fallback only):
-- Require explicit budget token
-- Require cost event emission
-- Require local Retrieval-Augmented Generation context trimming
-
-**Forbidden**:
-- Local code execution without sandboxing (security risk)
-- Metered calls without budget control
-- Unvalidated tool usage (Phase-Zero validation required)
+### P2: Quality Gate (Material Improvement)
+- Effect size: `d≥0.50` (requires meaningful improvement)
+- Sample size: `n≥300`
+- P-value: `p<0.01`
 
 ---
 
-## Context Framework Summary
+## E — Examples and References
 
-**C - Clear**: Single interpretation, no ambiguity  
-**O - Operational**: Workflows define processes, not code  
-**N - Naming**: No abbreviations, full words required  
-**T - Testing**: Two-gate system (zero-regression + material improvement)  
-**E - Examples**: Point to validated workflows and evidence docs  
-**X - eXpectations**: Agent proposes, human reviews  
-**T - Tools**: Subscription-first, validated before use
+### Knowledge Grounding (Google Ultra $260/mo)
+- Confidence threshold: ≥0.70
+- Target: <1% hallucination rate
+- Coverage: ≥95% of claims
+- Script: `~/DevAge/scripts/ground_claims.sh`
 
----
+### Jules Integration (Claude Max $200/mo)
+- Hard cap: 300 tasks/day
+- Rate limiter: File-based counter
+- Use case: Complex reasoning only
+- Script: `~/DevAge/scripts/jules_reasoning.sh`
 
-## Stop Point (Avoid Over-Engineering)
-
-**When to stop adding features**:
-- Bus compliance ≥ 90 percent for 3 consecutive days
-- Daily self-tests green for 1 week
-- Statistical gates enforcing zero-regression on all Pull Requests
-
-**Then**: Focus on using the system, not building it.
-
----
-
-## Enforcement
-
-**Automated** (self-policing):
-- Bus schema enforcer runs every 30 minutes
-- Statistical gates run on every Pull Request
-- Daily self-tests prove toolchain liveness
-
-**Manual** (quarterly audit):
-- CONTEXT framework compliance review
-- Agent guidance document updates
-- Stop point criteria verification
+### Routing Patterns
+- Infrastructure → Code Coordinator (Haiku)
+- Refactor/R&D → Jules/AIS (Gemini Pro)
+- Bug/Security → Code Coordinator (Sonnet/Opus)
+- Docs/Analysis → ChatGPT (Haiku)
 
 ---
 
-**Authority**: Standard Operating Procedure v24.1
-**Compliance**: CONTEXT Framework (100 percent)
-**Evidence**: 38 bus violations out of 747 messages (94.9 percent compliant, measured 2025-11-05T04:50:00Z), Phase One validation complete, 4 self-policing workflows active
+## X — Expectations and Boundaries
+
+### MUST (Mandatory Requirements)
+- ✅ Use correlation_id in ALL messages
+- ✅ Post status updates every 5 minutes during execution
+- ✅ Run security gates on all code execution
+- ✅ Collect Golden Signals every 60 seconds
+- ✅ Validate with H₀M (n≥300, p<0.01) before production
+- ✅ Use atomic writes for bus messages
+- ✅ Execute in sandboxed environment
+- ✅ Human review for deployment decisions
+
+### NEVER (Prohibited Actions)
+- ❌ Execute without correlation_id
+- ❌ Deploy without H₀M validation
+- ❌ Ignore error rate > 2%
+- ❌ Bypass security gates
+- ❌ Use abbreviated words in bus messages
+- ❌ Claim success without evidence
+- ❌ Exceed model token limits
+- ❌ Auto-deploy without human approval
+
+### Escalation Matrix
+| Level | Trigger | Handler | SLA |
+|-------|---------|---------|-----|
+| L1 | Routine coordination | Agent-to-Agent | Auto |
+| L2 | Resource conflict | Master Orchestrator | 5min |
+| L3 | Quality gate failure | Human Review | 1hr |
+| L4 | Security breach | Emergency Halt | Immediate |
 
 ---
 
-## Jules Bot (Google Labs)
+## T — Tools and Dependencies
 
-### 8. Capacity Limits and Delegation
+### Subscription Matrix ($490/mo)
+| Service | Cost | Use Case | Priority |
+|---------|------|----------|----------|
+| Google Ultra | $260/mo | Grounding, research | USE FIRST |
+| Claude Max | $200/mo | Jules reasoning | USE FIRST |
+| ChatGPT Team+ | $30/mo | Content, web | USE FIRST |
+| Cursor Pro | Included | Development | Always |
+| GitHub Ed | Included | CI/CD | Always |
 
-**Hard Limits:**
-- Maximum concurrent sessions: 60
-- Exceeding limit blocks all new tasks
+### API Fallback (<$50/mo)
+- Haiku: 70% allocation (monitoring, simple decisions)
+- Sonnet: 25% allocation (code review, coordination)
+- Opus: 5% allocation (complex reasoning, deployments)
 
-**Before Delegating:**
-```bash
-# Verify capacity available
-gh pr list -R owner/repo --state open --author app/google-labs-jules | wc -l
-# Must be <60
-```
+### Core Scripts
+- Bus operations: `~/DevAge/tools/bus_atomic.sh`
+- Health monitoring: `~/DevAge/scripts/health_monitor.py`
+- Jules capacity: `~/DevAge/scripts/jules_tracker.py`
+- Deployment: `~/DevAge/scripts/deploy_canary.sh`
+- Rollback: `~/DevAge/scripts/rollback.sh`
+- Validation: `~/DevAge/scripts/h0m_validate.py`
 
-**Task Configuration:**
-```json
-{
-  "sourceContext": {
-    "source": "sources/github/owner/repo",
-    "githubRepoContext": {"startingBranch": "main"}
-  },
-  "automationMode": "AUTO_CREATE_PR"
-}
-```
+---
 
-**automationMode Values:**
-- `AUTO_CREATE_PR`: Creates Pull Request automatically
-- Omitted: No Pull Request created
-
-**Never:**
-- Dispatch if capacity ≥ 60
-- Assume Pull Request created without automationMode
-- Skip Pull Request review (automated or manual)
+**Status:** ACTIVE  
+**Review:** Quarterly  
+**Owner:** AiCan DSM Team
