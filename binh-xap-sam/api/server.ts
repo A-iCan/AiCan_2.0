@@ -331,6 +331,9 @@ app.get('/health', (req: Request, res: Response) => {
 // Export app for testing
 export default app;
 
+// Vercel serverless handler
+export { app as handler };
+
 // Start server (only if run directly, not when imported)
 // Check if running as CommonJS module
 const isMainModule = typeof require !== 'undefined' && require.main === module;
