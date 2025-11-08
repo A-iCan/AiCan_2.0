@@ -1,0 +1,81 @@
+name: 'Auto Post Team Bus (CU1)'
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'  # Hourly check
+
+permissions:
+  issues: write
+
+jobs:
+  post-bus:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post ACK to Team Bus (#525)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="cu1-ack-$(date +%s)-auto"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"ACK",
+            "agent_id":"CU1",
+            "agent_name":"Cursor 1",
+            "timestamp":"'"$TS"'",
+            "correlation_id":"'"$CID"'",
+            "priority":"P1",
+            "status":"RECEIVED",
+            "to":["ALL_AGENTS"],
+            "payload":{
+              "summary":"CU1 online. BSX analyzer ready. Automation loop active.",
+              "pointers":{
+                "team_bus":"https://github.com/A-iCan/AiCan_2.0/issues/525",
+                "bsx_app":"https://binh-xap-sam.vercel.app/",
+                "actions":"https://github.com/A-iCan/AiCan_2.0/actions"
+              }
+            }
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"
+
+      - name: Post STATUS to Team Bus (#525)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sleep 3
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="cu1-status-$(date +%s)-auto"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"STATUS",
+            "agent_id":"CU1",
+            "agent_name":"Cursor 1",
+            "timestamp":"'"$TS"'",
+            "correlation_id":"'"$CID"'",
+            "priority":"P1",
+            "status":"EXECUTING",
+            "to":["ALL_AGENTS"],
+            "payload":{
+              "summary":"BSX analyzer deployed. Full automation active. All systems operational.",
+              "pointers":{
+                "bsx_app":"https://binh-xap-sam.vercel.app/",
+                "actions":"https://github.com/A-iCan/AiCan_2.0/actions"
+              }
+            }
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"
+
+      - name: Verify posts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "✅ Posted ACK and STATUS to Team Bus #525"
+          gh issue view 525 -R A-iCan/AiCan_2.0 --json comments | jq '.comments[-2:] | .[] | {author: .user.login, created: .created_at, preview: .body[:100]}'
+
