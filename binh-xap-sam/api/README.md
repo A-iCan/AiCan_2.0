@@ -5,7 +5,7 @@
 Set `VITE_API_BASE_URL` in `.env.local`:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:8080
+VITE_API_BASE_URL=http://localhost:3001
 ```
 
 ## Production
@@ -18,5 +18,5 @@ VITE_API_BASE_URL=https://your-api-domain.com
 
 ## Default
 
-If not set, defaults to `http://localhost:8080` for local development.
+If not set, defaults to `http://localhost:3001` for local development and the current origin in production.
 

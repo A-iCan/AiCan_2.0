@@ -27,7 +27,16 @@ const getGeminiApiKey = (): string | null => {
 
 // Get API base URL with fallback
 const getApiBaseUrl = (): string => {
-  return import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+  const envBase = import.meta.env.VITE_API_BASE_URL;
+  if (envBase && typeof envBase === 'string' && envBase.trim().length > 0) {
+    return envBase.replace(/\/$/, '');
+  }
+
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin;
+  }
+
+  return 'http://localhost:3001';
 };
 
 // Detect production environment

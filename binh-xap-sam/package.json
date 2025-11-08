@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && npm run build:api",
+    "build:api": "tsc --project tsconfig.api.json && node scripts/postbuild-api.cjs",
     "preview": "vite preview",
     "test": "jest --coverage",
     "test:watch": "jest --watch",

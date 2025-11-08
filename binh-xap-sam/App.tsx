@@ -11,9 +11,10 @@ import GameSimulatorPanel from './components/GameSimulatorPanel';
 import LearningDashboard from './components/LearningDashboard';
 import StrategyExplainer from './components/StrategyExplainer';
 import { ManualCardsSchema, tokenizeCards, validateCardTokens } from './validation/manualCards';
+import apiConfig from './config/apiConfig';
 
 // API Configuration
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = apiConfig.apiBaseUrl;
 
 // Helper function to convert Hand (cards: string[]) to Card[]
 function handToCards(hand: { cards: string[] }): Card[] {
