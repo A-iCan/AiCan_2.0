@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Card } from './src/types/chinesePoker';
-import { BodySchema, parseCards, cardCodesToCards } from './src/lib/cards';
+import { BodySchema, parseCards, cardCodesToCards, safeLength, AnalyzeResponseSchema } from './src/lib/cards';
 
 interface ArrangementResult {
   arrangement: {
@@ -22,6 +22,26 @@ interface ArrangementResult {
   };
 }
 
+// API response types - defensive null-safe types
+type ApiOk = { 
+  ok: true; 
+  success: true;
+  result: ArrangementResult & {
+    recommendations?: any[];
+    meta?: Record<string, any>;
+  };
+};
+
+type ApiErr = { 
+  ok: false; 
+  success: false;
+  error: string;
+  result?: {
+    recommendations?: any[];
+    meta?: Record<string, any>;
+  };
+};
+
 function App() {
   // Safe defaults: never undefined for arrays we access .length on
   const [cards, setCards] = useState<Card[]>([]); // Always array, never undefined
@@ -36,7 +56,7 @@ function App() {
     
     // Guard: Array.isArray + exact length check BEFORE any processing
     if (!Array.isArray(cards) || cards.length !== 13) {
-      setError(`Please provide exactly 13 cards. Found: ${Array.isArray(cards) ? cards.length : 0}`);
+      setError(`Please provide exactly 13 cards. Found: ${safeLength(cards)}`);
       return;
     }
 
@@ -71,19 +91,39 @@ function App() {
         }),
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || `HTTP ${response.status}`);
+      const rawData: unknown = await response.json();
+      
+      // Validate response shape with Zod
+      const validated = AnalyzeResponseSchema.safeParse(rawData);
+      
+      if (!response.ok || !validated.success || !validated.data.ok) {
+        const errorMsg = validated.success 
+          ? (validated.data as ApiErr).error || `HTTP ${response.status}`
+          : 'Invalid response format';
+        throw new Error(errorMsg);
       }
 
-      const data = await response.json();
-      if (data.success && data.result) {
-        setResult(data.result);
+      const data = validated.data as ApiOk;
+      
+      // Defensive access: always check for result before accessing nested fields
+      if (data.result && data.success && data.result.arrangement) {
+        setResult(data.result as ArrangementResult);
       } else {
-        throw new Error('Invalid response format');
+        // Handle case where result exists but structure differs
+        const recommendations = Array.isArray(data.result?.recommendations) 
+          ? data.result.recommendations 
+          : [];
+        const meta = data.result?.meta ?? {};
+        
+        if (safeLength(recommendations) > 0 || Object.keys(meta).length > 0) {
+          setError(`Partial result received. Recommendations: ${safeLength(recommendations)}, Meta keys: ${Object.keys(meta).length}`);
+        } else {
+          throw new Error('Invalid response format: missing arrangement data');
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to analyze arrangement');
+      setResult(null); // Clear result on error
     } finally {
       setLoading(false);
     }
@@ -97,7 +137,7 @@ function App() {
     
     // Guard: Array.isArray + length check
     if (!Array.isArray(parsed) || parsed.length !== 13) {
-      setError(`Please enter exactly 13 cards. Found ${Array.isArray(parsed) ? parsed.length : 0}.`);
+      setError(`Please enter exactly 13 cards. Found ${safeLength(parsed)}.`);
       return;
     }
 
@@ -109,11 +149,11 @@ function App() {
 
     const cardObjects = cardCodesToCards(parsed);
     // Guard: ensure cardObjects is array before setting
-    if (Array.isArray(cardObjects)) {
+    if (Array.isArray(cardObjects) && cardObjects.length === 13) {
       setCards(cardObjects);
       setError(null);
     } else {
-      setError('Failed to parse cards. Please check your input format.');
+      setError(`Failed to parse cards. Found ${safeLength(cardObjects)} valid cards.`);
     }
   };
 
@@ -131,7 +171,7 @@ function App() {
   };
 
   const addCard = (suit: string, rank: string) => {
-    if (cards.length >= 13) {
+    if (safeLength(cards) >= 13) {
       setError('Maximum 13 cards allowed');
       return;
     }
@@ -189,7 +229,7 @@ function App() {
 
         {/* Card Input Section */}
         <div className="bg-navy-blue rounded-lg p-6 mb-6">
-          <h2 className="text-2xl font-semibold mb-4">Your Cards ({cards.length}/13)</h2>
+          <h2 className="text-2xl font-semibold mb-4">Your Cards ({safeLength(cards)}/13)</h2>
           
           <div className="flex gap-2 mb-4 flex-wrap">
             {cards.map((card, index) => (
@@ -218,7 +258,7 @@ function App() {
             </button>
             <button
               onClick={handleAnalyze}
-              disabled={cards.length !== 13 || loading}
+              disabled={safeLength(cards) !== 13 || loading}
               className="bg-green-600 text-white px-6 py-2 rounded font-semibold hover:bg-green-700 disabled:bg-gray-500 disabled:cursor-not-allowed transition"
             >
               {loading ? 'Analyzing...' : 'Analyze Arrangement'}

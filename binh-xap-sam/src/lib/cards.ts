@@ -1,7 +1,7 @@
 /**
  * Card Validation Utilities
  * Strong types & parsing for BSX analyzer
- * SOP v25.0 Compliant
+ * SOP v25.0 Compliant - Defensive guards to prevent undefined .length crashes
  */
 
 import { z } from "zod";
@@ -9,6 +9,22 @@ import { z } from "zod";
 export const CardCode = z.string().regex(/^(?:10|[2-9JQKA])[shdcSHDC♥♦♣♠]$/);
 
 export const CardArray = z.array(CardCode).min(1);
+
+// Response schema - always returns consistent shape (never undefined fields)
+export const AnalyzeResponseSchema = z.object({
+  ok: z.boolean(),
+  success: z.boolean().optional(),
+  result: z.object({
+    arrangement: z.any().optional(),
+    ev: z.number().optional(),
+    recommendations: z.array(z.any()).default([]), // Always array, never undefined
+    meta: z.record(z.any()).default({}), // Always object, never undefined
+  }).optional(),
+  error: z.string().optional(),
+}).refine(
+  (data) => data.ok === true || data.error !== undefined,
+  { message: "Response must have either ok=true or error" }
+);
 
 export const BodySchema = z.object({
   mode: z.enum(["manual", "deal"]).default("manual"),
@@ -21,6 +37,7 @@ export const BodySchema = z.object({
 });
 
 export type AnalyzeBody = z.infer<typeof BodySchema>;
+export type AnalyzeResponse = z.infer<typeof AnalyzeResponseSchema>;
 
 /**
  * Parse cards from various input formats
@@ -85,10 +102,18 @@ export function cardCodeToCard(code: string): { suit: string; rank: string } | n
 
 /**
  * Convert array of card codes to Card objects
+ * Always returns array (never undefined/null)
  */
 export function cardCodesToCards(codes: string[]): Array<{ suit: string; rank: string }> {
+  if (!Array.isArray(codes)) return [];
   return codes
     .map(cardCodeToCard)
     .filter((card): card is { suit: string; rank: string } => card !== null);
 }
 
+/**
+ * Safe array length access - prevents undefined .length crashes
+ */
+export function safeLength<T>(arr: T[] | undefined | null): number {
+  return Array.isArray(arr) ? arr.length : 0;
+}

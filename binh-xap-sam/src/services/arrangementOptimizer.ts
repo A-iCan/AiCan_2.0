@@ -77,8 +77,13 @@ export class ArrangementOptimizer {
     opponentIds?: string[], // Phase 6B: Opponent IDs for counter-strategies
     bankrollConfig?: BankrollConfig // Phase 6C: Bankroll config for Kelly Criterion
   ): Promise<OptimizationResult> {
+    // Guard: Prevent undefined .length crash (P0 fix)
+    if (!cards || !Array.isArray(cards)) {
+      throw new Error(`Invalid cards input: expected array, received ${typeof cards}`);
+    }
+    
     if (cards.length !== 13) {
-      throw new Error('Must provide exactly 13 cards');
+      throw new Error(`Must provide exactly 13 cards, received ${cards.length}`);
     }
 
     // Calculate statistical probabilities

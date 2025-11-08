@@ -183,6 +183,11 @@ export class OptimalDPSolver {
     cards: Card[],
     config: EVConfig = {}
   ): Promise<EVResult> {
+    // Guard: Prevent undefined .length crash (P0 fix)
+    if (!cards || !Array.isArray(cards)) {
+      throw new Error(`Invalid cards input: expected array, received ${typeof cards}`);
+    }
+    
     if (cards.length !== GAME_CONSTANTS.CARDS_PER_PLAYER) {
       throw new Error(`Must provide exactly ${GAME_CONSTANTS.CARDS_PER_PLAYER} cards`);
     }
@@ -190,9 +195,9 @@ export class OptimalDPSolver {
     // Generate all valid arrangements - delegated to HandPermutationService
     const arrangements = this.permutationService.generateAllArrangements(cards);
 
-    // Guard clause: Ensure arrangements were generated (safe null check)
-    if (!arrangements) {
-      throw new Error('Permutation service returned null or undefined');
+    // Guard clause: Ensure arrangements were generated (safe null/undefined check)
+    if (!arrangements || !Array.isArray(arrangements)) {
+      throw new Error(`Permutation service returned invalid result: ${typeof arrangements}`);
     }
 
     if (arrangements.length === 0) {

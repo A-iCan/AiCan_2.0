@@ -69,20 +69,30 @@ export class ArrangementController {
       const result = await this.optimizer.optimize(validatedCards, evConfig);
       const duration = Date.now() - startTime;
 
-      // Return result
+      // Return result - always consistent shape (never undefined fields)
       res.json({
+        ok: true,
         success: true,
-        result,
-        performance: {
-          durationMs: duration,
-          withinBudget: duration < evConfig.timeBudgetMs!,
+        result: {
+          ...result,
+          recommendations: [], // Always array, never undefined
+          meta: {
+            durationMs: duration,
+            withinBudget: duration < evConfig.timeBudgetMs!,
+          },
         },
       });
     } catch (error) {
       console.error('Arrangement optimization error:', error);
       res.status(500).json({
+        ok: false,
+        success: false,
         error: 'Failed to optimize arrangement',
         message: error instanceof Error ? error.message : 'Unknown error',
+        result: {
+          recommendations: [], // Always array, never undefined
+          meta: {}, // Always object, never undefined
+        },
       });
     }
   }

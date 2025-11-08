@@ -111,16 +111,29 @@ export default async function handler(req: any, res: any) {
       },
     } as any;
 
-    // Call controller
+    // Call controller with validated input
     await controller.optimize(expressReq, expressRes);
   } catch (error) {
-    console.error('[BSX_ANALYZE_ERROR]', {
+    // Enhanced error logging with stack trace (P0 - identify crash location)
+    const errorDetails = {
       message: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack?.split('\n').slice(0, 3).join(' | ') : undefined,
-    });
+      stack: error instanceof Error ? error.stack?.split('\n').slice(0, 5).join(' | ') : undefined,
+      timestamp: new Date().toISOString(),
+      layer: 'api-route',
+    };
+    
+    console.error('[BSX_ANALYZE_ERROR]', JSON.stringify(errorDetails, null, 2));
+    
+    // Always return consistent error shape (never undefined fields)
     res.status(500).json({
+      ok: false,
+      success: false,
       error: 'Analysis failed; please check input cards and try again.',
       message: error instanceof Error ? error.message : 'Unknown error',
+      result: {
+        recommendations: [], // Always array, never undefined
+        meta: {}, // Always object, never undefined
+      },
     });
   }
 }
