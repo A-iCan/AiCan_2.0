@@ -286,7 +286,7 @@ jobs:
           github.event.label.name != 'docs' &&
           github.event.label.name != 'security' &&
           github.event.label.name != 'production' &&
-          github.event.label.name != 'production' && github.event.label.name != 'jules'
+          github.event.label.name != 'jules'
         run: |
           CORR_ID=router-default-${{ github.run_id }}-${{ github.event.issue.number }}
           PAYLOAD=$(jq -n \
