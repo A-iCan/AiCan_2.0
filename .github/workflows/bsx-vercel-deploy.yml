@@ -61,16 +61,6 @@ jobs:
             MESSAGE="❌ P0 BSX Deployment: Vercel deployment failed. Check workflow logs for details."
           fi
 
-          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
-{
-            "ts": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "from": "GitHub Actions (BSX Vercel Deployment)",
-            "to": ["ALL"],
-            "type": "STATUS",
-            "priority": "P0",
-            "sop_version": "v25.0",
-            "correlation_id": "github-actions-bsx-vercel-deploy-${{ github.run_id }}",
-            "body": "$MESSAGE"
-}
-EOF
-)"
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          BODY="$MESSAGE - Run: https://github.com/A-iCan/AiCan_2.0/actions/runs/${{ github.run_id }}"
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"
