@@ -6,16 +6,16 @@
   "installCommand": "npm install --legacy-peer-deps",
   "framework": "vite",
   "functions": {
-    "api/**/*.ts": {
+    "server-standalone.ts": {
       "runtime": "nodejs20.x",
-      "memory": 1024,
+      "memory": 512,
       "maxDuration": 30
     }
   },
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "/api/server.ts",
+      "dest": "/server-standalone.ts",
       "methods": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
     },
     {
