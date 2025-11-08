@@ -17,9 +17,10 @@
 import { Card, Arrangement } from '../types/chinesePoker';
 import { HandEvaluator, IEvaluator } from './HandEvaluator';
 import { FoulHandValidator } from './FoulHandValidator';
-import { HandPermutationService } from './HandPermutationService';
 import { OpponentProfileService } from './OpponentProfileService';
 import { GAME_CONSTANTS, DEFAULT_SIMULATION_CONFIG } from './GameConstants';
+import { DP_Solver } from './DP_Solver';
+import { HandEvaluationCache } from './HandEvaluationCache';
 
 /**
  * Expected Value calculation result
@@ -53,28 +54,28 @@ export class OptimalDPSolver {
 
   private readonly evaluator: IEvaluator;
   private readonly foulValidator: FoulHandValidator;
-  private readonly permutationService: HandPermutationService;
   private readonly opponentService: OpponentProfileService;
+  private readonly dpSolver: DP_Solver;
+  private readonly handEvaluationCache: HandEvaluationCache;
 
   /**
    * Constructor with dependency injection
    * 
    * @param evaluator Hand evaluator service (defaults to HandEvaluator)
    * @param foulValidator Foul validator service
-   * @param permutationService Permutation service
    * @param opponentService Opponent simulation service
    */
   constructor(
     evaluator?: IEvaluator,
     foulValidator?: FoulHandValidator,
-    permutationService?: HandPermutationService,
     opponentService?: OpponentProfileService
   ) {
     // Dependency Inversion: Use provided services or create defaults
     this.evaluator = evaluator || new HandEvaluator();
     this.foulValidator = foulValidator || new FoulHandValidator(this.evaluator);
-    this.permutationService = permutationService || new HandPermutationService(this.evaluator);
     this.opponentService = opponentService || new OpponentProfileService(this.evaluator);
+    this.dpSolver = new DP_Solver();
+    this.handEvaluationCache = new HandEvaluationCache();
   }
 
   /**
@@ -192,39 +193,17 @@ export class OptimalDPSolver {
       throw new Error(`Must provide exactly ${GAME_CONSTANTS.CARDS_PER_PLAYER} cards`);
     }
 
-    // Generate all valid arrangements - delegated to HandPermutationService
-    const arrangements = this.permutationService.generateAllArrangements(cards);
-
-    // Guard clause: Ensure arrangements were generated (safe null/undefined check)
-    if (!arrangements || !Array.isArray(arrangements)) {
-      throw new Error(`Permutation service returned invalid result: ${typeof arrangements}`);
-    }
-
-    if (arrangements.length === 0) {
-      throw new Error('Failed to generate any valid arrangements');
-    }
-    
-    // Calculate EV for each arrangement
-    const evResults: EVResult[] = [];
     const startTime = Date.now();
-    const { timeBudgetMs = this.defaultTimeBudgetMs } = config;
+    const arrangement = this.dpSolver.findOptimalArrangement(cards);
+    const endTime = Date.now();
 
-    for (const arrangement of arrangements) {
-      if (Date.now() - startTime >= timeBudgetMs) break;
-      
-      const evResult = await this.calculateEV(arrangement, {
-        ...config,
-        numSimulations: Math.floor((config.numSimulations || this.defaultSimulations) / arrangements.length),
-      }, cards); // Pass player cards to exclude from simulation
-      evResults.push(evResult);
+    if (endTime - startTime > 100) {
+      console.warn(`DP solver took ${endTime - startTime}ms, which is over the 100ms budget.`);
     }
 
-    // Return arrangement with highest EV
-    if (evResults.length === 0) {
-      throw new Error('Failed to calculate EV for any arrangements');
-    }
-    evResults.sort((a, b) => b.ev - a.ev);
-    return evResults[0];
+    // Calculate EV for the optimal arrangement
+    const evResult = await this.calculateEV(arrangement, config, cards);
+
+    return evResult;
   }
 }
-

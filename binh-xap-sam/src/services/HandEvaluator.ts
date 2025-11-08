@@ -9,6 +9,7 @@
 
 import { Card, Hand } from '../types/chinesePoker';
 import { getRankValue, ROYAL_FLUSH_RANKS } from './GameConstants';
+import { HandEvaluationCache } from './HandEvaluationCache';
 
 /**
  * Interface for hand evaluation (Dependency Inversion Principle)
@@ -28,6 +29,21 @@ export interface IEvaluator {
    * Compare two hands (returns >0 if hand1 > hand2)
    */
   compareHands(hand1: Hand, hand2: Hand): number;
+
+  /**
+   * Evaluate a hand of cards
+   */
+  evaluate(cards: Card[]): Hand;
+
+  /**
+   * Get the rank of a hand
+   */
+  getHandRank(hand: Hand): number;
+
+  /**
+   * Get the value of a rank
+   */
+  getRankValue(rank: string): number;
 }
 
 /**
@@ -36,6 +52,28 @@ export interface IEvaluator {
  * Single Responsibility: Hand evaluation logic only
  */
 export class HandEvaluator implements IEvaluator {
+  private readonly handEvaluationCache: HandEvaluationCache;
+
+  constructor() {
+    this.handEvaluationCache = new HandEvaluationCache();
+  }
+
+  /**
+   * Evaluate a hand of cards
+   */
+  evaluate(cards: Card[]): Hand {
+    const key = this.handEvaluationCache.getCacheKey(cards);
+    const cachedHand = this.handEvaluationCache.get(key);
+
+    if (cachedHand) {
+      return cachedHand;
+    }
+
+    const hand: Hand = { cards };
+    this.handEvaluationCache.set(key, hand);
+    return hand;
+  }
+
   /**
    * Calculate hand strength (higher = stronger)
    */
@@ -92,6 +130,20 @@ export class HandEvaluator implements IEvaluator {
     const strength1 = this.calculateHandStrength(hand1);
     const strength2 = this.calculateHandStrength(hand2);
     return strength1 - strength2;
+  }
+
+  /**
+   * Get the rank of a hand
+   */
+  getHandRank(hand: Hand): number {
+    return this.getBaseStrength(this.getHandType(hand));
+  }
+
+  /**
+   * Get the value of a rank
+   */
+  getRankValue(rank: string): number {
+    return getRankValue(rank);
   }
 
   /**
@@ -163,4 +215,3 @@ export class HandEvaluator implements IEvaluator {
     return maxSuitCount >= 5;
   }
 }
-
