@@ -27,6 +27,38 @@ jobs:
         run: |
           pip install google-generativeai scipy numpy pandas
       
+      - name: Post ACK to Team Bus (#525)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="mergeproof-${{ github.run_id }}"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"ACK",
+            "agent_id":"GH",
+            "agent_name":"GitHub Actions - MergeProof",
+            "timestamp":"'"$TS"'",
+            "correlation_id":"'"$CID"'",
+            "priority":"P1",
+            "status":"RECEIVED",
+            "to":["ALL_AGENTS","CG"],
+            "payload":{
+              "summary":"MergeProof workflow started for PR #${{ github.event.pull_request.number }}",
+              "pr_number":"${{ github.event.pull_request.number }}",
+              "pr_title":"${{ github.event.pull_request.title }}",
+              "workflow_run":"${{ github.run_id }}",
+              "pointers":{
+                "pr":"https://github.com/A-iCan/AiCan_2.0/pull/${{ github.event.pull_request.number }}",
+                "workflow":"https://github.com/A-iCan/AiCan_2.0/actions/runs/${{ github.run_id }}"
+              }
+            }
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY" || echo "Failed to post to Team Bus, continuing..."
+      
       - name: Run Jules Backlog (if exists)
         run: |
           # Check if Jules backlog exists for this PR
@@ -82,4 +114,55 @@ jobs:
             echo "One or more gates failed. PR will be blocked."
             exit 1
           fi
+      
+      - name: Post STATUS to Team Bus (#525)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="mergeproof-${{ github.run_id }}"
+          
+          # Determine status based on outcomes
+          if [[ "${{ steps.regression_tests.outcome }}" == "success" && "${{ steps.statistical_gate.outcome }}" == "success" ]]; then
+            STATUS="SUCCESS"
+            SUMMARY="✅ MergeProof PASSED: All gates passed for PR #${{ github.event.pull_request.number }}"
+            GATES_STATUS="PASSED"
+          else
+            STATUS="FAILED"
+            SUMMARY="❌ MergeProof FAILED: One or more gates failed for PR #${{ github.event.pull_request.number }}"
+            GATES_STATUS="FAILED"
+          fi
+          
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"STATUS",
+            "agent_id":"GH",
+            "agent_name":"GitHub Actions - MergeProof",
+            "timestamp":"'"$TS"'",
+            "correlation_id":"'"$CID"'",
+            "priority":"P1",
+            "status":"'"$STATUS"'",
+            "to":["ALL_AGENTS","CG"],
+            "payload":{
+              "summary":"'"$SUMMARY"'",
+              "pr_number":"${{ github.event.pull_request.number }}",
+              "pr_title":"${{ github.event.pull_request.title }}",
+              "workflow_run":"${{ github.run_id }}",
+              "gates":{
+                "regression_tests":"${{ steps.regression_tests.outcome }}",
+                "statistical_gate":"${{ steps.statistical_gate.outcome }}",
+                "overall":"'"$GATES_STATUS"'"
+              },
+              "pointers":{
+                "pr":"https://github.com/A-iCan/AiCan_2.0/pull/${{ github.event.pull_request.number }}",
+                "workflow":"https://github.com/A-iCan/AiCan_2.0/actions/runs/${{ github.run_id }}",
+                "report":".github/agent_state/reports/last.json"
+              }
+            }
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY" || echo "Failed to post to Team Bus, continuing..."
 
