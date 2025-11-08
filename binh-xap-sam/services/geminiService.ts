@@ -1,11 +1,9 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { AnalysisResult } from '../types';
 
-if (!process.env.API_KEY) {
-    throw new Error("API_KEY environment variable not set");
-}
-
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Initialize Gemini AI client (will throw error at runtime if API_KEY is missing and API is called)
+const apiKey = process.env.API_KEY || '';
+const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
 
 const model = 'gemini-2.5-flash';
 
@@ -75,7 +73,12 @@ const analysisSchema = {
 };
 
 export async function analyzeBinhHand(imageBase64: string | null, manualCardsPrompt?: string): Promise<AnalysisResult> {
-    
+
+    // Check if API key is configured
+    if (!ai) {
+        throw new Error("API_KEY environment variable not set. Gemini analysis requires authentication.");
+    }
+
     const prompt = `
     You are a world-class Binh Xap Sam (Mậu Binh / Thirteen) strategist, operating from a deep understanding of Game Theory Optimal (GTO) play, adversarial adjustments, and multi-player dynamics. Your analysis is grounded in the quantitative framework detailed in "Optimal Decision-Making in Binh Xap Sam: A Framework for GTO and Adversarial Strategy."
 
