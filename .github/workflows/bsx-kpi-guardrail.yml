@@ -1,0 +1,135 @@
+name: BSX KPI Guardrail
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  pull-requests: read
+  statuses: write
+  issues: write
+
+jobs:
+  check-kpi-footer:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Check if PR touches BSX files
+        id: bsx_check
+        run: |
+          # Get changed files
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            CHANGED_FILES=$(git diff --name-only origin/${{ github.base_ref }}...origin/${{ github.head_ref }} 2>/dev/null || echo "")
+          else
+            CHANGED_FILES=$(git diff --name-only HEAD~1 HEAD 2>/dev/null || echo "")
+          fi
+          
+          # Check for BSX-related paths
+          BSX_PATHS=(
+            "apps/bsx"
+            "blackjack-multiplayer-ais/binh-xap-sam"
+            "binh-xap-sam"
+            "bsx"
+          )
+          
+          TOUCHES_BSX=false
+          for path in "${BSX_PATHS[@]}"; do
+            if echo "$CHANGED_FILES" | grep -qi "$path"; then
+              TOUCHES_BSX=true
+              break
+            fi
+          done
+          
+          # Also check PR title/body for BSX keywords
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          PR_BODY="${{ github.event.pull_request.body }}"
+          
+          if echo "$PR_TITLE $PR_BODY" | grep -qiE '(bsx|binh-xap-sam)'; then
+            TOUCHES_BSX=true
+          fi
+          
+          echo "touches_bsx=$TOUCHES_BSX" >> $GITHUB_OUTPUT
+          echo "Changed files:"
+          echo "$CHANGED_FILES" | head -20
+      
+      - name: Skip if not BSX-related
+        if: steps.bsx_check.outputs.touches_bsx != 'true'
+        run: |
+          echo "⏭️ PR does not touch BSX-related files, skipping KPI check"
+          exit 0
+      
+      - name: Check for KPI footer
+        if: steps.bsx_check.outputs.touches_bsx == 'true'
+        id: kpi_check
+        run: |
+          PR_BODY="${{ github.event.pull_request.body }}"
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          
+          # Combine title and body for search
+          PR_TEXT="${PR_TITLE}\n${PR_BODY}"
+          
+          # Check for kpi: footer pattern
+          # Pattern: kpi: followed by revenue/utilization/roi metrics
+          if echo -e "$PR_TEXT" | grep -qiE 'kpi:\s*(revenue|utilization|roi|projected_revenue|projected_utilization|projected_roi)'; then
+            echo "✅ KPI footer found"
+            echo "kpi_found=true" >> $GITHUB_OUTPUT
+            echo "kpi_status=success" >> $GITHUB_OUTPUT
+          else
+            echo "❌ KPI footer missing"
+            echo "kpi_found=false" >> $GITHUB_OUTPUT
+            echo "kpi_status=failure" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Post status check
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const kpiFound = '${{ steps.kpi_check.outputs.kpi_found }}' === 'true';
+            const status = kpiFound ? 'success' : 'failure';
+            const description = kpiFound 
+              ? 'KPI footer found with revenue/utilization metrics'
+              : 'Missing kpi: footer with revenue/utilization metrics';
+            
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: context.payload.pull_request.head.sha,
+              state: status,
+              target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${context.payload.pull_request.number}`,
+              description: description,
+              context: 'bsx-kpi-check'
+            });
+      
+      - name: Comment on PR if KPI missing
+        if: steps.kpi_check.outputs.kpi_found == 'false'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `## ⚠️ BSX KPI Guardrail: Missing KPI Footer
+
+This PR touches BSX-related code but is missing a \`kpi:\` footer with revenue/utilization projections.
+
+**Required Format:**
+\`\`\`
+kpi: revenue=$X/month, utilization=Y%, roi=Zpp
+\`\`\`
+
+**Example:**
+\`\`\`
+kpi: revenue=$500/month, utilization=15%, roi=+22pp
+\`\`\`
+
+Please add the KPI footer to your PR description to enable merge.`
+            });
+
