@@ -3,6 +3,7 @@ name: Coordination Dispatch with HMAC Verification (Hardened)
 on:
   repository_dispatch:
     types:
+      - coordination-dispatch
       - coordination-loop
       - first_customer
       - merge_sequence
@@ -160,6 +161,36 @@ jobs:
             
             core.setFailed("Human approval required for this action.");
 
+      - name: Heartbeat to Team Bus (#525) - Simple Dispatch
+        if: github.event.action == 'coordination-dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CID="${{ github.event.client_payload.correlation_id || github.event.client_payload.source || 'coordination-dispatch' }}"
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          ISSUE_NUM="${{ github.event.client_payload.issue_number || '525' }}"
+          
+          BODY='```json
+          {
+            "schema":"v3",
+            "type":"STATUS",
+            "agent_id":"COORD",
+            "correlation_id":"'"$CID"'-'"$(date +%s)"'",
+            "timestamp":"'"$TS"'",
+            "priority":"P2",
+            "status":"COORDINATION_DISPATCH_RECEIVED",
+            "payload":{
+              "event_type":"coordination-dispatch",
+              "source":"'"${{ github.event.client_payload.source || 'cg-relay' }}"'",
+              "issue_number":'"$ISSUE_NUM"',
+              "run_id":"'"${{ github.run_id }}"'"
+            },
+            "pointers":["https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"]
+          }
+          ```'
+          
+          gh issue comment "$ISSUE_NUM" --body "$BODY" || echo "Failed to post to Team Bus"
+
       - name: Execute Action (if approved or no approval required)
         if: steps.verify.outputs.verification_status == 'verified' && steps.policy.outputs.requires_approval != 'true'
         run: |
@@ -169,6 +200,10 @@ jobs:
           
           # Placeholder for actual coordination logic
           case "${{ steps.verify.outputs.action }}" in
+            coordination-dispatch)
+              echo "Executing coordination dispatch (CG Relay)..."
+              echo "Payload: ${{ toJson(github.event.client_payload) }}"
+              ;;
             coordination-loop)
               echo "Executing coordination loop..."
               ;;
@@ -182,7 +217,7 @@ jobs:
               echo "Executing validation..."
               ;;
             *)
-              echo "Unknown action type"
+              echo "Unknown action type: ${{ steps.verify.outputs.action }}"
               exit 1
               ;;
           esac

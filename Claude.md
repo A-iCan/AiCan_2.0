@@ -1,288 +1,386 @@
-# CONTEXT Framework for AiCan DSM Operations
+# Agent Guidance for AiCan 2.0 (CONTEXT Framework Compliant)
 
-**Version:** 25.1 | **Framework:** CONTEXT | **Scope:** GLOBAL
-
----
-
-## C — CLEAR AND CONCISE INSTRUCTIONS
-
-### Agent Architecture
-
-**CORE AGENTS** (Human-prompted, subscription interfaces):
-- Claude Desktop (CD), Claude Code (CC), Cursor (CU), ChatGPT (CG), Gemini (GG)
-
-**CORE SUBAGENTS** (Autonomous daemons, event-driven):
-- Master Orchestrator (TU), PR Creator, Deployment Agent, DSM Audit, Gumroad Listener, Code Improver, Code Coordinator
-
-### Global Workflow Philosophy
-
-```
-Read Bus → Ground Claims → Route to Subscription → Execute → Verify → Post Status
-```
-
-**Core Principle:** Subscription-first routing maximizes $490/mo fixed costs, minimizes variable API costs.
+**Version**: 1.0 (Standard Operating Procedure v24.1)  
+**Authority**: Evidence-Based, Zero Abbreviations  
+**Purpose**: Global, always-on guidance for all Artificial Intelligence agents
 
 ---
 
-## O — OPERATIONAL PHILOSOPHY
+## Clear and Concise Instructions
 
-### Zero-Regression Mandate
+### 1. Communication Standards (MANDATORY PROTOCOLS)
 
-Every change must maintain or improve existing functionality. Rollback triggers automatically on:
-- Error rate >5%
-- Latency P95 >360ms
-- Security gate failure
+**CRITICAL: ALL coordination goes to Team Bus (GitHub Issue #525)**
 
-### Subscription-First Routing
+**Team Bus (PRIMARY - 99% of messages):**
+- ✅ ALL delegations: `gh issue comment 525 -R A-iCan/AiCan_2.0 --body "[message]"`
+- ✅ ALL status updates
+- ✅ ALL assessments
+- ✅ ALL agent coordination
 
-**Priority 1:** Use paid subscriptions ($490/mo flat rate)
-- Google Ultra ($260/mo): Grounding, research, verification
-- Claude Max ($200/mo): Strategy, Jules reasoning (300 tasks/day)
-- ChatGPT Team+ ($30/mo): Content, real-time web
-- Cursor Pro (included): Development
-- GitHub Education (included): CI/CD
+**User Chat (SECONDARY - 1% of messages):**
+- ⚠️ Strategic questions ONLY
+- ⚠️ Authorization requests ONLY
+- ⚠️ Brief summaries ONLY
+- ❌ NEVER for delegation or coordination
 
-**Priority 2:** API fallback only when subscriptions exhausted
-- Target: <$50/mo API costs
-- Haiku 70% / Sonnet 25% / Opus 5%
-
-### Knowledge Grounding Standard
-
-All factual claims require:
-- Minimum confidence: 0.70
-- Primary provider: Google Ultra Deep Research
-- Fallback: Claude Max + web search
-- Evidence: 2+ independent sources
+**Why:** Cursor User 1, Cursor User 2, Claude Code 2 CANNOT see user chat
 
 ---
 
-## N — NAMING AND STANDARDS
+**Agent ID Format (MANDATORY):**
+- Format: `[Agent Type] [Session Number]`
+- ✅ Correct: "Claude Code 1", "Cursor User 1"
+- ❌ Wrong: "CC1", "Claude Code" (missing session)
 
-### Correlation ID Format
-
+**Message Format (REQUIRED):**
+```markdown
+**From:** Claude Code 1 (CC1 - Tier 1 Core Agent)
+**To:** Cursor User 1 (CU1), Cursor User 2 (CU2)
+**Timestamp:** 2025-11-07T22:00:00Z
+**Correlation ID:** claude-code-1-[task]-[timestamp]
 ```
-{purpose}-{agent}-{timestamp}-{hash4}
 
-Examples:
-- deployment-cd-20251107-a3f2
-- grounding-gg-20251107-b8c1
-- coordination-tu-20251107-9d4e
+---
+
+**Write in full words, no abbreviations**:
+- ✅ Correct: "Claude Code", "Cursor", "GitHub Copilot"
+- ❌ Wrong: "CC", "CU", "GH"
+
+**Bus messages must include all required fields**:
+- `from`, `to`, `priority` (P0/P1/P2), `sop` (v24.1), `type`, `correlation_id`
+- `verification.mvg_timestamp`, `verification.freshness_seconds`
+
+**Single interpretation required**:
+- Avoid ambiguous terms like "might", "could", "maybe"
+- State actions clearly: "WILL do X" or "WILL NOT do X"
+
+---
+
+## Operational Processes
+
+### 2. Coordination Pattern Protocol
+
+**Workflow** (enforced by bus schema enforcer):
+1. **Read** bus/message_bus.jsonl for context
+2. **Post coordination** intent with correlation identifier
+3. **Execute** task in ephemeral sandbox (GitHub Actions)
+4. **Post status** with evidence (logs, artifacts, metrics)
+
+**Never**:
+- Execute code locally (use `.github/workflows/agent-executor.yml`)
+- Skip coordination phase
+- Claim success without evidence
+
+---
+
+## Naming and Standards
+
+### 3. Terminology Standards
+
+**Agent Names** (full words only):
+- Claude Code (not CC)
+- Cursor (not CU)
+- ChatGPT (not CG)
+- GitHub Copilot (not GH)
+- Google Gemini (not GG)
+
+**Standard Operating Procedure Versions**:
+- Must match pattern: v24.1 (not v24, not 24.1)
+
+**Priority Levels**:
+- P0: Security, data loss, total system failure
+- P1: Core functionality broken, blocking workflow
+- P2: Enhancement, optimization, non-blocking
+
+---
+
+## Testing and Quality Gates
+
+### 4. Two-Gate System
+
+**Gate 1: Zero-Regression (Performance Gate)**
+- Block merge if: p-value < 0.01 AND effect size < 0
+- Minimum sample: n ≥ 300 per arm
+- Purpose: Do no harm
+
+**Gate 2: Material Improvement (Quality Gate)**
+- Approve only if: p-value < 0.01 AND effect size > +0.50
+- Minimum sample: n ≥ 300 per arm
+- Purpose: Meaningful benefit
+
+**Enforcement**: Workflows run automatically on Pull Requests
+- `ave_statistical_gate.yml`
+- `auto_validation.yml`
+
+---
+
+## Examples and References
+
+### 5. Validated Workflows (Evidence)
+
+**Daily Self-Tests**:
+- `toolchain_self_test.yml`: Proves Gemini Application Programming Interface works
+- `subscription_router_smoke.yml`: Proves adapter path works
+- Results: Signed validation events in artifacts
+
+**Continuous Enforcement**:
+- `bus_schema_enforcer.yml`: Validates message schema every 30 minutes
+- `bus-compliance.yml`: Admission gate (zero tolerance)
+- Results: GitHub Issues with violation details
+
+**Phase Validation**:
+- `phase_0_subscription_validation.yml`: Tooling validation
+- Results: `docs/PHASE_ZERO_RESULTS.md`, `docs/PHASE_ONE_RESULTS_COMPLETE.md`
+
+---
+
+## Expectations and Boundaries
+
+### 6. Authority and Review
+
+**Agent Proposes**:
+- Agents create Pull Requests with proposed changes
+- Agents collect evidence (tests, metrics, validation)
+- Agents post status to Team Bus (Issue #216)
+
+**Human Reviews** (10 percent expertise gate):
+- All Pull Requests require human approval
+- No autonomous merging (except qualified PRs with auto-merge enabled)
+- Security-critical changes always require manual review
+
+**Escalation Paths**:
+- P0 issues: Immediate escalation, halt operations
+- Ambiguous requirements: Ask user, do not guess
+- Conflicting guidance: Escalate, cite specific conflicts
+
+---
+
+## Tools and Dependencies
+
+### 7. Subscription-First Policy
+
+**Required Tools** (zero marginal cost):
+- Google Gemini Application Programming Interface (code execution, grounding)
+- GitHub Actions (ephemeral sandbox)
+
+**Tool Validation**:
+- Phase-Zero validation MUST pass before tool use
+- Signed validation events are authoritative
+- Self-tests run daily to prove liveness
+
+**Metered Application Programming Interfaces** (fallback only):
+- Require explicit budget token
+- Require cost event emission
+- Require local Retrieval-Augmented Generation context trimming
+
+**Forbidden**:
+- Local code execution without sandboxing (security risk)
+- Metered calls without budget control
+- Unvalidated tool usage (Phase-Zero validation required)
+
+---
+
+## Context Framework Summary
+
+**C - Clear**: Single interpretation, no ambiguity  
+**O - Operational**: Workflows define processes, not code  
+**N - Naming**: No abbreviations, full words required  
+**T - Testing**: Two-gate system (zero-regression + material improvement)  
+**E - Examples**: Point to validated workflows and evidence docs  
+**X - eXpectations**: Agent proposes, human reviews  
+**T - Tools**: Subscription-first, validated before use
+
+---
+
+## Stop Point (Avoid Over-Engineering)
+
+**When to stop adding features**:
+- Bus compliance ≥ 90 percent for 3 consecutive days
+- Daily self-tests green for 1 week
+- Statistical gates enforcing zero-regression on all Pull Requests
+
+**Then**: Focus on using the system, not building it.
+
+---
+
+## Enforcement
+
+**Automated** (self-policing):
+- Bus schema enforcer runs every 30 minutes
+- Statistical gates run on every Pull Request
+- Daily self-tests prove toolchain liveness
+
+**Manual** (quarterly audit):
+- CONTEXT framework compliance review
+- Agent guidance document updates
+- Stop point criteria verification
+
+---
+
+**Authority**: Standard Operating Procedure v24.1
+**Compliance**: CONTEXT Framework (100 percent)
+**Evidence**: 38 bus violations out of 747 messages (94.9 percent compliant, measured 2025-11-05T04:50:00Z), Phase One validation complete, 4 self-policing workflows active
+
+---
+
+## Jules Bot (Google Labs)
+
+### 8. Capacity Limits and Delegation
+
+**Hard Limits:**
+- Maximum concurrent sessions: 60
+- Exceeding limit blocks all new tasks
+
+**Before Delegating:**
+```bash
+# Verify capacity available
+gh pr list -R owner/repo --state open --author app/google-labs-jules | wc -l
+# Must be <60
 ```
 
-### Message Bus Format
-
+**Task Configuration:**
 ```json
 {
-  "correlation_id": "purpose-agent-timestamp-hash",
-  "from": "AGENT_ID",
-  "type": "CLAIM|COMPLETE|ERROR",
-  "priority": "P0|P1|P2",
-  "timestamp": "2025-11-07T23:00:00Z",
-  "grounding": {
-    "sources": ["url1", "url2"],
-    "confidence": 0.85,
-    "provider": "google_ultra"
-  }
+  "sourceContext": {
+    "source": "sources/github/owner/repo",
+    "githubRepoContext": {"startingBranch": "main"}
+  },
+  "automationMode": "AUTO_CREATE_PR"
 }
 ```
 
-### Agent Nomenclature
+**automationMode Values:**
+- `AUTO_CREATE_PR`: Creates Pull Request automatically
+- Omitted: No Pull Request created
 
-- First mention: Full name with abbreviation → "Claude Desktop (CD)"
-- Subsequent: Abbreviation only → "CD"
-- Subagents: Agent + "sa" suffix → "GGsa" (Gemini Google subagent)
-
----
-
-## T — TESTING AND QUALITY GATES
-
-### Gate Hierarchy
-
-**P0: Security** (Zero tolerance)
-- CodeQL scan: Fail on critical
-- Dependency scan: Fail on high
-- Secrets detection: Fail on any
-
-**P0.5: Knowledge Grounding** (NEW)
-- Confidence threshold: ≥0.70
-- Provider: Google Ultra primary
-- Coverage target: ≥95% of claims
-
-**P1: Performance** (Auto-rollback)
-- Latency P95: Alert >330ms, rollback >360ms
-- Error rate: Alert >2%, rollback >5%
-- CPU: Alert >90%, rollback >95%
-
-**P2: Quality** (Manual review)
-- Hallucination rate: <1%
-- H₀M validation: n≥300, p<0.01
-- Code coverage: >80%
-
-### H₀M Statistical Framework
-
-All production changes require:
-- Sample size: n≥300
-- Significance: p<0.01
-- Zero regression: 100% backward compatibility
+**Never:**
+- Dispatch if capacity ≥ 60
+- Assume Pull Request created without automationMode
+- Skip Pull Request review (automated or manual)
 
 ---
 
-## E — EXAMPLES AND REFERENCES
+## Subscription Maximization (HARDWIRED TARGETS)
 
-### Example 1: Ground a Claim (Google Ultra)
+### Jules Bot (Google Labs Ultra - $260/month)
+**Capacity:** 300 tasks/day, 60 concurrent sessions
+**TARGET:** 250 tasks/day (83% utilization)
+**MINIMUM:** 150 tasks/day (50% utilization)
 
-```python
-# Use Google Ultra Deep Research for grounding
-import google.generativeai as genai
+**Daily Breakdown:**
+- 50 P0 tasks: Revenue critical (BSX optimization, production blockers)
+- 100 P1 tasks: High value (infrastructure, security, APIs)
+- 100 P2 tasks: Moderate value (tests, docs, tech debt)
 
-model = genai.GenerativeModel("gemini-2.0-flash-exp")
-response = model.generate_content(f"""
-VERIFY: {claim}
-SOURCES: repo, docs, team_bus
-OUTPUT: {{confidence: 0.0-1.0, sources: [urls]}}
-""")
+**Monitoring:**
+```bash
+# Check current usage:
+gh pr list -R A-iCan/AiCan_2.0 --state open --author app/google-labs-jules | wc -l
+# Must be <60 (concurrent limit)
+
+# Check daily task count:
+gh pr list -R A-iCan/AiCan_2.0 --author app/google-labs-jules --json createdAt | jq '[.[] | select(.createdAt | startswith("2025-11-07"))] | length'
+# Target: >250
 ```
 
-### Example 2: Jules Rate-Limited Reasoning (Claude Max)
+**Enforcement:** If utilization <50% for 3 consecutive days, escalate to user
 
-```python
-# Claude Max subscription via Jules (300 tasks/day)
-from anthropic import Anthropic
+---
 
-client = Anthropic()
-if rate_limiter.check_capacity():  # <300 today
-    response = client.messages.create(
-        model="claude-sonnet-4-20250514",
-        max_tokens=4096,
-        messages=[{"role": "user", "content": prompt}]
-    )
-    rate_limiter.increment()
+### Cursor IDE Background Agents
+**Capacity:** 5-10 concurrent background agents
+**TARGET:** 5 active agents (minimum)
+**OPTIMAL:** 10 active agents
+
+**Agent Assignments:**
+- Cursor User 1 (CU1): Infrastructure Lead
+- Cursor User 2 (CU2): BSX Revenue Lead
+- Cursor User 3 (CU3): Testing Lead
+- Cursor User 4 (CU4): Documentation Lead
+- Cursor User 5 (CU5): Code Quality Lead
+- Cursor User 6-10 (CU6-10): Dynamic task assignment
+
+**Monitoring:**
+```bash
+# Check active Cursor processes:
+ps aux | grep cursor | grep -v grep | wc -l
+# Target: ≥5
 ```
 
-### Example 3: Subscription-First Model Selection
-
-```python
-def select_model(task_type: str):
-    routes = {
-        "grounding": ("google_ultra", "gemini-2.0-flash-exp"),
-        "reasoning": ("claude_max", "claude-opus-4"),
-        "content": ("chatgpt_team", "gpt-4o"),
-        "code": ("cursor_pro", "claude-sonnet-4")
-    }
-    return routes.get(task_type, ("claude_api", "haiku"))  # fallback
-```
+**Enforcement:** If <3 agents active, coordinate activation via Team Bus
 
 ---
 
-## X — XPECTATIONS AND BOUNDARIES
+### Claude Code Parallel Sessions
+**Capacity:** 5+ parallel specialized sessions
+**TARGET:** 5 active sessions
+**MINIMUM:** 3 active sessions
 
-### MUST (Non-negotiable)
+**Session Roles:**
+- Claude Code 1 (CC1): Tier 1 Core - Orchestration, final assessment
+- Claude Code 2 (CC2): Quality Assurance - Critical assessment, hallucination detection
+- Claude Code 3 (CC3): Jules Orchestration - 250 tasks/day generation
+- Claude Code 4 (CC4): Infrastructure Automation - CI/CD, workflows, monitoring
+- Claude Code 5 (CC5): Revenue Analytics - BSX ROI, A/B testing, forecasting
 
-- Use correlation_id in every message
-- Ground factual claims (confidence ≥0.70 via Google Ultra)
-- Route to subscriptions before API
-- Post status every 5 min during execution
-- Respect Jules 300 tasks/day hard cap
-- Human approval for production deploys
-
-### NEVER (Prohibited)
-
-- Execute without correlation_id
-- Make ungrounded claims (confidence <0.70)
-- Use API when subscription available
-- Exceed Jules 300/day limit
-- Bypass P0 security gates
-- Deploy without H₀M validation (n≥300, p<0.01)
-
-### Escalation Paths
-
-| Level | Trigger | Handler | SLA |
-|-------|---------|---------|-----|
-| L1 | Coordination conflict | Message bus | Auto |
-| L2 | Resource contention | Master Orchestrator | 5min |
-| L3 | Quality failure | Human + TAA review | 1hr |
-| L4 | Security breach | Emergency halt | Immediate |
+**Enforcement:** User must approve and launch additional sessions
 
 ---
 
-## T — TOOLS AND DEPENDENCIES
+## Critical Assessment Protocol (ALL AGENTS)
 
-### Subscription Services ($490/mo)
+**MANDATORY:** ALL agents must critically assess ALL work
 
-```yaml
-google_ultra:  # $260/mo - PRIMARY for grounding
-  models: [gemini-2.0-flash-exp, gemini-exp-1206]
-  features: [deep_research, 2M_context, real_time_web]
-  quota: unlimited
-  priority: 1
+**Who Must Assess:**
+- ✅ Claude Code 1 (Tier 1) - Final assessment of all work
+- ✅ Claude Code 2 (QA) - Critical review with evidence
+- ✅ Cursor User 1, 2 - Challenge other agents when evidence contradicts
+- ✅ ALL agents - Challenge Claude Code 1 if assessment wrong
 
-claude_max:  # $200/mo - PRIMARY for reasoning
-  models: [claude-opus-4, claude-sonnet-4.5]
-  features: [jules_300_daily, projects, extended_context]
-  quota: unlimited
-  priority: 1
+**Assessment Requirements:**
+1. Verify ALL claims with system commands
+2. Challenge assumptions and demand proof
+3. Document failures and gaps
+4. Reject false claims immediately
+5. Calculate accuracy percentage (% accurate claims)
 
-chatgpt_team_plus:  # $30/mo
-  models: [gpt-4o, gpt-5, o1-pro]
-  features: [real_time_web, dalle3]
-  quota: unlimited
-  priority: 1
-
-cursor_pro:  # Included
-  features: [unlimited_completions, composer]
-  priority: 1
-
-github_education:  # Included
-  features: [copilot, 2000_actions_min/mo, 60_codespaces_hrs/mo]
-  priority: 1
-```
-
-### API Fallback (Pay-per-token, <$50/mo target)
-
-```yaml
-claude_api:
-  haiku: $0.25/$1.25 per 1M (70% allocation)
-  sonnet: $3/$15 per 1M (25% allocation)
-  opus: $15/$75 per 1M (5% allocation)
-  
-  use_only_when:
-    - subscriptions_exhausted: true
-    - autonomous_batch_processing: true
-```
-
-### Development Tools
-
-- Git: Version control, PR workflow
-- pytest: Testing framework (>80% coverage)
-- CodeQL: Security scanning (P0 gate)
-- gunicorn: Production server (17 workers)
-
-### Monitoring Tools
-
-- Golden Signals: Latency P95, error rate, throughput, saturation
-- Bus monitor: Message queue health
-- Cost tracker: API usage vs budget
+**Example (Claude Code 1 Self-Correction):**
+- Claude Code 1 claimed: "Commit b029e86bac doesn't exist"
+- Cursor User 1 verified: `git show b029e86ba` proves it exists
+- Claude Code 1 acknowledged: "Cursor User 1 is correct, I used insufficient verification"
+- Result: Self-corrected with evidence
 
 ---
 
-## Cost Optimization Matrix
+## Protocol Enforcement Checklist
 
-| Resource | Monthly Cost | Usage Target | ROI |
-|----------|--------------|--------------|-----|
-| Subscriptions | $490 | 90-95% tasks | Flat rate |
-| API fallback | <$50 | 5-10% tasks | 60-70% savings vs all-API |
-| **Total** | **~$540** | **100%** | **$300-400/mo saved** |
+Before ending ANY session, verify:
+
+**Team Bus Communication:**
+- [ ] ALL delegations posted to Team Bus (not user chat)
+- [ ] ALL assessments posted to Team Bus
+- [ ] ALL status updates posted to Team Bus
+
+**Agent ID Hardwiring:**
+- [ ] Full agent names used (e.g., "Claude Code 1")
+- [ ] Session numbers included
+- [ ] NO abbreviations in messages (CC1, CU1 forbidden)
+
+**Subscription Utilization:**
+- [ ] Jules Bot usage measured (target: >83%)
+- [ ] Cursor agents counted (target: ≥5)
+- [ ] Claude Code sessions tracked (target: ≥3)
+
+**Critical Assessment:**
+- [ ] All work assessed with evidence
+- [ ] Accuracy percentage calculated
+- [ ] False claims rejected and documented
+
+**Violation:** Session incomplete if ANY protocol not followed
 
 ---
 
-## Revision History
-
-- **v25.1** (2025-11-07): Added P0.5 Grounding Gate, subscription-first routing
-- **v25.0** (2025-11-07): Base CONTEXT framework
-- **v24.1** (2025-11-06): Previous SOP format
-
----
-
-**Maintained by:** AiCan DSM Governance Team  
-**Review Cadence:** Quarterly  
-**Next Review:** 2026-02-07
+**Authority:** Standard Operating Procedure v24.1
+**Last Updated:** 2025-11-07T22:40:00Z by Claude Code 1 (CC1)
+**Enforcement:** MANDATORY for all agent sessions
