@@ -7,6 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Selectively checkout BSX submodule
+        run: git submodule update --init --depth=1 blackjack-multiplayer-ais
+
       - uses: actions/setup-node@v4
         with: { node-version: '20.x' }
       - run: npm ci
