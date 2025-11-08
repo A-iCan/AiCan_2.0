@@ -1,0 +1,40 @@
+name: 'CG Relay — Bus trigger to repository_dispatch'
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+  actions: write
+
+jobs:
+  relay:
+    if: ${{ github.event.issue.number == 525 }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+
+      - name: Extract fenced bus JSON (schema v3)
+        id: parse
+        run: |
+          BODY=$(jq -r '.comment.body' "$GITHUB_EVENT_PATH")
+          CODE=$(awk '/```bus|```json/{flag=1;next}/```/{flag=0}flag' <<< "$BODY")
+          echo "payload=$CODE" >> $GITHUB_OUTPUT
+
+      - name: Guard — require PRIMARY_PATH_TRIGGER
+        id: guard
+        run: |
+          if ! grep -q 'PRIMARY_PATH_TRIGGER' <<< "${{ steps.parse.outputs.payload }}"; then
+            echo 'No PRIMARY_PATH_TRIGGER found — exiting.'
+            exit 0
+          fi
+
+      - name: Emit repository_dispatch (coordination-dispatch.yml)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api repos/${{ github.repository }}/dispatches \n            -X POST \n            -F event_type=cg-relay \n            -F client_payload='{"source":"bus","correlation_id":"'"${{ github.run_id }}"'"}'
+          echo '✅ repository_dispatch sent.'
