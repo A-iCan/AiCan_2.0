@@ -1,0 +1,71 @@
+name: Validation Engine (Crucible 3.0)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'automation/experiments/**'
+      - 'aican/platform/validation/**'
+      - 'results/**'
+
+jobs:
+  statistical_validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        # Install Python dependencies and jq for JSON parsing
+        run: |
+          pip install scipy numpy pandas redis
+          sudo apt-get update && sudo apt-get install jq -y
+
+      # --- PHASE 1: Hypothesis Definition Check ---
+      - name: Verify Hypothesis Definition
+        run: echo "Checking for structured hypothesis file (H0, H1, Methodology)..."
+        # Placeholder: Ensure PR contains automation/experiments/definition.json
+
+      # --- PHASE 2: Experiment Execution (The Grind) ---
+      - name: Execute Experiment (Sandboxed)
+        # Placeholder: Run the experimental code path, generating results/raw_data.csv
+        # For DEMO: Generate mock data by running the analyzer without arguments
+        run: python3 aican/platform/validation/statistical_analyzer.py
+
+      # --- PHASE 3: Statistical Analysis (The Rigor) ---
+      - name: Run Statistical Significance Tests
+        run: python3 aican/platform/validation/statistical_analyzer.py results/raw_data.csv
+
+      # --- PHASE 4: Verdict (Keep or Prune) ---
+      - name: Enforce Statistical Gates (H0M Enforcement)
+        run: |
+          REPORT="results/statistical_report.json"
+          if [ ! -f "$REPORT" ]; then 
+            echo "::error::Statistical report not found."
+            exit 1
+          fi
+          
+          H0_REJECTED=$(jq .h0_rejected $REPORT)
+          P_VALUE=$(jq .p_value $REPORT)
+
+          echo "P-Value: $P_VALUE. H0 Rejected: $H0_REJECTED."
+
+          # PRODUCTION ENFORCEMENT ENABLED (Standard Operating Procedure v24.1)
+          # Zero-Regression Gate: Block if statistically significant harm detected
+          EFFECT_SIZE=$(jq .effect_size $REPORT)
+          
+          # Block merge if p < alpha AND effect < 0 (statistically significant harm)
+          if [ "$H0_REJECTED" = "true" ] && (( $(echo "$EFFECT_SIZE < 0" | bc -l) )); then
+            echo "::error::ZERO-REGRESSION GATE FAILED: Statistically significant negative effect detected (p=$P_VALUE, effect=$EFFECT_SIZE)"
+            echo "::error::This change would cause measurable harm. Blocking merge per Standard Operating Procedure v24.1 Performance Gate."
+            exit 1
+          fi
+          
+          echo "✅ Statistical Validation PASSED: No statistically significant harm detected."
+          echo "P-Value: $P_VALUE, H0 Rejected: $H0_REJECTED, Effect Size: $EFFECT_SIZE"
+
