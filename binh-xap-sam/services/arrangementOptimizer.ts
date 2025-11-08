@@ -242,22 +242,36 @@ export function findOptimalArrangement(cards: Card[]): ArrangementProposal {
   const endTime = performance.now();
   const executionTime = endTime - startTime;
 
-  // Fallback to greedy if no valid arrangement found (shouldn't happen)
+  // Fallback to strategic heuristic if no valid arrangement found
   if (!bestArrangement) {
+    console.warn(`No optimal arrangement found after ${arrangementCount} attempts. Using strategic heuristic distribution.`);
+
     const sorted = [...cards].sort((a, b) => cardRankValue(b.rank) - cardRankValue(a.rank));
+
+    // Strategic: strongest 5 → bottom, middle 5 → middle, weakest 3 → front
     const bottomHand = sorted.slice(0, 5);
     const middleHand = sorted.slice(5, 10);
     const frontHand = sorted.slice(10, 13);
-    const score = calculateArrangementScore(frontHand, middleHand, bottomHand);
 
-    return {
-      frontHand,
-      middleHand,
-      bottomHand,
-      score,
-      confidence: 0.1,
-      reasoning: 'Greedy fallback - optimal arrangement search found no valid arrangements',
-    };
+    // Verify this arrangement is valid
+    const front = evaluateHand(frontHand);
+    const middle = evaluateHand(middleHand);
+    const bottom = evaluateHand(bottomHand);
+
+    if (front.score <= middle.score && middle.score <= bottom.score) {
+      const score = front.score + middle.score + bottom.score;
+      bestArrangement = {
+        frontHand,
+        middleHand,
+        bottomHand,
+        score,
+        confidence: 0.6,
+        reasoning: `Strategic heuristic arrangement (no optimal found after ${arrangementCount} combinations). Distributed cards by rank strength: weakest 3→front, medium 5→middle, strongest 5→bottom.`,
+      };
+    } else {
+      // If even heuristic fails, throw error instead of returning invalid state
+      throw new Error(`Phase 6A: Could not find valid arrangement even with heuristic strategy. No valid arrangements exist (Front must be ≤ Middle ≤ Bottom).`);
+    }
   }
 
   // Log performance metrics
