@@ -9,7 +9,9 @@
 
 import { Card, Arrangement } from '../types/chinesePoker';
 import { IEvaluator } from './HandEvaluator';
-import { getRankValue, DEFAULT_PERMUTATION_LIMITS, GAME_CONSTANTS } from './GameConstants';
+import { DEFAULT_PERMUTATION_LIMITS, GAME_CONSTANTS } from './GameConstants';
+import { HandStrengthCalculator } from './HandStrengthCalculator';
+import { SuitDistributionAnalyzer } from './SuitDistributionAnalyzer';
 
 /**
  * Configuration for arrangement generation
@@ -21,14 +23,20 @@ export interface PermutationConfig {
 
 /**
  * Hand Permutation Service
- * 
+ *
  * Single Responsibility Principle: Only responsible for generating arrangements
+ * Improved with intelligent limiting using hand strength and suit diversity scoring
  */
 export class HandPermutationService {
   private readonly defaultMaxFront = DEFAULT_PERMUTATION_LIMITS.MAX_FRONT_COMBINATIONS;
   private readonly defaultMaxMiddle = DEFAULT_PERMUTATION_LIMITS.MAX_MIDDLE_COMBINATIONS;
+  private readonly strengthCalculator: HandStrengthCalculator;
+  private readonly suitAnalyzer: SuitDistributionAnalyzer;
 
-  constructor(private readonly evaluator: IEvaluator) {}
+  constructor(private readonly evaluator: IEvaluator) {
+    this.strengthCalculator = new HandStrengthCalculator(evaluator);
+    this.suitAnalyzer = new SuitDistributionAnalyzer();
+  }
 
   /**
    * Generate all valid arrangements (3-5-5 structure)
@@ -57,15 +65,28 @@ export class HandPermutationService {
     // Generate combinations for front hand
     const frontCombos = this.combinations(cards, GAME_CONSTANTS.FRONT_HAND_SIZE);
     
-    // Limit to top N front combinations by card strength (performance optimization)
+    // Limit to top N front combinations by intelligent scoring (performance optimization)
+    // Score = 60% hand strength + 40% suit diversity
     const sortedFrontCombos = frontCombos
-      .map(combo => ({
-        combo,
-        strength: this.calculateComboStrength(combo),
-      }))
-      .sort((a, b) => b.strength - a.strength)
+      .map((combo) => {
+        const arrangement = {
+          front: { cards: combo },
+          middle: { cards: [] }, // Will fill in middle later
+          back: { cards: [] }, // Will fill in back later
+        };
+        const strength = this.strengthCalculator.calculateArrangementStrength(
+          arrangement
+        );
+        const suitDiversity = this.suitAnalyzer.calculateSuitDiversity(
+          arrangement
+        );
+        // Weighted score: 60% strength + 40% suit diversity
+        const score = strength * 0.6 + suitDiversity * 0.4;
+        return { combo, score };
+      })
+      .sort((a, b) => b.score - a.score)
       .slice(0, maxFrontCombinations)
-      .map(item => item.combo);
+      .map((item) => item.combo);
     
     for (const frontCards of sortedFrontCombos) {
       const remainingCards = cards.filter(c => 
@@ -75,15 +96,28 @@ export class HandPermutationService {
       // Generate combinations for middle hand
       const middleCombos = this.combinations(remainingCards, GAME_CONSTANTS.MIDDLE_HAND_SIZE);
       
-      // Limit to top N middle combinations (performance optimization)
+      // Limit to top N middle combinations by intelligent scoring (performance optimization)
+      // Score = 60% hand strength + 40% suit diversity
       const sortedMiddleCombos = middleCombos
-        .map(combo => ({
-          combo,
-          strength: this.calculateComboStrength(combo),
-        }))
-        .sort((a, b) => b.strength - a.strength)
+        .map((combo) => {
+          const arrangement = {
+            front: { cards: frontCards },
+            middle: { cards: combo },
+            back: { cards: [] }, // Will fill in back later
+          };
+          const strength = this.strengthCalculator.calculateArrangementStrength(
+            arrangement
+          );
+          const suitDiversity = this.suitAnalyzer.calculateSuitDiversity(
+            arrangement
+          );
+          // Weighted score: 60% strength + 40% suit diversity
+          const score = strength * 0.6 + suitDiversity * 0.4;
+          return { combo, score };
+        })
+        .sort((a, b) => b.score - a.score)
         .slice(0, maxMiddleCombinations)
-        .map(item => item.combo);
+        .map((item) => item.combo);
       
       for (const middleCards of sortedMiddleCombos) {
         const backCards = remainingCards.filter(c => 
@@ -99,14 +133,6 @@ export class HandPermutationService {
     }
     
     return arrangements;
-  }
-
-  /**
-   * Calculate combination strength (sum of rank values)
-   * Used for sorting combinations by strength
-   */
-  private calculateComboStrength(cards: Card[]): number {
-    return cards.reduce((sum, card) => sum + getRankValue(card.rank), 0);
   }
 
   /**

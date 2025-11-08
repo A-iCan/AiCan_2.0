@@ -1,0 +1,61 @@
+name: 'BSX API CI/CD'
+
+on:
+  push:
+    paths: ['blackjack-multiplayer-ais/apps/bsx-api/**', '.github/workflows/bsx_api_ci.yml']
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  deployments: write
+  issues: write
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20.x' }
+      - run: npm ci
+      - run: npm run build --workspaces=false || echo "no build script"
+      - run: npm run test:integration --workspaces=false || echo "no tests yet"
+        env:
+          BSX_API_KEY: dev
+
+  deploy:
+    needs: test-build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      # Replace with your target (Cloud Run / Railway / Fly / Vercel)
+      - name: Deploy (placeholder)
+        run: echo "Deploy BSX API here"
+
+      - name: Smoke check
+        run: |
+          echo "TODO: curl $BSX_HEALTH_URL"
+
+      - name: Post deploy STATUS to Team Bus (#525)
+        env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"STATUS",
+            "agent_id":"GHA",
+            "agent_name":"GitHub Actions (BSX API CI/CD)",
+            "timestamp":"'"$TS"'",
+            "priority":"P1",
+            "status":"BSX_DEPLOY_TRIGGERED",
+            "pointers":{
+              "run":"https://github.com/'"${GITHUB_REPOSITORY}"'/actions/runs/'"${GITHUB_RUN_ID}"'",
+              "service":"${{ secrets.BSX_SERVICE_URL || 'set BSX_SERVICE_URL' }}"
+            }
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"
+

@@ -94,12 +94,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
-            \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
-            \"from\": \"GitHub Actions (BSX API Deploy)\",
-            \"to\": [\"ALL\"],
+            \"schema\": \"v3\",
+            \"sop_version\": \"v25.0\",
             \"type\": \"STATUS\",
-            \"priority\": \"P1\",
+            \"agent_id\": \"GHA\",
+            \"agent_name\": \"GitHub Actions (BSX API Deploy)\",
+            \"timestamp\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
             \"correlation_id\": \"bsx-api-deploy-${{ github.run_id }}\",
+            \"priority\": \"P1\",
+            \"status\": \"DEPLOY_COMPLETE\",
+            \"to\": [\"ALL_AGENTS\"],
             \"payload\": {
               \"action\": \"DEPLOY_COMPLETE\",
               \"environment\": \"${{ inputs.environment || 'production' }}\",

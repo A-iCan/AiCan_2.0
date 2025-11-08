@@ -44,6 +44,7 @@ jobs:
           
           gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
             \"schema\": \"v3\",
+            \"sop_version\": \"v25.0\",
             \"type\": \"STATUS\",
             \"agent_id\": \"GHA\",
             \"agent_name\": \"GitHub Actions (BSX API CI)\",

@@ -1,243 +1,37 @@
-name: Coordination Dispatch with HMAC Verification (Hardened)
+name: 'Coordination Dispatch (listener)'
 
 on:
   repository_dispatch:
-    types:
-      - coordination-dispatch
-      - coordination-loop
-      - first_customer
-      - merge_sequence
-      - validation
+    types: [coordination-dispatch]
 
 permissions:
-  contents: write
-  pull-requests: write
   issues: write
 
 jobs:
-  verify-and-dispatch:
+  listen:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Log payload
+        run: echo '${{ toJson(github.event.client_payload) }}'
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Verify HMAC-SHA256 (CG's strict verification, no bypass)
-        id: verify
-        if: github.event.action != 'coordination-dispatch'
-        env:
-          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
-        run: |
-          set -euo pipefail
-          
-          # Dump payload for verification
-          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
-          
-          # Extract fields
-          origin=$(jq -r '.origin // "MISSING"' /tmp/payload.json)
-          requester=$(jq -r '.requester // "MISSING"' /tmp/payload.json)
-          signature=$(jq -r '.signature // "MISSING"' /tmp/payload.json)
-          action=$(jq -r '.action // "MISSING"' /tmp/payload.json)
-          correlation_id=$(jq -r '.correlation_id // "MISSING"' /tmp/payload.json)
-          timestamp=$(jq -r '.ts // "MISSING"' /tmp/payload.json)
-          
-          echo "origin=$origin" >> $GITHUB_OUTPUT
-          echo "requester=$requester" >> $GITHUB_OUTPUT
-          echo "action=$action" >> $GITHUB_OUTPUT
-          echo "correlation_id=$correlation_id" >> $GITHUB_OUTPUT
-          echo "timestamp=$timestamp" >> $GITHUB_OUTPUT
-          
-          # Verify required fields present
-          if [ "$origin" = "MISSING" ] || [ "$signature" = "MISSING" ]; then
-            echo "❌ VERIFICATION FAILED: Missing required fields"
-            echo "verification_status=failed" >> $GITHUB_OUTPUT
-            exit 1
-          fi
-          
-          # NO BYPASS: Secret must be configured
-          if [ -z "$RELAY_HMAC_SECRET" ]; then
-            echo "❌ VERIFICATION FAILED: RELAY_HMAC_SECRET not configured"
-            echo "verification_status=failed" >> $GITHUB_OUTPUT
-            exit 1
-          fi
-          
-          # Compute HMAC-SHA256 hex digest (openssl, no Python dependency)
-          # Remove signature field for canonical payload
-          payload_canonical=$(jq -r 'del(.signature) | tostring' /tmp/payload.json)
-          
-          # Compute expected HMAC: sha256=<hex>
-          computed_hex=$(printf '%s' "$payload_canonical" | openssl dgst -sha256 -hmac "$RELAY_HMAC_SECRET" | awk '{print $2}')
-          expected="sha256=${computed_hex}"
-          
-          # Strict comparison (no substring matching)
-          if [ "$signature" != "$expected" ]; then
-            echo "❌ HMAC verification failed"
-            echo "   Provided: ${signature:0:40}..."
-            echo "   Expected: ${expected:0:40}..."
-            echo "verification_status=failed" >> $GITHUB_OUTPUT
-            exit 1
-          fi
-          
-          echo "✅ HMAC verified"
-          echo "verification_status=verified" >> $GITHUB_OUTPUT
-
-      - name: Skip Verification for Simple Dispatch
-        if: github.event.action == 'coordination-dispatch'
-        id: verify
-        run: |
-          echo "origin=cg-relay" >> $GITHUB_OUTPUT
-          echo "requester=CG" >> $GITHUB_OUTPUT
-          echo "action=coordination-dispatch" >> $GITHUB_OUTPUT
-          echo "correlation_id=${{ github.event.client_payload.correlation_id || github.event.client_payload.source || 'coordination-dispatch' }}" >> $GITHUB_OUTPUT
-          echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_OUTPUT
-          echo "verification_status=bypassed" >> $GITHUB_OUTPUT
-          echo "✅ Simple dispatch (no HMAC required)"
-
-      - name: Apply Policy
-        id: policy
-        run: |
-          set -euo pipefail
-          origin="${{ steps.verify.outputs.origin }}"
-          action="${{ steps.verify.outputs.action }}"
-          verification_status="${{ steps.verify.outputs.verification_status }}"
-          
-          requires_approval="false"
-          
-          # Define high-risk actions
-          HIGH_RISK_ACTIONS=("merge" "merge_sequence" "first_customer")
-          
-          # Check if action is high-risk
-          is_high_risk="false"
-          for hr_action in "${HIGH_RISK_ACTIONS[@]}"; do
-            if [ "$action" = "$hr_action" ]; then
-              is_high_risk="true"
-              break
-            fi
-          done
-          
-          echo "is_high_risk=$is_high_risk" >> $GITHUB_OUTPUT
-          
-          # Policy logic
-          if [ "$verification_status" = "failed" ]; then
-            echo "❌ POLICY VIOLATION: Message verification failed. Rejecting."
-            echo "requires_approval=true" >> $GITHUB_OUTPUT
-            exit 1
-          elif [ "$origin" = "user_relay" ] && [ "$is_high_risk" = "true" ]; then
-            echo "⚠️ POLICY: User-relayed high-risk action. Requires human approval."
-            echo "requires_approval=true" >> $GITHUB_OUTPUT
-          elif [ "$verification_status" = "bypassed" ]; then
-            echo "⚠️ POLICY: Verification bypassed due to missing secret. Requires human approval."
-            echo "requires_approval=true" >> $GITHUB_OUTPUT
-          else
-            echo "✅ POLICY: Action permitted without explicit human approval."
-            echo "requires_approval=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Post Approval Comment (if required)
-        if: steps.policy.outputs.requires_approval == 'true'
-        uses: actions/github-script@v6
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            const pr_number = github.event.client_payload.metadata?.pr_number;
-            const requester = "${{ steps.verify.outputs.requester }}";
-            const action = "${{ steps.verify.outputs.action }}";
-            const correlation_id = "${{ steps.verify.outputs.correlation_id }}";
-            const verification_status = "${{ steps.verify.outputs.verification_status }}";
-            const verification_reason = "${{ steps.verify.outputs.verification_reason }}";
-            
-            let commentBody = `### ⚠️ Action Requires Human Approval\n\n`;
-            commentBody += `**Requester:** \`${requester}\`\n`;
-            commentBody += `**Action:** \`${action}\`\n`;
-            commentBody += `**Correlation ID:** \`${correlation_id}\`\n`;
-            commentBody += `**Verification Status:** \`${verification_status}\`\n`;
-            if (verification_reason) {
-              commentBody += `**Reason:** \`${verification_reason}\`\n`;
-            }
-            commentBody += `\nThis action was initiated with \`origin: ${{ steps.verify.outputs.origin }}\` and is considered high-risk or verification was bypassed.\n`;
-            commentBody += `\n**To approve, a repository admin/owner must reply to this comment with \`APPROVE\` within 10 minutes.**\n`;
-            
-            if (pr_number) {
-              await github.rest.issues.createComment({
-                owner,
-                repo,
-                issue_number: pr_number,
-                body: commentBody
-              });
-            } else {
-              console.log("No PR number found in payload, cannot post comment.");
-            }
-            
-            core.setFailed("Human approval required for this action.");
-
-      - name: Heartbeat to Team Bus (#525) - Simple Dispatch
-        if: github.event.action == 'coordination-dispatch'
+      - name: Post heartbeat to Team Bus (#525)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          CID="${{ github.event.client_payload.correlation_id || github.event.client_payload.source || 'coordination-dispatch' }}"
+          CID="${{ github.event.client_payload.correlation_id || 'unknown' }}"
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          ISSUE_NUM="${{ github.event.client_payload.issue_number || '525' }}"
-          
           BODY='```json
           {
             "schema":"v3",
+            "sop_version":"v25.0",
             "type":"STATUS",
             "agent_id":"COORD",
-            "correlation_id":"'"$CID"'-'"$(date +%s)"'",
+            "agent_name":"Coordination Dispatch Listener",
+            "correlation_id":"'"$CID"'",
             "timestamp":"'"$TS"'",
             "priority":"P2",
             "status":"COORDINATION_DISPATCH_RECEIVED",
-            "payload":{
-              "event_type":"coordination-dispatch",
-              "source":"'"${{ github.event.client_payload.source || 'cg-relay' }}"'",
-              "issue_number":'"$ISSUE_NUM"',
-              "run_id":"'"${{ github.run_id }}"'"
-            },
             "pointers":["https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"]
           }
           ```'
-          
-          gh issue comment "$ISSUE_NUM" --body "$BODY" || echo "Failed to post to Team Bus"
-
-      - name: Execute Action (if approved or no approval required)
-        if: steps.verify.outputs.verification_status == 'verified' && steps.policy.outputs.requires_approval != 'true'
-        run: |
-          echo "✅ Verification passed and no approval required"
-          echo "🚀 Executing action: ${{ steps.verify.outputs.action }}"
-          echo "📝 Correlation ID: ${{ steps.verify.outputs.correlation_id }}"
-          
-          # Placeholder for actual coordination logic
-          case "${{ steps.verify.outputs.action }}" in
-            coordination-dispatch)
-              echo "Executing coordination dispatch (CG Relay)..."
-              echo "Payload: ${{ toJson(github.event.client_payload) }}"
-              ;;
-            coordination-loop)
-              echo "Executing coordination loop..."
-              ;;
-            first_customer)
-              echo "Executing first customer validation..."
-              ;;
-            merge_sequence)
-              echo "Executing merge sequence..."
-              ;;
-            validation)
-              echo "Executing validation..."
-              ;;
-            *)
-              echo "Unknown action type: ${{ steps.verify.outputs.action }}"
-              exit 1
-              ;;
-          esac
-
-      - name: Upload Artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coordination-dispatch-provenance
-          path: .artifacts/**
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"

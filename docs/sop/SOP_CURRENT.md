@@ -1,10 +1,73 @@
-# Standard Operating Procedure v24.1 — Amendments (Post–Phase One)
+# Standard Operating Procedure - CURRENT VERSION
 
-**Date:** 2025-11-05  
-**Base SOP:** v23.0  
-**Amendment Version:** v24.1  
-**Trigger:** Phase One Validation Success (Run 19090334903)  
+**Active Version:** SOP v25.1 (OPERATIONAL PROCEDURES)  
+**Protocol Version:** SOP v25.0 (Unified Agent Protocol)  
+**Effective Date:** 2025-11-07  
 **Status:** ACTIVE
+
+---
+
+## Version Hierarchy
+
+| Version | Type | Purpose | Status |
+|---------|------|---------|--------|
+| **SOP v25.1** | OPERATIONAL | Command-line procedures, scripts, workflows | ✅ ACTIVE |
+| **SOP v25.0** | PROTOCOL | Unified Agent Protocol, HITL Architecture | ✅ ACTIVE |
+| SOP v24.1 | AMENDMENTS | Post-Phase One amendments | ❌ DEPRECATED |
+| SOP v24.0 | BASE | Subscription-First Architecture | ❌ DEPRECATED |
+
+---
+
+## Quick Reference
+
+### For Operational Tasks
+**Use:** `docs/sop/SOP_V25_1.md` (OPERATIONAL PROCEDURES)
+- Command-line scripts
+- Deployment procedures
+- Agent management
+- Emergency procedures
+
+### For Protocol & Architecture
+**Use:** `docs/sop/SOP_V25.md` (Unified Agent Protocol)
+- HITL Architecture
+- Team Bus coordination
+- Task routing
+- Quality gates
+
+### For Historical Reference
+- `docs/SOP_V24_1_AMENDMENTS.md` - Deprecated amendments
+- `SOP_V24.md` - Deprecated base SOP
+
+---
+
+## Key Principles (SOP v25.0)
+
+1. **Human-in-the-Loop (HITL)**: Core agents require human prompts
+2. **Subscription-First Routing**: Maximize ROI from $490/mo subscriptions
+3. **Team Bus Centralization**: All coordination through Issue #525
+4. **Pointers, Not Payloads**: Bus messages contain pointers to artifacts
+
+---
+
+## Operational Checklist (SOP v25.1)
+
+**Before Every Task:**
+1. Read Team Bus (#525)
+2. Ground claim (Google Ultra)
+3. Select model (subscription-first)
+4. Post ACK with correlation_id
+5. Execute task
+6. Post COMPLETE
+
+**Golden Signals:**
+- Latency P95: <300ms (target), >330ms (alert), >360ms (rollback)
+- Error Rate: <1% (target), >2% (alert), >5% (rollback)
+- CPU: <80% (target), >90% (alert), >95% (rollback)
+
+---
+
+**Last Updated:** 2025-11-08  
+**Correlation ID:** `sop-current-update-20251108`
 
 ---
 
@@ -31,7 +94,7 @@
 **Metered API Fallback:**
 - Only use metered, pay-per-token APIs when subscription-covered tools are unavailable
 - Requires explicit budget approval (< $10/day hard ceiling)
-- Log all metered API usage to `bus/message_bus.jsonl` for telemetry
+- Log all metered API usage to Team Bus #525 for telemetry (NO local bus files)
 
 ---
 
