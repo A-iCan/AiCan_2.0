@@ -13,7 +13,7 @@ on:
       - binh-xap-sam-ai
       - main
     paths:
-      - 'blackjack-multiplayer-ais/binh-xap-sam/**'
+      - 'binh-xap-sam/**'
 
 jobs:
   deploy-vercel:
@@ -21,34 +21,34 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           path: repo
-      
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: repo/blackjack-multiplayer-ais/binh-xap-sam/package-lock.json
-      
+          cache-dependency-path: repo/binh-xap-sam/package-lock.json
+
       - name: Install Vercel CLI
         run: npm install -g vercel@latest
-      
+
       - name: Deploy to Vercel (Force Rebuild)
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        working-directory: repo/blackjack-multiplayer-ais/binh-xap-sam
+        working-directory: repo/binh-xap-sam
         run: |
           echo "🚀 Deploying BSX application to Vercel with force rebuild..."
           vercel --prod --force --yes --token "$VERCEL_TOKEN"
           echo "✅ Deployment initiated successfully"
-      
+
       - name: Post deployment status to Team Bus
         if: always()
         env:
@@ -60,15 +60,17 @@ jobs:
           else
             MESSAGE="❌ P0 BSX Deployment: Vercel deployment failed. Check workflow logs for details."
           fi
-          
-          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "{
-            \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",
-            \"from\": \"GitHub Actions (BSX Vercel Deployment)\",
-            \"to\": [\"ALL\"],
-            \"type\": \"STATUS\",
-            \"priority\": \"P0\",
-            \"sop_version\": \"v24.1\",
-            \"correlation_id\": \"github-actions-bsx-vercel-deploy-${{ github.run_id }}\",
-            \"body\": \"$MESSAGE\"
-          }"
 
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$(cat <<'EOF'
+{
+            "ts": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "from": "GitHub Actions (BSX Vercel Deployment)",
+            "to": ["ALL"],
+            "type": "STATUS",
+            "priority": "P0",
+            "sop_version": "v25.0",
+            "correlation_id": "github-actions-bsx-vercel-deploy-${{ github.run_id }}",
+            "body": "$MESSAGE"
+}
+EOF
+)"
