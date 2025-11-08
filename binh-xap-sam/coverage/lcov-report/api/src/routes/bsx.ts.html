@@ -243,15 +243,7 @@
 <a name='L178'></a><a href='#L178'>178</a>
 <a name='L179'></a><a href='#L179'>179</a>
 <a name='L180'></a><a href='#L180'>180</a>
-<a name='L181'></a><a href='#L181'>181</a>
-<a name='L182'></a><a href='#L182'>182</a>
-<a name='L183'></a><a href='#L183'>183</a>
-<a name='L184'></a><a href='#L184'>184</a>
-<a name='L185'></a><a href='#L185'>185</a>
-<a name='L186'></a><a href='#L186'>186</a>
-<a name='L187'></a><a href='#L187'>187</a>
-<a name='L188'></a><a href='#L188'>188</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L181'></a><a href='#L181'>181</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -286,11 +278,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -314,6 +302,8 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -360,16 +350,12 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -439,8 +425,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import express from 'express';
 import { z } from 'zod';
-import { findOptimalArrangement } from '../../services/arrangementOptimizer';
-import { validateArrangement } from '../../services/chinesePokerRules';
+import { ArrangementOptimizer } from '../../../src/services/arrangementOptimizer';
 &nbsp;
 const router = <span class="cstat-no" title="statement not covered" >express.Router();</span>
 &nbsp;
@@ -463,55 +448,53 @@ const SimulateRequestSchema = <span class="cstat-no" title="statement not covere
 <span class="cstat-no" title="statement not covered" >router.post('/analyze', <span class="fstat-no" title="function not covered" >as</span>ync (req, res) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const body = <span class="cstat-no" title="statement not covered" >AnalyzeRequestSchema.parse(req.body);</span>
-    
+&nbsp;
     // Convert card strings to Card objects
     const cards = <span class="cstat-no" title="statement not covered" >body.cards.map(<span class="fstat-no" title="function not covered" >ca</span>rdStr =&gt; {</span>
       const rank = <span class="cstat-no" title="statement not covered" >cardStr[0];</span>
       const suit = <span class="cstat-no" title="statement not covered" >cardStr[1];</span>
 <span class="cstat-no" title="statement not covered" >      return { rank, suit } as any;</span>
     });
-    
-    // Find optimal arrangement
-    const optimalArrangement = <span class="cstat-no" title="statement not covered" >findOptimalArrangement(cards);</span>
-    
-    // Validate arrangement (foul check)
-    const isValid = <span class="cstat-no" title="statement not covered" >validateArrangement(</span>
-      optimalArrangement.frontHand,
-      optimalArrangement.middleHand,
-      optimalArrangement.bottomHand
-    );
-    
-<span class="cstat-no" title="statement not covered" >    if (!isValid) {</span>
+&nbsp;
+    // Find optimal arrangement using ArrangementOptimizer
+    const optimizer = <span class="cstat-no" title="statement not covered" >new ArrangementOptimizer();</span>
+    const result = <span class="cstat-no" title="statement not covered" >await optimizer.optimize(cards);</span>
+&nbsp;
+    // Check if arrangement is valid (foul check)
+    // Foul probability is calculated by the optimizer
+<span class="cstat-no" title="statement not covered" >    if (result.foulProbability &gt; 0.5) {</span>
 <span class="cstat-no" title="statement not covered" >      return res.status(400).json({</span>
         error: 'Foul arrangement detected',
         foul: true,
         reason: 'Back hand must be stronger than middle hand, which must be stronger than front hand',
       });
     }
-    
+&nbsp;
     // Calculate royalties (placeholder - implement based on rules)
     const royalties = <span class="cstat-no" title="statement not covered" >{</span>
       front: 0,
       middle: 0,
       back: 0,
     };
-    
-    // Calculate expected value (placeholder - implement based on rules)
-    const evUnits = <span class="cstat-no" title="statement not covered" >optimalArrangement.score || 0;</span>
-    
-    // Generate explanations (placeholder - implement explainer layer)
+&nbsp;
+    // Calculate expected value (use EV from optimizer)
+    const evUnits = <span class="cstat-no" title="statement not covered" >result.ev || 0;</span>
+&nbsp;
+    // Generate explanations
     const explanations = <span class="cstat-no" title="statement not covered" >[</span>
-      `Optimal arrangement found with score ${optimalArrangement.score}`,
-      `Front hand: ${optimalArrangement.frontHand.length} cards`,
-      `Middle hand: ${optimalArrangement.middleHand.length} cards`,
-      `Back hand: ${optimalArrangement.bottomHand.length} cards`,
+      `Optimal arrangement found with EV ${evUnits.toFixed(2)} units`,
+      `Front hand: ${result.arrangement.front.length} cards`,
+      `Middle hand: ${result.arrangement.middle.length} cards`,
+      `Back hand: ${result.arrangement.back.length} cards`,
+      `Scoop probability: ${(result.scoopProbability * 100).toFixed(1)}%`,
+      `Foul probability: ${(result.foulProbability * 100).toFixed(1)}%`,
     ];
-    
+&nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
       best_set: {
-        front: optimalArrangement.frontHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
-        middle: optimalArrangement.middleHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
-        back: optimalArrangement.bottomHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        front: result.arrangement.front.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        middle: result.arrangement.middle.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        back: result.arrangement.back.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
       },
       ev_units: evUnits,
       royalties,
@@ -525,7 +508,7 @@ const SimulateRequestSchema = <span class="cstat-no" title="statement not covere
         details: error.errors,
       });
     }
-    
+&nbsp;
 <span class="cstat-no" title="statement not covered" >    console.error('Error in /analyze:', error);</span>
 <span class="cstat-no" title="statement not covered" >    res.status(500).json({</span>
       error: 'Internal server error',
@@ -537,42 +520,38 @@ const SimulateRequestSchema = <span class="cstat-no" title="statement not covere
 <span class="cstat-no" title="statement not covered" >router.post('/suggest', <span class="fstat-no" title="function not covered" >as</span>ync (req, res) =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  try {</span>
     const body = <span class="cstat-no" title="statement not covered" >SuggestRequestSchema.parse(req.body);</span>
-    
+&nbsp;
     // Convert card strings to Card objects
     const cards = <span class="cstat-no" title="statement not covered" >body.cards.map(<span class="fstat-no" title="function not covered" >ca</span>rdStr =&gt; {</span>
       const rank = <span class="cstat-no" title="statement not covered" >cardStr[0];</span>
       const suit = <span class="cstat-no" title="statement not covered" >cardStr[1];</span>
 <span class="cstat-no" title="statement not covered" >      return { rank, suit } as any;</span>
     });
-    
-    // Find optimal arrangement (top-1 for now)
-    const optimalArrangement = <span class="cstat-no" title="statement not covered" >findOptimalArrangement(cards);</span>
-    
-    // Validate arrangement
-    const isValid = <span class="cstat-no" title="statement not covered" >validateArrangement(</span>
-      optimalArrangement.frontHand,
-      optimalArrangement.middleHand,
-      optimalArrangement.bottomHand
-    );
-    
-<span class="cstat-no" title="statement not covered" >    if (!isValid) {</span>
+&nbsp;
+    // Find optimal arrangement using ArrangementOptimizer
+    const optimizer = <span class="cstat-no" title="statement not covered" >new ArrangementOptimizer();</span>
+    const result = <span class="cstat-no" title="statement not covered" >await optimizer.optimize(cards);</span>
+&nbsp;
+    // Check if arrangement is valid (foul check)
+<span class="cstat-no" title="statement not covered" >    if (result.foulProbability &gt; 0.5) {</span>
 <span class="cstat-no" title="statement not covered" >      return res.status(400).json({</span>
         error: 'Foul arrangement detected',
         foul: true,
       });
     }
-    
+&nbsp;
     // TODO: Implement top-N generation (task bsx-api-003)
+    // For now, return the optimal arrangement
     const topN = <span class="cstat-no" title="statement not covered" >[{</span>
       arrangement: {
-        front: optimalArrangement.frontHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
-        middle: optimalArrangement.middleHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
-        back: optimalArrangement.bottomHand.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        front: result.arrangement.front.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        middle: result.arrangement.middle.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
+        back: result.arrangement.back.map(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >`${c.rank}${c.suit}`)</span>,
       },
-      ev_delta: 0,
-      explanation: 'Optimal arrangement',
+      ev_delta: result.ev,
+      explanation: `Optimal arrangement with EV ${result.ev.toFixed(2)} units`,
     }];
-    
+&nbsp;
 <span class="cstat-no" title="statement not covered" >    res.json({</span>
       top_n: topN.slice(0, body.top_n),
     });
@@ -583,7 +562,7 @@ const SimulateRequestSchema = <span class="cstat-no" title="statement not covere
         details: error.errors,
       });
     }
-    
+&nbsp;
 <span class="cstat-no" title="statement not covered" >    console.error('Error in /suggest:', error);</span>
 <span class="cstat-no" title="statement not covered" >    res.status(500).json({</span>
       error: 'Internal server error',
@@ -631,7 +610,7 @@ export default router;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-11-07T12:54:50.202Z
+                at 2025-11-08T08:23:10.970Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>
