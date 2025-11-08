@@ -24,15 +24,21 @@ export function generateCandidates(req: ArrangeRequest): Candidate[] {
 
   // Deduplicate shapes and cap to k
   const dedup: Candidate[] = [];
-  const sig = (c: Candidate) => [...c.front.cards, ...c.middle.cards, ...c.back.cards].sort().join('');
+  const sig = (c: Candidate) => {
+    // Guard clause: ensure cards arrays exist before accessing
+    const frontCards = c.front?.cards ?? [];
+    const middleCards = c.middle?.cards ?? [];
+    const backCards = c.back?.cards ?? [];
+    return [...frontCards, ...middleCards, ...backCards].sort().join('');
+  };
   const seen = new Set<string>();
-  for (const c of ranked) { 
-    const s = sig(c); 
-    if (!seen.has(s)) { 
-      seen.add(s); 
-      dedup.push(c); 
-    } 
-    if (dedup.length >= k) break; 
+  for (const c of ranked) {
+    const s = sig(c);
+    if (!seen.has(s)) {
+      seen.add(s);
+      dedup.push(c);
+    }
+    if (dedup.length >= k) break;
   }
 
   return dedup;
@@ -40,34 +46,40 @@ export function generateCandidates(req: ArrangeRequest): Candidate[] {
 
 // --- placeholder heuristics (replace with your proven service calls) ---
 function heuristicPairSplit(cards: Card[]): Candidate {
+  // Guard clause: ensure cards is valid and non-empty
+  const validCards = Array.isArray(cards) && cards.length > 0 ? cards : [];
   return {
-    front: { cards: cards.slice(0,3) }, 
-    middle: { cards: cards.slice(3,8) }, 
-    back: { cards: cards.slice(8,13) },
-    foul: false, 
-    royalties: 0, 
+    front: { cards: validCards.slice(0, 3) },
+    middle: { cards: validCards.slice(3, 8) },
+    back: { cards: validCards.slice(8, 13) },
+    foul: false,
+    royalties: 0,
     rationale: 'Pair split seed'
   };
 }
 
 function heuristicSetBack(cards: Card[]): Candidate {
+  // Guard clause: ensure cards is valid and non-empty
+  const validCards = Array.isArray(cards) && cards.length > 0 ? cards : [];
   return {
-    front: { cards: cards.slice(0,3) }, 
-    middle: { cards: cards.slice(3,8) }, 
-    back: { cards: cards.slice(8,13) },
-    foul: false, 
-    royalties: 0, 
+    front: { cards: validCards.slice(0, 3) },
+    middle: { cards: validCards.slice(3, 8) },
+    back: { cards: validCards.slice(8, 13) },
+    foul: false,
+    royalties: 0,
     rationale: 'Strongest set to back'
   };
 }
 
 function heuristicFlushChase(cards: Card[]): Candidate {
+  // Guard clause: ensure cards is valid and non-empty
+  const validCards = Array.isArray(cards) && cards.length > 0 ? cards : [];
   return {
-    front: { cards: cards.slice(0,3) }, 
-    middle: { cards: cards.slice(3,8) }, 
-    back: { cards: cards.slice(8,13) },
-    foul: false, 
-    royalties: 0, 
+    front: { cards: validCards.slice(0, 3) },
+    middle: { cards: validCards.slice(3, 8) },
+    back: { cards: validCards.slice(8, 13) },
+    foul: false,
+    royalties: 0,
     rationale: 'Flush or straight potential'
   };
 }
