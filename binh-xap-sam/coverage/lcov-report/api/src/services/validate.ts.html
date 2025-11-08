@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">68.42% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/19</span>
+                <span class='fraction'>13/19</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">76.92% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/13</span>
+                <span class='fraction'>10/13</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/11</span>
+                <span class='fraction'>11/11</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -87,45 +87,45 @@
 <a name='L22'></a><a href='#L22'>22</a>
 <a name='L23'></a><a href='#L23'>23</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">39x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">3x</span>
+<span class="cline-any cline-yes">39x</span>
+<span class="cline-any cline-yes">39x</span>
+<span class="cline-any cline-yes">39x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Card } from '../domain/types';
 &nbsp;
-const RANKS = <span class="cstat-no" title="statement not covered" >new Set('23456789TJQKA'.split(''));</span>
-const SUITS = <span class="cstat-no" title="statement not covered" >new Set(['S','H','D','C']);</span>
+const RANKS = new Set('23456789TJQKA'.split(''));
+const SUITS = new Set(['S','H','D','C']);
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >isCard(</span>c: string): c is Card {
-<span class="cstat-no" title="statement not covered" >  return c.length === 2 &amp;&amp; RANKS.has(c[0]) &amp;&amp; SUITS.has(c[1]);</span>
+export function isCard(c: string): c is Card {
+  return c.length === 2 &amp;&amp; RANKS.has(c[0]) &amp;&amp; SUITS.has(c[1]);
 }
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >validate13(</span>cards: string[]): asserts cards is Card[] {
-<span class="cstat-no" title="statement not covered" >  if (!Array.isArray(cards) || cards.length !== 13) {</span>
-    const msg = <span class="cstat-no" title="statement not covered" >`Expected exactly 13 cards, got ${Array.isArray(cards) ? cards.length : 'invalid'}`;</span>
-    const err: any = <span class="cstat-no" title="statement not covered" >new Error(msg);</span> <span class="cstat-no" title="statement not covered" >err.status = 400; <span class="cstat-no" title="statement not covered" ></span>throw err;</span>
+export function validate13(cards: string[]): asserts cards is Card[] {
+  if (!Array.isArray(cards) || cards.length !== 13) {
+    const msg = `Expected exactly 13 cards, got ${Array.isArray(cards) ? cards.length : <span class="branch-1 cbranch-no" title="branch not covered" >'invalid'}</span>`;
+    const err: any = new Error(msg); err.status = 400; throw err;
   }
-  const seen = <span class="cstat-no" title="statement not covered" >new Set&lt;string&gt;();</span>
-<span class="cstat-no" title="statement not covered" >  for (const c of cards) {</span>
-<span class="cstat-no" title="statement not covered" >    if (!isCard(c)) { const e: any = <span class="cstat-no" title="statement not covered" >new Error(`Invalid card: ${c}`);</span> <span class="cstat-no" title="statement not covered" >e.status = 400; <span class="cstat-no" title="statement not covered" ></span>throw e; </span>}</span>
-<span class="cstat-no" title="statement not covered" >    if (seen.has(c)) { const e: any = <span class="cstat-no" title="statement not covered" >new Error(`Duplicate card: ${c}`);</span> <span class="cstat-no" title="statement not covered" >e.status = 400; <span class="cstat-no" title="statement not covered" ></span>throw e; </span>}</span>
-<span class="cstat-no" title="statement not covered" >    seen.add(c);</span>
+  const seen = new Set&lt;string&gt;();
+  for (const c of cards) {
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (!isCard(c)) { const e: any = <span class="cstat-no" title="statement not covered" >new Error(`Invalid card: ${c}`);</span> <span class="cstat-no" title="statement not covered" >e.status = 400; <span class="cstat-no" title="statement not covered" ></span>throw e; </span>}
+    <span class="missing-if-branch" title="if path not taken" >I</span>if (seen.has(c)) { const e: any = <span class="cstat-no" title="statement not covered" >new Error(`Duplicate card: ${c}`);</span> <span class="cstat-no" title="statement not covered" >e.status = 400; <span class="cstat-no" title="statement not covered" ></span>throw e; </span>}
+    seen.add(c);
   }
 }
 &nbsp;
@@ -136,7 +136,7 @@ export function <span class="fstat-no" title="function not covered" >validate13(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-11-07T12:54:50.202Z
+                at 2025-11-08T12:03:22.032Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

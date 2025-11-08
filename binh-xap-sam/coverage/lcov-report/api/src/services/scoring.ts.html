@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/9</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/2</span>
+                <span class='fraction'>2/2</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/7</span>
+                <span class='fraction'>7/7</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/9</span>
+                <span class='fraction'>9/9</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -83,38 +83,38 @@
 <a name='L18'></a><a href='#L18'>18</a>
 <a name='L19'></a><a href='#L19'>19</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">30x</span>
+<span class="cline-any cline-yes">12x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
+<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { Candidate, Hand3, Hand5 } from '../domain/types';
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >handRank5(</span>_h: Hand5): number { /* TODO: real 5-card rank */ <span class="cstat-no" title="statement not covered" >return 0; </span>}
-export function <span class="fstat-no" title="function not covered" >handRank3(</span>_h: Hand3): number { /* TODO: real 3-card rank */ <span class="cstat-no" title="statement not covered" >return 0; </span>}
+export function handRank5(_h: Hand5): number { /* TODO: real 5-card rank */ return 0; }
+export function handRank3(_h: Hand3): number { /* TODO: real 3-card rank */ return 0; }
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >score5(</span>h: Hand5): number { <span class="cstat-no" title="statement not covered" >return handRank5(h); </span>}
-export function <span class="fstat-no" title="function not covered" >score3(</span>h: Hand3): number { <span class="cstat-no" title="statement not covered" >return handRank3(h); </span>}
+export function score5(h: Hand5): number { return handRank5(h); }
+export function score3(h: Hand3): number { return handRank3(h); }
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >royalties5(</span>_h: Hand5): number { /* TODO */ <span class="cstat-no" title="statement not covered" >return 0; </span>}
-export function <span class="fstat-no" title="function not covered" >royalties3(</span>_h: Hand3): number { /* TODO */ <span class="cstat-no" title="statement not covered" >return 0; </span>}
+export function royalties5(_h: Hand5): number { /* TODO */ return 0; }
+export function royalties3(_h: Hand3): number { /* TODO */ return 0; }
 &nbsp;
-export function <span class="fstat-no" title="function not covered" >isFoul(</span>c: Candidate): boolean {
+export function isFoul(c: Candidate): boolean {
   // Back must be &gt;= Middle; Middle must be &gt;= Front (ranked)
-  const backVsMid = <span class="cstat-no" title="statement not covered" >handRank5(c.back) - handRank5(c.middle);</span>
-  const midVsFront = <span class="cstat-no" title="statement not covered" >handRank5(c.middle) - handRank3(c.front);</span>
-<span class="cstat-no" title="statement not covered" >  return backVsMid &lt; 0 || midVsFront &lt; 0;</span>
+  const backVsMid = handRank5(c.back) - handRank5(c.middle);
+  const midVsFront = handRank5(c.middle) - handRank3(c.front);
+  return backVsMid &lt; 0 || midVsFront &lt; 0;
 }
 &nbsp;
 &nbsp;</pre></td></tr></table></pre>
@@ -124,7 +124,7 @@ export function <span class="fstat-no" title="function not covered" >isFoul(</sp
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-11-07T12:54:50.202Z
+                at 2025-11-08T12:03:22.032Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

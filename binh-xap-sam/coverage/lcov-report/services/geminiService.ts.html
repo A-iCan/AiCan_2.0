@@ -25,14 +25,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/24</span>
+                <span class='fraction'>0/25</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/17</span>
+                <span class='fraction'>0/21</span>
             </div>
         
             
@@ -46,7 +46,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">0% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/24</span>
+                <span class='fraction'>0/25</span>
             </div>
         
             
@@ -232,24 +232,17 @@
 <a name='L167'></a><a href='#L167'>167</a>
 <a name='L168'></a><a href='#L168'>168</a>
 <a name='L169'></a><a href='#L169'>169</a>
-<a name='L170'></a><a href='#L170'>170</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -260,6 +253,7 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -308,6 +302,18 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -404,11 +410,9 @@
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { GoogleGenAI, Type } from "@google/genai";
 import { AnalysisResult } from '../types';
 &nbsp;
-<span class="cstat-no" title="statement not covered" >if (!process.env.API_KEY) {</span>
-<span class="cstat-no" title="statement not covered" >    throw new Error("API_KEY environment variable not set");</span>
-}
-&nbsp;
-const ai = <span class="cstat-no" title="statement not covered" >new GoogleGenAI({ apiKey: process.env.API_KEY });</span>
+// Initialize Gemini AI client (will throw error at runtime if API_KEY is missing and API is called)
+const apiKey = <span class="cstat-no" title="statement not covered" >process.env.API_KEY || '';</span>
+const ai = <span class="cstat-no" title="statement not covered" >apiKey ? new GoogleGenAI({ apiKey }) : null;</span>
 &nbsp;
 const model = <span class="cstat-no" title="statement not covered" >'gemini-2.5-flash';</span>
 &nbsp;
@@ -478,7 +482,12 @@ const analysisSchema = <span class="cstat-no" title="statement not covered" >{</
 };
 &nbsp;
 export async function <span class="fstat-no" title="function not covered" >analyzeBinhHand(</span>imageBase64: string | null, manualCardsPrompt?: string): Promise&lt;AnalysisResult&gt; {
-    
+&nbsp;
+    // Check if API key is configured
+<span class="cstat-no" title="statement not covered" >    if (!ai) {</span>
+<span class="cstat-no" title="statement not covered" >        throw new Error("API_KEY environment variable not set. Gemini analysis requires authentication.");</span>
+    }
+&nbsp;
     const prompt = <span class="cstat-no" title="statement not covered" >`</span>
     You are a world-class Binh Xap Sam (Mậu Binh / Thirteen) strategist, operating from a deep understanding of Game Theory Optimal (GTO) play, adversarial adjustments, and multi-player dynamics. Your analysis is grounded in the quantitative framework detailed in "Optimal Decision-Making in Binh Xap Sam: A Framework for GTO and Adversarial Strategy."
 &nbsp;
@@ -577,7 +586,7 @@ export async function <span class="fstat-no" title="function not covered" >analy
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-11-07T12:54:50.202Z
+                at 2025-11-08T12:03:22.032Z
             </div>
         <script src="../prettify.js"></script>
         <script>

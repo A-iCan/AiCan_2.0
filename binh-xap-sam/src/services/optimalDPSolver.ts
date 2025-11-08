@@ -17,6 +17,7 @@
 import { Card, Arrangement } from '../types/chinesePoker';
 import { HandEvaluator, IEvaluator } from './HandEvaluator';
 import { FoulHandValidator } from './FoulHandValidator';
+import { GTOHeuristics } from './GTOHeuristics';
 import { HandPermutationService } from './HandPermutationService';
 import { OpponentProfileService } from './OpponentProfileService';
 import { GAME_CONSTANTS, DEFAULT_SIMULATION_CONFIG } from './GameConstants';
@@ -30,6 +31,7 @@ export interface EVResult {
   scoopProbability: number;
   foulProbability: number;
   confidence: number; // 0-1, based on simulation sample size
+  shouldSurrender: boolean;
 }
 
 /**
@@ -53,6 +55,7 @@ export class OptimalDPSolver {
 
   private readonly evaluator: IEvaluator;
   private readonly foulValidator: FoulHandValidator;
+  private readonly gtoHeuristics: GTOHeuristics;
   private readonly permutationService: HandPermutationService;
   private readonly opponentService: OpponentProfileService;
 
@@ -68,13 +71,15 @@ export class OptimalDPSolver {
     evaluator?: IEvaluator,
     foulValidator?: FoulHandValidator,
     permutationService?: HandPermutationService,
-    opponentService?: OpponentProfileService
+    opponentService?: OpponentProfileService,
+    gtoHeuristics?: GTOHeuristics
   ) {
     // Dependency Inversion: Use provided services or create defaults
     this.evaluator = evaluator || new HandEvaluator();
     this.foulValidator = foulValidator || new FoulHandValidator(this.evaluator);
     this.permutationService = permutationService || new HandPermutationService(this.evaluator);
     this.opponentService = opponentService || new OpponentProfileService(this.evaluator);
+    this.gtoHeuristics = gtoHeuristics || new GTOHeuristics(this.evaluator);
   }
 
   /**
@@ -118,6 +123,7 @@ export class OptimalDPSolver {
     const scoopProbability = scoopCount / simulations;
     const foulProbability = foulCount / simulations;
     const confidence = Math.min(1, simulations / numSimulations);
+    const shouldSurrender = scoopProbability >= 0.4;
 
     return {
       ev: avgEV,
@@ -125,6 +131,7 @@ export class OptimalDPSolver {
       scoopProbability,
       foulProbability,
       confidence,
+      shouldSurrender,
     };
   }
 
@@ -192,8 +199,17 @@ export class OptimalDPSolver {
       throw new Error(`Must provide exactly ${GAME_CONSTANTS.CARDS_PER_PLAYER} cards`);
     }
 
+    // Attempt to apply GTO heuristics for a fast path
+    const heuristicArrangement = this.gtoHeuristics.apply(cards);
+    if (heuristicArrangement) {
+      return this.calculateEV(heuristicArrangement, config, cards);
+    }
+
     // Generate all valid arrangements - delegated to HandPermutationService
-    const arrangements = this.permutationService.generateAllArrangements(cards);
+    let arrangements = this.permutationService.generateAllArrangements(cards);
+
+    // Foul Avoidance Primacy: Filter out any foul arrangements immediately
+    arrangements = arrangements.filter(arr => !this.foulValidator.isFoul(arr));
 
     // Guard clause: Ensure arrangements were generated (safe null/undefined check)
     if (!arrangements || !Array.isArray(arrangements)) {

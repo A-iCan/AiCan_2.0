@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">96.87% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/32</span>
+                <span class='fraction'>31/32</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">75% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>0/8</span>
+                <span class='fraction'>6/8</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>0/3</span>
+                <span class='fraction'>3/3</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">96.29% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/27</span>
+                <span class='fraction'>26/27</span>
             </div>
         
             
@@ -61,7 +61,7 @@
             </div>
         </template>
     </div>
-    <div class='status-line low'></div>
+    <div class='status-line high'></div>
     <pre><table class="coverage">
 <tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
 <a name='L2'></a><a href='#L2'>2</a>
@@ -111,41 +111,41 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">52x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">52x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">500x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -155,41 +155,41 @@
 import { SimulateRequest, SimulateResponse, Card } from '../domain/types';
 import { validate13 } from '../services/validate';
 &nbsp;
-const r = <span class="cstat-no" title="statement not covered" >Router();</span>
+const r = Router();
 &nbsp;
-function <span class="fstat-no" title="function not covered" >remainingDeck(</span>used: Card[]): Card[] {
-  const ranks = <span class="cstat-no" title="statement not covered" >'23456789TJQKA'.split('');</span>
-  const suits = <span class="cstat-no" title="statement not covered" >['S','H','D','C'];</span>
-  const full: Card[] = <span class="cstat-no" title="statement not covered" >[];</span>
-<span class="cstat-no" title="statement not covered" >  for (const rk of ranks) <span class="cstat-no" title="statement not covered" >for (const s of suits) <span class="cstat-no" title="statement not covered" >full.push(`${rk}${s}` as Card);</span></span></span>
-  const dead = <span class="cstat-no" title="statement not covered" >new Set(used);</span>
-<span class="cstat-no" title="statement not covered" >  return full.filter(<span class="fstat-no" title="function not covered" >c </span>=&gt; <span class="cstat-no" title="statement not covered" >!dead.has(c))</span>;</span>
+function remainingDeck(used: Card[]): Card[] {
+  const ranks = '23456789TJQKA'.split('');
+  const suits = ['S','H','D','C'];
+  const full: Card[] = [];
+  for (const rk of ranks) for (const s of suits) full.push(`${rk}${s}` as Card);
+  const dead = new Set(used);
+  return full.filter(c =&gt; !dead.has(c));
 }
 &nbsp;
-<span class="cstat-no" title="statement not covered" >r.post('/', <span class="fstat-no" title="function not covered" >(r</span>eq, res, next) =&gt; {</span>
-<span class="cstat-no" title="statement not covered" >  try {</span>
-    const body = <span class="cstat-no" title="statement not covered" >req.body as SimulateRequest;</span>
-    const used = <span class="cstat-no" title="statement not covered" >[...body.arrangement.front.cards, ...body.arrangement.middle.cards, ...body.arrangement.back.cards];</span>
-<span class="cstat-no" title="statement not covered" >    validate13(used); </span>// ensure arrangement is a partition of 13 cards
-    const prior = <span class="cstat-no" title="statement not covered" >body.opponent_prior ?? 'random';</span>
-    const rollouts = <span class="cstat-no" title="statement not covered" >Math.max(200, Math.min(20000, body.rollouts ?? 2000));</span>
+r.post('/', (req, res, next) =&gt; {
+  try {
+    const body = req.body as SimulateRequest;
+    const used = [...body.arrangement.front.cards, ...body.arrangement.middle.cards, ...body.arrangement.back.cards];
+    validate13(used); // ensure arrangement is a partition of 13 cards
+    const prior = body.opponent_prior ?? 'random';
+    const rollouts = Math.max(200, Math.min(20000, body.rollouts ?? <span class="branch-1 cbranch-no" title="branch not covered" >2000)</span>);
 &nbsp;
     // --- Tiny placeholder sampler (replace with real evaluator) ---
-    const rem = <span class="cstat-no" title="statement not covered" >remainingDeck(used);</span>
-    let wins = <span class="cstat-no" title="statement not covered" >0,</span> total = <span class="cstat-no" title="statement not covered" >rollouts;</span>
-<span class="cstat-no" title="statement not covered" >    for (let i = <span class="cstat-no" title="statement not covered" >0;</span> i &lt; rollouts; i++) {</span>
+    const rem = remainingDeck(used);
+    let wins = 0, total = rollouts;
+    for (let i = 0; i &lt; rollouts; i++) {
       // Sample opponents from rem (stub); evaluate delta (stub)
       // Replace with your Phase-1, verified evaluator
-<span class="cstat-no" title="statement not covered" >      wins += Math.random() &lt; 0.5 ? 1 : 0;</span>
+      wins += Math.random() &lt; 0.5 ? 1 : 0;
     }
-    const p = <span class="cstat-no" title="statement not covered" >wins / total;</span>
-    const ev = <span class="cstat-no" title="statement not covered" >(p * 1) + ((1 - p) * -1);</span>
-    const variance = <span class="cstat-no" title="statement not covered" >1;</span> // stub
-    const z = <span class="cstat-no" title="statement not covered" >1.645;</span> // 90% CI
-    const se = <span class="cstat-no" title="statement not covered" >Math.sqrt((p * (1 - p)) / total);</span>
-    const ci90: [number, number] = <span class="cstat-no" title="statement not covered" >[ev - z * se, ev + z * se];</span>
-    const resp: SimulateResponse = <span class="cstat-no" title="statement not covered" >{ ev, variance, ci90, foul_risk: body.arrangement.foul ? 1 : 0, samples: total, prior };</span>
-<span class="cstat-no" title="statement not covered" >    return res.status(200).send(resp);</span>
+    const p = wins / total;
+    const ev = (p * 1) + ((1 - p) * -1);
+    const variance = 1; // stub
+    const z = 1.645; // 90% CI
+    const se = Math.sqrt((p * (1 - p)) / total);
+    const ci90: [number, number] = [ev - z * se, ev + z * se];
+    const resp: SimulateResponse = { ev, variance, ci90, foul_risk: body.arrangement.foul ? <span class="branch-0 cbranch-no" title="branch not covered" >1 </span>: 0, samples: total, prior };
+    return res.status(200).send(resp);
   } catch (e) { <span class="cstat-no" title="statement not covered" >return next(e); </span>}
 });
 &nbsp;
@@ -202,7 +202,7 @@ export default r;
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-11-07T12:54:50.202Z
+                at 2025-11-08T12:03:22.032Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

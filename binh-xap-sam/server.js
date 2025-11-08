@@ -9,10 +9,11 @@
 
 import express from 'express';
 import cors from 'cors';
-import { findOptimalArrangement } from './services/arrangementOptimizer.ts';
+import { OptimalDPSolver } from './src/services/optimalDPSolver.ts';
 
 const app = express();
 const PORT = process.env.PORT || 8004;
+const solver = new OptimalDPSolver();
 
 // Middleware
 app.use(cors());
@@ -60,21 +61,14 @@ app.post('/api/bsx/find-optimal', async (req, res) => {
 
     // Call BSX solver
     const startTime = performance.now();
-    const arrangement = findOptimalArrangement(cards);
+    const result = await solver.findOptimalArrangement(cards);
     const endTime = performance.now();
     const executionTime = Math.round(endTime - startTime);
 
     // Return result
     res.json({
       success: true,
-      arrangement: {
-        frontHand: arrangement.frontHand,
-        middleHand: arrangement.middleHand,
-        bottomHand: arrangement.bottomHand,
-        score: arrangement.score,
-        confidence: arrangement.confidence,
-        reasoning: arrangement.reasoning
-      },
+      ...result,
       performance: {
         executionTimeMs: executionTime,
         timestamp: new Date().toISOString()
