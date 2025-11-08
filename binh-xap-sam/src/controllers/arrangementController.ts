@@ -24,10 +24,26 @@ export class ArrangementController {
       const { cards, config } = req.body;
 
       // Validate input
-      if (!cards || !Array.isArray(cards) || cards.length !== 13) {
+      if (!cards) {
+        res.status(400).json({
+          error: 'Cards parameter is required',
+          received: 'undefined',
+        });
+        return;
+      }
+
+      if (!Array.isArray(cards)) {
+        res.status(400).json({
+          error: 'Cards must be an array',
+          received: typeof cards,
+        });
+        return;
+      }
+
+      if (cards.length !== 13) {
         res.status(400).json({
           error: 'Must provide exactly 13 cards',
-          received: cards?.length || 0,
+          received: cards.length,
         });
         return;
       }
