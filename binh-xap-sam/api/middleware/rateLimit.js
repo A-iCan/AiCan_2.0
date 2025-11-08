@@ -3,40 +3,21 @@
  *
  * Purpose: Protect API endpoints from abuse and enforce usage quotas
  * Strategy: IP-based rate limiting with sliding window algorithm
- * Storage: In-memory (ephemeral) - suitable for serverless cold starts
+ * Storage: Vercel KV (persistent) - survives serverless cold starts
  *
  * Rate Limits:
  * - Free tier: 10 requests per minute per IP
  * - Burst allowance: 20 requests per minute (short-term)
  *
- * Future: Migrate to Vercel KV or Redis for persistent rate limiting
- *
- * Authority: Standard Operating Procedure v24.1
+ * Authority: Standard Operating Procedure v25.0 (KIO-TASK-01)
  */
 
-// In-memory storage for rate limiting (resets on cold start)
-const requestCounts = new Map();
+import { kv } from '@vercel/kv';
+
 const WINDOW_SIZE_MS = 60000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 10;
 const BURST_MAX_REQUESTS = 20;
-
-/**
- * Clean up old entries to prevent memory leaks
- */
-function cleanupOldEntries() {
-  const now = Date.now();
-  const cutoff = now - WINDOW_SIZE_MS;
-
-  for (const [ip, data] of requestCounts.entries()) {
-    // Remove entries older than window size
-    data.requests = data.requests.filter(timestamp => timestamp > cutoff);
-
-    // If no requests in window, remove IP entirely
-    if (data.requests.length === 0) {
-      requestCounts.delete(ip);
-    }
-  }
-}
+const KV_KEY_PREFIX = 'rate_limit:';
 
 /**
  * Get client IP address from request
@@ -53,57 +34,92 @@ function getClientIP(req) {
 }
 
 /**
+ * Get rate limit key for IP address
+ */
+function getRateLimitKey(ip) {
+  return `${KV_KEY_PREFIX}${ip}`;
+}
+
+/**
  * Check if request should be rate limited
  *
  * @param {string} ip - Client IP address
- * @returns {Object} - { allowed: boolean, remaining: number, resetAt: number }
+ * @returns {Promise<Object>} - { allowed: boolean, remaining: number, resetAt: number }
  */
-function checkRateLimit(ip) {
+async function checkRateLimit(ip) {
   const now = Date.now();
   const windowStart = now - WINDOW_SIZE_MS;
+  const key = getRateLimitKey(ip);
 
-  // Get or create IP entry
-  if (!requestCounts.has(ip)) {
-    requestCounts.set(ip, {
-      requests: [],
-      firstRequest: now
-    });
+  try {
+    // Get existing request timestamps from KV
+    const storedData = await kv.get(key);
+    let requests = [];
+
+    if (storedData && Array.isArray(storedData.requests)) {
+      requests = storedData.requests;
+    }
+
+    // Filter requests within current window
+    requests = requests.filter(timestamp => timestamp > windowStart);
+
+    // Check against limits
+    const requestCount = requests.length;
+    const allowed = requestCount < MAX_REQUESTS_PER_WINDOW;
+    const remaining = Math.max(0, MAX_REQUESTS_PER_WINDOW - requestCount);
+    const resetAt = now + WINDOW_SIZE_MS;
+
+    return {
+      allowed,
+      remaining,
+      resetAt,
+      current: requestCount,
+      limit: MAX_REQUESTS_PER_WINDOW
+    };
+  } catch (error) {
+    // If KV fails, allow request but log error
+    console.error('Rate limit KV error:', error);
+    return {
+      allowed: true,
+      remaining: MAX_REQUESTS_PER_WINDOW,
+      resetAt: now + WINDOW_SIZE_MS,
+      current: 0,
+      limit: MAX_REQUESTS_PER_WINDOW
+    };
   }
-
-  const ipData = requestCounts.get(ip);
-
-  // Filter requests within current window
-  ipData.requests = ipData.requests.filter(timestamp => timestamp > windowStart);
-
-  // Check against limits
-  const requestCount = ipData.requests.length;
-  const allowed = requestCount < MAX_REQUESTS_PER_WINDOW;
-  const remaining = Math.max(0, MAX_REQUESTS_PER_WINDOW - requestCount);
-  const resetAt = now + WINDOW_SIZE_MS;
-
-  return {
-    allowed,
-    remaining,
-    resetAt,
-    current: requestCount,
-    limit: MAX_REQUESTS_PER_WINDOW
-  };
 }
 
 /**
  * Record a request for rate limiting
  */
-function recordRequest(ip) {
+async function recordRequest(ip) {
   const now = Date.now();
+  const key = getRateLimitKey(ip);
 
-  if (!requestCounts.has(ip)) {
-    requestCounts.set(ip, {
-      requests: [now],
-      firstRequest: now
-    });
-  } else {
-    const ipData = requestCounts.get(ip);
-    ipData.requests.push(now);
+  try {
+    // Get existing data
+    const storedData = await kv.get(key);
+    let requests = [];
+
+    if (storedData && Array.isArray(storedData.requests)) {
+      requests = storedData.requests;
+    }
+
+    // Add current request timestamp
+    requests.push(now);
+
+    // Clean up old entries (older than window)
+    const windowStart = now - WINDOW_SIZE_MS;
+    requests = requests.filter(timestamp => timestamp > windowStart);
+
+    // Store back to KV with TTL (expires after 2 windows to allow cleanup)
+    await kv.set(key, {
+      requests,
+      firstRequest: storedData?.firstRequest || now
+    }, { ex: Math.ceil((WINDOW_SIZE_MS * 2) / 1000) }); // TTL in seconds
+  } catch (error) {
+    // If KV fails, log but don't block request
+    console.error('Rate limit record KV error:', error);
   }
 }
 
@@ -114,7 +130,7 @@ function recordRequest(ip) {
  * import { rateLimitMiddleware } from './middleware/rateLimit.js';
  *
  * export default async function handler(req, res) {
- *   const rateLimitResult = rateLimitMiddleware(req, res);
+ *   const rateLimitResult = await rateLimitMiddleware(req, res);
  *   if (!rateLimitResult.allowed) {
  *     return; // Response already sent by middleware
  *   }
@@ -122,17 +138,12 @@ function recordRequest(ip) {
  *   // Continue with request processing
  * }
  */
-export function rateLimitMiddleware(req, res) {
-  // Cleanup old entries periodically
-  if (Math.random() < 0.1) { // 10% chance to cleanup
-    cleanupOldEntries();
-  }
-
+export async function rateLimitMiddleware(req, res) {
   // Get client IP
   const clientIP = getClientIP(req);
 
-  // Check rate limit
-  const rateLimit = checkRateLimit(clientIP);
+  // Check rate limit (async with KV)
+  const rateLimit = await checkRateLimit(clientIP);
 
   // Set rate limit headers
   res.setHeader('X-RateLimit-Limit', rateLimit.limit);
@@ -153,8 +164,8 @@ export function rateLimitMiddleware(req, res) {
     return { allowed: false };
   }
 
-  // Record this request
-  recordRequest(clientIP);
+  // Record this request (async with KV)
+  await recordRequest(clientIP);
 
   return { allowed: true, rateLimit };
 }
@@ -162,19 +173,27 @@ export function rateLimitMiddleware(req, res) {
 /**
  * Get current rate limit statistics (for monitoring)
  */
-export function getRateLimitStats() {
-  cleanupOldEntries();
-
-  return {
-    totalIPs: requestCounts.size,
-    totalRequests: Array.from(requestCounts.values())
-      .reduce((sum, data) => sum + data.requests.length, 0),
-    topIPs: Array.from(requestCounts.entries())
-      .sort((a, b) => b[1].requests.length - a[1].requests.length)
-      .slice(0, 10)
-      .map(([ip, data]) => ({
-        ip: ip.replace(/\d+$/, 'xxx'), // Anonymize last octet
-        requests: data.requests.length
-      }))
-  };
+export async function getRateLimitStats() {
+  try {
+    // Get all rate limit keys (this is approximate since KV doesn't support wildcard queries)
+    // For production, consider using a separate counter or scanning known IPs
+    // This is a simplified version that returns basic stats
+    
+    return {
+      storage: 'Vercel KV',
+      note: 'Full statistics require KV key scanning (not implemented for performance)',
+      totalIPs: 'N/A (KV does not support key enumeration)',
+      totalRequests: 'N/A',
+      topIPs: []
+    };
+  } catch (error) {
+    console.error('Rate limit stats KV error:', error);
+    return {
+      storage: 'Vercel KV (error)',
+      error: error.message,
+      totalIPs: 0,
+      totalRequests: 0,
+      topIPs: []
+    };
+  }
 }

@@ -31,8 +31,8 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Apply rate limiting
-  const rateLimitResult = rateLimitMiddleware(req, res);
+  // Apply rate limiting (async with Vercel KV)
+  const rateLimitResult = await rateLimitMiddleware(req, res);
   if (!rateLimitResult.allowed) {
     endRequestTracking(tracking, res, 429);
     return; // Response already sent by rate limiter
