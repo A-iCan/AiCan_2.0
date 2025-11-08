@@ -1,0 +1,113 @@
+name: 'BSX Spark Simulation - Dataproc'
+
+on:
+  workflow_dispatch:
+    inputs:
+      simulation_rounds:
+        description: 'Number of BSX games to simulate'
+        required: true
+        default: '10000'
+        type: string
+      output_bucket:
+        description: 'GCS bucket for results (e.g., gs://your-bucket/results/)'
+        required: true
+        default: 'gs://your-bucket/results/'
+        type: string
+      dataproc_cluster_name:
+        description: 'Dataproc cluster name (or create new)'
+        required: false
+        default: 'bsx-simulation-cluster'
+        type: string
+      create_cluster:
+        description: 'Create new cluster if it does not exist'
+        required: false
+        default: 'true'
+        type: boolean
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+  CLUSTER_NAME: ${{ github.event.inputs.dataproc_cluster_name || 'bsx-simulation-cluster' }}
+
+jobs:
+  spark-simulation:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@v4
+
+      - name: 'Authenticate to Google Cloud'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: 'Set up Cloud SDK'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: 'Check if Dataproc cluster exists'
+        id: cluster_check
+        run: |
+          if gcloud dataproc clusters describe ${{ env.CLUSTER_NAME }} \
+            --region=${{ env.REGION }} \
+            --project=${{ env.PROJECT_ID }} 2>/dev/null; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: 'Create Dataproc cluster (if needed)'
+        if: steps.cluster_check.outputs.exists == 'false' && github.event.inputs.create_cluster == 'true'
+        run: |
+          gcloud dataproc clusters create ${{ env.CLUSTER_NAME }} \
+            --region=${{ env.REGION }} \
+            --project=${{ env.PROJECT_ID }} \
+            --num-workers=2 \
+            --worker-machine-type=n1-standard-4 \
+            --master-machine-type=n1-standard-4 \
+            --image-version=2.1-debian11 \
+            --enable-component-gateway \
+            --optional-components=JUPYTER
+
+      - name: 'Submit PySpark job to Dataproc'
+        run: |
+          OUTPUT_PATH="${{ github.event.inputs.output_bucket }}/job-${GITHUB_RUN_ID}-${GITHUB_RUN_NUMBER}/"
+          
+          gcloud dataproc jobs submit pyspark \
+            --cluster=${{ env.CLUSTER_NAME }} \
+            --region=${{ env.REGION }} \
+            --project=${{ env.PROJECT_ID }} \
+            scripts/bsx_solver.py \
+            -- \
+            --simulation-rounds ${{ github.event.inputs.simulation_rounds }} \
+            --output-path "${OUTPUT_PATH}"
+          
+          echo "Results saved to: ${OUTPUT_PATH}"
+
+      - name: 'Download results from GCS'
+        run: |
+          OUTPUT_PATH="${{ github.event.inputs.output_bucket }}/job-${GITHUB_RUN_ID}-${GITHUB_RUN_NUMBER}/"
+          mkdir -p results/
+          gsutil cp "${OUTPUT_PATH}part-00000" results/simulation_results.json || true
+
+      - name: 'Upload results as artifact'
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bsx-simulation-results
+          path: results/
+          retention-days: 7
+
+      - name: 'Cleanup: Delete cluster (optional)'
+        if: always() && github.event.inputs.create_cluster == 'true'
+        continue-on-error: true
+        run: |
+          # Uncomment to auto-delete cluster after job
+          # gcloud dataproc clusters delete ${{ env.CLUSTER_NAME }} \
+          #   --region=${{ env.REGION }} \
+          #   --project=${{ env.PROJECT_ID }} \
+          #   --quiet
+
