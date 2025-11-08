@@ -1,0 +1,117 @@
+name: Dependency Bot (Daily)
+
+on:
+  schedule:
+    # Every day at 00:00 UTC
+    - cron: '0 0 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update_dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Update npm Dependencies
+        id: npm_update
+        run: |
+          # Find all package.json files
+          find . -name "package.json" -not -path "*/node_modules/*" | while read pkg; do
+            dir=$(dirname "$pkg")
+            echo "Updating dependencies in $dir"
+            cd "$dir"
+            npm update --save 2>&1 | tee -a /tmp/npm_updates.log
+            cd - > /dev/null
+          done
+
+      - name: Update Python Dependencies
+        id: pip_update
+        run: |
+          # Find all requirements.txt files
+          find . -name "requirements.txt" | while read req; do
+            echo "Checking $req"
+            pip-compile --upgrade "$req" 2>&1 | tee -a /tmp/pip_updates.log || echo "pip-compile not available, skipping"
+          done
+
+      - name: Update GitHub Actions Versions
+        id: actions_update
+        run: |
+          # Update actions to latest versions
+          find .github/workflows -name "*.yml" -o -name "*.yaml" | while read workflow; do
+            echo "Checking $workflow"
+            # Update common actions to @v4 or @v5
+            sed -i.bak 's/actions\/checkout@v3/actions\/checkout@v4/g' "$workflow"
+            sed -i.bak 's/actions\/setup-node@v3/actions\/setup-node@v4/g' "$workflow"
+            sed -i.bak 's/actions\/setup-python@v4/actions\/setup-python@v5/g' "$workflow"
+            rm -f "$workflow.bak"
+          done
+
+      - name: Create Dependency Update Report
+        run: |
+          cat > DEPENDENCY_UPDATE_REPORT.md << 'EOF'
+          # Dependency Update Report
+
+          **Generated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Authority:** SOP v25.0 §5 Item 5
+
+          ## npm Updates
+
+          ```
+          $(cat /tmp/npm_updates.log 2>/dev/null || echo "No npm updates")
+          ```
+
+          ## Python Updates
+
+          ```
+          $(cat /tmp/pip_updates.log 2>/dev/null || echo "No pip updates")
+          ```
+
+          ## GitHub Actions Updates
+
+          Updated actions to latest versions:
+          - actions/checkout@v4
+          - actions/setup-node@v4
+          - actions/setup-python@v5
+
+          ---
+
+          **Next Steps:** Review changes and merge if tests pass
+          EOF
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: "chore(deps): Daily dependency updates"
+          title: "📦 Dependency Updates - $(date +%Y-%m-%d)"
+          body: |
+            ## Automated Dependency Updates
+
+            Daily dependency update per SOP v25.0.
+
+            ### Updates Included:
+            - npm package updates
+            - Python package updates
+            - GitHub Actions version bumps
+
+            See DEPENDENCY_UPDATE_REPORT.md for details.
+
+            **Authority:** SOP v25.0 §1 GitHub Enterprise §5 Item 5
+          labels: dependencies, automated
+          branch: deps/daily-$(date +%Y%m%d)
+          base: main

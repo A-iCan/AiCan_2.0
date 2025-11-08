@@ -1,0 +1,145 @@
+name: Utilization Collector (Daily KPIs)
+
+on:
+  schedule:
+    # Every day at 23:00 UTC
+    - cron: '0 23 * * *'
+  workflow_dispatch:  # Allow manual trigger
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: read
+
+jobs:
+  collect_kpis:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Collect GitHub Actions Minutes
+        id: actions_minutes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Get workflow runs from last 24 hours
+          YESTERDAY=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ)
+
+          gh api /repos/${{ github.repository }}/actions/runs \
+            --jq ".workflow_runs[] | select(.created_at > \"$YESTERDAY\") | {name: .name, status: .status, conclusion: .conclusion, run_time: .run_started_at}" \
+            > /tmp/workflow_runs.json || echo "[]" > /tmp/workflow_runs.json
+
+          TOTAL_RUNS=$(cat /tmp/workflow_runs.json | jq -s 'length')
+          echo "total_runs=$TOTAL_RUNS" >> $GITHUB_OUTPUT
+
+      - name: Collect Jules Bot Activity
+        id: jules_activity
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Count PRs created by Jules in last 24 hours
+          YESTERDAY=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ)
+
+          JULES_PRS=$(gh pr list -R ${{ github.repository }} \
+            --author app/google-labs-jules \
+            --json createdAt,number \
+            --jq "[.[] | select(.createdAt > \"$YESTERDAY\")] | length")
+
+          echo "jules_prs_today=$JULES_PRS" >> $GITHUB_OUTPUT
+
+      - name: Collect PR Metrics
+        id: pr_metrics
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # PR statistics
+          OPEN_PRS=$(gh pr list -R ${{ github.repository }} --json number --jq 'length')
+          MERGED_TODAY=$(gh pr list -R ${{ github.repository }} --state merged --json mergedAt --jq "[.[] | select(.mergedAt > \"$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v-24H +%Y-%m-%dT%H:%M:%SZ)\")] | length")
+
+          echo "open_prs=$OPEN_PRS" >> $GITHUB_OUTPUT
+          echo "merged_today=$MERGED_TODAY" >> $GITHUB_OUTPUT
+
+      - name: Generate KPI Report
+        run: |
+          mkdir -p reports/kpis
+
+          cat > reports/kpis/latest.json << EOF
+          {
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "period": "24h",
+            "authority": "SOP v25.0 §5 Item 6",
+            "metrics": {
+              "github_actions": {
+                "workflow_runs": ${{ steps.actions_minutes.outputs.total_runs }},
+                "description": "Total workflow runs in last 24h"
+              },
+              "jules_bot": {
+                "prs_created": ${{ steps.jules_activity.outputs.jules_prs_today }},
+                "target": 250,
+                "utilization_pct": $(echo "scale=2; (${{ steps.jules_activity.outputs.jules_prs_today }} / 250) * 100" | bc),
+                "description": "Jules Bot task completion (SOP v25.0 target: 250/day)"
+              },
+              "pull_requests": {
+                "open": ${{ steps.pr_metrics.outputs.open_prs }},
+                "merged_today": ${{ steps.pr_metrics.outputs.merged_today }},
+                "description": "PR activity metrics"
+              },
+              "targets": {
+                "jules_utilization": "80-90% (250 tasks/day)",
+                "cursor_agents": ">=5 concurrent",
+                "claude_max": "50-70% utilization",
+                "chatgpt_team": "70-90% utilization"
+              }
+            }
+          }
+          EOF
+
+          cat reports/kpis/latest.json
+
+      - name: Create KPI Dashboard Markdown
+        run: |
+          cat > reports/kpis/DASHBOARD.md << 'EOF'
+          # KPI Dashboard
+
+          **Last Updated:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Authority:** SOP v25.0 §4
+
+          ## Subscription Utilization (SOP v25.0 Targets)
+
+          ### Jules Bot (Google Ultra - $260/mo)
+          - **Target:** 80-90% (≥250 tasks/day)
+          - **Current:** ${{ steps.jules_activity.outputs.jules_prs_today }} tasks/day
+          - **Utilization:** $(echo "scale=1; (${{ steps.jules_activity.outputs.jules_prs_today }} / 250) * 100" | bc)%
+          - **Status:** $(if [ "${{ steps.jules_activity.outputs.jules_prs_today }}" -ge 200 ]; then echo "✅ ON TARGET"; else echo "⚠️ BELOW TARGET"; fi)
+
+          ### GitHub Actions
+          - **Workflow Runs (24h):** ${{ steps.actions_minutes.outputs.total_runs }}
+
+          ### Pull Requests
+          - **Open:** ${{ steps.pr_metrics.outputs.open_prs }}
+          - **Merged Today:** ${{ steps.pr_metrics.outputs.merged_today }}
+
+          ---
+
+          **Full Report:** See `reports/kpis/latest.json`
+          EOF
+
+      - name: Upload KPI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kpi-report-$(date +%Y%m%d)
+          path: reports/kpis/
+
+      - name: Commit KPI Reports
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add reports/kpis/
+          git commit -m "chore(kpi): Daily utilization report - $(date +%Y-%m-%d)" || echo "No changes to commit"
+          git push || echo "Nothing to push"
