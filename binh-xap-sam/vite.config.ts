@@ -13,6 +13,12 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    cssCodeSplit: false, // Ensure CSS is bundled into single file
+    rollupOptions: {
+      output: {
+        assetFileNames: 'assets/[name].[ext]',
+      },
+    },
   },
   server: {
     port: 3000,
