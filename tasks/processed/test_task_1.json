@@ -1,8 +1,0 @@
-{
-  "id": "test_task_1",
-  "type": "analysis",
-  "description": "Analyze system performance and suggest optimizations",
-  "priority": "medium",
-  "created_at": "2025-08-06T13:52:00Z",
-  "requested_by": "system_monitor"
-}

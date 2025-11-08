@@ -1,3 +1,0 @@
-{"id":"test-001","url":"https://gemini.google.com/share/b3c73940a8ed","timestamp":"2025-10-28T21:06:44.035Z","startTime":1761685604035,"success":true,"images":13,"audio":13,"text":13,"duration":111202,"error":null,"notes":"Pipkin et Bao story"}
-{"id":"test-002","url":"https://gemini.google.com/gem/storybook/ee1ee8389f2760b3","timestamp":"2025-10-28T21:08:40.315Z","startTime":1761685720315,"success":true,"images":0,"audio":0,"text":13,"duration":117284,"error":null,"notes":"Previous extraction failed"}
-{"id":"test-003","url":"https://gemini.google.com/share/9e5d8366c7f8","timestamp":"2025-10-28T22:06:28Z","startTime":1761689188000,"success":true,"images":13,"audio":13,"text":13,"duration":120000,"error":null,"notes":"User provided URL - full success"}

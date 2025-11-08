@@ -1,8 +1,0 @@
-{
-  "id": "exp-002-parallel-generation",
-  "timestamp": "2025-10-27T13:05:42.833Z",
-  "files": {
-    "test-automation/temp-parallel-test.mjs": "#!/usr/bin/env node\nimport https from 'https';\n\nconst API = 'https://ai-can-read.vercel.app/api/generateStory';\n\nasync function generate(prompt) {\n  return new Promise((resolve, reject) => {\n    const req = https.request(API, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' }\n    }, res => {\n      let data = '';\n      res.on('data', chunk => data += chunk);\n      res.on('end', () => resolve(JSON.parse(data)));\n    });\n    req.on('error', reject);\n    req.write(JSON.stringify({\n      prompt,\n      storyLength: 3,\n      includeAudio: false\n    }));\n    req.end();\n  });\n}\n\nasync function testParallel() {\n  const start = Date.now();\n  \n  await Promise.all([\n    generate('Story A'),\n    generate('Story B'),\n    generate('Story C')\n  ]);\n  \n  const duration = Date.now() - start;\n  console.log(duration);\n}\n\ntestParallel();\n"
-  },
-  "git_commit": "b7529dd5039d5c9b489ebc0de0de02c66c04559c"
-}
