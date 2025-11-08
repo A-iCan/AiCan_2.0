@@ -1,0 +1,135 @@
+name: Docker Security Scan
+
+on:
+  pull_request:
+    paths:
+      - '**/Dockerfile*'
+      - '**/docker-compose*.yml'
+      - '.dockerignore'
+  push:
+    branches: [main, develop]
+    paths:
+      - '**/Dockerfile*'
+      - '**/docker-compose*.yml'
+  workflow_dispatch:
+
+jobs:
+  trivy-scan:
+    name: Trivy Security Scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    
+    strategy:
+      fail-fast: false
+      matrix:
+        dockerfile:
+          - Dockerfile
+          - docker/Dockerfile
+          - docker/Dockerfile.production
+          - docker/Dockerfile.agent
+          - docker/Dockerfile.manager
+          - docker/Dockerfile.vietnamese-karaoke
+          - docker/Dockerfile.advanced-karaoke
+          - bridge/Dockerfile
+          - aikara-web-app/Dockerfile
+          - deployment/karaoke-production/Dockerfile
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Run Trivy vulnerability scanner (filesystem)
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results-${{ matrix.dockerfile }}.sarif'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '0'  # Don't fail on vulnerabilities, report them
+      
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results-${{ matrix.dockerfile }}.sarif'
+      
+      - name: Build Docker image for scanning
+        if: matrix.dockerfile != ''
+        run: |
+          # Extract directory from dockerfile path
+          DOCKERFILE_DIR=$(dirname "${{ matrix.dockerfile }}")
+          DOCKERFILE_NAME=$(basename "${{ matrix.dockerfile }}")
+          
+          if [ "$DOCKERFILE_DIR" = "." ]; then
+            BUILD_CONTEXT="."
+          else
+            BUILD_CONTEXT="$DOCKERFILE_DIR"
+          fi
+          
+          docker build -f "${{ matrix.dockerfile }}" \
+            -t aican-test:${{ matrix.dockerfile }} \
+            "$BUILD_CONTEXT" || echo "Build failed, continuing scan"
+      
+      - name: Run Trivy vulnerability scanner (container image)
+        if: matrix.dockerfile != ''
+        uses: aquasecurity/trivy-action@master
+        continue-on-error: true
+        with:
+          image-ref: 'aican-test:${{ matrix.dockerfile }}'
+          format: 'table'
+          severity: 'CRITICAL,HIGH,MEDIUM'
+          exit-code: '1'  # Fail on critical/high vulnerabilities
+      
+      - name: Generate Trivy report
+        if: always()
+        run: |
+          echo "## Docker Security Scan Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Dockerfile:** \`${{ matrix.dockerfile }}\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Scan completed. Check Security tab for detailed results." >> $GITHUB_STEP_SUMMARY
+  
+  dockerfile-lint:
+    name: Dockerfile Lint
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Run Hadolint
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: '**/Dockerfile*'
+          failure-threshold: warning
+          format: tty
+      
+      - name: Check for .dockerignore files
+        run: |
+          echo "## .dockerignore Check" >> $GITHUB_STEP_SUMMARY
+          MISSING_FILES=()
+          
+          # Check root
+          if [ ! -f .dockerignore ]; then
+            MISSING_FILES+=(".dockerignore (root)")
+          fi
+          
+          # Check service directories
+          for dir in bridge aikara-web-app docker; do
+            if [ -d "$dir" ] && [ ! -f "$dir/.dockerignore" ]; then
+              MISSING_FILES+=("$dir/.dockerignore")
+            fi
+          done
+          
+          if [ ${#MISSING_FILES[@]} -eq 0 ]; then
+            echo "✅ All required .dockerignore files present" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Missing .dockerignore files:" >> $GITHUB_STEP_SUMMARY
+            for file in "${MISSING_FILES[@]}"; do
+              echo "- $file" >> $GITHUB_STEP_SUMMARY
+            done
+          fi
+

@@ -1,0 +1,17 @@
+{
+  "blocked": false,
+  "decision": "PASS (no block)",
+  "pvalue": 0.8410283975595206,
+  "effect": -0.001594142361073636,
+  "cohens_d": -0.016384269939559895,
+  "min_effect_size": 0.0,
+  "effect_direction": "higher_is_better",
+  "confidence_interval": [
+    -0.017227920755462693,
+    0.014039636033315421
+  ],
+  "n_control": 300,
+  "n_treatment": 300,
+  "test_used": "Welch_t",
+  "version": "24.1"
+}

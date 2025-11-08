@@ -1,0 +1,37 @@
+{
+  "task": "Integrate GTO and Adversarial Strategies into BSX Backend - Phase 1",
+  "description": "Replace greedy algorithm with EV-based optimization and implement GTO heuristics per statistical analysis document. This is Phase 1 of a 3-phase integration plan.",
+  "sourceContext": {
+    "source": "sources/github/A-iCan/AiCan_2.0",
+    "githubRepoContext": {
+      "startingBranch": "binh-xap-sam-ai"
+    }
+  },
+  "automationMode": "AUTO_CREATE_PR",
+  "requirements": [
+    "Replace greedy algorithm in arrangementOptimizer.ts with EV-based global optimization",
+    "Implement Monte Carlo simulation for EV estimation (1-6 scoring system)",
+    "Add GTO heuristics: 5-pair setting rule, surrender threshold (P(scoop) ≥ 40%)",
+    "Add statistical probability calculations (suit distribution, pair frequency)",
+    "Enforce foul avoidance primacy with catastrophic penalty calculation",
+    "Performance target: < 2 seconds per arrangement",
+    "Add comprehensive unit tests for all new functionality",
+    "Update API documentation with new EV-based response format"
+  ],
+  "acceptanceCriteria": [
+    "EV calculation uses 1-6 scoring system correctly",
+    "Scoop probability included in EV calculation",
+    "Foul penalty (-18 units in 4-player) included",
+    "GTO heuristics match document specifications",
+    "Surrender recommendation accurate (P(scoop) ≥ 40%)",
+    "All unit tests pass",
+    "Performance: < 2 seconds for EV calculation",
+    "Backward compatible API (existing endpoints still work)"
+  ],
+  "references": [
+    "docs/BSX_STRATEGY_INTEGRATION_REVIEW.md",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/arrangementOptimizer.ts",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/chinesePokerRules.ts"
+  ],
+  "priority": "P0"
+}

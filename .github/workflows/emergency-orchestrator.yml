@@ -1,0 +1,200 @@
+name: Emergency Agent Orchestrator (LangGraph)
+
+# Event-driven orchestration of emergency agents
+# Authority: Standard Operating Procedure v24.1
+# Architecture: LangGraph state machine + emergency agents
+
+on:
+  # PR events trigger triage
+  pull_request:
+    types: [opened, synchronize, reopened]
+  
+  # Repository dispatch for task allocation
+  repository_dispatch:
+    types: [emergency-task, allocate-task, verify-response]
+  
+  # Manual trigger for testing
+  workflow_dispatch:
+    inputs:
+      event_type:
+        description: 'Event type (task_allocation, response_verification, pr_triage)'
+        required: true
+        type: choice
+        options:
+          - task_allocation
+          - response_verification
+          - pr_triage
+      event_data:
+        description: 'Event data (JSON)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install langgraph langgraph-checkpoint-sqlite pydantic requests
+          python3 -c "import langgraph; print(f'✅ LangGraph {langgraph.__version__}')"
+      
+      - name: Determine Event Type
+        id: event
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            echo "type=pr_triage" >> $GITHUB_OUTPUT
+            
+            # Build PR data JSON
+            cat > event_data.json <<EOF
+          {
+            "pr_number": ${{ github.event.pull_request.number }},
+            "title": "${{ github.event.pull_request.title }}",
+            "description": "${{ github.event.pull_request.body }}",
+            "files_changed": [],
+            "lines_added": ${{ github.event.pull_request.additions }},
+            "lines_deleted": ${{ github.event.pull_request.deletions }},
+            "has_tests": false,
+            "author": "${{ github.event.pull_request.user.login }}",
+            "labels": []
+          }
+          EOF
+            
+          elif [[ "${{ github.event_name }}" == "repository_dispatch" ]]; then
+            echo "type=${{ github.event.action }}" >> $GITHUB_OUTPUT
+            echo '${{ toJSON(github.event.client_payload) }}' > event_data.json
+            
+          elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "type=${{ inputs.event_type }}" >> $GITHUB_OUTPUT
+            echo '${{ inputs.event_data }}' > event_data.json
+            
+          fi
+          
+          echo "Event type: $(cat $GITHUB_OUTPUT | grep type | cut -d= -f2)"
+          echo "Event data:"
+          cat event_data.json | jq '.'
+      
+      - name: Run LangGraph Orchestrator
+        id: orchestrate
+        run: |
+          python3 << 'EOF'
+          import json
+          import os
+          import sys
+          
+          sys.path.insert(0, '.')
+          
+          from automation.langgraph.emergency_orchestrator import EmergencyOrchestrator
+          
+          # Load event
+          with open('event_data.json', 'r') as f:
+              event_data = json.load(f)
+          
+          event_type = os.environ.get('EVENT_TYPE', 'unknown')
+          correlation_id = f"gh-orchestrator-{os.environ.get('GITHUB_RUN_ID', 'local')}"
+          
+          print(f"Processing event: {event_type}")
+          print(f"Correlation ID: {correlation_id}")
+          print()
+          
+          # Create orchestrator
+          orchestrator = EmergencyOrchestrator()
+          
+          # Process event
+          event = {
+              "type": event_type,
+              "data": event_data
+          }
+          
+          result = orchestrator.process_event(event, correlation_id)
+          
+          print("=" * 70)
+          print("ORCHESTRATION RESULT:")
+          print("=" * 70)
+          print(json.dumps(result, indent=2))
+          
+          # Save result
+          with open('orchestrator_result.json', 'w') as f:
+              json.dump(result, f, indent=2)
+          
+          # Set outputs
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"decision={result.get('final_decision', 'UNKNOWN')}\n")
+              f.write(f"status={result.get('status', 'unknown')}\n")
+          
+          EOF
+        env:
+          EVENT_TYPE: ${{ steps.event.outputs.type }}
+      
+      - name: Post Result to PR (if PR event)
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RESULT=$(cat orchestrator_result.json | jq -r '.triage // empty')
+          
+          if [ -n "$RESULT" ]; then
+            PRIORITY=$(echo "$RESULT" | jq -r '.priority')
+            RISK_SCORE=$(echo "$RESULT" | jq -r '.risk_score')
+            ACTION=$(echo "$RESULT" | jq -r '.recommended_action')
+            REASONING=$(echo "$RESULT" | jq -r '.reasoning')
+            
+            gh pr comment ${{ github.event.pull_request.number }} --body "## 🤖 Emergency Triage Result
+
+**Priority:** $PRIORITY  
+**Risk Score:** $RISK_SCORE  
+**Recommended Action:** $ACTION
+
+**Reasoning:** $REASONING
+
+---
+**Orchestrator:** LangGraph Emergency Orchestrator  
+**Correlation ID:** ${{ steps.orchestrate.outputs.decision }}  
+**Authority:** Standard Operating Procedure v24.1"
+          fi
+      
+      - name: Post to Team Bus
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SUMMARY=$(cat orchestrator_result.json | jq -c '.')
+          
+          gh issue comment 523 -R A-iCan/AiCan_2.0 --body "## 🤖 Emergency Orchestrator Execution
+
+\`\`\`json
+$(cat orchestrator_result.json | jq '.')
+\`\`\`
+
+**Event:** ${{ steps.event.outputs.type }}  
+**Decision:** ${{ steps.orchestrate.outputs.decision }}  
+**Status:** ${{ steps.orchestrate.outputs.status }}  
+**Workflow Run:** ${{ github.run_id }}
+
+---
+**Authority:** Standard Operating Procedure v24.1  
+**Framework:** LangGraph + Emergency Agents"
+      
+      - name: Upload Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orchestrator-result-${{ github.run_id }}
+          path: |
+            orchestrator_result.json
+            event_data.json
+

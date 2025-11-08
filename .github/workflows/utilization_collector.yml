@@ -1,0 +1,113 @@
+name: Utilization Collector
+
+on:
+  schedule:
+    - cron: '0 23 * * *'  # Daily at 23:00 UTC
+  workflow_dispatch:  # Manual trigger
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  collect-kpis:
+    name: Collect KPI Metrics
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Create reports directory
+        run: mkdir -p reports/kpis
+      
+      - name: Collect GitHub Actions Minutes
+        run: |
+          # Get Actions usage for last 24 hours
+          START_DATE=$(date -u -d '1 day ago' +%Y-%m-%dT%H:%M:%SZ)
+          END_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          
+          echo "Collecting Actions usage from $START_DATE to $END_DATE"
+          
+          # Note: GitHub API requires enterprise/billing access for detailed metrics
+          # This is a placeholder that collects what's available via API
+          ACTIONS_DATA=$(gh api repos/A-iCan/AiCan_2.0/actions/runs \
+            --jq '{total_count: .total_count, runs: [.workflow_runs[] | {name: .name, status: .status, conclusion: .conclusion, created_at: .created_at}] | .[0:10]}' \
+            || echo '{"error": "API access required"}')
+          
+          echo "$ACTIONS_DATA" > reports/kpis/actions_usage.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Collect Workflow Run Statistics
+        run: |
+          # Count workflow runs by status
+          RUNS_DATA=$(gh api repos/A-iCan/AiCan_2.0/actions/runs \
+            --jq '{
+              total: .total_count,
+              successful: [.workflow_runs[] | select(.conclusion == "success")] | length,
+              failed: [.workflow_runs[] | select(.conclusion == "failure")] | length,
+              cancelled: [.workflow_runs[] | select(.conclusion == "cancelled")] | length,
+              in_progress: [.workflow_runs[] | select(.status == "in_progress")] | length
+            }' \
+            || echo '{"error": "API access required"}')
+          
+          echo "$RUNS_DATA" > reports/kpis/workflow_stats.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Collect Issue/PR Statistics
+        run: |
+          # Count open issues and PRs
+          ISSUES=$(gh api repos/A-iCan/AiCan_2.0/issues?state=open \
+            --jq '{total: length, by_label: [group_by(.labels[].name) | .[] | {label: .[0].labels[0].name, count: length}]}' \
+            || echo '{"error": "API access required"}')
+          
+          PRS=$(gh api repos/A-iCan/AiCan_2.0/pulls?state=open \
+            --jq '{total: length}' \
+            || echo '{"error": "API access required"}')
+          
+          echo "{\"issues\": $ISSUES, \"pull_requests\": $PRS}" > reports/kpis/github_stats.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Generate KPI Report
+        run: |
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          
+          cat > reports/kpis/latest.json << EOF
+          {
+            "timestamp": "$TIMESTAMP",
+            "source": "utilization_collector.yml",
+            "metrics": {
+              "github_actions": $(cat reports/kpis/actions_usage.json || echo 'null'),
+              "workflow_stats": $(cat reports/kpis/workflow_stats.json || echo 'null'),
+              "github_stats": $(cat reports/kpis/github_stats.json || echo 'null')
+            },
+            "notes": "Daily KPI collection. Some metrics require GitHub Enterprise/billing API access."
+          }
+          EOF
+          
+          echo "## KPI Report Generated" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Timestamp:** $TIMESTAMP" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "Report saved to: \`reports/kpis/latest.json\`" >> $GITHUB_STEP_SUMMARY
+      
+      - name: Upload KPI Report as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kpi-report-${{ github.run_id }}
+          path: reports/kpis/
+          retention-days: 30
+      
+      - name: Commit KPI Report
+        run: |
+          git config user.name "Utilization Collector"
+          git config user.email "bot@aican.dev"
+          git add reports/kpis/latest.json
+          git commit -m "chore(kpi): Daily utilization report - $(date +%Y-%m-%d)" || echo "No changes to commit"
+          git push origin main || echo "Push failed or no changes"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+

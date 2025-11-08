@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "commonjs",
+    "lib": ["ES2020"],
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "moduleResolution": "node",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src/api/**/*", "src/core/**/*", "src/domain/**/*", "src/services/**/*", "src/infra/**/*", "src/index.ts", "src/validation/**/*"],
+  "exclude": ["node_modules", "dist", "tests", "src/api/routes/arrange.ts", "src/api/routes/simulate.ts", "src/controllers/**/*", "src/lib/**/*", "src/routes/**/*", "src/types/**/*"]
+}

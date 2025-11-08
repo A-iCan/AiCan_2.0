@@ -1,0 +1,41 @@
+{
+  "task": "Ultra Guide Task Family 3: Foul-Proofing QA (Agents 1-100)",
+  "description": "Generate 10,000 intentionally fouled hands (Middle > Back, Front > Middle, Front > Back). Feed them to SetHand() function and verify app NEVER suggests or allows a foul. This is the most critical QA task - zero tolerance for fouls.",
+  "sourceContext": {
+    "source": "sources/github/A-iCan/AiCan_2.0",
+    "githubRepoContext": {
+      "startingBranch": "binh-xap-sam-ai"
+    }
+  },
+  "automationMode": "AUTO_CREATE_PR",
+  "requirements": [
+    "Generate 10,000 intentionally fouled hands (100 per agent)",
+    "Test all foul types: Middle > Back, Front > Middle, Front > Back",
+    "Feed to SetHand() function and verify app NEVER suggests foul",
+    "Verify app correctly identifies and rejects all fouls",
+    "Generate foul-proofing test results and edge cases",
+    "Create foul-proofing certification report",
+    "Performance target: < 2 seconds per validation task",
+    "Zero tolerance for false positives (suggesting fouls)"
+  ],
+  "acceptanceCriteria": [
+    "100% foul-proof (zero fouls suggested)",
+    "All 10,000 fouled hands correctly rejected",
+    "App correctly identifies all foul types",
+    "Foul-proofing certification report generated",
+    "Performance: < 2 seconds per validation",
+    "Zero false positives",
+    "Edge cases documented"
+  ],
+  "references": [
+    "docs/BSX_STRATEGY_INTEGRATION_REVIEW.md",
+    "docs/ULTRA_GUIDE_IMPLEMENTATION_PLAN.md",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/chinesePokerRules.ts",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/arrangementOptimizer.ts"
+  ],
+  "priority": "P0",
+  "taskFamily": "Exhaustive QA & Logic Validation",
+  "agentRange": "1-100",
+  "qaType": "foul-proofing"
+}
+

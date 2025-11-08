@@ -1,0 +1,62 @@
+{
+  "framework_version": "AiDSM_v1.0",
+  "baseline_performance": 0.25,
+  "samples_per_hypothesis": 30,
+  "statistical_threshold": 0.05,
+  "regression_gates": {
+    "enabled": true,
+    "nnp_threshold": 0.40,
+    "auto_revert_on_failure": true,
+    "gates": [
+      "pytest_suite",
+      "outcome_locks",
+      "golden_signals",
+      "system_health"
+    ]
+  },
+  "slots": [
+    {
+      "id": "slot_1",
+      "enabled": true,
+      "hypothesis": "Optimized caching strategy improves response time",
+      "script": "slot_1_hypothesis_a.py",
+      "expected_nnp_range": [0.70, 1.0],
+      "priority": "high"
+    },
+    {
+      "id": "slot_2",
+      "enabled": true,
+      "hypothesis": "Async processing reduces latency",
+      "script": "slot_2_hypothesis_b.py",
+      "expected_nnp_range": [0.40, 0.70],
+      "priority": "medium"
+    },
+    {
+      "id": "slot_3",
+      "enabled": true,
+      "hypothesis": "Database connection pooling improves throughput",
+      "script": "slot_3_hypothesis_c.py",
+      "expected_nnp_range": [0.0, 0.40],
+      "priority": "low"
+    },
+    {
+      "id": "slot_4",
+      "enabled": false,
+      "hypothesis": "Reserved for future hypothesis",
+      "script": "slot_4_reserved.py",
+      "priority": "low"
+    },
+    {
+      "id": "slot_5",
+      "enabled": false,
+      "hypothesis": "Reserved for future hypothesis",
+      "script": "slot_5_reserved.py",
+      "priority": "low"
+    }
+  ],
+  "metadata": {
+    "created": "2025-11-04",
+    "author": "Claude Code Agent 1",
+    "description": "AiDSM parallel hypothesis testing configuration"
+  }
+}

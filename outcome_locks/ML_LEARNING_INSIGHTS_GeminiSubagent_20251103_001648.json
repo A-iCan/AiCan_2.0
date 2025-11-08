@@ -1,0 +1,40 @@
+{
+  "type": "ML_LEARNING_INSIGHTS",
+  "agent": "GeminiSubagent",
+  "parent_agent": "Gemini",
+  "timestamp": "2025-11-03T00:16:48.318620+00:00",
+  "sop_version": "v22.2.2",
+  "insights": {
+    "common_actions": [
+      "ANALYSIS - Most frequent action type observed",
+      "Single data point suggests limited action diversity in current dataset"
+    ],
+    "success_patterns": [
+      "Insufficient data to determine success patterns - no status indicators present",
+      "ANALYSIS actions are being initiated (suggests system is operational)",
+      "Timestamp shows recent activity (November 2025)"
+    ],
+    "failure_patterns": [
+      "Unable to identify failure patterns - missing status field data",
+      "Null action values may indicate incomplete logging or unspecified operations",
+      "Single pattern entry suggests possible data collection gaps"
+    ],
+    "recommendations": [
+      "Implement comprehensive status tracking (SUCCESS/FAILURE/PENDING) for all actions",
+      "Add action detail fields to capture specific operations performed during ANALYSIS",
+      "Increase logging frequency to capture more behavioral patterns",
+      "Include context metadata (duration, input/output, error messages) for each pattern",
+      "Establish baseline metrics with at least 10-20 pattern samples for meaningful analysis",
+      "Add action categorization beyond type (e.g., analysis_subtype, complexity_level)",
+      "Implement correlation tracking between actions to understand workflows"
+    ],
+    "learned_behaviors": [
+      "System defaults to ANALYSIS as primary operation type",
+      "Current logging captures timestamp but lacks operational context",
+      "Behavioral pattern analysis requires richer data structure",
+      "Limited sample size prevents statistically significant learning extraction",
+      "No observable failure recovery or retry patterns in current data"
+    ]
+  },
+  "messages_analyzed": 1
+}

@@ -1,0 +1,12 @@
+{
+  "test_name": "Independent Samples t-test",
+  "p_value": 9.912164877828793e-06,
+  "alpha": 0.05,
+  "h0_rejected": true,
+  "effect_size": 1.6865095514481858,
+  "control_mean": 9.54905218948772,
+  "treatment_mean": 11.235561740935905,
+  "control_n": 50,
+  "treatment_n": 50,
+  "cohens_d": 0.9323050958442036
+}

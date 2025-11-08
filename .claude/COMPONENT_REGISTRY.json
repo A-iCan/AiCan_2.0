@@ -1,0 +1,196 @@
+{
+  "version": "1.0.0",
+  "created": "2025-11-03T11:00:00Z",
+  "purpose": "Prevent search failures across sessions by documenting all critical component locations",
+  "context": "This registry was created after discovering that shallow searches missed critical components because they were located in non-obvious parallel directory structures. Every new session should READ THIS FILE FIRST before conducting any searches.",
+  
+  "search_protocol": {
+    "step_1": "Read this registry file FIRST",
+    "step_2": "Check PRIMARY locations listed below",
+    "step_3": "If not found in PRIMARY, check SECONDARY locations",
+    "step_4": "If not found in SECONDARY, check ARCHIVE locations",
+    "step_5": "Only after checking all known locations should you conduct a deep ASOD search"
+  },
+  
+  "critical_components": {
+    "claude_agent_sdk": {
+      "description": "Anthropic Claude Agent SDK v0.72.0 - Real Claude reasoning with async support",
+      "primary_location": "/Users/nguythe/DevAge/projects/AiCan_2.0/aican/agents/research_agent_sdk.py",
+      "secondary_locations": [
+        "/Users/nguythe/DevAge/projects/AiCan_2.0/aican/mcp_client.py",
+        "/Users/nguythe/DevAge/aican/mcp_client.py"
+      ],
+      "key_features": ["Real Claude reasoning", "Async-native design", "Tool use", "Budget control", "Prometheus metrics"],
+      "version": "0.72.0",
+      "search_patterns": ["from anthropic", "import anthropic", "AsyncAnthropic", "claude-3-7-sonnet"]
+    },
+    
+    "ml_frameworks": {
+      "description": "Machine Learning frameworks (PyTorch, Scikit-learn) for dynamic agent selection",
+      "primary_location": "/Users/nguythe/DevAge/projects/AiCan_2.0/aican/agents/dynamic_agent_system.py",
+      "secondary_locations": [
+        "/Users/nguythe/DevAge/aican/agents/dynamic_agent_system.py"
+      ],
+      "capabilities": ["KMeans clustering", "StandardScaler normalization", "Dynamic agent selection"],
+      "versions": {
+        "pytorch": "2.7.1",
+        "scikit_learn": "1.7.1"
+      },
+      "search_patterns": ["import torch", "from sklearn", "KMeans", "StandardScaler"]
+    },
+    
+    "scientific_notebook": {
+      "description": "TAA meta-learning system - analyzes all agent activities from episodic memory",
+      "design_doc": "/Users/nguythe/DevAge/projects/AiCan_2.0/docs/TAA_SCIENTIFIC_NOTEBOOK_INTEGRATION.md",
+      "api_implementation": "/Users/nguythe/DevAge/projects/AiCan_2.0/DevAge/aican/taa1/scientific_notebook_api.py",
+      "notebook_reader": "/Users/nguythe/DevAge/projects/AiCan_2.0/aican/agents/taa/notebook_reader.py",
+      "database_primary": "/Users/nguythe/DevAge/projects/AiCan_2.0/episodic_memory.db",
+      "database_secondary": "/Users/nguythe/DevAge/episodic_memory.db",
+      "consolidation_script": "/Users/nguythe/DevAge/projects/AiCan_2.0/DevAge/bin/consolidate_scientific_notebook.py",
+      "taa_agents": {
+        "statistician": "TAA1st - Statistical analysis, anomaly detection, hypothesis generation",
+        "scientist": "TAA1sc - H0M protocol validation, experiment design, KIO scoring",
+        "code_agent": "TAA1co - Code quality analysis, pattern recognition, proactive improvements"
+      },
+      "database_size": "7,536+ VERBATIM activity entries",
+      "search_patterns": ["scientific_notebook", "episodic_memory", "taa1", "notebook_reader", "TAA_SCIENTIFIC"]
+    },
+    
+    "monitoring_dashboards": {
+      "description": "Unified monitoring system with Streamlit, Prometheus, Grafana",
+      "primary_dashboard": "/Users/nguythe/DevAge/tools/unified_monitoring_dashboard.py",
+      "prometheus_integration": "/Users/nguythe/DevAge/tools/prometheus_integration.py",
+      "agent_metrics_exporter": "/Users/nguythe/DevAge/tools/agent_metrics_exporter.py",
+      "ports": {
+        "streamlit": 8501,
+        "grafana": 3000,
+        "prometheus": 9090
+      },
+      "capabilities": ["Real-time health monitoring", "17 agents tracked", "Activity logging", "Performance metrics"],
+      "search_patterns": ["unified_monitoring", "prometheus", "grafana", "streamlit", "dashboard"]
+    },
+    
+    "agent_infrastructure": {
+      "description": "All operational agent locations (17 total agents)",
+      "primary_locations": [
+        "/Users/nguythe/DevAge/aican/agents/",
+        "/Users/nguythe/DevAge/projects/AiCan_2.0/aican/agents/"
+      ],
+      "secondary_locations": [
+        "/Users/nguythe/DevAge/devage-platform/devlab/",
+        "/Users/nguythe/DevAge/AiCan_2.0/agents/"
+      ],
+      "archive_locations": [
+        "/Users/nguythe/DevAge/archive/AiDP_repo_20251010/devage/agents/"
+      ],
+      "agent_registry": "/Users/nguythe/DevAge/bus/agent_registry.jsonl",
+      "total_agents": 17,
+      "breakdown": {
+        "core_subagents": 10,
+        "daemons": 3,
+        "taa_workers": 4
+      },
+      "search_patterns": ["*agent*.py", "subagent", "daemon", "taa"]
+    },
+    
+    "coordination_bus": {
+      "description": "Team coordination via GitHub Issue #216 and local message bus",
+      "github_issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
+      "local_bus": "/Users/nguythe/DevAge/bus/message_bus.jsonl",
+      "outbox": "/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl",
+      "inbox": "/Users/nguythe/DevAge/bus/inbox/gg_inbox.jsonl",
+      "protocol": "C³ (READ → ACK → EXECUTE → STATUS)",
+      "search_patterns": ["message_bus.jsonl", "bus_outbox", "correlation_id"]
+    }
+  },
+  
+  "parallel_directory_problem": {
+    "description": "Project has multiple parallel directory structures that cause confusion",
+    "issue": "Critical components exist in multiple locations, shallow searches miss them",
+    "examples": [
+      {
+        "component": "aican directory",
+        "locations": [
+          "./aican",
+          "./DevAge/aican",
+          "./projects/AiCan_2.0/aican",
+          "./projects/AiCan_2.0/DevAge/aican"
+        ],
+        "why_confusing": "4 parallel 'aican' directories - shallow search stops after checking first 1-2"
+      },
+      {
+        "component": "agents directory",
+        "locations": [
+          "./aican/agents/",
+          "./projects/AiCan_2.0/aican/agents/",
+          "./DevAge/aican/agents/",
+          "./projects/AiCan_2.0/DevAge/aican/agents/",
+          "./projects/AiCan_2.0/agents/",
+          "./agents/",
+          "(11+ total locations)"
+        ],
+        "why_confusing": "11+ 'agents' directories - SDK was in location #3, initially missed"
+      },
+      {
+        "component": "DevAge nested confusion",
+        "locations": [
+          "./DevAge",
+          "./DevAge/DevAge",
+          "./projects/AiCan_2.0/DevAge",
+          "./projects/AiCan_2.0/DevAge/DevAge"
+        ],
+        "why_confusing": "DevAge contains DevAge (nested), causing recursive search confusion"
+      }
+    ],
+    "impact": "Initial shallow searches (2 locations, 30 seconds) had 0% accuracy. Deep ASOD searches (10+ locations, 5 minutes) had 100% accuracy.",
+    "solution": "Always use this registry + deep ASOD search protocol"
+  },
+  
+  "search_failure_lessons": {
+    "lesson_1": {
+      "title": "Confirmation Bias",
+      "problem": "Stopped searching after confirming initial hypothesis instead of exhaustively searching to DISPROVE it",
+      "example": "Searched 2 locations, found nothing, concluded 'not found' - but SDK was in location #3",
+      "prevention": "Test ALL hypotheses (5+), not just first 2"
+    },
+    "lesson_2": {
+      "title": "Shallow Search Methodology",
+      "problem": "Limited scope (2 locations), narrow patterns (2), no file reading (0 files)",
+      "example": "grep -r 'from anthropic' in only aican/agents/ and devage-platform/devlab/",
+      "prevention": "Search entire DevAge tree (10+ locations), use 10+ patterns, read actual files"
+    },
+    "lesson_3": {
+      "title": "Hidden in Plain Sight",
+      "problem": "SDK was in projects/AiCan_2.0/aican/agents/ which was never checked in shallow search",
+      "example": "projects/AiCan_2.0/ directory was location #3, shallow search only checked 1-2",
+      "prevention": "Always check projects/AiCan_2.0/ first (primary location for most components)"
+    }
+  },
+  
+  "recommended_search_order": {
+    "step_1": "Read this registry file FIRST",
+    "step_2": "Check PRIMARY locations from registry",
+    "step_3": "Check /Users/nguythe/DevAge/projects/AiCan_2.0/ (most components here)",
+    "step_4": "Check /Users/nguythe/DevAge/aican/ (secondary location)",
+    "step_5": "Check /Users/nguythe/DevAge/DevAge/ (backup location)",
+    "step_6": "Check /Users/nguythe/DevAge/tools/ (monitoring/dashboards)",
+    "step_7": "Check /Users/nguythe/DevAge/bus/ (coordination)",
+    "step_8": "If still not found, conduct deep ASOD search with 10+ patterns",
+    "step_9": "Update this registry with new findings"
+  },
+  
+  "quick_reference_commands": {
+    "find_agents": "find /Users/nguythe/DevAge/projects/AiCan_2.0 -name '*agent*.py' -type f",
+    "find_sdk": "grep -r 'from anthropic' /Users/nguythe/DevAge/projects/AiCan_2.0/aican/",
+    "find_notebooks": "find /Users/nguythe/DevAge/projects/AiCan_2.0 -name '*scientific*' -o -name '*notebook*' -o -name '*taa*'",
+    "find_dashboards": "find /Users/nguythe/DevAge/tools -name '*dashboard*.py' -o -name '*monitoring*.py'",
+    "check_agent_registry": "cat /Users/nguythe/DevAge/bus/agent_registry.jsonl",
+    "read_bus_messages": "tail -20 /Users/nguythe/DevAge/bus/message_bus.jsonl"
+  },
+  
+  "update_protocol": {
+    "when_to_update": "Whenever you discover a component in a location not listed in this registry",
+    "how_to_update": "Add the new location to the appropriate section, preserve existing entries",
+    "version_bump": "Increment minor version (1.0.0 → 1.1.0) for new locations, major version for restructuring"
+  }
+}

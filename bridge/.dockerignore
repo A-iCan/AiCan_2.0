@@ -1,0 +1,50 @@
+# Docker ignore for bridge service
+# Trusted Bridge Flask service
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Tests
+tests/
+test_*.py
+*_test.py
+
+# Documentation
+*.md
+!README.md
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+logs/
+
+# Environment
+.env
+.env.*
+*.key
+*.pem
+
+# Build artifacts
+build/
+dist/
+*.egg
+
+# Git
+.git/
+.gitignore
+

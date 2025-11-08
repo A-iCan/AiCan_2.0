@@ -1,0 +1,108 @@
+name: Dependency Bot
+
+on:
+  schedule:
+    - cron: '0 0 * * *'  # Daily at 00:00 UTC
+  workflow_dispatch:  # Manual trigger
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-dependencies:
+    name: Update Dependencies
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      
+      - name: Update npm dependencies
+        run: |
+          # Find all package.json files
+          find . -name "package.json" -not -path "*/node_modules/*" | while read pkg; do
+            DIR=$(dirname "$pkg")
+            echo "Updating dependencies in $DIR"
+            cd "$DIR"
+            npm update || echo "npm update failed in $DIR"
+            cd - > /dev/null
+          done
+        continue-on-error: true
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Update pip dependencies
+        run: |
+          # Find all requirements.txt files
+          find . -name "requirements.txt" -not -path "*/.*" | while read req; do
+            DIR=$(dirname "$req")
+            echo "Updating dependencies in $DIR"
+            cd "$DIR"
+            pip install --upgrade -r requirements.txt || echo "pip update failed in $DIR"
+            pip freeze > requirements.txt.new
+            cd - > /dev/null
+          done
+        continue-on-error: true
+      
+      - name: Update GitHub Actions versions
+        run: |
+          # Update common action versions
+          find .github/workflows -name "*.yml" -o -name "*.yaml" | while read workflow; do
+            sed -i 's/actions\/checkout@v[0-9]/actions\/checkout@v4/g' "$workflow"
+            sed -i 's/actions\/setup-node@v[0-9]/actions\/setup-node@v4/g' "$workflow"
+            sed -i 's/actions\/setup-python@v[0-9]/actions\/setup-python@v5/g' "$workflow"
+          done
+        continue-on-error: true
+      
+      - name: Check for changes
+        id: check-changes
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Create Pull Request
+        if: steps.check-changes.outputs.has_changes == 'true'
+        run: |
+          BRANCH_NAME="deps-bot-$(date +%Y%m%d)"
+          git config user.name "Dependency Bot"
+          git config user.email "bot@aican.dev"
+          git checkout -b "$BRANCH_NAME"
+          git add -A
+          git commit -m "chore(deps): Automated dependency updates - $(date +%Y-%m-%d)"
+          git push origin "$BRANCH_NAME"
+          
+          gh pr create \
+            --title "Dependency Updates - $(date +%Y-%m-%d)" \
+            --body "Automated daily dependency updates:
+          - npm packages updated
+          - pip packages updated  
+          - GitHub Actions versions updated
+          
+          Please review and merge if tests pass." \
+            --label "dependencies" \
+            --base main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: No changes summary
+        if: steps.check-changes.outputs.has_changes == 'false'
+        run: |
+          echo "## Dependency Bot - No Updates Needed" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "All dependencies are up to date." >> $GITHUB_STEP_SUMMARY
+

@@ -1,0 +1,39 @@
+{
+  "task": "Ultra Guide Task Family 1: Two-Pair Dilemma EV Simulation (Agents 1-20)",
+  "description": "Run mass Monte Carlo simulations to calculate EV for two-pair split vs. stack decisions. Agent 1 handles AA/KK combinations, Agent 2 handles AA/QQ, etc. Each agent runs 100 million hands to generate high-resolution EV charts.",
+  "sourceContext": {
+    "source": "sources/github/A-iCan/AiCan_2.0",
+    "githubRepoContext": {
+      "startingBranch": "binh-xap-sam-ai"
+    }
+  },
+  "automationMode": "AUTO_CREATE_PR",
+  "requirements": [
+    "Implement Monte Carlo simulation engine (100M+ hands per scenario)",
+    "Calculate EV using 1-6 scoring system",
+    "Include scoop probability estimation",
+    "Include blocker analysis (how holding A/K/Q affects EV)",
+    "Generate EV charts for split vs. stack decisions",
+    "Output JSON database compatible with BSX backend",
+    "Validate results against GTO baseline from statistical report",
+    "Performance target: < 5 minutes per simulation task"
+  ],
+  "acceptanceCriteria": [
+    "EV calculations use 1-6 scoring system correctly",
+    "Scoop probability included in EV calculation",
+    "Blocker analysis shows EV impact of holding high cards",
+    "Results match GTO baseline from statistical report",
+    "JSON output format compatible with BSX backend",
+    "Performance: < 5 minutes per simulation",
+    "All 20 pair combinations covered (AA/KK through 99/88)"
+  ],
+  "references": [
+    "docs/BSX_STRATEGY_INTEGRATION_REVIEW.md",
+    "docs/ULTRA_GUIDE_IMPLEMENTATION_PLAN.md",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/arrangementOptimizer.ts"
+  ],
+  "priority": "P0",
+  "taskFamily": "Ultra EV Mass Simulation",
+  "agentRange": "1-20"
+}
+

@@ -1,0 +1,22 @@
+{"timestamp":"2025-11-03T08:21:44Z","registry_version":"1.1","updated_by":"Cloud Coordinator 1 (autonomous refresh)","correlation_id":"infrastructure-verification-complete-20251103","total_agents":17,"agents":[
+{"agent_id":"chatgpt_subagent","name":"ChatGPT Subagent","pid":7459,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/chatgpt_subagent.py"},
+{"agent_id":"gemini_subagent","name":"Gemini Subagent","pid":7460,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/gemini_subagent.py"},
+{"agent_id":"github_copilot_subagent","name":"GitHub Copilot Subagent","pid":7461,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/github_copilot_subagent.py"},
+{"agent_id":"product_agent_subagent","name":"Product Agent Subagent","pid":7462,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/product_agent_subagent.py"},
+{"agent_id":"email_agent_subagent","name":"Email Agent Subagent","pid":7463,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/email_agent_subagent.py"},
+{"agent_id":"facebook_agent_subagent","name":"Facebook Agent Subagent","pid":7464,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/facebook_agent_subagent.py"},
+{"agent_id":"instagram_agent_subagent","name":"Instagram Agent Subagent","pid":7465,"type":"core_subagent","started":"2025-11-03T06:41:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/instagram_agent_subagent.py"},
+{"agent_id":"claudecode1_subagent","name":"ClaudeCode1 Subagent","pid":71911,"type":"core_subagent","started":"2025-11-03T05:55:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/claudecode1_subagent.py"},
+{"agent_id":"claudecode2_subagent","name":"ClaudeCode2 Subagent","pid":71912,"type":"core_subagent","started":"2025-11-03T05:55:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/claudecode2_subagent.py"},
+{"agent_id":"cursor2_subagent","name":"Cursor2 Subagent","pid":71913,"type":"core_subagent","started":"2025-11-03T05:55:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/core_subagents/cursor2_subagent.py"},
+{"agent_id":"dsm_audit_coordinator","name":"DSM Audit Coordinator","pid":80801,"type":"daemon","started":"2025-11-03T06:07:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/dsm_audit_coordinator.py"},
+{"agent_id":"gumroad_sale_listener","name":"Gumroad Sale Listener","pid":80740,"type":"daemon","started":"2025-11-03T06:07:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/gumroad_sale_listener.py"},
+{"agent_id":"taa_daemon","name":"TAA Daemon","pid":22259,"type":"daemon","started":"2025-11-03T04:49:00Z","status":"RUNNING","cpu_usage":"<1%","path":"aican/agents/taa/daemon.py"},
+{"agent_id":"taa1st_statistician_1","name":"TAA Statistician 1","pid":36052,"type":"taa_worker","started":"2025-11-03T05:07:00Z","status":"RUNNING","cpu_usage":"<1%","path":"experiments_s23g_agents/taa1st_statistician.py"},
+{"agent_id":"taa1sc_scientist","name":"TAA Scientist","pid":36075,"type":"taa_worker","started":"2025-11-03T05:07:00Z","status":"RUNNING","cpu_usage":"<1%","path":"experiments_s23g_agents/taa1sc_scientist.py"},
+{"agent_id":"taa1co_code","name":"TAA Code","pid":36100,"type":"taa_worker","started":"2025-11-03T05:08:00Z","status":"RUNNING","cpu_usage":"<1%","path":"experiments_s23g_agents/taa1co_code.py"},
+{"agent_id":"taa1st_statistician_2","name":"TAA Statistician 2","pid":36392,"type":"taa_worker","started":"2025-11-03T05:08:00Z","status":"RUNNING","cpu_usage":"<1%","path":"experiments_s23g_agents/taa1st_statistician.py"}
+]}
+{"agent_id": "health_monitor_agent", "pid": 69042, "status": "RUNNING", "start_time": "2025-11-03T10:53:36.085495Z", "type": "autonomous", "interval": 120}
+{"agent_id": "bus_cleaner_agent", "pid": 69042, "status": "RUNNING", "start_time": "2025-11-03T10:53:36.085998Z", "type": "autonomous", "interval": 3600}
+{"agent_id": "registry_cleaner_agent", "pid": 69042, "status": "RUNNING", "start_time": "2025-11-03T10:53:36.086009Z", "type": "autonomous", "interval": 600}

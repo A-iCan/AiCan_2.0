@@ -1,0 +1,7 @@
+{"agent_id": "dsm_audit_coordinator", "name": "DSM Audit Coordinator", "pid": 80801, "type": "daemon", "started": "2025-11-03T06:07:00Z", "status": "RUNNING", "cpu_usage": "<1%", "path": "aican/agents/dsm_audit_coordinator.py"}
+{"agent_id": "gumroad_sale_listener", "name": "Gumroad Sale Listener", "pid": 80740, "type": "daemon", "started": "2025-11-03T06:07:00Z", "status": "RUNNING", "cpu_usage": "<1%", "path": "aican/agents/gumroad_sale_listener.py"}
+{"agent_id": "taa_daemon", "name": "TAA Daemon", "pid": 22259, "type": "daemon", "started": "2025-11-03T04:49:00Z", "status": "RUNNING", "cpu_usage": "<1%", "path": "aican/agents/taa/daemon.py"}
+{"agent_id": "health_monitor_agent", "pid": 59614, "status": "RUNNING", "start_time": "2025-11-04T00:25:06.844817+00:00Z", "type": "autonomous", "interval": 120}
+{"agent_id": "bus_cleaner_agent", "pid": 59614, "status": "RUNNING", "start_time": "2025-11-04T00:25:06.845014+00:00Z", "type": "autonomous", "interval": 3600}
+{"agent_id": "registry_cleaner_agent", "pid": 59614, "status": "RUNNING", "start_time": "2025-11-04T00:25:06.845018+00:00Z", "type": "autonomous", "interval": 600}
+{"agent_id": "tu_agent_supervisor", "name": "Tu Agent Supervisor", "pid": 86355, "type": "supervisor", "started": "2025-11-03T03:17:00Z", "status": "RUNNING", "role": "Primary approval authority", "heartbeat_interval": 60}

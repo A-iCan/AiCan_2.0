@@ -1,0 +1,39 @@
+{
+  "task": "Ultra Guide Task Family 2: Mass Content Generation - 5-Pair Hands (Agents 1-20)",
+  "description": "Generate 500 unique 13-card JSON examples fitting 5-pair structure per agent. Use GTO heuristic template: (Highest Pair + Kicker) / Front; (3rd & 4th pairs) / Middle; (2nd & 5th pairs) / Back. Total output: 10,000 unique 5-pair hand examples.",
+  "sourceContext": {
+    "source": "sources/github/A-iCan/AiCan_2.0",
+    "githubRepoContext": {
+      "startingBranch": "binh-xap-sam-ai"
+    }
+  },
+  "automationMode": "AUTO_CREATE_PR",
+  "requirements": [
+    "Generate 500 unique 13-card hands per agent (10,000 total)",
+    "Follow GTO heuristic: (Highest Pair + Kicker) / Front; (3rd & 4th pairs) / Middle; (2nd & 5th pairs) / Back",
+    "Validate all hands (no duplicates, correct structure, valid ranks/suits)",
+    "Output JSON format compatible with BSX backend",
+    "Ensure all hands are strategically valid (can be arranged per GTO)",
+    "Performance target: < 1 minute per generation task",
+    "Include metadata: hand structure, GTO arrangement, difficulty level"
+  ],
+  "acceptanceCriteria": [
+    "10,000 unique 5-pair hand examples generated",
+    "All hands validated against GTO heuristics",
+    "No duplicate hands",
+    "JSON format compatible with BSX backend",
+    "All hands are strategically valid",
+    "Performance: < 1 minute per generation task",
+    "Metadata included for each hand"
+  ],
+  "references": [
+    "docs/BSX_STRATEGY_INTEGRATION_REVIEW.md",
+    "docs/ULTRA_GUIDE_IMPLEMENTATION_PLAN.md",
+    "blackjack-multiplayer-ais/binh-xap-sam/services/arrangementOptimizer.ts"
+  ],
+  "priority": "P1",
+  "taskFamily": "Mass Content Generation",
+  "agentRange": "1-20",
+  "handType": "5-pair"
+}
+

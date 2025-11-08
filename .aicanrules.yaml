@@ -1,0 +1,22 @@
+# .aicanrules: The Project Brain (AiCan 10/80/10 Model)
+version: 1.0
+sop_version: v24.1
+
+tech_stack:
+  backend: Python (FastAPI/Flask, Redis, LangGraph)
+  frontend: TypeScript (React/Vite) or Streamlit (Python)
+  ci_cd: GitHub Actions (Crucible 2.0)
+  orchestration: n8n, Gemini TU
+
+architecture:
+  - "Follow SOP v23.3 (Subscription-First). Prioritize Gemini/Jules over pay-per-token."
+  - "Pattern: Two-Tier Event-Driven (Core vs. Subagents)."
+  - "Bus: bus/message_bus.jsonl (JSONL format, SOP v24.1 schema required)."
+
+security:
+  execution: "All agent actions MUST be sandboxed (Docker, --network=none)."
+  data: "Local-First RAG required. No server-side indexing of proprietary code."
+
+coding_standards:
+  python: "Black, Flake8, Pytest. Use type hinting (mypy strict)."
+  typescript: "ESLint (Strict), Prettier, Vitest. Avoid 'any'."

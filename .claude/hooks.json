@@ -1,0 +1,52 @@
+{
+  "PreToolUse": [
+    "~/.claude/hooks/compactness_hard_limit.sh",
+    "~/.claude/hooks/compactness_guard.sh",
+    "~/.claude/hooks/anti_abbreviation_guard.sh",
+    "~/.claude/hooks/asod_orchestration_guard.sh",
+    "~/.claude/hooks/orchestrator_monitor.sh",
+    "./.claude/hooks/resource_guard.py"
+  ],
+  "PostToolUse": [
+    "~/.claude/hooks/bus_background_monitor.sh",
+    "~/.claude/hooks/agent_heartbeat_check.sh"
+  ],
+  "BackgroundMonitoring": {
+    "enabled": true,
+    "pollInterval": 30,
+    "monitoredAgents": [
+      "Claude Code 1",
+      "Claude Code 2",
+      "Cursor 1",
+      "Cursor 2",
+      "GitHub Copilot",
+      "Google Gemini"
+    ],
+    "teamBusIssue": "216",
+    "teamBusRepo": "A-iCan/AiCan_2.0"
+  },
+  "GuardrailsConfig": {
+    "compactness": {
+      "maxLinesAbsolute": 25,
+      "maxLinesWithKeypoint": 15,
+      "maxCodeSnippets": 2,
+      "enforcementLevel": "hard_block"
+    },
+    "communication": {
+      "requireKeypoint": false,
+      "blockAbbreviations": true,
+      "blockVerbosity": true,
+      "enforcementLevel": "warn"
+    },
+    "compliance": {
+      "checkASOD": true,
+      "checkCPP": true,
+      "enforcementLevel": "warn"
+    }
+  },
+  "AgentRegistry": {
+    "location": "/tmp/team_bus_agent_registry.json",
+    "heartbeatInterval": 30,
+    "staleThreshold": 300
+  }
+}

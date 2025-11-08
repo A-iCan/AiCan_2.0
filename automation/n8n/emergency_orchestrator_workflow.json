@@ -1,0 +1,147 @@
+{
+  "name": "Emergency Orchestrator Automation (GitHub → LangGraph → Team Bus)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "github-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-github",
+      "name": "GitHub Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300],
+      "webhookId": "emergency-github-webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.action}}",
+              "operation": "equals",
+              "value2": "opened"
+            },
+            {
+              "value1": "={{$json.action}}",
+              "operation": "equals",
+              "value2": "synchronize"
+            }
+          ]
+        },
+        "combineOperation": "any"
+      },
+      "id": "filter-pr-events",
+      "name": "Filter PR Events",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Transform GitHub PR data to orchestrator format\nconst pr = $input.item.json.pull_request;\n\nreturn {\n  event_type: 'pr_triage',\n  event_data: {\n    pr_number: pr.number,\n    title: pr.title,\n    description: pr.body || '',\n    files_changed: [],\n    lines_added: pr.additions || 0,\n    lines_deleted: pr.deletions || 0,\n    has_tests: false,\n    author: pr.user.login,\n    labels: (pr.labels || []).map(l => l.name)\n  },\n  correlation_id: `n8n-pr-${pr.number}-${Date.now()}`\n};"
+      },
+      "id": "transform-pr-data",
+      "name": "Transform PR Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "repository",
+        "operation": "createDispatchEvent",
+        "owner": "A-iCan",
+        "repository": "AiCan_2.0",
+        "eventType": "emergency-task",
+        "clientPayload": "={{JSON.stringify($json)}}"
+      },
+      "id": "trigger-github-workflow",
+      "name": "Trigger Emergency Orchestrator",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [850, 300],
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "github-credentials",
+          "name": "GitHub OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify({\n  status: 'accepted',\n  correlation_id: $json.correlation_id,\n  message: 'Emergency orchestrator triggered',\n  workflow_url: `https://github.com/A-iCan/AiCan_2.0/actions`\n})}}"
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1050, 300]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": "A-iCan",
+        "repository": "AiCan_2.0",
+        "issueNumber": 523,
+        "body": "## 🔔 n8n Automation Triggered\\n\\n**Event:** PR #{{$json.event_data.pr_number}} - {{$json.event_data.title}}\\n**Action:** Emergency orchestrator dispatched\\n**Correlation ID:** {{$json.correlation_id}}\\n\\n**Status:** Workflow triggered, awaiting results\\n\\n---\\n**Automation:** n8n → GitHub Actions → LangGraph  \\n**Authority:** Standard Operating Procedure v24.1"
+      },
+      "id": "post-to-team-bus",
+      "name": "Post to Team Bus",
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1,
+      "position": [1050, 500],
+      "credentials": {
+        "githubOAuth2Api": {
+          "id": "github-credentials",
+          "name": "GitHub OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "webhook-github": {
+      "main": [[{"node": "filter-pr-events", "type": "main", "index": 0}]]
+    },
+    "filter-pr-events": {
+      "main": [[{"node": "transform-pr-data", "type": "main", "index": 0}]]
+    },
+    "transform-pr-data": {
+      "main": [
+        [
+          {"node": "trigger-github-workflow", "type": "main", "index": 0},
+          {"node": "post-to-team-bus", "type": "main", "index": 0}
+        ]
+      ]
+    },
+    "trigger-github-workflow": {
+      "main": [[{"node": "respond-to-webhook", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "tags": [
+    {
+      "name": "emergency-orchestrator",
+      "id": "emergency-orch-tag"
+    },
+    {
+      "name": "sop-v24-1",
+      "id": "sop-tag"
+    }
+  ],
+  "pinData": {},
+  "versionId": "1.0.0",
+  "meta": {
+    "instanceId": "aican-emergency-orchestrator"
+  }
+}
+

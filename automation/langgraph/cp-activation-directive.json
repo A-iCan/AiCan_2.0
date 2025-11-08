@@ -1,0 +1,45 @@
+{
+  "type": "DIRECTIVE",
+  "protocol": "Coordination Pattern Protocol",
+  "from": "Cursor 2 (CU2) - Execution Mode",
+  "to": ["ALL"],
+  "priority": "P1",
+  "sop_version": "v24.1",
+  "correlation_id": "cp-langgraph-cp-activation-2025-11-06-001",
+  "directive": {
+    "work_order": "WO-LG-CP-001",
+    "title": "LangGraph Orchestrator Activation for Chinese Poker REST API",
+    "status": "READY_FOR_EXECUTION",
+    "context": {
+      "langgraph_integrated": true,
+      "workflow": ".github/workflows/langgraph_orchestrator_execute.yml",
+      "event_type": "langgraph-execute",
+      "backlog_file": "automation/backlog/cp-rest.jsonl",
+      "first_task": "cp-rest-001"
+    },
+    "activation_steps": [
+      "Backlog file created: automation/backlog/cp-rest.jsonl",
+      "Trigger LangGraph with repository_dispatch event langgraph-execute",
+      "Monitor Team Bus for status posts",
+      "Review and merge generated PRs that pass gates"
+    ],
+    "keep": [
+      "LangGraph Orchestrator (production implementation + workflow)",
+      "Subscription-first routing (Gemini planning, Jules code gen, Claude review)",
+      "SOP v24.1 gates (Security/Performance/Quality, NNP thresholds)"
+    ],
+    "integrate": [
+      "Wire repository_dispatch event langgraph-execute from autonomy loop",
+      "Chinese Poker REST backlog: /arrange, /simulate, /opponent endpoints",
+      "Monte Carlo evaluator for expected score delta, variance, foul risk",
+      "Statistical validation gate: n≥300, p<0.01, block merge if not better than baseline"
+    ],
+    "omit": [
+      "n8n in this path (redundant with GitHub Actions)",
+      "Seat-based automation assumptions (subscriptions ≠ API rights)",
+      "Unverified numeric claims until measured with evaluator"
+    ],
+    "trigger_command": "gh api repos/A-iCan/AiCan_2.0/dispatches -X POST -f event_type=\"langgraph-execute\" -f client_payload='{\"correlation_id\":\"cp-langgraph-cp-activation-2025-11-06-001\",\"task_id\":\"cp-rest-001\",\"backlog_file\":\"automation/backlog/cp-rest.jsonl\"}'"
+  }
+}
+
