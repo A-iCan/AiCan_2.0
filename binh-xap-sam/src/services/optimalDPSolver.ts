@@ -189,9 +189,13 @@ export class OptimalDPSolver {
 
     // Generate all valid arrangements - delegated to HandPermutationService
     const arrangements = this.permutationService.generateAllArrangements(cards);
-    
-    // Guard clause: Ensure arrangements were generated
-    if (!arrangements || arrangements.length === 0) {
+
+    // Guard clause: Ensure arrangements were generated (safe null check)
+    if (!arrangements) {
+      throw new Error('Permutation service returned null or undefined');
+    }
+
+    if (arrangements.length === 0) {
       throw new Error('Failed to generate any valid arrangements');
     }
     
