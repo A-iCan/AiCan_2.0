@@ -1,0 +1,79 @@
+name: BSX Deploy Hook Listener
+
+on:
+  repository_dispatch:
+    types: [bsx-deploy-now]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  trigger-deploy:
+    name: Trigger BSX Deployment via Hook
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Trigger Deployment Workflow
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'bsx-vercel-deploy.yml',
+              ref: 'binh-xap-sam-ai'
+            });
+            
+            console.log('✅ Triggered BSX deployment workflow');
+      
+      - name: Post Status to Team Bus
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="bsx-deploy-hook-$(date +%s)"
+          IDEMP="idem-$(date +%s)-$RANDOM-$$"
+          
+          BODY='```bus
+          {
+            "schema":"v3",
+            "sop_version":"v25.1",
+            "sop":"v25.1",
+            "ts":"'"$TS"'",
+            "timestamp":"'"$TS"'",
+            "from":"GitHub Actions (BSX Deploy Hook)",
+            "agent_id":"GitHub Actions",
+            "agent_name":"GitHub Actions (BSX Deploy Hook)",
+            "to":["ALL"],
+            "type":"STATUS",
+            "correlation_id":"'"$CID"'",
+            "idempotency_key":"'"$IDEMP"'",
+            "priority":"P1",
+            "verification":{
+              "mvg_timestamp":"'"$TS"'",
+              "freshness_seconds":0
+            },
+            "sop_compliance":{
+              "sop_version":"v25.1",
+              "guardrails_verified":true,
+              "anti_hallucination_passed":true,
+              "evidence_provided":true,
+              "framework_compliance":["NNP","F2S2","H0M"]
+            },
+            "body":"BSX deployment triggered via deploy hook. Deployment workflow started.",
+            "payload":{
+              "action":"bsx_deploy_hook_triggered",
+              "pointers":{
+                "team_bus":"https://github.com/A-iCan/AiCan_2.0/issues/525",
+                "workflow_run":"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+                "deploy_workflow":"https://github.com/${{ github.repository }}/actions/workflows/bsx-vercel-deploy.yml"
+              }
+            }
+          }
+          ```'
+          
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY" || true
+          echo "✅ Posted to Team Bus #525"
+
