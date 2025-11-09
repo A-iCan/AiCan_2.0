@@ -32,6 +32,7 @@ const App: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult | null>(null);
+  const [evResult, setEvResult] = useState<{ ev?: number; royalties?: number; candidates?: any[] } | null>(null);
 
   // Manual card input state
   const [manualCards, setManualCards] = useState<(Card & { id: string; timestamp: number })[]>([]);
@@ -118,6 +119,7 @@ const App: React.FC = () => {
       setInputMode(InputMode.None);
       setCapturedImage(null);
       setAnalysisResult(null);
+      setEvResult(null);
       setError(null);
       setIsLoading(false);
   }
@@ -189,10 +191,36 @@ const App: React.FC = () => {
       setError(null);
       setAnalysisResult(null);
 
-      // STEP 1: Use backend optimizer with best stats, math, and logic
-      const optimalArrangement = findOptimalArrangement(cards);
+      // STEP 1: Call EV-based API endpoint for optimal arrangement
+      const cardStrings = cards.map(c => `${c.rank}${c.suit}`);
+      const arrangeResponse = await fetch(`${API_BASE_URL}/api/v1/arrange`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cards: cardStrings, k: 3 })
+      });
+
+      if (!arrangeResponse.ok) {
+        throw new Error(`API error: ${arrangeResponse.statusText}`);
+      }
+
+      const arrangeData = await arrangeResponse.json();
+      const bestCandidate = arrangeData.candidates?.[0];
       
-      console.log('Backend optimal arrangement:', optimalArrangement);
+      if (!bestCandidate) {
+        throw new Error('No candidates returned from API');
+      }
+
+      // Extract EV and royalties from best candidate
+      const ev = bestCandidate.ev;
+      const royalties = bestCandidate.royalties;
+      const alternativeCandidates = arrangeData.candidates?.slice(1) || [];
+
+      // Convert API candidate format to AnalysisResult format
+      const optimalArrangement = {
+        frontHand: bestCandidate.front.cards,
+        middleHand: bestCandidate.middle.cards,
+        backHand: bestCandidate.back.cards,
+      };
 
       // Validate that optimalArrangement has all required properties
       if (!optimalArrangement || !optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.bottomHand) {
@@ -346,7 +374,13 @@ const App: React.FC = () => {
 
       return (
         <div className="space-y-8">
-          <AnalysisDisplay result={analysisResult} onReset={handleReset} />
+          <AnalysisDisplay 
+            result={analysisResult} 
+            onReset={handleReset}
+            ev={evResult?.ev}
+            royalties={evResult?.royalties}
+            candidates={evResult?.candidates}
+          />
 
           {/* Phase 6C Frontend Integration */}
           <div className="space-y-6">
