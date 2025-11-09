@@ -111,9 +111,13 @@ const GameSimulatorPanel: React.FC<GameSimulatorPanelProps> = ({
 
         <div className="space-y-4 mb-4">
           <div className="flex items-center gap-4">
-            <label className="text-light-slate font-semibold">Number of games:</label>
+            <label htmlFor="game-count" className="text-light-slate font-semibold">
+              Number of games:
+            </label>
             <input
               type="number"
+              id="game-count"
+              name="gameCount"
               value={gameCount}
               onChange={(e) => setGameCount(Math.max(1, parseInt(e.target.value) || 1))}
               disabled={isRunning}
