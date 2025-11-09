@@ -6,12 +6,16 @@
 set -euo pipefail
 
 # Configuration
+# NOTE: Using AiCan team (not uttu-9788) per user directive
 VERCEL_TOKEN="${VERCEL_TOKEN:-Fw1VwvTQ8xqJtoHr1cL961HM}"
-VERCEL_ORG_ID="${VERCEL_ORG_ID:-team_fLcJxtjXFV2LQ9PKxtagFBgm}"
+VERCEL_ORG_ID="${VERCEL_ORG_ID:-team_fLcJxtjXFV2LQ9PKxtagFBgm}"  # AiCan team ID (update if different)
 VERCEL_PROJECT_ID="${VERCEL_PROJECT_ID:-prj_EGIWHmoysx4dDBeVt6ySYmEJNyyq}"
-PROJECT_DIR="blackjack-multiplayer-ais/binh-xap-sam"
+PROJECT_DIR="blackjack-multiplayer-ais"
+APP_SUBDIR="binh-xap-sam"
 REPO="A-iCan/AiCan_2.0"
 TEAM_BUS_ISSUE="525"
+
+export VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID
 
 echo "🚀 BSX Vercel Deployment Automation"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
@@ -26,30 +30,42 @@ fi
 echo "✅ Token verified"
 echo ""
 
-# Step 2: Navigate to project directory
-cd "$(dirname "$0")/$PROJECT_DIR" || {
+# Step 2: Navigate to project directory (repo root + project path)
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT/$PROJECT_DIR" || {
     echo "❌ Project directory not found: $PROJECT_DIR"
     exit 1
 }
 
 # Step 3: Link project
 echo "🔗 Linking Vercel project..."
-rm -rf .vercel
-npx vercel link --yes --token "$VERCEL_TOKEN" \
+(cd "$REPO_ROOT/$PROJECT_DIR/$APP_SUBDIR" && rm -rf .vercel && mkdir -p .vercel && npx vercel link --yes --token "$VERCEL_TOKEN" \
     --scope "$VERCEL_ORG_ID" \
-    --project "$VERCEL_PROJECT_ID" || {
+    --project "$VERCEL_PROJECT_ID") || {
     echo "⚠️  Link failed, continuing with deployment..."
 }
 echo ""
 
 # Step 4: Deploy
 echo "🚀 Deploying to Vercel (force rebuild)..."
-DEPLOY_OUTPUT=$(npx vercel --prod --force --yes --token "$VERCEL_TOKEN" \
+set +e
+DEPLOY_OUTPUT=$(cd "$REPO_ROOT/$PROJECT_DIR/$APP_SUBDIR" && npx vercel --prod --force --yes --archive=tgz \
+    --token "$VERCEL_TOKEN" \
     --scope "$VERCEL_ORG_ID" 2>&1)
+DEPLOY_EXIT=$?
+set -e
+
+if [ "$DEPLOY_EXIT" -ne 0 ]; then
+    echo "❌ Deployment failed"
+    echo "$DEPLOY_OUTPUT"
+    exit "$DEPLOY_EXIT"
+fi
+
 DEPLOY_URL=$(echo "$DEPLOY_OUTPUT" | grep -oE 'https://[^[:space:]]+\.vercel\.app' | head -1)
 
 if [ -z "$DEPLOY_URL" ]; then
-    echo "❌ Deployment failed or URL not found"
+    echo "❌ Deployment succeeded but URL not found in output"
     echo "$DEPLOY_OUTPUT"
     exit 1
 fi
