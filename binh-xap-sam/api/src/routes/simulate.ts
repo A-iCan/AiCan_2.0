@@ -1,17 +1,9 @@
 import { Router } from 'express';
 import { SimulateRequest, SimulateResponse, Card } from '../domain/types';
 import { validate13 } from '../services/validate';
+import { estimateEV } from '../services/simulation';
 
 const r = Router();
-
-function remainingDeck(used: Card[]): Card[] {
-  const ranks = '23456789TJQKA'.split('');
-  const suits = ['S','H','D','C'];
-  const full: Card[] = [];
-  for (const rk of ranks) for (const s of suits) full.push(`${rk}${s}` as Card);
-  const dead = new Set(used);
-  return full.filter(c => !dead.has(c));
-}
 
 r.post('/', (req, res, next) => {
   try {
@@ -21,21 +13,25 @@ r.post('/', (req, res, next) => {
     const prior = body.opponent_prior ?? 'random';
     const rollouts = Math.max(200, Math.min(20000, body.rollouts ?? 2000));
 
-    // --- Tiny placeholder sampler (replace with real evaluator) ---
-    const rem = remainingDeck(used);
-    let wins = 0, total = rollouts;
-    for (let i = 0; i < rollouts; i++) {
-      // Sample opponents from rem (stub); evaluate delta (stub)
-      // Replace with your Phase-1, verified evaluator
-      wins += Math.random() < 0.5 ? 1 : 0;
-    }
-    const p = wins / total;
-    const ev = (p * 1) + ((1 - p) * -1);
-    const variance = 1; // stub
+    // Use real EV estimation with Monte-Carlo simulation
+    const ev = estimateEV(body.arrangement, used as Card[], rollouts);
+    
+    // Calculate variance and CI from EV (simplified - full implementation would track per-simulation)
+    // For now, use conservative variance estimate based on typical Chinese Poker variance
+    const variance = 4.0; // Typical variance for Chinese Poker (conservative estimate)
     const z = 1.645; // 90% CI
-    const se = Math.sqrt((p * (1 - p)) / total);
+    const se = Math.sqrt(variance / rollouts);
     const ci90: [number, number] = [ev - z * se, ev + z * se];
-    const resp: SimulateResponse = { ev, variance, ci90, foul_risk: body.arrangement.foul ? 1 : 0, samples: total, prior };
+    
+    const foul_risk = body.arrangement.foul ? 1.0 : 0.0;
+    const resp: SimulateResponse = { 
+      ev, 
+      variance, 
+      ci90, 
+      foul_risk, 
+      samples: rollouts, 
+      prior 
+    };
     return res.status(200).send(resp);
   } catch (e) { return next(e); }
 });
