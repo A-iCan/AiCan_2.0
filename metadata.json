@@ -1,5 +1,0 @@
-{
-  "name": "Blackjack Multiplayer Workhorse",
-  "description": "A live-play simulator for serious blackjack players. Track cards across multiple seats and a dealer with a fast, single-screen interface. Get real-time running/true counts, bet sizing, and strategic advice based on S17 Basic Strategy and Illustrious-18 deviations.",
-  "requestFramePermissions": []
-}

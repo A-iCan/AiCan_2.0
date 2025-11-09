@@ -1,0 +1,139 @@
+{
+  "outcome_lock_id": "OUTCOME_H0M_D1_DUAL_VALIDATION_20251005_150000",
+  "experiment_id": "H0M_D1_DUAL_VALIDATION_20251005_150000",
+  "timestamp": "2025-10-05T15:12:33Z",
+  "ship_decision": "ROLLBACK",
+  "hypothesis": {
+    "statement": "Dual-agent validation reduces false positive blocks by 60% while maintaining 100% regression detection",
+    "validated": false,
+    "reason": "False positive rate remained at 0.1 (10%) for both control and variant - no reduction achieved"
+  },
+  "h0m_compliance": {
+    "one_variable_change": "Added Statistical Agent to validation pipeline",
+    "control_baseline": "Single D1 validator",
+    "variant_implementation": "Code Agent + Statistical Agent dual gate",
+    "zero_regression_maintained": true
+  },
+  "golden_signals": {
+    "latency_p95_ms": {
+      "control": 3267.4,
+      "variant": 4975.0,
+      "threshold": 6000.0,
+      "pass": true,
+      "regression": false
+    },
+    "error_rate_false_positives": {
+      "control": 0.1,
+      "variant": 0.1,
+      "threshold": 0.2,
+      "pass": true,
+      "regression": false,
+      "improvement": false
+    },
+    "throughput_validations_per_hour": {
+      "control": 20,
+      "variant": 18,
+      "threshold_min": 15,
+      "pass": true,
+      "regression": false
+    },
+    "regression_detection_rate": {
+      "control": 1.0,
+      "variant": 1.0,
+      "threshold_min": 1.0,
+      "pass": true,
+      "critical_maintained": true
+    }
+  },
+  "results": {
+    "metrics_summary": {
+      "validations_tested": 10,
+      "control_false_positives": 1,
+      "variant_false_positives": 1,
+      "regressions_detected_control": 2,
+      "regressions_detected_variant": 2,
+      "false_positive_reduction_pct": 0.0,
+      "hypothesis_target_pct": 60.0
+    },
+    "guardrails_status": "ALL_PASSED",
+    "hypothesis_status": "FAILED"
+  },
+  "ml_test_score": {
+    "total_score": 8.0,
+    "max_score": 12.0,
+    "passing_threshold": 5.0,
+    "status": "PASSED",
+    "breakdown": {
+      "data_quality": 3.0,
+      "model_validation": 2.0,
+      "infrastructure": 2.0,
+      "monitoring": 1.0
+    }
+  },
+  "evidence": [
+    {
+      "metric": "false_positive_rate",
+      "control_value": 0.1,
+      "variant_value": 0.1,
+      "source": "/DevAge/s23g/experiments/H0M_D1_DUAL_VALIDATION_20251005.json",
+      "measurement_method": "10 historical outcome re-validations"
+    },
+    {
+      "metric": "regression_detection",
+      "control_value": 1.0,
+      "variant_value": 1.0,
+      "source": "validation_results",
+      "critical": true
+    }
+  ],
+  "dual_validation": {
+    "code_agent_review": {
+      "approved": true,
+      "timestamp": "2025-10-05T06:13:37.296431",
+      "findings": [
+        "\u2705 H0M protocol correctly followed",
+        "\u2705 Hypothesis failure correctly identified (0% vs 60% target)",
+        "\u2705 Zero regression maintained (critical)",
+        "\u2705 ROLLBACK decision appropriate - hypothesis not validated",
+        "\u26a0\ufe0f  Dual-agent logic may need refinement for FPR reduction",
+        "\u2705 All evidence verifiable and complete",
+        "\u2705 Next steps clearly defined"
+      ],
+      "status": "APPROVED",
+      "score": 11.0
+    },
+    "statistical_agent_review": {
+      "approved": null,
+      "timestamp": null,
+      "findings": [],
+      "status": "PENDING"
+    },
+    "gate_status": "BLOCKED_PENDING_REVIEW"
+  },
+  "decision_rationale": "ROLLBACK: Hypothesis not validated. While all golden signal guardrails passed and zero regression was maintained, the core hypothesis of 60% false positive reduction was not achieved (0% reduction observed). Per H0M protocol, failed hypothesis requires rollback even when guardrails pass. Dual-agent validation shows promise for regression detection but needs refinement for false positive reduction.",
+  "next_steps": [
+    "Analyze why dual-agent validation didn't reduce false positives",
+    "Refine Statistical Agent criteria to be more permissive on valid outcomes",
+    "Re-run H0M experiment with adjusted validation logic",
+    "Consider hybrid approach: aggressive for regressions, lenient for false positives"
+  ],
+  "research_foundation_applied": [
+    "Google Vertex AI: Dual validation gate pattern",
+    "AWS SageMaker: Model quality monitoring approach",
+    "Azure ML: Responsible AI validation framework",
+    "Meta FBLearner: Decoupled orchestration principles"
+  ],
+  "environment": {
+    "git_hash": "$(git rev-parse HEAD 2>/dev/null || echo 'unknown')",
+    "python_version": "3.13.7",
+    "timestamp_utc": "2025-10-05T15:12:33Z",
+    "project_root": "/Users/nguythe/DevAge"
+  },
+  "toc_verification": {
+    "claim": "60% reduction in false positives",
+    "measured_value": "0% reduction (0.10 \u2192 0.10)",
+    "verifiable": true,
+    "evidence_complete": true,
+    "claim_validated": false
+  }
+}

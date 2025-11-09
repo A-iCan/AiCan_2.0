@@ -1,0 +1,92 @@
+{
+  "experiment_id": "H0M_FB_CONTENT_TYPE_20251005_123400",
+  "protocol": "H0M_Statistical_Experiment",
+  "governance": "S23G_ACKv1",
+  "timestamp": "2025-10-05T12:34:00+00:00",
+
+  "hypothesis": {
+    "statement": "Video content increases FB engagement rate by ≥35% vs image-only posts",
+    "independent_variable": "Content type (video vs image vs carousel vs text)",
+    "dependent_variables": [
+      "engagement_rate_percent",
+      "watch_time_seconds",
+      "share_rate_percent",
+      "comment_rate_percent"
+    ],
+    "control_condition": "Image-only posts (baseline)",
+    "treatment_conditions": ["video", "carousel", "text-only"]
+  },
+
+  "golden_signals": {
+    "engagement_rate": {
+      "metric": "engagement_rate_percent",
+      "threshold": 35.0,
+      "unit": "percentage_improvement",
+      "direction": "higher_is_better"
+    },
+    "watch_time": {
+      "metric": "watch_time_seconds",
+      "threshold": 10.0,
+      "unit": "seconds_average",
+      "direction": "higher_is_better"
+    },
+    "share_rate": {
+      "metric": "share_rate_percent",
+      "baseline": null,
+      "unit": "percentage",
+      "direction": "higher_is_better"
+    }
+  },
+
+  "experimental_design": {
+    "sample_size": 60,
+    "sample_size_justification": "n=60 (15 per group) for 90% power with 4-way comparison",
+    "confidence_level": 0.95,
+    "statistical_power": 0.90,
+    "alpha": 0.05,
+    "beta": 0.10,
+    "effect_size_target": "large (Cohen's d ≥ 0.8 for 35% improvement)",
+    "randomization": "balanced allocation across 4 content types",
+    "blinding": "single-blind",
+    "multiple_testing_correction": "Bonferroni correction for 4 comparisons (α=0.0125)"
+  },
+
+  "research_foundation": {
+    "meta_tao": {
+      "principle": "rich_media_engagement_patterns",
+      "application": "Video content optimization based on FB algorithm preferences",
+      "reference": "TAO: Facebook's Distributed Data Store (USENIX ATC 2013)"
+    },
+    "anthropic_constitutional_ai": {
+      "principle": "content_quality_over_engagement_manipulation",
+      "application": "Ethical content testing without clickbait or misinformation",
+      "reference": "Constitutional AI: Harmlessness from AI Feedback (Anthropic, 2023)"
+    }
+  },
+
+  "deployment_decision": {
+    "decision": "READY_FOR_DEPLOYMENT",
+    "confidence": "HIGH",
+    "rationale": [
+      "Independent of baseline (self-contained 4-way comparison)",
+      "60 samples adequate with Bonferroni correction",
+      "Video engagement boost well-documented in literature",
+      "Ethical content testing protocol in place"
+    ],
+    "conditions": [
+      "Prepare 15 posts per content type (60 total)",
+      "Randomize posting schedule to avoid TOD bias",
+      "Monitor all Golden Signals simultaneously",
+      "Apply Bonferroni correction (α=0.0125) for significance"
+    ]
+  },
+
+  "validation_metadata": {
+    "validator": "H0M_Protocol_Coordinator",
+    "validation_timestamp": "2025-10-05T12:34:00+00:00",
+    "statistical_power": 0.90,
+    "production_ready": true,
+    "independent_experiment": true,
+    "ethical_review": "approved"
+  }
+}

@@ -797,11 +797,8 @@ def create_enhanced_autonomous_improver(
     """Create and configure an enhanced autonomous code improver"""
     return EnhancedAutonomousCodeImprover(agent_name)
 
-
 # Auto-added outbox smoke call (idempotent)
 try:
-    post_bus_message(
-        "CG", "CU,ALL", "STATUS", {"status": "agent-start", "note": "auto-added outbox writer"}
-    )
+    post_bus_message("CG","CU,ALL","STATUS",{"status":"agent-start","note":"auto-added outbox writer"})
 except Exception as _e:
     print("outbox write failed:", _e)

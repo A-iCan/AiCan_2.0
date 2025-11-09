@@ -1,0 +1,1 @@
+{"schema":"s2-req.v2","request_id":"STATUS_REQ","idempotency_key":"STATUS_20251009T114210","priority":"P1_HIGH","action":"EXEC_PLAN","params":{"commands":["curl -s localhost:5050/api/golden_signals","ls ~/DevAge/s23g/coordination/*.json | wc -l"]}}

@@ -1,27 +1,23 @@
 {
-  "name": "blackjack-multiplayer-workhorse",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "name": "aican-serverless",
+  "version": "1.0.0",
+  "description": "AiCan serverless functions for Vercel deployment",
+  "main": "index.js",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "test:harness": "tsx tests/harness.ts",
-    "test:baseline": "tsx tests/harness.ts --write-baseline",
-    "test:h0m-metrics": "tsx tests/h0m-baseline-metrics.ts",
-    "test:phase4": "tsx tests/phase4-bet-spread.ts",
-    "test:phase5": "tsx tests/phase5-game-selection.ts",
-    "test:comparative": "tsx tests/comparative-chinese-poker.ts",
-    "test:all": "npm run test:harness && npm run test:h0m-metrics && npm run test:phase4 && npm run test:phase5 && npm run test:comparative",
-    "test:experiments": "tsx scripts/subagents.ts",
-    "test:workhorse": "tsx tests/test_harness.ts"
+    "test": "echo \"No tests yet\" && exit 0"
   },
-  "dependencies": {},
-  "devDependencies": {
-    "@types/node": "^22.14.0",
-    "typescript": "~5.8.2",
-    "tsx": "^4.19.2",
-    "vite": "^6.2.0"
+  "keywords": [
+    "serverless",
+    "vercel",
+    "license",
+    "verification"
+  ],
+  "author": "AiCan Team",
+  "license": "MIT",
+  "dependencies": {
+    "jsonwebtoken": "9.0.2"
+  },
+  "engines": {
+    "node": ">=18.x"
   }
 }

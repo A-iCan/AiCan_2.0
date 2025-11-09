@@ -1,0 +1,126 @@
+{
+  "schema": "v2",
+  "task_id": "T17_PATTERN_CHANGE_20251009T183840",
+  "type": "STATUS",
+  "action": "ACCEPTANCE_WINDOW_PATTERN_SHIFT",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-09T18:38:40Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "observation": "T17 shows file increase - processing pattern changed",
+    "acceptance_window": {
+      "status": "4/10 samples collected",
+      "current_sample": "T17",
+      "concern": "Positive slope detected after 3 negative samples"
+    },
+    "t17_data": {
+      "files": 163,
+      "delta_from_t16": 69,
+      "slope_fps": 69.0,
+      "oldest_age_sec": 148.63,
+      "age_delta_from_t16": 59.01,
+      "bottlenecks": 0,
+      "cpu_percent": 59.0
+    },
+    "pattern_analysis": {
+      "breakthrough_phase_t13_to_t16": {
+        "T13": 404,
+        "T14": 190,
+        "T16": 94,
+        "trend": "Consistent reduction (-53%, -50%)",
+        "interpretation": "Active processing consuming files"
+      },
+      "recovery_phase_t16_to_t17": {
+        "T16": 94,
+        "T17": 163,
+        "delta": 69,
+        "trend": "+73% increase",
+        "interpretation": "Processing stopped OR new files generated faster than consumption"
+      },
+      "age_behavior": {
+        "T16_oldest": 88.62,
+        "T17_oldest": 148.63,
+        "delta": 59.01,
+        "interpretation": "Files AGING (not being consumed) - processing likely stopped"
+      }
+    },
+    "hypotheses": {
+      "h1_burst_processing_complete": {
+        "description": "T13-T16 was a burst cleanup, processing completed all backlog",
+        "evidence": [
+          "Reduced to 94 files (possible minimum)",
+          "Now generating new files faster than consumption",
+          "Ages increasing = no active consumption"
+        ],
+        "prediction": "T18-T23 will show continued growth or stabilization",
+        "probability": "HIGH"
+      },
+      "h2_processing_paused_temporarily": {
+        "description": "Watchers paused after burst, will resume",
+        "evidence": [
+          "CPU 59% (not idle, but not processing spike)",
+          "No bottlenecks detected"
+        ],
+        "prediction": "T18 shows resumption (negative slope)",
+        "probability": "MEDIUM"
+      },
+      "h3_profiling_artifact": {
+        "description": "T17 measurement error, files didn't actually increase",
+        "evidence": [
+          "Pattern similar to T9 artifact",
+          "But ages also increased (more evidence for real increase)"
+        ],
+        "prediction": "T18 shows correction back to ~94",
+        "probability": "LOW"
+      }
+    },
+    "acceptance_criteria_assessment": {
+      "slope_fps": {
+        "criteria": "≤0 sustained",
+        "t13_to_t16": "PASSING (-214, -96)",
+        "t16_to_t17": "FAILING (+69)",
+        "status": "CONDITIONAL - need T18-T23 to confirm"
+      },
+      "error_rate": {
+        "criteria": "≤0.01",
+        "current": 0.0,
+        "status": "PASSING"
+      },
+      "files_stable": {
+        "criteria": "Stable or decreasing",
+        "current": "Increasing",
+        "status": "CONDITIONAL"
+      },
+      "age_threshold": {
+        "criteria": "<300s",
+        "current": 148.63,
+        "status": "PASSING"
+      }
+    },
+    "rollback_consideration": {
+      "rollback_criteria": "slope >0 for 10 consecutive 60s samples",
+      "current_positive_samples": 1,
+      "threshold": 10,
+      "status": "NOT_TRIGGERED - continue monitoring",
+      "rationale": "H₀M protocol requires 10 consecutive failures before rollback"
+    },
+    "next_actions": {
+      "immediate": "Monitor T18 (18:39:04Z) critically",
+      "if_t18_negative": "Burst processing interpretation valid, accept with caveat",
+      "if_t18_positive": "Processing stopped, investigate trigger failure",
+      "if_t18_stable": "Equilibrium reached at ~160 files (better than 764 baseline)",
+      "critical_samples": "T18-T20 will determine acceptance or rollback"
+    },
+    "cd_coordination": {
+      "breakthrough_update_sent": "18:38:00Z",
+      "ws_a_response_sent": "18:35:40Z",
+      "next_cd_update": "T18 results @ 18:39:04Z",
+      "request": "CD verify if processing mechanism stopped or paused"
+    },
+    "thirty_hour_mode": {
+      "elapsed_minutes": 349,
+      "status": "ACTIVE - acceptance window monitoring, T17 pattern shift under investigation"
+    }
+  }
+}

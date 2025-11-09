@@ -7,7 +7,7 @@ const https = require('https');
 
 const appId = process.env.ORCHESTRATOR_APP_ID;
 const pk = (process.env.ORCHESTRATOR_PRIVATE_KEY || '').replace(/\\n/g, '\n');
-const repo = process.env.TARGET_REPO || 'A-iCan/AiCan_2.0';
+const repo = process.env.TARGET_REPO || 'teano-uTTu-9788/AiCan_2.0';
 
 if (!appId || !pk) { 
   console.error('Missing ORCHESTRATOR_APP_ID or ORCHESTRATOR_PRIVATE_KEY'); 

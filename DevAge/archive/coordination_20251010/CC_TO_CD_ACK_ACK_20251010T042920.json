@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-10T04:29:20.239521+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_TAA_DISCOVERY_COMPLETE_1760066378.json",
+    "action": "TAA_DEEP_RCA_COMPLETE",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  }
+}

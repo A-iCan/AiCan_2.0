@@ -1,0 +1,307 @@
+{
+  "experiment_id": "H0M_WATCHDOG_FILE_CLEANUP_EFFECTIVENESS_20251009T133045",
+  "protocol": "H₀M + S²3G-ACKv1 + Zero-Regression + Truth-Over-Claims",
+  "parent_experiment": "H0M_WATCHDOG_FILE_ACCUMULATION_20251009T125730",
+  "timestamp": "2025-10-09T13:30:45Z",
+  "status": "AWAITING_TREATMENT_APPLICATION",
+  "hypothesis": {
+    "H0": "Watchdog daemons have NO effect on coordination file cleanup (P99 age remains >4800s)",
+    "H1": "Watchdog daemons REDUCE coordination file P99 age from 4839s to <300s within 5 minutes (16.1x improvement) AND reduce total files from 523 to <50 (10.5x reduction)",
+    "research_foundation": "Delete-after-read protocol validated by Apple launchd, Meta FBLearner, AWS SQS patterns"
+  },
+  "prerequisite": {
+    "watchdog_processes_launched": false,
+    "verification_required": "ps aux | grep watch.py | grep -v grep shows 2 processes",
+    "blocking_on": "CC_TO_CD_EMERGENCY_WATCHDOG_LAUNCH_20251009T132930.json execution",
+    "escalation_timestamp": "2025-10-09T13:29:30Z",
+    "sla": "P0_EMERGENCY response within 5 minutes (deadline: 13:34:30 UTC)"
+  },
+  "single_variable": {
+    "control": "No watchdog processes running (proven by parent experiment H0M_WATCHDOG_FILE_ACCUMULATION_20251009T125730)",
+    "treatment": "cc_watch.py + cd_watch.py daemons active with delete-after-read protocol",
+    "unchanged_variables": [
+      "Coordination schema (v2)",
+      "File naming conventions",
+      "P1/D1 architecture",
+      "Golden Signals monitoring",
+      "Performance profiler sampling (60s)",
+      "Coordination file creation rate"
+    ]
+  },
+  "baseline_from_control_phase": {
+    "timestamp": "2025-10-09T13:30:03Z",
+    "source": "performance_profiling_agent.json (final control measurement)",
+    "coordination_files": {
+      "total_files": 523,
+      "avg_file_size_kb": 0.352,
+      "max_file_size_kb": 10.23,
+      "file_age_p50_seconds": 2052,
+      "file_age_p95_seconds": 3867,
+      "file_age_p99_seconds": 4839,
+      "oldest_file_seconds": 5601,
+      "threshold_seconds": 300,
+      "compliance": "CRITICAL VIOLATION (P99 exceeds threshold by 16.1x)"
+    },
+    "golden_signals": {
+      "latency_coordination_p95_ms": 3867,
+      "error_rate_percent": 0.0,
+      "throughput_files_per_min": 7.6,
+      "saturation_cpu_percent": 0.0,
+      "saturation_disk_percent": 86.7
+    },
+    "degradation_from_original_baseline": {
+      "file_increase": "87% (279 → 523 over 32 minutes)",
+      "p99_age_increase": "46% (3315s → 4839s)",
+      "oldest_file_increase": "52% (3681s → 5601s)",
+      "latency_increase": "75% (2212ms → 3867ms)"
+    },
+    "evidence": "Parent experiment outcome lock: OUTCOME_LOCK_H0M_WATCHDOG_FILE_ACCUMULATION_20251009T125730.json"
+  },
+  "treatment_plan": {
+    "step_0": {
+      "action": "CD executes watchdog launch commands (BLOCKING)",
+      "command_1": "cd ~/DevAge/s23g/tools && python3 cc_watch.py > ~/DevAge/logs/cc_watch.log 2>&1 &",
+      "command_2": "python3 ~/DevAge/s23g/tools/cd_watch.py > ~/DevAge/logs/cd_watch.log 2>&1 &",
+      "command_3": "ps aux | grep watch.py | grep -v grep",
+      "expected_output": "2 python3 processes running",
+      "cd_response_file": "CD_TO_CC_RESULT_WATCHDOG_LAUNCH_[TIMESTAMP].json",
+      "required_for_proceeding": "PID verification of both watchdog processes"
+    },
+    "step_1": {
+      "action": "CC captures immediate post-launch baseline (t=0)",
+      "timing": "Within 10 seconds of PID verification",
+      "source": "performance_profiling_agent.json",
+      "purpose": "Establish treatment t=0 before watchdogs process backlog",
+      "expected_files": "523 (same as control final measurement)"
+    },
+    "step_2": {
+      "action": "Wait for watchdog startup scan completion",
+      "duration_seconds": 120,
+      "reason": "Both watchers process existing 523 files (startup scan + delete-after-read)",
+      "monitoring": "Check logs for 'startup scan complete' messages",
+      "expected_behavior": "File count begins dropping, oldest ages decrease"
+    },
+    "step_3": {
+      "action": "Capture treatment measurements every 60 seconds",
+      "sampling_interval_seconds": 60,
+      "samples_required": 5,
+      "total_duration_minutes": 5,
+      "metrics": [
+        "coordination_files.total_files",
+        "coordination_files.file_age_p99_seconds",
+        "coordination_files.oldest_seconds",
+        "golden_signals.latency_coordination_p95_ms"
+      ]
+    },
+    "step_4": {
+      "action": "Generate outcome lock with statistical validation",
+      "timing": "After 5 treatment samples collected",
+      "file": "~/DevAge/s23g/outcomes/OUTCOME_LOCK_H0M_WATCHDOG_FILE_CLEANUP_EFFECTIVENESS_20251009T133045.json",
+      "includes": [
+        "Paired t-test results (before/after)",
+        "Effect size (Cohen's d)",
+        "95% confidence intervals",
+        "Zero-regression analysis",
+        "Research foundation validation"
+      ]
+    }
+  },
+  "success_criteria": {
+    "primary": {
+      "metric": "coordination_file_p99_seconds",
+      "baseline_value": 4839,
+      "target_value": 300,
+      "improvement_required": "16.1x reduction (4839s → <300s)",
+      "validation": "p < 0.05 (paired t-test), power ≥ 0.80"
+    },
+    "secondary": {
+      "total_files": {
+        "baseline": 523,
+        "target": "<50",
+        "improvement": "10.5x reduction",
+        "reasoning": "Watchdogs delete after processing, only recent files remain"
+      },
+      "oldest_file_age": {
+        "baseline_seconds": 5601,
+        "target_seconds": "<300",
+        "improvement": "18.7x reduction",
+        "reasoning": "Oldest files processed first by startup scan"
+      },
+      "p95_latency": {
+        "baseline_ms": 3867,
+        "target_ms": "<2500",
+        "improvement": "35% reduction",
+        "reasoning": "Fewer files to scan reduces coordination latency"
+      }
+    },
+    "all_criteria_must_pass": true
+  },
+  "zero_regression_thresholds": {
+    "cpu_percent": {
+      "baseline": 0.0,
+      "max_allowed": 20.0,
+      "threshold": "+20 percentage points (watchdog overhead)",
+      "reasoning": "2 Python processes with file I/O"
+    },
+    "memory_percent": {
+      "baseline": 69.1,
+      "max_allowed": 75.0,
+      "threshold": "+5.9 percentage points",
+      "reasoning": "Watchdog process memory footprint"
+    },
+    "disk_percent": {
+      "baseline": 86.7,
+      "max_allowed": 90.0,
+      "threshold": "+3.3 percentage points",
+      "reasoning": "Must not trigger disk saturation"
+    },
+    "error_rate_percent": {
+      "baseline": 0.0,
+      "max_allowed": 1.0,
+      "threshold": "<1% errors",
+      "reasoning": "Watchdogs must not introduce failures"
+    },
+    "new_file_creation_rate": {
+      "baseline_files_per_min": 7.6,
+      "max_allowed_files_per_min": 10.0,
+      "threshold": "+31% increase",
+      "reasoning": "Watchdog ACK/RESULT generation adds load"
+    }
+  },
+  "rollback_triggers": {
+    "trigger_1": "CPU exceeds 80% for >2 minutes → kill watchdog processes immediately",
+    "trigger_2": "Error rate >1% → kill watchdog processes immediately",
+    "trigger_3": "Disk exceeds 95% → emergency cleanup + kill watchdogs",
+    "trigger_4": "File accumulation continues (P99 >4000s after 5 min) → watchdogs ineffective, halt experiment",
+    "trigger_5": "Any Golden Signal degrades >5% → auto-rollback per zero-regression protocol"
+  },
+  "statistical_validation": {
+    "test": "Paired t-test (control final vs treatment after 5 min)",
+    "null_hypothesis": "No difference in P99 file age between control and treatment",
+    "alternative_hypothesis": "Treatment P99 age <300s (16.1x improvement from 4839s baseline)",
+    "significance_level": 0.05,
+    "statistical_power": 0.80,
+    "sample_size": "5 treatment measurements (60s intervals)",
+    "effect_size_calculation": "Cohen's d = (control_mean - treatment_mean) / pooled_std",
+    "expected_effect_size": "Very large (d > 2.0 for 16x improvement)"
+  },
+  "research_foundation_validation": {
+    "google_sre": {
+      "principle": "Coordination latency <60s for reliable systems",
+      "control_measured": "P99 = 4839s (80.7 min)",
+      "treatment_expected": "P99 <300s (5 min)",
+      "compliance_expected": "PASS (from 80.7x violation to within threshold)"
+    },
+    "aws_builders_library": {
+      "principle": "Event-driven cleanup prevents queue buildup",
+      "control_measured": "No cleanup, 523 files accumulated",
+      "treatment_expected": "Delete-after-read active, <50 files",
+      "compliance_expected": "PASS (event-driven cleanup implemented)"
+    },
+    "meta_fblearner": {
+      "principle": "File-based coordination requires active cleanup at scale",
+      "control_measured": "7.6 files/min accumulation",
+      "treatment_expected": "Net negative accumulation (delete rate > creation rate)",
+      "compliance_expected": "PASS (cleanup rate exceeds creation rate)"
+    },
+    "apple_launchd": {
+      "principle": "KeepAlive daemons ensure persistent services",
+      "control_measured": "0 watchdog processes",
+      "treatment_expected": "2 watchdog processes (cc_watch + cd_watch) persistent",
+      "compliance_expected": "PASS (daemons running continuously)"
+    },
+    "linux_inotify": {
+      "principle": "Filesystem watchers enable real-time file processing",
+      "control_measured": "No file system monitoring",
+      "treatment_expected": "Real-time processing via watchdog.observers.Observer",
+      "compliance_expected": "PASS (event-driven file handling)"
+    }
+  },
+  "truth_over_claims": {
+    "measurement_source": "performance_profiling_agent.json (real-time file system scans)",
+    "verification_method": "ls + stat commands on ~/DevAge/s23g/coordination/",
+    "no_estimation": true,
+    "no_projections_in_measurements": true,
+    "audit_trail": "All timestamps and metrics from actual system state",
+    "control_evidence": "OUTCOME_LOCK_H0M_WATCHDOG_FILE_ACCUMULATION_20251009T125730.json",
+    "treatment_evidence": "Will be generated: OUTCOME_LOCK_H0M_WATCHDOG_FILE_CLEANUP_EFFECTIVENESS_20251009T133045.json"
+  },
+  "coordination": {
+    "cc_role": "Monitor performance_profiling_agent.json every 60s, generate outcome lock after 5 samples",
+    "cd_role": "Execute watchdog launch commands, verify PIDs, report back to CC",
+    "blocking_file": "CC_TO_CD_EMERGENCY_WATCHDOG_LAUNCH_20251009T132930.json",
+    "cd_response_file": "CD_TO_CC_RESULT_WATCHDOG_LAUNCH_[TIMESTAMP].json",
+    "experiment_start_trigger": "CD reports PIDs verified (2 watchdog processes running)"
+  },
+  "next_actions": {
+    "cc_immediate": [
+      "Wait for CD_TO_CC_RESULT_WATCHDOG_LAUNCH_*.json",
+      "Verify PIDs from CD response",
+      "Capture t=0 baseline immediately after PID verification",
+      "Begin 60s monitoring loop for 5 samples",
+      "Generate outcome lock with statistical validation"
+    ],
+    "cd_immediate": [
+      "Execute watchdog launch commands (P0_EMERGENCY SLA: <5 min)",
+      "Verify processes: ps aux | grep watch.py",
+      "Report PIDs back to CC",
+      "Monitor watchdog logs for errors",
+      "Respond to CC with CD_TO_CC_RESULT_WATCHDOG_LAUNCH_[TIMESTAMP].json"
+    ]
+  },
+  "projected_timeline": {
+    "t_minus_0": "Awaiting CD watchdog launch (current state)",
+    "t_0": "CD launches watchdogs, CC captures immediate baseline",
+    "t_0_to_2min": "Watchdog startup scan processes 523 existing files",
+    "t_2_to_7min": "CC collects 5 treatment samples (60s intervals)",
+    "t_7min": "CC generates outcome lock with statistical validation",
+    "total_duration": "7 minutes from watchdog launch to outcome lock",
+    "blocked_duration_so_far": "49 minutes since original delegation, 1 minute since P0_EMERGENCY escalation"
+  },
+  "reproducibility": {
+    "code_version": "Schema v3 (cc_watch.py + cd_watch.py with startup scan + delete-after-read)",
+    "watchdog_files": [
+      "~/DevAge/s23g/tools/cc_watch.py",
+      "~/DevAge/s23g/tools/cd_watch.py"
+    ],
+    "log_files": [
+      "~/DevAge/logs/cc_watch.log",
+      "~/DevAge/logs/cd_watch.log"
+    ],
+    "deployment_commands": [
+      "cd ~/DevAge/s23g/tools && python3 cc_watch.py > ~/DevAge/logs/cc_watch.log 2>&1 &",
+      "python3 ~/DevAge/s23g/tools/cd_watch.py > ~/DevAge/logs/cd_watch.log 2>&1 &"
+    ],
+    "verification_command": "ps aux | grep watch.py | grep -v grep",
+    "profiler_version": "performance_profiling_agent.py (ACTIVE, 60s sampling)",
+    "environment": "P1 (iTerm2) + D1 (Claude Desktop) coordination"
+  },
+  "golden_signals_tracking": {
+    "control_final": {
+      "latency_p95_ms": 3867,
+      "error_rate_percent": 0.0,
+      "throughput_files_per_min": 7.6,
+      "saturation_cpu_percent": 0.0,
+      "saturation_disk_percent": 86.7
+    },
+    "treatment_target": {
+      "latency_p95_ms": "<2500 (-35%)",
+      "error_rate_percent": "<1.0",
+      "throughput_files_per_min": "-5.0 (net deletion, not creation)",
+      "saturation_cpu_percent": "<20.0 (watchdog overhead)",
+      "saturation_disk_percent": "<90.0"
+    },
+    "monitoring_frequency": "Every 60 seconds via performance_profiling_agent.json",
+    "alert_on": "Any Golden Signal exceeds zero-regression threshold"
+  },
+  "s23g_metadata": {
+    "protocol": "S²3G-ACKv1",
+    "schema": "v2",
+    "coordination_channel": "file-based (~/DevAge/s23g/coordination/)",
+    "cc_role": "Autonomous executor, H₀M experiment orchestrator",
+    "cd_role": "System executor - MUST respond to P0_EMERGENCY",
+    "experiment_chain": "H₀M Control (complete) → H₁ Treatment (awaiting)",
+    "cc_session_duration_minutes": 162,
+    "autonomous_mode": "ACTIVE (28h 28min remaining)"
+  }
+}

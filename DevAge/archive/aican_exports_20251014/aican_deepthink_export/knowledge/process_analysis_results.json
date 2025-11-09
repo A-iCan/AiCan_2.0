@@ -1,0 +1,471 @@
+{
+  "analysis_metadata": {
+    "timestamp": "2025-10-08T19:26:00Z",
+    "hostname": "darwin-24.5.0",
+    "total_processes": 649,
+    "total_threads": 4091,
+    "system_load": {
+      "1min": 15.76,
+      "5min": 8.24,
+      "15min": 6.38
+    },
+    "cpu_usage": {
+      "user": "48.63%",
+      "system": "17.12%",
+      "idle": "34.24%"
+    },
+    "memory": {
+      "physical_used": "15GB",
+      "wired": "2354MB",
+      "compressed": "4426MB",
+      "unused": "131MB",
+      "compressor_activity": "high"
+    }
+  },
+  "high_cpu_processes": [
+    {
+      "pid": 18525,
+      "command": "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT",
+      "cpu_percent": 87.8,
+      "mem_percent": 3.1,
+      "rss_mb": 500.0,
+      "runtime": "4h 10min",
+      "recommendation": "MONITOR - ChatGPT sustained high CPU. Consider restarting if performance degrades.",
+      "action": "BACKGROUND_OPTIMIZATION"
+    },
+    {
+      "pid": 23421,
+      "command": "claude (CLI)",
+      "cpu_percent": 67.2,
+      "mem_percent": 9.4,
+      "rss_mb": 1532.0,
+      "runtime": "1h 23min",
+      "recommendation": "ACTIVE - Current process analysis session. No action needed.",
+      "action": "NONE"
+    },
+    {
+      "pid": 60994,
+      "command": "/System/Library/Frameworks/Contacts.framework/Support/contactsd",
+      "cpu_percent": 47.6,
+      "mem_percent": 0.1,
+      "rss_mb": 22.1,
+      "runtime": "19 seconds",
+      "recommendation": "TRANSIENT - Contact syncing spike. Will self-resolve.",
+      "action": "MONITOR"
+    },
+    {
+      "pid": 27829,
+      "command": "/System/Library/Frameworks/AddressBook.framework/Versions/A/Helpers/AddressBookManager.app",
+      "cpu_percent": 39.7,
+      "mem_percent": 0.2,
+      "rss_mb": 26.8,
+      "runtime": "17 seconds",
+      "recommendation": "TRANSIENT - Address book sync. Will self-resolve.",
+      "action": "MONITOR"
+    },
+    {
+      "pid": 356,
+      "command": "/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds",
+      "cpu_percent": 32.9,
+      "mem_percent": 0.2,
+      "rss_mb": 35.7,
+      "runtime": "6 days 19 hours",
+      "recommendation": "SYSTEM_CRITICAL - Spotlight indexing daemon. Safe to restart if excessive.",
+      "action": "CONSIDER_REBUILD_INDEX"
+    },
+    {
+      "pid": 401,
+      "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+      "cpu_percent": 27.3,
+      "mem_percent": 0.8,
+      "rss_mb": 131.3,
+      "runtime": "6 days 19 hours",
+      "recommendation": "SYSTEM_CRITICAL - macOS window server. Do NOT kill.",
+      "action": "NONE"
+    },
+    {
+      "pid": 5533,
+      "command": "/Applications/iTerm.app/Contents/MacOS/iTerm2",
+      "cpu_percent": 14.8,
+      "mem_percent": 0.8,
+      "rss_mb": 123.9,
+      "runtime": "4 days 11 hours",
+      "recommendation": "LONG_RUNNING - iTerm2 with many sessions. Consider restart if sluggish.",
+      "action": "OPTIONAL_RESTART"
+    },
+    {
+      "pid": 415,
+      "command": "/usr/sbin/coreaudiod",
+      "cpu_percent": 12.4,
+      "mem_percent": 0.2,
+      "rss_mb": 28.3,
+      "runtime": "6 days 19 hours",
+      "recommendation": "SYSTEM_CRITICAL - Core audio daemon. Safe to restart if audio issues.",
+      "action": "NONE"
+    }
+  ],
+  "high_memory_processes": [
+    {
+      "pid": 23421,
+      "command": "claude (CLI)",
+      "cpu_percent": 67.2,
+      "mem_percent": 9.4,
+      "rss_mb": 1532.0,
+      "vsz_mb": 4173.2,
+      "recommendation": "ACTIVE - Current analysis session. Memory usage expected.",
+      "action": "NONE"
+    },
+    {
+      "pid": 91546,
+      "command": "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app",
+      "cpu_percent": 0.0,
+      "mem_percent": 3.9,
+      "rss_mb": 633.4,
+      "vsz_mb": 1771.9,
+      "recommendation": "ELECTRON_RENDERER - Claude Desktop renderer. Safe to close app if not in use.",
+      "action": "OPTIONAL_CLOSE"
+    },
+    {
+      "pid": 18525,
+      "command": "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT",
+      "cpu_percent": 87.8,
+      "mem_percent": 3.9,
+      "rss_mb": 645.5,
+      "vsz_mb": 3969.2,
+      "recommendation": "HIGH_CPU_AND_MEM - Consider restarting ChatGPT app.",
+      "action": "RESTART_RECOMMENDED"
+    },
+    {
+      "pid": 4770,
+      "command": "/Applications/Notion.app/Contents/Frameworks/Notion Helper (Renderer).app",
+      "cpu_percent": 15.1,
+      "mem_percent": 2.4,
+      "rss_mb": 396.0,
+      "vsz_mb": 1771.8,
+      "recommendation": "ELECTRON_RENDERER - Notion renderer. Multiple instances detected (9 total).",
+      "action": "CONSOLIDATE_NOTION_TABS"
+    }
+  ],
+  "long_running_daemons": [
+    {
+      "pid": 1,
+      "ppid": 0,
+      "command": "/sbin/launchd",
+      "uptime_hours": 163.7,
+      "purpose": "System init daemon",
+      "safe_to_restart": false,
+      "recommendation": "SYSTEM_CRITICAL - Never kill launchd."
+    },
+    {
+      "pid": 401,
+      "ppid": 1,
+      "command": "/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer",
+      "uptime_hours": 163.7,
+      "purpose": "macOS window server",
+      "safe_to_restart": false,
+      "recommendation": "SYSTEM_CRITICAL - Never kill WindowServer (will log you out)."
+    },
+    {
+      "pid": 356,
+      "ppid": 1,
+      "command": "/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Support/mds",
+      "uptime_hours": 163.7,
+      "purpose": "Spotlight metadata server",
+      "safe_to_restart": true,
+      "recommendation": "Safe to restart if Spotlight indexing is excessive. Run: sudo launchctl kickstart -k system/com.apple.metadata.mds"
+    },
+    {
+      "pid": 548,
+      "ppid": 1,
+      "command": "/Library/Application Support/JAMF/Jamf.app/Contents/MacOS/JamfDaemon.app",
+      "uptime_hours": 163.6,
+      "purpose": "Enterprise MDM daemon",
+      "safe_to_restart": false,
+      "recommendation": "ENTERPRISE_MANAGED - Do not kill (enterprise policy enforcement)."
+    },
+    {
+      "pid": 615,
+      "ppid": 1,
+      "command": "/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mds_stores",
+      "uptime_hours": 163.6,
+      "purpose": "Spotlight database stores",
+      "safe_to_restart": true,
+      "recommendation": "Safe to restart if high CPU. Related to Spotlight indexing."
+    },
+    {
+      "pid": 5533,
+      "ppid": 1,
+      "command": "/Applications/iTerm.app/Contents/MacOS/iTerm2",
+      "uptime_hours": 107.8,
+      "purpose": "Terminal emulator",
+      "safe_to_restart": true,
+      "recommendation": "SAFE_TO_RESTART - iTerm2 running 4+ days. Restart if performance issues."
+    },
+    {
+      "pid": 1691,
+      "ppid": 1,
+      "command": "/System/Library/CoreServices/Finder.app/Contents/MacOS/Finder",
+      "uptime_hours": 163.6,
+      "purpose": "macOS Finder",
+      "safe_to_restart": true,
+      "recommendation": "Safe to relaunch Finder: Option+Right-click Finder icon > Relaunch."
+    }
+  ],
+  "zombie_processes": [],
+  "duplicate_process_instances": [
+    {
+      "command": "/Applications/Google Chrome.app",
+      "instance_count": 37,
+      "total_cpu": 0.0,
+      "total_mem_percent": 12.9,
+      "total_rss_mb": 2161.3,
+      "recommendation": "NORMAL - Chrome multi-process architecture. Close unused tabs if memory constrained.",
+      "action": "CLOSE_UNUSED_TABS"
+    },
+    {
+      "command": "/System/Library/Frameworks/CoreServices.framework/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared",
+      "instance_count": 16,
+      "total_cpu": 4.9,
+      "total_mem_percent": 2.1,
+      "total_rss_mb": 317.2,
+      "recommendation": "INDEXING_STORM - 16 mdworker processes detected. Spotlight is heavily indexing.",
+      "action": "REBUILD_SPOTLIGHT_INDEX"
+    },
+    {
+      "command": "/Applications/Claude.app/Contents/Frameworks/Claude Helper",
+      "instance_count": 16,
+      "total_cpu": 0.0,
+      "total_mem_percent": 7.0,
+      "total_rss_mb": 1173.8,
+      "recommendation": "ELECTRON_APP - Claude Desktop helper processes. Normal for Electron apps.",
+      "action": "NONE"
+    },
+    {
+      "command": "/Applications/Notion.app/Contents/Frameworks/Notion Helper",
+      "instance_count": 9,
+      "total_cpu": 21.0,
+      "total_mem_percent": 8.5,
+      "total_rss_mb": 1405.2,
+      "recommendation": "CONSOLIDATE - 9 Notion renderer processes. Close unused pages/tabs.",
+      "action": "CLOSE_UNUSED_NOTION_PAGES"
+    },
+    {
+      "command": "/Applications/Wispr Flow.app",
+      "instance_count": 10,
+      "total_cpu": 9.8,
+      "total_mem_percent": 1.8,
+      "total_rss_mb": 286.1,
+      "recommendation": "NORMAL - Wispr Flow multi-process app. No action needed.",
+      "action": "NONE"
+    },
+    {
+      "command": "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app",
+      "instance_count": 21,
+      "total_cpu": 0.0,
+      "total_mem_percent": 0.2,
+      "total_rss_mb": 58.8,
+      "recommendation": "AGENT_SWARM - 21 Python 3.9 processes. Likely autonomous agents.",
+      "action": "AUDIT_PYTHON_PROCESSES"
+    },
+    {
+      "command": "/opt/homebrew/Cellar/python@3.13/3.13.7/Frameworks/Python.framework",
+      "instance_count": 20,
+      "total_cpu": 0.4,
+      "total_mem_percent": 0.1,
+      "total_rss_mb": 77.2,
+      "recommendation": "AGENT_SWARM - 20 Python 3.13 processes. Likely autonomous agents.",
+      "action": "AUDIT_PYTHON_PROCESSES"
+    },
+    {
+      "command": "/usr/sbin/distnoted",
+      "instance_count": 21,
+      "total_cpu": 0.0,
+      "total_mem_percent": 0.0,
+      "total_rss_mb": 21.8,
+      "recommendation": "NORMAL - macOS distributed notification daemons. System managed.",
+      "action": "NONE"
+    },
+    {
+      "command": "grep",
+      "instance_count": 3,
+      "total_cpu": 98.6,
+      "total_mem_percent": 0.3,
+      "total_rss_mb": 46.4,
+      "recommendation": "RUNAWAY_GREP - 3 grep processes with 98.6% total CPU. Kill immediately.",
+      "action": "KILL_IMMEDIATELY"
+    }
+  ],
+  "optimization_summary": {
+    "total_cpu_saved_potential": "35-45%",
+    "total_memory_saved_potential": "2-3GB",
+    "critical_actions": [
+      {
+        "priority": "P0_CRITICAL",
+        "action": "Kill runaway grep processes (PID likely 29804, etc.)",
+        "command": "pkill -f 'grep -r NOTION_TOKEN'",
+        "estimated_cpu_saved": "98.6%",
+        "estimated_mem_saved": "46MB"
+      },
+      {
+        "priority": "P1_HIGH",
+        "action": "Rebuild Spotlight index to reduce mdworker load",
+        "command": "sudo mdutil -E / && sudo mdutil -i on /",
+        "estimated_cpu_saved": "4.9%",
+        "estimated_mem_saved": "317MB",
+        "notes": "16 mdworker processes indicate indexing storm"
+      },
+      {
+        "priority": "P1_HIGH",
+        "action": "Restart ChatGPT app (high CPU and memory)",
+        "command": "killall ChatGPT && open -a ChatGPT",
+        "estimated_cpu_saved": "87.8%",
+        "estimated_mem_saved": "645MB"
+      },
+      {
+        "priority": "P2_MEDIUM",
+        "action": "Close unused Chrome tabs or restart Chrome",
+        "command": "Manual action required",
+        "estimated_cpu_saved": "5-10%",
+        "estimated_mem_saved": "1000-1500MB",
+        "notes": "37 Chrome processes consuming 2.1GB RAM"
+      },
+      {
+        "priority": "P2_MEDIUM",
+        "action": "Close unused Notion pages/tabs",
+        "command": "Manual action required",
+        "estimated_cpu_saved": "15-20%",
+        "estimated_mem_saved": "500-800MB",
+        "notes": "9 Notion renderer processes with 21% total CPU"
+      },
+      {
+        "priority": "P3_LOW",
+        "action": "Restart iTerm2 (4+ days uptime)",
+        "command": "Manual action required (save sessions first)",
+        "estimated_cpu_saved": "2-5%",
+        "estimated_mem_saved": "100-200MB"
+      },
+      {
+        "priority": "P3_LOW",
+        "action": "Audit Python agent processes",
+        "command": "ps aux | grep -E 'python3.9|python3.13' | grep -v grep",
+        "estimated_cpu_saved": "0-2%",
+        "estimated_mem_saved": "50-100MB",
+        "notes": "41 total Python processes - verify all are needed"
+      }
+    ],
+    "immediate_wins": [
+      "Kill runaway grep processes: +98.6% CPU, +46MB RAM",
+      "Restart ChatGPT: +87.8% CPU, +645MB RAM",
+      "Rebuild Spotlight index: +4.9% CPU, +317MB RAM"
+    ],
+    "medium_term_optimizations": [
+      "Close unused Chrome tabs: +5-10% CPU, +1-1.5GB RAM",
+      "Consolidate Notion pages: +15-20% CPU, +500-800MB RAM",
+      "Restart iTerm2: +2-5% CPU, +100-200MB RAM"
+    ],
+    "safe_to_kill_processes": [
+      {
+        "pid": 29804,
+        "command": "grep -r NOTION_TOKEN",
+        "reason": "Runaway grep consuming 55.8% CPU"
+      }
+    ],
+    "processes_to_restart": [
+      {
+        "application": "ChatGPT",
+        "reason": "High CPU (87.8%) and memory (645MB) usage",
+        "method": "Quit and relaunch application"
+      }
+    ],
+    "configuration_changes_needed": [
+      {
+        "component": "Spotlight Indexing",
+        "change": "Exclude large directories from indexing",
+        "files_to_modify": "System Settings > Siri & Spotlight > Spotlight Privacy",
+        "impact": "Reduce mdworker CPU usage by 50-70%"
+      },
+      {
+        "component": "Chrome",
+        "change": "Enable tab sleeping/discarding",
+        "files_to_modify": "chrome://flags/#high-efficiency-mode-available",
+        "impact": "Reduce Chrome memory usage by 30-50%"
+      }
+    ],
+    "system_optimization_opportunities": [
+      {
+        "area": "Memory Pressure",
+        "current_state": "15GB used, 131MB free, 4.4GB compressed",
+        "recommendation": "High memory pressure detected. Close unused applications.",
+        "expected_improvement": "Reduce swapping, improve responsiveness"
+      },
+      {
+        "area": "CPU Load",
+        "current_state": "Load average 15.76 (1min), 8.24 (5min)",
+        "recommendation": "Very high load (>2x CPU cores). Kill runaway processes.",
+        "expected_improvement": "Reduce load to <4.0, improve system responsiveness"
+      },
+      {
+        "area": "Disk I/O",
+        "current_state": "187M read ops, 61M write ops since boot",
+        "recommendation": "Normal levels. No action needed.",
+        "expected_improvement": "N/A"
+      }
+    ]
+  },
+  "resource_leaks_detected": [
+    {
+      "process": "grep -r NOTION_TOKEN",
+      "leak_type": "CPU runaway",
+      "severity": "CRITICAL",
+      "evidence": "55.8% CPU for grep process, likely stuck in recursive search",
+      "action": "Kill immediately with pkill -f 'grep -r NOTION_TOKEN'"
+    },
+    {
+      "process": "mdworker_shared",
+      "leak_type": "Process proliferation",
+      "severity": "HIGH",
+      "evidence": "16 instances consuming 4.9% total CPU, 317MB RAM",
+      "action": "Rebuild Spotlight index"
+    },
+    {
+      "process": "ChatGPT.app",
+      "leak_type": "Memory/CPU creep",
+      "severity": "MEDIUM",
+      "evidence": "87.8% CPU, 645MB RAM after 4+ hours runtime",
+      "action": "Restart application"
+    }
+  ],
+  "analysis_notes": [
+    "System is under HIGH load (15.76 1-min average) with 649 total processes and 4091 threads.",
+    "Memory pressure is HIGH with only 131MB free and 4.4GB in compressed memory.",
+    "CRITICAL: Runaway grep process consuming 55.8% CPU detected - immediate kill required.",
+    "Spotlight indexing storm with 16 mdworker processes - index rebuild recommended.",
+    "ChatGPT app showing memory leak symptoms - restart recommended.",
+    "41 total Python processes detected (21x Python 3.9, 20x Python 3.13) - likely autonomous agents.",
+    "Zero zombie processes detected - good process hygiene.",
+    "Chrome (37 processes, 2.1GB RAM) and Notion (9 processes, 1.4GB RAM) are primary memory consumers.",
+    "iTerm2 has 4+ days uptime (107.8 hours) - optional restart for performance.",
+    "WindowServer, launchd, and JAMF daemon are long-running system processes - do not kill."
+  ],
+  "health_score": {
+    "overall": 62,
+    "cpu_efficiency": 45,
+    "memory_efficiency": 55,
+    "process_hygiene": 95,
+    "long_running_stability": 70,
+    "breakdown": {
+      "cpu_efficiency_rationale": "Very high load (15.76) with runaway processes. Significant optimization potential.",
+      "memory_efficiency_rationale": "High memory pressure (15GB/16GB used). Need to close unused applications.",
+      "process_hygiene_rationale": "No zombies detected. Good cleanup. Minor process proliferation (mdworkers).",
+      "long_running_stability_rationale": "Several long-running daemons stable. iTerm2 needs restart."
+    }
+  },
+  "monitoring_recommendations": [
+    "Set up continuous monitoring for grep processes (prevent future runaways)",
+    "Monitor mdworker CPU usage - alert if >10 instances spawn",
+    "Track ChatGPT memory growth over time - may indicate memory leak",
+    "Monitor Chrome tab count and memory usage",
+    "Alert on system load >10.0 sustained for >5 minutes",
+    "Track Python process count - alert if >50 instances"
+  ]
+}

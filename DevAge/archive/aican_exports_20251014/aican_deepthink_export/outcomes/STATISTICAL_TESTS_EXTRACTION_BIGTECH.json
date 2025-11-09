@@ -1,0 +1,73 @@
+{
+  "extraction_timestamp": "2025-10-05T08:15:00Z",
+  "source_files": [
+    "/Users/nguythe/Downloads/AI_testing.md",
+    "/Users/nguythe/Downloads/AI_Testing_2.md"
+  ],
+  "total_tests": 50,
+  "tests_by_category": {
+    "google_tests": [
+      "ML Test Score (28 tests across 4 categories)",
+      "A/B Testing (95% confidence, 80% power)",
+      "Sample Size Calculation (n = (Z_\u03b1/2 + Z_\u03b2)\u00b2 \u00d7 ...)",
+      "Firebase A/B: 30K visitors + 3K conversions minimum",
+      "Kolmogorov-Smirnov test (p < 0.01)",
+      "Golden Signals (latency, traffic, errors, saturation)",
+      "TensorFlow Data Validation (TFDV)",
+      "Model evaluation with TFMA",
+      "Training-serving consistency checks"
+    ],
+    "meta_tests": [
+      "Statistical Power: 80% minimum, 90% for lift tests",
+      "Sample Size: 2 \u00d7 (Z_\u03b1/2 + Z_\u03b2)\u00b2 \u00d7 \u03c3\u00b2 / \u03b4\u00b2",
+      "Prophet cross-validation (MSE, RMSE, MAE, MAPE)",
+      "Snapshot Validator (real-time holdout evaluation)",
+      "PyTorch assert_close (rtol=1e-5, atol=1e-8)",
+      "Ax Bayesian optimization",
+      "Monte Carlo acquisition functions"
+    ],
+    "microsoft_tests": [
+      "Kolmogorov-Smirnov (p < 0.01, 99% confidence)",
+      "Pearson Chi-squared (categorical features)",
+      "Population Stability Index (PSI < 0.1/0.2)",
+      "Jensen-Shannon Distance",
+      "Normalized Wasserstein Distance",
+      "Fairness metrics (disparate impact \u22650.80)",
+      "Drift detection thresholds"
+    ],
+    "aws_tests": [
+      "K-fold cross-validation",
+      "MSE, RMSE, MAE, R\u00b2 for regression",
+      "Accuracy, precision, recall, F1, AUC",
+      "Confusion matrix analysis",
+      "Per-class metrics with micro/macro averaging",
+      "CloudWatch metrics validation"
+    ],
+    "openai_anthropic_tests": [
+      "Red teaming validation (50+ experts, 3000+ hours)",
+      "RLHF reward model (72.4% training, 69.6% held-out)",
+      "PPO optimization with KL penalty",
+      "Inter-annotator agreement (72.6% \u00b11.5%)",
+      "TruthfulQA (59% vs 25% baseline)",
+      "RealToxicityPrompts (0.73% vs 6.48%)",
+      "RLAIF (Constitutional AI)",
+      "Preparedness Framework risk categorization"
+    ],
+    "universal_tests": [
+      "Sample size: n \u2265 30 for normality",
+      "Confidence: 95% standard (\u03b1=0.05)",
+      "Power: 80% minimum (\u03b2=0.20)",
+      "P-value thresholds: 0.05/0.01/0.001",
+      "Bonferroni correction: \u03b1/m",
+      "Benjamini-Hochberg FDR",
+      "Cohen's d effect size",
+      "Durbin-Watson (autocorrelation)",
+      "Seasonal decomposition",
+      "Expected Calibration Error (ECE < 0.1)",
+      "Brier Score",
+      "NDCG (ranking)",
+      "Wasserstein Distance (drift)"
+    ]
+  },
+  "integration_target": "Statistical Agent SOP Compliance"
+}

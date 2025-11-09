@@ -1,0 +1,19 @@
+{
+  "schema": "v2",
+  "task_id": "install_kitty_20251010",
+  "type": "TASK",
+  "action": "INSTALL_KITTY",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-10T01:15:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "command": "brew install --cask kitty",
+    "verification": [
+      "ls -la /Applications/kitty.app",
+      "/Applications/kitty.app/Contents/MacOS/kitty --version"
+    ],
+    "result_file": "CD_TO_CC_RESULT_install_kitty.json",
+    "timeout": 300
+  }
+}

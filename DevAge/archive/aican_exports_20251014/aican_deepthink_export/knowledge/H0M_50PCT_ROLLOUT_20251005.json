@@ -1,0 +1,17 @@
+{
+  "experiment_id": "H0M_50PCT_ROLLOUT_20251005_153000",
+  "timestamp": "2025-10-05T06:25:45.223784",
+  "hypothesis": "Calibrated validation maintains FPR \u22640.01 at 50% production traffic",
+  "h0m_protocol": {
+    "control": {
+      "traffic_pct": 50,
+      "method": "legacy_validation"
+    },
+    "variant": {
+      "traffic_pct": 50,
+      "method": "calibrated_dual_agent",
+      "one_variable_change": "traffic_percentage_50"
+    }
+  },
+  "parent_experiment": "H0M_CANARY_PRODUCTION_20251005_152500"
+}

@@ -5,7 +5,7 @@
 
 set -euo pipefail
 PR=269
-REPO="A-iCan/AiCan_2.0"
+REPO="teano-uTTu-9788/AiCan_2.0"
 CORR="pr269-sop-consolidation-20251030T084102Z"
 SOP_VER="v22.1"
 MAX_WAIT=600       # seconds to wait for CI checks

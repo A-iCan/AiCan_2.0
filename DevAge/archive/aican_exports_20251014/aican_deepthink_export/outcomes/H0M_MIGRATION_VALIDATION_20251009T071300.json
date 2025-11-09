@@ -1,0 +1,35 @@
+{
+  "schema": "H0M_ZERO_REGRESSION_VALIDATION_v2",
+  "experiment_id": "H0M_AIDP_MIGRATION_TO_DEVAGE_20251009T070000",
+  "timestamp": "2025-10-09T00:14:13.914733Z",
+  "validation_results": {
+    "test_1_agent_imports": {
+      "total": 19,
+      "success": 19,
+      "rate": 100.0,
+      "pass": true
+    },
+    "test_2_structure_integrity": {
+      "required_dirs": [
+        "core/tools",
+        "core/coordination",
+        "devage/agents",
+        "archive"
+      ],
+      "missing": [],
+      "pass": true
+    },
+    "test_3_file_counts": {
+      "agents": 19,
+      "tools": 77,
+      "coordination": 7598,
+      "archive": 58
+    },
+    "test_4_git_integration": {
+      "error": "Command '['git', 'status', '--short']' timed out after 5 seconds",
+      "pass": false
+    }
+  },
+  "zero_regression": false,
+  "decision": "ROLLBACK"
+}

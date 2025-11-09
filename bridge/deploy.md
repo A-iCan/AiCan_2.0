@@ -53,7 +53,7 @@ gcloud run deploy trusted-bridge \
   --region us-central1 \
   --allow-unauthenticated \
   --set-env-vars "ORCHESTRATOR_APP_ID=2182121" \
-  --set-env-vars "BRIDGE_OWNER_REPO=A-iCan/AiCan_2.0" \
+  --set-env-vars "BRIDGE_OWNER_REPO=teano-uTTu-9788/AiCan_2.0" \
   --set-secrets "ORCHESTRATOR_PRIVATE_KEY=orchestrator-key:latest" \
   --set-secrets "BRIDGE_HMAC_SECRET=bridge-hmac-secret:latest" \
   --set-secrets "REDIS_URL=redis-url:latest" \
@@ -125,7 +125,7 @@ cat > .env <<EOF
 ORCHESTRATOR_APP_ID=2182121
 ORCHESTRATOR_PRIVATE_KEY="$(cat path/to/private-key.pem)"
 BRIDGE_HMAC_SECRET="$(openssl rand -hex 32)"
-BRIDGE_OWNER_REPO=A-iCan/AiCan_2.0
+BRIDGE_OWNER_REPO=teano-uTTu-9788/AiCan_2.0
 EOF
 
 # Start services
@@ -169,7 +169,7 @@ spec:
         - name: ORCHESTRATOR_APP_ID
           value: "2182121"
         - name: BRIDGE_OWNER_REPO
-          value: "A-iCan/AiCan_2.0"
+          value: "teano-uTTu-9788/AiCan_2.0"
         - name: ORCHESTRATOR_PRIVATE_KEY
           valueFrom:
             secretKeyRef:
@@ -241,7 +241,7 @@ kubectl logs -f deployment/trusted-bridge
 | `ORCHESTRATOR_APP_ID` | GitHub App ID | `2182121` |
 | `ORCHESTRATOR_PRIVATE_KEY` | GitHub App private key (PEM) | Contents of `.pem` file |
 | `BRIDGE_HMAC_SECRET` | HMAC secret for request verification | Strong random string |
-| `BRIDGE_OWNER_REPO` | Target repository | `A-iCan/AiCan_2.0` |
+| `BRIDGE_OWNER_REPO` | Target repository | `teano-uTTu-9788/AiCan_2.0` |
 
 ### Optional Environment Variables
 
@@ -262,7 +262,7 @@ pip install -r bridge/requirements.txt
 export ORCHESTRATOR_APP_ID=2182121
 export ORCHESTRATOR_PRIVATE_KEY="$(cat path/to/key.pem)"
 export BRIDGE_HMAC_SECRET="test-secret"
-export BRIDGE_OWNER_REPO=A-iCan/AiCan_2.0
+export BRIDGE_OWNER_REPO=teano-uTTu-9788/AiCan_2.0
 
 # Run Flask development server
 python bridge/app.py

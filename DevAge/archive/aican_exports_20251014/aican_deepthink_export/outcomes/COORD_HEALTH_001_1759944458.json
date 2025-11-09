@@ -1,0 +1,21 @@
+{
+  "protocol": "S\u00b23G-ACKv1",
+  "type": "FAIL_FAST_TEST_OUTCOME",
+  "metadata": {
+    "timestamp": "2025-10-08T17:27:38.859545+00:00",
+    "test_id": "COORD_HEALTH_001",
+    "hypothesis": "CD has responded within last 60 minutes",
+    "duration_s": 0.0005121231079101562,
+    "outcome": "FAILURE"
+  },
+  "results": {
+    "passed": false,
+    "cd_files_found": 0,
+    "latest_file": null
+  },
+  "environment": {
+    "python": "3.9.6",
+    "os": "Darwin",
+    "working_dir": "/Users/nguythe/DevAge"
+  }
+}

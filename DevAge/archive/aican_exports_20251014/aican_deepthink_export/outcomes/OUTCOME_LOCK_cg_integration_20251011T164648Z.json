@@ -1,0 +1,1 @@
+{"experiment_id":"cg_integration_20251011T164648Z","hypothesis":"CG extension install enables T3 monitoring role","outcome":"PENDING_CC_EXECUTION","script":"cg_setup.sh","gates":["VS Code CLI available","Extension installs successfully","AGENTS.md created"],"decision":"CONDITIONAL_PASS"}

@@ -3,8 +3,8 @@
 Simplified Production Deployment for Vietnamese Karaoke System
 """
 
-import json
 import os
+import json
 import subprocess
 from datetime import datetime
 from pathlib import Path
@@ -12,14 +12,14 @@ from pathlib import Path
 
 def create_deployment_config():
     """Create production deployment configuration"""
-
+    
     print("🚀 Vietnamese Karaoke Production Deployment")
     print("=" * 60)
-
+    
     # Create deployment directory
     deploy_dir = Path("deployment/karaoke-production")
     deploy_dir.mkdir(parents=True, exist_ok=True)
-
+    
     # Docker Compose configuration
     docker_compose = """version: '3.8'
 
@@ -56,7 +56,7 @@ services:
       - vietnamese-karaoke
     restart: always
 """
-
+    
     # Nginx configuration
     nginx_conf = """events {
     worker_connections 1024;
@@ -86,7 +86,7 @@ http {
     }
 }
 """
-
+    
     # Dockerfile for production
     dockerfile = """FROM python:3.9-slim
 
@@ -119,7 +119,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \\
 # Run the server
 CMD ["python", "stable_karaoke_server.py"]
 """
-
+    
     # Deployment script
     deploy_script = """#!/bin/bash
 # Vietnamese Karaoke Deployment Script
@@ -151,65 +151,74 @@ fi
 
 echo "📊 View logs: docker-compose logs -f"
 """
-
+    
     # Write configuration files
     print("📝 Creating deployment configurations...")
-
+    
     with open(deploy_dir / "docker-compose.yml", "w") as f:
         f.write(docker_compose)
     print("✅ Created docker-compose.yml")
-
+    
     with open(deploy_dir / "nginx.conf", "w") as f:
         f.write(nginx_conf)
     print("✅ Created nginx.conf")
-
+    
     with open(deploy_dir / "Dockerfile", "w") as f:
         f.write(dockerfile)
     print("✅ Created Dockerfile")
-
+    
     deploy_sh = deploy_dir / "deploy.sh"
     with open(deploy_sh, "w") as f:
         f.write(deploy_script)
     deploy_sh.chmod(0o755)
     print("✅ Created deploy.sh")
-
+    
     # Create deployment summary
     summary = {
         "deployment_id": f"karaoke-deploy-{datetime.now().strftime('%Y%m%d-%H%M%S')}",
         "created_at": datetime.now().isoformat(),
         "configuration": {
             "service": "vietnamese-karaoke",
-            "ports": {"web": 3000, "api": 8000, "nginx": 80},
+            "ports": {
+                "web": 3000,
+                "api": 8000,
+                "nginx": 80
+            },
             "features": [
                 "Vietnamese lyrics database",
                 "YouTube integration",
                 "Tu Agent monitoring",
                 "Health checks",
-                "Auto-restart",
-            ],
+                "Auto-restart"
+            ]
         },
-        "files_created": ["docker-compose.yml", "nginx.conf", "Dockerfile", "deploy.sh"],
+        "files_created": [
+            "docker-compose.yml",
+            "nginx.conf", 
+            "Dockerfile",
+            "deploy.sh"
+        ],
         "deployment_steps": [
             "cd deployment/karaoke-production",
             "./deploy.sh",
-            "Access at http://localhost",
-        ],
+            "Access at http://localhost"
+        ]
     }
-
+    
     with open(deploy_dir / "deployment_summary.json", "w") as f:
         json.dump(summary, f, indent=2)
-
+    
     print("\n✅ Deployment configuration complete!")
     print(f"📁 Location: {deploy_dir}")
     print("\n📋 To deploy:")
     for step in summary["deployment_steps"]:
         print(f"   {step}")
-
+    
     return deploy_dir
 
 
 if __name__ == "__main__":
     deploy_dir = create_deployment_config()
-
+    
     print("\n🎉 Vietnamese Karaoke production deployment ready!")
     print("🚀 Run deployment with: cd deployment/karaoke-production && ./deploy.sh")

@@ -1,0 +1,194 @@
+{
+  "experiment_id": "RCA6_WATCHER_CRASH_LOOP_20251009T164100",
+  "protocol": "Truth-Over-Claims + H₀M + S²3G-ACKv1",
+  "timestamp": "2025-10-09T16:41:00Z",
+  "rca_number": 6,
+  "title": "Watchdog Delete-After-Read Exists But FSEvents Race Conditions Cause Crash Loop",
+
+  "truth_over_claims_analysis": {
+    "master_sop_v3_claim": "Delete-after-read protocol implemented in cc_watch/cd_watch",
+    "deployment_verification": {
+      "cc_watch_py": {
+        "exists": true,
+        "path": "/Users/nguythe/DevAge/s23g/tools/cc_watch.py",
+        "delete_logic": "FOUND at line 256: filepath.unlink()",
+        "safe_read_json": "FOUND at line 78: retry logic (5 tries, 50ms delay)",
+        "stability_hardening": "MISSING - no debounce, no ignore patterns, no size checks"
+      },
+      "cd_watch_py": {
+        "exists": true,
+        "path": "/Users/nguythe/DevAge/s23g/tools/cd_watch.py",
+        "delete_logic": "FOUND at line 256: filepath.unlink()",
+        "safe_read_json": "FOUND at line 78: retry logic (5 tries, 50ms delay)",
+        "stability_hardening": "MISSING - no debounce, no ignore patterns, no size checks"
+      },
+      "launchd_plists": {
+        "cc_watch": {
+          "exists": true,
+          "path": "/Users/nguythe/Library/LaunchAgents/com.aican.cc_watch.plist",
+          "RunAtLoad": true,
+          "KeepAlive": true,
+          "WorkingDirectory": "/Users/nguythe/DevAge",
+          "StandardOutPath": "/Users/nguythe/DevAge/s23g/logs/cc_watch.out",
+          "StandardErrorPath": "/Users/nguythe/DevAge/s23g/logs/cc_watch.err",
+          "ProgramArguments": "/usr/local/bin/python3 (hardcoded, NOT aican-safe-python)",
+          "EnvironmentVariables": "MISSING"
+        },
+        "cd_watch": {
+          "exists": true,
+          "path": "/Users/nguythe/Library/LaunchAgents/com.aican.cd_watch.plist",
+          "RunAtLoad": true,
+          "KeepAlive": true,
+          "WorkingDirectory": "/Users/nguythe/DevAge",
+          "StandardOutPath": "/Users/nguythe/DevAge/s23g/logs/cd_watch.out",
+          "StandardErrorPath": "/Users/nguythe/DevAge/s23g/logs/cd_watch.err",
+          "ProgramArguments": "/usr/local/bin/python3 (hardcoded, NOT aican-safe-python)",
+          "EnvironmentVariables": "MISSING"
+        }
+      }
+    },
+    "reality": {
+      "coordination_files": 4567,
+      "oldest_age_hours": 4.72,
+      "growth_rate_fps": 1.30,
+      "delete_logic_status": "EXISTS but not executing (crash loop hypothesis)"
+    },
+    "conclusion": "Master SOP v3.0 claim PARTIALLY TRUE - delete-after-read exists but lacks Tu's stability hardening, causing FSEvents race conditions and crash loop"
+  },
+
+  "root_cause_hypothesis": {
+    "primary": "FSEvents fires on directory changes (NOT write-complete), readers trigger before atomic write finishes",
+    "evidence": [
+      "macOS FSEvents signals hierarchy changes, not stable file writes",
+      "Readers use atomic_read but NO debounce or stability checks",
+      "4,567 files accumulated despite delete-after-read code present",
+      "No ignore patterns for *.tmp or *ACK* (atomic write intermediates)"
+    ],
+    "mechanism": [
+      "1. Writer creates coordination_file.tmp",
+      "2. FSEvents fires: 'coordination/ directory modified'",
+      "3. Reader triggers IMMEDIATELY (no debounce)",
+      "4. Reader attempts to open coordination_file.json (doesn't exist yet)",
+      "5. FileNotFoundError OR attempts *.tmp (gets partial JSON)",
+      "6. JSONDecodeError → watcher crashes",
+      "7. launchd restarts → ThrottleInterval → delayed restart",
+      "8. Files accumulate during restart delay",
+      "9. Process repeats (crash loop)"
+    ],
+    "citations": [
+      "Apple FSEvents API: Monitors directory trees, not individual file completion",
+      "POSIX rename(2): Atomic operation, but FSEvents fires before target stable",
+      "SRE Handbook: File stability requires two consecutive size checks with delay"
+    ]
+  },
+
+  "tu_kio_integration_required": {
+    "keep": [
+      "Atomic writes (tmp → os.replace)",
+      "Delete-after-read pattern (line 256)",
+      "Retry logic structure (5 tries)",
+      "launchd supervision (RunAtLoad, KeepAlive)"
+    ],
+    "integrate": [
+      {
+        "component": "Debounce logic",
+        "reason": "FSEvents directory-level events need time-based filtering",
+        "implementation": "Add 200-500ms debounce window in _safe_read_json"
+      },
+      {
+        "component": "Ignore patterns",
+        "reason": "Skip *.tmp and *ACK* files (atomic write intermediates)",
+        "implementation": "Filter in on_modified: if filepath.name contains '.tmp' or 'ACK': return"
+      },
+      {
+        "component": "File stability checks",
+        "reason": "Verify file is fully written before read",
+        "implementation": "Two consecutive size checks (MIN_AGE_SEC = 0.5s)"
+      },
+      {
+        "component": "aican-safe-python wrapper",
+        "reason": "Consistent interpreter path under launchd",
+        "implementation": "Update ProgramArguments in plists to ~/bin/aican-safe-python"
+      },
+      {
+        "component": "EnvironmentVariables",
+        "reason": "launchd minimal env needs explicit PYTHONPATH",
+        "implementation": "Add <key>EnvironmentVariables</key> with HOME, PYTHONPATH"
+      }
+    ],
+    "omit": [
+      "Hardcoded /usr/local/bin/python3 path (use wrapper)",
+      "Immediate read on FSEvents (add stability checks)"
+    ]
+  },
+
+  "h0m_exp_a_setup": {
+    "experiment_id": "EXP_A_WATCHER_STABILIZATION_20251009T164100",
+    "protocol": "H₀M + Zero-Regression + Single Variable",
+    "hypothesis": {
+      "H0": "Stability-read hardening (debounce + ignore patterns + size checks) does NOT reduce coordination file slope (Δ files/min >= 0 after 10 min)",
+      "H1": "Stability-read hardening reduces coordination file slope to <= 0 within 10 min"
+    },
+    "single_variable": "Reader I/O hardening (debounce + ignore + stability)",
+    "control": {
+      "reader_config": "Current _safe_read_json (5 retries, 50ms delay, no stability)",
+      "baseline_captured": false
+    },
+    "treatment": {
+      "debounce_ms": 200,
+      "ignore_patterns": ["*.tmp", "*ACK*"],
+      "min_age_sec": 0.5,
+      "size_stability_checks": 2
+    },
+    "golden_signals_to_track": {
+      "latency_p95_ms": "Watch loop iteration time (target: <100ms)",
+      "error_rate_per_min": "stderr exceptions/min (target: 0)",
+      "throughput_fps": "Files processed/sec (target: >0)",
+      "saturation_cpu_pct": "System CPU % (baseline: 54.5%)",
+      "slope_files_per_min": "Δ coordination files/min (acceptance: <=0)"
+    },
+    "zero_regression_protocol": {
+      "rollback_if_slope": ">0 after 10 samples @60s",
+      "rollback_if_error_rate": ">0 exceptions/min",
+      "rollback_if_cpu": ">70% (baseline +28%)"
+    },
+    "observation_window": "10 minutes (6 samples @60s intervals)",
+    "acceptance_criteria": {
+      "slope": "<=0 files/min",
+      "error_rate": "0 exceptions/min",
+      "latency_p95": "<100ms"
+    }
+  },
+
+  "baseline_golden_signals": {
+    "timestamp": "2025-10-09T16:40:03Z",
+    "coordination_files_total": 4567,
+    "oldest_age_sec": 17002,
+    "coordination_file_p95": 13653.5,
+    "coordination_file_p99": 14899.8,
+    "cpu_percent": 43.2,
+    "memory_percent": 69.1,
+    "latency_p95_ms": 18.25,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 54.5,
+    "slope_estimate": 1.30,
+    "type_distribution": {
+      "CC_TO_CD": 2498,
+      "CD_TO_CC": 54,
+      "OTHER": 2015
+    }
+  },
+
+  "next_actions": {
+    "step_1": "Apply stability-read patch to cc_watch.py and cd_watch.py",
+    "step_2": "Update launchd plists with aican-safe-python + EnvironmentVariables",
+    "step_3": "bootout → bootstrap → kickstart -k gui/<uid>/<label> (requires CD)",
+    "step_4": "Monitor T0-T6 (10 min) with Golden Signals",
+    "step_5": "Execute H₀M verdict (H₀ SUPPORT vs H₁ SUPPORT)"
+  },
+
+  "verdict": "RCA COMPLETE - ROOT CAUSE IDENTIFIED",
+  "assessor": "CC_EXECUTOR",
+  "tu_approval": "PENDING"
+}

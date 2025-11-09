@@ -6,7 +6,7 @@
 #   OWNER=teano-uTTu-9788 REPO=AiCan_2.0 BRANCH=main bash ./scripts/coordination_loop_run.sh
 set -euo pipefail
 
-OWNER="${OWNER:-A-iCan}"
+OWNER="${OWNER:-teano-uTTu-9788}"
 REPO="${REPO:-AiCan_2.0}"
 BRANCH="${BRANCH:-main}"
 TOKEN="${GH_APP_INSTALL_TOKEN:-${GITHUB_TOKEN:-}}"

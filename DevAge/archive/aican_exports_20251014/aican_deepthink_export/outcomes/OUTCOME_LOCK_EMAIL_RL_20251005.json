@@ -1,0 +1,14 @@
+{
+  "experiment_id": "EMAIL_RL_FEEDBACK_20251005",
+  "h0m_protocol": "H0M_AICAN_SCIENTIFIC_METHOD",
+  "lock_created": "2025-10-05T11:37:00Z",
+  "hypothesis": {
+    "h0": "RL from user feedback shows no improvement in action selection",
+    "h1": "RL from user feedback improves action selection accuracy by 35% over 30 hours"
+  },
+  "baseline": {"action_accuracy_pct": 70, "learning_rate": "medium"},
+  "target_metrics": {"action_accuracy_pct": 94.5, "ml_test_score_min": 8},
+  "experimental_design": {"duration_hours": 30, "trials": 450, "trial_interval_min": 2},
+  "agent_info": {"agent_id": "email_learning_agent", "pid": 63438},
+  "status": "ACTIVE"
+}

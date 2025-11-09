@@ -4,7 +4,7 @@
 
 - **Web Application**: https://aikara-web-edxyr35eg-theanhbach-6594s-projects.vercel.app
 - **Integration Server**: http://localhost:3002 (Running)
-- **GitHub Repository**: https://github.com/A-iCan/AiCan_2.0
+- **GitHub Repository**: https://github.com/teano-uTTu-9788/AiCan_2.0
 
 ## Deployment Summary
 
@@ -153,7 +153,7 @@ curl -X POST https://aikara-web-edxyr35eg.vercel.app/api/process-enhanced \
 4. **Vietnamese text**: Ensure UTF-8 encoding
 
 ### Support
-- GitHub Issues: https://github.com/A-iCan/AiCan_2.0/issues
+- GitHub Issues: https://github.com/teano-uTTu-9788/AiCan_2.0/issues
 - Documentation: `/docs` directory
 
 ## Credits

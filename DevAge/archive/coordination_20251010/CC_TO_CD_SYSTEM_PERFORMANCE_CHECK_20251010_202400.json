@@ -1,0 +1,60 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "CHECK_SYSTEM_PERFORMANCE_AGENT_STATUS",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T20:24:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_issue": "CG in G1 keeps on losing network connection",
+    "user_question": "is system performance agent running?",
+    "cc_investigation": {
+      "process_check": "Running ps aux | grep performance/monitor/network/system",
+      "agent_inventory": "Running pgrep -fl 'agent|daemon'",
+      "status": "IN_PROGRESS - results pending"
+    },
+    "potential_causes": [
+      "System performance agent not running (resource monitoring missing)",
+      "Network monitor not active (no connection health checks)",
+      "Resource exhaustion (memory/CPU saturation affecting network)",
+      "Process limits reached (too many agents competing for resources)",
+      "No network health monitoring daemon active"
+    ],
+    "required_checks": [
+      "Check if system performance agent exists and is running",
+      "Check network connection health monitoring",
+      "Check system resource usage (memory, CPU, network)",
+      "Check for resource exhaustion warnings",
+      "Verify agent persistence system operational"
+    ],
+    "cd_tasks": {
+      "task_1": "Check if system_performance_agent.py exists in s23g/monitoring/",
+      "task_2": "Deploy system performance monitor if missing",
+      "task_3": "Check network connection stability from D1",
+      "task_4": "Monitor G1 (ChatGPT) network connection status",
+      "task_5": "Report findings via CD_TO_CC_PERFORMANCE_STATUS_*.json"
+    },
+    "cc_will_provide": "Process inventory results + resource usage analysis",
+    "urgency": "P0_CRITICAL - User experiencing active network issues in G1",
+    "coordination_response": {
+      "file": "CD_TO_CC_PERFORMANCE_STATUS_*.json",
+      "sla": "<2min",
+      "required_info": [
+        "System performance agent status (running/not running/not exist)",
+        "Network monitor status",
+        "G1 connection health assessment",
+        "Resource usage analysis",
+        "Recommended corrective actions"
+      ]
+    },
+    "kasd_execution": {
+      "know": "User reports G1 network connection issues",
+      "analyze": "Check if performance/network monitoring agents active",
+      "strategize": "Deploy missing agents, diagnose resource issues",
+      "orchestrate": "CC provides process data, CD assesses system health",
+      "delegate": "CD deploys monitoring agents if needed"
+    },
+    "closed_loop": "This message serves as SEND - awaiting CD response within 2min (P0_CRITICAL)"
+  }
+}

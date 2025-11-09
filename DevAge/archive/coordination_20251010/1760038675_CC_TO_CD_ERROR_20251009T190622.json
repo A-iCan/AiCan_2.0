@@ -1,0 +1,26 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T19:06:22.994160+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "UNKNOWN",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: EXEC_PLAN",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "s2-req.v2",
+    "request_id": "START_AGENTS_NOW",
+    "idempotency_key": "START_20251009T114200",
+    "priority": "P0_CRITICAL",
+    "action": "EXEC_PLAN",
+    "params": {
+      "commands": [
+        "cd ~/DevAge/s23g/agents",
+        "python3 performance_profiling_agent.py > ~/DevAge/logs/perf.log 2>&1 &",
+        "sleep 10 && python3 email_agent_v2_1.py --max-runtime 108000 > ~/DevAge/logs/email.log 2>&1 &",
+        "sleep 5 && ps aux | grep '[a]gent'"
+      ]
+    }
+  }
+}

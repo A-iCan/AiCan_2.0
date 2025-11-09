@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-09T19:05:54.517483+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "UNKNOWN",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_METRICS_20251009T114020.json",
+    "action": "EXEC_PLAN",
+    "timestamp": null
+  }
+}

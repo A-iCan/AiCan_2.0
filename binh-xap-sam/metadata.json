@@ -1,7 +1,0 @@
-{
-  "name": "Binh Xap Sam AI Guide",
-  "description": "An AI-powered guide for the Vietnamese card game Binh Xap Sam (Thirteen). Use your camera or screen capture to get statistical and probabilistic advice on how to best arrange your 13-card hand.",
-  "requestFramePermissions": [
-    "camera"
-  ]
-}

@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_RESPONSE_20251010T060441.json",
+  "result": {
+    "status": "received",
+    "action": "ACTION_MAP_RESPONSE",
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-10T20:05:02.999881+00:00Z",
+  "agent": "CD"
+}

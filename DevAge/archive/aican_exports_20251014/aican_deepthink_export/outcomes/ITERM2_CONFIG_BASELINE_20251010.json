@@ -1,0 +1,112 @@
+{
+  "schema": "ITERM2_BASELINE_v1",
+  "timestamp": "2025-10-10T01:45:00Z",
+  "analysis_type": "RCA_CRITICAL_FEATURES",
+  "
+_version": "iTerm2 Build 3.x",
+
+  "critical_features_detected": {
+    "ai_integration": {
+      "status": "ACTIVE",
+      "risk_level": "HIGH",
+      "profiles": [
+        "ai-consultation-arch",
+        "ai-consultation-debug",
+        "ai-consultation-dev",
+        "ai-workflow-dashboard"
+      ],
+      "auto_launch_scripts": [
+        "/Users/nguythe/.aican/workflows/consultation_orchestrator.py"
+      ],
+      "impact": "Auto-executes Python scripts on profile load, potential side-effects"
+    },
+
+    "dynamic_profiles": {
+      "status": "ACTIVE",
+      "risk_level": "HIGH",
+      "profile_files": [
+        "ai_consultation_profiles.json",
+        "AiCanAutomated.json"
+      ],
+      "initial_text_injection": true,
+      "auto_commands": [
+        "./bin/aican-optimized-cockpit cost-report && claude --help",
+        "./bin/aican-enhanced orchestrate test-workflow",
+        "watch -n 5 './bin/aican-enhanced metrics | jq .'"
+      ],
+      "impact": "Commands auto-execute without explicit user action"
+    },
+
+    "api_server": {
+      "status": "ENABLED",
+      "risk_level": "MEDIUM",
+      "setting": "EnableAPIServer = 1",
+      "impact": "External scripts can control terminal programmatically"
+    },
+
+    "experimental_optimizations": {
+      "status": "ENABLED",
+      "risk_level": "MEDIUM",
+      "setting": "ExperimentalOptimizationsEnabled = 1",
+      "impact": "Untested code paths, potential instability"
+    },
+
+    "smart_selection": {
+      "status": "ENABLED",
+      "risk_level": "LOW",
+      "setting": "DoubleClickPerformsSmartSelection = 1",
+      "impact": "Minimal, UI-only feature"
+    },
+
+    "triggers": {
+      "status": "DETECTED",
+      "risk_level": "UNKNOWN",
+      "count": "UNKNOWN",
+      "impact": "Can rewrite output, inject commands, alter logs"
+    }
+  },
+
+  "failure_modes_identified": [
+    {
+      "mode": "AUTO_COMMAND_EXECUTION",
+      "source": "Dynamic profiles with Initial Text",
+      "impact": "Commands run without explicit user approval",
+      "severity": "HIGH",
+      "evidence": "5+ AiCan lanes auto-execute commands on launch"
+    },
+    {
+      "mode": "AI_SCRIPT_SIDE_EFFECTS",
+      "source": "AI consultation profiles",
+      "impact": "Python orchestrator modifies system state",
+      "severity": "HIGH",
+      "evidence": "consultation_orchestrator.py runs on profile activation"
+    },
+    {
+      "mode": "OUTPUT_MUTATION",
+      "source": "Potential triggers (not fully enumerated)",
+      "impact": "Logs may differ from actual command output",
+      "severity": "MEDIUM",
+      "evidence": "Trigger references found, details unknown"
+    },
+    {
+      "mode": "NON_DETERMINISTIC_STARTUP",
+      "source": "Multiple dynamic profile versions",
+      "impact": "Different sessions may load different configurations",
+      "severity": "MEDIUM",
+      "evidence": "4 backup versions of AiCanAutomated profiles found"
+    }
+  ],
+
+  "rca_conclusion": {
+    "root_cause": "iTerm2 configured with high-risk automation features that violate deterministic execution principles",
+    "confidence": 0.95,
+    "recommendation": "Create sterile profile for critical operations, disable AI/dynamic features"
+  },
+
+  "next_steps": [
+    "Create minimal iTerm2 profile (sterile mode)",
+    "Design H0M experiment comparing current vs sterile config",
+    "Measure Golden Signals under load",
+    "Document KIO decisions with outcome lock"
+  ]
+}

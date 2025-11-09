@@ -1,0 +1,7 @@
+{
+  "experiment_id": "EMAIL_CASCADE",
+  "baseline": 0.8,
+  "result": 0.9294048678782634,
+  "improvement": 0.12940486787826333,
+  "ship": true
+}

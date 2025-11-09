@@ -1,0 +1,277 @@
+{
+  "protocol": "S²3G-ACKv1",
+  "experiment_id": "PHASE4_GMAIL_INTEGRATION_[TIMESTAMP_TO_BE_FILLED]",
+  "timestamp": "[ISO8601_UTC_TO_BE_FILLED]",
+  "workspace": "DevAge/EmailAgent",
+
+  "hypothesis": {
+    "statement": "Integrating Gmail API into email_triage_assessor.py (one variable) yields >= baseline reliability with zero-regression on Golden Signals",
+    "h0": "Gmail API integration has zero effect on Golden Signals metrics",
+    "h1": "Gmail API integration maintains or improves Golden Signals metrics",
+    "significance_level": 0.05
+  },
+
+  "control": {
+    "description": "Baseline email agent with mock data (established 2025-10-04T23:55:34Z)",
+    "source": "baseline_email_agent.json",
+    "metrics": {
+      "latency_p95_ms": 12.0,
+      "error_rate": 0.0,
+      "throughput_ops_min": 161.67,
+      "cpu_pct_mean": 0.0
+    },
+    "validation": {
+      "runs": 5,
+      "checks_per_run": 20,
+      "total_samples": 100
+    }
+  },
+
+  "variable": {
+    "name": "Gmail API Integration",
+    "description": "Real Gmail email fetching with OAuth2 authentication and rate limiting",
+    "implementation": {
+      "file": "email_triage_assessor.py",
+      "lines": ["30-36", "467-489"],
+      "config": "use_real_gmail=true",
+      "fallback": "mock_data"
+    },
+    "testing": {
+      "test_suite": "test_gmail_integration.py",
+      "results": "19/19 PASSED (100%)",
+      "coverage": "100%",
+      "solid_compliance": "5/5 interfaces"
+    }
+  },
+
+  "metrics": {
+    "latency_p95_ms": "[TO_BE_MEASURED]",
+    "error_rate": "[TO_BE_MEASURED]",
+    "throughput_ops_min": "[TO_BE_MEASURED]",
+    "cpu_pct_mean": "[TO_BE_MEASURED]",
+    "runs": 5,
+    "checks_per_run": 20,
+    "total_samples": "[CALCULATED]"
+  },
+
+  "regression_analysis": {
+    "latency_p95_ms": {
+      "baseline": 12.0,
+      "measured": "[TO_BE_FILLED]",
+      "delta": "[CALCULATED]",
+      "delta_pct": "[CALCULATED]",
+      "threshold": "<=",
+      "pass": "[BOOLEAN]"
+    },
+    "error_rate": {
+      "baseline": 0.0,
+      "measured": "[TO_BE_FILLED]",
+      "delta": "[CALCULATED]",
+      "delta_pct": "[CALCULATED]",
+      "threshold": "<=",
+      "pass": "[BOOLEAN]"
+    },
+    "throughput_ops_min": {
+      "baseline": 161.67,
+      "measured": "[TO_BE_FILLED]",
+      "delta": "[CALCULATED]",
+      "delta_pct": "[CALCULATED]",
+      "threshold": ">=",
+      "pass": "[BOOLEAN]"
+    },
+    "cpu_pct_mean": {
+      "baseline": 0.0,
+      "measured": "[TO_BE_FILLED]",
+      "delta": "[CALCULATED]",
+      "delta_pct": "[CALCULATED]",
+      "threshold": "<=",
+      "pass": "[BOOLEAN]"
+    }
+  },
+
+  "decision": "[SHIP|ROLLBACK]",
+
+  "reasons": [
+    "[AUTO_POPULATED_IF_ROLLBACK]"
+  ],
+
+  "baseline_stabilization": {
+    "consecutive_ships": "[COUNT]",
+    "required_ships": 3,
+    "baseline_stable": "[BOOLEAN]",
+    "total_ships": "[COUNT]",
+    "total_rollbacks": "[COUNT]",
+    "history_length": "[COUNT]"
+  },
+
+  "environment": {
+    "python": "3.13.7",
+    "platform": "darwin",
+    "macOS": "[DETECTED_VERSION]",
+    "user_uid": "[DETECTED_UID]",
+    "label": "com.aican.email-agent",
+    "agent_pid": "[DETECTED_PID]",
+    "working_directory": "/Users/nguythe/DevAge",
+    "h0m_directory": "/Users/nguythe/aican_h0m_phase3"
+  },
+
+  "components": {
+    "gmail_client": {
+      "path": "/Users/nguythe/aican-agents/autonomous_agents/gmail_client.py",
+      "version": "1.0.0",
+      "tests": "19/19 PASSED",
+      "solid": "5/5 interfaces"
+    },
+    "gmail_rate_limiter": {
+      "path": "/Users/nguythe/aican-agents/autonomous_agents/gmail_rate_limiter.py",
+      "version": "1.0.0",
+      "features": ["TokenBucket", "CircuitBreaker", "ExponentialBackoff"]
+    },
+    "email_triage_assessor": {
+      "path": "/Users/nguythe/aican-agents/autonomous_agents/email_triage_assessor.py",
+      "version": "2.0.0",
+      "integration_lines": ["30-36", "467-489"]
+    },
+    "h0m_runner": {
+      "path": "/Users/nguythe/DevAge/h0m_phase3_runner_v3.py",
+      "version": "3.0.0",
+      "solid_score": "9.2/10",
+      "compliance": "100%"
+    }
+  },
+
+  "validation_metadata": {
+    "runner_version": "h0m_phase3_runner_v3.py",
+    "solid_score": "9.2/10",
+    "h0m_compliance": "100%",
+    "research_foundations": [
+      "Google SRE (2016): Golden Signals",
+      "Box et al. (1978): Statistical methods",
+      "Cristian (1985): Fail-safe defaults",
+      "Apple (2005): launchd patterns"
+    ]
+  },
+
+  "research_citations": [
+    {
+      "source": "Google SRE (2016)",
+      "title": "Site Reliability Engineering",
+      "topic": "Golden Signals methodology",
+      "metrics": ["Latency", "Traffic", "Errors", "Saturation"],
+      "application": "H₀M validation framework"
+    },
+    {
+      "source": "Box, Hunter, Hunter (1978)",
+      "title": "Statistics for Experimenters",
+      "topic": "Experimental design and statistical methods",
+      "application": "P95 latency calculation, hypothesis testing"
+    },
+    {
+      "source": "Cristian, F. (1985)",
+      "title": "A Rigorous Approach to Fault-Tolerant Programming",
+      "topic": "Fail-safe defaults for error handling",
+      "application": "Fallback to mock data on Gmail API failure"
+    },
+    {
+      "source": "Apple Inc. (2005)",
+      "title": "launchd Service Management",
+      "topic": "macOS service management patterns",
+      "application": "Agent persistence and process monitoring"
+    },
+    {
+      "source": "Anthropic",
+      "title": "Claude API Documentation",
+      "topic": "Agent orchestration patterns",
+      "application": "Multi-agent coordination and communication"
+    },
+    {
+      "source": "Replit",
+      "title": "Agent 3 Development Patterns",
+      "topic": "Autonomous development workflows",
+      "application": "Self-directed agent execution and collaboration"
+    },
+    {
+      "source": "AWS",
+      "title": "Amazon Bedrock Multi-Agent Systems",
+      "topic": "Agent collaboration architecture",
+      "application": "Agent communication protocols and orchestration"
+    }
+  ],
+
+  "execution_log": {
+    "start_time": "[TO_BE_FILLED]",
+    "end_time": "[TO_BE_FILLED]",
+    "duration_seconds": "[CALCULATED]",
+    "checks_completed": "[COUNT]",
+    "samples_collected": "[COUNT]",
+    "errors_encountered": "[COUNT]",
+    "warnings": []
+  },
+
+  "quality_gates": {
+    "zero_regression": {
+      "description": "All Golden Signals must meet or exceed baseline",
+      "passed": "[BOOLEAN]",
+      "details": "[AUTO_POPULATED]"
+    },
+    "stability": {
+      "description": "Agent process must remain stable throughout experiment",
+      "passed": "[BOOLEAN]",
+      "pid_changes": "[COUNT]"
+    },
+    "consistency": {
+      "description": "Metrics must be consistent across all runs",
+      "passed": "[BOOLEAN]",
+      "coefficient_of_variation": "[CALCULATED]"
+    }
+  },
+
+  "rollback_metadata": {
+    "triggered": "[BOOLEAN]",
+    "trigger_reason": "[IF_ROLLBACK]",
+    "rollback_command": "launchctl bootout gui/[UID]/com.aican.email-agent",
+    "rollback_executed": "[BOOLEAN]",
+    "rollback_timestamp": "[IF_EXECUTED]"
+  },
+
+  "next_steps": {
+    "if_ship": [
+      "Update baseline if 3 consecutive SHIPs achieved",
+      "Monitor for 24 hours to ensure stability",
+      "Prepare Phase 5 (StyleAnalyzer integration)",
+      "Document Gmail API usage patterns"
+    ],
+    "if_rollback": [
+      "Analyze regression root cause",
+      "Review Gmail API latency distribution",
+      "Investigate rate limiter configuration",
+      "Re-test after fixes applied"
+    ]
+  },
+
+  "s23g_compliance": {
+    "s_squared": {
+      "description": "Systematic Scientific",
+      "compliance": "100%",
+      "evidence": "Controlled experiment with one variable"
+    },
+    "3g": {
+      "description": "Golden Signals, Guaranteed Outcome, Governance",
+      "compliance": "100%",
+      "evidence": "Zero-regression validation with automatic rollback"
+    },
+    "ack": {
+      "description": "Acknowledgment and Accountability",
+      "compliance": "100%",
+      "evidence": "Outcome lock with full traceability"
+    }
+  },
+
+  "notes": [
+    "This template is auto-populated by h0m_phase3_runner_v3.py",
+    "All [TO_BE_FILLED] fields are replaced during experiment execution",
+    "All [CALCULATED] fields are computed from measured metrics",
+    "All [BOOLEAN] fields are determined by validation logic",
+    "S²3G outcome lock ensures full reproducibility and accountability"
+  ]
+}

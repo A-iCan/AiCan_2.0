@@ -13,32 +13,29 @@ Usage:
   export REDDIT_USERNAME="..."
   export REDDIT_PASSWORD="..."
   export LINKEDIN_ACCESS_TOKEN="..."
-
+  
   # Run orchestrator
   python3 scripts/launch_ultra_audit.py
 """
-import json
 import os
-import subprocess
 import sys
+import subprocess
+import json
 from datetime import datetime
 
 LANDING_PAGE = "https://teano-uttu-9788.github.io/AiCan_2.0/ultra-audit.html"
-
 
 def check_credentials():
     """Check which API credentials are available."""
     creds = {
         "twitter": bool(os.environ.get("TWITTER_BEARER_TOKEN")),
-        "reddit": all(
-            [
-                os.environ.get("REDDIT_CLIENT_ID"),
-                os.environ.get("REDDIT_CLIENT_SECRET"),
-                os.environ.get("REDDIT_USERNAME"),
-                os.environ.get("REDDIT_PASSWORD"),
-            ]
-        ),
-        "linkedin": bool(os.environ.get("LINKEDIN_ACCESS_TOKEN")),
+        "reddit": all([
+            os.environ.get("REDDIT_CLIENT_ID"),
+            os.environ.get("REDDIT_CLIENT_SECRET"),
+            os.environ.get("REDDIT_USERNAME"),
+            os.environ.get("REDDIT_PASSWORD")
+        ]),
+        "linkedin": bool(os.environ.get("LINKEDIN_ACCESS_TOKEN"))
     }
     return creds
 
@@ -47,13 +44,16 @@ def run_script(script_name: str) -> dict:
     """Run a posting script and capture results."""
     try:
         result = subprocess.run(
-            ["python3", f"scripts/{script_name}"], capture_output=True, text=True, timeout=30
+            ["python3", f"scripts/{script_name}"],
+            capture_output=True,
+            text=True,
+            timeout=30
         )
         return {
             "success": result.returncode == 0,
             "stdout": result.stdout,
             "stderr": result.stderr,
-            "returncode": result.returncode,
+            "returncode": result.returncode
         }
     except subprocess.TimeoutExpired:
         return {"success": False, "error": "Timeout"}
@@ -63,7 +63,7 @@ def run_script(script_name: str) -> dict:
 
 def main():
     """Main orchestrator."""
-
+    
     print("╔══════════════════════════════════════════════════════╗")
     print("║                                                      ║")
     print("║        🚀 ULTRA AUDIT LAUNCH ORCHESTRATOR 🚀          ║")
@@ -75,10 +75,10 @@ def main():
     print("")
     print("═" * 60)
     print("")
-
+    
     # Check available credentials
     creds = check_credentials()
-
+    
     print("🔑 API Credentials Status:")
     print(f"  Twitter:  {'✅ Configured' if creds['twitter'] else '❌ Not set'}")
     print(f"  Reddit:   {'✅ Configured' if creds['reddit'] else '❌ Not set'}")
@@ -86,9 +86,9 @@ def main():
     print("")
     print("═" * 60)
     print("")
-
+    
     results = {}
-
+    
     # Twitter
     if creds["twitter"]:
         print("📤 Posting to Twitter/X...")
@@ -103,7 +103,7 @@ def main():
     else:
         print("⏭️  Skipping Twitter (no credentials)")
         print("")
-
+    
     # Reddit
     if creds["reddit"]:
         print("📤 Posting to Reddit...")
@@ -118,7 +118,7 @@ def main():
     else:
         print("⏭️  Skipping Reddit (no credentials)")
         print("")
-
+    
     # LinkedIn
     if creds["linkedin"]:
         print("📤 Posting to LinkedIn...")
@@ -133,21 +133,21 @@ def main():
     else:
         print("⏭️  Skipping LinkedIn (no credentials)")
         print("")
-
+    
     print("═" * 60)
     print("")
     print("📊 LAUNCH SUMMARY")
     print("")
-
+    
     successful = [k for k, v in results.items() if v.get("success")]
     failed = [k for k, v in results.items() if not v.get("success")]
     skipped = [k for k in ["twitter", "reddit", "linkedin"] if k not in results]
-
+    
     print(f"✅ Successful: {len(successful)} ({', '.join(successful) if successful else 'none'})")
     print(f"❌ Failed: {len(failed)} ({', '.join(failed) if failed else 'none'})")
     print(f"⏭️  Skipped: {len(skipped)} ({', '.join(skipped) if skipped else 'none'})")
     print("")
-
+    
     if skipped:
         print("⚠️  MANUAL POSTING REQUIRED FOR:")
         if "twitter" in skipped:
@@ -159,9 +159,9 @@ def main():
             print("  - LinkedIn: Your feed (copy from clipboard)")
         print("  - Hacker News: https://news.ycombinator.com/submit (always manual)")
         print("")
-
+    
     print("═" * 60)
-
+    
     if len(successful) > 0:
         print("🎉 Launch initiated! Monitor channels for engagement.")
         return 0
@@ -172,3 +172,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+

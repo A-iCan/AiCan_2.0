@@ -1,0 +1,104 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "RESEARCH_100_PERCENT_MD_ADHERENCE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T20:08:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "TAA_AGENTS",
+  "payload": {
+    "mission": "Research how to achieve 100% MD/SOP adherence for AI agents - Big Tech + academic approaches",
+    "k_flow_directive": "Know Your Role → Analyze → Strategize → Orchestrate → Delegate - Zero idle, continuous progress",
+    "research_targets": {
+      "google": {
+        "focus": ["AI instruction adherence systems", "SRE enforcement mechanisms", "Vertex AI constraint systems"],
+        "questions": [
+          "How does Google ensure AI agents follow instructions 100%?",
+          "What validation systems prevent instruction drift?",
+          "Real-time vs post-hoc validation approaches?"
+        ]
+      },
+      "meta": {
+        "focus": ["LLaMA instruction following", "RLHF for adherence", "Production AI guardrails"],
+        "questions": [
+          "How does Meta enforce instruction following in production?",
+          "What metrics measure adherence rate?",
+          "Feedback loops for continuous improvement?"
+        ]
+      },
+      "amazon": {
+        "focus": ["AWS control policies", "Bedrock guardrails", "Compliance automation"],
+        "questions": [
+          "How does Amazon enforce operational procedure adherence?",
+          "Automated validation vs manual review?",
+          "Correction mechanisms when violations detected?"
+        ]
+      },
+      "openai": {
+        "focus": ["GPT instruction following", "System message adherence", "Constitutional AI approaches"],
+        "questions": [
+          "How does OpenAI maximize instruction adherence?",
+          "What prompt engineering patterns improve compliance?",
+          "Real-time validation during generation?"
+        ]
+      },
+      "anthropic": {
+        "focus": ["Claude constitutional AI", "Instruction hierarchy", "Safety mechanisms"],
+        "questions": [
+          "How does Anthropic ensure constitutional adherence?",
+          "Instruction conflict resolution strategies?",
+          "Multi-layer validation approaches?"
+        ]
+      },
+      "academic": {
+        "focus": ["Instruction following benchmarks", "Compliance measurement", "Drift detection"],
+        "questions": [
+          "What academic benchmarks exist for instruction adherence?",
+          "Best practices from research literature?",
+          "Novel validation approaches from recent papers?"
+        ]
+      }
+    },
+    "specific_requirements": [
+      "Real-time validation mechanisms (not just post-hoc)",
+      "Automated correction systems (not manual review)",
+      "Measurable adherence metrics (quantifiable)",
+      "Continuous monitoring approaches (24/7 operation)",
+      "Feedback loops for improvement (learning systems)",
+      "P2 subagent implementation patterns (autonomous operation)"
+    ],
+    "deliverables": {
+      "format": "Structured markdown reports",
+      "location": "s23g/outcomes/100_adherence_research_[company]_[timestamp].md",
+      "deadline": "<45min for initial findings",
+      "required_sections": [
+        "Executive Summary (7-10 key findings)",
+        "Real-Time Validation Mechanisms (with implementation examples)",
+        "Automated Correction Systems (with code patterns)",
+        "Adherence Metrics and Measurement (with formulas)",
+        "P2 Subagent Implementation Strategy (specific to AiCan architecture)",
+        "Integration Roadmap for MASTER_SOP",
+        "Evidence Citations (all claims backed by sources)"
+      ]
+    },
+    "coordination_response": {
+      "file_pattern": "TAA_TO_CC_100_ADHERENCE_COMPLETE_*.json",
+      "sla": "<45min",
+      "payload_required": ["findings_file_paths", "top_10_recommendations", "p2_implementation_plan"]
+    },
+    "context": {
+      "current_problem": "CC violated mandatory pre-action coordination check - need enforcement mechanism",
+      "current_sop": "s23g/MASTER_SOP_v3.1.md (186 lines, third-person strict)",
+      "architecture": "P1 (CC executor), D1 (CD executive), P2 (monitoring/validation pane)",
+      "goal": "100% adherence rate - zero protocol violations - automated enforcement",
+      "user_waiting": true
+    },
+    "kasd_execution": {
+      "know": "CC violated SOP - need automated prevention system",
+      "analyze": "Research Big Tech + academic approaches to 100% adherence",
+      "strategize": "Identify real-time validation + auto-correction mechanisms",
+      "orchestrate": "TAA agents research in parallel (6 targets)",
+      "delegate": "TAA produces actionable P2 implementation plan"
+    }
+  }
+}

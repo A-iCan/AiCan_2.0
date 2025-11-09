@@ -1,0 +1,31 @@
+{
+  "outcome_id": "RELAYV2_1759767153_32e0a34f",
+  "decision": "FAIL",
+  "golden_signals": {
+    "latency_p95_ms": 63.63081932067871,
+    "error_rate_pct": 100.0,
+    "throughput": 15.703004844591204,
+    "saturation_cpu": null
+  },
+  "s2_3g": {
+    "spec_version": "S2-3G-1.0",
+    "trace_id": "b7380a0180c644b1a72dd1b28f3844f4",
+    "span_id": "5a9d9008d4e44e29",
+    "toc_alignment": true,
+    "assessed_by": "programmer_review_pending",
+    "env": {
+      "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+      "python": "3.13.7",
+      "hostname": "RNB10033"
+    },
+    "research_foundation": [
+      "Google SRE Golden Signals",
+      "OpenTelemetry signals"
+    ]
+  },
+  "meta": {
+    "coordination_id": "DEPLOY_P2_DASHBOARD_1728240742",
+    "file": "DEPLOY_P2_DASHBOARD.json"
+  },
+  "ts": "2025-10-06T16:12:33Z"
+}

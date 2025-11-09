@@ -1,5 +1,0 @@
-endpoint,method,expected_status,description,base_url,actual_status,last_tested,deployment_method,notes
-/api/generate,POST,200,Story generation from prompt,https://ai-can-read-nine.vercel.app,405,2025-10-30T11:10:23Z,Dashboard_AiCan_Pro,DEPLOYED_EXECUTING
-/api/gumroad-webhook,POST,200,Gumroad sales webhook handler,https://ai-can-read-nine.vercel.app,405,2025-10-30T11:10:23Z,Dashboard_AiCan_Pro,DEPLOYED_EXECUTING
-/api/pipeline,POST,200,Full pipeline processing,https://ai-can-read-nine.vercel.app,405,2025-10-30T11:10:23Z,Dashboard_AiCan_Pro,DEPLOYED_EXECUTING
-/api/storybook-patterns,GET,200,Storybook pattern detection,https://ai-can-read-nine.vercel.app,500,2025-10-30T11:10:23Z,Dashboard_AiCan_Pro,DEPLOYED_EXECUTING_NEEDS_ENV

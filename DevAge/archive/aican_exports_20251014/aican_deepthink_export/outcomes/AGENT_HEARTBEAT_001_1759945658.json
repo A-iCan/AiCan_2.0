@@ -1,0 +1,43 @@
+{
+  "protocol": "S\u00b23G-ACKv1",
+  "type": "FAIL_FAST_TEST_OUTCOME",
+  "metadata": {
+    "timestamp": "2025-10-08T17:47:38.961035+00:00",
+    "test_id": "AGENT_HEARTBEAT_001",
+    "hypothesis": "All critical agents have heartbeat <120s old",
+    "duration_s": 0.0014491081237792969,
+    "outcome": "FAILURE"
+  },
+  "results": {
+    "passed": false,
+    "fresh_agents": 1,
+    "stale_agents": 7,
+    "stale_details": [
+      {
+        "agent": "scientist_agent",
+        "age_s": 498.6109001636505
+      },
+      {
+        "agent": "cc_command_relay_v2",
+        "age_s": 498.611212015152
+      },
+      {
+        "agent": "cc_monitoring",
+        "age_s": 498.61115312576294
+      },
+      {
+        "agent": "cd_taa",
+        "age_s": 498.61113715171814
+      },
+      {
+        "agent": "taa_scientist",
+        "age_s": 498.61085510253906
+      }
+    ]
+  },
+  "environment": {
+    "python": "3.9.6",
+    "os": "Darwin",
+    "working_dir": "/Users/nguythe/DevAge"
+  }
+}

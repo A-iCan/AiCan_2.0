@@ -5,21 +5,19 @@ This service wraps the AiCan NotionIntegrationAgent so it can be triggered
 externally (e.g. from an n8n workflow) with a JSON payload.
 """
 
-import uuid
-from datetime import datetime
-from typing import List, Optional
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+from typing import List, Optional
+from datetime import datetime
+import uuid
 
 from aican.agents.notion_integration_agent import create_notion_integration_agent
-from aican.state.models import TaskPriority, TaskStatus, add_task_to_state, create_initial_state
+from aican.state.models import create_initial_state, add_task_to_state, TaskPriority, TaskStatus
 
 app = FastAPI(title="AiCan Notion Integration Service")
 
 # Instantiate the agent once at startup
 agent = create_notion_integration_agent()
-
 
 class IntegrationRequest(BaseModel):
     description: str
@@ -27,7 +25,6 @@ class IntegrationRequest(BaseModel):
     operation_type: Optional[str] = None
     tools_required: Optional[List[str]] = None
     priority: Optional[int] = 5
-
 
 @app.post("/notion/integrate")
 async def notion_integrate(req: IntegrationRequest):
@@ -66,8 +63,6 @@ async def notion_integrate(req: IntegrationRequest):
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-
 if __name__ == "__main__":
     import uvicorn
-
     uvicorn.run(app, host="0.0.0.0", port=8000)

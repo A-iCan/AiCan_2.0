@@ -1,0 +1,9 @@
+{
+  "hypothesis": "Explicit tool constraint in prompt (osascript ONLY, bash WRONG) achieves 100% compliance",
+  "control": "Previous CD sessions: 40% bash usage (wrong path)",
+  "variable": "Prompt change: 'osascript ONLY (bash=/root WRONG)'",
+  "test_needed": "CD session with new prompt, measure: bash usage rate (target 0%)",
+  "success_criteria": "0% bash commands in CD, 100% osascript usage",
+  "validation": "TAA statistical assessment after 30+ operations",
+  "risk": "Prompt still ambiguous, needs real session test"
+}

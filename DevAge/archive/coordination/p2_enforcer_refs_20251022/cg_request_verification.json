@@ -1,0 +1,27 @@
+{
+  "timestamp": "2025-10-22T03:37:37Z",
+  "agent": "CU",
+  "verification_type": "CG_REQUEST_COMPLIANCE",
+  "files_open": {
+    "cg_connectors.yaml": true,
+    "UNIFIED_SOP_v11.0.md": true,
+    "bus_outbox.jsonl": true
+  },
+  "patches_applied": {
+    "cg_connectors.yaml": {
+      "latency_1500ms": true,
+      "payments_section": true,
+      "youtube_refs": true
+    },
+    "UNIFIED_SOP_v11.0.md": {
+      "version_drift_checklist": true,
+      "section_7_2_1": true
+    }
+  },
+  "shell_integration_disabled": true,
+  "status": "COMPLETE",
+  "pending": [
+    "CC execution on P2 Enforcer pause",
+    "CC execution on Persistent_Logger fix"
+  ]
+}

@@ -146,8 +146,8 @@ For local development, continue using the `.env` file:
 ## 🔗 Quick Links
 
 - [GitHub Secrets Documentation](https://docs.github.com/en/actions/security-guides/encrypted-secrets)
-- [Repository Settings](https://github.com/A-iCan/AiCan_2.0/settings/secrets/actions)
-- [Actions Tab](https://github.com/A-iCan/AiCan_2.0/actions)
+- [Repository Settings](https://github.com/teano-uTTu-9788/AiCan_2.0/settings/secrets/actions)
+- [Actions Tab](https://github.com/teano-uTTu-9788/AiCan_2.0/actions)
 
 ## 💡 Tips
 

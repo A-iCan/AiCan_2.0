@@ -1,0 +1,76 @@
+═══════════════════════════════════════════════════════════
+  GH AUTOMATION + GITHUB PAGES - QUICK START
+═══════════════════════════════════════════════════════════
+
+STATUS: ✅ Infrastructure Complete - Ready for You!
+
+FILES STAGED (5):
+  ✅ .github/workflows/publish-bus.yml  (Pages workflow)
+  ✅ scripts/gh_auto_push.sh             (Auto-push script)
+  ✅ .gitignore                          (Updated exclusions)
+  ✅ bus/outbox/bus_outbox.jsonl        (3 CG messages)
+  ✅ GH_AUTOMATION_SETUP.md             (Full guide)
+
+═══════════════════════════════════════════════════════════
+  YOUR 5-STEP CHECKLIST
+═══════════════════════════════════════════════════════════
+
+□ STEP 1: Authenticate GitHub CLI (one-time)
+   
+   gh auth login
+   
+   → Choose HTTPS, enable Git operations
+
+□ STEP 2: Commit the changes
+   
+   cd /Users/nguythe/DevAge
+   git commit -m "ops: publish bus/coordination via Pages; add gh auto-push script"
+
+□ STEP 3: Push to GitHub
+   
+   git push
+   
+   → This triggers the Pages workflow!
+
+□ STEP 4: Enable GitHub Pages (one-time)
+   
+   1. Go to: https://github.com/teano-uTTu-9788/AiCan_2.0/settings/pages
+   2. Source: GitHub Actions
+   3. Wait for workflow to complete
+
+□ STEP 5: Copy Pages URL for GG
+   
+   Will be: https://teano-uttu-9788.github.io/AiCan_2.0/
+   
+   GG can now access:
+   - /bus/outbox/bus_outbox.jsonl
+   - /coordination/CG_ASSESS_CU.jsonl
+   - /coordination/CU_LIVE_TRANSCRIPT.md
+   - /SOP_v13.html
+
+═══════════════════════════════════════════════════════════
+  AFTER SETUP: AUTO-PUSH SCRIPT
+═══════════════════════════════════════════════════════════
+
+Whenever you want to update GG's view:
+
+  ./scripts/gh_auto_push.sh
+
+This will:
+  ✅ Auto-commit bus/coordination changes
+  ✅ Push to GitHub
+  ✅ Trigger Pages update
+  ✅ Skip if no changes
+
+═══════════════════════════════════════════════════════════
+  WHAT HAPPENS
+═══════════════════════════════════════════════════════════
+
+  You push → GitHub Actions runs → Pages deploys → GG reads
+
+  NO MORE MANUAL RELAY! 🎉
+
+═══════════════════════════════════════════════════════════
+
+See GH_AUTOMATION_SETUP.md for full details.
+

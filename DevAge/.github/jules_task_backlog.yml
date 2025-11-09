@@ -1,0 +1,215 @@
+# .github/jules_task_backlog.yml
+# This is the master task list for the "AiCan Dev Scientific Method"
+# 
+# IMPORTANT DISTINCTION:
+# - Cursor User Agents (CU1, CU2, etc.): Automated AI agents (like Composer/Cursor AI)
+# - Jules Bot (google-labs-jules[bot]): Automated Google Ultra subscription agent that executes tasks
+#
+# Both are automated agents, but different systems:
+# - CU agents: AI coding assistants that write code and dispatch tasks
+# - Jules Bot: Specialized compute agent that executes heavy computational tasks
+#
+# This backlog contains tasks TO BE EXECUTED BY Jules Bot.
+# Tasks are dispatched TO Jules Bot by Cursor User Agent 2 (automated AI agent) using cu2_jules_dispatcher.py
+
+# P0: DEPLOYMENT VALIDATION (5 Tasks)
+# Goal: Verify the "AIS Upgrade Pack" is alive and logically sound.
+p0_validation:
+  - id: P0-001
+    name: "Health Check (GET /healthz)"
+    description: "Verify the backend service is deployed and responding 200 OK."
+  - id: P0-002
+    name: "API Endpoint Validation (POST /api/analyze-hand)"
+    description: "Send a valid 13-card hand and expect a 200 OK with a valid 'best' object."
+  - id: P0-003
+    name: "API Constraint Validation (Zod)"
+    description: "Send a 12-card hand to /api/analyze-hand and verify it returns a 400 VALIDATION_ERROR."
+  - id: P0-004
+    name: "Symbolic Logic - Foul Check"
+    description: "Send a hand that *must* foul (e.g., AA in front, KK in middle, QQ in back) and verify the optimize13 function throws 'no legal allocation found'."
+  - id: P0-005
+    name: "Symbolic Logic - 'respectsOrdering' Function"
+    description: "Unit test the poker/score.ts 'respectsOrdering' function with known good and bad arrangements."
+
+# P1: PERFORMANCE & STRESS (10 Tasks)
+# Goal: Verify the system is fast and scales. (Leverages Google Ultra)
+p1_performance:
+  - id: P1-001
+    name: "API Rate Limit (Analyze)"
+    description: "Send 40 requests in 1 minute to /api/analyze-hand and verify that ~10 requests receive a 429 Too Many Requests."
+  - id: P1-002
+    name: "API Rate Limit (Telemetry)"
+    description: "Send 150 requests in 1 minute to /api/telemetry and verify that ~30 requests receive a 429."
+  - id: P1-003
+    name: "Cold Start Latency (Google Cloud Run)"
+    description: "Measure the 99th percentile cold start response time for /api/analyze-hand on a min-instance-0 service."
+  - id: P1-004
+    name: "Optimizer Pruning (Back=80, Mid=80)"
+    description: "Benchmark the p95 response time for optimize13 with default pruning (80/80)."
+  - id: P1-005
+    name: "Optimizer Pruning (Back=60, Mid=60)"
+    description: "Benchmark the p95 response time for optimize13 with 60/60 pruning."
+  - id: P1-006
+    name: "Optimizer Pruning (No Pruning)"
+    description: "Benchmark the p95 response time for optimize13 with *no* pruning (full 72,072 search). This is our baseline."
+  - id: P1-007
+    name: "Load Test (100 Concurrent Users)"
+    description: "Run a 5-minute load test at 100 concurrent users and monitor for 5xx errors and p99 latency."
+  - id: P1-008
+    name: "LLM Explanation Latency (Neural Network Processor)"
+    description: "Measure the p95 response time for /api/analyze-hand with explain=true to isolate Google Gemini explanation latency."
+  - id: P1-009
+    name: "CacheService Validation"
+    description: "Verify that calling analyzeHand twice on the frontend with the same cards results in only one network request."
+  - id: P1-010
+    name: "Telemetry Pipeline Validation"
+    description: "Verify that 1000 POSTs to /api/telemetry result in 1000 structured logs in Google Cloud Logging."
+
+# P2: SECURITY & TRUST (10 Tasks)
+# Goal: Verify the system is secure. (Leverages GitHub Enterprise & Google Ultra)
+p2_security:
+  - id: P2-001
+    name: "OWASP: Injection (Prompt)"
+    description: "Send a malicious prompt-injection string in the 'cards' array to /api/analyze-hand (explain=true) and verify the output is sanitized."
+  - id: P2-002
+    name: "OWASP: Broken Access (CORS)"
+    description: "Send a request from an un-whitelisted 'Origin' and verify it is blocked by CORS (assuming ALLOWED_ORIGIN is not '*')."
+  - id: P2-003
+    name: "OWASP: Security Misconfiguration (Helmet)"
+    description: "Scan the API response headers to verify 'helmet' is correctly setting X-Frame-Options, X-Content-Type-Options, etc."
+  - id: P2-004
+    name: "OWASP: Server Side Request Forgery (SSRF)"
+    description: "Fuzz the 'props' field in /api/telemetry to check for any deserialization or processing vulnerabilities."
+  - id: P2-005
+    name: "Zod Schema Fuzzing (Cards)"
+    description: "Fuzz the /api/analyze-hand 'cards' array with non-string types, SQL fragments, and unicode."
+  - id: P2-006
+    name: "Zod Schema Fuzzing (Rules)"
+    description: "Fuzz the /api/analyze-hand 'rules' object with extreme numbers and string values."
+  - id: P2-007
+    name: "Dockerfile Security Scan"
+    description: "Run a vulnerability scanner (e.g., Snyk, Trivy via GitHub Action) against the 'backend/Dockerfile'."
+  - id: P2-008
+    name: "Secret Validation"
+    description: "Verify that GEMINI_API_KEY is not present in any frontend build artifacts (Google Cloud Storage bucket)."
+  - id: P2-009
+    name: "Error Boundary Validation"
+    description: "Force a crash in the React 'ResultsDisplay' component and verify the 'ErrorBoundary' component catches it and displays a fallback."
+  - id: P2-010
+    name: "Telemetry PII Check"
+    description: "Verify that no Personally Identifiable Information is being logged by the 'logger.ts' service."
+
+# P3: GAME THEORY OPTIMAL REGRESSION (HUMAN HEURISTICS) (15 Tasks)
+# Goal: Verify the Game Theory Optimal engine correctly *defeats* common, flawed human heuristics ("0 regression").
+p3_gto_regression:
+  - id: P3-001
+    name: "Heuristic Test: '1/3 Priority' (Local Optimization)"
+    description: "Input hand: [AH, KH, 2S, 3S, 4S, 5S, 6S, 7S, 8S, 9S, TS, JS]. Verify optimizer *does not* put [AH, KH, 2S] in front."
+  - id: P3-002
+    name: "Heuristic Test: 'Dud Kicker' (Weak Hand)"
+    description: "Input hand: [AS, 7H, 6D, 5C, 4S, 3H, 2D, 9C, 8S, QH, JH, KH, TC]. Verify optimizer places the [AS] in the back (A-Q-J-T-9) or middle, not the front."
+  - id: P3-003
+    name: "Heuristic Test: 'Split Aces' (Common)"
+    description: "Input hand: [AS, AH, 2S, 2H, 3S, 3H, 4S, 4H, 5S, 5H, 6S, 6H, 7S]. Verify optimizer correctly identifies the optimal two-pair/full-house combination."
+  - id: P3-004
+    name: "Heuristic Test: 'No Scoop Bonus' Config"
+    description: "Rerun P3-001 with rules.scoopBonus=0. Verify the optimizer *still* (correctly) prioritizes global Expected Value over the front hand."
+  - id: P3-005
+    name: "Heuristic Test: 'Garbage Hand Defense'"
+    description: "Input hand: [2H, 3D, 5S, 7C, 8H, 9D, JS, QC, KH, AS, 4C, 6H, TD]. Verify the optimizer finds the 'least bad' high-card setup."
+  - id: P3-006
+    name: "GTO Check: 'Kicker-Insensitive' (Full House)"
+    description: "Input hand: [AS, AH, AD, KS, KH, 2C, 3D, 4S, 5H, 6C, 7D, 8S, 9H]. Verify optimizer places the 'dud' cards [9H, 8S] in the front."
+  - id: P3-007
+    name: "GTO Check: 'Kicker-Insensitive' (Straight)"
+    description: "Input hand: [AS, 2S, 3S, 4S, 5D, 6D, 7D, 8D, 9D, TH, JH, QH, KH]. Verify optimizer places [AS, 2S, 3S] in front (as it's a 'garbage' front)."
+  - id: P3-008
+    name: "Royalty Check: 'Front Trips' (High EV)"
+    description: "Input hand: [AS, AH, AD, 2S, 3S, 4S, 5S, 6S, 7S, 8S, 9S, TS, JS]. Verify optimizer correctly places [AS, AH, AD] in front for the royalty."
+  - id: P3-009
+    name: "Royalty Check: 'Front Trips' (Low EV)"
+    description: "Input hand: [2S, 2H, 2D, AS, AH, AD, KS, KH, KD, QS, QH, QD, JS]. Verify optimizer *does not* place [2S, 2H, 2D] in front, as a Full House in back is better."
+  - id: P3-010
+    name: "Symbolic Logic: 'respectsOrdering' (Trips vs. Straight)"
+    description: "Verify poker/score.ts correctly scores Straight (middle) > Trips (front)."
+  - id: P3-011
+    name: "Symbolic Logic: 'respectsOrdering' (Flush vs. Full House)"
+    description: "Verify poker/score.ts correctly scores Full House (back) > Flush (middle)."
+  - id: P3-012
+    name: "Symbolic Logic: 'Wheel Straight'"
+    description: "Verify poker/rank.ts correctly identifies [AS, 2S, 3S, 4S, 5C] as a Straight."
+  - id: P3-013
+    name: "Symbolic Logic: 'rank3' Kicker"
+    description: "Verify poker/rank.ts correctly scores [KS, KH, AS] > [KS, KH, QS]."
+  - id: P3-014
+    name: "Symbolic Logic: 'rank5' Kicker"
+    description: "Verify poker/rank.ts correctly scores [KS, KH, AS, JS, TS] > [KS, KH, QS, JS, TS]."
+  - id: P3-015
+    name: "Symbolic Logic: 'rank5' Two Pair Kicker"
+    description: "Verify poker/rank.ts correctly scores [KS, KH, QS, QH, AS] > [KS, KH, QS, QH, JS]."
+
+# P4: RESEARCH & DEVELOPMENT MONTE CARLO (20 Tasks)
+# Goal: Use our GTO engine to research itself and build a data-driven EV model ("Generate Hypotheses"). (Leverages Google Ultra)
+# Note: These tasks are background jobs for agents to run using the poker/montecarlo.ts functions (to be built).
+p4_research:
+  - id: P4-001
+    name: "R&D: Build 'poker/montecarlo.ts'"
+    description: "Assign an agent to build the 'poker/montecarlo.ts' module based on the user-provided file."
+  - id: P4-002
+    name: "R&D: Establish Baseline (Random Opponent)"
+    description: "Run 10M Monte Carlo simulations to find the baseline EV for the top 100 most common opening hand types vs. a 'random' (non-optimized) opponent."
+  - id: P4-003
+    name: "R&D: Establish Baseline (GTO Opponent)"
+    description: "Run 10M Monte Carlo simulations to find the baseline EV for the top 100 most common opening hand types vs. a 'GTO' (optimized) opponent."
+  - id: P4-004
+    name: "R&D: Quantify '1/3 Priority' EV Loss"
+    description: "Run 10M simulations on hands from P3-001, comparing the EV of the 'GTO' play vs. the 'Front High Kicker' play."
+  - id: P4-005
+    name: "R&D: Quantify 'Dud Kicker' EV"
+    description: "Run 10M simulations on hands from P3-002 to find the *precise* EV delta of moving the 'dud' Ace to the front vs. back."
+  - id: P4-006
+    name: "R&D: Model 'Scoop Bonus' Impact (Linear)"
+    description: "Rerun P4-004 with rules.scoopBonus=1. Quantify the Expected Value change."
+  - id: P4-007
+    name: "R&D: Model 'Scoop Bonus' Impact (Standard)"
+    description: "Rerun P4-004 with rules.scoopBonus=3. Quantify the Expected Value change."
+  - id: P4-008
+    name: "R&D: Model 'Scoop Bonus' Impact (High)"
+    description: "Rerun P4-004 with rules.scoopBonus=6. Quantify the Expected Value change."
+  - id: P4-009
+    name: "R&D: Identify Pruning EV Loss"
+    description: "Run 1M simulations comparing the EV of 'No Pruning' vs. '80/80 Pruning' to see if our optimizer is missing high-EV plays."
+  - id: P4-010
+    name: "R&D: Map 'Front Trips' EV"
+    description: "For all 13 'Trips in Front' hands (AAA...222), run 1M simulations to find the EV crossover point where placing them in front is *worse* than a Full House in back."
+  - id: P4-011
+    name: "R&D: Generate 'Kicker Value Table'"
+    description: "For each high card (A, K, Q, J, T), quantify its marginal EV contribution in the Front, Middle, and Back hands."
+  - id: P4-012
+    name: "R&D: Analyze 'Pair Splitting' (Aces)"
+    description: "Run 1M simulations on hands with a pair of Aces plus two other pairs. Find the EV of splitting vs. keeping."
+  - id: P4-013
+    name: "R&D: Analyze 'Pair Splitting' (Kings)"
+    description: "Run 1M simulations on hands with a pair of Kings plus two other pairs. Find the EV of splitting vs. keeping."
+  - id: P4-014
+    name: "R&D: Find 'Garbage Hand' Threshold"
+    description: "Develop a quantitative score for a 13-card hand. Find the percentile threshold where 'Loss Mitigation' (e.g., 'Dud Kicker' play) becomes the dominant GTO strategy."
+  - id: P4-015
+    name: "R&D: Model 'Straight' vs. 'Two Pair'"
+    description: "Run 1M simulations on hands where a Straight (middle) and Two Pair (back) is possible vs. splitting them."
+  - id: P4-016
+    name: "R&D: Model 'Flush' vs. 'Full House'"
+    description: "Run 1M simulations on hands where a Flush (middle) and Full House (back) is possible vs. splitting them."
+  - id: P4-017
+    name: "R&D: Model 'Kicker-Insensitive' (Validate)"
+    description: "Run 10M simulations on hands from P3-006 to prove that the front hand choice has 0 EV impact."
+  - id: P4-018
+    name: "R&D: Create 'Optimal Pruning' Table"
+    description: "Vary 'pruneBackTopK' and 'pruneMidTopK' from 10 to 100. Find the optimal balance of speed (p95 latency) vs. EV (GTO accuracy)."
+  - id: P4-019
+    name: "R&D: Telemetry Data Sink"
+    description: "Create a Google Cloud Function to sink structured logs from Google Cloud Logging to Google BigQuery for long-term analysis."
+  - id: P4-020
+    name: "R&D: Model 'Human Heuristic' (Telemetry)"
+    description: "Build a Google BigQuery view to find all hands where the GTO play (from our engine) differs from the *most common* human-player heuristic (from our telemetry)."
+

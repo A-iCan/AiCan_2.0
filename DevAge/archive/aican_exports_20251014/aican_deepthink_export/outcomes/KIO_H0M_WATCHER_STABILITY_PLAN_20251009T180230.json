@@ -1,0 +1,246 @@
+{
+  "schema": "H0M_KIO_STRATEGIC_PLAN_v1",
+  "plan_id": "KIO_WATCHER_STABILITY_20251009",
+  "protocol": "H0M + S²3G-ACKv1 + Zero-Regression + K-I-O + NNP",
+  "timestamp": "2025-10-09T18:02:30Z",
+  "source": "Tu Sentinel Analysis (CG)",
+  "authority": "Tu direct strategic direction",
+  "problem_statement": {
+    "diagnosis": "readers aren't draining; writers are fine",
+    "evidence": {
+      "backlog_climbing": "10,600 → 11,036 files at +116 fps sustained",
+      "cpu_spiking": "87-91% bursts (CRITICAL bottleneck)",
+      "oldest_age": "~6 hours (21,922 seconds)",
+      "p95_age": "~4.4 hours (15,992 seconds)"
+    },
+    "root_cause": "FSEvents race condition + watcher instability (immediate read-on-create without write-complete verification)"
+  },
+  "kio_framework": {
+    "keep_proven_patterns": [
+      {
+        "pattern": "Golden Signals as north star",
+        "components": ["latency_p95_ms", "traffic/throughput", "errors", "saturation_cpu"],
+        "rationale": "Dashboard already framed this way; every remediation judged by these four",
+        "source": "Google SRE Book, Tu validation"
+      },
+      {
+        "pattern": "Atomic write → rename for producers",
+        "mechanism": "Write to temp path, rename(2) to final",
+        "guarantee": "Atomic swap (same filesystem)",
+        "rationale": "Concurrency shield, proven POSIX pattern"
+      }
+    ],
+    "integrate_now": [
+      {
+        "action": "Stability-read hardening for watchers",
+        "mechanism": "Debounce FSEvents edge",
+        "implementation": {
+          "ignore_patterns": ["*.tmp", "*ACK*"],
+          "stability_checks": "2 identical file sizes ≥300-500ms apart",
+          "error_handling": "FileNotFoundError with ≤3 backoffs (no crash)",
+          "rationale": "FSEvents says 'directory changed', NOT 'file fully written'"
+        },
+        "impact": "Eliminates crash-restart loop + ACK storms"
+      },
+      {
+        "action": "Health semantics = signal-based, NOT PID-based",
+        "definition": "Operational iff heartbeat_age <120s AND queue_slope ≤0",
+        "pid_role": "Telemetry only (not health indicator)",
+        "rationale": "Golden Signals as truth source, PID meaningless for file-based agents"
+      },
+      {
+        "action": "Serve dashboard via http://localhost (no file://)",
+        "mechanism": "Enable CORS for SPA",
+        "rationale": "Same-Origin Policy: file:// pages can't reliably fetch() local JSON"
+      },
+      {
+        "action": "launchd hygiene & verbs (user GUI domain)",
+        "correct_verbs": {
+          "remove": "launchctl bootout gui/$(id -u) <label>",
+          "add": "launchctl bootstrap gui/$(id -u) <plist>",
+          "restart": "launchctl kickstart -k gui/$(id -u)/<label>",
+          "verify": "launchctl print gui/$(id -u) | grep <label>"
+        },
+        "rationale": "Avoids 'running-but-dead' illusions from wrong domain"
+      },
+      {
+        "action": "iTerm2 control-room ergonomics (CC only)",
+        "features": [
+          "Triggers + Captured Output + Set User Variable",
+          "Surface P0 lines, queue slope, outcome locks",
+          "Stop Processing Triggers for critical patterns",
+          "Invoke Script Function for local hooks"
+        ]
+      },
+      {
+        "action": "Add RED/USE overlays",
+        "red_for_services": {
+          "rate": "Requests per second",
+          "errors": "Error rate",
+          "duration": "P95/P99 latency"
+        },
+        "use_for_resources": {
+          "utilization": "CPU/memory/disk usage %",
+          "saturation": "Queue depth, backlog",
+          "errors": "Resource errors (OOM, disk full)"
+        },
+        "rationale": "Complement Golden Signals, make bottlenecks obvious"
+      }
+    ],
+    "omit_band_aids": [
+      {
+        "anti_pattern": "PID-only 'running' badges",
+        "rationale": "Short-lived/file-based agents make this meaningless"
+      },
+      {
+        "anti_pattern": "Immediate read-on-create",
+        "rationale": "FSEvents doesn't guarantee write completion (root race)"
+      },
+      {
+        "anti_pattern": "file:// dashboards",
+        "rationale": "Breaks on SOP; don't fight the browser"
+      }
+    ]
+  },
+  "h0m_experiments": {
+    "exp_a_watcher_stability_read": {
+      "experiment_id": "EXP_2025-10-09_WATCHER_STABILITY_V4",
+      "hypothesis": {
+        "h0": "Debounce + stable-size checks do NOT reduce queue slope (Δ files/min ≥0 after 10 min)",
+        "h1": "Debounce reduces slope to ≤0 within 10 min"
+      },
+      "control": {
+        "description": "Current watchers (immediate read-on-create)",
+        "baseline_slope_fps": 116,
+        "baseline_cpu": 91.4,
+        "baseline_files": 11036
+      },
+      "treatment": {
+        "ignore_patterns": ["*.tmp", "*ACK*"],
+        "stability_checks": 2,
+        "min_gap_ms": 400,
+        "retries": 3,
+        "implementation": "cc_watch_v4_stability.py + cd_watch_v4_stability.py"
+      },
+      "golden_signals": {
+        "latency_p95_ms": "Coordination file age P95",
+        "error_rate_per_min": "Watcher crashes or FileNotFoundError count",
+        "throughput_files_per_s": "Files processed per second",
+        "saturation_cpu_pct": "System CPU usage %"
+      },
+      "acceptance_criteria": {
+        "queue_slope_fps": "≤0 (sustained for 10 min)",
+        "error_rate_per_min": "~0 (no crashes)"
+      },
+      "zero_regression": {
+        "auto_rollback_if": [
+          "queue_slope >0 for 10 consecutive samples",
+          "error_rate rises above baseline"
+        ]
+      },
+      "environment": {
+        "fs_events": "macOS FSEvents (dir change != write-complete)",
+        "write_semantics": "POSIX rename(2) atomic on same FS",
+        "supervision": "launchctl bootstrap/bootout/kickstart in gui/<uid>"
+      },
+      "observation_window": "10 minutes @ 60s intervals",
+      "statistical_validation": {
+        "confidence": "95%",
+        "power": "≥80%",
+        "significance": "p<0.05"
+      }
+    },
+    "exp_b_health_semantics": {
+      "experiment_id": "EXP_2025-10-09_HEALTH_SEMANTICS_V1",
+      "hypothesis": {
+        "h0": "Swapping to heartbeat_age<120s ∧ queue_slope≤0 does NOT improve MTTD vs PID-only",
+        "h1": "MTTD improves ≥30% with signal-based health"
+      },
+      "deferred": "Run after EXP-A passes",
+      "guardrails": {
+        "revert_if": "SPA p95 render worsens >20% (CORS/SOP issue)"
+      }
+    }
+  },
+  "nnp_variable_decisions": {
+    "keep": [
+      "heartbeat_age_sec",
+      "coordination_file_count",
+      "oldest_age_sec",
+      "throughput_files_per_s",
+      "saturation_cpu_pct",
+      "latency_p95_ms",
+      "error_rate"
+    ],
+    "integrate": [
+      "queue_slope_per_min (10-sample moving slope)",
+      "launchd_restart_count",
+      "watch_loop_p95_ms (reader loop latency)",
+      "red_metrics (req_rate, err_rate, duration_p95)",
+      "use_metrics (utilization, saturation, errors)"
+    ],
+    "omit": [
+      "PID-only health flags",
+      "instantaneous counts without slope/context"
+    ]
+  },
+  "execution_sequence": {
+    "step_1": {
+      "action": "CD writes REQ_SNAPSHOT_01 (baseline)",
+      "purpose": "Capture T0 Golden Signals before treatment",
+      "coordination_file": "CD_TO_CC_REQ_SNAPSHOT_01.json"
+    },
+    "step_2": {
+      "action": "CD writes REQ_EXEC_PLAN_STABILITY_V4",
+      "purpose": "Deploy hardened watchers via launchd (bootout→bootstrap→kickstart in gui/<uid>)",
+      "coordination_file": "CD_TO_CC_REQ_EXEC_PLAN_STABILITY_V4.json"
+    },
+    "step_3": {
+      "action": "CD writes REQ_API_SERVE_01",
+      "purpose": "Confirm API health; SPA hits http://localhost",
+      "coordination_file": "CD_TO_CC_REQ_API_SERVE_01.json"
+    },
+    "step_4": {
+      "action": "Run EXP-A for 10 min",
+      "purpose": "Accept only if queue_slope ≤0 and errors ≈0",
+      "outcome_lock": "EXP_2025-10-09_WATCHER_STABILITY_V4_OUTCOME.json"
+    },
+    "step_5": {
+      "action": "Switch health badges to heartbeat_age + slope",
+      "purpose": "Add RED/USE panels to dashboard",
+      "conditional": "Only if EXP-A passes"
+    }
+  },
+  "endpoint_criteria": {
+    "success_definition": "All three true for ≥10 min sustained",
+    "criteria": {
+      "a": "queue_slope ≤0",
+      "b": "heartbeat_age <120s per agent",
+      "c": "SPA p95 within ±5% baseline"
+    },
+    "outcome": "Noise stops, signal returns, dashboard tells truth"
+  },
+  "coordination_artifacts": {
+    "strategic_plan": "s23g/outcomes/KIO_H0M_WATCHER_STABILITY_PLAN_20251009T180230.json",
+    "cd_requests": [
+      "s23g/coordination/CC_TO_CD_REQ_SNAPSHOT_01_20251009T180230.json",
+      "s23g/coordination/CC_TO_CD_REQ_EXEC_PLAN_STABILITY_V4_20251009T180230.json",
+      "s23g/coordination/CC_TO_CD_REQ_API_SERVE_01_20251009T180230.json"
+    ],
+    "exp_a_template": "s23g/outcomes/EXP_2025-10-09_WATCHER_STABILITY_V4_TEMPLATE.json",
+    "hardened_watchers": [
+      "s23g/tools/cc_watch_v4_stability.py",
+      "s23g/tools/cd_watch_v4_stability.py"
+    ]
+  },
+  "truth_over_claims": {
+    "source": "Tu sentinel analysis (CG)",
+    "evidence_basis": [
+      "Golden Signals heartbeat data (18:02:04Z)",
+      "File count trend (10,600 → 11,036 in 10 min)",
+      "CPU spike pattern (57% → 91% cycles)",
+      "FSEvents write-complete race condition (documented)"
+    ],
+    "validation": "All claims backed by verifiable metrics, no speculation"
+  }
+}

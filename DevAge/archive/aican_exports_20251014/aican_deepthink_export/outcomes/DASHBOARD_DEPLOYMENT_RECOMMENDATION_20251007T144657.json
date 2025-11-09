@@ -1,0 +1,12 @@
+{
+  "schema": "DEPLOYMENT_DASHBOARD_RECOMMENDATION",
+  "timestamp": "2025-10-07T14:46:57.844773",
+  "dashboard_runtime_seconds": 904,
+  "recommendation": {
+    "decision": "INCOMPLETE",
+    "reason": "Deployment report not found",
+    "confidence": "0%"
+  },
+  "timeline": [],
+  "final_status": "DASHBOARD_SHUTDOWN"
+}

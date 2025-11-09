@@ -1,0 +1,17 @@
+{
+  "schema": "s2_req.v2",
+  "request_id": "REQ_TEST_KITTY_SOCKET_20251009T194500Z",
+  "idempotency_key": "TEST_KITTY_SOCKET_STATUS",
+  "priority": "P0_CRITICAL",
+  "action": "TEST_KITTY_REMOTE_CONTROL",
+  "target": "CD_EXECUTIVE",
+  "params": {
+    "commands": [
+      "kitten @ ls",
+      "ls -la ~/DevAge/s23g/kitty-socket.sock"
+    ],
+    "execution_context": "AppleScript tell Kitty or bash_tool in CD",
+    "purpose": "Verify Kitty remote control enabled and socket exists"
+  },
+  "timeout_sec": 30
+}

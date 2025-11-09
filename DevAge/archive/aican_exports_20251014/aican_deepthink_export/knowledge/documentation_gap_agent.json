@@ -1,0 +1,37 @@
+{
+  "agent": "documentation_gap_agent",
+  "timestamp": "2025-10-10T07:37:46.233020+00:00",
+  "status": "ACTIVE",
+  "golden_signals": {
+    "latency": {
+      "scan_interval_seconds": 600
+    },
+    "traffic": {
+      "total_functions_scanned": 405,
+      "total_classes_scanned": 229
+    },
+    "errors": {
+      "critical_gaps": 1,
+      "high_gaps": 208
+    },
+    "saturation": {
+      "docstring_coverage_percent": 74.59,
+      "type_hint_coverage_percent": 21.49
+    }
+  },
+  "gap_summary": {
+    "total_gaps": 1249,
+    "critical": 1,
+    "high": 208,
+    "medium": 811,
+    "low": 229
+  },
+  "coverage_metrics": {
+    "total_functions": 405,
+    "total_classes": 229,
+    "total_methods": 819,
+    "docstring_coverage_percent": 74.59,
+    "class_docstring_coverage_percent": 84.72,
+    "type_hint_coverage_percent": 21.49
+  }
+}

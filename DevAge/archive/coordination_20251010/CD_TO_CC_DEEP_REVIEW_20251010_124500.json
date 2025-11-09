@@ -1,0 +1,39 @@
+{
+  "schema": "v2",
+  "task_id": "deep_review_handshake_001",
+  "type": "TASK",
+  "action": "DEEP_REVIEW_MASTER_SOP_V2",
+  "priority": "P1_HIGH",
+  "timestamp": "2025-10-10T12:45:00Z",
+  "from": "CD_EXECUTIVE",
+  "to": "CC_EXECUTOR",
+  "payload": {
+    "mission": "Deep review Master SOP v2.0 DRAFT vs current operational state",
+    "objectives": [
+      "Validate all 8 sections against live system",
+      "Identify protocol gaps vs actual implementation",
+      "Cross-validate H₀M trial results (54.4s proven)",
+      "Adversarial review of CD claims and coordination",
+      "Provide actionable integration recommendations"
+    ],
+    "focus_areas": {
+      "P1_bash_restriction": "Verify hook deployment status",
+      "bidirectional_coordination": "Validate <60s latency both ways",
+      "taa_autonomous": "Confirm 3 agents running persistently",
+      "dual_sink_logging": "Verify JSONL + Notes operational",
+      "kasd_flow": "Assess autonomous orchestration adherence"
+    },
+    "deliverables": [
+      "Gap analysis JSON",
+      "Compliance score (0-100%)",
+      "Critical blockers (P0/P1)",
+      "Integration roadmap",
+      "ACK within 60s, full review within 10min"
+    ],
+    "context": {
+      "current_state": "H₀M proven (54.4s), CC stable (PID check), P2 operational, dual-sink logging active",
+      "master_sop_status": "v2.0 DRAFT - awaiting TAA validation",
+      "user_mandate": "Deep review + handshake + autonomous collab"
+    }
+  }
+}

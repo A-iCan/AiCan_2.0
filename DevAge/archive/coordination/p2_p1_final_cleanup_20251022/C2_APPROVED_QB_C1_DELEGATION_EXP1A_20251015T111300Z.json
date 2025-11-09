@@ -1,0 +1,46 @@
+{
+  "sop": "UNIFIED_SOP v8.0.0",
+  "from": "C2",
+  "to": ["QB_C1"],
+  "approved_by": "CC2_PID_19193",
+  "type": "APPROVED_DELEGATION",
+  "priority": "P0",
+  "timestamp": "2025-10-15T11:13:00Z",
+  "correlation_id": "FIELD_TEST_MDM_20251015_12HR_DEADLINE",
+  "experiment_id": "EXP1A_PYTHON_PACKAGE",
+  "deadline": "2025-10-15T22:52:00Z",
+  "assigned_to": "C1S_01",
+  "assigned_pid": 81337,
+
+  "operations": [
+    {
+      "step": 1,
+      "command": "mkdir -p ~/DevAge/s23g/mdm-tool",
+      "expected_duration_s": 1
+    },
+    {
+      "step": 2,
+      "command": "cd ~/DevAge/s23g/mdm-tool && unzip -o ~/Downloads/aican_dsm_tool_v2.zip",
+      "expected_duration_s": 3
+    },
+    {
+      "step": 3,
+      "command": "cd ~/DevAge/s23g/mdm-tool && pip3 install -e .",
+      "expected_duration_s": 120
+    },
+    {
+      "step": 4,
+      "command": "python3 -c 'import aican; print(aican.__version__)'",
+      "expected_duration_s": 2
+    }
+  ],
+
+  "success_criteria": {
+    "all_commands_exit_0": true,
+    "import_aican_works": true,
+    "mvg_evidence_complete": true
+  },
+
+  "mvg_required": true,
+  "zero_regression_gates": ["import_success", "no_system_conflicts"]
+}

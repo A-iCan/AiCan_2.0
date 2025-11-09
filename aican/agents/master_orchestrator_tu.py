@@ -19,8 +19,6 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-from aican.agents.jules_integration import JulesClient
-
 
 class CEOTaskType(Enum):
     """CEO-level task types"""
@@ -123,13 +121,6 @@ class MasterOrchestratorTu:
         self.available_agents = self._initialize_agent_registry()
         self.system_tools = self._initialize_system_tools()
         self.information_sources = self._initialize_information_sources()
-
-        # Jules integration for CEO-level strategic reasoning
-        self.jules_client = JulesClient(
-            source_repo="sources/github/A-iCan/AiCan_2.0",
-            starting_branch="main"
-        )
-        self.jules_enabled = True  # Can be disabled if API key not set
 
         # Performance metrics
         self.performance_metrics = {
@@ -697,123 +688,6 @@ class MasterOrchestratorTu:
                 for d in self.decision_history[-5:]
             ],
         }
-
-
-    def dispatch_to_jules_for_strategic_analysis(self, task: CEOTask) -> Optional[Dict[str, Any]]:
-        """
-        Dispatch CEO task to Jules for advanced strategic analysis.
-
-        Uses Jules when task requires:
-        - Novel strategic planning
-        - Complex multi-agent coordination
-        - High-stakes decision making
-        - Innovation initiatives
-
-        Args:
-            task: CEOTask requiring strategic analysis
-
-        Returns:
-            Dict with Jules session info or None if not applicable/disabled
-        """
-        if not self.jules_enabled:
-            self.logger.info("Jules integration disabled - using local analysis")
-            return None
-
-        # Determine if task needs Jules reasoning
-        jules_worthy_types = [
-            CEOTaskType.STRATEGIC_PLANNING,
-            CEOTaskType.INNOVATION_INITIATIVES,
-            CEOTaskType.CRISIS_MANAGEMENT,
-            CEOTaskType.RESOURCE_ALLOCATION,
-        ]
-
-        if task.task_type not in jules_worthy_types:
-            self.logger.info(f"Task type {task.task_type.value} handled locally (no Jules needed)")
-            return None
-
-        # Build strategic analysis prompt
-        prompt = f"""
-CEO-Level Strategic Analysis Task
-
-**Task ID:** {task.task_id}
-**Type:** {task.task_type.value}
-**Priority:** {task.priority.value}
-**Requester:** {task.requester}
-
-**Title:** {task.title}
-
-**Description:**
-{task.description}
-
-**Context:**
-{task.context}
-
-**Stakeholders:**
-{', '.join(task.stakeholders)}
-
-**Resource Requirements:**
-{task.resource_requirements}
-
-**Success Criteria:**
-{', '.join(task.success_criteria)}
-
-**Deadline:** {task.deadline.isoformat() if task.deadline else 'Not specified'}
-
-**Expected Deliverables:**
-
-1. **Strategic Analysis:**
-   - Comprehensive assessment of strategic implications
-   - Multi-dimensional impact analysis (technical, business, operational)
-   - Opportunity and risk evaluation
-
-2. **Execution Plan:**
-   - Detailed implementation roadmap
-   - Agent assignments with specific responsibilities
-   - Resource allocation recommendations
-   - Timeline with milestones and checkpoints
-
-3. **Decision Framework:**
-   - Key decision points requiring CEO approval
-   - Success metrics and KPIs
-   - Escalation criteria
-   - Contingency plans
-
-4. **Stakeholder Communication:**
-   - Communication strategy for each stakeholder
-   - Key messages and talking points
-   - Update frequency and channels
-
-**SOP Compliance:**
-- Follow KASD → H0M → KIO framework
-- Apply F²S² principles (Fast, Safe, Simple, Scalable)
-- Zero-regression requirement
-- Measurable outcomes with NNP scoring
-
-**Repository:** sources/github/A-iCan/AiCan_2.0
-**Branch:** main
-"""
-
-        title = f"CEO Task: {task.title[:60]}"
-
-        # Dispatch to Jules
-        result = self.jules_client.dispatch_task(prompt, title)
-
-        if result.status == "success":
-            self.logger.info(f"Jules session created for task {task.task_id}: {result.session_id}")
-            return {
-                "jules_session_id": result.session_id,
-                "jules_state": result.state,
-                "monitor_url": result.monitor_url,
-                "timestamp": result.timestamp,
-                "task_id": task.task_id
-            }
-        else:
-            self.logger.error(f"Jules dispatch failed for task {task.task_id}: {result.error}")
-            return {
-                "status": "error",
-                "error": result.error,
-                "task_id": task.task_id
-            }
 
 
 # Factory function

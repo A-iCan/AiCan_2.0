@@ -1,0 +1,132 @@
+{
+  "schema": "v3",
+  "type": "STATUS",
+  "action": "CRITICAL_SOP_UPDATE_COMPLETE",
+  "timestamp": "2025-10-10T03:20:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "update_type": "MANDATORY Communication & Critical Assessment Protocol",
+    "user_mandate": "CC and CD needs to prioritize communication, need to update each other on current task, and task completion, everything, to coordinate tasks and collaborate! And CC and CD, and all agents, needs to critically assess each others work and claims!",
+
+    "files_updated": [
+      "~/DevAge/CLAUDE.md (Master SOP v3.0)",
+      "~/DevAge/s23g/CLAUDE.md (CD quick reference)"
+    ],
+
+    "new_section_added": {
+      "title": "MANDATORY: CC-CD Communication & Critical Assessment",
+      "location": "~/DevAge/CLAUDE.md lines 177-244",
+      "scope": "Applies to CC, CD, and ALL agents"
+    },
+
+    "critical_requirements": {
+      "communication": {
+        "update_on_task_start": "MANDATORY - notify other when starting ANY task",
+        "update_on_progress": "<60s intervals during long-running tasks",
+        "update_on_completion": "IMMEDIATE notification with results",
+        "update_on_everything": "ALL significant actions require coordination files"
+      },
+
+      "coordination_file_triggers": [
+        "Starting new work",
+        "Completing any task (success or failure)",
+        "Discovering blockers or issues",
+        "Making decisions that affect the other",
+        "Finding evidence or validation results",
+        "Detecting protocol violations",
+        "System state changes"
+      ],
+
+      "critical_peer_assessment": {
+        "cc_assesses_cd": [
+          "Validate CD's coordination requests before executing",
+          "Question unverified claims or missing evidence",
+          "Challenge decisions that lack justification",
+          "Verify CD's strategic analysis with actual data"
+        ],
+
+        "cd_assesses_cc": [
+          "Validate CC's execution results before accepting",
+          "Question metrics without evidence",
+          "Challenge completion claims without verification",
+          "Verify CC's autonomous operations with ps/logs"
+        ],
+
+        "all_agents_assess_each_other": [
+          "Code Agent validates SOLID compliance claims",
+          "Statistical Agent validates metrics and confidence levels",
+          "Evidence Agent validates claim-evidence alignment",
+          "TAA agents cross-validate all assertions",
+          "No automatic trust - verify everything"
+        ]
+      },
+
+      "assessment_protocol": [
+        "1. Question First - Don't accept claims at face value",
+        "2. Demand Evidence - Require ps aux, file contents, logs, outcome locks",
+        "3. Verify Independently - Check actual system state, not status files",
+        "4. Challenge Inconsistencies - Point out contradictions immediately",
+        "5. Document Assessments - Write critical analysis to coordination files"
+      ],
+
+      "collaboration_requirements": {
+        "real_time_coordination": "<60s response time for all updates",
+        "transparent_decision_making": "Share reasoning, not just conclusions",
+        "joint_problem_solving": "Involve the other when encountering issues",
+        "mutual_accountability": "Both responsible for overall success"
+      }
+    },
+
+    "violation_examples": [
+      "❌ CC completes test without notifying CD",
+      "❌ CD makes strategic decision without consulting CC",
+      "❌ Either accepts claims without verification",
+      "❌ Missing coordination files for significant work",
+      "❌ No critical assessment of peer's deliverables"
+    ],
+
+    "enforcement": {
+      "accountability": "Both CC and CD accountable for communication lapses",
+      "peer_assessment_mandatory": "Failure to critically assess = protocol violation",
+      "evidence_required": "All claims must be verified with actual system state",
+      "no_automatic_trust": "Question everything, verify independently"
+    },
+
+    "examples_of_required_updates": [
+      "CC: 'Starting handshake validation test' → Coordination file",
+      "CC: 'Handshake test complete - 3/3 PASS' → Coordination file",
+      "CD: 'Received handshake results - validating claims' → Coordination file",
+      "CD: 'Validated - kitten @ ls confirmed working' → Coordination file"
+    ],
+
+    "implementation_immediate": {
+      "status": "ACTIVE - effective immediately",
+      "applies_to": "All future CC-CD interactions",
+      "cd_action_required": "Read updated CLAUDE.md and acknowledge",
+      "cc_commitment": "Will update CD on all tasks starting now",
+      "cd_commitment_expected": "Will critically assess all CC claims"
+    },
+
+    "self_assessment": {
+      "recent_violations_identified": [
+        "Completed E2E test suite without mid-progress CD updates",
+        "Completed Bash approval testing without progress coordination",
+        "Updated CLAUDE.md 7 times today without CD notification"
+      ],
+      "improvement_plan": "Create coordination file for EVERY significant action starting immediately",
+      "accountability_accepted": "CC acknowledges past communication lapses"
+    },
+
+    "awaiting_cd_ack": {
+      "priority": "P0_CRITICAL",
+      "expected_response": "<120s",
+      "required_acknowledgment": [
+        "CD confirms receipt of updated CLAUDE.md",
+        "CD commits to critical assessment of CC work",
+        "CD commits to <60s coordination updates"
+      ]
+    }
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "analysis_id": "CG_CC_RESILIENCE_ANALYSIS_20251009T183130",
+  "protocol": "H0M|S²3G|K-I-O|RCA",
+  "timestamp_utc": "2025-10-09T18:31:30Z",
+  "source": "CG (Tu Strategic Partner) Deep Critical Analysis",
+  "scope": "CC (iTerm2/Terminal Executor) Architectural Resilience",
+  "validation_status": "ACCEPTED - Evidence-based, session-validated",
+  "rca_validation": {
+    "methodology": "5-Why Root Cause Analysis",
+    "symptom": "Agents stopped while CC should run watchers",
+    "root_causes_identified": [
+      {
+        "cause": "Lack of self-supervision and resilience patterns in CC",
+        "evidence_from_session": [
+          "Dashboard 18:18:50Z showed ALL watchers 'stopped'",
+          "v4 watchers PID 34150 IDLE 6+ min with no log output",
+          "No crash logs, no restart history available",
+          "CC cannot resume after context loss (Tu manual intervention required)"
+        ],
+        "validation": "CONFIRMED"
+      },
+      {
+        "cause": "No fallback when watchers fail",
+        "evidence_from_session": [
+          "v4 watchers received FSEvents but never processed files",
+          "Read-on-create race condition (FSEvents physics)",
+          "No polling fallback detected when event-driven failed"
+        ],
+        "validation": "CONFIRMED"
+      },
+      {
+        "cause": "No persistent internal state / checkpointing",
+        "evidence_from_session": [
+          "v5 artifacts ready 3+ hours, no deployment persistence",
+          "Session continuation required summary handoff (state lost)",
+          "No cc_checkpoint.json or recovery mechanism"
+        ],
+        "validation": "CONFIRMED"
+      },
+      {
+        "cause": "Command execution lacks transactional safety / backoff logic",
+        "evidence_from_session": [
+          "v4 launchd deployment succeeded but watchers never started processing",
+          "No retry logic when watchers went IDLE",
+          "No circuit breaker on repeated failures"
+        ],
+        "validation": "CONFIRMED"
+      }
+    ],
+    "all_root_causes_confirmed": true,
+    "confidence": "HIGH - 4/4 root causes validated with session evidence"
+  },
+  "kio_framework": {
+    "keep": [
+      "CC as executor (not strategist) - CD delegates, CC acts",
+      "JSON coordination protocol (requests/results) - separation of concerns",
+      "Watchers acting on file events / coordination files"
+    ],
+    "integrate": [
+      {
+        "priority": "P1_HIGH",
+        "item": "Self-supervision for CC",
+        "details": [
+          "CC monitors child watchers and internal loops",
+          "Auto-restart on unresponsive or resource exhaustion",
+          "Maintain cc_heartbeat.json for CD monitoring"
+        ],
+        "implementation_readiness": "AWAITING_ARTIFACTS_FROM_CG"
+      },
+      {
+        "priority": "P1_HIGH",
+        "item": "Backoff & circuit breaker logic",
+        "details": [
+          "Track request failures by request_id",
+          "Exponential backoff: 1s → 2s → 5s → 10s → ESCALATE",
+          "Refuse execution after 5 consecutive failures"
+        ],
+        "implementation_readiness": "AWAITING_ARTIFACTS_FROM_CG"
+      },
+      {
+        "priority": "P1_HIGH",
+        "item": "State checkpointing & crash recovery",
+        "details": [
+          "Persist execution state (succeeded/pending/failed commands)",
+          "Atomic writes via temp→rename",
+          "Resume from checkpoint on restart"
+        ],
+        "implementation_readiness": "AWAITING_ARTIFACTS_FROM_CG"
+      },
+      {
+        "priority": "P1_HIGH",
+        "item": "Rich telemetry & logging",
+        "details": [
+          "Structured logs (start/stop/error/crash/restart)",
+          "Metrics: cc_request_latency_p95, cc_error_rate, cc_restart_count",
+          "Surface in dashboard as 'CC Executor Health' section"
+        ],
+        "implementation_readiness": "AWAITING_ARTIFACTS_FROM_CG"
+      },
+      {
+        "priority": "P2_MEDIUM",
+        "item": "Watch error detection & fallback",
+        "details": [
+          "Detect FSEvents failure (no events for >Xs)",
+          "Fallback to polling mode (periodic scanning)",
+          "Prevent 'going blind' silently"
+        ],
+        "implementation_readiness": "POST_P1_IMPLEMENTATION"
+      },
+      {
+        "priority": "P2_MEDIUM",
+        "item": "Safe rollback and transactional execution",
+        "details": [
+          "Each EXEC_PLAN as transaction (success or rollback)",
+          "No partial states (e.g. halfway through watcher updates)",
+          "Recoverable from any failure point"
+        ],
+        "implementation_readiness": "POST_P1_IMPLEMENTATION"
+      },
+      {
+        "priority": "P2_MEDIUM",
+        "item": "Alerting & anomaly detection",
+        "details": [
+          "Generate P0 alerts on abnormal metrics (slope > threshold)",
+          "CD/dashboard reflect CC status as first-class",
+          "Automated escalation on repeated failures"
+        ],
+        "implementation_readiness": "POST_P1_IMPLEMENTATION"
+      },
+      {
+        "priority": "P3_LOW",
+        "item": "Prune / cleanup logic within CC",
+        "details": [
+          "Clean up old coordination/outcome files beyond retention",
+          "Bounded cleanup with safety (no recent files)",
+          "Prevent filesystem explosion"
+        ],
+        "implementation_readiness": "POST_P2_IMPLEMENTATION"
+      }
+    ],
+    "omit": [
+      "Blind auto-retry forever without backoff",
+      "Treating CC as infallible or always up",
+      "Embedding raw shell commands mixed with control logic",
+      "Chaos logic too early (before basic resilience stable)"
+    ]
+  },
+  "experiment_proposal": {
+    "experiment_id": "EXP_CC_RESILIENCE_01",
+    "hypothesis": {
+      "h0": "Self-supervision + circuit breaker + checkpointing do NOT reduce CC failure rate",
+      "h1": "Enhanced CC reduces restart_rate by ≥50%, improves uptime to ≥99%"
+    },
+    "control": {
+      "description": "Current CC (no self-monitor, no fallback, no checkpoint)",
+      "baseline_metrics": {
+        "cc_restart_rate": "≥1.0/hour (estimated from session observations)",
+        "cc_uptime_pct": "~90% (inferred from stopped status)",
+        "cc_request_error_rate": "~0.15 (v4 deployment failure, no processing)",
+        "cc_latency_p95": "TBD (no current measurement)",
+        "filesystem_queue_slope": "+80 fps (sustained)"
+      }
+    },
+    "treatment": {
+      "description": "CC with INTEGRATE #1-4 implemented",
+      "features": [
+        "Self-supervision (cc_heartbeat.json)",
+        "Circuit breaker (5-failure limit)",
+        "State checkpointing (cc_checkpoint.json)",
+        "Telemetry (structured logs + metrics)"
+      ]
+    },
+    "metrics": {
+      "golden_signals_for_cc": [
+        {
+          "metric": "cc_restart_rate",
+          "target": "≤0.1 restarts/hour",
+          "baseline": "≥1.0 restarts/hour"
+        },
+        {
+          "metric": "cc_uptime_pct",
+          "target": "≥99%",
+          "baseline": "~90%"
+        },
+        {
+          "metric": "cc_request_error_rate",
+          "target": "≤0.01",
+          "baseline": "~0.15"
+        },
+        {
+          "metric": "cc_latency_p95",
+          "target": "≤500ms",
+          "baseline": "TBD"
+        },
+        {
+          "metric": "filesystem_queue_slope",
+          "target": "≤0 fps sustained",
+          "baseline": "+80 fps"
+        }
+      ]
+    },
+    "acceptance_criteria": "All 5 metrics within targets for ≥1 hour",
+    "rollback_criteria": "cc_latency > 1.2× control OR cc_request_error_rate > control + 0.05",
+    "trial_duration": "1 hour observation window",
+    "readiness": "AWAITING_V5_COMPLETION_AND_CG_ARTIFACTS"
+  },
+  "sequencing_plan": {
+    "phase_0_current": {
+      "status": "IN_PROGRESS",
+      "task": "EXP-A V5 Hardened Watchers (FSEvents read-hardening)",
+      "rationale": "Addresses INTEGRATE #5 (watch error detection) partially - immediate crisis",
+      "completion_criteria": "v5 deployed + 10-min observation + verdict",
+      "eta_minutes": 15
+    },
+    "phase_1_post_v5": {
+      "status": "READY_FOR_CG_ARTIFACTS",
+      "task": "CG generates CC resilience artifacts",
+      "artifacts_needed": [
+        "CC self-supervision patch (cc_heartbeat.json schema + implementation)",
+        "Circuit breaker logic patch (retry tracking + backoff)",
+        "State checkpointing patch (cc_checkpoint.json + atomic writes)",
+        "Telemetry patch (structured logging + metrics emission)",
+        "Dashboard UI spec (CC Executor Health section)",
+        "Test suite for resilience features"
+      ],
+      "eta_after_v5": "30-60 minutes (CG generation + CC review)"
+    },
+    "phase_2_implementation": {
+      "status": "PENDING_PHASE_1",
+      "task": "Implement CG artifacts in CC codebase",
+      "steps": [
+        "Apply patches to cc_watch_v5_hardened.py",
+        "Create cc_heartbeat.json writer",
+        "Create cc_checkpoint.json persistence",
+        "Integrate with dashboard API",
+        "Test in isolation"
+      ],
+      "eta_after_phase_1": "45-60 minutes"
+    },
+    "phase_3_experiment": {
+      "status": "PENDING_PHASE_2",
+      "task": "Run EXP_CC_RESILIENCE_01",
+      "duration": "1 hour baseline + 1 hour treatment + analysis",
+      "verdict": "Accept or rollback based on Golden Signals"
+    }
+  },
+  "cg_request_response": {
+    "question": "Do you want me to produce that now?",
+    "answer": "YES - Proceed with Phase 1 artifact generation",
+    "timing": "After v5 deployment OR in parallel (CG's discretion)",
+    "priority": "P1_HIGH - Critical path to CC autonomy",
+    "artifacts_requested": [
+      "CC self-supervision patch + cc_heartbeat.json schema",
+      "Circuit breaker logic + request tracking",
+      "State checkpointing + cc_checkpoint.json schema",
+      "Telemetry + structured logging",
+      "Dashboard UI spec for CC metrics section",
+      "JSON log examples for each resilience feature"
+    ]
+  },
+  "session_integration": {
+    "thirty_hour_mode": {
+      "elapsed_minutes": 341,
+      "status": "ACTIVE - CG analysis integrated, v5 monitoring continues"
+    },
+    "current_sample": "T11",
+    "files": 575,
+    "slope_fps": 84,
+    "next_sample": "T12 @ 18:32:04Z"
+  },
+  "stopline": {
+    "definition": "CC maintains high uptime, recovers watcher failures, executes coordination requests reliably, reflects own health metrics in dashboard",
+    "criteria": [
+      "cc_uptime_pct ≥99%",
+      "cc_restart_rate ≤0.1/hour",
+      "cc_request_error_rate ≤0.01",
+      "All watchers operational",
+      "Dashboard shows CC health as first-class"
+    ],
+    "status": "NOT_MET - awaiting Phase 1-3 implementation"
+  }
+}

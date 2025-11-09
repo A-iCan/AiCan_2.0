@@ -1,0 +1,55 @@
+{
+  "timestamp": "2025-10-09T06:27:25.275712Z",
+  "analysis_type": "PRELIMINARY_STATISTICAL_ANALYSIS",
+  "sample_count": 30,
+  "sample_interval": "30 seconds",
+  "collection_duration": "15 minutes",
+  "golden_signals_analysis": {
+    "latency_p95_ms": {
+      "mean": 25.076016666666668,
+      "median": 19.37025,
+      "stdev": 13.968416123824968,
+      "min": 16.747500000000002,
+      "max": 68.4225,
+      "cv": 0.5570428632866983,
+      "stability": "unstable"
+    },
+    "saturation_cpu": {
+      "mean": 37.583333333333336,
+      "median": 36.45,
+      "stdev": 9.12888871634452,
+      "min": 22.7,
+      "max": 61.0,
+      "cv": 0.2428972607453087,
+      "stability": "unstable"
+    },
+    "error_rate": {
+      "mean": 0.0,
+      "median": 0.0,
+      "total_errors": 0.0,
+      "error_free_samples": 30
+    },
+    "throughput": {
+      "mean": 1.0,
+      "median": 1.0,
+      "stdev": 0.0,
+      "min": 1.0,
+      "max": 1.0
+    }
+  },
+  "app_correlation_analysis": {},
+  "h0m_hypothesis_testing": {
+    "h0_baseline_stability": {
+      "hypothesis": "System performance is stable (CV < 0.2)",
+      "latency_cv": 0.5570428632866983,
+      "cpu_cv": 0.2428972607453087,
+      "result": "H0 REJECTED",
+      "conclusion": "System baseline is unstable"
+    }
+  },
+  "limitations": {
+    "note": "Preliminary analysis - missing advanced statistical tests (Pearson correlation, regression, p-values)",
+    "requires": "scipy, pandas, scikit-learn for full H\u2080M protocol compliance",
+    "delegated_to": "TAA agents (when available)"
+  }
+}

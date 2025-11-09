@@ -81,7 +81,7 @@ All files have been created and are ready for Vercel deployment.
 **Option 1: Vercel Dashboard (Recommended)**
 ```
 1. Visit https://vercel.com/new
-2. Import repository: A-iCan/AiCan_2.0
+2. Import repository: teano-uTTu-9788/AiCan_2.0
 3. Branch: copilot/deploy-license-verification-endpoint
 4. Project name: devage-api
 5. Click Deploy

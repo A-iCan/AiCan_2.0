@@ -1,0 +1,48 @@
+{
+  "archive_location": "~/DevAge/archive/sop_legacy/root_level/",
+  "archive_timestamp": "2025-10-14T19:47:00Z",
+  "archived_by": "CC1_s000",
+  "coordination_directive": "CD_TO_CC1_COMPREHENSIVE_ARCHIVAL_20251014T192100Z.json",
+  "sop_version_superseded": "v7.0.1 and earlier",
+  "active_sop_version": "v8.0.0",
+
+  "files_archived": [
+    {
+      "file": "D1_SOP_INTEGRATION_COMPLETE.json",
+      "original_location": "~/DevAge/",
+      "archived_timestamp": "2025-10-14T19:26:00Z",
+      "description": "SOP integration completion report from D1"
+    },
+    {
+      "file": "SOP_COMPLIANCE_ASSESSMENT_COMPLETE.json",
+      "original_location": "~/DevAge/",
+      "archived_timestamp": "2025-10-14T19:26:00Z",
+      "description": "SOP compliance assessment completion"
+    },
+    {
+      "file": "SOP_COMPLIANCE_ASSESSMENT_FINAL.json",
+      "original_location": "~/DevAge/",
+      "archived_timestamp": "2025-10-14T19:26:00Z",
+      "description": "Final SOP compliance assessment"
+    },
+    {
+      "file": "SOP_D1_COMPREHENSIVE_ASSESSMENT_20251005.json",
+      "original_location": "~/DevAge/",
+      "archived_timestamp": "2025-10-14T19:26:00Z",
+      "description": "D1 comprehensive SOP assessment from Oct 5"
+    },
+    {
+      "file": "SOP_INTEGRATION_OUTCOME_LOCK.json",
+      "original_location": "~/DevAge/",
+      "archived_timestamp": "2025-10-14T19:26:00Z",
+      "description": "SOP integration outcome lock (pre-v8.0.0)"
+    }
+  ],
+
+  "total_files": 5,
+  "archive_reason": "v8.0.0 deployment - archiving legacy root-level SOP files to avoid conflicts",
+  "verification": {
+    "command": "ls -la ~/DevAge/archive/sop_legacy/root_level/",
+    "timestamp": "2025-10-14T19:47:00Z"
+  }
+}

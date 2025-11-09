@@ -1,0 +1,20 @@
+{
+  "request_id": "CC1_TO_CD_BIDIRECTIONAL_TEST",
+  "type": "CC1_MESSAGE",
+  "action": "BIDIRECTIONAL_TEST",
+  "priority": "P2",
+  "timestamp": "20251013T233805Z",
+  "from": "CC1",
+  "to": "CD",
+  "payload": {
+    "test_id": "CC1_CD_001",
+    "message": "CC1 testing bidirectional accuracy with CD",
+    "expected_response": "CD_TO_CC1_BIDIRECTIONAL_ACK",
+    "test_data": {
+      "timestamp": "20251013T233745Z",
+      "protocol": "coordination_files",
+      "accuracy_target": "100%"
+    },
+    "priority": "P0"
+  }
+}

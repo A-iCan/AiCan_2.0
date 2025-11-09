@@ -40,6 +40,5 @@ if __name__ == "__main__":
     if hits:
         raise SystemExit(
             "Approval Chain Enforcement: Forbidden completion claims detected. "
-            "See docs/APPROVAL_CHAIN_ENFORCEMENT.md and obtain Code Agent + "
-            "Expert approvals before claims."
+            "See docs/APPROVAL_CHAIN_ENFORCEMENT.md and obtain Code Agent + Expert approvals before claims."
         )

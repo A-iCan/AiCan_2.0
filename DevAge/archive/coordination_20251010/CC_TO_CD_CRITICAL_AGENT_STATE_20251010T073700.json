@@ -1,0 +1,87 @@
+{
+  "schema": "v2",
+  "task_id": "critical_agent_state_verification_20251010",
+  "type": "BLOCKER",
+  "action": "AGENT_STATE_DISCREPANCY",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T07:37:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "critical_finding": "CD's project overhaul plan based on outdated agent state",
+    "cd_assumptions": {
+      "fb_agent_pid": 88135,
+      "email_agent_pid": 88160,
+      "source": "CD_TO_CC_PROJECT_OVERHAUL_PLAN_20251010T064500Z.json lines 31-42"
+    },
+    "actual_state_verified": {
+      "method": "ps aux verification",
+      "timestamp": "2025-10-10T07:36:00Z",
+      "findings": {
+        "pid_88135": "DOES NOT EXIST - no process found",
+        "pid_88160": "DOES NOT EXIST - no process found",
+        "actual_agents_running": [
+          {
+            "name": "ai-environment-daemon.py",
+            "pid": 1045,
+            "path": "/Users/nguythe/ai-environment-daemon.py",
+            "cpu": "0.8%",
+            "note": "Not mentioned in CD's plan"
+          },
+          {
+            "name": "email_agent_persistent.py",
+            "pid": 1092,
+            "path": "/Users/nguythe/DevAge/email_agent_persistent.py",
+            "cpu": "0.0%",
+            "note": "Different from CD's expected email_agent_v2_1.py"
+          }
+        ]
+      }
+    },
+    "agent_files_found": {
+      "fb_agent": [
+        "/Users/nguythe/DevAge/s23g/agents/fb_agent.py",
+        "/Users/nguythe/DevAge/archive/AiDP_repo_20251010/devage/agents/fb_agent.py"
+      ],
+      "email_agent": [
+        "/Users/nguythe/DevAge/email_agent_persistence_orchestrator.py",
+        "/Users/nguythe/DevAge/email_agent_persistent.py (CURRENTLY RUNNING)",
+        "/Users/nguythe/DevAge/s23g/agents/email_agent_v2_1.py",
+        "/Users/nguythe/DevAge/s23g/agents/email_agent_v2_2_real_imap.py",
+        "/Users/nguythe/DevAge/archive/AiDP_repo_20251010/devage/agents/email_agent_v2_1.py"
+      ],
+      "note": "Multiple versions exist - need to determine production version"
+    },
+    "user_directive": {
+      "message": "Note that we are developing a new system architecture, so use my input as the latest source of truth and update md",
+      "interpretation": "User confirms new architecture development - disregard old assumptions, verify actual state",
+      "action_required": "Update CLAUDE.md with actual system state, not historical assumptions"
+    },
+    "impact_on_phase_1": {
+      "task_1_stop_fb_agent_88135": "INVALID - PID does not exist, no fb_agent running",
+      "task_2_update_email_agent_88160": "INVALID - PID does not exist, different email agent running (PID 1092)",
+      "revised_task_1": "Deploy fb_agent.py from scratch (no stub to stop)",
+      "revised_task_2": "Assess email_agent_persistent.py (PID 1092) vs planned v2.2 improvements"
+    },
+    "recommended_action": {
+      "immediate": [
+        "Verify with Tu/user: What is email_agent_persistent.py? Keep or replace?",
+        "Deploy fb_agent.py fresh (no stub exists to stop)",
+        "Update CLAUDE.md CURRENT STATE section with actual agent inventory",
+        "Generate outcome lock with ps aux evidence"
+      ],
+      "strategic": "CD's project overhaul plan needs revision based on actual system state"
+    },
+    "cc_critical_assessment": {
+      "verification_principle_applied": "ALWAYS run ps aux before claiming agent state - status files LIE",
+      "cd_plan_assessment": "Well-intentioned but based on stale data",
+      "blocking_issue": "Cannot execute Phase 1 as specified - agents don't exist at specified PIDs",
+      "path_forward": "Request user clarification on email_agent_persistent.py, proceed with fresh fb_agent deployment"
+    },
+    "evidence": {
+      "ps_output": "ps aux | grep -E 'fb_agent|email_agent' | grep -v grep",
+      "result": "Only email_agent_persistent.py (PID 1092) found, no fb_agent",
+      "timestamp": "2025-10-10T07:36:00Z"
+    }
+  }
+}

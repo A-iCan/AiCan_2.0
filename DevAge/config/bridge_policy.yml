@@ -1,0 +1,20 @@
+# Policy for where directives may write files.
+# The Action enforces both allowlisted prefixes and forbidden paths.
+
+allow_prefixes:
+  - "DevAge/coordination/"
+  - "docs/sop/"
+
+forbidden_prefixes:
+  - ".github/"
+  - "secrets/"
+  - "bridge/"
+  - "node_modules/"
+
+labels:
+  - "SOPv17"
+  - "bridge"
+
+default_base_branch: "main"
+pr_reviewers: []  # optional static reviewers
+
