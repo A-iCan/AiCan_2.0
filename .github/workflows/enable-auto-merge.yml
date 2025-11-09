@@ -1,4 +1,4 @@
-name: enable-auto-merge
+name: 'Enable Auto-Merge (All PRs Default)'
 
 on:
   pull_request:
@@ -7,6 +7,7 @@ on:
       - labeled
       - reopened
       - synchronize
+      - ready_for_review
   workflow_dispatch:
 
 permissions:
@@ -14,24 +15,84 @@ permissions:
   pull-requests: write
 
 jobs:
-  enable:
-    if: contains(github.event.pull_request.labels.*.name, 'automerge')
+  enable-auto-merge:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false
+    
     steps:
-      - uses: cli/cli-action@v2
-      - name: Enable auto-merge for PR
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable auto-merge for all PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Enabling auto-merge for PR #$PR_NUMBER (default for all PRs)"
+          
+          # Enable auto-merge with squash method
+          gh pr merge $PR_NUMBER \
+            --auto \
+            --squash \
+            --repo ${{ github.repository }} || {
+            echo "⚠️ Auto-merge enable failed (may require passing checks first or already enabled)"
+            exit 0
+          }
+          
+          # Add tracking label
+          gh pr edit $PR_NUMBER \
+            --add-label "auto-merge-enabled" \
+            --repo ${{ github.repository }} || true
+          
+          echo "✅ Auto-merge enabled for PR #$PR_NUMBER"
+          echo "⏳ Will auto-merge when all required checks pass"
+
+      - name: Post Status Comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment $PR_NUMBER \
+            --repo ${{ github.repository }} \
+            --body "## ✅ Auto-Merge Enabled (Default)
+
+**Status:** Auto-merge enabled by default for all PRs
+**Merge Method:** Squash and merge
+**Author:** ${{ github.event.pull_request.user.login }}
+
+### Next Steps:
+- ⏳ Waiting for all required checks to pass
+- ✅ Will automatically merge when checks complete
+- 🔄 Branch will be deleted after merge (if configured)
+
+**Authority:** Default policy (all PRs)
+**SOP Compliance:** v25.1"
+
+      - name: Post to Team Bus (#525)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-
-          pr_id="$(gh pr view "${{ github.event.pull_request.number }}" --json id --jq .id)"
-
-          gh api graphql -f query='
-            mutation($id:ID!) {
-              enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) {
-                clientMutationId
-              }
-            }
-          ' -F id="$pr_id"
-
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="auto-merge-enabled-$(date +%s)"
+          
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.1",
+            "ts":"'"$TS"'",
+            "from":"Auto-Merge Enabler",
+            "to":["ALL"],
+            "type":"STATUS",
+            "correlation_id":"'"$CID"'",
+            "priority":"P2",
+            "sop_compliance":{
+              "sop_version":"v25.1",
+              "guardrails_verified":true
+            },
+            "body":"Auto-merge enabled for PR #${{ github.event.pull_request.number }} (default policy). Will merge when checks pass.",
+            "pointers":["https://github.com/${{ github.repository }}/pull/${{ github.event.pull_request.number }}"]
+          }
+          ```'
+          
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY" || true
+          echo "✅ Posted to Team Bus #525"

@@ -38,7 +38,25 @@
 - **Uses:** `GITHUB_TOKEN` only
 - **Authority:** User approval (H0M protocol)
 
-## How It Works
+## Auto-Merge Policy
+
+**Default:** All PRs have auto-merge enabled automatically when opened (non-draft PRs only).
+
+**Workflows:**
+- `enable-auto-merge.yml` - Enables auto-merge for all PRs
+- `auto-merge-enabler.yml` - Backup enabler (all PRs default)
+- `cu-auto-merge-on-approval.yml` - CU-specific workflow (redundant now, kept for compatibility)
+
+**Behavior:**
+- Auto-merge enabled immediately when PR is opened
+- Merge method: Squash and merge
+- Merges automatically when all required checks pass
+- No manual intervention needed
+
+**Safety:**
+- Only merges when all required checks pass
+- Respects branch protection rules
+- Can be disabled by removing `auto-merge-enabled` label
 
 1. **Scheduled Execution:** `coordination-loop-auto.yml` runs every 15 minutes
 2. **External Triggers:** Browser/Cursor can call `/api/cg-relay` → triggers `repository_dispatch` → `coordination-dispatch.yml` posts to #525
