@@ -75,9 +75,13 @@ export function estimateEV(me: Candidate, my13: Card[], sims = 2000, cfg: RulesC
   for (let s = 0; s < sims; s++) {
     const d = shuffle(deck.slice());
     const opp13 = d.slice(0, 13) as Card[];
-    const oppCands = generateCandidates(opp13, 1);
+    const oppCands = generateCandidates(opp13, 1, 1); // beamBack=1, beamMid=1 for greedy opponent
     if (!oppCands.length) continue;
-    total += headToHeadUnits(me, oppCands[0], cfg);
+    // Score opponent candidate
+    const opp = oppCands[0];
+    opp.foul = isFoulSafe(opp.front.cards, opp.middle.cards, opp.back.cards);
+    opp.royalties = royalties3(opp.front.cards) + royalties5(opp.middle.cards, "middle") + royalties5(opp.back.cards, "back");
+    total += headToHeadUnits(me, opp, cfg);
   }
   return total / sims;
 }
