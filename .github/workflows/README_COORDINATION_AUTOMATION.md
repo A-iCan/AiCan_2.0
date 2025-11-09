@@ -58,6 +58,8 @@
 - Respects branch protection rules
 - Can be disabled by removing `auto-merge-enabled` label
 
+## How It Works
+
 1. **Scheduled Execution:** `coordination-loop-auto.yml` runs every 15 minutes
 2. **External Triggers:** Browser/Cursor can call `/api/cg-relay` → triggers `repository_dispatch` → `coordination-dispatch.yml` posts to #525
 3. **All Posts Go to #525:** Every workflow explicitly posts to Issue #525 only
