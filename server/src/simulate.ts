@@ -80,21 +80,72 @@ async function getJulesApiKey(): Promise<string> {
 
 async function publishStatus(message: Record<string, unknown>): Promise<boolean> {
   const payload = {
-    schema: 'v1',
-    priority: message.priority ?? 'P0',
+    schema: 'v3',
+    sop_version: 'v25.1',
+    priority: message.priority ?? 'P1',
     type: message.type ?? 'STATUS',
-    agent_id: 'Cursor User 1',
-    agent_name: 'Cursor User 1 (Cloud Run)',
+    correlation_id: message.correlation_id ?? `cu1-status-${Date.now()}`,
+    idempotency_key: message.idempotency_key ?? `idem-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
     timestamp: new Date().toISOString(),
-    ...message
+    agent_id: 'Cursor-User-1',
+    agent_name: 'Cursor User 1 (Cloud Run)',
+    to: message.to ?? ['Google-Gemini'],
+    verification: {
+      mvg_timestamp: new Date().toISOString(),
+      freshness_seconds: 0
+    },
+    sop_compliance: {
+      sop_version: 'v25.1',
+      framework_compliance: ['NNP', 'F2S2', 'H0M']
+    },
+    payload: message.payload ?? message
   };
 
   try {
-    await pubSubClient.topic(STATUS_TOPIC).publishMessage({ json: payload });
+    await statusTopic.publishMessage({ json: payload });
+    console.log(`[Pub/Sub] Published STATUS to ${STATUS_TOPIC}:`, payload.correlation_id);
     return true;
   } catch (error) {
-    console.error('Failed to publish status message', error);
+    console.error('[Pub/Sub] Failed to publish status message', error);
     return false;
+  }
+}
+
+// Pub/Sub subscriber for directives
+async function setupDirectivesSubscriber(): Promise<void> {
+  const subscriptionName = `${DIRECTIVES_TOPIC}-sub`;
+  
+  try {
+    // Get or create subscription
+    let subscription = pubSubClient.subscription(subscriptionName);
+    const [exists] = await subscription.exists();
+    
+    if (!exists) {
+      console.log(`[Pub/Sub] Creating subscription: ${subscriptionName}`);
+      [subscription] = await directivesTopic.createSubscription(subscriptionName, {
+        pushConfig: {
+          pushEndpoint: `${process.env.SERVICE_URL || 'https://copy-of-copy-of-bsx-hand-arranger-448945015343.us-west1.run.app'}/internal/pubsub/directives`
+        }
+      });
+    }
+
+    // For pull-based (development/testing)
+    subscription.on('message', async (message: Message) => {
+      try {
+        const data = JSON.parse(message.data.toString());
+        console.log(`[Pub/Sub] Received directive:`, data.action);
+        
+        await handleDirective(data);
+        message.ack();
+      } catch (error) {
+        console.error('[Pub/Sub] Error processing directive:', error);
+        message.nack();
+      }
+    });
+
+    console.log(`[Pub/Sub] Subscriber listening on ${DIRECTIVES_TOPIC}`);
+  } catch (error) {
+    console.error('[Pub/Sub] Failed to setup subscriber:', error);
   }
 }
 
