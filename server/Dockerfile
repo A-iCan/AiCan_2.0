@@ -1,19 +1,18 @@
-# BSX Coach Cloud Run Dockerfile
-# Multi-stage build for optimized image size
-
+# Multi-stage build for Cloud Run
 FROM node:20-slim AS builder
 
 WORKDIR /app
 
 # Copy package files
-COPY package*.json ./
-COPY packages/bsx-engine/package.json ./packages/bsx-engine/
+COPY server/package.json server/tsconfig.json ./
+COPY packages/bsx-engine/package.json ../packages/bsx-engine/
 
 # Install dependencies
-RUN npm ci --omit=dev
+RUN npm install --legacy-peer-deps
 
-# Copy source code
-COPY . .
+# Copy source
+COPY server/src ./src
+COPY packages/bsx-engine/src ../packages/bsx-engine/src
 
 # Build TypeScript
 RUN npm run build
@@ -23,22 +22,22 @@ FROM node:20-slim
 
 WORKDIR /app
 
-# Copy built files and dependencies
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/package.json ./
+# Copy package files
+COPY server/package.json ./
 
-# Set environment variables
+# Install production dependencies only
+RUN npm install --production --legacy-peer-deps
+
+# Copy built files
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules/@google ./node_modules/@google
+
+# Set environment
 ENV NODE_ENV=production
 ENV PORT=8080
 
 # Expose port
 EXPOSE 8080
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:8080/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
-
 # Start server
 CMD ["node", "dist/server/src/simulate.js"]
-
