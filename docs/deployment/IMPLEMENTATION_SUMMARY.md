@@ -1,6 +1,6 @@
 # Google Cloud Run Deployment Implementation Summary
 
-**Agent**: CU4 (Cursor User 4)  
+**Agent**: Cursor User 4  
 **Date**: 2025-01-09  
 **Status**: ✅ Complete
 

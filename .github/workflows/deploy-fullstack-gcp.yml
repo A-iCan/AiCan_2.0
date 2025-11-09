@@ -141,7 +141,7 @@ jobs:
             "schema":"v3",
             "sop_version":"v25.1",
             "type":"STATUS",
-            "agent_id":"CU4",
+            "agent_id":"CU",
             "agent_name":"Cursor User 4",
             "timestamp":"'"$TS"'",
             "priority":"P1",

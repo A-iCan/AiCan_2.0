@@ -92,7 +92,7 @@ Each agent logs to stdout with format:
 ## Current Status
 
 - ✅ **8 Directives Published:** Shards 101-108 (AA/KK, AA/QQ, AA/JJ, KK/QQ, KK/JJ, QQ/JJ, QQ/TT, JJ/TT)
-- ⏳ **Agents:** Ready for deployment (CU2-CU8)
+- ⏳ **Agents:** Ready for deployment (Cursor User 2 through Cursor User 8)
 - ✅ **BigQuery:** Table ready, test insert successful
 - ✅ **Code:** Refactored, file outputs OMITTED
 
@@ -100,7 +100,7 @@ Each agent logs to stdout with format:
 
 ## Next Steps
 
-1. **Deploy 7 background agents** (CU2-CU8) with updated `run_swarm_agent.py`
+1. **Deploy 7 background agents** (Cursor User 2 through Cursor User 8) with updated `run_swarm_agent.py`
 2. **Monitor BigQuery** for incoming results
 3. **Verify results** appear in table within minutes
 4. **Future:** Refactor AIS app to query BigQuery (complete MLOps loop)
