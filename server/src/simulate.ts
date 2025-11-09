@@ -1,21 +1,319 @@
 /**
  * Cloud Run handler for BSX Coach API
- * 
- * Handles /api/v1/simulate requests with EV-based arrangement ranking.
- * Uses Google AI Studio (Gemini) for advisor rationale.
- * 
+ *
+ * Handles /api/v1/simulate requests with EV-based arrangement ranking and
+ * processes Google Cloud Pub/Sub directives for P0 orchestration.
+ *
  * SOP v25.1 compliant
  * Framework: NNP, F2S2, H0M
  */
 
 import express, { Request, Response } from 'express';
 import { rankByEV, RankByEVOptions } from 'bsx-engine';
-import { getAdvisorRationale } from './advisor-router';
+import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
+import { PubSub, Message } from '@google-cloud/pubsub';
+
+type DirectiveMessage = {
+  action: string;
+  payload?: Record<string, unknown>;
+  correlationId?: string;
+  priority?: string;
+  metadata?: Record<string, unknown>;
+};
+
+type TestResult = {
+  name: string;
+  success: boolean;
+  status?: number;
+  message?: string;
+  details?: Record<string, unknown>;
+};
+
+type TestSuiteOutcome = {
+  ok: boolean;
+  results: TestResult[];
+};
 
 const app = express();
 
 // Middleware
 app.use(express.json());
+
+const pubSubClient = new PubSub();
+const secretManagerClient = new SecretManagerServiceClient();
+
+const PROJECT_ID = process.env.GCP_PROJECT_ID ?? 'gen-lang-client-0749691400';
+const DIRECTIVES_TOPIC = process.env.DIRECTIVES_TOPIC_NAME ?? 'gg-p0-directives';
+const STATUS_TOPIC = process.env.STATUS_TOPIC_NAME ?? 'gg-p0-status';
+const JULES_SECRET_NAME = process.env.JULES_SECRET_NAME ?? `projects/${PROJECT_ID}/secrets/JULES_API_KEY/versions/latest`;
+const SECRET_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+const SAMPLE_HAND = ['AS', 'KH', 'QD', 'JC', 'TC', '9H', '8D', '7C', '6S', '5H', '4D', '3C', '2S'];
+
+// Pub/Sub topics
+const directivesTopic = pubSubClient.topic(DIRECTIVES_TOPIC);
+const statusTopic = pubSubClient.topic(STATUS_TOPIC);
+
+let cachedSecret: { value: string; expiresAt: number } | null = null;
+
+async function getJulesApiKey(): Promise<string> {
+  const now = Date.now();
+  if (cachedSecret && cachedSecret.expiresAt > now) {
+    return cachedSecret.value;
+  }
+
+  const [version] = await secretManagerClient.accessSecretVersion({
+    name: JULES_SECRET_NAME
+  });
+
+  const secretValue = version.payload?.data?.toString();
+  if (!secretValue) {
+    throw new Error('Secret Manager returned empty payload for JULES_API_KEY');
+  }
+
+  cachedSecret = {
+    value: secretValue,
+    expiresAt: now + SECRET_CACHE_TTL_MS
+  };
+
+  return secretValue;
+}
+
+async function publishStatus(message: Record<string, unknown>): Promise<boolean> {
+  const payload = {
+    schema: 'v1',
+    priority: message.priority ?? 'P0',
+    type: message.type ?? 'STATUS',
+    agent_id: 'Cursor User 1',
+    agent_name: 'Cursor User 1 (Cloud Run)',
+    timestamp: new Date().toISOString(),
+    ...message
+  };
+
+  try {
+    await pubSubClient.topic(STATUS_TOPIC).publishMessage({ json: payload });
+    return true;
+  } catch (error) {
+    console.error('Failed to publish status message', error);
+    return false;
+  }
+}
+
+async function createJulesSession(sessionRequest: unknown): Promise<Record<string, unknown>> {
+  const apiKey = await getJulesApiKey();
+  const response = await fetch('https://jules.googleapis.com/v1alpha/sessions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': apiKey
+    },
+    body: JSON.stringify(sessionRequest)
+  });
+
+  let body: Record<string, unknown> = {};
+  try {
+    body = await response.json();
+  } catch (error) {
+    console.warn('Jules API returned non-JSON response', error);
+  }
+
+  if (!response.ok) {
+    throw new Error(`Jules API error (${response.status}): ${JSON.stringify(body)}`);
+  }
+
+  return body;
+}
+
+async function checkMonetization401(config: Record<string, unknown>): Promise<TestResult> {
+  const baseUrl = (config.monetizedApiBaseUrl as string) ?? process.env.MONETIZED_API_BASE_URL;
+  if (!baseUrl) {
+    return {
+      name: 'monetization_401',
+      success: false,
+      message: 'MONETIZED_API_BASE_URL not configured'
+    };
+  }
+
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/bsx/advise`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ cards: SAMPLE_HAND, mode: 'ultra' })
+    });
+
+    return {
+      name: 'monetization_401',
+      success: response.status === 401,
+      status: response.status,
+      message: response.status === 401 ? 'Received expected 401 response' : 'Unexpected response status'
+    };
+  } catch (error) {
+    return {
+      name: 'monetization_401',
+      success: false,
+      message: `Request failed: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
+}
+
+async function checkMonetization200(config: Record<string, unknown>): Promise<TestResult> {
+  const baseUrl = (config.monetizedApiBaseUrl as string) ?? process.env.MONETIZED_API_BASE_URL;
+  const apiKey = (config.monetizedApiKey as string) ?? process.env.MONETIZED_API_KEY;
+
+  if (!baseUrl) {
+    return {
+      name: 'monetization_200',
+      success: false,
+      message: 'MONETIZED_API_BASE_URL not configured'
+    };
+  }
+
+  if (!apiKey) {
+    return {
+      name: 'monetization_200',
+      success: false,
+      message: 'MONETIZED_API_KEY not configured'
+    };
+  }
+
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/api/bsx/advise`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey
+      },
+      body: JSON.stringify({ cards: SAMPLE_HAND, mode: 'ultra' })
+    });
+
+    return {
+      name: 'monetization_200',
+      success: response.status === 200,
+      status: response.status,
+      message: response.status === 200 ? 'Received expected 200 response' : 'Unexpected response status'
+    };
+  } catch (error) {
+    return {
+      name: 'monetization_200',
+      success: false,
+      message: `Request failed: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
+}
+
+async function busPingPong(): Promise<TestResult> {
+  const correlationId = `cu1-bus-ping-${Date.now()}`;
+  const published = await publishStatus({
+    type: 'PING',
+    correlation_id: correlationId,
+    status: 'COMPLETE',
+    action: 'bus_ping',
+    message: 'Bus ping acknowledgement',
+    test: true
+  });
+
+  return {
+    name: 'bus_ping',
+    success: published,
+    message: published ? 'Status message published to Pub/Sub bus' : 'Failed to publish status message',
+    details: { correlationId }
+  };
+}
+
+async function runTestSuite(config: Record<string, unknown>): Promise<TestSuiteOutcome> {
+  const results: TestResult[] = [];
+
+  const monetization401 = await checkMonetization401(config);
+  results.push(monetization401);
+
+  const monetization200 = await checkMonetization200(config);
+  results.push(monetization200);
+
+  const busTest = await busPingPong();
+  results.push(busTest);
+
+  const ok = results.every((result) => result.success);
+  return { ok, results };
+}
+
+async function handleDirective(directive: DirectiveMessage): Promise<void> {
+  const correlationId = directive.correlationId ?? `cu1-directive-${Date.now()}`;
+
+  switch (directive.action) {
+    case 'ping': {
+      await publishStatus({
+        correlation_id: correlationId,
+        status: 'COMPLETE',
+        action: 'ping',
+        message: 'Heartbeat acknowledged'
+      });
+      return;
+    }
+    case 'run_jules_session': {
+      const sessionPayload = directive.payload?.session ?? directive.payload?.sessionPayload ?? directive.payload;
+      if (!sessionPayload || typeof sessionPayload !== 'object') {
+        throw new Error('Directive missing session payload');
+      }
+
+      const julesResponse = await createJulesSession(sessionPayload);
+      await publishStatus({
+        correlation_id: correlationId,
+        status: 'COMPLETE',
+        action: 'run_jules_session',
+        details: {
+          sessionId: julesResponse.id ?? julesResponse.name,
+          url: julesResponse.url
+        }
+      });
+      return;
+    }
+    case 'run_test_suite': {
+      const outcome = await runTestSuite(directive.payload ?? {});
+      await publishStatus({
+        correlation_id: correlationId,
+        status: outcome.ok ? 'COMPLETE' : 'FAILED',
+        action: 'run_test_suite',
+        details: outcome
+      });
+      if (!outcome.ok) {
+        throw new Error('One or more test cases failed');
+      }
+      return;
+    }
+    default: {
+      await publishStatus({
+        correlation_id: correlationId,
+        status: 'FAILED',
+        action: directive.action,
+        error: 'UNKNOWN_ACTION'
+      });
+      throw new Error(`Unknown directive action: ${directive.action}`);
+    }
+  }
+}
+
+function decodeDirectiveRequest(body: any): DirectiveMessage {
+  if (!body?.message?.data) {
+    throw new Error('Missing message data in Pub/Sub push request');
+  }
+
+  const buffer = Buffer.from(body.message.data, 'base64');
+  const decoded = buffer.toString('utf8');
+
+  let directive: DirectiveMessage;
+  try {
+    directive = JSON.parse(decoded);
+  } catch (error) {
+    throw new Error(`Failed to parse directive payload: ${error instanceof Error ? error.message : String(error)}`);
+  }
+
+  if (!directive?.action || typeof directive.action !== 'string') {
+    throw new Error('Directive payload missing action string');
+  }
+
+  return directive;
+}
 
 // Health check endpoint
 app.get('/health', (_req: Request, res: Response) => {
@@ -24,6 +322,38 @@ app.get('/health', (_req: Request, res: Response) => {
     engine_version: 'bsx-0.2.0',
     timestamp: new Date().toISOString()
   });
+});
+
+// Pub/Sub directive endpoint
+app.post('/internal/pubsub/directives', async (req: Request, res: Response) => {
+  let directive: DirectiveMessage | null = null;
+
+  try {
+    directive = decodeDirectiveRequest(req.body);
+  } catch (error) {
+    await publishStatus({
+      status: 'FAILED',
+      action: 'decode_directive',
+      error: error instanceof Error ? error.message : String(error)
+    });
+    return res.status(400).json({
+      error: 'Invalid directive payload',
+      message: error instanceof Error ? error.message : String(error)
+    });
+  }
+
+  try {
+    await handleDirective(directive);
+    return res.status(204).send();
+  } catch (error) {
+    await publishStatus({
+      correlation_id: directive.correlationId ?? null,
+      status: 'FAILED',
+      action: directive.action,
+      error: error instanceof Error ? error.message : String(error)
+    });
+    return res.status(204).send();
+  }
 });
 
 // Main simulation endpoint
@@ -80,33 +410,12 @@ app.post('/api/v1/simulate', async (req: Request, res: Response) => {
     }
 
     const best = topK[0];
-    
-    // Get advisor rationale (if requested)
-    let advisor = null;
-    if (best && req.body.includeAdvisor !== false) {
-      try {
-        advisor = await getAdvisorRationale(
-          {
-            frontHand: best.frontHand,
-            midHand: best.midHand,
-            backHand: best.backHand
-          },
-          best.ev,
-          { opponentArchetype, mode: req.body.mode || 'balanced' }
-        );
-      } catch (error: any) {
-        console.error('Advisor error:', error);
-        // Continue without advisor if it fails
-      }
-    }
-    
     const t1 = Date.now();
 
     // Response
     res.json({
       topK,
       stats: best?.ev ?? null,
-      advisor,
       meta: {
         engine_version: 'bsx-0.2.0',
         rules_version,
@@ -116,11 +425,10 @@ app.post('/api/v1/simulate', async (req: Request, res: Response) => {
         opponent_archetype: opponentArchetype
       }
     });
-
   } catch (error: any) {
     const t1 = Date.now();
     console.error('Simulation error:', error);
-    
+
     res.status(500).json({
       error: 'Internal server error',
       message: error?.message ?? String(error),
@@ -140,6 +448,13 @@ app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) 
     message: err.message
   });
 });
+
+if (require.main === module) {
+  const port = Number(process.env.PORT ?? 8080);
+  app.listen(port, () => {
+    console.log(`[bsx-coach] listening on port ${port}`);
+  });
+}
 
 export default app;
 
