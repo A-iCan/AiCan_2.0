@@ -1,0 +1,9 @@
+{
+  "hand": "AA/KK",
+  "ev_stacked": -10.513,
+  "ev_split": 20.069,
+  "delta": 30.582,
+  "runtime_seconds": 11030,
+  "simulations": 1000000,
+  "random_seed": 0.12345
+}

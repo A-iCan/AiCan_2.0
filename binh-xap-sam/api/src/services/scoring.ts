@@ -4,7 +4,7 @@
 
 // Uses poker-evaluator for 3/5-card ranking (Two Plus Two LUT).
 
-import PokerEvaluator = require("poker-evaluator");
+import PokerEvaluator from "poker-evaluator";
 import type { Card } from "../domain/types";
 
 // ---------- Card normalization ----------

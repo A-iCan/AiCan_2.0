@@ -8,7 +8,7 @@
 // - Royalties are data-driven and foul-safe
 
 /* eslint-disable @typescript-eslint/no-use-before-define */
-import PokerEvaluator = require('poker-evaluator');
+import PokerEvaluator from 'poker-evaluator';
 import type { Card, Candidate } from '../domain/types';
 import { estimateEV } from './simulation';
 import { royalties3, royalties5, isFoulSafe } from './scoring';
