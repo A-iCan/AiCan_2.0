@@ -28,6 +28,16 @@
 - **Actions:** Posts ACK + STATUS to Team Bus #525
 - **Uses:** `GITHUB_TOKEN` only
 
+### 4. CU Auto-Merge on User Approval
+**File:** `.github/workflows/cu-auto-merge-on-approval.yml`
+- **Triggers:** PR review approval or `user-approved` label
+- **Actions:** 
+  - Detects PRs from Cursor Users (CU1, CU2, etc.)
+  - Enables auto-merge when user approves
+  - Posts status to Team Bus #525
+- **Uses:** `GITHUB_TOKEN` only
+- **Authority:** User approval (H0M protocol)
+
 ## How It Works
 
 1. **Scheduled Execution:** `coordination-loop-auto.yml` runs every 15 minutes

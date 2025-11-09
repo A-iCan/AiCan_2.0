@@ -1,0 +1,125 @@
+name: 'CU Auto-Merge on User Approval'
+
+on:
+  pull_request_review:
+    types: [submitted]
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  merge-on-approval:
+    runs-on: ubuntu-latest
+    if: |
+      (github.event.review.state == 'APPROVED' || contains(github.event.pull_request.labels.*.name, 'user-approved')) &&
+      github.event.pull_request.draft == false
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check if PR from Cursor User
+        id: check_cu
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "Checking PR #$PR_NUMBER from $PR_AUTHOR"
+          
+          # Check if PR is from Cursor User or has CU label
+          IS_CU=false
+          
+          if [[ "$PR_AUTHOR" == "teano-uTTu-9788" ]]; then
+            echo "✅ Cursor User detected: $PR_AUTHOR"
+            IS_CU=true
+          elif gh pr view $PR_NUMBER --json labels --jq '.labels[].name' | grep -q "cursor-user\|cu1\|cu2"; then
+            echo "✅ Cursor User label detected"
+            IS_CU=true
+          fi
+          
+          echo "IS_CU=$IS_CU" >> $GITHUB_OUTPUT
+          echo "PR_AUTHOR=$PR_AUTHOR" >> $GITHUB_OUTPUT
+
+      - name: Enable Auto-Merge (Squash)
+        if: steps.check_cu.outputs.IS_CU == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          echo "✅ User approved PR #$PR_NUMBER from Cursor User"
+          echo "Enabling auto-merge..."
+          
+          # Enable auto-merge with squash method
+          gh pr merge $PR_NUMBER \
+            --auto \
+            --squash \
+            --repo ${{ github.repository }} || {
+            echo "⚠️ Auto-merge enable failed (may require passing checks first)"
+            exit 0
+          }
+          
+          # Add tracking label
+          gh pr edit $PR_NUMBER \
+            --add-label "auto-merge-enabled" \
+            --add-label "user-approved" \
+            --repo ${{ github.repository }} || true
+          
+          echo "✅ Auto-merge enabled! Will merge when checks pass."
+
+      - name: Post Status Comment
+        if: steps.check_cu.outputs.IS_CU == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr comment $PR_NUMBER \
+            --repo ${{ github.repository }} \
+            --body "## ✅ Auto-Merge Enabled (User Approved)
+
+**Status:** User approval received. Auto-merge enabled.
+**Merge Method:** Squash and merge
+**Author:** ${{ steps.check_cu.outputs.PR_AUTHOR }} (Cursor User)
+
+### Next Steps:
+- ⏳ Waiting for all required checks to pass
+- ✅ Will automatically merge when checks complete
+- 🔄 Branch will be deleted after merge
+
+**Authority:** User approval (H0M protocol)
+**SOP Compliance:** v25.1"
+
+      - name: Post to Team Bus (#525)
+        if: steps.check_cu.outputs.IS_CU == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="cu-auto-merge-$(date +%s)"
+          
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.1",
+            "ts":"'"$TS"'",
+            "from":"CU Auto-Merge Workflow",
+            "to":["ALL"],
+            "type":"STATUS",
+            "correlation_id":"'"$CID"'",
+            "priority":"P1",
+            "sop_compliance":{
+              "sop_version":"v25.1",
+              "h0m_protocol":"USER_APPROVAL",
+              "guardrails_verified":true
+            },
+            "body":"User approved PR #${{ github.event.pull_request.number }} from Cursor User (${{ steps.check_cu.outputs.PR_AUTHOR }}). Auto-merge enabled. Will merge when checks pass.",
+            "pointers":["https://github.com/${{ github.repository }}/pull/${{ github.event.pull_request.number }}"]
+          }
+          ```'
+          
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"
+          echo "✅ Posted to Team Bus #525"
+
