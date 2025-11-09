@@ -37,7 +37,7 @@ def run_bus_test():
         print(f"Publishing 'PING' directive to {DIRECTIVES_TOPIC_ID}...")
         message_data = b'{"action": "PING", "correlation_id": "test-ping-123"}'
         future = publisher.publish(directives_topic_path, message_data)
-        message_id = future.get()
+        message_id = future.result()
         print(f"✅ Message {message_id} published.")
 
         # 3. Pull from the subscription, waiting for a 'PONG'
