@@ -18,18 +18,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          CID="${{ github.event.client_payload.correlation_id || 'unknown' }}"
+          CID="${{ github.event.client_payload.correlation_id || 'coordination-dispatch-'$(date +%s) }}"
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          BODY='```json
+          IDEM="$(openssl rand -hex 16)"
+          BODY='```bus
           {
             "schema":"v3",
             "sop_version":"v25.1",
-            "ts":"'"$TS"'",
-            "from":"Coordination Dispatch Listener",
+            "timestamp":"'"$TS"'",
+            "agent_id":"Coordination-Dispatch",
+            "agent_name":"Coordination Dispatch Listener",
             "to":["ALL"],
             "type":"STATUS",
             "correlation_id":"'"$CID"'",
             "priority":"P2",
+            "idempotency_key":"'"$IDEM"'",
             "sop_compliance":{
               "sop_version":"v25.1",
               "guardrails_verified":true,
@@ -37,7 +40,10 @@ jobs:
               "evidence_provided":true
             },
             "body":"Coordination dispatch received. Event type: coordination-dispatch. Posted to Team Bus #525.",
-            "pointers":["https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"]
+            "pointers": {
+              "team_bus":"https://github.com/${{ github.repository }}/issues/525",
+              "workflow_run":"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
           }
           ```'
           gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"

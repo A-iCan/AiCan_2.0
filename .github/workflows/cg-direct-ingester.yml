@@ -1,0 +1,71 @@
+name: 'CG Direct Ingester → Team Bus #525'
+
+on:
+  schedule: [{ cron: '*/2 * * * *' }]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+env:
+  BUS_ISSUE_NUMBER: '525'
+  STATE_FILE: 'docs/cg_ingest_state.json'
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require URL secret
+        run: |
+          test -n "${{ secrets.CG_SHARED_CHAT_URL }}" || { echo "Missing secret CG_SHARED_CHAT_URL"; exit 1; }
+
+      - name: Fetch page
+        run: curl -fsSL "${{ secrets.CG_SHARED_CHAT_URL }}" -o /tmp/page.html
+
+      - name: Extract first ```bus block
+        run: |
+          awk 'BEGIN{f=0} /^```bus/{f=1;next} /^```/{if(f==1){exit}} f==1{print}' /tmp/page.html > /tmp/bus.json || true
+          if [ ! -s /tmp/bus.json ]; then
+            echo "No bus block found"; exit 0
+          fi
+
+      - name: Validate schema v3 + pointers object
+        run: jq -e '.schema=="v3" and ((.payload.pointers|type=="object") or (.pointers|type=="object")) and (.type|length>0) and (.priority|length>0)' /tmp/bus.json
+
+      - name: De-dup (content hash)
+        id: dedup
+        run: |
+          HASH=$(sha256sum /tmp/bus.json | cut -d' ' -f1)
+          echo "hash=$HASH" >> $GITHUB_OUTPUT
+          [ -f "${{ env.STATE_FILE }}" ] || echo '{"hashes":[]}' > "${{ env.STATE_FILE }}"
+          if jq -e --arg h "$HASH" '.hashes | index($h)' "${{ env.STATE_FILE }}" >/dev/null; then
+            echo "should_post=0" >> $GITHUB_OUTPUT
+            echo "Already posted"
+            exit 0
+          fi
+          echo "should_post=1" >> $GITHUB_OUTPUT
+
+      - name: Post to Team Bus (#525)
+        if: steps.dedup.outputs.should_post == '1'
+        env: { GH_TOKEN: ${{ secrets.GITHUB_TOKEN }} }
+        run: |
+          BODY="\`\`\`bus
+          $(cat /tmp/bus.json)
+          \`\`\`"
+          gh issue comment ${{ env.BUS_ISSUE_NUMBER }} -R ${{ github.repository }} --body "$BODY"
+
+      - name: Record hash
+        if: steps.dedup.outputs.should_post == '1'
+        run: |
+          HASH='${{ steps.dedup.outputs.hash }}'
+          jq --arg h "$HASH" '.hashes += [$h] | .hashes |= (.[-1000:])' "${{ env.STATE_FILE }}" > /tmp/state.json
+          mv /tmp/state.json "${{ env.STATE_FILE }}"
+          git config user.name "cg-direct-ingester"
+          git config user.email "cg-direct-ingester@users.noreply.github.com"
+          git add "${{ env.STATE_FILE }}"
+          git commit -m "chore(cg-ingest): record posted hash $HASH" || true
+          git push || true
+

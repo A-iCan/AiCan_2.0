@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '*/15 * * * *'  # Every 15 minutes
   workflow_dispatch:
+    inputs:
+      post_ack:
+        description: 'Post an ACK comment to #525'
+        required: false
+        default: 'false'
   repository_dispatch:
     types: [coordination-dispatch]
 
@@ -35,23 +40,27 @@ jobs:
           echo "✅ Read Team Bus: $COMMENTS comments"
 
       - name: Post ACK to Team Bus (#525)
+        if: ${{ inputs.post_ack == 'true' || env.POST_ACK == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           CID="coordination-loop-ack-$(date +%s)"
+          IDEM="$(openssl rand -hex 16)"
           COMMENTS="${{ steps.read-bus.outputs.comment_count }}"
           
-          BODY='```json
+          BODY='```bus
           {
             "schema":"v3",
             "sop_version":"v25.1",
-            "ts":"'"$TS"'",
-            "from":"Coordination Loop (Auto)",
+            "timestamp":"'"$TS"'",
+            "agent_id":"Coordination-Loop-Auto",
+            "agent_name":"Coordination Loop (Auto)",
             "to":["ALL"],
             "type":"ACK",
             "correlation_id":"'"$CID"'",
             "priority":"P2",
+            "idempotency_key":"'"$IDEM"'",
             "sop_compliance":{
               "sop_version":"v25.1",
               "cpp_phase":"ACK",
@@ -59,7 +68,11 @@ jobs:
               "framework_compliance":["NNP","F2S2","H0M"],
               "evidence_collected":true
             },
-            "body":"Read Team Bus at '"$TS"'. Comment count: '"$COMMENTS"'. Latest comment: '"${{ steps.read-bus.outputs.last_comment }}"'. Coordination loop active."
+            "body":"Read Team Bus at '"$TS"'. Comment count: '"$COMMENTS"'. Latest comment: '"${{ steps.read-bus.outputs.last_comment }}"'. Coordination loop active.",
+            "pointers": {
+              "team_bus":"https://github.com/${{ github.repository }}/issues/525",
+              "workflow_run":"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
           }
           ```'
           
@@ -74,17 +87,20 @@ jobs:
           TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           CID="coordination-loop-status-$(date +%s)"
           RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          IDEM="$(openssl rand -hex 16)"
           
-          BODY='```json
+          BODY='```bus
           {
             "schema":"v3",
             "sop_version":"v25.1",
-            "ts":"'"$TS"'",
-            "from":"Coordination Loop (Auto)",
+            "timestamp":"'"$TS"'",
+            "agent_id":"Coordination-Loop-Auto",
+            "agent_name":"Coordination Loop (Auto)",
             "to":["ALL"],
             "type":"STATUS",
             "correlation_id":"'"$CID"'",
             "priority":"P2",
+            "idempotency_key":"'"$IDEM"'",
             "sop_compliance":{
               "sop_version":"v25.1",
               "guardrails_verified":true,
@@ -94,7 +110,10 @@ jobs:
               "failures_documented":true
             },
             "body":"Coordination loop execution complete. Team Bus #525 active with '"${{ steps.read-bus.outputs.comment_count }}"' comments. All automation using GITHUB_TOKEN (no local tokens).",
-            "pointers":["'"$RUN_URL"'"]
+            "pointers": {
+              "team_bus":"https://github.com/${{ github.repository }}/issues/525",
+              "workflow_run":"'"$RUN_URL"'"
+            }
           }
           ```'
           
