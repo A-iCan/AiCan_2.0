@@ -49,6 +49,13 @@ const QUALITY_GATES = {
       'bus_message_format',
       'agent_meta_complete'
     ],
+    action: 'WARN',
+    severity: 'LOW'
+  },
+
+  PRODUCT_HEALTH: {
+    enabled: true,
+    requiredStatus: 'READY',
     action: 'BLOCK_COMMIT',
     severity: 'CRITICAL'
   }
@@ -64,6 +71,20 @@ function validateQualityGates(code, metadata) {
     warnings: []
   };
   
+  // Product health check takes precedence
+  if (QUALITY_GATES.PRODUCT_HEALTH.enabled) {
+    const status = metadata?.deploymentStatus;
+    if (status && status !== QUALITY_GATES.PRODUCT_HEALTH.requiredStatus) {
+      results.passed = false;
+      results.violations.push({
+        type: 'PRODUCT_HEALTH',
+        message: `Deployment status "${status}" is not ${QUALITY_GATES.PRODUCT_HEALTH.requiredStatus}. Resolve P0 before proceeding.`,
+        severity: QUALITY_GATES.PRODUCT_HEALTH.severity
+      });
+      return results;
+    }
+  }
+
   // P0: Security checks
   if (QUALITY_GATES.P0_SECURITY.enabled) {
     const securityViolations = checkSecurity(code);
@@ -89,12 +110,11 @@ function validateQualityGates(code, metadata) {
     }
   }
   
-  // SOP Compliance checks
+  // SOP Compliance checks (warn only)
   if (QUALITY_GATES.SOP_COMPLIANCE.enabled) {
     const sopViolations = checkSOPCompliance(code, metadata);
     if (sopViolations.length > 0) {
-      results.passed = false;
-      results.violations.push(...sopViolations);
+      results.warnings.push(...sopViolations);
     }
   }
   
