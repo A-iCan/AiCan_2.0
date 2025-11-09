@@ -6,9 +6,12 @@
 set -euo pipefail
 
 # Configuration
-# NOTE: Using AiCan team (not uttu-9788) per user directive
+# NOTE: AiCan is the display name for account "uttu-9788"
+# Team ID: team_fLcJxtjXFV2LQ9PKxtagFBgm (AiCan team)
+# Account slug: uttu-9788 (URL identifier, not team name)
+# Multiple GitHub users (uttu-9788, teanowin) deploying is normal for teams
 VERCEL_TOKEN="${VERCEL_TOKEN:-Fw1VwvTQ8xqJtoHr1cL961HM}"
-VERCEL_ORG_ID="${VERCEL_ORG_ID:-team_fLcJxtjXFV2LQ9PKxtagFBgm}"  # AiCan team ID (update if different)
+VERCEL_ORG_ID="${VERCEL_ORG_ID:-team_fLcJxtjXFV2LQ9PKxtagFBgm}"  # AiCan team ID
 VERCEL_PROJECT_ID="${VERCEL_PROJECT_ID:-prj_EGIWHmoysx4dDBeVt6ySYmEJNyyq}"
 PROJECT_DIR="blackjack-multiplayer-ais"
 APP_SUBDIR="binh-xap-sam"
