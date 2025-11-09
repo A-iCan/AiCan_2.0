@@ -74,12 +74,17 @@ _c3_ack () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
-    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    # Generate better idempotency key (timestamp + random + PID)
+    local idempotency_key="idem-$(date +%s)-$RANDOM-$$"
+    # Derive agent_id from agent name (e.g., "Cursor User 2" -> "CU2")
+    local agent_id=$(echo "$AGENT_NAME" | sed -E 's/Cursor User ([0-9]+)/CU\1/; s/Cursor ([0-9]+)/CU\1/; s/Claude Code ([0-9]+)/CC\1/; s/ChatGPT/CG/; s/Google Gemini/GG/')
     local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
     local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
     local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
+    local freshness_seconds=0
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
+        --arg agent_id "$agent_id" \
         --arg corr "$corr_id" \
         --arg msg "$message" \
         --arg ts "$TS" \
@@ -87,16 +92,25 @@ _c3_ack () {
         --arg team_bus "$team_bus_url" \
         --arg workflow "$workflow_url" \
         --arg runs "$runs_url" \
+        --arg freshness "$freshness_seconds" \
         '{
             schema: "v3",
             sop_version: "v25.1",
+            sop: "v25.1",
             ts: $ts,
+            timestamp: $ts,
             from: $from,
+            agent_id: $agent_id,
+            agent_name: $from,
             to: ["ALL"],
             type: "ACK",
             correlation_id: $corr,
             idempotency_key: $idemp,
             priority: "P2",
+            verification: {
+                mvg_timestamp: $ts,
+                freshness_seconds: ($freshness | tonumber)
+            },
             sop_compliance: {
                 sop_version: "v25.1",
                 cpp_phase: "ACK",
@@ -125,12 +139,6 @@ $payload
     
     if gh issue comment $BUS_ISSUE -R $REPO --body "$body" 2>/dev/null; then
         echo "✅ ACK posted to Team Bus #$BUS_ISSUE with correlation_id: $corr_id"
-        
-        # Also append to local bus file for backward compatibility
-        local BUS_FILE="${HOME}/DevAge/bus/message_bus.jsonl"
-        if [ -f "$BUS_FILE" ]; then
-            echo "$payload" >> "$BUS_FILE"
-        fi
     else
         echo "❌ Failed to post to Team Bus #$BUS_ISSUE"
         echo "   Check: gh auth status"
@@ -150,12 +158,15 @@ _c3_status () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
-    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    local idempotency_key="idem-$(date +%s)-$RANDOM-$$"
+    local agent_id=$(echo "$AGENT_NAME" | sed -E 's/Cursor User ([0-9]+)/CU\1/; s/Cursor ([0-9]+)/CU\1/; s/Claude Code ([0-9]+)/CC\1/; s/ChatGPT/CG/; s/Google Gemini/GG/')
     local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
     local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
     local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
+    local freshness_seconds=0
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
+        --arg agent_id "$agent_id" \
         --arg corr "$corr_id" \
         --arg stat "$task_status" \
         --arg msg "$message" \
@@ -164,16 +175,25 @@ _c3_status () {
         --arg team_bus "$team_bus_url" \
         --arg workflow "$workflow_url" \
         --arg runs "$runs_url" \
+        --arg freshness "$freshness_seconds" \
         '{
             schema: "v3",
             sop_version: "v25.1",
+            sop: "v25.1",
             ts: $ts,
+            timestamp: $ts,
             from: $from,
+            agent_id: $agent_id,
+            agent_name: $from,
             to: ["ALL"],
             type: "STATUS",
             correlation_id: $corr,
             idempotency_key: $idemp,
             priority: "P2",
+            verification: {
+                mvg_timestamp: $ts,
+                freshness_seconds: ($freshness | tonumber)
+            },
             sop_compliance: {
                 sop_version: "v25.1",
                 guardrails_verified: true,
@@ -206,12 +226,6 @@ $payload
     
     if gh issue comment $BUS_ISSUE -R $REPO --body "$body" 2>/dev/null; then
         echo "✅ STATUS posted to Team Bus #$BUS_ISSUE"
-        
-        # Also append to local bus file for backward compatibility
-        local BUS_FILE="${HOME}/DevAge/bus/message_bus.jsonl"
-        if [ -f "$BUS_FILE" ]; then
-            echo "$payload" >> "$BUS_FILE"
-        fi
     else
         echo "❌ Failed to post to Team Bus #$BUS_ISSUE"
         echo "   Check: gh auth status"
@@ -232,12 +246,15 @@ _c3_directive () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
-    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    local idempotency_key="idem-$(date +%s)-$RANDOM-$$"
+    local agent_id=$(echo "$AGENT_NAME" | sed -E 's/Cursor User ([0-9]+)/CU\1/; s/Cursor ([0-9]+)/CU\1/; s/Claude Code ([0-9]+)/CC\1/; s/ChatGPT/CG/; s/Google Gemini/GG/')
     local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
     local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
     local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
+    local freshness_seconds=0
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
+        --arg agent_id "$agent_id" \
         --arg to "$to" \
         --arg corr "$corr_id" \
         --arg act "$action" \
@@ -247,17 +264,26 @@ _c3_directive () {
         --arg team_bus "$team_bus_url" \
         --arg workflow "$workflow_url" \
         --arg runs "$runs_url" \
+        --arg freshness "$freshness_seconds" \
         '{
             schema: "v3",
             sop_version: "v25.1",
+            sop: "v25.1",
             ts: $ts,
+            timestamp: $ts,
             from: $from,
+            agent_id: $agent_id,
+            agent_name: $from,
             to: [$to],
             type: "DIRECTIVE",
             correlation_id: $corr,
             idempotency_key: $idemp,
             priority: "P1",
             action: $act,
+            verification: {
+                mvg_timestamp: $ts,
+                freshness_seconds: ($freshness | tonumber)
+            },
             sop_compliance: {
                 sop_version: "v25.1",
                 cpp_phase: "DIRECTIVE",
@@ -286,12 +312,6 @@ $payload
     
     if gh issue comment $BUS_ISSUE -R $REPO --body "$body" 2>/dev/null; then
         echo "✅ DIRECTIVE posted to Team Bus #$BUS_ISSUE"
-        
-        # Also append to local bus file for backward compatibility
-        local BUS_FILE="${HOME}/DevAge/bus/message_bus.jsonl"
-        if [ -f "$BUS_FILE" ]; then
-            echo "$payload" >> "$BUS_FILE"
-        fi
     else
         echo "❌ Failed to post to Team Bus #$BUS_ISSUE"
         echo "   Check: gh auth status"
@@ -408,8 +428,7 @@ Features:
 - Idempotency keys for deduplication
 - Relay endpoint support (coordination-dispatch)
 
-Note: All commands post to GitHub Issue #525. Local bus file (~/DevAge/bus/message_bus.jsonl) 
-      is also updated for backward compatibility.
+Note: All commands post to GitHub Issue #525 ONLY (SOP v25.1 - no local bus files).
 
 Configuration:
 - C3_AGENT_NAME: Your agent name (default: "Cursor User 2")
