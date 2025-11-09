@@ -1,0 +1,145 @@
+openapi: 3.0.0
+info:
+  title: bsx-coach
+  version: v1
+  description: Binh Xap Sam (Chinese Poker) coaching API - EV-based arrangement recommendations
+servers:
+  - url: https://YOUR-GATEWAY-HOSTNAME
+    description: API Gateway endpoint (replace with your actual gateway hostname)
+
+paths:
+  /api/v1/simulate:
+    post:
+      summary: Simulate card arrangements with EV-based ranking
+      description: |
+        Returns top-K arrangements ranked by Expected Value (EV) using Monte-Carlo simulation.
+        Supports opponent archetypes (GTO, Conservative, RoyaltyChaser) and SURRENDER logic.
+      security:
+        - api_key: []
+      x-google-backend:
+        address: https://COPY-OF-COPY-OF-BSX-HAND-ARRANGER-448945015343.us-west1.run.app
+        jwt_audience: https://COPY-OF-COPY-OF-BSX-HAND-ARRANGER-448945015343.us-west1.run.app
+        path_translation: APPEND_PATH_TO_ADDRESS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cards
+                - sims
+              properties:
+                cards:
+                  type: array
+                  items:
+                    type: string
+                  minItems: 13
+                  maxItems: 13
+                  description: Array of 13 card strings (e.g., ["As", "Kh", "Qd", "Jc", ...])
+                sims:
+                  type: integer
+                  minimum: 1000
+                  maximum: 50000
+                  default: 8000
+                  description: Number of Monte-Carlo simulations to run
+                opponents:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  default: 1
+                  description: Number of opponents to simulate against
+                rules_version:
+                  type: string
+                  default: "v1"
+                  description: Rules version (v1 = standard Binh Xap Sam)
+                opponentArchetype:
+                  type: string
+                  enum:
+                    - GTO
+                    - Conservative
+                    - RoyaltyChaser
+                  default: "GTO"
+                  description: |
+                    Opponent playing style:
+                    - GTO: Game Theory Optimal (baseline)
+                    - Conservative: Favors safe arrangements, avoids fouls
+                    - RoyaltyChaser: Aggressively pursues royalty bonuses
+      responses:
+        '200':
+          description: Successful simulation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  topK:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        frontHand:
+                          type: array
+                          items:
+                            type: string
+                        midHand:
+                          type: array
+                          items:
+                            type: string
+                        backHand:
+                          type: array
+                          items:
+                            type: string
+                        ev:
+                          type: object
+                          properties:
+                            mean:
+                              type: number
+                            stdev:
+                              type: number
+                            ci95:
+                              type: array
+                              items:
+                                type: number
+                            sims:
+                              type: integer
+                            pScooped:
+                              type: number
+                              description: Probability of being scooped (≥0.40 triggers SURRENDER)
+                        foul:
+                          type: boolean
+                        royaltiesTotal:
+                          type: number
+                        rationale:
+                          type: array
+                          items:
+                            type: string
+                  stats:
+                    type: object
+                    description: Statistics for the best arrangement
+                  meta:
+                    type: object
+                    properties:
+                      engine_version:
+                        type: string
+                      rules_version:
+                        type: string
+                      latency_ms:
+                        type: integer
+        '400':
+          description: Invalid request (bad hand format, invalid parameters)
+        '401':
+          description: Missing or invalid API key
+        '429':
+          description: Rate limit exceeded
+        '500':
+          description: Internal server error
+
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: x-api-key
+      in: header
+      description: API key for authentication (Free/Pro/Ultra tiers)
+
