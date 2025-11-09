@@ -8,6 +8,7 @@
 export C3_AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
 export C3_BUS_ISSUE="${C3_BUS_ISSUE:-525}"
 export C3_REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
+export C3_RELAY_HOST="${C3_RELAY_HOST:-https://aican-read.vercel.app}"
 
 # Main command dispatcher
 / () {
@@ -20,6 +21,7 @@ export C3_REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
         (directive | d) _c3_directive "$@" ;;
         (exec | e) _c3_execute "$@" ;;
         (loop | l) _c3_loop "$@" ;;
+        (relay | relay-trigger) _c3_relay_trigger "$@" ;;
         (help | h | "") _c3_help ;;
         (*) echo "Unknown command: $cmd"
             _c3_help
@@ -72,11 +74,13 @@ _c3_ack () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
+    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
         --arg msg "$message" \
         --arg ts "$TS" \
+        --arg idemp "$idempotency_key" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -85,6 +89,7 @@ _c3_ack () {
             to: ["ALL"],
             type: "ACK",
             correlation_id: $corr,
+            idempotency_key: $idemp,
             priority: "P2",
             sop_compliance: {
                 sop_version: "v25.1",
@@ -93,14 +98,22 @@ _c3_ack () {
                 framework_compliance: ["NNP", "F2S2", "H0M"],
                 evidence_collected: true
             },
-            body: $msg
+            body: $msg,
+            payload: {
+                action: "ack_and_init_coordination",
+                pointers: {
+                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
+                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
+                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                }
+            }
         }')
     
     echo "$payload" | jq .
     echo ""
     
-    # Post to GitHub Issue #525
-    local body="\`\`\`json
+    # Post to GitHub Issue #525 (use bus fence per new system)
+    local body="\`\`\`bus
 $payload
 \`\`\`"
     
@@ -131,12 +144,14 @@ _c3_status () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
+    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
         --arg stat "$task_status" \
         --arg msg "$message" \
         --arg ts "$TS" \
+        --arg idemp "$idempotency_key" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -145,6 +160,7 @@ _c3_status () {
             to: ["ALL"],
             type: "STATUS",
             correlation_id: $corr,
+            idempotency_key: $idemp,
             priority: "P2",
             sop_compliance: {
                 sop_version: "v25.1",
@@ -157,14 +173,22 @@ _c3_status () {
             body: {
                 status: $stat,
                 details: $msg
+            },
+            payload: {
+                action: "status_update",
+                pointers: {
+                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
+                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
+                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                }
             }
         }')
     
     echo "$payload" | jq .
     echo ""
     
-    # Post to GitHub Issue #525
-    local body="\`\`\`json
+    # Post to GitHub Issue #525 (use bus fence per new system)
+    local body="\`\`\`bus
 $payload
 \`\`\`"
     
@@ -196,6 +220,7 @@ _c3_directive () {
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
+    local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg to "$to" \
@@ -203,6 +228,7 @@ _c3_directive () {
         --arg act "$action" \
         --arg goal "$goal" \
         --arg ts "$TS" \
+        --arg idemp "$idempotency_key" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -211,6 +237,7 @@ _c3_directive () {
             to: [$to],
             type: "DIRECTIVE",
             correlation_id: $corr,
+            idempotency_key: $idemp,
             priority: "P1",
             action: $act,
             sop_compliance: {
@@ -220,14 +247,22 @@ _c3_directive () {
             },
             body: {
                 goal: $goal
+            },
+            payload: {
+                action: $act,
+                pointers: {
+                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
+                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
+                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                }
             }
         }')
     
     echo "$payload" | jq .
     echo ""
     
-    # Post to GitHub Issue #525
-    local body="\`\`\`json
+    # Post to GitHub Issue #525 (use bus fence per new system)
+    local body="\`\`\`bus
 $payload
 \`\`\`"
     
@@ -271,6 +306,38 @@ _c3_execute () {
     fi
 }
 
+# RELAY TRIGGER - Trigger repository_dispatch via relay endpoint
+_c3_relay_trigger () {
+    echo "🔗 C³ RELAY TRIGGER - Trigger coordination-dispatch"
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    local note="${1:-CG initiating coordination loop}"
+    local action="${2:-coordination}"
+    local to="${3:-ALL}"
+    local RELAY_HOST="${C3_RELAY_HOST:-https://aican-read.vercel.app}"
+    local CID="cg-relay-$(date +%s)"
+    
+    echo "Relay endpoint: $RELAY_HOST/api/cg-relay"
+    echo "Correlation ID: $CID"
+    echo ""
+    
+    local response=$(curl -sS -X POST "$RELAY_HOST/api/cg-relay" \
+        -H "Content-Type: application/json" \
+        -d "{\"note\":\"$note\",\"action\":\"$action\",\"to\":[\"$to\"]}" 2>&1)
+    
+    if echo "$response" | jq . >/dev/null 2>&1; then
+        echo "✅ Relay response:"
+        echo "$response" | jq .
+        echo ""
+        echo "📊 Check workflow runs:"
+        echo "https://github.com/${C3_REPO:-A-iCan/AiCan_2.0}/actions/workflows/coordination-dispatch.yml"
+    else
+        echo "⚠️  Relay response (may be HTML/auth page):"
+        echo "$response" | head -10
+        echo ""
+        echo "💡 If you see 401/404, the relay endpoint may need configuration"
+    fi
+}
+
 # LOOP - Full C³ loop: READ → ACK → EXECUTE → STATUS
 _c3_loop () {
     echo "🔄 C³ FULL LOOP - READ → ACK → EXECUTE → STATUS"
@@ -296,11 +363,12 @@ Usage: / <command> [args]
 
 Commands:
   read, r [count]              Read last N messages from Team Bus #525 (default: 20)
-  ack, a [message]             Post ACK to Team Bus #525
-  status, s [status] [msg]    Post STATUS to Team Bus #525
-  directive, d [to] [action]  Post DIRECTIVE to Team Bus #525
+  ack, a [message]             Post ACK to Team Bus #525 (schema v3, bus fence)
+  status, s [status] [msg]    Post STATUS to Team Bus #525 (schema v3, bus fence)
+  directive, d [to] [action]  Post DIRECTIVE to Team Bus #525 (schema v3, bus fence)
   exec, e <command>           Execute command with STATUS tracking
   loop, l [command]           Full C³ loop: READ → ACK → EXEC → STATUS
+  relay [note] [action]       Trigger repository_dispatch via relay endpoint
   help, h                     Show this help
 
 Examples:
@@ -315,8 +383,19 @@ Team Bus: GitHub Issue #525 (A-iCan/AiCan_2.0)
 Protocol: READ → ACK → EXECUTE → STATUS (C³ - Coordination Cubed)
 SOP Version: v25.1
 
+Features:
+- Schema v3 compliant (pointers-only payloads)
+- Bus fence format (```bus ... ```)
+- Full agent names (no abbreviations)
+- Idempotency keys for deduplication
+- Relay endpoint support (coordination-dispatch)
+
 Note: All commands post to GitHub Issue #525. Local bus file (~/DevAge/bus/message_bus.jsonl) 
       is also updated for backward compatibility.
+
+Configuration:
+- C3_AGENT_NAME: Your agent name (default: "Cursor User 2")
+- C3_RELAY_HOST: Relay endpoint host (default: "https://aican-read.vercel.app")
 HELP
 }
 
