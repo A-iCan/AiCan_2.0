@@ -20,6 +20,9 @@ paths:
         address: https://COPY-OF-COPY-OF-BSX-HAND-ARRANGER-448945015343.us-west1.run.app
         jwt_audience: https://COPY-OF-COPY-OF-BSX-HAND-ARRANGER-448945015343.us-west1.run.app
         path_translation: APPEND_PATH_TO_ADDRESS
+        deadline: 30.0
+        authentication:
+          service_account: gateway-invoker@YOUR_PROJECT_ID.iam.gserviceaccount.com
       requestBody:
         required: true
         content:
