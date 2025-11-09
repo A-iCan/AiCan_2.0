@@ -8,6 +8,8 @@ on:
       - reopened
       - synchronize
       - ready_for_review
+      - converted_to_draft
+      - ready_for_review
   workflow_dispatch:
 
 permissions:
@@ -31,13 +33,28 @@ jobs:
           echo "Enabling auto-merge for PR #$PR_NUMBER (default for all PRs)"
           
           # Enable auto-merge with squash method
-          gh pr merge $PR_NUMBER \
-            --auto \
-            --squash \
-            --repo ${{ github.repository }} || {
-            echo "⚠️ Auto-merge enable failed (may require passing checks first or already enabled)"
-            exit 0
-          }
+          # Retry logic: sometimes GitHub needs a moment to process the PR
+          MAX_RETRIES=3
+          RETRY_COUNT=0
+          
+          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+            if gh pr merge $PR_NUMBER \
+              --auto \
+              --squash \
+              --repo ${{ github.repository }} 2>&1; then
+              echo "✅ Auto-merge enabled successfully"
+              break
+            else
+              RETRY_COUNT=$((RETRY_COUNT + 1))
+              if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+                echo "⏳ Retry $RETRY_COUNT/$MAX_RETRIES in 5 seconds..."
+                sleep 5
+              else
+                echo "⚠️ Auto-merge enable failed after $MAX_RETRIES attempts (may require passing checks first or already enabled)"
+                exit 0
+              fi
+            fi
+          done
           
           # Add tracking label
           gh pr edit $PR_NUMBER \

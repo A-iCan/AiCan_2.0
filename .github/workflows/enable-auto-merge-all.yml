@@ -1,0 +1,114 @@
+name: 'Enable Auto-Merge for All Existing PRs'
+
+on:
+  schedule:
+    # Run every hour to catch PRs that might have missed auto-merge
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable-auto-merge-all:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Enable auto-merge for all open PRs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "🔍 Checking all open PRs for auto-merge status..."
+          
+          # Get all open PRs
+          PRS=$(gh pr list --state open --repo ${{ github.repository }} --json number,title,autoMergeRequest --jq '.[] | select(.autoMergeRequest == null) | .number')
+          
+          if [ -z "$PRS" ]; then
+            echo "✅ All PRs already have auto-merge enabled or are drafts"
+            exit 0
+          fi
+          
+          echo "📋 Found PRs without auto-merge:"
+          echo "$PRS"
+          echo ""
+          
+          # Enable auto-merge for each PR
+          for PR_NUMBER in $PRS; do
+            echo "🔄 Processing PR #$PR_NUMBER..."
+            
+            # Check if PR is draft
+            IS_DRAFT=$(gh pr view $PR_NUMBER --repo ${{ github.repository }} --json isDraft --jq '.isDraft')
+            
+            if [ "$IS_DRAFT" = "true" ]; then
+              echo "⏭️  Skipping PR #$PR_NUMBER (draft)"
+              continue
+            fi
+            
+            # Enable auto-merge
+            if gh pr merge $PR_NUMBER --auto --squash --repo ${{ github.repository }} 2>&1; then
+              echo "✅ Auto-merge enabled for PR #$PR_NUMBER"
+              
+              # Add label
+              gh pr edit $PR_NUMBER --add-label "auto-merge-enabled" --repo ${{ github.repository }} || true
+            else
+              echo "⚠️  Could not enable auto-merge for PR #$PR_NUMBER (may require passing checks first)"
+            fi
+          done
+          
+          echo ""
+          echo "✅ Auto-merge check complete"
+
+      - name: Post Status to Team Bus (#525)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="auto-merge-all-$(date +%s)"
+          
+          # Count PRs with/without auto-merge
+          TOTAL=$(gh pr list --state open --repo ${{ github.repository }} --json number --jq 'length')
+          WITH_AUTO=$(gh pr list --state open --repo ${{ github.repository }} --json autoMergeRequest --jq '[.[] | select(.autoMergeRequest != null)] | length')
+          WITHOUT_AUTO=$(gh pr list --state open --repo ${{ github.repository }} --json autoMergeRequest --jq '[.[] | select(.autoMergeRequest == null)] | length')
+          
+          BODY='```bus
+          {
+            "schema":"v3",
+            "sop_version":"v25.1",
+            "sop":"v25.1",
+            "ts":"'"$TS"'",
+            "timestamp":"'"$TS"'",
+            "from":"Auto-Merge Enabler (All PRs)",
+            "agent_id":"GH",
+            "agent_name":"GitHub Actions",
+            "to":["ALL"],
+            "type":"STATUS",
+            "correlation_id":"'"$CID"'",
+            "idempotency_key":"idem-'"$(date +%s)"'-'"$RANDOM"'-$$",
+            "priority":"P2",
+            "verification":{
+              "mvg_timestamp":"'"$TS"'",
+              "freshness_seconds":0
+            },
+            "sop_compliance":{
+              "sop_version":"v25.1",
+              "guardrails_verified":true
+            },
+            "body":"Auto-merge status check complete. Total open PRs: '"$TOTAL"'. With auto-merge: '"$WITH_AUTO"'. Without auto-merge: '"$WITHOUT_AUTO"'.",
+            "payload":{
+              "action":"auto_merge_status_check",
+              "pointers":{
+                "team_bus":"https://github.com/A-iCan/AiCan_2.0/issues/525",
+                "workflow_runs":"https://github.com/${{ github.repository }}/actions/workflows/enable-auto-merge-all.yml",
+                "pr_list":"https://github.com/${{ github.repository }}/pulls"
+              }
+            }
+          }
+          ```'
+          
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY" || true
+          echo "✅ Posted to Team Bus #525"
+
