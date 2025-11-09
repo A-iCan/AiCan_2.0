@@ -75,12 +75,18 @@ _c3_ack () {
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
+    local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
+    local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
         --arg msg "$message" \
         --arg ts "$TS" \
         --arg idemp "$idempotency_key" \
+        --arg team_bus "$team_bus_url" \
+        --arg workflow "$workflow_url" \
+        --arg runs "$runs_url" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -102,9 +108,9 @@ _c3_ack () {
             payload: {
                 action: "ack_and_init_coordination",
                 pointers: {
-                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
-                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
-                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                    team_bus: $team_bus,
+                    listener_workflow_yaml: $workflow,
+                    runs_query: $runs
                 }
             }
         }')
@@ -145,6 +151,9 @@ _c3_status () {
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
+    local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
+    local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
@@ -152,6 +161,9 @@ _c3_status () {
         --arg msg "$message" \
         --arg ts "$TS" \
         --arg idemp "$idempotency_key" \
+        --arg team_bus "$team_bus_url" \
+        --arg workflow "$workflow_url" \
+        --arg runs "$runs_url" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -177,9 +189,9 @@ _c3_status () {
             payload: {
                 action: "status_update",
                 pointers: {
-                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
-                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
-                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                    team_bus: $team_bus,
+                    listener_workflow_yaml: $workflow,
+                    runs_query: $runs
                 }
             }
         }')
@@ -221,6 +233,9 @@ _c3_directive () {
     local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local idempotency_key="idem-$RANDOM-$RANDOM-$RANDOM"
+    local team_bus_url="https://github.com/$REPO/issues/$BUS_ISSUE"
+    local workflow_url="https://github.com/$REPO/blob/main/.github/workflows/coordination-dispatch.yml"
+    local runs_url="https://github.com/$REPO/actions/workflows/coordination-dispatch.yml"
     local payload=$(jq -nc \
         --arg from "$AGENT_NAME" \
         --arg to "$to" \
@@ -229,6 +244,9 @@ _c3_directive () {
         --arg goal "$goal" \
         --arg ts "$TS" \
         --arg idemp "$idempotency_key" \
+        --arg team_bus "$team_bus_url" \
+        --arg workflow "$workflow_url" \
+        --arg runs "$runs_url" \
         '{
             schema: "v3",
             sop_version: "v25.1",
@@ -251,9 +269,9 @@ _c3_directive () {
             payload: {
                 action: $act,
                 pointers: {
-                    team_bus: ("https://github.com/" + env.C3_REPO + "/issues/" + env.C3_BUS_ISSUE),
-                    listener_workflow_yaml: ("https://github.com/" + env.C3_REPO + "/blob/main/.github/workflows/coordination-dispatch.yml"),
-                    runs_query: ("https://github.com/" + env.C3_REPO + "/actions/workflows/coordination-dispatch.yml")
+                    team_bus: $team_bus,
+                    listener_workflow_yaml: $workflow,
+                    runs_query: $runs
                 }
             }
         }')
