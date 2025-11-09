@@ -2,6 +2,7 @@
  * Cloud Run handler for BSX Coach API
  * 
  * Handles /api/v1/simulate requests with EV-based arrangement ranking.
+ * Uses Google AI Studio (Gemini) for advisor rationale.
  * 
  * SOP v25.1 compliant
  * Framework: NNP, F2S2, H0M
@@ -9,6 +10,7 @@
 
 import express, { Request, Response } from 'express';
 import { rankByEV, RankByEVOptions } from 'bsx-engine';
+import { getAdvisorRationale } from './advisor-router';
 
 const app = express();
 
@@ -78,12 +80,33 @@ app.post('/api/v1/simulate', async (req: Request, res: Response) => {
     }
 
     const best = topK[0];
+    
+    // Get advisor rationale (if requested)
+    let advisor = null;
+    if (best && req.body.includeAdvisor !== false) {
+      try {
+        advisor = await getAdvisorRationale(
+          {
+            frontHand: best.frontHand,
+            midHand: best.midHand,
+            backHand: best.backHand
+          },
+          best.ev,
+          { opponentArchetype, mode: req.body.mode || 'balanced' }
+        );
+      } catch (error: any) {
+        console.error('Advisor error:', error);
+        // Continue without advisor if it fails
+      }
+    }
+    
     const t1 = Date.now();
 
     // Response
     res.json({
       topK,
       stats: best?.ev ?? null,
+      advisor,
       meta: {
         engine_version: 'bsx-0.2.0',
         rules_version,
