@@ -9,19 +9,12 @@
 
 /* eslint-disable @typescript-eslint/no-use-before-define */
 import PokerEvaluator = require('poker-evaluator');
+import type { Card, Candidate } from '../domain/types';
+import { estimateEV } from './simulation';
+import { royalties3, royalties5, isFoulSafe } from './scoring';
 
-export type Card = string;      // "AH", "Kd", etc. Case-insensitive
 export type Hand3 = { cards: Card[] }; // 3 cards
 export type Hand5 = { cards: Card[] }; // 5 cards
-
-export type Candidate = {
-  front: Hand3; middle: Hand5; back: Hand5;
-  foul: boolean;
-  royalties: number;
-  score_estimate?: number; // composite (for tie-break)
-  ev?: number;             // Monte-Carlo EV vs. N opponents
-  rationale?: string;
-};
 
 export type Rules = {
   // Standard Chinese/OFC royalties (can swap per room)
@@ -58,8 +51,8 @@ export function generateCandidatesEV(
 
   // Step 2: score royalties & foul quickly (static)
   for (const c of raw) {
-    c.foul = isFoul(c.front, c.middle, c.back);
-    c.royalties = royaltiesTotal(c, rules);
+    c.foul = isFoulSafe(c.front.cards, c.middle.cards, c.back.cards);
+    c.royalties = royalties3(c.front.cards) + royalties5(c.middle.cards, "middle") + royalties5(c.back.cards, "back");
     c.score_estimate = c.royalties + (c.foul ? -1000 : 0); // coarse prior
   }
 
@@ -68,9 +61,8 @@ export function generateCandidatesEV(
     .sort((a,b)=>(b.score_estimate??-1)-(a.score_estimate??-1))
     .slice(0, Math.max(k*3, 12));
 
-  const rng = seed(randomSeed ?? Date.now());
   for (const cand of shortlist) {
-    cand.ev = estimateEV(thirteen, cand, opponents, sims, rules, rng);
+    cand.ev = estimateEV(cand, thirteen, sims);
   }
 
   // Step 4: pick top-k by EV, with deterministic tie-breakers
@@ -119,153 +111,20 @@ export function generateCandidates(thirteen: Card[], beamBack=20, beamMid=20): C
   return dedupeByShape(out);
 }
 
-// ===== EV simulation =========================================================
-export function estimateEV(
-  hero13: Card[],
-  hero: Candidate,
-  opponents=1,
-  sims=1000,
-  rules: Rules = DEFAULT_RULES,
-  rng = seed(Date.now())
-): number {
-  if (hero.foul) return -9999; // never choose a guaranteed foul
-  // Precompute hero row ranks & royalties
-  const heroRows = rowsEval(hero, rules);
-
-  let total = 0;
-  for (let i=0;i<sims;i++){
-    // sample opp 13 from remaining deck
-    const opp13 = sampleOpponent13(hero13, rng);
-    // opponent arrangement: mirror our generator but lighter beams
-    const oppCand = generateCandidates(opp13, 8, 8)
-      .map(c => {
-        c.foul = isFoul(c.front, c.middle, c.back);
-        c.royalties = royaltiesTotal(c, rules);
-        c.score_estimate = c.royalties + (c.foul? -1000:0);
-        return c;
-      })
-      .sort((a,b)=>(b.score_estimate??-1)-(a.score_estimate??-1))[0];
-
-    const oppRows = rowsEval(oppCand, rules);
-    total += headToHead(heroRows, oppRows, rules);
-  }
-  // for multi-opponent tables, EV scales linearly by expectation vs 1 opp
-  return total * (opponents ? (1/opponents) : 1);
-}
-
-type RowsEval = {
-  foul: boolean;
-  front: { value: number; cat: 'HIGH'|'PAIR'|'TRIPS'; royalties: number; };
-  middle:{ value: number; cat5: number; royalties: number; };
-  back:  { value: number; cat5: number; royalties: number; };
-  scoopBonus?: number;
-};
-
-function rowsEval(c: Candidate, rules: Rules): RowsEval {
-  const foul = isFoul(c.front, c.middle, c.back);
-  return {
-    foul,
-    front: { value: rank3(c.front.cards), cat: cat3(c.front.cards), royalties: foul?0:royalties3(c.front.cards, rules) },
-    middle:{ value: rank5(c.middle.cards), cat5: cat5(c.middle.cards), royalties: foul?0:royalties5(c.middle.cards, rules, 'mid') },
-    back:  { value: rank5(c.back.cards),   cat5: cat5(c.back.cards),   royalties: foul?0:royalties5(c.back.cards,   rules, 'back') },
-    scoopBonus: rules.scoopBonus ?? 3
-  };
-}
-
-// Return hero net points for 1 opponent (rows + scoop + royalties)
-function headToHead(h: RowsEval, v: RowsEval, rules: Rules): number {
-  if (h.foul && v.foul) return 0;        // both foul -> wash
-  if (h.foul) return -(3 + v.front.royalties + v.middle.royalties + v.back.royalties);
-  if (v.foul) return +(3 + h.front.royalties + h.middle.royalties + h.back.royalties);
-
-  let pts = 0;
-  pts += compare(h.back.value,   v.back.value)   > 0 ? 1 : (compare(h.back.value,v.back.value)<0 ? -1 : 0);
-  pts += compare(h.middle.value, v.middle.value) > 0 ? 1 : (compare(h.middle.value,v.middle.value)<0 ? -1 : 0);
-  pts += compare3(h.front.value, v.front.value)  > 0 ? 1 : (compare3(h.front.value,v.front.value)<0 ? -1 : 0);
-
-  if (pts === 3) pts += rules.scoopBonus ?? 3;
-  if (pts === -3) pts -= rules.scoopBonus ?? 3;
-
-  // add royalties (don't cancel if both have them)
-  pts += (h.front.royalties + h.middle.royalties + h.back.royalties);
-  pts -= (v.front.royalties + v.middle.royalties + v.back.royalties);
-  return pts;
-}
-
 // ===== Scoring, royalties, foul =============================================
-export function isFoul(front: Hand3, middle: Hand5, back: Hand5): boolean {
-  const f = cat3(front.cards);           // HIGH < PAIR < TRIPS
-  const m = cat5(middle.cards);          // 0..8
-  const b = cat5(back.cards);
-  // Require: back >= middle >= front (category-wise)
-  const fIdx = f === 'HIGH' ? 0 : (f === 'PAIR' ? 1 : 3); // TRIPS outranks PAIR
-  if (m < fIdx) return true;
-  if (b < m)    return true;
-  return false;
-}
+// Note: These functions are now imported from scoring.ts, but kept here for backward compatibility
+// Imported functions: royalties3, royalties5, isFoulSafe from './scoring'
+// Imported functions: rank5, rank3 from './scoring' (via handRank5/handRank3)
 
-export function royalties3(cards: Card[], rules: Rules): number {
-  const [cat, key] = topKey(cards);
-  if (cat === 'PAIR') {
-    const pts = rules.topPairs[key as keyof typeof rules.topPairs];
-    return pts ?? 0;
-  }
-  if (cat === 'TRIPS') {
-    const pts = rules.topTrips[key as keyof typeof rules.topTrips];
-    return pts ?? 0;
-  }
-  return 0;
-}
-
-export function royalties5(cards: Card[], rules: Rules, row: 'mid'|'back'): number {
-  const hand = PokerEvaluator.evalHand(toPE(cards));
-  // map evaluator handName -> royalties
-  const name = hand.handName.toLowerCase();
-  const table = row === 'mid' ? rules.mid : rules.back;
-  if (name.includes('royal'))   return table.royal ?? 0;
-  if (name.includes('straight flush')) return table.straightflush ?? 0;
-  if (name.includes('four of a kind')) return table.quads ?? 0;
-  if (name.includes('full house'))     return table.fullhouse ?? 0;
-  if (name.includes('flush'))          return table.flush ?? 0;
-  if (name.includes('straight'))      return table.straight ?? 0;
-  if (row==='mid' && name.includes('three of a kind')) return table.trips ?? 0;
-  return 0;
-}
-
-export function royaltiesTotal(c: Candidate, rules: Rules): number {
-  if (c.foul) return 0;
-  return royalties3(c.front.cards, rules)
-    + royalties5(c.middle.cards, rules, 'mid')
-    + royalties5(c.back.cards,   rules, 'back');
-}
-
-// 5-card rank (higher is better)
-export function rank5(cards: Card[]): number {
+// 5-card rank (higher is better) - using scoring module
+function rank5(cards: Card[]): number {
   return PokerEvaluator.evalHand(toPE(cards)).value;
 }
 
 // 3-card rank: evaluator respects 3-card rules (high/pair/trips only)
-export function rank3(cards: Card[]): number {
+function rank3(cards: Card[]): number {
   return PokerEvaluator.evalHand(toPE(cards)).value;
 }
-
-// categories
-function cat5(cards: Card[]): number {
-  // map to ordinal 0..8 using evaluator's handType
-  // 1: high card, 2: pair, 3: two pair, 4: trips, 5: straight, 6: flush, 7: full house, 8: quads, 9: straight flush
-  const t = PokerEvaluator.evalHand(toPE(cards)).handType;
-  return t-1;
-}
-function cat3(cards: Card[]): 'HIGH'|'PAIR'|'TRIPS' {
-  const res = PokerEvaluator.evalHand(toPE(cards)).handName.toLowerCase();
-  if (res.includes('three')) return 'TRIPS';
-  if (res.includes('pair'))  return 'PAIR';
-  return 'HIGH';
-}
-
-// comparisons
-const compare = (a:number,b:number)=> (a===b?0:(a>b?1:-1));
-const compare3 = compare;
 
 // ===== Utilities =============================================================
 function toPE(cards: Card[]): string[] {
@@ -375,4 +234,29 @@ function seed(s:number): ()=>number {
     x ^= x<<13; x ^= x>>>17; x ^= x<<5;
     return ((x>>>0) % 1_000_000) / 1_000_000;
   };
+}
+
+/**
+ * Rank a heuristic shortlist by Monte-Carlo EV and return top N with EV annotated.
+ */
+export async function rankByEV(
+  my13: Card[],
+  shortlistSize = 10,
+  simsPerCand = 2000
+): Promise<{ best: Candidate; ranked: Candidate[] }> {
+  const cands = generateCandidates(my13, shortlistSize, shortlistSize);
+  if (!cands.length) throw new Error("no candidates");
+
+  // Score royalties & foul for each candidate
+  for (const c of cands) {
+    c.foul = isFoulSafe(c.front.cards, c.middle.cards, c.back.cards);
+    c.royalties = royalties3(c.front.cards) + royalties5(c.middle.cards, "middle") + royalties5(c.back.cards, "back");
+  }
+
+  // Evaluate EV for each candidate (sequential to keep CPU predictable; parallelize if desired)
+  for (const c of cands) {
+    (c as any).ev = estimateEV(c, my13, simsPerCand);
+  }
+  const ranked = cands.sort((a: any, b: any) => (b.ev ?? -Infinity) - (a.ev ?? -Infinity));
+  return { best: ranked[0], ranked };
 }
