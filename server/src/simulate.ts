@@ -238,15 +238,22 @@ async function runTestSuite(config: Record<string, unknown>): Promise<TestSuiteO
 }
 
 async function handleDirective(directive: DirectiveMessage): Promise<void> {
-  const correlationId = directive.correlationId ?? `cu1-directive-${Date.now()}`;
+  const correlationId = directive.correlationId ?? directive.correlation_id ?? `cu1-directive-${Date.now()}`;
+  const action = directive.action?.toLowerCase() ?? 'unknown';
 
-  switch (directive.action) {
-    case 'ping': {
+  switch (action) {
+    case 'ping':
+    case 'PING': {
       await publishStatus({
         correlation_id: correlationId,
-        status: 'COMPLETE',
-        action: 'ping',
-        message: 'Heartbeat acknowledged'
+        priority: 'P1',
+        type: 'STATUS',
+        payload: {
+          action: 'ping_response',
+          status: 'COMPLETE',
+          message: 'PONG_COMPLETE',
+          timestamp: new Date().toISOString()
+        }
       });
       return;
     }
@@ -449,10 +456,19 @@ app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) 
   });
 });
 
+// Initialize Pub/Sub subscriber on startup
 if (require.main === module) {
   const port = Number(process.env.PORT ?? 8080);
+  
+  // Setup Pub/Sub subscriber (only if not using push subscription)
+  if (process.env.USE_PULL_SUBSCRIPTION === 'true') {
+    setupDirectivesSubscriber().catch(console.error);
+  }
+  
   app.listen(port, () => {
     console.log(`[bsx-coach] listening on port ${port}`);
+    console.log(`[Pub/Sub] Directives topic: ${DIRECTIVES_TOPIC}`);
+    console.log(`[Pub/Sub] Status topic: ${STATUS_TOPIC}`);
   });
 }
 
