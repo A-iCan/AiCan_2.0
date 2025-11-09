@@ -4,6 +4,11 @@
 # Team Bus: GitHub Issue #525 (Single Source of Truth)
 # Updated: 2025-11-09
 
+# Configuration - Set your agent name (full words, no abbreviations per SOP v25.1)
+export C3_AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
+export C3_BUS_ISSUE="${C3_BUS_ISSUE:-525}"
+export C3_REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
+
 # Main command dispatcher
 / () {
     local cmd="$1" 
@@ -27,8 +32,8 @@ _c3_read () {
     echo "🔍 C³ READ - Team Bus Status"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     local COUNT="${1:-20}" 
-    local BUS_ISSUE=525
-    local REPO="A-iCan/AiCan_2.0"
+    local BUS_ISSUE="${C3_BUS_ISSUE:-525}"
+    local REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
     
     echo "Reading last $COUNT comments from Team Bus Issue #$BUS_ISSUE..."
     echo ""
@@ -61,13 +66,14 @@ _c3_ack () {
     echo "✅ C³ ACK - Acknowledge receipt"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     local message="${1:-Task acknowledged}" 
-    local corr_id="cursor-user-2-ack-$(date +%s)" 
-    local BUS_ISSUE=525
-    local REPO="A-iCan/AiCan_2.0"
+    local corr_id="$(echo ${C3_AGENT_NAME:-Cursor User 2} | tr '[:upper:]' '[:lower:]' | tr ' ' '-')-ack-$(date +%s)" 
+    local BUS_ISSUE="${C3_BUS_ISSUE:-525}"
+    local REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local payload=$(jq -nc \
-        --arg from "Cursor User 2" \
+        --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
         --arg msg "$message" \
         --arg ts "$TS" \
@@ -119,13 +125,14 @@ _c3_status () {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     local task_status="${1:-IN_PROGRESS}" 
     local message="${2:-Status update}" 
-    local corr_id="${3:-cursor-user-2-status-$(date +%s)}" 
-    local BUS_ISSUE=525
-    local REPO="A-iCan/AiCan_2.0"
+    local corr_id="${3:-$(echo ${C3_AGENT_NAME:-Cursor User 2} | tr '[:upper:]' '[:lower:]' | tr ' ' '-')-status-$(date +%s)}" 
+    local BUS_ISSUE="${C3_BUS_ISSUE:-525}"
+    local REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local payload=$(jq -nc \
-        --arg from "Cursor User 2" \
+        --arg from "$AGENT_NAME" \
         --arg corr "$corr_id" \
         --arg stat "$task_status" \
         --arg msg "$message" \
@@ -183,13 +190,14 @@ _c3_directive () {
     local to="${1:-ALL}" 
     local action="${2:-run_task}" 
     local goal="${3:-Complete assigned task}" 
-    local corr_id="cursor-user-2-directive-$(date +%s)" 
-    local BUS_ISSUE=525
-    local REPO="A-iCan/AiCan_2.0"
+    local corr_id="$(echo ${C3_AGENT_NAME:-Cursor User 2} | tr '[:upper:]' '[:lower:]' | tr ' ' '-')-directive-$(date +%s)" 
+    local BUS_ISSUE="${C3_BUS_ISSUE:-525}"
+    local REPO="${C3_REPO:-A-iCan/AiCan_2.0}"
     local TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    local AGENT_NAME="${C3_AGENT_NAME:-Cursor User 2}"
     
     local payload=$(jq -nc \
-        --arg from "Cursor User 2" \
+        --arg from "$AGENT_NAME" \
         --arg to "$to" \
         --arg corr "$corr_id" \
         --arg act "$action" \
@@ -247,7 +255,7 @@ _c3_execute () {
         return 1
     fi
     local cmd="$@" 
-    local corr_id="cursor-user-2-exec-$(date +%s)" 
+    local corr_id="$(echo ${C3_AGENT_NAME:-Cursor User 2} | tr '[:upper:]' '[:lower:]' | tr ' ' '-')-exec-$(date +%s)" 
     echo "Executing: $cmd"
     echo ""
     
