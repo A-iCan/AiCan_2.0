@@ -21,6 +21,9 @@
     "experiment:list": "npx ts-node experiments/run-experiments.ts list",
     "experiment:quick-baseline": "npx ts-node experiments/quick-baseline.ts"
   },
+  "engines": {
+    "node": ">=20 <23"
+  },
   "dependencies": {
     "@google/genai": "^1.25.0",
     "cors": "^2.8.5",

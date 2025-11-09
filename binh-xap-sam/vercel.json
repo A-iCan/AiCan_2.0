@@ -6,8 +6,9 @@
   "installCommand": "npm install --legacy-peer-deps",
   "framework": "vite",
   "functions": {
+    "nodejs": "22.x",
     "api/server.js": {
-      "runtime": "nodejs20.x",
+      "runtime": "nodejs22.x",
       "memory": 512,
       "maxDuration": 30
     }
