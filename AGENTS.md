@@ -44,9 +44,24 @@ Agent: "User override acknowledged. Executing locally per user directive."
 
 ---
 
-### 1. Subscription-First Routing
+### 1. Product-First Mandate
 
-**Objective:** Maximize value from paid subscriptions before consuming metered API quotas.
+**Objective:** Maintain production availability and monetizable functionality before any process or compliance activity.
+
+**P0 Determination Rules (hierarchical):**
+1. **Vercel Deployment Health:** Any red deployment for `main` (status `ERROR`, `FUNCTION_INVOCATION_FAILED`, or equivalent) is an automatic P0.
+2. **Customer-Facing API Regression:** 4xx/5xx spikes confirmed by deployment logs.
+3. **User Override:** Explicit user instruction declaring a P0.
+
+**Required response when a P0 is active:**
+- Suspend all P1/P2 automation, compliance, or documentation tasks until the P0 is cleared.
+- Agents with repository or shell access (Cursor Users, GitHub Actions, Jules) must prioritize reverting or hot-fixing the failing state.
+- Architects/Strategists (Gemini, Claude Code, ChatGPT) must supply or validate the minimal corrective plan; executors must apply it immediately.
+- Once Vercel deployment returns to `READY`, resume normal routing.
+
+### 2. Subscription-First Routing
+
+**Objective:** Once the product is healthy, maximize value from paid subscriptions before consuming metered API quotas.
 
 **Routing Policy:**
 
@@ -170,11 +185,14 @@ jules remote new \
 
 ---
 
-### 2. Sandbox-Only Execution
+### 3. Execution Environments
 
-**CRITICAL REQUIREMENT:** All code execution MUST run inside ephemeral GitHub Actions runners.
+**Default:** Use ephemeral GitHub Actions runners for deterministic auditing.
 
-**Note:** Subject to § 0 User Override Authority - User can override this requirement with explicit directive.
+**P0 Exception:** When § 1 declares a P0 and rapid remediation is required, repository-trusted agents (Cursor Users, trusted local operators) MAY execute commands in the workspace or via privileged shells, provided:
+- The user has issued an override (per § 0) or the Architect documents the emergency.
+- All steps are logged back to Team Bus #525 (or successor) once the system is stable again.
+- A follow-up GitHub Action run verifies the final state (tests, lint, or deployment).
 
 **Enforcement:**
 
@@ -209,7 +227,7 @@ def validate_execution_environment(task):
 
 ---
 
-### 3. Governance and Auditability
+### 4. Governance and Auditability
 
 **Requirements:**
 
@@ -226,9 +244,10 @@ def validate_execution_environment(task):
    ```
 
 4. **Quality Gates:** All deployments subject to:
-   - **P0 (Security):** CodeQL scan, no vulnerabilities
-   - **P1 (Performance):** Latency P95 < 360ms, no regression
-   - **P2 (Quality):** Hallucination rate < 1%, knowledge grounding verified
+   - **P0 (Product Health):** Latest Vercel deployment for `main` is green before process work resumes.
+   - **P0 (Security):** CodeQL scan, no vulnerabilities.
+   - **P1 (Performance):** Latency P95 < 360ms, no regression.
+   - **P2 (Quality):** Hallucination rate < 1%, knowledge grounding verified.
 
 ---
 
@@ -262,15 +281,16 @@ Evidence: AGENTS.md § 1.1 Jules Integration, line 67
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|
+| Deployment Health | 100% green Vercel deployments for `main` | Vercel dashboard |
 | Coordination Latency (P95) | < 120s | Trigger comment → workflow dispatch timestamp |
 | Task Completion Rate | > 95% | Successful workflow runs / total triggered |
 | Daily Metered Spend | < $10 | GitHub CAS quota tracker |
 | Subscription Utilization | > 80% | Jules tasks used / 300 quota |
-| Zero Regression | 100% | All P0/P1/P2 gates pass |
 | Auto-PR Success Rate | > 90% | Jules PRs merged / Jules PRs created |
 
 **Monitoring:**
 - **Golden Signals:** Collected every 60 seconds
+  - Deployment status (`main`) from Vercel API
   - Latency (P95): Task trigger → completion
   - Error Rate: Failed workflows / total
   - Throughput: Tasks completed / hour
