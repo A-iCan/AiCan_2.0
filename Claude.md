@@ -1,6 +1,6 @@
 # Agent Guidance for AiCan 2.0 (CONTEXT Framework Compliant)
 
-**Version**: 1.0 (Standard Operating Procedure v25.1)  
+**Version**: 1.0 (Standard Operating Procedure v24.1)  
 **Authority**: Evidence-Based, Zero Abbreviations  
 **Purpose**: Global, always-on guidance for all Artificial Intelligence agents
 
@@ -48,7 +48,7 @@
 - ❌ Wrong: "CC", "CU", "GH"
 
 **Bus messages must include all required fields**:
-- `from`, `to`, `priority` (P0/P1/P2), `sop` (v25.1), `type`, `correlation_id`
+- `from`, `to`, `priority` (P0/P1/P2), `sop` (v24.1), `type`, `correlation_id`
 - `verification.mvg_timestamp`, `verification.freshness_seconds`
 
 **Single interpretation required**:
@@ -86,7 +86,7 @@
 - Google Gemini (not GG)
 
 **Standard Operating Procedure Versions**:
-- Must match pattern: v25.1 (not v25, not 25.1)
+- Must match pattern: v24.1 (not v24, not 24.1)
 
 **Priority Levels**:
 - P0: Security, data loss, total system failure
@@ -218,7 +218,7 @@
 
 ---
 
-**Authority**: Standard Operating Procedure v25.1
+**Authority**: Standard Operating Procedure v24.1
 **Compliance**: CONTEXT Framework (100 percent)
 **Evidence**: 38 bus violations out of 747 messages (94.9 percent compliant, measured 2025-11-05T04:50:00Z), Phase One validation complete, 4 self-policing workflows active
 
@@ -381,6 +381,6 @@ Before ending ANY session, verify:
 
 ---
 
-**Authority:** Standard Operating Procedure v25.1
-**Last Updated:** 2025-11-08T10:35:00Z by Claude Code (Tier 2)
+**Authority:** Standard Operating Procedure v24.1
+**Last Updated:** 2025-11-07T22:40:00Z by Claude Code 1 (CC1)
 **Enforcement:** MANDATORY for all agent sessions
