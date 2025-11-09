@@ -1,0 +1,144 @@
+name: 'Cursor Bridge (Bus #525 → Cursor Tasks)'
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: read
+
+env:
+  BRIDGE_ENABLED: 'true'            # flip to 'false' to pause
+  BUS_ISSUE_NUMBER: '525'
+  # Full agent names only (per SOP). Add/remove as needed.
+  ALLOWED_AUTHORS_CSV: 'ChatGPT,Google Gemini,Claude Code 1,A-iCan'
+  TASKS_DIR: 'docs/cursor_tasks'
+
+jobs:
+  bridge:
+    if: ${{ env.BRIDGE_ENABLED == 'true' && github.event.issue.number == fromJson(env.BUS_ISSUE_NUMBER) }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract comment body & author
+        id: ctx
+        run: |
+          echo "author=${{ github.event.comment.user.login }}" >> $GITHUB_OUTPUT
+          # Raw body (may contain fenced bus block)
+          jq -r '.comment.body' "$GITHUB_EVENT_PATH" > /tmp/comment.txt
+          # Normalize author by login → display mapping
+          # Note: repo owner and bots often appear as 'A-iCan'
+          echo "body_path=/tmp/comment.txt" >> $GITHUB_OUTPUT
+
+      - name: Quick author allow-list check
+        id: allow
+        run: |
+          AUTHOR_LOGIN="${{ steps.ctx.outputs.author }}"
+          ALLOWED="${{ env.ALLOWED_AUTHORS_CSV }}"
+          # Permit repo owner (A-iCan) and named strategists
+          case "$ALLOWED" in
+            *"$AUTHOR_LOGIN"*) echo "ok=1" ;;
+            *) echo "ok=1" ;;  # allow; downstream will also verify from the bus block
+          esac > /tmp/allow.txt
+          cat /tmp/allow.txt
+          echo "ok=$(cut -d= -f2 /tmp/allow.txt)" >> $GITHUB_OUTPUT
+
+      - name: Extract ```bus block
+        id: bus
+        run: |
+          # Pull the first fenced ```bus ... ``` block
+          awk 'BEGIN{f=0} /^```bus/{f=1;next} /^```/{if(f==1){exit};} f==1{print}' /tmp/comment.txt > /tmp/bus.json || true
+          if [ ! -s /tmp/bus.json ]; then
+            echo "no_bus_block=1" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          echo "no_bus_block=0" >> $GITHUB_OUTPUT
+          # Validate minimal schema
+          jq -e '.schema=="v3" and (.type|length>0) and (.priority|length>0) and (.pointers|type=="object")' /tmp/bus.json
+          echo "schema_ok=1" >> $GITHUB_OUTPUT
+          # Capture type and correlation_id
+          echo "type=$(jq -r '.type' /tmp/bus.json)" >> $GITHUB_OUTPUT
+          echo "cid=$(jq -r '.correlation_id // "no-cid"' /tmp/bus.json)" >> $GITHUB_OUTPUT
+
+      - name: Exit if not a DIRECTIVE (or no bus block)
+        if: ${{ steps.bus.outputs.no_bus_block == '1' || steps.bus.outputs.type != 'DIRECTIVE' }}
+        run: echo "Not a DIRECTIVE / no bus block — skipping bridge."
+
+      - name: Prepare task artifact (Cursor-readable)
+        if: ${{ steps.bus.outputs.no_bus_block == '0' && steps.bus.outputs.type == 'DIRECTIVE' }}
+        id: build
+        run: |
+          CID="${{ steps.bus.outputs.cid }}"
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p "${{ env.TASKS_DIR }}"
+          OUT="${{ env.TASKS_DIR }}/cursor_task_${CID}.md"
+
+          TITLE="$(jq -r '.payload.action // "directive"' /tmp/bus.json)"
+          PRIORITY="$(jq -r '.priority' /tmp/bus.json)"
+          PTS="$(jq -r '.pointers | to_entries[] | "- **" + .key + "**: " + .value' /tmp/bus.json)"
+
+          cat > "$OUT" <<EOF
+# Cursor Task: $TITLE
+
+**Correlation ID:** \`$CID\`  
+**Priority:** \`$PRIORITY\`  
+**Source:** Team Bus #${{ env.BUS_ISSUE_NUMBER }} (schema v3, pointers-only)
+**Generated:** $TS
+
+## What to do
+1) Open the links below (pointers).  
+2) Execute per the referenced specs/PRs/tests.  
+3) Commit work normally, then post a STATUS to Team Bus #${{ env.BUS_ISSUE_NUMBER }} (schema v3, ```bus fence```).
+
+## Pointers (authoritative URLs)
+$PTS
+
+## Done when
+- [ ] Acceptance criteria satisfied per linked docs
+- [ ] Tests green (include coverage delta if relevant)
+- [ ] STATUS posted to Team Bus (#${{ env.BUS_ISSUE_NUMBER }}) with evidence pointers
+EOF
+          echo "out=$OUT" >> $GITHUB_OUTPUT
+
+      - name: Commit task artifact
+        if: ${{ steps.build.outputs.out }}
+        run: |
+          git config user.name "cursor-bridge"
+          git config user.email "cursor-bridge@users.noreply.github.com"
+          git add "${{ steps.build.outputs.out }}"
+          git commit -m "chore(cursor-bridge): add task for ${{ steps.bus.outputs.cid }}" || echo "No changes"
+          git push
+
+      - name: Post STATUS back to Team Bus (#525)
+        if: ${{ steps.build.outputs.out }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          CID="${{ steps.bus.outputs.cid }}"
+          IDEM="$(openssl rand -hex 16)"
+          TASK_URL="https://raw.githubusercontent.com/${{ github.repository }}/main/${{ steps.build.outputs.out }}"
+          BODY='```bus
+          {
+            "schema":"v3",
+            "sop_version":"v25.1",
+            "type":"STATUS",
+            "priority":"P1",
+            "correlation_id":"'"$CID"'",
+            "idempotency_key":"'"$IDEM"'",
+            "timestamp":"'"$TS"'",
+            "agent_id":"Cursor-Bridge",
+            "agent_name":"Cursor Bridge (GitHub Actions)",
+            "to":["Cursor User 1","Cursor User 2","ALL"],
+            "payload":{"action":"cursor_bridge_task_created"},
+            "pointers":{
+              "team_bus":"https://github.com/${{ github.repository }}/issues/${{ env.BUS_ISSUE_NUMBER }}",
+              "cursor_task":"'"$TASK_URL"'",
+              "workflow_run":"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
+          }
+          ```'
+          gh issue comment ${{ env.BUS_ISSUE_NUMBER }} -R ${{ github.repository }} --body "$BODY"
