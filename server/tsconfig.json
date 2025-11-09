@@ -16,8 +16,7 @@
     "sourceMap": true
   },
   "include": [
-    "server/src/**/*",
-    "packages/bsx-engine/src/**/*"
+    "src/**/*"
   ],
   "exclude": [
     "node_modules",

@@ -1,18 +1,16 @@
-# Multi-stage build for Cloud Run
+# Multi-stage build for Cloud Run (source-based deployment)
 FROM node:20-slim AS builder
 
 WORKDIR /app
 
 # Copy package files
-COPY server/package.json server/tsconfig.json ./
-COPY packages/bsx-engine/package.json ../packages/bsx-engine/
+COPY package.json tsconfig.json ./
 
 # Install dependencies
 RUN npm install --legacy-peer-deps
 
 # Copy source
-COPY server/src ./src
-COPY packages/bsx-engine/src ../packages/bsx-engine/src
+COPY src ./src
 
 # Build TypeScript
 RUN npm run build
@@ -23,7 +21,7 @@ FROM node:20-slim
 WORKDIR /app
 
 # Copy package files
-COPY server/package.json ./
+COPY package.json ./
 
 # Install production dependencies only
 RUN npm install --production --legacy-peer-deps
@@ -40,4 +38,4 @@ ENV PORT=8080
 EXPOSE 8080
 
 # Start server
-CMD ["node", "dist/server/src/simulate.js"]
+CMD ["node", "dist/src/simulate.js"]

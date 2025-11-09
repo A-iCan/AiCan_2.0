@@ -9,7 +9,7 @@
  */
 
 import express, { Request, Response } from 'express';
-import { rankByEV, RankByEVOptions } from 'bsx-engine';
+import { rankByEV, RankByEVOptions } from './bsx-engine';
 import { SecretManagerServiceClient } from '@google-cloud/secret-manager';
 import { PubSub, Message } from '@google-cloud/pubsub';
 
@@ -45,6 +45,8 @@ const secretManagerClient = new SecretManagerServiceClient();
 const PROJECT_ID = process.env.GCP_PROJECT_ID ?? 'gen-lang-client-0749691400';
 const DIRECTIVES_TOPIC = process.env.DIRECTIVES_TOPIC_NAME ?? 'gg-p0-directives';
 const STATUS_TOPIC = process.env.STATUS_TOPIC_NAME ?? 'gg-p0-status';
+const DIRECTIVES_SUBSCRIPTION = process.env.DIRECTIVES_SUBSCRIPTION ?? process.env.DIRECTIVES_SUBSCRIPTION_NAME;
+const DIRECTIVE_SUBSCRIPTION = process.env.DIRECTIVE_SUBSCRIPTION_NAME ?? '';
 const JULES_SECRET_NAME = process.env.JULES_SECRET_NAME ?? `projects/${PROJECT_ID}/secrets/JULES_API_KEY/versions/latest`;
 const SECRET_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 const SAMPLE_HAND = ['AS', 'KH', 'QD', 'JC', 'TC', '9H', '8D', '7C', '6S', '5H', '4D', '3C', '2S'];
@@ -109,6 +111,64 @@ async function publishStatus(message: Record<string, unknown>): Promise<boolean>
     console.error('[Pub/Sub] Failed to publish status message', error);
     return false;
   }
+}
+
+async function startDirectiveListener(): Promise<void> {
+  if (!DIRECTIVE_SUBSCRIPTION) {
+    console.warn('[pubsub] DIRECTIVE_SUBSCRIPTION_NAME not configured; pull listener disabled');
+    return;
+  }
+
+  const subscription = pubSubClient.subscription(DIRECTIVE_SUBSCRIPTION, {
+    flowControl: {
+      maxMessages: Number(process.env.DIRECTIVE_SUBSCRIBER_MAX_MESSAGES ?? 10)
+    }
+  });
+
+  subscription.on('message', async (message) => {
+    let directive: DirectiveMessage | null = null;
+
+    try {
+      directive = JSON.parse(message.data.toString()) as DirectiveMessage;
+      if (!directive?.action || typeof directive.action !== 'string') {
+        throw new Error('Directive payload missing action string');
+      }
+    } catch (error) {
+      console.error('[pubsub] Failed to decode directive', error);
+      await publishStatus({
+        status: 'FAILED',
+        action: 'decode_directive',
+        error: error instanceof Error ? error.message : String(error)
+      });
+      message.ack();
+      return;
+    }
+
+    try {
+      await handleDirective(directive);
+      message.ack();
+    } catch (error) {
+      console.error('[pubsub] Directive handler error', error);
+      await publishStatus({
+        correlation_id: directive?.correlationId ?? null,
+        status: 'FAILED',
+        action: directive?.action,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      message.ack();
+    }
+  });
+
+  subscription.on('error', async (error) => {
+    console.error('[pubsub] Subscription error', error);
+    await publishStatus({
+      status: 'FAILED',
+      action: 'subscription_error',
+      error: error?.message ?? String(error)
+    });
+  });
+
+  console.log(`[pubsub] listening on subscription ${DIRECTIVE_SUBSCRIPTION}`);
 }
 
 // Pub/Sub subscriber for directives
@@ -351,17 +411,10 @@ async function handleDirective(directive: DirectiveMessage): Promise<void> {
   }
 }
 
-function decodeDirectiveRequest(body: any): DirectiveMessage {
-  if (!body?.message?.data) {
-    throw new Error('Missing message data in Pub/Sub push request');
-  }
-
-  const buffer = Buffer.from(body.message.data, 'base64');
-  const decoded = buffer.toString('utf8');
-
+function parseDirectiveString(raw: string): DirectiveMessage {
   let directive: DirectiveMessage;
   try {
-    directive = JSON.parse(decoded);
+    directive = JSON.parse(raw);
   } catch (error) {
     throw new Error(`Failed to parse directive payload: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -371,6 +424,19 @@ function decodeDirectiveRequest(body: any): DirectiveMessage {
   }
 
   return directive;
+}
+
+function parseDirectiveBuffer(buffer: Buffer): DirectiveMessage {
+  return parseDirectiveString(buffer.toString('utf8'));
+}
+
+function decodeDirectiveRequest(body: any): DirectiveMessage {
+  if (!body?.message?.data) {
+    throw new Error('Missing message data in Pub/Sub push request');
+  }
+
+  const buffer = Buffer.from(body.message.data, 'base64');
+  return parseDirectiveBuffer(buffer);
 }
 
 // Health check endpoint
@@ -507,6 +573,54 @@ app.use((err: Error, _req: Request, res: Response, _next: express.NextFunction) 
   });
 });
 
+function startDirectiveSubscriber(): void {
+  if (!DIRECTIVES_SUBSCRIPTION) {
+    console.warn('[bsx-coach] DIRECTIVES_SUBSCRIPTION not configured; pull subscriber disabled');
+    return;
+  }
+
+  const subscription = pubSubClient.subscription(DIRECTIVES_SUBSCRIPTION, {
+    flowControl: {
+      maxMessages: 1
+    }
+  });
+
+  subscription.on('message', async (message) => {
+    let directive: DirectiveMessage | null = null;
+
+    try {
+      directive = parseDirectiveBuffer(message.data as Buffer);
+    } catch (error) {
+      await publishStatus({
+        status: 'FAILED',
+        action: 'decode_directive',
+        error: error instanceof Error ? error.message : String(error)
+      });
+      message.ack();
+      return;
+    }
+
+    try {
+      await handleDirective(directive);
+      message.ack();
+    } catch (error) {
+      await publishStatus({
+        correlation_id: directive?.correlationId ?? null,
+        status: 'FAILED',
+        action: directive?.action,
+        error: error instanceof Error ? error.message : String(error)
+      });
+      message.nack();
+    }
+  });
+
+  subscription.on('error', (error) => {
+    console.error('[bsx-coach] directive subscriber error', error);
+  });
+
+  console.log('[bsx-coach] directive subscriber started', { subscription: DIRECTIVES_SUBSCRIPTION });
+}
+
 // Initialize Pub/Sub subscriber on startup
 if (require.main === module) {
   const port = Number(process.env.PORT ?? 8080);
@@ -520,6 +634,10 @@ if (require.main === module) {
     console.log(`[bsx-coach] listening on port ${port}`);
     console.log(`[Pub/Sub] Directives topic: ${DIRECTIVES_TOPIC}`);
     console.log(`[Pub/Sub] Status topic: ${STATUS_TOPIC}`);
+  });
+
+  startDirectiveListener().catch((error) => {
+    console.error('[pubsub] failed to start directive listener', error);
   });
 }
 
