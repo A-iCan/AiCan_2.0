@@ -366,6 +366,7 @@ cloneRoute('post', '/api/v1/arrangement/simulate', '/v1/arrangement/simulate');
 cloneRoute('post', '/api/v1/opponent/update', '/v1/opponent/update');
 cloneRoute('get', '/api/v1/opponent/:id', '/v1/opponent/:id');
 cloneRoute('get', '/api/health', '/health');
+cloneRoute('get', '/api/v1/random-hand', '/api/src/random-hand');
 
 // Vercel serverless handler - MUST be default export
 export default app;

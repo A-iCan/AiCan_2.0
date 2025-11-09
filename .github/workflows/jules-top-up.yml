@@ -1,0 +1,172 @@
+name: jules-top-up
+
+on:
+  repository_dispatch:
+    types: [jules.top-up]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+env:
+  TARGET_CONCURRENCY: "60"
+  MIN_BATCH: "5"
+  JULES_SOURCE: "sources/github/A-iCan/AiCan_2.0"
+  JULES_BRANCH: "main"
+
+jobs:
+  maintain-capacity:
+    runs-on: ubuntu-latest
+    environment: Production
+    steps:
+      - name: Validate Jules API key present
+        env:
+          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
+        run: |
+          if [ -z "${JULES_API_KEY}" ]; then
+            echo "JULES_API_KEY secret is not configured. Aborting."
+            exit 1
+          fi
+
+      - name: Fetch active Jules sessions
+        id: sessions
+        env:
+          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
+        run: |
+          set -euo pipefail
+
+          curl -sS "https://jules.googleapis.com/v1alpha/sessions?pageSize=200&key=${JULES_API_KEY}" \
+            > sessions.json
+
+          RUNNING=$(jq '
+            (.sessions // []) 
+            | map(
+                ( .outputs // [] | map(select(has("pullRequest"))) | length ) == 0
+                and ((.state // "") != "STATE_COMPLETED")
+              )
+            | map(select(.))
+            | length
+          ' sessions.json)
+
+          echo "running_count=${RUNNING}" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch queued Jules issues
+        id: queue
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh issue list \
+            --repo "${GITHUB_REPOSITORY}" \
+            --label "jules" \
+            --state "open" \
+            --json number,title,labels,body \
+            --limit 200 > queued.json
+
+          jq '
+            map(select(all(.labels[]?.name; . != "jules-dispatched")))
+          ' queued.json > filtered.json
+
+          AVAILABLE=$(jq 'length' filtered.json)
+          echo "available=${AVAILABLE}" >> "$GITHUB_OUTPUT"
+
+      - name: Compute launch capacity
+        id: plan
+        run: |
+          set -euo pipefail
+          running=${{ steps.sessions.outputs.running_count }}
+          target=${TARGET_CONCURRENCY}
+
+          if [ -z "$running" ]; then
+            running=0
+          fi
+
+          room=$(( target - running ))
+          if [ $room -lt 0 ]; then
+            room=0
+          fi
+
+          available=${{ steps.queue.outputs.available }}
+          if [ -z "$available" ]; then
+            available=0
+          fi
+
+          if [ $room -gt 0 ] && [ $room -lt ${MIN_BATCH} ]; then
+            room=${MIN_BATCH}
+          fi
+
+          if [ $room -gt $available ]; then
+            room=$available
+          fi
+
+          echo "launch_count=${room}" >> "$GITHUB_OUTPUT"
+
+      - name: Launch Jules sessions
+        if: ${{ steps.plan.outputs.launch_count != '0' }}
+        env:
+          JULES_API_KEY: ${{ secrets.JULES_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          launch_count=${{ steps.plan.outputs.launch_count }}
+
+          jq ".[:${launch_count}]" filtered.json > to_launch.json
+
+          for row in $(jq -c '.[]' to_launch.json); do
+            issue_number=$(echo "$row" | jq -r '.number')
+            issue_title=$(echo "$row" | jq -r '.title')
+            prompt=$(echo "$row" | jq -r '.body // "Please execute the described task."')
+
+            # Truncate prompt to 4000 characters to avoid hitting API limits.
+            prompt="${prompt:0:4000}"
+
+            payload=$(jq -n \
+              --arg prompt "$prompt" \
+              --arg source "${JULES_SOURCE}" \
+              --arg branch "${JULES_BRANCH}" \
+              --arg title "Issue #${issue_number}: ${issue_title}" \
+              '{
+                prompt: $prompt,
+                sourceContext: {
+                  source: $source,
+                  githubRepoContext: {
+                    startingBranch: $branch
+                  }
+                },
+                automationMode: "AUTO_CREATE_PR",
+                title: $title
+              }')
+
+            echo "Dispatching Jules session for issue #${issue_number}"
+            response=$(curl -sS -X POST \
+              "https://jules.googleapis.com/v1alpha/sessions?key=${JULES_API_KEY}" \
+              -H "Content-Type: application/json" \
+              -d "${payload}")
+
+            session_url=$(echo "$response" | jq -r '.url // empty')
+            session_id=$(echo "$response" | jq -r '.name // empty')
+
+            if [ -z "$session_id" ]; then
+              echo "Failed to dispatch session for issue #${issue_number}: $response" >&2
+              continue
+            fi
+
+            gh issue comment "${issue_number}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --body "Automated Jules session created: ${session_url} (session ${session_id})."
+
+            gh issue edit "${issue_number}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --add-label "jules-dispatched"
+
+            sleep 1
+          done
+
+      - name: Summary
+        run: |
+          echo "### Jules Top-Up Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "* Running sessions counted: ${{ steps.sessions.outputs.running_count || '0' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "* Queue available: ${{ steps.queue.outputs.available || '0' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "* Sessions launched this run: ${{ steps.plan.outputs.launch_count || '0' }}" >> "$GITHUB_STEP_SUMMARY"
+

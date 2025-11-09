@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     }
 
     const dispatchResponse = await fetch(
-      'https://api.github.com/repos/teano-uTTu-9788/AiCan_2.0/dispatches',
+      'https://api.github.com/repos/A-iCan/AiCan_2.0/dispatches',
       {
         method: 'POST',
         headers: {
@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          event_type: 'coordination-loop',
+          event_type: 'coordination-dispatch',
           client_payload: dispatchPayload
         })
       }
@@ -112,7 +112,7 @@ export async function POST(request: NextRequest) {
       status: 'sent',
       correlation_id: correlationId,
       workflow: 'coordination-dispatch.yml will process in ~30s',
-      check_url: 'https://github.com/teano-uTTu-9788/AiCan_2.0/actions/workflows/coordination-dispatch.yml',
+      check_url: 'https://github.com/A-iCan/AiCan_2.0/actions/workflows/coordination-dispatch.yml',
       message_preview: body.note.substring(0, 100)
     });
 
