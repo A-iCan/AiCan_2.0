@@ -125,7 +125,7 @@ def save_session_to_notion(
     trace_url = build_trace_url(trace_id)
 
     model = meta.get("model") or "unknown"
-    repo = meta.get("repo") or "teano-uTTu-9788"
+    repo = meta.get("repo") or "A-iCan/AiCan_2.0"
     source = meta.get("source") or "llm-notion-agent"
     created_at = meta.get("created_at") or datetime.now(timezone.utc).isoformat()
     tags = meta.get("tags") or []

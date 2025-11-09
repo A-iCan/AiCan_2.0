@@ -2,13 +2,21 @@
 /**
  * Automated Team Bus Poster (Node.js)
  * Bypasses shell connector issues
+ * 
+ * REQUIRES: GH_TOKEN or GITHUB_TOKEN environment variable
  */
 
 const https = require('https');
 
-const GH_TOKEN = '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';
-const REPO = 'A-iCan/AiCan_2.0';
-const ISSUE = 525;
+// Read token from environment (no hardcoded tokens)
+const GH_TOKEN = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+if (!GH_TOKEN) {
+  console.error('ERROR: GH_TOKEN or GITHUB_TOKEN environment variable required');
+  process.exit(1);
+}
+
+const REPO = process.env.BUS_REPO || 'A-iCan/AiCan_2.0';
+const ISSUE = parseInt(process.env.BUS_ISSUE || '525', 10);
 
 function postComment(body, callback) {
   const data = JSON.stringify({ body });
@@ -30,93 +38,34 @@ function postComment(body, callback) {
     res.on('data', (chunk) => { responseData += chunk; });
     res.on('end', () => {
       if (res.statusCode === 201) {
-        const result = JSON.parse(responseData);
-        console.log(`✅ Posted successfully!`);
-        console.log(`Comment ID: ${result.id}`);
-        console.log(`URL: ${result.html_url}`);
-        callback(null, result);
+        console.log(`✅ Posted to Team Bus #${ISSUE}`);
+        callback(null, JSON.parse(responseData));
       } else {
-        console.error(`❌ Error: ${res.statusCode}`);
+        console.error(`❌ Error posting: ${res.statusCode}`);
         console.error(responseData);
-        callback(new Error(`HTTP ${res.statusCode}`));
+        callback(new Error(`HTTP ${res.statusCode}`), null);
       }
     });
   });
 
-  req.on('error', (e) => {
-    console.error(`Request error: ${e.message}`);
-    callback(e);
+  req.on('error', (error) => {
+    console.error('❌ Request error:', error);
+    callback(error, null);
   });
 
   req.write(data);
   req.end();
 }
 
-const now = new Date().toISOString();
-const timestamp = now.replace(/\.\d{3}Z$/, 'Z');
-const correlationIdAck = `cu1-ack-${Date.now()}-auto`;
-const correlationIdStatus = `cu1-status-${Date.now()}-auto`;
-
-const ackMessage = {
-  schema: 'v3',
-  sop_version: 'v25.0',
-  type: 'ACK',
-  agent_id: 'CU1',
-  agent_name: 'Cursor 1',
-  timestamp: timestamp,
-  correlation_id: correlationIdAck,
-  priority: 'P1',
-  status: 'RECEIVED',
-  to: ['ALL_AGENTS'],
-  payload: {
-    summary: 'CU1 online. BSX analyzer ready. Automation loop active.',
-    pointers: {
-      team_bus: 'https://github.com/A-iCan/AiCan_2.0/issues/525',
-      bsx_app: 'https://binh-xap-sam.vercel.app/',
-      actions: 'https://github.com/A-iCan/AiCan_2.0/actions'
-    }
-  }
-};
-
-const statusMessage = {
-  schema: 'v3',
-  sop_version: 'v25.0',
-  type: 'STATUS',
-  agent_id: 'CU1',
-  agent_name: 'Cursor 1',
-  timestamp: timestamp,
-  correlation_id: correlationIdStatus,
-  priority: 'P1',
-  status: 'EXECUTING',
-  to: ['ALL_AGENTS'],
-  payload: {
-    summary: 'BSX analyzer deployed. Full automation active. All systems operational.',
-    pointers: {
-      bsx_app: 'https://binh-xap-sam.vercel.app/',
-      actions: 'https://github.com/A-iCan/AiCan_2.0/actions'
-    }
-  }
-};
-
-const ackBody = '```json\n' + JSON.stringify(ackMessage, null, 2) + '\n```';
-const statusBody = '```json\n' + JSON.stringify(statusMessage, null, 2) + '\n```';
-
-console.log('Posting ACK...');
-postComment(ackBody, (err) => {
-  if (err) {
-    console.error('Failed to post ACK:', err);
+if (require.main === module) {
+  const message = process.argv[2];
+  if (!message) {
+    console.error('Usage: node post_bus_auto.js "<message>"');
     process.exit(1);
   }
-  
-  setTimeout(() => {
-    console.log('\nPosting STATUS...');
-    postComment(statusBody, (err) => {
-      if (err) {
-        console.error('Failed to post STATUS:', err);
-        process.exit(1);
-      }
-      console.log('\n✅ Full automation complete!');
-    });
-  }, 3000);
-});
+  postComment(message, (err, result) => {
+    if (err) process.exit(1);
+  });
+}
 
+module.exports = { postComment };

@@ -3,15 +3,23 @@
 GitHub Team Bus Connector
 Reads and posts to Team Bus #525 using GitHub API
 SOP v25.0 Compliant
+
+REQUIRES: GH_TOKEN or GITHUB_TOKEN environment variable
 """
 import json
 import requests
 import sys
+import os
 from datetime import datetime
 
-GH_TOKEN = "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"
-REPO = "A-iCan/AiCan_2.0"
-ISSUE = 525
+# Read token from environment (no hardcoded tokens)
+GH_TOKEN = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+if not GH_TOKEN:
+    print("ERROR: GH_TOKEN or GITHUB_TOKEN environment variable required", file=sys.stderr)
+    sys.exit(1)
+
+REPO = os.environ.get('BUS_REPO', 'A-iCan/AiCan_2.0')
+ISSUE = int(os.environ.get('BUS_ISSUE', '525'))
 
 def read_bus():
     """Read Team Bus #525 comments"""
@@ -25,55 +33,39 @@ def read_bus():
     
     if response.status_code == 200:
         comments = response.json()
-        print(f"=== Team Bus #525 - Last {len(comments)} comments ===\n")
+        print(f"=== Team Bus #{ISSUE} - Last {len(comments)} comments ===\n")
         for comment in comments[:5]:
             print(f"Author: {comment['user']['login']}")
-            print(f"Created: {comment['created_at']}")
-            body_preview = comment['body'][:200].replace('\n', ' ')
-            print(f"Preview: {body_preview}...")
+            print(f"Time: {comment['created_at']}")
+            print(f"Body: {comment['body'][:100]}...")
             print("-" * 60)
-        return comments
     else:
-        print(f"Error: {response.status_code}")
+        print(f"Error reading bus: {response.status_code}")
         print(response.text)
-        return None
 
-def post_to_bus(json_file):
-    """Post JSON message to Team Bus #525"""
-    with open(json_file, 'r') as f:
-        json_data = json.load(f)
-    
-    # Wrap in code fence for bus format
-    body_content = json.dumps(json_data, indent=2)
-    fenced_body = f"```json\n{body_content}\n```"
-    
+def post_comment(body):
+    """Post comment to Team Bus #525"""
     headers = {
         "Authorization": f"token {GH_TOKEN}",
         "Accept": "application/vnd.github.v3+json",
         "Content-Type": "application/json"
     }
     
-    data = {"body": fenced_body}
     url = f"https://api.github.com/repos/{REPO}/issues/{ISSUE}/comments"
+    data = {"body": body}
+    
     response = requests.post(url, headers=headers, json=data)
     
     if response.status_code == 201:
-        result = response.json()
-        print(f"✅ Posted successfully!")
-        print(f"Comment ID: {result['id']}")
-        print(f"URL: {result['html_url']}")
-        return result
+        print(f"✅ Posted to Team Bus #{ISSUE}")
+        return response.json()
     else:
-        print(f"❌ Error: {response.status_code}")
+        print(f"❌ Error posting: {response.status_code}")
         print(response.text)
         return None
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        # Post mode
-        json_file = sys.argv[1]
-        post_to_bus(json_file)
+        post_comment(sys.argv[1])
     else:
-        # Read mode
         read_bus()
-

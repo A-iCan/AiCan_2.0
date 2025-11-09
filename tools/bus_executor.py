@@ -11,9 +11,17 @@ import time
 from datetime import datetime
 from collections import defaultdict
 
-GH_TOKEN = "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"
-REPO = "A-iCan/AiCan_2.0"
-ISSUE = 525
+import os
+import sys
+
+# Read token from environment (no hardcoded tokens)
+GH_TOKEN = os.environ.get('GH_TOKEN') or os.environ.get('GITHUB_TOKEN')
+if not GH_TOKEN:
+    print("ERROR: GH_TOKEN or GITHUB_TOKEN environment variable required", file=sys.stderr)
+    sys.exit(1)
+
+REPO = os.environ.get('BUS_REPO', 'A-iCan/AiCan_2.0')
+ISSUE = int(os.environ.get('BUS_ISSUE', '525'))
 
 def read_bus_comments(per_page=50):
     """Read Team Bus #525 comments"""

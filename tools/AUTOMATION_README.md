@@ -31,7 +31,7 @@ git push
 # Then trigger manually or wait for hourly schedule
 # Or trigger via API:
 curl -X POST \
-  -H "Authorization: token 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" \
+  -H "Authorization: token \$GH_TOKEN" \
   -H "Accept: application/vnd.github.v3+json" \
   https://api.github.com/repos/A-iCan/AiCan_2.0/actions/workflows/auto-post-bus.yml/dispatches \
   -d '{"ref":"main"}'

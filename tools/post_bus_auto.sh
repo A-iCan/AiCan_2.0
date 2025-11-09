@@ -2,9 +2,15 @@
 # Automated Team Bus Poster
 # Uses curl to bypass shell connector issues
 
-GH_TOKEN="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"
-REPO="A-iCan/AiCan_2.0"
-ISSUE=525
+# Read token from environment (no hardcoded tokens)
+GH_TOKEN="${GH_TOKEN:-${GITHUB_TOKEN}}"
+if [ -z "$GH_TOKEN" ]; then
+    echo "ERROR: GH_TOKEN or GITHUB_TOKEN environment variable required" >&2
+    exit 1
+fi
+
+REPO="${BUS_REPO:-A-iCan/AiCan_2.0}"
+ISSUE="${BUS_ISSUE:-525}"
 
 # ACK Message
 ACK_JSON='{
