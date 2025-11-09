@@ -28,49 +28,49 @@ def run_bus_test():
     try:
         # 1. Create a temporary pull subscription to the 'gg-p0-status' topic
         print(f"Creating temporary subscription: {SUBSCRIPTION_ID}...")
-        with subscriber.create_subscription(
+        subscription = subscriber.create_subscription(
             request={"name": subscription_path, "topic": status_topic_path}
-        ) as subscription:
-            print("✅ Subscription created.")
+        )
+        print("✅ Subscription created.")
 
-            # 2. Publish a 'PING' message to the 'gg-p0-directives' topic
-            print(f"Publishing 'PING' directive to {DIRECTIVES_TOPIC_ID}...")
-            message_data = b'{"action": "PING", "correlation_id": "test-ping-123"}'
-            future = publisher.publish(directives_topic_path, message_data)
-            message_id = future.get()
-            print(f"✅ Message {message_id} published.")
+        # 2. Publish a 'PING' message to the 'gg-p0-directives' topic
+        print(f"Publishing 'PING' directive to {DIRECTIVES_TOPIC_ID}...")
+        message_data = b'{"action": "PING", "correlation_id": "test-ping-123"}'
+        future = publisher.publish(directives_topic_path, message_data)
+        message_id = future.get()
+        print(f"✅ Message {message_id} published.")
 
-            # 3. Pull from the subscription, waiting for a 'PONG'
-            print("Waiting for 'PONG' on status subscription (timeout in 20s)...")
-            try:
-                # pull() is synchronous and will wait for the specified timeout
-                response = subscriber.pull(
-                    request={"subscription": subscription_path, "max_messages": 1},
-                    timeout=20.0,
-                )
+        # 3. Pull from the subscription, waiting for a 'PONG'
+        print("Waiting for 'PONG' on status subscription (timeout in 20s)...")
+        try:
+            # pull() is synchronous and will wait for the specified timeout
+            response = subscriber.pull(
+                request={"subscription": subscription_path, "max_messages": 1},
+                timeout=20.0,
+            )
 
-                if not response.received_messages:
-                    print("\n--- TEST RESULT: TIMEOUT (EXPECTED) ---")
-                    print("No message received.")
-                    print("This test is WORKING correctly. It timed out because CU1 has not yet deployed the Cloud Run app to listen for the 'PING' and reply with a 'PONG'.")
-                    print("The next step is for CU1 to execute my directive.")
-                    return
-
-                # If we get here, the loop is working (e.g., if you run this *after* CU1 deploys)
-                message = response.received_messages[0]
-                print(f"\n--- TEST RESULT: SUCCESS ---")
-                print(f"Received message: {message.message.data.decode('utf-8')}")
-                # Acknowledge the message so it's not redelivered
-                subscriber.acknowledge(
-                    request={"subscription": subscription_path, "ack_ids": [message.ack_id]}
-                )
-                print("✅ PONG received and acknowledged.")
-
-            except gcp_exceptions.DeadlineExceeded:
+            if not response.received_messages:
                 print("\n--- TEST RESULT: TIMEOUT (EXPECTED) ---")
-                print("Subscriber.pull() timed out after 20s.")
+                print("No message received.")
                 print("This test is WORKING correctly. It timed out because CU1 has not yet deployed the Cloud Run app to listen for the 'PING' and reply with a 'PONG'.")
                 print("The next step is for CU1 to execute my directive.")
+                return
+
+            # If we get here, the loop is working (e.g., if you run this *after* CU1 deploys)
+            message = response.received_messages[0]
+            print(f"\n--- TEST RESULT: SUCCESS ---")
+            print(f"Received message: {message.message.data.decode('utf-8')}")
+            # Acknowledge the message so it's not redelivered
+            subscriber.acknowledge(
+                request={"subscription": subscription_path, "ack_ids": [message.ack_id]}
+            )
+            print("✅ PONG received and acknowledged.")
+
+        except gcp_exceptions.DeadlineExceeded:
+            print("\n--- TEST RESULT: TIMEOUT (EXPECTED) ---")
+            print("Subscriber.pull() timed out after 20s.")
+            print("This test is WORKING correctly. It timed out because CU1 has not yet deployed the Cloud Run app to listen for the 'PING' and reply with a 'PONG'.")
+            print("The next step is for CU1 to execute my directive.")
 
     finally:
         # 4. Clean up the temporary subscription
