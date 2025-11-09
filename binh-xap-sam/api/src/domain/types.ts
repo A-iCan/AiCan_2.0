@@ -18,6 +18,7 @@ export interface Candidate {
   royalties: number;       // total royalties (signed)
   rationale: string;       // short human explanation
   score_estimate?: number; // optional heuristic placeholder
+  ev?: number;             // Monte-Carlo EV (expected value)
 }
 
 export interface ArrangeResponse {
