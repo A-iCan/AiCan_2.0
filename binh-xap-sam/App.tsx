@@ -223,70 +223,64 @@ const App: React.FC = () => {
       };
 
       // Validate that optimalArrangement has all required properties
-      if (!optimalArrangement || !optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.bottomHand) {
+      if (!optimalArrangement || !optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.backHand) {
         throw new Error('Backend optimizer returned invalid arrangement structure');
       }
 
       // Validate hand lengths
-      if (optimalArrangement.frontHand.length !== 3 || optimalArrangement.middleHand.length !== 5 || optimalArrangement.bottomHand.length !== 5) {
-        throw new Error(`Invalid hand lengths: front=${optimalArrangement.frontHand?.length || 0}, middle=${optimalArrangement.middleHand?.length || 0}, bottom=${optimalArrangement.bottomHand?.length || 0}`);
+      if (optimalArrangement.frontHand.length !== 3 || optimalArrangement.middleHand.length !== 5 || optimalArrangement.backHand.length !== 5) {
+        throw new Error(`Invalid hand lengths: front=${optimalArrangement.frontHand?.length || 0}, middle=${optimalArrangement.middleHand?.length || 0}, back=${optimalArrangement.backHand?.length || 0}`);
       }
 
-      // STEP 2: Validate the arrangement using Chinese Poker rules
-      const validation = validateArrangement(
-        optimalArrangement.frontHand,
-        optimalArrangement.middleHand,
-        optimalArrangement.bottomHand
-      );
+      // STEP 2: Convert card strings to Card[] for validation
+      const stringToCard = (cardStr: string): Card => {
+        const rank = cardStr[0] as Rank;
+        const suit = cardStr[1] as Suit;
+        return { rank, suit };
+      };
+
+      const frontCards = optimalArrangement.frontHand.map(stringToCard);
+      const middleCards = optimalArrangement.middleHand.map(stringToCard);
+      const backCards = optimalArrangement.backHand.map(stringToCard);
+
+      // STEP 3: Validate the arrangement using Chinese Poker rules
+      const validation = validateArrangement(frontCards, middleCards, backCards);
 
       if (!validation.isValid) {
         throw new Error(`Invalid arrangement: ${validation.violations.join(', ')}`);
       }
 
-      // STEP 3: Convert backend result to AnalysisResult format
-      // Convert Card[] to string[] format for display
-      const cardToString = (card: Card): string => {
-        return `${card.rank}${card.suit}`;
-      };
-
-      // Ensure all hands exist and are arrays before mapping
-      if (!optimalArrangement.frontHand || !optimalArrangement.middleHand || !optimalArrangement.bottomHand) {
-        throw new Error('Invalid arrangement: missing hand data');
-      }
-
-      if (!Array.isArray(optimalArrangement.frontHand) || !Array.isArray(optimalArrangement.middleHand) || !Array.isArray(optimalArrangement.bottomHand)) {
-        throw new Error('Invalid arrangement: hands must be arrays');
-      }
-
+      // STEP 4: Convert backend result to AnalysisResult format
       const result: AnalysisResult = {
         frontHand: {
-          cards: optimalArrangement.frontHand.map(cardToString),
-          handType: `Front Hand (Score: ${optimalArrangement.score})`,
+          cards: optimalArrangement.frontHand,
+          handType: `Front Hand${ev !== undefined ? ` (EV: ${ev.toFixed(2)})` : ''}`,
         },
         middleHand: {
-          cards: optimalArrangement.middleHand.map(cardToString),
+          cards: optimalArrangement.middleHand,
           handType: `Middle Hand`,
         },
         backHand: {
-          cards: optimalArrangement.bottomHand.map(cardToString),
-          handType: `Bottom Hand`,
+          cards: optimalArrangement.backHand,
+          handType: `Back Hand`,
         },
-        reasoning: `Backend Optimal Arrangement (Confidence: ${(optimalArrangement.confidence * 100).toFixed(1)}%)\n\n${optimalArrangement.reasoning || 'No reasoning provided'}\n\nThis arrangement was calculated using the complete Chinese Poker rules engine, evaluating all valid combinations to maximize hand strength while ensuring Front ≤ Middle ≤ Bottom.`,
+        reasoning: bestCandidate.rationale || `EV-based optimal arrangement${ev !== undefined ? ` with EV ${ev.toFixed(2)} units` : ''}${royalties !== undefined ? ` and ${royalties} royalties` : ''}. This arrangement was calculated using Monte-Carlo simulation (2000 sims per candidate) with Two-Plus-Two hand evaluator.`,
       };
 
-      // STEP 4: Optionally enhance with Google Gemini for strategic reasoning (async, non-blocking)
-      // This provides Game Theory Optimal strategy insights while backend provides the optimal arrangement
-      try {
-        const cardsText = cards.map(card => `${card.rank}${card.suit}`).join(' ');
-        const manualPrompt = `Analyze this Binh Xap Sam hand (13 cards): ${cardsText}\n\nNote: The optimal arrangement has already been calculated using mathematical optimization. Provide strategic reasoning and Game Theory Optimal insights for this arrangement.`;
-        const geminiResult = await analyzeBinhHand(null, manualPrompt);
-        
-        // Enhance reasoning with Google Gemini's strategic insights
-        result.reasoning = `${result.reasoning}\n\n--- Strategic Analysis (Google Gemini Game Theory Optimal) ---\n${geminiResult.reasoning}`;
-      } catch (geminiErr) {
-        // Google Gemini enhancement failed, but backend result is still valid
-        console.warn('Google Gemini enhancement failed, using backend result only:', geminiErr);
-      }
+      // Store EV results for display
+      setEvResult({
+        ev,
+        royalties,
+        candidates: alternativeCandidates.map(c => ({
+          front: c.front,
+          middle: c.middle,
+          back: c.back,
+          ev: c.ev,
+          royalties: c.royalties,
+          foul: c.foul,
+          rationale: c.rationale || `EV: ${(c.ev ?? 0).toFixed(2)}, Royalties: ${c.royalties}, Foul: ${c.foul}`
+        }))
+      });
       
       setAnalysisResult(result);
       
