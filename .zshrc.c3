@@ -50,17 +50,8 @@ _c3_read () {
     echo ""
     echo "📊 System Status:"
     ps aux | grep -E "agent|subagent" | grep -v grep | wc -l | xargs echo "   Agents running:"
-    
-    # Also check local bus file if it exists (for backward compatibility)
-    local BUS_FILE="${HOME}/DevAge/bus/message_bus.jsonl"
-    if [ -f "$BUS_FILE" ]; then
-        local LOCAL_COUNT=$(tail -n 5 "$BUS_FILE" | wc -l)
-        if [ "$LOCAL_COUNT" -gt 0 ]; then
-            echo ""
-            echo "📁 Local bus file (last 5):"
-            tail -n 5 "$BUS_FILE" | jq -r '[.ts // "unknown", .from // "?", .type // "message"] | join(" | ")' 2>/dev/null || tail -n 5 "$BUS_FILE"
-        fi
-    fi
+    echo ""
+    echo "ℹ️  Team Bus #525 is the ONLY coordination channel (SOP v25.1 § CRITICAL)"
 }
 
 # PHASE 2: ACK - Acknowledge receipt (post to Team Bus #525)
