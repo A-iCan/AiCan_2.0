@@ -26,23 +26,23 @@ The swarm agent (`run_swarm_agent.py`) has been refactored to:
    pip install google-cloud-bigquery>=3.0.0
    ```
 
-### Deploy Background Agents (CU2-CU8)
+### Deploy Background Agents (Cursor User 2 through Cursor User 8)
 
 Each agent runs `run_swarm_agent.py` with a unique `AGENT_NUMBER`:
 
 ```bash
-# Agent 2 (CU2)
+# Agent 2 (Cursor User 2)
 AGENT_NUMBER=2 python3 run_swarm_agent.py
 
-# Agent 3 (CU3)
+# Agent 3 (Cursor User 3)
 AGENT_NUMBER=3 python3 run_swarm_agent.py
 
-# ... repeat for CU4-CU8
+# ... repeat for Cursor User 4 through Cursor User 8
 ```
 
 ### Environment Variables
 
-- `AGENT_NUMBER`: Agent identifier (2-8 for CU2-CU8)
+- `AGENT_NUMBER`: Agent identifier (2-8 for Cursor User 2 through Cursor User 8)
 - `GCP_PROJECT_ID`: Defaults to `gen-lang-client-0749691400`
 - `BSX_COACH_SERVICE_URL`: Cloud Run service URL (defaults to production)
 
