@@ -44,11 +44,11 @@ jobs:
         with: { node-version: '20' }
       - name: Install backend dependencies
         run: |
-          cd backend
+          cd packages/api
           yarn install --frozen-lockfile
       - name: Build backend
         run: |
-          cd backend
+          cd packages/api
           yarn build
       # Add 'yarn test' here when tests are available
 
@@ -70,7 +70,7 @@ jobs:
       - uses: 'google-github-actions/setup-gcloud@v2'
       - name: 'Build and Push with Google Cloud Build'
         run: |
-          gcloud builds submit --tag ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.SERVICE_NAME }}/image:${{ github.sha }} ./backend
+          gcloud builds submit --tag ${{ env.GAR_LOCATION }}-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/${{ env.SERVICE_NAME }}/image:${{ github.sha }} ./packages/api
 
   deploy-backend:
     name: "Deploy Backend to Cloud Run"

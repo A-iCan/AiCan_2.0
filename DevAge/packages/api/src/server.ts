@@ -7,22 +7,62 @@ import { isLegalArrangement } from '@bxz/engine/legality';
 import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
-import { Arrangement, Card } from '@bxz/engine/types';
-import { readFileSync } from 'fs';
+import { Arrangement, Card, Rules, FiveKind, Rank } from '@bxz/engine/types';
+import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Profile loading
-function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBaseline {
+// Profile loading with proper JSON parsing and merging
+function loadProfile(profileName: string = 'closed-face'): Rules {
   try {
     const profilePath = join(process.cwd(), 'packages/engine/src/profiles', `${profileName}.json`);
+    if (!existsSync(profilePath)) {
+      console.warn(`Profile ${profileName} not found, using baseline`);
+      return ClosedFaceBaseline;
+    }
+    
     const data = JSON.parse(readFileSync(profilePath, 'utf-8'));
-    // Merge with baseline (for now, just return baseline - full implementation would merge)
-    return ClosedFaceBaseline;
-  } catch {
+    
+    // Handle "extends" field (e.g., xap-xam-vn.json extends closed-face.json)
+    let baseData = data;
+    if (data.extends) {
+      const basePath = join(process.cwd(), 'packages/engine/src/profiles', data.extends);
+      if (existsSync(basePath)) {
+        const baseJson = JSON.parse(readFileSync(basePath, 'utf-8'));
+        baseData = { ...baseJson, ...data }; // Merge: data overrides baseJson
+      }
+    }
+    
+    // Convert JSON royalty objects to functions
+    const backRoyaltyMap: Record<string, number> = baseData.backRoyalty || {};
+    const midRoyaltyMap: Record<string, number> = baseData.midRoyalty || {};
+    const frontPairMap: Record<string, number> = baseData.frontRoyaltyPair || {};
+    const frontTripsMap: Record<string, number> = baseData.frontRoyaltyTrips || {};
+    
+    // Build Rules object
+    const rules: Rules = {
+      perHandPoint: baseData.perHandPoint ?? ClosedFaceBaseline.perHandPoint,
+      scoopBonus: baseData.scoopBonus ?? ClosedFaceBaseline.scoopBonus,
+      royaltiesOnFoul: baseData.royaltiesOnFoul ?? ClosedFaceBaseline.royaltiesOnFoul,
+      backRoyalty: (k: FiveKind, key: number[]) => backRoyaltyMap[k] ?? ClosedFaceBaseline.backRoyalty(k, key),
+      midRoyalty: (k: FiveKind, key: number[]) => midRoyaltyMap[k] ?? ClosedFaceBaseline.midRoyalty(k, key),
+      frontRoyaltyPair: (r: Rank) => {
+        const rankStr = r.toString();
+        return frontPairMap[rankStr] ?? ClosedFaceBaseline.frontRoyaltyPair(r);
+      },
+      frontRoyaltyTrips: (r: Rank) => {
+        const rankStr = r.toString();
+        return frontTripsMap[rankStr] ?? ClosedFaceBaseline.frontRoyaltyTrips(r);
+      },
+      specials: baseData.specials ?? ClosedFaceBaseline.specials
+    };
+    
+    return rules;
+  } catch (err) {
+    console.error(`Error loading profile ${profileName}:`, err);
     return ClosedFaceBaseline;
   }
 }
@@ -60,11 +100,7 @@ const EVSchema = z.object({
   profile: z.string().optional()
 });
 
-// Error handling middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', err);
-  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
-});
+// Routes (error middleware must be after routes)
 
 app.post('/analyze', (req, res) => {
   try {
@@ -157,6 +193,12 @@ app.post('/ev', (req, res) => {
     }
     throw err;
   }
+});
+
+// Error handling middleware (must be after all routes)
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Error:', err);
+  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
 });
 
 app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
