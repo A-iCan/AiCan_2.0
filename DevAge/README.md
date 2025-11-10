@@ -1,34 +1,44 @@
-# AIS Upgrade Pack (V5)
+# Binh Xập Xám (Closed-Face Chinese Poker) — Game-First Refactor
 
-This package secures model calls behind a backend, adds a production-grade closed-face Chinese Poker engine (Binh Xập Xám / Capsa Susun), and exposes a secure, rate-limited, and validated API.
+This repository implements a **game-first**, deterministic rules engine for Binh Xập Xám (Closed-Face Chinese Poker). Math/statistics and AI become **explanatory layers** that never override rules.
 
-The frontend is a decoupled static client.
+## Architecture
+
+- **packages/engine**: Pure rules + scoring + EV (no I/O)
+- **packages/api**: Express/Cloud Run service
+- **packages/web**: UI (React/Next or Vite)
 
 ## Quick Start
 
-### 1. Backend
+### Engine Package
 
 ```bash
-cd backend
-yarn install
-yarn dev
+cd packages/engine
+npm install
 ```
 
-The server runs on `http://localhost:8080`.
+### API Package
 
-### 2. Frontend
+```bash
+cd packages/api
+npm install
+npm run dev
+```
 
-  * Ensure Tailwind CDN is removed from `index.html`.
-  * Ensure `frontend/src/index.css` is imported in `main.tsx` or `index.tsx`.
-  * Run `yarn dev` in the `frontend` directory.
+The API runs on `http://localhost:8080`.
 
-### 3. Environment
+## Key Principles
 
-  * The backend requires a `.env` file with `GEMINI_API_KEY`.
-  * In production, this is provided by Google Secret Manager, as defined in `deploy.yml`.
-  * Set `ALLOWED_ORIGIN` for Cross-Origin Resource Sharing (CORS).
+1. **Single Source of Truth (SSOT)** for rules: one legality checker and one scoring function
+2. **Bridge rule correctness**: Front (3) vs Middle (5) compares **class → group rank only** (no cross-size kickers)
+3. **Foul-first, symmetric scoring**: handle fouls before any row comparisons
+4. **Deterministic candidates**: enumerate/beam legal Back/Middle/Front
+5. **EV is analysis, not selection**: Monte-Carlo sits on top of the same scoring
 
-### 4. Deploy
+## Migration Plan
 
-  * The `.github/workflows/deploy.yml` workflow handles all Continuous Integration/Continuous Deployment via GitHub Actions.
-
+1. ✅ Land **engine** package first; wire all validators to SSOT legality
+2. ✅ Replace heuristic selection with **enumerate+beam**; LLM removed from decision path
+3. ⏳ Swap scoring everywhere to **scoreHeadsUp**; publish chosen **profile**
+4. ⏳ Ship UI with **Best Play** default and EV optional
+5. ⏳ Add conformance tests to CI; show a "Rules ✅" badge in UI
