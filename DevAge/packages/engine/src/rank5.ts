@@ -1,6 +1,7 @@
 import { Card, FiveEval, FiveKind } from './types';
 
 function isFlush(cs: Card[]): boolean {
+  if (cs.length === 0) return false;
   const s = cs[0].s; return cs.every(c=>c.s===s);
 }
 
@@ -36,8 +37,9 @@ export function rank5(cs: Card[]): FiveEval {
   if (groups[0].c === 2 && groups[1].c === 2) {
     const pairHi = Math.max(groups[0].r, groups[1].r);
     const pairLo = Math.min(groups[0].r, groups[1].r);
-    const kicker = entries.find(e=>e[1]===1)![0];
-    return { kind:'two_pair', key:[pairHi, pairLo, kicker] };
+    const kickerEntry = entries.find(e=>e[1]===1);
+    if (!kickerEntry) throw new Error('two_pair requires a kicker');
+    return { kind:'two_pair', key:[pairHi, pairLo, kickerEntry[0]] };
   }
   if (groups[0].c === 2) {
     const pair = groups[0].r;

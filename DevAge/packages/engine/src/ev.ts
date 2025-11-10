@@ -33,19 +33,23 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
     // Opponent chooses best legal by deterministic enumerate (with beam pruning for speed)
     const oppCands = enumerateArrangements(opp13, { backTopK: 50, middleTopK: 50 });
     if (oppCands.length===0) continue; // extremely rare if input valid
-    // naive: choose the arrangement with max expected row score vs ours (or simply max royalties+rows against ours)
+    // Opponent maximizes their own score (not minimizes ours)
+    // Score from opponent's perspective: swap my/opp in scoreHeadsUp
     let best = oppCands[0];
     let bestScore = -1e9;
     for (const c of oppCands) {
-      const s = scoreHeadsUp(my, c, rules).total * -1; // opponent's perspective
+      const s = scoreHeadsUp(c, my, rules).total; // opponent's arrangement vs mine
       if (s>bestScore) { bestScore = s; best = c; }
     }
     const res = scoreHeadsUp(my, best, rules);
     vals.push(res.total);
     if (res.scoop===1) scoops++;
   }
-  const n = vals.length; const mean = vals.reduce((a,b)=>a+b,0)/Math.max(1,n);
-  const sd = Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/Math.max(1,n-1));
-  return { mean, sd, n, pScoop: n? (scoops/n):0 };
+  const n = vals.length;
+  if (n === 0) return { mean: 0, sd: 0, n: 0, pScoop: 0 };
+  const mean = vals.reduce((a,b)=>a+b,0)/n;
+  // Handle n=1 case: sample standard deviation is undefined, use 0
+  const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
+  return { mean, sd, n, pScoop: scoops/n };
 }
 

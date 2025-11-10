@@ -19,6 +19,22 @@ env:
   GCS_BUCKET_NAME: "your-react-app-bucket" # Must be globally unique
 
 jobs:
+  jules-conformance-test:
+    name: "Jules Conformance Test (F2S2 Quality Gate)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Install engine dependencies
+        run: |
+          cd packages/engine
+          yarn install --frozen-lockfile
+      - name: Run conformance tests
+        run: |
+          cd packages/engine
+          yarn test
+
   test:
     name: "Test Backend"
     runs-on: ubuntu-latest
@@ -39,7 +55,7 @@ jobs:
   build-backend:
     name: "Build Backend Container"
     runs-on: ubuntu-latest
-    needs: [ test ]
+    needs: [ jules-conformance-test, test ]
     permissions:
       contents: 'read'
       id-token: 'write'
@@ -88,7 +104,7 @@ jobs:
   deploy-frontend:
     name: "Build & Deploy Frontend to GCS"
     runs-on: ubuntu-latest
-    needs: [ test ]
+    needs: [ jules-conformance-test, test ]
     permissions:
       contents: 'read'
       id-token: 'write'
