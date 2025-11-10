@@ -1,0 +1,4 @@
+# Require core owners for contract & SOP edits
+/CLAUDE.md                  @core-ai-leads
+/docs/SOP_AGENTIC_DEV.md    @core-ai-leads
+

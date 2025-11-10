@@ -1,0 +1,14 @@
+{
+  "apiKeyHelper": "bash -c 'set -a; [ -f .env ] && source .env; echo $ANTHROPIC_API_KEY'",
+  "projectContextFiles": ["CLAUDE.md"],
+  "readOnlyPaths": [".env", "**/*.key", "**/*.pem", ".github/**", ".git/**"],
+  "executionAllowlist": [
+    "poetry run pytest -q",
+    "poetry run ruff .",
+    "poetry run black .",
+    "npm test -s",
+    "npm run build -s",
+    "bash scripts/pre-commit-approval-check.sh"
+  ]
+}
+

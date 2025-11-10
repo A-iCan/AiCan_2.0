@@ -1,5 +1,8 @@
 [build-system]
-requires = ["setuptools>=61.0", "wheel"]
+requires = [
+    "setuptools>=61.0",
+    "wheel",
+]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -9,86 +12,132 @@ description = "Production agent workflows"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-  "pydantic>=2.7",
-  "pydantic-settings>=2.3",
-  "httpx>=0.27",
-  "tenacity>=8.2",
-  "structlog>=24.1",
-  "opentelemetry-sdk>=1.26",
-  "opentelemetry-exporter-otlp>=1.26",
-  "prometheus-client>=0.20",
-  "aiohttp>=3.8",
-  "langgraph>=0.6",
-  "openai>=1.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "httpx>=0.27",
+    "tenacity>=8.2",
+    "structlog>=24.1",
+    "opentelemetry-sdk>=1.26",
+    "opentelemetry-exporter-otlp>=1.26",
+    "prometheus-client>=0.20",
+    "aiohttp>=3.8",
+    "langgraph>=0.6",
+    "openai>=1.0",
 ]
-
-[tool.setuptools.packages.find]
-include = ["aican*"]
-exclude = ["tests*", "logs*", "data*", "config*", "docker*", "policy*", "agents*", "backup*", "assets*", "configs*", "content*", "reports*", "services*", "workflows*", "providers*", "templates*", "monitoring*", "llm_assets*", "deployment*", "kubernetes*", "screenshots*", "integration*", "deployments*", "test_results*", "podcast_feed*", "openai_cache*", "demo_karaoke*", "infographics*", "observability*", "openai_outputs*", "health_reports*", "ai_demo_project*", "aican_production*", "workflow_triggers*", "automated_outputs*", "notion_automation*", "fullstack_features*", "workflow_templates*", "openai_test_outputs*", "AiCan_Demo_Package_v3*"]
 
 [project.optional-dependencies]
 dev = [
-  "pytest>=8.2",
-  "pytest-cov>=5.0",
-  "pytest-asyncio>=0.23",
-  "mypy>=1.10",
-  "ruff>=0.4",
-  "black>=24.4",
-  "bandit>=1.7",
-  "pip-audit>=2.7",
-  "respx>=0.21",
-  "freezegun>=1.5",
+    "pytest>=8.2",
+    "pytest-cov>=5.0",
+    "pytest-asyncio>=0.23",
+    "mypy>=1.10",
+    "ruff>=0.4",
+    "black>=24.4",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
+    "respx>=0.21",
+    "freezegun>=1.5",
+]
+
+[tool.setuptools.packages.find]
+include = [
+    "aican*",
+]
+exclude = [
+    "tests*",
+    "logs*",
+    "data*",
+    "config*",
+    "docker*",
+    "policy*",
+    "agents*",
+    "backup*",
+    "assets*",
+    "configs*",
+    "content*",
+    "reports*",
+    "services*",
+    "workflows*",
+    "providers*",
+    "templates*",
+    "monitoring*",
+    "llm_assets*",
+    "deployment*",
+    "kubernetes*",
+    "screenshots*",
+    "integration*",
+    "deployments*",
+    "test_results*",
+    "podcast_feed*",
+    "openai_cache*",
+    "demo_karaoke*",
+    "infographics*",
+    "observability*",
+    "openai_outputs*",
+    "health_reports*",
+    "ai_demo_project*",
+    "aican_production*",
+    "workflow_triggers*",
+    "automated_outputs*",
+    "notion_automation*",
+    "fullstack_features*",
+    "workflow_templates*",
+    "openai_test_outputs*",
+    "AiCan_Demo_Package_v3*",
 ]
 
 [tool.ruff]
 line-length = 100
 target-version = "py310"
 exclude = [
-  ".git",
-  "__pycache__",
-  ".venv",
-  ".eggs",
-  "*.egg",
-  "build",
-  "dist",
+    ".git",
+    "__pycache__",
+    ".venv",
+    ".eggs",
+    "*.egg",
+    "build",
+    "dist",
 ]
 
 [tool.ruff.lint]
 select = [
-  "E",  # pycodestyle errors
-  "W",  # pycodestyle warnings
-  "F",  # pyflakes
-  "I",  # isort
-  "C4", # flake8-comprehensions
-  "B",  # flake8-bugbear
+    "E",
+    "F",
+    "B",
+    "BLE",
+    "TID251",
 ]
 ignore = [
-  "E501",  # line too long, handled by black
-  "B008",  # do not perform function calls in argument defaults
-  "C901",  # too complex
-  "B904",  # use raise from
+    "E501",
+    "B008",
+    "C901",
+    "B904",
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]
-"tests/*" = ["S101", "S311", "D103", "B011"]
+"__init__.py" = [
+    "F401",
+]
+"tests/*" = [
+    "S101",
+    "S311",
+    "D103",
+    "B011",
+]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+requests = "Use httpx instead (per CLAUDE.md)."
 
 [tool.black]
 line-length = 100
-target-version = ["py310"]
-include = '\.pyi?$'
-extend-exclude = '''
-/(
-  # directories
-  \.eggs
-  | \.git
-  | \.mypy_cache
-  | \.pytest_cache
-  | \.venv
-  | build
-  | dist
-)/
-'''
+target-version = [
+    "py310",
+]
+include = "\\.pyi?$"
+extend-exclude = "/(\n  # directories\n  \\.eggs\n  | \\.git\n  | \\.mypy_cache\n  | \\.pytest_cache\n  | \\.venv\n  | build\n  | dist\n)/\n"
 
 [tool.isort]
 profile = "black"
@@ -128,9 +177,10 @@ markers = [
     "slow: slow tests",
 ]
 
-# Coverage configuration
 [tool.coverage.run]
-source = ["aican"]
+source = [
+    "aican",
+]
 omit = [
     "*/tests/*",
     "*/test_*",
@@ -150,11 +200,20 @@ exclude_lines = [
     "if 0:",
     "if __name__ == .__main__.:",
     "class .*\\bProtocol\\):",
-    "@(abc\\.)?abstractmethod"
+    "@(abc\\.)?abstractmethod",
 ]
-fail_under = 60  # Realistic target for this codebase
+fail_under = 60
 
-# Bandit security linter configuration
 [tool.bandit]
-exclude_dirs = ["tests", "test_*", "aican/testing"]
-skips = ["B101", "B601", "B602", "B605", "B607"]
+exclude_dirs = [
+    "tests",
+    "test_*",
+    "aican/testing",
+]
+skips = [
+    "B101",
+    "B601",
+    "B602",
+    "B605",
+    "B607",
+]
