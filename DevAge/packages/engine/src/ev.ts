@@ -33,13 +33,13 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
     // Opponent chooses best legal by deterministic enumerate (with beam pruning for speed)
     const oppCands = enumerateArrangements(opp13, { backTopK: 50, middleTopK: 50 });
     if (oppCands.length===0) continue; // extremely rare if input valid
-    // Opponent maximizes their own score (not minimizes ours)
-    // Score from opponent's perspective: swap my/opp in scoreHeadsUp
+    // Opponent maximizes their own score (GTO: maximize opponent's score, not minimize ours)
+    // scoreHeadsUp(c, my, rules) returns score from c's perspective (positive if c wins)
     let best = oppCands[0];
     let bestScore = -1e9;
     for (const c of oppCands) {
-      const s = scoreHeadsUp(c, my, rules).total; // opponent's arrangement vs mine
-      if (s>bestScore) { bestScore = s; best = c; }
+      const oppScore = scoreHeadsUp(c, my, rules).total; // opponent c scores against my hand
+      if (oppScore > bestScore) { bestScore = oppScore; best = c; }
     }
     const res = scoreHeadsUp(my, best, rules);
     vals.push(res.total);

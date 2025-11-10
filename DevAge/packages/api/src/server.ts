@@ -1,19 +1,28 @@
 import express from 'express';
 import cors from 'cors';
 import { z } from 'zod';
+import Piscina from 'piscina';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
 import { parse13 } from '@bxz/engine/cards';
-import { enumerateArrangements } from '@bxz/engine/enumerate';
-import { isLegalArrangement } from '@bxz/engine/legality';
 import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
 import { readFileSync } from 'fs';
-import { join } from 'path';
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+// Initialize worker thread pool for async enumeration (BUG-PERF-01 fix)
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const workerPool = new Piscina({
+  filename: join(__dirname, 'worker.js'),
+  maxThreads: 4, // Adjust based on CPU cores
+  minThreads: 2
+});
 
 // Profile loading
 function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBaseline {
@@ -60,31 +69,29 @@ const EVSchema = z.object({
   profile: z.string().optional()
 });
 
-// Error handling middleware
+// Error handling middleware (must be after all routes)
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error('Error:', err);
   res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
 });
 
-app.post('/analyze', (req, res) => {
+app.post('/analyze', async (req, res) => {
   try {
     const validated = AnalyzeSchema.parse(req.body);
     const { cards, beam } = validated;
     
     const parsed = parse13(cards);
-    const cands = enumerateArrangements(parsed, beam ?? { backTopK: 80, middleTopK: 80 });
     
-    if (cands.length === 0) {
-      return res.status(400).json({ error: 'NO_LEGAL_ARRANGEMENTS', message: 'No legal arrangements found for this hand' });
-    }
+    // BUG-PERF-01 FIX: Execute enumeration in worker thread pool to prevent blocking event loop
+    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } });
     
-    // Select best by simple royalty+row strength proxy against a neutral policy (no opponent) OR defer to /ev
-    // Here: pick the lexicographically strongest (Back, Middle, Front) as baseline
-    const best = cands[0];
-    res.json({ count: cands.length, best, legal: isLegalArrangement(best) });
+    res.json(result);
   } catch (err) {
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
+    }
+    if (err instanceof Error && err.message === 'NO_LEGAL_ARRANGEMENTS') {
+      return res.status(400).json({ error: 'NO_LEGAL_ARRANGEMENTS', message: 'No legal arrangements found for this hand' });
     }
     throw err;
   }
