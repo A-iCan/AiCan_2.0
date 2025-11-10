@@ -60,74 +60,6 @@ const workerPool = new Piscina({
 });
 
 // Validation schemas
-  // Normalize profile name (remove .json extension if present)
-  const normalizedName = profileName.endsWith('.json') ? profileName.slice(0, -5) : profileName;
-  
-  // Cycle detection
-  if (visited.has(normalizedName)) {
-    console.warn(`Circular extends detected for profile: ${normalizedName}`);
-    return ClosedFaceBaseline;
-  }
-  visited.add(normalizedName);
-  
-  try {
-    const profilePath = join(process.cwd(), 'packages/engine/src/profiles', `${normalizedName}.json`);
-    const data = JSON.parse(readFileSync(profilePath, 'utf-8'));
-    
-    // Load base profile first if extends is specified
-    let baseProfile: typeof ClosedFaceBaseline = ClosedFaceBaseline;
-    if (data.extends) {
-      // Normalize extends name
-      const extendsName = data.extends.endsWith('.json') ? data.extends.slice(0, -5) : data.extends;
-      baseProfile = loadProfile(extendsName, visited); // Pass same visited set for cycle detection
-    }
-    
-    // Start with base profile (or baseline if no extends)
-    let profile: typeof ClosedFaceBaseline = {
-      perHandPoint: data.perHandPoint ?? baseProfile.perHandPoint,
-      scoopBonus: data.scoopBonus ?? baseProfile.scoopBonus,
-      royaltiesOnFoul: data.royaltiesOnFoul ?? baseProfile.royaltiesOnFoul,
-      backRoyalty: baseProfile.backRoyalty,
-      midRoyalty: baseProfile.midRoyalty,
-      frontRoyaltyPair: baseProfile.frontRoyaltyPair,
-      frontRoyaltyTrips: baseProfile.frontRoyaltyTrips,
-      specials: baseProfile.specials ?? []
-    };
-    
-    // Convert royalty objects to functions (override base if provided in current profile)
-    if (data.backRoyalty && typeof data.backRoyalty === 'object') {
-      const royaltyMap = data.backRoyalty as Record<string, number>;
-      profile.backRoyalty = (k: FiveKind) => royaltyMap[k] ?? 0;
-    }
-    
-    if (data.midRoyalty && typeof data.midRoyalty === 'object') {
-      const royaltyMap = data.midRoyalty as Record<string, number>;
-      profile.midRoyalty = (k: FiveKind) => royaltyMap[k] ?? 0;
-    }
-    
-    if (data.frontRoyaltyPair && typeof data.frontRoyaltyPair === 'object') {
-      const royaltyMap = data.frontRoyaltyPair as Record<string, number>;
-      profile.frontRoyaltyPair = (r: Rank) => royaltyMap[String(r)] ?? 0;
-    }
-    
-    if (data.frontRoyaltyTrips && typeof data.frontRoyaltyTrips === 'object') {
-      const royaltyMap = data.frontRoyaltyTrips as Record<string, number>;
-      profile.frontRoyaltyTrips = (r: Rank) => royaltyMap[String(r)] ?? 0;
-    }
-    
-    // Handle specials if provided (override base specials)
-    if (data.specials && Array.isArray(data.specials)) {
-      profile.specials = data.specials;
-    }
-    
-    return profile;
-  } catch (error) {
-    console.error(`Error loading profile ${normalizedName}:`, error);
-    return ClosedFaceBaseline;
-  }
-}
-
-// Validation schemas
 const AnalyzeSchema = z.object({
   cards: z.array(z.string().regex(/^[2-9TJQKA][CDHS]$/i)).length(13),
   beam: z.object({
@@ -174,7 +106,8 @@ app.post('/analyze', async (req, res) => {
     const parsed = parse13(cards);
     
     // BUG-PERF-01 FIX: Execute enumeration in worker thread pool to prevent blocking event loop
-    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } });
+    // Piscina requires either default export OR explicit name parameter
+    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } }, { name: 'analyzeWorker' });
     
     res.json(result);
   } catch (err) {
