@@ -1,5 +1,5 @@
 import { CacheService } from './CacheService';
-import { TelemetryService } from './TelemetryService';
+import { telemetryService } from './TelemetryService';
 import { explanationService } from './ExplanationService';
 
 // Type definitions matching V5.1 engine types
@@ -124,7 +124,7 @@ export class OptimizationService {
    * 5. Generate explanation (LLM Analyst)
    */
   public async optimizeHand(cards: string[]): Promise<OptimizationResult> {
-    TelemetryService.post('ANALYSIS_START', { cardCount: cards.length });
+    telemetryService.post('ANALYSIS_START', { cardCount: cards.length });
     const startTime = performance.now();
 
     try {
@@ -137,7 +137,7 @@ export class OptimizationService {
       const cacheKey = `optimize:${cards.slice().sort().join('-')}`;
       const cached = CacheService.get<OptimizationResult>(cacheKey);
       if (cached) {
-        TelemetryService.post('ANALYSIS_CACHE_HIT');
+        telemetryService.post('ANALYSIS_CACHE_HIT');
         return cached;
       }
 
@@ -178,7 +178,7 @@ export class OptimizationService {
       CacheService.set(cacheKey, result, 24 * 60 * 60 * 1000); // 1 day cache
 
       const duration = performance.now() - startTime;
-      TelemetryService.post('ANALYSIS_COMPLETE', {
+      telemetryService.post('ANALYSIS_COMPLETE', {
         duration,
         candidateCount: analyzeResponse.count,
         ev: evResponse.mean,
@@ -190,7 +190,7 @@ export class OptimizationService {
     } catch (error) {
       const duration = performance.now() - startTime;
       const errorMessage = error instanceof Error ? error.message : String(error);
-      TelemetryService.post('ANALYSIS_ERROR', { duration, error: errorMessage });
+      telemetryService.post('ANALYSIS_ERROR', { duration, error: errorMessage });
       throw error;
     }
   }
