@@ -1,0 +1,114 @@
+# Provider Routing Configuration
+
+**Environment:** development | staging | production
+
+## Provider Definitions
+
+```yaml
+providers:
+  anthropic:
+    type: anthropic_console
+    api_key_env: ANTHROPIC_API_KEY
+    base_url: https://api.anthropic.com
+    models:
+      - alias: claude-sonnet
+        model_id: claude-sonnet-4-20250514
+        rate_limit_rpm: 50
+        rate_limit_tpm: 40000
+        budget_usd_per_month: 100
+      - alias: claude-opus
+        model_id: claude-opus-4-20250514
+        rate_limit_rpm: 20
+        rate_limit_tpm: 20000
+        budget_usd_per_month: 200
+    telemetry:
+      enabled: true
+      log_path: logs/anthropic_usage.jsonl
+      cost_tracking: true
+
+  google:
+    type: ai_studio  # or vertex_ai for GCP
+    api_key_env: GOOGLE_API_KEY  # or use ADC for Vertex
+    base_url: https://generativelanguage.googleapis.com
+    models:
+      - alias: gemini-pro
+        model_id: gemini-1.5-pro
+        rate_limit_rpm: 60
+        rate_limit_tpm: 32000
+        budget_usd_per_month: 150
+      - alias: gemini-flash
+        model_id: gemini-1.5-flash
+        rate_limit_rpm: 100
+        rate_limit_tpm: 100000
+        budget_usd_per_month: 50
+    telemetry:
+      enabled: true
+      log_path: logs/google_usage.jsonl
+      cost_tracking: true
+
+routing:
+  default_provider: anthropic
+  default_model: claude-sonnet
+  fallback_provider: google
+  fallback_model: gemini-flash
+  
+budgets:
+  global_monthly_usd: 500
+  alert_threshold_percent: 80
+  alert_email: devops@example.com
+
+telemetry:
+  enabled: true
+  log_all_requests: true
+  cost_estimation: true
+  metrics_endpoint: null  # Optional: send to monitoring service
+```
+
+## Usage Example
+
+```python
+from providers.router import ModelRouter
+
+router = ModelRouter(config_path="providers/config.yaml")
+
+# Route request with automatic cost tracking
+response = router.complete(
+    provider="anthropic",
+    model="claude-sonnet",
+    prompt="Generate email briefing",
+    max_tokens=1000
+)
+
+# Usage logged automatically:
+# - tokens_in, tokens_out
+# - cost_estimate_usd
+# - latency_ms
+# - provider, model, timestamp
+```
+
+## Budget Enforcement
+
+- **Soft limit:** Alert at 80% of budget
+- **Hard limit:** Reject requests at 100% of budget
+- **Fallback:** Switch to cheaper provider/model if available
+
+## Cost Telemetry Format
+
+```json
+{
+  "timestamp": "2025-11-10T09:30:00Z",
+  "provider": "anthropic",
+  "model": "claude-sonnet",
+  "tokens_in": 150,
+  "tokens_out": 200,
+  "cost_estimate_usd": 0.012,
+  "latency_ms": 1250,
+  "service": "email_briefing",
+  "agent": "cu-02"
+}
+```
+
+---
+
+**Note:** This configuration replaces the incorrect assumption that IDE assistants eliminate API costs. All programmatic usage routes through explicit provider APIs with proper billing and telemetry.
+
