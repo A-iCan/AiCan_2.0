@@ -29,8 +29,7 @@ export function scoreHeadsUp(my: Arrangement, opp: Arrangement, rules: Rules): S
   const m = rowPoint(cmp5(rank5(my.middle), rank5(opp.middle)), rules.perHandPoint);
   const f = rowPoint(cmp3(rank3(my.front),  rank3(opp.front)),  rules.perHandPoint);
   const scoop = (b>0 && m>0 && f>0) ? 1 : (b<0 && m<0 && f<0) ? -1 : 0;
-  const myR = royaltiesOf(my, rules);
-  const opR = rules.royaltiesBothSides ? royaltiesOf(opp, rules) : 0;
+  const myR = royaltiesOf(my, rules), opR = royaltiesOf(opp, rules);
   const total = b + m + f + (scoop ? scoop*rules.scoopBonus : 0) + (myR - opR);
   return { foul:false, rows:{back:b,middle:m,front:f}, scoop, myRoyalties:myR, oppRoyalties:opR, total };
 }

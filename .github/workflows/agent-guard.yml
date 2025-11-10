@@ -1,0 +1,75 @@
+name: agent-guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+
+jobs:
+  enforce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1) Verify CLAUDE.md exists (contract present)
+      - name: Ensure CLAUDE.md exists
+        run: |
+          test -f CLAUDE.md || { echo "Missing CLAUDE.md"; exit 1; }
+
+      # 2) Block broad exception patterns in Python
+      - name: Block broad exceptions in Python
+        run: |
+          if command -v rg >/dev/null 2>&1; then true; else sudo apt-get update && sudo apt-get install -y ripgrep; fi
+          if rg -n "except\s+Exception\s*:" --glob '!**/venv/**' --glob '!**/.venv/**' ; then
+            echo "Broad 'except Exception' found; fail-fast required"; exit 1
+          fi
+
+      # 3) Setup Python + Ruff; ban 'requests' via config and fallback grep
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff black pytest
+
+      - name: Ruff banned modules & lint
+        run: |
+          ruff --version
+          ruff check .
+          # Hard fail if 'requests' import exists (fallback)
+          if rg -n "^\s*import\s+requests|^\s*from\s+requests\s+import" --glob '!**/venv/**' --glob '!**/.venv/**'; then
+            echo "Banned import 'requests' detected; use httpx"; exit 1
+          fi
+
+      # 4) Python tests & format (if any)
+      - name: Python tests & format
+        run: |
+          if ls **/tests 1> /dev/null 2>&1 || ls tests 1> /dev/null 2>&1; then
+            pytest -q || exit 1
+          fi
+          black --check . || true
+
+      # 5) Node setup & tests (if present)
+      - name: Node tests & build
+        run: |
+          if [ -f package.json ]; then
+            corepack enable || true
+            npm ci
+            npm test -s
+            npm run build -s || true
+          fi
+
+      # 6) Enforce agent command allowlist (heuristic)
+      - name: Enforce agent command allowlist
+        run: |
+          if command -v rg >/dev/null 2>&1; then true; else sudo apt-get update && sudo apt-get install -y ripgrep; fi
+          ALLOWLIST="poetry run pytest|poetry run ruff|poetry run black|npm test|npm run build|bash scripts/pre-commit-approval-check.sh"
+          if ls scripts/agent_* 1> /dev/null 2>&1; then
+            if rg -n "^(?!.*(${ALLOWLIST})).*$" scripts/agent_* | rg -v "^\s*$"; then
+              echo "Unauthorized agent command referenced in scripts/agent_*"; exit 1
+            fi
+          fi
+

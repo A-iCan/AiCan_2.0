@@ -24,3 +24,23 @@ repos:
       - id: prettier
         files: "\.(ts|tsx|js|jsx|json|css|md)$"
         args: ["--print-width=88"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: block-broad-except
+        name: Block 'except Exception'
+        entry: bash -c 'rg -n "except\\s+Exception\\s*:" && exit 1 || exit 0'
+        language: system
+        types: [python]
+      - id: block-requests
+        name: Block requests import
+        entry: bash -c 'rg -n "^(\\s*from\\s+requests\\s+import|\\s*import\\s+requests)" && { echo "Use httpx"; exit 1; } || exit 0'
+        language: system
+        types: [python]

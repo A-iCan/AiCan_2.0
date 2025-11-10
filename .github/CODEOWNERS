@@ -3,3 +3,6 @@ DevAge/service_catalog/*   @teano-uTTu-9788
 .github/workflows/*        @teano-uTTu-9788
 DevAge/AICAN_DEV_SCIENTIFIC_METHOD_FRAMEWORK.md  @teano-uTTu-9788
 .cursorrules               @teano-uTTu-9788
+# Require core owners for contract & SOP edits
+/CLAUDE.md                  @core-ai-leads
+/docs/SOP_AGENTIC_DEV.md    @core-ai-leads

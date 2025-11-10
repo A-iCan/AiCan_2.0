@@ -60,6 +60,12 @@ const EVSchema = z.object({
   profile: z.string().optional()
 });
 
+// Error handling middleware
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error('Error:', err);
+  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+});
+
 app.post('/analyze', (req, res) => {
   try {
     const validated = AnalyzeSchema.parse(req.body);
@@ -151,12 +157,6 @@ app.post('/ev', (req, res) => {
     }
     throw err;
   }
-});
-
-// Error handling middleware (must be after all routes)
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', err);
-  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
 });
 
 app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
