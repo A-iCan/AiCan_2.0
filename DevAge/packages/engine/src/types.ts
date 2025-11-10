@@ -22,6 +22,7 @@ export interface Rules {
   perHandPoint: number;     // baseline per-row point, usually 1
   scoopBonus: number;       // e.g., 3 for 1-6 system
   royaltiesOnFoul: boolean; // do royalties apply when one side fouls? often false
+  royaltiesBothSides: boolean; // OFC-style: count royalties for both players; closed-face: winner only
   backRoyalty: (k: FiveKind, key: number[]) => number;
   midRoyalty:  (k: FiveKind, key: number[]) => number;
   frontRoyaltyPair:  (pairRank: Rank) => number;  // e.g., 66+=1..9
