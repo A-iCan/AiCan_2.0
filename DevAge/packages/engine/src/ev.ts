@@ -34,14 +34,12 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
     const oppCands = enumerateArrangements(opp13, { backTopK: 50, middleTopK: 50 });
     if (oppCands.length===0) continue; // extremely rare if input valid
     // Opponent maximizes their own score (not minimizes ours)
-    // Score from opponent's perspective: scoreHeadsUp(oppArrangement, myArrangement, rules)
-    // Positive total means opponent wins, negative means we win
+    // Score from opponent's perspective: swap my/opp in scoreHeadsUp
     let best = oppCands[0];
     let bestScore = -1e9;
     for (const c of oppCands) {
-      // Score from opponent's perspective: c vs my
-      const s = scoreHeadsUp(c, my, rules).total;
-      if (s > bestScore) { bestScore = s; best = c; }
+      const s = scoreHeadsUp(c, my, rules).total; // opponent's arrangement vs mine
+      if (s>bestScore) { bestScore = s; best = c; }
     }
     const res = scoreHeadsUp(my, best, rules);
     vals.push(res.total);

@@ -28,9 +28,8 @@ export function enumerateArrangements(cards13: Card[], beam?: BeamParams): Arran
   // Rank and keep top-K back candidates by 5-card strength
   const backs = idx.map(ix=> ix.map(i=>cards13[i])).map(cs=>({ cs, r: rank5(cs) }))
                    .sort((a,b)=> {
-                     const kindOrderA = getKindOrder(a.r.kind);
-                     const kindOrderB = getKindOrder(b.r.kind);
-                     if (kindOrderA !== kindOrderB) return kindOrderB - kindOrderA;
+                     const kindCmp = compareKey([getKindOrder(b.r.kind)], [getKindOrder(a.r.kind)]);
+                     if (kindCmp !== 0) return kindCmp;
                      return compareKey(b.r.key, a.r.key);
                    });
   const backSlice = beam?.backTopK ? backs.slice(0, beam.backTopK) : backs;
@@ -43,9 +42,8 @@ export function enumerateArrangements(cards13: Card[], beam?: BeamParams): Arran
     const midIdx = combos5(rem.length);
     const middles = midIdx.map(ix=> ix.map(i=>rem[i])).map(cs=>({ cs, r: rank5(cs) }))
                           .sort((a,b)=> {
-                            const kindOrderA = getKindOrder(a.r.kind);
-                            const kindOrderB = getKindOrder(b.r.kind);
-                            if (kindOrderA !== kindOrderB) return kindOrderB - kindOrderA;
+                            const kindCmp = compareKey([getKindOrder(b.r.kind)], [getKindOrder(a.r.kind)]);
+                            if (kindCmp !== 0) return kindCmp;
                             return compareKey(b.r.key, a.r.key);
                           });
     const midSlice = beam?.middleTopK ? middles.slice(0, beam.middleTopK) : middles;
