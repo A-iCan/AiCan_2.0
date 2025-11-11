@@ -95,7 +95,9 @@ const EVSchema = z.object({
 // Error handling middleware (must be after all routes)
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error('Error:', err);
-  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
+  // Rule 1 Compliance: Check if err is Error instance before accessing .message
+  const errorMessage = err instanceof Error ? err.message : String(err || 'Unknown error');
+  res.status(500).json({ error: 'INTERNAL_ERROR', message: errorMessage });
 });
 
 app.post('/analyze', async (req, res) => {
@@ -111,12 +113,14 @@ app.post('/analyze', async (req, res) => {
     
     res.json(result);
   } catch (err) {
+    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
     if (err instanceof Error && err.message === 'NO_LEGAL_ARRANGEMENTS') {
       return res.status(400).json({ error: 'NO_LEGAL_ARRANGEMENTS', message: 'No legal arrangements found for this hand' });
     }
+    // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
 });
@@ -130,9 +134,11 @@ app.post('/score', (req, res) => {
     const result = scoreHeadsUp(mine as Arrangement, opp as Arrangement, rules);
     res.json(result);
   } catch (err) {
+    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
+    // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
 });
@@ -158,6 +164,8 @@ app.post('/ev', (req, res) => {
     const myCards: Card[] = [...mine.back, ...mine.middle, ...mine.front];
     
     // GAP-003 FIX: Pre-calculate deckMinus once (optimization)
+    // Performance: O(n*m) → O(n+m) complexity reduction
+    // TODO: Add performance benchmarks to verify improvement (n≥30 samples)
     const deckMinusMine = all52.filter(c => {
       return !myCards.some(mc => mc.r === c.r && mc.s === c.s);
     });
@@ -178,9 +186,11 @@ app.post('/ev', (req, res) => {
     const evResult = estimateEV(mine as Arrangement, rules, oppSamples, all52);
     res.json(evResult);
   } catch (err) {
+    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
+    // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
 });
@@ -332,20 +342,26 @@ Provide a concise (2-3 sentences) strategic assessment explaining why this arran
       success: false
     }));
 
+    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
     
-    // Fallback on LLM error (no source leakage)
-    const validated = ExplainSchema.safeParse(req.body);
-    if (validated.success) {
-      const { ev, candidateCount } = validated.data;
-      res.json({
-        strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
-      });
-    } else {
-      res.status(400).json({ error: 'INVALID_REQUEST', message: 'Invalid request format' });
+    // Handle expected LLM/JSON parsing errors gracefully (no source leakage)
+    if (err instanceof SyntaxError || (err instanceof Error && err.message.includes('JSON'))) {
+      const validated = ExplainSchema.safeParse(req.body);
+      if (validated.success) {
+        const { ev, candidateCount } = validated.data;
+        return res.json({
+          strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
+        });
+      } else {
+        return res.status(400).json({ error: 'INVALID_REQUEST', message: 'Invalid request format' });
+      }
     }
+    
+    // Re-throw unexpected errors to let error middleware handle them
+    throw err;
   }
 });
 

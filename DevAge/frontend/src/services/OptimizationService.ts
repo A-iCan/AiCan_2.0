@@ -209,7 +209,11 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
+      const errorData = await response.json().catch((jsonError: unknown) => {
+        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
+        return {} as { message?: string };
+      });
       throw new Error(errorData.message || `API error: ${response.statusText}`);
     }
 
@@ -235,7 +239,11 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
+      const errorData = await response.json().catch((jsonError: unknown) => {
+        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
+        return {} as { message?: string };
+      });
       throw new Error(errorData.message || `EV API error: ${response.statusText}`);
     }
 
@@ -257,7 +265,11 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
+      const errorData = await response.json().catch((jsonError: unknown) => {
+        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
+        return {} as { message?: string };
+      });
       throw new Error(errorData.message || `Score API error: ${response.statusText}`);
     }
 
