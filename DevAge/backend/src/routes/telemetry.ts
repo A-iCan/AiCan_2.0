@@ -12,7 +12,7 @@ const TelemetrySchema = z.object({
   })
 });
 
-export const telemetryRouter = Router();
+export const telemetryRouter: Router = Router();
 
 telemetryRouter.post('/telemetry', telemetryLimiter, validate(TelemetrySchema), (req, res) => {
   const { event, ts, props } = (req as any).validated.body;
