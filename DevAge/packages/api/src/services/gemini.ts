@@ -6,7 +6,7 @@ let client: GoogleGenerativeAI | null = null;
 
 export function getGemini() {
   if (!ENV.GEMINI_API_KEY) {
-    logger.error("GEMINI_API_KEY is not configured.");
+    logger.warn("GEMINI_API_KEY not configured - AI explanations disabled");
     return null;
   }
   if (!client) {
