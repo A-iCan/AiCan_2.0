@@ -1,0 +1,108 @@
+# Google Cloud Build configuration for AiCan 2.0
+# Builds and deploys FastAPI application to Cloud Run
+#
+# Prerequisites:
+# - Enable Cloud Build API
+# - Enable Cloud Run API
+# - Enable Artifact Registry API (or Container Registry)
+# - Grant Cloud Build service account necessary permissions
+
+steps:
+  # Step 1: Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-image'
+    args:
+      - 'build'
+      - '-f'
+      - 'Dockerfile.production'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - '.'
+    timeout: 1200s
+
+  # Step 2: Push the image to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-image'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+    waitFor: ['build-image']
+
+  # Step 3: Push latest tag
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-latest'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+    waitFor: ['build-image']
+
+  # Step 4: Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-cloud-run'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'aican-api'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '8080'
+      - '--memory'
+      - '2Gi'
+      - '--cpu'
+      - '2'
+      - '--timeout'
+      - '300'
+      - '--concurrency'
+      - '80'
+      - '--max-instances'
+      - '10'
+      - '--min-instances'
+      - '0'
+      - '--set-env-vars'
+      - 'ENVIRONMENT=production,LOG_LEVEL=INFO'
+    waitFor: ['push-image']
+
+# Images to be pushed to Container Registry
+images:
+  - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/aican-api:latest'
+
+# Build options
+options:
+  # Use faster machine type for builds
+  machineType: 'E2_HIGHCPU_8'
+
+  # Increase disk size if needed for large builds
+  diskSizeGb: 100
+
+  # Logging options
+  logging: CLOUD_LOGGING_ONLY
+
+  # Log streaming
+  logStreamingOption: STREAM_ON
+
+# Timeout for entire build (30 minutes)
+timeout: 1800s
+
+# Substitutions (can be overridden)
+substitutions:
+  _SERVICE_NAME: 'aican-api'
+  _REGION: 'us-central1'
+  _MEMORY: '2Gi'
+  _CPU: '2'
+
+# Tags for organization
+tags:
+  - 'aican'
+  - 'api'
+  - 'production'
+  - 'cloud-run'
