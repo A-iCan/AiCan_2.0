@@ -57,11 +57,11 @@ describe('Adaptive Beam Search', () => {
     });
 
     it('selects narrow beam for low-variance hand', () => {
-      // Mostly high cards, no pairs
+      // Mostly high cards, no pairs, suits distributed (no flush potential)
       const cards: Card[] = [
-        makeCard(14,'H'), makeCard(13,'D'), makeCard(12,'H'), makeCard(11,'D'),
-        makeCard(10,'H'), makeCard(9,'D'), makeCard(8,'H'), makeCard(7,'D'),
-        makeCard(6,'H'), makeCard(5,'D'), makeCard(4,'H'), makeCard(3,'D'), makeCard(2,'H')
+        makeCard(14,'H'), makeCard(13,'D'), makeCard(12,'C'), makeCard(11,'S'),
+        makeCard(10,'H'), makeCard(9,'D'), makeCard(8,'C'), makeCard(7,'S'),
+        makeCard(6,'H'), makeCard(5,'D'), makeCard(4,'C'), makeCard(3,'S'), makeCard(2,'H')
       ];
       const params = adaptiveBeam(cards);
       expect(params.backTopK).toBe(30);
@@ -79,9 +79,9 @@ describe('Adaptive Beam Search', () => {
   describe('handComplexity', () => {
     it('returns low complexity for high-card hand', () => {
       const cards: Card[] = [
-        makeCard(14,'H'), makeCard(13,'D'), makeCard(12,'H'), makeCard(11,'D'),
-        makeCard(10,'H'), makeCard(9,'D'), makeCard(8,'H'), makeCard(7,'D'),
-        makeCard(6,'H'), makeCard(5,'D'), makeCard(4,'H'), makeCard(3,'D'), makeCard(2,'H')
+        makeCard(14,'H'), makeCard(13,'D'), makeCard(12,'C'), makeCard(11,'S'),
+        makeCard(10,'H'), makeCard(9,'D'), makeCard(8,'C'), makeCard(7,'S'),
+        makeCard(6,'H'), makeCard(5,'D'), makeCard(4,'C'), makeCard(3,'S'), makeCard(2,'H')
       ];
       const complexity = handComplexity(cards);
       expect(complexity).toBeLessThan(20);
@@ -91,9 +91,9 @@ describe('Adaptive Beam Search', () => {
       const cards: Card[] = [
         makeCard(14,'H'), makeCard(14,'D'),
         makeCard(13,'H'), makeCard(13,'D'),
-        makeCard(12,'H'), makeCard(12,'D'),
+        makeCard(12,'C'), makeCard(12,'S'),
         makeCard(11,'C'), makeCard(10,'C'), makeCard(9,'S'),
-        makeCard(8,'S'), makeCard(7,'S'), makeCard(6,'S'), makeCard(5,'S')
+        makeCard(8,'S'), makeCard(7,'H'), makeCard(6,'D'), makeCard(5,'H')
       ];
       const complexity = handComplexity(cards);
       expect(complexity).toBeGreaterThanOrEqual(30);

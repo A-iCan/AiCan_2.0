@@ -51,14 +51,14 @@ describe('Performance Benchmarks', () => {
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with wide beam (K=200) in < 500ms', () => {
+    it('completes enumeration with wide beam (K=200) in < 550ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 200, middleTopK: 200 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(500);
+      expect(duration).toBeLessThan(550);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 

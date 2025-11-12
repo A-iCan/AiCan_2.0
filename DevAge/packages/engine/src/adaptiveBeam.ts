@@ -60,26 +60,29 @@ export function adaptiveBeam(cards: Card[]): BeamParams {
     throw new Error('adaptiveBeam requires exactly 13 cards');
   }
 
-  // Check for high-variance characteristics
-  const hasSFPotential = hasStraightFlushPotential(cards);
+  // Check all characteristics
   const hasQuadsInHand = hasQuads(cards);
+  const hasTripsInHand = hasTrips(cards);
+  const pairCount = countPairs(cards);
+  const hasSFPotential = hasStraightFlushPotential(cards);
 
-  if (hasSFPotential || hasQuadsInHand) {
-    // High-variance hand: Explore thoroughly
-    // These hands have multiple strong arrangements with significantly different EVs
+  // Priority order (most specific to least):
+  // 1. Quads always get max exploration (very rare, high EV variance)
+  if (hasQuadsInHand) {
     return { backTopK: 200, middleTopK: 200 };
   }
 
-  const pairCount = countPairs(cards);
-  const hasTripsInHand = hasTrips(cards);
-
-  if (pairCount >= 3 || hasTripsInHand) {
-    // Medium complexity: Standard beam
-    // Multiple pairing options create moderate branching
+  // 2. Trips/multiple pairs get standard beam (medium complexity)
+  if (hasTripsInHand || pairCount >= 3) {
     return { backTopK: 80, middleTopK: 80 };
   }
 
-  // Low-variance hand: Narrow beam is sufficient
+  // 3. Straight flush potential (only if no trips/quads)
+  if (hasSFPotential) {
+    return { backTopK: 200, middleTopK: 200 };
+  }
+
+  // 4. Low-variance hand: Narrow beam is sufficient
   // Mostly high cards with few pairing options have obvious arrangements
   return { backTopK: 30, middleTopK: 30 };
 }
