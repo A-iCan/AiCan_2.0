@@ -11,6 +11,7 @@ import { estimateEV } from '@bxz/engine/ev';
 import { loadProfile } from '@bxz/engine/config';
 import { Arrangement, Card } from '@bxz/engine/types';
 import { GoogleGenerativeAI } from '@google/generative-ai';
+import { caches, cacheMiddleware } from './cache.js';
 
 const app = express();
 
@@ -100,8 +101,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: 'INTERNAL_ERROR', message: errorMessage });
 });
 
-// Health check endpoint (simple liveness probe)
-app.get('/health', (req, res) => {
+// Health check endpoint with caching
+app.get('/health', cacheMiddleware('health'), (req, res) => {
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
@@ -110,7 +111,7 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.post('/analyze', async (req, res) => {
+app.post('/analyze', cacheMiddleware('analyze'), async (req, res) => {
   try {
     const validated = AnalyzeSchema.parse(req.body);
     const { cards, beam } = validated;
@@ -135,7 +136,7 @@ app.post('/analyze', async (req, res) => {
   }
 });
 
-app.post('/score', (req, res) => {
+app.post('/score', cacheMiddleware('score'), (req, res) => {
   try {
     const validated = ScoreSchema.parse(req.body);
     const { mine, opp, profile } = validated;
@@ -153,7 +154,7 @@ app.post('/score', (req, res) => {
   }
 });
 
-app.post('/ev', (req, res) => {
+app.post('/ev', cacheMiddleware('ev'), (req, res) => {
   try {
     const validated = EVSchema.parse(req.body);
     const { mine, samples = 1000, profile } = validated;
@@ -373,6 +374,18 @@ Provide a concise (2-3 sentences) strategic assessment explaining why this arran
     // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
+});
+
+// Cache statistics endpoint (admin/monitoring)
+app.get('/cache-stats', (req, res) => {
+  res.json({
+    health: caches.health.getStats(),
+    analyze: caches.analyze.getStats(),
+    score: caches.score.getStats(),
+    ev: caches.ev.getStats(),
+    explain: caches.explain.getStats(),
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
