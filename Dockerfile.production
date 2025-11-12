@@ -18,8 +18,9 @@ RUN apt-get update && apt-get install -y \
 # Create working directory
 WORKDIR /build
 
-# Copy dependency files
+# Copy all source code and configuration
 COPY pyproject.toml README.md ./
+COPY aican ./aican
 
 # Install Python dependencies
 RUN pip install --upgrade pip && \
