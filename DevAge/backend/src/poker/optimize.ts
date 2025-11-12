@@ -1,6 +1,9 @@
 import { Card, Rules } from './types.js';
 import { respectsOrdering } from './score.js';
 import { rank5 } from './rank.js';
+import { Policy } from './policy.js';
+import { runMonteCarloSimulation } from './montecarlo.js';
+import { calculateExpectedValue } from './statistics.js';
 
 // Generator for k-combinations
 function *combinations<T>(arr: T[], k: number): Generator<T[]> {
@@ -29,6 +32,9 @@ export interface OptimizeOptions {
   pruneBackTopK?: number;  // e.g., 80
   pruneMidTopK?: number;   // e.g., 80
   rules: Rules;
+  policy: Policy;
+  numSimulations?: number;
+  topN?: number;
 }
 
 export function optimize13(cards: Card[], opt: OptimizeOptions) {
@@ -52,7 +58,8 @@ export function optimize13(cards: Card[], opt: OptimizeOptions) {
   // 3. Prune back hands (keep top K)
   const B = opt.pruneBackTopK ? backs.slice(0, opt.pruneBackTopK) : backs;
   
-  let best: { back: Card[], mid: Card[], front: Card[], scoreKey: number[] } | null = null;
+  const topN = opt.topN || 1;
+  const bestN: { back: Card[], mid: Card[], front: Card[], score: number }[] = [];
 
   // 4. Iterate over (pruned) back hands
   for (const back of B) {
@@ -83,34 +90,25 @@ export function optimize13(cards: Card[], opt: OptimizeOptions) {
       if (!respectsOrdering(back, mid, front)) continue;
 
       // 10. This is a valid, non-fouling arrangement
-      // We score it by its Back strength, then Middle strength
-      // (Royalties are not part of the core sort key, but could be)
-      const key = [...lexKey5(back), ...lexKey5(mid)];
-      
-      if (!best) {
-        best = { back, mid, front, scoreKey: key };
+      let score: number;
+      if (opt.policy === 'max-ev') {
+        score = calculateExpectedValue(back, mid, front, opt.rules, opt.numSimulations);
+      } else if (opt.policy === 'max-win-prob') {
+        const scores = runMonteCarloSimulation(back, mid, front, opt.rules, opt.numSimulations);
+        score = scores.filter(s => s > 0).length;
       } else {
-        // 11. Compare with current best
-        const a = best.scoreKey;
-        const b = key;
-        let better = false;
-        for (let i = 0; i < a.length; i++) {
-          if (b[i] > a[i]) {
-            better = true;
-            break;
-          }
-          if (b[i] < a[i]) {
-            better = false;
-            break;
-          }
-        }
-        if (better) {
-          best = { back, mid, front, scoreKey: key };
-        }
+        const key = [...lexKey5(back), ...lexKey5(mid)];
+        score = key.reduce((acc, val) => acc * 15 + val, 0);
+      }
+
+      bestN.push({ back, mid, front, score });
+      bestN.sort((a, b) => b.score - a.score);
+      if (bestN.length > topN) {
+        bestN.pop();
       }
     }
   }
 
-  if (!best) throw new Error('No legal allocation found. This should be impossible with 13 cards.');
-  return best;
+  if (bestN.length === 0) throw new Error('No legal allocation found. This should be impossible with 13 cards.');
+  return bestN;
 }

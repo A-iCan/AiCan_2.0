@@ -4,7 +4,7 @@ import { validate } from '../middlewares/validate.js';
 import { analyzeLimiter } from '../rateLimit.js';
 import { DefaultRules } from '../poker/rules.js';
 import { optimize13 } from '../poker/optimize.js';
-import { getGemini } from '../services/gemini.js';
+import { generateExplanation } from '../poker/explanation.js';
 import { logger } from '../logger.js';
 import { Card } from '../poker/types.js';
 
@@ -31,35 +31,21 @@ analyzeRouter.post('/analyze-hand', analyzeLimiter, validate(AnalyzeSchema), asy
 
   try {
     // 2. Run the deterministic, symbolic optimizer (Math/Stats Pillar)
-    const best = optimize13(cards as Card[], { 
+    const top3 = optimize13(cards as Card[], {
       rules, 
+      policy: 'max-ev',
       pruneBackTopK: 80, // Tunable performance parameter
-      pruneMidTopK: 80  // Tunable performance parameter
+      pruneMidTopK: 80,  // Tunable performance parameter
+      topN: 3,
+      numSimulations: 200 // Tunable performance parameter
     });
+    const best = top3[0];
 
     let explanation: string | undefined;
 
-    // 3. (Optional) Use the Neural Engine for explanation
+    // 3. (Optional) Use the new explanation engine
     if (explain) {
-      try {
-        const g = getGemini();
-        if (g) {
-          const model = g.getGenerativeModel({ model: 'gemini-1.5-pro' });
-          const prompt = `Explain succinctly (1-2 sentences) why this is a strong Binh Xap Xam (Chinese Poker) arrangement. Focus on the main powerhouse (e.g., "The Full House in back is secured...").
-
-Cards: ${cards.join(' ')}
-Back: ${best.back.join(' ')}
-Middle: ${best.mid.join(' ')}
-Front: ${best.front.join(' ')}
-Constraints: back >= middle >= front; front is only trips/pair/high.`;
-          
-          const out = await model.generateContent(prompt);
-          explanation = out.response.text();
-        }
-      } catch (err) {
-        logger.error({ err }, "Gemini explanation service failed");
-        explanation = "AI explanation is currently unavailable.";
-      }
+      explanation = generateExplanation(top3);
     }
 
     // 4. Return the verifiable, optimal result

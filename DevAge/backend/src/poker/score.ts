@@ -1,4 +1,4 @@
-import { Card, Rules } from './types.js';
+import { Card, Rules, Rank } from './types.js';
 import { rank5, rank3, cmp5, cmp3 } from './rank.js';
 
 export function respectsOrdering(back: Card[], middle: Card[], front: Card[]): boolean {
@@ -42,7 +42,7 @@ export function royalties(back: Card[], middle: Card[], front: Card[], rules: Ru
   let r = 0;
   const f = rank3(front);
   if (f.kind === 'trips') {
-    const tripRank = f.key[0];
+    const tripRank = f.key[0] as Rank;
     r += rules.frontTripsRoyalty[tripRank] ?? 0;
   }
   r += (rules.backRoyalties?.(rank5(back).kind) ?? 0);
@@ -56,14 +56,14 @@ export function scoreVsOpponent(
   rules: Rules
 ): number {
   const pBack = handWinPoints5(myBack, oppBack, rules.perHandPoint);
-  const pMid  = handWinPoints5(myMid,  oppMid,  rules.perHandPoint);
-  const pFront= handWinPoints3(myFront,oppFront,rules.perHandPoint);
-  
+  const pMid = handWinPoints5(myMid, oppMid, rules.perHandPoint);
+  const pFront = handWinPoints3(myFront, oppFront, rules.perHandPoint);
+
   let sum = pBack + pMid + pFront + royalties(myBack, myMid, myFront, rules);
-  
+
   const myAll = (pBack > 0 && pMid > 0 && pFront > 0);
-  const oppAll= (pBack < 0 && pMid < 0 && pFront < 0);
-  
+  const oppAll = (pBack < 0 && pMid < 0 && pFront < 0);
+
   if (rules.scoopBonus > 0) {
     if (myAll) sum += rules.scoopBonus;
     if (oppAll) sum -= rules.scoopBonus;
