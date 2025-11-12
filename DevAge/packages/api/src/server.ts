@@ -100,6 +100,16 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: 'INTERNAL_ERROR', message: errorMessage });
 });
 
+// Health check endpoint (simple liveness probe)
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    version: '1.0.0'
+  });
+});
+
 app.post('/analyze', async (req, res) => {
   try {
     const validated = AnalyzeSchema.parse(req.body);
