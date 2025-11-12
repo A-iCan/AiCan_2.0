@@ -21,7 +21,7 @@ const AnalyzeSchema = z.object({
   })
 });
 
-export const analyzeRouter = Router();
+export const analyzeRouter: Router = Router();
 
 analyzeRouter.post('/analyze-hand', analyzeLimiter, validate(AnalyzeSchema), async (req, res) => {
   const { cards, explain, rules: r } = (req as any).validated.body;
