@@ -10,8 +10,8 @@ import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { loadProfile } from '@bxz/engine/config';
 import { Arrangement, Card } from '@bxz/engine/types';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import { caches, cacheMiddleware } from './cache.js';
+import GeminiService from './gemini-service.js';
 
 const app = express();
 
@@ -253,31 +253,18 @@ app.post('/explain', explainLimiter, (req, res, next) => {
     const validated = ExplainSchema.parse(req.body);
     const { arrangement, ev, candidateCount } = validated;
     
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    // H1 Optimization: Use Gemini singleton (lazy-loaded on first request)
+    let geminiService: InstanceType<typeof GeminiService> | null = null;
+    try {
+      geminiService = GeminiService.getInstance();
+    } catch (err) {
       // Fallback: return deterministic explanation without LLM
       return res.json({
         strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
       });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-1.5-pro-latest',
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'object',
-          properties: {
-            strategicAssessment: {
-              type: 'string',
-              description: 'A concise (2-3 sentences) strategic assessment explaining why this arrangement is optimal or what trade-offs it represents.'
-            }
-          },
-          required: ['strategicAssessment']
-        }
-      }
-    });
+    const model = geminiService.getModel();
 
     // Format cards for prompt
     const formatCards = (cards: any[]): string => {
