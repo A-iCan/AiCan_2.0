@@ -159,4 +159,9 @@ app.post('/ev', (req, res) => {
   }
 });
 
-app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+// Health check endpoint
+app.get('/health', (req, res) => {
+  res.json({ status: 'healthy', service: 'bxz-api', version: '1.0.0' });
+});
+
+app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up on port', process.env.PORT||8080));

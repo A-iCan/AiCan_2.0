@@ -354,6 +354,103 @@ async def global_exception_handler(request, exc):
     )
 
 
+# V6 BXZ GTO Integration endpoints
+try:
+    from aican.integrations.bxz_client import BXZClient, create_bxz_client
+    BXZ_AVAILABLE = True
+    bxz_client: Optional[BXZClient] = None
+except ImportError:
+    logger.warning("BXZ client not available - V6 endpoints disabled")
+    BXZ_AVAILABLE = False
+    bxz_client = None
+
+
+@app.on_event("startup")
+async def startup_bxz():
+    """Initialize BXZ client on startup"""
+    global bxz_client
+
+    if BXZ_AVAILABLE:
+        try:
+            bxz_client = create_bxz_client()
+            health = await bxz_client.health_check()
+            logger.info(f"✓ BXZ client initialized: {health}")
+        except Exception as e:
+            logger.warning(f"BXZ client initialization failed: {e}")
+            bxz_client = None
+
+
+@app.post("/v6/analyze")
+async def analyze_hand(cards: list[str], beam: dict = None):
+    """
+    Analyze a 13-card hand and find optimal arrangement (V6 GTO).
+
+    Args:
+        cards: List of 13 cards (e.g., ['2C', 'AH', 'KS', ...])
+        beam: Optional beam search params {backTopK: int, middleTopK: int}
+
+    Returns:
+        Analysis result with count, best arrangement, and legality
+    """
+    if not bxz_client:
+        raise HTTPException(status_code=503, detail="BXZ service unavailable")
+
+    try:
+        result = await bxz_client.analyze(cards, beam)
+        return result.model_dump()
+    except Exception as e:
+        logger.error(f"BXZ analyze failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/v6/score")
+async def score_matchup(mine: dict, opp: dict, profile: str = None):
+    """
+    Score two arrangements head-to-head (V6 GTO).
+
+    Args:
+        mine: My arrangement {back: [], middle: [], front: []}
+        opp: Opponent arrangement {back: [], middle: [], front: []}
+        profile: Optional scoring profile name
+
+    Returns:
+        Score result with total, scoop status, and row scores
+    """
+    if not bxz_client:
+        raise HTTPException(status_code=503, detail="BXZ service unavailable")
+
+    try:
+        result = await bxz_client.score(mine, opp, profile)
+        return result.model_dump()
+    except Exception as e:
+        logger.error(f"BXZ score failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/v6/ev")
+async def estimate_ev(mine: dict, samples: int = 1000, profile: str = None):
+    """
+    Estimate expected value using Monte Carlo simulation (V6 GTO).
+
+    Args:
+        mine: My arrangement {back: [], middle: [], front: []}
+        samples: Number of Monte Carlo samples (max 10000)
+        profile: Optional scoring profile name
+
+    Returns:
+        EV estimate with mean, standard deviation, and scoop probability
+    """
+    if not bxz_client:
+        raise HTTPException(status_code=503, detail="BXZ service unavailable")
+
+    try:
+        result = await bxz_client.estimate_ev(mine, samples, profile)
+        return result.model_dump()
+    except Exception as e:
+        logger.error(f"BXZ EV estimation failed: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 # Root endpoint
 @app.get("/")
 async def root():
@@ -361,9 +458,10 @@ async def root():
     return {
         "name": "AiCan Workflow System API",
         "version": "2.0.0",
-        "description": "Production-ready multi-agent orchestration system",
+        "description": "Production-ready multi-agent orchestration system with V6 GTO integration",
         "docs_url": "/docs",
         "health_check_url": "/health",
+        "v6_endpoints": ["/v6/analyze", "/v6/score", "/v6/ev"] if BXZ_AVAILABLE else [],
         "timestamp": datetime.now().isoformat(),
     }
 

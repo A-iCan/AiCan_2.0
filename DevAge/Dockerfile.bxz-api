@@ -1,0 +1,42 @@
+# Production Dockerfile for BXZ GTO API
+# TypeScript/Express service for game theory optimal poker analysis
+
+FROM node:20-slim
+
+ENV NODE_ENV=production \
+    PORT=8080
+
+# Create non-root user
+RUN useradd -m -u 1000 appuser
+
+WORKDIR /app
+
+# Copy package files first for better layer caching
+COPY DevAge/package.json ./
+COPY DevAge/packages/engine/package.json ./packages/engine/
+COPY DevAge/packages/api/package.json ./packages/api/
+
+# Install all dependencies (including devDependencies for tsx)
+RUN npm install --workspaces
+
+# Copy source code
+COPY DevAge/packages/engine ./packages/engine
+COPY DevAge/packages/api ./packages/api
+
+# Add tsconfig if not present
+RUN echo '{"compilerOptions":{"target":"ES2022","module":"Node16","moduleResolution":"Node16","esModuleInterop":true,"skipLibCheck":true}}' > tsconfig.json
+
+# Set ownership
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+# Expose port
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD node -e "import('http').then(http => http.get('http://localhost:8080/health', r => process.exit(r.statusCode === 200 ? 0 : 1)))"
+
+# Run server with tsx for TypeScript support
+CMD ["npx", "tsx", "packages/api/src/server.ts"]
