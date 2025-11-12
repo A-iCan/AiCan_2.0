@@ -12,6 +12,7 @@ import { loadProfile } from '@bxz/engine/config';
 import { Arrangement, Card } from '@bxz/engine/types';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
+import ScoreMemoization from './score-memoization.js';
 
 const app = express();
 
@@ -140,10 +141,24 @@ app.post('/score', cacheMiddleware('score'), (req, res) => {
   try {
     const validated = ScoreSchema.parse(req.body);
     const { mine, opp, profile } = validated;
-    
+
+    // H3 Optimization: Check memoization cache first
+    const memo = ScoreMemoization.getInstance();
+    const cachedScore = memo.getScore(mine as Arrangement);
+
+    if (cachedScore !== null) {
+      // Cache hit: return stored result with minimal processing
+      return res.json({ score: cachedScore, cached: true });
+    }
+
+    // Cache miss: compute and memoize result
     const rules = loadProfile(profile);
     const result = scoreHeadsUp(mine as Arrangement, opp as Arrangement, rules);
-    res.json(result);
+
+    // Memoize the score for future requests with same arrangement
+    memo.setScore(mine as Arrangement, result.score);
+
+    res.json({ ...result, cached: false });
   } catch (err) {
     // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
