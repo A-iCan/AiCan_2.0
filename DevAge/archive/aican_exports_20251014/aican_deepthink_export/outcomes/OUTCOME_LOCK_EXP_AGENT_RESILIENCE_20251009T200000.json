@@ -1,0 +1,22 @@
+{
+  "experiment_id": "EXP_2025_10_09_AGENT_RESILIENCE_01",
+  "protocol": "H0M|S2-3G|ZeroRegression",
+  "timestamp_utc": "2025-10-09T20:00:00Z",
+  "scope": "agent restart/backoff logic + state persistence",
+  "control": {"restart_policy": "immediate", "no_backoff": true},
+  "treatment": {
+    "backoff": "exponential",
+    "circuit_breaker": {"max_crashes": 5, "window_min": 5},
+    "enable_checkpoint_resume": true
+  },
+  "metrics": ["agent_restart_count/min", "agent_uptime_pct", "error_rate", "latency_p95", "cpu_saturation"],
+  "accept": {
+    "agent_restart_count/min": "< control * 0.5",
+    "error_rate": "≤ control+δ"
+  },
+  "rollback_if": {
+    "latency_p95": "> control*1.2",
+    "error_rate": "> control+δ"
+  },
+  "status": "READY"
+}

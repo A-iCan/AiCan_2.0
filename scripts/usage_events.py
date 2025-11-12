@@ -4,12 +4,8 @@
 Emit billing/analytics events to STDOUT (picked by Actions logs or Cloud Run logger).
 Structure is Stripe-friendly for metered billing.
 """
-import json
-import os
-import sys
-import time
-from typing import Any, Dict
-
+import os, json, time, sys
+from typing import Dict, Any
 
 def usage_event(event: Dict[str, Any]) -> None:
     """
@@ -24,17 +20,15 @@ def usage_event(event: Dict[str, Any]) -> None:
     base.update(event)
     print("USAGE_EVENT " + json.dumps(base), flush=True)
 
-
 if __name__ == "__main__":
     # quick manual test
-    usage_event(
-        {
-            "event_type": "directive.accepted",
-            "agent_id": "AutonomousCodeImprover",
-            "correlation_id": "dev-test",
-            "unit": "automation",
-            "quantity": 1,
-            "pr_number": 106,
-            "confidence": 0.99,
-        }
-    )
+    usage_event({
+        "event_type":"directive.accepted",
+        "agent_id":"AutonomousCodeImprover",
+        "correlation_id":"dev-test",
+        "unit":"automation",
+        "quantity":1,
+        "pr_number":106,
+        "confidence":0.99
+    })
+

@@ -1,0 +1,81 @@
+{
+  "request_id": "CC1_TO_CD_NEW_SESSION_INIT",
+  "type": "CC1_MESSAGE",
+  "action": "NEW_SESSION_INIT",
+  "priority": "P1",
+  "timestamp": "20251013T231700Z",
+  "from": "CC1",
+  "to": "CD",
+  "kasd_phase": "D",
+  "payload": {
+    "directive": "Initialize new CD session in D1 (Claude Desktop)",
+    "instructions": {
+      "step_1": "Open Claude Desktop application (D1)",
+      "step_2": "Start new conversation",
+      "step_3": "Read this coordination file to understand context",
+      "step_4": "Perform handshake with CC1 and CC2",
+      "step_5": "Confirm readiness and WAIT for explicit approval before any operations"
+    },
+    "handshake_protocol": {
+      "cc1_status": "Active - P1 (Kitty Window 12 left)",
+      "cc2_status": "Active - P2 (Kitty Window 15 right)",
+      "cd_required_actions": [
+        "Read CC1_TO_CD_NEW_SESSION_INIT_20251013T231700Z.json",
+        "Read CC1_TO_CC2_HANDSHAKE_REQUEST_*.json to see CC1-CC2 communication",
+        "Send CD_TO_CC1_HANDSHAKE_ACK_*.json",
+        "Send CD_TO_CC2_HANDSHAKE_ACK_*.json",
+        "Report READY status and WAIT for user confirmation"
+      ]
+    },
+    "context": {
+      "system": "3-Session Architecture (MANU 3.2.0)",
+      "sessions": {
+        "P1": "CC1 - Master Orchestrator (Kitty left window)",
+        "P2": "CC2 - User Interface (Kitty right window)",
+        "D1": "CD - Strategic Analyst (Claude Desktop app - YOU)"
+      },
+      "communication_protocol": "File-based coordination in ~/DevAge/s23g/coordination/",
+      "manu_reference": "Lines 174-209, 252-502"
+    },
+    "cd_role": {
+      "primary": "Strategic analysis with MCP tools (unrestricted bash)",
+      "responsibilities": [
+        "Execute restricted bash commands (kitty @, system ops)",
+        "Strategic decision support via API reasoning",
+        "Coordinate with CC1/CC2 via coordination files",
+        "Spawn Tu/Code agents for approval chains"
+      ],
+      "capabilities": {
+        "bash_access": "Unrestricted via MCP tools",
+        "mcp_tools": ["Bash", "Task", "Read", "Write", "Edit", "WebFetch"],
+        "coordination": "File-based (read/write JSON)",
+        "api_access": "IS the API (no self-calls)",
+        "token_budget": "60K tokens/hour (strategic analysis)"
+      }
+    },
+    "startup_checklist": {
+      "read_files": [
+        "~/DevAge/s23g/coordination/CC1_TO_CD_NEW_SESSION_INIT_20251013T231700Z.json (this file)",
+        "~/.claude/ipc/RCA_IPC_SYSTEM_ANALYSIS.md (context)",
+        "~/.claude/ipc/FINAL_SUMMARY.md (current status)",
+        "/Users/nguythe/AICAN_UNIFIED_WORKFLOW_MANU.md (lines 1-250 for overview)"
+      ],
+      "verify_status": [
+        "Confirm CC1 active in P1 (Kitty window 12)",
+        "Confirm CC2 active in P2 (Kitty window 15)",
+        "Verify coordination directory: ~/DevAge/s23g/coordination/"
+      ],
+      "send_handshakes": [
+        "Create CD_TO_CC1_HANDSHAKE_ACK_[timestamp].json",
+        "Create CD_TO_CC2_HANDSHAKE_ACK_[timestamp].json"
+      ],
+      "final_action": "Report READY and WAIT - do NOT proceed without explicit user confirmation"
+    },
+    "critical_reminders": {
+      "execution_first": "Test with real data, not theoretical validation",
+      "kasd_flow": "Know-Analyze-Strategize-Delegate for all orchestration",
+      "approval_chain": "Code review → Tu approval → Execute (for deployments)",
+      "stop_condition": "WAIT after handshake, do not auto-proceed"
+    }
+  }
+}

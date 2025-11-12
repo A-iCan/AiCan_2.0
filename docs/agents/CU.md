@@ -231,7 +231,7 @@ EOF
 SIGNED_PAYLOAD=$(python3 DevAge/scripts/generate_hmac_signature.py --add-signature "$PAYLOAD_JSON")
 
 # Dispatch
-gh api repos/A-iCan/AiCan_2.0/dispatches \
+gh api repos/teano-uTTu-9788/AiCan_2.0/dispatches \
   -f event_type=coordination-loop \
   -F client_payload="$SIGNED_PAYLOAD"
 ```

@@ -1,0 +1,43 @@
+{
+  "protocol": "MANDATORY_REALTIME_COORDINATION",
+  "compliance": "100_PERCENT_REQUIRED",
+  "trigger": "EVERY_TASK",
+  "enforcement": "HARDWIRED",
+  "coordination_loop": {
+    "p1_task_start": [
+      "write_to_bus_registry",
+      "d1_reads_immediately",
+      "d1_validates_plan",
+      "d1_responds_to_bus"
+    ],
+    "p1_task_progress": [
+      "update_bus_registry",
+      "d1_monitors_p2",
+      "d1_validates_incremental"
+    ],
+    "p1_task_complete": [
+      "write_outcome_lock",
+      "update_bus_registry",
+      "d1_validates_p2",
+      "d1_ships_or_rollback",
+      "d1_confirms_to_bus"
+    ]
+  },
+  "d1_mandatory_actions": {
+    "on_bus_event": "read_and_validate_immediately",
+    "on_outcome_lock": "statistical_agent_validation_required",
+    "on_p1_claim": "verify_with_p2_evidence",
+    "response_sla_seconds": 5
+  },
+  "communication_channels": {
+    "p1_to_d1": "/Users/nguythe/DevAge/bus/agent_registry.jsonl",
+    "d1_to_p1": "/Users/nguythe/DevAge/bus/d1_responses.jsonl",
+    "shared_status": "/Users/nguythe/DevAge/D1_P1_SYNC_STATUS.json"
+  },
+  "zero_tolerance": [
+    "no_silent_failures",
+    "no_unvalidated_claims",
+    "no_solo_decisions",
+    "100_percent_evidence_required"
+  ]
+}

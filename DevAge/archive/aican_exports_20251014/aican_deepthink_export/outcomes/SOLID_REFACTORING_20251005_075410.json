@@ -1,0 +1,67 @@
+{
+  "experiment_id": "SOLID_REFACTORING_20251005_075410",
+  "protocol": "H0M_ZERO_REGRESSION",
+  "s23g_version": "ACKv1",
+  "timestamp": "2025-10-05T07:54:10.708536+00:00",
+  "hypothesis": {
+    "statement": "SOLID refactoring reduces code complexity without performance regression",
+    "null_hypothesis": "SOLID refactoring has zero impact on performance metrics",
+    "success_criteria": {
+      "latency_p95": {
+        "threshold": "<30ms",
+        "baseline": 25.4
+      },
+      "error_rate": {
+        "threshold": "<1%",
+        "baseline": 0.0
+      },
+      "throughput": {
+        "threshold": ">180 ops/min",
+        "baseline": 210
+      },
+      "saturation_cpu": {
+        "threshold": "<70%",
+        "baseline": 45.2
+      }
+    }
+  },
+  "control": {
+    "target_system": "mvp_generative_ui.py",
+    "version": "pre_solid_refactor",
+    "environment": {
+      "python_version": "3.11.0",
+      "cpu_cores": 8,
+      "memory_gb": 16,
+      "os": "darwin"
+    }
+  },
+  "baseline_metrics": {
+    "latency_p50": 12.3,
+    "latency_p95": 25.4,
+    "latency_p99": 42.1,
+    "error_rate": 0.0,
+    "throughput_ops_per_min": 210,
+    "saturation_cpu_percent": 45.2,
+    "saturation_memory_mb": 156,
+    "sample_size": 100,
+    "statistical_power": 0.95
+  },
+  "regression_rules": {
+    "latency_p95_max_increase": 0.05,
+    "error_rate_max_increase": 0.0,
+    "throughput_min_decrease": 0.95,
+    "automatic_rollback": true
+  },
+  "research_basis": [
+    "Google SRE: The Site Reliability Workbook (2018)",
+    "Meta TAO: Facebook Social Graph (OSDI 2013)",
+    "AWS Well-Architected Framework (2023)",
+    "Microsoft SOLID Principles (Martin Fowler)",
+    "Anthropic Claude Safety Standards (2024)"
+  ],
+  "outcome_lock": {
+    "generated": false,
+    "lock_file": null,
+    "verification_status": "pending"
+  }
+}

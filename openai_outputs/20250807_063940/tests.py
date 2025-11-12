@@ -10,7 +10,6 @@ Below are the pytest test cases covering these scenarios:
 import pytest
 from your_module import validate_credit_card_number  # Adjust the import path as necessary
 
-
 @pytest.mark.parametrize("card_number, expected", [
     ("4532015112830366", True),  # Valid Visa
     ("6011000990139424", True),  # Valid Discover

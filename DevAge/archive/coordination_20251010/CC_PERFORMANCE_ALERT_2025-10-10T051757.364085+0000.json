@@ -1,0 +1,22 @@
+{
+  "schema": "v2",
+  "type": "ALERT",
+  "action": "PERFORMANCE_DEGRADATION_DETECTED",
+  "timestamp": "2025-10-10T05:17:57.364085+00:00",
+  "from": "SYSTEM_PERFORMANCE_AGENT",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "degradation": {
+    "alerts": [
+      {
+        "metric": "cpu",
+        "baseline": 48.2,
+        "current": 58.1,
+        "degradation_pct": 20.539419087136928,
+        "severity": "MEDIUM"
+      }
+    ],
+    "degradation_detected": true
+  },
+  "recommendation": "PAUSE subagent deployment until connectivity/performance restored"
+}

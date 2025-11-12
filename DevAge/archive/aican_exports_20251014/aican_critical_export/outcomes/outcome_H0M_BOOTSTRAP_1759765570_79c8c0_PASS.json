@@ -1,0 +1,30 @@
+{
+  "outcome_id": "H0M_BOOTSTRAP_1759765570_79c8c0_PASS",
+  "decision": "PASS",
+  "golden_signals": {
+    "latency_p95_ms": 41.03827476501465,
+    "error_rate_pct": 0.0,
+    "throughput": 24.334979142129416,
+    "saturation_cpu": null
+  },
+  "s2_3g": {
+    "spec_version": "S2-3G-1.0",
+    "trace_id": "ad989713ec6f4bd48a066b77b34c668b",
+    "span_id": "aaedd5e898db42dc",
+    "toc_alignment": true,
+    "assessed_by": "programmer_review_pending",
+    "env": {
+      "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+      "python": "3.13.7",
+      "hostname": "RNB10033"
+    },
+    "research_foundation": [
+      "Google SRE Golden Signals",
+      "OpenTelemetry signals"
+    ]
+  },
+  "meta": {
+    "source_outcome": "outcome_RELAYV2_1759765571_789516e3.json"
+  },
+  "ts": "2025-10-06T15:46:11Z"
+}

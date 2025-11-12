@@ -1,0 +1,21 @@
+{
+  "facebook_app_id": "1206630835803493",
+  "facebook_app_secret": "a1462b59748bbf9d68ff01fe05984004",
+  "facebook_app_name": "DAT_Post",
+  "oauth_callback_url": "http://localhost:3000/api/facebook/auth/callback",
+  "page_access_token": "EAAJvoqKqYGUBPoZAZCV6qeknoFboXIFIRRFb41ywSWIYvZAmtusjRLpwTbz626uLe5BGe04lCYDlgRvSa0ZBtCZAqHICLJoSZAqZCHZCWANuEhzI1eHybImbsY3RBWZBfW9v2ZCviQVsunaJpWOZCrSKG1uQW6oE4dc4ML6eVYYYcGgPeZBJ9WSeJ8PPWZB43K1w3T2oSYjzvxGByZBa6epSO7CRLd4KOY1D6XTlgpNQZDZD",
+  "test_page_id": "802741709592185",
+  "test_page_name": "AiCan",
+  "token_expiry_info": "60 days from Oct 5, 2025 (expires ~Dec 4, 2025)",
+  "note": "Facebook credentials from DAT_Post app. Page access token for AiCan test page. Updated 2025-10-12.",
+  "brands": {
+    "kyodai_bonsai": {
+      "page_id": "TODO: Get from Facebook Business Manager",
+      "page_access_token": "TODO: Generate via Facebook Graph API Explorer"
+    },
+    "sweet_bunny_pdx": {
+      "page_id": "TODO: Get from Facebook Business Manager",
+      "page_access_token": "TODO: Generate via Facebook Graph API Explorer"
+    }
+  }
+}

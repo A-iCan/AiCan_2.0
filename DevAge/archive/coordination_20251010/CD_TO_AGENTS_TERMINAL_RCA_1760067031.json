@@ -1,0 +1,20 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "ANALYZE_CC_TERMINAL_PERFORMANCE",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD_EXECUTIVE",
+  "to": "FIELD_AGENTS",
+  "priority": "P0_CRITICAL",
+  "payload": {
+    "incident": "CC in iTerm + CD in D1 both missed TAA. CC in Kitty found them.",
+    "agents": [
+      {"name": "ENV_DIFF_AGENT", "task": "Compare env vars: iTerm vs Kitty vs Terminal.app"},
+      {"name": "TOOL_ACCESS_AGENT", "task": "Test ps aux, grep, find in all terminals"},
+      {"name": "PATH_AGENT", "task": "Check $PATH differences"},
+      {"name": "PERFORMANCE_AGENT", "task": "Why Kitty CC more effective?"},
+      {"name": "BASH_AGENT", "task": "Bash autonomy differences per terminal"}
+    ],
+    "output": "~/DevAge/s23g/outcomes/TERMINAL_RCA_*.json"
+  }
+}

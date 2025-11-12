@@ -1,4 +1,4 @@
-name: workflow-lint
+name: Workflow Path Lint
 on:
   pull_request:
     if: false

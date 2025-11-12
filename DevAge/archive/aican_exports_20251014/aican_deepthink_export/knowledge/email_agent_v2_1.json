@@ -1,0 +1,17 @@
+{
+  "agent": "email_agent_v2_1",
+  "status": "running",
+  "iterations": 14564610,
+  "uptime_s": 65413,
+  "pid": 88160,
+  "timestamp": "2025-10-10T06:59:45.177586+00:00",
+  "memory_rss_mb": 243.5625,
+  "memory_percent": 1.4865875244140625,
+  "cpu_percent": 59.8,
+  "num_fds": 40,
+  "num_threads": 2,
+  "env": {
+    "python": "3.13.5",
+    "cwd": "/Users/nguythe/DevAge"
+  }
+}

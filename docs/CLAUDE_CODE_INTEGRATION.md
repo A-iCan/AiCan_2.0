@@ -7,7 +7,7 @@ This guide helps you integrate another Claude Code terminal with the current AiK
 ## 📋 **Current Project Status**
 
 ### **Repository Information**
-- **GitHub URL**: https://github.com/A-iCan/AiCan_2.0.git
+- **GitHub URL**: https://github.com/teano-uTTu-9788/AiCan_2.0.git
 - **Main Branch**: main
 - **Latest Commit**: a8a371a
 
@@ -26,7 +26,7 @@ AiCan_2.0/
 
 ### **1. Clone the Repository**
 ```bash
-git clone https://github.com/A-iCan/AiCan_2.0.git
+git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
 cd AiCan_2.0
 ```
 

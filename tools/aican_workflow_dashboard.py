@@ -24,93 +24,92 @@ import logging
 import os
 import time
 from datetime import datetime, timedelta
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from pathlib import Path
 
 # Web framework imports
 try:
-    import uvicorn
     from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
     from fastapi.responses import HTMLResponse, JSONResponse
     from fastapi.staticfiles import StaticFiles
     from fastapi.templating import Jinja2Templates
-
+    import uvicorn
     WEB_AVAILABLE = True
 except ImportError:
     WEB_AVAILABLE = False
     logging.warning("Web framework not available - dashboard disabled")
 
-from aican_workflow_api import WorkflowAPI, create_api_server
-
 # Import workflow components
 from aican_workflow_engine import WorkflowEngine, WorkflowStatus, create_workflow_engine
+from aican_workflow_api import WorkflowAPI, create_api_server
 
 # Configure logging
 logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
 
 class WorkflowDashboard:
     """Main dashboard class for workflow monitoring"""
-
+    
     def __init__(self, workflow_engine: WorkflowEngine, api_server: Optional[WorkflowAPI] = None):
         self.engine = workflow_engine
         self.api_server = api_server
         self.logger = logging.getLogger(__name__)
-
+        
         # Dashboard state
         self.websocket_connections: List[WebSocket] = []
         self.update_interval = 5  # seconds
         self.dashboard_stats = {
             "page_views": 0,
             "active_connections": 0,
-            "last_update": datetime.now(),
+            "last_update": datetime.now()
         }
-
+        
         # Create FastAPI app
         if WEB_AVAILABLE:
             self.app = self._create_app()
         else:
             self.app = None
-
+    
     def _create_app(self) -> FastAPI:
         """Create FastAPI application for dashboard"""
         app = FastAPI(
             title="AiCan Workflow Dashboard",
             description="Real-time monitoring dashboard for AiCan workflows",
-            version="1.0.0",
+            version="1.0.0"
         )
-
+        
         # Setup templates and static files
         templates_dir = Path(__file__).parent / "templates"
         static_dir = Path(__file__).parent / "static"
-
+        
         # Create directories if they don't exist
         templates_dir.mkdir(exist_ok=True)
         static_dir.mkdir(exist_ok=True)
-
+        
         # Create template files
         self._create_template_files(templates_dir)
         self._create_static_files(static_dir)
-
+        
         # Mount static files
         app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
-
+        
         # Setup Jinja2 templates
         templates = Jinja2Templates(directory=str(templates_dir))
-
+        
         # Routes
         self._setup_dashboard_routes(app, templates)
-
+        
         return app
-
+    
     def _create_template_files(self, templates_dir: Path):
         """Create HTML template files"""
-
+        
         # Main dashboard template
-        dashboard_html = """<!DOCTYPE html>
+        dashboard_html = '''<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -438,15 +437,15 @@ class WorkflowDashboard:
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="/static/dashboard.js"></script>
 </body>
-</html>"""
-
+</html>'''
+        
         (templates_dir / "dashboard.html").write_text(dashboard_html)
-
+    
     def _create_static_files(self, static_dir: Path):
         """Create static CSS and JS files"""
-
+        
         # CSS file
-        css_content = """
+        css_content = '''
 .card {
     box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
     border: 1px solid rgba(0, 0, 0, 0.125);
@@ -505,12 +504,12 @@ class WorkflowDashboard:
     position: relative;
     height: 300px;
 }
-"""
-
+'''
+        
         (static_dir / "dashboard.css").write_text(css_content)
-
+        
         # JavaScript file
-        js_content = """
+        js_content = '''
 class WorkflowDashboard {
     constructor() {
         this.socket = null;
@@ -1060,48 +1059,52 @@ let dashboard;
 document.addEventListener('DOMContentLoaded', () => {
     dashboard = new WorkflowDashboard();
 });
-"""
-
+'''
+        
         (static_dir / "dashboard.js").write_text(js_content)
-
+    
     def _setup_dashboard_routes(self, app: FastAPI, templates):
         """Setup dashboard routes"""
-
+        
         @app.get("/", response_class=HTMLResponse)
         async def dashboard_home(request: Request):
             """Main dashboard page"""
             self.dashboard_stats["page_views"] += 1
             return templates.TemplateResponse("dashboard.html", {"request": request})
-
+        
         @app.websocket("/ws")
         async def websocket_endpoint(websocket: WebSocket):
             """WebSocket endpoint for real-time updates"""
             await websocket.accept()
             self.websocket_connections.append(websocket)
             self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-
+            
             try:
                 # Send initial status
                 stats = self.engine.get_statistics()
-                await websocket.send_json({"type": "initial_status", "data": stats})
-
+                await websocket.send_json({
+                    "type": "initial_status",
+                    "data": stats
+                })
+                
                 # Keep connection alive and send periodic updates
                 while True:
                     try:
                         # Wait for client messages or timeout for periodic updates
-                        message = await asyncio.wait_for(
-                            websocket.receive_text(), timeout=self.update_interval
-                        )
+                        message = await asyncio.wait_for(websocket.receive_text(), timeout=self.update_interval)
                         data = json.loads(message)
-
+                        
                         if data.get("type") == "ping":
                             await websocket.send_json({"type": "pong"})
-
+                        
                     except asyncio.TimeoutError:
                         # Send periodic updates
                         stats = self.engine.get_statistics()
-                        await websocket.send_json({"type": "status_update", "data": stats})
-
+                        await websocket.send_json({
+                            "type": "status_update",
+                            "data": stats
+                        })
+                        
             except WebSocketDisconnect:
                 pass
             except Exception as e:
@@ -1110,13 +1113,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if websocket in self.websocket_connections:
                     self.websocket_connections.remove(websocket)
                 self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-
+        
         # API proxy endpoints for dashboard
         @app.get("/api/executions")
         async def get_executions_proxy(limit: int = 10, workflow_id: Optional[str] = None):
             """Proxy to get executions"""
             executions = self.engine.list_executions(workflow_id)[:limit]
-
+            
             # Convert to JSON-serializable format
             result = []
             for execution in executions:
@@ -1124,89 +1127,85 @@ document.addEventListener('DOMContentLoaded', () => {
                 total_tasks = len(workflow.tasks) if workflow else 1
                 completed_tasks = len(execution.completed_tasks)
                 progress = (completed_tasks / total_tasks) * 100 if total_tasks > 0 else 0
-
-                result.append(
-                    {
-                        "id": execution.id,
-                        "workflow_id": execution.workflow_id,
-                        "status": execution.status.value,
-                        "created_at": execution.created_at.isoformat(),
-                        "started_at": (
-                            execution.started_at.isoformat() if execution.started_at else None
-                        ),
-                        "completed_at": (
-                            execution.completed_at.isoformat() if execution.completed_at else None
-                        ),
-                        "current_task": execution.current_task,
-                        "progress": progress,
-                        "error": execution.error,
-                        "approval_status": execution.approval_status,
-                    }
-                )
-
+                
+                result.append({
+                    "id": execution.id,
+                    "workflow_id": execution.workflow_id,
+                    "status": execution.status.value,
+                    "created_at": execution.created_at.isoformat(),
+                    "started_at": execution.started_at.isoformat() if execution.started_at else None,
+                    "completed_at": execution.completed_at.isoformat() if execution.completed_at else None,
+                    "current_task": execution.current_task,
+                    "progress": progress,
+                    "error": execution.error,
+                    "approval_status": execution.approval_status
+                })
+            
             return result
-
+        
         @app.get("/api/executions/{execution_id}")
         async def get_execution_proxy(execution_id: str):
             """Proxy to get execution details"""
             execution = self.engine.get_execution(execution_id)
             if not execution:
                 return JSONResponse(status_code=404, content={"error": "Execution not found"})
-
+            
             workflow = self.engine.get_workflow(execution.workflow_id)
             total_tasks = len(workflow.tasks) if workflow else 1
             completed_tasks = len(execution.completed_tasks)
             progress = (completed_tasks / total_tasks) * 100 if total_tasks > 0 else 0
-
+            
             return {
                 "id": execution.id,
                 "workflow_id": execution.workflow_id,
                 "status": execution.status.value,
                 "created_at": execution.created_at.isoformat(),
                 "started_at": execution.started_at.isoformat() if execution.started_at else None,
-                "completed_at": (
-                    execution.completed_at.isoformat() if execution.completed_at else None
-                ),
+                "completed_at": execution.completed_at.isoformat() if execution.completed_at else None,
                 "current_task": execution.current_task,
                 "progress": progress,
                 "error": execution.error,
                 "approval_status": execution.approval_status,
                 "completed_tasks": execution.completed_tasks,
                 "failed_tasks": execution.failed_tasks,
-                "task_results": execution.task_results,
+                "task_results": execution.task_results
             }
-
+        
         @app.post("/api/executions/{execution_id}/pause")
         async def pause_execution_proxy(execution_id: str):
             """Proxy to pause execution"""
             success = await self.engine.pause_execution(execution_id)
             if not success:
                 return JSONResponse(status_code=400, content={"error": "Failed to pause execution"})
-
+            
             # Broadcast update to connected clients
             await self._broadcast_update("execution_paused", {"execution_id": execution_id})
-
+            
             return {"message": "Execution paused successfully"}
-
+        
         @app.post("/api/executions/{execution_id}/stop")
         async def stop_execution_proxy(execution_id: str):
             """Proxy to stop execution"""
             success = await self.engine.stop_execution(execution_id)
             if not success:
                 return JSONResponse(status_code=400, content={"error": "Failed to stop execution"})
-
+            
             # Broadcast update to connected clients
             await self._broadcast_update("execution_stopped", {"execution_id": execution_id})
-
+            
             return {"message": "Execution stopped successfully"}
-
+    
     async def _broadcast_update(self, event_type: str, data: Dict[str, Any]):
         """Broadcast update to all WebSocket connections"""
         if not self.websocket_connections:
             return
-
-        message = {"type": event_type, "timestamp": datetime.now().isoformat(), "data": data}
-
+        
+        message = {
+            "type": event_type,
+            "timestamp": datetime.now().isoformat(),
+            "data": data
+        }
+        
         # Send to all connected clients
         disconnected = []
         for websocket in self.websocket_connections:
@@ -1215,19 +1214,19 @@ document.addEventListener('DOMContentLoaded', () => {
             except Exception as e:
                 self.logger.warning(f"Failed to send WebSocket message: {e}")
                 disconnected.append(websocket)
-
+        
         # Remove disconnected clients
         for websocket in disconnected:
             if websocket in self.websocket_connections:
                 self.websocket_connections.remove(websocket)
-
+        
         self.dashboard_stats["active_connections"] = len(self.websocket_connections)
-
+    
     def get_dashboard_stats(self) -> Dict[str, Any]:
         """Get dashboard statistics"""
         return {
             **self.dashboard_stats,
-            "last_update": self.dashboard_stats["last_update"].isoformat(),
+            "last_update": self.dashboard_stats["last_update"].isoformat()
         }
 
 
@@ -1235,18 +1234,18 @@ async def create_dashboard_server(
     workflow_engine: WorkflowEngine,
     host: str = "0.0.0.0",
     port: int = 8080,
-    config: Optional[Dict[str, Any]] = None,
+    config: Optional[Dict[str, Any]] = None
 ) -> Optional[WorkflowDashboard]:
     """Create dashboard server"""
     if not WEB_AVAILABLE:
         logger.error("Web framework not available - cannot create dashboard")
         return None
-
+    
     try:
         dashboard = WorkflowDashboard(workflow_engine)
         logger.info(f"Dashboard server created - will run on http://{host}:{port}")
         return dashboard
-
+        
     except Exception as e:
         logger.error(f"Failed to create dashboard server: {e}")
         raise
@@ -1256,47 +1255,52 @@ async def run_dashboard_server(
     workflow_engine: WorkflowEngine,
     host: str = "0.0.0.0",
     port: int = 8080,
-    config: Optional[Dict[str, Any]] = None,
+    config: Optional[Dict[str, Any]] = None
 ):
     """Run the dashboard server"""
     if not WEB_AVAILABLE:
         logger.error("Web framework not available - cannot run dashboard")
         return
-
+    
     try:
         dashboard = await create_dashboard_server(workflow_engine, host, port, config)
         if not dashboard:
             return
-
+        
         # Configure uvicorn
         uvicorn_config = uvicorn.Config(
-            dashboard.app, host=host, port=port, log_level="info", access_log=True, reload=False
+            dashboard.app,
+            host=host,
+            port=port,
+            log_level="info",
+            access_log=True,
+            reload=False
         )
-
+        
         # Run server
         server = uvicorn.Server(uvicorn_config)
         logger.info(f"Starting dashboard server on http://{host}:{port}")
         await server.serve()
-
+        
     except Exception as e:
         logger.error(f"Dashboard server failed: {e}")
         raise
 
 
 if __name__ == "__main__":
-
     async def main():
         # Create workflow engine
-        engine = await create_workflow_engine(
-            {"database_path": "dashboard_workflows.db", "retention_days": 7}
-        )
-
+        engine = await create_workflow_engine({
+            "database_path": "dashboard_workflows.db",
+            "retention_days": 7
+        })
+        
         try:
             # Run dashboard server
             await run_dashboard_server(engine, host="127.0.0.1", port=8080)
         finally:
             await engine.shutdown()
-
+    
     if WEB_AVAILABLE:
         asyncio.run(main())
     else:

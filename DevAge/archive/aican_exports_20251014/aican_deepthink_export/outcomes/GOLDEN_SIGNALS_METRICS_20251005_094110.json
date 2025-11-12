@@ -1,0 +1,44 @@
+{
+  "measured_stats": {
+    "latency_ms": {
+      "mean": 0.3634340555678741,
+      "median": 0.22211245886865066,
+      "std_dev": 0.41503329179721193,
+      "min": 0.014608002675231546,
+      "max": 2.3485910569434045,
+      "n": 30
+    },
+    "error_rate": {
+      "mean": 0.0,
+      "median": 0.0,
+      "std_dev": 0.0,
+      "min": 0.0,
+      "max": 0.0,
+      "n": 30
+    },
+    "throughput_ops_min": {
+      "mean": 240.0,
+      "median": 240.0,
+      "std_dev": 0.0,
+      "min": 240.0,
+      "max": 240.0,
+      "n": 30
+    },
+    "cpu_percent": {
+      "mean": 0.006666666666666666,
+      "median": 0.0,
+      "std_dev": 0.027802670838376776,
+      "min": 0.0,
+      "max": 0.15,
+      "n": 30
+    }
+  },
+  "validation_results": {
+    "latency_ms": {
+      "metric": "latency_ms",
+      "baseline": 10.0,
+      "measured_mean": 0.3634340555678741,
+      "t_statistic": -127.17448573331552,
+      "p_value": 2.1540296769139433e-41,
+      "effect_size": 23.218778191751944,
+      "regression": 

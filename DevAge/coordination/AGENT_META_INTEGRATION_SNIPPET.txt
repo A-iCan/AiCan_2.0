@@ -1,0 +1,38 @@
+# AGENT_META integration snippet (production-ready)
+# Insert this near the place where the improver composes/writes the bridge directive.
+#
+# NOTE (production): replace the DEV token minting block with a Vault/STS call that returns
+# a short-lived RS256 JWT with 'agent_id' claim.
+
+from aican.agents.pr_metadata import generate_agent_meta
+import subprocess, os, json
+
+# Compute model outputs / diffs (fill these variables accurately)
+confidence_score = 0.98
+lines_changed = 12
+agent_id = "AutonomousCodeImprover"
+model_version = "improver-2025-10-26"
+changed_paths = ["docs/guide.md"]
+
+# Attach agent meta into directive body
+directive.setdefault("body", {})
+directive["body"].setdefault("meta", {})
+directive["body"]["meta"]["agent_meta"] = generate_agent_meta(
+    confidence_score, lines_changed, agent_id, model_version, changed_paths
+)
+
+# DEV-only token mint (replace for production with Vault/STS)
+DEV_KEY_PATH = os.environ.get("DEV_AGENT_KEY_PATH", "./dev_agent_key.pem")
+try:
+    token = subprocess.check_output([
+        "node", "scripts/mint_agent_token_dev.js",
+        "--agent", agent_id,
+        "--private_key_path", DEV_KEY_PATH
+    ]).decode().strip()
+    directive["auth"] = {"type": "JWT", "token": token}
+except Exception as e:
+    # If token mint fails, log and continue (fallback to HMAC or manual relay)
+    print("WARN: could not mint dev agent token:", e)
+
+# Now proceed with existing code to write the directive to the bridge inbox (e.g., relay_push.sh)
+

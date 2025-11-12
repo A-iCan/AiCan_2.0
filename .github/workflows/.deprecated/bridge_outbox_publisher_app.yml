@@ -10,7 +10,7 @@ permissions:
   pull-requests: read
 
 env:
-  OWNER_REPO: A-iCan/AiCan_2.0
+  OWNER_REPO: teano-uTTu-9788/AiCan_2.0
   BRANCH: bridge-inbox
 
 jobs:

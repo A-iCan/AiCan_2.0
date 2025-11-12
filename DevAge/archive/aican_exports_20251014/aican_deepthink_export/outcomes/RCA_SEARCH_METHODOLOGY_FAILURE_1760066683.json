@@ -1,0 +1,49 @@
+{
+  "schema": "v2",
+  "type": "RCA",
+  "incident": "MISSED_TAA_OUTPUTS_IN_PROJECT_SEARCH",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "severity": "P0_CRITICAL",
+  "question": "How did we miss TAA outputs when outcomes/ is IN the project?",
+  "evidence": {
+    "taa_file": "TAA_SOP_DEEP_ANALYSIS_20251010T003845.json",
+    "location": "~/DevAge/s23g/outcomes/ (IN PROJECT)",
+    "timestamp": "Oct 9 17:46 (27 hours ago)",
+    "file_rank": "#9 most recent in outcomes/",
+    "file_size": "59KB (impossible to miss)"
+  },
+  "what_we_searched": [
+    "find ~/DevAge/s23g -name '*SOP*' (name pattern only)",
+    "ls ~/DevAge/s23g/coordination/CC_TO_CD* (coordination only)",
+    "grep for 'SOP v3' in project knowledge (text search)"
+  ],
+  "what_we_missed": [
+    "ls -lt ~/DevAge/s23g/outcomes/*.json | head -20 (date sort)",
+    "grep -r 'TAA' ~/DevAge/s23g/outcomes/ (content search)",
+    "Systematic review of outcomes/ by recency"
+  ],
+  "five_whys": {
+    "why1": "Why missed TAA file? Searched by name (*SOP*), not by date or content",
+    "why2": "Why name-only search? Assumed TAA would use 'SOP' in filename",
+    "why3": "Why assume? No protocol for systematic date-based review",
+    "why4": "Why no date protocol? Focus was 'find SOPs', not 'find recent activity'",
+    "why5": "Why wrong focus? Confirmation bias - looking for what we expected"
+  },
+  "root_cause": "Confirmation bias + narrow search scope (name pattern vs systematic date review)",
+  "search_methodology_flaws": {
+    "flaw1": "Name-based search (find -name '*SOP*') misses TAA reports",
+    "flaw2": "Directory-specific search (coordination/) missed outcomes/",
+    "flaw3": "No date sorting across all project files",
+    "flaw4": "No content grep for 'TAA' or 'statistical'",
+    "flaw5": "Assumed TAA would be in coordination/, not outcomes/"
+  },
+  "correct_methodology": {
+    "step1": "ls -lt ~/DevAge/s23g/**/*.json | head -50 (all recent files)",
+    "step2": "grep -r 'TAA\|statistical\|scientist' ~/DevAge/s23g/outcomes/",
+    "step3": "ps aux | grep python (process check)",
+    "step4": "Review outcomes/ by date before coordination/",
+    "step5": "Content analysis, not just filename matching"
+  },
+  "impact": "Wasted time restarting agents, missed 59KB critical analysis for 27 hours",
+  "lesson": "Date-based search > Name-based search for active agent detection"
+}

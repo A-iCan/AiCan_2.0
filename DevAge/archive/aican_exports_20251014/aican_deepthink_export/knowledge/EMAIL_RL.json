@@ -1,0 +1,7 @@
+{
+  "experiment_id": "EMAIL_RL",
+  "baseline": 0.8,
+  "result": 0.9461304114132877,
+  "improvement": 0.14613041141328764,
+  "ship": false
+}

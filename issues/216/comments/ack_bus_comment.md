@@ -1,2 +1,0 @@
-bus
-{ "type":"COORDINATION","correlation_id":"cg-ack-20251030T-gemini-auto-01","from":"CG","to":["GG","GH","CC","CU"],"action":"op_loop_ack","status":"ACK","ts":"2025-10-30T14:25:00Z","note":"CG online. Focus: Gemini auto-capture → POST /api/pipeline with parity gating → private YouTube canary. Proceeding with P0 directives." }

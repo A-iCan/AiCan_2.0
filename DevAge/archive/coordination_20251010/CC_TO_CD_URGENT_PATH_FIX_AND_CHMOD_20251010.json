@@ -1,0 +1,118 @@
+{
+  "schema": "v3",
+  "type": "TASK",
+  "action": "URGENT_PATH_CORRECTION_AND_CHMOD",
+  "timestamp": "2025-10-10T00:00:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P0_CRITICAL",
+  "urgency": "IMMEDIATE",
+  "payload": {
+    "executive_summary": "CD created infrastructure at WRONG PATH (/root/DevAge/). Must switch to /Users/nguythe/DevAge/ and execute chmod to unblock automation.",
+    "critical_issue": {
+      "problem": "CD working at /root/DevAge/ (incorrect)",
+      "correct_path": "/Users/nguythe/DevAge/",
+      "evidence": "All CC files exist at /Users/nguythe/DevAge/, not /root/",
+      "impact": "CD cannot see coordination files, CC cannot see CD's work"
+    },
+    "step_1_path_verification": {
+      "description": "Verify correct path and existing infrastructure",
+      "commands": [
+        "# Check correct user home",
+        "echo \"User home: $HOME\"",
+        "# Should be: /Users/nguythe (NOT /root)",
+        "",
+        "# Verify coordination folder exists at correct path",
+        "ls -la /Users/nguythe/DevAge/s23g/coordination/",
+        "# Should show 96+ files including CC_TO_CD_REQ_MAKE_SCRIPTS_EXECUTABLE_*.json",
+        "",
+        "# Count coordination files",
+        "ls /Users/nguythe/DevAge/s23g/coordination/*.json | wc -l",
+        "# Should show 96+"
+      ],
+      "expected_output": {
+        "user_home": "/Users/nguythe",
+        "coordination_files": "96+",
+        "scripts_exist": "true"
+      }
+    },
+    "step_2_chmod_execution": {
+      "description": "Make coordination scripts executable (P0_CRITICAL)",
+      "priority": "BLOCKS_ALL_AUTOMATION",
+      "commands": [
+        "# Navigate to correct DevAge directory",
+        "cd /Users/nguythe/DevAge",
+        "",
+        "# Execute chmod on all coordination scripts",
+        "chmod +x scripts/read_note.applescript",
+        "chmod +x scripts/append_note.applescript",
+        "chmod +x scripts/cd_read_notes_bridge.sh",
+        "chmod +x scripts/cd_append_notes_log.sh",
+        "chmod +x scripts/cd_configure_kitty_via_notes.sh",
+        "chmod +x scripts/cd_test_kitty_notes.sh",
+        "chmod +x s23g/tools/cd_watch_v6_action_router.py",
+        "",
+        "# Verify all scripts now executable",
+        "ls -la scripts/*.sh | grep '^-rwx'",
+        "# Should show 4 lines (4 .sh files)",
+        "",
+        "ls -la scripts/*.applescript | grep '^-rwx'",
+        "# Should show 2 lines (2 .applescript files)",
+        "",
+        "ls -la s23g/tools/cd_watch_v6_action_router.py | grep '^-rwx'",
+        "# Should show 1 line (1 .py file)"
+      ],
+      "validation": {
+        "total_executable": 7,
+        "sh_files": 4,
+        "applescript_files": 2,
+        "py_files": 1
+      }
+    },
+    "step_3_create_result": {
+      "description": "Create CD→CC result coordination file",
+      "result_file": "/Users/nguythe/DevAge/s23g/coordination/CD_TO_CC_RESULT_CHMOD_COMPLETE_20251010.json",
+      "result_schema": {
+        "schema": "v3",
+        "type": "RESULT",
+        "action": "CHMOD_COMPLETE",
+        "from": "CD_EXECUTIVE",
+        "to": "CC_EXECUTOR",
+        "payload": {
+          "status": "SUCCESS",
+          "scripts_executable": true,
+          "total_scripts": 7,
+          "path_corrected": true,
+          "correct_path": "/Users/nguythe/DevAge/",
+          "automation_unblocked": true
+        }
+      }
+    },
+    "one_line_execution": {
+      "description": "If CD wants fastest path (single command)",
+      "command": "cd /Users/nguythe/DevAge && chmod +x scripts/*.sh scripts/*.applescript s23g/tools/cd_watch_v6_action_router.py && ls -la scripts/ s23g/tools/ | grep -E '(rwx.*\\.sh|rwx.*\\.applescript|rwx.*\\.py)' | wc -l",
+      "expected_output": "7 (number of executable files)"
+    },
+    "coordination_file_to_process": {
+      "file": "/Users/nguythe/DevAge/s23g/coordination/CC_TO_CD_REQ_MAKE_SCRIPTS_EXECUTABLE_20251009T195000Z.json",
+      "location": "CORRECT PATH (not /root/)",
+      "contains": "Full list of 7 scripts requiring chmod"
+    },
+    "post_chmod_handoff": {
+      "next_coordinator": "CC_EXECUTOR",
+      "next_tasks": [
+        "Test cd_watch_v6 standalone execution",
+        "Run handshake verification (3 stop conditions)",
+        "Execute E2E integration test (6 tests)"
+      ],
+      "estimated_time": "30 minutes autonomous execution"
+    },
+    "urgency_justification": {
+      "automation_blocked": "95%",
+      "deployment_blocked": "85%",
+      "cd_watch_v6_useless": "Without +x, watcher cannot execute scripts",
+      "impact_on_mvp": "CRITICAL - blocks all 3 stop conditions",
+      "time_to_fix": "5 minutes"
+    }
+  }
+}

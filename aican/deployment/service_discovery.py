@@ -12,7 +12,7 @@ from abc import ABC, abstractmethod
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
-import redis.asyncio as aioredis
+import aioredis
 import etcd3
 from consul import Consul
 
@@ -53,7 +53,7 @@ class RedisServiceRegistry(ServiceRegistry):
 
     async def initialize(self):
         """Initialize Redis connection"""
-        self.redis = aioredis.from_url(self.redis_url, encoding="utf-8", decode_responses=True)
+        self.redis = await aioredis.create_redis_pool(self.redis_url, encoding="utf-8")
 
     async def close(self):
         """Close Redis connection"""

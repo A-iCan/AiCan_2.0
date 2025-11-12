@@ -1,0 +1,19 @@
+{
+  "agent_id": "cc_behavior_comparator",
+  "timestamp": "2025-10-10T03:41:43.108061",
+  "hypothesis": "CD in Kitty session explicitly asked CC to check processes",
+  "evidence": {
+    "iTerm_session": {
+      "process_checks": 0,
+      "search_strategy": "file-centric (find, ls)",
+      "outcomes_reviewed": false
+    },
+    "Kitty_session": {
+      "process_checks": 1,
+      "search_strategy": "process-centric (ps aux) + date-sorted",
+      "outcomes_reviewed": true,
+      "cd_directive": "CD requested ps aux in Kitty, not in iTerm"
+    }
+  },
+  "critical_insight": "Difference was CD behavior, not terminal platform"
+}

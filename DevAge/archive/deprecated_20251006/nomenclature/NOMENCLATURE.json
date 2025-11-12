@@ -1,0 +1,26 @@
+{
+  "panes": {
+    "P1": {
+      "role": "P1",
+      "pane_uuid": "4B6987A1-F9A4-47CF-848F-4B44DE5BF954",
+      "shell_pid": 22667,
+      "tty": "not a tty\nN/A",
+      "iterm_session_id": "w0t0p0:4804BD14-CC41-4F50-A3FB-F676232D2A98",
+      "tmux_pane": "",
+      "project_root": "/Users/nguythe/DevAge",
+      "broker_port": 8770,
+      "min_panes": 3,
+      "ts_utc": "2025-10-05T13:52:41.840033Z"
+    },
+    "P2": {
+      "role": "P2",
+      "pane_uuid": "FC8555E1-9712-49B6-9F39-4677A948613A",
+      "shell_pid": 92028,
+      "tty": "not a tty",
+      "project_root": "/Users/nguythe/DevAge",
+      "broker_port": 8770,
+      "min_panes": 3,
+      "ts_utc": "2025-10-05T13:52:41.840214Z"
+    }
+  }
+}

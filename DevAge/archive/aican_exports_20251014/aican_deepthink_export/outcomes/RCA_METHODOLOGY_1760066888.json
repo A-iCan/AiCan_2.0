@@ -1,0 +1,15 @@
+{
+  "agent": "METHODOLOGY_AGENT",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "investigation": "What restructure checklist was used?",
+  "findings": {
+    "checklist_search": "Searching coordination/ for restructure protocol...",
+    "hypothesis": "No formal checklist with 'verify running processes' step",
+    "evidence_needed": [
+      "Restructure planning docs",
+      "Project inventory files",
+      "COMPREHENSIVE_INVENTORY files",
+      "Any checklist/protocol docs"
+    ]
+  }
+}

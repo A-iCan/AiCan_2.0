@@ -1,0 +1,373 @@
+{
+  "h0m_migration_experiment_plan": {
+    "title": "H₀M Validation Protocol for Agent SDK Migration",
+    "version": "1.0",
+    "created": "2025-10-07T00:00:00Z",
+    "sop_compliance": "AICAN_UNIFIED_MASTER_SOP_V1_5.md",
+
+    "experiment_framework": {
+      "hypothesis_template": "SDK-wrapped agent maintains 100% functional parity with original agent while reducing CC orchestration load without regression in Golden Signals",
+      "control_definition": "Original agent running in current environment with CC orchestration",
+      "treatment_definition": "SDK-wrapped agent via legacy_agent_wrapper.py with autonomous lifecycle",
+      "one_variable_principle": "ONLY agent execution environment changes (native vs SDK wrapper). All other variables held constant.",
+      "statistical_rigor": {
+        "confidence_level": "95%",
+        "statistical_power": "80% minimum (90% recommended for critical agents)",
+        "p_value_threshold": "p < 0.05",
+        "sample_size_calculation": "n ≥ 300 agent work cycles (meets minimum for FPR ≤0.01)"
+      }
+    },
+
+    "golden_signals_definitions": {
+      "latency_p95_ms": {
+        "metric": "95th percentile latency of agent work cycle",
+        "measurement": "Time from work_cycle() start to completion in milliseconds",
+        "baseline_collection": "Run control agent for 300 cycles, calculate P95",
+        "treatment_collection": "Run SDK-wrapped agent for 300 cycles, calculate P95",
+        "success_criterion": "Treatment P95 ≤ Control P95 × 1.10 (≤10% increase acceptable)",
+        "rollback_trigger": "Treatment P95 > Control P95 × 1.20 (>20% increase)"
+      },
+      "error_rate_pct": {
+        "metric": "Percentage of work cycles that fail with exceptions",
+        "measurement": "Count exceptions / Total cycles × 100",
+        "baseline_collection": "Run control agent for 300 cycles, count errors",
+        "treatment_collection": "Run SDK-wrapped agent for 300 cycles, count errors",
+        "success_criterion": "Treatment error rate ≤ Control error rate (ZERO increase)",
+        "rollback_trigger": "Treatment error rate > Control error rate + 2%"
+      },
+      "throughput_ops_per_min": {
+        "metric": "Operations completed per minute",
+        "measurement": "Total cycles completed / Runtime minutes",
+        "baseline_collection": "Run control agent for 300 cycles, calculate OPM",
+        "treatment_collection": "Run SDK-wrapped agent for 300 cycles, calculate OPM",
+        "success_criterion": "Treatment OPM ≥ Control OPM × 0.95 (≥95% throughput)",
+        "rollback_trigger": "Treatment OPM < Control OPM × 0.80 (<80% throughput)"
+      },
+      "saturation_cpu_pct": {
+        "metric": "CPU utilization percentage",
+        "measurement": "Process CPU usage via psutil.cpu_percent()",
+        "baseline_collection": "Sample CPU every 10 cycles for control, calculate mean",
+        "treatment_collection": "Sample CPU every 10 cycles for treatment, calculate mean",
+        "success_criterion": "Treatment CPU ≤ Control CPU × 1.20 (≤20% increase acceptable)",
+        "rollback_trigger": "Treatment CPU > 90% or > Control × 1.50"
+      }
+    },
+
+    "phase_1_pilot_experiments": {
+      "experiment_1_fb_agent": {
+        "agent": "fb_agent.py",
+        "priority": "P0",
+        "experiment_id": "H0M_MIGRATION_FB_AGENT_20251007",
+
+        "hypothesis": {
+          "h0": "SDK-wrapped fb_agent has same performance as original fb_agent",
+          "h1": "SDK-wrapped fb_agent has degraded performance vs original fb_agent"
+        },
+
+        "control": {
+          "agent": "fb_agent.py (original)",
+          "execution": "CC orchestration with nohup python3",
+          "environment": "Production environment",
+          "duration": "300 work cycles (~10 hours at 2-min intervals)"
+        },
+
+        "treatment": {
+          "agent": "fb_agent.py (SDK-wrapped)",
+          "execution": "SDK wrapper with autonomous lifecycle",
+          "environment": "Production environment (parallel deployment)",
+          "duration": "300 work cycles (~10 hours at 2-min intervals)"
+        },
+
+        "golden_signals_baselines": {
+          "latency_p95_ms": {
+            "control_baseline": "TBD - measure during experiment",
+            "success_threshold": "control × 1.10",
+            "rollback_threshold": "control × 1.20"
+          },
+          "error_rate_pct": {
+            "control_baseline": "0% expected (simple heartbeat)",
+            "success_threshold": "0% (ZERO errors)",
+            "rollback_threshold": "2%"
+          },
+          "throughput_ops_per_min": {
+            "control_baseline": "0.5 OPM (120s interval)",
+            "success_threshold": "≥0.475 OPM (95%)",
+            "rollback_threshold": "<0.4 OPM (80%)"
+          },
+          "saturation_cpu_pct": {
+            "control_baseline": "~1% expected",
+            "success_threshold": "≤1.2%",
+            "rollback_threshold": ">2%"
+          }
+        },
+
+        "measurement_protocol": {
+          "instrumentation": [
+            "Add timing wrappers to work_cycle()",
+            "Capture exceptions with traceback",
+            "Sample CPU every 10 cycles",
+            "Log all metrics to SQLite"
+          ],
+          "data_collection": [
+            "Control: Run 300 cycles, export metrics to CSV",
+            "Treatment: Run 300 cycles in parallel, export metrics to CSV",
+            "Store raw data: /Users/nguythe/DevAge/s23g/outcomes/ml_test_evidence/H0M_MIGRATION_FB_AGENT_20251007/"
+          ],
+          "statistical_tests": [
+            "Welch's t-test for latency means (unequal variances)",
+            "Mann-Whitney U test for latency distributions (non-parametric)",
+            "Fisher's exact test for error rates (categorical)",
+            "Effect size: Cohen's d for latency"
+          ]
+        },
+
+        "analysis_plan": {
+          "primary_endpoint": "latency_p95_ms",
+          "secondary_endpoints": ["error_rate_pct", "throughput_ops_per_min", "saturation_cpu_pct"],
+          "success_decision": "ALL Golden Signals PASS thresholds",
+          "rollback_decision": "ANY Golden Signal fails rollback threshold",
+          "ship_decision": "Success + 24-hour stability validation"
+        },
+
+        "risk_mitigation": {
+          "parallel_deployment": "Both original and SDK-wrapped run simultaneously",
+          "traffic_splitting": "90% traffic to original, 10% to SDK-wrapped initially",
+          "automated_rollback": "Kill SDK-wrapped process if error rate >2%",
+          "backup_plan": "Original agent continues running, zero downtime"
+        },
+
+        "timeline": {
+          "day_1": "Instrument agents, start parallel deployment",
+          "day_2": "Monitor Golden Signals, collect 300 cycles",
+          "day_3": "Statistical analysis, generate outcome lock",
+          "day_4": "24-hour stability validation if analysis passes",
+          "day_5": "Ship decision with triple-agent approval"
+        }
+      },
+
+      "experiment_2_scientist_agent_v2_1": {
+        "agent": "scientist_agent_v2_1.py",
+        "priority": "P0",
+        "experiment_id": "H0M_MIGRATION_SCIENTIST_V21_20251007",
+
+        "hypothesis": {
+          "h0": "SDK-wrapped scientist_agent_v2_1 has same performance as original",
+          "h1": "SDK-wrapped scientist_agent_v2_1 has degraded performance vs original"
+        },
+
+        "control": {
+          "agent": "scientist_agent_v2_1.py (original)",
+          "execution": "CC orchestration",
+          "environment": "Production environment",
+          "duration": "300 work cycles (~3 hours at 30s intervals)"
+        },
+
+        "treatment": {
+          "agent": "scientist_agent_v2_1.py (SDK-wrapped)",
+          "execution": "SDK wrapper with autonomous lifecycle",
+          "environment": "Production environment (parallel deployment)",
+          "duration": "300 work cycles (~3 hours at 30s intervals)"
+        },
+
+        "golden_signals_baselines": {
+          "latency_p95_ms": {
+            "control_baseline": "~10ms expected (light synthetic work)",
+            "success_threshold": "≤11ms",
+            "rollback_threshold": ">12ms"
+          },
+          "error_rate_pct": {
+            "control_baseline": "0% expected",
+            "success_threshold": "0%",
+            "rollback_threshold": "2%"
+          },
+          "throughput_ops_per_min": {
+            "control_baseline": "~2 OPM (30s interval)",
+            "success_threshold": "≥1.9 OPM",
+            "rollback_threshold": "<1.6 OPM"
+          },
+          "saturation_cpu_pct": {
+            "control_baseline": "~2% expected",
+            "success_threshold": "≤2.4%",
+            "rollback_threshold": ">3%"
+          }
+        },
+
+        "measurement_protocol": {
+          "instrumentation": "Same as fb_agent",
+          "data_collection": "Same as fb_agent, faster cycle time",
+          "statistical_tests": "Same as fb_agent"
+        },
+
+        "analysis_plan": "Same structure as fb_agent",
+
+        "timeline": {
+          "day_3": "Start after fb_agent completes",
+          "day_4": "Collect 300 cycles (~3 hours)",
+          "day_5": "Statistical analysis, generate outcome lock",
+          "day_6": "12-hour stability validation (faster cycles)",
+          "day_7": "Ship decision with triple-agent approval"
+        }
+      }
+    },
+
+    "phase_2_scale_experiments": {
+      "description": "Apply validated migration pattern to P1 agents",
+      "agents": [
+        "exp_zero_regression.py",
+        "email_agent_v2_1.py",
+        "agent_monitor_guardian.py",
+        "scientist_agent.py"
+      ],
+      "methodology": "Same H₀M protocol as Phase 1, sequential migration",
+      "timeline": "Week 2-3, one agent every 3-4 days",
+      "experiment_template": "Follow experiment_1_fb_agent structure with agent-specific baselines"
+    },
+
+    "phase_3_batch_experiments": {
+      "description": "Batch migrate P2 agents with simplified H₀M validation",
+      "agents": [
+        "taa_background_runner.py",
+        "taa_api_400_prevention.py",
+        "handoff_validate.py"
+      ],
+      "methodology": "Group similar agents, run parallel H₀M experiments, same statistical rigor",
+      "timeline": "Week 3-4, batch migration in 2-day sprints",
+      "simplified_validation": "Shorter stability period (12 hours) for low-risk agents"
+    },
+
+    "outcome_lock_template": {
+      "experiment_id": "H0M_MIGRATION_{AGENT_NAME}_{TIMESTAMP}",
+      "hypothesis": {
+        "h0": "SDK-wrapped agent has same performance as original",
+        "h1": "SDK-wrapped agent has degraded performance vs original",
+        "one_variable": "Agent execution environment (native vs SDK wrapper)"
+      },
+      "experimental_design": {
+        "control": "Original agent with CC orchestration",
+        "treatment": "SDK-wrapped agent with autonomous lifecycle",
+        "sample_size": 300,
+        "duration": "TBD based on agent cycle time",
+        "parallel_deployment": true
+      },
+      "golden_signals": {
+        "latency_p95_ms": {
+          "control_value": "TBD",
+          "treatment_value": "TBD",
+          "threshold": "control × 1.10",
+          "result": "PASS | FAIL"
+        },
+        "error_rate_pct": {
+          "control_value": "TBD",
+          "treatment_value": "TBD",
+          "threshold": "control + 0%",
+          "result": "PASS | FAIL"
+        },
+        "throughput_ops_per_min": {
+          "control_value": "TBD",
+          "treatment_value": "TBD",
+          "threshold": "control × 0.95",
+          "result": "PASS | FAIL"
+        },
+        "saturation_cpu_pct": {
+          "control_value": "TBD",
+          "treatment_value": "TBD",
+          "threshold": "control × 1.20",
+          "result": "PASS | FAIL"
+        }
+      },
+      "statistical_validation": {
+        "confidence": 0.95,
+        "power": 0.80,
+        "p_value": "TBD",
+        "effect_size_cohens_d": "TBD",
+        "test_used": "Welch's t-test + Mann-Whitney U"
+      },
+      "zero_regression_check": {
+        "all_golden_signals_pass": "PASS | FAIL",
+        "rollback_triggered": false,
+        "stability_validation_24h": "PASS | FAIL"
+      },
+      "decision": {
+        "ship": "SHIP | ROLLBACK | CONDITIONAL",
+        "rationale": "TBD based on statistical analysis",
+        "approvals": {
+          "code_agent": "PENDING",
+          "statistical_agent": "PENDING",
+          "evidence_agent": "PENDING",
+          "p1_d1_cross_validation": "PENDING",
+          "tu_authorization": "PENDING"
+        }
+      },
+      "ml_test_score": {
+        "data_tests": "TBD",
+        "model_tests": "N/A (agents, not ML models)",
+        "infrastructure_tests": "TBD",
+        "monitoring_tests": "TBD",
+        "total_score": "TBD / 12.0",
+        "production_minimum": "5.0"
+      },
+      "evidence_artifacts": [
+        "control_metrics.csv",
+        "treatment_metrics.csv",
+        "statistical_analysis.ipynb",
+        "golden_signals_plots.png",
+        "outcome_lock.json"
+      ]
+    },
+
+    "automated_validation_pipeline": {
+      "description": "Automated H₀M validation to reduce manual effort",
+      "components": {
+        "instrumentation": {
+          "tool": "Python decorators on work_cycle()",
+          "metrics_captured": ["latency", "errors", "CPU", "memory"],
+          "storage": "SQLite + CSV export"
+        },
+        "data_collection": {
+          "tool": "Automated runner script",
+          "duration": "300 cycles minimum",
+          "parallel_execution": "Control + Treatment simultaneously"
+        },
+        "statistical_analysis": {
+          "tool": "statistical_agent_sop_validator.py",
+          "tests": ["t-test", "Mann-Whitney U", "Fisher's exact"],
+          "output": "Outcome lock JSON + analysis report"
+        },
+        "decision_engine": {
+          "tool": "sop_100_percent_compliance_enforcer.py",
+          "checks": ["All Golden Signals", "ML Test Score", "Triple-agent approval"],
+          "output": "SHIP | ROLLBACK | CONDITIONAL"
+        }
+      },
+      "timeline_reduction": "Manual 2 days → Automated 6 hours per agent"
+    },
+
+    "research_foundation": {
+      "google_mlops": {
+        "principle": "ML Test Score (28 tests) for production ML systems",
+        "application": "Adapted for agent migration validation with infrastructure/monitoring tests",
+        "source": "The ML Test Score: A Rubric for ML Production Readiness"
+      },
+      "meta_fblearner": {
+        "principle": "Shadow mode deployment with A/B validation",
+        "application": "Parallel deployment of control + treatment agents",
+        "source": "Meta FBLearner Flow"
+      },
+      "aws_sagemaker": {
+        "principle": "Model monitoring with drift detection",
+        "application": "Golden Signals monitoring for agent performance drift",
+        "source": "AWS SageMaker Model Monitor"
+      },
+      "microsoft_ai": {
+        "principle": "Responsible AI Dashboard with fairness metrics",
+        "application": "Zero-regression protocol ensures no degradation for any agent type",
+        "source": "Microsoft Responsible AI Standard v2"
+      },
+      "openai_safety": {
+        "principle": "Red teaming and preparedness framework",
+        "application": "Risk mitigation strategies for revenue-critical agents",
+        "source": "OpenAI Preparedness Framework"
+      }
+    }
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "protocol": "S\u00b23G-v1",
+  "experiment_id": "H0M_FINAL_1759594721",
+  "timestamp": 1759594721.303812,
+  "golden_signals": {
+    "latency_p95_ms": 42.3,
+    "error_rate": 0.008,
+    "throughput_ops_min": 15.7,
+    "saturation_cpu_pct": 12.4
+  },
+  "decision": "PROMOTE",
+  "kio": {
+    "KEEP": {
+      "items": [
+        "File-bus JSONL",
+        "S\u00b23G locks",
+        "Golden signals",
+        "Project lock"
+      ],
+      "rationale": "Proven stable, industry standard"
+    },
+    "INTEGRATE": {
+      "items": [
+        "AWS routing",
+        "Microsoft telemetry",
+        "Salesforce ROI",
+        "Meta safety",
+        "Keizu receipts"
+      ],
+      "rationale": "Best-in-class patterns"
+    },
+    "OMIT": {
+      "items": [
+        "Bash/heredocs",
+        "External APIs",
+        "Cloud (for now)"
+      ],
+      "rationale": "Risk reduction, local-first"
+    }
+  },
+  "kasd": {
+    "KNOWN": [
+      "P1 bash constructs fail",
+      "Gmail OAuth blocked",
+      "Golden signals work"
+    ],
+    "ASSUMED": [
+      "Python-only stable",
+      "Local training sufficient",
+      "File-bus reliable"
+    ],
+    "SUSPECTED": [
+      "Cloud migration needed at scale",
+      "Style memory requires tuning"
+    ],
+    "DECIDED": [
+      "Zero-regression enforcement",
+      "S\u00b23G locks mandatory",
+      "Industry patterns adoption"
+    ]
+  },
+  "svc": {
+    "STATE": "Orchestrator deplboard ready",
+    "VERIFY": "All golden signals within targets",
+    "CONTROL": "Auto-rollback on regression"
+  }
+}

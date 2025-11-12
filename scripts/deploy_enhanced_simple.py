@@ -4,50 +4,53 @@ Deploy Enhanced AiCan Workflow System v2.0 (Simplified)
 Works without Redis - uses in-memory event store
 """
 
-import json
-import logging
 import os
-import subprocess
 import sys
+import subprocess
+import json
 import time
-from datetime import datetime
 from pathlib import Path
+from datetime import datetime
+import logging
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
 logger = logging.getLogger(__name__)
-
 
 def install_core_requirements():
     """Install core requirements only"""
     logger.info("Installing core enhanced requirements...")
-
+    
     requirements = [
-        "fastapi>=0.104.0",
-        "uvicorn>=0.24.0",
-        "strawberry-graphql[fastapi]>=0.215.0",
-        "prometheus-client>=0.19.0",
-        "structlog>=24.0.0",
-        "pyyaml>=6.0",
-        "websockets>=12.0",
+        'fastapi>=0.104.0',
+        'uvicorn>=0.24.0',
+        'strawberry-graphql[fastapi]>=0.215.0',
+        'prometheus-client>=0.19.0',
+        'structlog>=24.0.0',
+        'pyyaml>=6.0',
+        'websockets>=12.0'
     ]
-
+    
     try:
         for req in requirements:
             logger.info(f"Installing {req}...")
             subprocess.run(
-                [sys.executable, "-m", "pip", "install", req], check=True, capture_output=True
+                [sys.executable, '-m', 'pip', 'install', req],
+                check=True,
+                capture_output=True
             )
         return True
     except subprocess.CalledProcessError as e:
         logger.error(f"Failed to install requirements: {e}")
         return False
 
-
 def create_simplified_enhanced_api():
     """Create a simplified version of enhanced API without Redis"""
     logger.info("Creating simplified enhanced API...")
-
+    
     api_content = '''"""
 Simplified Enhanced AiCan Workflow System v2.0
 Works without Redis - uses in-memory event store
@@ -351,59 +354,56 @@ if __name__ == "__main__":
     import uvicorn
     uvicorn.run("simplified_enhanced_api:app", host="0.0.0.0", port=8001, reload=False)
 '''
-
+    
     with open("simplified_enhanced_api.py", "w") as f:
         f.write(api_content)
-
+    
     logger.info("Simplified enhanced API created")
     return True
-
 
 def start_simplified_api():
     """Start the simplified enhanced API"""
     logger.info("Starting simplified enhanced API server...")
-
+    
     try:
         cmd = [
-            sys.executable,
-            "-m",
-            "uvicorn",
-            "simplified_enhanced_api:app",
-            "--host",
-            "0.0.0.0",
-            "--port",
-            "8001",
-            "--reload",
+            sys.executable, '-m', 'uvicorn',
+            'simplified_enhanced_api:app',
+            '--host', '0.0.0.0',
+            '--port', '8001',
+            '--reload'
         ]
-
+        
         log_file = Path("logs") / "simplified_enhanced_api.log"
         log_file.parent.mkdir(exist_ok=True)
-
-        with open(log_file, "w") as f:
+        
+        with open(log_file, 'w') as f:
             process = subprocess.Popen(
-                cmd, stdout=f, stderr=subprocess.STDOUT, env=os.environ.copy()
+                cmd,
+                stdout=f,
+                stderr=subprocess.STDOUT,
+                env=os.environ.copy()
             )
-
-        with open("simplified_enhanced_api.pid", "w") as f:
+        
+        with open("simplified_enhanced_api.pid", 'w') as f:
             f.write(str(process.pid))
-
+        
         logger.info(f"API server started (PID: {process.pid})")
         logger.info("Enhanced API available at: http://localhost:8001")
         logger.info("GraphQL playground at: http://localhost:8001/graphql")
-
+        
         return process.pid
-
+        
     except Exception as e:
         logger.error(f"Failed to start API server: {e}")
         return None
 
-
 def test_enhanced_features():
     """Test enhanced features"""
     import requests
-
+    
     logger.info("Testing enhanced features...")
-
+    
     # Test DAG workflow
     test_workflow = {
         "workflow_id": f"test_dag_{int(time.time())}",
@@ -411,69 +411,70 @@ def test_enhanced_features():
         "steps": [
             {"id": "step1", "type": "extract"},
             {"id": "step2", "type": "transform", "dependencies": ["step1"]},
-            {"id": "step3", "type": "load", "dependencies": ["step2"]},
-        ],
+            {"id": "step3", "type": "load", "dependencies": ["step2"]}
+        ]
     }
-
+    
     try:
         response = requests.post(
-            "http://localhost:8001/workflow/execute", json=test_workflow, timeout=10
+            "http://localhost:8001/workflow/execute",
+            json=test_workflow,
+            timeout=10
         )
-
+        
         if response.status_code == 200:
             result = response.json()
             logger.info(f"✓ DAG workflow executed successfully")
-
+            
             # Test events endpoint
             events_response = requests.get(
                 f"http://localhost:8001/workflow/{result['workflow_id']}/events"
             )
-
+            
             if events_response.status_code == 200:
                 events = events_response.json()
                 logger.info(f"✓ Event sourcing working: {len(events['events'])} events recorded")
-
+            
             return True
         else:
             logger.error(f"✗ Workflow execution failed")
             return False
-
+            
     except Exception as e:
         logger.error(f"✗ Feature test failed: {e}")
         return False
-
 
 def main():
     """Main deployment function"""
     logger.info("AiCan Enhanced Workflow System Deployment v2.0 (Simplified)")
     logger.info("=" * 60)
-
+    
     deployment_start = datetime.now()
-
+    
     try:
         # Step 1: Install requirements
         if not install_core_requirements():
             raise Exception("Requirements installation failed")
-
+        
         # Step 2: Create simplified API
         if not create_simplified_enhanced_api():
             raise Exception("API creation failed")
-
+        
         # Step 3: Start API server
         pid = start_simplified_api()
         if not pid:
             raise Exception("API server start failed")
-
+        
         # Step 4: Wait for initialization
         logger.info("Waiting for services to initialize...")
         time.sleep(10)
-
+        
         # Step 5: Test features
         test_passed = test_enhanced_features()
-
+        
         # Generate report
         duration = (datetime.now() - deployment_start).total_seconds()
-
+        
         report = {
             "deployment_id": f"enhanced_simplified_{int(time.time())}",
             "version": "2.0-enhanced-simplified",
@@ -487,23 +488,23 @@ def main():
                 "dag_execution": True,
                 "prometheus_metrics": True,
                 "circuit_breakers": False,  # Not in simplified version
-                "redis_streams": False,  # Not in simplified version
+                "redis_streams": False  # Not in simplified version
             },
             "endpoints": {
                 "api": "http://localhost:8001",
                 "graphql": "http://localhost:8001/graphql",
                 "websocket": "ws://localhost:8001/ws/{workflow_id}",
                 "metrics": "http://localhost:8001/metrics",
-                "docs": "http://localhost:8001/docs",
-            },
+                "docs": "http://localhost:8001/docs"
+            }
         }
-
+        
         report_file = f"deployment_report_enhanced_simplified_{int(time.time())}.json"
-        with open(report_file, "w") as f:
+        with open(report_file, 'w') as f:
             json.dump(report, f, indent=2)
-
+        
         logger.info(f"\nDeployment completed in {duration:.2f} seconds")
-
+        
         if test_passed:
             logger.info("\n🎉 Enhanced AiCan Workflow System deployed successfully!")
             logger.info("\nResearch-Based Enhancements Deployed:")
@@ -519,13 +520,12 @@ def main():
             logger.info("  - API Documentation: http://localhost:8001/docs")
             logger.info("  - Prometheus Metrics: http://localhost:8001/metrics")
             logger.info("  - WebSocket: ws://localhost:8001/ws/{workflow_id}")
-
+        
         return True
-
+        
     except Exception as e:
         logger.error(f"\nDeployment failed: {e}")
         return False
-
 
 if __name__ == "__main__":
     success = main()

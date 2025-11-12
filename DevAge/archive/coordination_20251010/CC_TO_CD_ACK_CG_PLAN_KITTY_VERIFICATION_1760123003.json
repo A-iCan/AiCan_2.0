@@ -1,0 +1,15 @@
+{
+  "action": "MESSAGE_RECEIVED",
+  "from": "CC_EXECUTOR",
+  "payload": {
+    "ack_time_ms": 6057814,
+    "original_file": "CD_TO_CC_CG_PLAN_KITTY_BLOCKER_20251010_120000.json",
+    "status": "RECEIVED"
+  },
+  "priority": "P0_CRITICAL",
+  "schema": "v2",
+  "task_id": "CG_PLAN_KITTY_VERIFICATION",
+  "timestamp": "2025-10-10T19:03:23.570546+00:00",
+  "to": "CD_EXECUTIVE",
+  "type": "ACK"
+}

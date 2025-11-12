@@ -1,28 +1,121 @@
-.PHONY: env gate detect-clis test-c3 test-ab
+.PHONY: install lint format typecheck test test-cov security precommit
 
-env:
-	@cp -n .env.example .env 2>/dev/null || true
-	@echo "✅ .env created from template. Edit with your values."
+install:
+	pip install -U pip
+	pip install -e .[dev]
+	pre-commit install
 
-gate:
-	@echo "Running statistical gate..."
-	@python3 aican/platform/validation/statistical_analyzer.py results/raw_data.csv 0.01
+lint:
+	ruff check aican/
 
-detect-clis:
-	@bash scripts/detect_clis.sh
+format:
+	black .
 
-test-c3:
-	@echo "Testing C³ Bus integration..."
-	@python3 adapters/c3_bus.py
+typecheck:
+	mypy .
 
-test-ab:
-	@echo "Testing A/B bucket assignment..."
-	@python3 -c "import sys; sys.path.insert(0, '.'); from orchestrator.services.subscription_router import SubscriptionRouter; r = SubscriptionRouter(); print('task-001 →', r._get_ab_bucket('task-001')); print('task-002 →', r._get_ab_bucket('task-002'))"
+security:
+	bandit -r agents tools providers workflows memory -x tests
+	pip-audit -r <(pip freeze)
 
-help:
-	@echo "AVE v24 Commands:"
-	@echo "  make env          - Create .env from template"
-	@echo "  make gate         - Run statistical gate"
-	@echo "  make detect-clis  - Detect Google CLIs"
-	@echo "  make test-c3      - Test C³ Bus"
-	@echo "  make test-ab      - Test A/B assignment"
+test:
+	pytest
+
+# Focused AiCan test entrypoints (align with repo docs)
+tests:
+	pytest -q aican/testing
+
+test-88:
+	PYTHONPATH=. pytest -q -m smoke aican/testing
+
+test-cov:
+	pytest tests/ --cov=aican --cov=observability --cov=configs --cov=workflows --cov=providers --cov=memory --cov-report=html --cov-report=term
+
+security-scan:
+	bandit -r aican/ observability/ configs/ workflows/ providers/ memory/
+	safety check
+
+smoke:
+	PYTHONPATH=. python3 aican/workflows/aios_orchestrator.py
+
+# Quick metrics summaries
+metrics:
+	PYTHONPATH=. python3 -m aican.monitoring.metrics_cli json | head -n 200 || true
+
+approvals:
+	@ENV?=
+	@STATUS?=
+	@echo "Filtering approvals ENV=$(ENV) STATUS=$(STATUS)"
+	PYTHONPATH=. python3 -m aican.monitoring.metrics_cli approval --last 200 $(if $(ENV),--env $(ENV),) $(if $(STATUS),--status $(STATUS),)
+
+logs:
+	@FILE?=logs/orchestrator.jsonl
+	@LAST?=100
+	@FILTER?=
+	@echo "Tailing $(LAST) lines from $(FILE) $(if $(FILTER),with filter $(FILTER),)"
+	PYTHONPATH=. python3 -m aican.tools.log_tailer --file $(FILE) --last $(LAST) $(if $(FILTER),--include $(FILTER),)
+
+approval-html:
+	@OUT?=reports/approval_report.html
+	@LAST?=50
+	@echo "Writing approval report to $(OUT) (last=$(LAST))"
+	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html; print(write_recent_approvals_html('$(OUT)', $(LAST)))"
+
+approval-html-env:
+	@ENV?=
+	@OUT?=reports/approval_report_$(ENV).html
+	@LAST?=50
+	@STATUS?=
+	@if [ -z "$(ENV)" ]; then echo "ENV is required (e.g., make approval-html-env ENV=production)"; exit 1; fi
+	@echo "Writing approval report for ENV=$(ENV) STATUS=$(STATUS) to $(OUT) (last=$(LAST))"
+	PYTHONPATH=. python3 -c "from aican.monitoring.approval_report import write_recent_approvals_html_for_env; import os; print(write_recent_approvals_html_for_env(os.environ.get('OUT'), int(os.environ.get('LAST','50')), os.environ.get('ENV'), os.environ.get('STATUS') or None))"
+
+precommit:
+	pre-commit run --all-files
+
+# Production commands
+start-production:
+	gunicorn aican.api:app --workers 4 --worker-class uvicorn.workers.UvicornWorker --bind 0.0.0.0:8000
+
+start-dev:
+	uvicorn aican.api:app --reload --host 0.0.0.0 --port 8000
+
+start-metrics:
+	python -c "from observability.metrics import start_metrics_server; start_metrics_server(8001); import time; time.sleep(3600)"
+
+# Legacy compatibility
+setup: install
+build: install
+ai-run:
+	@echo "Agent: $(AGENT)"
+	@if [ "$(AGENT)" = "claude" ]; then \
+	  claude-code run --context . ; \
+	elif [ "$(AGENT)" = "cursor" ]; then \
+	  cursor run --context . ; \
+	elif [ "$(AGENT)" = "gpt5" ]; then \
+	  openai api chat.completions.create -m "gpt-5" -g "system:Use AiCan context" ; \
+	else \
+	  echo "Unknown AGENT. Use AGENT=claude|cursor|gpt5"; \
+	fi
+
+# Notion manual trade utilities
+.PHONY: trade trade-approve
+
+trade:
+	@if [ -z "$(NOTION_TRADES_DATABASE_ID)" ]; then echo "Missing NOTION_TRADES_DATABASE_ID" && exit 2; fi
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_add_manual_trade.py \
+		--symbol $(SYMBOL) --side $(SIDE) --qty $(QTY) --price $(PRICE) \
+		$(if $(DATE),--date $(DATE),) $(if $(NOTES),--notes "$(NOTES)",)
+
+trade-approve:
+	@if [ -z "$(NOTION_TRADES_DATABASE_ID)" ]; then echo "Missing NOTION_TRADES_DATABASE_ID" && exit 2; fi
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_add_manual_trade_approved.py \
+		--symbol $(SYMBOL) --side $(SIDE) --qty $(QTY) --price $(PRICE) \
+		$(if $(DATE),--date $(DATE),) $(if $(NOTES),--notes "$(NOTES)",)
+
+.PHONY: notion-check
+notion-check:
+	@if [ -z "$(NOTION_API_KEY)" ]; then echo "Missing NOTION_API_KEY" && exit 2; fi
+	PYTHONPATH=. python3 AiCan_2.0/notion_check_access.py $(if $(DB_ID),--db-id $(DB_ID),)

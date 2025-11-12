@@ -1,0 +1,56 @@
+{
+  "correlation_id": "cu-proxy-corrections-1761101548",
+  "target_file": "UNIFIED_SOP_v11.0.md",
+  "changes": [
+    {
+      "change_id": 1,
+      "section": "\u00a73.3",
+      "line_approx": 160,
+      "type": "HEADER_UPDATE",
+      "before": "#### Core Subagents (Proxies for Core Agents)",
+      "after": "#### Core Subagents (Autonomous Proxies for Core Agents)",
+      "reason": "Strengthen proxy terminology"
+    },
+    {
+      "change_id": 2,
+      "section": "\u00a73.3",
+      "line_approx": 163,
+      "type": "TABLE_COLUMN_ADD",
+      "before": "| Core Agent | Subagent | Description | File Pattern |",
+      "after": "| Core Agent | Subagent | Proxy Relationship | Description | File Pattern |",
+      "reason": "Make proxy relationship explicit",
+      "rows_affected": 5,
+      "new_column_values": [
+        "Proxy for CC",
+        "Proxy for CD",
+        "Proxy for CU",
+        "Proxy for CG",
+        "Proxy for GG"
+      ]
+    },
+    {
+      "change_id": 3,
+      "section": "\u00a73.3",
+      "line_approx": 172,
+      "type": "DEFINITION_UPDATE",
+      "before": "- **Role:** User proxy subagent, Primary Coordination Authority (PCA)",
+      "after": "- **Role:** Autonomous proxy for User (P0), Primary Coordination Authority (PCA)",
+      "reason": "Emphasize P0 relationship and proxy role"
+    },
+    {
+      "change_id": 4,
+      "section": "\u00a76.1",
+      "line_approx": 430,
+      "type": "SECTION_ADD",
+      "before": "**NAMING CONVENTION:**",
+      "after": "**PROXY RELATIONSHIP:**\n- Core agents (CC, CD, CU, CG, GG) are session-based, human-operated\n- Subagents (CCs, CDs, CUs, CGs, GGs) are autonomous proxies for their parent core agents\n- **Tu:** Autonomous proxy for User (P0), acts with delegated authority\n- **Naming Convention:** Parent + 's' indicates proxy relationship (CC \u2192 CCs)\n\n**NAMING CONVENTION:**",
+      "reason": "Document proxy architecture in nomenclature"
+    }
+  ],
+  "acceptance_criteria": [
+    "All 4 changes applied",
+    "Zero regression (all v11.0 content preserved)",
+    "File validates (no syntax errors)",
+    "Git commit with message: 'SOP v11.0: Clarify proxy architecture per user directive'"
+  ]
+}

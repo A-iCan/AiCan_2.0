@@ -1,0 +1,167 @@
+{
+  "experiment_id": "TRINITY_BOOTSTRAP_DEPLOYMENT_20251007T211030",
+  "protocol": "H0M + Multi-CC Architecture",
+  "timestamp": "2025-10-07T21:10:30Z",
+  "from": "TU_EXECUTIVE",
+  "to": "CC_EXECUTOR_P1",
+  "type": "ARCHITECTURE_DEPLOYMENT",
+  "hypothesis": {
+    "H0": "Trinity bootstrap will fail to deploy Multi-CC architecture",
+    "H1": "Trinity bootstrap successfully deploys P1/P2/P3 coordinated system with <2s latency"
+  },
+  "bootstrap_analysis": {
+    "script_components": [
+      "Prerequisite checks (jq, tmux)",
+      "Path setup (BIN, DEV, COORD, BUS, SOCK_DIR)",
+      "zsh null-glob guard (prevents NOMATCH errors)",
+      "Claude CLI shim (avoids 'cc' clang collision)",
+      "Common environment for all panes",
+      "P1/P2/P3 wrapper scripts with bootstrap.json generation",
+      "Trinity launcher (tmux session with 3 panes)",
+      "ADSM validation test (<2s latency requirement)"
+    ],
+    "architecture_validation": {
+      "matches_rca_recommendation": true,
+      "rca_file": "RCA_ARCHITECTURE_BOTTLENECK_20251007T201900.md",
+      "h0m_assessment_file": "H0M_MULTI_CC_ARCHITECTURE_20251007T202100.json",
+      "critical_assessment_file": "H0M_P2_ARCHITECTURE_CRITICAL_ASSESSMENT_20251007T203400.json",
+      "recommendation": "SHIP Multi-CC (NNP 0.84, 95% confidence)"
+    },
+    "key_innovations": [
+      {
+        "innovation": "Pinned tmux socket",
+        "file": "$SOCK_PATH",
+        "benefit": "Eliminates 'no current client' errors from CD-via-AppleScript",
+        "technical": "tmux -S socket avoids default socket discovery race"
+      },
+      {
+        "innovation": "PANE_ROLE environment variable",
+        "values": ["P1", "P2", "P3"],
+        "benefit": "Each Claude CLI instance knows its role for coordination",
+        "bootstrap_files": [
+          "P1_BOOTSTRAP.json (CC Executor)",
+          "P2_BOOTSTRAP.json (CC Executor 2)",
+          "P3_BOOTSTRAP.json (Observer/Logger)"
+        ]
+      },
+      {
+        "innovation": "ccli shim wrapper",
+        "purpose": "Avoids 'cc' collision with clang compiler",
+        "fallback": "Tries 'claude' then 'anthropic' CLI"
+      },
+      {
+        "innovation": "ADSM validation test",
+        "test": "Headless Claude CLI latency test",
+        "requirement": "<2000ms latency",
+        "logged_to": "bus/experiments.jsonl"
+      },
+      {
+        "innovation": "P3 tail observer",
+        "function": "Real-time monitoring of coordination files + bus events",
+        "streams": ["COORD/*.json", "bus/d1_messages.jsonl", "bus/experiments.jsonl"]
+      }
+    ],
+    "predicted_improvements": {
+      "coordination_latency": {
+        "current_cd_bottleneck": "5-10 seconds (CD focused-pane limitation)",
+        "predicted_p1_p2_direct": "1-2 seconds (file-based coordination)",
+        "improvement": "60-80% reduction"
+      },
+      "parallel_execution": {
+        "current": "1 CC instance (P1 only)",
+        "predicted": "2 active CC instances (P1 + P2)",
+        "improvement": "+100% capacity"
+      },
+      "user_interaction": {
+        "current": "CD must switch focus to control panes",
+        "predicted": "User interacts directly with P1 or P2 in tmux",
+        "benefit": "Eliminates CD bottleneck identified in RCA"
+      }
+    },
+    "sop_compliance": {
+      "section_1.3_p1_tool_restrictions": {
+        "status": "COMPLIANT",
+        "mechanism": "P1 wrapper sets PANE_ROLE=P1, hook blocks Bash",
+        "verification": "FAIL_FAST validation confirmed hook operational"
+      },
+      "section_3.1_realtime_coordination": {
+        "status": "ENHANCED",
+        "mechanism": "P1↔P2 file-based coordination via COORD directory",
+        "latency_target": "<60s (SOP) vs <2s (Trinity design)",
+        "improvement": "30x faster than SOP requirement"
+      },
+      "section_5.1_kasd_flow": {
+        "status": "AMPLIFIED",
+        "mechanism": "P1 orchestrates, P2 executes in parallel, P3 observes",
+        "velocity": "2x active executors vs 1x current"
+      }
+    }
+  },
+  "deployment_readiness": {
+    "prerequisites": {
+      "jq": "Required (auto-installed via Homebrew if missing)",
+      "tmux": "Required (auto-installed via Homebrew if missing)",
+      "claude_cli": "Required (bootstrap includes install command)"
+    },
+    "execution_safety": {
+      "idempotent": true,
+      "cleanup": "Kills existing AICAN_TRINITY session before recreating",
+      "rollback": "Exit tmux session to return to normal terminal"
+    },
+    "validation_mechanism": "adsm_validate.sh tests P1 CLI latency <2000ms",
+    "deployment_steps": [
+      "1. Run bootstrap script in any terminal",
+      "2. Script auto-installs prerequisites (jq, tmux)",
+      "3. Creates ~/bin/{ccli, p1_wrapper.sh, p2_wrapper.sh, p3_wrapper.sh, aican_trinity.sh}",
+      "4. Patches ~/.zshrc for null-glob safety",
+      "5. Launches tmux AICAN_TRINITY session with 3 panes",
+      "6. P1 (left): CC Executor - main orchestrator",
+      "7. P2 (top-right): CC Executor 2 - parallel work",
+      "8. P3 (bottom-right): Observer - tail coordination files"
+    ]
+  },
+  "recommended_deployment_protocol": {
+    "phase_1_validation": {
+      "action": "TAA assessment of bootstrap script",
+      "agents": ["Code Agent", "Statistical Agent"],
+      "focus": [
+        "Security (script executes with user permissions)",
+        "Error handling (all paths use set -euo pipefail)",
+        "Idempotency (safe to re-run)",
+        "SOP compliance (P1 Bash blocking, KSOD flow)"
+      ]
+    },
+    "phase_2_shadow_deployment": {
+      "action": "Deploy Trinity in parallel with current P1",
+      "validation": "Run ADSM validation test, verify <2s latency",
+      "success_criteria": [
+        "P1 CC responds within 2000ms",
+        "P2 CC responds within 2000ms",
+        "P1↔P2 coordination files <2s round-trip",
+        "No Bash execution in P1 or P2"
+      ]
+    },
+    "phase_3_production": {
+      "action": "Primary work shifts to Trinity session",
+      "cutover": "User switches terminal to Trinity tmux session",
+      "monitoring": "P3 pane provides real-time coordination visibility"
+    }
+  },
+  "cd_coordination_required": {
+    "priority": "P0_CRITICAL",
+    "actions": [
+      "CD reviews Tu's bootstrap script for approval",
+      "CD coordinates Trinity deployment timing with user",
+      "CD validates ADSM test passes (<2s latency)",
+      "CD monitors P1↔P2 coordination after deployment"
+    ]
+  },
+  "next_immediate_actions": [
+    "Deploy TAA agents to assess Tu's bootstrap script",
+    "Coordinate with CD on deployment timing",
+    "User decision: Deploy Trinity now or schedule deployment",
+    "Validate Trinity matches Multi-CC architecture design"
+  ],
+  "decision": "CONDITIONAL_APPROVE - Pending TAA validation + User timing decision",
+  "tu_executive_recommendation": "SHIP (Tu validated via own RCA and bootstrap design)"
+}

@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_TAA_LAUNCH_AUTHORIZATION_20251010_202600.json",
+  "result": {
+    "status": "received",
+    "action": "REQUEST_TAA_LAUNCH_STRATEGIC_DECISION",
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-10T20:15:47.122662+00:00Z",
+  "agent": "CD"
+}

@@ -4,16 +4,15 @@ AiCan Demo Package Builder
 Creates a complete demo package with app, runs, screenshots, and documentation
 """
 
-import hashlib
-import json
 import os
-import shutil
 import sys
+import json
+import shutil
+import hashlib
 import zipfile
-from datetime import datetime
 from pathlib import Path
+from datetime import datetime
 from typing import List, Optional
-
 
 def calculate_sha256(filepath: Path) -> str:
     """Calculate SHA256 checksum of a file"""
@@ -23,13 +22,12 @@ def calculate_sha256(filepath: Path) -> str:
             sha256_hash.update(byte_block)
     return sha256_hash.hexdigest()
 
-
 def create_requirements_txt(output_dir: Path) -> Path:
     """Create requirements.txt file for the demo"""
     requirements = [
         "streamlit>=1.48.0",
         "pydantic>=2.7",
-        "pydantic-settings>=2.3",
+        "pydantic-settings>=2.3", 
         "httpx>=0.27",
         "tenacity>=8.2",
         "structlog>=24.1",
@@ -38,18 +36,17 @@ def create_requirements_txt(output_dir: Path) -> Path:
         "prometheus-client>=0.20",
         "pytest>=8.2",
         "pytest-cov>=5.0",
-        "pytest-asyncio>=0.23",
+        "pytest-asyncio>=0.23"
     ]
-
+    
     req_file = output_dir / "requirements.txt"
-    with open(req_file, "w") as f:
+    with open(req_file, 'w') as f:
         f.write("# AiCan 2.0 Demo Requirements\n")
         f.write("# Install with: pip install -r requirements.txt\n\n")
         for req in requirements:
             f.write(f"{req}\n")
-
+    
     return req_file
-
 
 def create_env_example(output_dir: Path) -> Path:
     """Create .env.example file"""
@@ -68,13 +65,12 @@ AICAN_ENVIRONMENT=demo
 STREAMLIT_SERVER_PORT=8501
 STREAMLIT_SERVER_ADDRESS=localhost
 """
-
+    
     env_file = output_dir / ".env.example"
-    with open(env_file, "w") as f:
+    with open(env_file, 'w') as f:
         f.write(env_content)
-
+    
     return env_file
-
 
 def create_demo_readme(output_dir: Path) -> Path:
     """Create README.md for the demo package"""
@@ -213,13 +209,12 @@ For issues or questions:
 
 This demo is part of the AiCan 2.0 project. See LICENSE file for details.
 """
-
+    
     readme_file = output_dir / "README.md"
-    with open(readme_file, "w") as f:
+    with open(readme_file, 'w') as f:
         f.write(readme_content)
-
+    
     return readme_file
-
 
 def create_dummy_screenshots(screenshots_dir: Path) -> List[Path]:
     """Create placeholder screenshot files (would be replaced with actual screenshots)"""
@@ -228,41 +223,40 @@ def create_dummy_screenshots(screenshots_dir: Path) -> List[Path]:
         ("demo_flow_1.png", "Main workflow interface"),
         ("demo_flow_2.png", "Agent execution in progress"),
         ("demo_flow_3.png", "Completed workflow results"),
-        ("workflow_diagram.png", "10-80-10 workflow visualization"),
+        ("workflow_diagram.png", "10-80-10 workflow visualization")
     ]
-
+    
     for filename, description in screenshot_info:
         screenshot_path = screenshots_dir / filename
         # Create a simple text file as placeholder (in real demo, these would be actual PNG files)
-        with open(screenshot_path, "w") as f:
+        with open(screenshot_path, 'w') as f:
             f.write(f"# Screenshot Placeholder: {filename}\n")
             f.write(f"Description: {description}\n")
             f.write(f"Generated: {datetime.now().isoformat()}\n")
             f.write("\n# This would be an actual screenshot in the real demo package\n")
         screenshots.append(screenshot_path)
-
+    
     return screenshots
-
 
 def package_demo(source_dir: Path, output_dir: Path, version: str = "v3") -> Path:
     """Create complete demo package"""
     print(f"📦 Creating AiCan Demo Package {version}")
-
+    
     # Create package directory
     package_name = f"AiCan_Demo_Package_{version}"
     package_dir = output_dir / package_name
-
+    
     if package_dir.exists():
         shutil.rmtree(package_dir)
     package_dir.mkdir(parents=True)
-
+    
     print(f"📁 Package directory: {package_dir}")
-
+    
     # Copy app directory
     if (source_dir / "app").exists():
         shutil.copytree(source_dir / "app", package_dir / "app")
         print("✅ Copied app/")
-
+    
     # Copy runs directory
     runs_src = source_dir / "runs"
     runs_dst = package_dir / "runs"
@@ -271,7 +265,7 @@ def package_demo(source_dir: Path, output_dir: Path, version: str = "v3") -> Pat
     else:
         runs_dst.mkdir()
     print("✅ Copied runs/")
-
+    
     # Create or copy screenshots
     screenshots_src = source_dir / "screenshots"
     screenshots_dst = package_dir / "screenshots"
@@ -281,83 +275,79 @@ def package_demo(source_dir: Path, output_dir: Path, version: str = "v3") -> Pat
         screenshots_dst.mkdir()
         create_dummy_screenshots(screenshots_dst)
     print("✅ Created screenshots/")
-
+    
     # Create scripts directory and copy this script
     scripts_dir = package_dir / "scripts"
     scripts_dir.mkdir()
     shutil.copy(__file__, scripts_dir / "package_demo.py")
     print("✅ Copied scripts/")
-
+    
     # Create configuration files
     create_requirements_txt(package_dir)
-    create_env_example(package_dir)
+    create_env_example(package_dir) 
     create_demo_readme(package_dir)
     print("✅ Created configuration files")
-
+    
     # Create ZIP file
     zip_path = output_dir / f"{package_name}.zip"
     if zip_path.exists():
         zip_path.unlink()
-
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zipf:
-        for file_path in package_dir.rglob("*"):
+    
+    with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zipf:
+        for file_path in package_dir.rglob('*'):
             if file_path.is_file():
                 arc_path = file_path.relative_to(package_dir.parent)
                 zipf.write(file_path, arc_path)
-
+    
     # Calculate checksum
     checksum = calculate_sha256(zip_path)
-
+    
     print(f"✅ Created ZIP: {zip_path}")
     print(f"📋 SHA256: {checksum}")
     print(f"📊 Size: {zip_path.stat().st_size / 1024 / 1024:.1f} MB")
-
+    
     # Create checksum file
     checksum_file = output_dir / f"{package_name}.sha256"
-    with open(checksum_file, "w") as f:
+    with open(checksum_file, 'w') as f:
         f.write(f"{checksum}  {zip_path.name}\n")
-
+    
     print(f"✅ Package complete: {zip_path}")
     return zip_path
-
 
 def main():
     """Main packaging function"""
     # Get script directory and repository root
     script_dir = Path(__file__).parent
     repo_root = script_dir.parent
-
+    
     # Output to repository root by default
     output_dir = repo_root
-
+    
     if len(sys.argv) > 1:
         output_dir = Path(sys.argv[1])
-
+    
     if len(sys.argv) > 2:
         version = sys.argv[2]
     else:
         version = "v3"
-
+    
     print(f"🚀 AiCan Demo Package Builder")
     print(f"📂 Source: {repo_root}")
     print(f"📦 Output: {output_dir}")
     print(f"🏷️  Version: {version}")
     print("-" * 50)
-
+    
     try:
         zip_path = package_demo(repo_root, output_dir, version)
-
+        
         print("-" * 50)
         print("🎉 Package created successfully!")
         print(f"📥 Download: {zip_path}")
-        print(
-            f"💡 Run with: cd {zip_path.stem} && pip install -r requirements.txt && streamlit run app/app.py"
-        )
-
+        print(f"💡 Run with: cd {zip_path.stem} && pip install -r requirements.txt && streamlit run app/app.py")
+        
     except Exception as e:
         print(f"❌ Error creating package: {e}")
         sys.exit(1)
-
 
 if __name__ == "__main__":
     main()

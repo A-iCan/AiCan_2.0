@@ -1,0 +1,21 @@
+{
+  "outcome_id": "H0M_BOOTSTRAP_1759764862_1289d3_PASS",
+  "timestamp": "2025-10-06T15:34:23.120370Z",
+  "decision": "PASS",
+  "golden_signals": {
+    "latency_p95_ms": 83.71,
+    "error_rate_pct": 0.0,
+    "throughput": 1,
+    "saturation_cpu": null
+  },
+  "why": {
+    "source_outcome": "outcome_RELAYV2_1759764862_8ab2439a.json",
+    "note": "bootstrap H0M mirror"
+  },
+  "environment": {
+    "os": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "python": "3.13.7",
+    "host": "RNB10033"
+  },
+  "assessor": "programmer_team"
+}

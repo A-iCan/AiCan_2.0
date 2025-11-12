@@ -1,0 +1,30 @@
+{
+  "timestamp": "2025-10-22T03:57:19Z",
+  "agent": "CU",
+  "action": "ARCHIVE_WRONG_NOMENCLATURE",
+  "reason": "Files contain incorrect agent architecture (persistent subagents ccs_##, cds_##, cus_##)",
+  "correct_architecture": "Core agents spawn TRANSIENT TAAx agents only (TAAcu, TAAcc, TAAcd, TAAcg, TAAgg)",
+  "archive_directory": "/Users/nguythe/DevAge/archive/coordination/wrong_nomenclature_20251022",
+  "files_archived": [
+    "/Users/nguythe/DevAge/devage-platform/coordination/PROJECT_RESTRUCTURE_UPDATE.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/CORRECTED_ARCHITECTURE_LAYERS.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/ADVERSARIAL_PROXY_AUDIT.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/SOP_V11_PROXY_CHANGE_SPEC.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/SOP_V11_PROXY_CHANGE_SPEC_V2.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/CU_SPAWNING_CORRECTION_PROPOSAL.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/CU_SPAWN_DELEGATION_TEMPLATE.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/CONFIRMED_DELEGATION_RELAY_ARCHITECTURE.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/EXPANDED_KIO_ASSESSMENT_PROMOTED.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/EXPANDED_KIO_ASSESSMENT_FINAL.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/DEEP_DEVELOPMENT_ASSESSMENT.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/hybrid_kio_phase1_complete.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/cu_corrected_understanding.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/cu_c3_status_complete.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/cd_session_summary.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/c3_communicate_state.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/RESTRUCTURE_EVIDENCE_COLLECTION.json",
+    "/Users/nguythe/DevAge/devage-platform/coordination/COMPREHENSIVE_VALIDATION_REPORT.json"
+  ],
+  "archived_count": 18,
+  "errors": []
+}

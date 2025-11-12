@@ -1,6 +1,0 @@
-URL requires authentication: https://gemini.google.com/gem/storybook/ee1ee8389f2760b3
-Page text: (function(){'use strict';var a=document.currentScript;let b;const c=(b=a==null?void 0:a.getAttribute("data-payload"))!=null?b:"{}";JSON.parse(c).KEsM4&&document.body.classList.add("sidenav-open-on-init");}).call(this);
-Sign inthis.gbar_=this.gbar_||{};(function(_){var window=this;
-try{
-_.Bd=function(a,b,c){if(!a.j)if(c instanceof Array)for(var d of c)_.Bd(a,b,d);else{d=(0,_.z)(a.C,a,b);const e=a.v+c;a.v++;b.dataset.eqid=e;a.B[e]=d;b&&b.addEventListener?b.addEventListener(c,d,!1):b&&b.attachEvent
-Timestamp: 2025-10-28T22:19:58.603Z

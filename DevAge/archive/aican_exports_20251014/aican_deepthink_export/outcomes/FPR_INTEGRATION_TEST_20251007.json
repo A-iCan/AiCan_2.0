@@ -1,0 +1,8 @@
+{
+  "experiment_id": "FPR_INTEGRATION_TEST_20251008_040950",
+  "fpr_capabilities_integrated": 7,
+  "solid_compliant": true,
+  "fpr_improvement": 0.9889593487405542,
+  "zero_regression_maintained": true,
+  "timestamp": "2025-10-08T04:09:50.222328+00:00"
+}

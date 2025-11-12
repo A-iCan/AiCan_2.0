@@ -45,26 +45,6 @@ CG → Web Form → /api/cg-relay → repository_dispatch (HMAC) → coordinatio
 
 ---
 
-### 3. `comment_intake_to_outbox` Legacy Snapshots (Moved to `workflows_archive/`)
-
-**Deprecated:** 2025-11-01  
-**Artifacts:**
-- `comment_intake_to_outbox.yml.pre-standard`
-- `comment_intake_to_outbox.yml.bak1`
-- `comment_intake_to_outbox.yml.bak2`
-- `comment_intake_to_outbox.yml.bak3`
-- `comment_intake_to_outbox.yml.bak4`
-- `comment_intake_to_outbox.yml.bak5`
-- `comment_intake_to_outbox.yml.bak6`
-
-**Reason:** Historical troubleshooting copies kept in live workflows directory. Consolidated into archive to avoid confusion with active pipeline.
-
-**Status:** ARCHIVED (moved to `workflows_archive/`)
-
-**Correlation ID:** `cursor-archive-deprecated-operation-files-c29d`
-
----
-
 ## Active Workflows (Confirmed Operational)
 
 ### Zero-Relay Communication

@@ -1,0 +1,25 @@
+apps:
+  ai_can_read:
+    base: https://ai-can-read.vercel.app
+    routes:
+      - path: /api/pipeline
+        method: POST
+        expects: 200
+      - path: /api/generate
+        method: POST
+        expects: 200
+      - path: /api/gumroad-webhook
+        method: POST
+        expects: 200
+      - path: /api/storybook-patterns
+        method: GET
+        expects: 200
+  devage_api:
+    base: https://devage-api.vercel.app
+    routes:
+      - path: /api/heartbeat
+        method: GET
+        expects: 200
+      - path: /api/privacy
+        method: GET
+        expects: 200

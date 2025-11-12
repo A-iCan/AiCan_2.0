@@ -1,3 +1,0 @@
-# Deprecated Files Manifest
-# Format: timestamp | file_path | reason
-

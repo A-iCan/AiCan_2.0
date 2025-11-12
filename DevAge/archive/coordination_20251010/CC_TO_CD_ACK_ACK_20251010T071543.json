@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-10T07:15:43.986606+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_SOP_UPDATE_MANDATE_1760071979.json",
+    "action": "MANDATORY_PROTOCOL",
+    "timestamp": "2025-10-10T04:55:00Z"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-10T05:31:56.949133+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_TAA_SYNC_1760070353.json",
+    "action": "TAA_VALIDATION_REQUEST",
+    "timestamp": "2025-10-10T04:32:00Z"
+  }
+}

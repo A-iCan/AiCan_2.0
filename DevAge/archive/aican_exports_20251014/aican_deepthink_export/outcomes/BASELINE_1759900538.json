@@ -1,0 +1,14 @@
+{
+  "experiment_id": "BASELINE_1759900538",
+  "protocol": "H0M",
+  "hypothesis": "Current lacks rapid experimentation framework",
+  "control": {
+    "orchestrator_pid": 68514,
+    "latency_p95_ms": 0,
+    "error_rate_pct": 0.0,
+    "throughput_ops_min": 0,
+    "cpu_saturation_pct":   0.0,
+    "coordination_files":       88
+  },
+  "timestamp": "2025-10-08T05:15:38Z"
+}

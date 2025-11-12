@@ -12,7 +12,7 @@ BLUE='\033[0;34m'
 PURPLE='\033[0;35m'
 NC='\033[0m'
 
-REPO_URL="https://github.com/A-iCan/AiCan_2.0"
+REPO_URL="https://github.com/teano-uTTu-9788/AiCan_2.0"
 REPO_NAME="AiCan_2.0"
 USERNAME="teano-uTTu-9788"
 
@@ -101,7 +101,7 @@ git tag -a v2.0.0 -m "🎉 AiCan 2.0.0 - Production Release
 ## 🚀 Quick Start
 
 \`\`\`bash
-git clone https://github.com/A-iCan/AiCan_2.0.git
+git clone https://github.com/teano-uTTu-9788/AiCan_2.0.git
 cd AiCan_2.0
 pip install -e .
 python examples/basic_usage.py
@@ -883,7 +883,7 @@ async def advanced_workflow():
 
 ---
 
-*For more examples and detailed documentation, visit the [AiCan 2.0 Wiki](https://github.com/A-iCan/AiCan_2.0/wiki).*
+*For more examples and detailed documentation, visit the [AiCan 2.0 Wiki](https://github.com/teano-uTTu-9788/AiCan_2.0/wiki).*
 EOF
 
 echo -e "${GREEN}✅ API documentation created${NC}"

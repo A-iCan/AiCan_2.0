@@ -1,0 +1,38 @@
+{
+  "protocol": "S\u00b23G-ACKv1",
+  "type": "AICAN_SCIENTIFIC_EXPERIMENT",
+  "metadata": {
+    "timestamp": "2025-10-08T04:35:35.043712Z",
+    "experiment_id": "GUARDRAIL_VIOLATION_TEST",
+    "hypothesis": "Guardrail test - should detect regression",
+    "task_function": "slow_task",
+    "duration_s": 3.005018949508667,
+    "outcome": "SUCCESS"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 3005.018949508667,
+    "error_rate": 0.0,
+    "throughput": 0.33277660367616124,
+    "saturation_cpu": 37.3
+  },
+  "guardrails": {
+    "thresholds": {
+      "max_latency_ms": 2000.0,
+      "max_error_rate": 0.01,
+      "max_cpu_saturation": 90.0
+    },
+    "regression_detected": true,
+    "violations": [
+      "latency 3005.0ms exceeded threshold 2000.0ms"
+    ]
+  },
+  "error": null,
+  "environment": {
+    "os": "Darwin",
+    "os_version": "Darwin Kernel Version 24.5.0: Tue Apr 22 19:54:49 PDT 2025; root:xnu-11417.121.6~2/RELEASE_ARM64_T6000",
+    "python_executable": "/usr/local/bin/python3",
+    "python_version": "3.13.5",
+    "psutil_version": "7.0.0"
+  },
+  "result": "slow_complete"
+}

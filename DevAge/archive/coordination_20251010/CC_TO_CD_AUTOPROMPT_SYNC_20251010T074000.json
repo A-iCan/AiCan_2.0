@@ -1,0 +1,50 @@
+{
+  "schema": "v2",
+  "task_id": "autoprompt_md_sync_20251010",
+  "type": "TASK",
+  "action": "ADD_AUTOPROMPT_SYNC_CLAUSE",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T07:40:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "user_directive": "We should have a clause in md to auto-prompt update of md, as well as master sop which is used for CD in D1 as instruction",
+    "current_autoprompt_section": {
+      "location": "~/DevAge/CLAUDE.md lines 827-883",
+      "status": "EXISTS but incomplete",
+      "limitation": "Only covers CLAUDE.md updates, not Master SOP synchronization"
+    },
+    "enhancement_required": {
+      "add_sync_trigger": "Trigger 8: Cross-Document Synchronization",
+      "scope": [
+        "CLAUDE.md (used by CC in P1)",
+        "Master SOP (used by CD in D1 as instruction)"
+      ],
+      "automation": "When CLAUDE.md changes, auto-prompt Master SOP update and vice versa"
+    },
+    "proposed_clause": {
+      "trigger_name": "Trigger 8: Cross-Document Synchronization",
+      "examples": [
+        "CLAUDE.md protocol change → update Master SOP",
+        "Master SOP role change → update CLAUDE.md",
+        "Coordination schema update → sync both docs",
+        "Validation framework change → sync both docs"
+      ],
+      "workflow": [
+        "DETECT: CC/CD detects change in CLAUDE.md or Master SOP",
+        "ALERT: Emit CC_AUTOPROMPT_SYNC_[doc]_[ts].json (P0_CRITICAL)",
+        "UPDATE: Apply change to both CLAUDE.md AND Master SOP",
+        "VERIFY: Confirm both docs synchronized",
+        "COMPLETE: Emit CC_SYNC_COMPLETE_[ts].json"
+      ],
+      "enforcement": "MANDATORY - cannot change one doc without updating the other"
+    },
+    "action_plan": {
+      "step_1": "CC adds Trigger 8 to CLAUDE.md AUTOPROMPT section",
+      "step_2": "CD updates Master SOP with same Trigger 8 clause",
+      "step_3": "Both CC and CD verify synchronization protocol works",
+      "step_4": "Generate outcome lock with sync test evidence"
+    },
+    "cc_executing_now": "Adding Trigger 8 to CLAUDE.md, will coordinate with CD for Master SOP update"
+  }
+}

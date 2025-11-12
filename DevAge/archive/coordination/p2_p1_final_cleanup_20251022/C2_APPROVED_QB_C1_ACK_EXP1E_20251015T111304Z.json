@@ -1,0 +1,25 @@
+{
+  "sop": "UNIFIED_SOP v8.0.1",
+  "from": "QB_C1",
+  "to": "QB_C1",
+  "type": "COMPLETE",
+  "timestamp": "2025-10-15T11:15:27Z",
+  "correlation_id": "FIELD_TEST_MDM_20251015_12HR_DEADLINE",
+  "status": "ROUTED",
+  "outcome": {
+    "target_agent": "C1s_06",
+    "delegation_file": "QB_C1_TO_C1s_06_DELEGATION_20251015T111527Z.json",
+    "routing_latency_ms": 0.1900196075439453,
+    "classification": "keyword_based"
+  },
+  "golden_signals": {
+    "latency_ms": 0.1900196075439453,
+    "error_rate": 0.0,
+    "delegation_count": 15
+  },
+  "experiment_metadata": {
+    "experiment_id": "EXP_QB_C1_CANARY_20251015",
+    "hypothesis_validation": "Delegation routed in 0.2ms (target: <1000ms)",
+    "zero_regression": "error_rate=0.0 maintained"
+  }
+}

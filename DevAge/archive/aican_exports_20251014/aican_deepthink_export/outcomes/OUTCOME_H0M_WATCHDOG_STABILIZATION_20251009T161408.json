@@ -1,0 +1,148 @@
+{
+  "experiment_id": "H0M_WATCHDOG_STABILIZATION_20251009T161408",
+  "protocol": "H₀M + Zero-Regression + S²3G-ACKv1 + Tu RCA K-I-O",
+  "timestamp": "2025-10-09T16:14:08Z",
+  "status": "BASELINE_CAPTURED",
+  "hypothesis": {
+    "H0": "Stabilized watchers (launchd + hardened IO) do NOT reduce file delta (slope >= 0 after 10 min)",
+    "H1": "Stabilized watchers (launchd + hardened IO) reduce file delta to <= 0 within 10 min at current load"
+  },
+  "variable": {
+    "description": "Watcher deployment mode",
+    "control": "Manual shell execution with v3 code (insufficient file stability checks)",
+    "treatment": "launchd supervision + aican-safe-python + hardened IO (MIN_AGE_SEC=0.5, stable size, debounce)"
+  },
+  "baseline_golden_signals": {
+    "timestamp": "2025-10-09T16:14:03Z",
+    "saturation_cpu": 60.7,
+    "latency_p95_ms": 17.1,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "coordination_files": {
+      "total": 2507,
+      "oldest_age_sec": 15442,
+      "p95_age_sec": 12824,
+      "rate_files_per_sec": 1.3,
+      "type_distribution": {
+        "OTHER": 1798,
+        "CC_TO_CD": 656,
+        "CD_TO_CC": 53
+      }
+    }
+  },
+  "root_cause_analysis": {
+    "tu_rca_reference": "~/DevAge/s23g/coordination/CC_TO_CD_TU_RCA_HARDENED_WATCHDOGS_20251009T155030.json",
+    "confirmed_issues": {
+      "duplicate_watchers": {
+        "cc_watch_pids": [80435, 78347],
+        "cd_watch_pids": [80575],
+        "impact": "ACK storm (2.5 files/sec during v3 test)"
+      },
+      "fsevents_race": {
+        "mechanism": "FSEvents reports directory changes at directory granularity, NOT write-complete",
+        "reader_behavior": "Triggers on .tmp file appearance during atomic write",
+        "failure_mode": "FileNotFoundError or empty JSON -> crash -> launchd restart -> repeat"
+      },
+      "schema_mismatch": {
+        "error_pattern": "CD schema v2 -> CC schema v3 VALIDATION_FAILED -> UNKNOWN_ACTION_ERROR recursion",
+        "evidence": "CD_TO_CC_ERROR files with nested received_message depth"
+      },
+      "pyenv_shims": {
+        "issue": "Fragile in launchd due to minimal environment",
+        "solution": "Absolute interpreter via aican-safe-python wrapper"
+      }
+    }
+  },
+  "kio_decisions": {
+    "keep": [
+      "Atomic write (temp -> os.replace/rename on same FS) for producer safety",
+      "launchd supervision (KeepAlive, ThrottleInterval) for crash recovery"
+    ],
+    "integrate": [
+      "Heartbeat-based health in dashboard (mtime <120s => Operational, Golden Signals)",
+      "Launch agents: RunAtLoad, absolute interpreter, WorkingDirectory, EnvironmentVariables, kickstart -k",
+      "Reader hardening: ignore *.tmp and *ACK*; require file stability (unchanged size across two checks); FSEvents debounce"
+    ],
+    "omit": [
+      "PID-only running status (misses file-based agents, false negatives)",
+      "ACK-of-ACK recursion (cap ACK depth at 1 to prevent storms)"
+    ]
+  },
+  "treatment_plan": {
+    "coordination_file": "~/DevAge/s23g/coordination/CC_TO_CD_TU_STABILIZATION_PROTOCOL_20251009T161335.json",
+    "execution_blocks": {
+      "block_a": "Kill duplicate watchers, D1 handshake (list CC→CD, check heartbeat, signal ready)",
+      "block_b": "Create aican-safe-python, harden plists (RunAtLoad, ProgramArguments, EnvironmentVariables), bootstrap + kickstart",
+      "block_c": "Reader hardening (if not patched): ignore *.tmp/*ACK*, stability checks"
+    },
+    "expected_duration": "10 minutes observation after watchdog load"
+  },
+  "success_criteria": {
+    "launchctl_verification": {
+      "command": "launchctl print gui/$UID/com.aican.cc_watch && launchctl print gui/$UID/com.aican.cd_watch",
+      "expected": "Both loaded, no duplicate PIDs, LastExitStatus = 0 or running"
+    },
+    "heartbeat_freshness": {
+      "metric": "mtime < 120s for performance_profiling_agent.json",
+      "baseline": "16:14:03 (fresh)"
+    },
+    "file_count_trend": {
+      "metric": "d(coordination_files)/dt",
+      "control": "+1.3 files/sec (positive slope)",
+      "treatment_target": "<= 0 files/sec within 10 min (plateau then decrease)"
+    },
+    "cpu_stability": {
+      "baseline": 60.7,
+      "threshold": "<= 65% (within 5% baseline)"
+    },
+    "error_rate": {
+      "baseline": 0.0,
+      "threshold": "<= 0.01 (1% max)"
+    }
+  },
+  "statistical_validation": {
+    "confidence_level": 0.95,
+    "power": 0.80,
+    "alpha": 0.05,
+    "measurement_interval": "30s for 10 min (n=20 samples)",
+    "metric": "File count slope via linear regression"
+  },
+  "zero_regression_protocol": {
+    "enabled": true,
+    "golden_signal_thresholds": {
+      "cpu": 5,
+      "latency_p95": 5,
+      "error_rate": 0.01
+    },
+    "rollback_trigger": "Any Golden Signal degrades >5% OR slope stays positive after 10 min",
+    "rollback_action": "launchctl bootout both watchers, restore v3 manual mode, escalate to P0_CRITICAL"
+  },
+  "monitoring": {
+    "cd_response_sla": "120s from coordination file creation",
+    "cd_polling_interval": "60s autonomous loop",
+    "cc_monitoring": "Read CD responses, track file counts every 60s",
+    "dashboard": "file:///Users/nguythe/DevAge/s23g/servers/dashboard/s2_dashboard_clone.html"
+  },
+  "evidence_artifacts": {
+    "baseline_heartbeats": [
+      "~/DevAge/s23g/heartbeats/performance_profiling_agent.json (16:14:03)",
+      "~/DevAge/s23g/heartbeats/system_performance_agent.json (16:14:07)"
+    ],
+    "error_samples": [
+      "~/DevAge/s23g/coordination/CD_TO_CC_ERROR_1760026046.json (ACK storm example)",
+      "~/DevAge/s23g/coordination/CD_TO_CC_ERROR_1760026044.json (schema recursion)",
+      "~/DevAge/s23g/logs/cc_watch.err (708KB crash log)"
+    ],
+    "tu_rca": "~/DevAge/s23g/coordination/CC_TO_CD_TU_RCA_HARDENED_WATCHDOGS_20251009T155030.json"
+  },
+  "verdict": "AWAITING_TREATMENT_EXECUTION",
+  "next_steps": [
+    "CD executes Block A (stabilization) within 120s SLA",
+    "CD executes Block B (harden launch agents)",
+    "CD verifies launchctl loaded successfully",
+    "CC monitors file count every 60s for 10 min",
+    "Statistical analysis: slope via linear regression",
+    "H₁ accepted if slope <= 0 with p<0.05, power>=0.80",
+    "Zero-regression check: rollback if Golden Signals degrade >5%"
+  ]
+}
