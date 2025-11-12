@@ -1,0 +1,341 @@
+openapi: 3.0.0
+info:
+  title: Binh Xập Xám (Chinese Poker) API
+  version: 1.0.0
+  description: |
+    Production-grade API for Binh Xập Xám (Closed-Face Chinese Poker) hand optimization and analysis.
+
+    ## Features
+    - Deterministic hand optimization using beam search
+    - Multiple royalty table variants (Closed Face, Open Face, Progressive, Conservative)
+    - EV estimation with confidence intervals
+    - Adaptive beam search for performance optimization
+    - AI-generated explanations (optional)
+
+    ## Game Rules
+    Players receive 13 cards and must arrange them into:
+    - **Back row**: 5 cards (strongest hand)
+    - **Middle row**: 5 cards (medium strength)
+    - **Front row**: 3 cards (weakest hand)
+
+    **Legality requirement**: Back ≥ Middle ≥ Front (violation = foul = automatic loss)
+
+  contact:
+    name: API Support
+    url: https://github.com/anthropics/aican_2.0
+  license:
+    name: MIT
+
+servers:
+  - url: https://api.bxs.example.com
+    description: Production server
+  - url: http://localhost:8080
+    description: Development server
+
+tags:
+  - name: analysis
+    description: Hand analysis and optimization
+  - name: health
+    description: Health check endpoints
+  - name: telemetry
+    description: Usage analytics
+
+paths:
+  /healthz:
+    get:
+      summary: Health check
+      description: Returns 200 OK if the service is healthy
+      tags:
+        - health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/analyze-hand:
+    post:
+      summary: Analyze and optimize a 13-card hand
+      description: |
+        Accepts a 13-card hand and returns the optimal arrangement based on the specified rules.
+        Optionally includes AI-generated explanation of the strategy.
+
+        **Performance**: Typical latency P95 < 1000ms
+
+      tags:
+        - analysis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyzeHandRequest'
+            examples:
+              basicRequest:
+                summary: Basic optimization
+                value:
+                  cards: ["AH","KD","QH","JC","TS","9D","8H","7C","6S","5D","4H","3C","2S"]
+              withExplanation:
+                summary: With AI explanation
+                value:
+                  cards: ["AH","AD","AC","KH","KD","QH","QD","JH","TH","9H","8H","7H","6H"]
+                  explain: true
+              customRules:
+                summary: With custom rules
+                value:
+                  cards: ["AH","KD","QH","JC","TS","9D","8H","7C","6S","5D","4H","3C","2S"]
+                  rules:
+                    scoopBonus: 6
+                    perHandPoint: 1
+
+      responses:
+        '200':
+          description: Optimal arrangement found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyzeHandResponse'
+              examples:
+                success:
+                  summary: Successful optimization
+                  value:
+                    ok: true
+                    best:
+                      back: ["AH","KH","QH","JH","TH"]
+                      mid: ["AD","AC","KD","9H","8H"]
+                      front: ["QD","JH","7H"]
+                    rules:
+                      perHandPoint: 1
+                      scoopBonus: 3
+                    explanation: "The straight flush (A-K-Q-J-T of hearts) in the back maximizes royalties (+10) while ensuring a strong full house potential in the middle."
+
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalidCardFormat:
+                  summary: Invalid card format
+                  value:
+                    error: "VALIDATION_ERROR"
+                    details: "Invalid card format"
+                wrongCardCount:
+                  summary: Wrong number of cards
+                  value:
+                    error: "VALIDATION_ERROR"
+                    details: "Must provide exactly 13 cards"
+
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                rateLimitExceeded:
+                  summary: Too many requests
+                  value:
+                    error: "RATE_LIMIT_EXCEEDED"
+                    details: "Too many requests. Please try again later."
+
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                internalError:
+                  summary: Optimization failed
+                  value:
+                    error: "INTERNAL_ERROR"
+                    details: "An unknown error occurred during optimization."
+
+  /api/telemetry:
+    post:
+      summary: Submit telemetry data
+      description: |
+        Accepts usage telemetry for analytics purposes.
+        Used to track performance metrics and user behavior.
+
+      tags:
+        - telemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                event:
+                  type: string
+                  example: "hand_analyzed"
+                timestamp:
+                  type: integer
+                  example: 1699999999999
+                metadata:
+                  type: object
+                  additionalProperties: true
+
+      responses:
+        '200':
+          description: Telemetry accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+
+components:
+  schemas:
+    Card:
+      type: string
+      pattern: '^[2-9TJQKA][CDHS]$'
+      description: |
+        Card in standard notation: Rank + Suit
+        - Ranks: 2-9, T (10), J (Jack), Q (Queen), K (King), A (Ace)
+        - Suits: C (Clubs), D (Diamonds), H (Hearts), S (Spades)
+      example: "AH"
+
+    CardArray:
+      type: array
+      items:
+        $ref: '#/components/schemas/Card'
+      minItems: 13
+      maxItems: 13
+      example: ["AH","KD","QH","JC","TS","9D","8H","7C","6S","5D","4H","3C","2S"]
+
+    RulesOverride:
+      type: object
+      properties:
+        scoopBonus:
+          type: integer
+          minimum: 0
+          maximum: 10
+          description: Bonus points for winning all three rows (scoop)
+          default: 3
+        perHandPoint:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Points awarded for winning each row
+          default: 1
+      example:
+        scoopBonus: 6
+        perHandPoint: 1
+
+    Arrangement:
+      type: object
+      properties:
+        back:
+          type: array
+          items:
+            $ref: '#/components/schemas/Card'
+          minItems: 5
+          maxItems: 5
+          description: Back row (5 cards - strongest hand)
+        mid:
+          type: array
+          items:
+            $ref: '#/components/schemas/Card'
+          minItems: 5
+          maxItems: 5
+          description: Middle row (5 cards - medium strength)
+        front:
+          type: array
+          items:
+            $ref: '#/components/schemas/Card'
+          minItems: 3
+          maxItems: 3
+          description: Front row (3 cards - weakest hand)
+      required:
+        - back
+        - mid
+        - front
+      example:
+        back: ["AH","KH","QH","JH","TH"]
+        mid: ["AD","AC","KD","9H","8H"]
+        front: ["QD","JH","7H"]
+
+    AnalyzeHandRequest:
+      type: object
+      properties:
+        cards:
+          $ref: '#/components/schemas/CardArray'
+        explain:
+          type: boolean
+          description: Whether to include AI-generated explanation
+          default: false
+        rules:
+          $ref: '#/components/schemas/RulesOverride'
+      required:
+        - cards
+      example:
+        cards: ["AH","KD","QH","JC","TS","9D","8H","7C","6S","5D","4H","3C","2S"]
+        explain: true
+
+    AnalyzeHandResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        best:
+          $ref: '#/components/schemas/Arrangement'
+        rules:
+          type: object
+          description: The rules used for optimization
+          properties:
+            perHandPoint:
+              type: integer
+            scoopBonus:
+              type: integer
+        explanation:
+          type: string
+          description: AI-generated explanation (if explain=true)
+          example: "The straight flush in the back maximizes royalties."
+      required:
+        - ok
+        - best
+        - rules
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          enum:
+            - VALIDATION_ERROR
+            - RATE_LIMIT_EXCEEDED
+            - INTERNAL_ERROR
+          description: Error code
+        details:
+          type: string
+          description: Human-readable error message
+      required:
+        - error
+        - details
+      example:
+        error: "VALIDATION_ERROR"
+        details: "Invalid card format"
+
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Optional API key for rate limiting and analytics
+
+security:
+  - ApiKeyAuth: []
