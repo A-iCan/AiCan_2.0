@@ -1,4 +1,4 @@
-import { Card, Rules } from './types.js';
+import { Card, Rules, Rank } from './types.js';
 import { rank5, rank3, cmp5, cmp3 } from './rank.js';
 
 export function respectsOrdering(back: Card[], middle: Card[], front: Card[]): boolean {
@@ -42,7 +42,7 @@ export function royalties(back: Card[], middle: Card[], front: Card[], rules: Ru
   let r = 0;
   const f = rank3(front);
   if (f.kind === 'trips') {
-    const tripRank = f.key[0];
+    const tripRank = f.key[0] as Rank;
     r += rules.frontTripsRoyalty[tripRank] ?? 0;
   }
   r += (rules.backRoyalties?.(rank5(back).kind) ?? 0);
