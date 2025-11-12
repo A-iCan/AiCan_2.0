@@ -22,9 +22,9 @@ WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY aican ./aican
 
-# Install Python dependencies
+# Install Python dependencies (normal install, not editable)
 RUN pip install --upgrade pip && \
-    pip install -e . && \
+    pip install . && \
     pip install uvicorn[standard] gunicorn
 
 # Production stage
