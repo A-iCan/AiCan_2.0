@@ -47,12 +47,12 @@ RUN useradd -m -u 1000 appuser && \
 
 WORKDIR /app
 
-# Copy installed packages from builder
+# Copy Python site-packages (includes all installed modules + their metadata)
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-# NOTE: Removed "COPY . ." - package already installed in site-packages
-# Copying build context would overwrite the properly installed package
+# Critical: Ensure Python can find the site-packages
+ENV PYTHONPATH="/usr/local/lib/python3.11/site-packages:${PYTHONPATH}"
 
 # Switch to non-root user
 USER appuser
