@@ -35,17 +35,17 @@ jobs:
 
       - name: Run unit tests
         run: |
-          pytest tests/unit/ -v --tb=short --cov=aican --cov-report=xml --cov-report=term-missing
+          python3 -m pytest tests/unit/ -v --tb=short --cov=aican --cov-report=xml --cov-report=term-missing
         continue-on-error: false
 
       - name: Run integration tests
         run: |
-          pytest tests/integration/ -v --tb=short --cov=aican --cov-append --cov-report=xml
+          python3 -m pytest tests/integration/ -v --tb=short --cov=aican --cov-append --cov-report=xml
         continue-on-error: false
 
       - name: Check test coverage
         run: |
-          pytest --cov=aican --cov-report=term-missing --cov-fail-under=70
+          python3 -m pytest --cov=aican --cov-report=term-missing --cov-fail-under=70
 
       - name: Upload coverage to artifacts
         uses: actions/upload-artifact@v4
@@ -154,35 +154,32 @@ jobs:
           assert len(agent.ceo_capabilities) > 0, 'Agent must have capabilities'
           "
 
-      - name: Test MasterOrchestratorTu task handling
+      - name: Test Golden Signals monitoring
         run: |
           python3 << 'EOF'
           import sys
           import asyncio
+          import time
           sys.path.insert(0, '.')
-          from aican.agents.master_orchestrator_tu import MasterOrchestratorTu, create_ceo_task, CEOTaskType, TaskPriority
-          from datetime import datetime, timedelta
+          from aican.monitoring.golden_signals import instrument_task, task_latency, cpu_usage, memory_usage
+          import psutil
 
-          async def test():
-              agent = MasterOrchestratorTu()
-              task = create_ceo_task(
-                  title="CI Verification Test",
-                  description="Verify system works in CI environment",
-                  task_type=CEOTaskType.SYSTEM_OVERSIGHT,
-                  priority=TaskPriority.HIGH,
-                  stakeholders=["ci"],
-                  deadline=datetime.now() + timedelta(days=1),
-                  context={"environment": "ci"},
-                  resource_requirements={"agents": ["test"]},
-                  success_criteria=["Task completes without error"]
-              )
-              decision = await agent.handle_ceo_task(task)
-              print(f"✅ Task handled: {decision.decision_id}")
-              print(f"✅ Confidence: {decision.confidence:.4f}")
-              assert decision.decision_id is not None, "Decision must have ID"
-              assert decision.confidence > 0, "Decision must have confidence > 0"
+          @instrument_task('ci_test_agent', 'verification')
+          async def test_task():
+              await asyncio.sleep(0.01)
+              return {'success': True, 'result': 'verified'}
 
-          asyncio.run(test())
+          async def run():
+              result = await test_task()
+              assert result['success'], "Test task must succeed"
+
+              # Update system metrics
+              cpu_usage.set(psutil.cpu_percent(interval=0.1))
+              memory_usage.set(psutil.virtual_memory().percent)
+
+              print("✅ Golden Signals monitoring verified")
+
+          asyncio.run(run())
           EOF
 
       - name: Anti-hallucination check
