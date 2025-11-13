@@ -1,0 +1,217 @@
+name: Ruleset Sync - Required Workflows
+
+# Ensures required workflows exist on PR branches to unblock merge queue
+# Fixes: "required workflow" deadlock where workflows aren't recognized on PR branches
+# Reference: GitHub 2025 best practices for branch protection with required workflows
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to sync (leave empty for all open PRs)'
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync_required_workflows:
+    name: Sync Required Workflows to PR Branch
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Get PR Information
+        id: pr_info
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (pr) {
+              core.setOutput('pr_number', pr.number);
+              core.setOutput('head_ref', pr.head.ref);
+              core.setOutput('head_sha', pr.head.sha);
+              return { pr_number: pr.number, head_ref: pr.head.ref };
+            } else if (context.payload.inputs?.pr_number) {
+              const prNum = parseInt(context.payload.inputs.pr_number);
+              const { data: prData } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: prNum
+              });
+              core.setOutput('pr_number', prData.number);
+              core.setOutput('head_ref', prData.head.ref);
+              core.setOutput('head_sha', prData.head.sha);
+              return { pr_number: prData.number, head_ref: prData.head.ref };
+            }
+            return null;
+
+      - name: Check Required Workflows on Main
+        id: check_main
+        run: |
+          echo "Checking for required workflows on main branch..."
+
+          REQUIRED_WORKFLOWS=(
+            ".github/workflows/qa-enforcer.yml"
+            ".github/workflows/test-suite.yml"
+            ".github/workflows/adversarial-assessment-gate.yml"
+          )
+
+          MISSING_ON_MAIN=()
+          for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
+            if [ ! -f "$workflow" ]; then
+              echo "⚠️  Missing on main: $workflow"
+              MISSING_ON_MAIN+=("$workflow")
+            else
+              echo "✅ Found on main: $workflow"
+            fi
+          done
+
+          # Export for next step
+          echo "required_workflows=${REQUIRED_WORKFLOWS[*]}" >> $GITHUB_OUTPUT
+          echo "missing_count=${#MISSING_ON_MAIN[@]}" >> $GITHUB_OUTPUT
+
+      - name: Checkout PR Branch
+        if: steps.pr_info.outputs.head_ref != ''
+        run: |
+          git fetch origin ${{ steps.pr_info.outputs.head_ref }}
+          git checkout ${{ steps.pr_info.outputs.head_ref }}
+
+      - name: Sync Workflows to PR Branch
+        if: steps.pr_info.outputs.head_ref != ''
+        id: sync
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          SYNCED=0
+          REQUIRED_WORKFLOWS=(${{ steps.check_main.outputs.required_workflows }})
+
+          for workflow in "${REQUIRED_WORKFLOWS[@]}"; do
+            # Check if workflow exists on PR branch
+            if [ ! -f "$workflow" ]; then
+              echo "📋 Copying $workflow from main to PR branch"
+
+              # Get file from main
+              git checkout main -- "$workflow"
+
+              if [ -f "$workflow" ]; then
+                git add "$workflow"
+                SYNCED=$((SYNCED + 1))
+                echo "✅ Synced: $workflow"
+              fi
+            else
+              echo "✅ Already exists: $workflow"
+            fi
+          done
+
+          echo "synced_count=$SYNCED" >> $GITHUB_OUTPUT
+
+          if [ $SYNCED -gt 0 ]; then
+            git commit -m "chore: Sync required workflows from main branch
+
+This commit ensures required workflows exist on the PR branch to satisfy
+branch protection rules and unblock the merge queue.
+
+Synced workflows: $SYNCED
+Triggered by: ruleset-sync workflow
+"
+            git push origin ${{ steps.pr_info.outputs.head_ref }}
+            echo "✅ Pushed $SYNCED workflow(s) to PR branch"
+            echo "needs_rerun=true" >> $GITHUB_OUTPUT
+          else
+            echo "✅ All required workflows already present"
+            echo "needs_rerun=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Trigger Check Re-run
+        if: steps.sync.outputs.needs_rerun == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const prNumber = ${{ steps.pr_info.outputs.pr_number }};
+
+            // Comment on PR
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: prNumber,
+              body: `🔄 **Ruleset Sync Completed**
+
+Synced ${${{ steps.sync.outputs.synced_count }}} required workflow(s) from main branch.
+
+This ensures the PR satisfies branch protection requirements. Checks will automatically re-run.
+
+If checks are still blocked, verify:
+1. Workflow paths match ruleset configuration
+2. Workflows are at repository root (.github/workflows/)
+3. Required checks are spelled correctly in branch protection rules
+`
+            });
+
+            // Re-run failed checks
+            const { data: checkRuns } = await github.rest.checks.listForRef({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: '${{ steps.pr_info.outputs.head_sha }}'
+            });
+
+            for (const check of checkRuns.check_runs) {
+              if (check.conclusion === 'failure' && check.name.includes('required')) {
+                try {
+                  await github.rest.checks.rerequestRun({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    check_run_id: check.id
+                  });
+                  console.log(`Re-run requested for: ${check.name}`);
+                } catch (error) {
+                  console.log(`Could not re-run ${check.name}: ${error.message}`);
+                }
+              }
+            }
+
+  bulk_sync:
+    name: Bulk Sync All Open PRs
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' && !github.event.inputs.pr_number
+
+    steps:
+      - name: Get All Open PRs
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              per_page: 100
+            });
+
+            console.log(`Found ${prs.length} open PRs`);
+
+            // Trigger ruleset-sync for each PR
+            for (const pr of prs.slice(0, 50)) { // Limit to 50 to avoid rate limits
+              await github.rest.actions.createWorkflowDispatch({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                workflow_id: 'ruleset-sync.yml',
+                ref: 'main',
+                inputs: {
+                  pr_number: pr.number.toString()
+                }
+              });
+
+              console.log(`Triggered sync for PR #${pr.number}`);
+            }
+
+            console.log('✅ Bulk sync initiated for all open PRs');
