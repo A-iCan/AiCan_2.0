@@ -2,7 +2,13 @@
 
 ## Overview
 
-This document describes the robust fallback mechanism implemented for Google Cloud Build deployments. The mechanism ensures continuous deployment capability even when the current build fails due to infrastructure issues or permissions problems.
+This document describes the fallback mechanism designed for Google Cloud Build deployments. The mechanism is designed to maintain deployment capability when builds fail due to infrastructure issues or permissions problems.
+
+**Status**: ✅ Structurally validated (15/15 tests passing) | ⚠️ Requires production validation
+
+**Test Coverage**: 100% structural, 0% functional (see `tests/test_cloud_build_fallback.sh`)
+
+**Important**: First deployment requires bootstrap (see Bootstrap section below)
 
 ## Problem Statement
 
@@ -48,6 +54,35 @@ The Cloud Build configuration has been updated with:
 - Health endpoint validation
 - Comprehensive deployment verification
 
+## ⚠️ Bootstrap Required for First Deployment
+
+**CRITICAL**: Before using the fallback mechanism, you must create an initial fallback image. Without this, the first build failure will have no image to fall back to.
+
+### Bootstrap Method 1: Automated Script
+
+```bash
+# Use the bootstrap script
+export GCP_PROJECT_ID="your-project-id"
+./scripts/bootstrap-fallback-image.sh
+
+# Or specify commit SHA
+./scripts/bootstrap-fallback-image.sh your-project-id commit-sha
+```
+
+### Bootstrap Method 2: Manual Setup
+
+```bash
+# Build and push from a known-good commit
+docker build -f Dockerfile.production -t gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA .
+docker push gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA
+
+# Tag as latest-stable
+gcloud container images add-tag \
+  gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA \
+  gcr.io/$PROJECT_ID/aican-api:latest-stable \
+  --quiet
+```
+
 ## Usage
 
 ### Via Cloud Build (Automatic)
@@ -71,6 +106,25 @@ export COMMIT_SHA="$(git rev-parse HEAD)"
 # Run deployment with fallback
 ./scripts/cloud-build-with-fallback.sh
 ```
+
+## Validation Status
+
+### Structural Tests: ✅ 15/15 Passing
+
+Run validation tests locally:
+```bash
+./tests/test_cloud_build_fallback.sh
+```
+
+### Production Validation: ⚠️ Required
+
+Before production use:
+1. Test in Cloud Build staging environment
+2. Verify `/health` endpoint exists
+3. Confirm IAM permissions are correct
+4. Monitor first 30 deployments
+
+See `docs/CRITICAL_ASSESSMENT_FALLBACK.md` for detailed risk analysis.
 
 ## Fallback Flow
 
