@@ -1,0 +1,83 @@
+name: Jules ROI Maximization
+
+on:
+  schedule:
+    - cron: '0 */12 * * *'  # Every 12 hours
+  workflow_dispatch:
+    inputs:
+      batch_size:
+        description: 'Number of tasks to dispatch to Jules'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  dispatch-to-jules:
+    name: Dispatch Tasks to Jules Bot
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install pyyaml
+
+      - name: Check current Jules status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/dispatch_to_jules.py --status
+
+      - name: Dispatch batch to Jules
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BATCH_SIZE="${{ github.event.inputs.batch_size || '10' }}"
+          python3 scripts/dispatch_to_jules.py --batch $BATCH_SIZE
+
+      - name: Calculate ROI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/subscription_roi_dashboard.py
+
+  roi-dashboard:
+    name: Generate ROI Dashboard
+    runs-on: ubuntu-latest
+    needs: dispatch-to-jules
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate ROI Report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/subscription_roi_dashboard.py --json > roi_report.json
+
+      - name: Upload ROI Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: roi-report
+          path: roi_report.json
+
+      - name: Post Summary
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "## 💰 Subscription ROI Dashboard" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          python3 scripts/subscription_roi_dashboard.py >> $GITHUB_STEP_SUMMARY
