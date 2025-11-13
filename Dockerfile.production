@@ -22,10 +22,15 @@ WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY aican ./aican
 
-# Install Python dependencies (normal install, not editable)
+# Install Python dependencies with verbose output to debug package discovery
 RUN pip install --upgrade pip && \
-    pip install . && \
-    pip install uvicorn[standard] gunicorn
+    pip install --verbose . 2>&1 | tee /tmp/pip_install.log && \
+    pip install uvicorn[standard] gunicorn && \
+    # Verify aican.monitoring is installed
+    python3 -c "from aican.monitoring.metrics_collector import MetricsCollector; print('✅ aican.monitoring installed')" || \
+    (echo "❌ aican.monitoring not found - checking what was installed..." && \
+     python3 -c "import sys; print('Python path:', sys.path)" && \
+     ls -la /usr/local/lib/python3.11/site-packages/ | grep -i aican)"
 
 # Production stage
 FROM python:3.11-slim
