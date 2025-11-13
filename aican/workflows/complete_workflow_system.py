@@ -17,7 +17,7 @@ from enum import Enum, auto
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.agents.dynamic import DynamicAgentSelectionSystem
 from aican.agents.specialized_workflow_agents import (
     WorkflowConfigurationAgent,
     WorkflowExecutionAgent,

@@ -15,7 +15,7 @@ from enum import Enum, auto
 from typing import Any, Dict, List, Optional
 from uuid import uuid4
 
-from aican.agents.dynamic_agent_system import AgentProfile
+from aican.agents.dynamic import AgentProfile
 from aican.tools.tool_registry import BaseTool, ResourceRequirement, ToolExecutionMode, ToolRegistry
 
 # Configure logging

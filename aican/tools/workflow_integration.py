@@ -15,7 +15,7 @@ from datetime import datetime
 from enum import Enum, auto
 from typing import Any, Dict, List, Optional
 
-from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.agents.dynamic import DynamicAgentSelectionSystem
 from aican.communication.protocol_layer import ProtocolBasedCommunicationLayer
 from aican.memory.hybrid_memory_system import HybridMemorySystem
 from aican.orchestration.event_driven_engine import (

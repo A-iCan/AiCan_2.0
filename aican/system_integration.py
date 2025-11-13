@@ -19,7 +19,7 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, Optional
 
-from aican.agents.dynamic_agent_system import DynamicAgentSelectionSystem
+from aican.agents.dynamic import DynamicAgentSelectionSystem
 from aican.agents.specialized_workflow_agents import (
     SpecializedAgentRegistry,
     create_specialized_agent_system,
