@@ -15,6 +15,7 @@ from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.consolidated_code_agent import ConsolidatedCodeAgent
 from aican.agents.email_agent import EmailAgent
 from aican.agents.enhanced_base_agent import EnhancedResearchAgent
+from aican.agents.gemini_cli_agent import GemmieAgent
 from aican.agents.remote_dev import (
     AIIntegrationAgent,
     RemoteMonitoringAgent,
@@ -30,7 +31,6 @@ from aican.agents.specialized import (
     ResearchAgent,
     TestingAgent,
 )
-from aican.agents.gemini_cli_agent import GemmieAgent
 
 # Import development agents
 try:

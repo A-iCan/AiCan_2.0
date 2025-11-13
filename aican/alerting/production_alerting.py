@@ -507,7 +507,7 @@ class AlertEvaluator:
 
     def _create_alert(self, rule: AlertRule, current_value: Optional[float]) -> Alert:
         """Create new alert instance"""
-        alert_id = hashlib.md5(f"{rule.rule_id}_{time.time()}".encode()).hexdigest()[:16]
+        alert_id = hashlib.sha256(f"{rule.rule_id}_{time.time()}".encode()).hexdigest()[:16]
 
         # Extract threshold from condition for display
         threshold_value = None
