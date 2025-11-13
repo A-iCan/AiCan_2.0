@@ -1,0 +1,21 @@
+# Ignore node_modules
+node_modules/
+npm-debug.log
+pnpm-debug.log
+
+# Ignore source files (only need dist)
+src/
+*.ts
+tsconfig.json
+
+# Ignore dev files
+.env.local
+.env.development
+
+# Ignore test files
+*.spec.ts
+*.test.ts
+**/__tests__/
+
+# Ignore build artifacts that shouldn't be in image
+dist/
