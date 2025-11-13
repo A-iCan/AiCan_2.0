@@ -57,7 +57,7 @@ fi
 
 # H2: Coupling
 echo -e "${YELLOW}[H2] Hypothesis: Zero coupling${NC}"
-COUPLING=$(grep -r "from ['\"]\.\.\/\(aican\|DevAge\)" "$TARGET" 2>/dev/null | wc -l)
+COUPLING=$(grep -r "from ['\"]\.\.\/\(aican\|DevAge\)" "$TARGET" 2>/dev/null | wc -l || echo "0")
 COUPLING=${COUPLING:-0}  # Default to 0 if empty
 COUPLING=$(echo "$COUPLING" | tr -d '[:space:]')  # Remove whitespace
 echo "Measured: coupling_count = $COUPLING"
@@ -93,7 +93,7 @@ fi
 
 # H5: No regression
 echo -e "${YELLOW}[H5] Hypothesis: Zero regression${NC}"
-MOD_COUNT=$(git diff --name-only | grep "^DevAge/" | wc -l)
+MOD_COUNT=$(git diff --name-only | grep "^DevAge/" | wc -l || echo "0")
 MOD_COUNT=${MOD_COUNT:-0}  # Default to 0 if empty
 MOD_COUNT=$(echo "$MOD_COUNT" | tr -d '[:space:]')  # Remove whitespace
 echo "Measured: modified_count = $MOD_COUNT"
