@@ -4,9 +4,14 @@ Production-ready API with comprehensive endpoints
 """
 
 import logging
+import sys
 import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
+
+# Fix Python path for non-root container execution
+# In production Docker with non-root user, site-packages may not be in sys.path
+sys.path.insert(0, '/usr/local/lib/python3.11/site-packages')
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
