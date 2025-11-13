@@ -4,13 +4,13 @@ import { validate } from '../middleware/validate.js';
 import { analyzeLimiter } from '../rateLimit.js';
 import { getGemini } from '../services/gemini.js';
 import { logger } from '../logger.js';
-import { parse13 } from '@bxz/engine/src/cards.js';
-import { enumerateArrangements } from '@bxz/engine/src/enumerate.js';
-import { isLegalArrangement } from '@bxz/engine/src/legality.js';
-import { scoreHeadsUp } from '@bxz/engine/src/score.js';
-import { estimateEV } from '@bxz/engine/src/ev.js';
-import { ClosedFaceBaseline } from '@bxz/engine/src/royalties.js';
-import { Card } from '@bxz/engine/src/types.js';
+import { parse13 } from '@bxz/engine/cards';
+import { enumerateArrangements } from '@bxz/engine/enumerate';
+import { isLegalArrangement } from '@bxz/engine/legality';
+import { scoreHeadsUp } from '@bxz/engine/score';
+import { estimateEV } from '@bxz/engine/ev';
+import { ClosedFaceBaseline } from '@bxz/engine/royalties';
+import { Card } from '@bxz/engine/types';
 
 const AnalyzeSchema = z.object({
   body: z.object({
