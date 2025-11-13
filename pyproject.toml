@@ -25,8 +25,12 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
+# Explicitly find packages instead of complex include/exclude patterns
+# This ensures aican.monitoring and all subpackages are included
+where = ["."]
 include = ["aican*"]
-exclude = ["tests*", "logs*", "data*", "config*", "docker*", "policy*", "agents*", "backup*", "assets*", "configs*", "content*", "reports*", "services*", "workflows*", "providers*", "templates*", "llm_assets*", "deployment*", "kubernetes*", "screenshots*", "integration*", "deployments*", "test_results*", "podcast_feed*", "openai_cache*", "demo_karaoke*", "infographics*", "observability*", "openai_outputs*", "health_reports*", "ai_demo_project*", "aican_production*", "workflow_triggers*", "automated_outputs*", "notion_automation*", "fullstack_features*", "workflow_templates*", "openai_test_outputs*", "AiCan_Demo_Package_v3*"]
+# Only exclude test directories - NOT aican subdirectories
+exclude = ["tests*"]
 
 [project.optional-dependencies]
 dev = [
