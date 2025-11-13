@@ -101,20 +101,36 @@ async def startup_event():
     logger.info("Starting AiCan API services...")
 
     try:
-        # Initialize orchestrator
-        orchestrator = create_orchestrator()
-        await orchestrator.initialize()
-        logger.info("✓ Orchestrator initialized")
+        # Initialize orchestrator only if available
+        if create_orchestrator:
+            try:
+                orchestrator = create_orchestrator()
+                if orchestrator and hasattr(orchestrator, 'initialize'):
+                    await orchestrator.initialize()
+                    logger.info("✓ Orchestrator initialized")
+                else:
+                    logger.warning("⚠ Orchestrator not properly configured, continuing without it")
+            except Exception as e:
+                logger.warning(f"⚠ Failed to initialize orchestrator: {e}, continuing in degraded mode")
+        else:
+            logger.info("ℹ Orchestrator module not available, skipping initialization")
 
-        # Initialize metrics collector
-        metrics_collector = MetricsCollector()
-        logger.info("✓ Metrics collector initialized")
+        # Initialize metrics collector only if available
+        if MetricsCollector:
+            try:
+                metrics_collector = MetricsCollector()
+                logger.info("✓ Metrics collector initialized")
+            except Exception as e:
+                logger.warning(f"⚠ Failed to initialize metrics collector: {e}, continuing without it")
+        else:
+            logger.info("ℹ Metrics collector not available, skipping initialization")
 
-        logger.info("🚀 AiCan API services started successfully")
+        logger.info("🚀 AiCan API services started successfully (may be in degraded mode)")
 
     except Exception as e:
-        logger.error(f"Failed to initialize services: {e}")
-        raise
+        logger.error(f"Critical error during service startup: {e}")
+        # Don't raise - allow the service to start in minimal mode
+        logger.info("API will start in minimal health-check-only mode")
 
 
 @app.on_event("shutdown")
