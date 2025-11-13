@@ -78,6 +78,7 @@ node_modules/
 # Temporary files and development artifacts
 temp/
 worktree-*/
+.worktrees/
 data/vscode_monitor/
 cursor_config.json
 cursor_quickstart.md
