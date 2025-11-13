@@ -49,7 +49,11 @@ WORKDIR /app
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-# SCIENTIFIC FIX: Copy aican source code directly instead of using pip install
+# CRITICAL FIX: Remove any partial aican installation from site-packages
+# This ensures the local /app/aican takes precedence and is fully available
+RUN rm -rf /usr/local/lib/python3.11/site-packages/aican* 2>/dev/null || true
+
+# Copy aican source code to /app/aican
 # This ensures ALL submodules (monitoring, agents, orchestrator) are available
 COPY --chown=appuser:appuser aican ./aican
 
