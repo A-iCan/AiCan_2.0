@@ -18,10 +18,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from aican.monitoring.metrics_collector import MetricsCollector
+# Handle optional import for monitoring (may not be available in all environments)
+try:
+    from aican.monitoring.metrics_collector import MetricsCollector
+except ModuleNotFoundError:
+    MetricsCollector = None
 
 # Import AiCan components
-from aican.orchestrator.core import AiCanOrchestrator, create_orchestrator
+try:
+    from aican.orchestrator.core import AiCanOrchestrator, create_orchestrator
+except ModuleNotFoundError:
+    AiCanOrchestrator = None
+    create_orchestrator = None
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
