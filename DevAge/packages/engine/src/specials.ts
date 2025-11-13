@@ -67,8 +67,53 @@ export function isThreeStraights(cs: Card[]): boolean {
 }
 
 export function isThreeFlushes(cs: Card[]): boolean {
-  const suits = cs.reduce((acc, c)=>{ acc[c.s] = (acc[c.s]??0)+1; return acc; }, {} as Record<string, number>);
-  return Object.values(suits).filter(x=>x>=3).length >= 3; // conservative
+  if (cs.length !== 13) return false;
+
+  // Calculate suit counts
+  const suits: Record<string, number> = cs.reduce((acc, c) => {
+    const suit = c.s as string;
+    acc[suit] = (acc[suit] ?? 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const suitKeys = Object.keys(suits);
+
+  // Helper to check if remaining cards can form a 3-card flush
+  const canMake3CardFlush = (remainingSuits: Record<string, number>): boolean => {
+    for (const suit in remainingSuits) {
+      if (Object.prototype.hasOwnProperty.call(remainingSuits, suit) && remainingSuits[suit] >= 3) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  // Try all combinations (including same suit) for the two 5-card flushes
+  for (let i = 0; i < suitKeys.length; i++) {
+    const suit1 = suitKeys[i];
+    if (suits[suit1] >= 5) {
+      // Use Suit 1 for the first 5-card flush
+      const remainingAfter1 = { ...suits };
+      remainingAfter1[suit1] -= 5;
+
+      // Iterate from i to avoid redundant permutations (order of 5-card flushes doesn't matter)
+      for (let j = i; j < suitKeys.length; j++) {
+        const suit2 = suitKeys[j];
+        // Check if the remaining counts allow a second 5-card flush
+        if (Object.prototype.hasOwnProperty.call(remainingAfter1, suit2) && remainingAfter1[suit2] >= 5) {
+          // Use Suit 2 for the second 5-card flush
+          const remainingAfter2 = { ...remainingAfter1 };
+          remainingAfter2[suit2] -= 5;
+
+          // Check if the remaining 3 cards can form a 3-card flush
+          if (canMake3CardFlush(remainingAfter2)) {
+            return true;
+          }
+        }
+      }
+    }
+  }
+  return false;
 }
 
 export function isDragon(cs: Card[]): boolean {
