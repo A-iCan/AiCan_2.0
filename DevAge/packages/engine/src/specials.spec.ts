@@ -128,6 +128,31 @@ describe('Special Hands Detection', () => {
       ];
       expect(isThreeFlushes(cards)).toBe(false);
     });
+
+    // REGRESSION TEST: PR #1019 Codex Finding
+    // Bug: Old implementation failed for 13 cards of same suit (can form 5-5-3 partition)
+    it('REGRESSION: detects 13 cards of same suit as valid 5-5-3 partition', () => {
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'),
+        makeCard(9,'H'), makeCard(8,'H'), makeCard(7,'H'), makeCard(6,'H'), makeCard(5,'H'),
+        makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H') // All 13 Hearts
+      ];
+      // 13 Hearts CAN be partitioned: 5 Hearts (back) + 5 Hearts (middle) + 3 Hearts (front)
+      expect(isThreeFlushes(cards)).toBe(true);
+    });
+
+    // REGRESSION TEST: PR #1019 Codex Finding
+    // Bug: Old implementation incorrectly accepted invalid partitions
+    it('REGRESSION: rejects invalid partition (4H + 4D + 3C + 2S)', () => {
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), // 4 hearts
+        makeCard(10,'D'), makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), // 4 diamonds
+        makeCard(6,'C'), makeCard(5,'C'), makeCard(4,'C'), // 3 clubs
+        makeCard(3,'S'), makeCard(2,'S') // 2 spades
+      ];
+      // Cannot form 5-5-3 partition: no suit has ≥5 cards for first flush
+      expect(isThreeFlushes(cards)).toBe(false);
+    });
   });
 
   describe('isThreeStraights', () => {

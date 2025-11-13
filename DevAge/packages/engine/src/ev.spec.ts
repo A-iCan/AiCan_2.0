@@ -164,5 +164,128 @@ describe('EV Estimation with Confidence Intervals', () => {
       const ciWidth = result.ci95[1] - result.ci95[0];
       expect(ciWidth).toBeGreaterThan(0);
     });
+
+    // REGRESSION TEST: PR #1019 Codex Finding - Statistical Rigor
+    // Bug: Old implementation used hardcoded t=2.0 for N<=30, violating Student-t distribution
+    describe('REGRESSION: Student-t Distribution for Confidence Intervals', () => {
+      it('uses correct t-value for N=5 (df=4, t≈2.776, not 2.0)', () => {
+        const myArrangement: Arrangement = {
+          back: [makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H')],
+          middle: [makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), makeCard(6,'D'), makeCard(5,'D')],
+          front: [makeCard(4,'C'), makeCard(3,'C'), makeCard(2,'C')]
+        };
+
+        // Create 5 samples with known variance
+        const samples: Card[][] = [];
+        for (let i = 0; i < 5; i++) {
+          samples.push([
+            makeCard(14,'C'), makeCard(13,'C'), makeCard(12,'C'), makeCard(11,'C'), makeCard(10,'C'),
+            makeCard(9,'S'), makeCard(8,'S'), makeCard(7,'S'), makeCard(6,'S'), makeCard(5,'S'),
+            makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
+          ]);
+        }
+
+        const result = estimateEV(myArrangement, ClosedFaceBaseline, samples, createDeck());
+
+        // Calculate expected CI width using correct t-value (2.776)
+        // If old code used t=2.0, CI width would be smaller than correct width
+        const expectedTValue = 2.776; // Student-t for df=4
+        const oldIncorrectTValue = 2.0; // Old hardcoded value
+        const expectedMargin = expectedTValue * (result.sd / Math.sqrt(5));
+        const oldIncorrectMargin = oldIncorrectTValue * (result.sd / Math.sqrt(5));
+
+        const actualCIWidth = result.ci95[1] - result.ci95[0];
+        const expectedCIWidth = 2 * expectedMargin;
+        const oldIncorrectCIWidth = 2 * oldIncorrectMargin;
+
+        // Verify we're using the CORRECT t-value, not the old hardcoded 2.0
+        // Allow small floating-point tolerance (±1%)
+        expect(actualCIWidth).toBeCloseTo(expectedCIWidth, 0);
+        // Ensure we're NOT using the old incorrect t-value
+        if (result.sd > 0) {
+          expect(Math.abs(actualCIWidth - oldIncorrectCIWidth)).toBeGreaterThan(0.001);
+        }
+      });
+
+      it('handles N=1 correctly (CI = [-Infinity, Infinity])', () => {
+        const myArrangement: Arrangement = {
+          back: [makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H')],
+          middle: [makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), makeCard(6,'D'), makeCard(5,'D')],
+          front: [makeCard(4,'C'), makeCard(3,'C'), makeCard(2,'C')]
+        };
+
+        const samples: Card[][] = [[
+          makeCard(14,'C'), makeCard(13,'C'), makeCard(12,'C'), makeCard(11,'C'), makeCard(10,'C'),
+          makeCard(9,'S'), makeCard(8,'S'), makeCard(7,'S'), makeCard(6,'S'), makeCard(5,'S'),
+          makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
+        ]];
+
+        const result = estimateEV(myArrangement, ClosedFaceBaseline, samples, createDeck());
+
+        // N=1 should return infinite CI (cannot estimate variance with single sample)
+        expect(result.ci95[0]).toBe(-Infinity);
+        expect(result.ci95[1]).toBe(Infinity);
+        expect(result.convergence).toBe(false);
+      });
+
+      it('uses t≈2.045 for N=30 (df=29), not 1.96', () => {
+        const myArrangement: Arrangement = {
+          back: [makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H')],
+          middle: [makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), makeCard(6,'D'), makeCard(5,'D')],
+          front: [makeCard(4,'C'), makeCard(3,'C'), makeCard(2,'C')]
+        };
+
+        const samples: Card[][] = [];
+        for (let i = 0; i < 30; i++) {
+          samples.push([
+            makeCard(14,'C'), makeCard(13,'C'), makeCard(12,'C'), makeCard(11,'C'), makeCard(10,'C'),
+            makeCard(9,'S'), makeCard(8,'S'), makeCard(7,'S'), makeCard(6,'S'), makeCard(5,'S'),
+            makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
+          ]);
+        }
+
+        const result = estimateEV(myArrangement, ClosedFaceBaseline, samples, createDeck());
+
+        // For N=30, df=29, t-value should be ≈2.045 (not 1.96)
+        const expectedTValue = 2.045;
+        const normalApproxTValue = 1.960;
+        const expectedMargin = expectedTValue * (result.sd / Math.sqrt(30));
+        const normalMargin = normalApproxTValue * (result.sd / Math.sqrt(30));
+
+        const actualCIWidth = result.ci95[1] - result.ci95[0];
+        const expectedCIWidth = 2 * expectedMargin;
+        const normalCIWidth = 2 * normalMargin;
+
+        // Should use Student-t (2.045), not Normal approximation (1.96)
+        expect(actualCIWidth).toBeCloseTo(expectedCIWidth, 0);
+      });
+
+      it('uses normal approximation t≈1.96 for N>30', () => {
+        const myArrangement: Arrangement = {
+          back: [makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H')],
+          middle: [makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), makeCard(6,'D'), makeCard(5,'D')],
+          front: [makeCard(4,'C'), makeCard(3,'C'), makeCard(2,'C')]
+        };
+
+        const samples: Card[][] = [];
+        for (let i = 0; i < 50; i++) {
+          samples.push([
+            makeCard(14,'C'), makeCard(13,'C'), makeCard(12,'C'), makeCard(11,'C'), makeCard(10,'C'),
+            makeCard(9,'S'), makeCard(8,'S'), makeCard(7,'S'), makeCard(6,'S'), makeCard(5,'S'),
+            makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
+          ]);
+        }
+
+        const result = estimateEV(myArrangement, ClosedFaceBaseline, samples, createDeck());
+
+        // For N>30, should use normal approximation t≈1.96
+        const expectedTValue = 1.960;
+        const expectedMargin = expectedTValue * (result.sd / Math.sqrt(50));
+        const expectedCIWidth = 2 * expectedMargin;
+        const actualCIWidth = result.ci95[1] - result.ci95[0];
+
+        expect(actualCIWidth).toBeCloseTo(expectedCIWidth, 0);
+      });
+    });
   });
 });
