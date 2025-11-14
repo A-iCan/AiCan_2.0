@@ -1,100 +1,86 @@
-# CRITICAL: This file prevents massive build context uploads
-# Current repo: 11 GB, 615k files → Target: <100 MB, <10k files
+# AiCan 2.0 Docker Build Context Optimization
+# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
 
-# Development directories (MUST EXCLUDE - contains 10+ GB)
+# Development directories (MASSIVE - primary blocker)
 DevAge/
 .venv/
 venv/
 env/
 node_modules/
-__pycache__/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
 
-# Git history (MUST EXCLUDE - large)
+# Git history and metadata
 .git/
 .github/
 .gitignore
 .gitattributes
 
-# IDE files
+# IDE and editor files
 .vscode/
 .idea/
-.claude/
 *.swp
 *.swo
-*.swn
+*~
 .DS_Store
-*.pyc
-*.pyo
 
-# Logs and data
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs and temporary files
 logs/
 *.log
-data/
-*.db
-*.sqlite
-
-# Tests (not needed in production)
-tests/
-test_*.py
-*_test.py
-*.test.js
-*.spec.js
-.coverage
-htmlcov/
-
-# Documentation (not needed in Docker)
-docs/
-*.md
-!README.md
-LICENSE
-CONTRIBUTING.md
-
-# Archives and backups
-archive/
-backup/
-*.tar.gz
-*.zip
-*.tgz
-*.bak
-*.old
-
-# Build artifacts
-dist/
-build/
-*.egg-info/
-.eggs/
-*.egg
-
-# Temporary files
 tmp/
 temp/
 *.tmp
-.cache/
 
-# OS files
-Thumbs.db
-Desktop.ini
+# Test files
+tests/
+test_*.py
+*_test.py
+.coverage
+htmlcov/
+.tox/
 
-# Large media files (if any)
-*.mp4
-*.mov
-*.avi
-*.mp3
-*.wav
+# Documentation (not needed for runtime)
+docs/
+*.md
+!README.md
 
-# Deployment configs (use env vars instead)
+# Archives and backups
+archive/
+*.tar.gz
+*.zip
+*.bak
+*.old
+
+# CI/CD files (not needed in container)
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+azure-pipelines.yml
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files (secrets should use Secret Manager)
 .env
 .env.*
 *.pem
 *.key
 credentials.json
-service-account.json
 
-# Only include what's needed:
-# - aican/ (source code)
-# - pyproject.toml (package definition)
-# - README.md (documentation)
-# - Dockerfile.production (build instructions)
+# Claude Code specific
+.claude/
