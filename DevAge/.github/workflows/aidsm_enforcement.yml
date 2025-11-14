@@ -14,6 +14,7 @@ jobs:
       contents: read
       pull-requests: read
       checks: write
+      id-token: write  # Required for OIDC authentication if needed
     
     steps:
       - name: Checkout code
