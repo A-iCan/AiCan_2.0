@@ -1,42 +1,20 @@
-# Google Cloud Build ignore file
-# Excludes files from being uploaded to GCS during Cloud Build
-# This optimizes build times by not uploading unnecessary files
+# AiCan 2.0 gcloud Build Context Optimization
+# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
 
-# Git
-.git
+# Development directories (MASSIVE - primary blocker)
+DevAge/
+.venv/
+venv/
+env/
+node_modules/
+
+# Git history and metadata
+.git/
+.github/
 .gitignore
 .gitattributes
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
-
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
-
-# IDE
+# IDE and editor files
 .vscode/
 .idea/
 *.swp
@@ -44,116 +22,65 @@ ENV/
 *~
 .DS_Store
 
-# Testing
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
 .pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.hypothesis/
-test_results/
-tests/
-aican/testing/
+.mypy_cache/
+.ruff_cache/
 
-# Documentation
-docs/
-*.md
-!README.md
-
-# DevAge and development artifacts
-DevAge/
-demo_karaoke/
-AiCan_Demo_Package_v3/
-AiCan_Demo_Package_v3.zip
-screenshots/
-infographics/
-
-# Archives and backups
-backup/
-*.zip
-*.tar.gz
-*.rar
-archive/
-workflows_archive/
-
-# Logs and data
+# Logs and temporary files
 logs/
 *.log
-data/
-openai_cache/
-openai_outputs/
-openai_test_outputs/
-health_reports/
-reports/
-
-# Deployment artifacts (not needed for build)
-deployment/
-kubernetes/
-.vercel/
-
-# CI/CD
-.github/
-.pre-commit-config.yaml
-
-# Configuration (should be managed via env vars)
-.env
-.env.*
-config/local/
-*.local
-
-# Node modules (if any)
-node_modules/
-npm-debug.log
-
-# Temporary files
 tmp/
 temp/
 *.tmp
 
-# Notion and content generation artifacts
-notion_automation/
-content/
-podcast/
-podcast_feed/
-automated_outputs/
+# Test files  
+tests/
+test_*.py
+*_test.py
+.coverage
+htmlcov/
+.tox/
 
-# Integration tests
-integration/
-integrations/
-
-# Legacy projects
-aikara-web-app/
-producer-console/
-ts-llm-notion-agent/
-fullstack_features/
-
-# Homebrew
-Brewfile
-Brewfile.lock.json
-
-# Monitoring
-monitoring/
-
-# Assets
-assets/
-llm_assets/
-
-# Workflow templates
-workflow_templates/
-workflow_triggers/
-workflows/
-
-# Services (legacy)
-services/
-agents/base.py
-
-# Observability
-observability/
-
-# Keep critical files
-!pyproject.toml
+# Documentation (not needed for runtime)
+docs/
+*.md
 !README.md
-!LICENSE
-!Dockerfile.production
-!cloudbuild.yaml
-!aican/
-!bridge/
+
+# Archives and backups
+archive/
+*.tar.gz
+*.zip
+*.bak
+*.old
+
+# CI/CD files (not needed in container)
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+azure-pipelines.yml
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment files (secrets should use Secret Manager)
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Claude Code specific
+.claude/
