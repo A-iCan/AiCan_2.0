@@ -1,5 +1,20 @@
 # Governance & workflows must be peer-reviewed (≥3/4 via rulesets)
+# Implements Google SAIF / Microsoft RAI accountability model
+
+# Critical Infrastructure - Requires human review
 DevAge/service_catalog/*   @teano-uTTu-9788
 .github/workflows/*        @teano-uTTu-9788
 DevAge/AICAN_DEV_SCIENTIFIC_METHOD_FRAMEWORK.md  @teano-uTTu-9788
 .cursorrules               @teano-uTTu-9788
+
+# Core Application Logic - Requires peer review
+DevAge/packages/engine/    @teano-uTTu-9788
+DevAge/packages/api/       @teano-uTTu-9788
+
+# Agent System - Critical AI components
+aican/agents/              @teano-uTTu-9788
+aican/start_agents.sh      @teano-uTTu-9788
+
+# CI/CD Configuration - Deployment critical
+cloudbuild.yaml            @teano-uTTu-9788
+Dockerfile*                @teano-uTTu-9788
