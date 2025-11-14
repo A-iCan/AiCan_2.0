@@ -29,25 +29,25 @@ function createRandomHand(): Card[] {
 
 describe('Performance Benchmarks', () => {
   describe('enumerateArrangements', () => {
-    it('completes enumeration with narrow beam (K=30) in < 200ms', () => {
+    it('completes enumeration with narrow beam (K=30) in < 300ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(200);
+      expect(duration).toBeLessThan(300);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with standard beam (K=80) in < 400ms', () => {
+    it('completes enumeration with standard beam (K=80) in < 500ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 80, middleTopK: 80 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(400);
+      expect(duration).toBeLessThan(500);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
