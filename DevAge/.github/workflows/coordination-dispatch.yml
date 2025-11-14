@@ -5,33 +5,208 @@ on:
     types: [coordination-dispatch]
 
 env:
-  CORRELATION_ID: ${{ github.event.client_payload.correlation_id }}
   IDEMPOTENCY_KEY: ${{ github.event.client_payload.idempotency_key }}
-  ISSUE_NUMBER: ${{ github.event.client_payload.issue }}
+  CORRELATION_ID: ${{ github.event.client_payload.correlation_id }}
+  PRIORITY: ${{ github.event.client_payload.priority || 'normal' }}
+  POINTERS: ${{ toJson(github.event.client_payload.pointers) }}
 
 jobs:
-  process-directive:
-    name: "Process Coordination Directive"
+  validate-and-execute:
+    name: "Validate & Execute Coordination Directive"
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+    
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: "Log Dispatch Event"
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate Schema v3
+        id: validate
         run: |
-          echo "Correlation ID: ${{ env.CORRELATION_ID }}"
-          echo "Issue: ${{ env.ISSUE_NUMBER }}"
-          echo "Event Type: ${{ github.event.action }}"
-          echo "Payload: ${{ toJson(github.event.client_payload) }}"
-      
-      - name: "Post STATUS to Team Bus"
+          SCHEMA="${{ github.event.client_payload.schema }}"
+          IDEMP_KEY="${{ env.IDEMPOTENCY_KEY }}"
+          CORR_ID="${{ env.CORRELATION_ID }}"
+          POINTERS="${{ env.POINTERS }}"
+          
+          if [ "$SCHEMA" != "v3" ]; then
+            echo "❌ Invalid schema: $SCHEMA (expected v3)"
+            exit 1
+          fi
+          
+          if [ -z "$IDEMP_KEY" ]; then
+            echo "❌ Missing idempotency_key"
+            exit 1
+          fi
+          
+          if [ -z "$CORR_ID" ]; then
+            echo "❌ Missing correlation_id"
+            exit 1
+          fi
+          
+          POINTERS_COUNT=$(echo "$POINTERS" | jq 'length // 0')
+          if [ "$POINTERS_COUNT" -eq 0 ]; then
+            echo "⚠️  Warning: No pointers provided"
+          fi
+          
+          echo "✅ Schema validation passed"
+          echo "schema=$SCHEMA" >> $GITHUB_OUTPUT
+          echo "idempotency_key=$IDEMP_KEY" >> $GITHUB_OUTPUT
+          echo "correlation_id=$CORR_ID" >> $GITHUB_OUTPUT
+          echo "pointers_count=$POINTERS_COUNT" >> $GITHUB_OUTPUT
+
+      - name: Check Idempotency
+        id: idempotency
+        run: |
+          IDEMP_KEY="${{ env.IDEMPOTENCY_KEY }}"
+          
+          # Create idempotency store directory
+          mkdir -p .idempotency
+          STORE_FILE=".idempotency/${IDEMP_KEY}.json"
+          
+          if [ -f "$STORE_FILE" ]; then
+            echo "⚠️  Duplicate idempotency_key detected: $IDEMP_KEY"
+            echo "duplicate=true" >> $GITHUB_OUTPUT
+            echo "previous_outcome=$(cat $STORE_FILE | jq -c '.')" >> $GITHUB_OUTPUT
+          else
+            echo "✅ New idempotency_key: $IDEMP_KEY"
+            echo "duplicate=false" >> $GITHUB_OUTPUT
+            
+            # Store idempotency record
+            jq -n \
+              --arg idemp "$IDEMP_KEY" \
+              --arg corr "${{ env.CORRELATION_ID }}" \
+              --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              '{
+                idempotency_key: $idemp,
+                correlation_id: $corr,
+                first_seen: $now,
+                status: "processing"
+              }' > "$STORE_FILE"
+          fi
+
+      - name: Select Executor (Claude Code vs Jules)
+        id: executor
+        if: steps.idempotency.outputs.duplicate == 'false'
+        run: |
+          # Read executor policy (if exists)
+          POLICY_FILE=".github/policies/cg-executor-selection.json"
+          
+          if [ -f "$POLICY_FILE" ]; then
+            echo "✅ Using executor policy from $POLICY_FILE"
+            EXECUTOR=$(jq -r '.rules[] | select(.if.estimated_tokens.">=" != null) | .then.executor' "$POLICY_FILE" | head -1 || echo "Jules")
+          else
+            # Default routing logic
+            TASK_TYPE="${{ github.event.client_payload.task_type || 'unknown' }}"
+            
+            if echo "$TASK_TYPE" | grep -qE "(refactor|analysis|threat-model|audit)"; then
+              EXECUTOR="ClaudeCode"
+              REASON="deep reasoning required"
+            else
+              EXECUTOR="Jules"
+              REASON="high-volume routine task"
+            fi
+          fi
+          
+          echo "executor=$EXECUTOR" >> $GITHUB_OUTPUT
+          echo "reason=$REASON" >> $GITHUB_OUTPUT
+          echo "Selected executor: $EXECUTOR ($REASON)"
+
+      - name: Process Directive (Claude Code Path)
+        if: steps.idempotency.outputs.duplicate == 'false' && steps.executor.outputs.executor == 'ClaudeCode'
+        run: |
+          echo "📋 Routing to Claude Code"
+          echo "Pointers: ${{ env.POINTERS }}"
+          echo ""
+          echo "⚠️  Manual execution required:"
+          echo "1. Open Claude Code (claude.ai/code)"
+          echo "2. Provide pointers from client_payload"
+          echo "3. Execute directive"
+          echo ""
+          echo "This workflow cannot directly invoke Claude Code."
+          echo "Post STATUS with executor=ClaudeCode and pointers only."
+
+      - name: Process Directive (Jules Path)
+        if: steps.idempotency.outputs.duplicate == 'false' && steps.executor.outputs.executor == 'Jules'
+        run: |
+          echo "📋 Routing to Jules Bot"
+          echo "Pointers: ${{ env.POINTERS }}"
+          echo ""
+          echo "⚠️  Manual execution required:"
+          echo "1. Open Jules Bot (jules.google.com)"
+          echo "2. Provide pointers from client_payload"
+          echo "3. Queue batch jobs"
+          echo ""
+          echo "This workflow cannot directly invoke Jules."
+          echo "Post STATUS with executor=Jules and pointers only."
+
+      - name: Handle Duplicate
+        if: steps.idempotency.outputs.duplicate == 'true'
+        run: |
+          echo "⚠️  Duplicate idempotency_key detected - no-op"
+          PREVIOUS="${{ steps.idempotency.outputs.previous_outcome }}"
+          echo "Previous execution: $PREVIOUS"
+
+      - name: Post STATUS to Team Bus
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue comment ${{ env.ISSUE_NUMBER }} -R teano-uTTu-9788/AiCan_2.0 --body "✅ Coordination dispatch received. Correlation ID: ${{ env.CORRELATION_ID }}"
-      
-      - name: "Run P0 Conformance Tests"
-        run: |
-          echo "Running P0 conformance tests for BXZ game-first engine..."
-          # TODO: Add actual test execution
-          echo "Tests would run here"
+          ISSUE=525
+          REPO="${{ github.repository }}"
+          
+          if [ "${{ steps.idempotency.outputs.duplicate }}" == "true" ]; then
+            STATUS="DUPLICATE_IGNORED"
+            SUMMARY="Duplicate idempotency_key detected - execution skipped"
+          else
+            STATUS="COORDINATION_LOOP_EXECUTED"
+            SUMMARY="Coordination directive processed. Executor: ${{ steps.executor.outputs.executor }}. Pointers-only execution."
+          fi
+          
+          STATUS_JSON=$(jq -n \
+            --arg schema "v3" \
+            --arg kind "STATUS" \
+            --arg from "COORDINATION_DISPATCH" \
+            --arg to "BUS" \
+            --arg prio "${{ env.PRIORITY }}" \
+            --arg corr "${{ env.CORRELATION_ID }}" \
+            --arg idem "${{ env.IDEMPOTENCY_KEY }}" \
+            --arg status "$STATUS" \
+            --arg summary "$SUMMARY" \
+            --arg executor "${{ steps.executor.outputs.executor }}" \
+            --arg reason "${{ steps.executor.outputs.reason }}" \
+            --argjson pointers "${{ env.POINTERS }}" \
+            '{
+              schema: $schema,
+              kind: $kind,
+              from: $from,
+              to: $to,
+              priority: $prio,
+              correlation_id: $corr,
+              idempotency_key: $idem,
+              status: $status,
+              summary: $summary,
+              details: {
+                executor: $executor,
+                executor_reason: $reason,
+                schema_validated: true,
+                idempotency_checked: true
+              },
+              pointers: $pointers
+            }')
+          
+          gh issue comment $ISSUE --repo $REPO --body "```json
+          $STATUS_JSON
+          ```" || echo "⚠️  Failed to post STATUS (may be rate limited)"
 
+      - name: Upload Idempotency Store
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: idempotency-store
+          path: .idempotency/
+          retention-days: 30
