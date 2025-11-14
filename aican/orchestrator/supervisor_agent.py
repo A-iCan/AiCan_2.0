@@ -522,7 +522,7 @@ class SupervisorAgent(BaseSpecializedAgent):
         task_analysis = state["domain_context"].get("task_analysis", {})
         estimated_agents = task_analysis.get("estimated_agents_needed", 1)
 
-        agents_used = len(set(step.get("agent") for step in coordination_plan if step.get("agent")))
+        agents_used = len({step.get("agent") for step in coordination_plan if step.get("agent")})
 
         return agents_used < estimated_agents
 

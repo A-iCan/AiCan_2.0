@@ -115,7 +115,7 @@ class EnhancedCommandDetector:
 
             # Network/remote access
             "ssh", "scp", "rsync", "wget", "curl", "nc", "netcat", "ncat", "socat",
-            "telnet", "ftp", "sftp", "rcp", "scp", "rsh", "rlogin",
+            "telnet", "ftp", "sftp", "rcp", "rsh", "rlogin",
 
             # Package management (potentially dangerous)
             "apt-get", "yum", "dnf", "pacman", "zypper", "emerge", "portage", "brew",

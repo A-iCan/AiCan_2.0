@@ -602,7 +602,7 @@ class DevelopmentWorkflow:
         total_score = 0
         score_count = 0
 
-        for task_name, result in review_results.items():
+        for _task_name, result in review_results.items():
             if result.get("success"):
                 output = result.get("output", {})
 

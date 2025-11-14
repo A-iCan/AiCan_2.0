@@ -1,15 +1,12 @@
 """Remote Development Agents for VS Code Enterprise Setup"""
 
 import asyncio
-import json
-import platform
-import subprocess
 from datetime import datetime
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+
 
 class RemoteSecurityAgent(BaseSpecializedAgent):
     """Enterprise security configuration for remote development"""
@@ -245,21 +242,21 @@ if command -v ufw &> /dev/null; then
     sudo ufw --force reset
     sudo ufw default deny incoming
     sudo ufw default allow outgoing
-    
+
     # Allow SSH from trusted networks only
     # Replace with your actual trusted network ranges
     sudo ufw allow from 10.0.0.0/8 to any port 22 proto tcp comment "SSH from internal"
     sudo ufw allow from 192.168.0.0/16 to any port 22 proto tcp comment "SSH from VPN"
-    
+
     # Allow HTTPS for VS Code tunnels
     sudo ufw allow 443/tcp comment "VS Code tunnels"
-    
+
     # Rate limiting for SSH
     sudo ufw limit ssh/tcp comment "SSH rate limiting"
-    
+
     # Enable firewall
     sudo ufw --force enable
-    
+
 elif command -v firewall-cmd &> /dev/null; then
     # firewalld (RHEL/CentOS/Fedora)
     sudo firewall-cmd --set-default-zone=drop
@@ -267,7 +264,7 @@ elif command -v firewall-cmd &> /dev/null; then
     sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.0.0/16" port protocol="tcp" port="22" accept'
     sudo firewall-cmd --permanent --add-port=443/tcp
     sudo firewall-cmd --reload
-    
+
 else
     # iptables fallback
     sudo iptables -F
@@ -275,24 +272,24 @@ else
     sudo iptables -P INPUT DROP
     sudo iptables -P FORWARD DROP
     sudo iptables -P OUTPUT ACCEPT
-    
+
     # Allow established connections
     sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
-    
+
     # Allow loopback
     sudo iptables -A INPUT -i lo -j ACCEPT
-    
+
     # Allow SSH from trusted networks
     sudo iptables -A INPUT -s 10.0.0.0/8 -p tcp --dport 22 -j ACCEPT
     sudo iptables -A INPUT -s 192.168.0.0/16 -p tcp --dport 22 -j ACCEPT
-    
+
     # Allow HTTPS
     sudo iptables -A INPUT -p tcp --dport 443 -j ACCEPT
-    
+
     # Rate limit SSH
     sudo iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --set
     sudo iptables -A INPUT -p tcp --dport 22 -m state --state NEW -m recent --update --seconds 60 --hitcount 3 -j DROP
-    
+
     # Save rules
     sudo iptables-save > /etc/iptables/rules.v4
 fi

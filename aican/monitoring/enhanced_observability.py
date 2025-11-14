@@ -763,7 +763,7 @@ class EnhancedObservabilitySystem:
             del self.alerts[alert_id]
 
         # Clean up old metric history
-        for metric_key, history in self.metric_history.items():
+        for _metric_key, history in self.metric_history.items():
             # Remove old entries
             while history and current_time - history[0]["timestamp"] > retention_period:
                 history.popleft()

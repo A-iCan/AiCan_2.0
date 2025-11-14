@@ -642,21 +642,21 @@ class AutomatedEfficiencyReporter:
 
         summary = f"""
         EXECUTIVE SUMMARY - SYSTEM EFFICIENCY REPORT
-        
+
         Overall Efficiency Score: {overall_score:.1f}% ({status})
-        
+
         {status_desc}
-        
+
         Key Findings:
         • {len(metrics)} efficiency metrics monitored
         • {high_priority_count} high-priority optimization opportunities identified
         • Estimated potential improvement: 15-25% efficiency gain
         • Projected annual cost savings: $18,000 - $30,000
-        
+
         Immediate Actions Required:
         {f'• {recommendations[0]["title"]}' if recommendations else '• No immediate actions required'}
         {f'• {recommendations[1]["title"]}' if len(recommendations) > 1 else ''}
-        
+
         Next Review: Recommended within 1 week for continuous improvement tracking.
         """
 
@@ -781,16 +781,16 @@ class AutomatedEfficiencyReporter:
                 <p><strong>Generated:</strong> {report.generated_at.strftime('%Y-%m-%d %H:%M:%S')}</p>
                 <p><strong>Overall Efficiency Score:</strong> {report.overall_efficiency_score:.1f}%</p>
             </div>
-            
+
             <h2>Executive Summary</h2>
             <pre>{report.executive_summary}</pre>
-            
+
             <h2>Key Metrics</h2>
             {''.join([f'<div class="metric"><strong>{m.name}:</strong> {m.current_value:.1f}{m.unit} (Target: {m.target_value:.1f}{m.unit}, Trend: {m.trend})</div>' for m in report.key_metrics])}
-            
+
             <h2>Recommendations</h2>
             {''.join([f'<div class="recommendation"><strong>{r["title"]}:</strong> {r["description"]} (Priority: {r["priority"]})</div>' for r in report.recommendations])}
-            
+
             <div class="chart">
                 <h2>Performance Visualization</h2>
                 <img src="data:image/png;base64,{chart_data}" alt="Efficiency Charts" style="max-width: 100%;">

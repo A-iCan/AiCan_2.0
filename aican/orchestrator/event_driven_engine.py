@@ -1322,7 +1322,7 @@ class EventDrivenOrchestrationEngine:
         # Handler statistics
         handler_stats = {
             "total_handlers": len(self.handlers),
-            "active_handlers": len([h for h in self.handlers.values()]),
+            "active_handlers": len(list(self.handlers.values())),
             "total_rules": len(self.rules),
             "active_rules": len([r for r in self.rules.values() if r.enabled]),
         }

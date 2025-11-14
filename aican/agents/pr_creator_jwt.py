@@ -122,7 +122,7 @@ def mint_jwt() -> str:
 
 def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
     """Create PR by calling bridge JWT endpoint."""
-    print(f"\n📤 Creating PR via bridge JWT lane...")
+    print("\n📤 Creating PR via bridge JWT lane...")
     print(f"   Repo: {directive.get('repo')}")
     print(f"   Branch: {directive.get('branch')}")
 
@@ -152,7 +152,7 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
 
         if r.status_code == 200:
             result = r.json()
-            print(f"✅ PR created successfully!")
+            print("✅ PR created successfully!")
             print(f"   PR Number: {result.get('pr_number')}")
             print(f"   PR URL: {result.get('pr_url')}")
             return result
@@ -167,7 +167,7 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
 
 def run_once() -> int:
     """Run one processing cycle. Returns number of PRs created."""
-    print(f"🔍 Checking bus for PR_CREATE directives...")
+    print("🔍 Checking bus for PR_CREATE directives...")
 
     # Load created PRs
     processed = load_created_prs()
@@ -181,7 +181,7 @@ def run_once() -> int:
     directives = find_pr_create_directives(messages, processed)
 
     if not directives:
-        print(f"   No new PR_CREATE directives detected")
+        print("   No new PR_CREATE directives detected")
         return 0
 
     print(f"🎯 Found {len(directives)} new PR_CREATE directive(s)!")
@@ -243,17 +243,17 @@ def run_daemon():
             print(f"Cycle #{cycle} - {time.strftime('%Y-%m-%d %H:%M:%S')}")
             print(f"{'='*60}")
 
-            count = run_once()
+            run_once()
 
-            print(f"\n💤 Sleeping for 60s...")
+            print("\n💤 Sleeping for 60s...")
             time.sleep(60)
 
         except KeyboardInterrupt:
-            print(f"\n\n🛑 Daemon stopped by user")
+            print("\n\n🛑 Daemon stopped by user")
             break
         except Exception as e:
             print(f"\n❌ Error in daemon cycle: {e}", file=sys.stderr)
-            print(f"   Continuing after 10s...")
+            print("   Continuing after 10s...")
             time.sleep(10)
 
 

@@ -11,6 +11,22 @@ Complete autonomous agent framework with:
 """
 
 # Base classes
+# Core infrastructure
+from .agent_memory_bank import AgentMemoryBank, Memory, get_memory_bank
+
+# Complete system
+from .agentic_system import AgenticSystem
+
+# Agents
+from .auto_pr_system import AutoPRSystem, PRMetadata, ValidationCheck, ValidationCheckType
+from .autonomous_triggers import (
+    AutonomousTriggerEngine,
+    FileChangeWatcher,
+    TriggerCondition,
+    TriggerEvent,
+    TriggerRule,
+    TriggerType,
+)
 from .base import (
     AgentCapability,
     AgentContext,
@@ -20,21 +36,6 @@ from .base import (
     ToolInvocation,
     ToolResult,
 )
-
-# Core infrastructure
-from .agent_memory_bank import AgentMemoryBank, Memory, get_memory_bank
-from .autonomous_triggers import (
-    AutonomousTriggerEngine,
-    FileChangeWatcher,
-    TriggerCondition,
-    TriggerEvent,
-    TriggerRule,
-    TriggerType,
-)
-from .command_center import AgentCommandCenter, AgentMetric, GoldenSignals, get_command_center
-
-# Agents
-from .auto_pr_system import AutoPRSystem, PRMetadata, ValidationCheck, ValidationCheckType
 from .bsx_agent import BSXAgent, BSXMetrics, HypothesisTest
 from .claude_sdk_agent import (
     AgentConfig,
@@ -44,10 +45,8 @@ from .claude_sdk_agent import (
     ClaudeSDKAgent,
     ToolCallResult,
 )
-from .supervisor_orchestrator import SupervisorOrchestrator, Subtask, Task, TaskComplexity
-
-# Complete system
-from .agentic_system import AgenticSystem
+from .command_center import AgentCommandCenter, AgentMetric, GoldenSignals, get_command_center
+from .supervisor_orchestrator import Subtask, SupervisorOrchestrator, Task, TaskComplexity
 
 __all__ = [
     # Base classes

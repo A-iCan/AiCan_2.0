@@ -13,7 +13,7 @@ Usage:
     Instead of:
         from anthropic import Anthropic
         client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
-    
+
     Use:
         from aican.mcp_client import get_anthropic_client
         client = get_anthropic_client()  # Budget-controlled MCP routing
@@ -133,7 +133,7 @@ class BudgetTracker:
     def check_budget(self, estimated_tokens: int = 4000) -> tuple[bool, str]:
         """
         Check if request is within budget
-        
+
         Returns:
             (allowed, reason) - allowed is True if request can proceed
         """
@@ -251,7 +251,7 @@ class BudgetControlledAnthropicClient:
     def __init__(self, api_key: Optional[str] = None, budget_config: Optional[BudgetConfig] = None):
         """
         Initialize budget-controlled Anthropic client
-        
+
         Args:
             api_key: Anthropic API key (defaults to ANTHROPIC_API_KEY env var)
             budget_config: Budget configuration (defaults to conservative limits)
@@ -307,7 +307,7 @@ class BudgetControlledMessages:
     def create(self, **kwargs):
         """
         Create a message with budget controls
-        
+
         All standard Anthropic API parameters are supported.
         Budget checks happen before the API call.
         """
@@ -369,15 +369,15 @@ def get_anthropic_client(
 ) -> BudgetControlledAnthropicClient:
     """
     Get budget-controlled Anthropic client (singleton by default)
-    
+
     Args:
         api_key: Anthropic API key (defaults to ANTHROPIC_API_KEY env var)
         budget_config: Budget configuration (defaults to conservative limits)
         force_new: Force creation of new client instead of using singleton
-    
+
     Returns:
         BudgetControlledAnthropicClient instance
-    
+
     Example:
         # Basic usage
         client = get_anthropic_client()
@@ -386,10 +386,10 @@ def get_anthropic_client(
             max_tokens=1024,
             messages=[{"role": "user", "content": "Hello!"}]
         )
-        
+
         # With custom budget
         from aican.mcp_client import get_anthropic_client, BudgetConfig
-        
+
         budget = BudgetConfig(
             daily_limit_usd=50.0,
             hourly_limit_usd=10.0
@@ -426,7 +426,7 @@ def reset_budgets():
 def create_anthropic_client(api_key: Optional[str] = None) -> BudgetControlledAnthropicClient:
     """
     Create Anthropic client with default budget controls
-    
+
     This is an alias for get_anthropic_client() for backward compatibility
     """
     return get_anthropic_client(api_key=api_key)

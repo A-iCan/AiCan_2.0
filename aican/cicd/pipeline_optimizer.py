@@ -152,7 +152,7 @@ class CacheManager:
     def _get_directory_size(self, path: Path) -> float:
         """Get directory size in MB"""
         total_size = 0
-        for dirpath, dirnames, filenames in os.walk(path):
+        for dirpath, _dirnames, filenames in os.walk(path):
             for filename in filenames:
                 file_path = os.path.join(dirpath, filename)
                 if os.path.exists(file_path):
@@ -162,7 +162,7 @@ class CacheManager:
     def _update_cache_stats(self):
         """Update cache statistics"""
         total_size = 0
-        for cache_key, metadata in self.cache_metadata.items():
+        for _cache_key, metadata in self.cache_metadata.items():
             total_size += metadata.get("size_mb", 0)
         self.cache_stats["size_mb"] = total_size
 

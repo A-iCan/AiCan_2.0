@@ -422,7 +422,7 @@ class ContentValidator:
             ")": 0,
         }
 
-        for element, count in elements.items():
+        for element, _count in elements.items():
             elements[element] = data.count(element)
 
         # Check balance

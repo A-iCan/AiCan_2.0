@@ -16,26 +16,25 @@ Usage:
     python3 aican/agents/agentic_system.py --mode auto-pr --hypothesis H01
 """
 
-import asyncio
 import argparse
+import asyncio
 import json
 import logging
 import sys
 from datetime import datetime
-from pathlib import Path
-from typing import Dict, List
+from typing import Dict
 
-from aican.agents.agent_memory_bank import AgentMemoryBank, get_memory_bank
+from aican.agents.agent_memory_bank import get_memory_bank
+from aican.agents.auto_pr_system import AutoPRSystem
 from aican.agents.autonomous_triggers import (
     AutonomousTriggerEngine,
     TriggerEvent,
     TriggerType,
 )
-from aican.agents.auto_pr_system import AutoPRSystem
 from aican.agents.base import AgentContext, Message
 from aican.agents.bsx_agent import BSXAgent
 from aican.agents.claude_sdk_agent import ClaudeSDKAgent
-from aican.agents.command_center import AgentCommandCenter, get_command_center
+from aican.agents.command_center import get_command_center
 from aican.agents.supervisor_orchestrator import SupervisorOrchestrator
 
 # Configure logging
@@ -160,12 +159,12 @@ class AgenticSystem:
         logger.info("\n" + "=" * 60)
         logger.info("DEMONSTRATION COMPLETE")
         logger.info("=" * 60)
-        logger.info(f"✅ Memory Bank: Operational")
-        logger.info(f"✅ Trigger Engine: Operational")
-        logger.info(f"✅ Command Center: Operational")
-        logger.info(f"✅ BSX Agent: Operational")
-        logger.info(f"✅ Supervisor: Operational")
-        logger.info(f"✅ Auto-PR System: Operational")
+        logger.info("✅ Memory Bank: Operational")
+        logger.info("✅ Trigger Engine: Operational")
+        logger.info("✅ Command Center: Operational")
+        logger.info("✅ BSX Agent: Operational")
+        logger.info("✅ Supervisor: Operational")
+        logger.info("✅ Auto-PR System: Operational")
 
     async def run_hypothesis_test(self, hypothesis_id: str):
         """Run specific hypothesis test"""
@@ -186,7 +185,7 @@ class AgenticSystem:
         test_result = await self.run_hypothesis_test(hypothesis_id)
 
         if test_result.get("status") != "passed":
-            logger.error(f"Cannot create PR - test did not pass")
+            logger.error("Cannot create PR - test did not pass")
             return {"error": "Test did not pass"}
 
         # Create PR
@@ -198,7 +197,7 @@ class AgenticSystem:
             test_results=test_result,
         )
 
-        logger.info(f"PR creation result:")
+        logger.info("PR creation result:")
         logger.info(json.dumps(pr_result, indent=2))
 
         return pr_result

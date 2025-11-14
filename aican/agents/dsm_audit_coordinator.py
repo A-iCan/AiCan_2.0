@@ -103,12 +103,12 @@ def find_audit_triggers(messages: List[Dict], processed: set) -> List[Dict]:
 def run_dsm_audit(trigger: Dict) -> Optional[Dict]:
     """
     Run DSM audit and generate PR payload.
-    
+
     For MVP/Red Team validation, this is a simplified stub that:
     1. Simulates audit execution
     2. Generates basic PR payload
     3. Returns structured results
-    
+
     In production, this would:
     - Clone the repo
     - Run Lighthouse CI
@@ -143,8 +143,8 @@ def run_dsm_audit(trigger: Dict) -> Optional[Dict]:
     # Generate PR content
     pr_body = f"""# MergeProof DSM Audit Results
 
-**Sale ID:** {trigger['sale_id']}  
-**Audit Date:** {timestamp}  
+**Sale ID:** {trigger['sale_id']}
+**Audit Date:** {timestamp}
 **Repository:** {trigger.get('repo_url')}
 
 ## Audit Summary
@@ -184,8 +184,8 @@ git revert <commit-hash>
 
 ---
 
-**Delivered by:** MergeProof™ Automated Audit  
-**Customer:** {trigger.get('customer_email')}  
+**Delivered by:** MergeProof™ Automated Audit
+**Customer:** {trigger.get('customer_email')}
 **Support:** support@devage.com (30-day included)
 
 <!--AGENT_META-->{{"agent_id":"MergeProof","confidence":0.95,"lines_changed":0,"changed_paths":[],"model_version":"mergeproof-{timestamp}","ts":"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}","h0m":{{"experiment_id":"mp-red-team-{trigger['sale_id'][:8]}","hypothesis":"DSM audit improvements enhance UX and compliance","gates":{{"p0_security":true,"p1_performance":true,"p2_quality":true}},"decision":"INTEGRATE"}},"golden_signals":{{"latency_p95_ms":null,"error_rate_pct":null,"throughput_per_hour":null,"saturation_cpu_pct":null}}}}<!--/AGENT_META-->
@@ -209,7 +209,7 @@ git revert <commit-hash>
         "audit_results": audit_results
     }
 
-    print(f"✅ Audit complete. PR payload prepared.")
+    print("✅ Audit complete. PR payload prepared.")
     return pr_payload
 
 
@@ -235,7 +235,7 @@ def trigger_pr_creation(pr_payload: Dict) -> bool:
 
 def run_once() -> int:
     """Run one processing cycle. Returns number of audits processed."""
-    print(f"🔍 Checking bus for AUDIT_TRIGGER events...")
+    print("🔍 Checking bus for AUDIT_TRIGGER events...")
 
     # Load processed audits
     processed = load_processed_audits()
@@ -249,7 +249,7 @@ def run_once() -> int:
     triggers = find_audit_triggers(messages, processed)
 
     if not triggers:
-        print(f"   No new audit triggers detected")
+        print("   No new audit triggers detected")
         return 0
 
     print(f"🎯 Found {len(triggers)} new audit trigger(s)!")
@@ -307,17 +307,17 @@ def run_daemon():
             print(f"Cycle #{cycle} - {time.strftime('%Y-%m-%d %H:%M:%S')}")
             print(f"{'='*60}")
 
-            count = run_once()
+            run_once()
 
-            print(f"\n💤 Sleeping for 60s...")
+            print("\n💤 Sleeping for 60s...")
             time.sleep(60)
 
         except KeyboardInterrupt:
-            print(f"\n\n🛑 Daemon stopped by user")
+            print("\n\n🛑 Daemon stopped by user")
             break
         except Exception as e:
             print(f"\n❌ Error in daemon cycle: {e}", file=sys.stderr)
-            print(f"   Continuing after 10s...")
+            print("   Continuing after 10s...")
             time.sleep(10)
 
 

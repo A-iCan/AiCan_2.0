@@ -504,7 +504,7 @@ class MasterOrchestratorTu:
         - Complexity Score: {analysis['complexity_score']:.2f}
         - Strategic Impact: {analysis['strategic_impact']['scope']}
         - Decision: {decision_type.value}
-        
+
         This decision optimizes for strategic value while managing risk and resource constraints.
         """
 

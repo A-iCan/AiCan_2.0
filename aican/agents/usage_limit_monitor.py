@@ -249,7 +249,7 @@ else:
             # Check recent log entries (last 5 minutes)
             five_minutes_ago = datetime.now() - timedelta(minutes=5)
 
-            for log_pattern in log_paths:
+            for _log_pattern in log_paths:
                 for log_file in Path("/Users/nguythe/AiCan_2.0/logs").rglob("*.log"):
                     if log_file.stat().st_mtime > five_minutes_ago.timestamp():
                         # Check last 50 lines

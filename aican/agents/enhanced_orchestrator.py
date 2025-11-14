@@ -17,39 +17,40 @@ Features:
 """
 
 import asyncio
-import structlog
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
+
+import structlog
 
 # Import base components
 from aican.agents.master_orchestrator_tu import (
-    MasterOrchestratorTu,
     CEOTask,
     CEOTaskType,
+    DecisionType,
+    MasterOrchestratorTu,
     TaskPriority,
     TuDecision,
-    DecisionType,
-    create_ceo_task
+    create_ceo_task,
 )
 
 # Import monitoring
 from aican.monitoring.golden_signals import (
+    error_counter,
     instrument_task,
+    task_counter,
     update_queue_depth,
     update_saturation,
-    task_counter,
-    error_counter
 )
-
-# Import resilience patterns
-from aican.resilience.retry_patterns import call_with_retry, RetryConfig
 from aican.resilience.circuit_breaker import (
     AdvancedCircuitBreaker,
     CircuitBreakerConfig,
-    CircuitBreakerOpenError
+    CircuitBreakerOpenError,
 )
+
+# Import resilience patterns
+from aican.resilience.retry_patterns import RetryConfig
 
 log = structlog.get_logger()
 

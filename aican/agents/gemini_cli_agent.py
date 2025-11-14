@@ -22,7 +22,7 @@ from aican.state.models import AiCanAgentState
 class GemmieAgent(BaseSpecializedAgent):
     """
     Gemmie - Gemini CLI Expert Orchestrator Agent
-    
+
     Specialized agent that serves as an expert orchestrator for the Gemini CLI environment,
     coordinating with Tu Agent (master orchestrator) and Code Agent for comprehensive
     task execution within the Gemini CLI context.
@@ -36,7 +36,7 @@ class GemmieAgent(BaseSpecializedAgent):
     ):
         """
         Initialize Gemmie Agent with Gemini CLI specialization.
-        
+
         Args:
             agent_id: Unique identifier for the agent
             llm_model: LLM model for agent operations
@@ -115,7 +115,7 @@ class GemmieAgent(BaseSpecializedAgent):
             # Initialize Code Agent for development tasks
             self.code_agent = ConsolidatedCodeAgent()
 
-            print(f"✅ Gemmie Agent: Sub-agents initialized successfully")
+            print("✅ Gemmie Agent: Sub-agents initialized successfully")
 
         except Exception as e:
             print(f"⚠️  Gemmie Agent: Warning - Failed to initialize sub-agents: {e}")
@@ -124,11 +124,11 @@ class GemmieAgent(BaseSpecializedAgent):
     def validate_input(self, messages: List[Message], context: AgentContext) -> bool:
         """
         Validate input for Gemmie Agent execution.
-        
+
         Args:
             messages: List of messages to validate
             context: Agent execution context
-            
+
         Returns:
             True if input is valid, False otherwise
         """
@@ -145,10 +145,10 @@ class GemmieAgent(BaseSpecializedAgent):
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
         """
         Execute Gemmie Agent with Gemini CLI context awareness.
-        
+
         Args:
             state: Agent state with task information
-            
+
         Returns:
             Execution results with orchestration details
         """
@@ -316,7 +316,7 @@ class GemmieAgent(BaseSpecializedAgent):
                 }
             )
 
-        except Exception as e:
+        except Exception:
             return await self._handle_direct_code_task(task_description, context)
 
     async def _handle_orchestration_task(self, task_description: str, context: AgentContext, messages: List[Message]) -> AgentResponse:
@@ -342,10 +342,10 @@ class GemmieAgent(BaseSpecializedAgent):
             tu_result = await self.tu_agent.execute(agent_state)
 
             # Convert Tu Agent result to AgentResponse
-            response_content = f"🚀 **Gemmie Agent (Orchestration Specialist)**\n\n"
+            response_content = "🚀 **Gemmie Agent (Orchestration Specialist)**\n\n"
 
             if tu_result.get("success", False):
-                response_content += f"✅ **Orchestration Completed Successfully**\n\n"
+                response_content += "✅ **Orchestration Completed Successfully**\n\n"
                 if "workflow_status" in tu_result:
                     workflow = tu_result["workflow_status"]
                     response_content += f"**Workflow:** {workflow.get('name', 'Unknown')}\n"
@@ -354,7 +354,7 @@ class GemmieAgent(BaseSpecializedAgent):
 
                 response_content += "*Powered by AiCan Tu Agent orchestration*"
             else:
-                response_content += f"❌ **Orchestration encountered issues**\n\n"
+                response_content += "❌ **Orchestration encountered issues**\n\n"
                 response_content += f"**Error:** {tu_result.get('error', 'Unknown error')}\n\n"
                 response_content += "*Attempting alternative approach...*"
 
@@ -376,12 +376,12 @@ class GemmieAgent(BaseSpecializedAgent):
                 }
             )
 
-        except Exception as e:
+        except Exception:
             return await self._handle_direct_orchestration_task(task_description, context)
 
     async def _handle_gemini_specific_task(self, task_description: str, context: AgentContext, messages: List[Message]) -> AgentResponse:
         """Handle Gemini CLI specific tasks directly."""
-        response_content = f"🔮 **Gemmie Agent (Gemini CLI Expert)**\n\n"
+        response_content = "🔮 **Gemmie Agent (Gemini CLI Expert)**\n\n"
 
         # Analyze Gemini CLI context
         cli_analysis = await self._analyze_gemini_cli_context()
@@ -399,7 +399,7 @@ class GemmieAgent(BaseSpecializedAgent):
         else:
             response_content += await self._generate_task_guidance(task_description)
 
-        response_content += f"\n\n*Ready to assist with your Gemini CLI workflow! 🚀*"
+        response_content += "\n\n*Ready to assist with your Gemini CLI workflow! 🚀*"
 
         return AgentResponse(
             message=Message(
@@ -420,7 +420,7 @@ class GemmieAgent(BaseSpecializedAgent):
 
     async def _handle_general_task(self, task_description: str, context: AgentContext, messages: List[Message]) -> AgentResponse:
         """Handle general tasks with Gemmie's expertise."""
-        response_content = f"🤖 **Gemmie Agent (General Assistant)**\n\n"
+        response_content = "🤖 **Gemmie Agent (General Assistant)**\n\n"
 
         # Provide intelligent assistance based on task content
         if len(task_description) > 100:
@@ -430,11 +430,11 @@ class GemmieAgent(BaseSpecializedAgent):
             response_content += "I'm here to help! "
             response_content += await self._provide_general_assistance(task_description)
 
-        response_content += f"\n\n**Available Capabilities:**\n"
+        response_content += "\n\n**Available Capabilities:**\n"
         for capability in self.capabilities:
             response_content += f"• {capability.replace('_', ' ').title()}\n"
 
-        response_content += f"\n*How else can I assist you in your Gemini CLI workflow?*"
+        response_content += "\n*How else can I assist you in your Gemini CLI workflow?*"
 
         return AgentResponse(
             message=Message(
@@ -454,8 +454,8 @@ class GemmieAgent(BaseSpecializedAgent):
 
     async def _handle_direct_code_task(self, task_description: str, context: AgentContext) -> AgentResponse:
         """Handle code tasks directly when Code Agent is not available."""
-        response_content = f"💻 **Gemmie Agent (Code Assistant)**\n\n"
-        response_content += f"I can help you with code-related tasks! While I don't have the full Code Agent available right now, I can provide guidance:\n\n"
+        response_content = "💻 **Gemmie Agent (Code Assistant)**\n\n"
+        response_content += "I can help you with code-related tasks! While I don't have the full Code Agent available right now, I can provide guidance:\n\n"
 
         # Analyze the code request
         if "python" in task_description.lower():
@@ -475,8 +475,8 @@ class GemmieAgent(BaseSpecializedAgent):
 
     async def _handle_direct_orchestration_task(self, task_description: str, context: AgentContext) -> AgentResponse:
         """Handle orchestration tasks directly when Tu Agent is not available."""
-        response_content = f"🎯 **Gemmie Agent (Orchestration Assistant)**\n\n"
-        response_content += f"I can help plan your orchestration workflow:\n\n"
+        response_content = "🎯 **Gemmie Agent (Orchestration Assistant)**\n\n"
+        response_content += "I can help plan your orchestration workflow:\n\n"
         response_content += f"**Task Analysis:** {task_description}\n\n"
         response_content += "**Suggested Approach:**\n"
         response_content += "1. Break down the task into smaller components\n"
@@ -527,7 +527,7 @@ class GemmieAgent(BaseSpecializedAgent):
         status_content += f"• **Session ID:** {self.cli_session_id}\n"
         status_content += f"• **Active Tasks:** {len(self.active_tasks)}\n"
         status_content += f"• **Completed Tasks:** {len(self.task_history)}\n"
-        status_content += f"• **Sub-agents Status:**\n"
+        status_content += "• **Sub-agents Status:**\n"
         status_content += f"  - Tu Agent: {'✅ Available' if self.tu_agent else '⚠️ Not connected'}\n"
         status_content += f"  - Code Agent: {'✅ Available' if self.code_agent else '⚠️ Not connected'}\n"
 
@@ -593,7 +593,7 @@ class GemmieAgent(BaseSpecializedAgent):
 
     async def _provide_general_assistance(self, task_description: str) -> str:
         """Provide general assistance for simple tasks."""
-        assistance = f"Based on your request, I can:\n\n"
+        assistance = "Based on your request, I can:\n\n"
         assistance += "• Provide expert guidance and recommendations\n"
         assistance += "• Coordinate with other AiCan agents if needed\n"
         assistance += "• Help optimize your Gemini CLI workflow\n"
@@ -651,10 +651,10 @@ class GemmieAgent(BaseSpecializedAgent):
 def create_gemmie_agent(gemini_cli_context: Optional[Dict[str, Any]] = None) -> GemmieAgent:
     """
     Create and initialize a Gemmie Agent for Gemini CLI integration.
-    
+
     Args:
         gemini_cli_context: Optional context about the Gemini CLI environment
-        
+
     Returns:
         Configured GemmieAgent instance
     """
@@ -667,7 +667,7 @@ async def launch_gemmie_for_cli() -> GemmieAgent:
     """
     Launch Gemmie Agent specifically for CLI integration.
     This function is called when Gemini CLI starts.
-    
+
     Returns:
         Initialized GemmieAgent ready for CLI interaction
     """
@@ -688,16 +688,16 @@ async def launch_gemmie_for_cli() -> GemmieAgent:
     # Print launch message
     print(f"""
 🔮 **Gemmie Agent Launched for Gemini CLI**
-   
+
    Session ID: {cli_context['session_id']}
    Ready to assist with your Gemini CLI workflows!
-   
+
    Available capabilities:
    • Agent orchestration and coordination
-   • Code generation and analysis  
+   • Code generation and analysis
    • Task decomposition and planning
    • Gemini CLI optimization
-   
+
    Type 'help' for guidance or start describing your task.
 """)
 

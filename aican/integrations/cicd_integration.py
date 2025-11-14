@@ -130,7 +130,7 @@ class CICDIntegration:
         }
 
         # Get improved files
-        for task_id, task in self.code_improver.improvement_tasks.items():
+        for _task_id, task in self.code_improver.improvement_tasks.items():
             if task.status == "completed" and len(result["files_improved"]) < max_improvements:
                 result["files_improved"].append(
                     {

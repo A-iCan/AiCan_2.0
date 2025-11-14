@@ -20,18 +20,19 @@ Key Features:
 5. **Governance Audit Trail**: Every decision is logged and auditable
 """
 
-import structlog
-from opentelemetry import trace
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-from opentelemetry.sdk.resources import Resource, SERVICE_NAME, SERVICE_VERSION
-from opentelemetry.trace import Status, StatusCode, SpanKind
-from typing import Dict, List, Any, Optional, Callable
-from functools import wraps
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
+from functools import wraps
+from typing import Any, Callable, Dict, List, Optional
+
+import structlog
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.sdk.resources import SERVICE_NAME, SERVICE_VERSION, Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.trace import SpanKind, Status, StatusCode
 
 log = structlog.get_logger()
 

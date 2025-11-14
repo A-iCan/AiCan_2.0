@@ -167,7 +167,7 @@ class AutonomousAgent:
             self.running = True
 
             # Start worker tasks
-            for i in range(self.config.max_concurrent_tasks):
+            for _i in range(self.config.max_concurrent_tasks):
                 task = asyncio.create_task(self._process_tasks())
                 self.worker_tasks.append(task)
 
@@ -446,7 +446,7 @@ class AutonomousAgentManager:
 
         # Start all agents
         tasks = []
-        for agent_type, agent in self.agents.items():
+        for _agent_type, agent in self.agents.items():
             task = asyncio.create_task(agent.start())
             tasks.append(task)
 

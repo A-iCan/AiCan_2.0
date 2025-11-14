@@ -193,13 +193,13 @@ class IntelligentAgentConsolidator:
     ) -> float:
         """Calculate overlap score between two agents"""
         # Function name similarity
-        func1_names = set([f["name"] for f in agent1["functions"]])
-        func2_names = set([f["name"] for f in agent2["functions"]])
+        func1_names = {f["name"] for f in agent1["functions"]}
+        func2_names = {f["name"] for f in agent2["functions"]}
         func_overlap = len(func1_names & func2_names) / max(len(func1_names | func2_names), 1)
 
         # Class name similarity
-        class1_names = set([c["name"] for c in agent1["classes"]])
-        class2_names = set([c["name"] for c in agent2["classes"]])
+        class1_names = {c["name"] for c in agent1["classes"]}
+        class2_names = {c["name"] for c in agent2["classes"]}
         class_overlap = len(class1_names & class2_names) / max(len(class1_names | class2_names), 1)
 
         # Import similarity
@@ -391,12 +391,12 @@ class {spec['name']}:
     Consolidated agent combining capabilities from:
     {', '.join(spec['source_agents'])}
     """
-    
+
     def __init__(self):
         self.logger = logging.getLogger(f"{{self.__class__.__name__}}")
         self.performance_metrics = {{}}
         self.source_agents = {spec['source_agents']}
-    
+
     async def initialize(self):
         """Initialize the consolidated agent"""
         self.logger.info(f"Initializing {{self.__class__.__name__}}")

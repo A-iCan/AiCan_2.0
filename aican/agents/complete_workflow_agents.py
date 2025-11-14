@@ -124,7 +124,7 @@ class WorkflowPlanningAgent(BaseAgent):
             "status": "success",
             "plan": plan,
             "task_count": len(tasks),
-            "phases": list(set(t.phase.name for t in tasks)),
+            "phases": list({t.phase.name for t in tasks}),
         }
 
     async def _optimize_plan(self, task: Dict[str, Any]) -> Dict[str, Any]:
@@ -921,7 +921,7 @@ class WorkflowMonitoringAgent(BaseAgent):
         # Ideal utilization is around 70-80%
 
         efficiency_scores = []
-        for resource, usage in utilization.items():
+        for _resource, usage in utilization.items():
             if usage < 50:
                 efficiency = usage / 50 * 0.7  # Under-utilized
             elif usage <= 80:
@@ -1255,7 +1255,7 @@ class WorkflowSynthesisAgent(BaseAgent):
         """Calculate quality score"""
         scores = []
 
-        for phase, results in phase_results.items():
+        for _phase, results in phase_results.items():
             if results.get("status") == "success":
                 # Base score of 0.8 for success
                 score = 0.8

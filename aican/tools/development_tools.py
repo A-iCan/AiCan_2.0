@@ -419,16 +419,16 @@ from unittest.mock import Mock, patch, MagicMock
             test_code += f"""
 class Test{cls['name']}(unittest.TestCase):
     \"\"\"Test cases for {cls['name']}\"\"\"
-    
+
     def setUp(self):
         \"\"\"Set up test fixtures\"\"\"
         # self.instance = {cls['name']}()
         pass
-    
+
     def tearDown(self):
         \"\"\"Clean up after tests\"\"\"
         pass
-    
+
     def test_initialization(self):
         \"\"\"Test {cls['name']} initialization\"\"\"
         # instance = {cls['name']}()
@@ -458,7 +458,7 @@ def test_{func['name']}():
     # Test with valid input
     # result = {func['name']}(valid_input)
     # assert result == expected_output
-    
+
     # Test edge cases
     # with pytest.raises(ValueError):
     #     {func['name']}(invalid_input)
@@ -489,21 +489,21 @@ def test_{func['name']}():
             test_code += f"""
 describe('{cls["name"]}', () => {{
     let instance;
-    
+
     beforeEach(() => {{
         // instance = new {cls["name"]}();
     }});
-    
+
     afterEach(() => {{
         // Clean up
     }});
-    
+
     describe('constructor', () => {{
         it('should create instance', () => {{
             // expect(instance).toBeDefined();
         }});
     }});
-    
+
     // Add more test cases for methods
 }});
 """
@@ -516,7 +516,7 @@ describe('{func["name"]}', () => {{
         // const result = {func["name"]}(validInput);
         // expect(result).toBe(expectedOutput);
     }});
-    
+
     it('should handle edge cases', () => {{
         // expect(() => {func["name"]}(invalidInput)).toThrow();
     }});

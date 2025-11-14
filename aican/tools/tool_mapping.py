@@ -256,7 +256,7 @@ class ToolAgentMapper:
                 capability_req, min_score=0.4
             )
 
-            for tool, tool_score in matching_tools:
+            for tool, _tool_score in matching_tools:
                 if tool.metadata.tool_id in assigned_tools:
                     continue
 
@@ -501,7 +501,7 @@ class ToolAgentMapper:
                 {"capability_name": requirement.capability_name}, min_score=0.4
             )
 
-            for tool, tool_score in matching_tools:
+            for tool, _tool_score in matching_tools:
                 for agent in agent_pool:
                     compatibility = self._calculate_compatibility(agent, tool, requirement)
 
@@ -545,7 +545,7 @@ class ToolAgentMapper:
             if isinstance(agent.capabilities, dict)
             else set(agent.capabilities)
         )
-        tool_caps = set(cap.name for cap in tool.metadata.capabilities)
+        tool_caps = {cap.name for cap in tool.metadata.capabilities}
 
         if requirement.capability_name in agent_caps and requirement.capability_name in tool_caps:
             score += 0.4
@@ -698,7 +698,7 @@ class ToolAgentMapper:
 
         # Analyze historical data (simplified for example)
         # In production, this would query actual execution history
-        for record in self._performance_history:
+        for _record in self._performance_history:
             # Simulate metrics based on historical mappings
             pass
 

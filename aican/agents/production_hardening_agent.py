@@ -112,7 +112,7 @@ class ApprovalPersistence:
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO approvals 
+                INSERT OR REPLACE INTO approvals
                 (id, timestamp, operation_type, description, requesting_agent, decision, reasoning, details)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -135,8 +135,8 @@ class ApprovalPersistence:
         with sqlite3.connect(self.db_path) as conn:
             cursor = conn.execute(
                 """
-                SELECT * FROM approvals 
-                WHERE timestamp > ? 
+                SELECT * FROM approvals
+                WHERE timestamp > ?
                 ORDER BY timestamp DESC
             """,
                 (since_date,),

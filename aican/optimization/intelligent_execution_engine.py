@@ -198,7 +198,7 @@ class TaskScheduler:
                 queue = self.task_queue[priority]
 
                 # Find first task with satisfied dependencies
-                for i, task in enumerate(queue):
+                for _i, task in enumerate(queue):
                     if self._are_dependencies_satisfied(task.id):
                         # Remove from queue and mark as running
                         queue.remove(task)

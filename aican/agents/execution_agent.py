@@ -806,7 +806,7 @@ class ExecutionAgent:
                     partitions[key].append(item)
                 return dict(partitions)
             elif isinstance(data, pd.DataFrame) and partition_field:
-                return {k: v for k, v in data.groupby(partition_field)}
+                return dict(data.groupby(partition_field))
         elif split_type == "percentage":
             percentages = rules.get("percentages", [0.8, 0.2])
             if isinstance(data, list):

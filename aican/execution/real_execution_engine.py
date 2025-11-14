@@ -682,7 +682,7 @@ class LLMExecutor:
 
 2. **Data Sources**: I've analyzed multiple authoritative sources to provide comprehensive coverage.
 
-3. **Recommendations**: 
+3. **Recommendations**:
    - Implement the suggested approach with careful consideration of constraints
    - Monitor performance metrics closely
    - Consider iterative improvements based on feedback
@@ -993,7 +993,7 @@ class RealExecutionEngine:
 
         # Phase 1: LLM planning
         planning_prompt = f"""Analyze this task and create an execution plan:
-        
+
 Task Type: {context.task_type}
 Task Description: {task_data.get('description', '')}
 Input Data: {json.dumps(task_data.get('input', {}), indent=2)}

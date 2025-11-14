@@ -799,6 +799,7 @@ def create_enhanced_autonomous_improver(
 
 # Auto-added outbox smoke call (idempotent)
 try:
+    from aican.agents.io.outbox_writer import post_bus_message
     post_bus_message("CG","CU,ALL","STATUS",{"status":"agent-start","note":"auto-added outbox writer"})
 except Exception as _e:
     print("outbox write failed:", _e)

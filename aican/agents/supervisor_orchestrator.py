@@ -54,7 +54,7 @@ from typing import Any, Dict, List, Optional
 
 from aican.agents.agent_memory_bank import get_memory_bank
 from aican.agents.base import AgentContext, AgentResponse, Message
-from aican.agents.claude_sdk_agent import ClaudeSDKAgent, AgentRole
+from aican.agents.claude_sdk_agent import AgentRole, ClaudeSDKAgent
 
 logger = logging.getLogger(__name__)
 
@@ -410,7 +410,7 @@ class SupervisorOrchestrator(ClaudeSDKAgent):
             subtask_results = await asyncio.gather(*tasks_to_run, return_exceptions=True)
 
             # Process results
-            for subtask, result in zip(ready_subtasks, subtask_results):
+            for subtask, result in zip(ready_subtasks, subtask_results, strict=False):
                 if isinstance(result, Exception):
                     subtask.status = "failed"
                     subtask.error = str(result)

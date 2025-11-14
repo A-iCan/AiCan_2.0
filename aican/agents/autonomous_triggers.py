@@ -41,15 +41,12 @@ import asyncio
 import hashlib
 import json
 import logging
-import os
 import re
-import subprocess
-import time
 from dataclasses import asdict, dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List
 
 from aican.agents.agent_memory_bank import get_memory_bank
 from aican.agents.base import AgentContext, Message
@@ -502,7 +499,7 @@ class FileChangeWatcher:
 
                         if last_mtime and mtime > last_mtime:
                             # File changed - emit event
-                            event = TriggerEvent(
+                            TriggerEvent(
                                 event_id=hashlib.md5(
                                     f"{file_path}:{mtime}".encode()
                                 ).hexdigest()[:16],

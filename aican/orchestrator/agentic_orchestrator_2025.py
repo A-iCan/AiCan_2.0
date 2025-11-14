@@ -679,7 +679,7 @@ class MultiAgentOrchestrator:
         """Generate consensus decision from multiple agent responses"""
         # For now, use the most conservative decision
         decisions = []
-        for response in responses:
+        for _response in responses:
             # Simulate different agent perspectives
             if task.estimated_complexity > 0.7:
                 decisions.append("escalate_to_user")

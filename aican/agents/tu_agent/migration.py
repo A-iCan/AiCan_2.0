@@ -143,7 +143,7 @@ warnings.warn(
 # Maintain backward compatibility for main classes and functions
 __all__ = [
     "TuAgent",
-    "create_tu_agent", 
+    "create_tu_agent",
     "NotionIntegrationEngine",
     "SecureCredentialManager",
     "CacheManager",
@@ -152,7 +152,7 @@ __all__ = [
     "Config",
     "TuAgentError",
     "NotionAPIError",
-    "ValidationError", 
+    "ValidationError",
     "WorkflowError",
     "NotionPage",
     "WorkflowTemplate"

@@ -343,13 +343,13 @@ async def process_request(request: RequestModel):
             "input_data": request.data,
             "processing_time": 0.1
         }}
-        
+
         return ResponseModel(
             success=True,
             data=result,
             message="Request processed successfully"
         )
-    
+
     except Exception as e:
         logger.error(f"Processing error: {{e}}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -440,55 +440,55 @@ class {class_name}Config:
 class {class_name}:
     """
     {request.description}
-    
+
     A production-ready class implementation with error handling,
     logging, and configuration management.
     """
-    
+
     def __init__(self, config: {class_name}Config = None):
         """Initialize {class_name}"""
         self.config = config or {class_name}Config()
         self._initialized = False
         self._logger = logging.getLogger(f"{{self.__class__.__name__}}")
-        
+
     async def initialize(self) -> None:
         """Initialize the {class_name} instance"""
         if self._initialized:
             return
-            
+
         try:
             # Initialization logic here
             self._logger.info("Initializing {class_name}")
             self._initialized = True
             self._logger.info("{class_name} initialized successfully")
-            
+
         except Exception as e:
             self._logger.error(f"Failed to initialize {class_name}: {{e}}")
             raise
-    
+
     async def process(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """
         Process data using {class_name}
-        
+
         Args:
             data: Input data to process
-            
+
         Returns:
             Processed result
-            
+
         Raises:
             ValueError: If data is invalid
             RuntimeError: If processing fails
         """
         if not self._initialized:
             await self.initialize()
-            
+
         if not data:
             raise ValueError("Input data cannot be empty")
-            
+
         try:
             self._logger.debug(f"Processing data: {{data}}")
-            
+
             # Processing logic here
             result = {{
                 "status": "processed",
@@ -496,14 +496,14 @@ class {class_name}:
                 "processed_at": "{{datetime.utcnow().isoformat()}}",
                 "original_data": data
             }}
-            
+
             self._logger.debug(f"Processing completed: {{result}}")
             return result
-            
+
         except Exception as e:
             self._logger.error(f"Processing failed: {{e}}")
             raise RuntimeError(f"Failed to process data: {{e}}")
-    
+
     def get_status(self) -> Dict[str, Any]:
         """Get current status of {class_name}"""
         return {{
@@ -511,7 +511,7 @@ class {class_name}:
             "config": self.config.__dict__,
             "class_name": self.__class__.__name__
         }}
-    
+
     async def cleanup(self) -> None:
         """Cleanup resources"""
         self._logger.info("Cleaning up {class_name}")
@@ -568,45 +568,45 @@ import logging
 logger = logging.getLogger(__name__)
 
 def {function_name}(
-    data: Union[Dict[str, Any], List[Any]], 
+    data: Union[Dict[str, Any], List[Any]],
     options: Optional[Dict[str, Any]] = None
 ) -> Dict[str, Any]:
     """
     {request.description}
-    
+
     Args:
         data: Input data to process
         options: Optional configuration options
-        
+
     Returns:
         Processing result
-        
+
     Raises:
         ValueError: If input data is invalid
         TypeError: If data type is not supported
     """
     if data is None:
         raise ValueError("Input data cannot be None")
-    
+
     # Validate input type
     if not isinstance(data, (dict, list)):
         raise TypeError(f"Expected dict or list, got {{type(data)}}")
-    
+
     # Default options
     options = options or {{}}
-    
+
     try:
         logger.debug(f"Processing {{type(data).__name__}} with {{len(options)}} options")
-        
+
         # Processing logic
         if isinstance(data, dict):
             result = _process_dict_data(data, options)
         else:
             result = _process_list_data(data, options)
-        
+
         logger.debug(f"Processing completed successfully")
         return result
-        
+
     except Exception as e:
         logger.error(f"Processing failed: {{e}}")
         raise
@@ -685,46 +685,46 @@ from typing import Any, Dict
 
 class Test{test_name}:
     """Test suite for {test_name}"""
-    
+
     def setup_method(self):
         """Setup for each test method"""
         self.test_data = {{"test": "data", "value": 123}}
         self.mock_config = {{"timeout": 30, "retries": 3}}
-    
+
     def teardown_method(self):
         """Cleanup after each test method"""
         pass
-    
+
     def test_basic_functionality(self):
         """Test basic functionality"""
         # Test implementation
         assert True  # Replace with actual test
-    
+
     def test_error_handling(self):
         """Test error handling"""
         with pytest.raises(ValueError):
             # Test error conditions
             pass
-    
+
     def test_edge_cases(self):
         """Test edge cases"""
         # Test edge cases
         assert True  # Replace with actual test
-    
+
     @pytest.mark.asyncio
     async def test_async_functionality(self):
         """Test async functionality"""
         # Test async operations
         await asyncio.sleep(0.01)  # Minimal async operation
         assert True  # Replace with actual test
-    
+
     @patch('module.external_dependency')
     def test_with_mocks(self, mock_dependency):
         """Test with mocked dependencies"""
         mock_dependency.return_value = "mocked_value"
         # Test with mocks
         assert mock_dependency.called
-    
+
     @pytest.mark.parametrize("input_value,expected", [
         ("test1", "result1"),
         ("test2", "result2"),
@@ -771,14 +771,14 @@ logger = logging.getLogger(__name__)
 def main():
     """Main function"""
     logger.info("Starting execution")
-    
+
     # Implementation based on: {request.description}
     result = {{
         "status": "completed",
         "description": "{request.description}",
         "timestamp": "{{datetime.utcnow().isoformat()}}"
     }}
-    
+
     logger.info(f"Execution completed: {{result}}")
     return result
 
@@ -807,24 +807,24 @@ class GeneratedClass {{
         this.options = options;
         this.initialized = false;
     }}
-    
+
     async initialize() {{
         if (this.initialized) return;
-        
+
         console.log('Initializing...');
         this.initialized = true;
         console.log('Initialization complete');
     }}
-    
+
     async process(data) {{
         if (!this.initialized) {{
             await this.initialize();
         }}
-        
+
         if (!data) {{
             throw new Error('Data is required');
         }}
-        
+
         return {{
             status: 'processed',
             inputType: typeof data,
@@ -837,31 +837,31 @@ class GeneratedClass {{
 module.exports = GeneratedClass;
 '''
 
-        tests = f'''const GeneratedClass = require('./main');
+        tests = '''const GeneratedClass = require('./main');
 
-describe('GeneratedClass', () => {{
+describe('GeneratedClass', () => {
     let instance;
-    
-    beforeEach(() => {{
+
+    beforeEach(() => {
         instance = new GeneratedClass();
-    }});
-    
-    test('should initialize correctly', async () => {{
+    });
+
+    test('should initialize correctly', async () => {
         await instance.initialize();
         expect(instance.initialized).toBe(true);
-    }});
-    
-    test('should process data correctly', async () => {{
-        const testData = {{ test: 'value' }};
+    });
+
+    test('should process data correctly', async () => {
+        const testData = { test: 'value' };
         const result = await instance.process(testData);
         expect(result.status).toBe('processed');
         expect(result.data).toEqual(testData);
-    }});
-    
-    test('should throw error for empty data', async () => {{
+    });
+
+    test('should throw error for empty data', async () => {
         await expect(instance.process(null)).rejects.toThrow('Data is required');
-    }});
-}});
+    });
+});
 '''
 
         return GeneratedCode(
@@ -895,28 +895,28 @@ interface ProcessResult {{
 class GeneratedClass {{
     private options: Options;
     private initialized: boolean = false;
-    
+
     constructor(options: Options = {{}}) {{
         this.options = options;
     }}
-    
+
     async initialize(): Promise<void> {{
         if (this.initialized) return;
-        
+
         console.log('Initializing...');
         this.initialized = true;
         console.log('Initialization complete');
     }}
-    
+
     async process(data: any): Promise<ProcessResult> {{
         if (!this.initialized) {{
             await this.initialize();
         }}
-        
+
         if (!data) {{
             throw new Error('Data is required');
         }}
-        
+
         return {{
             status: 'processed',
             inputType: typeof data,
@@ -924,7 +924,7 @@ class GeneratedClass {{
             data: data
         }};
     }}
-    
+
     getStatus(): {{ initialized: boolean; options: Options }} {{
         return {{
             initialized: this.initialized,
@@ -997,10 +997,10 @@ export default GeneratedClass;
 class ConsolidatedCodeAgent(BaseAgent):
     """
     Consolidated Code Generation Agent
-    
+
     Combines functionality from:
     - enhanced_production_code_agent
-    - production_code_agent  
+    - production_code_agent
     - simple_code_agent
     - code_agent_expert
     """
@@ -1214,12 +1214,12 @@ class ConsolidatedCodeAgent(BaseAgent):
 """
 
             if analysis.security_issues:
-                response += f"\n**Security Issues:**\n"
+                response += "\n**Security Issues:**\n"
                 for issue in analysis.security_issues:
                     response += f"- {issue}\n"
 
             if analysis.suggestions:
-                response += f"\n**Suggestions:**\n"
+                response += "\n**Suggestions:**\n"
                 for suggestion in analysis.suggestions:
                     response += f"- {suggestion}\n"
 

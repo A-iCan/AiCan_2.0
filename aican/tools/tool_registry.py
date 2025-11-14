@@ -314,7 +314,7 @@ class ToolRegistry:
         """Find tools matching capability requirements"""
         matching_tools = []
 
-        for tool_id, tool in self._tools.items():
+        for _tool_id, tool in self._tools.items():
             if isinstance(tool, type):
                 continue  # Skip uninstantiated classes
 
@@ -467,7 +467,7 @@ class ToolRegistry:
 
                 # Filter by agent capabilities if provided
                 if agent_capabilities:
-                    tool_caps = set(cap.name for cap in tool.metadata.capabilities)
+                    tool_caps = {cap.name for cap in tool.metadata.capabilities}
                     if tool_caps.intersection(set(agent_capabilities)):
                         available_tools.append(tool_info)
                 else:
@@ -520,7 +520,7 @@ class ToolRegistry:
                 spec.loader.exec_module(module)
 
                 # Find tool classes
-                for name, obj in inspect.getmembers(module):
+                for _name, obj in inspect.getmembers(module):
                     if inspect.isclass(obj) and issubclass(obj, BaseTool) and obj != BaseTool:
 
                         # Register tool

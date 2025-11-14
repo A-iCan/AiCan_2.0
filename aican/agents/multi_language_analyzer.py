@@ -337,7 +337,7 @@ class MultiLanguageAnalyzer:
 
         # Map extensions to analyzers
         self.extension_map = {}
-        for name, analyzer in self.analyzers.items():
+        for _name, analyzer in self.analyzers.items():
             for ext in analyzer.get_file_extensions():
                 self.extension_map[ext] = analyzer
 

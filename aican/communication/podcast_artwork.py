@@ -27,7 +27,7 @@ def create_podcast_cover_art(
     accent_color: str = "#3182ce"
 ) -> Tuple[str, int]:
     """Create a 3000x3000px podcast cover art image.
-    
+
     Args:
         outdir: Output directory
         title: Main title text
@@ -36,7 +36,7 @@ def create_podcast_cover_art(
         background_color: Background color (hex)
         text_color: Text color (hex)
         accent_color: Accent color (hex)
-        
+
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -100,13 +100,13 @@ def create_podcast_cover_art(
         draw.ellipse(circle_bbox, fill=accent_color, outline=None)
 
         # Smaller accent circles
-        for i, (x_offset, y_offset, radius) in enumerate([
+        for _i, (x_offset, y_offset, radius) in enumerate([
             (-400, -600, 150),
             (500, -400, 100),
             (-600, 400, 120),
             (600, 500, 80)
         ]):
-            opacity_color = accent_color + "80"  # Add transparency
+            accent_color + "80"  # Add transparency
             try:
                 # Create a temporary image with transparency
                 temp_img = Image.new("RGBA", size, (0, 0, 0, 0))
@@ -161,7 +161,7 @@ def create_episode_thumbnail(
     size: Tuple[int, int] = (1400, 1400)
 ) -> Tuple[str, int]:
     """Create an episode-specific thumbnail based on the main cover art.
-    
+
     Args:
         outdir: Output directory
         episode_title: Episode title to overlay
@@ -169,7 +169,7 @@ def create_episode_thumbnail(
         filename: Output filename
         base_cover_path: Path to base cover art (if None, creates new)
         size: Output size (default 1400x1400 for Apple Podcasts)
-        
+
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -198,7 +198,7 @@ def create_episode_thumbnail(
             center_x, center_y = size[0] // 2, size[1] // 2
             for i in range(5):
                 radius = 200 + i * 100
-                opacity = 255 - i * 30
+                255 - i * 30
                 color = f"#{int(0x31 + i * 10):02x}{int(0x82 + i * 5):02x}{int(0xce - i * 20):02x}"
                 draw.ellipse([
                     center_x - radius, center_y - radius,
@@ -272,7 +272,7 @@ def create_episode_thumbnail(
 
 def get_artwork_specs() -> Dict[str, Any]:
     """Get Apple Podcasts artwork specifications.
-    
+
     Returns:
         Dictionary with artwork requirements
     """

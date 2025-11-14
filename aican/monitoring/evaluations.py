@@ -23,11 +23,12 @@ Integration:
 - Enables evaluation-driven optimization
 """
 
-import structlog
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Optional
 from datetime import datetime
 from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import structlog
 
 log = structlog.get_logger()
 

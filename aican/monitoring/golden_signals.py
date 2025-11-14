@@ -16,11 +16,12 @@ Reference: https://sre.google/sre-book/monitoring-distributed-systems/
 """
 
 import time
+from functools import wraps
+from typing import Any, Callable
+
 import psutil
 import structlog
-from functools import wraps
-from typing import Callable, Any
-from prometheus_client import Counter, Histogram, Gauge, start_http_server, generate_latest
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 log = structlog.get_logger()
 
@@ -254,11 +255,11 @@ def start_metrics_server(port: int = 8000):
     log.info("prometheus_metrics_server_started", port=port)
     print(f"✅ Prometheus metrics server started on port {port}")
     print(f"📊 View metrics at: http://localhost:{port}/metrics")
-    print(f"📈 Golden Signals:")
-    print(f"   - Latency:    aican_task_duration_seconds")
-    print(f"   - Traffic:    aican_tasks_total")
-    print(f"   - Errors:     aican_errors_total")
-    print(f"   - Saturation: aican_queue_depth, aican_cpu_percent, aican_memory_percent")
+    print("📈 Golden Signals:")
+    print("   - Latency:    aican_task_duration_seconds")
+    print("   - Traffic:    aican_tasks_total")
+    print("   - Errors:     aican_errors_total")
+    print("   - Saturation: aican_queue_depth, aican_cpu_percent, aican_memory_percent")
 
 
 # ============================================================================

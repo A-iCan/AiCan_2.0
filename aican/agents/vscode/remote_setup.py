@@ -1,7 +1,6 @@
 """Remote Development Agents for VS Code Enterprise Setup"""
 
 import asyncio
-import json
 import platform
 import subprocess
 from datetime import datetime
@@ -10,6 +9,7 @@ from typing import Any, Dict, List
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+
 
 class VSCodeRemoteAgent(BaseSpecializedAgent):
     """VS Code Remote Development setup and configuration agent"""
@@ -216,7 +216,7 @@ print_warning() {{
 # Check prerequisites
 check_prerequisites() {{
     print_status "Checking prerequisites..."
-    
+
     # Check VS Code
     if ! command -v code &> /dev/null; then
         print_error "VS Code not installed. Installing..."
@@ -224,13 +224,13 @@ check_prerequisites() {{
     else
         print_status "VS Code is installed"
     fi
-    
+
     # Check SSH
     if ! command -v ssh &> /dev/null; then
         print_error "SSH not installed. Please install OpenSSH."
         exit 1
     fi
-    
+
     # Check Git
     if ! command -v git &> /dev/null; then
         print_warning "Git not installed. Some features may be limited."
@@ -270,11 +270,11 @@ install_vscode() {{
 # Setup SSH configuration
 setup_ssh() {{
     print_status "Configuring SSH..."
-    
+
     SSH_DIR="$HOME/.ssh"
     mkdir -p "$SSH_DIR"
     chmod 700 "$SSH_DIR"
-    
+
     # Generate SSH key if not exists
     if [[ ! -f "$SSH_DIR/id_ed25519" ]]; then
         print_status "Generating SSH key..."
@@ -282,7 +282,7 @@ setup_ssh() {{
         chmod 600 "$SSH_DIR/id_ed25519"
         chmod 644 "$SSH_DIR/id_ed25519.pub"
     fi
-    
+
     # Create SSH config
     cat > "$SSH_DIR/config" << 'EOF'
 # VS Code Remote SSH Configuration
@@ -294,7 +294,7 @@ Host *
     ServerAliveCountMax 3
     TCPKeepAlive yes
     Compression yes
-    
+
 # Example remote host configuration
 # Host my-remote-server
 #     HostName remote.example.com
@@ -304,7 +304,7 @@ Host *
 #     ForwardAgent yes
 
 EOF
-    
+
     chmod 600 "$SSH_DIR/config"
     print_status "SSH configuration complete"
 }}
@@ -312,7 +312,7 @@ EOF
 # Install VS Code extensions
 install_extensions() {{
     print_status "Installing VS Code extensions..."
-    
+
     EXTENSIONS=(
         "ms-vscode-remote.remote-ssh"
         "ms-vscode-remote.remote-ssh-edit"
@@ -323,38 +323,38 @@ install_extensions() {{
         "ms-azuretools.vscode-docker"
         "ms-vscode.remote-containers"
     )
-    
+
     for ext in "${{EXTENSIONS[@]}}"; do
         code --install-extension "$ext" || print_warning "Failed to install $ext"
     done
-    
+
     print_status "Extensions installed"
 }}
 
 # Configure VS Code settings
 configure_vscode() {{
     print_status "Configuring VS Code settings..."
-    
+
     SETTINGS_DIR="$HOME/.config/Code/User"
     mkdir -p "$SETTINGS_DIR"
-    
+
     # Merge settings
     SETTINGS_FILE="$SETTINGS_DIR/settings.json"
     if [[ -f "$SETTINGS_FILE" ]]; then
         cp "$SETTINGS_FILE" "$SETTINGS_FILE.backup"
     fi
-    
+
     cat > "$SETTINGS_FILE" << 'EOF'
 {setup_config_json}
 EOF
-    
+
     print_status "VS Code settings configured"
 }}
 
 # Setup VS Code tunnel
 setup_tunnel() {{
     print_status "Setting up VS Code tunnel..."
-    
+
     # Install tunnel CLI
     code tunnel --help &> /dev/null || {{
         print_status "Installing VS Code CLI..."
@@ -363,14 +363,14 @@ setup_tunnel() {{
         sudo mv code /usr/local/bin/
         rm vscode_cli.tar.gz
     }}
-    
+
     print_status "VS Code tunnel ready. Run 'code tunnel' to start."
 }}
 
 # Setup monitoring
 setup_monitoring() {{
     print_status "Setting up monitoring..."
-    
+
     cat > "$HOME/vscode-remote-monitor.sh" << 'MONITOR_EOF'
 #!/bin/bash
 # VS Code Remote Monitoring Script
@@ -412,7 +412,7 @@ case "$1" in
         ;;
 esac
 MONITOR_EOF
-    
+
     chmod +x "$HOME/vscode-remote-monitor.sh"
     print_status "Monitoring script created at ~/vscode-remote-monitor.sh"
 }}
@@ -421,14 +421,14 @@ MONITOR_EOF
 main() {{
     echo "VS Code Remote Development Setup"
     echo "================================"
-    
+
     check_prerequisites
     setup_ssh
     install_extensions
     configure_vscode
     setup_tunnel
     setup_monitoring
-    
+
     echo ""
     print_status "Setup complete!"
     echo ""

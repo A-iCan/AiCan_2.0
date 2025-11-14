@@ -482,7 +482,7 @@ class WorkflowToolIntegrator:
         # Analyze tool performance
         for request_id, result in context.execution_results.items():
             tool_id = None
-            for aid, tid in context.agent_assignments.items():
+            for _aid, tid in context.agent_assignments.items():
                 if result.request_id == request_id:
                     tool_id = tid
                     break

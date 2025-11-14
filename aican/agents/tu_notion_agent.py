@@ -493,7 +493,7 @@ class NotionIntegrationEngine:
                 }
             )
 
-            for i, phase in enumerate(workflow_data["phases"][:10], 1):
+            for _i, phase in enumerate(workflow_data["phases"][:10], 1):
                 phase_text = (
                     f"{phase.get('name', 'Unknown')}: {phase.get('description', 'No description')}"
                 )

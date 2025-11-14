@@ -395,7 +395,7 @@ class ErrorClassifier:
             best_match = None
             best_confidence = 0.0
 
-            for pattern_name, pattern_config in self._patterns.items():
+            for _pattern_name, pattern_config in self._patterns.items():
                 confidence = self._calculate_confidence(error_text, pattern_config["patterns"])
 
                 if confidence > best_confidence:

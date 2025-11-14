@@ -149,7 +149,7 @@ class MetricsDatabase:
             # Latest metrics
             latest = conn.execute(
                 """
-                SELECT 
+                SELECT
                     COUNT(DISTINCT file_path) as total_files,
                     AVG(overall_score) as avg_quality,
                     AVG(security_score) as avg_security,
@@ -163,7 +163,7 @@ class MetricsDatabase:
             # Improvement trends
             improvements = conn.execute(
                 """
-                SELECT 
+                SELECT
                     COUNT(*) as total_improvements,
                     AVG(after_score - before_score) as avg_improvement
                 FROM improvement_history
@@ -350,7 +350,7 @@ class MetricsReporter:
             # Quality trend over past week
             trend_data = conn.execute(
                 """
-                SELECT 
+                SELECT
                     DATE(timestamp) as date,
                     AVG(overall_score) as avg_score
                 FROM metric_snapshots
@@ -365,7 +365,7 @@ class MetricsReporter:
             # Top improved files
             top_improved = conn.execute(
                 """
-                SELECT 
+                SELECT
                     file_path,
                     SUM(after_score - before_score) as total_improvement,
                     COUNT(*) as improvement_count
@@ -385,7 +385,7 @@ class MetricsReporter:
             # Language distribution
             lang_dist = conn.execute(
                 """
-                SELECT 
+                SELECT
                     language,
                     COUNT(DISTINCT file_path) as file_count,
                     AVG(overall_score) as avg_score

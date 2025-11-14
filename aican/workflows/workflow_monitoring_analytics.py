@@ -336,7 +336,7 @@ class WorkflowMonitoringAnalytics:
         if not metrics:
             return
 
-        for alert_id, alert in self._alerts.items():
+        for _alert_id, alert in self._alerts.items():
             if not alert.active:
                 continue
 
@@ -700,7 +700,7 @@ class WorkflowMonitoringAnalytics:
         """Get alerts for a workflow"""
         workflow_alerts = []
 
-        for alert_key, alert_instance in self._active_alerts.items():
+        for _alert_key, alert_instance in self._active_alerts.items():
             if alert_instance["workflow_id"] == workflow_id:
                 workflow_alerts.append(
                     {

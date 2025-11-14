@@ -2,14 +2,12 @@
 
 import asyncio
 import json
-import platform
-import subprocess
 from datetime import datetime
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+
 
 class AIIntegrationAgent(BaseSpecializedAgent):
     """AI tools integration for remote development environments"""
@@ -180,7 +178,7 @@ fi
 # Install GitHub CLI for authentication
 install_github_cli() {{
     echo "Installing GitHub CLI..."
-    
+
     if [[ "$OSTYPE" == "darwin"* ]]; then
         brew install gh
     elif [[ -f /etc/debian_version ]]; then
@@ -197,7 +195,7 @@ install_github_cli() {{
 # Authenticate with GitHub
 authenticate_github() {{
     echo "Authenticating with GitHub..."
-    
+
     if ! gh auth status &> /dev/null; then
         echo "Please authenticate with GitHub to enable AI features:"
         gh auth login --web --scopes copilot
@@ -209,30 +207,30 @@ authenticate_github() {{
 # Install AI extensions
 install_ai_extensions() {{
     echo "Installing AI extensions..."
-    
+
     # Core AI extensions
     code --install-extension GitHub.copilot --force
     code --install-extension GitHub.copilot-chat --force
-    
+
     # Additional productivity extensions
     code --install-extension GitHub.vscode-pull-request-github --force
     code --install-extension eamodio.gitlens --force
-    
+
     echo "AI extensions installed"
 }}
 
 # Configure VS Code settings for AI
 configure_ai_settings() {{
     echo "Configuring AI settings..."
-    
+
     SETTINGS_FILE="$HOME/.config/Code/User/settings.json"
     mkdir -p "$(dirname "$SETTINGS_FILE")"
-    
+
     # Create or update settings
     if [[ -f "$SETTINGS_FILE" ]]; then
         # Backup existing settings
         cp "$SETTINGS_FILE" "$SETTINGS_FILE.backup.$(date +%Y%m%d%H%M%S)"
-        
+
         # Merge AI settings using jq (install if not available)
         if ! command -v jq &> /dev/null; then
             echo "Installing jq for JSON processing..."
@@ -244,7 +242,7 @@ configure_ai_settings() {{
                 sudo yum install -y jq
             fi
         fi
-        
+
         # Merge settings
         echo '{json.dumps(ai_config, indent=2)}' | jq -s '.[0] * .[1]' "$SETTINGS_FILE" - > "$SETTINGS_FILE.tmp"
         mv "$SETTINGS_FILE.tmp" "$SETTINGS_FILE"
@@ -252,14 +250,14 @@ configure_ai_settings() {{
         # Create new settings file
         echo '{json.dumps(ai_config, indent=2)}' > "$SETTINGS_FILE"
     fi
-    
+
     echo "AI settings configured"
 }}
 
 # Setup remote-specific AI configurations
 setup_remote_ai() {{
     echo "Configuring AI for remote development..."
-    
+
     # Create remote settings sync script
     cat > "$HOME/.vscode-remote-ai-sync.sh" << 'EOF'
 #!/bin/bash
@@ -283,16 +281,16 @@ scp ~/.config/gh/hosts.yml "$REMOTE_HOST:.config/gh/" 2>/dev/null || true
 
 echo "AI settings synced to $REMOTE_HOST"
 EOF
-    
+
     chmod +x "$HOME/.vscode-remote-ai-sync.sh"
-    
+
     echo "Remote AI sync script created"
 }}
 
 # Create AI productivity helpers
 create_ai_helpers() {{
     echo "Creating AI productivity helpers..."
-    
+
     # Copilot context optimizer
     cat > "$HOME/.copilot-context.sh" << 'EOF'
 #!/bin/bash
@@ -335,9 +333,9 @@ fi
 
 echo "Copilot context optimized"
 EOF
-    
+
     chmod +x "$HOME/.copilot-context.sh"
-    
+
     # AI command helper
     cat > "$HOME/.ai-assist.sh" << 'EOF'
 #!/bin/bash
@@ -369,9 +367,9 @@ case "$1" in
         ;;
 esac
 EOF
-    
+
     chmod +x "$HOME/.ai-assist.sh"
-    
+
     echo "AI helpers created"
 }}
 

@@ -138,7 +138,7 @@ def generate_elevenlabs_audio(
     sample_rate: int = 16000,
 ) -> Tuple[str, int]:
     """Generate audio using ElevenLabs API.
-    
+
     Args:
         text: Text to synthesize
         outdir: Output directory
@@ -146,7 +146,7 @@ def generate_elevenlabs_audio(
         voice_id: ElevenLabs voice ID (uses default if None)
         api_key: ElevenLabs API key (uses env var ELEVENLABS_API_KEY if None)
         sample_rate: Sample rate for output audio
-        
+
     Returns:
         Tuple of (file_path, file_size_bytes)
     """
@@ -211,14 +211,14 @@ def normalize_audio_lufs(
     is_stereo: bool = True
 ) -> Tuple[str, int]:
     """Normalize audio to podcast standards using LUFS.
-    
+
     Args:
         input_path: Path to input audio file
         output_path: Path to output normalized audio file
         target_lufs: Target LUFS level (-16 for stereo, -19 for mono)
         true_peak_limit: True peak limit in dBTP
         is_stereo: Whether audio is stereo (affects LUFS target)
-        
+
     Returns:
         Tuple of (output_path, file_size_bytes)
     """
@@ -269,12 +269,12 @@ def convert_to_mp3(
     bitrate: str = "128k"
 ) -> Tuple[str, int]:
     """Convert WAV to MP3 with specified bitrate.
-    
+
     Args:
         input_wav_path: Path to input WAV file
         output_mp3_path: Path to output MP3 file
         bitrate: MP3 bitrate (e.g., "128k", "192k")
-        
+
     Returns:
         Tuple of (output_path, file_size_bytes)
     """
@@ -307,14 +307,14 @@ def create_podcast_episode_audio(
     target_duration_seconds: int = 480,  # 8 minutes
 ) -> Tuple[str, int]:
     """Create a complete podcast episode audio from script sections.
-    
+
     Args:
         script_sections: List of script sections with 'id' and 'text' keys
         outdir: Output directory
         episode_id: Episode identifier for filename
         voice_settings: Voice settings for different sections
         target_duration_seconds: Target duration in seconds (default 8 minutes)
-        
+
     Returns:
         Tuple of (final_audio_path, file_size_bytes)
     """

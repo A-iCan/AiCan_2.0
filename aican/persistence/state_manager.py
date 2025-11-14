@@ -183,7 +183,7 @@ class MemoryStateStore:
                 "max_size": self.max_size,
                 "utilization": len(self.states) / self.max_size,
                 "state_types": list(
-                    set(snapshot.state_type.value for snapshot in self.states.values())
+                    {snapshot.state_type.value for snapshot in self.states.values()}
                 ),
             }
 
@@ -251,7 +251,7 @@ class SQLiteStateStore:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT OR REPLACE INTO state_snapshots 
+                    INSERT OR REPLACE INTO state_snapshots
                     (state_id, entity_id, state_type, data, timestamp, version, checksum, metadata)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -275,7 +275,7 @@ class SQLiteStateStore:
                 cursor = conn.execute(
                     """
                     SELECT state_id, entity_id, state_type, data, timestamp, version, checksum, metadata
-                    FROM state_snapshots 
+                    FROM state_snapshots
                     WHERE entity_id = ? AND state_type = ?
                     ORDER BY version DESC LIMIT 1
                 """,
@@ -303,7 +303,7 @@ class SQLiteStateStore:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
                     """
-                    INSERT INTO state_events 
+                    INSERT INTO state_events
                     (event_id, entity_id, event_type, event_data, timestamp, sequence_number, aggregate_version, metadata)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -327,7 +327,7 @@ class SQLiteStateStore:
                 cursor = conn.execute(
                     """
                     SELECT event_id, entity_id, event_type, event_data, timestamp, sequence_number, aggregate_version, metadata
-                    FROM state_events 
+                    FROM state_events
                     WHERE entity_id = ? AND sequence_number >= ?
                     ORDER BY sequence_number
                 """,
@@ -360,10 +360,10 @@ class SQLiteStateStore:
                 # Keep only latest version for each entity/state_type
                 cursor = conn.execute(
                     """
-                    DELETE FROM state_snapshots 
+                    DELETE FROM state_snapshots
                     WHERE created_at < ? AND (entity_id, state_type, version) NOT IN (
                         SELECT entity_id, state_type, MAX(version)
-                        FROM state_snapshots 
+                        FROM state_snapshots
                         GROUP BY entity_id, state_type
                     )
                 """,

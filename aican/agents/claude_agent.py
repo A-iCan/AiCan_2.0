@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List
 import time
-from aican.agents.base import AgentContext, AgentResponse, BaseAgent, Message
+from typing import Any, List
+
 from anthropic import Anthropic
+
+from aican.agents.base import AgentContext, AgentResponse, BaseAgent, Message
 from aican.monitoring.metrics_collector import get_metrics_collector
 
 

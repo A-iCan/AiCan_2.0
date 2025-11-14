@@ -133,7 +133,7 @@ def trigger_audit(sale: Dict) -> bool:
 
 def run_once() -> int:
     """Run one polling cycle. Returns number of sales processed."""
-    print(f"🔍 Polling bus for GUMROAD_SALE events...")
+    print("🔍 Polling bus for GUMROAD_SALE events...")
 
     # Load processed sales
     processed = load_processed_sales()
@@ -147,7 +147,7 @@ def run_once() -> int:
     new_sales = find_gumroad_sales(messages, processed)
 
     if not new_sales:
-        print(f"   No new sales detected")
+        print("   No new sales detected")
         return 0
 
     print(f"🎉 Found {len(new_sales)} new sale(s)!")
@@ -209,11 +209,11 @@ def run_daemon():
             time.sleep(POLL_INTERVAL)
 
         except KeyboardInterrupt:
-            print(f"\n\n🛑 Daemon stopped by user")
+            print("\n\n🛑 Daemon stopped by user")
             break
         except Exception as e:
             print(f"\n❌ Error in daemon cycle: {e}", file=sys.stderr)
-            print(f"   Continuing after 10s...")
+            print("   Continuing after 10s...")
             time.sleep(10)
 
 

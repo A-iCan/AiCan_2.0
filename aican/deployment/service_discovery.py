@@ -230,7 +230,7 @@ class EtcdServiceRegistry(ServiceRegistry):
     async def deregister(self, service_id: str):
         """Deregister a service from etcd"""
         # Find and delete service
-        for value, metadata in self.etcd.get_prefix("/services/"):
+        for _value, metadata in self.etcd.get_prefix("/services/"):
             if service_id in metadata.key.decode():
                 self.etcd.delete(metadata.key)
                 break
@@ -242,7 +242,7 @@ class EtcdServiceRegistry(ServiceRegistry):
         services = []
 
         # Get all services of this type
-        for value, metadata in self.etcd.get_prefix(f"/services/{service_type}/"):
+        for value, _metadata in self.etcd.get_prefix(f"/services/{service_type}/"):
             if value:
                 service_info = json.loads(value.decode())
                 services.append(service_info)
@@ -251,7 +251,7 @@ class EtcdServiceRegistry(ServiceRegistry):
 
     async def health_check(self, service_id: str) -> bool:
         """Check if service exists (lease not expired)"""
-        for value, metadata in self.etcd.get_prefix("/services/"):
+        for _value, metadata in self.etcd.get_prefix("/services/"):
             if service_id in metadata.key.decode():
                 return True
         return False

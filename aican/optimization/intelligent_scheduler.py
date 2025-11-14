@@ -258,7 +258,7 @@ class LoadBalancer:
             best_worker = None
             best_score = float("-inf")
 
-            for worker_id, worker_info in self.workers.items():
+            for worker_id, _worker_info in self.workers.items():
                 # Check if worker can handle the requirements
                 if self._worker_can_handle(worker_id, requirements):
                     score = self._calculate_assignment_score(worker_id, requirements)

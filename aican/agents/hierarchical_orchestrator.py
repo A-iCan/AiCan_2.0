@@ -49,11 +49,12 @@ Key Features:
 """
 
 import asyncio
-import structlog
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any, Callable
-from enum import Enum
 from datetime import datetime
+from enum import Enum
+from typing import Any, Callable, Dict, List, Optional
+
+import structlog
 
 from aican.monitoring.golden_signals import instrument_task
 from aican.resilience.retry_patterns import with_retry

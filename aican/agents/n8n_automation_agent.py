@@ -544,7 +544,7 @@ class N8nAutomationAgent(BaseSpecializedAgent):
                 // Error handling logic
                 const error = items[0].error;
                 const retryCount = $node["Webhook"].context.retryCount || 0;
-                
+
                 if (retryCount < 3) {
                     // Retry logic
                     return [{
@@ -774,7 +774,7 @@ networks:
         }
 
         # Add integration-specific env vars
-        for cred_name, cred_config in integration_config.get("credentials", {}).items():
+        for cred_name, _cred_config in integration_config.get("credentials", {}).items():
             env_var_name = f"{cred_name.upper()}_API_KEY"
             env_vars[env_var_name] = "your-api-key-here"
 
@@ -812,7 +812,7 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
-        
+
         # Timeouts for long-running workflows
         proxy_connect_timeout 600s;
         proxy_send_timeout 600s;
@@ -914,11 +914,11 @@ scrape_configs:
     static_configs:
       - targets: ['localhost:5678']
     metrics_path: '/metrics'
-    
+
   - job_name: 'node_exporter'
     static_configs:
       - targets: ['localhost:9100']
-      
+
   - job_name: 'postgres_exporter'
     static_configs:
       - targets: ['localhost:9187']"""
@@ -1023,7 +1023,7 @@ scrape_configs:
                 "workflow_type": workflow.type.value,
                 "node_count": len(workflow.nodes),
                 "integration_count": len(
-                    set(node.credentials for node in workflow.nodes if node.credentials)
+                    {node.credentials for node in workflow.nodes if node.credentials}
                 ),
                 "estimated_cost": f"${self.metrics.cost_estimate:.2f}/execution",
                 "scalability": (

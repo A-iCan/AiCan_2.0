@@ -326,7 +326,7 @@ class WorkflowMonitor:
         while self.monitoring:
             try:
                 # Check all active workflows
-                for workflow_id, workflow in list(self.active_workflows.items()):
+                for _workflow_id, workflow in list(self.active_workflows.items()):
                     await self.check_workflow_health(workflow)
 
                 # Update metrics

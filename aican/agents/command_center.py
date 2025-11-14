@@ -46,13 +46,12 @@ Architecture:
 
 import json
 import logging
-import statistics
 import sqlite3
-import time
+import statistics
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 

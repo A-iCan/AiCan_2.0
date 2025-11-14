@@ -129,7 +129,7 @@ class WorkflowConfigurationAgent(BaseSpecializedAgent):
             "confidence": 0.92,
             "configuration_summary": {
                 "templates_created": len(templates),
-                "coordination_patterns": len(set(t.coordination_pattern for t in templates)),
+                "coordination_patterns": len({t.coordination_pattern for t in templates}),
                 "monitoring_enabled": True,
                 "health_checks_configured": True,
             },

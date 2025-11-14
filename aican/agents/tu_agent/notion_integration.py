@@ -342,7 +342,7 @@ class NotionIntegrationEngine(LoggerMixin):
             }
         ]
 
-        for i, phase in enumerate(phases[:10], 1):  # Limit to 10 phases
+        for _i, phase in enumerate(phases[:10], 1):  # Limit to 10 phases
             phase_text = (
                 f"{phase.get('name', 'Unknown')}: {phase.get('description', 'No description')}"
             )

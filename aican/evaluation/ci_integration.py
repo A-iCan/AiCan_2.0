@@ -847,11 +847,11 @@ class CIIntegration:
         <body>
             <h1>AiCan CI Test Report</h1>
             <p>Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</p>
-            
+
             <div class="summary">
                 <h2>Summary</h2>
                 <div class="metric">
-                    <strong>Overall Pass Rate:</strong> 
+                    <strong>Overall Pass Rate:</strong>
                     <span class="{'pass' if pass_rate >= 0.8 else 'fail'}">{pass_rate:.1%}</span>
                 </div>
                 <div class="metric">
@@ -864,7 +864,7 @@ class CIIntegration:
                     <strong>Failed:</strong> <span class="fail">{failed_tests}</span>
                 </div>
             </div>
-            
+
             <h2>Test Results</h2>
             <table>
                 <thead>

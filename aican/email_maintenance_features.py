@@ -945,7 +945,7 @@ class EmailMaintenanceFeatures:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO email_organization 
+                INSERT INTO email_organization
                 (message_id, account, original_folder, target_folder, action, reason)
                 VALUES (?, ?, ?, ?, 'moved', ?)
             """,
@@ -966,7 +966,7 @@ class EmailMaintenanceFeatures:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO spam_tracking 
+                INSERT INTO spam_tracking
                 (message_id, sender, subject, spam_score, spam_indicators, action_taken)
                 VALUES (?, ?, ?, ?, ?, ?)
             """,
@@ -981,7 +981,7 @@ class EmailMaintenanceFeatures:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO unsubscribe_tracking 
+                INSERT INTO unsubscribe_tracking
                 (sender, unsubscribe_url, unsubscribe_method, attempted_at, success, error_message)
                 VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?, ?)
             """,
@@ -1002,7 +1002,7 @@ class EmailMaintenanceFeatures:
         with self.db_lock:
             self.conn.execute(
                 """
-                INSERT INTO backup_tracking 
+                INSERT INTO backup_tracking
                 (account, backup_type, backup_file, email_count, start_date, end_date)
                 VALUES (?, ?, ?, ?, ?, ?)
             """,
@@ -1018,7 +1018,7 @@ class EmailMaintenanceFeatures:
             # Check if record exists for today
             cursor = self.conn.execute(
                 """
-                SELECT id FROM maintenance_stats 
+                SELECT id FROM maintenance_stats
                 WHERE stat_date = ? AND account = ?
             """,
                 (today, account),
@@ -1036,8 +1036,8 @@ class EmailMaintenanceFeatures:
                     values.extend([today, account])
                     self.conn.execute(
                         f"""
-                        UPDATE maintenance_stats 
-                        SET {', '.join(update_parts)} 
+                        UPDATE maintenance_stats
+                        SET {', '.join(update_parts)}
                         WHERE stat_date = ? AND account = ?
                     """,
                         values,
@@ -1046,8 +1046,8 @@ class EmailMaintenanceFeatures:
                 # Insert new record
                 self.conn.execute(
                     """
-                    INSERT INTO maintenance_stats 
-                    (stat_date, account, emails_processed, emails_archived, emails_deleted, 
+                    INSERT INTO maintenance_stats
+                    (stat_date, account, emails_processed, emails_archived, emails_deleted,
                      spam_blocked, folders_organized, unsubscribes_processed)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
@@ -1071,7 +1071,7 @@ class EmailMaintenanceFeatures:
             if account_type:
                 cursor = self.conn.execute(
                     """
-                    SELECT * FROM maintenance_stats 
+                    SELECT * FROM maintenance_stats
                     WHERE account = ? AND stat_date >= date('now', '-{} days')
                     ORDER BY stat_date DESC
                 """.format(
@@ -1082,7 +1082,7 @@ class EmailMaintenanceFeatures:
             else:
                 cursor = self.conn.execute(
                     """
-                    SELECT * FROM maintenance_stats 
+                    SELECT * FROM maintenance_stats
                     WHERE stat_date >= date('now', '-{} days')
                     ORDER BY stat_date DESC, account
                 """.format(

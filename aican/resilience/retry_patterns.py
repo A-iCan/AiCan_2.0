@@ -12,10 +12,11 @@ Reference: https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jit
 import asyncio
 import random
 import time
-import structlog
 from dataclasses import dataclass
-from typing import Callable, Any, TypeVar, Optional, List, Type
 from functools import wraps
+from typing import Callable, List, Optional, Type, TypeVar
+
+import structlog
 
 log = structlog.get_logger()
 

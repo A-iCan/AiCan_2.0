@@ -260,7 +260,7 @@ class MemoryOptimizer:
             self.weak_refs.discard(ref)
 
         # Optimize object pools
-        for name, pool in self.object_pools.items():
+        for _name, pool in self.object_pools.items():
             if len(pool.pool) > 20:  # Reduce pool size if too large
                 excess = len(pool.pool) - 10
                 for _ in range(excess):
@@ -281,7 +281,7 @@ class MemoryOptimizer:
             await asyncio.sleep(0.05)
 
         # Reduce all object pools
-        for name, pool in self.object_pools.items():
+        for _name, pool in self.object_pools.items():
             target_size = max(5, len(pool.pool) // 2)
             while len(pool.pool) > target_size:
                 pool.pool.pop()
@@ -300,7 +300,7 @@ class MemoryOptimizer:
             await asyncio.sleep(0.01)
 
         # Clear all object pools except minimum
-        for name, pool in self.object_pools.items():
+        for _name, pool in self.object_pools.items():
             while len(pool.pool) > 2:
                 pool.pool.pop()
 
@@ -447,7 +447,7 @@ async def main():
 
     # Test object pooling
     agents = []
-    for i in range(10):
+    for _i in range(10):
         agent = optimizer.get_object("agents")
         optimizer.track_object(agent)
         agents.append(agent)

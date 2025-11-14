@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from aican.agents.base import Message, AgentContext
+
 # Import error handling system
 try:
     from .error_handling import (
@@ -547,7 +549,7 @@ class WorkflowExecutor:
         pipeline_data = config.get("initial_data", {})
         context = {"completed_steps": [], "results": {}, "pipeline_data": pipeline_data}
 
-        for i, step in enumerate(steps):
+        for _i, step in enumerate(steps):
             # Pass pipeline data to step
             step_with_data = step.copy()
             step_with_data["input_data"] = context["pipeline_data"]
@@ -772,8 +774,8 @@ class AiCanOrchestrator(BaseOrchestrator):
         self._error_handler = setup_error_handling()
 
         # Initialize Tu Agent Supervisor - Primary approval authority
-        from aican.agents.tu_agent_supervisor import TuAgentSupervisor
         from aican.agents.claude_agent import ClaudeAgent
+        from aican.agents.tu_agent_supervisor import TuAgentSupervisor
 
         self.tu_agent = TuAgentSupervisor()
         self.logger.info("Tu Agent Supervisor initialized - Chain of command active")

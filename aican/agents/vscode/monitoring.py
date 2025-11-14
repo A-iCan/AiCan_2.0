@@ -1,15 +1,12 @@
 """Remote Development Agents for VS Code Enterprise Setup"""
 
 import asyncio
-import json
-import platform
-import subprocess
 from datetime import datetime
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from aican.agents.specialized import BaseSpecializedAgent
 from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+
 
 class RemoteMonitoringAgent(BaseSpecializedAgent):
     """Monitoring and health checks for remote development environments"""
@@ -232,7 +229,7 @@ count_vscode_processes() {
 # Collect metrics
 collect_metrics() {
     local timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-    
+
     cat > "$METRICS_FILE" << EOF
 {
   "timestamp": "$timestamp",
@@ -262,22 +259,22 @@ check_alerts() {
     local memory=$(check_memory_usage)
     local disk=$(check_disk_usage)
     local ssh=$(check_ssh)
-    
+
     # CPU alert
     if (( $(echo "$cpu > 80" | bc -l) )); then
         echo "$(date): ALERT - High CPU usage: $cpu%" >> "$ALERT_LOG"
     fi
-    
+
     # Memory alert
     if (( $(echo "$memory > 90" | bc -l) )); then
         echo "$(date): ALERT - High memory usage: $memory%" >> "$ALERT_LOG"
     fi
-    
+
     # Disk alert
     if [[ $disk -gt 90 ]]; then
         echo "$(date): ALERT - High disk usage: $disk%" >> "$ALERT_LOG"
     fi
-    
+
     # SSH alert
     if [[ $ssh -eq 0 ]]; then
         echo "$(date): ALERT - SSH service is down" >> "$ALERT_LOG"
@@ -291,11 +288,11 @@ show_dashboard() {
     echo "VS Code Remote Development Monitor"
     echo "==================================="
     echo ""
-    
+
     if [[ -f "$METRICS_FILE" ]]; then
         jq . "$METRICS_FILE"
     fi
-    
+
     echo ""
     echo "Recent Alerts:"
     echo "--------------"
@@ -505,7 +502,7 @@ send_notification() {
     local severity=$1
     local message=$2
     local channel=$3
-    
+
     case $channel in
         email)
             echo "$message" | mail -s "VS Code Remote Alert: $severity" admin@example.com
@@ -521,7 +518,7 @@ send_notification() {
 # Check and send alerts based on current metrics
 check_and_alert() {
     local metrics=$(~/.vscode-remote/remote_monitoring.sh --json)
-    
+
     # Process alerts based on configuration
     # Implementation would parse alert config and check conditions
     echo "Checking alerts..."

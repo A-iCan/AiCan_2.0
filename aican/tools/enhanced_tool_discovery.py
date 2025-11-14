@@ -376,7 +376,7 @@ class EnhancedToolDiscovery:
 
         # Check capability overlap
         agent_caps = set(agent_capabilities.get("capabilities", []))
-        tool_caps = set([cap.name for cap in tool.metadata.capabilities])
+        tool_caps = {cap.name for cap in tool.metadata.capabilities}
 
         if agent_caps and tool_caps:
             overlap = len(agent_caps & tool_caps) / len(agent_caps | tool_caps)

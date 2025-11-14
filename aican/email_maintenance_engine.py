@@ -471,7 +471,7 @@ class EmailMaintenanceEngine:
 
             self.conn.execute(
                 """
-                UPDATE sender_reputation 
+                UPDATE sender_reputation
                 SET reputation_score = ?, email_count = ?, spam_count = ?, last_seen = CURRENT_TIMESTAMP
                 WHERE email = ?
             """,
@@ -660,7 +660,7 @@ class EmailMaintenanceEngine:
         """Log processed email to database"""
         self.conn.execute(
             """
-            INSERT OR REPLACE INTO processed_emails 
+            INSERT OR REPLACE INTO processed_emails
             (message_id, account, sender, subject, category, priority, automation_level, action_taken)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
@@ -918,14 +918,14 @@ class EmailMaintenanceEngine:
         # Database statistics
         cursor = self.conn.execute(
             """
-            SELECT 
+            SELECT
                 category,
                 COUNT(*) as count,
-                AVG(CASE WHEN priority = 'critical' THEN 4 
-                         WHEN priority = 'high' THEN 3 
-                         WHEN priority = 'medium' THEN 2 
+                AVG(CASE WHEN priority = 'critical' THEN 4
+                         WHEN priority = 'high' THEN 3
+                         WHEN priority = 'medium' THEN 2
                          ELSE 1 END) as avg_priority
-            FROM processed_emails 
+            FROM processed_emails
             WHERE processed_at > date('now', '-7 days')
             GROUP BY category
         """
@@ -941,7 +941,7 @@ class EmailMaintenanceEngine:
         # Recent activity
         cursor = self.conn.execute(
             """
-            SELECT COUNT(*) FROM processed_emails 
+            SELECT COUNT(*) FROM processed_emails
             WHERE processed_at > date('now', '-1 day')
         """
         )
