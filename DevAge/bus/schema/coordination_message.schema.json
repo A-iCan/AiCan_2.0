@@ -52,6 +52,11 @@
       "minLength": 1,
       "description": "Links related messages across the operation lifecycle"
     },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional unique key to prevent duplicate execution of the same directive (recommended: UUID v4 or content hash)"
+    },
     "stream": {
       "type": "string",
       "enum": ["coordination", "governance", "monitoring", "telemetry"],
