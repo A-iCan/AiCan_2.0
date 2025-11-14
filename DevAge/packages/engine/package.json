@@ -14,7 +14,8 @@
     "./royalties": "./src/royalties.ts",
     "./score": "./src/score.ts",
     "./enumerate": "./src/enumerate.ts",
-    "./ev": "./src/ev.ts"
+    "./ev": "./src/ev.ts",
+    "./config": "./src/config.ts"
   },
   "scripts": {
     "test": "vitest run",

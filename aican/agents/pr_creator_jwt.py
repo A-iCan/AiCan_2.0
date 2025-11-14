@@ -10,10 +10,11 @@ import json
 import os
 import sys
 import time
-import jwt
-import requests
 from pathlib import Path
 from typing import Dict, List, Optional
+
+import jwt
+import requests
 
 # Import outbox writer for posting results
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -57,13 +58,13 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
     if not BUS_PATH.exists():
         print(f"⚠️  Bus file not found: {BUS_PATH}", file=sys.stderr)
         return []
-    
+
     try:
         with BUS_PATH.open('r') as f:
             lines = f.readlines()
-        
+
         recent_lines = lines[-n:] if len(lines) > n else lines
-        
+
         messages = []
         for line in recent_lines:
             try:
@@ -71,7 +72,7 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
                 messages.append(msg)
             except json.JSONDecodeError:
                 continue
-        
+
         return messages
     except Exception as e:
         print(f"❌ Error reading bus: {e}", file=sys.stderr)
@@ -81,21 +82,21 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
 def find_pr_create_directives(messages: List[Dict], processed: set) -> List[Dict]:
     """Filter for unprocessed PR_CREATE directives."""
     directives = []
-    
+
     for msg in messages:
         # Check if this is a PR_CREATE from Agent B
-        if (msg.get("from") == "dsm_audit_coordinator" and 
-            msg.get("to") == AGENT_ID and 
+        if (msg.get("from") == "dsm_audit_coordinator" and
+            msg.get("to") == AGENT_ID and
             msg.get("type") == "DIRECTIVE"):
-            
+
             body = msg.get("body", {})
             if body.get("action") == "create_pr":
                 sale_id = body.get("sale_id")
-                
+
                 # Skip if already processed
                 if sale_id and sale_id not in processed:
                     directives.append(body)
-    
+
     return directives
 
 
@@ -106,7 +107,7 @@ def mint_jwt() -> str:
             private_key = f.read()
     except FileNotFoundError:
         raise RuntimeError(f"Private key not found: {PRIVATE_KEY_PATH}")
-    
+
     now = int(time.time())
     payload = {
         "iss": "AiCan-Service",
@@ -124,11 +125,11 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
     print(f"\n📤 Creating PR via bridge JWT lane...")
     print(f"   Repo: {directive.get('repo')}")
     print(f"   Branch: {directive.get('branch')}")
-    
+
     try:
         # Mint JWT
         token = mint_jwt()
-        
+
         # Prepare bridge request
         bridge_payload = {
             "action": "create_pr",
@@ -139,16 +140,16 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
             "body": directive.get("body"),
             "installation_id": int(INSTALLATION_ID)
         }
-        
+
         headers = {
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json"
         }
-        
+
         # Call bridge
         print(f"   Bridge URL: {BRIDGE_URL}")
         r = requests.post(BRIDGE_URL, headers=headers, json=bridge_payload, timeout=30)
-        
+
         if r.status_code == 200:
             result = r.json()
             print(f"✅ PR created successfully!")
@@ -158,7 +159,7 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
         else:
             print(f"❌ Bridge returned {r.status_code}: {r.text}", file=sys.stderr)
             return None
-            
+
     except Exception as e:
         print(f"❌ Error creating PR: {e}", file=sys.stderr)
         return None
@@ -167,24 +168,24 @@ def create_pr_via_bridge(directive: Dict) -> Optional[Dict]:
 def run_once() -> int:
     """Run one processing cycle. Returns number of PRs created."""
     print(f"🔍 Checking bus for PR_CREATE directives...")
-    
+
     # Load created PRs
     processed = load_created_prs()
     print(f"   Already created: {len(processed)} PR(s)")
-    
+
     # Read recent bus messages
     messages = read_recent_bus_messages(n=100)
     print(f"   Read {len(messages)} recent messages")
-    
+
     # Find new PR create directives
     directives = find_pr_create_directives(messages, processed)
-    
+
     if not directives:
         print(f"   No new PR_CREATE directives detected")
         return 0
-    
+
     print(f"🎯 Found {len(directives)} new PR_CREATE directive(s)!")
-    
+
     # Process each directive
     successful = 0
     for directive in directives:
@@ -192,14 +193,14 @@ def run_once() -> int:
         print(f"\n{'='*60}")
         print(f"Processing PR creation for sale {sale_id}")
         print(f"{'='*60}")
-        
+
         # Create PR via bridge
         result = create_pr_via_bridge(directive)
-        
+
         if result:
             processed.add(sale_id)
             successful += 1
-            
+
             # Post delivery confirmation
             post_bus_message(
                 from_id=AGENT_ID,
@@ -217,12 +218,12 @@ def run_once() -> int:
                 priority="P0",
                 sop="v17.2"
             )
-    
+
     # Save updated processed list
     if successful > 0:
         save_created_prs(processed)
         print(f"\n✅ Created {successful} PR(s)")
-    
+
     return successful
 
 
@@ -233,7 +234,7 @@ def run_daemon():
     print(f"   Bus: {BUS_PATH}")
     print(f"   State: {STATE_FILE}")
     print("")
-    
+
     cycle = 0
     while True:
         try:
@@ -241,12 +242,12 @@ def run_daemon():
             print(f"\n{'='*60}")
             print(f"Cycle #{cycle} - {time.strftime('%Y-%m-%d %H:%M:%S')}")
             print(f"{'='*60}")
-            
+
             count = run_once()
-            
+
             print(f"\n💤 Sleeping for 60s...")
             time.sleep(60)
-            
+
         except KeyboardInterrupt:
             print(f"\n\n🛑 Daemon stopped by user")
             break
@@ -258,12 +259,12 @@ def run_daemon():
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="PR Creator Agent (JWT Lane)")
     parser.add_argument("--once", action="store_true", help="Run once and exit (for testing)")
     parser.add_argument("--daemon", action="store_true", help="Run as continuous daemon")
     args = parser.parse_args()
-    
+
     if args.once:
         count = run_once()
         sys.exit(0 if count >= 0 else 1)
