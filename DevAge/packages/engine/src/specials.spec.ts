@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { isSixPairs, isThreeStraights, isThreeFlushes, isDragon } from './specials';
-import { Card } from './types';
+import { Card, CardStr } from './types';
+import { parse13 } from './cards';
 
 function makeCard(r: number, s: 'C'|'D'|'H'|'S'): Card {
   return { r: r as any, s };
@@ -101,6 +102,19 @@ describe('Special Hands Detection', () => {
   });
 
   describe('isThreeFlushes', () => {
+    const parseCards = (cards: string[]): Card[] => parse13(cards as CardStr[]);
+
+    it('fails for impossible 5-5-3 partition (Codex Bug #1019)', () => {
+      const cards = parseCards([
+        'AH','KH','QH','JH',
+        '2D','3D','4D','5D',
+        '6C','7C','8C',
+        '9S','TS'
+      ]);
+
+      expect(isThreeFlushes(cards)).toBe(false);
+    });
+
     it('detects three flushes (5H + 5D + 3C)', () => {
       const cards: Card[] = [
         makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'), // 5 hearts
@@ -120,11 +134,11 @@ describe('Special Hands Detection', () => {
     });
 
     it('detects three flushes from a single suit (13 hearts)', () => {
-      const cards: Card[] = [
-        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'),
-        makeCard(9,'H'), makeCard(8,'H'), makeCard(7,'H'), makeCard(6,'H'), makeCard(5,'H'),
-        makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
-      ];
+      const cards = parseCards([
+        'AH','KH','QH','JH','TH',
+        '9H','8H','7H','6H','5H',
+        '4H','3H','2H'
+      ]);
       expect(isThreeFlushes(cards)).toBe(true);
     });
 
