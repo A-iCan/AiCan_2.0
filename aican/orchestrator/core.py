@@ -13,6 +13,9 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+# Import agent base classes for orchestrator
+from aican.agents.base import AgentContext, Message
+
 # Import error handling system
 try:
     from .error_handling import (
