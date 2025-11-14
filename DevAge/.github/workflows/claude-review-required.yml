@@ -1,0 +1,99 @@
+name: Claude Code PR Review Required
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+jobs:
+  flag-claude-review:
+    name: "Flag Claude Code PRs for Mandatory Review"
+    runs-on: ubuntu-latest
+    # Identify Claude Code PRs by:
+    # 1. Author is not Jules bot
+    # 2. PR body contains "Claude Code" or "claude-code" or "REQUIRES MANDATORY REVIEW"
+    # 3. Branch name contains "claude" or "feat/V6" or similar complex R&D patterns
+    # 4. Label "claude-code" or "complex-rnd" exists
+    if: |
+      github.event.pull_request.user.login != 'google-labs-jules[bot]' &&
+      (
+        contains(github.event.pull_request.body, 'Claude Code') ||
+        contains(github.event.pull_request.body, 'claude-code') ||
+        contains(github.event.pull_request.body, 'REQUIRES MANDATORY REVIEW') ||
+        contains(github.event.pull_request.head.ref, 'claude') ||
+        contains(github.event.pull_request.head.ref, 'feat/V6') ||
+        contains(github.event.pull_request.head.ref, 'rnd/') ||
+        contains(github.event.pull_request.labels.*.name, 'claude-code') ||
+        contains(github.event.pull_request.labels.*.name, 'complex-rnd')
+      )
+    steps:
+      - name: "Add Review Required Label"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['review-required', 'claude-code']
+            });
+            console.log(`✅ Added review-required label to PR #${context.issue.number} (Claude Code PR)`);
+      
+      - name: "Disable Auto-Merge (Safety Guard)"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            try {
+              // Check if auto-merge is enabled
+              const { data: pr } = await github.rest.pulls.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+              });
+              
+              // If auto-merge is enabled, disable it
+              if (pr.auto_merge) {
+                await github.rest.pulls.disableAutoMerge({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  pull_number: context.issue.number,
+                });
+                console.log(`🔒 Disabled auto-merge for PR #${context.issue.number} (Claude Code PR requires manual review)`);
+              } else {
+                console.log(`✅ Auto-merge already disabled for PR #${context.issue.number}`);
+              }
+            } catch (error) {
+              // Auto-merge might not be enabled, which is fine
+              console.log(`ℹ️ Auto-merge status check: ${error.message}`);
+            }
+      
+      - name: "Post Review Required Comment"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = `## 🔒 Mandatory Review Required
+            
+This PR has been flagged as a **Claude Code** (complex R&D) workstream PR.
+
+**Workflow:** Track 1 (Claude Code)
+- ✅ Auto-create PR: **Enabled**
+- ❌ Auto-merge: **DISABLED** (0 regression mandate)
+- ✅ Mandatory human review: **Required**
+
+This PR requires manual validation before merging to maintain our "0 regression" guardrail.
+
+**Next Steps:**
+1. Review the changes for logical correctness and architectural alignment
+2. Verify all CI checks pass
+3. Manually approve and merge when ready
+
+---
+*This is an automated workflow enforcing the two-track CI/CD policy.*`;
+            
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: comment
+            });
+            console.log(`✅ Posted review-required comment on PR #${context.issue.number}`);
+
