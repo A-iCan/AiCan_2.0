@@ -33,6 +33,8 @@ from typing import Any, AsyncIterator, Dict, List, Optional
 
 import structlog
 
+from aican.orchestrator.atomic_bus_writer import atomic_append_message, BusWriteError
+
 logger = structlog.get_logger()
 
 
@@ -117,11 +119,14 @@ class BusClient:
             "event_id": event_id
         }
 
-        # Atomic append to bus
+        # Atomic append to bus with file locking and fsync
         try:
-            with open(self.bus_path, "a") as f:
-                json.dump(message, f, separators=(",", ":"))
-                f.write("\n")
+            atomic_append_message(
+                bus_path=self.bus_path,
+                message=message,
+                use_fsync=True,
+                lock_timeout=10.0
+            )
 
             logger.info(
                 "bus_message_posted",
@@ -133,6 +138,13 @@ class BusClient:
 
             return message
 
+        except BusWriteError as e:
+            logger.error(
+                "bus_post_failed",
+                error=str(e),
+                correlation_id=correlation_id
+            )
+            raise
         except Exception as e:
             logger.error(
                 "bus_post_failed",

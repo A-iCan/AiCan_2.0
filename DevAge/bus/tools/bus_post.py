@@ -16,6 +16,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+# Import atomic write utilities from aican package
+try:
+    from aican.orchestrator.atomic_bus_writer import atomic_append_message, BusWriteError
+    ATOMIC_WRITE_AVAILABLE = True
+except ImportError:
+    ATOMIC_WRITE_AVAILABLE = False
+
 # Path constants
 BUS_PATH = Path(__file__).parent.parent / "message_bus.jsonl"
 SCHEMA_PATH = Path(__file__).parent.parent / "schema" / "coordination_message.schema.json"
@@ -66,21 +73,40 @@ def generate_event_id(agent: str, event_type: str) -> str:
 
 def atomic_append(file_path: Path, message: Dict[str, Any]) -> bool:
     """
-    Atomically append a message to the bus using temp file + rename pattern.
-    
+    Atomically append a message to the bus with file locking and fsync.
+
+    Uses the atomic_bus_writer module for proper concurrency control.
+    Falls back to simple append if atomic writer is not available.
+
     Returns:
         bool: True if successful, False otherwise
     """
     try:
         # Ensure parent directory exists
         file_path.parent.mkdir(parents=True, exist_ok=True)
-        
-        # Use O_APPEND for atomic writes (Python handles this)
-        with open(file_path, 'a') as f:
-            json.dump(message, f, separators=(',', ':'))
-            f.write('\n')
-        
-        return True
+
+        if ATOMIC_WRITE_AVAILABLE:
+            # Use atomic write with file locking and fsync
+            try:
+                atomic_append_message(
+                    bus_path=file_path,
+                    message=message,
+                    use_fsync=True,
+                    lock_timeout=10.0
+                )
+                return True
+            except BusWriteError as e:
+                print(f"Error: Atomic write failed: {e}", file=sys.stderr)
+                return False
+        else:
+            # Fallback to simple O_APPEND (no locking)
+            print("Warning: atomic_bus_writer not available, using fallback mode",
+                  file=sys.stderr)
+            with open(file_path, 'a') as f:
+                json.dump(message, f, separators=(',', ':'))
+                f.write('\n')
+            return True
+
     except Exception as e:
         print(f"Error: Failed to append to bus: {e}", file=sys.stderr)
         return False
