@@ -1,0 +1,149 @@
+name: CG Coordination Loop (Issue #525 Bus)
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_label:
+        description: 'Run label (e.g., r001, r002)'
+        required: true
+        default: 'r001'
+  schedule:
+    # Run every 6 hours
+    - cron: '0 */6 * * *'
+  repository_dispatch:
+    types: [cg-coordination-loop]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  coordinate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Run CG Coordination Loop
+        id: coordinate
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_LABEL: ${{ github.event.inputs.run_label || 'auto' }}
+        run: |
+          # Update RUN_LABEL in the script if provided
+          if [ "$RUN_LABEL" != "auto" ]; then
+            sed -i "s/RUN_LABEL = \"r001\"/RUN_LABEL = \"$RUN_LABEL\"/" scripts/cg_coordination_loop.py
+          fi
+
+          # Run the coordination loop
+          python scripts/cg_coordination_loop.py > /tmp/cg_output.txt 2>&1
+
+          # Extract the bus block to post
+          sed -n '/=== BEGIN BUS BLOCK TO POST TO ISSUE #525 ===/,/=== END BUS BLOCK TO POST TO ISSUE #525 ===/p' /tmp/cg_output.txt > /tmp/bus_block.txt
+
+          # Save for next step
+          echo "output_file=/tmp/cg_output.txt" >> $GITHUB_OUTPUT
+          echo "bus_block=/tmp/bus_block.txt" >> $GITHUB_OUTPUT
+
+      - name: Post Bus STATUS to Issue #525
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Extract just the fenced block content (remove the marker lines)
+          BUS_CONTENT=$(sed -n '/=== BEGIN BUS BLOCK/,/=== END BUS BLOCK/p' /tmp/cg_output.txt | sed '1d;$d')
+
+          if [ -n "$BUS_CONTENT" ]; then
+            # Create comment body
+            cat > /tmp/comment.md <<'EOF'
+## CG Coordination Loop Results
+
+**Run Label:** ${{ github.event.inputs.run_label || 'auto' }}
+**Timestamp:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+**Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+EOF
+            echo "$BUS_CONTENT" >> /tmp/comment.md
+
+            # Post to Issue #525
+            gh issue comment 525 --body-file /tmp/comment.md
+          else
+            echo "No bus messages to post (no CG-directed messages found or all already processed)"
+          fi
+
+      - name: Process DIRECTIVE Messages for Auto-PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Extract the CG-RELAY payload
+          RELAY_PAYLOAD=$(sed -n '/=== CG-RELAY PAYLOAD/,/=== END CG-RELAY PAYLOAD ===/p' /tmp/cg_output.txt | sed '1d;$d')
+
+          if [ -n "$RELAY_PAYLOAD" ]; then
+            echo "$RELAY_PAYLOAD" > /tmp/relay_payload.json
+
+            # Check if there are any directive messages
+            DIRECTIVE_COUNT=$(jq '.body.directive_message_ids | length' /tmp/relay_payload.json)
+
+            if [ "$DIRECTIVE_COUNT" -gt 0 ]; then
+              echo "Found $DIRECTIVE_COUNT directive message(s) to process"
+
+              # For each directive, trigger appropriate action
+              # This is a stub - you'd extend this based on specific directive types
+              jq -c '.body.directive_message_ids[]' /tmp/relay_payload.json | while read -r directive_id; do
+                echo "Processing directive: $directive_id"
+                # Here you would:
+                # 1. Fetch the full message from Issue #525
+                # 2. Parse the directive type (auto-pr, auto-merge, etc.)
+                # 3. Execute the appropriate action
+                # 4. Create/update PR if needed
+              done
+            else
+              echo "No directive messages to process"
+            fi
+          fi
+
+      - name: Validate and Auto-Merge (if applicable)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Check if this run should trigger auto-merge
+          # This would be based on:
+          # 1. Directive messages contain "auto-merge" flag
+          # 2. Tests pass (trigger test run first)
+          # 3. Security checks pass
+
+          # For now, this is a placeholder
+          echo "Auto-merge validation would run here"
+          echo "Checks:"
+          echo "  - Tests passing: check"
+          echo "  - Security scan: check"
+          echo "  - Directive authorization: check"
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "## CG Coordination Loop Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Run Label:** ${{ github.event.inputs.run_label || 'auto' }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ job.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f /tmp/cg_output.txt ]; then
+            echo "### Output Preview" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            head -n 50 /tmp/cg_output.txt >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          fi

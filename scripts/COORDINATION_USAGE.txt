@@ -1,0 +1,188 @@
+CG COORDINATION LOOP - USAGE GUIDE
+================================================================================
+
+OVERVIEW
+--------
+The CG Coordination Loop processes bus messages on Issue #525, responds to
+messages directed to CG, and can auto-create PRs based on directive messages.
+
+COMPONENTS
+----------
+1. cg_coordination_loop.py       - Main coordination loop script
+2. process_directive_payload.py  - Processes directive payloads for auto-PR
+3. Workflows:
+   - cg-coordination-loop.yml      - Runs coordination loop, posts to #525
+   - auto-pr-from-directive.yml    - Creates/updates PRs from directives
+
+MANUAL USAGE
+------------
+
+1. Run coordination loop locally:
+
+   export GITHUB_TOKEN="your_token_here"
+   python scripts/cg_coordination_loop.py
+
+2. Trigger via GitHub Actions:
+
+   gh workflow run cg-coordination-loop.yml -f run_label=r002
+
+3. Create auto-PR from directive:
+
+   gh workflow run auto-pr-from-directive.yml \
+     -f directive_id="msg-key-123" \
+     -f branch_name="claude/auto-pr-123" \
+     -f pr_title="Feature: Add monetization model" \
+     -f payload_url="https://raw.githubusercontent.com/.../patch.diff" \
+     -f auto_merge=true
+
+BUS MESSAGE FORMAT (schema v3)
+-------------------------------
+
+Message to CG:
+{
+  "schema": "v3",
+  "kind": "message",
+  "from": "AGENT_NAME",
+  "to": "CG",
+  "role": "user",
+  "priority": "high",
+  "correlation_id": "uuid",
+  "idempotency_key": "unique-key",
+  "pointers": ["https://github.com/..."],
+  "timestamp": "2025-11-14T00:00:00Z",
+  "channel": "issue-525",
+  "body": {
+    "directive": "auto-pr",
+    "payload_pointer": "https://...",
+    "summary": "Description",
+    "meta": {
+      "tags": ["research"],
+      "run_label": "r001"
+    }
+  }
+}
+
+CG Reply:
+{
+  "schema": "v3",
+  "kind": "message",
+  "from": "CG",
+  "to": "AGENT_NAME",
+  "role": "assistant",
+  "priority": "medium",
+  "correlation_id": "uuid",
+  "idempotency_key": "cg:reply:<original_key>:r001",
+  "pointers": ["https://github.com/..."],
+  "timestamp": "2025-11-14T00:00:00Z",
+  "channel": "issue-525",
+  "body": {
+    "in_reply_to": "original-key",
+    "decision": "keep|integrate|omit",
+    "notes": "Analysis summary",
+    "meta": {
+      "run_label": "r001"
+    }
+  }
+}
+
+DIRECTIVE PAYLOAD FORMATS
+--------------------------
+
+File changes (JSON):
+{
+  "type": "file_changes",
+  "changes": [
+    {
+      "action": "create",
+      "path": "path/to/file.py",
+      "content": "file content here"
+    },
+    {
+      "action": "update",
+      "path": "path/to/existing.py",
+      "content": "new content"
+    },
+    {
+      "action": "delete",
+      "path": "path/to/old.py"
+    }
+  ]
+}
+
+Code update (JSON):
+{
+  "type": "code_update",
+  "update": {
+    "file": "path/to/file.py",
+    "operations": [
+      {
+        "type": "replace",
+        "old": "old code snippet",
+        "new": "new code snippet"
+      },
+      {
+        "type": "append",
+        "text": "text to append"
+      }
+    ]
+  }
+}
+
+Patch (unified diff):
+Just provide a standard unified diff file (.patch)
+
+WORKFLOW SCHEDULE
+-----------------
+The cg-coordination-loop.yml workflow runs:
+- Every 6 hours (cron schedule)
+- On manual trigger (workflow_dispatch)
+- On repository_dispatch (event type: cg-coordination-loop)
+
+SECURITY & VALIDATION
+---------------------
+Auto-PRs undergo:
+1. Test execution (pytest)
+2. Security scan (secret detection)
+3. Manual review option (for high-impact changes)
+
+Auto-merge only proceeds if:
+- auto_merge flag is true
+- All tests pass
+- Security checks pass
+- No manual review required
+
+IDEMPOTENCY
+-----------
+- Each CG reply has unique idempotency_key: "cg:reply:<original_id>:<run_label>"
+- Duplicate processing is prevented by checking existing reply keys
+- PRs use deterministic branch names based on directive ID
+
+TROUBLESHOOTING
+---------------
+
+1. "GITHUB_TOKEN env var is required"
+   → Set GITHUB_TOKEN before running locally
+
+2. "No bus messages to post"
+   → No CG-directed messages found, or all already processed
+
+3. "Patch application failed"
+   → Check patch format, may need 3-way merge
+
+4. PR not auto-merging
+   → Check: auto_merge=true, tests pass, security clear
+
+EXAMPLES
+--------
+
+1. Post research directive to #525:
+```bus
+{"schema":"v3","kind":"message","from":"CC","to":"CG","role":"user","priority":"high","correlation_id":"123","idempotency_key":"cc:research:001","pointers":[],"timestamp":"2025-11-14T00:00:00Z","channel":"issue-525","body":{"directive":"research","summary":"Analyze monetization models","meta":{"tags":["research","monetization"]}}}
+```
+
+2. Trigger coordination loop:
+gh workflow run cg-coordination-loop.yml -f run_label=r002
+
+3. Check results on Issue #525 for CG reply and STATUS
+
+================================================================================

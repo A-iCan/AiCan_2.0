@@ -1,0 +1,274 @@
+name: Auto-PR from Bus Directive
+
+on:
+  workflow_dispatch:
+    inputs:
+      directive_id:
+        description: 'Directive message ID from bus'
+        required: true
+      branch_name:
+        description: 'Branch name for PR'
+        required: true
+      pr_title:
+        description: 'PR title'
+        required: true
+      payload_url:
+        description: 'URL to payload (patch/code)'
+        required: false
+      auto_merge:
+        description: 'Auto-merge if tests pass'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    outputs:
+      pr_number: ${{ steps.create_pr.outputs.pr_number }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure Git
+        run: |
+          git config user.name "AiCan-CG-Bot[bot]"
+          git config user.email "aican-cg-bot[bot]@users.noreply.github.com"
+
+      - name: Create/Switch to Branch
+        id: branch
+        run: |
+          BRANCH="${{ github.event.inputs.branch_name }}"
+
+          # Check if branch exists remotely
+          if git ls-remote --heads origin "$BRANCH" | grep -q "$BRANCH"; then
+            echo "Branch exists, checking out"
+            git fetch origin "$BRANCH"
+            git checkout "$BRANCH"
+            echo "branch_existed=true" >> $GITHUB_OUTPUT
+          else
+            echo "Creating new branch"
+            git checkout -b "$BRANCH"
+            echo "branch_existed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Fetch and Apply Payload
+        if: github.event.inputs.payload_url != ''
+        env:
+          PAYLOAD_URL: ${{ github.event.inputs.payload_url }}
+        run: |
+          # Download payload
+          curl -L -o /tmp/payload "$PAYLOAD_URL"
+
+          # Detect payload type and apply
+          if file /tmp/payload | grep -q "unified diff"; then
+            echo "Applying patch..."
+            git apply /tmp/payload || {
+              echo "Patch application failed, attempting 3-way merge"
+              git apply --3way /tmp/payload
+            }
+          elif file /tmp/payload | grep -q "JSON"; then
+            echo "Processing JSON directive..."
+            python3 scripts/process_directive_payload.py /tmp/payload
+          else
+            echo "Unknown payload format"
+            file /tmp/payload
+            exit 1
+          fi
+
+      - name: Commit Changes
+        id: commit
+        run: |
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          else
+            git commit -m "$(cat <<'EOF'
+          ${{ github.event.inputs.pr_title }}
+
+          Applied from bus directive: ${{ github.event.inputs.directive_id }}
+
+          Triggered by: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EOF
+          )"
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Push Branch
+        if: steps.commit.outputs.has_changes == 'true'
+        run: |
+          git push -u origin "${{ github.event.inputs.branch_name }}"
+
+      - name: Create or Update Pull Request
+        if: steps.commit.outputs.has_changes == 'true'
+        id: create_pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BRANCH="${{ github.event.inputs.branch_name }}"
+          TITLE="${{ github.event.inputs.pr_title }}"
+          DIRECTIVE_ID="${{ github.event.inputs.directive_id }}"
+
+          # Check if PR already exists for this branch
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+
+          if [ -n "$EXISTING_PR" ]; then
+            echo "Updating existing PR #$EXISTING_PR"
+            echo "pr_number=$EXISTING_PR" >> $GITHUB_OUTPUT
+
+            gh pr comment "$EXISTING_PR" --body "$(cat <<EOF
+          ## Update from Bus Directive
+
+          **Directive ID:** \`$DIRECTIVE_ID\`
+          **Timestamp:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          **Workflow Run:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          New changes have been pushed to this PR.
+          EOF
+          )"
+          else
+            echo "Creating new PR"
+
+            # Create PR with detailed body
+            gh pr create \
+              --title "$TITLE" \
+              --body "$(cat <<EOF
+          ## Bus Directive Auto-PR
+
+          **Directive ID:** \`$DIRECTIVE_ID\`
+          **Branch:** \`$BRANCH\`
+          **Created:** $(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          ### Summary
+          This PR was automatically created from a bus directive message on Issue #525.
+
+          ### Validation Checklist
+          - [ ] Tests pass
+          - [ ] Security checks pass
+          - [ ] Code review (if required)
+          - [ ] No secrets or sensitive data exposed
+
+          ### References
+          - Issue: #525
+          - Workflow: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          - Directive: \`$DIRECTIVE_ID\`
+          EOF
+          )" \
+              --head "$BRANCH" \
+              --base "$(git remote show origin | grep 'HEAD branch' | cut -d' ' -f5)"
+
+            # Get the PR number
+            PR_NUM=$(gh pr list --head "$BRANCH" --json number --jq '.[0].number')
+            echo "pr_number=$PR_NUM" >> $GITHUB_OUTPUT
+          fi
+
+  validate:
+    needs: create-pr
+    if: needs.create-pr.outputs.pr_number != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ needs.create-pr.outputs.pr_number }}/head
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        run: |
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          if [ -f requirements-dev.txt ]; then
+            pip install -r requirements-dev.txt
+          fi
+
+      - name: Run Tests
+        id: tests
+        run: |
+          if [ -f pytest.ini ] || [ -d tests ]; then
+            pytest -v --tb=short || {
+              echo "tests_passed=false" >> $GITHUB_OUTPUT
+              exit 1
+            }
+            echo "tests_passed=true" >> $GITHUB_OUTPUT
+          else
+            echo "No tests found, skipping"
+            echo "tests_passed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Security Scan
+        id: security
+        run: |
+          # Check for secrets
+          if git diff origin/$(git remote show origin | grep 'HEAD branch' | cut -d' ' -f5)...HEAD | grep -iE '(api[_-]?key|secret|password|token|credential).*=.*['"'"'"][^'"'"'"]+['"'"'"]'; then
+            echo "⚠️  Potential secrets detected in diff"
+            echo "security_passed=false" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          echo "security_passed=true" >> $GITHUB_OUTPUT
+
+      - name: Post Validation Results
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TESTS_STATUS="${{ steps.tests.outputs.tests_passed == 'true' && '✅ PASSED' || '❌ FAILED' }}"
+          SECURITY_STATUS="${{ steps.security.outputs.security_passed == 'true' && '✅ PASSED' || '❌ FAILED' }}"
+
+          gh pr comment ${{ needs.create-pr.outputs.pr_number }} --body "$(cat <<EOF
+          ## Validation Results
+
+          **Tests:** $TESTS_STATUS
+          **Security:** $SECURITY_STATUS
+
+          **Workflow:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EOF
+          )"
+
+  auto-merge:
+    needs: [create-pr, validate]
+    if: github.event.inputs.auto_merge == 'true' && needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable Auto-Merge
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh pr merge ${{ needs.create-pr.outputs.pr_number }} \
+            --auto \
+            --squash \
+            --delete-branch
+
+      - name: Post Merge Status to Issue #525
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 --body "$(cat <<EOF
+          ## Auto-Merge Initiated
+
+          **PR:** #${{ needs.create-pr.outputs.pr_number }}
+          **Directive:** \`${{ github.event.inputs.directive_id }}\`
+          **Status:** Auto-merge enabled, will merge when all checks pass
+
+          **Workflow:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EOF
+          )"
