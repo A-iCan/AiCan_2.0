@@ -31,9 +31,36 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional
 
-import structlog
+try:
+    import structlog
+    logger = structlog.get_logger()
+except ImportError:
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    _base_logger = logging.getLogger(__name__)
 
-logger = structlog.get_logger()
+    class LoggerAdapter:
+        def __init__(self, base_logger):
+            self._logger = base_logger
+
+        def _format_kwargs(self, msg, **kwargs):
+            if kwargs:
+                extras = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                return f"{msg} {extras}"
+            return msg
+
+        def info(self, msg, **kwargs):
+            self._logger.info(self._format_kwargs(msg, **kwargs))
+
+        def error(self, msg, **kwargs):
+            self._logger.error(self._format_kwargs(msg, **kwargs))
+
+        def warning(self, msg, **kwargs):
+            self._logger.warning(self._format_kwargs(msg, **kwargs))
+
+    logger = LoggerAdapter(_base_logger)
+
+from aican.orchestrator.idempotency_store import IdempotencyStore, get_idempotency_store
 
 
 class BusClient:
@@ -47,7 +74,8 @@ class BusClient:
     def __init__(
         self,
         bus_path: Optional[str] = None,
-        agent_id: str = "CC"
+        agent_id: str = "CC",
+        idempotency_store: Optional[IdempotencyStore] = None
     ):
         """
         Initialize bus client.
@@ -55,6 +83,7 @@ class BusClient:
         Args:
             bus_path: Path to message bus JSONL file
             agent_id: Agent identifier (CC, CU, CD, CG, GG, Tu)
+            idempotency_store: Optional idempotency store (auto-created if None)
         """
         self.agent_id = agent_id
 
@@ -65,6 +94,9 @@ class BusClient:
 
         self.bus_path = Path(bus_path)
         self.bus_path.parent.mkdir(parents=True, exist_ok=True)
+
+        # Idempotency tracking (Google Cloud Pub/Sub pattern)
+        self.idempotency_store = idempotency_store or get_idempotency_store()
 
         # Message cache for correlation tracking
         self._message_cache: Dict[str, List[Dict]] = {}
@@ -79,10 +111,11 @@ class BusClient:
         correlation_id: str,
         stream: str = "coordination",
         payload: Optional[Dict[str, Any]] = None,
-        event_id: Optional[str] = None
+        event_id: Optional[str] = None,
+        idempotency_key: Optional[str] = None
     ) -> Dict[str, Any]:
         """
-        Post message to bus (atomic append).
+        Post message to bus (atomic append with idempotency).
 
         Args:
             from_agent: Source agent (CC, CU, CD, CG, GG, Tu)
@@ -93,10 +126,22 @@ class BusClient:
             stream: coordination, governance, monitoring, telemetry
             payload: Message payload dictionary
             event_id: Optional event ID (auto-generated if not provided)
+            idempotency_key: Optional idempotency key (prevents duplicate processing)
 
         Returns:
-            Posted message dictionary
+            Posted message dictionary (or cached result if duplicate)
         """
+        # Check idempotency (Google Cloud Pub/Sub pattern)
+        if idempotency_key:
+            if self.idempotency_store.is_processed(idempotency_key):
+                cached_result = self.idempotency_store.get_cached_result(idempotency_key)
+                logger.info(
+                    "idempotent_request_replayed",
+                    idempotency_key=idempotency_key,
+                    correlation_id=correlation_id
+                )
+                return cached_result
+
         if payload is None:
             payload = {}
 
@@ -117,6 +162,10 @@ class BusClient:
             "event_id": event_id
         }
 
+        # Add idempotency_key to message if provided
+        if idempotency_key:
+            message["idempotency_key"] = idempotency_key
+
         # Atomic append to bus
         try:
             with open(self.bus_path, "a") as f:
@@ -128,8 +177,13 @@ class BusClient:
                 event_id=event_id,
                 from_agent=from_agent,
                 to=to,
-                correlation_id=correlation_id
+                correlation_id=correlation_id,
+                idempotency_key=idempotency_key
             )
+
+            # Mark as processed and cache result
+            if idempotency_key:
+                self.idempotency_store.mark_processed(idempotency_key, message)
 
             return message
 
@@ -137,7 +191,8 @@ class BusClient:
             logger.error(
                 "bus_post_failed",
                 error=str(e),
-                correlation_id=correlation_id
+                correlation_id=correlation_id,
+                idempotency_key=idempotency_key
             )
             raise
 
