@@ -1,0 +1,284 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/A-iCan/AiCan_2.0/bus/schema/aican_bus_v3.schema.json",
+  "title": "AiCan Bus v3 Message (Hybrid: SOP v22.2 + Industry Best Practices)",
+  "description": "Production-grade coordination message schema combining SOP v22.2 robustness with v3 idempotency and multi-pointer support",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "priority",
+    "sop",
+    "kind",
+    "ts",
+    "correlation_id",
+    "idempotency_key",
+    "stream",
+    "event_id"
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "enum": ["CU", "CC", "CD", "CG", "GG", "GH", "TU", "TAA1st", "TAA1sc", "TAA1co"],
+      "description": "Source agent identifier (SOP v22.2)"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^(ALL|[A-Z]{2,3}(,[A-Z]{2,3})*)$",
+      "description": "Target agent(s), comma-separated or ALL (SOP v22.2)"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0", "P1", "P2", "P3"],
+      "description": "Urgency level: P0=critical, P1=high, P2=medium, P3=low (SOP v22.2)"
+    },
+    "sop": {
+      "type": "string",
+      "pattern": "^v\\d+\\.\\d+(\\.\\d+)?$",
+      "description": "SOP version compliance (e.g., v22.2, v22.2.3)"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["message", "status", "directive"],
+      "description": "Message category: message=request/response, status=heartbeat, directive=action command (v3 addition)"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp in UTC (REQUIRED format: YYYY-MM-DDTHH:MM:SSZ)"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z]{2,3}-[a-z0-9-]+$",
+      "description": "Links related messages across operation lifecycle (format: agent-operation-id)"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z]{2,3}:[a-z-]+:[^:]+:[^:]+$",
+      "description": "Exactly-once processing key (format: agent:operation:msg_id:run_label) (v3 addition)"
+    },
+    "stream": {
+      "type": "string",
+      "enum": ["coordination", "governance", "monitoring", "telemetry"],
+      "description": "Message routing stream for filtering (SOP v22.2)"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z]{2,3}-[a-z-]+-[0-9]{3,}$",
+      "description": "Unique event identifier for traceability (format: agent-event-type-id) (SOP v22.2)"
+    },
+    "pointers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "External artifact URLs (GitHub comments, files, gists) (v3 addition)",
+      "default": []
+    },
+    "channel": {
+      "type": "string",
+      "pattern": "^(issue-\\d+|pr-\\d+|bus)$",
+      "description": "Communication channel identifier (e.g., issue-525, pr-163) (v3 addition)"
+    },
+    "body": {
+      "type": "object",
+      "description": "Message-specific payload",
+      "properties": {
+        "directive": {
+          "type": "string",
+          "enum": ["auto-pr", "merge", "validate", "research", "analyze"],
+          "description": "Action to execute (for kind=directive)"
+        },
+        "payload_pointer": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to payload content (code, patch, document)"
+        },
+        "payload_signature": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "HMAC-SHA256 signature of payload_pointer (REQUIRED for auto-pr directive)"
+        },
+        "target_path": {
+          "type": "string",
+          "description": "File path for directive operations (e.g., docs/report.md)"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500,
+          "description": "Human-readable description (10-500 chars)"
+        },
+        "in_reply_to": {
+          "type": "string",
+          "description": "Original message idempotency_key (for replies)"
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["keep", "integrate", "omit", "uncertain"],
+          "description": "CG decision per H0M+KIO framework"
+        },
+        "nnp_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Neural Network Parallel score (0-1): ≥0.70=keep, 0.40-0.69=integrate, <0.40=omit"
+        },
+        "analysis_pointer": {
+          "type": "string",
+          "format": "uri",
+          "description": "URL to detailed analysis document (for CG replies)"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Additional context or reasoning (max 2000 chars)"
+        },
+        "meta": {
+          "type": "object",
+          "properties": {
+            "tags": {
+              "type": "array",
+              "items": {"type": "string"},
+              "description": "Searchable tags (e.g., research, monetization, security)"
+            },
+            "run_label": {
+              "type": "string",
+              "pattern": "^r\\d{3,}$",
+              "description": "Coordination cycle identifier (e.g., r001, r042)"
+            },
+            "cycle": {
+              "type": "string",
+              "description": "Equivalent to run_label for backward compatibility"
+            }
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACK", "IN_PROGRESS", "PENDING_REVIEW", "CHANGES_REQUESTED", "APPROVED", "COMPLETE", "FAILED"],
+          "description": "Task status (for kind=status)"
+        },
+        "processed": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "List of processed idempotency_keys (for kind=status)"
+        },
+        "skipped": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "List of skipped idempotency_keys (for kind=status)"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "idempotency_key": {"type": "string"},
+              "error_code": {"type": "string"},
+              "error_message": {"type": "string"}
+            }
+          },
+          "description": "Errors encountered during processing (for kind=status)"
+        }
+      },
+      "additionalProperties": true
+    },
+    "verification": {
+      "type": "object",
+      "description": "Execution proof (REQUIRED for kind=status with status=COMPLETE) (SOP v22.2)",
+      "required": ["command", "output", "timestamp", "agent_id"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "Shell command executed (e.g., 'curl http://localhost:8080/health')"
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 5000,
+          "description": "Command result summary (max 5000 chars)"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When verification was performed (UTC)"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Agent that performed verification (e.g., CC, CU, CG)"
+        }
+      }
+    },
+    "retry_metadata": {
+      "type": "object",
+      "description": "AWS EventBridge-style retry tracking (v3 addition)",
+      "properties": {
+        "attempt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 185,
+          "description": "Current retry attempt (1-185, AWS EventBridge max)"
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum retry attempts before DLQ"
+        },
+        "backoff_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Current backoff delay in milliseconds (exponential: 2000, 4000, 8000, 16000, 32000)"
+        },
+        "next_retry_ts": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Scheduled time for next retry (UTC)"
+        },
+        "first_attempt_ts": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of first processing attempt (UTC)"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "body": {
+            "properties": {
+              "directive": {"const": "auto-pr"}
+            },
+            "required": ["directive"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "body": {
+            "required": ["payload_pointer", "payload_signature"]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {"const": "status"},
+          "body": {
+            "properties": {
+              "status": {"const": "COMPLETE"}
+            }
+          }
+        }
+      },
+      "then": {
+        "required": ["verification"]
+      }
+    }
+  ]
+}
