@@ -1,5 +1,5 @@
 import { CacheService } from './CacheService';
-import { telemetryService } from './TelemetryService';
+import { TelemetryService } from './TelemetryService';
 import { explanationService } from './ExplanationService';
 
 // Type definitions matching V5.1 engine types
@@ -156,7 +156,7 @@ export class OptimizationService {
    * 5. Generate explanation (LLM Analyst)
    */
   public async optimizeHand(cards: string[]): Promise<OptimizationResult> {
-    telemetryService.post('ANALYSIS_START', { cardCount: cards.length });
+    TelemetryService.post('ANALYSIS_START', { cardCount: cards.length });
     const startTime = performance.now();
 
     try {
@@ -169,7 +169,7 @@ export class OptimizationService {
       const cacheKey = `optimize:${cards.slice().sort().join('-')}`;
       const cached = CacheService.get<OptimizationResult>(cacheKey);
       if (cached) {
-        telemetryService.post('ANALYSIS_CACHE_HIT');
+        TelemetryService.post('ANALYSIS_CACHE_HIT');
         return cached;
       }
 
@@ -210,7 +210,7 @@ export class OptimizationService {
       CacheService.set(cacheKey, result, 24 * 60 * 60 * 1000); // 1 day cache
 
       const duration = performance.now() - startTime;
-      telemetryService.post('ANALYSIS_COMPLETE', {
+      TelemetryService.post('ANALYSIS_COMPLETE', {
         duration,
         candidateCount: analyzeResponse.count,
         ev: evResponse.mean,
@@ -222,7 +222,7 @@ export class OptimizationService {
     } catch (error) {
       const duration = performance.now() - startTime;
       const errorMessage = error instanceof Error ? error.message : String(error);
-      telemetryService.post('ANALYSIS_ERROR', { duration, error: errorMessage });
+      TelemetryService.post('ANALYSIS_ERROR', { duration, error: errorMessage });
       throw error;
     }
   }
@@ -241,11 +241,7 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
-      const errorData = await response.json().catch((jsonError: unknown) => {
-        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
-        return {} as { message?: string };
-      });
+      const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message || `API error: ${response.statusText}`);
     }
 
@@ -271,11 +267,7 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
-      const errorData = await response.json().catch((jsonError: unknown) => {
-        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
-        return {} as { message?: string };
-      });
+      const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message || `EV API error: ${response.statusText}`);
     }
 
@@ -297,11 +289,7 @@ export class OptimizationService {
     });
 
     if (!response.ok) {
-      // Rule 1 Compliance: Log JSON parsing errors instead of silently swallowing
-      const errorData = await response.json().catch((jsonError: unknown) => {
-        console.warn('Failed to parse error response JSON:', jsonError instanceof Error ? jsonError.message : String(jsonError));
-        return {} as { message?: string };
-      });
+      const errorData = await response.json().catch(() => ({}));
       throw new Error(errorData.message || `Score API error: ${response.statusText}`);
     }
 
