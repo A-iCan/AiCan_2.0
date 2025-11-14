@@ -32,8 +32,11 @@ from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional
 
 import structlog
+from opentelemetry import trace
+from opentelemetry.trace import Status, StatusCode
 
 logger = structlog.get_logger()
+tracer = trace.get_tracer(__name__)
 
 
 class BusClient:
@@ -97,49 +100,65 @@ class BusClient:
         Returns:
             Posted message dictionary
         """
-        if payload is None:
-            payload = {}
+        with tracer.start_as_current_span(
+            "bus.post_message",
+            attributes={
+                "bus.from": from_agent,
+                "bus.to": to,
+                "bus.priority": priority,
+                "bus.type": msg_type,
+                "bus.correlation_id": correlation_id,
+                "bus.stream": stream,
+            }
+        ) as span:
+            if payload is None:
+                payload = {}
 
-        if event_id is None:
-            timestamp_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
-            event_id = f"{from_agent.lower()}-{msg_type.lower()}-{timestamp_id}"
+            if event_id is None:
+                timestamp_id = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
+                event_id = f"{from_agent.lower()}-{msg_type.lower()}-{timestamp_id}"
 
-        message = {
-            "from": from_agent,
-            "to": to,
-            "priority": priority,
-            "sop": "v25.1",
-            "type": msg_type,
-            "ts": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "correlation_id": correlation_id,
-            "stream": stream,
-            "payload": payload,
-            "event_id": event_id
-        }
+            span.set_attribute("bus.event_id", event_id)
 
-        # Atomic append to bus
-        try:
-            with open(self.bus_path, "a") as f:
-                json.dump(message, f, separators=(",", ":"))
-                f.write("\n")
+            message = {
+                "from": from_agent,
+                "to": to,
+                "priority": priority,
+                "sop": "v25.1",
+                "type": msg_type,
+                "ts": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                "correlation_id": correlation_id,
+                "stream": stream,
+                "payload": payload,
+                "event_id": event_id
+            }
 
-            logger.info(
-                "bus_message_posted",
-                event_id=event_id,
-                from_agent=from_agent,
-                to=to,
-                correlation_id=correlation_id
-            )
+            # Atomic append to bus
+            try:
+                with open(self.bus_path, "a") as f:
+                    json.dump(message, f, separators=(",", ":"))
+                    f.write("\n")
 
-            return message
+                logger.info(
+                    "bus_message_posted",
+                    event_id=event_id,
+                    from_agent=from_agent,
+                    to=to,
+                    correlation_id=correlation_id
+                )
 
-        except Exception as e:
-            logger.error(
-                "bus_post_failed",
-                error=str(e),
-                correlation_id=correlation_id
-            )
-            raise
+                span.set_status(Status(StatusCode.OK))
+                return message
+
+            except Exception as e:
+                logger.error(
+                    "bus_post_failed",
+                    error=str(e),
+                    correlation_id=correlation_id
+                )
+                span.set_status(Status(StatusCode.ERROR, str(e)))
+                span.record_exception(e)
+                raise
 
     async def listen(
         self,
@@ -160,35 +179,48 @@ class BusClient:
         Yields:
             Message dictionaries matching filters
         """
-        start_time = asyncio.get_event_loop().time()
+        with tracer.start_as_current_span(
+            "bus.listen",
+            attributes={
+                "bus.correlation_id": correlation_id or "any",
+                "bus.to_agent": to_agent or "any",
+                "bus.poll_interval": poll_interval,
+                "bus.timeout": timeout or 0,
+            }
+        ) as span:
+            start_time = asyncio.get_event_loop().time()
+            message_count = 0
 
-        while True:
-            # Check timeout
-            if timeout and (asyncio.get_event_loop().time() - start_time) > timeout:
-                logger.info(
-                    "bus_listen_timeout",
-                    correlation_id=correlation_id,
-                    timeout=timeout
-                )
-                break
+            while True:
+                # Check timeout
+                if timeout and (asyncio.get_event_loop().time() - start_time) > timeout:
+                    logger.info(
+                        "bus_listen_timeout",
+                        correlation_id=correlation_id,
+                        timeout=timeout
+                    )
+                    span.set_attribute("bus.messages_received", message_count)
+                    span.set_status(Status(StatusCode.OK))
+                    break
 
-            # Read new messages from bus
-            messages = await self._read_new_messages()
+                # Read new messages from bus
+                messages = await self._read_new_messages()
 
-            # Filter and yield
-            for msg in messages:
-                # Filter by correlation_id
-                if correlation_id and msg.get("correlation_id") != correlation_id:
-                    continue
+                # Filter and yield
+                for msg in messages:
+                    # Filter by correlation_id
+                    if correlation_id and msg.get("correlation_id") != correlation_id:
+                        continue
 
-                # Filter by to_agent
-                if to_agent and msg.get("to") not in [to_agent, "ALL"]:
-                    continue
+                    # Filter by to_agent
+                    if to_agent and msg.get("to") not in [to_agent, "ALL"]:
+                        continue
 
-                yield msg
+                    message_count += 1
+                    yield msg
 
-            # Wait before next poll
-            await asyncio.sleep(poll_interval)
+                # Wait before next poll
+                await asyncio.sleep(poll_interval)
 
     async def _read_new_messages(self) -> List[Dict[str, Any]]:
         """
