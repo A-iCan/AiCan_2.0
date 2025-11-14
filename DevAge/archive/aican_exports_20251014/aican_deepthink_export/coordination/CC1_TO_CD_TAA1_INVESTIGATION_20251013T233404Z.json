@@ -1,0 +1,21 @@
+{
+  "request_id": "CC1_TO_CD_TAA1_INVESTIGATION",
+  "type": "CC1_MESSAGE",
+  "action": "TAA1_INVESTIGATION",
+  "priority": "P2",
+  "timestamp": "20251013T233404Z",
+  "from": "CC1",
+  "to": "CD",
+  "payload": {
+    "issue": "taa1_ack_watchdog.py crashing every 60s",
+    "crash_count": 3,
+    "crash_times": [
+      "233130Z",
+      "233230Z",
+      "233330Z"
+    ],
+    "status": "Agent file not found in s23g",
+    "recommendation": "CD: Check if taa1_ack_watchdog should be disabled or if file is missing",
+    "priority": "P1"
+  }
+}

@@ -86,7 +86,7 @@ pip install -r bridge/requirements.txt
 export ORCHESTRATOR_APP_ID=2182121
 export ORCHESTRATOR_PRIVATE_KEY="$(cat path/to/private-key.pem)"
 export BRIDGE_HMAC_SECRET="$(openssl rand -hex 32)"
-export BRIDGE_OWNER_REPO=A-iCan/AiCan_2.0
+export BRIDGE_OWNER_REPO=teano-uTTu-9788/AiCan_2.0
 
 # Run Flask development server
 python bridge/app.py
@@ -105,7 +105,7 @@ docker run -p 8080:8080 \
   -e ORCHESTRATOR_APP_ID=2182121 \
   -e ORCHESTRATOR_PRIVATE_KEY="$(cat path/to/key.pem)" \
   -e BRIDGE_HMAC_SECRET="your-secret" \
-  -e BRIDGE_OWNER_REPO=A-iCan/AiCan_2.0 \
+  -e BRIDGE_OWNER_REPO=teano-uTTu-9788/AiCan_2.0 \
   trusted-bridge:latest
 ```
 
@@ -198,7 +198,7 @@ Accepts authenticated GG directive to create branch and PR.
 | `ORCHESTRATOR_APP_ID` | GitHub App ID | `2182121` |
 | `ORCHESTRATOR_PRIVATE_KEY` | GitHub App private key (PEM format) | Contents of `.pem` file |
 | `BRIDGE_HMAC_SECRET` | HMAC secret for request verification | Strong random string |
-| `BRIDGE_OWNER_REPO` | Target repository (owner/repo) | `A-iCan/AiCan_2.0` |
+| `BRIDGE_OWNER_REPO` | Target repository (owner/repo) | `teano-uTTu-9788/AiCan_2.0` |
 
 ### Optional Environment Variables
 

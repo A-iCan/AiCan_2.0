@@ -1,0 +1,29 @@
+{
+  "schema": "v2",
+  "type": "ALERT",
+  "action": "PERFORMANCE_DEGRADATION_DETECTED",
+  "timestamp": "2025-10-10T03:16:58.743344+00:00",
+  "from": "SYSTEM_PERFORMANCE_AGENT",
+  "to": "CC_EXECUTOR",
+  "priority": "P1_HIGH",
+  "degradation": {
+    "alerts": [
+      {
+        "metric": "latency",
+        "baseline": 18.810000000000002,
+        "current": 89.028,
+        "degradation_pct": 373.30143540669854,
+        "severity": "HIGH"
+      },
+      {
+        "metric": "cpu",
+        "baseline": 48.2,
+        "current": 50.9,
+        "degradation_pct": 5.601659751037335,
+        "severity": "MEDIUM"
+      }
+    ],
+    "degradation_detected": true
+  },
+  "recommendation": "PAUSE subagent deployment until connectivity/performance restored"
+}

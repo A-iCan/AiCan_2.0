@@ -1,0 +1,55 @@
+# Development directories
+DevAge/
+.venv/
+venv/
+env/
+node_modules/
+__pycache__/
+
+# Git
+.git/
+.github/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Tests
+tests/
+test_*.py
+*_test.py
+*.test.js
+*.spec.js
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Archives
+archive/
+*.tar.gz
+*.zip
+*.tgz
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Temporary files
+tmp/
+temp/
+*.tmp

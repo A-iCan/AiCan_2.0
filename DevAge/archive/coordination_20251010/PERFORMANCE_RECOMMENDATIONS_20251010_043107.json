@@ -1,0 +1,34 @@
+{
+  "schema": "v2",
+  "task_id": "perf_rec_20251010_043107",
+  "type": "RECOMMENDATION",
+  "action": "REVIEW_PERFORMANCE_BOTTLENECKS",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-10T04:31:07.307017+00:00",
+  "from": "PERFORMANCE_PROFILING_AGENT",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "recommendations": [
+      "[HIGH] Investigate CPU-intensive processes. Consider scaling or optimization.",
+      "[MEDIUM] Stale coordination files detected. Review file cleanup process.",
+      "[MEDIUM] High coordination file count detected. Implement cleanup policy."
+    ],
+    "bottlenecks": [
+      {
+        "type": "HIGH_CPU",
+        "severity": "HIGH",
+        "value": 85.5,
+        "threshold": 80,
+        "recommendation": "Investigate CPU-intensive processes. Consider scaling or optimization."
+      },
+      {
+        "type": "STALE_COORDINATION_FILES",
+        "severity": "MEDIUM",
+        "value": 23945.14008808136,
+        "threshold": 300,
+        "recommendation": "Stale coordination files detected. Review file cleanup process."
+      }
+    ],
+    "action_required": true
+  }
+}

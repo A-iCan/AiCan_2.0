@@ -1,0 +1,406 @@
+{
+  "deployment_plan": {
+    "title": "Prometheus Metrics Deployment - Phase 2",
+    "version": "1.0.0",
+    "timestamp": "2025-10-06T07:35:00Z",
+    "status": "ready_for_deployment",
+    "phase": "P2_PROMETHEUS_METRICS"
+  },
+  "objectives": {
+    "primary": "Deploy Prometheus monitoring endpoint with Golden Signals metrics",
+    "secondary": [
+      "Enable real-time system observability",
+      "Provide P95 latency tracking",
+      "Monitor error rates and throughput",
+      "Track system saturation metrics"
+    ]
+  },
+  "golden_signals_implementation": {
+    "latency": {
+      "metric": "relay_task_latency_p95",
+      "type": "Histogram",
+      "description": "P95 latency for task execution",
+      "unit": "seconds",
+      "buckets": [0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 30.0, 60.0],
+      "slo_target": "< 2.0 seconds"
+    },
+    "errors": {
+      "metric": "relay_error_rate",
+      "type": "Gauge",
+      "description": "Percentage of failed tasks",
+      "unit": "percentage",
+      "slo_target": "< 1.0%"
+    },
+    "traffic": {
+      "metric": "relay_throughput_tpm",
+      "type": "Counter",
+      "description": "Tasks processed per minute",
+      "unit": "tasks/minute",
+      "slo_target": "> 10 TPM"
+    },
+    "saturation": {
+      "metric": "relay_cpu_percent",
+      "type": "Gauge",
+      "description": "CPU usage percentage",
+      "unit": "percentage",
+      "slo_target": "< 80%"
+    }
+  },
+  "components_deployed": {
+    "prometheus_exporter": {
+      "path": "/Users/nguythe/DevAge/s23g/monitoring/prometheus_exporter.py",
+      "port": 9090,
+      "endpoint": "http://localhost:9090/metrics",
+      "status": "created",
+      "solid_compliance": {
+        "single_responsibility": true,
+        "open_closed": true,
+        "liskov_substitution": true,
+        "interface_segregation": true,
+        "dependency_inversion": true
+      },
+      "classes": [
+        "PrometheusExporter (main orchestrator)",
+        "LatencyCollector (latency metrics)",
+        "ErrorRateCollector (error tracking)",
+        "ThroughputCollector (traffic metrics)",
+        "SaturationCollector (resource usage)",
+        "AgentMonitor (agent tracking)",
+        "SystemHealthChecker (health status)"
+      ],
+      "interfaces": [
+        "IMetricsCollector (metrics collection protocol)",
+        "IMetricsStorage (storage abstraction)",
+        "IHealthChecker (health checking protocol)"
+      ]
+    },
+    "metrics_collector": {
+      "path": "/Users/nguythe/DevAge/s23g/monitoring/collect_metrics.py",
+      "purpose": "Periodic metrics collection from JSONL to SQLite",
+      "interval": "60 seconds (configurable)",
+      "status": "created",
+      "features": [
+        "JSONL to SQLite transformation",
+        "Automatic cleanup of old metrics (7 days)",
+        "Metrics summary generation",
+        "Continuous and one-shot modes"
+      ]
+    }
+  },
+  "deployment_architecture": {
+    "data_flow": [
+      "Agent execution → agent_metrics.jsonl",
+      "collect_metrics.py → SQLite (metrics.db)",
+      "prometheus_exporter.py → reads SQLite",
+      "Prometheus scrapes → :9090/metrics",
+      "Grafana visualizes → dashboards"
+    ],
+    "storage_layer": {
+      "primary": "SQLite (/Users/nguythe/DevAge/s23g/monitoring/metrics.db)",
+      "backup": "JSONL (/Users/nguythe/DevAge/s23g/monitoring/agent_metrics.jsonl)",
+      "retention": "7 days"
+    },
+    "monitoring_stack": {
+      "metrics_exporter": "prometheus_exporter.py (port 9090)",
+      "data_collector": "collect_metrics.py (60s interval)",
+      "prometheus_server": "TBD - requires external Prometheus installation",
+      "grafana_dashboard": "TBD - Phase 3 deliverable"
+    }
+  },
+  "deployment_steps": {
+    "step_1_verification": {
+      "title": "Verify Prerequisites",
+      "commands": [
+        "pip install prometheus-client psutil",
+        "ls -la /Users/nguythe/DevAge/s23g/monitoring/",
+        "ps aux | grep prometheus_exporter | grep -v grep"
+      ],
+      "validation": "Ensure Python dependencies installed and no conflicting processes"
+    },
+    "step_2_permissions": {
+      "title": "Set Execution Permissions",
+      "commands": [
+        "chmod +x /Users/nguythe/DevAge/s23g/monitoring/prometheus_exporter.py",
+        "chmod +x /Users/nguythe/DevAge/s23g/monitoring/collect_metrics.py"
+      ],
+      "validation": "Scripts executable"
+    },
+    "step_3_test_collector": {
+      "title": "Test Metrics Collector (One-Shot)",
+      "command": "python3 /Users/nguythe/DevAge/s23g/monitoring/collect_metrics.py --once",
+      "expected_output": "Collected metrics, stored samples, summary displayed",
+      "validation": "No errors, metrics.db created/updated"
+    },
+    "step_4_test_exporter": {
+      "title": "Test Prometheus Exporter",
+      "command": "python3 /Users/nguythe/DevAge/s23g/monitoring/prometheus_exporter.py --interval 30 &",
+      "background": true,
+      "validation": [
+        "curl http://localhost:9090/metrics | grep relay_",
+        "Verify Golden Signals metrics present"
+      ]
+    },
+    "step_5_continuous_deployment": {
+      "title": "Deploy Continuous Collection",
+      "commands": [
+        "nohup python3 /Users/nguythe/DevAge/s23g/monitoring/collect_metrics.py > /Users/nguythe/DevAge/s23g/monitoring/collector.log 2>&1 &",
+        "nohup python3 /Users/nguythe/DevAge/s23g/monitoring/prometheus_exporter.py > /Users/nguythe/DevAge/s23g/monitoring/exporter.log 2>&1 &"
+      ],
+      "validation": [
+        "ps aux | grep collect_metrics | grep -v grep",
+        "ps aux | grep prometheus_exporter | grep -v grep",
+        "curl http://localhost:9090/metrics"
+      ]
+    },
+    "step_6_monitoring": {
+      "title": "Verify Continuous Operation",
+      "commands": [
+        "tail -f /Users/nguythe/DevAge/s23g/monitoring/collector.log",
+        "tail -f /Users/nguythe/DevAge/s23g/monitoring/exporter.log",
+        "watch -n 5 'curl -s http://localhost:9090/metrics | grep relay_cpu_percent'"
+      ],
+      "duration": "5 minutes",
+      "validation": "Metrics updating continuously"
+    }
+  },
+  "prometheus_metrics_exposed": {
+    "golden_signals": [
+      "relay_task_latency_seconds (Histogram with P95)",
+      "relay_error_rate (Gauge, percentage)",
+      "relay_throughput_tpm (Counter, tasks/minute)",
+      "relay_cpu_percent (Gauge, CPU saturation)"
+    ],
+    "auxiliary_metrics": [
+      "relay_memory_percent (Gauge)",
+      "relay_disk_percent (Gauge)",
+      "relay_active_agents (Gauge)",
+      "relay_system_health (Gauge, 0/1)",
+      "relay_errors_total (Counter)",
+      "relay_success_total (Counter)",
+      "relay_tasks_total (Counter)"
+    ],
+    "system_info": [
+      "relay_system_info (Info metric with version, deployment, golden_signals)"
+    ]
+  },
+  "grafana_integration_preparation": {
+    "phase": "Phase 3",
+    "prometheus_datasource": {
+      "url": "http://localhost:9090",
+      "type": "prometheus"
+    },
+    "suggested_dashboards": [
+      {
+        "name": "Golden Signals Overview",
+        "panels": [
+          "P95 Latency (Time Series)",
+          "Error Rate (Gauge)",
+          "Throughput TPM (Graph)",
+          "CPU Saturation (Time Series)"
+        ]
+      },
+      {
+        "name": "System Health",
+        "panels": [
+          "Active Agents (Stat)",
+          "Memory Usage (Gauge)",
+          "Disk Usage (Gauge)",
+          "Health Status (Binary)"
+        ]
+      },
+      {
+        "name": "Task Analytics",
+        "panels": [
+          "Total Tasks (Counter)",
+          "Success vs Errors (Pie Chart)",
+          "Task Duration Distribution (Heatmap)"
+        ]
+      }
+    ]
+  },
+  "solid_compliance_validation": {
+    "single_responsibility": {
+      "compliant": true,
+      "evidence": [
+        "LatencyCollector: Only handles latency metrics",
+        "ErrorRateCollector: Only handles error tracking",
+        "ThroughputCollector: Only handles throughput",
+        "SaturationCollector: Only handles resource metrics",
+        "AgentMonitor: Only monitors agent processes",
+        "SystemHealthChecker: Only checks health"
+      ]
+    },
+    "open_closed": {
+      "compliant": true,
+      "evidence": [
+        "IMetricsCollector protocol allows new collectors without modifying existing",
+        "IMetricsStorage allows different storage backends",
+        "Collectors can be extended via inheritance"
+      ]
+    },
+    "liskov_substitution": {
+      "compliant": true,
+      "evidence": [
+        "SQLiteMetricsStorage implements IMetricsStorage fully",
+        "All collectors implement IMetricsCollector protocol",
+        "Substitutable implementations don't break contracts"
+      ]
+    },
+    "interface_segregation": {
+      "compliant": true,
+      "evidence": [
+        "IMetricsCollector: Specific to metrics collection",
+        "IMetricsStorage: Specific to storage operations",
+        "IHealthChecker: Specific to health checking",
+        "No fat interfaces forcing unused methods"
+      ]
+    },
+    "dependency_inversion": {
+      "compliant": true,
+      "evidence": [
+        "PrometheusExporter depends on IMetricsStorage abstraction",
+        "Collectors receive storage via dependency injection",
+        "No direct instantiation of concrete classes in high-level modules"
+      ]
+    }
+  },
+  "testing_protocol": {
+    "unit_tests": {
+      "required": true,
+      "coverage_target": "80%",
+      "test_files": [
+        "test_prometheus_exporter.py",
+        "test_metrics_collector.py"
+      ]
+    },
+    "integration_tests": {
+      "scenarios": [
+        "Collector → SQLite → Exporter data flow",
+        "Prometheus scraping → metrics endpoint",
+        "Health check thresholds triggering"
+      ]
+    },
+    "performance_tests": {
+      "metrics_collection_latency": "< 100ms",
+      "exporter_response_time": "< 50ms",
+      "memory_overhead": "< 50MB"
+    }
+  },
+  "operational_readiness": {
+    "logging": {
+      "level": "INFO",
+      "format": "timestamp - name - level - message",
+      "destinations": [
+        "stdout",
+        "collector.log",
+        "exporter.log"
+      ]
+    },
+    "error_handling": {
+      "database_errors": "Logged, non-fatal",
+      "network_errors": "Logged, retry on next iteration",
+      "parsing_errors": "Logged, skip bad records"
+    },
+    "monitoring_the_monitoring": {
+      "exporter_health_check": "relay_system_health metric",
+      "collector_process_check": "ps aux | grep collect_metrics",
+      "metrics_freshness": "Check timestamp in latest metrics"
+    }
+  },
+  "rollback_plan": {
+    "steps": [
+      "1. Stop processes: pkill -f prometheus_exporter.py",
+      "2. Stop collector: pkill -f collect_metrics.py",
+      "3. Verify port 9090 freed: lsof -i :9090",
+      "4. Archive logs: mv *.log /Users/nguythe/DevAge/s23g/monitoring/logs/",
+      "5. Restore previous state if needed"
+    ]
+  },
+  "next_steps": {
+    "immediate": [
+      "Await deployment approval",
+      "Execute deployment steps 1-6",
+      "Verify all metrics exposed correctly"
+    ],
+    "phase_3": [
+      "Install Prometheus server",
+      "Configure Prometheus to scrape localhost:9090",
+      "Create Grafana dashboards",
+      "Set up alerting rules"
+    ],
+    "future_enhancements": [
+      "Add custom metrics for business KPIs",
+      "Implement distributed tracing integration",
+      "Add anomaly detection on metrics",
+      "Create SLO-based alerting"
+    ]
+  },
+  "approval_chain": {
+    "code_review": {
+      "status": "pending",
+      "reviewer": "code-quality-researcher",
+      "requirements": [
+        "SOLID compliance verification",
+        "Security review",
+        "Performance assessment"
+      ]
+    },
+    "tu_approval": {
+      "status": "pending",
+      "approver": "Tu (general-purpose agent)",
+      "requirements": [
+        "Technical assessment from Code",
+        "Deployment readiness confirmation",
+        "Risk assessment review"
+      ]
+    },
+    "deployment_authorization": {
+      "status": "awaiting_approval",
+      "final_approver": "User or Tu",
+      "constraints": [
+        "Planning + code generation completed",
+        "No deployment without approval",
+        "Full validation required first"
+      ]
+    }
+  },
+  "deliverables": {
+    "code_artifacts": [
+      "/Users/nguythe/DevAge/s23g/monitoring/prometheus_exporter.py",
+      "/Users/nguythe/DevAge/s23g/monitoring/collect_metrics.py"
+    ],
+    "documentation": [
+      "/Users/nguythe/DevAge/s23g/outcomes/PROMETHEUS_DEPLOYMENT_PLAN_20251006.json"
+    ],
+    "metrics_exposed": 13,
+    "golden_signals_implemented": 4
+  },
+  "success_criteria": {
+    "functional": [
+      "Prometheus endpoint accessible on port 9090",
+      "All Golden Signals metrics exposed",
+      "Metrics updating every 60 seconds",
+      "No errors in logs for 5 minutes continuous operation"
+    ],
+    "performance": [
+      "Exporter response time < 50ms",
+      "Collector processing time < 100ms",
+      "Memory usage < 50MB per process"
+    ],
+    "compliance": [
+      "100% SOLID principles adherence",
+      "Zero security vulnerabilities",
+      "Full code documentation",
+      "Integration tests passing"
+    ]
+  },
+  "deployment_readiness": {
+    "code_complete": true,
+    "documentation_complete": true,
+    "solid_compliance": true,
+    "approval_pending": true,
+    "ready_for_code_review": true,
+    "ready_for_deployment": false,
+    "reason": "Awaiting Code Agent technical assessment and Tu final approval"
+  }
+}

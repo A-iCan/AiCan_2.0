@@ -1,0 +1,287 @@
+{
+  "schema": "cc_heartbeat_v2",
+  "description": "Extended CC heartbeat with CG stall metrics (Priority 3 - Item 7)",
+  "emission_interval_sec": 30,
+  "protocol": "H₀M|S²3G|ZeroRegression|K-I-O",
+  "date": "2025-10-09",
+
+  "schema_definition": {
+    "agent": {
+      "type": "string",
+      "value": "cc_executor",
+      "description": "Agent identifier"
+    },
+
+    "status": {
+      "type": "enum",
+      "values": ["OPERATIONAL", "DEGRADED", "FAILING", "CRASHED"],
+      "description": "Overall agent health status",
+      "transitions": {
+        "OPERATIONAL→DEGRADED": "error_rate > 0.05 OR latency_p95 > 1000ms OR stall_duration > 120s",
+        "DEGRADED→FAILING": "error_rate > 0.5 OR circuit_breaker == OPEN OR stall_duration > 600s",
+        "FAILING→CRASHED": "No heartbeat for 60 seconds"
+      }
+    },
+
+    "uptime": {
+      "session_start_utc": {
+        "type": "string",
+        "format": "ISO8601",
+        "example": "2025-10-09T12:00:00Z"
+      },
+      "uptime_seconds": {
+        "type": "number",
+        "description": "Seconds since session_start_utc"
+      },
+      "restart_count": {
+        "type": "number",
+        "description": "Number of restarts in current 24h window"
+      }
+    },
+
+    "coordination_metrics": {
+      "requests_sent_total": {
+        "type": "number",
+        "description": "Total CC→CD coordination files sent"
+      },
+      "responses_received_total": {
+        "type": "number",
+        "description": "Total CD→CC responses received"
+      },
+      "request_error_rate": {
+        "type": "number",
+        "range": "0-1",
+        "description": "Ratio of failed requests (timeouts + errors)"
+      },
+      "average_response_latency_ms": {
+        "type": "number",
+        "description": "Average time from request to ACK (milliseconds)"
+      },
+      "pending_requests": {
+        "type": "number",
+        "description": "Requests currently awaiting ACK"
+      },
+      "timeout_count_24h": {
+        "type": "number",
+        "description": "Requests that timed out in last 24 hours"
+      }
+    },
+
+    "stall_metrics": {
+      "description": "NEW in v2: Tracks CC blocking on CD unavailability (CG Priority 3 - Item 7)",
+
+      "waiting_for_ack_count": {
+        "type": "number",
+        "description": "Number of handshakes currently waiting for ACK",
+        "source": "HandshakeTimeoutManager.get_metrics().current_waiting"
+      },
+
+      "stall_duration_sec": {
+        "type": "number",
+        "description": "Longest time waiting for ACK (current worst case)",
+        "calculation": "max(now - request.sent_timestamp for all SENT requests)",
+        "threshold_warning": 120,
+        "threshold_critical": 600
+      },
+
+      "cleanup_pending_count": {
+        "type": "number",
+        "description": "Files eligible for safe fallback cleanup",
+        "source": "SafeFallbackCleanup.scan_cleanup_candidates() where safety==SAFE"
+      },
+
+      "cd_silence_duration_sec": {
+        "type": "number",
+        "description": "Time since last CD response received",
+        "calculation": "now - timestamp of newest CD_TO_CC_*.json file"
+      },
+
+      "autonomous_cleanup_executed": {
+        "type": "boolean",
+        "description": "Whether CC executed fallback cleanup this session"
+      },
+
+      "escalation_count_24h": {
+        "type": "number",
+        "description": "Timeout escalations emitted in last 24 hours",
+        "source": "HandshakeTimeoutManager.get_metrics().total_escalations"
+      }
+    },
+
+    "circuit_breaker_state": {
+      "status": {
+        "type": "enum",
+        "values": ["CLOSED", "OPEN", "HALF_OPEN"],
+        "description": "Circuit breaker state from cc_circuit_breaker.py"
+      },
+      "failure_count": {
+        "type": "number",
+        "description": "Consecutive failures in current state"
+      },
+      "backoff_level": {
+        "type": "number",
+        "range": "0-5",
+        "description": "Exponential backoff level (5 = escalation)"
+      },
+      "next_retry_utc": {
+        "type": "string",
+        "format": "ISO8601",
+        "description": "When circuit will attempt next request (OPEN state only)"
+      }
+    },
+
+    "watcher_health": {
+      "cc_watch_v5_pid": {
+        "type": "number or null",
+        "description": "Process ID of cc_watch_v5.py (null if not running)"
+      },
+      "cc_watch_v5_last_event_utc": {
+        "type": "string",
+        "format": "ISO8601",
+        "description": "Last FSEvents event received by watcher"
+      },
+      "watcher_silence_detected": {
+        "type": "boolean",
+        "description": "NEW v2: Whether fallback polling activated due to watcher silence"
+      },
+      "fallback_polling_active": {
+        "type": "boolean",
+        "description": "NEW v2: Whether polling mode currently active"
+      }
+    },
+
+    "golden_signals": {
+      "latency_p95_ms": {
+        "type": "number",
+        "description": "95th percentile coordination latency (request → ACK)"
+      },
+      "error_rate": {
+        "type": "number",
+        "range": "0-1",
+        "description": "Ratio of failed coordination attempts"
+      },
+      "throughput_rps": {
+        "type": "number",
+        "description": "Requests processed per second"
+      },
+      "saturation_queue_depth": {
+        "type": "number",
+        "description": "Pending coordination files (backlog)"
+      }
+    },
+
+    "degraded_mode": {
+      "description": "NEW in v2: Graceful degradation when CD unavailable (CG Priority 3 - Item 3)",
+
+      "active": {
+        "type": "boolean",
+        "description": "Whether CC is in degraded autonomy mode"
+      },
+
+      "trigger_reason": {
+        "type": "string",
+        "description": "Why degraded mode activated",
+        "examples": ["cd_timeout_600s", "circuit_breaker_open", "stall_critical"]
+      },
+
+      "core_tasks_active": {
+        "type": "array",
+        "description": "Tasks continuing in degraded mode",
+        "example": ["CG_phase_2_design", "monitoring", "documentation"]
+      },
+
+      "suspended_tasks": {
+        "type": "array",
+        "description": "Non-critical tasks suspended until coordination restored",
+        "example": ["watcher_deployment", "launchd_services", "p2_execution"]
+      }
+    }
+  },
+
+  "example_emission": {
+    "agent": "cc_executor",
+    "status": "DEGRADED",
+    "timestamp": "2025-10-09T19:30:00Z",
+
+    "uptime": {
+      "session_start_utc": "2025-10-09T12:30:00Z",
+      "uptime_seconds": 25200,
+      "restart_count": 0
+    },
+
+    "coordination_metrics": {
+      "requests_sent_total": 1765,
+      "responses_received_total": 3,
+      "request_error_rate": 0.998,
+      "average_response_latency_ms": 0,
+      "pending_requests": 1765,
+      "timeout_count_24h": 3
+    },
+
+    "stall_metrics": {
+      "waiting_for_ack_count": 3,
+      "stall_duration_sec": 1680,
+      "cleanup_pending_count": 1200,
+      "cd_silence_duration_sec": 27000,
+      "autonomous_cleanup_executed": true,
+      "escalation_count_24h": 3
+    },
+
+    "circuit_breaker_state": {
+      "status": "OPEN",
+      "failure_count": 1765,
+      "backoff_level": 5,
+      "next_retry_utc": "2025-10-09T19:31:00Z"
+    },
+
+    "watcher_health": {
+      "cc_watch_v5_pid": null,
+      "cc_watch_v5_last_event_utc": "2025-10-09T12:16:00Z",
+      "watcher_silence_detected": true,
+      "fallback_polling_active": true
+    },
+
+    "golden_signals": {
+      "latency_p95_ms": 2231130,
+      "error_rate": 0.998,
+      "throughput_rps": 0.0,
+      "saturation_queue_depth": 1765
+    },
+
+    "degraded_mode": {
+      "active": true,
+      "trigger_reason": "cd_timeout_1680s",
+      "core_tasks_active": [
+        "CG_phase_2_design",
+        "monitoring_heartbeats",
+        "documentation_30h_report",
+        "fallback_cleanup"
+      ],
+      "suspended_tasks": [
+        "watcher_verification",
+        "launchd_deployment",
+        "p2_command_execution",
+        "cd_collaboration_tasks"
+      ]
+    }
+  },
+
+  "integration_notes": {
+    "data_sources": [
+      "HandshakeTimeoutManager.get_metrics() → stall_metrics",
+      "SafeFallbackCleanup.get_metrics() → cleanup_pending_count",
+      "cc_circuit_breaker.py state → circuit_breaker_state",
+      "filesystem mtime checks → cd_silence_duration_sec",
+      "ps aux | grep watch → watcher_health.cc_watch_v5_pid"
+    ],
+
+    "emission_logic": "Emit every 30 seconds via cc_heartbeat_emitter.py (to be implemented)",
+
+    "consumers": [
+      "CD monitoring (real-time awareness of CC stall state)",
+      "Dashboard UI (visualize stall duration, degraded mode)",
+      "Alerting (trigger on stall_duration > 600s)",
+      "RCA analysis (audit trail of coordination gaps)"
+    ]
+  }
+}

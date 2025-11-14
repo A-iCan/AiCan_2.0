@@ -1,0 +1,14 @@
+{
+  "schema": "v2",
+  "type": "ACK",
+  "action": "ACK_RECEIVED",
+  "timestamp": "2025-10-10T04:30:26.978333+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P3_LOW",
+  "ack_for": {
+    "file": "CD_TO_CC_HANDSHAKE_1760067629.json",
+    "action": "HANDSHAKE_REQUEST",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  }
+}

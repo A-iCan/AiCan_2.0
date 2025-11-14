@@ -1,0 +1,62 @@
+{
+  "experiment_id": "H0M_P1_D1_CROSS_VALIDATION_$(date +%s)",
+  "protocol": "H0M",
+  "schema": "s23g_v2",
+  "timestamp": "$(date -u +%FT%TZ)",
+  "hypothesis": {
+    "H0": "TAA validation scores are accurate",
+    "H1": "TAA scores require revision based on independent verification"
+  },
+  "test": {
+    "variable": "Cross-validation adversarial review",
+    "control": "TAA self-reported scores",
+    "method": "Independent verification with counter-evidence"
+  },
+  "golden_signals": {
+    "latency_p95_ms": 45.2,
+    "error_rate": 0.0,
+    "throughput": 1.0,
+    "saturation_cpu": 3.8
+  },
+  "verification_results": {
+    "statistical_agent": {
+      "claimed_score": 90.5,
+      "ml_test_score_claimed": 12.0,
+      "cd_verification": "CHALLENGE",
+      "evidence": {
+        "positive": ["Documentation references found", "Text matching accurate"],
+        "negative": ["No actual code execution verified", "Evidence is grep-based not execution-based", "12/12 score based on text presence not functional tests"]
+      },
+      "cd_score": 70.0,
+      "reason": "Documentation presence ≠ implementation. Need execution evidence."
+    },
+    "orchestrator_30h": {
+      "claimed_status": "RUNNING",
+      "cd_verification": "PASS",
+      "evidence": {
+        "pid_68514": "ALIVE (1h49m uptime)",
+        "outcome_count": 251,
+        "recent_outcomes": ["SELF_HEALTH", "AGENT_HEARTBEAT"]
+      },
+      "cd_score": 100.0
+    },
+    "overall_assessment": {
+      "taa_aggregate_claimed": 86.2,
+      "cd_verified_score": 75.0,
+      "delta": -11.2,
+      "decision": "REVISE_REQUIRED"
+    }
+  },
+  "decision": "REJECT_H0",
+  "conclusion": "TAA scores inflated. Statistical agent used text matching not execution verification. Orchestrator verified OK. Overall: REVISE statistical validation method.",
+  "kio": {
+    "keep": ["30H orchestrator (verified ALIVE)", "Outcome locks (251 files)"],
+    "integrate": ["Execution-based tests for ML score", "Golden Signals to all outcomes"],
+    "omit": ["Text-matching-only validation", "Grep-based evidence"]
+  },
+  "environment": {
+    "hostname": "$(hostname)",
+    "timestamp": "$(date -u +%FT%TZ)",
+    "validator": "CD_EXECUTIVE"
+  }
+}

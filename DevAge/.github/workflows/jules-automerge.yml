@@ -1,0 +1,37 @@
+name: Auto-Merge Jules PRs
+
+on:
+  pull_request:
+    types: [opened, labeled]
+
+jobs:
+  enable-automerge:
+    name: "Enable Auto-Merge for Jules PRs"
+    runs-on: ubuntu-latest
+    if: |
+      github.event.pull_request.user.login == 'google-labs-jules[bot]' &&
+      contains(github.event.pull_request.labels.*.name, 'jules:auto')
+    steps:
+      - name: "Enable Auto-Merge"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+            });
+            
+            // Enable auto-merge if PR is ready
+            if (pr.mergeable && pr.mergeable_state === 'clean') {
+              await github.rest.pulls.enableAutoMerge({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: context.issue.number,
+                merge_method: 'squash'
+              });
+              console.log(`✅ Auto-merge enabled for PR #${context.issue.number}`);
+            } else {
+              console.log(`⏳ PR #${context.issue.number} not ready for auto-merge (mergeable: ${pr.mergeable}, state: ${pr.mergeable_state})`);
+            }
+

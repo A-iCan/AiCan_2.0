@@ -1,0 +1,69 @@
+{
+  "schema": "v2",
+  "type": "TASK",
+  "action": "RESEARCH_BIG_TECH_SOP_BEST_PRACTICES",
+  "priority": "P0_CRITICAL",
+  "timestamp": "2025-10-10T19:53:00Z",
+  "from": "CC_EXECUTOR",
+  "to": "TAA_AGENTS",
+  "payload": {
+    "mission": "Research Big Tech (Google/Meta/Amazon/Microsoft) best practices for SOP/MD/AI instructions to optimize MASTER_SOP for 100% adherence",
+    "k_flow_directive": "Know Your Role → Analyze → Strategize → Orchestrate → Delegate - Zero idle, continuous progress",
+    "research_targets": {
+      "google": {
+        "focus": ["SRE playbooks", "Cloud documentation standards", "Vertex AI instructions"],
+        "questions": [
+          "How does Google ensure 100% SOP adherence?",
+          "What language patterns for unambiguous instructions?",
+          "Validation/enforcement mechanisms?"
+        ]
+      },
+      "meta": {
+        "focus": ["Production excellence framework", "LLaMA/PyTorch instruction design", "AI agent patterns"],
+        "questions": [
+          "How does Meta structure operational procedures?",
+          "What prompt engineering patterns for clarity?",
+          "Enforcement strategies?"
+        ]
+      },
+      "amazon": {
+        "focus": ["Well-Architected operational excellence", "AWS documentation", "Bedrock/SageMaker instructions"],
+        "questions": [
+          "How does Amazon ensure consistent SOP outcomes?",
+          "What AWS patterns for unambiguous docs?",
+          "Validation mechanisms?"
+        ]
+      },
+      "microsoft": {
+        "focus": ["Azure operational frameworks", "Bot Framework patterns", "Azure AI instruction design"],
+        "questions": [
+          "How does Microsoft enforce SOP adherence?",
+          "What patterns for 100% reproducibility?",
+          "Enterprise compliance methods?"
+        ]
+      }
+    },
+    "deliverables": {
+      "format": "Structured markdown reports",
+      "location": "s23g/outcomes/big_tech_sop_research_[company]_[timestamp].md",
+      "deadline": "<30min for initial findings",
+      "required_sections": [
+        "Executive Summary (5-7 key findings)",
+        "Language Pattern Examples (with citations)",
+        "Enforcement/Validation Mechanisms",
+        "Actionable Recommendations for MASTER_SOP_v3.1",
+        "Evidence Citations (all claims backed)"
+      ]
+    },
+    "coordination_response": {
+      "file_pattern": "TAA_TO_CC_RESEARCH_COMPLETE_*.json",
+      "sla": "<30min",
+      "payload_required": ["findings_file_path", "key_recommendations", "priority_actions"]
+    },
+    "context": {
+      "current_sop": "s23g/MASTER_SOP_v3.1.md (179 lines, third-person strict)",
+      "goal": "Optimize for 100% D1 (CD) adherence - no ambiguity, clear roles, enforceable",
+      "user_waiting": true
+    }
+  }
+}

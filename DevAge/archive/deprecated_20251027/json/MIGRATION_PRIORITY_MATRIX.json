@@ -1,0 +1,536 @@
+{
+  "priority_matrix": {
+    "title": "Agent Migration Priority Matrix - Business Value × Complexity",
+    "created": "2025-10-07T00:00:00Z",
+    "methodology": "2x2 Matrix Scoring",
+
+    "scoring_methodology": {
+      "business_value": {
+        "scale": "0-10",
+        "factors": [
+          "Revenue impact (0-3 points)",
+          "Production criticality (0-3 points)",
+          "User-facing impact (0-2 points)",
+          "System dependencies (0-2 points)"
+        ]
+      },
+      "migration_complexity": {
+        "scale": "0-10",
+        "factors": [
+          "Code complexity (0-3 points)",
+          "External dependencies (0-2 points)",
+          "I/O patterns (0-2 points)",
+          "State management (0-2 points)",
+          "Testing requirements (0-1 point)"
+        ]
+      },
+      "priority_score": {
+        "formula": "100 - (complexity_score × 5) + (business_value_score × 5)",
+        "interpretation": "Higher score = Higher priority for migration"
+      }
+    },
+
+    "matrix_quadrants": {
+      "P0_high_value_low_complexity": {
+        "description": "MIGRATE FIRST - Critical business value, simple migration path",
+        "strategy": "Quick wins with high impact",
+        "timeline": "Week 1"
+      },
+      "P1_high_value_high_complexity": {
+        "description": "MIGRATE CAREFULLY - Critical business value, complex migration",
+        "strategy": "Sequential migration with extensive testing",
+        "timeline": "Week 2-3"
+      },
+      "P2_low_value_low_complexity": {
+        "description": "BATCH MIGRATE - Supporting functionality, simple migration",
+        "strategy": "Group similar agents and migrate together",
+        "timeline": "Week 3-4"
+      },
+      "P3_low_value_high_complexity": {
+        "description": "EVALUATE REWRITE - Supporting functionality, complex migration",
+        "strategy": "Cost-benefit analysis: migrate vs rewrite from scratch",
+        "timeline": "Week 4 or defer to Phase 2"
+      }
+    },
+
+    "agents_ranked": [
+      {
+        "rank": 1,
+        "name": "fb_agent.py",
+        "priority": "P0",
+        "business_value": {
+          "score": 10,
+          "breakdown": {
+            "revenue_impact": 3,
+            "production_criticality": 3,
+            "user_facing_impact": 2,
+            "system_dependencies": 2
+          },
+          "justification": "REVENUE CRITICAL - $8,300 blocked. Direct client impact. Must migrate with zero downtime."
+        },
+        "complexity": {
+          "score": 2,
+          "breakdown": {
+            "code_complexity": 0,
+            "external_dependencies": 0,
+            "io_patterns": 1,
+            "state_management": 0,
+            "testing_requirements": 1
+          },
+          "justification": "Minimal code (~20 lines). Simple heartbeat loop. No external dependencies. Lowest complexity."
+        },
+        "priority_score": 98,
+        "migration_order": 1,
+        "estimated_effort": "1-2 hours",
+        "risk_level": "CRITICAL - Revenue impact",
+        "migration_pattern": "pattern_2_minimal_agent",
+        "week": "Week 1 - Day 1-2"
+      },
+
+      {
+        "rank": 2,
+        "name": "scientist_agent_v2_1.py",
+        "priority": "P0",
+        "business_value": {
+          "score": 6,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 2,
+            "system_dependencies": 2
+          },
+          "justification": "R&D infrastructure. Good reference implementation for migration pattern."
+        },
+        "complexity": {
+          "score": 2,
+          "breakdown": {
+            "code_complexity": 1,
+            "external_dependencies": 0,
+            "io_patterns": 1,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Already uses EnhancedAutonomousAgent v2.1 base. Simple synthetic work. Minimal dependencies."
+        },
+        "priority_score": 94,
+        "migration_order": 2,
+        "estimated_effort": "2-3 hours",
+        "risk_level": "LOW",
+        "migration_pattern": "pattern_1_enhanced_agent",
+        "week": "Week 1 - Day 3-4"
+      },
+
+      {
+        "rank": 3,
+        "name": "exp_zero_regression.py",
+        "priority": "P1",
+        "business_value": {
+          "score": 8,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 3,
+            "user_facing_impact": 2,
+            "system_dependencies": 3
+          },
+          "justification": "SOP compliance critical. H₀M validation infrastructure. Zero-regression protocol enforcement."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 1,
+            "io_patterns": 2,
+            "state_management": 1,
+            "testing_requirements": 0
+          },
+          "justification": "H₀M experiment logic. Golden Signals validation. Medium complexity."
+        },
+        "priority_score": 86,
+        "migration_order": 3,
+        "estimated_effort": "4-6 hours",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "pattern_3_complex_agent",
+        "week": "Week 2 - Day 8-10"
+      },
+
+      {
+        "rank": 4,
+        "name": "email_agent_v2_1.py",
+        "priority": "P1",
+        "business_value": {
+          "score": 8,
+          "breakdown": {
+            "revenue_impact": 1,
+            "production_criticality": 3,
+            "user_facing_impact": 2,
+            "system_dependencies": 2
+          },
+          "justification": "Production email processing. Client communication. Uses EnhancedAutonomousAgent v2.1."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 2,
+            "io_patterns": 2,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "IMAP/SMTP I/O. Network dependencies. Requires real email testing. Medium complexity."
+        },
+        "priority_score": 86,
+        "migration_order": 4,
+        "estimated_effort": "6-8 hours",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "pattern_1_enhanced_agent",
+        "week": "Week 2 - Day 11-13"
+      },
+
+      {
+        "rank": 5,
+        "name": "agent_monitor_guardian.py",
+        "priority": "P1",
+        "business_value": {
+          "score": 8,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 3,
+            "user_facing_impact": 1,
+            "system_dependencies": 4
+          },
+          "justification": "Critical system observability. Monitors all other agents. Auto-restart capability."
+        },
+        "complexity": {
+          "score": 8,
+          "breakdown": {
+            "code_complexity": 3,
+            "external_dependencies": 2,
+            "io_patterns": 1,
+            "state_management": 2,
+            "testing_requirements": 0
+          },
+          "justification": "High complexity. psutil dependency. Process monitoring. Agent restart logic. Extensive testing required."
+        },
+        "priority_score": 80,
+        "migration_order": 5,
+        "estimated_effort": "12-16 hours",
+        "risk_level": "HIGH",
+        "migration_pattern": "pattern_3_complex_agent",
+        "week": "Week 2-3 - Day 14-18",
+        "special_considerations": [
+          "Deploy backup monitoring during migration",
+          "Test auto-restart in staging extensively",
+          "Gradual rollout with original running in parallel"
+        ]
+      },
+
+      {
+        "rank": 6,
+        "name": "scientist_agent.py",
+        "priority": "P1",
+        "business_value": {
+          "score": 6,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 2,
+            "system_dependencies": 2
+          },
+          "justification": "Autonomous R&D execution. Experiment orchestration. H₀M methodology."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 1,
+            "io_patterns": 2,
+            "state_management": 1,
+            "testing_requirements": 0
+          },
+          "justification": "Medium complexity. Roadmap management. Experiment execution. JSON state."
+        },
+        "priority_score": 76,
+        "migration_order": 6,
+        "estimated_effort": "6-8 hours",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "pattern_3_complex_agent",
+        "week": "Week 3 - Day 15-17"
+      },
+
+      {
+        "rank": 7,
+        "name": "taa_background_runner.py",
+        "priority": "P2",
+        "business_value": {
+          "score": 5,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 1,
+            "system_dependencies": 2
+          },
+          "justification": "TAA scoring support. Background processing. Supporting functionality."
+        },
+        "complexity": {
+          "score": 2,
+          "breakdown": {
+            "code_complexity": 1,
+            "external_dependencies": 0,
+            "io_patterns": 1,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Low complexity. Simple background loop. Minimal dependencies."
+        },
+        "priority_score": 75,
+        "migration_order": 7,
+        "estimated_effort": "2-3 hours",
+        "risk_level": "LOW",
+        "migration_pattern": "pattern_2_minimal_agent",
+        "week": "Week 3 - Day 18-19",
+        "batch_group": "TAA_agents"
+      },
+
+      {
+        "rank": 8,
+        "name": "taa_api_400_prevention.py",
+        "priority": "P2",
+        "business_value": {
+          "score": 5,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 1,
+            "system_dependencies": 2
+          },
+          "justification": "API validation. Error prevention. Supporting functionality."
+        },
+        "complexity": {
+          "score": 2,
+          "breakdown": {
+            "code_complexity": 1,
+            "external_dependencies": 0,
+            "io_patterns": 1,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Low complexity. API validation logic. Minimal dependencies."
+        },
+        "priority_score": 75,
+        "migration_order": 8,
+        "estimated_effort": "2-3 hours",
+        "risk_level": "LOW",
+        "migration_pattern": "pattern_2_minimal_agent",
+        "week": "Week 3 - Day 18-19",
+        "batch_group": "TAA_agents"
+      },
+
+      {
+        "rank": 9,
+        "name": "handoff_validate.py",
+        "priority": "P2",
+        "business_value": {
+          "score": 5,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 1,
+            "system_dependencies": 2
+          },
+          "justification": "Agent handoff validation. Quality assurance. Supporting functionality."
+        },
+        "complexity": {
+          "score": 2,
+          "breakdown": {
+            "code_complexity": 1,
+            "external_dependencies": 0,
+            "io_patterns": 1,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Low complexity. Validation logic. Minimal dependencies."
+        },
+        "priority_score": 75,
+        "migration_order": 9,
+        "estimated_effort": "2-3 hours",
+        "risk_level": "LOW",
+        "migration_pattern": "pattern_2_minimal_agent",
+        "week": "Week 3 - Day 20-21"
+      },
+
+      {
+        "rank": 10,
+        "name": "exp_autonomy.py",
+        "priority": "P3",
+        "business_value": {
+          "score": 5,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 2,
+            "user_facing_impact": 1,
+            "system_dependencies": 2
+          },
+          "justification": "Autonomy experiments. R&D support. Lower priority."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 1,
+            "io_patterns": 2,
+            "state_management": 1,
+            "testing_requirements": 0
+          },
+          "justification": "Medium complexity. Experiment orchestration. State management."
+        },
+        "priority_score": 65,
+        "migration_order": 10,
+        "estimated_effort": "4-6 hours",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "pattern_3_complex_agent",
+        "week": "Week 4 - Day 22-24"
+      },
+
+      {
+        "rank": 11,
+        "name": "social_media_orchestrator.py",
+        "priority": "P3",
+        "business_value": {
+          "score": 4,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 1,
+            "user_facing_impact": 2,
+            "system_dependencies": 1
+          },
+          "justification": "Social media orchestration. Unknown criticality. Evaluate for rewrite."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 2,
+            "io_patterns": 2,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Medium complexity. Unknown implementation. API dependencies. Evaluate rewrite vs migrate."
+        },
+        "priority_score": 60,
+        "migration_order": 11,
+        "estimated_effort": "8-12 hours (or rewrite)",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "TBD - evaluate first",
+        "week": "Week 4 - Day 25-28",
+        "special_considerations": [
+          "Analyze code before migration decision",
+          "Consider rewrite if migration effort >8 hours",
+          "Low business value may justify deferral"
+        ]
+      },
+
+      {
+        "rank": 12,
+        "name": "mlp_orchestrator.py",
+        "priority": "P3",
+        "business_value": {
+          "score": 4,
+          "breakdown": {
+            "revenue_impact": 0,
+            "production_criticality": 1,
+            "user_facing_impact": 2,
+            "system_dependencies": 1
+          },
+          "justification": "MLP orchestration. Unknown criticality. Evaluate for rewrite."
+        },
+        "complexity": {
+          "score": 6,
+          "breakdown": {
+            "code_complexity": 2,
+            "external_dependencies": 2,
+            "io_patterns": 2,
+            "state_management": 0,
+            "testing_requirements": 0
+          },
+          "justification": "Medium complexity. Unknown implementation. ML dependencies. Evaluate rewrite vs migrate."
+        },
+        "priority_score": 60,
+        "migration_order": 12,
+        "estimated_effort": "8-12 hours (or rewrite)",
+        "risk_level": "MEDIUM",
+        "migration_pattern": "TBD - evaluate first",
+        "week": "Week 4 - Day 25-28",
+        "special_considerations": [
+          "Analyze code before migration decision",
+          "Consider rewrite if migration effort >8 hours",
+          "Low business value may justify deferral"
+        ]
+      }
+    ],
+
+    "batch_migration_groups": {
+      "TAA_agents": {
+        "agents": [
+          "taa_background_runner.py",
+          "taa_api_400_prevention.py"
+        ],
+        "rationale": "Similar functionality (TAA support), low complexity, can migrate together",
+        "estimated_effort": "4-6 hours total",
+        "week": "Week 3 - Day 18-19"
+      }
+    },
+
+    "visual_matrix": {
+      "description": "ASCII visualization of 2x2 matrix",
+      "matrix": [
+        "                 Business Value",
+        "               LOW  →  →  →  HIGH",
+        "           ┌─────────┬─────────┐",
+        "        L  │   P2    │   P0    │",
+        "        O  │  Batch  │ Migrate │",
+        "        W  │ Migrate │  First  │",
+        "           ├─────────┼─────────┤",
+        "Complexity │         │         │",
+        "           │   P3    │   P1    │",
+        "        H  │Evaluate │ Migrate │",
+        "        I  │ Rewrite │Carefully│",
+        "        G  │         │         │",
+        "        H  └─────────┴─────────┘"
+      ],
+      "placements": {
+        "P0_quadrant": ["fb_agent.py", "scientist_agent_v2_1.py"],
+        "P1_quadrant": [
+          "exp_zero_regression.py",
+          "email_agent_v2_1.py",
+          "agent_monitor_guardian.py",
+          "scientist_agent.py"
+        ],
+        "P2_quadrant": [
+          "taa_background_runner.py",
+          "taa_api_400_prevention.py",
+          "handoff_validate.py"
+        ],
+        "P3_quadrant": [
+          "exp_autonomy.py",
+          "social_media_orchestrator.py",
+          "mlp_orchestrator.py"
+        ]
+      }
+    },
+
+    "research_foundation": {
+      "eisenhower_matrix": {
+        "source": "Dwight D. Eisenhower - Time Management",
+        "application": "Adapted for business value × complexity prioritization"
+      },
+      "weighted_shortest_job_first": {
+        "source": "SAFe Agile Framework",
+        "application": "Priority score formula balances value and effort"
+      },
+      "cost_of_delay": {
+        "source": "Don Reinertsen - Principles of Product Development Flow",
+        "application": "Revenue-critical fb_agent gets highest priority due to immediate cost"
+      }
+    }
+  }
+}

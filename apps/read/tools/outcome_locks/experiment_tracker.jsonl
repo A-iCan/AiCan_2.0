@@ -1,2 +1,0 @@
-{"experiment_id":"exp001_book_viewer_fix","hypothesis":"background-size: 100% 100% will force edge-to-edge fill","ts":"2025-10-28T15:20:00Z","status":"TEST","test_gates":["1s_syntax","1m_visual"],"expected_outcome":"Image fills page completely"}
-

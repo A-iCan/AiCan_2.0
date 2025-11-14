@@ -1,0 +1,14 @@
+{
+  "experiment_id": "EMAIL_ACTIVE_LEARNING_20251005",
+  "h0m_protocol": "H0M_AICAN_SCIENTIFIC_METHOD",
+  "lock_created": "2025-10-05T11:37:00Z",
+  "hypothesis": {
+    "h0": "Active learning shows no improvement in sample efficiency",
+    "h1": "Active learning reduces training samples by 50% while maintaining 95% accuracy"
+  },
+  "baseline": {"sample_efficiency_pct": 60, "accuracy_pct": 70},
+  "target_metrics": {"sample_reduction_pct": 50, "accuracy_pct": 95, "ml_test_score_min": 7},
+  "experimental_design": {"duration_hours": 30, "trials": 450, "trial_interval_min": 2},
+  "agent_info": {"agent_id": "email_learning_agent", "pid": 63438},
+  "status": "ACTIVE"
+}

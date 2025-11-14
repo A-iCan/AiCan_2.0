@@ -1,0 +1,33 @@
+{
+  "s2_3g_meta": {
+    "experiment_id": "EXP_1759780075_07d1be19",
+    "method": "H0M",
+    "variant": "enable_otel",
+    "one_variable": true,
+    "toc_gate": true
+  },
+  "golden_signals": {
+    "latency_p95": 300.0779151916504,
+    "error_rate": 0.022222222222222223,
+    "throughput": 3.657620987955637,
+    "saturation_cpu": 41.14222222222222
+  },
+  "baseline_path": "baselines/social_media.json",
+  "zero_regression": {
+    "decision": "PASS",
+    "checks": {}
+  },
+  "environment": {
+    "timestamp_utc": "2025-10-06T19:47:55Z",
+    "python": "3.13.7",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "git_commit": "3a1206340",
+    "py_path_head": [
+      "/DevAge/s23g",
+      "/Users/nguythe/DevAge/s23g/tools/h0m",
+      "/DevAge/s23g"
+    ],
+    "otel_enabled": true
+  }
+}

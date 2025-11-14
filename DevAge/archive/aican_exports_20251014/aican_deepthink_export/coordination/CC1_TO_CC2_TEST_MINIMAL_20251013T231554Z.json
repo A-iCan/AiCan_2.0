@@ -1,0 +1,13 @@
+{
+  "request_id": "CC1_TO_CC2_TEST_MINIMAL",
+  "type": "CC1_MESSAGE",
+  "action": "TEST_MINIMAL",
+  "priority": "P2",
+  "timestamp": "20251013T231554Z",
+  "from": "CC1",
+  "to": "CC2",
+  "payload": {
+    "message": "Testing minimal 30-line solution",
+    "rca_compliant": true
+  }
+}

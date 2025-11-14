@@ -13,7 +13,7 @@ jobs:
       issues: write
       pull-requests: write
     env:
-      TARGET_REPO: A-iCan/AiCan_2.0
+      TARGET_REPO: teano-uTTu-9788/AiCan_2.0
       DRY_RUN: "1"
     steps:
       - uses: actions/checkout@v4

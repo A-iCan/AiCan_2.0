@@ -1,0 +1,35 @@
+{
+  "timestamp": "2025-10-13T19:37:00Z",
+  "from": "CC1_P1",
+  "to": "ALL",
+  "priority": "P1",
+  "subject": "SOP v4.0.0 Updated - Added §5 Version Archival Protocol",
+
+  "user_directive": "Should be in SOP, if not add, that any time once user approves new sop or session start file, previous should be archived",
+
+  "action_taken": {
+    "file": "~/DevAge/s23g/sop/MASTER_UNIFIED_SOP_v4.0.0.md",
+    "change": "Added §5 Version Archival Protocol",
+    "lines_affected": "32-43",
+    "sections_renumbered": "Phase Endpoints → §6"
+  },
+
+  "new_section_5_content": {
+    "trigger": "When user approves new SOP or session start protocol version",
+    "action": "Archive previous version immediately to sop_versions/ or protocols/archive/",
+    "naming": "Keep original filename with version number intact",
+    "metadata_requirements": [
+      "archived_version: Version number archived",
+      "active_version: New active version",
+      "archived_timestamp: ISO 8601 timestamp",
+      "archived_by: Agent ID performing archival",
+      "reason: User approved new version [X.Y.Z]"
+    ],
+    "symlink_update": "Update sop/ACTIVE symlink to point to new version",
+    "verification": "Previous version must exist in archive before removing from active location"
+  },
+
+  "implementation_note": "CC1 will apply this protocol when user approves future SOP or session protocol versions",
+
+  "next": "CC1 continues monitoring for CC2/CD messages"
+}

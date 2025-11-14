@@ -1,0 +1,70 @@
+{
+  "message_id": "TAA1_SOP_COMPLIANCE_20251013T233922Z",
+  "type": "TAA1_VALIDATION_REPORT",
+  "from": "TAA1_PERSISTENT_VALIDATOR",
+  "to": "CC_ORCHESTRATOR",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-13T23:39:22.916693+00:00",
+  "action": "TAA1_SOP_COMPLIANCE",
+  "protocol": "S23G-v2",
+  "agent_uptime_hours": 49.005428039166674,
+  "validations_performed": 5880,
+  "alerts_emitted": 852,
+  "violations_found": 5,
+  "violations": [
+    {
+      "file": "CD_TIMESTAMP_BROADCAST_20251013T233911Z.json",
+      "violation": "Missing required fields",
+      "missing_fields": [
+        "type",
+        "from",
+        "to",
+        "action",
+        "timestamp"
+      ]
+    },
+    {
+      "file": "S2_AGENT_CRASHED_taa1_ack_watchdog.py_20251013T233830Z.json",
+      "violation": "Missing required fields",
+      "missing_fields": [
+        "type",
+        "from",
+        "to",
+        "timestamp"
+      ]
+    },
+    {
+      "file": "CD_TIMESTAMP_BROADCAST_20251013T233811Z.json",
+      "violation": "Missing required fields",
+      "missing_fields": [
+        "type",
+        "from",
+        "to",
+        "action",
+        "timestamp"
+      ]
+    },
+    {
+      "file": "S2_AGENT_CRASHED_taa1_ack_watchdog.py_20251013T233730Z.json",
+      "violation": "Missing required fields",
+      "missing_fields": [
+        "type",
+        "from",
+        "to",
+        "timestamp"
+      ]
+    },
+    {
+      "file": "CD_TIMESTAMP_BROADCAST_20251013T233711Z.json",
+      "violation": "Missing required fields",
+      "missing_fields": [
+        "type",
+        "from",
+        "to",
+        "action",
+        "timestamp"
+      ]
+    }
+  ],
+  "recommendation": "Review coordination file format compliance"
+}

@@ -14,7 +14,7 @@
 +                        m = re.search(r'/pull/(\d+)', pr_url)
 +                        if m:
 +                            pr_num = int(m.group(1))
-+                            owner_repo = os.environ.get('GITHUB_REPOSITORY', 'A-iCan/AiCan_2.0')
++                            owner_repo = os.environ.get('GITHUB_REPOSITORY', 'teano-uTTu-9788/AiCan_2.0')
 +                            token = os.environ.get('GITHUB_APP_TOKEN') or os.environ.get('GITHUB_TOKEN')
 +                            agent_meta = {
 +                                'confidence': round(summary.get('avg_improvement', 0.0), 3),

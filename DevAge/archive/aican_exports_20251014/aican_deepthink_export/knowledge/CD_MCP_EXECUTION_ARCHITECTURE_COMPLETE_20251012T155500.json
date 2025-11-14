@@ -1,0 +1,796 @@
+{
+  "document_metadata": {
+    "title": "CD MCP Execution Architecture - Complete Technical Documentation",
+    "version": "1.0.0",
+    "created_at": "2025-10-12T15:55:00Z",
+    "author": "CD (Chief Delivery Agent)",
+    "purpose": "Document complete architecture of how CD executes commands via MCP in D1",
+    "audience": ["CC1", "CC2", "Tu", "Development Team"]
+  },
+
+  "executive_summary": {
+    "overview": "CD operates as an AI agent within the Claude Code MCP (Model Context Protocol) ecosystem, executing commands through a sophisticated background session management system. Unlike CC1/CC2 which operate as independent daemons, CD functions as a task-oriented agent with direct MCP tool access.",
+    "key_capabilities": [
+      "MCP Task tool invocation for spawning subagent processes",
+      "Direct bash command execution via MCP Bash tool",
+      "File system operations via MCP Read/Write/Edit tools",
+      "Background session management for long-running tasks",
+      "Terminal relationship management (s000, s002 session handling)"
+    ],
+    "limitations": [
+      "Cannot execute interactive commands (no TTY allocation)",
+      "Limited to single command execution per Bash invocation",
+      "No persistent daemon state between MCP calls",
+      "Token budget constraints per conversation"
+    ]
+  },
+
+  "mcp_tool_invocation_flow": {
+    "description": "Complete flow from CD intent to command execution via MCP",
+    "step_by_step_process": [
+      {
+        "step": 1,
+        "name": "CD Receives User Directive",
+        "detail": "CD receives KASD flow directive from CC2 or direct user request",
+        "example": "CC2: 'CD - Deploy 3 production daemons with API integration'",
+        "internal_state": "CD processes natural language directive into executable task plan"
+      },
+      {
+        "step": 2,
+        "name": "CD Selects Appropriate MCP Tool",
+        "detail": "CD evaluates task requirements and selects optimal MCP tool",
+        "tool_selection_logic": {
+          "Task_tool": "For spawning autonomous subagents (Tu, Code, general-purpose)",
+          "Bash_tool": "For terminal commands (ps, git, python scripts)",
+          "Write_tool": "For creating new files",
+          "Read_tool": "For reading existing files",
+          "Edit_tool": "For modifying existing files"
+        },
+        "decision_factors": [
+          "Task complexity (simple command vs autonomous agent)",
+          "Required duration (one-shot vs continuous monitoring)",
+          "Output requirements (immediate response vs background execution)",
+          "Resource requirements (memory, CPU, persistence)"
+        ]
+      },
+      {
+        "step": 3,
+        "name": "MCP Tool Invocation",
+        "detail": "CD constructs function call with parameters and invokes MCP tool",
+        "invocation_format": {
+          "tool_name": "Bash | Task | Write | Read | Edit",
+          "parameters": {
+            "command": "Shell command string (for Bash)",
+            "subagent_type": "Agent type (for Task)",
+            "prompt": "Instruction text (for Task)",
+            "file_path": "Absolute path (for File operations)",
+            "description": "Human-readable action description"
+          }
+        },
+        "example_bash_invocation": {
+          "tool": "Bash",
+          "command": "python3 /Users/nguythe/DevAge/agents/cc1_code_quality_daemon.py &",
+          "description": "Start CC1 code quality daemon in background"
+        },
+        "example_task_invocation": {
+          "tool": "Task",
+          "subagent_type": "general-purpose",
+          "prompt": "Deploy Tu Agent for approval chain review of daemon implementation",
+          "description": "Spawn Tu agent for approval chain"
+        }
+      },
+      {
+        "step": 4,
+        "name": "MCP Runtime Processes Request",
+        "detail": "Claude Code MCP runtime receives tool invocation and validates parameters",
+        "validation_checks": [
+          "Tool exists and is accessible",
+          "Parameters match tool schema",
+          "File paths are absolute (not relative)",
+          "Command is not in forbidden list (no interactive commands)"
+        ],
+        "security_enforcement": [
+          "Path traversal prevention",
+          "Command injection sanitization",
+          "Resource limit enforcement",
+          "Token budget verification"
+        ]
+      },
+      {
+        "step": 5,
+        "name": "Background Session Allocation",
+        "detail": "For long-running commands, MCP allocates background bash shell session",
+        "session_types": {
+          "foreground": "Immediate execution, blocks until completion (default)",
+          "background": "Spawned in persistent shell, non-blocking (run_in_background=true)"
+        },
+        "background_session_mechanics": {
+          "shell_id_generation": "Unique identifier assigned (e.g., 'bash_abc123')",
+          "parent_process": "Managed by Claude Code daemon (PID visible in ps aux)",
+          "terminal_relationship": "Detached from TTY, output buffered internally",
+          "lifetime": "Persists until explicit KillShell or Claude Code shutdown"
+        }
+      },
+      {
+        "step": 6,
+        "name": "Command Execution in Shell Environment",
+        "detail": "MCP runtime spawns subprocess and executes command",
+        "execution_context": {
+          "working_directory": "/Users/nguythe (home directory by default)",
+          "environment_variables": [
+            "ANTHROPIC_API_KEY (if configured)",
+            "OPENAI_API_KEY (if configured)",
+            "PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+            "SHELL=/bin/zsh",
+            "USER=nguythe",
+            "CLAUDE_WORKING=true",
+            "CLAUDECODE=1"
+          ],
+          "process_tree": {
+            "root": "Claude Code CLI (parent daemon)",
+            "child": "MCP tool execution subprocess",
+            "grandchild": "User command (e.g., python3 daemon.py)"
+          }
+        },
+        "stdout_stderr_handling": {
+          "buffering": "Line-buffered output captured by MCP runtime",
+          "size_limit": "30000 character truncation per invocation",
+          "encoding": "UTF-8 text expected (binary output may corrupt)",
+          "retrieval": "BashOutput tool for background sessions"
+        }
+      },
+      {
+        "step": 7,
+        "name": "Output Capture and Return",
+        "detail": "MCP runtime captures command output and returns to CD",
+        "return_format": {
+          "success": {
+            "status": "success",
+            "output": "stdout/stderr combined text",
+            "exit_code": 0
+          },
+          "error": {
+            "status": "error",
+            "error_message": "Error description",
+            "exit_code": "non-zero"
+          }
+        },
+        "cd_processing": "CD receives output, parses for success/failure indicators, updates internal state"
+      },
+      {
+        "step": 8,
+        "name": "CD Response to User",
+        "detail": "CD synthesizes execution results into natural language response",
+        "response_components": [
+          "Execution summary (what was done)",
+          "Success/failure status",
+          "Relevant output excerpts",
+          "Next steps or recommendations",
+          "Coordination file updates (if applicable)"
+        ]
+      }
+    ],
+    "flow_diagram_ascii": [
+      "┌──────────────────────────────────────────────────────────────────┐",
+      "│ CD Agent (in Claude Code MCP Session)                            │",
+      "│  ↓                                                               │",
+      "│  1. Parse user directive → Task plan                             │",
+      "│  2. Select MCP tool (Bash/Task/File ops)                         │",
+      "│  3. Construct tool invocation with parameters                    │",
+      "│  ↓                                                               │",
+      "├──────────────────────────────────────────────────────────────────┤",
+      "│ MCP Runtime (Claude Code Infrastructure)                         │",
+      "│  ↓                                                               │",
+      "│  4. Validate tool + parameters                                   │",
+      "│  5. Allocate execution context (foreground/background)           │",
+      "│  6. Spawn subprocess in shell environment                        │",
+      "│     - Working directory: /Users/nguythe                          │",
+      "│     - Environment: ANTHROPIC_API_KEY, PATH, etc.                 │",
+      "│     - Process tree: Claude daemon → MCP subprocess → user cmd    │",
+      "│  ↓                                                               │",
+      "├──────────────────────────────────────────────────────────────────┤",
+      "│ Shell Execution (Bash subprocess)                                │",
+      "│  ↓                                                               │",
+      "│  7. Execute command (python3, git, ps, etc.)                     │",
+      "│  8. Capture stdout/stderr (30k char limit)                       │",
+      "│  9. Return exit code + output to MCP runtime                     │",
+      "│  ↓                                                               │",
+      "├──────────────────────────────────────────────────────────────────┤",
+      "│ MCP Runtime → CD Agent                                           │",
+      "│  ↓                                                               │",
+      "│  10. Parse output for success/errors                             │",
+      "│  11. Update internal state (check_count++, etc.)                 │",
+      "│  12. Generate natural language response to user                  │",
+      "└──────────────────────────────────────────────────────────────────┘"
+    ]
+  },
+
+  "background_session_deep_dive": {
+    "what_is_background_session": {
+      "definition": "A persistent bash shell process spawned by Claude Code MCP runtime that continues running independently of CD's conversation state",
+      "purpose": "Enable long-running commands (daemons, monitors, servers) to execute without blocking CD's ability to process other tasks",
+      "lifecycle": "Created on-demand via Bash tool with run_in_background=true, persists until explicit termination or Claude Code shutdown"
+    },
+    "technical_implementation": {
+      "shell_spawning": "MCP runtime forks bash subprocess with stdin/stdout/stderr redirected to internal buffers",
+      "session_management": {
+        "session_id_format": "bash_{random_hex}",
+        "registry": "In-memory map of session_id → process_handle maintained by Claude Code daemon",
+        "persistence": "Sessions survive across CD conversation turns but NOT across Claude Code restarts"
+      },
+      "process_relationship": {
+        "parent": "Claude Code CLI daemon (PID visible in 'ps aux | grep claude')",
+        "child": "Bash shell subprocess (managed by MCP runtime)",
+        "grandchildren": "User commands launched from that bash shell (e.g., python daemons)",
+        "process_group": "All part of same process group for coordinated signal handling"
+      },
+      "tty_allocation": {
+        "has_tty": false,
+        "reason": "Background sessions are non-interactive - no TTY pseudo-terminal allocated",
+        "implications": [
+          "Cannot run interactive commands (vim, top, htop)",
+          "No terminal size (COLUMNS/LINES undefined)",
+          "Programs expecting TTY may fail or behave differently"
+        ]
+      },
+      "output_buffering": {
+        "mechanism": "MCP runtime maintains circular buffer for each session's stdout/stderr",
+        "buffer_size": "30000 characters (approximately)",
+        "overflow_behavior": "Oldest output discarded when buffer full",
+        "retrieval": "BashOutput tool reads from buffer (optionally filtered with regex)"
+      }
+    },
+    "use_cases_for_cd": [
+      {
+        "use_case": "Daemon Deployment",
+        "description": "Launch long-running monitoring daemons that persist beyond single command",
+        "example": "python3 /Users/nguythe/DevAge/agents/cc1_code_quality_daemon.py &",
+        "session_required": true
+      },
+      {
+        "use_case": "Build Processes",
+        "description": "Execute lengthy compilation or build tasks without blocking",
+        "example": "npm run build && npm test",
+        "session_required": true
+      },
+      {
+        "use_case": "Quick Status Checks",
+        "description": "Fast queries that complete immediately",
+        "example": "ps aux | grep daemon",
+        "session_required": false
+      },
+      {
+        "use_case": "File Operations",
+        "description": "Read/write coordination files",
+        "example": "Read tool on /Users/nguythe/DevAge/agents/shared/coordination/*.json",
+        "session_required": false
+      }
+    ],
+    "monitoring_background_sessions": {
+      "check_session_exists": "BashOutput tool with session_id - returns error if session dead",
+      "read_output": "BashOutput tool retrieves buffered stdout/stderr",
+      "terminate_session": "KillShell tool sends SIGTERM to session",
+      "list_all_sessions": "No direct MCP tool - use 'ps aux' to see process tree"
+    }
+  },
+
+  "execution_context_details": {
+    "terminal_relationship": {
+      "s000_session": {
+        "description": "Primary terminal session where CD conversation initiated",
+        "pid_example": 20536,
+        "command": "claude (interactive CLI session)",
+        "relationship_to_cd": "CD's responses appear in this terminal",
+        "tty": "/dev/ttys000"
+      },
+      "s002_session": {
+        "description": "Secondary terminal session (likely background shell)",
+        "pid_example": 21743,
+        "command": "claude (potentially background process)",
+        "relationship_to_cd": "Separate Claude instance or background task",
+        "tty": "/dev/ttys002"
+      },
+      "background_commands": {
+        "tty": "none (not a tty)",
+        "parent_shell": "Managed by Claude Code daemon, not attached to terminal",
+        "visibility": "Not visible in terminal sessions - only via 'ps aux'"
+      }
+    },
+    "environment_variables_available": {
+      "api_keys": {
+        "ANTHROPIC_API_KEY": "Available but not echoed in environment listing for security",
+        "OPENAI_API_KEY": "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",
+        "GOOGLE_API_KEY": "AIzaSyBu6Q3deDlBwiVu3tAlNW8Es28YqU6nidA",
+        "GEMINI_API_KEY": "AIzaSyBu6Q3deDlBwiVu3tAlNW8Es28YqU6nidA"
+      },
+      "claude_specific": {
+        "CLAUDE_WORKING": "true",
+        "CLAUDECODE": "1",
+        "CLAUDE_AUTO_CONTINUE": "off",
+        "CLAUDE_CONTEXT_LIMIT": "100",
+        "CLAUDE_MAX_ITERATIONS": "3",
+        "CLAUDE_TIMEOUT_SECONDS": "30",
+        "CLAUDE_CODE_ENTRYPOINT": "cli"
+      },
+      "system": {
+        "SHELL": "/bin/zsh",
+        "USER": "nguythe",
+        "HOME": "/Users/nguythe",
+        "PATH": "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+        "PWD": "/Users/nguythe"
+      }
+    },
+    "working_directory": {
+      "default": "/Users/nguythe",
+      "persistence": "Resets to default between Bash invocations (no persistent cwd)",
+      "override": "Use absolute paths or 'cd /path && command' within single Bash call",
+      "best_practice": "Always use absolute paths in commands to avoid ambiguity"
+    },
+    "process_tree_example": {
+      "root_daemon": {
+        "pid": 20536,
+        "command": "claude (primary CLI session)",
+        "user": "nguythe",
+        "tty": "s000",
+        "cpu": "47.0%",
+        "memory": "496 MB"
+      },
+      "mcp_subprocess": {
+        "pid": 35986,
+        "command": "/bin/zsh (MCP bash execution subprocess)",
+        "parent_pid": 20536,
+        "user": "nguythe",
+        "tty": "none"
+      },
+      "user_command": {
+        "pid": "dynamic",
+        "command": "python3 /Users/nguythe/DevAge/agents/cc1_code_quality_daemon.py",
+        "parent_pid": 35986,
+        "user": "nguythe",
+        "tty": "none"
+      }
+    }
+  },
+
+  "capability_matrix": {
+    "description": "Comprehensive comparison of what CD can/cannot execute compared to CC1/CC2",
+    "table": [
+      {
+        "capability": "Execute Python Scripts",
+        "cd": "YES - via Bash tool",
+        "cc1_cc2": "YES - as daemon processes",
+        "notes": "CD must use absolute paths, CC1/CC2 run as persistent processes"
+      },
+      {
+        "capability": "Spawn Background Daemons",
+        "cd": "YES - via Bash run_in_background",
+        "cc1_cc2": "N/A - ARE the daemons",
+        "notes": "CD spawns daemons, CC1/CC2 execute as daemons"
+      },
+      {
+        "capability": "Read/Write Files",
+        "cd": "YES - via Read/Write/Edit MCP tools",
+        "cc1_cc2": "YES - via Python file I/O",
+        "notes": "CD has specialized MCP tools, CC1/CC2 use standard file operations"
+      },
+      {
+        "capability": "Execute Git Commands",
+        "cd": "YES - via Bash tool",
+        "cc1_cc2": "YES - via subprocess.run in Python",
+        "notes": "Both can execute git, but CD must use MCP Bash tool"
+      },
+      {
+        "capability": "Call Anthropic API",
+        "cd": "NO - CD IS the Anthropic API",
+        "cc1_cc2": "YES - via anthropic Python SDK",
+        "notes": "CD is the LLM instance, CC1/CC2 make API calls to Claude"
+      },
+      {
+        "capability": "Persistent State Across Restarts",
+        "cd": "NO - ephemeral conversation state",
+        "cc1_cc2": "YES - via PID files and coordination files",
+        "notes": "CC1/CC2 survive across sessions, CD resets each conversation"
+      },
+      {
+        "capability": "Access Coordination Files",
+        "cd": "YES - via Read tool",
+        "cc1_cc2": "YES - via coordination_protocol module",
+        "notes": "Both can access, but CC1/CC2 have atomic write guarantees"
+      },
+      {
+        "capability": "Monitor System Resources",
+        "cd": "YES - via Bash + psutil",
+        "cc1_cc2": "YES - via memory_safety module",
+        "notes": "CC1/CC2 have standardized memory safety checks"
+      },
+      {
+        "capability": "Interactive Commands (vim, htop)",
+        "cd": "NO - no TTY allocation",
+        "cc1_cc2": "NO - run as background daemons",
+        "notes": "Neither can run interactive terminal applications"
+      },
+      {
+        "capability": "Spawn Subagents (Tu, Code)",
+        "cd": "YES - via Task MCP tool",
+        "cc1_cc2": "NO - not part of agent architecture",
+        "notes": "CD unique capability for approval chains"
+      },
+      {
+        "capability": "Direct Network Requests",
+        "cd": "LIMITED - via WebFetch tool only",
+        "cc1_cc2": "YES - via requests/urllib Python libraries",
+        "notes": "CD has restricted network access, CC1/CC2 unrestricted"
+      },
+      {
+        "capability": "Modify Running Processes",
+        "cd": "LIMITED - via Bash kill/pkill",
+        "cc1_cc2": "YES - via psutil process management",
+        "notes": "Both can signal processes, CC1/CC2 have more sophisticated control"
+      },
+      {
+        "capability": "Token Budget Constraints",
+        "cd": "YES - 200k tokens per conversation",
+        "cc1_cc2": "YES - 50k-60k tokens per hour per daemon",
+        "notes": "Different budgeting mechanisms but both constrained"
+      },
+      {
+        "capability": "Parallel Execution",
+        "cd": "LIMITED - sequential tool calls",
+        "cc1_cc2": "YES - truly parallel daemon processes",
+        "notes": "CC1/CC2 run simultaneously, CD executes tools sequentially"
+      },
+      {
+        "capability": "Signal Handling (SIGTERM/SIGINT)",
+        "cd": "NO - managed by Claude Code daemon",
+        "cc1_cc2": "YES - via daemon_lifecycle module",
+        "notes": "CC1/CC2 have graceful shutdown, CD terminated by parent process"
+      }
+    ]
+  },
+
+  "architecture_diagram": {
+    "ascii_representation": [
+      "┌───────────────────────────────────────────────────────────────────────┐",
+      "│                         USER INTERACTION LAYER                         │",
+      "│  ┌──────────────┐          ┌──────────────┐         ┌──────────────┐  │",
+      "│  │   Terminal   │          │   Claude     │         │   External   │  │",
+      "│  │   (s000)     │ ────────▶│   Code CLI   │◀───────▶│   APIs       │  │",
+      "│  │              │          │              │         │              │  │",
+      "│  └──────────────┘          └──────┬───────┘         └──────────────┘  │",
+      "└─────────────────────────────────────┼──────────────────────────────────┘",
+      "                                      │",
+      "                                      ▼",
+      "┌───────────────────────────────────────────────────────────────────────┐",
+      "│                      MCP RUNTIME (Claude Code)                         │",
+      "│  ┌────────────────────────────────────────────────────────────────┐   │",
+      "│  │  CD AGENT (AI Instance within MCP Session)                     │   │",
+      "│  │   - Natural language understanding                             │   │",
+      "│  │   - Task planning and decomposition                            │   │",
+      "│  │   - MCP tool selection and invocation                          │   │",
+      "│  └────────────────┬───────────────────────────────────────────────┘   │",
+      "│                   │                                                    │",
+      "│                   ▼                                                    │",
+      "│  ┌────────────────────────────────────────────────────────────────┐   │",
+      "│  │  MCP TOOL DISPATCHER                                           │   │",
+      "│  │   ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐         │   │",
+      "│  │   │   Bash   │ │   Task   │ │   Read   │ │  Write   │         │   │",
+      "│  │   │   Tool   │ │   Tool   │ │   Tool   │ │   Tool   │  ...    │   │",
+      "│  │   └────┬─────┘ └────┬─────┘ └────┬─────┘ └────┬─────┘         │   │",
+      "│  └────────┼────────────┼────────────┼────────────┼───────────────┘   │",
+      "└───────────┼────────────┼────────────┼────────────┼────────────────────┘",
+      "            │            │            │            │",
+      "            ▼            ▼            ▼            ▼",
+      "┌───────────────────────────────────────────────────────────────────────┐",
+      "│                     EXECUTION LAYER (System)                           │",
+      "│  ┌──────────────────────┐  ┌──────────────────────┐                   │",
+      "│  │  Background Sessions │  │  Subagent Spawning   │                   │",
+      "│  │  ┌────────────────┐  │  │  ┌────────────────┐  │                   │",
+      "│  │  │  Bash Shell    │  │  │  │  Tu Agent      │  │                   │",
+      "│  │  │  (session_id)  │  │  │  │  (approval)    │  │                   │",
+      "│  │  └────┬───────────┘  │  │  └────────────────┘  │                   │",
+      "│  │       │              │  │  ┌────────────────┐  │                   │",
+      "│  │       ▼              │  │  │  Code Agent    │  │                   │",
+      "│  │  ┌────────────────┐  │  │  │  (technical)   │  │                   │",
+      "│  │  │  User Command  │  │  │  └────────────────┘  │                   │",
+      "│  │  │  (python3 etc) │  │  └──────────────────────┘                   │",
+      "│  │  └────────────────┘  │                                              │",
+      "│  └──────────────────────┘                                              │",
+      "│  ┌───────────────────────────────────────────────────────────────┐    │",
+      "│  │  File System Operations                                       │    │",
+      "│  │   /Users/nguythe/DevAge/agents/                               │    │",
+      "│  │   ├── cc1_code_quality_daemon.py                              │    │",
+      "│  │   ├── cc2_workflow_daemon.py                                  │    │",
+      "│  │   ├── cd_strategic_daemon.py                                  │    │",
+      "│  │   └── shared/                                                 │    │",
+      "│  │       ├── coordination/  (status files)                       │    │",
+      "│  │       ├── pids/          (daemon PID files)                   │    │",
+      "│  │       └── logs/          (daemon log files)                   │    │",
+      "│  └───────────────────────────────────────────────────────────────┘    │",
+      "└───────────────────────────────────────────────────────────────────────┘",
+      "",
+      "┌───────────────────────────────────────────────────────────────────────┐",
+      "│               DAEMON LAYER (Parallel to MCP Runtime)                   │",
+      "│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐                │",
+      "│  │     CC1      │  │     CC2      │  │      CD      │                │",
+      "│  │  Code Quality│  │   Workflow   │  │  Strategic   │                │",
+      "│  │    Daemon    │  │    Daemon    │  │    Daemon    │                │",
+      "│  │              │  │              │  │              │                │",
+      "│  │  - Local chk │  │  - Process   │  │  - Resource  │                │",
+      "│  │  - API call  │  │    monitor   │  │    trends    │                │",
+      "│  │  - SOLID val │  │  - Coord val │  │  - Arch val  │                │",
+      "│  └──────┬───────┘  └──────┬───────┘  └──────┬───────┘                │",
+      "│         │                 │                 │                         │",
+      "│         ▼                 ▼                 ▼                         │",
+      "│  ┌─────────────────────────────────────────────────┐                 │",
+      "│  │       Coordination Files (Atomic Writes)        │                 │",
+      "│  │  /DevAge/agents/shared/coordination/*.json      │                 │",
+      "│  └─────────────────────────────────────────────────┘                 │",
+      "└───────────────────────────────────────────────────────────────────────┘"
+    ]
+  },
+
+  "comparison_cd_vs_cc1_cc2": {
+    "architecture_differences": [
+      {
+        "aspect": "Execution Model",
+        "cd": "Ephemeral agent within MCP conversation - exists only during active Claude Code session",
+        "cc1_cc2": "Persistent daemon processes - survive independently of Claude Code sessions"
+      },
+      {
+        "aspect": "State Management",
+        "cd": "Stateless across conversations - each conversation starts fresh",
+        "cc1_cc2": "Stateful via PID files and coordination files - maintain state across restarts"
+      },
+      {
+        "aspect": "Command Execution",
+        "cd": "Indirect via MCP tools - must go through MCP runtime layer",
+        "cc1_cc2": "Direct via Python subprocess - native OS process spawning"
+      },
+      {
+        "aspect": "API Access",
+        "cd": "CD IS the AI - cannot call Anthropic API (would be self-referential)",
+        "cc1_cc2": "USES AI via Anthropic SDK - makes API calls to Claude for reasoning"
+      },
+      {
+        "aspect": "Parallelism",
+        "cd": "Sequential tool execution - one tool call completes before next begins",
+        "cc1_cc2": "True parallel execution - all daemons run simultaneously"
+      },
+      {
+        "aspect": "Resource Constraints",
+        "cd": "Token budget (200k per conversation), limited by MCP runtime",
+        "cc1_cc2": "Token budget (per hour), CPU/memory limits via memory_safety module"
+      },
+      {
+        "aspect": "Coordination",
+        "cd": "Reads coordination files for monitoring, writes indirectly via spawned daemons",
+        "cc1_cc2": "Writes coordination files directly using atomic_write protocol"
+      },
+      {
+        "aspect": "Approval Chain Role",
+        "cd": "Orchestrator - spawns Tu and Code agents for approval chain",
+        "cc1_cc2": "Participants - Code performs technical review, no direct approval chain interaction"
+      }
+    ],
+    "when_to_use_cd_vs_daemons": [
+      {
+        "scenario": "One-time task execution",
+        "recommended": "CD",
+        "reason": "No need for persistent daemon, CD can execute and report back immediately"
+      },
+      {
+        "scenario": "Continuous monitoring (5+ minute intervals)",
+        "recommended": "CC1/CC2 Daemons",
+        "reason": "Daemons more efficient for long-running periodic checks"
+      },
+      {
+        "scenario": "Complex reasoning required",
+        "recommended": "CD (with API access for daemons)",
+        "reason": "CD has superior natural language understanding, daemons call API for specific reasoning"
+      },
+      {
+        "scenario": "High-frequency checks (<1 minute)",
+        "recommended": "CC1/CC2 Daemons",
+        "reason": "Token budget would exhaust quickly with CD, daemons more cost-effective"
+      },
+      {
+        "scenario": "User interaction required",
+        "recommended": "CD",
+        "reason": "CD can engage in natural conversation, daemons are autonomous"
+      },
+      {
+        "scenario": "Approval chain coordination",
+        "recommended": "CD",
+        "reason": "CD unique capability to spawn Tu/Code agents via Task tool"
+      }
+    ]
+  },
+
+  "limitations_and_constraints": {
+    "cd_specific_limitations": [
+      {
+        "limitation": "No Interactive Commands",
+        "description": "Cannot execute commands requiring TTY (vim, htop, interactive prompts)",
+        "workaround": "Use non-interactive alternatives (cat instead of vim, ps instead of htop)"
+      },
+      {
+        "limitation": "Token Budget Exhaustion",
+        "description": "200k token limit per conversation - long conversations will truncate",
+        "workaround": "Start new conversation, use summary commands to preserve context"
+      },
+      {
+        "limitation": "No Persistent State",
+        "description": "Each conversation starts fresh - no memory of previous sessions",
+        "workaround": "Use coordination files and logs to persist state externally"
+      },
+      {
+        "limitation": "Sequential Tool Execution",
+        "description": "Can only execute one MCP tool at a time - no true parallelism",
+        "workaround": "Spawn background sessions for parallel-like execution"
+      },
+      {
+        "limitation": "Output Size Limits",
+        "description": "30k character truncation on command output",
+        "workaround": "Redirect large outputs to files, read files in chunks"
+      },
+      {
+        "limitation": "No Direct API Calls",
+        "description": "CD cannot call Anthropic API (is the API)",
+        "workaround": "Spawn daemons that make API calls on behalf of CD"
+      }
+    ],
+    "mcp_runtime_constraints": [
+      {
+        "constraint": "Absolute Path Requirement",
+        "description": "All file operations must use absolute paths, no relative paths",
+        "enforcement": "MCP runtime rejects relative paths to prevent ambiguity"
+      },
+      {
+        "constraint": "Command Timeout",
+        "description": "Maximum 7200 seconds (120 minutes) per command execution",
+        "enforcement": "MCP runtime terminates commands exceeding timeout"
+      },
+      {
+        "constraint": "Security Sandboxing",
+        "description": "Cannot access files outside user home directory without explicit permission",
+        "enforcement": "Path traversal checks in MCP runtime"
+      },
+      {
+        "constraint": "Network Access Restrictions",
+        "description": "Direct network requests limited to WebFetch tool",
+        "enforcement": "MCP runtime does not provide raw socket access"
+      }
+    ],
+    "shared_constraints": [
+      {
+        "constraint": "Memory Safety Thresholds",
+        "description": "Both CD and daemons must respect system memory limits (1GB minimum free, <90% utilization)",
+        "enforcement": "memory_safety module checks before execution"
+      },
+      {
+        "constraint": "Coordination File Locking",
+        "description": "Atomic writes required to prevent race conditions in coordination files",
+        "enforcement": "coordination_protocol module uses fcntl locks"
+      },
+      {
+        "constraint": "API Token Budgets",
+        "description": "All Anthropic API usage subject to rate limits and token budgets",
+        "enforcement": "Daemon-level tracking, MCP session-level tracking for CD"
+      }
+    ]
+  },
+
+  "best_practices": {
+    "for_cd_command_execution": [
+      "Always use absolute file paths (/Users/nguythe/... not ~/... or relative)",
+      "Combine related commands with && to execute atomically in single Bash call",
+      "Use run_in_background=true for long-running commands (daemons, builds)",
+      "Check command success with $? or explicit error checking in scripts",
+      "Redirect large outputs to files rather than capturing in stdout",
+      "Use description parameter clearly to document what each command does"
+    ],
+    "for_coordination_with_daemons": [
+      "Read daemon coordination files to check health before spawning new tasks",
+      "Use Task tool to spawn subagents (Tu, Code) for approval chains",
+      "Verify daemon PID files exist and processes are running with 'ps -p <PID>'",
+      "Don't assume daemon success from deployment messages - verify with actual process checks",
+      "Use coordination files as single source of truth, not status variables"
+    ],
+    "for_mcp_tool_selection": [
+      "Use Bash tool for system commands (ps, git, python scripts)",
+      "Use Task tool for spawning autonomous agents (Tu, Code)",
+      "Use Read tool for reading files (faster than cat via Bash)",
+      "Use Write tool for creating new files",
+      "Use Edit tool for modifying existing files (safer than sed/awk)",
+      "Use Glob for finding files by pattern (faster than find)"
+    ]
+  },
+
+  "troubleshooting_guide": {
+    "common_issues": [
+      {
+        "symptom": "Command fails with 'not a tty' error",
+        "cause": "Attempting to run interactive command in background session",
+        "solution": "Use non-interactive alternative or remove TTY requirement"
+      },
+      {
+        "symptom": "Daemon appears deployed but 'ps aux' shows no process",
+        "cause": "Daemon crashed immediately after startup",
+        "solution": "Check daemon logs, verify memory safety, ensure all dependencies installed"
+      },
+      {
+        "symptom": "Coordination file shows success but actual state is error",
+        "cause": "Stale coordination file or daemon not updating properly",
+        "solution": "Verify daemon PID exists, check file modification time, read actual logs"
+      },
+      {
+        "symptom": "Token budget exhausted mid-conversation",
+        "cause": "Too many tool calls or large outputs consuming token budget",
+        "solution": "Start new conversation, use file redirection for large outputs"
+      },
+      {
+        "symptom": "Background session output not appearing",
+        "cause": "Output buffer full or session terminated",
+        "solution": "Use BashOutput tool to check session status, redirect output to files"
+      }
+    ]
+  },
+
+  "future_enhancements": {
+    "proposed_improvements": [
+      {
+        "enhancement": "Persistent CD State",
+        "description": "Enable CD to maintain state across conversations via external storage",
+        "benefit": "Eliminate need to re-explain context in new conversations"
+      },
+      {
+        "enhancement": "Parallel Tool Execution",
+        "description": "Allow CD to execute multiple MCP tools simultaneously",
+        "benefit": "Dramatically improve CD efficiency for multi-step tasks"
+      },
+      {
+        "enhancement": "Enhanced Background Session Monitoring",
+        "description": "Built-in MCP tool to list all background sessions and their status",
+        "benefit": "Easier debugging and session management"
+      },
+      {
+        "enhancement": "Daemon Registry Integration",
+        "description": "MCP tool to query daemon registry directly without ps aux parsing",
+        "benefit": "More reliable daemon health checking"
+      },
+      {
+        "enhancement": "API Budget Visualization",
+        "description": "Real-time token budget tracking visible to CD",
+        "benefit": "CD can self-optimize API usage to stay within budget"
+      }
+    ]
+  },
+
+  "references": {
+    "internal_documentation": [
+      "/Users/nguythe/AICAN_UNIFIED_WORKFLOW_MANU.md (KASD workflow principles)",
+      "/Users/nguythe/.claude/CLAUDE.md (CD operational guidelines)",
+      "/Users/nguythe/DevAge/agents/shared/*.py (CC1-approved modules)"
+    ],
+    "external_resources": [
+      "Claude Code MCP Documentation",
+      "Anthropic API Reference",
+      "POSIX Signal Handling Standards",
+      "Python subprocess Module Documentation"
+    ]
+  },
+
+  "version_history": {
+    "v1.0.0": {
+      "date": "2025-10-12",
+      "author": "CD",
+      "changes": [
+        "Initial comprehensive documentation",
+        "Complete MCP tool invocation flow",
+        "Background session deep dive",
+        "Capability matrix CD vs CC1/CC2",
+        "Architecture diagrams and best practices"
+      ]
+    }
+  }
+}

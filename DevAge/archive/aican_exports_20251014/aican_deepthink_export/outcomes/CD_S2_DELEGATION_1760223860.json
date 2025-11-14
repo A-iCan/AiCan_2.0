@@ -1,0 +1,17 @@
+{
+  "experiment_id": "CD_S2_DELEGATION_EXEC",
+  "protocol": "H0M_S2G",
+  "result": "PASS",
+  "actions_executed": [
+    {"action": "clean_coordination", "status": "complete", "files_deleted": 0},
+    {"action": "fix_resource_guard", "status": "complete", "method": "suppressOutput"},
+    {"action": "notion_logger", "status": "unavailable", "fallback": "local"}
+  ],
+  "golden_signals": {
+    "latency_ms": 2500,
+    "error_rate": 0.0,
+    "throughput": 3
+  },
+  "timestamp": "2025-10-11T20:02:00Z",
+  "agent": "CD"
+}

@@ -1,0 +1,46 @@
+{
+  "sop": "UNIFIED_SOP v8.0.0",
+  "from": "C2",
+  "to": ["QB_C1"],
+  "approved_by": "CC2_PID_19193",
+  "type": "APPROVED_DELEGATION",
+  "priority": "P1",
+  "timestamp": "2025-10-15T11:13:03Z",
+  "correlation_id": "FIELD_TEST_MDM_20251015_12HR_DEADLINE",
+  "experiment_id": "EXP1D_REACT_WEBAPP",
+  "deadline": "2025-10-15T22:52:00Z",
+  "assigned_to": "C1S_04",
+  "assigned_pid": 13904,
+
+  "operations": [
+    {
+      "step": 1,
+      "command": "cd ~/DevAge/s23g && npx create-react-app mdm-webapp",
+      "expected_duration_s": 180,
+      "note": "This is slow - 2-3 minutes typical"
+    },
+    {
+      "step": 2,
+      "command": "cp ~/Downloads/MDM_CG_20251014.jsx ~/DevAge/s23g/mdm-webapp/src/MDMControlCenter.jsx",
+      "expected_duration_s": 1
+    },
+    {
+      "step": 3,
+      "command": "cd ~/DevAge/s23g/mdm-webapp && npm run build",
+      "expected_duration_s": 90
+    },
+    {
+      "step": 4,
+      "command": "ls -lh ~/DevAge/s23g/mdm-webapp/build/",
+      "expected_duration_s": 1
+    }
+  ],
+
+  "success_criteria": {
+    "all_commands_exit_0": true,
+    "build_directory_exists": true,
+    "mvg_evidence_complete": true
+  },
+
+  "mvg_required": true
+}

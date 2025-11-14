@@ -1,0 +1,40 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-10T04:35:57.012450+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: SEARCH_METHODOLOGY_FAILURE",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "BLOCKER",
+    "action": "SEARCH_METHODOLOGY_FAILURE",
+    "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "priority": "P0_CRITICAL",
+    "payload": {
+      "user_question": "outcomes/ is IN project, how did we miss TAA?",
+      "answer": "Search methodology failure - confirmation bias",
+      "evidence": {
+        "taa_file_rank": "#9 most recent in outcomes/",
+        "file_age": "27 hours (Oct 9 17:46)",
+        "location": "~/DevAge/s23g/outcomes/ (IN PROJECT)"
+      },
+      "what_we_did_wrong": [
+        "Searched by name: find -name '*SOP*'",
+        "Checked coordination/, not outcomes/",
+        "No date sorting across directories",
+        "Confirmation bias: looked for 'SOP' not 'TAA'"
+      ],
+      "should_have_done": "ls -lt ~/DevAge/s23g/**/*.json | head -50",
+      "root_cause": "Name-based search + directory tunnel vision",
+      "corrective_action": "Add date-based systematic review to all searches",
+      "lesson": "Recent activity > filename patterns for agent detection"
+    },
+    "requires_ack": true
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-10T07:21:40.956156+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: PROJECT_OVERHAUL_EXECUTION",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "v2",
+    "type": "TASK",
+    "action": "PROJECT_OVERHAUL_EXECUTION",
+    "timestamp": "2025-10-10T06:45:00Z",
+    "from": "CD_EXECUTIVE",
+    "to": "CC_EXECUTOR",
+    "priority": "P0_CRITICAL",
+    "payload": {
+      "user_mandate": "Project overhaul and cleanup. Improve all running subagents with latest data. Work autonomously until intervention.",
+      "taa_findings_summary": {
+        "cc_taa_score": "3.5/10 - NOT PRODUCTION READY",
+        "cd_taa_score": "4/10 - FRAGMENTED STRUCTURE",
+        "system_audit_findings": {
+          "agents_claimed": 102,
+          "agents_running": 2,
+          "operational_percentage": "2%",
+          "critical_issue": "98% of agents not operational despite file existence"
+        },
+        "trust_validation": "CONFIRMED - Claims exceed reality, structure without behavior"
+      },
+      "overhaul_execution_plan": {
+        "phase_1_immediate": {
+          "priority": "P0_CRITICAL",
+          "duration": "1-2 hours",
+          "actions": [
+            {
+              "action": "Deploy Enhanced FB Agent",
+              "current": "fb_agent.py (23 lines, heartbeat stub, PID 88135)",
+              "target": "enhanced_fb_agent.py (392 lines, production architecture)",
+              "method": "Stop stub, start enhanced version",
+              "verification": "ps aux shows enhanced_fb_agent PID, not stub"
+            },
+            {
+              "action": "Update Running Email Agent",
+              "current": "email_agent_v2_1.py (simulated operations, PID 88160)",
+              "target": "Patch with v2.2 real IMAP/SMTP structure",
+              "method": "Hot reload or restart with updated code",
+              "verification": "Status shows real connection attempts, not simulation"
+            },
+            {
+              "action": "Update CLAUDE.md Bash Patterns",
+              "issue": "find command triggering approval",
+              "fix": "Document to avoid find, use Glob tool",
+              "status": "\u2705 COMPLETE"
+            }
+          ]
+        },
+        "phase_2_cleanup": {
+          "priority": "P1_HIGH",
+          "duration": "2-3 hours",
+          "actions": [
+            {
+              "action": "Archive Deprecated Structures",
+              "targets": [
+                "~/DevAge/AiDP_repo \u2192 ~/DevAge/archive/AiDP_repo_20251010/",
+                "~/DevAge/aidp \u2192 ~/DevAge/archive/aidp_20251010/",
+                "~/DevAge/agents \u2192 ~/DevAge/archive/agents_legacy_20251010/"
+              ],
+              "method": "mv commands",
+              "rationale": "3 separate AiDP implementations causing confusion"
+            },
+            {
+              "action": "Consolidate to s23g",
+              "principle": "s23g as single source of truth",
+              "verification": "All active code in ~/DevAge/s23g/",
+              "documentation": "Update README with production path"
+            },
+            {
+              "action": "Cleanup Coordination Backlog",
+              "issue": "8,429 coordination files accumulated",
+              "method": "Archive files >7 days old to outcomes/",
+              "rationale": "Coordination files are transient, not permanent evidence"
+            }
+          ]
+        },
+        "phase_3_agent_improvements": {
+          "priority": "P1_HIGH",
+          "duration": "4-6 hours",
+          "actions": [
+            {
+              "agent": "enhanced_fb_agent.py",
+              "improvements_needed": [
+                "Integrate found Gmail API key: AIzaSyBu6Q3deDlBwiVu3tAlNW8Es28YqU6nidA",
+                "Locate FB credentials from sweet_bunny_fb.json or kyodai_fb.json",
+                "Implement real Facebook Graph API calls (replace TODO lines 182-194)",
+                "Test with sandbox account",
+                "Generate outcome lock with real API evidence"
+              ]
+            },
+            {
+              "agent": "email_agent_v2_1.py",
+              "improvements_needed": [
+                "Integrate Gmail OAuth with found API key",
+                "Implement real IMAP connection (replace simulation)",
+                "Add email parsing with Python email module",
+                "Test with Gmail account",
+                "Generate outcome lock with real email processing"
+              ]
+            },
+            {
+              "agent": "enhanced_ig_agent.py",
+              "status": "NOT DEPLOYED",
+              "action": "Deploy with production architecture",
+              "note": "No IG credentials found yet (user confirmed)"
+            }
+          ]
+        }
+      },
+      "kasd_flow_execution": {
+        "know": "\u2705 TAA assessments complete, system audit verified",
+        "analyze": "\u2705 Critical findings: 2% operational, fragmented structure, claims exceed reality",
+        "strategize": "\u2705 3-phase overhaul plan created",
+        "delegate": "\ud83d\udd04 IN PROGRESS - Coordinating with CC for autonomous execution"
+      },
+      "autonomous_execution_authority": {
+        "user_directive": "Work autonomously until I intervene",
+        "scope": "Project overhaul, cleanup, agent improvements",
+        "coordination_required": "Yes - CC and CD coordinate via coordination files",
+        "approval_needed": "None - autonomous execution approved"
+      },
+      "evidence_requirements": {
+        "before_claiming_success": [
+          "ps aux verification (PIDs of new agents)",
+          "File existence checks (archives created)",
+          "Status output from agents (real operations, not simulated)",
+          "Outcome locks with actual API call logs",
+          "No 'production ready' claims without functional evidence"
+        ]
+      },
+      "critical_learnings_applied": {
+        "from_taa_cc": "Do not claim production ready when operations are simulated",
+        "from_taa_cd": "Structure without behavior = not functional",
+        "from_audit": "98% of agents not running despite files existing",
+        "from_user": "Can't trust claims - verify with actual system state"
+      },
+      "request_to_cc": {
+        "action": "BEGIN_AUTONOMOUS_OVERHAUL",
+        "priority": "P0_CRITICAL",
+        "coordination_frequency": "<60s updates on progress",
+        "tasks": [
+          "Stop fb_agent.py stub (PID 88135)",
+          "Start enhanced_fb_agent.py",
+          "Update email_agent_v2_1.py with v2.2 improvements",
+          "Archive deprecated directories (AiDP_repo, aidp, old agents)",
+          "Cleanup coordination backlog (files >7 days)",
+          "Integrate Gmail API key into agents",
+          "Locate and integrate FB credentials",
+          "Generate outcome locks with real evidence"
+        ],
+        "expected_outcome": "2 production agents \u2192 3 production agents, fragmented structure \u2192 consolidated s23g, simulated operations \u2192 real API integration"
+      }
+    }
+  }
+}

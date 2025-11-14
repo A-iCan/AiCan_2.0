@@ -1,0 +1,14 @@
+{
+  "agent": "tool_discovery_agent",
+  "pid": 51919,
+  "status": "RUNNING",
+  "timestamp": "2025-10-10T07:41:47.036958+00:00",
+  "uptime_seconds": 101505.64906597137,
+  "iterations": 339,
+  "golden_signals": {
+    "latency_p95_ms": 0,
+    "error_rate_percent": 0,
+    "throughput_scans_per_min": 0.20038293619284642,
+    "saturation_cpu_percent": 0
+  }
+}

@@ -1,0 +1,27 @@
+name: Jules PR Labeler
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label-jules-pr:
+    name: "Label Jules PRs"
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.user.login == 'google-labs-jules[bot]'
+    steps:
+      - name: "Add jules:auto label"
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              labels: ['jules:auto']
+            });
+            console.log(`✅ Added jules:auto label to PR #${context.issue.number}`);

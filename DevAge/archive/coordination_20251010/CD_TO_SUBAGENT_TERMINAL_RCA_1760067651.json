@@ -1,0 +1,66 @@
+{
+  "schema": "v2",
+  "task_id": "terminal_platform_rca",
+  "type": "TASK",
+  "action": "DEPLOY_SUBAGENT_SWARM",
+  "priority": "P0_CRITICAL",
+  "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+  "from": "CD_EXECUTIVE",
+  "to": "SUBAGENT_COORDINATOR",
+  "payload": {
+    "mission": "Deep RCA: Why CC in iTerm missed TAA agents but CC in Kitty found them",
+    "subagents": [
+      {
+        "agent_id": "terminal_env_analyzer",
+        "role": "Analyze environment variable differences between iTerm and Kitty",
+        "tasks": [
+          "Compare \$PATH, \$TERM, \$SHELL across platforms",
+          "Check working directory context",
+          "Analyze tool availability (ps, grep, find patterns)"
+        ],
+        "output": "~/DevAge/s23g/outcomes/RCA_TERMINAL_ENV_$(date +%s).json",
+        "deadline": "30min"
+      },
+      {
+        "agent_id": "cc_behavior_comparator",
+        "role": "Compare CC cognitive patterns across terminals",
+        "tasks": [
+          "Analyze coordination file patterns: iTerm vs Kitty",
+          "Check search methodology differences",
+          "Identify process-checking frequency"
+        ],
+        "output": "~/DevAge/s23g/outcomes/RCA_CC_BEHAVIOR_$(date +%s).json",
+        "deadline": "30min"
+      },
+      {
+        "agent_id": "visibility_gap_mapper",
+        "role": "Map systematic visibility gaps in review process",
+        "tasks": [
+          "Identify what was checked vs what exists",
+          "Analyze file-centric vs process-centric bias",
+          "Map \"invisible gorilla\" patterns in our protocols"
+        ],
+        "output": "~/DevAge/s23g/outcomes/RCA_VISIBILITY_GAPS_$(date +%s).json",
+        "deadline": "30min"
+      },
+      {
+        "agent_id": "protocol_hardening_architect",
+        "role": "Design prevention mechanisms",
+        "tasks": [
+          "Create mandatory \"ps aux\" checkpoints in SOP",
+          "Design process-aware review protocol",
+          "Build \"running agents\" dashboard for D1"
+        ],
+        "output": "~/DevAge/s23g/outcomes/RCA_PROTOCOL_FIX_$(date +%s).json",
+        "deadline": "45min"
+      }
+    ],
+    "success_criteria": [
+      "Identify specific iTerm vs Kitty differences",
+      "Explain why CC behavior differed",
+      "Provide actionable protocol improvements",
+      "Prevent future process-blindness"
+    ],
+    "coordination": "Subagents report to CD_EXECUTIVE via outcomes/, coordinate via agent_registry.jsonl"
+  }
+}

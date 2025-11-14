@@ -1,9 +1,0 @@
-{
-  "executor": "bus_background",
-  "status": "RUNNING",
-  "started_at": "2025-11-02T23:55:00Z",
-  "loop_count": 0,
-  "last_execution": null,
-  "monitoring_p0_blockers": true,
-  "log_file": "/tmp/bus_background_logs/bus_loop_timestamp.log"
-}

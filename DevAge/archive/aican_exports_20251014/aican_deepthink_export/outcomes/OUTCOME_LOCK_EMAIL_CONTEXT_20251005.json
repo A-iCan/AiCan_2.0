@@ -1,0 +1,18 @@
+{
+  "experiment_id": "EMAIL_CONTEXT_EXPANSION_20251005",
+  "h0m_protocol": "H0M_AICAN_SCIENTIFIC_METHOD",
+  "lock_created": "2025-10-05T11:37:00Z",
+  "hypothesis": {
+    "h0": "Context expansion shows no improvement in email understanding",
+    "h1": "Context expansion improves email understanding by 40% with zero error rate increase"
+  },
+  "baseline": {"understanding_score": 60, "error_rate_pct": 0.5},
+  "target_metrics": {"understanding_score": 84, "error_rate_pct": 0.5, "ml_test_score_min": 6},
+  "experimental_design": {"duration_hours": 30, "trials": 450, "trial_interval_min": 2},
+  "golden_signals_monitoring": {
+    "latency_p95_ms": {"threshold": 30, "action": "ROLLBACK"},
+    "error_rate_pct": {"threshold": 1.0, "action": "ROLLBACK"}
+  },
+  "agent_info": {"agent_id": "email_triage_agent", "pid": 68536},
+  "status": "ACTIVE"
+}

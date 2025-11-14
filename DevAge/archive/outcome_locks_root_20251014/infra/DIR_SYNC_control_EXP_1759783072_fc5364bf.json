@@ -1,0 +1,20 @@
+{
+  "s2_3g_meta": {
+    "experiment_id": "EXP_1759783072_fc5364bf",
+    "method": "H0M",
+    "variant": "control",
+    "domain": "DIR_SYNC",
+    "one_variable": true,
+    "toc_gate": true
+  },
+  "metrics": {
+    "receipts_present": 1,
+    "proj_root_match": 0,
+    "pythonpath_match": 0,
+    "cwd_match": 0,
+    "sync_score": 0.0,
+    "error_rate": 1.0
+  },
+  "decision": "FAIL",
+  "timestamp": "2025-10-06T20:37:52Z"
+}

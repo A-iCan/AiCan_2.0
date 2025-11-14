@@ -4,10 +4,10 @@ Test OpenAI code generation with a real example
 """
 
 import asyncio
-import json
 import os
-from datetime import datetime
+import json
 from pathlib import Path
+from datetime import datetime
 
 # Set up environment
 os.environ["OPENAI_API_KEY"] = open(".env").read().split("OPENAI_os.getenv("API_KEY", "default_value")\n")[0]

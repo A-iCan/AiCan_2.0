@@ -101,7 +101,7 @@ vercel --prod
 #### Option B: Using Vercel Dashboard
 1. Go to https://vercel.com/dashboard
 2. Click "Add New Project"
-3. Import from GitHub: `A-iCan/AiCan_2.0`
+3. Import from GitHub: `teano-uTTu-9788/AiCan_2.0`
 4. Select branch: `copilot/deploy-license-verification-endpoint`
 5. Project name: `devage-api`
 6. Root directory: `.` (project root)

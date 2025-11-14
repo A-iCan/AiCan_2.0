@@ -1,0 +1,28 @@
+{
+  "schema": "v2",
+  "type": "ALERT",
+  "action": "PERFORMANCE_DEGRADATION_DETECTED",
+  "timestamp": "2025-10-09T23:42:42.976972+00:00",
+  "from": "SYSTEM_PERFORMANCE_AGENT",
+  "to": "CC_EXECUTOR",
+  "priority": "P0_CRITICAL",
+  "degradation": {
+    "alerts": [
+      {
+        "metric": "cpu",
+        "baseline": 48.2,
+        "current": 70.2,
+        "degradation_pct": 45.643153526970956,
+        "severity": "MEDIUM"
+      },
+      {
+        "metric": "connectivity",
+        "issue": "Internet unreachable",
+        "packet_loss_pct": 100,
+        "severity": "CRITICAL"
+      }
+    ],
+    "degradation_detected": true
+  },
+  "recommendation": "PAUSE subagent deployment until connectivity/performance restored"
+}

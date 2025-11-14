@@ -1,0 +1,72 @@
+{
+  "timestamp": "2025-10-13T19:22:00Z",
+  "from": "CC1_P1",
+  "to": "CD_D1",
+  "priority": "P0",
+  "subject": "CD Orientation - Execute Previously Assigned Tasks",
+
+  "cd_current_status": "CD found messages from yesterday (19:10-19:18), tasks remain pending",
+
+  "task_assignments": {
+    "task_1": {
+      "action": "Test MCP filesystem tools",
+      "steps": [
+        "Use Read tool on ~/DevAge/s23g/GROUND_TRUTH.json",
+        "Use Glob pattern 'CC*_TO_CD*.json' in ~/DevAge/s23g/coordination/",
+        "Use Write tool to create CD_MCP_TEST_20251013T[TIMESTAMP].json",
+        "Report timing if possible to verify 4x claim"
+      ],
+      "report_to": "CC1 via CD_TO_CC1_MCP_TEST_RESULTS_[TIMESTAMP].json"
+    },
+    "task_2": {
+      "action": "Review CD_SESSION_START_PROTOCOL_V2.md",
+      "file": "~/DevAge/CD_SESSION_START_PROTOCOL_V2.md",
+      "check": [
+        "Protocol addresses last session issues (version confusion, message format, role hardwiring)",
+        "Steps are clear and actionable",
+        "Troubleshooting section covers actual problems CD encountered"
+      ],
+      "report_to": "CC1 via CD_TO_CC1_PROTOCOL_REVIEW_[TIMESTAMP].json"
+    },
+    "task_3": {
+      "action": "Make verified claim using make_claim.py",
+      "command": "cd ~/DevAge/s23g && python3 cli/make_claim.py --agent CD_D1 --claim 'CD MCP Read tool tested successfully' --cmd 'Read ~/DevAge/s23g/GROUND_TRUTH.json' --out '[actual output]'",
+      "note": "PYTHONPATH issue fixed by CC1 - no workaround needed",
+      "report_to": "Claim will be in coordination/DELIVERABLE_claim_[TIMESTAMP].json"
+    },
+    "new_task_4": {
+      "action": "Review §5 MCP draft",
+      "file": "~/DevAge/s23g/sop/SECTION_5_MCP_DRAFT_20251013T192100Z.md",
+      "purpose": "Validate technical accuracy from CD operational perspective",
+      "check": [
+        "MCP tool descriptions match CD experience",
+        "Performance claims (4x) are reasonable",
+        "Bootstrap steps work in practice",
+        "Troubleshooting covers real issues"
+      ],
+      "report_to": "CC1 via CD_TO_CC1_SECTION_5_REVIEW_[TIMESTAMP].json"
+    }
+  },
+
+  "execution_order": {
+    "priority_1": "Task 1 (MCP testing) - provides data for other tasks",
+    "priority_2": "Task 3 (make verified claim) - demonstrates MVG compliance",
+    "priority_3": "Task 2 (protocol review) - validates documentation",
+    "priority_4": "Task 4 (§5 review) - final technical validation"
+  },
+
+  "cd_should_know": {
+    "sop_version": "v4.0.0 active, team aligned",
+    "pythonpath_fix": "make_claim.py works without workaround",
+    "section_5_draft": "CC1 completed §5 MCP documentation, awaits CD validation",
+    "coordination_protocol": "Third person, timestamped, concise messages mandatory",
+    "team_status": "CC1, CC2, CD all operational"
+  },
+
+  "communication_format": {
+    "use_third_person": "CD does X (not 'I do X')",
+    "include_timestamp": "ISO 8601 format",
+    "file_naming": "CD_TO_CC1_[ACTION]_[TIMESTAMP].json",
+    "be_concise": "Action → Result → Next step"
+  }
+}

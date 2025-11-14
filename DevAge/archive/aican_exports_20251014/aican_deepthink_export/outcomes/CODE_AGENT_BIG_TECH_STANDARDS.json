@@ -1,0 +1,19 @@
+{
+  "timestamp": "2025-10-06T10:54:54.259742",
+  "target": {
+    "architecture": 9,
+    "security": 10,
+    "solid": 9
+  },
+  "current": {
+    "architecture": 7.5,
+    "security": 10,
+    "solid": 9
+  },
+  "gaps": [
+    {
+      "metric": "architecture",
+      "need": "+1.5"
+    }
+  ]
+}

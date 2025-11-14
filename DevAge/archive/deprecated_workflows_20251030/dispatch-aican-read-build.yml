@@ -1,0 +1,68 @@
+name: Dispatch AiCan_Read Build
+
+# H9: Cross-repo orchestration (CG directive: cg-repo-topology-20251029-01)
+# Triggers AiCan_Read build/deploy when bus publisher completes
+
+on:
+  workflow_run:
+    workflows: ["Bridge Outbox Publisher"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      correlation_id:
+        description: 'Correlation ID for tracking'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch-build:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    
+    steps:
+      - name: Trigger AiCan_Read deployment
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          repository: teano-uTTu-9788/AiCan_Read
+          event-type: aican_read_build
+          client-payload: |
+            {
+              "source": "AiCan_2.0",
+              "correlation_id": "${{ github.event.inputs.correlation_id || github.run_id }}",
+              "trigger": "bus_publisher_complete",
+              "timestamp": "${{ github.event.workflow_run.updated_at || github.event.repository.updated_at }}"
+            }
+      
+      - name: Post status to Issue #216
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          script: |
+            await github.rest.issues.createComment({
+              owner: 'teano-uTTu-9788',
+              repo: 'AiCan_2.0',
+              issue_number: 216,
+              body: `\`\`\`bus\n` +
+                    `{\n` +
+                    `  "type":"STATUS",\n` +
+                    `  "correlation_id":"${{ github.event.inputs.correlation_id || github.run_id }}",\n` +
+                    `  "from":"GH_Actions_CrossRepo",\n` +
+                    `  "to":["CU","CC","CG","GG"],\n` +
+                    `  "action":"cross_repo_dispatch",\n` +
+                    `  "status":"${{ job.status == 'success' && 'COMPLETE' || 'FAILED' }}",\n` +
+                    `  "ts":"${new Date().toISOString()}",\n` +
+                    `  "body":{\n` +
+                    `    "target":"AiCan_Read build/deploy",\n` +
+                    `    "trigger":"${context.eventName}",\n` +
+                    `    "workflow_run":"${{ github.run_id }}",\n` +
+                    `    "dispatch_status":"${{ job.status }}"\n` +
+                    `  }\n` +
+                    `}\n` +
+                    `\`\`\`\n`
+            });
+

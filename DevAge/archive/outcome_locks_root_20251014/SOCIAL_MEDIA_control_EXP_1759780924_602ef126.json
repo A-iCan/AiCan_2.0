@@ -1,0 +1,38 @@
+{
+  "s2_3g_meta": {
+    "experiment_id": "EXP_1759780924_602ef126",
+    "method": "H0M",
+    "variant": "control",
+    "one_variable": false,
+    "toc_gate": true
+  },
+  "golden_signals": {
+    "latency_p95": 289.1247272491455,
+    "error_rate": 0.0,
+    "throughput": 3.8760290431596682,
+    "saturation_cpu": 38.46666666666667
+  },
+  "baseline_path": "baselines/social_media.json",
+  "zero_regression": {
+    "decision": "FAIL",
+    "checks": {
+      "thr_ok": true,
+      "lat_ok": true,
+      "err_ok": true,
+      "cpu_ok": false
+    }
+  },
+  "environment": {
+    "timestamp_utc": "2025-10-06T20:02:04Z",
+    "python": "3.13.7",
+    "platform": "macOS-15.5-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "git_commit": "3a1206340",
+    "py_path_head": [
+      "/Users/nguythe/DevAge/s23g",
+      "/Users/nguythe/.aidsm:/Users/nguythe/devage_platform:/Users/nguythe/.local/lib/secure_keys:",
+      "/Users/nguythe/DevAge/s23g/tools/h0m"
+    ],
+    "otel_enabled": false
+  }
+}

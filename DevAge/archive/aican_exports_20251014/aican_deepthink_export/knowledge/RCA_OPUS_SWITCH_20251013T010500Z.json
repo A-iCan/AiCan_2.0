@@ -1,0 +1,107 @@
+{
+  "experiment_id": "RCA_OPUS_SWITCH_20251013T010500Z",
+  "type": "ROOT_CAUSE_ANALYSIS",
+  "timestamp": "2025-10-13T01:05:00Z",
+  "problem": "CC2 using Opus instead of Sonnet 4.5",
+
+  "evidence_gathered": {
+    "configuration_files_checked": [
+      "~/.claude/settings.json - ❌ No model setting",
+      "~/.claude/settings.local.json - ❌ No model setting",
+      ".claude/settings.local.json - ❌ No model setting",
+      "~/.claude/agents.json - ❌ No model setting"
+    ],
+
+    "running_instances_found": {
+      "claude_code_cli": [
+        "PID 21743: Claude Code (s002) - Active 9 min CPU",
+        "PID 20536: Claude Code (s000) - Active 16 min CPU"
+      ],
+      "claude_desktop_app": [
+        "PID 87629: /Applications/Claude.app - Running since 11:54AM"
+      ],
+      "total_instances": "3 (2 CLI + 1 Desktop)"
+    }
+  },
+
+  "root_cause_identified": {
+    "cause": "MULTIPLE CLAUDE INSTANCES RUNNING SIMULTANEOUSLY",
+    "mechanism": "User has 3 separate Claude instances with independent model selection",
+
+    "instance_breakdown": {
+      "instance_1": {
+        "type": "Claude Code CLI",
+        "pid": 21743,
+        "terminal": "s002",
+        "likely_role": "CC2 (P2 User Interface)",
+        "model": "❌ OPUS (user saw 'Opus hit limit' on screen)",
+        "status": "BLOCKED - Rate limited"
+      },
+
+      "instance_2": {
+        "type": "Claude Code CLI",
+        "pid": 20536,
+        "terminal": "s000",
+        "likely_role": "CC1 (P1 Orchestrator - THIS SESSION)",
+        "model": "✅ SONNET 4.5 (verified)",
+        "status": "ACTIVE"
+      },
+
+      "instance_3": {
+        "type": "Claude Desktop App",
+        "pid": 87629,
+        "likely_role": "CD (D1 Strategic Analyst)",
+        "model": "❓ UNKNOWN - Need verification",
+        "status": "RUNNING"
+      }
+    }
+  },
+
+  "how_opus_was_selected": {
+    "hypothesis": "Manual model selection PER SESSION in Claude Code UI",
+    "explanation": [
+      "Claude Code CLI allows model selection when starting each session",
+      "User likely selected Opus for CC2 session (PID 21743)",
+      "User selected Sonnet 4.5 for CC1 session (PID 20536)",
+      "CD (Desktop app) model selection unknown"
+    ],
+    "no_system_level_switch": "Configuration files show NO model preference set",
+    "per_session_choice": "Each Claude instance maintains independent model selection"
+  },
+
+  "why_no_config_file_setting": {
+    "finding": "Claude Code does NOT store model preference in config files",
+    "storage_location": "Model selection stored in session state, not persistent config",
+    "implication": "User must manually select model for EACH new session"
+  },
+
+  "prevention_strategy": {
+    "immediate_fix": [
+      "1. User must manually switch CC2 (PID 21743) to Sonnet 4.5",
+      "2. Verify CD (Desktop app) is using Sonnet 4.5",
+      "3. Restart CC2 session if rate limit blocks immediate switch"
+    ],
+
+    "long_term_prevention": [
+      "1. Add model verification to session start hooks",
+      "2. Create pre-session checklist: Verify Sonnet 4.5 selected",
+      "3. Add model verification to coordination files (agents report their model)",
+      "4. Set up monitoring: Alert if any session uses Opus",
+      "5. Document in MANU: Always select Sonnet 4.5 for all sessions"
+    ]
+  },
+
+  "cost_impact": {
+    "concern": "Opus significantly more expensive than Sonnet",
+    "duration": "Unknown - depends on when CC2 started using Opus",
+    "tokens_used": "CC2 hit rate limit, suggesting substantial usage",
+    "recommendation": "Review Anthropic usage dashboard for cost impact"
+  },
+
+  "immediate_actions_required": {
+    "action_1": "User: Switch CC2 (terminal s002, PID 21743) to Sonnet 4.5",
+    "action_2": "User: Verify CD (Claude Desktop) using Sonnet 4.5",
+    "action_3": "CC1: Add model verification to coordination protocol",
+    "action_4": "CD: Confirm model in response file"
+  }
+}

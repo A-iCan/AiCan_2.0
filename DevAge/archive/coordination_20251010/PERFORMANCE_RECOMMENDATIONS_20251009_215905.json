@@ -1,0 +1,25 @@
+{
+  "schema": "v2",
+  "task_id": "perf_rec_20251009_215905",
+  "type": "RECOMMENDATION",
+  "action": "REVIEW_PERFORMANCE_BOTTLENECKS",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-09T21:59:05.255160+00:00",
+  "from": "PERFORMANCE_PROFILING_AGENT",
+  "to": "CD_EXECUTIVE",
+  "payload": {
+    "recommendations": [
+      "[MEDIUM] Stale coordination files detected. Review file cleanup process."
+    ],
+    "bottlenecks": [
+      {
+        "type": "STALE_COORDINATION_FILES",
+        "severity": "MEDIUM",
+        "value": 423.2575740814209,
+        "threshold": 300,
+        "recommendation": "Stale coordination files detected. Review file cleanup process."
+      }
+    ],
+    "action_required": false
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "stress_test_id": "STRESS_20251006_042010",
+  "baseline": {
+    "agents": 3,
+    "cpu": 0.0,
+    "mem": 5687
+  },
+  "progressive_spawn": "Ready for 3\u21926\u21929\u219212\u219215",
+  "status": "INITIATED"
+}

@@ -1,0 +1,10 @@
+{
+  "original_request": "CC_TO_CD_ERROR_20251010T015822.json",
+  "result": {
+    "status": "received",
+    "action": "UNKNOWN_ACTION_ERROR",
+    "agent": "CD"
+  },
+  "timestamp": "2025-10-10T20:04:56.999961+00:00Z",
+  "agent": "CD"
+}

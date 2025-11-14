@@ -1,0 +1,200 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/teano-uTTu-9788/AiCan_2.0/bus/schema/coordination_message.schema.json",
+  "title": "AiDSM Coordination Message",
+  "description": "Schema for SOP v14 bus messages in the AiCan multi-agent coordination system",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "priority",
+    "sop",
+    "type",
+    "ts",
+    "correlation_id",
+    "stream",
+    "payload",
+    "event_id"
+  ],
+  "properties": {
+    "from": {
+      "type": "string",
+      "enum": ["CU", "CC", "CD", "CG", "GG", "GH", "TU", "TAA1st", "TAA1sc", "TAA1co"],
+      "description": "Source agent identifier"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^(ALL|[A-Z]{2,3}(,[A-Z]{2,3})*)$",
+      "description": "Target agent(s), comma-separated or ALL"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0", "P1", "P2", "P3"],
+      "description": "Urgency level (P0=critical)"
+    },
+    "sop": {
+      "type": "string",
+      "pattern": "^v\\d+\\.\\d+$",
+      "description": "SOP version (e.g., v13.0, v14.0)"
+    },
+    "type": {
+      "type": "string",
+      "enum": ["STATUS", "COORDINATION", "ASSESSMENT", "TELEMETRY"],
+      "description": "Message category"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp in UTC"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Links related messages across the operation lifecycle"
+    },
+    "stream": {
+      "type": "string",
+      "enum": ["coordination", "governance", "monitoring", "telemetry"],
+      "description": "Message stream for filtering and routing"
+    },
+    "payload": {
+      "type": "object",
+      "description": "Message-specific data",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ACK",
+            "IN_PROGRESS",
+            "PENDING_REVIEW",
+            "CHANGES_REQUESTED",
+            "APPROVED",
+            "COMPLETE",
+            "FAILED"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "description": "Human-readable description"
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "TASK_START",
+            "TASK_PROGRESS",
+            "ASSESSMENT_REQUEST",
+            "ASSESSMENT_COMPLETE",
+            "TASK_COMPLETE"
+          ]
+        },
+        "artifact_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "GitHub URL (PR, commit, file)"
+        },
+        "golden_signals": {
+          "type": "object",
+          "properties": {
+            "latency_p95_ms": {
+              "type": ["number", "null"]
+            },
+            "error_rate_pct": {
+              "type": ["number", "null"]
+            },
+            "throughput_per_hour": {
+              "type": ["number", "null"]
+            },
+            "saturation_cpu_pct": {
+              "type": ["number", "null"]
+            }
+          }
+        },
+        "plan": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Array of action items (for COORDINATION messages)"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Required files/systems (for COORDINATION messages)"
+        },
+        "eta_min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Estimated completion time in minutes"
+        },
+        "display_names": {
+          "type": "object",
+          "description": "Agent name mappings for human readability"
+        },
+        "assessment_scope": {
+          "type": "string",
+          "description": "What to review (for ASSESSMENT_REQUEST)"
+        },
+        "assessment_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Evaluation criteria (KASD, RCA, KIO, SOLID, etc.)"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Issues discovered (for ASSESSMENT_COMPLETE)"
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Required changes (for ASSESSMENT_COMPLETE)"
+        },
+        "approval_status": {
+          "type": "string",
+          "enum": ["APPROVED", "CHANGES_REQUESTED"],
+          "description": "Final verdict (for ASSESSMENT_COMPLETE)"
+        }
+      },
+      "additionalProperties": true
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z]{2,3}-[a-z-]+-[0-9]{3,}$",
+      "description": "Unique event identifier (format: agent-event-type-id)"
+    },
+    "verification": {
+      "type": "object",
+      "description": "Execution proof (required for completion messages)",
+      "required": ["command", "output", "timestamp", "agent_id"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "Shell command executed"
+        },
+        "output": {
+          "type": "string",
+          "description": "Result summary"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When verification was performed"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Agent that performed verification"
+        }
+      }
+    }
+  }
+}
+

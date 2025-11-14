@@ -1,0 +1,424 @@
+{
+  "scan_timestamp": "2025-10-10T07:37:46.226266+00:00",
+  "directories_scanned": [
+    "/Users/nguythe/DevAge/s23g/agents",
+    "/Users/nguythe/DevAge/s23g/tools",
+    "/Users/nguythe/DevAge/s23g/analysis",
+    "/Users/nguythe/DevAge/s23g/monitoring"
+  ],
+  "statistics": {
+    "total_functions": 405,
+    "total_classes": 229,
+    "total_methods": 819,
+    "docstring_coverage_percent": 74.59,
+    "class_docstring_coverage_percent": 84.72,
+    "type_hint_coverage_percent": 21.49
+  },
+  "gap_summary": {
+    "total_gaps": 1249,
+    "critical": 1,
+    "high": 208,
+    "medium": 811,
+    "low": 229
+  },
+  "gaps": [
+    {
+      "type": "MISSING_README",
+      "severity": "CRITICAL",
+      "location": "/Users/nguythe/DevAge/s23g",
+      "recommendation": "Create README.md with project overview, installation, usage, and examples"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/ig_agent.py:5",
+      "entity": "class",
+      "name": "IGAgent",
+      "recommendation": "Add docstring to class 'IGAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/scientist_agent.py:7",
+      "entity": "class",
+      "name": "ScientistAgent",
+      "recommendation": "Add docstring to class 'ScientistAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/fb_agent.py:5",
+      "entity": "class",
+      "name": "FBAgent",
+      "recommendation": "Add docstring to class 'FBAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/tool_discovery_agent.py:19",
+      "entity": "class",
+      "name": "ToolDiscoveryAgent",
+      "recommendation": "Add docstring to class 'ToolDiscoveryAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/mlp_orchestrator.py:20",
+      "entity": "class",
+      "name": "Orchestrator",
+      "recommendation": "Add docstring to class 'Orchestrator'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/base_autonomous_agent.py:7",
+      "entity": "class",
+      "name": "EnhancedAutonomousAgent",
+      "recommendation": "Add docstring to class 'EnhancedAutonomousAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/project_analyzer_agent.py:7",
+      "entity": "class",
+      "name": "ProjectAnalyzer",
+      "recommendation": "Add docstring to class 'ProjectAnalyzer'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/enhanced_base_agent_v2.py:7",
+      "entity": "class",
+      "name": "EnhancedAutonomousAgent",
+      "recommendation": "Add docstring to class 'EnhancedAutonomousAgent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/coordination/hook_validator_monitor.py:18",
+      "entity": "class",
+      "name": "HookValidatorMonitor",
+      "recommendation": "Add docstring to class 'HookValidatorMonitor'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/code_quality/code_quality_researcher.py:15",
+      "entity": "class",
+      "name": "CodeQualityResearcher",
+      "recommendation": "Add docstring to class 'CodeQualityResearcher'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/email_triage_assessor.py:14",
+      "entity": "class",
+      "name": "EmailTriageAssessor",
+      "recommendation": "Add docstring to class 'EmailTriageAssessor'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/enterprise_agent_orchestrator.py:30",
+      "entity": "class",
+      "name": "MockSpan",
+      "recommendation": "Add docstring to class 'MockSpan'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/enterprise_agent_orchestrator.py:35",
+      "entity": "class",
+      "name": "MockTracer",
+      "recommendation": "Add docstring to class 'MockTracer'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/workflow_manager.py:14",
+      "entity": "class",
+      "name": "WorkflowManager",
+      "recommendation": "Add docstring to class 'WorkflowManager'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/llm_orchestrator.py:22",
+      "entity": "class",
+      "name": "LLMOrchestrator",
+      "recommendation": "Add docstring to class 'LLMOrchestrator'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/autonomous_agent_orchestrator.py:28",
+      "entity": "class",
+      "name": "AgentStatus",
+      "recommendation": "Add docstring to class 'AgentStatus'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/autonomous_agent_orchestrator.py:36",
+      "entity": "class",
+      "name": "TaskPriority",
+      "recommendation": "Add docstring to class 'TaskPriority'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/autonomous_agent_orchestrator.py:44",
+      "entity": "class",
+      "name": "AgentCapability",
+      "recommendation": "Add docstring to class 'AgentCapability'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/autonomous_agent_orchestrator.py:53",
+      "entity": "class",
+      "name": "Task",
+      "recommendation": "Add docstring to class 'Task'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/orchestration/autonomous_agent_orchestrator.py:68",
+      "entity": "class",
+      "name": "Agent",
+      "recommendation": "Add docstring to class 'Agent'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/monitoring/automated_health_monitor.py:32",
+      "entity": "class",
+      "name": "HealthMonitor",
+      "recommendation": "Add docstring to class 'HealthMonitor'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/monitoring/enhanced_health_monitor.py:44",
+      "entity": "class",
+      "name": "EnhancedHealthMonitor",
+      "recommendation": "Add docstring to class 'EnhancedHealthMonitor'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/monitoring/trinity_execution_monitor.py:15",
+      "entity": "class",
+      "name": "TrinityExecutionMonitor",
+      "recommendation": "Add docstring to class 'TrinityExecutionMonitor'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/monitoring/agent_monitor_guardian.py:19",
+      "entity": "class",
+      "name": "AgentMonitorGuardian",
+      "recommendation": "Add docstring to class 'AgentMonitorGuardian'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/mcp_proxy_logger.py:18",
+      "entity": "class",
+      "name": "ProxyHandler",
+      "recommendation": "Add docstring to class 'ProxyHandler'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/h0m_runner.py:6",
+      "entity": "class",
+      "name": "H0MRunner",
+      "recommendation": "Add docstring to class 'H0MRunner'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/workspace_cleanup.py:15",
+      "entity": "class",
+      "name": "WorkspaceCleanup",
+      "recommendation": "Add docstring to class 'WorkspaceCleanup'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/cc_active_mode_30h.py:22",
+      "entity": "class",
+      "name": "CCActiveMode",
+      "recommendation": "Add docstring to class 'CCActiveMode'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/mlp_pipeline.py:5",
+      "entity": "class",
+      "name": "MLPPipeline",
+      "recommendation": "Add docstring to class 'MLPPipeline'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/claude_md_validator.py:11",
+      "entity": "class",
+      "name": "ClaudeMdValidator",
+      "recommendation": "Add docstring to class 'ClaudeMdValidator'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/h0m_analyzer.py:7",
+      "entity": "class",
+      "name": "H0MAnalyzer",
+      "recommendation": "Add docstring to class 'H0MAnalyzer'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/aican_dev_framework.py:7",
+      "entity": "class",
+      "name": "AiCanDevFramework",
+      "recommendation": "Add docstring to class 'AiCanDevFramework'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/aican_dev.py:6",
+      "entity": "class",
+      "name": "AiCanDev",
+      "recommendation": "Add docstring to class 'AiCanDev'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/tools/promotion_gate.py:5",
+      "entity": "class",
+      "name": "PromotionGate",
+      "recommendation": "Add docstring to class 'PromotionGate'"
+    },
+    {
+      "type": "MISSING_CLASS_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/monitoring/agent_monitoring_wrapper.py:365",
+      "entity": "class",
+      "name": "MyAgent",
+      "recommendation": "Add docstring to class 'MyAgent'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/social_media_orchestrator.py:328",
+      "entity": "function",
+      "name": "main",
+      "recommendation": "Add docstring to function 'main'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/ig_agent.py:10",
+      "entity": "method",
+      "name": "run",
+      "recommendation": "Add docstring to method 'run'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/scientist_agent.py:12",
+      "entity": "method",
+      "name": "work_cycle",
+      "recommendation": "Add docstring to method 'work_cycle'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/fb_agent.py:10",
+      "entity": "method",
+      "name": "run",
+      "recommendation": "Add docstring to method 'run'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/cc_30h_active_orchestrator.py:74",
+      "entity": "function",
+      "name": "log_error",
+      "recommendation": "Add docstring to function 'log_error'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/cc_30h_active_orchestrator.py:77",
+      "entity": "function",
+      "name": "log_success",
+      "recommendation": "Add docstring to function 'log_success'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/base_autonomous_agent.py:26",
+      "entity": "function",
+      "name": "gc_cycle",
+      "recommendation": "Add docstring to function 'gc_cycle'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/project_analyzer_agent.py:12",
+      "entity": "method",
+      "name": "analyze",
+      "recommendation": "Add docstring to method 'analyze'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/project_analyzer_agent.py:35",
+      "entity": "method",
+      "name": "save_report",
+      "recommendation": "Add docstring to method 'save_report'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/docx_converter_agent.py:20",
+      "entity": "function",
+      "name": "find_docx_files",
+      "recommendation": "Add docstring to function 'find_docx_files'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/docx_converter_agent.py:31",
+      "entity": "function",
+      "name": "report_findings",
+      "recommendation": "Add docstring to function 'report_findings'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/enhanced_base_agent_v2.py:26",
+      "entity": "function",
+      "name": "gc_cycle",
+      "recommendation": "Add docstring to function 'gc_cycle'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/coordination/disk_cleanup_agent.py:13",
+      "entity": "function",
+      "name": "get_disk_usage",
+      "recommendation": "Add docstring to function 'get_disk_usage'"
+    },
+    {
+      "type": "MISSING_DOCSTRING",
+      "severity": "HIGH",
+      "location": "/Users/nguythe/DevAge/s23g/agents/coordination/disk_cleanup_agent.py:54",
+      "entity": "function",
+      "name": "report_findings",
+      "recommendation": "Add docstring to function 'report_findings'"
+    }
+  ]
+}

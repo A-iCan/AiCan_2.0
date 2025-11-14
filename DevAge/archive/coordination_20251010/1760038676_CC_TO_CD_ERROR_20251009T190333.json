@@ -1,0 +1,24 @@
+{
+  "schema": "v2",
+  "type": "ERROR",
+  "action": "UNKNOWN_ACTION_ERROR",
+  "timestamp": "2025-10-09T19:03:33.966812+00:00",
+  "from": "CC_EXECUTOR",
+  "to": "UNKNOWN",
+  "priority": "P1_HIGH",
+  "error": "Unknown action: EXEC_PLAN",
+  "suggestion": "Send directive with action='REQUEST_ACTION_MAP' to get supported actions",
+  "received_message": {
+    "schema": "s2-req.v2",
+    "request_id": "STATUS_REQ",
+    "idempotency_key": "STATUS_20251009T114210",
+    "priority": "P1_HIGH",
+    "action": "EXEC_PLAN",
+    "params": {
+      "commands": [
+        "curl -s localhost:5050/api/golden_signals",
+        "ls ~/DevAge/s23g/coordination/*.json | wc -l"
+      ]
+    }
+  }
+}

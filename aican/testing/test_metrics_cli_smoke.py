@@ -5,7 +5,7 @@ import pytest
 
 @pytest.mark.smoke
 def test_metrics_cli_builders():
-    from aican.monitoring.metrics_cli import build_approval_summary_text, build_phase_summary_text
+    from aican.monitoring.metrics_cli import build_phase_summary_text, build_approval_summary_text
     from aican.monitoring.orchestrator_metrics import OrchestratorMetricsDB
     from aican.workflows.aios_orchestrator import create_and_run_workflow
 
@@ -18,3 +18,4 @@ def test_metrics_cli_builders():
         assert isinstance(appr_txt, str) and len(appr_txt) > 0
 
     asyncio.run(run())
+

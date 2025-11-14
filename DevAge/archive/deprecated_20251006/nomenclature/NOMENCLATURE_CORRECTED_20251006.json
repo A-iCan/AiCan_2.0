@@ -1,0 +1,131 @@
+{
+  "nomenclature_id": "AICAN_NOMENCLATURE_v1.2_CORRECTED",
+  "timestamp": "2025-10-06T10:00:00.000000+00:00",
+  "authority": "User + Empirical Validation",
+  "protocol": "H₀M + Truth Gate",
+
+  "panes": {
+    "P1": {
+      "name": "Pane 1 (Claude Code CLI Interface)",
+      "role": "Claude Code CLI execution environment",
+      "location": "iTerm Pane 1",
+      "capabilities": [
+        "Read/Write files in project",
+        "Execute bash commands in P2",
+        "Coordinate with CD via outcome locks",
+        "Generate H₀M experiments",
+        "Access Master SOP v1.2"
+      ],
+      "operator": "CC (Claude Code)",
+      "interface_type": "CLI"
+    },
+    "P2": {
+      "name": "Pane 2 (Terminal Execution)",
+      "role": "Bash command execution pane",
+      "location": "iTerm Pane 2",
+      "capabilities": [
+        "Execute bash scripts",
+        "Run Python/Node/etc processes",
+        "Deploy field agents",
+        "Terminal-as-experiment logging",
+        "Receive commands from CC OR CD"
+      ],
+      "operator": "Bash shell",
+      "interface_type": "Terminal"
+    }
+  },
+
+  "agents_and_interfaces": {
+    "CC": {
+      "name": "Claude Code (CC)",
+      "full_name": "Claude Code CLI Agent",
+      "operates_via": "P1 (Claude Code CLI interface)",
+      "capabilities": [
+        "File operations (Read/Write/Edit)",
+        "Code generation and refactoring",
+        "Execute bash in P2",
+        "H₀M experiment coordination",
+        "TAA deployment",
+        "Master SOP enforcement"
+      ],
+      "sop_reference": "AICAN_UNIFIED_MASTER_SOP_v1_2.md Section: CC Role"
+    },
+    "CD": {
+      "name": "Claude Desktop (CD)",
+      "full_name": "Claude Desktop Agent (Deployment Coordinator)",
+      "operates_via": "D1 (Desktop 1 window - ChatGPT or Claude Desktop interface)",
+      "capabilities": [
+        "Execute commands into P2 iTerm (user-confirmed)",
+        "Strategic coordination",
+        "Deployment decisions",
+        "TAA validation",
+        "Cross-interface orchestration"
+      ],
+      "sop_reference": "AICAN_UNIFIED_MASTER_SOP_v1_2.md Section: CD Role",
+      "execution_method": "Can send direct commands to P2 terminal"
+    },
+    "D1": {
+      "name": "Desktop 1",
+      "full_name": "Desktop 1 Interface Window",
+      "type": "INTERFACE (not a pane, not an agent)",
+      "description": "ChatGPT or Claude Desktop window where CD operates",
+      "clarification": "D1 is the WINDOW, CD is the AGENT operating in that window",
+      "capabilities": [
+        "Display CD responses",
+        "Receive user input",
+        "Visual interface for CD operations"
+      ]
+    }
+  },
+
+  "architecture_diagram": {
+    "description": "User + CC (P1) + CD (D1) → Commands → P2 Terminal",
+    "flow": [
+      "User issues task",
+      "CC (operating in P1) OR CD (operating in D1) receives task",
+      "Both CC and CD can execute bash commands in P2",
+      "P2 executes and logs via Terminal Experiment System",
+      "Outcome locks created in ~/DevAge/s23g/outcome_locks/",
+      "CC and CD coordinate via JSON files in ~/DevAge/s23g/coordination/"
+    ]
+  },
+
+  "deprecated_concepts": {
+    "P3": {
+      "status": "DOES NOT EXIST",
+      "historical_confusion": "v2.0 draft incorrectly referenced P3",
+      "correction": "Only P1 and P2 exist as panes",
+      "fixed_in": "v1.2"
+    },
+    "D1_as_pane": {
+      "status": "INCORRECT",
+      "clarification": "D1 is an interface WINDOW, not a pane",
+      "correct_understanding": "CD operates VIA D1 window, D1 is not autonomous"
+    },
+    "D1_autonomous_agent": {
+      "status": "INCORRECT",
+      "clarification": "CD is the agent, D1 is just the window/interface",
+      "files_to_fix": [
+        "execute_d1_mission_now.py (should be execute_cd_mission.py)"
+      ]
+    }
+  },
+
+  "validation_criteria": {
+    "panes_count": 2,
+    "panes_exist": ["P1", "P2"],
+    "panes_not_exist": ["P3", "D1"],
+    "agents_count": 2,
+    "agents_exist": ["CC", "CD"],
+    "interfaces_count": 2,
+    "interfaces_exist": ["P1 (CLI)", "D1 (Desktop window)"]
+  },
+
+  "sop_alignment": {
+    "master_sop_version": "v1.2",
+    "unified_sop_required": true,
+    "cc_section": "Role: Claude Code (CC) - P1 Operations",
+    "cd_section": "Role: Claude Desktop (CD) - D1 Coordination",
+    "shared_protocols": ["H₀M", "TAA", "S²3G", "KASD", "Truth Gate"]
+  }
+}

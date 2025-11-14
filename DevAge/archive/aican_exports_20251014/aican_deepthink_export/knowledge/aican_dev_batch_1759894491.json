@@ -1,0 +1,11 @@
+{
+  "batch_id": "AICAN_DEV_$(date +%s)",
+  "hypotheses": [
+    {"h1": "Direct file write faster than osascript", "method": "Python write", "baseline": "osascript"},
+    {"h1": "CC coordination latency <30s", "method": "File monitoring", "baseline": "120s timeout"},
+    {"h1": "Outcome validation via jq faster", "method": "jq parse", "baseline": "python json"},
+    {"h1": "Parallel 4x tests > sequential", "method": "ThreadPool", "baseline": "for loop"}
+  ],
+  "gates": {"latency_p95_ms": 2000, "error_rate": 0.05},
+  "auto_rollback": true
+}

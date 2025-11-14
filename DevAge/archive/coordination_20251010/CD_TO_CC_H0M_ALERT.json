@@ -1,0 +1,1 @@
+{"schema":"v2","type":"ALERT","from":"CD","to":"CC","message":"H₀M Trial 1 request sent. Watch for CD_H0M_T*.json files and ACK with CC_H0M_ACK_T*.json within 60s"}

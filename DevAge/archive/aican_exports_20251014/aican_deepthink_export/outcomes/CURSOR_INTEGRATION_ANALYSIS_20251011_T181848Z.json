@@ -1,0 +1,21 @@
+{
+  "outcome_id": "CURSOR_INTEGRATION_ANALYSIS_20251011_T181848Z",
+  "type": "STRATEGIC_PIVOT",
+  "timestamp": "20251011_T181848Z",
+  "finding": {
+    "wrong_approach": "vscode-openai extension ≠ ChatGPT Desktop Work-with-Apps",
+    "vscode_openai": "API-based code completion within Cursor (OpenAI direct)",
+    "work_with_apps": "macOS feature for ChatGPT Desktop to control Cursor",
+    "conclusion": "Two separate systems with different purposes"
+  },
+  "recommendation": {
+    "primary": "Manual workflow: CG generates → User copies → ~/DevAge/s23g/cg_workspace/",
+    "watcher": "cg_workspace_watcher.py detects files → CD validates → deploys to S2",
+    "rationale": "Work-with-Apps may not be available in all ChatGPT Desktop versions"
+  },
+  "status": {
+    "vscode_openai": "configured with models, relaunched with env var",
+    "cursor_native": "API key in Models panel",
+    "integration_blocked": "Work-with-Apps requires macOS permissions/ChatGPT Pro features"
+  }
+}

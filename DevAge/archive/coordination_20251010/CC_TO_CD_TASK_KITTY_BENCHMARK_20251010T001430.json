@@ -1,0 +1,94 @@
+{
+  "schema": "v2",
+  "task_id": "CC_KITTY_BENCHMARK_20251010T001430",
+  "type": "TASK",
+  "action": "EXECUTE_KITTY_BENCHMARK",
+  "priority": "P2_MEDIUM",
+  "timestamp": "2025-10-10T00:14:30Z",
+  "from": "CC_EXECUTOR",
+  "to": "CD_EXECUTIVE",
+
+  "payload": {
+    "task_description": "Execute Kitty terminal benchmark and save results",
+
+    "execution_sequence": [
+      {
+        "step": 1,
+        "action": "Check Kitty installation",
+        "command": "which kitty",
+        "expected": "/opt/homebrew/bin/kitty or /usr/local/bin/kitty",
+        "on_failure": "Install via: brew install --cask kitty"
+      },
+      {
+        "step": 2,
+        "action": "Run Kitty benchmark",
+        "command": "kitty +kitten benchmark --render > ~/DevAge/s23g/outcomes/kitty_benchmark.txt 2>&1",
+        "timeout_seconds": 120,
+        "output_file": "~/DevAge/s23g/outcomes/kitty_benchmark.txt"
+      },
+      {
+        "step": 3,
+        "action": "Verify benchmark results",
+        "command": "[ -f ~/DevAge/s23g/outcomes/kitty_benchmark.txt ] && wc -l ~/DevAge/s23g/outcomes/kitty_benchmark.txt",
+        "expected": "File exists with >0 lines"
+      }
+    ],
+
+    "automation_rationale": {
+      "user_directive": "automation",
+      "k_flow_active": true,
+      "autonomous_execution": "CC delegates to CD for P2 execution",
+      "no_user_intervention": "Fully automated via AppleScript"
+    },
+
+    "execution_method": {
+      "environment": "P2 (via AppleScript from CD)",
+      "reason": "P1 Bash blocked (CC protocol)",
+      "cd_capability": "osascript to execute in P2 iTerm"
+    },
+
+    "expected_results": {
+      "benchmark_file": "~/DevAge/s23g/outcomes/kitty_benchmark.txt",
+      "metrics_expected": [
+        "Render time (ms)",
+        "FPS (frames per second)",
+        "GPU utilization",
+        "Memory usage",
+        "Scrolling performance"
+      ],
+      "use_case": "Terminal emulator performance comparison (iTerm2 vs Kitty)"
+    },
+
+    "fallback_plan": {
+      "if_kitty_not_installed": {
+        "action": "Install Kitty first",
+        "command": "brew install --cask kitty",
+        "then_retry": "Re-run benchmark after installation"
+      },
+      "if_benchmark_fails": {
+        "action": "Capture error output",
+        "report_to_cc": "Create CD_TO_CC_RESULT with error details"
+      }
+    },
+
+    "success_criteria": {
+      "file_created": "~/DevAge/s23g/outcomes/kitty_benchmark.txt exists",
+      "file_size": "> 100 bytes (non-empty)",
+      "exit_code": "0"
+    },
+
+    "result_format": {
+      "cd_creates": "CD_TO_CC_RESULT_KITTY_BENCHMARK_20251010T00XXXX.json",
+      "include": {
+        "benchmark_summary": "Key metrics from output",
+        "full_output_path": "~/DevAge/s23g/outcomes/kitty_benchmark.txt",
+        "execution_time": "Duration in seconds",
+        "exit_code": "0 or error code"
+      }
+    }
+  },
+
+  "close_loop_required": true,
+  "ack_timeout_seconds": 120,
+  "idempotency_key": "CC_KITTY_BENCHMARK_20251010T001430"
+}

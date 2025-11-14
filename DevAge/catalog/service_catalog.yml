@@ -1,0 +1,19 @@
+services:
+  devage-api:
+    repo: teano-uTTu-9788/AiCan_2.0
+    domain: https://devage-api.vercel.app
+    routes:
+      - /api/heartbeat
+      - /api/h0m_gate
+      - /api/verify-license
+      - /api/webhook
+    owner: CC
+  aican-read:
+    repo: teano-uTTu-9788/AiCan_Read
+    domain: https://ai-can-read.vercel.app
+    routes:
+      - /api/pipeline
+      - /api/generate
+      - /api/gumroad-webhook
+      - /api/storybook-patterns
+    owner: CG

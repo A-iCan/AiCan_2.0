@@ -1,0 +1,463 @@
+{
+  "pilot_migration": {
+    "title": "Pilot Migration: email_agent_v2_1.py to SDK Wrapper",
+    "agent": "email_agent_v2_1.py",
+    "priority": "P1 (High Value, Medium Complexity)",
+    "created": "2025-10-07T00:00:00Z",
+    "status": "PLANNED",
+
+    "executive_summary": {
+      "objective": "Migrate email_agent_v2_1.py from CC orchestration to SDK-wrapped autonomous execution",
+      "rationale": "Good pilot candidate: already uses EnhancedAutonomousAgent v2.1, production email processing, medium complexity",
+      "expected_benefits": [
+        "Free CC from email agent orchestration",
+        "Validate SDK wrapper pattern for EnhancedAutonomousAgent-based agents",
+        "Establish migration playbook for similar agents"
+      ],
+      "risk_level": "MEDIUM - Production email processing",
+      "estimated_effort": "6-8 hours"
+    },
+
+    "current_agent_analysis": {
+      "file_path": "/Users/nguythe/DevAge/s23g/agents/email_agent_v2_1.py",
+      "lines_of_code": 268,
+      "base_class": "EnhancedAutonomousAgent v2.1",
+      "key_features": [
+        "IMAP/SMTP email processing (simulated)",
+        "SQLite metrics storage",
+        "Golden Signals monitoring",
+        "Rolling z-score drift detection",
+        "Heartbeat system",
+        "30h runtime target"
+      ],
+      "dependencies": {
+        "internal": ["enhanced_autonomous_agent_v2_1.py"],
+        "external": ["None (optional psutil)"],
+        "network": ["IMAP/SMTP (simulated in current implementation)"]
+      },
+      "i_o_patterns": {
+        "input": ["Email configuration JSON", "IMAP/SMTP credentials"],
+        "output": ["SQLite metrics", "Heartbeat JSON", "Agent registry events"],
+        "side_effects": ["Email checking", "Email processing"]
+      },
+      "state_management": {
+        "persistence": "EmailMetrics dataclass + SQLite",
+        "checkpointing": "Handled by EnhancedAutonomousAgent base",
+        "recovery": "Automatic via base class"
+      }
+    },
+
+    "sdk_wrapper_design": {
+      "file_path": "/Users/nguythe/DevAge/legacy_agent_wrapper_email.py",
+      "architecture": {
+        "pattern": "Import agent module → Instantiate → Wrap run() → Expose as tool",
+        "base_class": "SDK AgentTool (to be defined)",
+        "lifecycle_management": "SDK runtime handles start/stop/health_check"
+      },
+
+      "implementation_scaffold": {
+        "imports": [
+          "import sys",
+          "from pathlib import Path",
+          "sys.path.insert(0, str(Path(__file__).parent / 's23g' / 'agents'))",
+          "from email_agent_v2_1 import EmailAgentV2_1"
+        ],
+        "wrapper_class": {
+          "name": "EmailAgentSDKWrapper",
+          "methods": {
+            "init": "Initialize EmailAgentV2_1 instance with SDK config",
+            "run": "Call email_agent.run() in try/except wrapper",
+            "health_check": "Return email_agent.get_status()",
+            "stop": "Call email_agent._shutdown() if exists"
+          }
+        },
+        "sdk_tool_registration": {
+          "tool_name": "email_agent_v2_1",
+          "tool_description": "Production email processing agent",
+          "tool_methods": ["start", "stop", "health_check", "get_metrics"]
+        }
+      },
+
+      "code_example": {
+        "description": "Minimal SDK wrapper for email_agent_v2_1.py",
+        "code": [
+          "#!/usr/bin/env python3",
+          "import sys",
+          "import json",
+          "import threading",
+          "from pathlib import Path",
+          "from typing import Dict, Any",
+          "",
+          "# Import email agent",
+          "sys.path.insert(0, str(Path(__file__).parent / 's23g' / 'agents'))",
+          "from email_agent_v2_1 import EmailAgentV2_1",
+          "",
+          "class EmailAgentSDKWrapper:",
+          "    \"\"\"SDK wrapper for email_agent_v2_1.py\"\"\"",
+          "",
+          "    def __init__(self, config: Dict[str, Any] = None):",
+          "        self.config = config or {}",
+          "        self.agent = None",
+          "        self.agent_thread = None",
+          "        self.running = False",
+          "",
+          "    def start(self) -> Dict[str, Any]:",
+          "        \"\"\"Start email agent in background thread\"\"\"",
+          "        if self.running:",
+          "            return {'status': 'already_running'}",
+          "",
+          "        try:",
+          "            # Instantiate agent",
+          "            self.agent = EmailAgentV2_1()",
+          "",
+          "            # Apply config overrides",
+          "            if 'max_runtime' in self.config:",
+          "                self.agent.max_runtime = self.config['max_runtime']",
+          "            if 'check_interval' in self.config:",
+          "                self.agent.sleep_interval = self.config['check_interval']",
+          "",
+          "            # Start in background thread",
+          "            self.agent_thread = threading.Thread(",
+          "                target=self.agent.run,",
+          "                daemon=True",
+          "            )",
+          "            self.agent_thread.start()",
+          "            self.running = True",
+          "",
+          "            return {",
+          "                'status': 'started',",
+          "                'agent': self.agent.name,",
+          "                'pid': self.agent.process.pid if hasattr(self.agent, 'process') else None",
+          "            }",
+          "        except Exception as e:",
+          "            return {",
+          "                'status': 'error',",
+          "                'error': str(e)",
+          "            }",
+          "",
+          "    def stop(self) -> Dict[str, Any]:",
+          "        \"\"\"Stop email agent gracefully\"\"\"",
+          "        if not self.running:",
+          "            return {'status': 'not_running'}",
+          "",
+          "        try:",
+          "            if self.agent:",
+          "                # Trigger graceful shutdown",
+          "                self.agent.max_runtime = 0",
+          "                self.agent_thread.join(timeout=10)",
+          "            self.running = False",
+          "            return {'status': 'stopped'}",
+          "        except Exception as e:",
+          "            return {",
+          "                'status': 'error',",
+          "                'error': str(e)",
+          "            }",
+          "",
+          "    def health_check(self) -> Dict[str, Any]:",
+          "        \"\"\"Get agent health status\"\"\"",
+          "        if not self.running or not self.agent:",
+          "            return {",
+          "                'status': 'not_running',",
+          "                'healthy': False",
+          "            }",
+          "",
+          "        try:",
+          "            status = self.agent.get_status()",
+          "            return {",
+          "                'status': 'running',",
+          "                'healthy': True,",
+          "                'agent_status': status",
+          "            }",
+          "        except Exception as e:",
+          "            return {",
+          "                'status': 'error',",
+          "                'healthy': False,",
+          "                'error': str(e)",
+          "            }",
+          "",
+          "    def get_metrics(self) -> Dict[str, Any]:",
+          "        \"\"\"Get detailed agent metrics\"\"\"",
+          "        if not self.running or not self.agent:",
+          "            return {'error': 'Agent not running'}",
+          "",
+          "        try:",
+          "            return self.agent.get_status()",
+          "        except Exception as e:",
+          "            return {'error': str(e)}",
+          "",
+          "# SDK Tool Registration (pseudo-code, actual SDK TBD)",
+          "# sdk.register_tool(",
+          "#     name='email_agent_v2_1',",
+          "#     wrapper=EmailAgentSDKWrapper,",
+          "#     methods=['start', 'stop', 'health_check', 'get_metrics']",
+          "# )"
+        ]
+      }
+    },
+
+    "h0m_validation": {
+      "experiment_id": "H0M_MIGRATION_EMAIL_AGENT_V21_20251007",
+      "reference": "See H0M_MIGRATION_EXPERIMENT_PLAN.json for full protocol",
+
+      "hypothesis": {
+        "h0": "SDK-wrapped email_agent_v2_1 has same performance as original",
+        "h1": "SDK-wrapped email_agent_v2_1 has degraded performance vs original"
+      },
+
+      "control": {
+        "agent": "email_agent_v2_1.py (original)",
+        "execution": "python3 /Users/nguythe/DevAge/s23g/agents/email_agent_v2_1.py",
+        "orchestration": "CC via nohup",
+        "duration": "300 work cycles (~5 hours at 60s intervals)"
+      },
+
+      "treatment": {
+        "agent": "email_agent_v2_1.py (SDK-wrapped)",
+        "execution": "EmailAgentSDKWrapper.start()",
+        "orchestration": "SDK runtime (autonomous)",
+        "duration": "300 work cycles (~5 hours at 60s intervals)"
+      },
+
+      "golden_signals_baselines": {
+        "latency_p95_ms": {
+          "expected_baseline": "~500ms (IMAP check + processing)",
+          "success_threshold": "≤550ms (≤10% increase)",
+          "rollback_threshold": ">600ms (>20% increase)"
+        },
+        "error_rate_pct": {
+          "expected_baseline": "~1% (network tolerance)",
+          "success_threshold": "≤1% (no increase)",
+          "rollback_threshold": ">3%"
+        },
+        "throughput_ops_per_min": {
+          "expected_baseline": "~1 OPM (60s interval)",
+          "success_threshold": "≥0.95 OPM (≥95%)",
+          "rollback_threshold": "<0.8 OPM (<80%)"
+        },
+        "saturation_cpu_pct": {
+          "expected_baseline": "~5% (lightweight processing)",
+          "success_threshold": "≤6% (≤20% increase)",
+          "rollback_threshold": ">7.5%"
+        }
+      },
+
+      "measurement_protocol": {
+        "instrumentation": [
+          "Add timing decorator to work_cycle()",
+          "Capture all exceptions with traceback",
+          "Sample CPU/memory every 10 cycles",
+          "Log to SQLite + export CSV"
+        ],
+        "data_storage": "/Users/nguythe/DevAge/s23g/outcomes/ml_test_evidence/H0M_MIGRATION_EMAIL_AGENT_V21_20251007/",
+        "statistical_tests": [
+          "Welch's t-test for latency (unequal variances)",
+          "Mann-Whitney U for latency distribution",
+          "Fisher's exact for error rates",
+          "Cohen's d for effect size"
+        ]
+      },
+
+      "success_criteria": {
+        "all_golden_signals_pass": true,
+        "24_hour_stability": true,
+        "zero_production_incidents": true,
+        "triple_agent_approval": true
+      }
+    },
+
+    "migration_timeline": {
+      "total_duration": "5 days",
+      "phases": {
+        "day_1_preparation": {
+          "tasks": [
+            "Implement EmailAgentSDKWrapper",
+            "Unit test wrapper (start/stop/health_check)",
+            "Add instrumentation for H₀M validation",
+            "Set up metrics collection infrastructure"
+          ],
+          "deliverables": [
+            "legacy_agent_wrapper_email.py",
+            "Unit test suite",
+            "Metrics collection scripts"
+          ],
+          "estimated_effort": "4 hours"
+        },
+        "day_2_baseline": {
+          "tasks": [
+            "Run original email_agent_v2_1 for 300 cycles",
+            "Collect baseline Golden Signals",
+            "Export control metrics to CSV",
+            "Verify no errors in baseline"
+          ],
+          "deliverables": [
+            "control_metrics.csv",
+            "Baseline Golden Signals report"
+          ],
+          "estimated_effort": "6 hours (5h run + 1h analysis)"
+        },
+        "day_3_treatment": {
+          "tasks": [
+            "Deploy SDK-wrapped email agent in parallel",
+            "Run for 300 cycles",
+            "Monitor Golden Signals in real-time",
+            "Export treatment metrics to CSV"
+          ],
+          "deliverables": [
+            "treatment_metrics.csv",
+            "Real-time monitoring dashboard"
+          ],
+          "estimated_effort": "6 hours (5h run + 1h monitoring)"
+        },
+        "day_4_analysis": {
+          "tasks": [
+            "Statistical analysis (t-test, Mann-Whitney U, Fisher's exact)",
+            "Calculate effect sizes (Cohen's d)",
+            "Generate outcome lock JSON",
+            "Create Golden Signals comparison plots",
+            "Submit to Statistical Agent for validation"
+          ],
+          "deliverables": [
+            "statistical_analysis.ipynb",
+            "outcome_lock.json",
+            "golden_signals_plots.png",
+            "Statistical Agent validation report"
+          ],
+          "estimated_effort": "4 hours"
+        },
+        "day_5_validation": {
+          "tasks": [
+            "24-hour stability validation",
+            "Triple-agent approval (Code, Statistical, Evidence)",
+            "P1-D1 cross-validation",
+            "Tu authorization",
+            "Ship decision"
+          ],
+          "deliverables": [
+            "24h stability report",
+            "Triple-agent approval signatures",
+            "SHIP or ROLLBACK decision"
+          ],
+          "estimated_effort": "24 hours monitoring + 2 hours approvals"
+        }
+      }
+    },
+
+    "risk_mitigation": {
+      "risks": [
+        {
+          "risk": "Email processing failure during migration",
+          "impact": "MEDIUM - Client email delays",
+          "probability": "LOW",
+          "mitigation": [
+            "Parallel deployment (both original + SDK wrapper running)",
+            "10% traffic to SDK wrapper initially",
+            "Automated rollback if error rate >3%",
+            "Original agent remains primary until SHIP"
+          ]
+        },
+        {
+          "risk": "IMAP/SMTP connection issues in SDK wrapper",
+          "impact": "MEDIUM - Email checking failures",
+          "probability": "LOW",
+          "mitigation": [
+            "Extensive unit testing of wrapper",
+            "Network timeout handling",
+            "Retry logic preserved from original",
+            "Monitor error rates in real-time"
+          ]
+        },
+        {
+          "risk": "SDK wrapper introduces latency",
+          "impact": "LOW - Acceptable <10% increase",
+          "probability": "MEDIUM",
+          "mitigation": [
+            "H₀M validation with latency threshold",
+            "Profile wrapper code path",
+            "Optimize if needed",
+            "Accept up to 10% increase per SOP"
+          ]
+        }
+      ],
+
+      "rollback_procedure": {
+        "trigger": "Any Golden Signal fails rollback threshold",
+        "steps": [
+          "1. Kill SDK wrapper process immediately",
+          "2. Verify original agent still running (parallel deployment)",
+          "3. Redirect all traffic to original agent",
+          "4. Document rollback reason in agent_registry.jsonl",
+          "5. Create incident report for RCA",
+          "6. Analyze failure and iterate on wrapper"
+        ],
+        "estimated_rollback_time": "60 seconds"
+      }
+    },
+
+    "success_metrics": {
+      "technical": {
+        "zero_regression": "All Golden Signals PASS thresholds",
+        "latency": "P95 ≤ 550ms (control × 1.10)",
+        "errors": "≤1% error rate (no increase)",
+        "throughput": "≥0.95 OPM (≥95%)",
+        "cpu": "≤6% saturation (≤20% increase)"
+      },
+      "operational": {
+        "cc_freed": "Email agent no longer requires CC orchestration",
+        "autonomous": "SDK wrapper manages lifecycle independently",
+        "observable": "Golden Signals dashboard operational",
+        "recoverable": "Automatic restart on failure"
+      },
+      "strategic": {
+        "pattern_validated": "Migration pattern proven for EnhancedAutonomousAgent agents",
+        "playbook_created": "Documented process for similar agents",
+        "team_confidence": "Successful pilot builds confidence for Phase 2"
+      }
+    },
+
+    "lessons_learned_template": {
+      "what_worked": "TBD after pilot completion",
+      "what_failed": "TBD after pilot completion",
+      "surprises": "TBD after pilot completion",
+      "recommendations": "TBD after pilot completion"
+    },
+
+    "next_steps": {
+      "immediate": [
+        "Review and approve pilot plan (this document)",
+        "Implement EmailAgentSDKWrapper",
+        "Set up H₀M validation infrastructure",
+        "Begin Day 1 preparation tasks"
+      ],
+      "after_pilot_success": [
+        "Document migration playbook",
+        "Apply pattern to scientist_agent_v2_1.py",
+        "Scale to Phase 2 P1 agents",
+        "Iterate on SDK wrapper based on lessons learned"
+      ],
+      "after_pilot_failure": [
+        "RCA of failure causes",
+        "Iterate on SDK wrapper design",
+        "Re-run pilot with improvements",
+        "Consider alternative migration strategies"
+      ]
+    },
+
+    "research_foundation": {
+      "google_sre": {
+        "principle": "Pilot programs reduce risk before large-scale rollout",
+        "application": "Single agent pilot before migrating all 11 agents",
+        "source": "Site Reliability Engineering Chapter 23 - Software Engineering in SRE"
+      },
+      "meta_gatekeeper": {
+        "principle": "Progressive rollout with automated rollback",
+        "application": "Parallel deployment with traffic splitting and automated rollback",
+        "source": "Meta Gatekeeper: Progressive Feature Rollout"
+      },
+      "aws_blue_green": {
+        "principle": "Blue-green deployment for zero downtime",
+        "application": "Original agent (blue) continues running while SDK wrapper (green) is validated",
+        "source": "AWS Blue/Green Deployments"
+      }
+    }
+  }
+}

@@ -5,8 +5,7 @@ Purpose:
 - Provide path whitelist, thresholds, and helpers used by autonomous agents and the auto-merge worker.
 - Keep policy simple and auditable; loadable from YAML/env if you want runtime edits.
 """
-
-from typing import Any, Mapping, Sequence
+from typing import Sequence, Mapping, Any
 
 # Default whitelist prefixes (safe paths)
 DEFAULT_WHITELIST = [
@@ -39,7 +38,6 @@ DEFAULT_CONFIDENCE_THRESHOLD = 0.95
 # maximum size of changes (lines) allowed for auto-merge
 DEFAULT_MAX_LINES_CHANGED = 200
 
-
 def paths_allowed_for_automerge(changed_paths: Sequence[str]) -> bool:
     """Return True if all changed paths are allowed by the whitelist/forbidden rules."""
     for p in changed_paths:
@@ -51,7 +49,6 @@ def paths_allowed_for_automerge(changed_paths: Sequence[str]) -> bool:
         if not allowed:
             return False
     return True
-
 
 def meets_thresholds(task_meta: Mapping[str, Any]) -> bool:
     """
@@ -66,7 +63,6 @@ def meets_thresholds(task_meta: Mapping[str, Any]) -> bool:
     if lines > DEFAULT_MAX_LINES_CHANGED:
         return False
     return True
-
 
 def is_safe_for_automerge(changed_paths: Sequence[str], task_meta: Mapping[str, Any]) -> bool:
     """
