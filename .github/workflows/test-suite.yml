@@ -35,17 +35,22 @@ jobs:
 
       - name: Run unit tests
         run: |
-          python3 -m pytest tests/unit/ -v --tb=short --cov=aican --cov-report=xml --cov-report=term-missing
+          python3 -m pytest tests/unit/ -v --tb=short --cov=aican --cov=DevAge/bus --cov-report=xml --cov-report=term-missing
         continue-on-error: false
 
       - name: Run integration tests
         run: |
-          python3 -m pytest tests/integration/ -v --tb=short --cov=aican --cov-append --cov-report=xml
+          python3 -m pytest tests/integration/ -v --tb=short --cov=aican --cov=DevAge/bus --cov-append --cov-report=xml
         continue-on-error: false
 
-      - name: Check test coverage
+      - name: Run bus system tests
         run: |
-          python3 -m pytest --cov=aican --cov-report=term-missing --cov-fail-under=70
+          python3 -m pytest DevAge/bus/tests/ -v --tb=short --cov=DevAge/bus --cov-append --cov-report=xml
+        continue-on-error: false
+
+      - name: Check test coverage (80% threshold)
+        run: |
+          python3 -m pytest --cov=aican --cov=DevAge/bus --cov-report=term-missing --cov-fail-under=80
 
       - name: Upload coverage to artifacts
         uses: actions/upload-artifact@v4

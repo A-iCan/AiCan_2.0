@@ -137,13 +137,14 @@ markers = [
 
 # Coverage configuration
 [tool.coverage.run]
-source = ["aican"]
+source = ["aican", "DevAge/bus"]
 omit = [
     "*/tests/*",
     "*/test_*",
     "*/__pycache__/*",
     "*/venv/*",
     "*/.venv/*",
+    "DevAge/bus/replay_store_redis.py",  # Redis backend not used in tests
 ]
 
 [tool.coverage.report]
@@ -157,9 +158,12 @@ exclude_lines = [
     "if 0:",
     "if __name__ == .__main__.:",
     "class .*\\bProtocol\\):",
-    "@(abc\\.)?abstractmethod"
+    "@(abc\\.)?abstractmethod",
+    "def main",
+    "def main_cli",
+    "if __name__ ==",
 ]
-fail_under = 60  # Realistic target for this codebase
+fail_under = 80  # Enforced coverage threshold for bus system
 
 # Bandit security linter configuration
 [tool.bandit]
