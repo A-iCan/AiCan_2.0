@@ -128,6 +128,7 @@ class BusClient:
                 "type": msg_type,
                 "ts": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
                 "correlation_id": correlation_id,
+                "idempotency_key": event_id,  # Explicit idempotency (reuses event_id for backward compat)
                 "stream": stream,
                 "payload": payload,
                 "event_id": event_id
