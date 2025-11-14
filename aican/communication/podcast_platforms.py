@@ -9,17 +9,17 @@ import json
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Any, Optional, List, Tuple
+from typing import Any, Dict, List, Tuple
 from urllib.parse import urlparse
 
 
 class PlatformSubmissionManager:
     """Manages podcast submission to major platforms."""
-    
+
     def __init__(self, feed_url: str, contact_email: str):
         self.feed_url = feed_url
         self.contact_email = contact_email
-    
+
     def validate_feed_url(self) -> bool:
         """Validate that the RSS feed URL is properly formatted."""
         try:
@@ -27,12 +27,12 @@ class PlatformSubmissionManager:
             return all([parsed.scheme, parsed.netloc, parsed.path])
         except:
             return False
-    
+
     def validate_email(self) -> bool:
         """Validate email format."""
         pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
         return bool(re.match(pattern, self.contact_email))
-    
+
     def get_apple_podcasts_requirements(self) -> Dict[str, Any]:
         """Get Apple Podcasts submission requirements."""
         return {
@@ -43,7 +43,7 @@ class PlatformSubmissionManager:
                     "description": "Valid RSS 2.0 feed with iTunes extensions",
                     "required_tags": [
                         "<itunes:author>",
-                        "<itunes:summary>", 
+                        "<itunes:summary>",
                         "<itunes:category>",
                         "<itunes:image>",
                         "<itunes:owner>",
@@ -81,7 +81,7 @@ class PlatformSubmissionManager:
                 "description": "Test your RSS feed before submission"
             }
         }
-    
+
     def get_spotify_requirements(self) -> Dict[str, Any]:
         """Get Spotify submission requirements."""
         return {
@@ -121,7 +121,7 @@ class PlatformSubmissionManager:
                 "requirement": "RSS feed must contain <itunes:email> tag"
             }
         }
-    
+
     def get_youtube_requirements(self) -> Dict[str, Any]:
         """Get YouTube Music submission requirements."""
         return {
@@ -157,12 +157,12 @@ class PlatformSubmissionManager:
             ],
             "note": "YouTube converts audio to video format automatically"
         }
-    
+
     def generate_submission_checklist(self, platforms: List[str] = None) -> Dict[str, Any]:
         """Generate a submission checklist for specified platforms."""
         if platforms is None:
             platforms = ["apple", "spotify", "youtube"]
-        
+
         checklist = {
             "pre_submission": [
                 "✓ RSS feed is valid and publicly accessible",
@@ -174,19 +174,19 @@ class PlatformSubmissionManager:
             ],
             "platforms": {}
         }
-        
+
         platform_methods = {
             "apple": self.get_apple_podcasts_requirements,
             "spotify": self.get_spotify_requirements,
             "youtube": self.get_youtube_requirements
         }
-        
+
         for platform in platforms:
             if platform in platform_methods:
                 checklist["platforms"][platform] = platform_methods[platform]()
-        
+
         return checklist
-    
+
     def validate_rss_for_platforms(self, rss_content: str) -> Dict[str, Any]:
         """Validate RSS feed content against platform requirements."""
         validation_results = {
@@ -195,14 +195,14 @@ class PlatformSubmissionManager:
             "errors": [],
             "platform_compatibility": {}
         }
-        
+
         # Basic RSS validation
         required_elements = ["<title>", "<description>", "<language>", "<item>"]
         for element in required_elements:
             if element not in rss_content:
                 validation_results["errors"].append(f"Missing required element: {element}")
                 validation_results["valid"] = False
-        
+
         # iTunes-specific validation for Apple Podcasts
         itunes_elements = [
             "<itunes:author>", "<itunes:summary>", "<itunes:category>",
@@ -213,17 +213,17 @@ class PlatformSubmissionManager:
             if element not in rss_content:
                 validation_results["warnings"].append(f"Apple Podcasts: Missing recommended {element}")
                 apple_compatible = False
-        
+
         validation_results["platform_compatibility"]["apple"] = apple_compatible
         validation_results["platform_compatibility"]["spotify"] = len(validation_results["errors"]) == 0
         validation_results["platform_compatibility"]["youtube"] = len(validation_results["errors"]) == 0
-        
+
         return validation_results
-    
+
     def generate_submission_report(self, outdir: str) -> str:
         """Generate a comprehensive submission report."""
         report_path = Path(outdir) / "podcast_submission_report.json"
-        
+
         report = {
             "generated_at": datetime.now().isoformat(),
             "feed_url": self.feed_url,
@@ -247,23 +247,23 @@ class PlatformSubmissionManager:
                 "6. Monitor submission status on each platform"
             ]
         }
-        
+
         report_path.parent.mkdir(parents=True, exist_ok=True)
         report_path.write_text(json.dumps(report, indent=2))
-        
+
         return str(report_path)
 
 
 def create_platform_submission_guide(outdir: str, feed_url: str, contact_email: str) -> Tuple[str, Dict[str, Any]]:
     """Create a comprehensive platform submission guide."""
     manager = PlatformSubmissionManager(feed_url, contact_email)
-    
+
     # Generate submission report
     report_path = manager.generate_submission_report(outdir)
-    
+
     # Create markdown guide
     guide_path = Path(outdir) / "SUBMISSION_GUIDE.md"
-    
+
     guide_content = f"""# Podcast Platform Submission Guide
 
 Generated: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
@@ -344,9 +344,9 @@ After submission:
 
 For technical issues with this feed, contact: {contact_email}
 """
-    
+
     guide_path.write_text(guide_content)
-    
+
     return str(guide_path), {
         "submission_report": report_path,
         "guide": str(guide_path),
@@ -358,20 +358,20 @@ For technical issues with this feed, contact: {contact_email}
 def validate_feed_for_submission(feed_url: str, contact_email: str) -> Dict[str, Any]:
     """Validate a feed URL for platform submission readiness."""
     manager = PlatformSubmissionManager(feed_url, contact_email)
-    
+
     validation = {
         "feed_url_valid": manager.validate_feed_url(),
         "email_valid": manager.validate_email(),
         "ready_for_submission": False,
         "issues": []
     }
-    
+
     if not validation["feed_url_valid"]:
         validation["issues"].append("Feed URL is not properly formatted")
-    
+
     if not validation["email_valid"]:
         validation["issues"].append("Contact email is not properly formatted")
-    
+
     # Try to fetch and validate RSS content (simplified check)
     try:
         import urllib.request
@@ -381,11 +381,11 @@ def validate_feed_for_submission(feed_url: str, contact_email: str) -> Dict[str,
             validation.update(rss_validation)
     except Exception as e:
         validation["issues"].append(f"Could not fetch RSS feed: {e}")
-    
+
     validation["ready_for_submission"] = (
-        validation["feed_url_valid"] and 
-        validation["email_valid"] and 
+        validation["feed_url_valid"] and
+        validation["email_valid"] and
         len(validation["issues"]) == 0
     )
-    
+
     return validation

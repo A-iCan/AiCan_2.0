@@ -71,7 +71,7 @@ def generate_podcast(
         feed_url=feed_url,
         contact_email=contact_email
     )
-    
+
     params["production_config"] = production_config.__dict__
 
     state.setdefault("tasks", []).append(
@@ -204,7 +204,7 @@ def main() -> None:
         help="Generate audio and include enclosure (placeholder when --tts not set)",
     )
     parser.add_argument("--tts", action="store_true", help="Use local TTS for audio if available")
-    
+
     # New production arguments
     parser.add_argument("--elevenlabs", action="store_true", help="Use ElevenLabs TTS for high-quality audio")
     parser.add_argument("--elevenlabs-api-key", help="ElevenLabs API key (or use ELEVENLABS_API_KEY env var)")
@@ -214,7 +214,7 @@ def main() -> None:
     parser.add_argument("--feed-url", help="RSS feed URL for submission guide")
     parser.add_argument("--contact-email", help="Contact email for platform verification")
     parser.add_argument("--target-lufs", type=float, default=-16.0, help="Target LUFS for audio normalization")
-    
+
     args = parser.parse_args()
 
     result = generate_podcast(
