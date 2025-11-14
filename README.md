@@ -16,23 +16,85 @@ A production-ready multi-agent orchestration system with enterprise-grade infras
 
 2. **Configure environment:**
    ```bash
-   cp .env.example .env
-   # Edit .env with your API keys and settings
+   cp .env.sample .env
+   # Edit .env with your required values (see Environment Configuration below)
    ```
 
-3. **Set up GitHub App (for automation workflows):**
+3. **Validate environment configuration:**
+   ```bash
+   python3 -m aican.core.env_validator
+   ```
+
+4. **Set up GitHub App (for automation workflows):**
    - See [GitHub App Installation Guide](./docs/GITHUB_APP_INSTALLATION.md)
    - Required for workflows like `post-adversarial-request.yml`
 
-4. **Run tests:**
+5. **Run tests:**
    ```bash
    make test
    ```
 
-5. **Start development server:**
+6. **Start development server:**
    ```bash
    make start-dev
    ```
+
+## Environment Configuration
+
+AiCan uses strict environment variable validation with fail-fast behavior. All required variables must be set before the application starts.
+
+### Required Environment Variables
+
+| Variable | Description | Example | Validation |
+|----------|-------------|---------|------------|
+| `BUS_FILE` | Path to message bus JSONL file for inter-agent communication | `DevAge/bus/message_bus.jsonl` | Must end with `.jsonl` |
+| `TEAM_BUS_ISSUE` | GitHub issue number for team coordination | `216` | Must be numeric |
+| `TEAM_BUS_REPO` | GitHub repository for team bus | `A-iCan/AiCan_2.0` | Format: `owner/repo` |
+
+### Optional Environment Variables (with defaults)
+
+| Variable | Description | Default | Valid Values |
+|----------|-------------|---------|--------------|
+| `APP_ENV` | Application environment | `dev` | `dev`, `staging`, `production` |
+| `LOG_LEVEL` | Logging level | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
+| `OPENAI_API_KEY` | OpenAI API key for LLM operations | - | API key starting with `sk-` |
+| `WORKFLOW_MAX_RETRIES` | Maximum workflow retries | `3` | Positive integer |
+| `AGENT_MAX_CONCURRENT` | Maximum concurrent agents | `10` | Positive integer |
+
+### Configuration Files
+
+- **`.env.sample`** - Template with all available variables and documentation
+- **`.env`** - Your local configuration (git-ignored)
+- **`config/.env.example`** - Legacy example (deprecated, use `.env.sample`)
+
+### Local Development
+
+```bash
+# 1. Copy sample configuration
+cp .env.sample .env
+
+# 2. Edit and set required variables
+vim .env
+
+# 3. Load environment variables
+export $(cat .env | grep -v '^#' | xargs)
+
+# 4. Validate configuration
+python3 -m aican.core.env_validator
+```
+
+### Production Deployment
+
+In production, environment variables are injected by the deployment system (GitHub Actions, Kubernetes, etc.). The application will fail-fast with helpful error messages if required variables are missing.
+
+```bash
+# Production environment variables (injected)
+export BUS_FILE=/var/lib/aican/bus/message_bus.jsonl
+export TEAM_BUS_ISSUE=216
+export TEAM_BUS_REPO=A-iCan/AiCan_2.0
+export APP_ENV=production
+export LOG_LEVEL=INFO
+```
 
 ## Code Quality & Review
 

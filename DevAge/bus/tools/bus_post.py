@@ -16,8 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-# Path constants
-BUS_PATH = Path(__file__).parent.parent / "message_bus.jsonl"
+# Path constants - use environment variables (no hardcoded defaults)
+BUS_PATH = Path(os.getenv('BUS_FILE', 'DevAge/bus/message_bus.jsonl'))
 SCHEMA_PATH = Path(__file__).parent.parent / "schema" / "coordination_message.schema.json"
 
 

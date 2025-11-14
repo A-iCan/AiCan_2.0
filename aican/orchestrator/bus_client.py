@@ -26,14 +26,20 @@ Usage:
 
 import asyncio
 import json
+import logging
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, AsyncIterator, Dict, List, Optional
 
-import structlog
+from aican.core.env_validator import get_env_var
 
-logger = structlog.get_logger()
+# Try to use structlog if available, fallback to standard logging
+try:
+    import structlog
+    logger = structlog.get_logger()
+except ImportError:
+    logger = logging.getLogger(__name__)
 
 
 class BusClient:
@@ -53,15 +59,19 @@ class BusClient:
         Initialize bus client.
 
         Args:
-            bus_path: Path to message bus JSONL file
+            bus_path: Path to message bus JSONL file (defaults to BUS_FILE env var)
             agent_id: Agent identifier (CC, CU, CD, CG, GG, Tu)
         """
         self.agent_id = agent_id
 
-        # Default to DevAge/bus/message_bus.jsonl
+        # Use environment variable (no hardcoded defaults)
         if bus_path is None:
-            repo_root = Path(__file__).parent.parent.parent
-            bus_path = str(repo_root / "DevAge" / "bus" / "message_bus.jsonl")
+            bus_path = get_env_var('BUS_FILE')
+            if bus_path is None:
+                raise ValueError(
+                    "BUS_FILE environment variable not set. "
+                    "Please configure .env file with BUS_FILE=/path/to/message_bus.jsonl"
+                )
 
         self.bus_path = Path(bus_path)
         self.bus_path.parent.mkdir(parents=True, exist_ok=True)
