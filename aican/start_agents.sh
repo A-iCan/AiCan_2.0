@@ -44,7 +44,13 @@ async def start():
         ("instagram-agent", "Instagram Agent", ["instagram_posting"]),
         ("product-analytics", "Product Agent", ["product_metrics"])
     ]:
-        agent = ClaudeSDKAgent(agent_id, name, AgentRole.SPECIALIST, api_key, caps)
+        agent = ClaudeSDKAgent(
+            agent_id=agent_id,
+            name=name,
+            role=AgentRole.SPECIALIST,
+            api_key=api_key,
+            capabilities=caps
+        )
         await deployer.deploy_agent(agent, DeploymentConfig(agent_id, agent_id))
 
     summary = await deployer.get_metrics_summary()
