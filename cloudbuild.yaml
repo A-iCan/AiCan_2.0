@@ -85,9 +85,9 @@ steps:
         fi
     waitFor: ['build-image']
 
-  # Step 3: Deploy to Cloud Run with fallback logic
+  # Step 3: Deploy new revision with NO TRAFFIC (industry best practice)
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    id: 'deploy-cloud-run'
+    id: 'deploy-new-revision'
     entrypoint: 'bash'
     args:
       - '-c'
@@ -97,9 +97,93 @@ steps:
         if [ "$DEPLOY_MODE" = "use_new_build" ]; then
           DEPLOY_IMAGE="gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA"
           DEPLOYMENT_TYPE="primary"
-          echo "✅ Deploying newly built image: $DEPLOY_IMAGE"
+          echo "✅ Deploying newly built image with 0% traffic: $DEPLOY_IMAGE"
+
+          # Deploy new revision with NO TRAFFIC (industry standard)
+          gcloud run deploy aican-api \
+            --image="$DEPLOY_IMAGE" \
+            --region=us-central1 \
+            --platform=managed \
+            --allow-unauthenticated \
+            --port=8080 \
+            --memory=2Gi \
+            --cpu=2 \
+            --timeout=300 \
+            --concurrency=80 \
+            --max-instances=10 \
+            --min-instances=0 \
+            --set-env-vars="ENVIRONMENT=production,LOG_LEVEL=INFO,DEPLOYMENT_TYPE=$DEPLOYMENT_TYPE" \
+            --no-traffic \
+            --tag="candidate-$SHORT_SHA"
+
+          echo "✅ New revision deployed with 0% traffic"
+          echo "Revision tag: candidate-$SHORT_SHA"
+          echo "Ready for gradual rollout"
         else
-          # Use fallback image
+          echo "⚠️  Build failed, skipping new deployment"
+          echo "Will use fallback image if needed"
+        fi
+    waitFor: ['push-image']
+
+  # Step 4: Gradual rollout with automated validation (Google/AWS/Meta pattern)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'gradual-rollout'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -euo pipefail
+
+        DEPLOY_MODE=$(cat /workspace/deploy_image.txt)
+
+        if [ "$DEPLOY_MODE" = "use_new_build" ]; then
+          echo "============================================="
+          echo "PROGRESSIVE DELIVERY: Gradual Rollout"
+          echo "Pattern: 10% → 25% → 50% → 100%"
+          echo "Based on: Google Cloud, AWS, Meta best practices"
+          echo "============================================="
+
+          # Get the newly deployed revision
+          NEW_REVISION=$(gcloud run services describe aican-api \
+            --region=us-central1 \
+            --format='value(status.latestCreatedRevisionName)')
+
+          echo "New revision: $NEW_REVISION"
+
+          # Make scripts executable
+          chmod +x scripts/gradual-rollout.sh scripts/validate-deployment.sh
+
+          # Execute gradual rollout with automated validation
+          if ./scripts/gradual-rollout.sh aican-api "$NEW_REVISION" us-central1 "$PROJECT_ID"; then
+            echo "============================================="
+            echo "✅ GRADUAL ROLLOUT COMPLETED SUCCESSFULLY"
+            echo "============================================="
+            echo "New revision: $NEW_REVISION"
+            echo "Traffic: 100%"
+            echo "All validation stages passed"
+            echo "============================================="
+
+            # Tag as latest-stable after successful rollout
+            gcloud container images add-tag \
+              "gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA" \
+              "gcr.io/$PROJECT_ID/aican-api:latest-stable" \
+              --quiet || echo "Warning: Failed to tag as stable"
+          else
+            echo "============================================="
+            echo "❌ GRADUAL ROLLOUT FAILED"
+            echo "============================================="
+            echo "Automatic rollback has been triggered"
+            echo "Traffic restored to stable revision"
+            echo "Review validation logs for details"
+            echo "============================================="
+            exit 1
+          fi
+        else
+          # Fallback path - instant deployment
+          echo "============================================="
+          echo "FALLBACK DEPLOYMENT (Build Failed)"
+          echo "============================================="
+
           if gcloud container images describe gcr.io/$PROJECT_ID/aican-api:latest-stable >/dev/null 2>&1; then
             DEPLOY_IMAGE="gcr.io/$PROJECT_ID/aican-api:latest-stable"
             DEPLOYMENT_TYPE="fallback-stable"
@@ -112,55 +196,34 @@ steps:
             echo "❌ No fallback images available. Cannot proceed with deployment." >&2
             exit 1
           fi
-        fi
 
-        echo "Deploying to Cloud Run..."
-        gcloud run deploy aican-api \
-          --image="$DEPLOY_IMAGE" \
-          --region=us-central1 \
-          --platform=managed \
-          --allow-unauthenticated \
-          --port=8080 \
-          --memory=2Gi \
-          --cpu=2 \
-          --timeout=300 \
-          --concurrency=80 \
-          --max-instances=10 \
-          --min-instances=0 \
-          --set-env-vars="ENVIRONMENT=production,LOG_LEVEL=INFO,DEPLOYMENT_TYPE=$DEPLOYMENT_TYPE"
+          echo "Deploying fallback image (instant, no gradual rollout)..."
+          gcloud run deploy aican-api \
+            --image="$DEPLOY_IMAGE" \
+            --region=us-central1 \
+            --platform=managed \
+            --allow-unauthenticated \
+            --port=8080 \
+            --memory=2Gi \
+            --cpu=2 \
+            --timeout=300 \
+            --concurrency=80 \
+            --max-instances=10 \
+            --min-instances=0 \
+            --set-env-vars="ENVIRONMENT=production,LOG_LEVEL=INFO,DEPLOYMENT_TYPE=$DEPLOYMENT_TYPE"
 
-        DEPLOY_STATUS=$?
-
-        if [ $DEPLOY_STATUS -eq 0 ]; then
           echo "============================================="
-          echo "✅ DEPLOYMENT COMPLETED SUCCESSFULLY"
+          echo "⚠️  FALLBACK DEPLOYMENT COMPLETED"
+          echo "============================================="
           echo "Deployment Type: $DEPLOYMENT_TYPE"
           echo "Image Used: $DEPLOY_IMAGE"
-
-          # Get service URL
-          SERVICE_URL=$(gcloud run services describe aican-api \
-            --region=us-central1 \
-            --format='value(status.url)')
-          echo "Service URL: $SERVICE_URL"
-
-          # Test health endpoint
-          echo "Testing health endpoint..."
-          curl -f "$SERVICE_URL/health" || echo "⚠️  Health check failed (service may still be starting)"
-
+          echo ""
+          echo "⚠️  WARNING: Deployment used fallback image"
+          echo "⚠️  Please investigate and fix the build issues"
+          echo "⚠️  Review build logs above for details"
           echo "============================================="
-
-          if [ "$DEPLOYMENT_TYPE" != "primary" ]; then
-            echo ""
-            echo "⚠️  WARNING: Deployment used fallback image"
-            echo "⚠️  Please investigate and fix the build issues"
-            echo "⚠️  Review build logs above for details"
-            echo ""
-          fi
-        else
-          echo "❌ DEPLOYMENT FAILED" >&2
-          exit 1
         fi
-    waitFor: ['push-image']
+    waitFor: ['deploy-new-revision']
 
 # Build options
 options:
