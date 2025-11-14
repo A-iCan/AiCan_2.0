@@ -1,0 +1,531 @@
+# AiCan 2.0 - Cloud Agent Configuration v3
+# Generated: 2025-11-14
+# Architecture: Cloud-native AI Gateway with Trust Layer
+
+metadata:
+  version: "3.0"
+  generated_at: "2025-11-14T00:00:00Z"
+  schema_reference: "docs/ai_agents_inventory.v3.md"
+  architecture_pattern: "AI Gateway + Trust Layer + Multi-Cloud Runtime"
+
+# Cloud Infrastructure Configuration
+cloud:
+  provider: "aws"  # Primary: AWS (can be overridden per agent)
+  region: "us-east-1"
+  backup_region: "us-west-2"
+
+  # Alternative provider configs (for multi-cloud)
+  gcp:
+    project_id: "${GCP_PROJECT_ID}"
+    region: "us-central1"
+
+  azure:
+    subscription_id: "${AZURE_SUBSCRIPTION_ID}"
+    resource_group: "aican-agents-rg"
+    region: "eastus"
+
+# AI Gateway Configuration (NEW - Central LLM Trust Layer)
+ai_gateway:
+  service_name: "aican-ai-gateway"
+  runtime: "ecs_fargate"  # or "lambda", "cloud_run", "aks"
+  endpoint: "https://ai-gateway.aican.internal"
+
+  # Gateway capabilities aligned with industry standards
+  capabilities:
+    # Input Guardrails (Google SAIF + Model Armor patterns)
+    input_guardrails:
+      prompt_injection_detection: true
+      pii_masking: true
+      content_policy_enforcement: true
+      input_length_limits:
+        max_tokens: 32000
+        max_chars: 128000
+
+    # Output Guardrails (AWS Bedrock + Salesforce patterns)
+    output_guardrails:
+      toxicity_scoring: true
+      banned_topics_filter: true
+      hallucination_detection: true  # experimental
+      output_length_limits:
+        max_tokens: 16000
+
+    # Audit & Compliance (Salesforce Agentforce Trust Layer)
+    audit:
+      full_request_logging: true
+      zero_retention_mode: false  # set true for PII-sensitive deployments
+      trace_id_propagation: true
+      correlation_id_linkage: true
+
+    # Rate Limiting & Cost Control
+    rate_limiting:
+      per_agent_rps: 10
+      per_user_rps: 100
+      burst_allowance: 20
+
+    # Model Routing
+    model_routing:
+      strategy: "cost_optimized"  # or "latency_optimized", "quality_optimized"
+      fallback_enabled: true
+
+  # Provider Adapters
+  providers:
+    anthropic:
+      enabled: true
+      models:
+        - "claude-sonnet-4.5-20250929"
+        - "claude-sonnet-4-20250514"
+        - "claude-haiku-4-20250214"
+      api_key_secret: "${ANTHROPIC_API_KEY}"
+
+    openai:
+      enabled: true
+      models:
+        - "gpt-4-turbo-2024-04-09"
+        - "gpt-4o-2024-08-06"
+        - "gpt-3.5-turbo"
+      api_key_secret: "${OPENAI_API_KEY}"
+
+    google_vertex:
+      enabled: false
+      models:
+        - "gemini-2.0-flash-exp"
+        - "gemini-pro"
+      project_id: "${GCP_PROJECT_ID}"
+      credentials_secret: "${GCP_SERVICE_ACCOUNT}"
+
+    aws_bedrock:
+      enabled: false
+      models:
+        - "anthropic.claude-3-5-sonnet-20241022-v2:0"
+        - "anthropic.claude-3-haiku-20240307-v1:0"
+      region: "us-east-1"
+
+  # Deployment
+  deployment:
+    replicas: 3
+    autoscaling:
+      min_replicas: 2
+      max_replicas: 10
+      target_cpu_percent: 70
+    resources:
+      cpu: "1000m"
+      memory: "2Gi"
+
+# Message Bus Configuration
+message_bus:
+  # Abstraction layer supporting local and cloud queues
+  backend: "local_jsonl"  # "local_jsonl" | "aws_sqs" | "gcp_pubsub" | "azure_servicebus"
+
+  local_jsonl:
+    path: "DevAge/bus/message_bus.jsonl"
+    max_size_mb: 100
+    rotation_enabled: true
+
+  aws_sqs:
+    queue_url: "${AWS_SQS_QUEUE_URL}"
+    visibility_timeout_seconds: 300
+    message_retention_days: 14
+    dead_letter_queue:
+      enabled: true
+      max_receive_count: 3
+
+  gcp_pubsub:
+    topic: "aican-agent-bus"
+    subscription: "aican-agent-bus-sub"
+    ack_deadline_seconds: 300
+
+  azure_servicebus:
+    namespace: "aican-agents"
+    queue_name: "agent-coordination"
+    lock_duration_seconds: 300
+
+# Agent Definitions (KEEP Decisions from Inventory)
+agents:
+  # Core Infrastructure Agents
+  - name: "BaseAgent"
+    id: "base-agent-v3"
+    decision: "KEEP"
+    runtime: "library"  # Not deployed standalone
+    description: "Abstract base class for all agents"
+    entrypoint: "aican.agents.base.BaseAgent"
+
+  - name: "AgentRegistry"
+    id: "agent-registry-v3"
+    decision: "KEEP"
+    runtime: "library"
+    description: "Agent factory and service discovery"
+    entrypoint: "aican.agents.registry.AGENT_REGISTRY"
+
+  - name: "SupervisorAgent"
+    id: "supervisor-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"  # or "lambda" for event-driven
+    description: "Multi-agent orchestration with LangGraph"
+    entrypoint: "aican.orchestrator.supervisor_agent.SupervisorAgent"
+    environment:
+      LANGGRAPH_ENABLED: "true"
+      MAX_CONCURRENT_AGENTS: "5"
+    resources:
+      cpu: "2000m"
+      memory: "4Gi"
+    autoscaling:
+      min_replicas: 1
+      max_replicas: 5
+
+  - name: "ClaudeSDKAgent"
+    id: "claude-sdk-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Modern Claude Agent SDK with MLOps"
+    entrypoint: "aican.agents.claude_sdk_agent.ClaudeSDKAgent"
+    environment:
+      AI_GATEWAY_ENDPOINT: "${AI_GATEWAY_ENDPOINT}"
+      ENABLE_CACHING: "true"
+      ENABLE_TRACING: "true"
+    resources:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  - name: "AgentMemoryBank"
+    id: "memory-bank-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Persistent agent memory"
+    entrypoint: "aican.agents.agent_memory_bank.AgentMemoryBank"
+    storage:
+      type: "efs"  # or "s3", "persistent_volume"
+      mount_path: "/mnt/agent_memory"
+      size_gb: 100
+
+  - name: "AutonomousTriggerEngine"
+    id: "trigger-engine-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Event-driven agent execution"
+    entrypoint: "aican.agents.autonomous_triggers.AutonomousTriggerEngine"
+    environment:
+      WATCH_PATHS: "/workspace"
+      TRIGGER_DEBOUNCE_MS: "1000"
+
+  - name: "AgentCommandCenter"
+    id: "command-center-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Central monitoring and observability"
+    entrypoint: "aican.agents.command_center.AgentCommandCenter"
+    environment:
+      OTEL_EXPORTER_ENDPOINT: "${OTEL_ENDPOINT}"
+      METRICS_PORT: "9090"
+    resources:
+      cpu: "500m"
+      memory: "1Gi"
+
+  - name: "AutoPRSystem"
+    id: "auto-pr-v3"
+    decision: "KEEP"
+    runtime: "lambda"  # Event-driven on git events
+    description: "Automated PR creation with validation"
+    entrypoint: "aican.agents.auto_pr_system.AutoPRSystem"
+    trigger:
+      type: "github_webhook"
+      events: ["push", "pull_request"]
+    environment:
+      GITHUB_TOKEN_SECRET: "${GITHUB_TOKEN}"
+
+  - name: "BSXAgent"
+    id: "bsx-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Hypothesis testing and experiments"
+    entrypoint: "aican.agents.bsx_agent.BSXAgent"
+    environment:
+      EXPERIMENT_STORAGE: "s3://aican-experiments/"
+
+  - name: "AgenticSystem"
+    id: "agentic-system-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Top-level orchestrator"
+    entrypoint: "aican.agents.agentic_system.AgenticSystem"
+    resources:
+      cpu: "2000m"
+      memory: "4Gi"
+
+  # Essential Operational Agents
+  - name: "TuNotionAgent"
+    id: "tu-notion-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Primary Notion integration"
+    entrypoint: "aican.agents.tu_notion_agent.TuNotionAgent"
+    environment:
+      NOTION_API_KEY_SECRET: "${NOTION_API_KEY}"
+      CACHE_TTL_SECONDS: "300"
+    resources:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  - name: "DeploymentAgent"
+    id: "deployment-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Production deployments"
+    entrypoint: "aican.agents.deployment_agent.DeploymentAgent"
+    environment:
+      VERCEL_TOKEN_SECRET: "${VERCEL_TOKEN}"
+      N8N_API_KEY_SECRET: "${N8N_API_KEY}"
+      ENABLE_ROLLBACK: "true"
+    resources:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  - name: "EmailAgent"
+    id: "email-agent-v3"
+    decision: "KEEP"
+    runtime: "lambda"  # Event-driven on email events
+    description: "Email processing and automation"
+    entrypoint: "aican.agents.email_agent.EmailAgent"
+    trigger:
+      type: "sqs"
+      queue: "email-events-queue"
+    environment:
+      GMAIL_CREDENTIALS_SECRET: "${GMAIL_CREDENTIALS}"
+
+  - name: "GemmieAgent"
+    id: "gemmie-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Gemini CLI integration"
+    entrypoint: "aican.agents.gemini_cli_agent.GemmieAgent"
+    environment:
+      GEMINI_API_KEY_SECRET: "${GEMINI_API_KEY}"
+    resources:
+      cpu: "1000m"
+      memory: "2Gi"
+
+  - name: "WorkflowConfigurationAgent"
+    id: "workflow-config-agent-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Workflow design and configuration"
+    entrypoint: "aican.agents.workflow_configuration_agent.WorkflowConfigurationAgent"
+    environment:
+      LANGGRAPH_ENABLED: "true"
+
+  - name: "GumroadSaleListener"
+    id: "gumroad-listener-v3"
+    decision: "KEEP"
+    runtime: "lambda"
+    description: "Gumroad monetization webhooks"
+    entrypoint: "aican.agents.gumroad_sale_listener.GumroadSaleListener"
+    trigger:
+      type: "api_gateway"
+      path: "/webhooks/gumroad"
+    environment:
+      GUMROAD_WEBHOOK_SECRET: "${GUMROAD_WEBHOOK_SECRET}"
+
+  - name: "AgentEvalSystem"
+    id: "agent-eval-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "Agent quality evaluation"
+    entrypoint: "aican.evaluation.agent_eval_system.AgentEvalSystem"
+    environment:
+      EVAL_STORAGE: "s3://aican-eval-results/"
+
+  - name: "DSMAuditCoordinator"
+    id: "dsm-audit-v3"
+    decision: "KEEP"
+    runtime: "ecs_fargate"
+    description: "DSM compliance auditing"
+    entrypoint: "aican.agents.dsm_audit_coordinator.DSMAuditCoordinator"
+    environment:
+      AUDIT_LOG_STORAGE: "s3://aican-audit-logs/"
+
+# Agents to INTEGRATE (Consolidation Required)
+agents_to_consolidate:
+  unified_code_agent:
+    decision: "INTEGRATE"
+    consolidates:
+      - "ConsolidatedCodeAgent"
+      - "CodeGenerationAgent"
+      - "CodeAnalysisAgent"
+      - "TestGenerationAgent"
+      - "DocumentationAgent"
+      - "MultiLanguageAnalyzer"
+      - "ProductionImprover"
+      - "SpecializedImprovers"
+      - "AutonomousCodeImprover"
+      - "EnhancedAutonomousCodeImprover"
+    target_entrypoint: "aican.agents.unified_code_agent.UnifiedCodeAgent"
+    runtime: "ecs_fargate"
+    description: "Consolidated code operations agent routing through AI Gateway"
+
+  enhanced_deployment_agent:
+    decision: "INTEGRATE"
+    consolidates:
+      - "DeploymentMonitorAgent"
+      - "DeploymentMonitor"
+      - "DeploymentScheduler"
+      - "DeploymentIntegration"
+      - "DeploymentCLI"
+      - "DeploymentWebhook"
+      - "AutonomousAgentSystem"
+    into: "DeploymentAgent"
+    description: "Absorb all deployment-related functionality into DeploymentAgent"
+
+  unified_orchestrator:
+    decision: "INTEGRATE"
+    consolidates:
+      - "MasterOrchestratorTU"
+      - "EnhancedOrchestrator"
+      - "SupervisorOrchestrator"
+      - "AgenticOrchestrator2025"
+      - "TuAgentSupervisor"
+      - "CEOTaskHandler"
+      - "IntelligentLoadBalancerAgent"
+    into: "SupervisorAgent"
+    description: "Single supervisor pattern orchestrator"
+
+  unified_notion_agent:
+    decision: "INTEGRATE"
+    consolidates:
+      - "NotionIntegrationAgent"
+      - "TuAgentInterface"
+    into: "TuNotionAgent"
+    description: "Single Notion integration point"
+
+  unified_email_agent:
+    decision: "INTEGRATE"
+    consolidates:
+      - "GmailProductAgent"
+    into: "EmailAgent"
+    description: "Single email agent"
+
+  unified_monitoring:
+    decision: "INTEGRATE"
+    consolidates:
+      - "AgenticMonitoring2025"
+      - "UsageLimitMonitor"
+    into: "AgentCommandCenter"
+    description: "Central observability hub"
+
+# Agents to OMIT (Deprecated/Unused)
+agents_deprecated:
+  - name: "ClaudeAgent"
+    reason: "Superseded by ClaudeSDKAgent"
+    migration_path: "Use ClaudeSDKAgent"
+
+  - name: "PodcastProductionAgent"
+    reason: "No evidence of active use, highly specialized"
+    migration_path: "None, remove"
+
+  - name: "IntelligentAgentConsolidator"
+    reason: "Meta-agent without clear use case"
+    migration_path: "None, remove"
+
+  - name: "EfficiencyOptimizerAgent"
+    reason: "No usage evidence, meta-optimization"
+    migration_path: "None, remove"
+
+  - name: "DynamicAgentSystem"
+    reason: "Over-engineered, no clear use"
+    migration_path: "None, remove"
+
+  - name: "CompleteWorkflowAgents"
+    reason: "Superseded by WorkflowConfigurationAgent"
+    migration_path: "Use WorkflowConfigurationAgent"
+
+  - name: "VSCodeRemoteAgent"
+    reason: "IDE-specific, limited usage"
+    migration_path: "None, remove"
+
+  - name: "RemoteSecurityAgent"
+    reason: "Too specific, no evidence of use"
+    migration_path: "Integrate security into AI Gateway"
+
+  - name: "AIIntegrationAgent"
+    reason: "VSCode-specific, better handled by AI Gateway"
+    migration_path: "Use AI Gateway"
+
+  - name: "RemoteMonitoringAgent"
+    reason: "Too specific"
+    migration_path: "Use AgentCommandCenter"
+
+  - name: "ProductionCodeAgent"
+    reason: "In DevAge, superseded"
+    migration_path: "Use UnifiedCodeAgent"
+
+  - name: "ScientistAgent"
+    reason: "In DevAge, superseded by BSXAgent"
+    migration_path: "Use BSXAgent"
+
+  - name: "TSLLMNotionAgent"
+    reason: "Superseded by Python TuNotionAgent"
+    migration_path: "Use TuNotionAgent"
+
+  - name: "ExecutionAgent"
+    reason: "Too generic, no clear responsibility"
+    migration_path: "Use SupervisorAgent for orchestration"
+
+# Observability Configuration
+observability:
+  opentelemetry:
+    enabled: true
+    endpoint: "${OTEL_COLLECTOR_ENDPOINT}"
+    traces:
+      sampling_rate: 0.1  # 10% sampling for cost control
+    metrics:
+      export_interval_seconds: 60
+    logs:
+      level: "INFO"
+
+  golden_signals:
+    latency:
+      p50_target_ms: 500
+      p95_target_ms: 2000
+      p99_target_ms: 5000
+    error_rate:
+      target_percent: 0.1
+      alert_threshold_percent: 1.0
+    throughput:
+      target_rps: 100
+    saturation:
+      cpu_target_percent: 70
+      memory_target_percent: 80
+
+# Security Configuration
+security:
+  secrets_manager: "aws_secrets_manager"  # or "gcp_secret_manager", "azure_keyvault"
+
+  network:
+    vpc_id: "${VPC_ID}"
+    private_subnets: ["${PRIVATE_SUBNET_1}", "${PRIVATE_SUBNET_2}"]
+    security_groups: ["${AGENT_SECURITY_GROUP}"]
+
+  authentication:
+    inter_agent_auth: "iam_roles"  # or "service_accounts", "managed_identities"
+    api_gateway_auth: "api_key"  # or "oidc", "mtls"
+
+  encryption:
+    at_rest: true
+    in_transit: true
+    kms_key_id: "${KMS_KEY_ID}"
+
+# Cost Controls
+cost_controls:
+  budget_alerts:
+    monthly_budget_usd: 1000
+    alert_thresholds: [50, 75, 90, 100]
+
+  resource_limits:
+    max_concurrent_llm_calls: 50
+    max_storage_gb: 1000
+
+  optimization:
+    spot_instances_enabled: true
+    scheduled_scaling:
+      - schedule: "0 9 * * 1-5"  # Scale up weekday mornings
+        min_replicas: 3
+      - schedule: "0 18 * * 1-5"  # Scale down weekday evenings
+        min_replicas: 1
