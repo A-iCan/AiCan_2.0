@@ -126,9 +126,12 @@ class BusClient:
             logger.info(
                 "bus_message_posted",
                 event_id=event_id,
+                idempotency_key=event_id,  # event_id serves as idempotency key
                 from_agent=from_agent,
                 to=to,
-                correlation_id=correlation_id
+                correlation_id=correlation_id,
+                msg_type=msg_type,
+                priority=priority
             )
 
             return message
@@ -137,7 +140,11 @@ class BusClient:
             logger.error(
                 "bus_post_failed",
                 error=str(e),
-                correlation_id=correlation_id
+                error_type=type(e).__name__,
+                correlation_id=correlation_id,
+                idempotency_key=event_id,
+                from_agent=from_agent,
+                to=to
             )
             raise
 
@@ -168,7 +175,8 @@ class BusClient:
                 logger.info(
                     "bus_listen_timeout",
                     correlation_id=correlation_id,
-                    timeout=timeout
+                    timeout=timeout,
+                    to_agent=to_agent
                 )
                 break
 
@@ -214,15 +222,23 @@ class BusClient:
                     try:
                         msg = json.loads(line.strip())
                         messages.append(msg)
-                    except json.JSONDecodeError:
+                    except json.JSONDecodeError as e:
                         logger.warning(
                             "bus_invalid_json",
-                            line_number=self._last_read_position
+                            line_number=self._last_read_position,
+                            error=str(e),
+                            bus_path=str(self.bus_path)
                         )
                         continue
 
         except Exception as e:
-            logger.error("bus_read_failed", error=str(e))
+            logger.error(
+                "bus_read_failed",
+                error=str(e),
+                error_type=type(e).__name__,
+                bus_path=str(self.bus_path),
+                last_read_position=self._last_read_position
+            )
 
         return messages
 
