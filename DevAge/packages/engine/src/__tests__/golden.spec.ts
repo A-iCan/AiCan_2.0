@@ -145,13 +145,15 @@ describe('BSX Engine Golden Regression Tests', () => {
   GOLDEN_HANDS.forEach((testCase) => {
     describe(testCase.id, () => {
       it(`should parse cards correctly: ${testCase.description}`, () => {
-        const cards = parse13(testCase.cards);
+        // Fix: parse13 expects array of CardStr, not string
+        const cards = parse13(testCase.cards.split(' ') as any);
         expect(cards).toHaveLength(13);
         expect(cards.every(c => c.r >= 2 && c.r <= 14)).toBe(true);
       });
 
       it(`should create legal arrangement: ${testCase.description}`, () => {
-        const cards = parse13(testCase.cards);
+        // Fix: parse13 expects array of CardStr, not string
+        const cards = parse13(testCase.cards.split(' ') as any);
         
         // Create arrangement from expected structure
         const arrangement: Arrangement = {
@@ -173,7 +175,8 @@ describe('BSX Engine Golden Regression Tests', () => {
       });
 
       it(`should calculate EV within tolerance: ${testCase.description}`, () => {
-        const cards = parse13(testCase.cards);
+        // Fix: parse13 expects array of CardStr, not string
+        const cards = parse13(testCase.cards.split(' ') as any);
         const arrangement: Arrangement = {
           front: testCase.expectedArrangement.front.map(c => parseCard(c)),
           middle: testCase.expectedArrangement.middle.map(c => parseCard(c)),

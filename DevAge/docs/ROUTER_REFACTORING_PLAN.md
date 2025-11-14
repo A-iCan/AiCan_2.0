@@ -14,7 +14,7 @@
 2. `frontend/src/services/ExplanationService.ts` - Frontend direct API calls
 3. `iaf/workflows/gmail_auto_responder.py` - Python workflows bypass router
 
-**Impact**: ~30% of API calls unmetered → potential $150/month overrun
+**Impact**: **UNKNOWN** - Actual bypass usage not measured. Estimate: ~30% of API calls unmetered → potential $150/month overrun. **REQUIRES MEASUREMENT**.
 
 ---
 
@@ -23,7 +23,10 @@
 ### Option 1: Refactor to Use Router (Recommended)
 
 **For TypeScript/JavaScript files:**
-- Import router: `import { runTask } from '../../ops/router'`
+- **NOTE**: Router exists in `worktrees/*/ops/router.ts`, not main workspace
+- Option A: Copy router to main workspace `ops/router.ts`
+- Option B: Import from worktree location (not recommended)
+- Import router: `import { runTask } from '../../ops/router'` (after copying)
 - Replace direct API calls with `runTask('summarize', input, 'agent-name')`
 - Router handles: Budget checks, cost tracking, telemetry
 
