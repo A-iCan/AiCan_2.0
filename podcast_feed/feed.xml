@@ -1,16 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
 <channel>
   <title>AI Daily Podcast</title>
   <link>https://aican.ai/podcast</link>
   <description>AI and healthcare updates</description>
   <language>en-US</language>
+
+  <itunes:subtitle>Car Talk-style medical education</itunes:subtitle>
+  <itunes:author>AI/O Team</itunes:author>
+  <itunes:summary>AI and healthcare updates</itunes:summary>
+  <itunes:owner>
+    <itunes:name>AI/O Team</itunes:name>
+    <itunes:email>podcast@aican.ai</itunes:email>
+  </itunes:owner>
+  <itunes:image href="https://aican.ai/assets/podcast-cover-3000.png"/>
+  <itunes:category text="Education">
+    <itunes:category text="Courses"/>
+  </itunes:category>
+  <itunes:explicit>clean</itunes:explicit>
+  <itunes:type>episodic</itunes:type>
   <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
   <link>https://aican.ai/podcast/podcast_episode_1754810692.263271</link>
   <guid>podcast_episode_1754810692.263271</guid>
   <pubDate>Sun, 10 Aug 2025 07:24:52 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -18,6 +35,9 @@
   <guid>podcast_episode_1754810771.313981</guid>
   <pubDate>Sun, 10 Aug 2025 07:26:11 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -25,6 +45,9 @@
   <guid>podcast_episode_1754810785.062442</guid>
   <pubDate>Sun, 10 Aug 2025 07:26:25 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -32,6 +55,9 @@
   <guid>podcast_episode_1754810866.056038</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:46 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -39,6 +65,9 @@
   <guid>podcast_episode_1754810867.162078</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:47 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -46,6 +75,9 @@
   <guid>podcast_episode_1754810868.326314</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:48 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -53,6 +85,9 @@
   <guid>podcast_episode_1754810869.763017</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:49 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -60,6 +95,9 @@
   <guid>podcast_episode_1754810870.753414</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:50 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -67,6 +105,9 @@
   <guid>podcast_episode_1754810871.534849</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:51 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -74,6 +115,9 @@
   <guid>podcast_episode_1754810872.632277</guid>
   <pubDate>Sun, 10 Aug 2025 07:27:52 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -81,6 +125,9 @@
   <guid>podcast_episode_1754810884.511524</guid>
   <pubDate>Sun, 10 Aug 2025 07:28:04 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -88,6 +135,9 @@
   <guid>podcast_episode_1754811299.849671</guid>
   <pubDate>Sun, 10 Aug 2025 07:34:59 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -95,6 +145,9 @@
   <guid>podcast_episode_1754811300.955298</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:00 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -102,6 +155,9 @@
   <guid>podcast_episode_1754811302.055109</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:02 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -109,6 +165,9 @@
   <guid>podcast_episode_1754811303.143256</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:03 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -116,6 +175,9 @@
   <guid>podcast_episode_1754811304.138243</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:04 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -123,6 +185,9 @@
   <guid>podcast_episode_1754811304.927736</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:04 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 <item>
   <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
@@ -130,6 +195,149 @@
   <guid>podcast_episode_1754811306.026283</guid>
   <pubDate>Sun, 10 Aug 2025 07:35:06 GMT</pubDate>
   <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077812.82711</link>
+  <guid>podcast_episode_1763077812.82711</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:12 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077813.859369</link>
+  <guid>podcast_episode_1763077813.859369</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:13 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077814.657567</link>
+  <guid>podcast_episode_1763077814.657567</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:14 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077815.345461</link>
+  <guid>podcast_episode_1763077815.345461</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:15 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077816.302042</link>
+  <guid>podcast_episode_1763077816.302042</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:16 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077817.088357</link>
+  <guid>podcast_episode_1763077817.088357</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:17 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077818.230072</link>
+  <guid>podcast_episode_1763077818.230072</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:18 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077830.181686</link>
+  <guid>podcast_episode_1763077830.181686</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:30 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077831.174172</link>
+  <guid>podcast_episode_1763077831.174172</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:31 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077831.959592</link>
+  <guid>podcast_episode_1763077831.959592</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:31 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077832.646727</link>
+  <guid>podcast_episode_1763077832.646727</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:32 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077833.020395</link>
+  <guid>podcast_episode_1763077833.020395</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:33 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077833.805307</link>
+  <guid>podcast_episode_1763077833.805307</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:33 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
+</item>
+<item>
+  <title>AI Daily: AI and healthcare — Clinical Impact and Policy Watch</title>
+  <link>https://aican.ai/podcast/podcast_episode_1763077834.921169</link>
+  <guid>podcast_episode_1763077834.921169</guid>
+  <pubDate>Thu, 13 Nov 2025 23:50:34 GMT</pubDate>
+  <description>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</description>
+  <itunes:summary>Episode covers AI and healthcare with a focus on verification, safety, and measurable clinical impact.</itunes:summary>
+  <itunes:duration>00:08:00</itunes:duration>
+  <itunes:explicit>clean</itunes:explicit>
 </item>
 </channel>
 </rss>

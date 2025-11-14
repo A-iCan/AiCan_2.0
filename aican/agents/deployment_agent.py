@@ -69,11 +69,13 @@ class DeploymentAgent:
     - Deployment logging and rollback plans
     """
 
-    def __init__(self, config_path: str = None):
+    def __init__(self, config_path: str = None, name: str = "DeploymentAgent"):
+        self.name = name  # Agent name for identification
         self.config_path = config_path or "/Users/nguythe/AiCan_2.0/config/deployment_config.json"
         self.log_path = "/Users/nguythe/AiCan_2.0/logs/deployment/"
         self.configs: Dict[str, DeploymentConfig] = {}
         self.deployment_history: List[DeploymentResult] = []
+        self.capabilities = ["vercel_deploy", "n8n_deploy", "rollback", "monitoring"]  # Agent capabilities
 
         # Ensure log directory exists
         Path(self.log_path).mkdir(parents=True, exist_ok=True)

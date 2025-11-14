@@ -27,29 +27,3 @@ export function sortRanksDesc(rs: number[]): number[] {
   return [...rs].sort((a,b)=>b-a);
 }
 
-/**
- * Generate a random 13-card hand from a standard 52-card deck
- * @returns Array of 13 random cards in string format (e.g., ["AH", "KS", ...])
- */
-export function generateRandomHand(): CardStr[] {
-  const suits: Suit[] = ['C', 'D', 'H', 'S'];
-  const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', 'T', 'J', 'Q', 'K', 'A'];
-
-  // Create full 52-card deck
-  const deck: CardStr[] = [];
-  for (const rank of ranks) {
-    for (const suit of suits) {
-      deck.push(`${rank}${suit}` as CardStr);
-    }
-  }
-
-  // Fisher-Yates shuffle algorithm
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-  }
-
-  // Return first 13 cards
-  return deck.slice(0, 13);
-}
-

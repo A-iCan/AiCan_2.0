@@ -1,4 +1,4 @@
-import { Card } from './types';
+import { Card, Rank } from './types';
 
 export function isSixPairs(cs: Card[]): boolean {
   const m = new Map<number, number>(); cs.forEach(c=>m.set(c.r,(m.get(c.r)??0)+1));
@@ -67,43 +67,14 @@ export function isThreeStraights(cs: Card[]): boolean {
 }
 
 export function isThreeFlushes(cs: Card[]): boolean {
-  if (cs.length !== 13) return false;
-
-  const suitCounts = cs.reduce<Record<string, number>>((acc, c) => {
-    const suit = c.s as string;
-    acc[suit] = (acc[suit] ?? 0) + 1;
-    return acc;
-  }, {});
-
-  const suits = Object.keys(suitCounts);
-  if (suits.length === 0) return false;
-
-  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean =>
-    Object.values(counts).some(count => count >= 3);
-
-  for (const suit1 of suits) {
-    const count1 = suitCounts[suit1] ?? 0;
-    if (count1 < 5) continue;
-    const afterFirst = { ...suitCounts, [suit1]: count1 - 5 };
-
-    for (const suit2 of suits) {
-      const count2 = afterFirst[suit2] ?? 0;
-      if (count2 < 5) continue;
-      const afterSecond = { ...afterFirst, [suit2]: count2 - 5 };
-
-      if (canMakeThreeCardFlush(afterSecond)) {
-        return true;
-      }
-    }
-  }
-
-  return false;
+  const suits = cs.reduce((acc, c)=>{ acc[c.s] = (acc[c.s]??0)+1; return acc; }, {} as Record<string, number>);
+  return Object.values(suits).filter(x=>x>=3).length >= 3; // conservative
 }
 
 export function isDragon(cs: Card[]): boolean {
   // 13-card straight A..K (any suits). Requires exact partition check; use robust implementation in future.
   const ranks = new Set(cs.map(c=>c.r));
-  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14]);
+  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14] as Rank[]);
   for (const r of need) if (!ranks.has(r)) return false; return true;
 }
 

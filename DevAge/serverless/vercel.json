@@ -1,28 +1,7 @@
 {
   "version": 2,
   "name": "devage-api",
-  "buildCommand": "cd ../packages/engine && npm install && npm run build",
   "routes": [
-    {
-      "src": "/api/bsx/health",
-      "dest": "/api/bsx/health.ts"
-    },
-    {
-      "src": "/api/bsx/random-hand",
-      "dest": "/api/bsx/random-hand.ts"
-    },
-    {
-      "src": "/api/bsx/analyze",
-      "dest": "/api/bsx/analyze.ts"
-    },
-    {
-      "src": "/api/bsx/score",
-      "dest": "/api/bsx/score.ts"
-    },
-    {
-      "src": "/api/bsx/ev",
-      "dest": "/api/bsx/ev.ts"
-    },
     {
       "src": "/privacy",
       "dest": "/public/privacy.html"
