@@ -3,7 +3,7 @@
 install:
 	pip install -U pip
 	pip install -e .[dev]
-	pre-commit install
+	python -m pre_commit install
 
 lint:
 	ruff check aican/

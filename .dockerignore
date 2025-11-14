@@ -1,55 +1,100 @@
-# Development directories
+# CRITICAL: This file prevents massive build context uploads
+# Current repo: 11 GB, 615k files → Target: <100 MB, <10k files
+
+# Development directories (MUST EXCLUDE - contains 10+ GB)
 DevAge/
 .venv/
 venv/
 env/
 node_modules/
 __pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
-# Git
+# Git history (MUST EXCLUDE - large)
 .git/
 .github/
+.gitignore
+.gitattributes
 
-# IDE
+# IDE files
 .vscode/
 .idea/
+.claude/
 *.swp
 *.swo
+*.swn
 .DS_Store
+*.pyc
+*.pyo
 
-# Logs
+# Logs and data
 logs/
 *.log
+data/
+*.db
+*.sqlite
 
-# Tests
+# Tests (not needed in production)
 tests/
 test_*.py
 *_test.py
 *.test.js
 *.spec.js
+.coverage
+htmlcov/
 
-# Documentation
+# Documentation (not needed in Docker)
 docs/
 *.md
 !README.md
+LICENSE
+CONTRIBUTING.md
 
-# Archives
+# Archives and backups
 archive/
+backup/
 *.tar.gz
 *.zip
 *.tgz
+*.bak
+*.old
 
 # Build artifacts
 dist/
 build/
 *.egg-info/
-
-# Cache
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+.eggs/
+*.egg
 
 # Temporary files
 tmp/
 temp/
 *.tmp
+.cache/
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Large media files (if any)
+*.mp4
+*.mov
+*.avi
+*.mp3
+*.wav
+
+# Deployment configs (use env vars instead)
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+service-account.json
+
+# Only include what's needed:
+# - aican/ (source code)
+# - pyproject.toml (package definition)
+# - README.md (documentation)
+# - Dockerfile.production (build instructions)

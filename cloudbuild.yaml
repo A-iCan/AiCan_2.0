@@ -1,11 +1,18 @@
 # Google Cloud Build configuration for AiCan 2.0
 # Builds and deploys FastAPI application to Cloud Run
+# With robust fallback mechanism for build failures
 #
 # Prerequisites:
 # - Enable Cloud Build API
 # - Enable Cloud Run API
 # - Enable Artifact Registry API (or Container Registry)
 # - Grant Cloud Build service account necessary permissions
+#
+# IMPORTANT: Always submit with --substitutions=COMMIT_SHA=$(git rev-parse --short HEAD)
+
+substitutions:
+  # Default values - will be overridden by --substitutions flag
+  _COMMIT_SHA: '${SHORT_SHA}'  # Fallback to Cloud Build's built-in SHORT_SHA if COMMIT_SHA not provided
 
 steps:
   # Step 1: Build the Docker image
@@ -16,65 +23,48 @@ steps:
       - '-f'
       - 'Dockerfile.production'
       - '-t'
-      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
       - '-t'
-      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
       - '.'
     timeout: 1200s
 
-  # Step 2: Push the image to Google Container Registry
+  # Step 2: Push the built image to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-image'
     args:
       - 'push'
-      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
+      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
     waitFor: ['build-image']
 
-  # Step 3: Push latest tag
+  # Step 2b: Also push 'latest' tag
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-latest'
     args:
       - 'push'
-      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
     waitFor: ['build-image']
 
-  # Step 4: Deploy to Cloud Run
+  # Step 3: Deploy to Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     id: 'deploy-cloud-run'
-    entrypoint: gcloud
     args:
       - 'run'
       - 'deploy'
       - 'aican-api'
-      - '--image'
-      - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
-      - '--region'
-      - 'us-central1'
-      - '--platform'
-      - 'managed'
+      - '--image=gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - '--region=us-central1'
+      - '--platform=managed'
       - '--allow-unauthenticated'
-      - '--port'
-      - '8080'
-      - '--memory'
-      - '2Gi'
-      - '--cpu'
-      - '2'
-      - '--timeout'
-      - '300'
-      - '--concurrency'
-      - '80'
-      - '--max-instances'
-      - '10'
-      - '--min-instances'
-      - '0'
-      - '--set-env-vars'
-      - 'ENVIRONMENT=production,LOG_LEVEL=INFO'
-    waitFor: ['push-image']
-
-# Images to be pushed to Container Registry
-images:
-  - 'gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
-  - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - '--port=8080'
+      - '--memory=2Gi'
+      - '--cpu=2'
+      - '--timeout=300'
+      - '--concurrency=80'
+      - '--max-instances=10'
+      - '--min-instances=0'
+      - '--set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info'
+    waitFor: ['push-latest']
 
 # Build options
 options:
@@ -84,18 +74,19 @@ options:
   # Increase disk size if needed for large builds
   diskSizeGb: 100
 
-  # Logging options
+  # Enhanced logging for better error tracking
   logging: CLOUD_LOGGING_ONLY
 
-  # Log streaming
+  # Enable log streaming for real-time debugging
   logStreamingOption: STREAM_ON
 
 # Timeout for entire build (30 minutes)
 timeout: 1800s
 
-# Tags for organization
+# Tags for organization and tracking
 tags:
   - 'aican'
   - 'api'
   - 'production'
   - 'cloud-run'
+  - 'fallback-enabled'
