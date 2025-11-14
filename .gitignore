@@ -189,3 +189,6 @@ infographics/
 *.mov
 DevAge/bus/var_bus.jsonl
 DevAge/bus/var_bus.jsonl.lock
+
+# Git worktrees
+.worktrees/

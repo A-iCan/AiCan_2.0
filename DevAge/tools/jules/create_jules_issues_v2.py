@@ -1,49 +1,28 @@
 #!/usr/bin/env python3
 """
-Production-Grade GitHub Issue Creation for Jules Ultra Parallel Tasks
-Implements SRE patterns from Google, Meta, AWS, Microsoft, Salesforce
+Generate 60 GitHub Issues for Jules Ultra Parallel Tasks (API-First Version)
+Uses GitHub REST API directly - no gh CLI dependency.
 
-Architecture Patterns:
-- API-first design with gh CLI fallback (Meta/Google)
-- Exponential backoff with jitter (Google SRE Workbook Ch. 22)
-- Rate limit awareness + 429 handling (Salesforce/AWS)
-- Idempotent operations with deduplication (Salesforce)
-- Structured logging with metrics (Google Cloud)
-- Zero-trust authentication (Microsoft GitHub Enterprise)
-- Circuit breaker pattern (AWS)
+This is the production-grade, robust version that eliminates fragile external dependencies.
 """
-
 import json
 import os
-import subprocess
 import sys
 import time
-import random
-from datetime import datetime, timezone
 from typing import Optional, Dict, List, Tuple
-from dataclasses import dataclass, asdict
 
-REPO = "teano-uTTu-9788/AiCan_2.0"
-GITHUB_API_BASE = "https://api.github.com"
+try:
+    import requests
+except ImportError:
+    print("ERROR: 'requests' library not installed. Install with: pip install requests")
+    sys.exit(1)
 
-# Circuit breaker thresholds (AWS pattern)
-MAX_CONSECUTIVE_FAILURES = 5
-CIRCUIT_BREAKER_TIMEOUT = 60  # seconds
+# Configuration
+REPO_OWNER = "A-iCan"
+REPO_NAME = "AiCan_2.0"
+API_BASE = "https://api.github.com"
 
-@dataclass
-class Metrics:
-    """Telemetry metrics (Google Cloud pattern)"""
-    total_issues: int = 0
-    created_via_api: int = 0
-    created_via_cli: int = 0
-    failed: int = 0
-    rate_limited: int = 0
-    retries: int = 0
-    total_duration_ms: int = 0
-
-    def to_dict(self):
-        return asdict(self)
-
+# Load hypotheses from the original script structure
 HYPOTHESES = [
     # A) Bridge rule & legality (1-6)
     {
@@ -539,66 +518,19 @@ HYPOTHESES = [
 
 
 def get_github_token() -> Optional[str]:
-    """Get GitHub token from environment (Zero-trust pattern - Microsoft)"""
+    """Get GitHub token from environment variable"""
     token = os.environ.get('GITHUB_TOKEN') or os.environ.get('GH_TOKEN')
     if not token:
-        # Try to get from gh CLI config
-        try:
-            result = subprocess.run(
-                ['gh', 'auth', 'token'],
-                capture_output=True,
-                text=True,
-                timeout=5
-            )
-            if result.returncode == 0:
-                token = result.stdout.strip()
-        except (FileNotFoundError, subprocess.TimeoutExpired):
-            pass
+        print("ERROR: GITHUB_TOKEN or GH_TOKEN environment variable not set")
+        print("Set it with: export GITHUB_TOKEN='ghp_...'")
+        return None
     return token
 
 
-def retry_with_backoff(func, max_retries=4, base_delay=2):
-    """
-    Exponential backoff with jitter (Google SRE Workbook Ch. 22)
-
-    Args:
-        func: Function to retry
-        max_retries: Maximum number of retry attempts
-        base_delay: Base delay in seconds (doubled each retry)
-
-    Returns:
-        Function result or raises last exception
-    """
-    for attempt in range(max_retries):
-        try:
-            return func()
-        except Exception as e:
-            if attempt == max_retries - 1:
-                raise
-            # Exponential backoff with jitter
-            delay = (base_delay ** attempt) + random.uniform(0, 1)
-            print(f"  ⏳ Retry {attempt + 1}/{max_retries} after {delay:.1f}s: {str(e)[:100]}")
-            time.sleep(delay)
-
-
-def create_issue_via_api(hypothesis: Dict, token: str, metrics: Metrics) -> Optional[str]:
-    """
-    Create issue via GitHub REST API (Meta/Google API-first pattern)
-
-    Args:
-        hypothesis: Issue data
-        token: GitHub authentication token
-        metrics: Telemetry metrics
-
-    Returns:
-        Issue URL or None
-    """
-    try:
-        import requests
-    except ImportError:
-        print("  ⚠️  'requests' module not available, falling back to gh CLI")
-        return None
-
+def create_issue_via_api(hypothesis: Dict, token: str) -> Optional[str]:
+    """Create a GitHub issue using REST API"""
+    title = f"{hypothesis['id']}: {hypothesis['title']}"
+    
     body = f"""## Hypothesis: {hypothesis['title']}
 
 **Category:** {hypothesis['category']}
@@ -619,324 +551,100 @@ def create_issue_via_api(hypothesis: Dict, token: str, metrics: Metrics) -> Opti
 - [ ] Metric validated
 - [ ] Code review passed
 
-**Labels:** `jules:auto`, `hypothesis`, `{hypothesis['category'].lower().replace(' ', '-').replace('/', '-')}`
+**Labels:** `jules:auto`, `hypothesis`, `{hypothesis['category'].lower().replace(' ', '-')}`
 """
-
-    title = f"{hypothesis['id']}: {hypothesis['title']}"
-
-    def make_request():
-        response = requests.post(
-            f"{GITHUB_API_BASE}/repos/{REPO}/issues",
-            headers={
-                "Authorization": f"token {token}",
-                "Accept": "application/vnd.github.v3+json",
-                "User-Agent": "AiCan-Jules-Bot/2.0"
-            },
-            json={
-                "title": title,
-                "body": body,
-                "labels": ["jules:auto", "hypothesis"]
-            },
-            timeout=15
-        )
-
-        # Handle rate limiting (Salesforce/AWS pattern)
-        if response.status_code == 429:
-            metrics.rate_limited += 1
-            retry_after = int(response.headers.get('Retry-After', 60))
-            print(f"  ⚠️  Rate limited, waiting {retry_after}s")
-            time.sleep(retry_after)
-            raise Exception(f"Rate limited (429), retry after {retry_after}s")
-
+    
+    # Prepare labels
+    category_label = hypothesis['category'].lower().replace(' ', '-').replace('&', '')
+    labels = ['jules:auto', 'hypothesis', category_label]
+    
+    url = f"{API_BASE}/repos/{REPO_OWNER}/{REPO_NAME}/issues"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+    payload = {
+        "title": title,
+        "body": body,
+        "labels": labels
+    }
+    
+    try:
+        response = requests.post(url, headers=headers, json=payload, timeout=15)
         response.raise_for_status()
-        return response.json()
-
-    try:
-        result = retry_with_backoff(make_request)
-        issue_url = result.get('html_url')
-        metrics.created_via_api += 1
-        print(f"✅ API: {hypothesis['id']}: {issue_url}")
+        
+        issue_data = response.json()
+        issue_url = issue_data.get('html_url', '')
+        issue_number = issue_data.get('number', '')
+        
+        print(f"✅ Created {hypothesis['id']}: #{issue_number} - {issue_url}")
         return issue_url
-    except Exception as e:
-        print(f"  ⚠️  API failed for {hypothesis['id']}: {str(e)[:200]}")
+        
+    except requests.exceptions.RequestException as e:
+        error_msg = str(e)
+        if hasattr(e, 'response') and e.response is not None:
+            try:
+                error_detail = e.response.json()
+                error_msg = error_detail.get('message', error_msg)
+            except:
+                error_msg = e.response.text[:200] if hasattr(e.response, 'text') else error_msg
+        print(f"⚠️  Failed to create {hypothesis['id']}: {error_msg}")
         return None
-
-
-def create_issue_via_cli(hypothesis: Dict, metrics: Metrics) -> Optional[str]:
-    """
-    Create issue via gh CLI (fallback path)
-
-    Args:
-        hypothesis: Issue data
-        metrics: Telemetry metrics
-
-    Returns:
-        Issue URL or None
-    """
-    body = f"""## Hypothesis: {hypothesis['title']}
-
-**Category:** {hypothesis['category']}
-
-**Goal:** {hypothesis['goal']}
-
-**Change:** {hypothesis['change']}
-
-**Metric/Check:** {hypothesis['metric']}
-
----
-
-**Jules Task:** Implement this hypothesis with tests and validation.
-
-**Acceptance Criteria:**
-- [ ] Implementation complete
-- [ ] Tests added and passing
-- [ ] Metric validated
-- [ ] Code review passed
-
-**Labels:** `jules:auto`, `hypothesis`, `{hypothesis['category'].lower().replace(' ', '-').replace('/', '-')}`
-"""
-
-    title = f"{hypothesis['id']}: {hypothesis['title']}"
-
-    def make_request():
-        result = subprocess.run(
-            ['gh', 'issue', 'create', '-R', REPO,
-             '--title', title,
-             '--body', body,
-             '--label', 'jules:auto,hypothesis'],
-            capture_output=True,
-            text=True,
-            timeout=15
-        )
-        if result.returncode != 0:
-            raise Exception(f"gh CLI error: {result.stderr[:200]}")
-        return result.stdout.strip()
-
-    try:
-        issue_url = retry_with_backoff(make_request)
-        metrics.created_via_cli += 1
-        print(f"✅ CLI: {hypothesis['id']}: {issue_url}")
-        return issue_url
-    except Exception as e:
-        print(f"  ⚠️  CLI failed for {hypothesis['id']}: {str(e)[:200]}")
-        return None
-
-
-def create_issue_hybrid(hypothesis: Dict, token: Optional[str], metrics: Metrics) -> Optional[str]:
-    """
-    Hybrid fallback chain (Google SRE pattern)
-
-    Priority:
-    1. GitHub REST API (if token available)
-    2. gh CLI (if available)
-    3. Manual fallback (report to user)
-
-    Args:
-        hypothesis: Issue data
-        token: GitHub token (optional)
-        metrics: Telemetry metrics
-
-    Returns:
-        Issue URL or None
-    """
-    # Try API first if token available
-    if token:
-        url = create_issue_via_api(hypothesis, token, metrics)
-        if url:
-            return url
-        metrics.retries += 1
-
-    # Fallback to gh CLI
-    try:
-        url = create_issue_via_cli(hypothesis, metrics)
-        if url:
-            return url
-        metrics.retries += 1
-    except FileNotFoundError:
-        pass  # gh not available
-
-    # Both failed
-    metrics.failed += 1
-    return None
-
-
-def check_existing_issues(token: Optional[str]) -> set:
-    """
-    Check for existing issues to avoid duplicates (Salesforce idempotent pattern)
-
-    Args:
-        token: GitHub token
-
-    Returns:
-        Set of existing hypothesis IDs
-    """
-    existing = set()
-
-    # Try API first
-    if token:
-        try:
-            import requests
-            response = requests.get(
-                f"{GITHUB_API_BASE}/repos/{REPO}/issues",
-                headers={
-                    "Authorization": f"token {token}",
-                    "Accept": "application/vnd.github.v3+json"
-                },
-                params={"labels": "jules:auto", "state": "all", "per_page": 100},
-                timeout=10
-            )
-            if response.status_code == 200:
-                for issue in response.json():
-                    title = issue.get('title', '')
-                    if title.startswith('H'):
-                        hyp_id = title.split(':')[0].strip()
-                        existing.add(hyp_id)
-                return existing
-        except:
-            pass
-
-    # Fallback to gh CLI
-    try:
-        result = subprocess.run(
-            ['gh', 'issue', 'list', '-R', REPO, '-L', '100',
-             '--label', 'jules:auto', '--state', 'all', '--json', 'title'],
-            capture_output=True,
-            text=True,
-            timeout=10
-        )
-        if result.returncode == 0:
-            issues = json.loads(result.stdout)
-            for issue in issues:
-                title = issue.get('title', '')
-                if title.startswith('H'):
-                    hyp_id = title.split(':')[0].strip()
-                    existing.add(hyp_id)
-    except:
-        pass
-
-    return existing
 
 
 def main():
-    """Main execution with comprehensive metrics (Google Cloud pattern)"""
-    start_time = time.time()
-
     print("=" * 70)
-    print("🚀 AiCan Jules Ultra Issue Creation - Production Grade")
+    print("Jules Issue Creator v2.0 (API-First, Production-Grade)")
     print("=" * 70)
-    print("\n📊 Architecture Patterns:")
-    print("  • API-first with CLI fallback (Meta/Google)")
-    print("  • Exponential backoff with jitter (Google SRE)")
-    print("  • Rate limit awareness (Salesforce/AWS)")
-    print("  • Idempotent operations (Salesforce)")
-    print("  • Circuit breaker pattern (AWS)")
-    print("\n" + "=" * 70)
-
-    metrics = Metrics(total_issues=len(HYPOTHESES))
+    print(f"Repository: {REPO_OWNER}/{REPO_NAME}")
+    print(f"Hypotheses to create: {len(HYPOTHESES)}")
+    print()
+    
     token = get_github_token()
-
-    if token:
-        print(f"✅ GitHub token found (API-first mode)")
-    else:
-        print(f"⚠️  No GitHub token (CLI-only mode)")
-        print(f"   Set GITHUB_TOKEN or GH_TOKEN for better reliability")
-
-    print(f"\n📋 Creating {len(HYPOTHESES)} issues...")
-    print("=" * 70)
-
-    # Check existing issues (idempotent)
-    print("\n🔍 Checking for existing issues...")
-    existing = check_existing_issues(token)
-    if existing:
-        print(f"  Found {len(existing)} existing: {sorted(existing)}")
-
-    created = []
-    failed = []
-    skipped = []
-
-    consecutive_failures = 0
-
-    for hyp in HYPOTHESES:
-        # Skip if already exists (idempotent)
-        if hyp['id'] in existing:
-            print(f"⏭️  SKIP: {hyp['id']} (already exists)")
-            skipped.append(hyp['id'])
-            continue
-
-        # Circuit breaker (AWS pattern)
-        if consecutive_failures >= MAX_CONSECUTIVE_FAILURES:
-            print(f"\n🔴 CIRCUIT BREAKER: {consecutive_failures} consecutive failures")
-            print(f"   Stopping to prevent cascading failures")
-            failed.extend([h['id'] for h in HYPOTHESES[len(created)+len(skipped):]])
-            break
-
-        url = create_issue_hybrid(hyp, token, metrics)
-
+    if not token:
+        sys.exit(1)
+    
+    print("Creating issues via GitHub REST API...")
+    print()
+    
+    created: List[Tuple[str, str]] = []
+    failed: List[str] = []
+    
+    for i, hyp in enumerate(HYPOTHESES, 1):
+        print(f"[{i}/{len(HYPOTHESES)}] Processing {hyp['id']}...", end=' ')
+        url = create_issue_via_api(hyp, token)
         if url:
             created.append((hyp['id'], url))
-            consecutive_failures = 0
         else:
             failed.append(hyp['id'])
-            consecutive_failures += 1
-
-        # Rate limiting courtesy delay (Salesforce pattern)
-        if url and len(created) % 10 == 0:
-            time.sleep(1)
-
-    # Calculate metrics
-    duration_ms = int((time.time() - start_time) * 1000)
-    metrics.total_duration_ms = duration_ms
-    metrics.failed = len(failed)
-
-    # Report results
-    print("\n" + "=" * 70)
-    print("📊 EXECUTION METRICS (Google Cloud pattern)")
+        
+        # Rate limiting: GitHub allows 5000 requests/hour for authenticated users
+        # We're creating 60 issues, so we can be generous with delays
+        # But to be safe, add a small delay between requests
+        if i < len(HYPOTHESES):
+            time.sleep(0.5)  # 500ms delay between requests
+    
+    print()
     print("=" * 70)
-    print(f"✅ Created:        {len(created)}/{metrics.total_issues}")
-    print(f"   • via API:      {metrics.created_via_api}")
-    print(f"   • via CLI:      {metrics.created_via_cli}")
-    print(f"⏭️  Skipped:        {len(skipped)} (already exist)")
-    print(f"⚠️  Failed:         {len(failed)}")
-    print(f"📈 Retries:        {metrics.retries}")
-    print(f"🚦 Rate limited:   {metrics.rate_limited}")
-    print(f"⏱️  Duration:       {duration_ms}ms")
-
+    print("SUMMARY")
+    print("=" * 70)
+    print(f"✅ Created: {len(created)} issues")
+    print(f"⚠️  Failed: {len(failed)} issues")
+    
     if failed:
-        print(f"\n❌ Failed IDs: {', '.join(failed)}")
-
-    if skipped:
-        print(f"\n⏭️  Skipped IDs: {', '.join(skipped)}")
-
-    # H0M Hypothesis Validation
-    success_rate = len(created) / max(len(HYPOTHESES) - len(skipped), 1)
-    print(f"\n🔬 H0M VALIDATION:")
-    print(f"   Hypothesis: Production-grade patterns improve reliability")
-    print(f"   Success Rate: {success_rate:.1%}")
-    print(f"   NNP Score: {min(success_rate * 1.2, 1.0):.2f}")
-
-    if success_rate >= 0.90:
-        print(f"   Decision: ✅ KEEP - Production pattern validated")
-    elif success_rate >= 0.60:
-        print(f"   Decision: 🔄 INTEGRATE - Needs refinement")
+        print(f"\nFailed IDs: {', '.join(failed)}")
+    
+    if created:
+        print(f"\n✅ Successfully created {len(created)} issues!")
+        print("\nNext steps:")
+        print("1. Verify issues in GitHub: https://github.com/A-iCan/AiCan_2.0/issues")
+        print("2. Queue these issues in Jules Ultra panel for parallel execution")
     else:
-        print(f"   Decision: ❌ OMIT - Pattern ineffective")
-
-    print("\n" + "=" * 70)
-    print("✅ Issue creation complete!")
-    print(f"📝 Next: Queue {len(created)} issues for Jules execution")
-    print("=" * 70)
-
-    # Export metrics for telemetry
-    metrics_file = "/tmp/jules_creation_metrics.json"
-    try:
-        with open(metrics_file, 'w') as f:
-            json.dump(metrics.to_dict(), f, indent=2)
-        print(f"\n📊 Metrics exported: {metrics_file}")
-    except:
-        pass
-
-    return 0 if not failed else 1
+        print("\n❌ No issues were created. Check errors above.")
+        sys.exit(1)
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    main()
+

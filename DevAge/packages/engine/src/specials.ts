@@ -67,8 +67,37 @@ export function isThreeStraights(cs: Card[]): boolean {
 }
 
 export function isThreeFlushes(cs: Card[]): boolean {
-  const suits = cs.reduce((acc, c)=>{ acc[c.s] = (acc[c.s]??0)+1; return acc; }, {} as Record<string, number>);
-  return Object.values(suits).filter(x=>x>=3).length >= 3; // conservative
+  if (cs.length !== 13) return false;
+
+  const suitCounts = cs.reduce<Record<string, number>>((acc, c) => {
+    const suit = c.s as string;
+    acc[suit] = (acc[suit] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const suits = Object.keys(suitCounts);
+  if (suits.length === 0) return false;
+
+  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean =>
+    Object.values(counts).some(count => count >= 3);
+
+  for (const suit1 of suits) {
+    const count1 = suitCounts[suit1] ?? 0;
+    if (count1 < 5) continue;
+    const afterFirst = { ...suitCounts, [suit1]: count1 - 5 };
+
+    for (const suit2 of suits) {
+      const count2 = afterFirst[suit2] ?? 0;
+      if (count2 < 5) continue;
+      const afterSecond = { ...afterFirst, [suit2]: count2 - 5 };
+
+      if (canMakeThreeCardFlush(afterSecond)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
 }
 
 export function isDragon(cs: Card[]): boolean {
