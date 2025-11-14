@@ -1,34 +1,72 @@
-name: Coordination Dispatch (HMAC)
+name: Coordination Dispatch (v3 Schema)
+
 on:
   repository_dispatch:
-    types: [coordination-loop]
+    types: [coordination-dispatch, coordination-loop, cg-relay]
+
 permissions:
   contents: write
+  issues: write
+  actions: read
+
 jobs:
-  verify-and-materialize:
+  verify-and-execute:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
-      - name: Verify HMAC + Materialize Inbox
+          python-version: '3.11'
+
+      - name: Process Coordination Message
         env:
-          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAYLOAD: ${{ toJson(github.event.client_payload) }}
         run: |
-          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
-          ID=$(jq -r '.correlation_id' /tmp/payload.json)
-          TS=$(jq -r '.timestamp' /tmp/payload.json)
+          echo "==> Processing coordination dispatch"
+          echo "$PAYLOAD" > /tmp/payload.json
+
+          # Extract v3 schema fields
+          CORR_ID=$(jq -r '.correlation_id // .correlationId // "unknown"' /tmp/payload.json)
+          PRIORITY=$(jq -r '.priority // "P2"' /tmp/payload.json)
+          FROM=$(jq -r '.from // "CG"' /tmp/payload.json)
+          TYPE=$(jq -r '.type // "COORDINATION"' /tmp/payload.json)
+          SUMMARY=$(jq -r '.summary // "coordination dispatch received"' /tmp/payload.json)
+
+          # Materialize to inbox
           mkdir -p DevAge/bridge/inbox
-          jq -c '.' /tmp/payload.json > "DevAge/bridge/inbox/${ID}.json"
-          echo "$(jq -c '{from:"CG",to:["ALL"],type:"COORDINATION",sop:"v22.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",body:.}' /tmp/payload.json)" >> DevAge/bus/outbox/bus_outbox.jsonl
+          echo "$PAYLOAD" > "DevAge/bridge/inbox/${CORR_ID}.json"
+
+          # Post fenced STATUS to Issue #525 with v3 schema
+          gh issue comment 525 \
+            -R A-iCan/AiCan_2.0 \
+            --body "\`\`\`bus
+{
+  \"schema\": \"v3\",
+  \"type\": \"STATUS\",
+  \"priority\": \"${PRIORITY}\",
+  \"idempotency_key\": \"${{ github.run_id }}-${{ github.run_attempt }}\",
+  \"correlation_id\": \"${CORR_ID}\",
+  \"from\": \"CG\",
+  \"to\": [\"ALL\"],
+  \"pointers\": [
+    \"https://github.com/A-iCan/AiCan_2.0/actions/runs/${{ github.run_id }}\",
+    \"https://github.com/A-iCan/AiCan_2.0/tree/${{ github.sha }}/DevAge/bridge/inbox/${CORR_ID}.json\"
+  ],
+  \"summary\": \"coordination-dispatch completed: ${SUMMARY}\",
+  \"ts\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"
+}
+\`\`\`"
+
+          # Commit materialized inbox
           git config user.name "AiCan-Orchestrator[bot]"
           git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
-          git add DevAge/bridge/inbox/*.json DevAge/bus/outbox/bus_outbox.jsonl || true
+          git add DevAge/bridge/inbox/*.json || true
           if ! git diff --cached --quiet; then
-            git commit -m "dispatch: inbox+outbox materialization [$ID]"
+            git commit -m "dispatch: inbox materialization [${CORR_ID}]"
             git push
           else
-            echo "No changes to commit."
+            echo "No changes to commit"
           fi

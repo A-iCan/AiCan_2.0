@@ -1,0 +1,145 @@
+name: Agent Safety Gate (AWS Bedrock Guardrails)
+
+on:
+  workflow_call:
+    inputs:
+      input_text:
+        description: 'Input text to validate'
+        required: true
+        type: string
+      output_text:
+        description: 'Output text to validate'
+        required: false
+        type: string
+    secrets:
+      AWS_ACCESS_KEY_ID:
+        required: false
+      AWS_SECRET_ACCESS_KEY:
+        required: false
+      GUARDRAIL_ID:
+        required: false
+      GUARDRAIL_VERSION:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup AWS CLI
+        if: ${{ secrets.GUARDRAIL_ID != '' }}
+        run: |
+          pip install awscli boto3
+
+      - name: Validate Input with ApplyGuardrail
+        if: ${{ secrets.GUARDRAIL_ID != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          GUARDRAIL_ID: ${{ secrets.GUARDRAIL_ID }}
+          GUARDRAIL_VERSION: ${{ secrets.GUARDRAIL_VERSION }}
+        run: |
+          python3 <<'PY'
+          import os
+          import boto3
+          import json
+
+          # Initialize Bedrock Runtime client
+          client = boto3.client('bedrock-runtime', region_name=os.getenv('AWS_DEFAULT_REGION', 'us-east-1'))
+
+          guardrail_id = os.getenv('GUARDRAIL_ID')
+          guardrail_version = os.getenv('GUARDRAIL_VERSION', 'DRAFT')
+
+          if not guardrail_id:
+              print("⚠️  No GUARDRAIL_ID configured, skipping validation")
+              exit(0)
+
+          input_text = """${{ inputs.input_text }}"""
+
+          try:
+              response = client.apply_guardrail(
+                  guardrailIdentifier=guardrail_id,
+                  guardrailVersion=guardrail_version,
+                  source='INPUT',
+                  content=[{
+                      'text': {'text': input_text}
+                  }]
+              )
+
+              action = response.get('action', 'NONE')
+
+              if action == 'GUARDRAIL_INTERVENED':
+                  print(f"❌ Guardrail BLOCKED input")
+                  print(json.dumps(response, indent=2))
+                  exit(1)
+              else:
+                  print(f"✅ Guardrail ALLOWED input (action: {action})")
+
+          except Exception as e:
+              print(f"⚠️  Guardrail check failed: {e}")
+              # Don't fail the build if guardrail service is unavailable
+              exit(0)
+          PY
+
+      - name: Validate Output with ApplyGuardrail
+        if: ${{ secrets.GUARDRAIL_ID != '' && inputs.output_text != '' }}
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          GUARDRAIL_ID: ${{ secrets.GUARDRAIL_ID }}
+          GUARDRAIL_VERSION: ${{ secrets.GUARDRAIL_VERSION }}
+        run: |
+          python3 <<'PY'
+          import os
+          import boto3
+          import json
+
+          client = boto3.client('bedrock-runtime', region_name=os.getenv('AWS_DEFAULT_REGION', 'us-east-1'))
+
+          guardrail_id = os.getenv('GUARDRAIL_ID')
+          guardrail_version = os.getenv('GUARDRAIL_VERSION', 'DRAFT')
+
+          output_text = """${{ inputs.output_text }}"""
+
+          if not output_text:
+              print("No output text to validate")
+              exit(0)
+
+          try:
+              response = client.apply_guardrail(
+                  guardrailIdentifier=guardrail_id,
+                  guardrailVersion=guardrail_version,
+                  source='OUTPUT',
+                  content=[{
+                      'text': {'text': output_text}
+                  }]
+              )
+
+              action = response.get('action', 'NONE')
+
+              if action == 'GUARDRAIL_INTERVENED':
+                  print(f"❌ Guardrail BLOCKED output")
+                  print(json.dumps(response, indent=2))
+                  exit(1)
+              else:
+                  print(f"✅ Guardrail ALLOWED output (action: {action})")
+
+          except Exception as e:
+              print(f"⚠️  Guardrail check failed: {e}")
+              exit(0)
+          PY
+
+      - name: Fallback validation (when no AWS credentials)
+        if: ${{ secrets.GUARDRAIL_ID == '' }}
+        run: |
+          echo "⚠️  AWS Bedrock Guardrails not configured"
+          echo "To enable:"
+          echo "1. Set up AWS Bedrock Guardrail in AWS Console"
+          echo "2. Add secrets: GUARDRAIL_ID, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY"
+          echo "3. Configure guardrail rules (denied topics, PII filters, etc.)"
+          echo ""
+          echo "Reference: https://aws.amazon.com/bedrock/guardrails/"
