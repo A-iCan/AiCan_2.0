@@ -1,0 +1,362 @@
+name: Enhanced Cloud Build Diagnostics
+
+# Purpose: Deep diagnostics for Cloud Build failures with root cause analysis
+# Prevents false "npm/pnpm migration needed" diagnoses
+# Runs: On schedule, on Cloud Build config changes, and manual trigger
+
+on:
+  schedule:
+    - cron: '0 */4 * * *'  # Every 4 hours
+  push:
+    paths:
+      - 'cloudbuild.yaml'
+      - 'Dockerfile.production'
+      - 'aican/**'
+      - 'pyproject.toml'
+  workflow_dispatch:
+    inputs:
+      build_id:
+        description: 'Specific Cloud Build ID to analyze'
+        required: false
+
+jobs:
+  diagnose-cloud-build:
+    runs-on: ubuntu-latest
+    name: Deep Cloud Build Diagnostics
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+        continue-on-error: true
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+        continue-on-error: true
+
+      - name: Analyze cloudbuild.yaml configuration
+        id: config_analysis
+        run: |
+          echo "## 🔍 Cloud Build Configuration Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Check build type
+          echo "### Build Type Detection" >> $GITHUB_STEP_SUMMARY
+
+          if grep -q "gcr.io/cloud-builders/docker" cloudbuild.yaml; then
+            echo "- ✅ **Build Type:** Docker-based" >> $GITHUB_STEP_SUMMARY
+            echo "build_type=docker" >> $GITHUB_OUTPUT
+          fi
+
+          if grep -q "gcr.io/cloud-builders/npm" cloudbuild.yaml; then
+            echo "- ⚠️ **Build Type:** npm-based" >> $GITHUB_STEP_SUMMARY
+            echo "build_type=npm" >> $GITHUB_OUTPUT
+          fi
+
+          if grep -q "pnpm" cloudbuild.yaml; then
+            echo "- ✅ **Build Type:** pnpm-based" >> $GITHUB_STEP_SUMMARY
+            echo "build_type=pnpm" >> $GITHUB_OUTPUT
+          fi
+
+          # Check for npm/pnpm usage (common false diagnosis trigger)
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Package Manager Detection" >> $GITHUB_STEP_SUMMARY
+
+          if grep -q "npm install\|pnpm install" cloudbuild.yaml; then
+            echo "- ⚠️ **Uses npm/pnpm:** YES" >> $GITHUB_STEP_SUMMARY
+            echo "uses_npm_pnpm=true" >> $GITHUB_OUTPUT
+          else
+            echo "- ✅ **Uses npm/pnpm:** NO (Docker/Python-based)" >> $GITHUB_STEP_SUMMARY
+            echo "uses_npm_pnpm=false" >> $GITHUB_OUTPUT
+          fi
+
+          # Check Dockerfile target
+          DOCKERFILE=$(grep "Dockerfile" cloudbuild.yaml | head -1 | awk -F"'" '{print $2}' || echo "not found")
+          echo "- **Dockerfile Target:** \`$DOCKERFILE\`" >> $GITHUB_STEP_SUMMARY
+          echo "dockerfile=$DOCKERFILE" >> $GITHUB_OUTPUT
+
+          # Check substitution variables
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Substitution Variables" >> $GITHUB_STEP_SUMMARY
+
+          if grep -q "substitutions:" cloudbuild.yaml; then
+            echo "- ✅ Substitutions section present" >> $GITHUB_STEP_SUMMARY
+
+            VARS=$(grep "_" cloudbuild.yaml | grep -E "^\s*_" | cut -d: -f1 | tr -d ' ')
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            echo "$VARS" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- ⚠️ No substitutions section" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Analyze Dockerfile configuration
+        id: dockerfile_analysis
+        if: steps.config_analysis.outputs.dockerfile != 'not found'
+        run: |
+          DOCKERFILE="${{ steps.config_analysis.outputs.dockerfile }}"
+
+          echo "## 🐳 Dockerfile Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if [ -f "$DOCKERFILE" ]; then
+            # Check base image
+            BASE_IMAGE=$(grep "^FROM" "$DOCKERFILE" | head -1 | awk '{print $2}')
+            echo "- **Base Image:** \`$BASE_IMAGE\`" >> $GITHUB_STEP_SUMMARY
+
+            if echo "$BASE_IMAGE" | grep -q "python"; then
+              echo "- ✅ **Language:** Python" >> $GITHUB_STEP_SUMMARY
+              echo "language=python" >> $GITHUB_OUTPUT
+            elif echo "$BASE_IMAGE" | grep -q "node"; then
+              echo "- ⚠️ **Language:** Node.js" >> $GITHUB_STEP_SUMMARY
+              echo "language=nodejs" >> $GITHUB_OUTPUT
+            fi
+
+            # Check package installation
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### Dependency Installation" >> $GITHUB_STEP_SUMMARY
+
+            if grep -q "pip install" "$DOCKERFILE"; then
+              echo "- ✅ **Uses pip:** YES (Python packages)" >> $GITHUB_STEP_SUMMARY
+              echo "uses_pip=true" >> $GITHUB_OUTPUT
+            fi
+
+            if grep -q "npm install\|pnpm install" "$DOCKERFILE"; then
+              echo "- ⚠️ **Uses npm/pnpm:** YES" >> $GITHUB_STEP_SUMMARY
+              echo "dockerfile_uses_npm=true" >> $GITHUB_OUTPUT
+            else
+              echo "- ✅ **Uses npm/pnpm:** NO" >> $GITHUB_STEP_SUMMARY
+              echo "dockerfile_uses_npm=false" >> $GITHUB_OUTPUT
+            fi
+
+            # Check source directory
+            SOURCE_DIR=$(grep "COPY.*\./" "$DOCKERFILE" | grep -v "^#" | head -1 | awk '{print $2}')
+            echo "- **Source Directory:** \`$SOURCE_DIR\`" >> $GITHUB_STEP_SUMMARY
+
+            # Check for old backend/ references
+            if grep -q "backend/" "$DOCKERFILE"; then
+              echo "- 🚨 **ISSUE:** References deleted \`backend/\` directory" >> $GITHUB_STEP_SUMMARY
+              echo "references_backend=true" >> $GITHUB_OUTPUT
+            else
+              echo "- ✅ **No references to deleted \`backend/\` directory**" >> $GITHUB_STEP_SUMMARY
+              echo "references_backend=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "- ❌ **Dockerfile not found:** \`$DOCKERFILE\`" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Check Cloud Build history
+        id: build_history
+        if: env.GCP_SA_KEY != ''
+        run: |
+          echo "## 📊 Cloud Build History" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Get builds from last 7 days
+          BUILDS=$(gcloud builds list \
+            --project=gen-lang-client-0749691400 \
+            --filter="createTime>=$(date -u -d '7 days ago' +%Y-%m-%dT%H:%M:%SZ)" \
+            --limit=50 \
+            --format="csv(id,status,createTime)" 2>/dev/null || echo "")
+
+          if [ -n "$BUILDS" ]; then
+            # Calculate statistics
+            TOTAL=$(echo "$BUILDS" | tail -n +2 | wc -l)
+            FAILURES=$(echo "$BUILDS" | grep -c "FAILURE" || echo "0")
+            SUCCESSES=$(echo "$BUILDS" | grep -c "SUCCESS" || echo "0")
+
+            if [ $TOTAL -gt 0 ]; then
+              FAILURE_RATE=$((FAILURES * 100 / TOTAL))
+
+              echo "### Last 7 Days Statistics" >> $GITHUB_STEP_SUMMARY
+              echo "- **Total Builds:** $TOTAL" >> $GITHUB_STEP_SUMMARY
+              echo "- **Successes:** $SUCCESSES" >> $GITHUB_STEP_SUMMARY
+              echo "- **Failures:** $FAILURES" >> $GITHUB_STEP_SUMMARY
+              echo "- **Failure Rate:** ${FAILURE_RATE}%" >> $GITHUB_STEP_SUMMARY
+
+              echo "failure_rate=$FAILURE_RATE" >> $GITHUB_OUTPUT
+
+              if [ $FAILURE_RATE -gt 75 ]; then
+                echo "- 🚨 **Status:** CRITICAL (>75% failures)" >> $GITHUB_STEP_SUMMARY
+              elif [ $FAILURE_RATE -gt 50 ]; then
+                echo "- ⚠️ **Status:** DEGRADED (>50% failures)" >> $GITHUB_STEP_SUMMARY
+              elif [ $FAILURE_RATE -gt 20 ]; then
+                echo "- ⚠️ **Status:** WARNING (>20% failures)" >> $GITHUB_STEP_SUMMARY
+              else
+                echo "- ✅ **Status:** HEALTHY (<20% failures)" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+          else
+            echo "- ⚠️ Unable to retrieve build history (check GCP credentials)" >> $GITHUB_STEP_SUMMARY
+          fi
+        continue-on-error: true
+
+      - name: Analyze recent failures
+        id: failure_analysis
+        if: steps.build_history.outputs.failure_rate > 20
+        run: |
+          echo "## 🔬 Failure Root Cause Analysis" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          # Get latest failure
+          LATEST_FAILURE=$(gcloud builds list \
+            --project=gen-lang-client-0749691400 \
+            --filter="status=FAILURE" \
+            --limit=1 \
+            --format="value(id)" 2>/dev/null || echo "")
+
+          if [ -n "$LATEST_FAILURE" ]; then
+            echo "### Latest Failure: Build ID \`$LATEST_FAILURE\`" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+
+            # Get failure logs
+            LOGS=$(gcloud builds log "$LATEST_FAILURE" \
+              --project=gen-lang-client-0749691400 \
+              2>&1 | grep -E "ERROR|error|Error|FAIL|fail|Fail" | head -20 || echo "")
+
+            # Analyze error patterns
+            echo "### Error Pattern Analysis" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+            DIAGNOSIS="UNKNOWN"
+
+            if echo "$LOGS" | grep -iq "npm.*not found\|command not found: npm"; then
+              echo "🚨 ERROR PATTERN: npm not found" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="npm_not_found"
+            elif echo "$LOGS" | grep -iq "COMMIT_SHA.*empty\|COMMIT_SHA.*null"; then
+              echo "🚨 ERROR PATTERN: Empty COMMIT_SHA variable" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="empty_commit_sha"
+            elif echo "$LOGS" | grep -iq "no such file.*backend/"; then
+              echo "🚨 ERROR PATTERN: References deleted backend/ directory" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="deleted_backend_dir"
+            elif echo "$LOGS" | grep -iq "pip.*error\|pip.*fail"; then
+              echo "🚨 ERROR PATTERN: Python pip installation failure" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="pip_failure"
+            elif echo "$LOGS" | grep -iq "docker.*error\|docker.*fail"; then
+              echo "🚨 ERROR PATTERN: Docker build failure" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="docker_failure"
+            elif echo "$LOGS" | grep -iq "permission denied\|403"; then
+              echo "🚨 ERROR PATTERN: Permission/credentials issue" >> $GITHUB_STEP_SUMMARY
+              DIAGNOSIS="permission_denied"
+            else
+              echo "⚠️ ERROR PATTERN: Unclassified (review logs)" >> $GITHUB_STEP_SUMMARY
+            fi
+
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "$LOGS" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+
+            echo "diagnosis=$DIAGNOSIS" >> $GITHUB_OUTPUT
+
+            # Generate fix recommendation
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "### 💡 Recommended Fix" >> $GITHUB_STEP_SUMMARY
+
+            case $DIAGNOSIS in
+              npm_not_found)
+                echo "- ❌ **DO NOT** migrate to npm/pnpm" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Verify Cloud Build uses Docker (not npm builder)" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Check Dockerfile.production for correct base image" >> $GITHUB_STEP_SUMMARY
+                ;;
+              empty_commit_sha)
+                echo "- ✅ **DO:** Submit builds with \`--substitutions=_COMMIT_SHA=\$(git rev-parse --short HEAD)\`" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Verify substitutions section in cloudbuild.yaml" >> $GITHUB_STEP_SUMMARY
+                ;;
+              deleted_backend_dir)
+                echo "- ✅ **DO:** Update paths from \`backend/\` to \`aican/\` (Python) or \`packages/api/\` (Node.js)" >> $GITHUB_STEP_SUMMARY
+                echo "- ⚠️ **NOTE:** Verify which directory structure is correct for your project" >> $GITHUB_STEP_SUMMARY
+                ;;
+              pip_failure)
+                echo "- ✅ **DO:** Check Python dependencies in pyproject.toml or requirements.txt" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Verify pip versions are compatible" >> $GITHUB_STEP_SUMMARY
+                ;;
+              docker_failure)
+                echo "- ✅ **DO:** Review Dockerfile.production syntax" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Verify base image is accessible" >> $GITHUB_STEP_SUMMARY
+                ;;
+              permission_denied)
+                echo "- ✅ **DO:** Verify GCP service account permissions" >> $GITHUB_STEP_SUMMARY
+                echo "- ✅ **DO:** Check if GCP_SA_KEY secret is valid" >> $GITHUB_STEP_SUMMARY
+                ;;
+              *)
+                echo "- ⚠️ Review full logs at: https://console.cloud.google.com/cloud-build/builds/$LATEST_FAILURE?project=gen-lang-client-0749691400" >> $GITHUB_STEP_SUMMARY
+                ;;
+            esac
+          fi
+        continue-on-error: true
+
+      - name: Generate diagnostic summary
+        id: summary
+        run: |
+          echo "## 📋 Diagnostic Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          echo "### Configuration" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build Type:** ${{ steps.config_analysis.outputs.build_type || 'unknown' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Uses npm/pnpm in cloudbuild.yaml:** ${{ steps.config_analysis.outputs.uses_npm_pnpm || 'false' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Dockerfile Language:** ${{ steps.dockerfile_analysis.outputs.language || 'unknown' }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Uses npm/pnpm in Dockerfile:** ${{ steps.dockerfile_analysis.outputs.dockerfile_uses_npm || 'false' }}" >> $GITHUB_STEP_SUMMARY
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Health Status" >> $GITHUB_STEP_SUMMARY
+          echo "- **Failure Rate:** ${{ steps.build_history.outputs.failure_rate || 'unknown' }}%" >> $GITHUB_STEP_SUMMARY
+          echo "- **Root Cause:** ${{ steps.failure_analysis.outputs.diagnosis || 'none detected' }}" >> $GITHUB_STEP_SUMMARY
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### False Diagnosis Prevention" >> $GITHUB_STEP_SUMMARY
+
+          if [ "${{ steps.config_analysis.outputs.uses_npm_pnpm }}" == "false" ] && [ "${{ steps.dockerfile_analysis.outputs.dockerfile_uses_npm }}" == "false" ]; then
+            echo "- ✅ **This build does NOT use npm/pnpm**" >> $GITHUB_STEP_SUMMARY
+            echo "- ✅ **npm→pnpm migration is NOT applicable**" >> $GITHUB_STEP_SUMMARY
+            echo "- ✅ **Do not apply Node.js fixes to this Python/Docker build**" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- ⚠️ **This build uses npm/pnpm**" >> $GITHUB_STEP_SUMMARY
+            echo "- ⚠️ **npm→pnpm migration may be relevant**" >> $GITHUB_STEP_SUMMARY
+          fi
+
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "---" >> $GITHUB_STEP_SUMMARY
+          echo "*For system boundary reference, see: .github/CI_SYSTEM_BOUNDARIES.md*" >> $GITHUB_STEP_SUMMARY
+
+      - name: Alert on critical failures
+        if: steps.build_history.outputs.failure_rate > 75
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 -b "## 🚨 Cloud Build Critical Alert
+
+          **Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+          **Failure Rate:** ${{ steps.build_history.outputs.failure_rate }}% (CRITICAL)
+
+          ### Root Cause Analysis
+          **Diagnosis:** ${{ steps.failure_analysis.outputs.diagnosis }}
+
+          ### Configuration
+          - Build Type: ${{ steps.config_analysis.outputs.build_type }}
+          - Uses npm/pnpm: ${{ steps.config_analysis.outputs.uses_npm_pnpm }}
+          - Dockerfile: ${{ steps.config_analysis.outputs.dockerfile }}
+          - Language: ${{ steps.dockerfile_analysis.outputs.language }}
+
+          ### Recommended Action
+          ${{ steps.failure_analysis.outputs.diagnosis == 'npm_not_found' && '❌ DO NOT migrate to npm/pnpm - this is a Docker/Python build' || 'Review diagnostic details in workflow run' }}
+
+          **Full Diagnostics:** ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          ---
+          *Automated by Enhanced Cloud Build Diagnostics*"
+        continue-on-error: true
+
+      - name: Prevent false npm/pnpm migration claims
+        if: |
+          steps.config_analysis.outputs.uses_npm_pnpm == 'false' &&
+          steps.dockerfile_analysis.outputs.dockerfile_uses_npm == 'false' &&
+          steps.failure_analysis.outputs.diagnosis == 'npm_not_found'
+        run: |
+          echo "::error::FALSE DIAGNOSIS PREVENTED: This Cloud Build does NOT use npm/pnpm"
+          echo "::error::Do not apply npm/pnpm migration to Docker/Python builds"
+          echo "::error::See .github/CI_SYSTEM_BOUNDARIES.md for correct CI system identification"
+          exit 1
