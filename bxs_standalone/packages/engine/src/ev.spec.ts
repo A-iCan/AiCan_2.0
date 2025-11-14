@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateEV } from './ev';
+import { estimateEV, getTValue } from './ev';
 import { Card, Arrangement } from './types';
 import { ClosedFaceBaseline } from './royalties';
 import { parseCard, parse13 } from './cards';
@@ -163,6 +163,34 @@ describe('EV Estimation with Confidence Intervals', () => {
       // High variance should lead to wider CI
       const ciWidth = result.ci95[1] - result.ci95[0];
       expect(ciWidth).toBeGreaterThan(0);
+    });
+  });
+
+  // Regression tests for PR #1019 bugs
+  describe('getTValue (Codex Bug #1019)', () => {
+    it('uses the correct Student-t value for small N (N=5, df=4)', () => {
+      // N=5, so df=4. t-value should be 2.776
+      const n = 5;
+      const t = getTValue(n);
+      expect(t).toBe(2.776);
+    });
+
+    it('uses the Z-score (1.96) for large N (N>30)', () => {
+      const n = 100; // N > 30
+      const t = getTValue(n);
+      expect(t).toBe(1.96);
+    });
+
+    it('returns Infinity for N=1 (undefined CI)', () => {
+      const n = 1;
+      const t = getTValue(n);
+      expect(t).toBe(Infinity);
+    });
+
+    it('uses correct t-value for N=10 (df=9)', () => {
+      const n = 10;
+      const t = getTValue(n);
+      expect(t).toBe(2.262);
     });
   });
 });
