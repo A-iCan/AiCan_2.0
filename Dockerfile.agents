@@ -21,9 +21,5 @@ COPY *.py ./
 # Create directories
 RUN mkdir -p logs data
 
-# Health check endpoint will be added to the app
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:8000/health || exit 1
-
 # Run agents
 CMD ["python3", "-u", "aican/deploy_production_agents.py"]
