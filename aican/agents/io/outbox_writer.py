@@ -6,13 +6,15 @@ import json
 import time
 import uuid
 from pathlib import Path
-from typing import Dict, Any
+from typing import Any, Dict
 
 OUTBOX = Path("/Users/nguythe/DevAge/bus/outbox/bus_outbox.jsonl")
 OUTBOX.parent.mkdir(parents=True, exist_ok=True)
 
+
 def _now_iso() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
 
 def _make_envelope(
     from_id: str,
@@ -33,6 +35,7 @@ def _make_envelope(
         "body": body,
     }
 
+
 def post_bus_message(
     from_id: str,
     to: str,
@@ -50,7 +53,7 @@ def post_bus_message(
     envelope = _make_envelope(from_id, to, msg_type, body, priority=priority, sop=sop)
     # Minimal validation: ensure serializable and contains keys we expect
     try:
-        s = json.dumps(envelope, separators=(",",":"), ensure_ascii=False)
+        s = json.dumps(envelope, separators=(",", ":"), ensure_ascii=False)
     except Exception as e:
         raise ValueError(f"outbox envelope serialization failed: {e}")
 

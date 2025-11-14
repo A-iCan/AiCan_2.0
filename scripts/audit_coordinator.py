@@ -29,7 +29,7 @@ def main():
     if not event_path:
         print("[Audit Coordinator] Error: GITHUB_EVENT_PATH environment variable not set")
         sys.exit(1)
-    
+
     if not Path(event_path).exists():
         print(f"[Audit Coordinator] Error: Event payload file not found at: {event_path}")
         sys.exit(1)
@@ -40,7 +40,7 @@ def main():
     # Extract client_payload from repository_dispatch event
     client_payload = event.get("client_payload", {})
     sale_id = client_payload.get("sale_id", "unknown")
-    
+
     print(f"[Audit Coordinator] Processing sale: {sale_id}")
     print(f"[Audit Coordinator] Payload: {json.dumps(client_payload, indent=2)}")
 
@@ -51,13 +51,17 @@ def main():
     # Save payload to artifact file
     artifact_path = artifacts_dir / "sale_payload.json"
     with open(artifact_path, "w") as f:
-        json.dump({
-            "event_type": event.get("action"),
-            "client_payload": client_payload,
-            "processed_at": datetime.utcnow().isoformat() + "Z",
-            "coordinator": "audit_coordinator.py",
-            "version": "bridge-ops-v1"
-        }, f, indent=2)
+        json.dump(
+            {
+                "event_type": event.get("action"),
+                "client_payload": client_payload,
+                "processed_at": datetime.utcnow().isoformat() + "Z",
+                "coordinator": "audit_coordinator.py",
+                "version": "bridge-ops-v1",
+            },
+            f,
+            indent=2,
+        )
 
     print(f"[Audit Coordinator] Saved artifact: {artifact_path}")
 
@@ -65,9 +69,9 @@ def main():
     # - Create branch from main
     # - Generate PR with license activation
     # - Apply labels and request review
-    
+
     print("[Audit Coordinator] Complete. Ready for CU2 implementation.")
-    
+
     # Write outputs for GitHub Actions
     github_output = os.environ.get("GITHUB_OUTPUT")
     if github_output:

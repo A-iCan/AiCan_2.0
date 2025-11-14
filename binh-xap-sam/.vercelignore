@@ -1,0 +1,17 @@
+node_modules
+.git
+.env
+.env.local
+.next
+out
+dist
+build
+*.log
+*.swp
+.DS_Store
+src
+tests
+coverage
+.github
+api/lib
+api/src

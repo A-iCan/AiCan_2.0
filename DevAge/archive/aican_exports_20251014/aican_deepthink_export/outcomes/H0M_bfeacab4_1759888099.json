@@ -1,8 +1,0 @@
-{
-  "lock_id": "bfeacab4",
-  "h1": "TAA caching cuts redundant 80%",
-  "result": {
-    "latency": 0.45,
-    "errors": 0
-  }
-}

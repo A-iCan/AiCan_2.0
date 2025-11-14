@@ -19,7 +19,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional, Set
 
-import aioredis
+import redis.asyncio as aioredis
 import psutil
 import uvicorn
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -99,7 +99,7 @@ class AutonomousAgent:
             self.agent = create_agent(self.agent_type)
 
             # Initialize Redis connection
-            self.redis = await aioredis.create_redis_pool("redis://localhost", encoding="utf-8")
+            self.redis = aioredis.from_url("redis://localhost", encoding="utf-8", decode_responses=True)
 
             # Register agent in service registry
             await self._register_agent()
@@ -426,7 +426,7 @@ class AutonomousAgentManager:
     async def initialize(self):
         """Initialize the agent manager"""
         # Initialize Redis
-        self.redis = await aioredis.create_redis_pool("redis://localhost", encoding="utf-8")
+        self.redis = aioredis.from_url("redis://localhost", encoding="utf-8", decode_responses=True)
 
         # Create autonomous agents
         for agent_type, config in self.config.items():

@@ -14,21 +14,18 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 from aican.agents.specialized import BaseSpecializedAgent
-from aican.state.models import AiCanAgentState, Artifact, ArtifactType
+from aican.communication.podcast_artwork import create_episode_thumbnail, create_podcast_cover_art
 from aican.communication.podcast_audio import (
+    convert_to_mp3,
     create_podcast_episode_audio,
     generate_elevenlabs_audio,
     normalize_audio_lufs,
-    convert_to_mp3
-)
-from aican.communication.podcast_artwork import (
-    create_podcast_cover_art,
-    create_episode_thumbnail
 )
 from aican.communication.podcast_platforms import (
     create_platform_submission_guide,
-    validate_feed_for_submission
+    validate_feed_for_submission,
 )
+from aican.state.models import AiCanAgentState, Artifact, ArtifactType
 
 
 @dataclass
@@ -58,8 +55,12 @@ class ProductionConfig:
 class PodcastProductionAgent(BaseSpecializedAgent):
     """Agent that assembles a complete podcast episode blueprint and script with production capabilities."""
 
-    def __init__(self, agent_id: str = "podcast_production", llm_model: Any | None = None, 
-                 production_config: Optional[ProductionConfig] = None):
+    def __init__(
+        self,
+        agent_id: str = "podcast_production",
+        llm_model: Any | None = None,
+        production_config: Optional[ProductionConfig] = None,
+    ):
         self.production_config = production_config or ProductionConfig()
         super().__init__(agent_id, llm_model)
 
@@ -72,7 +73,7 @@ class PodcastProductionAgent(BaseSpecializedAgent):
             "guest_scouting": 0.70,  # suggestions only, no network
             "tts_stub": 0.60,
         }
-        
+
         # Add production capabilities if configured
         if self.production_config.use_elevenlabs:
             base_capabilities["elevenlabs_tts"] = 0.85
@@ -82,7 +83,7 @@ class PodcastProductionAgent(BaseSpecializedAgent):
             base_capabilities["artwork_creation"] = 0.75
         if self.production_config.create_submission_guide:
             base_capabilities["platform_submission"] = 0.85
-            
+
         return base_capabilities
 
     async def execute(self, state: AiCanAgentState) -> Dict[str, Any]:
@@ -272,176 +273,183 @@ class PodcastProductionAgent(BaseSpecializedAgent):
             if hasattr(self.production_config, key):
                 setattr(self.production_config, key, value)
 
-    async def _generate_production_assets(self, content: Dict[str, Any], episode_number: Optional[int]) -> Dict[str, Any]:
+    async def _generate_production_assets(
+        self, content: Dict[str, Any], episode_number: Optional[int]
+    ) -> Dict[str, Any]:
         """Generate audio, artwork, and submission assets."""
         assets = {}
-        
+
         # Create output directory
         from pathlib import Path
+
         output_dir = Path(self.production_config.output_directory)
         output_dir.mkdir(parents=True, exist_ok=True)
-        
+
         episode_id = f"episode_{episode_number or int(datetime.now().timestamp())}"
-        
+
         try:
             # Generate artwork if requested
             if self.production_config.generate_artwork:
-                assets["artwork"] = await self._generate_artwork(content, episode_id, str(output_dir))
-            
+                assets["artwork"] = await self._generate_artwork(
+                    content, episode_id, str(output_dir)
+                )
+
             # Generate audio if requested
             if self.production_config.generate_audio:
                 assets["audio"] = await self._generate_audio(content, episode_id, str(output_dir))
-            
+
             # Create platform submission guide if requested
             if self.production_config.create_submission_guide and self.production_config.feed_url:
                 assets["submission"] = await self._create_submission_guide(str(output_dir))
-                
+
         except Exception as e:
             assets["error"] = f"Production asset generation failed: {e}"
-        
+
         return assets
 
-    async def _generate_artwork(self, content: Dict[str, Any], episode_id: str, output_dir: str) -> Dict[str, Any]:
+    async def _generate_artwork(
+        self, content: Dict[str, Any], episode_id: str, output_dir: str
+    ) -> Dict[str, Any]:
         """Generate podcast artwork."""
         artwork_assets = {}
-        
+
         try:
             # Generate main podcast cover art
             cover_path, cover_size = create_podcast_cover_art(
-                outdir=f"{output_dir}/artwork",
-                title="AI/O Daily",
-                subtitle="Medical Education"
+                outdir=f"{output_dir}/artwork", title="AI/O Daily", subtitle="Medical Education"
             )
             artwork_assets["cover_art"] = {
                 "path": cover_path,
                 "size_bytes": cover_size,
                 "dimensions": "3000x3000",
-                "format": "PNG"
+                "format": "PNG",
             }
-            
+
             # Generate episode-specific thumbnail
             episode_title = content.get("episode", {}).get("title", "")
             episode_number = content.get("episode", {}).get("number")
-            
+
             if episode_title:
                 thumb_path, thumb_size = create_episode_thumbnail(
                     outdir=f"{output_dir}/artwork",
                     episode_title=episode_title,
                     episode_number=episode_number,
                     filename=f"{episode_id}_thumbnail.png",
-                    base_cover_path=cover_path
+                    base_cover_path=cover_path,
                 )
                 artwork_assets["episode_thumbnail"] = {
                     "path": thumb_path,
                     "size_bytes": thumb_size,
                     "dimensions": "1400x1400",
-                    "format": "PNG"
+                    "format": "PNG",
                 }
-                
+
         except Exception as e:
             artwork_assets["error"] = f"Artwork generation failed: {e}"
-        
+
         return artwork_assets
 
-    async def _generate_audio(self, content: Dict[str, Any], episode_id: str, output_dir: str) -> Dict[str, Any]:
+    async def _generate_audio(
+        self, content: Dict[str, Any], episode_id: str, output_dir: str
+    ) -> Dict[str, Any]:
         """Generate podcast audio with ElevenLabs TTS and normalization."""
         audio_assets = {}
-        
+
         try:
             script_sections = content.get("script", {}).get("sections", [])
             if not script_sections:
                 return {"error": "No script sections found for audio generation"}
-            
+
             # Voice settings for ElevenLabs
             voice_settings = {}
             if self.production_config.voice_id:
                 voice_settings["default"] = self.production_config.voice_id
-            
+
             # Generate episode audio
             if self.production_config.use_elevenlabs and self.production_config.elevenlabs_api_key:
                 # Set API key if provided
                 os.environ["ELEVENLABS_API_KEY"] = self.production_config.elevenlabs_api_key
-                
+
                 # Create full episode audio
                 audio_path, audio_size = create_podcast_episode_audio(
                     script_sections=script_sections,
                     outdir=f"{output_dir}/audio",
                     episode_id=episode_id,
                     voice_settings=voice_settings,
-                    target_duration_seconds=content.get("episode", {}).get("target_duration_seconds", 480)
+                    target_duration_seconds=content.get("episode", {}).get(
+                        "target_duration_seconds", 480
+                    ),
                 )
-                
+
                 audio_assets["wav_master"] = {
                     "path": audio_path,
                     "size_bytes": audio_size,
                     "format": "WAV",
                     "duration_target": "8:00",
-                    "lufs_target": self.production_config.target_lufs
+                    "lufs_target": self.production_config.target_lufs,
                 }
-                
+
                 # Convert to MP3 for distribution
                 mp3_path = audio_path.replace(".wav", ".mp3")
                 mp3_path, mp3_size = convert_to_mp3(audio_path, mp3_path, bitrate="128k")
-                
+
                 audio_assets["mp3_distribution"] = {
                     "path": mp3_path,
                     "size_bytes": mp3_size,
                     "format": "MP3",
-                    "bitrate": "128k"
+                    "bitrate": "128k",
                 }
-                
+
             else:
                 # Generate placeholder audio if no ElevenLabs
                 from aican.communication.podcast_audio import generate_placeholder_wav
+
                 placeholder_path, placeholder_size = generate_placeholder_wav(
-                    f"{output_dir}/audio",
-                    f"{episode_id}.wav",
-                    duration_seconds=480
+                    f"{output_dir}/audio", f"{episode_id}.wav", duration_seconds=480
                 )
-                
+
                 audio_assets["placeholder_audio"] = {
                     "path": placeholder_path,
                     "size_bytes": placeholder_size,
                     "format": "WAV",
-                    "note": "Placeholder audio - configure ElevenLabs for TTS generation"
+                    "note": "Placeholder audio - configure ElevenLabs for TTS generation",
                 }
-                
+
         except Exception as e:
             audio_assets["error"] = f"Audio generation failed: {e}"
-        
+
         return audio_assets
 
     async def _create_submission_guide(self, output_dir: str) -> Dict[str, Any]:
         """Create platform submission guide and validation."""
         submission_assets = {}
-        
+
         try:
             if not self.production_config.feed_url or not self.production_config.contact_email:
                 return {"error": "Feed URL and contact email required for submission guide"}
-            
+
             # Create submission guide
             guide_path, guide_info = create_platform_submission_guide(
                 outdir=f"{output_dir}/submission",
                 feed_url=self.production_config.feed_url,
-                contact_email=self.production_config.contact_email
+                contact_email=self.production_config.contact_email,
             )
-            
+
             submission_assets["guide"] = {
                 "path": guide_path,
                 "submission_report": guide_info["submission_report"],
                 "feed_url": guide_info["feed_url"],
-                "contact_email": guide_info["contact_email"]
+                "contact_email": guide_info["contact_email"],
             }
-            
+
             # Validate feed for submission readiness
             validation = validate_feed_for_submission(
-                self.production_config.feed_url,
-                self.production_config.contact_email
+                self.production_config.feed_url, self.production_config.contact_email
             )
-            
+
             submission_assets["validation"] = validation
-            
+
         except Exception as e:
             submission_assets["error"] = f"Submission guide creation failed: {e}"
-        
+
         return submission_assets

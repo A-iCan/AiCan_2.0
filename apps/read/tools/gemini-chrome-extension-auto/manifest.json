@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "AiCan Read — Gemini Auto Capture",
+  "version": "0.3.0",
+  "description": "Auto-capture Gemini Storybook (images+audio+text) and POST to AiCan pipeline.",
+  "permissions": ["activeTab", "scripting", "storage", "debugger"],
+  "host_permissions": [
+    "https://gemini.google.com/*",
+    "https://*.clients6.google.com/*",
+    "https://*.googleusercontent.com/*",
+    "https://*.gstatic.com/*",
+    "http://localhost/*",
+    "https://*/"
+  ],
+  "background": { "service_worker": "sw.js", "type": "module" },
+  "content_scripts": [
+    {
+      "matches": ["https://gemini.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_title": "AiCan Auto" },
+  "icons": {
+    "16": "icons/icon-16.svg",
+    "48": "icons/icon-48.svg",
+    "128": "icons/icon-128.svg"
+  },
+  "options_page": "options.html"
+}
+

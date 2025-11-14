@@ -1,0 +1,249 @@
+name: Phase Zero Validation (Foundation Test)
+
+# Tests foundational assumptions BEFORE claiming production-ready
+# H0: Gemini API will NOT work in GitHub Actions sandbox
+# H1: Gemini API WILL work with proper configuration
+
+on:
+  workflow_dispatch:
+    inputs:
+      test_api_key:
+        description: 'Test with actual API key (true) or mock (false)'
+        required: false
+        default: 'false'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/phase-0-validation.yml'
+      - 'orchestrator/adapters/gemini_code_execution.py'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  test-gemini-api:
+    name: Test Gemini API in Sandbox
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Test 1 - Install google-generativeai
+        id: install
+        run: |
+          echo "=== Test 1: Package Installation ==="
+          pip install google-generativeai
+          
+          if [ $? -eq 0 ]; then
+            echo "result=✅ PASS" >> $GITHUB_OUTPUT
+            echo "✅ google-generativeai installed successfully"
+          else
+            echo "result=❌ FAIL" >> $GITHUB_OUTPUT
+            echo "❌ Installation failed"
+            exit 1
+          fi
+      
+      - name: Test 2 - Import and Version Check
+        id: import_check
+        run: |
+          echo "=== Test 2: Import and Version ==="
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          print(f"✅ Import successful")
+          print(f"Version: {genai.__version__ if hasattr(genai, '__version__') else 'unknown'}")
+          EOFPYTHON
+          
+          if [ $? -eq 0 ]; then
+            echo "result=✅ PASS" >> $GITHUB_OUTPUT
+          else
+            echo "result=❌ FAIL" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+      
+      - name: Test 3 - API Authentication (Mock)
+        id: auth_mock
+        if: inputs.test_api_key == 'false'
+        run: |
+          echo "=== Test 3: API Authentication (Mock Mode) ==="
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
+
+          # Mock mode - test configuration without real API call
+          try:
+              # This will fail without real key, but tests import structure
+              genai.configure(api_key="mock-key-for-structure-test")
+              print("✅ API configuration structure works")
+              print("⚠️  Skipping actual API call (mock mode)")
+              print("Set test_api_key=true and add GEMINI_API_KEY secret to test real authentication")
+          except Exception as e:
+              print(f"❌ Configuration error: {e}")
+              exit(1)
+          EOFPYTHON
+          
+          if [ $? -eq 0 ]; then
+            echo "result=✅ PASS (mock)" >> $GITHUB_OUTPUT
+          else
+            echo "result=❌ FAIL" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+      
+      - name: Test 3 - API Authentication (Real)
+        id: auth_real
+        if: inputs.test_api_key == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== Test 3: API Authentication (Real) ==="
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "❌ GEMINI_API_KEY secret not set"
+            echo "result=❌ FAIL (no secret)" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+          
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
+
+          api_key = os.environ.get("GEMINI_API_KEY")
+          genai.configure(api_key=api_key)
+
+          try:
+              # Simple API test
+              model = genai.GenerativeModel('gemini-2.0-flash-exp')
+              response = model.generate_content("Say 'test successful' if you can read this.")
+              
+              print(f"✅ API authentication successful")
+              print(f"Response: {response.text[:100]}")
+              
+          except Exception as e:
+              print(f"❌ API call failed: {e}")
+              exit(1)
+          EOFPYTHON
+          
+          if [ $? -eq 0 ]; then
+            echo "result=✅ PASS (real)" >> $GITHUB_OUTPUT
+          else
+            echo "result=❌ FAIL" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+      
+      - name: Test 4 - Code Execution Feature
+        id: code_exec
+        if: inputs.test_api_key == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          echo "=== Test 4: Code Execution Feature ==="
+          python3 <<'EOFPYTHON'
+          import google.generativeai as genai
+          import os
+
+          api_key = os.environ.get("GEMINI_API_KEY")
+          genai.configure(api_key=api_key)
+
+          try:
+              model = genai.GenerativeModel(
+                  model_name='gemini-2.0-flash-exp',
+                  tools='code_execution'
+              )
+              
+              response = model.generate_content(
+                  "Calculate the sum of squares of first 5 numbers using Python. "
+                  "Execute the code to verify the answer."
+              )
+              
+              print(f"✅ Code execution feature works")
+              print(f"Response preview: {response.text[:200]}")
+              
+          except Exception as e:
+              print(f"❌ Code execution failed: {e}")
+              exit(1)
+          EOFPYTHON
+          
+          if [ $? -eq 0 ]; then
+            echo "result=✅ PASS" >> $GITHUB_OUTPUT
+          else
+            echo "result=❌ FAIL" >> $GITHUB_OUTPUT
+            exit 1
+          fi
+      
+      - name: Generate Test Report
+        if: always()
+        run: |
+          cat > phase-0-report.json <<'EOFJSON'
+          {
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "test_mode": "${{ inputs.test_api_key }}",
+            "results": {
+              "installation": "${{ steps.install.outputs.result || 'NOT RUN' }}",
+              "import": "${{ steps.import_check.outputs.result || 'NOT RUN' }}",
+              "auth_mock": "${{ steps.auth_mock.outputs.result || 'NOT RUN' }}",
+              "auth_real": "${{ steps.auth_real.outputs.result || 'NOT RUN' }}",
+              "code_execution": "${{ steps.code_exec.outputs.result || 'NOT RUN' }}"
+            },
+            "conclusion": "See job results for pass/fail"
+          }
+          EOFJSON
+          
+          cat phase-0-report.json
+      
+      - name: Post Results to Team Bus
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          CORRELATION_ID="phase-0-validation-$(date +%s)"
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          
+          INSTALL="${{ steps.install.outputs.result || 'NOT RUN' }}"
+          IMPORT="${{ steps.import_check.outputs.result || 'NOT RUN' }}"
+          AUTH="${{ steps.auth_mock.outputs.result || steps.auth_real.outputs.result || 'NOT RUN' }}"
+          CODE_EXEC="${{ steps.code_exec.outputs.result || 'NOT RUN' }}"
+          
+          # Generate comment body in temp file (avoid YAML backtick issues)
+          cat > /tmp/phase-0-comment.md <<'EOFCOMMENT'
+          ## 🧪 Phase Zero Validation Results
+
+          ```json
+          {
+            "ts": "TIMESTAMP_PLACEHOLDER",
+            "from": "GitHub Actions (Phase Zero Validation)",
+            "to": ["ALL"],
+            "type": "STATUS",
+            "correlation_id": "CORRELATION_ID_PLACEHOLDER",
+            "body": {
+              "test_results": {
+                "installation": "INSTALL_PLACEHOLDER",
+                "import": "IMPORT_PLACEHOLDER",
+                "authentication": "AUTH_PLACEHOLDER",
+                "code_execution": "CODE_EXEC_PLACEHOLDER"
+              },
+              "run_url": "RUN_URL_PLACEHOLDER"
+            }
+          }
+          ```
+
+          **Foundational assumptions tested in actual GitHub Actions environment.**
+          EOFCOMMENT
+          
+          # Replace placeholders
+          sed -i "s|TIMESTAMP_PLACEHOLDER|$TIMESTAMP|g" /tmp/phase-0-comment.md
+          sed -i "s|CORRELATION_ID_PLACEHOLDER|$CORRELATION_ID|g" /tmp/phase-0-comment.md
+          sed -i "s|INSTALL_PLACEHOLDER|$INSTALL|g" /tmp/phase-0-comment.md
+          sed -i "s|IMPORT_PLACEHOLDER|$IMPORT|g" /tmp/phase-0-comment.md
+          sed -i "s|AUTH_PLACEHOLDER|$AUTH|g" /tmp/phase-0-comment.md
+          sed -i "s|CODE_EXEC_PLACEHOLDER|$CODE_EXEC|g" /tmp/phase-0-comment.md
+          sed -i "s|RUN_URL_PLACEHOLDER|${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}|g" /tmp/phase-0-comment.md
+          
+          # Post to Team Bus
+          gh issue comment 216 --repo A-iCan/AiCan_2.0 --body-file /tmp/phase-0-comment.md
+

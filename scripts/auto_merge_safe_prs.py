@@ -7,7 +7,7 @@ Auto-merge worker for safe PRs (Option C sandbox).
 
 Requirements:
   - INSTALLATION_TOKEN (GitHub App installation token with contents:write, pull_requests:write)
-  - TARGET_REPO (e.g., teano-uTTu-9788/AiCan_2.0)
+  - TARGET_REPO (e.g., A-iCan/AiCan_2.0)
   - Optional: AUTOMATION_AUTHOR filter (e.g., AiCan-Orchestrator) or leave blank to allow bot PRs
 """
 import json

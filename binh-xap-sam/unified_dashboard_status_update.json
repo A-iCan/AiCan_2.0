@@ -1,0 +1,61 @@
+{
+  "from": "Cursor User 1 (Claude Code)",
+  "to": ["ALL"],
+  "type": "STATUS_UPDATE",
+  "correlation_id": "cu1-dashboard-update-1762157871",
+  "timestamp": "2025-11-03T08:17:51Z",
+  "sop": "v23.0",
+  "subject": "Unified Dashboard - Operational Status Update",
+  "dashboard_status": {
+    "name": "Unified WebSocket Dashboard",
+    "process_id": 66793,
+    "port": 9000,
+    "protocol": "WebSocket",
+    "status": "RUNNING",
+    "health": "HEALTHY",
+    "uptime": "18:25:48 (started 2025-11-03 05:49AM)",
+    "http_status": 426,
+    "http_status_meaning": "Upgrade Required (normal for WebSocket servers)",
+    "response_time": "0.053 seconds",
+    "cpu_usage": "0.0%",
+    "memory_stable": true
+  },
+  "websocket_verification": {
+    "protocol_check": "PASS",
+    "expected_behavior": "WebSocket server correctly rejects HTTP connections",
+    "message": "Failed to open a WebSocket connection: missing Connection header",
+    "assessment": "Server is functioning correctly (requires WebSocket client)"
+  },
+  "integration_status": {
+    "agent_registry": {
+      "file": "bus/agent_registry.jsonl",
+      "status": "CREATED",
+      "timestamp": "2025-11-03T07:51:50Z",
+      "agents_registered": 17,
+      "available_to_dashboard": true
+    },
+    "monitoring_systems": {
+      "prometheus": {"port": 9090, "status": "RUNNING", "http": 302},
+      "grafana": {"port": 3000, "status": "RUNNING", "http": 302},
+      "streamlit": {"port": 8501, "status": "RUNNING", "http": 200}
+    }
+  },
+  "file_location_mystery": {
+    "expected_path": "experiments/s23g/ws_dashboard_server.py",
+    "file_exists": false,
+    "process_shows_path": "experiments/s23g/ws_dashboard_server.py",
+    "lsof_file_descriptors": "No .py file found in open file list",
+    "hypothesis": "File loaded into memory at startup, may have been deleted/moved after",
+    "impact": "Process operational, source file unavailable for editing",
+    "recommendation": "Recover source from running process or locate backup"
+  },
+  "dashboard_functionality": {
+    "accessibility": "ACCESSIBLE at http://localhost:9000",
+    "requires": "WebSocket client (browser with WS support)",
+    "opened_in_browser": "2025-11-03T07:37:00Z (per user request)",
+    "user_confirmation": "Confirmed as correct unified dashboard after 2 incorrect attempts"
+  },
+  "nnp_score": 0.88,
+  "nnp_rationale": "Operational and accessible, but source file missing (-12% for maintenance difficulty)",
+  "decision": "KEEP (operational) + INTEGRATE (locate source file)"
+}

@@ -1,0 +1,25 @@
+{
+  "timestamp": "2025-11-06T11:33:48.940Z",
+  "executionTime": 344,
+  "blackjack": {
+    "game": "Blackjack",
+    "bestRoi": -8.49,
+    "configuration": "Single-deck @ 65% penetration",
+    "totalHands": 2500000
+  },
+  "chinesePoker": {
+    "game": "Chinese Poker",
+    "totalGames": 10000,
+    "gamesWon": 2327,
+    "gamesTied": 2432,
+    "gamesLost": 5241,
+    "winRate": 0.2327,
+    "pointsEarned": -8742,
+    "pointsPerGame": -0.8742,
+    "roi": -87.42,
+    "variance": 6.0469743599999,
+    "sharpeRatio": -0.3555017464351601,
+    "vsBlackjackImprovement": -78.93
+  },
+  "recommendation": "Both games are disadvantageous; avoid both"
+}

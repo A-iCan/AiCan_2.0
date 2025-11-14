@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./src/main.tsx";
+import { App } from "./src/main";
 
 const rootEl = document.getElementById("root");
 if (!rootEl) {

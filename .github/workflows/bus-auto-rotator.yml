@@ -1,0 +1,115 @@
+name: Team Bus Auto-Rotator (Team Bus #216 Archive - Active: #533)
+
+on:
+  schedule:
+    # Run at 6:00 AM UTC
+    - cron: '0 6 * * *'
+    # Run at 6:00 PM UTC (18:00)
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  rotate-bus:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Get current timestamp
+        id: timestamp
+        run: echo "ts=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> $GITHUB_OUTPUT
+
+      - name: Check Team Bus #533 comment count
+        id: bus-check
+        run: |
+          COMMENTS=$(gh issue view 533 -R ${{ github.repository }} --json comments | jq '.comments | length' 2>/dev/null || echo "0")
+          echo "comment_count=$COMMENTS" >> $GITHUB_OUTPUT
+          echo "Bus #533 has $COMMENTS comments"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create new Team Bus if needed
+        id: new-bus
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
+        run: |
+          set -e
+          ISSUE_URL=$(gh issue create -R ${{ github.repository }} \
+            --title "Team Bus #533 (Continuation) - Overflow at ${{ steps.timestamp.outputs.ts }}" \
+            --body "## Team Bus #533 - Continuation (Overflow Channel)
+
+**Timestamp:** ${{ steps.timestamp.outputs.ts }}
+**Official Bus:** Issue #533 (Primary coordination hub)
+**Purpose:** Overflow continuation when primary reaches comment capacity
+
+### Active Coordination
+
+This is a continuation of Team Bus #533. All coordination uses the #533 designation.
+
+**Architecture:**
+- Team Bus #533 is the official/canonical bus designation
+- This issue provides continuation space when #533 reaches 2500 comments (GitHub hard limit)
+- All references point to #533 as the primary hub
+- Full context and history available in archived #533 comments
+
+**How to Use:**
+1. Post coordination messages here when #533 is full
+2. Reference as \"Team Bus #533\" in all communications
+3. Link back to primary #533 for context
+
+**Rotation Schedule:**
+- Every day at 06:00 UTC
+- Every day at 18:00 UTC
+- When comment count exceeds 2000
+
+**Primary Context:**
+See Team Bus #533 (primary) for full coordination history and context.
+" 2>&1)
+          if [ $? -ne 0 ] || [ -z "$ISSUE_URL" ]; then
+            echo "ERROR: Failed to create Team Bus continuation" >&2
+            exit 1
+          fi
+          NEW_BUS_URL=$(echo "$ISSUE_URL" | grep -o 'https://github.com/[^[:space:]]*' | head -1)
+          if [ -z "$NEW_BUS_URL" ]; then
+            echo "ERROR: Could not extract issue URL from response: $ISSUE_URL" >&2
+            exit 1
+          fi
+          echo "new_bus_url=$NEW_BUS_URL" >> $GITHUB_OUTPUT
+          echo "Created overflow continuation: $NEW_BUS_URL"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post rotation notification to #533
+        if: ${{ steps.bus-check.outputs.comment_count > 2000 }}
+        continue-on-error: true
+        run: |
+          RESULT=$(gh issue comment 533 -R ${{ github.repository }} --body "## 🔄 Team Bus Rotated
+
+**Timestamp:** ${{ steps.timestamp.outputs.ts }}
+**Trigger:** Auto-rotation at comment limit (2000+)
+
+New Team Bus created: ${{ steps.new-bus.outputs.new_bus_url }}
+
+All future coordination posts should go to the new bus." 2>&1)
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 0 ]; then
+            echo "Successfully posted rotation notice to Team Bus #533"
+          else
+            echo "Note: Could not post to Team Bus #533 (read-only archive state)"
+            echo "Exit code: $EXIT_CODE"
+            echo "Response: $RESULT"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Monitor bus status
+        run: |
+          echo "## Team Bus Status Report"
+          echo "**Timestamp:** ${{ steps.timestamp.outputs.ts }}"
+          echo "**Bus #533 Comments:** ${{ steps.bus-check.outputs.comment_count }}"
+          echo "**Rotation Threshold:** 2000"
+          echo "**Status:** $([ ${{ steps.bus-check.outputs.comment_count }} -gt 2000 ] && echo 'ROTATED ✓' || echo 'ACTIVE ✓')"
+

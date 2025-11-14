@@ -1,34 +1,37 @@
-name: Coordination Dispatch (HMAC)
+name: 'Coordination Dispatch (listener)'
+
 on:
   repository_dispatch:
-    types: [coordination-loop]
+    types: [coordination-dispatch]
+
 permissions:
-  contents: write
+  issues: write
+
 jobs:
-  verify-and-materialize:
+  listen:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.x'
-      - name: Verify HMAC + Materialize Inbox
+      - name: Log payload
+        run: echo '${{ toJson(github.event.client_payload) }}'
+
+      - name: Post heartbeat to Team Bus (#525)
         env:
-          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
-          ID=$(jq -r '.correlation_id' /tmp/payload.json)
-          TS=$(jq -r '.timestamp' /tmp/payload.json)
-          mkdir -p DevAge/bridge/inbox
-          jq -c '.' /tmp/payload.json > "DevAge/bridge/inbox/${ID}.json"
-          echo "$(jq -c '{from:"CG",to:["ALL"],type:"COORDINATION",sop:"v22.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",body:.}' /tmp/payload.json)" >> DevAge/bus/outbox/bus_outbox.jsonl
-          git config user.name "AiCan-Orchestrator[bot]"
-          git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
-          git add DevAge/bridge/inbox/*.json DevAge/bus/outbox/bus_outbox.jsonl || true
-          if ! git diff --cached --quiet; then
-            git commit -m "dispatch: inbox+outbox materialization [$ID]"
-            git push
-          else
-            echo "No changes to commit."
-          fi
+          CID="${{ github.event.client_payload.correlation_id || 'unknown' }}"
+          TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          BODY='```json
+          {
+            "schema":"v3",
+            "sop_version":"v25.0",
+            "type":"STATUS",
+            "agent_id":"COORD",
+            "agent_name":"Coordination Dispatch Listener",
+            "correlation_id":"'"$CID"'",
+            "timestamp":"'"$TS"'",
+            "priority":"P2",
+            "status":"COORDINATION_DISPATCH_RECEIVED",
+            "pointers":["https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"]
+          }
+          ```'
+          gh issue comment 525 -R A-iCan/AiCan_2.0 --body "$BODY"

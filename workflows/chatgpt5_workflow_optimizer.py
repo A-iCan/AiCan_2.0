@@ -18,23 +18,26 @@ import asyncio
 import json
 import logging
 import os
-from datetime import datetime, timedelta
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict
-from enum import Enum
 import statistics
-import numpy as np
+from dataclasses import asdict, dataclass
+from datetime import datetime, timedelta
+from enum import Enum
 from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
 
-from chatgpt5_workflow_agent import ChatGPT5WorkflowAgent, WorkflowComplexity, DecisionConfidence
+import numpy as np
+from chatgpt5_workflow_agent import ChatGPT5WorkflowAgent, DecisionConfidence, WorkflowComplexity
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logging.basicConfig(
+    level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
 logger = logging.getLogger(__name__)
 
 
 class OptimizationType(Enum):
     """Types of workflow optimizations"""
+
     PERFORMANCE = "performance"
     RESOURCE = "resource"
     COST = "cost"
@@ -45,6 +48,7 @@ class OptimizationType(Enum):
 
 class PerformanceMetric(Enum):
     """Performance metrics for analysis"""
+
     EXECUTION_TIME = "execution_time"
     THROUGHPUT = "throughput"
     CPU_USAGE = "cpu_usage"
@@ -58,6 +62,7 @@ class PerformanceMetric(Enum):
 @dataclass
 class PerformanceData:
     """Performance data for a workflow"""
+
     workflow_id: str
     timestamp: datetime
     execution_time: float
@@ -73,6 +78,7 @@ class PerformanceData:
 @dataclass
 class OptimizationRecommendation:
     """Optimization recommendation from ChatGPT-5"""
+
     id: str
     optimization_type: OptimizationType
     title: str
@@ -90,6 +96,7 @@ class OptimizationRecommendation:
 @dataclass
 class BottleneckAnalysis:
     """Bottleneck analysis result"""
+
     bottleneck_type: str
     location: str
     severity: str  # low, medium, high, critical
@@ -102,30 +109,30 @@ class ChatGPT5WorkflowOptimizer:
     """
     Advanced workflow optimization engine powered by ChatGPT-5
     """
-    
+
     def __init__(self, chatgpt5_agent: Optional[ChatGPT5WorkflowAgent] = None):
         """
         Initialize the workflow optimizer
-        
+
         Args:
             chatgpt5_agent: ChatGPT-5 agent instance, creates new if None
         """
         self.name = "ChatGPT-5 Workflow Optimizer"
         self.chatgpt5_agent = chatgpt5_agent or ChatGPT5WorkflowAgent(temperature=0.2)
-        
+
         # Performance tracking
         self.performance_history: Dict[str, List[PerformanceData]] = {}
         self.optimization_history: List[OptimizationRecommendation] = []
         self.applied_optimizations: List[str] = []
-        
+
         # Optimization settings
         self.analysis_window_days = 7
         self.min_data_points = 10
         self.optimization_threshold = 0.15  # 15% improvement threshold
-        
+
         # Optimization prompts
         self.optimization_prompts = self._load_optimization_prompts()
-        
+
         logger.info(f"Initialized {self.name}")
 
     def _load_optimization_prompts(self) -> Dict[str, str]:
@@ -158,7 +165,6 @@ performance data using advanced analytical techniques:
 
 Provide detailed JSON response with analysis, bottlenecks, and optimization recommendations.
 """,
-            
             "resource_optimization": """
 You are a resource optimization expert specializing in efficient resource allocation
 and utilization in distributed systems. Analyze resource usage patterns and provide
@@ -181,7 +187,6 @@ optimization strategies:
 
 Provide specific resource optimization recommendations with implementation details.
 """,
-            
             "bottleneck_resolution": """
 You are a system architecture expert specializing in bottleneck identification
 and resolution. Analyze the identified bottlenecks and provide detailed solutions:
@@ -202,7 +207,7 @@ and resolution. Analyze the identified bottlenecks and provide detailed solution
    - Design rollback strategies for each solution
 
 Provide comprehensive bottleneck resolution plans with detailed implementation guidance.
-"""
+""",
         }
 
     async def initialize(self) -> bool:
@@ -211,35 +216,36 @@ Provide comprehensive bottleneck resolution plans with detailed implementation g
             if not await self.chatgpt5_agent.initialize():
                 logger.error("Failed to initialize ChatGPT-5 agent")
                 return False
-                
+
             logger.info("ChatGPT-5 Workflow Optimizer initialized successfully")
             return True
-            
+
         except Exception as e:
             logger.error(f"Error initializing optimizer: {e}")
             return False
 
-    async def analyze_workflow_performance(self, workflow_id: str, 
-                                         performance_data: List[PerformanceData]) -> Dict[str, Any]:
+    async def analyze_workflow_performance(
+        self, workflow_id: str, performance_data: List[PerformanceData]
+    ) -> Dict[str, Any]:
         """
         Analyze workflow performance using ChatGPT-5 insights
-        
+
         Args:
             workflow_id: Workflow identifier
             performance_data: Historical performance data
-            
+
         Returns:
             Comprehensive performance analysis with insights and recommendations
         """
         try:
             logger.info(f"Analyzing performance for workflow {workflow_id}")
-            
+
             # Store performance data
             self.performance_history[workflow_id] = performance_data
-            
+
             # Prepare performance summary for analysis
             performance_summary = self._summarize_performance_data(performance_data)
-            
+
             # Create analysis prompt
             analysis_prompt = f"""
 {self.optimization_prompts["performance_analysis"]}
@@ -297,43 +303,46 @@ Provide comprehensive analysis in JSON format:
                 model=self.chatgpt5_agent.model,
                 messages=[{"role": "user", "content": analysis_prompt}],
                 temperature=0.2,
-                max_tokens=3000
+                max_tokens=3000,
             )
-            
+
             analysis_result = json.loads(response.choices[0].message.content)
-            
+
             # Add metadata
             analysis_result["analysis_metadata"] = {
                 "workflow_id": workflow_id,
                 "analyzed_at": datetime.now().isoformat(),
                 "data_points_analyzed": len(performance_data),
-                "analysis_period_days": self.analysis_window_days
+                "analysis_period_days": self.analysis_window_days,
             }
-            
+
             logger.info(f"Performance analysis completed for {workflow_id}")
             return analysis_result
-            
+
         except Exception as e:
             logger.error(f"Error in performance analysis: {e}")
             return self._create_fallback_analysis(workflow_id, performance_data)
 
-    async def generate_optimization_recommendations(self, workflow_id: str,
-                                                  performance_analysis: Dict[str, Any],
-                                                  workflow_definition: Dict[str, Any]) -> List[OptimizationRecommendation]:
+    async def generate_optimization_recommendations(
+        self,
+        workflow_id: str,
+        performance_analysis: Dict[str, Any],
+        workflow_definition: Dict[str, Any],
+    ) -> List[OptimizationRecommendation]:
         """
         Generate detailed optimization recommendations using ChatGPT-5
-        
+
         Args:
             workflow_id: Workflow identifier
             performance_analysis: Results from performance analysis
             workflow_definition: Current workflow definition
-            
+
         Returns:
             List of optimization recommendations
         """
         try:
             logger.info(f"Generating optimization recommendations for {workflow_id}")
-            
+
             optimization_prompt = f"""
 {self.optimization_prompts["resource_optimization"]}
 
@@ -380,11 +389,11 @@ Generate detailed optimization recommendations in JSON format:
                 model=self.chatgpt5_agent.model,
                 messages=[{"role": "user", "content": optimization_prompt}],
                 temperature=0.2,
-                max_tokens=4000
+                max_tokens=4000,
             )
-            
+
             recommendations_data = json.loads(response.choices[0].message.content)
-            
+
             # Convert to OptimizationRecommendation objects
             recommendations = []
             for rec in recommendations_data["recommendations"]:
@@ -400,38 +409,39 @@ Generate detailed optimization recommendations in JSON format:
                     implementation_steps=rec["implementation_steps"],
                     validation_criteria=rec["validation_criteria"],
                     rollback_plan=rec["rollback_plan"],
-                    estimated_impact_time=rec["estimated_impact_time"]
+                    estimated_impact_time=rec["estimated_impact_time"],
                 )
                 recommendations.append(recommendation)
-            
+
             # Store recommendations
             self.optimization_history.extend(recommendations)
-            
+
             # Sort by priority (highest first)
             recommendations.sort(key=lambda x: x.priority, reverse=True)
-            
+
             logger.info(f"Generated {len(recommendations)} optimization recommendations")
             return recommendations
-            
+
         except Exception as e:
             logger.error(f"Error generating recommendations: {e}")
             return []
 
-    async def identify_and_resolve_bottlenecks(self, workflow_id: str,
-                                             bottlenecks: List[Dict[str, Any]]) -> List[BottleneckAnalysis]:
+    async def identify_and_resolve_bottlenecks(
+        self, workflow_id: str, bottlenecks: List[Dict[str, Any]]
+    ) -> List[BottleneckAnalysis]:
         """
         Identify and provide solutions for workflow bottlenecks
-        
+
         Args:
             workflow_id: Workflow identifier
             bottlenecks: Identified bottlenecks from performance analysis
-            
+
         Returns:
             List of bottleneck analyses with solutions
         """
         try:
             logger.info(f"Analyzing bottlenecks for workflow {workflow_id}")
-            
+
             bottleneck_prompt = f"""
 {self.optimization_prompts["bottleneck_resolution"]}
 
@@ -476,11 +486,11 @@ For each bottleneck, provide detailed analysis and solutions in JSON format:
                 model=self.chatgpt5_agent.model,
                 messages=[{"role": "user", "content": bottleneck_prompt}],
                 temperature=0.2,
-                max_tokens=3500
+                max_tokens=3500,
             )
-            
+
             bottleneck_data = json.loads(response.choices[0].message.content)
-            
+
             # Convert to BottleneckAnalysis objects
             analyses = []
             for analysis in bottleneck_data["bottleneck_analyses"]:
@@ -489,38 +499,47 @@ For each bottleneck, provide detailed analysis and solutions in JSON format:
                     location=analysis["location"],
                     severity=analysis["severity"],
                     impact_on_performance=analysis["impact_on_performance"],
-                    recommended_solutions=[sol["solution"] for sol in analysis["recommended_solutions"]],
-                    complexity_to_fix=analysis["recommended_solutions"][0]["complexity"] if analysis["recommended_solutions"] else "unknown"
+                    recommended_solutions=[
+                        sol["solution"] for sol in analysis["recommended_solutions"]
+                    ],
+                    complexity_to_fix=(
+                        analysis["recommended_solutions"][0]["complexity"]
+                        if analysis["recommended_solutions"]
+                        else "unknown"
+                    ),
                 )
                 analyses.append(bottleneck_analysis)
-            
+
             logger.info(f"Analyzed {len(analyses)} bottlenecks")
             return analyses
-            
+
         except Exception as e:
             logger.error(f"Error in bottleneck analysis: {e}")
             return []
 
-    async def optimize_resource_allocation(self, workflow_id: str,
-                                         current_resources: Dict[str, Any],
-                                         performance_data: List[PerformanceData]) -> Dict[str, Any]:
+    async def optimize_resource_allocation(
+        self,
+        workflow_id: str,
+        current_resources: Dict[str, Any],
+        performance_data: List[PerformanceData],
+    ) -> Dict[str, Any]:
         """
         Optimize resource allocation using ChatGPT-5 analysis
-        
+
         Args:
             workflow_id: Workflow identifier
             current_resources: Current resource allocation
             performance_data: Historical performance data
-            
+
         Returns:
             Optimized resource allocation recommendations
         """
         try:
             logger.info(f"Optimizing resource allocation for {workflow_id}")
-            
+
             # Calculate resource utilization statistics
             resource_stats = self._calculate_resource_statistics(performance_data)
-            
+
             resource_prompt = f"""
 Analyze the current resource allocation and usage patterns to provide optimal 
 resource configuration recommendations:
@@ -582,28 +601,30 @@ Provide optimized resource allocation in JSON format:
                 model=self.chatgpt5_agent.model,
                 messages=[{"role": "user", "content": resource_prompt}],
                 temperature=0.2,
-                max_tokens=2500
+                max_tokens=2500,
             )
-            
+
             optimization_result = json.loads(response.choices[0].message.content)
-            
+
             logger.info("Resource allocation optimization completed")
             return optimization_result
-            
+
         except Exception as e:
             logger.error(f"Error in resource optimization: {e}")
             return {"error": str(e), "fallback": "manual_optimization_required"}
 
-    def _summarize_performance_data(self, performance_data: List[PerformanceData]) -> Dict[str, Any]:
+    def _summarize_performance_data(
+        self, performance_data: List[PerformanceData]
+    ) -> Dict[str, Any]:
         """Summarize performance data for analysis"""
         if not performance_data:
             return {"error": "No performance data available"}
-        
+
         execution_times = [pd.execution_time for pd in performance_data]
         cpu_usage = [pd.cpu_usage for pd in performance_data]
         memory_usage = [pd.memory_usage for pd in performance_data]
         error_rates = [pd.error_rate for pd in performance_data]
-        
+
         return {
             "execution_time": {
                 "mean": statistics.mean(execution_times),
@@ -611,41 +632,41 @@ Provide optimized resource allocation in JSON format:
                 "std_dev": statistics.stdev(execution_times) if len(execution_times) > 1 else 0,
                 "min": min(execution_times),
                 "max": max(execution_times),
-                "trend": self._calculate_trend(execution_times)
+                "trend": self._calculate_trend(execution_times),
             },
             "cpu_usage": {
                 "mean": statistics.mean(cpu_usage),
                 "median": statistics.median(cpu_usage),
                 "peak": max(cpu_usage),
-                "trend": self._calculate_trend(cpu_usage)
+                "trend": self._calculate_trend(cpu_usage),
             },
             "memory_usage": {
                 "mean": statistics.mean(memory_usage),
                 "median": statistics.median(memory_usage),
                 "peak": max(memory_usage),
-                "trend": self._calculate_trend(memory_usage)
+                "trend": self._calculate_trend(memory_usage),
             },
             "error_rate": {
                 "mean": statistics.mean(error_rates),
                 "total_errors": sum(error_rates) * len(error_rates),
-                "trend": self._calculate_trend(error_rates)
+                "trend": self._calculate_trend(error_rates),
             },
             "data_points": len(performance_data),
             "time_range": {
                 "start": min(pd.timestamp for pd in performance_data).isoformat(),
-                "end": max(pd.timestamp for pd in performance_data).isoformat()
-            }
+                "end": max(pd.timestamp for pd in performance_data).isoformat(),
+            },
         }
 
     def _calculate_trend(self, values: List[float]) -> str:
         """Calculate trend direction for a series of values"""
         if len(values) < 2:
             return "insufficient_data"
-        
+
         # Simple linear regression to determine trend
         x = list(range(len(values)))
         slope = np.polyfit(x, values, 1)[0]
-        
+
         if slope > 0.01:
             return "increasing"
         elif slope < -0.01:
@@ -653,11 +674,13 @@ Provide optimized resource allocation in JSON format:
         else:
             return "stable"
 
-    def _calculate_resource_statistics(self, performance_data: List[PerformanceData]) -> Dict[str, Any]:
+    def _calculate_resource_statistics(
+        self, performance_data: List[PerformanceData]
+    ) -> Dict[str, Any]:
         """Calculate resource utilization statistics"""
         if not performance_data:
             return {}
-        
+
         resource_usage = {}
         for metric in ["cpu_usage", "memory_usage"]:
             values = [getattr(pd, metric) for pd in performance_data]
@@ -666,22 +689,27 @@ Provide optimized resource allocation in JSON format:
                 "peak": max(values),
                 "minimum": min(values),
                 "95th_percentile": np.percentile(values, 95),
-                "utilization_efficiency": statistics.mean(values) / max(values) if max(values) > 0 else 0
+                "utilization_efficiency": (
+                    statistics.mean(values) / max(values) if max(values) > 0 else 0
+                ),
             }
-        
+
         return resource_usage
 
-    def _create_fallback_analysis(self, workflow_id: str, 
-                                performance_data: List[PerformanceData]) -> Dict[str, Any]:
+    def _create_fallback_analysis(
+        self, workflow_id: str, performance_data: List[PerformanceData]
+    ) -> Dict[str, Any]:
         """Create fallback analysis when ChatGPT-5 analysis fails"""
         summary = self._summarize_performance_data(performance_data)
-        
+
         return {
             "overall_performance_score": 0.7,
             "performance_trends": {
                 "execution_time": summary.get("execution_time", {}).get("trend", "unknown"),
                 "resource_utilization": "moderate",
-                "error_rate": "medium" if summary.get("error_rate", {}).get("mean", 0) > 0.05 else "low"
+                "error_rate": (
+                    "medium" if summary.get("error_rate", {}).get("mean", 0) > 0.05 else "low"
+                ),
             },
             "identified_bottlenecks": [],
             "optimization_opportunities": [
@@ -690,21 +718,21 @@ Provide optimized resource allocation in JSON format:
                     "priority": 5,
                     "expected_improvement": {"execution_time": "-10%"},
                     "description": "General performance optimization needed",
-                    "complexity": "medium"
+                    "complexity": "medium",
                 }
             ],
             "performance_predictions": {
                 "next_30_days": "Stable performance expected",
                 "potential_issues": ["Analysis system unavailable"],
-                "recommended_actions": ["Fix analysis system", "Manual review"]
+                "recommended_actions": ["Fix analysis system", "Manual review"],
             },
             "key_insights": ["Fallback analysis - manual review recommended"],
             "analysis_metadata": {
                 "workflow_id": workflow_id,
                 "analyzed_at": datetime.now().isoformat(),
                 "data_points_analyzed": len(performance_data),
-                "analysis_type": "fallback"
-            }
+                "analysis_type": "fallback",
+            },
         }
 
     def get_optimization_metrics(self) -> Dict[str, Any]:
@@ -714,11 +742,12 @@ Provide optimized resource allocation in JSON format:
             "total_recommendations": len(self.optimization_history),
             "applied_optimizations": len(self.applied_optimizations),
             "average_recommendations_per_workflow": (
-                len(self.optimization_history) / len(self.performance_history) 
-                if self.performance_history else 0
+                len(self.optimization_history) / len(self.performance_history)
+                if self.performance_history
+                else 0
             ),
             "optimization_types_distribution": self._get_optimization_type_distribution(),
-            "performance_data_points": sum(len(data) for data in self.performance_history.values())
+            "performance_data_points": sum(len(data) for data in self.performance_history.values()),
         }
 
     def _get_optimization_type_distribution(self) -> Dict[str, int]:
@@ -732,18 +761,20 @@ Provide optimized resource allocation in JSON format:
     async def shutdown(self):
         """Shutdown the optimizer"""
         logger.info("Shutting down ChatGPT-5 Workflow Optimizer")
-        
+
         # Save optimization history
         if self.optimization_history:
             history_file = Path("optimization_history.json")
             with open(history_file, "w") as f:
-                json.dump([asdict(opt) for opt in self.optimization_history], f, indent=2, default=str)
+                json.dump(
+                    [asdict(opt) for opt in self.optimization_history], f, indent=2, default=str
+                )
             logger.info(f"Saved optimization history to {history_file}")
-        
+
         # Shutdown ChatGPT-5 agent if we own it
-        if hasattr(self, 'chatgpt5_agent'):
+        if hasattr(self, "chatgpt5_agent"):
             await self.chatgpt5_agent.shutdown()
-        
+
         logger.info("ChatGPT-5 Workflow Optimizer shutdown complete")
 
 
@@ -751,11 +782,11 @@ Provide optimized resource allocation in JSON format:
 async def main():
     """Example usage of the ChatGPT-5 Workflow Optimizer"""
     optimizer = ChatGPT5WorkflowOptimizer()
-    
+
     if not await optimizer.initialize():
         print("Failed to initialize optimizer")
         return
-    
+
     # Generate sample performance data
     sample_data = []
     base_time = datetime.now()
@@ -770,61 +801,60 @@ async def main():
             error_rate=0.02 + (i * 0.001),  # Increasing error rate
             resource_utilization={"cpu": 65, "memory": 50, "network": 30},
             bottlenecks=["cpu_intensive_step"] if i > 10 else [],
-            custom_metrics={"user_satisfaction": 8.5 - (i * 0.1)}
+            custom_metrics={"user_satisfaction": 8.5 - (i * 0.1)},
         )
         sample_data.append(data)
-    
+
     # Analyze performance
     print("Analyzing workflow performance...")
     analysis = await optimizer.analyze_workflow_performance("sample_workflow", sample_data)
     print(f"Performance score: {analysis.get('overall_performance_score', 'N/A')}")
     print(f"Identified {len(analysis.get('identified_bottlenecks', []))} bottlenecks")
-    
+
     # Generate optimization recommendations
     sample_workflow = {
         "name": "sample-data-pipeline",
         "steps": [
-            {"name": "extract", "action": "data_extraction", "resources": {"cpu": "2", "memory": "4GB"}},
-            {"name": "transform", "action": "data_transformation", "resources": {"cpu": "4", "memory": "8GB"}},
-            {"name": "load", "action": "data_loading", "resources": {"cpu": "1", "memory": "2GB"}}
-        ]
+            {
+                "name": "extract",
+                "action": "data_extraction",
+                "resources": {"cpu": "2", "memory": "4GB"},
+            },
+            {
+                "name": "transform",
+                "action": "data_transformation",
+                "resources": {"cpu": "4", "memory": "8GB"},
+            },
+            {"name": "load", "action": "data_loading", "resources": {"cpu": "1", "memory": "2GB"}},
+        ],
     }
-    
+
     print("\nGenerating optimization recommendations...")
     recommendations = await optimizer.generate_optimization_recommendations(
-        "sample_workflow", 
-        analysis, 
-        sample_workflow
+        "sample_workflow", analysis, sample_workflow
     )
-    
+
     for rec in recommendations[:3]:  # Show top 3 recommendations
         print(f"- {rec.title} (Priority: {rec.priority}, Type: {rec.optimization_type.value})")
         print(f"  Expected improvement: {rec.expected_improvement}")
-    
+
     # Optimize resource allocation
-    current_resources = {
-        "cpu": "4 cores",
-        "memory": "8GB",
-        "storage": "100GB",
-        "network": "1Gbps"
-    }
-    
+    current_resources = {"cpu": "4 cores", "memory": "8GB", "storage": "100GB", "network": "1Gbps"}
+
     print("\nOptimizing resource allocation...")
     resource_optimization = await optimizer.optimize_resource_allocation(
-        "sample_workflow",
-        current_resources,
-        sample_data
+        "sample_workflow", current_resources, sample_data
     )
-    
+
     if "optimized_resources" in resource_optimization:
         print("Resource optimization recommendations:")
         for resource, config in resource_optimization["optimized_resources"].items():
             print(f"- {resource}: {config['current']} → {config['recommended']}")
-    
+
     # Get optimizer metrics
     metrics = optimizer.get_optimization_metrics()
     print(f"\nOptimizer metrics: {metrics}")
-    
+
     await optimizer.shutdown()
 
 

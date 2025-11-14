@@ -1,0 +1,33 @@
+{
+  "iteration": 1,
+  "keepers_analyzed": 2,
+  "winning_clusters": {
+    "betting_spread": {
+      "count": 1,
+      "recommendation": "Focus on Kelly fractions 0.40-0.55 with max units 20-28",
+      "next_variants": 12
+    },
+    "pair_split": {
+      "count": 1,
+      "recommendation": "Explore TC thresholds for weak dealer pairs",
+      "next_variants": 10
+    },
+    "hard_totals": {
+      "count": 0,
+      "recommendation": "TC-dependent hit/stand for 12-15",
+      "next_variants": 8
+    }
+  },
+  "iteration2_plan": {
+    "total_hypotheses": 50,
+    "distribution": {
+      "betting_spread": 12,
+      "pair_split_threshold": 10,
+      "hard_totals": 8,
+      "soft_17_strategy": 7,
+      "deviation_threshold": 7,
+      "double_down": 6
+    },
+    "strategy": "Refinement of iteration 1 winners + exploration of related parameter spaces"
+  }
+}

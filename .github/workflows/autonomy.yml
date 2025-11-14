@@ -1,0 +1,104 @@
+name: Autonomy Loop
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # every 30 minutes
+  workflow_dispatch:
+  repository_dispatch:
+    types: [jules-backlog-run, autonomy-run]   # external triggers (n8n, CLI)
+  issues:
+    types: [labeled]                           # auto:* label on issues
+  pull_request:
+    types: [labeled]                           # auto:* label on PRs
+  issue_comment:
+    types: [created]                           # /run in comments
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  run:
+    # Run if any of these events occur
+    if: >
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'repository_dispatch' ||
+      (github.event_name == 'issues' && startsWith(github.event.label.name, 'auto:')) ||
+      (github.event_name == 'pull_request' && startsWith(github.event.label.name, 'auto:')) ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run'))
+    runs-on: ubuntu-latest
+    concurrency: autonomy-${{ github.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Echo trigger context (debug)
+        run: |
+          echo "EVENT: ${{ github.event_name }}"
+          echo "ACTION: ${{ github.event.action || '' }}"
+          echo "LABEL: ${{ github.event.label.name || '' }}"
+          echo "COMMENT: ${{ github.event.comment.body || '' }}"
+          echo "REPO_DISPATCH_TYPE: ${{ github.event.action || github.event.client_payload.reason || '' }}"
+          cat "$GITHUB_EVENT_PATH" || true
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+
+      - name: Process backlog & dispatch to LangGraph
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import glob, json, os, sys, subprocess
+
+          def dispatch_to_langgraph(task):
+              """Dispatch task to LangGraph executor via repository_dispatch"""
+              task_id = task.get('id', 'unknown')
+              print(f"[AUTONOMY] Dispatching {task_id} to LangGraph: {task.get('title')}")
+              
+              # Dispatch to LangGraph executor workflow
+              payload = {
+                  "event_type": "langgraph-execute",
+                  "client_payload": {
+                      "task_id": task_id,
+                      "reason": "autonomy_loop",
+                      "timestamp": task.get('timestamp', '')
+                  }
+              }
+              
+              try:
+                  subprocess.run(
+                      ["gh", "api", "/repos/A-iCan/AiCan_2.0/dispatches", 
+                       "--method", "POST", "--input", "-"],
+                      input=json.dumps(payload),
+                      text=True,
+                      check=True
+                  )
+                  print(f"  ✅ Dispatched {task_id} to LangGraph")
+              except Exception as e:
+                  print(f"  ❌ Failed to dispatch {task_id}: {e}")
+
+          # 1) Sweep all backlog files
+          dispatched_count = 0
+          for path in glob.glob('automation/backlog/*.jsonl'):
+              with open(path) as f:
+                  for line in f:
+                      line=line.strip()
+                      if not line: continue
+                      try:
+                          task=json.loads(line)
+                      except Exception:
+                          print(f"[WARN] bad jsonl: {line[:120]}...")
+                          continue
+                      dispatch_to_langgraph(task)
+                      dispatched_count += 1
+
+          print(f"\n[AUTONOMY] Total dispatched: {dispatched_count}")
+
+          # 2) Optional: react to repository_dispatch payload
+          #    The full payload is available at $GITHUB_EVENT_PATH (echoed above)
+          PY
+

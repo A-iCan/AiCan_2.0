@@ -1,0 +1,335 @@
+---
+# Jules Automation Configuration for Blackjack Multiplayer AIS
+# Generated: 2025-11-04
+# Status: Ready for Jules GitHub App installation and activation
+
+name: Blackjack Phase 2 Automation
+description: Automates Phase 2B (bug fixes) and Phase 2C (harness redesign)
+version: 1.0.0
+
+# Jules agent identity and capabilities
+agent:
+  name: Jules Blackjack Agent
+  capabilities:
+    - code_generation
+    - test_execution
+    - pull_request_creation
+    - code_review
+    - documentation
+
+# Phase 2B: Engine Bug Fixes (1-2 hour estimated)
+workflows:
+  phase_2b_engine_fixes:
+    name: Phase 2B - Engine Bug Fixes
+    description: Fix 3 identified bugs in getBestAction() function
+    trigger: manual  # Can be triggered by label or issue
+    steps:
+      - id: analyze_failures
+        description: Analyze 3 failed test cases
+        actions:
+          - examine_file: lib/blackjack.ts
+          - find_pattern: "Hard 18 vs 9|Hard 15 vs 10|55 vs T"
+          - extract_context: 50  # lines of context
+
+      - id: fix_hard_18_vs_9
+        description: Fix Hard 18 vs 9 decision (should Hit, not Stand)
+        actions:
+          - search: "Hard 18.*vs.*9"
+          - suggest_fix: |
+              This hand should return 'Hit' not 'Stand'
+              Basic strategy: 18 vs 9 → Hit (gain from Ace or deuce)
+          - create_test_case: |
+              {
+                name: 'Hard 18 vs 9 (Fixed)',
+                player: ['T', '8'],
+                dealer: '9',
+                tc: 0,
+                expected: 'Hit'
+              }
+
+      - id: fix_hard_15_vs_10
+        description: Fix Hard 15 vs 10 decision (should Hit, not Surrender)
+        actions:
+          - search: "Hard 15.*vs.*T|10"
+          - suggest_fix: |
+              This hand should return 'Hit' not 'Surrender'
+              Surrender is worse than hitting (expected value comparison)
+          - create_test_case: |
+              {
+                name: 'Hard 15 vs 10 (Fixed)',
+                player: ['9', '6'],
+                dealer: 'T',
+                tc: 0,
+                expected: 'Hit'
+              }
+
+      - id: fix_55_vs_T
+        description: Fix 55 vs T decision (should Double, not Hit)
+        actions:
+          - search: "55.*vs.*T|10"
+          - suggest_fix: |
+              Pair of 5s (total 10) vs T → Double Down
+              Double is better than Hit (positive EV difference)
+          - create_test_case: |
+              {
+                name: '55 vs T (Fixed)',
+                player: ['5', '5'],
+                dealer: 'T',
+                tc: 0,
+                expected: 'Double'
+              }
+
+      - id: run_verification
+        description: Run scientific verification test after fixes
+        actions:
+          - command: "npm run test:scientific-verification"
+          - expect_result: "36/36 tests pass"
+          - create_pr: true
+          - pr_title: "fix: Correct 3 getBestAction() edge cases (Hard 18 vs 9, Hard 15 vs 10, 55 vs T)"
+          - pr_description: |
+              ## Summary
+              Fixed 3 identified bugs in getBestAction() function:
+              1. Hard 18 vs 9: Should Hit, not Stand
+              2. Hard 15 vs 10: Should Hit, not Surrender
+              3. 55 vs T: Should Double, not Hit
+
+              ## Test Results
+              - Previous: 33/36 pass (91.7%)
+              - Expected: 36/36 pass (100%)
+
+              ## Verification
+              Ran scientific verification test against industry-standard cases.
+
+  phase_2c_harness_redesign:
+    name: Phase 2C - Baseline Harness Redesign
+    description: Fix architectural bugs in H0M baseline metrics harness
+    trigger: manual
+    steps:
+      - id: analyze_harness_bugs
+        description: Identify and document 3 architectural bugs
+        actions:
+          - examine_file: tests/h0m-baseline-metrics.ts
+          - document_bugs: |
+              Bug 1: True Count Never Updates
+              - Running count hard-coded to 0
+              - Hi-Lo system not implemented in drawCard()
+              - Impact: Count-dependent decisions not tested
+
+              Bug 2: No Card Tracking
+              - Cards drawn don't update running count
+              - Deck state not maintained
+              - Impact: Simulation unrealistic
+
+              Bug 3: Deck Reset Every Hand
+              - New deck instance created per hand
+              - No deck penetration (unrealistic)
+              - Impact: Results don't reflect real play
+
+      - id: redesign_deck_management
+        description: Implement single deck instance with persistence
+        actions:
+          - create_new_implementation: |
+              class PersistentShoe {
+                private deck: Deck;
+                private runningCount: number;
+                private cardsDealt: number;
+
+                constructor(deckCount: number) {
+                  this.deck = new Deck(deckCount);
+                  this.runningCount = 0;
+                  this.cardsDealt = 0;
+                }
+
+                drawCard(): Card {
+                  const card = this.deck.draw();
+                  this.updateRunningCount(card);
+                  this.cardsDealt++;
+
+                  if (this.isPenetrationThreshold()) {
+                    this.reset();
+                  }
+
+                  return card;
+                }
+
+                private updateRunningCount(card: Card): void {
+                  // Hi-Lo system: +1 for 2-6, -1 for T-A, 0 for 7-9
+                  if (['2', '3', '4', '5', '6'].includes(card.rank)) {
+                    this.runningCount++;
+                  } else if (['T', 'J', 'Q', 'K', 'A'].includes(card.rank)) {
+                    this.runningCount--;
+                  }
+                }
+
+                private isPenetrationThreshold(): boolean {
+                  const decksRemaining = this.deck.cardsRemaining() / 52;
+                  const penetration = (this.cardsDealt * 52) / (this.deck.totalCards());
+                  return penetration >= 0.80; // Reset at 80% penetration
+                }
+              }
+          - suggest_location: tests/h0m-baseline-metrics.ts
+          - include_in_pr: true
+
+      - id: implement_count_tracking
+        description: Add Hi-Lo running count to simulation
+        actions:
+          - modify_function: simulateHand
+          - changes: |
+              // Before: trueCount always 0
+              const trueCount = 0;  // ❌ WRONG
+
+              // After: Calculate from shoe
+              const decksRemaining = shoe.getDecksRemaining();
+              const runningCount = shoe.getRunningCount();
+              const trueCount = calculateTrueCount(runningCount, decksRemaining);  // ✅ CORRECT
+          - validate_with: "Count should accumulate across hands"
+
+      - id: update_baseline_config
+        description: Update H0M gates for valid measurement
+        actions:
+          - modify_config: H0M_GATES
+          - changes: |
+              {
+                winRate: 0.495,
+                basicStrategyAccuracy: 0.99,
+                illustrious18Accuracy: 0.95,
+                expectedValue: 0.005,
+                nnnThreshold: 0.70,
+                // NEW - Add penetration and count requirements
+                minPenetration: 0.75,
+                minCountVariance: 0.5
+              }
+
+      - id: run_corrected_baseline
+        description: Execute baseline with corrected harness
+        actions:
+          - command: "npm run test:h0m-metrics"
+          - expect_output: |
+              Total Hands: 100,000
+              Penetration: 75-85%
+              Running Count Variance: > 0.5
+              Win Rate: [actual measurement]
+              Expected Value: [actual measurement]
+          - save_results: "tests/baseline.corrected.json"
+          - create_pr: true
+          - pr_title: "fix: Redesign H0M harness with persistent deck and Hi-Lo counting"
+          - pr_description: |
+              ## Summary
+              Fixed 3 architectural bugs in baseline metrics harness:
+              1. Implemented PersistentShoe class for deck management
+              2. Added Hi-Lo running count tracking
+              3. Implemented deck penetration threshold (80%)
+
+              ## Impact
+              - Baseline metrics now reliable
+              - Count-dependent decisions testable
+              - Results reflect real blackjack play
+
+              ## New Metrics
+              - Win Rate: [value]
+              - Expected Value: [value]
+              - Basic Strategy Accuracy: [value]
+              - Illustrious 18 Accuracy: [value]
+
+  phase_2d_metrics_validation:
+    name: Phase 2D - Baseline Re-Run and Validation
+    description: Execute corrected baseline and validate metrics
+    trigger: on_pr_merged_phase_2c
+    steps:
+      - id: run_full_baseline
+        description: Run comprehensive baseline simulation
+        actions:
+          - command: "npm run test:h0m-metrics -- --comprehensive"
+          - total_hands: 1000000  # Increased for statistical significance
+          - penetrations: [0.75, 0.80, 0.85, 0.90]
+          - test_counts: [0, 5, 10, 15]  # Test multiple true count values
+          - save_results: "tests/baseline.complete.json"
+
+      - id: analyze_results
+        description: Calculate metrics and confidence intervals
+        actions:
+          - calculate_statistics: true
+          - confidence_level: 0.95
+          - effect_size_threshold: 0.20
+
+      - id: compare_benchmarks
+        description: Compare against industry standards
+        actions:
+          - benchmark_sources:
+              - name: "blackjack.org"
+                expected_win_rate: 0.495
+              - name: "Wizard of Odds"
+                expected_ev: -0.005
+              - name: "MIT Blackjack Team"
+                expected_count_effect: 0.01_per_true_count
+
+      - id: validate_gates
+        description: Check if Phase 3 gates are met
+        actions:
+          - gate_1: "Basic Strategy Accuracy ≥ 99%"
+          - gate_2: "Illustrious 18 Accuracy ≥ 95%"
+          - gate_3: "Expected Value matches industry standard"
+          - gate_4: "NNP Score ≥ 0.70"
+
+      - id: create_final_report
+        description: Generate comprehensive Phase 2 completion report
+        actions:
+          - create_document: "PHASE_2_COMPLETION_REPORT.md"
+          - include_sections:
+              - Executive Summary
+              - Metrics Validation
+              - Bug Fixes Verification
+              - Harness Redesign Results
+              - Phase 3 Readiness Assessment
+              - Recommendations
+
+# Jules configuration for GitHub integration
+github:
+  repository: "A-iCan/AiCan_2.0"  # Parent repository for Team Bus
+  blackjack_repo: "A-iCan/blackjack-multiplayer-ais"
+  labels:
+    - "jules:phase-2b"
+    - "jules:phase-2c"
+    - "jules:phase-2d"
+  notification_issue: 216  # Team Bus coordination
+
+# Automation triggers
+triggers:
+  manual_phase_2b: "Add label 'jules:phase-2b' to issue/PR"
+  manual_phase_2c: "Add label 'jules:phase-2c' to issue/PR"
+  manual_phase_2d: "Merge Phase 2C PR to automatically start Phase 2D"
+
+# Integration with Claude Code 2 and Cursor User 2
+coordination:
+  claude_code_2:
+    role: "Analysis and coordination"
+    responsibilities:
+      - Review Jules PRs for technical soundness
+      - Validate metrics against SOP v23.0 requirements
+      - Provide human oversight on critical decisions
+
+  cursor_user_2:
+    role: "Code generation and refinement"
+    responsibilities:
+      - Generate additional test cases
+      - Implement edge case handling
+      - Optimize performance
+
+# Success criteria
+success_criteria:
+  phase_2b:
+    - All 36 test cases pass (100%)
+    - No regression in other rules
+    - PR merged and deployed
+
+  phase_2c:
+    - Harness architecture validated
+    - Card tracking working correctly
+    - Deck penetration implemented
+    - PR merged and deployed
+
+  phase_2d:
+    - Metrics collected and validated
+    - All Phase 3 gates evaluated
+    - Comprehensive report generated
+    - Readiness decision communicated

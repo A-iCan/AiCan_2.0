@@ -1,8 +1,6 @@
 {
-  "cleanUrls": true,
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "functions": {
-    "api/generateStory.js": {
+    "app/api/**/*.ts": {
       "memory": 1024,
       "maxDuration": 60
     }

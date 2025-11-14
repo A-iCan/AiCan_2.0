@@ -1,0 +1,150 @@
+name: Agent Executor (Ephemeral Sandbox)
+
+# Purpose: Execute agent tasks in ephemeral, isolated GitHub Actions runners
+# Security: Each run gets fresh Ubuntu VM, destroyed after execution
+# Audit: Complete execution logs preserved in GitHub Actions
+# SOP: v24.0 § AGENTS.md § Sandbox-Only Execution
+
+on:
+  workflow_dispatch:
+    inputs:
+      bash_commands:
+        description: 'Bash commands to execute in ephemeral sandbox'
+        required: true
+        type: string
+      correlation_id:
+        description: 'Correlation ID for tracking (format: {agent}-{action}-{timestamp}-{seq})'
+        required: false
+        type: string
+        default: 'manual-trigger'
+      priority:
+        description: 'Task priority (PRIORITY-0, PRIORITY-1, PRIORITY-2)'
+        required: false
+        type: choice
+        options:
+          - PRIORITY-0
+          - PRIORITY-1
+          - PRIORITY-2
+        default: 'PRIORITY-1'
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  execute:
+    name: Execute in Ephemeral Sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    
+    steps:
+      - name: Validate Inputs
+        id: validate
+        run: |
+          set -euo pipefail
+          
+          echo "Correlation ID: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo "Commands length: ${#BASH_COMMANDS}"
+          
+          # Validate correlation ID format (basic check)
+          if [[ ! "${{ inputs.correlation_id }}" =~ ^[a-z-]+-[a-z-]+-[0-9TZ:-]+-[0-9]+$ ]] && [[ "${{ inputs.correlation_id }}" != "manual-trigger" ]]; then
+            echo "WARNING: Correlation ID format may be invalid"
+          fi
+        env:
+          BASH_COMMANDS: ${{ inputs.bash_commands }}
+      
+      - name: Setup Environment
+        run: |
+          set -euo pipefail
+          
+          # Environment info
+          echo "Runner: $(hostname)"
+          echo "OS: $(uname -a)"
+          echo "PWD: $(pwd)"
+          echo "User: $(whoami)"
+          
+          # Install common dependencies
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq jq curl git python3-pip
+          
+          # Python packages
+          pip3 install --quiet requests anthropic openai
+      
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1  # Shallow clone for speed
+      
+      - name: Execute Task (Sandbox)
+        id: execute
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          
+          echo "==================== TASK EXECUTION START ===================="
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "Correlation: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo ""
+          
+          # Execute user-provided bash commands
+          # Security note: Commands run in ephemeral VM, destroyed after job
+          bash << 'EOF'
+          ${{ inputs.bash_commands }}
+          EOF
+          
+          echo ""
+          echo "==================== TASK EXECUTION COMPLETE ===================="
+        env:
+          # Secrets available to task (from GitHub Actions secrets)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AICAN_REPO: ${{ github.repository }}
+      
+      - name: Post Execution Summary
+        if: always()
+        run: |
+          set -euo pipefail
+          
+          echo "==================== EXECUTION SUMMARY ===================="
+          echo "Status: ${{ steps.execute.outcome }}"
+          echo "Correlation: ${{ inputs.correlation_id }}"
+          echo "Priority: ${{ inputs.priority }}"
+          echo "Duration: ${{ steps.execute.outputs.duration || 'N/A' }}"
+          echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo ""
+          
+          # Post to Team Bus if correlation ID provided
+          if [[ "${{ inputs.correlation_id }}" != "manual-trigger" ]]; then
+            echo "Posting STATUS to Team Bus..."
+            
+            # Find latest open Team Bus issue
+            ISSUE_NUM=$(gh api "/repos/${{ github.repository }}/issues?labels=coordination-bus&state=open&per_page=1" \
+              --jq '.[0].number // empty')
+            
+            if [[ -n "$ISSUE_NUM" ]]; then
+              gh issue comment "$ISSUE_NUM" --body "$(cat << 'COMMENT'
+          \`\`\`bus
+          {
+            "type": "STATUS",
+            "from": "GitHub Actions (Ephemeral Sandbox)",
+            "action": "task_execution",
+            "status": "${{ steps.execute.outcome }}",
+            "correlation_id": "${{ inputs.correlation_id }}",
+            "priority": "${{ inputs.priority }}",
+            "timestamp_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "workflow_run": "${{ github.run_id }}",
+            "workflow_url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          }
+          \`\`\`
+          COMMENT
+          )"
+            else
+              echo "No open Team Bus issue found - skipping post"
+            fi
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

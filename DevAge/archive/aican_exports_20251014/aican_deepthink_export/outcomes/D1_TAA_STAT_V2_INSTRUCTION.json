@@ -1,9 +1,0 @@
-{
-  "agent": "D1_Statistical_Agent",
-  "target": "AiCan v2.0",
-  "timestamp": "2025-10-06T05:51:04.660106+00:00",
-  "decision": "APPROVE",
-  "approved": true,
-  "fpr": 0.0,
-  "overall_score": 9.2
-}

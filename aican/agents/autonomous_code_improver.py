@@ -26,7 +26,7 @@ sys.path.append(str(Path(__file__).parent.parent.parent.parent))
 
 from aican.agents.git_pr_creator import GitIntegrationManager
 from aican.agents.multi_language_analyzer import get_multi_language_analyzer
-from aican.agents.production_code_agent import ProductionCodeAgent
+from aican.agents.consolidated_code_agent import ConsolidatedCodeAgent as ProductionCodeAgent
 from aican.agents.production_improver import ImprovementResult, ProductionCodeImprover
 from aican.agents.specialized_improvers import get_improvement_orchestrator
 from aican.agents.tu_agent_supervisor import ApprovalPriority, OperationType, TuAgentSupervisor
@@ -936,6 +936,8 @@ if __name__ == "__main__":
 
 # Auto-added outbox smoke call (idempotent)
 try:
-    post_bus_message("CG","CU,ALL","STATUS",{"status":"agent-start","note":"auto-added outbox writer"})
+    post_bus_message(
+        "CG", "CU,ALL", "STATUS", {"status": "agent-start", "note": "auto-added outbox writer"}
+    )
 except Exception as _e:
     print("outbox write failed:", _e)

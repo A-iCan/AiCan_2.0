@@ -4,36 +4,39 @@ Enhanced Health Monitoring System with Memory Optimization
 Integrates automated memory management and self-healing capabilities
 """
 
-import os
-import json
-import time
-import psutil
-import logging
-import smtplib
-import datetime
 import asyncio
+import datetime
+import json
+import logging
+import os
+import smtplib
 import subprocess
-from pathlib import Path
-from typing import Dict, List, Any, Optional
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 
 # Import memory optimization module and intelligent health scoring
 import sys
-sys.path.append('/Users/nguythe/AiCan_2.0')
-from aican.optimization.memory_manager import memory_manager, initialize_memory_management
+import time
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import psutil
+
+sys.path.append("/Users/nguythe/AiCan_2.0")
 from aican.monitoring.intelligent_health_scorer import IntelligentHealthScorer
+from aican.optimization.memory_manager import initialize_memory_management, memory_manager
 
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     handlers=[
-        logging.FileHandler('logs/monitoring/enhanced_health_monitor.log'),
-        logging.StreamHandler()
-    ]
+        logging.FileHandler("logs/monitoring/enhanced_health_monitor.log"),
+        logging.StreamHandler(),
+    ],
 )
 logger = logging.getLogger(__name__)
+
 
 class EnhancedHealthMonitor:
     def __init__(self):
@@ -52,7 +55,7 @@ class EnhancedHealthMonitor:
                 "cpu_percent": 80,
                 "memory_percent": 75,  # Lowered to trigger optimization earlier
                 "disk_percent": 90,
-                "response_time_ms": 1000
+                "response_time_ms": 1000,
             },
             "check_interval": 30,
             "alert_cooldown": 300,  # 5 minutes
@@ -64,34 +67,34 @@ class EnhancedHealthMonitor:
                 {
                     "name": "deploy_code_improver",
                     "script": "python3 deploy_code_improver.py",
-                    "required": True
+                    "required": True,
                 },
                 {
                     "name": "start_tu_agent_simple",
                     "script": "python3 start_tu_agent_simple.py",
-                    "required": True
+                    "required": True,
                 },
                 {
                     "name": "workflow_manager",
                     "script": "python3 run_workflow_manager.py",
-                    "required": True
+                    "required": True,
                 },
                 {
                     "name": "task_processor",
                     "script": "python3 deployment/scripts/task_processor.py",
-                    "required": False
-                }
-            ]
+                    "required": False,
+                },
+            ],
         }
 
         config_file = self.base_path / "config" / "enhanced_health_monitor.json"
         if config_file.exists():
-            with open(config_file, 'r') as f:
+            with open(config_file, "r") as f:
                 return json.load(f)
         else:
             # Save default config
             config_file.parent.mkdir(exist_ok=True)
-            with open(config_file, 'w') as f:
+            with open(config_file, "w") as f:
                 json.dump(default_config, f, indent=2)
             return default_config
 
@@ -120,7 +123,9 @@ class EnhancedHealthMonitor:
                 # Check current memory usage
                 memory = psutil.virtual_memory()
                 if memory.percent > 70:
-                    logger.info(f"Running scheduled memory optimization (current usage: {memory.percent:.1f}%)")
+                    logger.info(
+                        f"Running scheduled memory optimization (current usage: {memory.percent:.1f}%)"
+                    )
                     result = await memory_manager.optimize_memory()
 
                     if result["memory_freed_mb"] > 0:
@@ -136,7 +141,7 @@ class EnhancedHealthMonitor:
             "cpu_percent": psutil.cpu_percent(interval=1),
             "memory": psutil.virtual_memory()._asdict(),
             "disk": psutil.disk_usage(str(self.base_path))._asdict(),
-            "process_status": self.check_critical_processes()
+            "process_status": self.check_critical_processes(),
         }
 
         # Add memory manager stats if available
@@ -170,11 +175,17 @@ class EnhancedHealthMonitor:
             for process_info in self.config["critical_processes"]:
                 process_name = process_info["name"]
                 if process_name in metrics["process_status"]:
-                    if not metrics["process_status"][process_name]["running"] and process_info.get("required", True):
+                    if not metrics["process_status"][process_name]["running"] and process_info.get(
+                        "required", True
+                    ):
                         health_score -= 25
 
             metrics["health_score"] = max(0, health_score)
-            metrics["status"] = "healthy" if health_score >= 70 else "degraded" if health_score >= 40 else "critical"
+            metrics["status"] = (
+                "healthy"
+                if health_score >= 70
+                else "degraded" if health_score >= 40 else "critical"
+            )
 
         return metrics
 
@@ -201,7 +212,7 @@ class EnhancedHealthMonitor:
                             # Check if process with PID is running
                             if psutil.pid_exists(pid):
                                 proc = psutil.Process(pid)
-                                cmdline = ' '.join(proc.cmdline() or [])
+                                cmdline = " ".join(proc.cmdline() or [])
                                 if process_name in cmdline:
                                     process_running = True
                                     found = True
@@ -215,32 +226,28 @@ class EnhancedHealthMonitor:
                     stale_pid_file = True
             # Fallback: search by process name if no PID file or not running
             if not found:
-                for proc in psutil.process_iter(['pid', 'name', 'cmdline']):
+                for proc in psutil.process_iter(["pid", "name", "cmdline"]):
                     try:
-                        cmdline = ' '.join(proc.info['cmdline'] or [])
+                        cmdline = " ".join(proc.info["cmdline"] or [])
                         if process_name in cmdline:
                             found = True
                             process_running = True
-                            pid = proc.info['pid']
+                            pid = proc.info["pid"]
                             break
                     except (psutil.NoSuchProcess, psutil.AccessDenied):
                         continue
             process_status[process_name] = {
                 "running": process_running,
                 "pid": pid,
-                "last_seen": (
-                    datetime.datetime.now().isoformat()
-                    if process_running else None
-                ),
+                "last_seen": (datetime.datetime.now().isoformat() if process_running else None),
                 "required": process_info.get("required", True),
                 "pid_file_exists": pid_file_exists,
                 "process_running": process_running,
-                "stale_pid_file": stale_pid_file
+                "stale_pid_file": stale_pid_file,
             }
             if stale_pid_file:
                 logger.warning(
-                    f"Stale PID file detected for {process_name}: "
-                    f"{pid_file_path[:40]}..."
+                    f"Stale PID file detected for {process_name}: " f"{pid_file_path[:40]}..."
                 )
         return process_status
 
@@ -251,10 +258,7 @@ class EnhancedHealthMonitor:
 
         # Check restart attempts
         if process_name not in self.process_restart_attempts:
-            self.process_restart_attempts[process_name] = {
-                "count": 0,
-                "last_attempt": None
-            }
+            self.process_restart_attempts[process_name] = {"count": 0, "last_attempt": None}
 
         restart_info = self.process_restart_attempts[process_name]
         max_attempts = self.config.get("max_restart_attempts", 3)
@@ -266,8 +270,7 @@ class EnhancedHealthMonitor:
                 time_since_last = time.time() - restart_info["last_attempt"]
                 if time_since_last < cooldown:
                     logger.warning(
-                        f"Max restart attempts reached for {process_name}, "
-                        f"waiting for cooldown"
+                        f"Max restart attempts reached for {process_name}, " f"waiting for cooldown"
                     )
                     return False
                 else:
@@ -276,15 +279,13 @@ class EnhancedHealthMonitor:
 
         # Attempt restart
         try:
-            logger.info(
-                f"Attempting to restart {process_name} using: {script[:60]}..."
-            )
+            logger.info(f"Attempting to restart {process_name} using: {script[:60]}...")
 
             # Run the script in background
             await asyncio.create_subprocess_shell(
                 f"cd {self.base_path} && {script} &",
                 stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE
+                stderr=asyncio.subprocess.PIPE,
             )
 
             # Wait a bit to see if it starts
@@ -308,9 +309,7 @@ class EnhancedHealthMonitor:
             restart_info["last_attempt"] = time.time()
             return False
 
-    async def handle_process_failures(
-        self, process_status: Dict[str, Dict[str, Any]]
-    ):
+    async def handle_process_failures(self, process_status: Dict[str, Dict[str, Any]]):
         """Handle failed processes with auto-restart capability"""
         if not self.config.get("auto_restart_enabled", True):
             return
@@ -319,31 +318,30 @@ class EnhancedHealthMonitor:
             process_name = process_info["name"]
             status = process_status.get(process_name, {})
 
-            if (
-                not status.get("running", False)
-                and process_info.get("required", True)
-            ):
-                logger.warning(
-                    f"Critical process {process_name} is not running"
-                )
+            if not status.get("running", False) and process_info.get("required", True):
+                logger.warning(f"Critical process {process_name} is not running")
 
                 # Attempt restart
                 success = await self.restart_process(process_info)
 
                 if success:
                     # Log successful restart
-                    self.log_alert({
-                        "type": "process_restart",
-                        "severity": "info",
-                        "message": f"Successfully restarted {process_name}"
-                    })
+                    self.log_alert(
+                        {
+                            "type": "process_restart",
+                            "severity": "info",
+                            "message": f"Successfully restarted {process_name}",
+                        }
+                    )
                 else:
                     # Log failed restart
-                    self.log_alert({
-                        "type": "process_restart_failed",
-                        "severity": "critical",
-                        "message": f"Failed to restart {process_name}"
-                    })
+                    self.log_alert(
+                        {
+                            "type": "process_restart_failed",
+                            "severity": "critical",
+                            "message": f"Failed to restart {process_name}",
+                        }
+                    )
 
     def generate_alerts(self, metrics: Dict[str, Any]) -> List[Dict[str, Any]]:
         """Generate alerts based on metrics"""
@@ -352,27 +350,29 @@ class EnhancedHealthMonitor:
 
         # CPU Alert
         if metrics["cpu_percent"] > thresholds["cpu_percent"]:
-            alerts.append({
-                "type": "cpu",
-                "severity": "warning",
-                "message": f"High CPU usage: {metrics['cpu_percent']:.1f}%",
-                "value": metrics["cpu_percent"],
-                "threshold": thresholds["cpu_percent"]
-            })
+            alerts.append(
+                {
+                    "type": "cpu",
+                    "severity": "warning",
+                    "message": f"High CPU usage: {metrics['cpu_percent']:.1f}%",
+                    "value": metrics["cpu_percent"],
+                    "threshold": thresholds["cpu_percent"],
+                }
+            )
 
         # Memory Alert
         if metrics["memory"]["percent"] > thresholds["memory_percent"]:
-            alerts.append({
-                "type": "memory",
-                "severity": (
-                    "warning" if metrics["memory"]["percent"] < 85 else "critical"
-                ),  # Short line
-                "message": (
-                    f"High memory usage: {metrics['memory']['percent']:.1f}%"
-                ),
-                "value": metrics["memory"]["percent"],
-                "threshold": thresholds["memory_percent"]
-            })
+            alerts.append(
+                {
+                    "type": "memory",
+                    "severity": (
+                        "warning" if metrics["memory"]["percent"] < 85 else "critical"
+                    ),  # Short line
+                    "message": (f"High memory usage: {metrics['memory']['percent']:.1f}%"),
+                    "value": metrics["memory"]["percent"],
+                    "threshold": thresholds["memory_percent"],
+                }
+            )
 
         # Process Alerts
         for process_info in self.config["critical_processes"]:
@@ -380,21 +380,25 @@ class EnhancedHealthMonitor:
             status = metrics["process_status"].get(process_name, {})
 
             if not status.get("running", False) and process_info.get("required", True):
-                alerts.append({
-                    "type": "process",
-                    "severity": "critical",
-                    "message": f"Critical process not running: {process_name}",
-                    "process": process_name
-                })
+                alerts.append(
+                    {
+                        "type": "process",
+                        "severity": "critical",
+                        "message": f"Critical process not running: {process_name}",
+                        "process": process_name,
+                    }
+                )
 
         # Overall Health Alert
         if metrics["health_score"] < 70:
-            alerts.append({
-                "type": "health",
-                "severity": "critical" if metrics["health_score"] < 40 else "warning",
-                "message": f"System health degraded: {metrics['health_score']}%",
-                "health_score": metrics["health_score"]
-            })
+            alerts.append(
+                {
+                    "type": "health",
+                    "severity": "critical" if metrics["health_score"] < 40 else "warning",
+                    "message": f"System health degraded: {metrics['health_score']}%",
+                    "health_score": metrics["health_score"],
+                }
+            )
 
         return alerts
 
@@ -411,11 +415,13 @@ class EnhancedHealthMonitor:
                 logger.info(f"Memory optimization freed {result['memory_freed_mb']:.1f} MB")
 
                 # Log as alert
-                self.log_alert({
-                    "type": "memory_optimization",
-                    "severity": "info",
-                    "message": f"Memory optimization freed {result['memory_freed_mb']:.1f} MB"
-                })
+                self.log_alert(
+                    {
+                        "type": "memory_optimization",
+                        "severity": "info",
+                        "message": f"Memory optimization freed {result['memory_freed_mb']:.1f} MB",
+                    }
+                )
         except Exception as e:
             logger.error(f"Memory optimization failed: {e}")
 
@@ -427,12 +433,16 @@ class EnhancedHealthMonitor:
         self.metrics_history.append(metrics)
         self.metrics_history = self.metrics_history[-100:]
 
-        with open(metrics_file, 'w') as f:
-            json.dump({
-                "current": metrics,
-                "history": self.metrics_history,
-                "restart_attempts": self.process_restart_attempts
-            }, f, indent=2)
+        with open(metrics_file, "w") as f:
+            json.dump(
+                {
+                    "current": metrics,
+                    "history": self.metrics_history,
+                    "restart_attempts": self.process_restart_attempts,
+                },
+                f,
+                indent=2,
+            )
 
     def should_send_alert(self, alert: Dict[str, Any]) -> bool:
         """Check if alert should be sent based on cooldown"""
@@ -447,15 +457,11 @@ class EnhancedHealthMonitor:
                     return False
 
         # Add to history
-        self.alert_history.append({
-            "key": alert_key,
-            "timestamp": time.time()
-        })
+        self.alert_history.append({"key": alert_key, "timestamp": time.time()})
 
         # Clean old alerts
         self.alert_history = [
-            a for a in self.alert_history
-            if time.time() - a["timestamp"] < cooldown * 2
+            a for a in self.alert_history if time.time() - a["timestamp"] < cooldown * 2
         ]
 
         return True
@@ -464,10 +470,12 @@ class EnhancedHealthMonitor:
         """Log alert to file"""
         alert_log = self.base_path / "logs" / "monitoring" / "alerts.log"
 
-        with open(alert_log, 'a') as f:
-            f.write(f"{datetime.datetime.now().isoformat()} - {alert['severity'].upper()} - {alert['message']}\n")
+        with open(alert_log, "a") as f:
+            f.write(
+                f"{datetime.datetime.now().isoformat()} - {alert['severity'].upper()} - {alert['message']}\n"
+            )
 
-        if alert['severity'] in ['warning', 'critical']:
+        if alert["severity"] in ["warning", "critical"]:
             logger.warning(f"ALERT: {alert['message']}")
         else:
             logger.info(f"INFO: {alert['message']}")
@@ -503,12 +511,14 @@ class EnhancedHealthMonitor:
                         self.log_alert(alert)
 
                 # Log status
-                logger.info(f"Health check complete - Status: {metrics['status']} (Score: {metrics['health_score']})")
+                logger.info(
+                    f"Health check complete - Status: {metrics['status']} (Score: {metrics['health_score']})"
+                )
 
                 # Update production status
                 status_file = self.base_path / "data" / "production_status.json"
                 try:
-                    with open(status_file, 'r') as f:
+                    with open(status_file, "r") as f:
                         status_data = json.load(f)
 
                     status_data["last_health_check"] = datetime.datetime.now().isoformat()
@@ -516,7 +526,7 @@ class EnhancedHealthMonitor:
                     status_data["system_status"] = metrics["status"]
                     status_data["memory_optimization_enabled"] = self.memory_manager_initialized
 
-                    with open(status_file, 'w') as f:
+                    with open(status_file, "w") as f:
                         json.dump(status_data, f, indent=2)
                 except Exception as e:
                     logger.error(f"Error updating production status: {e}")
@@ -531,10 +541,82 @@ class EnhancedHealthMonitor:
                 logger.error(f"Health check error: {e}")
                 await asyncio.sleep(self.config["check_interval"])
 
+
 def main():
     """Main entry point"""
     monitor = EnhancedHealthMonitor()
     asyncio.run(monitor.run_continuous_monitoring())
 
+
 if __name__ == "__main__":
     main()
+
+
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SOP v24.1 COMPLIANCE PATCH (Deployed: 2025-11-05T04:12:25.545451Z)
+# Agent: Health Monitor Agent
+# Priority: P1
+# Framework: AiDSM (Artificial Intelligence Capability Development Scientific Method)
+# ═══════════════════════════════════════════════════════════════════════════
+
+try:
+    from sop_compliance_helper import SOPCompliance
+    _sop_compliance = SOPCompliance()
+    _sop_compliance_enabled = True
+except ImportError:
+    _sop_compliance_enabled = False
+    import warnings
+    warnings.warn(f"SOP v24.1 compliance helper not available for Health Monitor Agent")
+
+
+def _ensure_sop_compliance(message: dict) -> dict:
+    """Ensure message is SOP v24.1 compliant before emission."""
+    if not _sop_compliance_enabled:
+        return message
+
+    # Only wrap if message is dict
+    if not isinstance(message, dict):
+        message = {"body": str(message)}
+
+    # Check if already compliant
+    required_fields = {"from", "to", "type", "priority", "sop", "ts", "correlation_id", "verification"}
+    if all(field in message for field in required_fields):
+        return message  # Already compliant
+
+    # Add missing SOP fields
+    if "from" not in message:
+        message["from"] = "Health Monitor Agent"
+    if "to" not in message:
+        message["to"] = ["ALL"]
+    if "type" not in message:
+        message["type"] = "STATUS"
+    if "priority" not in message:
+        message["priority"] = "P1"
+    if "sop" not in message:
+        message["sop"] = "v24.1"
+
+    # Add timestamp if missing
+    if "ts" not in message and "timestamp" not in message:
+        from datetime import datetime
+        message["ts"] = datetime.utcnow().isoformat() + "Z"
+    elif "timestamp" in message and "ts" not in message:
+        message["ts"] = message["timestamp"]
+
+    # Add correlation_id if missing
+    if "correlation_id" not in message:
+        import time
+        msg_from = message.get("from", "Health Monitor Agent").lower().replace(" ", "-")
+        message["correlation_id"] = f"{msg_from}-{int(time.time())}"
+
+    # Add verification block if missing
+    if "verification" not in message:
+        message["verification"] = {
+            "mvg_timestamp": message.get("ts", message.get("timestamp")),
+            "freshness_seconds": 0
+        }
+
+    return message
+
+# ═══════════════════════════════════════════════════════════════════════════

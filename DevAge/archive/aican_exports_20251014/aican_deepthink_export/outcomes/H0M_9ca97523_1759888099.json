@@ -1,8 +1,0 @@
-{
-  "lock_id": "9ca97523",
-  "h1": "Coordination <30s via smaller payloads",
-  "result": {
-    "latency": 0.45,
-    "errors": 0
-  }
-}

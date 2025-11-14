@@ -1,0 +1,73 @@
+name: CP Crucible CI 2.0 (Quota + Sandbox)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  repository_dispatch:
+    types: [jules-backlog-run]
+
+jobs:
+  mergeproof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    
+    # --- Define Services (Redis for Quotas) ---
+    services:
+      redis:
+        image: redis:latest
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    # ----------------------------------------
+
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SOP_VERSION: "v24.1"
+      REDIS_HOST: redis 
+      REDIS_PORT: 6379
+      QUOTA_FAIL_MODE: closed # Enforce Fail-Closed mode in CI
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+
+      - name: Setup Python (for QuotaManager)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install Python Dependencies
+        run: pip install redis
+
+      - name: Install Project Dependencies (CP Specific)
+        # CP project uses npm for its services and tests. Includes ts-node for runners.
+        run: npm install
+
+      # --- PHASE 1: Hypothesis Execution (Sandboxed & Quota-Aware) ---
+      - name: Run Jules Backlog
+        run: |
+          node scripts/jules-run.ts automation/jules/backlog/mergeproof.jsonl
+
+      # --- PHASE 2: Validation (Zero Regression Check) ---
+      - name: Run Regression Tests (CP Specific)
+        # Executes the integration tests validated in Phase 1. Critical Guardrail.
+        # Command derived from session export context (integration.test.ts)
+        run: npm run test:integration 
+
+      # --- PHASE 3: Analysis & Reporting ---
+      - name: Post Summary
+        if: always() 
+        run: node scripts/jules-summary.ts
+
+      - name: Enforce Gates
+        if: always()
+        run: node scripts/jules-gate.ts

@@ -1,0 +1,31 @@
+name: Auto Validation (Zero Regression and Improvement Gates)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch: {}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run statistical gates
+        run: |
+          # If results file exists, run validation
+          if [ -f "results/ab_metrics.csv" ]; then
+            python3 aican/platform/validation/statistical_analyzer.py results/ab_metrics.csv
+          else
+            echo "::notice::No A/B metrics file found. Skipping statistical validation."
+            echo "This is expected for Pull Requests that do not include experiment data."
+          fi
+      
+      - name: Upload gate results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-results
+          path: results/statistical_report.json
+

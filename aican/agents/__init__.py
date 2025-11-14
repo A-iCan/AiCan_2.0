@@ -1,16 +1,5 @@
-"""
-AiCan Agentic System - Production-Ready Autonomous Agents
+"""Agent system module."""
 
-Complete autonomous agent framework with:
-- Persistence (Memory Bank)
-- Event-Driven Execution (Autonomous Triggers)
-- Multi-Agent Orchestration (Supervisor Pattern)
-- Observability (Command Center)
-- Hypothesis Testing (BSX Integration)
-- Zero-Regression Deployment (Auto-PR System)
-"""
-
-# Base classes
 from .base import (
     AgentCapability,
     AgentContext,
@@ -21,36 +10,7 @@ from .base import (
     ToolResult,
 )
 
-# Core infrastructure
-from .agent_memory_bank import AgentMemoryBank, Memory, get_memory_bank
-from .autonomous_triggers import (
-    AutonomousTriggerEngine,
-    FileChangeWatcher,
-    TriggerCondition,
-    TriggerEvent,
-    TriggerRule,
-    TriggerType,
-)
-from .command_center import AgentCommandCenter, AgentMetric, GoldenSignals, get_command_center
-
-# Agents
-from .auto_pr_system import AutoPRSystem, PRMetadata, ValidationCheck, ValidationCheckType
-from .bsx_agent import BSXAgent, BSXMetrics, HypothesisTest
-from .claude_sdk_agent import (
-    AgentConfig,
-    AgentMetrics,
-    AgentRole,
-    ClaudeOrchestrator,
-    ClaudeSDKAgent,
-    ToolCallResult,
-)
-from .supervisor_orchestrator import SupervisorOrchestrator, Subtask, Task, TaskComplexity
-
-# Complete system
-from .agentic_system import AgenticSystem
-
 __all__ = [
-    # Base classes
     "BaseAgent",
     "AgentContext",
     "Message",
@@ -58,40 +18,4 @@ __all__ = [
     "ToolResult",
     "AgentResponse",
     "AgentCapability",
-    # Memory Bank
-    "AgentMemoryBank",
-    "Memory",
-    "get_memory_bank",
-    # Autonomous Triggers
-    "AutonomousTriggerEngine",
-    "TriggerEvent",
-    "TriggerRule",
-    "TriggerType",
-    "TriggerCondition",
-    "FileChangeWatcher",
-    # Command Center
-    "AgentCommandCenter",
-    "AgentMetric",
-    "GoldenSignals",
-    "get_command_center",
-    # Agents
-    "ClaudeSDKAgent",
-    "ClaudeOrchestrator",
-    "AgentConfig",
-    "AgentMetrics",
-    "AgentRole",
-    "ToolCallResult",
-    "SupervisorOrchestrator",
-    "Task",
-    "Subtask",
-    "TaskComplexity",
-    "BSXAgent",
-    "HypothesisTest",
-    "BSXMetrics",
-    "AutoPRSystem",
-    "PRMetadata",
-    "ValidationCheck",
-    "ValidationCheckType",
-    # Complete system
-    "AgenticSystem",
 ]

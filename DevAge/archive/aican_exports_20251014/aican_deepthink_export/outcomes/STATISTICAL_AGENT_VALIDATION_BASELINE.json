@@ -1,1 +1,0 @@
-{"timestamp":"2025-10-05T10:55:00+00:00","experiment_id":"BASELINE_VALIDATION","google_ml_test_score":6,"confidence":0.95,"power":0.85,"sample_size":50,"latency_p95":25,"error_rate":0.005,"throughput":200,"compliance_checks":[{"check_name":"ML Test Score ≥5","passed":true},{"check_name":"Confidence ≥95%","passed":true}],"ship_decision":"SHIP","blockers":[]}

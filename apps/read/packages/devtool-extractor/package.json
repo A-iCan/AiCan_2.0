@@ -1,0 +1,40 @@
+{
+  "name": "devtool-extractor",
+  "version": "1.0.0",
+  "description": "Extract data from Gemini Storybook pages using Chrome DevTools Protocol",
+  "type": "module",
+  "main": "extractor.mjs",
+  "bin": {
+    "devtool-extract": "./extractor.mjs"
+  },
+  "scripts": {
+    "extract": "node extractor.mjs",
+    "test": "node extractor.mjs https://storybook.js.org ./output",
+    "test:indexer": "node indexer.mjs --base https://storybook.js.org"
+  },
+  "keywords": [
+    "storybook",
+    "extractor",
+    "devtools",
+    "chrome-devtools-protocol",
+    "cdp",
+    "gemini",
+    "chrome-extension",
+    "automation"
+  ],
+  "author": "AiCan Dev Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "chrome-remote-interface": "^0.33.0",
+    "chrome-launcher": "^1.1.0"
+  },
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/A-iCan/AiCan_2.0.git",
+    "directory": "DevAge/devtool-extractor"
+  }
+}

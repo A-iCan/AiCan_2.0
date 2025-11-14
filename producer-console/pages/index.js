@@ -95,4 +95,3 @@ export default function ProducerConsole() {
     </main>
   );
 }
-export default ProducerConsole;

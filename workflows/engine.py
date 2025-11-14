@@ -1,24 +1,25 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import signal
 import time
-from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, Dict, List, Optional, TypeVar, Union
-from enum import Enum
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timedelta
-import logging
+from enum import Enum
+from typing import Any, Awaitable, Callable, Dict, List, Optional, TypeVar, Union
 
-from observability.logging import get_logger, log_workflow_event
-from observability.metrics import track_step, WORKFLOW_STATUS
 from memory.base import CheckpointStore, InMemoryCheckpointStore
+from observability.logging import get_logger, log_workflow_event
+from observability.metrics import WORKFLOW_STATUS, track_step
 
 T = TypeVar("T")
 
 
 class WorkflowStatus(Enum):
     """Workflow execution status."""
+
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -29,23 +30,26 @@ class WorkflowStatus(Enum):
 
 class RetryableError(Exception):
     """Base exception for retryable errors."""
+
     pass
 
 
 class NonRetryableError(Exception):
     """Base exception for non-retryable errors."""
+
     pass
 
 
 @dataclass
 class WorkflowContext:
     """Context for workflow execution."""
+
     workflow_id: str
     user_id: Optional[str] = None
     session_id: Optional[str] = None
     metadata: Dict[str, Any] = None
     checkpoint_store: Optional[CheckpointStore] = None
-    
+
     def __post_init__(self):
         if self.metadata is None:
             self.metadata = {}
@@ -56,6 +60,7 @@ class WorkflowContext:
 @dataclass
 class StepConfig:
     """Configuration for workflow step."""
+
     name: str
     func: Callable[..., Awaitable[Any]]
     max_retries: int = 3
@@ -67,7 +72,7 @@ class StepConfig:
 
 class WorkflowEngine:
     """Production-grade workflow engine with retries, timeouts, and checkpoints."""
-    
+
     def __init__(
         self,
         default_timeout_seconds: float = 300.0,
@@ -80,19 +85,20 @@ class WorkflowEngine:
         self.logger = get_logger("workflow_engine")
         self._running_workflows: Dict[str, asyncio.Task] = {}
         self._cancelled = False
-        
+
         # Setup signal handlers for graceful shutdown
         self._setup_signal_handlers()
-    
+
     def _setup_signal_handlers(self) -> None:
         """Setup signal handlers for graceful shutdown."""
+
         def signal_handler(signum: int, frame) -> None:
             self.logger.info("Received shutdown signal", signal=signum)
             self._cancelled = True
-        
+
         signal.signal(signal.SIGINT, signal_handler)
         signal.signal(signal.SIGTERM, signal_handler)
-    
+
     async def execute_workflow(
         self,
         steps: List[StepConfig],
@@ -102,32 +108,32 @@ class WorkflowEngine:
         """Execute workflow with retries, timeouts, and checkpoints."""
         workflow_id = context.workflow_id
         start_time = datetime.utcnow()
-        
+
         self.logger.info(
             "Starting workflow execution",
             workflow_id=workflow_id,
             steps_count=len(steps),
             resume_from_checkpoint=resume_from_checkpoint,
         )
-        
+
         WORKFLOW_STATUS.labels(status="started").inc()
         log_workflow_event(workflow_id, "workflow_start", "started", steps_count=len(steps))
-        
+
         try:
             # Find resume point if checkpoint resume is enabled
             start_step_idx = 0
             if resume_from_checkpoint:
                 start_step_idx = await self._find_resume_point(steps, context)
-            
+
             # Execute steps
             last_result = None
             for step_idx in range(start_step_idx, len(steps)):
                 if self._cancelled:
                     raise asyncio.CancelledError("Workflow cancelled")
-                
+
                 step = steps[step_idx]
                 step_id = f"step_{step_idx}_{step.name}"
-                
+
                 # Check for existing checkpoint
                 if step.checkpoint_enabled and step.idempotent:
                     checkpoint_result = await context.checkpoint_store.load_checkpoint(
@@ -141,18 +147,16 @@ class WorkflowEngine:
                         )
                         last_result = checkpoint_result
                         continue
-                
+
                 # Execute step
-                last_result = await self._execute_step(
-                    step, step_id, context, last_result
-                )
-                
+                last_result = await self._execute_step(step, step_id, context, last_result)
+
                 # Save checkpoint
                 if step.checkpoint_enabled:
                     await context.checkpoint_store.save_checkpoint(
                         workflow_id, step_id, last_result
                     )
-            
+
             # Workflow completed successfully
             execution_time = (datetime.utcnow() - start_time).total_seconds()
             self.logger.info(
@@ -160,15 +164,14 @@ class WorkflowEngine:
                 workflow_id=workflow_id,
                 execution_time_seconds=execution_time,
             )
-            
+
             WORKFLOW_STATUS.labels(status="completed").inc()
             log_workflow_event(
-                workflow_id, "workflow_complete", "completed",
-                execution_time_seconds=execution_time
+                workflow_id, "workflow_complete", "completed", execution_time_seconds=execution_time
             )
-            
+
             return last_result
-            
+
         except asyncio.CancelledError:
             WORKFLOW_STATUS.labels(status="cancelled").inc()
             log_workflow_event(workflow_id, "workflow_cancel", "cancelled")
@@ -181,18 +184,21 @@ class WorkflowEngine:
                 error=str(e),
                 execution_time_seconds=execution_time,
             )
-            
+
             WORKFLOW_STATUS.labels(status="failed").inc()
             log_workflow_event(
-                workflow_id, "workflow_error", "failed",
-                error=str(e), execution_time_seconds=execution_time
+                workflow_id,
+                "workflow_error",
+                "failed",
+                error=str(e),
+                execution_time_seconds=execution_time,
             )
             raise
         finally:
             # Cleanup
             if workflow_id in self._running_workflows:
                 del self._running_workflows[workflow_id]
-    
+
     async def _execute_step(
         self,
         step: StepConfig,
@@ -202,30 +208,26 @@ class WorkflowEngine:
     ) -> Any:
         """Execute a single workflow step with retries and timeout."""
         workflow_id = context.workflow_id
-        
+
         self.logger.info(
             "Executing step",
             workflow_id=workflow_id,
             step_id=step_id,
             step_name=step.name,
         )
-        
-        log_workflow_event(
-            workflow_id, step_id, "step_start",
-            step_name=step.name
-        )
-        
+
+        log_workflow_event(workflow_id, step_id, "step_start", step_name=step.name)
+
         last_error = None
         for attempt in range(step.max_retries + 1):
             try:
                 start_time = time.time()
-                
+
                 # Execute with timeout
                 result = await asyncio.wait_for(
-                    step.func(context, previous_result),
-                    timeout=step.timeout_seconds
+                    step.func(context, previous_result), timeout=step.timeout_seconds
                 )
-                
+
                 execution_time = time.time() - start_time
                 self.logger.info(
                     "Step completed successfully",
@@ -234,17 +236,21 @@ class WorkflowEngine:
                     attempt=attempt + 1,
                     execution_time_seconds=execution_time,
                 )
-                
+
                 log_workflow_event(
-                    workflow_id, step_id, "step_complete",
+                    workflow_id,
+                    step_id,
+                    "step_complete",
                     attempt=attempt + 1,
-                    execution_time_seconds=execution_time
+                    execution_time_seconds=execution_time,
                 )
-                
+
                 return result
-                
+
             except asyncio.TimeoutError:
-                last_error = NonRetryableError(f"Step '{step.name}' timed out after {step.timeout_seconds} seconds")
+                last_error = NonRetryableError(
+                    f"Step '{step.name}' timed out after {step.timeout_seconds} seconds"
+                )
                 break
             except NonRetryableError:
                 raise  # Don't retry non-retryable errors
@@ -253,10 +259,10 @@ class WorkflowEngine:
             except Exception as e:
                 # Treat unknown exceptions as retryable
                 last_error = RetryableError(f"Step '{step.name}' failed: {str(e)}")
-            
+
             # Log retry attempt
             if attempt < step.max_retries:
-                retry_delay = step.retry_delay_seconds * (2 ** attempt)  # Exponential backoff
+                retry_delay = step.retry_delay_seconds * (2**attempt)  # Exponential backoff
                 self.logger.warning(
                     "Step failed, retrying",
                     workflow_id=workflow_id,
@@ -266,9 +272,9 @@ class WorkflowEngine:
                     retry_delay_seconds=retry_delay,
                     error=str(last_error),
                 )
-                
+
                 await asyncio.sleep(retry_delay)
-        
+
         # All retries exhausted
         self.logger.error(
             "Step failed after all retries",
@@ -277,18 +283,16 @@ class WorkflowEngine:
             max_retries=step.max_retries,
             error=str(last_error),
         )
-        
+
         log_workflow_event(
-            workflow_id, step_id, "step_failed",
-            max_retries=step.max_retries,
-            error=str(last_error)
+            workflow_id, step_id, "step_failed", max_retries=step.max_retries, error=str(last_error)
         )
-        
+
         if last_error:
             raise last_error
         else:
             raise RuntimeError(f"Step '{step.name}' failed after {step.max_retries + 1} attempts")
-    
+
     async def _find_resume_point(
         self,
         steps: List[StepConfig],
@@ -296,16 +300,16 @@ class WorkflowEngine:
     ) -> int:
         """Find the resume point from checkpoints."""
         checkpoints = await context.checkpoint_store.list_checkpoints(context.workflow_id)
-        
+
         # Find the last completed step
         last_completed_idx = -1
         for step_idx, step in enumerate(steps):
             step_id = f"step_{step_idx}_{step.name}"
             if step_id in checkpoints:
                 last_completed_idx = step_idx
-        
+
         return last_completed_idx + 1
-    
+
     async def cancel_workflow(self, workflow_id: str) -> bool:
         """Cancel a running workflow."""
         if workflow_id in self._running_workflows:
@@ -313,7 +317,7 @@ class WorkflowEngine:
             task.cancel()
             return True
         return False
-    
+
     async def get_workflow_status(self, workflow_id: str) -> Dict[str, Any]:
         """Get workflow status."""
         if workflow_id in self._running_workflows:
@@ -324,7 +328,7 @@ class WorkflowEngine:
                 status = WorkflowStatus.RUNNING
         else:
             status = WorkflowStatus.PENDING
-        
+
         return {
             "workflow_id": workflow_id,
             "status": status.value,
@@ -335,11 +339,13 @@ class WorkflowEngine:
 # Utility functions
 def retryable(func: Callable[..., Awaitable[T]]) -> Callable[..., Awaitable[T]]:
     """Decorator to mark a function as retryable on failure."""
+
     async def wrapper(*args, **kwargs) -> T:
         try:
             return await func(*args, **kwargs)
         except Exception as e:
             raise RetryableError(str(e)) from e
+
     return wrapper
 
 
@@ -348,7 +354,7 @@ async def run_step(
     func: Callable[..., Awaitable[T]],
     context: WorkflowContext,
     previous_result: Any = None,
-    **kwargs
+    **kwargs,
 ) -> T:
     """Run a single step with observability."""
     with track_step(step_name):

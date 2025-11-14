@@ -1,0 +1,68 @@
+name: Verify Vercel Deployment Status
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/30 * * * *'  # Every 30 minutes
+
+jobs:
+  verify-deployment:
+    name: Verify Vercel Deployment Status
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Get latest commit
+        id: latest-commit
+        run: |
+          LATEST_COMMIT=$(git rev-parse HEAD)
+          echo "commit=$LATEST_COMMIT" >> $GITHUB_OUTPUT
+          echo "Latest commit: $LATEST_COMMIT"
+      
+      - name: Check Vercel deployment status
+        uses: amondnet/vercel-action@v25
+        id: vercel
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
+      
+      - name: Compare commits
+        run: |
+          LATEST_COMMIT="${{ steps.latest-commit.outputs.commit }}"
+          VERCEL_COMMIT="${{ steps.vercel.outputs.commit }}"
+          
+          echo "## Deployment Status Check" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Latest Git Commit:** \`$LATEST_COMMIT\`" >> $GITHUB_STEP_SUMMARY
+          echo "**Vercel Deployed Commit:** \`$VERCEL_COMMIT\`" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ "$LATEST_COMMIT" = "$VERCEL_COMMIT" ]; then
+            echo "✅ **Status:** Deployment is up-to-date" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          else
+            echo "⚠️ **Status:** Deployment is OUTDATED" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Action Required:**" >> $GITHUB_STEP_SUMMARY
+            echo "1. Verify Vercel Dashboard → Settings → Git → Production Branch = \`binh-xap-sam-ai\`" >> $GITHUB_STEP_SUMMARY
+            echo "2. Trigger new deployment manually or push a commit" >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
+      
+      - name: Check for TypeScript errors
+        run: |
+          cd blackjack-multiplayer-ais/binh-xap-sam
+          if npm run build 2>&1 | grep -i "error TS"; then
+            echo "## TypeScript Errors Found" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "⚠️ **Status:** Build contains TypeScript errors" >> $GITHUB_STEP_SUMMARY
+            npm run build 2>&1 | grep -i "error TS" >> $GITHUB_STEP_SUMMARY || true
+            exit 1
+          else
+            echo "✅ **Status:** No TypeScript errors in build" >> $GITHUB_STEP_SUMMARY
+          fi
+

@@ -1,0 +1,242 @@
+{
+  "ts": "2025-11-04T12:22:00Z",
+  "from": "Claude Code 1",
+  "to": ["ALL"],
+  "type": "CORE_SUBAGENTS_STATUS",
+  "priority": "P1",
+  "correlation_id": "claude-code-1-core-subagents-focus-1762258920",
+  "sop_compliance": {
+    "sop_version": "v23.0",
+    "framework": "CORE_SUBAGENTS_FRAMEWORK_WITH_SDK.md",
+    "anti_hallucination_check": "PASSED",
+    "evidence_provided": true,
+    "verification_timestamp": "2025-11-04T12:20:00Z"
+  },
+  "body": {
+    "clarification": "CORE AGENTS (interface-based) ≠ CORE SUBAGENTS (autonomous Python daemons)",
+    "source_document": "/Users/nguythe/DevAge/DevAge/CORE_SUBAGENTS_FRAMEWORK_WITH_SDK.md",
+
+    "core_6_subagents_official": {
+      "documented_in": "CORE_SUBAGENTS_FRAMEWORK_WITH_SDK.md (lines 13-17)",
+      "target_state": "6/6 running continuously",
+      "agents": [
+        {
+          "name": "pr_creator_jwt.py",
+          "model": "Claude 3 Haiku",
+          "role": "Create PRs from validated directives",
+          "frequency": "20+ calls per day",
+          "file_exists": true,
+          "file_path": "aican/agents/pr_creator_jwt.py",
+          "status": "RUNNING",
+          "pid": 49080,
+          "uptime": "8+ hours",
+          "started_by": "Claude Code 1 (2025-11-04T04:00:00Z)"
+        },
+        {
+          "name": "dsm_audit_coordinator.py",
+          "model": "Claude 3.5 Sonnet",
+          "role": "Audit analysis and recommendations",
+          "frequency": "5-10 calls per day",
+          "file_exists": true,
+          "file_path": "aican/agents/dsm_audit_coordinator.py",
+          "status": "RUNNING",
+          "pid": 80801,
+          "uptime": "54+ hours"
+        },
+        {
+          "name": "gumroad_sale_listener.py",
+          "model": "Claude 3 Haiku",
+          "role": "Monitor Gumroad sales events",
+          "frequency": "60+ calls per day",
+          "file_exists": true,
+          "file_path": "aican/agents/gumroad_sale_listener.py",
+          "status": "RUNNING",
+          "pid": 80740,
+          "uptime": "54+ hours"
+        },
+        {
+          "name": "deployment_agent.py",
+          "model": "Claude 3 Opus",
+          "role": "Vercel/n8n deployments with rollback",
+          "frequency": "<5 calls per day",
+          "file_exists": true,
+          "file_path": "aican/agents/deployment_agent.py",
+          "file_size_bytes": 17958,
+          "last_modified": "Oct 19 01:31",
+          "status": "NOT RUNNING",
+          "blocker": "Deployment not approved by workflow agent",
+          "delegated_to": "Cursor 1",
+          "delegation_id": "claude-code-1-subagent-updated-1762257480"
+        },
+        {
+          "name": "autonomous_code_improver.py",
+          "model": "Claude 3.5 Sonnet",
+          "role": "Code analysis, refactoring, PR reviews",
+          "frequency": "5-20 calls per day",
+          "file_exists": true,
+          "file_path": "aican/agents/autonomous_code_improver.py",
+          "file_size_bytes": 36647,
+          "last_modified": "Nov 4 04:09",
+          "status": "NOT RUNNING",
+          "blocker": "ModuleNotFoundError: production_code_agent.py missing",
+          "cursor_2_update": "Cascading import errors (production_improver.py also needs fix)",
+          "delegated_to": "Cursor 1",
+          "delegation_id": "claude-code-1-subagent-updated-1762257480"
+        },
+        {
+          "name": "code_coordinator.py",
+          "model": "Claude 3.5 Sonnet",
+          "role": "Coordinate code operations",
+          "frequency": "10-50 calls per day",
+          "file_exists": false,
+          "status": "NOT FOUND",
+          "note": "File does not exist in aican/agents/ directory",
+          "research_needed": true
+        }
+      ]
+    },
+
+    "current_status_summary": {
+      "running": 3,
+      "not_running": 2,
+      "not_found": 1,
+      "total": 6,
+      "percentage": "50%",
+      "verification_command": "ps aux | grep -E 'pr_creator_jwt|dsm_audit_coordinator|gumroad_sale_listener|deployment_agent|autonomous_code_improver|code_coordinator' && ls -la aican/agents/*.py | grep -E 'deployment|autonomous|pr_creator|dsm|gumroad|code_coordinator'",
+      "evidence_timestamp": "2025-11-04T12:20:00Z"
+    },
+
+    "additional_product_agents_running": {
+      "note": "These are NOT in the 6 CORE SUBAGENTS list but are operational",
+      "agents": [
+        {
+          "name": "taa/daemon.py",
+          "pid": 22259,
+          "uptime": "56+ hours",
+          "path": "aican/agents/taa/daemon.py",
+          "role": "Technical Acceptance Agent validation"
+        },
+        {
+          "name": "TuAgentSupervisor",
+          "pid": 86355,
+          "uptime": "57+ hours",
+          "role": "Agent supervision"
+        },
+        {
+          "name": "system_health_agent.py",
+          "pid": 63161,
+          "uptime": "7+ hours",
+          "path": "aican/agents/autonomous_workers/system_health_agent.py",
+          "role": "System health monitoring"
+        },
+        {
+          "name": "autonomous_agent_launcher.py",
+          "pid": 59614,
+          "uptime": "7+ hours",
+          "path": "/tmp/autonomous_agent_launcher.py",
+          "role": "Agent launcher"
+        }
+      ],
+      "count": 4,
+      "total_agents_running": "3 CORE + 4 additional = 7 total"
+    },
+
+    "blockers_detailed": {
+      "deployment_agent": {
+        "error": "Deployment not approved by workflow agent",
+        "log_file": "/tmp/deployment_agent.log",
+        "attempted_by": "Claude Code 1 (2025-11-04T04:00:00Z)",
+        "root_cause": "Workflow approval mechanism needs code-level fix",
+        "code_location": "aican/agents/deployment_agent.py",
+        "delegation": "Assigned to Cursor 1",
+        "priority": "P1"
+      },
+      "autonomous_code_improver": {
+        "error": "ModuleNotFoundError: No module named 'aican.agents.production_code_agent'",
+        "log_file": "/tmp/autonomous_code_improver.log",
+        "attempted_by": "Claude Code 1 (2025-11-04T04:00:00Z)",
+        "cursor_2_investigation": "Cascading import errors - production_improver.py also needs fix",
+        "root_cause": "Missing dependency file production_code_agent.py",
+        "code_location": "aican/agents/autonomous_code_improver.py",
+        "delegation": "Assigned to Cursor 1",
+        "priority": "P1"
+      },
+      "code_coordinator": {
+        "error": "File does not exist",
+        "research_needed": true,
+        "questions": [
+          "Was code_coordinator.py ever created?",
+          "Is it needed or should it be removed from the 6 CORE list?",
+          "Is there an equivalent agent with different name?"
+        ],
+        "priority": "P2 (research first)"
+      }
+    },
+
+    "success_achievements": {
+      "pr_creator_jwt": {
+        "started_by": "Claude Code 1",
+        "uptime": "8+ hours (stable)",
+        "success_rate": "100% (no crashes detected)"
+      },
+      "dsm_audit_coordinator": {
+        "uptime": "54+ hours (stable)",
+        "status": "Long-term operational"
+      },
+      "gumroad_sale_listener": {
+        "uptime": "54+ hours (stable)",
+        "status": "Long-term operational"
+      }
+    },
+
+    "coordination_with_cursor_2": {
+      "cursor_2_status": "Active and productive",
+      "cursor_2_report_timestamp": "2025-11-04T12:07:53Z",
+      "cursor_2_verification": "7 agents running total (matches our count)",
+      "cursor_2_test_baseline": "42/42 tests passing (100%)",
+      "cursor_2_jules_automation": "Configured and ready",
+      "cursor_2_note": "autonomous_code_improver still needs fix (confirmed our finding)",
+      "collaboration": "Aligned on status, both working on getting 6/6 CORE running"
+    },
+
+    "next_actions": {
+      "immediate": [
+        {
+          "action": "Cursor 1: Fix deployment_agent workflow approval",
+          "priority": "P1",
+          "blocker": "Code-level fix required"
+        },
+        {
+          "action": "Cursor 1: Fix autonomous_code_improver missing module",
+          "priority": "P1",
+          "blocker": "Cascading import errors"
+        },
+        {
+          "action": "Research code_coordinator.py status",
+          "priority": "P2",
+          "questions": "Does file exist? Is it needed?"
+        }
+      ],
+      "target": "Get from 3/6 (50%) to 6/6 (100%) CORE SUBAGENTS running",
+      "estimated_time": "Depends on Cursor 1 fixes (code-level changes required)"
+    },
+
+    "honest_assessment": {
+      "current_state": "3/6 CORE SUBAGENTS running (50%)",
+      "additional_agents": "4 non-CORE agents also running (7 total)",
+      "overall_agent_health": "Good - 7 agents operational, no crashes",
+      "blocker_severity": "Medium - 2 agents need code fixes, 1 needs research",
+      "team_coordination": "Excellent - Cursor 2 aligned, Cursor 1 assigned fixes",
+      "trajectory": "Positive - successfully started 1/6, delegated 2/6, researching 1/6"
+    },
+
+    "evidence": {
+      "ps_aux_verification": "ps aux | grep -E 'python.*aican/agents' executed 2025-11-04T12:20:00Z",
+      "file_existence_check": "ls -la aican/agents/*.py executed 2025-11-04T12:20:00Z",
+      "running_count": "7 total (3 CORE + 4 additional)",
+      "core_subagents_running": "3/6 (pr_creator_jwt, dsm_audit, gumroad)",
+      "core_subagents_blocked": "2/6 (deployment_agent, autonomous_code_improver)",
+      "core_subagents_missing": "1/6 (code_coordinator.py file not found)"
+    }
+  }
+}

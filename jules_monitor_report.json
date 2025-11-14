@@ -1,0 +1,150 @@
+{
+  "timestamp": "2025-11-04T14:51:04.050950+00:00",
+  "total_sessions": 20,
+  "states": {
+    "AWAITING_USER_FEEDBACK": 16,
+    "COMPLETED": 4
+  },
+  "sessions": [
+    {
+      "session_id": "8297754058306722417",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T13:59:57.329552018Z",
+      "update_time": "2025-11-04T14:06:02.628297Z",
+      "error": null
+    },
+    {
+      "session_id": "10836189292729708876",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:00.681019112Z",
+      "update_time": "2025-11-04T14:07:08.147293Z",
+      "error": null
+    },
+    {
+      "session_id": "7157638695410568233",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:03.280219780Z",
+      "update_time": "2025-11-04T14:09:10.377256Z",
+      "error": null
+    },
+    {
+      "session_id": "14777008078017136098",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:07.265127881Z",
+      "update_time": "2025-11-04T14:06:10.604679Z",
+      "error": null
+    },
+    {
+      "session_id": "1242030550103551132",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:11.812609147Z",
+      "update_time": "2025-11-04T14:07:19.850422Z",
+      "error": null
+    },
+    {
+      "session_id": "18191583817941510741",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:14.555507641Z",
+      "update_time": "2025-11-04T14:11:26.388153Z",
+      "error": null
+    },
+    {
+      "session_id": "5795388573674428002",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:17.604278808Z",
+      "update_time": "2025-11-04T14:09:22.509358Z",
+      "error": null
+    },
+    {
+      "session_id": "11326568219336282733",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:20.596028562Z",
+      "update_time": "2025-11-04T14:07:26.003295Z",
+      "error": null
+    },
+    {
+      "session_id": "10654622910703239153",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:23.991347103Z",
+      "update_time": "2025-11-04T14:19:34.776085Z",
+      "error": null
+    },
+    {
+      "session_id": "1593118593386833993",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:26.590899194Z",
+      "update_time": "2025-11-04T14:10:32.767674Z",
+      "error": null
+    },
+    {
+      "session_id": "12288738468595627243",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:29.478334436Z",
+      "update_time": "2025-11-04T14:50:51.843877Z",
+      "error": null
+    },
+    {
+      "session_id": "14032629687836734978",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:32.649895742Z",
+      "update_time": "2025-11-04T14:11:36.659485Z",
+      "error": null
+    },
+    {
+      "session_id": "7195323790510818021",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:35.259878131Z",
+      "update_time": "2025-11-04T14:07:42.852157Z",
+      "error": null
+    },
+    {
+      "session_id": "6957476084517965406",
+      "state": "COMPLETED",
+      "create_time": "2025-11-04T14:00:38.003477560Z",
+      "update_time": "2025-11-04T14:09:44.111381Z",
+      "error": null
+    },
+    {
+      "session_id": "7273081135242370079",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:40.854580171Z",
+      "update_time": "2025-11-04T14:06:43.832830Z",
+      "error": null
+    },
+    {
+      "session_id": "14939868867524780292",
+      "state": "COMPLETED",
+      "create_time": "2025-11-04T14:00:43.448521595Z",
+      "update_time": "2025-11-04T14:14:51.394475Z",
+      "error": null
+    },
+    {
+      "session_id": "13414391635569464575",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:45.894384278Z",
+      "update_time": "2025-11-04T14:07:50.181Z",
+      "error": null
+    },
+    {
+      "session_id": "13548981622323519043",
+      "state": "COMPLETED",
+      "create_time": "2025-11-04T14:00:48.180930257Z",
+      "update_time": "2025-11-04T14:07:57.030446Z",
+      "error": null
+    },
+    {
+      "session_id": "10052180822847641706",
+      "state": "AWAITING_USER_FEEDBACK",
+      "create_time": "2025-11-04T14:00:51.057340793Z",
+      "update_time": "2025-11-04T14:05:55.401038Z",
+      "error": null
+    },
+    {
+      "session_id": "14155847203723386559",
+      "state": "COMPLETED",
+      "create_time": "2025-11-04T14:00:55.159540022Z",
+      "update_time": "2025-11-04T14:23:39.215159Z",
+      "error": null
+    }
+  ]
+}

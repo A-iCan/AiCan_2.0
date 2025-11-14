@@ -518,7 +518,7 @@ class TAA1coCodeAgent:
   "improvement_action": {
     "type": "workflow_optimization",
     "description": "Send reminder 48h before PR deadline to start quality improvements early",
-    "pr_url": "https://github.com/teano-uTTu-9788/AiCan_2.0/pull/XXX",
+    "pr_url": "https://github.com/A-iCan/AiCan_2.0/pull/XXX",
     "status": "pending_tu_approval"
   },
   "timestamp": "2025-10-29T14:00:00Z"

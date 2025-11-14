@@ -1,0 +1,193 @@
+{
+  "dispatchId": "phase-6a-optimal-arrangement-solver",
+  "timestamp": "2025-11-06T13:00:00Z",
+  "taskName": "Phase 6A - Optimal Arrangement Solver",
+  "description": "Implement optimal Chinese Poker hand arrangement solver using dynamic programming or exhaustive search",
+  "priority": "P0",
+  "authority": "SOP v23.0 - Jules Bot Delegation Protocol",
+
+  "sourceContext": {
+    "repository": "https://github.com/A-iCan/blackjack-multiplayer-ais",
+    "branch": "binh-xap-sam-ai",
+    "commitSha": "98b3688"
+  },
+
+  "automationMode": "AUTO_CREATE_PR",
+
+  "taskSpecification": {
+    "objective": "Find the optimal arrangement of 13 Chinese Poker cards (3-5-5 split into top-middle-bottom hands)",
+
+    "background": {
+      "gameMechanics": "Pure mathematical optimization problem - all 13 cards visible at once, no play-by-play unpredictability",
+      "currentPerformance": {
+        "algorithm": "Greedy (sort ascending, place lowest in top)",
+        "roiPercentage": -87.42,
+        "gamesSimulated": 10000,
+        "arrangementsEvaluated": 1,
+        "totalPossibleArrangements": 72072
+      },
+      "targetPerformance": {
+        "roiPercentage": -40,
+        "improvementMinimum": 40,
+        "improvementTarget": 77
+      }
+    },
+
+    "implementationApproach": {
+      "option1": {
+        "name": "Brute Force Search",
+        "effort": "5-7 hours",
+        "description": "Sample 5,000+ random arrangements from 72,072 possible, evaluate each, return best",
+        "expectedRoiImprovement": "40-60 percentage points",
+        "executionTimePerHand": "<100ms"
+      },
+      "option2": {
+        "name": "Dynamic Programming",
+        "effort": "7-10 hours",
+        "description": "Build arrangement bottom-up (strongest hand first), prune suboptimal branches, find global optimum",
+        "expectedRoiImprovement": "50-70 percentage points",
+        "executionTimePerHand": "<50ms"
+      },
+      "recommendation": "Start with Option 1, extend to Option 2 if time allows"
+    },
+
+    "deliverables": {
+      "files": [
+        "src/chinese-poker-optimizer.ts - Main solver implementation",
+        "tests/phase6a-optimal-arrangement.ts - Comprehensive test suite"
+      ],
+      "npmScript": "test:phase6a",
+      "jsonResults": "phase6a-results.json (10k game simulation results with ROI)"
+    },
+
+    "successCriteria": [
+      "ROI improvement from -87.42% to -40% to -10% (minimum 40 percentage points improvement)",
+      "Test pass rate: 100% (all arrangements legal, no fouled hands)",
+      "Execution time: <100ms per hand average",
+      "10,000 game simulation completes successfully and shows improvement",
+      "All arrangements validate constraint: top ≤ middle ≤ bottom",
+      "PR created with clear commit message and test results"
+    ],
+
+    "criticalNotes": [
+      "VALIDATION IS NON-NEGOTIABLE: Every arrangement MUST satisfy top_score ≤ middle_score ≤ bottom_score. Violation = automatic loss (-3 points per opponent)",
+      "HAND RANKINGS: Top uses 3-card rankings (TRIPS > PAIR > HIGH CARD). Middle/Bottom use standard 5-card poker rankings",
+      "GREEDY BASELINE: Current algorithm explores only 1 arrangement and achieves -87.42% ROI (worse than random). Your job is to explore more intelligently",
+      "REUSABLE CODE: Hand evaluation functions already exist in tests/comparative-chinese-poker.ts - copy and adapt",
+      "TEST FRAMEWORK: Use existing test patterns from tests/phase5-game-selection.ts for structure"
+    ]
+  },
+
+  "referenceDocuments": [
+    {
+      "file": "JULES_HANDOFF_DISPATCH.md",
+      "purpose": "Mission briefing and reading order (start here)",
+      "readingTime": "10 minutes"
+    },
+    {
+      "file": "PHASE_6_DELEGATION_SPEC.md",
+      "purpose": "Complete technical specification for all 3 phases",
+      "readingTime": "30 minutes"
+    },
+    {
+      "file": "CHINESE_POKER_RULES_FOR_JULES.md",
+      "purpose": "Complete game rules, hand rankings, and validation logic",
+      "readingTime": "30 minutes",
+      "critical": true
+    },
+    {
+      "file": "CRITICAL_CLARIFICATION_CHINESE_POKER_MECHANICS.md",
+      "purpose": "Explanation of pure arrangement problem (all cards at once)",
+      "readingTime": "15 minutes"
+    },
+    {
+      "file": "LIVE_PLAYER_ANALYSIS_CHINESE_POKER.md",
+      "purpose": "Real-world context on human player performance",
+      "readingTime": "10 minutes"
+    },
+    {
+      "file": "tests/comparative-chinese-poker.ts",
+      "purpose": "Reusable hand evaluation and game simulation code",
+      "reference": true
+    },
+    {
+      "file": "FINAL_SESSION_REPORT.md",
+      "purpose": "Complete session context and findings",
+      "readingTime": "15 minutes"
+    }
+  ],
+
+  "gitWorkflow": {
+    "createBranch": "git checkout -b feat/phase-6a",
+    "implement": [
+      "Implement src/chinese-poker-optimizer.ts with optimal arrangement solver",
+      "Create tests/phase6a-optimal-arrangement.ts with 10k game simulation",
+      "Add npm script: test:phase6a"
+    ],
+    "commit": "git commit -m 'feat: Phase 6A - Optimal Arrangement Solver (ROI: -87% → -40%/-10%)'",
+    "createPR": "gh pr create --title 'Phase 6A: Optimal Arrangement Solver' --body (see template below)"
+  },
+
+  "prDescriptionTemplate": {
+    "title": "feat: Phase 6A - Optimal Arrangement Solver",
+    "body": "## Summary\nImplemented optimal arrangement solver for Chinese Poker using [brute force/dynamic programming].\n\n## Implementation\n- [Approach used]\n- Explored [N] of 72,072 possible arrangements\n- Selected best arrangement based on win probability vs random opponents\n\n## Results\n**Before:** Greedy algorithm -87.42% ROI\n**After:** Optimal solver [X]% ROI\n**Improvement:** [Y] percentage points\n\n## Test Results\n- Games Simulated: 10,000\n- Test Pass Rate: 100%\n- Average Execution Time: [X]ms per hand\n- Arrangements Evaluated: [N]\n\n## Validation\n- All arrangements validate top ≤ middle ≤ bottom constraint\n- No fouled hands detected\n- Hand ranking validation passed\n\n## Ready for Phase 6B\nThis PR establishes the optimal arrangement foundation for opponent modeling in Phase 6B."
+  },
+
+  "monitoringAndStatus": {
+    "progressTracking": "Update git with commits showing progress",
+    "statusReporting": "Post status to Team Bus issue #216 (A-iCan/AiCan_2.0) when:",
+    "triggers": [
+      "PR created (correlation_id: phase-6a-{{run_id}})",
+      "Tests passing (show ROI improvement)",
+      "Tests failing (show error and context)"
+    ]
+  },
+
+  "timeline": {
+    "phase6a": {
+      "effort": "5-10 hours",
+      "expectedOutcome": "-87.42% → -40% to -10% ROI",
+      "improvementRange": "40-77 percentage points"
+    },
+    "phase6b": {
+      "effort": "10-15 hours",
+      "expectedOutcome": "-40% → 0% to +10% ROI",
+      "improvementRange": "10-20 percentage points",
+      "dependsOn": "phase6a"
+    },
+    "phase6c": {
+      "effort": "5-10 hours",
+      "expectedOutcome": "0% → +15% to +25% ROI",
+      "improvementRange": "5-15 percentage points",
+      "dependsOn": "phase6b"
+    },
+    "integration": {
+      "effort": "2-4 hours",
+      "dependsOn": "all phases"
+    },
+    "totalEffort": "20-35 hours"
+  },
+
+  "successDefinition": {
+    "phase6aComplete": [
+      "ROI improves from -87.42% to -40% or better",
+      "Test pass rate 100%",
+      "Execution time <100ms per hand average",
+      "10k game simulation shows improvement",
+      "PR merged to binh-xap-sam-ai branch",
+      "Ready to proceed to Phase 6B"
+    ]
+  },
+
+  "escalationPaths": {
+    "blocked": "Post to Team Bus issue #216 with 'BLOCKED' tag and context",
+    "clarification": "Reference PHASE_6_DELEGATION_SPEC.md and CHINESE_POKER_RULES_FOR_JULES.md",
+    "technical": "Post code snippet showing exact issue and test failure"
+  },
+
+  "authorizedAgents": [
+    "Jules Bot (Google Labs) - Primary implementation",
+    "Cursor User 1 - Manual override/debugging",
+    "Claude Code 2 - Technical oversight and PR review"
+  ]
+}

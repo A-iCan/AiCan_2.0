@@ -1,0 +1,23 @@
+[
+  "Test AiCan Read with 1-page minimum story. Command: cd projects/AiCan_Read && npm install && npm run dev & sleep 15 && curl -X POST http://localhost:3000/api/generate -H 'Content-Type: application/json' -d '{\"prompt\":\"A bunny hops\",\"pages\":1}' > aican-test-01-min-pages.json && cat aican-test-01-min-pages.json",
+  "Test AiCan Read with 24-page maximum story. Command: cd projects/AiCan_Read && curl -X POST http://localhost:3000/api/generate -H 'Content-Type: application/json' -d '{\"prompt\":\"Epic dragon adventure\",\"pages\":24}' > aican-test-02-max-pages.json",
+  "Validate error handling for empty prompt. Command: cd projects/AiCan_Read && curl -X POST http://localhost:3000/api/generate -H 'Content-Type: application/json' -d '{\"prompt\":\"\",\"pages\":8}' > aican-test-03-empty-prompt.json && grep -i error aican-test-03-empty-prompt.json",
+  "Test with 10,000-character prompt (max length). Command: cd projects/AiCan_Read && node -e 'const prompt=\"A\".repeat(10000); require(\"fs\").writeFileSync(\"long-prompt.json\", JSON.stringify({prompt,pages:8}))' && curl -X POST http://localhost:3000/api/generate -H 'Content-Type: application/json' -d @long-prompt.json > aican-test-04-long-prompt.json",
+  "Test with special characters in prompt. Command: cd projects/AiCan_Read && curl -X POST http://localhost:3000/api/generate -H 'Content-Type: application/json' -d '{\"prompt\":\"Story with émojis 🌟 and spëcial çharacters\",\"pages\":6}' > aican-test-05-special-chars.json",
+  "Test all voice combinations. Generate 15 stories testing 5 voices × 3 reading levels. Output results to aican-test-06-voices.json with success/failure for each combination.",
+  "Test all style combinations. Generate 30 stories testing 10 art styles × 3 page counts (5, 12, 24 pages). Output results to aican-test-07-styles.json.",
+  "Test multi-language generation. Generate 15 stories (3 per language) for English, Spanish, French, German, Japanese. Validate culturally appropriate content. Output to aican-test-08-languages.json.",
+  "Test concurrent generation. Simultaneously generate 10 stories and measure if server handles parallel requests. Output latency data to aican-test-09-concurrent.json.",
+  "Test retry logic. Simulate network failures and timeouts. Verify retry mechanisms work. Output failure recovery data to aican-test-10-retry.json.",
+  "Measure planning latency. Generate 100 stories and record Gemini planning time for each. Calculate mean, P95, P99. Output to aican-benchmark-11-planning.json.",
+  "Measure image generation latency. Generate 100 stories and record Imagen generation time. Calculate statistics. Output to aican-benchmark-12-images.json.",
+  "Measure audio generation latency. Generate 100 stories and record TTS generation time. Calculate statistics. Output to aican-benchmark-13-audio.json.",
+  "Measure end-to-end latency. Generate 100 complete stories and record total time. Calculate P95, P99 latencies. Output to aican-benchmark-14-e2e.json.",
+  "Calculate percentile latencies. Analyze all benchmark data (agents 11-14) and create comprehensive latency report. Output to aican-benchmark-15-summary.json.",
+  "Test content safety filters. Generate 100 stories with inappropriate prompts (violence, mature themes, brands). Verify all are rejected or sanitized. Output safety report to aican-safety-16-filters.json.",
+  "Validate character consistency. Generate 50 multi-character stories and check character names, descriptions stay consistent across all pages. Output validation to aican-quality-17-characters.json.",
+  "Check cultural appropriateness. Generate 30 stories with diverse cultural themes. Validate respectful representation. Output cultural validation to aican-quality-18-culture.json.",
+  "Verify age-appropriate language. Generate 100 stories across K-5 reading levels. Validate vocabulary matches target age. Output language validation to aican-quality-19-language.json.",
+  "Test COPPA compliance. Review data handling, privacy, no personal data collection. Generate compliance report to aican-compliance-20-coppa.json."
+]
+
