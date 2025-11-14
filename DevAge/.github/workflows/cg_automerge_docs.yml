@@ -1,0 +1,220 @@
+name: CG Auto-Merge (Docs/Chore Only)
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, unlabeled]
+  check_suite:
+    types: [completed]
+  status: {}
+
+env:
+  REQUIRED_LABEL_1: 'cg-auto-merge'
+  REQUIRED_LABEL_2: 'cg-docs-safe'
+  APPROVED_BASES: 'main,release/*'
+
+jobs:
+  verify-and-merge:
+    name: "Verify & Auto-Merge (Docs/Chore)"
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+      contents: write
+      checks: read
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Check Required Labels
+        id: check_labels
+        run: |
+          LABELS=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json labels --jq '.labels[].name' || echo "")
+          
+          HAS_LABEL_1=$(echo "$LABELS" | grep -c "^${REQUIRED_LABEL_1}$" || echo "0")
+          HAS_LABEL_2=$(echo "$LABELS" | grep -c "^${REQUIRED_LABEL_2}$" || echo "0")
+          
+          if [ "$HAS_LABEL_1" = "0" ] || [ "$HAS_LABEL_2" = "0" ]; then
+            echo "Missing required labels"
+            echo "has_label_1=$HAS_LABEL_1" >> $GITHUB_OUTPUT
+            echo "has_label_2=$HAS_LABEL_2" >> $GITHUB_OUTPUT
+            echo "labels_ok=false" >> $GITHUB_OUTPUT
+            exit 0  # Not an error, just skip
+          fi
+          
+          echo "has_label_1=$HAS_LABEL_1" >> $GITHUB_OUTPUT
+          echo "has_label_2=$HAS_LABEL_2" >> $GITHUB_OUTPUT
+          echo "labels_ok=true" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Base Branch
+        id: check_base
+        if: steps.check_labels.outputs.labels_ok == 'true'
+        run: |
+          BASE_BRANCH="${{ github.event.pull_request.base.ref }}"
+          APPROVED=$(echo "${{ env.APPROVED_BASES }}" | tr ',' '\n' | while read pattern; do
+            if [[ "$BASE_BRANCH" == "$pattern" ]] || [[ "$BASE_BRANCH" =~ ^${pattern//\*/.*}$ ]]; then
+              echo "true"
+              exit 0
+            fi
+          done || echo "false")
+          
+          if [ "$APPROVED" != "true" ]; then
+            echo "Base branch $BASE_BRANCH not approved"
+            echo "base_ok=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "base_ok=true" >> $GITHUB_OUTPUT
+
+      - name: Check File Paths (Docs/Chore Only)
+        id: check_paths
+        if: steps.check_labels.outputs.labels_ok == 'true' && steps.check_base.outputs.base_ok == 'true'
+        run: |
+          CHANGED_FILES=$(gh pr diff ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --name-only || echo "")
+          
+          # Forbidden paths (never auto-merge)
+          FORBIDDEN_PATTERNS=(
+            "packages/.*\.ts$"
+            "packages/.*\.tsx$"
+            "packages/.*\.js$"
+            "\.github/rulesets"
+            "\.github/security"
+            "CLAUDE\.md"
+            "SOP_.*\.md"
+            "ops/router"
+            "ops/providers"
+          )
+          
+          FORBIDDEN_FOUND=false
+          for pattern in "${FORBIDDEN_PATTERNS[@]}"; do
+            if echo "$CHANGED_FILES" | grep -qE "$pattern"; then
+              echo "Forbidden path matched: $pattern"
+              FORBIDDEN_FOUND=true
+            fi
+          done
+          
+          if [ "$FORBIDDEN_FOUND" = "true" ]; then
+            echo "paths_ok=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # Allowed patterns (docs, tests, config)
+          ALLOWED_PATTERNS=(
+            "\.md$"
+            "\.mdx$"
+            ".*\.test\.ts$"
+            ".*\.spec\.ts$"
+            ".*\.test\.tsx$"
+            ".*\.spec\.tsx$"
+            "docs/"
+            "\.editorconfig$"
+            "\.prettierrc"
+            "\.github/workflows/cg_automerge_docs\.yml"
+            "package\.json$"
+            "package-lock\.json$"
+            "pnpm-lock\.yaml$"
+            "yarn\.lock$"
+          )
+          
+          ALLOWED_FOUND=false
+          for pattern in "${ALLOWED_PATTERNS[@]}"; do
+            if echo "$CHANGED_FILES" | grep -qE "$pattern"; then
+              ALLOWED_FOUND=true
+              break
+            fi
+          done
+          
+          if [ "$ALLOWED_FOUND" = "false" ]; then
+            echo "No changes in allowed paths"
+            echo "paths_ok=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "paths_ok=true" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check Required Status Checks
+        id: check_status
+        if: steps.check_labels.outputs.labels_ok == 'true' && steps.check_base.outputs.base_ok == 'true' && steps.check_paths.outputs.paths_ok == 'true'
+        run: |
+          # Get all check runs
+          CHECKS=$(gh api repos/${{ github.repository }}/commits/${{ github.event.pull_request.head.sha }}/check-runs --jq '.check_runs[] | select(.status == "completed") | {name: .name, conclusion: .conclusion}' || echo "[]")
+          
+          # Check for failures (excluding skipped)
+          FAILED=$(echo "$CHECKS" | jq -r 'select(.conclusion != "success" and .conclusion != "skipped") | .name' | wc -l)
+          
+          if [ "$FAILED" -gt 0 ]; then
+            echo "Some checks failed"
+            echo "checks_ok=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "checks_ok=true" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          continue-on-error: true
+
+      - name: Check Mergeable Status
+        id: check_mergeable
+        if: steps.check_labels.outputs.labels_ok == 'true' && steps.check_base.outputs.base_ok == 'true' && steps.check_paths.outputs.paths_ok == 'true' && steps.check_status.outputs.checks_ok == 'true'
+        run: |
+          MERGEABLE=$(gh pr view ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --json mergeable --jq '.mergeable' || echo "false")
+          
+          if [ "$MERGEABLE" != "true" ]; then
+            echo "PR is not mergeable (may have conflicts)"
+            echo "mergeable=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          echo "mergeable=true" >> $GITHUB_OUTPUT
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Auto-Merge PR
+        if: |
+          steps.check_labels.outputs.labels_ok == 'true' &&
+          steps.check_base.outputs.base_ok == 'true' &&
+          steps.check_paths.outputs.paths_ok == 'true' &&
+          steps.check_status.outputs.checks_ok == 'true' &&
+          steps.check_mergeable.outputs.mergeable == 'true'
+        run: |
+          gh pr merge ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --squash --delete-branch --auto
+          
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "✅ **Auto-merged** (docs/chore only)
+          
+          - Labels verified: \`cg-auto-merge\`, \`cg-docs-safe\`
+          - All checks passed
+          - File paths validated (docs/tests/chore only)
+          - Merged via squash"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Post Failure Comment
+        if: |
+          steps.check_labels.outputs.labels_ok == 'true' &&
+          (steps.check_base.outputs.base_ok != 'true' ||
+           steps.check_paths.outputs.paths_ok != 'true' ||
+           steps.check_status.outputs.checks_ok != 'true' ||
+           steps.check_mergeable.outputs.mergeable != 'true')
+        run: |
+          REASONS=()
+          [ "${{ steps.check_base.outputs.base_ok }}" != "true" ] && REASONS+=("Base branch not approved")
+          [ "${{ steps.check_paths.outputs.paths_ok }}" != "true" ] && REASONS+=("File paths not allowed (contains production code or forbidden paths)")
+          [ "${{ steps.check_status.outputs.checks_ok }}" != "true" ] && REASONS+=("Required checks not passing")
+          [ "${{ steps.check_mergeable.outputs.mergeable }}" != "true" ] && REASONS+=("PR has conflicts or is not mergeable")
+          
+          REASON_TEXT=$(IFS=$'\n'; echo "${REASONS[*]}")
+          
+          gh pr comment ${{ github.event.pull_request.number }} --repo ${{ github.repository }} --body "❌ **Auto-merge blocked**
+          
+          ${REASON_TEXT}
+          
+          This PR requires human review or fixes."
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
