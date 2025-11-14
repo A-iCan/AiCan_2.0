@@ -190,3 +190,6 @@ infographics/
 DevAge/bus/var_bus.jsonl
 DevAge/bus/var_bus.jsonl.lock
 bxs_standalone/
+
+# Git worktrees
+.worktrees/
