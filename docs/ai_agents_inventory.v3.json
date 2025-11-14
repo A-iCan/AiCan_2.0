@@ -1,0 +1,246 @@
+{
+  "schema_version": "v3.0",
+  "generated_at": "2025-11-14T12:00:00Z",
+  "repository": "A-iCan/AiCan_2.0",
+  "analyst": "CG via Claude Code",
+  "summary": {
+    "total_agents": 70,
+    "keep_agents": 18,
+    "integrate_agents": 45,
+    "omit_agents": 15,
+    "llm_adoption_gap": "95% direct calls (bypass AI Gateway)",
+    "bus_adoption_gap": "Most agents use direct file I/O",
+    "estimated_monthly_llm_cost_usd": 42
+  },
+  "infrastructure": {
+    "ai_gateway": {
+      "location": "services/ai_gateway/",
+      "status": "production_ready_not_adopted",
+      "adoption_rate": 0.04,
+      "providers": ["Anthropic", "OpenAI", "Google Vertex", "AWS Bedrock"],
+      "guardrails": {
+        "input": ["prompt_injection", "pii_masking", "content_policy"],
+        "output": ["toxicity", "banned_topics", "hallucination_experimental"]
+      }
+    },
+    "message_bus": {
+      "location": "src/common/bus.py",
+      "status": "production_ready_partial_adoption",
+      "backends": ["local_jsonl", "aws_sqs", "gcp_pubsub"],
+      "schema_versions": ["v2_legacy", "v3_modern"]
+    },
+    "cloud_config": {
+      "location": ".aican/agents/agents.cloud.v3.yml",
+      "status": "decisions_made_not_implemented"
+    }
+  },
+  "agents": {
+    "keep": [
+      {
+        "name": "SupervisorAgent",
+        "entrypoint": "aican.orchestrator.supervisor_agent.SupervisorAgent",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "2000m", "memory": "4Gi"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "ClaudeSDKAgent",
+        "entrypoint": "aican.agents.claude_sdk_agent.ClaudeSDKAgent",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "1000m", "memory": "2Gi"},
+        "llm_usage": "direct_anthropic",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "AgentMemoryBank",
+        "entrypoint": "aican.agents.agent_memory_bank.AgentMemoryBank",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "500m", "memory": "1Gi"},
+        "llm_usage": "none",
+        "integration_gap": "needs_bus_abstraction"
+      },
+      {
+        "name": "TuNotionAgent",
+        "entrypoint": "aican.agents.tu_notion_agent.TuNotionAgent",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "1000m", "memory": "2Gi"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "DeploymentAgent",
+        "entrypoint": "aican.agents.deployment_agent.DeploymentAgent",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "1000m", "memory": "2Gi"},
+        "llm_usage": "none",
+        "integration_gap": "needs_bus_abstraction"
+      },
+      {
+        "name": "EmailAgent",
+        "entrypoint": "aican.agents.email_agent.EmailAgent",
+        "runtime": "lambda",
+        "resources": {"memory": "512Mi", "timeout": "60s"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "AutoPRSystem",
+        "entrypoint": "aican.agents.auto_pr_system.AutoPRSystem",
+        "runtime": "lambda",
+        "resources": {"memory": "512Mi", "timeout": "120s"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "BSXAgent",
+        "entrypoint": "aican.agents.bsx_agent.BSXAgent",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "1000m", "memory": "2Gi"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      },
+      {
+        "name": "AgenticSystem",
+        "entrypoint": "aican.agents.agentic_system.AgenticSystem",
+        "runtime": "ecs_fargate",
+        "resources": {"cpu": "2000m", "memory": "4Gi"},
+        "llm_usage": "direct_calls",
+        "integration_gap": "needs_ai_gateway"
+      }
+    ],
+    "integrate": [
+      {
+        "consolidation_name": "UnifiedCodeAgent",
+        "target_entrypoint": "aican.agents.unified_code_agent.UnifiedCodeAgent",
+        "runtime": "ecs_fargate",
+        "consolidates_count": 12,
+        "consolidates": [
+          "ConsolidatedCodeAgent",
+          "CodeGenerationAgent",
+          "CodeAnalysisAgent",
+          "TestGenerationAgent",
+          "DocumentationAgent",
+          "MultiLanguageAnalyzer",
+          "ProductionImprover",
+          "SpecializedImprovers",
+          "AutonomousCodeImprover",
+          "EnhancedAutonomousCodeImprover",
+          "ProductionSecurityFixer",
+          "DevelopmentAgents"
+        ],
+        "rationale": "Single code operations agent with internal capability routing"
+      },
+      {
+        "consolidation_name": "EnhancedDeploymentAgent",
+        "into": "DeploymentAgent",
+        "consolidates_count": 7,
+        "consolidates": [
+          "DeploymentMonitorAgent",
+          "DeploymentMonitor",
+          "DeploymentScheduler",
+          "DeploymentIntegration",
+          "DeploymentWebhook",
+          "AutonomousAgentSystem"
+        ],
+        "rationale": "Complete deployment lifecycle in single agent"
+      },
+      {
+        "consolidation_name": "EnhancedSupervisorAgent",
+        "into": "SupervisorAgent",
+        "consolidates_count": 7,
+        "consolidates": [
+          "MasterOrchestratorTU",
+          "EnhancedOrchestrator",
+          "SupervisorOrchestrator",
+          "AgenticOrchestrator2025",
+          "TuAgentSupervisor",
+          "CEOTaskHandler",
+          "IntelligentLoadBalancerAgent"
+        ],
+        "rationale": "Single LangGraph-based supervisor (industry pattern)"
+      }
+    ],
+    "omit": [
+      {"name": "ClaudeAgent", "reason": "Superseded by ClaudeSDKAgent"},
+      {"name": "PodcastProductionAgent", "reason": "No usage evidence"},
+      {"name": "IntelligentAgentConsolidator", "reason": "Meta-agent, unclear use"},
+      {"name": "EfficiencyOptimizerAgent", "reason": "No usage"},
+      {"name": "DynamicAgentSystem", "reason": "Over-engineered"},
+      {"name": "CompleteWorkflowAgents", "reason": "Superseded"},
+      {"name": "VSCodeRemoteAgent", "reason": "IDE-specific"},
+      {"name": "RemoteSecurityAgent", "reason": "Unused"},
+      {"name": "AIIntegrationAgent", "reason": "VSCode-specific"},
+      {"name": "RemoteMonitoringAgent", "reason": "Unused"},
+      {"name": "ProductionCodeAgent", "reason": "DevAge old version"},
+      {"name": "ScientistAgent", "reason": "Superseded by BSXAgent"},
+      {"name": "TSLLMNotionAgent", "reason": "Replaced by Python"},
+      {"name": "ExecutionAgent", "reason": "Too generic"},
+      {"name": "BehalfNegotiationAgent", "reason": "Unclear use case"}
+    ]
+  },
+  "migration_priorities": {
+    "p0_critical": [
+      "Deploy AI Gateway to AWS ECS",
+      "Refactor ClaudeSDKAgent to use AI Gateway",
+      "Create UnifiedCodeAgent consolidation"
+    ],
+    "p1_high": [
+      "Migrate all KEEP agents to AI Gateway",
+      "Implement bus abstraction in top 5 agents",
+      "Create Terraform infrastructure modules"
+    ],
+    "p2_normal": [
+      "Complete all INTEGRATE consolidations",
+      "Archive all OMIT agents",
+      "Add OpenTelemetry to all agents"
+    ]
+  },
+  "cost_analysis": {
+    "current_monthly_usd": {
+      "llm_calls": 42,
+      "infrastructure": 0,
+      "total": 42
+    },
+    "projected_monthly_usd": {
+      "llm_calls": 30,
+      "ai_gateway_ecs": 50,
+      "agent_cluster_ecs": 200,
+      "sqs_bus": 5,
+      "total": 285,
+      "notes": "Includes full cloud deployment, intelligent routing saves 30% on LLM"
+    }
+  },
+  "next_steps": [
+    {
+      "phase": "Phase 1 - Foundation",
+      "week": 1,
+      "tasks": [
+        "Validate inventory with stakeholders",
+        "Create Terraform for AI Gateway",
+        "Deploy AI Gateway to AWS",
+        "Test gateway with example agent"
+      ]
+    },
+    {
+      "phase": "Phase 2 - Agent Migration",
+      "week": "2-3",
+      "tasks": [
+        "Refactor high-priority agents to AI Gateway",
+        "Create UnifiedCodeAgent",
+        "Deploy agents to ECS/Lambda",
+        "Configure autoscaling"
+      ]
+    },
+    {
+      "phase": "Phase 3 - Consolidation",
+      "week": 4,
+      "tasks": [
+        "Complete INTEGRATE consolidations",
+        "Archive OMIT agents",
+        "Production validation",
+        "Monitoring dashboards"
+      ]
+    }
+  ]
+}

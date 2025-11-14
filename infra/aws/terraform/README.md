@@ -1,204 +1,213 @@
-# AiCan 2.0 - Cloud Infrastructure (Terraform)
+# AiCan 2.0 - AWS Cloud Infrastructure
 
-Infrastructure as Code for deploying AiCan AI Agents to AWS.
+This directory contains Terraform modules for deploying the AiCan 2.0 AI agent system to AWS.
 
-## Architecture
+## Architecture Overview
 
-- **AI Gateway**: ECS Fargate service providing centralized LLM access with guardrails
-- **Agent Services**: Multiple ECS services for different agents
-- **Message Bus**: SQS queue for agent coordination
-- **Agent Memory**: EFS for persistent agent state
-- **Networking**: VPC with public/private subnets
-- **Security**: Secrets Manager for API keys, KMS for encryption
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     GitHub Actions CI/CD                     │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+                           ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  AWS Account (us-east-1)                     │
+│                                                               │
+│  ┌────────────────────────────────────────────────────────┐ │
+│  │  VPC (10.0.0.0/16)                                     │ │
+│  │                                                         │ │
+│  │  ├─ Public Subnets (ALB, NAT Gateway)                 │ │
+│  │  │                                                      │ │
+│  │  └─ Private Subnets (ECS, Lambda)                     │ │
+│  │     ├─ AI Gateway (ECS Fargate)                       │ │
+│  │     │  - Input/Output Guardrails                       │ │
+│  │     │  - Multi-provider routing                        │ │
+│  │     │  - Rate limiting & cost control                  │ │
+│  │     │                                                   │ │
+│  │     ├─ Agent Cluster (ECS Fargate)                    │ │
+│  │     │  - SupervisorAgent                               │ │
+│  │     │  - ClaudeSDKAgent                                │ │
+│  │     │  - TuNotionAgent                                 │ │
+│  │     │  - Other KEEP agents                             │ │
+│  │     │                                                   │ │
+│  │     └─ Event-Driven Agents (Lambda)                   │ │
+│  │        - EmailAgent                                     │ │
+│  │        - AutoPRSystem                                   │ │
+│  │        - GumroadSaleListener                            │ │
+│  │                                                         │ │
+│  └────────────────────────────────────────────────────────┘ │
+│                                                               │
+│  ┌────────────────────────────────────────────────────────┐ │
+│  │  Message Bus (SQS)                                     │ │
+│  │  - coordination-queue                                   │ │
+│  │  - coordination-dlq                                     │ │
+│  └────────────────────────────────────────────────────────┘ │
+│                                                               │
+│  ┌────────────────────────────────────────────────────────┐ │
+│  │  Secrets & Config                                       │ │
+│  │  - AWS Secrets Manager (API keys)                      │ │
+│  │  - SSM Parameter Store (config)                         │ │
+│  └────────────────────────────────────────────────────────┘ │
+│                                                               │
+│  ┌────────────────────────────────────────────────────────┐ │
+│  │  Observability                                          │ │
+│  │  - CloudWatch Logs                                      │ │
+│  │  - CloudWatch Metrics                                   │ │
+│  │  - X-Ray Tracing                                        │ │
+│  └────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
+```
 
 ## Prerequisites
 
-1. **AWS CLI**: Configured with appropriate credentials
-2. **Terraform**: >= 1.0
-3. **API Keys**: Anthropic and/or OpenAI API keys
+- AWS CLI configured with appropriate credentials
+- Terraform >= 1.6.0
+- Docker (for building container images)
+- GitHub repository secrets configured:
+  - `AWS_ACCESS_KEY_ID`
+  - `AWS_SECRET_ACCESS_KEY`
+  - `ANTHROPIC_API_KEY`
+  - `OPENAI_API_KEY`
+  - `NOTION_API_KEY`
 
-## Quick Start
+## Modules
 
-### 1. Initialize Terraform
+### 1. `modules/networking`
+- VPC with public and private subnets
+- NAT Gateway for private subnet internet access
+- Security groups for agents and AI Gateway
+
+### 2. `modules/ai_gateway`
+- ECS Fargate service for AI Gateway
+- Application Load Balancer
+- Auto-scaling policies
+- CloudWatch logs and metrics
+
+### 3. `modules/agent_cluster`
+- ECS Fargate services for long-running agents
+- Lambda functions for event-driven agents
+- ECS task definitions with resource limits
+
+### 4. `modules/bus`
+- SQS queues for message bus
+- Dead-letter queues
+- Monitoring alarms
+
+## Deployment
+
+### Local Development
 
 ```bash
+# Use local JSONL bus
+export BUS_BACKEND=local_jsonl
+export AI_GATEWAY_ENDPOINT=http://localhost:8000
+
+# Run AI Gateway locally
+cd services/ai_gateway
+docker-compose up
+
+# Run agent
+python aican/agents/my_agent.py
+```
+
+### Cloud Deployment
+
+```bash
+# Navigate to terraform directory
 cd infra/aws/terraform
+
+# Initialize Terraform
 terraform init
+
+# Review planned changes
+terraform plan -var-file=environments/dev.tfvars
+
+# Deploy infrastructure
+terraform apply -var-file=environments/dev.tfvars
+
+# Outputs will include:
+# - AI Gateway endpoint URL
+# - SQS queue URLs
+# - ECS cluster ARN
 ```
 
-### 2. Create `terraform.tfvars`
-
-```hcl
-aws_region         = "us-east-1"
-environment        = "dev"
-project_name       = "aican-agents"
-anthropic_api_key  = "sk-ant-..."  # Your Anthropic API key
-openai_api_key     = "sk-..."      # Your OpenAI API key
-```
-
-**⚠️ IMPORTANT**: Never commit `terraform.tfvars` with secrets!
-
-### 3. Plan
+### Deploy via GitHub Actions
 
 ```bash
-terraform plan
+# Push to feature branch
+git push origin feature/cloud-migration
+
+# Create PR - CI will validate
+gh pr create --title "Cloud migration" --body "See docs/ai_agents_inventory.v3.md"
+
+# Merge to main - CD will deploy to staging
+# Manual approval required for production deployment
 ```
 
-Review the planned changes carefully.
+## Cost Estimation
 
-### 4. Apply
+**Monthly costs** (us-east-1, moderate usage):
+
+| Service | Configuration | Est. Cost |
+|---------|--------------|-----------|
+| **AI Gateway** | 1 ECS Fargate task (1 vCPU, 2GB RAM) | $30-40 |
+| **Agent Cluster** | 10 ECS Fargate tasks (avg 1 vCPU, 2GB RAM each) | $200-250 |
+| **Lambda Functions** | 3 functions, 1M invocations/month | $5-10 |
+| **SQS** | 10M requests/month | $4 |
+| **ALB** | 1 load balancer | $20 |
+| **Data Transfer** | 100GB/month | $9 |
+| **CloudWatch** | Logs + metrics | $10-15 |
+| **Secrets Manager** | 10 secrets | $4 |
+| **LLM Calls** | Anthropic/OpenAI (optimized routing) | $30-50 |
+| **Total** | | **~$312-432/month** |
+
+**Cost Optimization**:
+- Use Spot instances where possible (50% savings on ECS)
+- Intelligent model routing (use Haiku for simple tasks)
+- Scheduled scaling (scale down nights/weekends)
+- Response caching (reduce redundant LLM calls)
+
+**Expected savings from optimizations**: 20-30% = **~$250-340/month**
+
+## Security
+
+- All agents run in private subnets (no direct internet access)
+- API keys stored in AWS Secrets Manager (encrypted at rest)
+- Inter-service communication via VPC endpoints
+- AI Gateway enforces input/output guardrails
+- CloudWatch logs for audit trail
+- Network ACLs and security groups restrict traffic
+
+## Monitoring
+
+- **Golden Signals**:
+  - Latency: P50, P95, P99 tracked per agent
+  - Error Rate: Target <0.1%
+  - Throughput: Requests per second
+  - Saturation: CPU/memory utilization
+
+- **Alarms**:
+  - AI Gateway latency > 2s (P95)
+  - Any agent error rate > 1%
+  - SQS queue depth > 1000
+  - Monthly budget exceeds $400
+
+## Rollback
+
+If deployment fails:
 
 ```bash
-terraform apply
-```
+# Rollback to previous version
+terraform apply -var-file=environments/prod.tfvars -var="image_tag=v1.2.3"
 
-Type `yes` to confirm and deploy.
-
-### 5. Get Outputs
-
-```bash
-terraform output
-```
-
-This will show:
-- AI Gateway endpoint URL
-- SQS queue URL
-- EFS ID
-- ECS cluster name
-
-## Module Structure
-
-```
-terraform/
-├── main.tf              # Main configuration
-├── variables.tf         # Input variables
-├── outputs.tf           # Output values
-├── modules/
-│   ├── networking/      # VPC, subnets, NAT, etc.
-│   ├── ecs/             # ECS cluster configuration
-│   ├── ai_gateway/      # AI Gateway service
-│   └── agent_service/   # Template for agent services
-└── README.md            # This file
-```
-
-## Cost Estimate
-
-**Development Environment (minimal)**:
-- ECS Fargate (2 vCPU, 4GB RAM, 24/7): ~$60/month
-- EFS (100 GB): ~$30/month
-- SQS (1M messages): ~$0.40/month
-- Data transfer: ~$10/month
-
-**Total estimate**: ~$100/month
-
-**Production Environment**:
-- Scale up based on load
-- Use autoscaling for cost optimization
-- Expect $300-1000/month depending on usage
-
-## Security Notes
-
-1. **API Keys**: Stored in AWS Secrets Manager, never in code
-2. **Network**: Private subnets for services, public subnets for load balancers only
-3. **Encryption**: EFS and secrets encrypted at rest
-4. **IAM**: Least privilege principle for all roles
-
-## Customization
-
-### Add a New Agent Service
-
-1. Copy `modules/agent_service` template
-2. Customize for your agent
-3. Add to `main.tf`:
-
-```hcl
-module "my_agent" {
-  source = "./modules/agent_service"
-
-  project_name     = var.project_name
-  agent_name       = "my-agent"
-  container_image  = "my-agent:latest"
-  # ...
-}
-```
-
-### Change Region
-
-```hcl
-# In terraform.tfvars
-aws_region = "us-west-2"
-```
-
-Then run `terraform apply`.
-
-### Enable Multi-Region
-
-For disaster recovery:
-
-1. Duplicate infrastructure in secondary region
-2. Use Route 53 for failover routing
-3. Replicate secrets and EFS to secondary region
-
-## Maintenance
-
-### Update Services
-
-```bash
-# After pushing new container images
-terraform apply -target=module.ai_gateway
-```
-
-### View Logs
-
-```bash
-aws logs tail /ecs/aican-agents-dev --follow
-```
-
-### Destroy (Cleanup)
-
-**⚠️ WARNING**: This will delete ALL resources!
-
-```bash
-terraform destroy
-```
-
-## Troubleshooting
-
-### ECS Tasks Not Starting
-
-```bash
-# Check ECS task status
-aws ecs list-tasks --cluster aican-agents-dev --desired-status STOPPED
-aws ecs describe-tasks --cluster aican-agents-dev --tasks <task-id>
-```
-
-### Gateway Not Accessible
-
-```bash
-# Check target health
-aws elbv2 describe-target-health --target-group-arn <tg-arn>
-
-# Check security groups
-aws ec2 describe-security-groups --group-ids <sg-id>
-```
-
-### High Costs
-
-```bash
-# Check cost by service
-aws ce get-cost-and-usage \
-  --time-period Start=2025-11-01,End=2025-11-30 \
-  --granularity DAILY \
-  --metrics BlendedCost \
-  --group-by Type=SERVICE
+# Or destroy and redeploy
+terraform destroy -var-file=environments/prod.tfvars
+terraform apply -var-file=environments/prod.tfvars
 ```
 
 ## Support
 
-For issues or questions:
-- GitHub Issues: https://github.com/A-iCan/AiCan_2.0/issues
-- Docs: docs/ai_agents_inventory.v3.md
-
-## License
-
-See LICENSE file in repository root.
+For issues:
+- Check CloudWatch logs: `/aws/ecs/aican-agents`
+- Review X-Ray traces for distributed tracing
+- Post to Issue #525 for cloud migration questions
