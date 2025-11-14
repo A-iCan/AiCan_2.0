@@ -9,4 +9,5 @@ export * from './royalties';
 export * from './score';
 export * from './enumerate';
 export * from './ev';
+export * from './adaptiveBeam';
 

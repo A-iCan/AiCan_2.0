@@ -10,7 +10,9 @@ import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { loadProfile } from '@bxz/engine/config';
 import { Arrangement, Card } from '@bxz/engine/types';
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { caches, cacheMiddleware } from './cache.js';
+import GeminiService from './gemini-service.js';
+import ScoreMemoization from './score-memoization.js';
 
 const app = express();
 
@@ -100,7 +102,17 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   res.status(500).json({ error: 'INTERNAL_ERROR', message: errorMessage });
 });
 
-app.post('/analyze', async (req, res) => {
+// Health check endpoint with caching
+app.get('/health', cacheMiddleware('health'), (req, res) => {
+  res.status(200).json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    uptime: process.uptime(),
+    version: '1.0.0'
+  });
+});
+
+app.post('/analyze', cacheMiddleware('analyze'), async (req, res) => {
   try {
     const validated = AnalyzeSchema.parse(req.body);
     const { cards, beam } = validated;
@@ -125,14 +137,28 @@ app.post('/analyze', async (req, res) => {
   }
 });
 
-app.post('/score', (req, res) => {
+app.post('/score', cacheMiddleware('score'), (req, res) => {
   try {
     const validated = ScoreSchema.parse(req.body);
     const { mine, opp, profile } = validated;
-    
+
+    // H3 Optimization: Check memoization cache first
+    const memo = ScoreMemoization.getInstance();
+    const cachedScore = memo.getScore(mine as Arrangement);
+
+    if (cachedScore !== null) {
+      // Cache hit: return stored result with minimal processing
+      return res.json({ score: cachedScore, cached: true });
+    }
+
+    // Cache miss: compute and memoize result
     const rules = loadProfile(profile);
     const result = scoreHeadsUp(mine as Arrangement, opp as Arrangement, rules);
-    res.json(result);
+
+    // Memoize the score for future requests with same arrangement
+    memo.setScore(mine as Arrangement, result.score);
+
+    res.json({ ...result, cached: false });
   } catch (err) {
     // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
@@ -143,7 +169,7 @@ app.post('/score', (req, res) => {
   }
 });
 
-app.post('/ev', (req, res) => {
+app.post('/ev', cacheMiddleware('ev'), (req, res) => {
   try {
     const validated = EVSchema.parse(req.body);
     const { mine, samples = 1000, profile } = validated;
@@ -242,31 +268,18 @@ app.post('/explain', explainLimiter, (req, res, next) => {
     const validated = ExplainSchema.parse(req.body);
     const { arrangement, ev, candidateCount } = validated;
     
-    const apiKey = process.env.GEMINI_API_KEY;
-    if (!apiKey) {
+    // H1 Optimization: Use Gemini singleton (lazy-loaded on first request)
+    let geminiService: InstanceType<typeof GeminiService> | null = null;
+    try {
+      geminiService = GeminiService.getInstance();
+    } catch (err) {
       // Fallback: return deterministic explanation without LLM
       return res.json({
         strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
       });
     }
 
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ 
-      model: 'gemini-1.5-pro-latest',
-      generationConfig: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: 'object',
-          properties: {
-            strategicAssessment: {
-              type: 'string',
-              description: 'A concise (2-3 sentences) strategic assessment explaining why this arrangement is optimal or what trade-offs it represents.'
-            }
-          },
-          required: ['strategicAssessment']
-        }
-      }
-    });
+    const model = geminiService.getModel();
 
     // Format cards for prompt
     const formatCards = (cards: any[]): string => {
@@ -363,6 +376,18 @@ Provide a concise (2-3 sentences) strategic assessment explaining why this arran
     // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
+});
+
+// Cache statistics endpoint (admin/monitoring)
+app.get('/cache-stats', (req, res) => {
+  res.json({
+    health: caches.health.getStats(),
+    analyze: caches.analyze.getStats(),
+    score: caches.score.getStats(),
+    ev: caches.ev.getStats(),
+    explain: caches.explain.getStats(),
+    timestamp: new Date().toISOString()
+  });
 });
 
 app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));

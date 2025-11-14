@@ -15,7 +15,7 @@ from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
 from aican.agents.consolidated_code_agent import ConsolidatedCodeAgent
 from aican.agents.email_agent import EmailAgent
 from aican.agents.enhanced_base_agent import EnhancedResearchAgent
-from aican.agents.remote_dev import (
+from aican.agents.vscode import (
     AIIntegrationAgent,
     RemoteMonitoringAgent,
     RemoteSecurityAgent,
@@ -68,18 +68,11 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "aios_workflow": AiOSWorkflowAgent,
     "enhanced_research": EnhancedResearchAgent,
     "email": EmailAgent,
-    # Consolidated Code Agent - replaces multiple code generation agents
+    # Consolidated Code Agent - single entry (duplicates removed)
     "consolidated_code": ConsolidatedCodeAgent,
-    "code_generation": ConsolidatedCodeAgent,
-    "code_expert": ConsolidatedCodeAgent,
-    "code_agent": ConsolidatedCodeAgent,
-    "production_code": ConsolidatedCodeAgent,
     "behalf_negotiation": BehalfNegotiationAgent,
-    # Gemmie Agent - Gemini CLI Expert Orchestrator
+    # Gemmie Agent - Gemini CLI Expert Orchestrator (single entry)
     "gemmie": GemmieAgent,
-    "gemini_cli": GemmieAgent,
-    "gemmie_agent": GemmieAgent,
-    "gemini_orchestrator": GemmieAgent,
 }
 
 # Add development agents if available
