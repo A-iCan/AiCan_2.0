@@ -1,27 +1,11 @@
 import { Arrangement, Card, Rules } from './types';
 import { scoreHeadsUp } from './score';
 import { enumerateArrangements } from './enumerate';
+import tdist from '@stdlib/stats-base-dists-t';
 
 function deckMinus(all: Card[], mine: Card[]): Card[] {
-  const m = new Map<string, Card[]>();
-  // Group all cards by their string representation
-  all.forEach(c=>{
-    const key = `${c.r}${c.s}`;
-    if (!m.has(key)) m.set(key, []);
-    m.get(key)!.push(c);
-  });
-  // Remove mine cards
-  mine.forEach(c=>{
-    const key = `${c.r}${c.s}`;
-    const arr = m.get(key);
-    if (arr && arr.length > 0) arr.pop();
-  });
-  // Flatten remaining cards
-  const out: Card[] = [];
-  for (const cards of m.values()) {
-    out.push(...cards);
-  }
-  return out;
+  const mineSet = new Set(mine.map(c => `${c.r}${c.s}`));
+  return all.filter(c => !mineSet.has(`${c.r}${c.s}`));
 }
 
 export type EVResult = {
@@ -58,10 +42,11 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
   // Handle n=1 case: sample standard deviation is undefined, use 0
   const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
 
-  // Calculate 95% confidence interval using t-distribution approximation
-  // For large n (>30), t ≈ 1.96 (normal distribution)
-  const tValue = n > 30 ? 1.96 : 2.0; // Conservative for small samples
-  const marginOfError = tValue * (sd / Math.sqrt(n));
+  // Calculate 95% confidence interval using Student's t-distribution
+  const degreesOfFreedom = n - 1;
+  // For n=1, df=0. tdist.quantile returns NaN. Handle this case.
+  const tValue = degreesOfFreedom > 0 ? tdist.quantile(0.975, degreesOfFreedom) : 1.96;
+  const marginOfError = tValue * (sd / (Math.sqrt(n) + 1e-9)); // Add epsilon to avoid division by zero
   const ci95: [number, number] = [mean - marginOfError, mean + marginOfError];
 
   // Check convergence: CI width < 0.5 points

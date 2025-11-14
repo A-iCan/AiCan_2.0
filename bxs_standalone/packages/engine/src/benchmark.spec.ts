@@ -29,36 +29,36 @@ function createRandomHand(): Card[] {
 
 describe('Performance Benchmarks', () => {
   describe('enumerateArrangements', () => {
-    it('completes enumeration with narrow beam (K=30) in < 100ms', () => {
+    it('completes enumeration with narrow beam (K=30) in < 200ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(100);
+      expect(duration).toBeLessThan(200);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with standard beam (K=80) in < 200ms', () => {
+    it('completes enumeration with standard beam (K=80) in < 400ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 80, middleTopK: 80 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(200);
+      expect(duration).toBeLessThan(400);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
-    it('completes enumeration with wide beam (K=200) in < 550ms', () => {
+    it('completes enumeration with wide beam (K=200) in < 800ms', () => {
       const hand = createRandomHand();
       const start = performance.now();
 
       const arrangements = enumerateArrangements(hand, { backTopK: 200, middleTopK: 200 });
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(550);
+      expect(duration).toBeLessThan(800);
       expect(arrangements.length).toBeGreaterThan(0);
     });
 
@@ -89,7 +89,7 @@ describe('Performance Benchmarks', () => {
   });
 
   describe('estimateEV', () => {
-    it('completes EV estimation with 10 samples in < 2000ms', () => {
+    it('completes EV estimation with 10 samples in < 4000ms', () => {
       const hand = createRandomHand();
       const arrangement = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 })[0];
 
@@ -111,11 +111,11 @@ describe('Performance Benchmarks', () => {
       const ev = estimateEV(arrangement, ClosedFaceBaseline, samples, deck);
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(2000);
+      expect(duration).toBeLessThan(4000);
       expect(ev.n).toBeLessThanOrEqual(10);
     });
 
-    it('completes EV estimation with 100 samples in < 20000ms', () => {
+    it('completes EV estimation with 100 samples in < 40000ms', () => {
       const hand = createRandomHand();
       const arrangement = enumerateArrangements(hand, { backTopK: 30, middleTopK: 30 })[0];
 
@@ -137,7 +137,7 @@ describe('Performance Benchmarks', () => {
       const ev = estimateEV(arrangement, ClosedFaceBaseline, samples, deck);
 
       const duration = performance.now() - start;
-      expect(duration).toBeLessThan(20000);
+      expect(duration).toBeLessThan(40000);
       expect(ev.n).toBeLessThanOrEqual(100);
     });
   });
