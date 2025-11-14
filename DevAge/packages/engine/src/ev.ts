@@ -2,7 +2,9 @@ import { Arrangement, Card, Rules } from './types';
 import { scoreHeadsUp } from './score';
 import { enumerateArrangements } from './enumerate';
 
-const T_VALUES_95: Record<number, number> = {
+// Student's t-distribution critical values for 95% confidence (two-tailed)
+// Key = Degrees of Freedom (n - 1)
+export const T_VALUES_95: Record<number, number> = {
   1: 12.706,
   2: 4.303,
   3: 3.182,
@@ -34,14 +36,11 @@ const T_VALUES_95: Record<number, number> = {
   29: 2.045,
 };
 
-function getTValue(sampleCount: number): number {
-  const df = sampleCount - 1;
+export function getTValue(n: number): number {
+  const df = n - 1;
   if (df < 1) return Infinity;
-  if (df < 30) {
-    const lookup = T_VALUES_95[df];
-    if (lookup) return lookup;
-  }
-  return 1.96;
+  if (df < 30) return T_VALUES_95[df];
+  return 1.960;
 }
 
 function deckMinus(all: Card[], mine: Card[]): Card[] {
@@ -101,14 +100,16 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
   const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
 
   const tValue = getTValue(n);
-  if (!Number.isFinite(tValue)) {
-    return { mean, sd, n, pScoop: scoops/n, ci95: [-Infinity, Infinity], convergence: false };
-  }
-  const marginOfError = tValue * (sd / Math.sqrt(n));
-  const ci95: [number, number] = [mean - marginOfError, mean + marginOfError];
+  let ci95: [number, number] = [0, 0];
+  let convergence = false;
 
-  // Check convergence: CI width < 0.5 points
-  const convergence = (ci95[1] - ci95[0]) < 0.5;
+  if (!Number.isFinite(tValue)) {
+    ci95 = [-Infinity, Infinity];
+  } else {
+    const marginOfError = tValue * (sd / Math.sqrt(n));
+    ci95 = [mean - marginOfError, mean + marginOfError];
+    convergence = (ci95[1] - ci95[0]) < 0.5;
+  }
 
   return { mean, sd, n, pScoop: scoops/n, ci95, convergence };
 }
