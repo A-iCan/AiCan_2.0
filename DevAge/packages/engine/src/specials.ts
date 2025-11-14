@@ -69,45 +69,30 @@ export function isThreeStraights(cs: Card[]): boolean {
 export function isThreeFlushes(cs: Card[]): boolean {
   if (cs.length !== 13) return false;
 
-  const suits: Record<string, number> = cs.reduce((acc, c) => {
+  const suitCounts = cs.reduce<Record<string, number>>((acc, c) => {
     const suit = c.s as string;
     acc[suit] = (acc[suit] ?? 0) + 1;
     return acc;
-  }, {} as Record<string, number>);
+  }, {});
 
-  const suitKeys = Object.keys(suits);
+  const suits = Object.keys(suitCounts);
+  if (suits.length === 0) return false;
 
-  const canMake3CardFlush = (remainingSuits: Record<string, number>): boolean => {
-    for (const suit in remainingSuits) {
-      if (
-        Object.prototype.hasOwnProperty.call(remainingSuits, suit) &&
-        remainingSuits[suit]! >= 3
-      ) {
+  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean =>
+    Object.values(counts).some(count => count >= 3);
+
+  for (const suit1 of suits) {
+    const count1 = suitCounts[suit1] ?? 0;
+    if (count1 < 5) continue;
+    const afterFirst = { ...suitCounts, [suit1]: count1 - 5 };
+
+    for (const suit2 of suits) {
+      const count2 = afterFirst[suit2] ?? 0;
+      if (count2 < 5) continue;
+      const afterSecond = { ...afterFirst, [suit2]: count2 - 5 };
+
+      if (canMakeThreeCardFlush(afterSecond)) {
         return true;
-      }
-    }
-    return false;
-  };
-
-  for (let i = 0; i < suitKeys.length; i++) {
-    const suit1 = suitKeys[i]!;
-    if (Object.prototype.hasOwnProperty.call(suits, suit1) && suits[suit1]! >= 5) {
-      const remainingAfter1 = { ...suits };
-      remainingAfter1[suit1]! -= 5;
-
-      for (let j = i; j < suitKeys.length; j++) {
-        const suit2 = suitKeys[j]!;
-        if (
-          Object.prototype.hasOwnProperty.call(remainingAfter1, suit2) &&
-          remainingAfter1[suit2]! >= 5
-        ) {
-          const remainingAfter2 = { ...remainingAfter1 };
-          remainingAfter2[suit2]! -= 5;
-
-          if (canMake3CardFlush(remainingAfter2)) {
-            return true;
-          }
-        }
       }
     }
   }
