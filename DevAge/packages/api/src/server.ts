@@ -10,6 +10,7 @@ import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
 import { readFileSync } from 'fs';
+import rateLimit from 'express-rate-limit';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
 import ScoreMemoization from './score-memoization.js';
