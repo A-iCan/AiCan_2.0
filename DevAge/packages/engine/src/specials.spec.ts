@@ -110,13 +110,32 @@ describe('Special Hands Detection', () => {
       expect(isThreeFlushes(cards)).toBe(true);
     });
 
-    it('rejects hand with only two suits having 3+', () => {
+    it('detects three flushes when the suits differ for the front hand', () => {
       const cards: Card[] = [
         makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'), // 5 hearts
         makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), makeCard(6,'D'), makeCard(5,'D'), // 5 diamonds
         makeCard(4,'S'), makeCard(3,'S'), makeCard(2,'S') // 3 spades
       ];
       expect(isThreeFlushes(cards)).toBe(true);
+    });
+
+    it('detects three flushes from a single suit (13 hearts)', () => {
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'),
+        makeCard(9,'H'), makeCard(8,'H'), makeCard(7,'H'), makeCard(6,'H'), makeCard(5,'H'),
+        makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
+      ];
+      expect(isThreeFlushes(cards)).toBe(true);
+    });
+
+    it('rejects hand without enough cards to form two 5-card flushes', () => {
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), // only 4 hearts
+        makeCard(10,'D'), makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), // 4 diamonds
+        makeCard(6,'C'), makeCard(5,'C'), makeCard(4,'C'), // 3 clubs
+        makeCard(3,'S'), makeCard(2,'S') // 2 spades
+      ];
+      expect(isThreeFlushes(cards)).toBe(false);
     });
 
     it('rejects hand with only one flush', () => {
