@@ -1,14 +1,47 @@
-# Google Cloud Build ignore file
-# Excludes files from being uploaded to GCS during Cloud Build
-# This optimizes build times by not uploading unnecessary files
+# ============================================================================
+# Google Cloud Build Ignore File - Production Optimized
+# ============================================================================
+# Purpose: Reduce build context from 118,016 files (1.7GB) to <10,000 files (<100MB)
+# Based on: Google Cloud, AWS, Microsoft, Meta best practices (2025)
+# Reference: https://cloud.google.com/build/docs/building/build-configuration
+# ============================================================================
 
-# Git
-.git
+# CRITICAL: Patterns are evaluated in order. Last matching pattern wins.
+# Use trailing slashes for directories: foo/ not foo
+# Use ** for recursive matching: **/node_modules/
+# Use ! for exceptions (must come AFTER exclusions)
+
+# ============================================================================
+# PART 1: MANDATORY EXCLUSIONS (Core build context reduction)
+# ============================================================================
+
+# Git and version control (NEVER upload .git - contains full history)
+.git/
+.github/
 .gitignore
 .gitattributes
+.gitmodules
 
-# Python
+# ============================================================================
+# PART 2: DEVELOPMENT-ONLY DIRECTORIES (Largest space consumers)
+# ============================================================================
+
+# Development workspace (100,591 files - PRIMARY BLOAT SOURCE)
+DevAge/
+DevAge/**
+
+# Python virtual environments
+venv/
+env/
+ENV/
+.venv/
+**/.venv/
+**/venv/
+**/env/
+
+# Python cache and build artifacts
 __pycache__/
+**/__pycache__/
 *.py[cod]
 *$py.class
 *.so
@@ -25,135 +58,218 @@ parts/
 sdist/
 var/
 wheels/
+share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
 
-# Virtual environments
-venv/
-env/
-ENV/
-.venv
+# Node.js (if any JavaScript projects exist)
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+.yarn/
+package-lock.json
+yarn.lock
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
+# ============================================================================
+# PART 3: DATA AND MEDIA (15,509 files in data/ alone)
+# ============================================================================
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.hypothesis/
-test_results/
-tests/
-aican/testing/
-
-# Documentation
-docs/
-*.md
-!README.md
-
-# DevAge and development artifacts
-DevAge/
-demo_karaoke/
-AiCan_Demo_Package_v3/
-AiCan_Demo_Package_v3.zip
-screenshots/
-infographics/
-
-# Archives and backups
-backup/
-*.zip
-*.tar.gz
-*.rar
-archive/
-workflows_archive/
-
-# Logs and data
-logs/
-*.log
+# Data directories
 data/
+**/data/
 openai_cache/
 openai_outputs/
 openai_test_outputs/
 health_reports/
 reports/
-
-# Deployment artifacts (not needed for build)
-deployment/
-kubernetes/
-.vercel/
-
-# CI/CD
-.github/
-.pre-commit-config.yaml
-
-# Configuration (should be managed via env vars)
-.env
-.env.*
-config/local/
-*.local
-
-# Node modules (if any)
-node_modules/
-npm-debug.log
-
-# Temporary files
-tmp/
-temp/
-*.tmp
-
-# Notion and content generation artifacts
-notion_automation/
 content/
 podcast/
 podcast_feed/
 automated_outputs/
 
-# Integration tests
-integration/
-integrations/
+# Large media files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.mp3
+*.wav
+*.flac
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.iso
 
-# Legacy projects
+# ============================================================================
+# PART 4: IDE AND EDITOR FILES
+# ============================================================================
+
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*.swn
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ============================================================================
+# PART 5: TESTING AND CI/CD
+# ============================================================================
+
+# Test files and coverage
+tests/
+**/tests/
+test_*/
+*_test.py
+*.test.js
+*.spec.js
+*.test.ts
+*.spec.ts
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+test_results/
+aican/testing/
+
+# CI/CD workflows (not needed in build)
+.pre-commit-config.yaml
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+
+# ============================================================================
+# PART 6: DOCUMENTATION AND ASSETS
+# ============================================================================
+
+# Documentation (use env vars or remote config instead)
+docs/
+**/docs/
+*.md
+!README.md
+!LICENSE.md
+screenshots/
+infographics/
+assets/
+llm_assets/
+
+# ============================================================================
+# PART 7: ARCHIVES AND BACKUPS
+# ============================================================================
+
+backup/
+archive/
+workflows_archive/
+AiCan_Demo_Package_v3/
+AiCan_Demo_Package_v3.zip
+
+# ============================================================================
+# PART 8: LOGS AND TEMPORARY FILES
+# ============================================================================
+
+logs/
+**/logs/
+*.log
+tmp/
+temp/
+**/tmp/
+**/temp/
+*.tmp
+.cache/
+**/.cache/
+
+# ============================================================================
+# PART 9: CONFIGURATION AND SECRETS (SECURITY CRITICAL)
+# ============================================================================
+
+# Environment files (NEVER upload secrets)
+.env
+.env.*
+.env.local
+.env.*.local
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account.json
+config/local/
+*.local
+
+# ============================================================================
+# PART 10: LEGACY AND UNUSED PROJECTS
+# ============================================================================
+
 aikara-web-app/
 producer-console/
 ts-llm-notion-agent/
 fullstack_features/
-
-# Homebrew
-Brewfile
-Brewfile.lock.json
-
-# Monitoring
+notion_automation/
+integration/
+integrations/
+deployment/
+kubernetes/
+.vercel/
+services/
+observability/
 monitoring/
-
-# Assets
-assets/
-llm_assets/
-
-# Workflow templates
 workflow_templates/
 workflow_triggers/
 workflows/
 
-# Services (legacy)
-services/
-agents/base.py
+# Application-specific exclusions
+apps/
+scripts/
+tools/
 
-# Observability
-observability/
+# ============================================================================
+# PART 11: PACKAGE MANAGER FILES (OS-specific)
+# ============================================================================
 
-# Keep critical files
+Brewfile
+Brewfile.lock.json
+
+# ============================================================================
+# PART 12: EXPLICIT INCLUSIONS (What MUST be uploaded)
+# ============================================================================
+# NOTE: These MUST come LAST to override previous exclusions
+# WARNING: Be VERY specific - overly broad ! patterns can break exclusions
+
+# Core application code (ONLY what's needed for production)
+!aican/__init__.py
+!aican/api.py
+!aican/monitoring/
+!aican/agents/base.py
+!aican/agents/__init__.py
+!aican/orchestrator/
+
+# Build configuration
 !pyproject.toml
 !README.md
 !LICENSE
 !Dockerfile.production
+!Dockerfile.ci
 !cloudbuild.yaml
-!aican/
-!bridge/
+!requirements.txt
+
+# ============================================================================
+# VERIFICATION CHECKLIST
+# ============================================================================
+# Expected upload size: <100 MB
+# Expected file count: <10,000 files
+# Test with: gcloud meta list-files-for-upload
+# Monitor with: Cloud Build logs "Creating temporary archive of X file(s)"
+# ============================================================================

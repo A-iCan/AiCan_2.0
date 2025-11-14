@@ -1,100 +1,325 @@
-# CRITICAL: This file prevents massive build context uploads
-# Current repo: 11 GB, 615k files → Target: <100 MB, <10k files
+# ============================================================================
+# Docker Build Context Ignore File - Production Grade
+# ============================================================================
+# Purpose: Optimize Docker image size and build performance
+# Based on: Google, AWS, Meta, Microsoft container best practices (2025)
+# Note: This works AFTER .gcloudignore (for Cloud Build uploads)
+# ============================================================================
 
-# Development directories (MUST EXCLUDE - contains 10+ GB)
-DevAge/
-.venv/
-venv/
-env/
-node_modules/
-__pycache__/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+# SYNTAX GUIDE:
+# - Trailing slashes for directories: foo/ not foo
+# - ** for recursive matching: **/node_modules/
+# - ! for exceptions (must come AFTER exclusions)
+# - # for comments
+# - No regex support (only glob patterns)
 
-# Git history (MUST EXCLUDE - large)
+# ============================================================================
+# PART 1: VERSION CONTROL (NEVER include in container images)
+# ============================================================================
+
 .git/
 .github/
 .gitignore
 .gitattributes
+.gitmodules
+.gcloudignore
+.dockerignore
 
-# IDE files
+# ============================================================================
+# PART 2: DEVELOPMENT ENVIRONMENTS (100k+ files bloat source)
+# ============================================================================
+
+# Python virtual environments
+venv/
+env/
+ENV/
+.venv/
+**/.venv/
+**/venv/
+**/env/
+
+# Python cache and bytecode
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Python build artifacts
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Node.js
+node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm/
+.yarn/
+package-lock.json
+yarn.lock
+lerna-debug.log*
+.pnpm-debug.log*
+
+# ============================================================================
+# PART 3: IDE AND EDITOR FILES
+# ============================================================================
+
 .vscode/
 .idea/
 .claude/
 *.swp
 *.swo
 *.swn
+*~
 .DS_Store
-*.pyc
-*.pyo
+Thumbs.db
+Desktop.ini
+.project
+.classpath
+.settings/
+*.sublime-*
+.viminfo
 
-# Logs and data
-logs/
-*.log
-data/
-*.db
-*.sqlite
+# ============================================================================
+# PART 4: TESTING AND QUALITY ASSURANCE
+# ============================================================================
 
-# Tests (not needed in production)
+# Test directories
 tests/
-test_*.py
+**/tests/
+test/
+**/test/
+test_*/
 *_test.py
 *.test.js
 *.spec.js
-.coverage
-htmlcov/
+*.test.ts
+*.spec.ts
+__tests__/
 
-# Documentation (not needed in Docker)
+# Coverage and test results
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+test_results/
+coverage/
+*.cover
+.nyc_output/
+junit.xml
+
+# Quality tools cache
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.dmypy.json
+dmypy.json
+
+# ============================================================================
+# PART 5: CI/CD AND DEPLOYMENT (Not needed in runtime)
+# ============================================================================
+
+.github/
+.gitlab-ci.yml
+.travis.yml
+.circleci/
+.pre-commit-config.yaml
+Jenkinsfile
+azure-pipelines.yml
+cloudbuild.yaml
+docker-compose*.yml
+Dockerfile*
+!Dockerfile.production
+
+# ============================================================================
+# PART 6: DOCUMENTATION AND ASSETS
+# ============================================================================
+
 docs/
+**/docs/
 *.md
 !README.md
-LICENSE
-CONTRIBUTING.md
+screenshots/
+infographics/
+assets/
+llm_assets/
+examples/
+example/
 
-# Archives and backups
-archive/
-backup/
-*.tar.gz
-*.zip
-*.tgz
-*.bak
-*.old
+# ============================================================================
+# PART 7: DATA AND MEDIA (Security + Size optimization)
+# ============================================================================
 
-# Build artifacts
-dist/
-build/
-*.egg-info/
-.eggs/
-*.egg
+# Data directories
+data/
+**/data/
+openai_cache/
+openai_outputs/
+openai_test_outputs/
+health_reports/
+reports/
+content/
+podcast/
+podcast_feed/
+automated_outputs/
 
-# Temporary files
-tmp/
-temp/
-*.tmp
-.cache/
-
-# OS files
-Thumbs.db
-Desktop.ini
-
-# Large media files (if any)
+# Large media files (NEVER in containers)
 *.mp4
 *.mov
 *.avi
+*.mkv
 *.mp3
 *.wav
+*.flac
+*.ogg
+*.webm
 
-# Deployment configs (use env vars instead)
+# Archives
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+*.iso
+*.dmg
+*.pkg
+*.deb
+*.rpm
+
+# ============================================================================
+# PART 8: CONFIGURATION AND SECRETS (SECURITY CRITICAL)
+# ============================================================================
+
+# Environment files (Use env vars or secrets management instead)
 .env
 .env.*
+.env.local
+.env.*.local
+.envrc
+
+# Secrets and credentials (NEVER commit or containerize)
 *.pem
 *.key
+*.p12
+*.pfx
+*.cer
+*.crt
 credentials.json
 service-account.json
+secrets/
+**/secrets/
+config/local/
+*.local
+.aws/
+.gcp/
+.azure/
 
-# Only include what's needed:
-# - aican/ (source code)
-# - pyproject.toml (package definition)
-# - README.md (documentation)
-# - Dockerfile.production (build instructions)
+# ============================================================================
+# PART 9: LOGS AND TEMPORARY FILES
+# ============================================================================
+
+logs/
+**/logs/
+*.log
+tmp/
+temp/
+**/tmp/
+**/temp/
+*.tmp
+.cache/
+**/.cache/
+*.pid
+*.seed
+*.pid.lock
+
+# ============================================================================
+# PART 10: LEGACY AND DEVELOPMENT-ONLY PROJECTS
+# ============================================================================
+
+DevAge/
+DevAge/**
+aikara-web-app/
+producer-console/
+ts-llm-notion-agent/
+fullstack_features/
+notion_automation/
+integration/
+integrations/
+deployment/
+kubernetes/
+.vercel/
+observability/
+monitoring/
+workflow_templates/
+workflow_triggers/
+workflows/
+backup/
+archive/
+workflows_archive/
+
+# Scripts (not needed in production runtime)
+scripts/
+tools/
+
+# ============================================================================
+# PART 11: PLATFORM-SPECIFIC FILES
+# ============================================================================
+
+Brewfile
+Brewfile.lock.json
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.Spotlight-V100
+.Trashes
+
+# ============================================================================
+# EXPLICIT INCLUSIONS (Be VERY specific - broad patterns can break exclusions)
+# ============================================================================
+
+# Core application (ONLY what's needed for runtime)
+!aican/
+!aican/__init__.py
+!aican/api.py
+!aican/monitoring/
+!aican/agents/
+!aican/orchestrator/
+
+# Essential configuration
+!pyproject.toml
+!README.md
+!LICENSE
+!requirements.txt
+
+# ============================================================================
+# VERIFICATION
+# ============================================================================
+# Test locally: docker build -f Dockerfile.production -t test .
+# Expected context: <50 MB
+# Monitor: "Sending build context to Docker daemon"
+# ============================================================================
