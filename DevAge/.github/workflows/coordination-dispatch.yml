@@ -5,9 +5,10 @@ on:
     types: [coordination-dispatch]
 
 env:
-  CORRELATION_ID: ${{ github.event.client_payload.correlation_id }}
   IDEMPOTENCY_KEY: ${{ github.event.client_payload.idempotency_key }}
-  ISSUE_NUMBER: ${{ github.event.client_payload.issue }}
+  PRIORITY: ${{ github.event.client_payload.priority }}
+  POINTERS: ${{ toJson(github.event.client_payload.pointers) }}
+  OPERATION: ${{ github.event.client_payload.operation }}
 
 jobs:
   process-directive:
@@ -18,8 +19,10 @@ jobs:
       
       - name: "Log Dispatch Event"
         run: |
-          echo "Correlation ID: ${{ env.CORRELATION_ID }}"
-          echo "Issue: ${{ env.ISSUE_NUMBER }}"
+          echo "Idempotency Key: ${{ env.IDEMPOTENCY_KEY }}"
+          echo "Priority: ${{ env.PRIORITY }}"
+          echo "Operation: ${{ env.OPERATION }}"
+          echo "Pointers: ${{ env.POINTERS }}"
           echo "Event Type: ${{ github.event.action }}"
           echo "Payload: ${{ toJson(github.event.client_payload) }}"
       
@@ -27,11 +30,14 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh issue comment ${{ env.ISSUE_NUMBER }} -R teano-uTTu-9788/AiCan_2.0 --body "✅ Coordination dispatch received. Correlation ID: ${{ env.CORRELATION_ID }}"
+          # Extract issue number from pointers if available
+          ISSUE_NUM=$(echo '${{ env.POINTERS }}' | jq -r '.[] | select(contains("issues/525")) | split("/") | .[-1]' | head -1 || echo "525")
+          gh issue comment $ISSUE_NUM -R A-iCan/AiCan_2.0 --body "✅ Coordination dispatch received. Idempotency: ${{ env.IDEMPOTENCY_KEY }}, Priority: ${{ env.PRIORITY }}, Operation: ${{ env.OPERATION }}"
       
-      - name: "Run P0 Conformance Tests"
+      - name: "Process Directive"
         run: |
-          echo "Running P0 conformance tests for BXZ game-first engine..."
-          # TODO: Add actual test execution
-          echo "Tests would run here"
+          echo "Processing coordination directive..."
+          echo "This workflow can be extended to call router/ops scripts"
+          echo "or external tooling based on the operation type."
+          # TODO: Add router/ops script invocation based on operation type
 
