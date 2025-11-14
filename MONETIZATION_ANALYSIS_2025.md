@@ -299,8 +299,8 @@ Thresholds:
 - Customer acquisition: High CAC
 - **Risk Factor: 0.6**
 
-**NNP Score: (6 × 7 × 7 × 6) / (10^4 × 0.6) = 0.441**
-**VERDICT: INTEGRATE** (Adapt pricing, test MVP, validate market fit)
+**NNP Score: (6 × 7 × 7 × 6) / (10^4 × 0.6) = 0.294**
+**VERDICT: OMIT** (Below 0.40 threshold, heavy competition, revisit after $50K MRR)
 
 ---
 
@@ -478,7 +478,9 @@ Thresholds:
 
 ## IV. RECOMMENDED MONETIZATION STRATEGY
 
-### **PRIMARY PATH: Hybrid Content + API Model**
+### **PRIMARY PATH: Focused Content Platform Strategy**
+
+**Note:** Based on corrected NNP analysis (see MONETIZATION_CORRECTION.md), API Service has been moved to OMIT category (NNP: 0.294 < 0.40). Strategy now focuses exclusively on AiCan Studio for first 90 days.
 
 #### **Phase 1: Quick Wins (0-30 days) → Target: $2,500 MRR**
 
@@ -596,58 +598,30 @@ Product:
 - Referral program (20% lifetime commission)
 ```
 
-**2B. Launch API Service (MVP)**
+**2B. Unblock Chrome Extension (Optional)**
 ```
-Priority: P1 (NNP: 0.441 - INTEGRATE)
-Timeline: Days 45-75
-Investment: $1,000-2,000 (infra + docs)
-Expected: $2,000-5,000 MRR by day 90
+Priority: P2 (NNP: 0.206 - OMIT, but quick win if unblocked)
+Timeline: Days 45-52 (7 days)
+Investment: $100-300
+Expected: $500-1,000 MRR by day 90 (if payment unblocked)
+Status: Blocked by Gumroad product creation issue
 ```
 
-**Action Items:**
+**Action Items (if unblocked):**
 ```bash
-# Technical
-- [ ] Expose REST API endpoints (FastAPI)
-- [ ] Add API key authentication (JWT)
-- [ ] Deploy to Cloud Run / Railway / Render
-- [ ] Setup rate limiting + usage metering
-- [ ] Integrate Stripe metered billing
+# Option A: LemonSqueezy
+- [ ] Create LemonSqueezy account
+- [ ] Create product listing ($19 one-time)
+- [ ] Setup webhook for license delivery
+- [ ] Deploy license verification API
 
-# GTM (Go-To-Market)
-- [ ] Create developer documentation (Mintlify/Docusaurus)
-- [ ] Build API playground (Swagger UI)
-- [ ] Create code examples (Python, Node.js, cURL)
-- [ ] Launch on RapidAPI marketplace
-- [ ] Post on Hacker News
+# Option B: Direct Stripe
+- [ ] Build landing page
+- [ ] Stripe checkout integration
+- [ ] Automated email delivery
 ```
 
-**Pricing Tiers:**
-```
-FREE:
-- 100 agent executions/month
-- Rate limit: 10 req/min
-- Community support
-
-STARTER ($29/month):
-- 1,000 executions/month
-- Rate limit: 30 req/min
-- Email support
-- Target: 50 users → $1,450 MRR
-
-PRO ($99/month):
-- 10,000 executions/month
-- Rate limit: 100 req/min
-- Priority support
-- SLA: 99.5% uptime
-- Target: 30 users → $2,970 MRR
-
-ENTERPRISE (Custom):
-- Unlimited executions
-- Dedicated instances
-- Phone support
-- Custom SLA
-- Target: 3-5 clients → $5,000-15,000 MRR
-```
+**Note:** API Service (NNP: 0.294 - OMIT) has been deferred to Phase 3 (after $50K MRR) due to heavy competition and low technical readiness. Focus remains on content platform.
 
 ---
 
@@ -684,6 +658,15 @@ Product:
 
 **3B. Platform Expansion**
 ```
+API Service (Revisit Conditions):
+ONLY launch if AiCan Studio achieves:
+  ✅ $50,000+ MRR
+  ✅ 1,000+ paying customers
+  ✅ < 5% monthly churn
+  ✅ Team of 3-5 people
+  ✅ 10+ case studies published
+Then consider API Service MVP with differentiated positioning
+
 Vertical SaaS Spinoffs:
 - AiCan Video (YouTube automation) - $49/month
 - AiCan Deploy (DevOps automation) - $99/month
@@ -1057,26 +1040,26 @@ Target: $10,000 MRR by day 90
 
 ### INTEGRATE (Test & Adapt) - NNP 0.40-0.69
 ```
-2. API Service - NNP: 0.441
-   Action: MVP in 60 days
-   Investment: $1,000-2,000
-   Expected: $2,000 MRR (month 3)
-
-3. Enterprise Sales - NNP: 0.150
-   Action: After 100 customers
-   Investment: $5,000-20,000 (sales + SOC2)
-   Expected: $10,000+ MRR (month 9)
+NONE - All other strategies fall below 0.40 threshold
 ```
 
 ### OMIT (Deprioritize) - NNP < 0.40
 ```
+2. API Service - NNP: 0.294 (CORRECTED from 0.441)
+   Reason: Heavy competition (AWS/Azure), low readiness, below threshold
+   Action: Revisit after $50K MRR
+
+3. Enterprise Sales - NNP: 0.150
+   Reason: Requires traction first (100+ customers, case studies, SOC2)
+   Action: After achieving product-market fit
+
 4. Chrome Extension - NNP: 0.206
-   Reason: Payment blocked, low priority
-   Action: Revisit after unblocking
+   Reason: Payment integration blocked (Gumroad issue)
+   Action: Unblock payment processor first
 
 5. YouTube Automation - NNP: 0.010
-   Reason: Too slow, too risky
-   Action: Use for marketing only
+   Reason: 12-week timeline, algorithm risk, low ROI
+   Action: Use for marketing only, not revenue
 ```
 
 ---
