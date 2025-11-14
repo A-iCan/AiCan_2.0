@@ -34,7 +34,8 @@ const T_VALUES_95: Record<number, number> = {
   29: 2.045,
 };
 
-function getTValue(sampleCount: number): number {
+// Export for testing (regression guardrails)
+export function getTValue(sampleCount: number): number {
   const df = sampleCount - 1;
   if (df < 1) return Infinity;
   if (df < 30) {

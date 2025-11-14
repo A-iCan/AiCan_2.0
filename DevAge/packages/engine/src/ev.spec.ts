@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { estimateEV } from './ev';
+import { estimateEV, getTValue } from './ev';
 import { Card, Arrangement } from './types';
 import { ClosedFaceBaseline } from './royalties';
 import { parseCard, parse13 } from './cards';
@@ -163,6 +163,27 @@ describe('EV Estimation with Confidence Intervals', () => {
       // High variance should lead to wider CI
       const ciWidth = result.ci95[1] - result.ci95[0];
       expect(ciWidth).toBeGreaterThan(0);
+    });
+  });
+
+  describe('getTValue (Regression Guardrails)', () => {
+    it('should use the correct Student-t value for small N (Codex Bug #1019)', () => {
+      // N=5, so df=4. t-value should be 2.776
+      const n = 5;
+      const t = getTValue(n);
+      expect(t).toBe(2.776);
+    });
+
+    it('should use the Z-score (1.96) for large N', () => {
+      const n = 100; // N > 30
+      const t = getTValue(n);
+      expect(t).toBe(1.960);
+    });
+
+    it('should return Infinity for N=1 (undefined CI)', () => {
+      const n = 1;
+      const t = getTValue(n);
+      expect(t).toBe(Infinity);
     });
   });
 });
