@@ -98,12 +98,16 @@ PAYLOAD=$(jq -nc \
   --arg ik "$IDEMP_KEY" \
   '{source:"CG",role:"Research&MonetizationLead",correlation_id:$corr,idempotency_key:$ik}')
 
-if gh api -X POST "repos/$OWNER/$REPO/dispatches" \
-  -f "event_type=$EVENT_TYPE" \
-  -f "client_payload=$PAYLOAD" 2>&1; then
+# GitHub API requires client_payload as JSON object, not string
+DISPATCH_BODY=$(jq -nc \
+  --arg et "$EVENT_TYPE" \
+  --argjson cp "$PAYLOAD" \
+  '{event_type:$et,client_payload:$cp}')
+
+if echo "$DISPATCH_BODY" | gh api -X POST "repos/$OWNER/$REPO/dispatches" --input - 2>&1; then
   echo "  ✅ Dispatch triggered successfully"
 else
-  echo "  ⚠️  Failed to trigger dispatch (check permissions)"
+  echo "  ⚠️  Failed to trigger dispatch (check permissions or workflow exists)"
 fi
 echo ""
 
@@ -149,15 +153,20 @@ STATUS=$(jq -n \
     pointers:[$bus,$wf]
   }')
 
-if gh issue comment "$ISSUE" -R "$OWNER/$REPO" --body "```json
-$STATUS
-```" 2>&1; then
+STATUS_BODY=$(echo "$STATUS" | jq -c '.')
+COMMENT_BODY="\`\`\`json
+$STATUS_BODY
+\`\`\`"
+
+if echo "$COMMENT_BODY" | gh issue comment "$ISSUE" -R "$OWNER/$REPO" --body-file - 2>&1; then
   echo "  ✅ STATUS posted successfully"
 else
   echo "  ⚠️  Failed to post STATUS (may be rate limited)"
   echo ""
   echo "STATUS message (paste manually if needed):"
   echo "$STATUS" | jq '.'
+  echo ""
+  echo "Or use: gh issue comment $ISSUE -R $OWNER/$REPO --body-file <(echo '$COMMENT_BODY')"
 fi
 
 echo ""
