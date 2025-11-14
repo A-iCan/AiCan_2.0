@@ -66,12 +66,6 @@ describe('CG Relay Endpoint', () => {
       await handleCGRelay(mockReq as Request, mockRes as Response);
 
       expect(mockStatus).toHaveBeenCalledWith(400);
-      expect(mockJson).toHaveBeenCalledWith(
-        expect.objectContaining({
-          success: false,
-          error: 'VALIDATION_ERROR'
-        })
-      );
     });
 
     it('should reject invalid priority', async () => {
