@@ -13,7 +13,6 @@ import { Arrangement, Card } from '@bxz/engine/types';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
 import ScoreMemoization from './score-memoization.js';
-import { handleCGRelay } from './cg-relay.js';
 
 const app = express();
 
@@ -389,11 +388,6 @@ app.get('/cache-stats', (req, res) => {
     explain: caches.explain.getStats(),
     timestamp: new Date().toISOString()
   });
-});
-
-// CG Relay endpoint (coordination loop)
-app.post('/api/cg-relay', async (req, res) => {
-  await handleCGRelay(req, res);
 });
 
 app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
