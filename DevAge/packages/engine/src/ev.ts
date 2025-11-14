@@ -34,16 +34,14 @@ const T_VALUES_95: Record<number, number> = {
   29: 2.045,
 };
 
-// Make sure to export this function so the new test can see it
-export function getTValue(n: number): number {
-  if (n <= 1) return Infinity; // CI is undefined for N=1
-  const df = n - 1;
+function getTValue(sampleCount: number): number {
+  const df = sampleCount - 1;
+  if (df < 1) return Infinity;
   if (df < 30) {
     const lookup = T_VALUES_95[df];
     if (lookup) return lookup;
   }
-  // For N > 30, the Normal distribution (Z-score) is a safe approximation.
-  return 1.960;
+  return 1.96;
 }
 
 function deckMinus(all: Card[], mine: Card[]): Card[] {

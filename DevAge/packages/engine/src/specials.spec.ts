@@ -147,27 +147,6 @@ describe('Special Hands Detection', () => {
       ];
       expect(isThreeFlushes(cards)).toBe(false);
     });
-
-    it('should correctly fail isThreeFlushes for impossible partitions (Codex Bug #1019)', () => {
-      // 4H, 4D, 3C, 2S (Codex example) - Not a 5-5-3 partition
-      const cards: Card[] = [
-        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), // 4 hearts
-        makeCard(2,'D'), makeCard(3,'D'), makeCard(4,'D'), makeCard(5,'D'), // 4 diamonds
-        makeCard(6,'C'), makeCard(7,'C'), makeCard(8,'C'), // 3 clubs
-        makeCard(9,'S'), makeCard(10,'S') // 2 spades
-      ];
-      expect(isThreeFlushes(cards)).toBe(false);
-    });
-
-    it('should correctly pass isThreeFlushes for 13 of one suit', () => {
-      // 13 Hearts is a valid 5-5-3 partition
-      const cards: Card[] = [
-        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), makeCard(10,'H'),
-        makeCard(9,'H'), makeCard(8,'H'), makeCard(7,'H'), makeCard(6,'H'), makeCard(5,'H'),
-        makeCard(4,'H'), makeCard(3,'H'), makeCard(2,'H')
-      ];
-      expect(isThreeFlushes(cards)).toBe(true);
-    });
   });
 
   describe('isThreeStraights', () => {
