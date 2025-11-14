@@ -1,15 +1,16 @@
 # Production Dockerfile for AiCan FastAPI Application
 # Optimized for Google Cloud Run deployment
+# Uses pyproject.toml as single source of truth for dependencies
 
 FROM python:3.11-slim as builder
 
 # Set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
+    PIP_NO_CACHE_DIR=off \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# Install system dependencies
+# Install system dependencies required for building Python packages
 RUN apt-get update && apt-get install -y \
     gcc \
     g++ \
@@ -18,31 +19,17 @@ RUN apt-get update && apt-get install -y \
 # Create working directory
 WORKDIR /build
 
-# Copy package metadata AND source code for pip installation
+# Copy only dependency metadata files first
+# This leverages Docker layer caching - dependencies only rebuild if these files change
 COPY pyproject.toml README.md ./
-COPY aican ./aican
 
-# Install Python dependencies (dependencies only, NOT the aican package itself)
-# Optimization: Single RUN command reduces layers, pip cache speeds up rebuilds
+# Install dependencies from pyproject.toml using cache mount
+# Cache mount significantly speeds up rebuilds when dependencies haven't changed
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --upgrade pip && \
-    pip install \
-        fastapi>=0.115.0 \
-        uvicorn[standard]>=0.30.0 \
-        pydantic>=2.7 \
-        pydantic-settings>=2.3 \
-        httpx>=0.27 \
-        tenacity>=8.2 \
-        structlog>=24.1 \
-        opentelemetry-sdk>=1.26 \
-        opentelemetry-exporter-otlp>=1.26 \
-        prometheus-client>=0.20 \
-        aiohttp>=3.8 \
-        langgraph>=0.6 \
-        openai>=1.0 \
-        gunicorn
+    pip install --upgrade pip setuptools wheel && \
+    pip install .
 
-# Production stage
+# Production stage - minimal final image
 FROM python:3.11-slim
 
 # Set environment variables for production
@@ -51,26 +38,21 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PORT=8080 \
     PYTHONPATH=/app
 
-# Create non-root user
+# Create non-root user for security
 RUN useradd -m -u 1000 appuser && \
     mkdir -p /app && \
     chown appuser:appuser /app
 
 WORKDIR /app
 
-# Copy Python dependencies from builder
+# Copy installed Python packages from builder stage
 COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
 
-# CRITICAL FIX: Remove any partial aican installation from site-packages
-# This ensures the local /app/aican takes precedence and is fully available
-RUN rm -rf /usr/local/lib/python3.11/site-packages/aican* 2>/dev/null || true
-
-# Copy aican source code to /app/aican
-# This ensures ALL submodules (monitoring, agents, orchestrator) are available
+# Copy application source code
 COPY --chown=appuser:appuser aican ./aican
 
-# Fix permissions for dependencies
+# Fix permissions for installed packages
 RUN chown -R appuser:appuser /usr/local/lib/python3.11/site-packages && \
     chown -R appuser:appuser /usr/local/bin
 
@@ -80,11 +62,12 @@ USER appuser
 # Expose port for Cloud Run (Cloud Run uses PORT environment variable)
 EXPOSE 8080
 
-# Health check
+# Health check endpoint
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/health').read()" || exit 1
 
 # Run with gunicorn for production stability
+# Using uvicorn workers for ASGI support
 CMD exec gunicorn aican.api:app \
     --bind 0.0.0.0:${PORT} \
     --workers 2 \
