@@ -12,6 +12,7 @@ from typing import Dict, Type
 
 from aican.agents.aios_workflow_agent import AiOSWorkflowAgent
 from aican.agents.behalf_negotiation_agent import BehalfNegotiationAgent
+from aican.agents.claude_agent import ClaudeAgent
 from aican.agents.consolidated_code_agent import ConsolidatedCodeAgent
 from aican.agents.email_agent import EmailAgent
 from aican.agents.enhanced_base_agent import EnhancedResearchAgent
@@ -73,6 +74,12 @@ AGENT_REGISTRY: Dict[str, Type[BaseSpecializedAgent]] = {
     "behalf_negotiation": BehalfNegotiationAgent,
     # Gemmie Agent - Gemini CLI Expert Orchestrator (single entry)
     "gemmie": GemmieAgent,
+    "gemini_cli": GemmieAgent,
+    "gemmie_agent": GemmieAgent,
+    "gemini_orchestrator": GemmieAgent,
+    # Claude Agent
+    "claude": ClaudeAgent,
+    "claude_agent": ClaudeAgent,
 }
 
 # Add development agents if available

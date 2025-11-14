@@ -1,0 +1,28 @@
+{
+  "name": "@bxz/engine",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    "./types": "./src/types.ts",
+    "./cards": "./src/cards.ts",
+    "./rank5": "./src/rank5.ts",
+    "./rank3": "./src/rank3.ts",
+    "./specials": "./src/specials.ts",
+    "./legality": "./src/legality.ts",
+    "./royalties": "./src/royalties.ts",
+    "./score": "./src/score.ts",
+    "./enumerate": "./src/enumerate.ts",
+    "./ev": "./src/ev.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^1.6.0"
+  }
+}
+

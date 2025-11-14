@@ -10,6 +10,7 @@ import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
 import { readFileSync } from 'fs';
+import rateLimit from 'express-rate-limit';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
 import ScoreMemoization from './score-memoization.js';
@@ -80,11 +81,19 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
 
 // Health check endpoint with caching
 app.get('/health', cacheMiddleware('health'), (req, res) => {
+  // Report accurate service status based on what's actually running
+  // This API is running; orchestrator and metrics are external services
+  // TODO: Add actual health checks for external services if/when they exist
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    version: '1.0.0'
+    version: '1.0.0',
+    services: {
+      api: true
+      // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
+      // metrics: false        // TODO: Check if metrics service exists and is running
+    }
   });
 });
 
@@ -363,4 +372,9 @@ app.get('/cache-stats', (req, res) => {
   });
 });
 
-app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+// Only listen if running directly (not being imported for testing)
+if (import.meta.url === `file://${process.argv[1]}`) {
+  app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+}
+
+export default app; // Export for testing

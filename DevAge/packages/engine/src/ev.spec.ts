@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { estimateEV, getTValue } from './ev';
 import { Card, Arrangement } from './types';
 import { ClosedFaceBaseline } from './royalties';
+import { parseCard, parse13 } from './cards';
 
 function makeCard(r: number, s: 'C'|'D'|'H'|'S'): Card {
   return { r: r as any, s };
@@ -20,16 +21,6 @@ function createDeck(): Card[] {
 }
 
 describe('EV Estimation with Confidence Intervals', () => {
-  describe('getTValue', () => {
-    it('uses correct Student-t value for small sample sizes (n=5)', () => {
-      expect(getTValue(5)).toBe(2.776);
-    });
-
-    it('falls back to normal approximation for large samples (n=100)', () => {
-      expect(getTValue(100)).toBe(1.96);
-    });
-  });
-
   describe('estimateEV', () => {
     it('returns zero EV for empty samples', () => {
       const myArrangement: Arrangement = {
@@ -172,6 +163,47 @@ describe('EV Estimation with Confidence Intervals', () => {
       // High variance should lead to wider CI
       const ciWidth = result.ci95[1] - result.ci95[0];
       expect(ciWidth).toBeGreaterThan(0);
+    });
+  });
+
+  describe('getTValue - Student-t Distribution (PR #1019 regression tests)', () => {
+    it('returns correct Student-t value for N=5 (df=4, t=2.776)', () => {
+      // PR #1019 bug: Used hardcoded t=2.0 instead of rigorous lookup
+      // N=5 → df=4 → t(0.975, 4) = 2.776
+      const t = getTValue(5);
+      expect(t).toBe(2.776);
+    });
+
+    it('returns correct Student-t value for N=10 (df=9, t=2.262)', () => {
+      // N=10 → df=9 → t(0.975, 9) = 2.262
+      const t = getTValue(10);
+      expect(t).toBe(2.262);
+    });
+
+    it('returns Z-score (1.96) for large N (N>30)', () => {
+      // For N > 30 (df >= 30), Normal distribution approximation is valid
+      const t100 = getTValue(100);
+      expect(t100).toBe(1.96);
+
+      const t50 = getTValue(50);
+      expect(t50).toBe(1.96);
+    });
+
+    it('returns Student-t value for N=30 (df=29, t=2.045)', () => {
+      // N=30 still uses table lookup (df=29 < 30)
+      const t = getTValue(30);
+      expect(t).toBe(2.045);
+    });
+
+    it('returns Infinity for N=1 (CI undefined)', () => {
+      // With N=1, sample std dev is undefined, CI is infinite
+      const t = getTValue(1);
+      expect(t).toBe(Infinity);
+    });
+
+    it('returns Infinity for N=0 (invalid)', () => {
+      const t = getTValue(0);
+      expect(t).toBe(Infinity);
     });
   });
 });

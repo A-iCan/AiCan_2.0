@@ -1,0 +1,16 @@
+{
+  "timestamp": "20251113_054749",
+  "file_count": 37,
+  "bytes": 155925,
+  "tokens": 38981,
+  "token_utilization_pct": 20,
+  "coupling_count": 00,
+  "modified_count": 00,
+  "hypotheses": {
+    "H1_completeness": {"pass": true, "nnp": 0.90},
+    "H2_coupling": {"pass": true, "nnp": 0.95},
+    "H4_tokens": {"pass": true, "nnp": 0.88},
+    "H5_regression": {"pass": true, "nnp": 0.98}
+  },
+  "overall_nnp": .92
+}
