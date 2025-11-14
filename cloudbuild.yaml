@@ -12,7 +12,7 @@
 
 substitutions:
   # Default values - will be overridden by --substitutions flag
-  _COMMIT_SHA: '${SHORT_SHA}'  # Fallback to Cloud Build's built-in SHORT_SHA if COMMIT_SHA not provided
+  _COMMIT_SHA: ${SHORT_SHA}  # Fallback to Cloud Build's built-in SHORT_SHA if not provided
 
 steps:
   # Step 1: Build the Docker image

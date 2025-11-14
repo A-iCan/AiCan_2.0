@@ -78,8 +78,16 @@ export function isThreeFlushes(cs: Card[]): boolean {
   const suits = Object.keys(suitCounts);
   if (suits.length === 0) return false;
 
-  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean =>
-    Object.values(counts).some(count => count >= 3);
+  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean => {
+    // After assigning two 5-card flushes, exactly 3 cards must remain
+    // and all 3 must be the same suit
+    const remaining = Object.entries(counts)
+      .filter(([_, count]) => count > 0);
+
+    if (remaining.length !== 1) return false; // Must have cards from exactly 1 suit
+    const [_, count] = remaining[0];
+    return count === 3; // Must have exactly 3 cards of that suit
+  };
 
   for (const suit1 of suits) {
     const count1 = suitCounts[suit1] ?? 0;
