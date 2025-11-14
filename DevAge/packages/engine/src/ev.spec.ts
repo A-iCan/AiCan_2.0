@@ -1,8 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { estimateEV } from './ev';
+import { estimateEV, getTValue } from './ev';
 import { Card, Arrangement } from './types';
 import { ClosedFaceBaseline } from './royalties';
-import { parseCard, parse13 } from './cards';
 
 function makeCard(r: number, s: 'C'|'D'|'H'|'S'): Card {
   return { r: r as any, s };
@@ -21,6 +20,16 @@ function createDeck(): Card[] {
 }
 
 describe('EV Estimation with Confidence Intervals', () => {
+  describe('getTValue', () => {
+    it('uses correct Student-t value for small sample sizes (n=5)', () => {
+      expect(getTValue(5)).toBe(2.776);
+    });
+
+    it('falls back to normal approximation for large samples (n=100)', () => {
+      expect(getTValue(100)).toBe(1.96);
+    });
+  });
+
   describe('estimateEV', () => {
     it('returns zero EV for empty samples', () => {
       const myArrangement: Arrangement = {
