@@ -10,12 +10,10 @@ jobs:
   aidsm-enforcement:
     name: AiDSM Policy Enforcement
     runs-on: ubuntu-latest
-    # Explicit permissions block to satisfy GitHub Actions requirements
     permissions:
       contents: read
       pull-requests: read
       checks: write
-      id-token: write  # Required for OIDC authentication if needed
     
     steps:
       - name: Checkout code
