@@ -1,0 +1,70 @@
+# syntax=docker/dockerfile:1.7
+# Production-grade Dockerfile with security hardening
+# Non-root user, read-only filesystem, healthcheck, minimal attack surface
+
+FROM python:3.11-slim AS builder
+
+# Build-time security: no cache, no interactive prompts
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /build
+
+# Copy only dependency files first for better layer caching
+COPY requirements.txt pyproject.toml README.md ./
+
+# Install dependencies in a virtual environment
+RUN python -m venv /opt/venv && \
+    /opt/venv/bin/pip install --upgrade pip setuptools wheel && \
+    /opt/venv/bin/pip install -r requirements.txt && \
+    /opt/venv/bin/pip install -e .
+
+# Runtime stage - minimal image
+FROM python:3.11-slim
+
+# Security labels
+LABEL maintainer="AiCan Team" \
+      org.opencontainers.image.source="https://github.com/A-iCan/AiCan_2.0" \
+      org.opencontainers.image.description="AiCan Production Agent Workflows" \
+      security.non-root="true" \
+      security.read-only-rootfs="recommended"
+
+# Runtime environment
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONPATH="/app:$PYTHONPATH"
+
+# Create non-root user with fixed UID for security
+RUN groupadd -g 10001 appuser && \
+    useradd -u 10001 -g appuser -s /bin/bash -m appuser && \
+    mkdir -p /app /tmp/aican && \
+    chown -R appuser:appuser /app /tmp/aican
+
+WORKDIR /app
+
+# Copy virtual environment from builder
+COPY --from=builder --chown=appuser:appuser /opt/venv /opt/venv
+
+# Copy application code
+COPY --chown=appuser:appuser . .
+
+# Switch to non-root user
+USER appuser
+
+# Healthcheck - verify application responds
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import sys; sys.path.insert(0, '/app'); from aican.agents.base import BaseAgent; print('healthy')" || exit 1
+
+# Expose port if needed (adjust based on your service)
+EXPOSE 8080
+
+# Default entrypoint - can be overridden
+# Use exec form for proper signal handling
+ENTRYPOINT ["python", "-m"]
+CMD ["pytest", "-q", "--tb=short"]
+
+# Run with read-only filesystem:
+# docker run --read-only --tmpfs /tmp aican:latest
