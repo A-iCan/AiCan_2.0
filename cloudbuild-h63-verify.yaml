@@ -32,13 +32,13 @@ steps:
         echo "Running pytest on aican/adsm/..."
         cd /workspace
         python3 -m pytest aican/adsm/evaluator_tests.py aican/adsm/test_e2e_integration.py -v --tb=short 2>&1 | tee /workspace/test-results.txt
-        PYTEST_EXIT_CODE=$?
+        exit_code=$$?
         echo ""
         echo "====================================="
         echo "TEST EXECUTION COMPLETE"
-        echo "Exit code: $PYTEST_EXIT_CODE"
+        echo "Exit code: $$exit_code"
         echo "====================================="
-        exit $PYTEST_EXIT_CODE
+        exit $$exit_code
 
   # Step 3: Report results
   - name: 'gcr.io/cloud-builders/docker'
