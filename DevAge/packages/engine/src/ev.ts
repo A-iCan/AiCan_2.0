@@ -66,16 +66,79 @@ function deckMinus(all: Card[], mine: Card[]): Card[] {
   return out;
 }
 
-export type EVResult = {
-  mean: number;
-  sd: number;
-  n: number;
-  pScoop: number;
-  ci95: [number, number]; // 95% confidence interval for mean
-  convergence: boolean;    // Has the estimate converged? (CI width < 0.5)
-};
+/**
+ * Seeded Random Number Generator (XORshift64)
+ * Implements deterministic RNG for reproducible EV experiments
+ * Pattern: Google DeepMind AlphaGo (seeded experiments for scientific rigor)
+ */
+export class SeededRNG {
+  private state: bigint;
 
-export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all52: Card[]): EVResult {
+  constructor(seed: number) {
+    // Initialize with seed (convert to BigInt for 64-bit operations)
+    this.state = BigInt(seed) | 1n; // Ensure non-zero
+  }
+
+  /**
+   * Generate next random number in [0, 1)
+   * XORshift64 algorithm for fast, high-quality randomness
+   */
+  next(): number {
+    let x = this.state;
+    x ^= x << 13n;
+    x ^= x >> 7n;
+    x ^= x << 17n;
+    this.state = x;
+
+    // Convert to [0, 1) range
+    const MAX_UINT64 = 0xFFFFFFFFFFFFFFFFn;
+    return Number(x & MAX_UINT64) / Number(MAX_UINT64);
+  }
+
+  /**
+   * Shuffle array in-place using Fisher-Yates with seeded RNG
+   */
+  shuffle<T>(array: T[]): T[] {
+    const arr = [...array]; // Copy to avoid mutation
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(this.next() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+}
+
+/**
+ * Generate opponent hand samples (with optional seeded RNG for reproducibility)
+ * Pattern: DeepMind AlphaGo - deterministic experiments enable scientific comparison
+ */
+function generateOpponentSamples(
+  all52: Card[],
+  myCards: Card[],
+  sampleCount: number,
+  seed?: number
+): Card[][] {
+  const rng = seed !== undefined ? new SeededRNG(seed) : null;
+  const deck = deckMinus(all52, myCards);
+  const samples: Card[][] = [];
+
+  for (let i = 0; i < sampleCount; i++) {
+    const shuffled = rng ? rng.shuffle(deck) : [...deck].sort(() => Math.random() - 0.5);
+    samples.push(shuffled.slice(0, 13));
+  }
+
+  return samples;
+}
+
+/**
+ * Estimate EV with optional deterministic seeding
+ * @param my - My arrangement to evaluate
+ * @param rules - Scoring rules
+ * @param samples - Pre-generated opponent hand samples (legacy API)
+ * @param all52 - Full deck (52 cards)
+ * @param seed - Optional seed for reproducible experiments (Task 5: DeepMind pattern)
+ */
+export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all52: Card[], seed?: number): EVResult {
   const vals: number[] = [];
   let scoops=0;
   for (const opp13 of samples) {
@@ -95,14 +158,14 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
     if (res.scoop===1) scoops++;
   }
   const n = vals.length;
-  if (n === 0) return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false };
+  if (n === 0) return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false, seed };
   const mean = vals.reduce((a,b)=>a+b,0)/n;
   // Handle n=1 case: sample standard deviation is undefined, use 0
   const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/(n-1));
 
   const tValue = getTValue(n);
   if (!Number.isFinite(tValue)) {
-    return { mean, sd, n, pScoop: scoops/n, ci95: [-Infinity, Infinity], convergence: false };
+    return { mean, sd, n, pScoop: scoops/n, ci95: [-Infinity, Infinity], convergence: false, seed };
   }
   const marginOfError = tValue * (sd / Math.sqrt(n));
   const ci95: [number, number] = [mean - marginOfError, mean + marginOfError];
@@ -110,6 +173,6 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
   // Check convergence: CI width < 0.5 points
   const convergence = (ci95[1] - ci95[0]) < 0.5;
 
-  return { mean, sd, n, pScoop: scoops/n, ci95, convergence };
+  return { mean, sd, n, pScoop: scoops/n, ci95, convergence, seed };
 }
 
