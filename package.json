@@ -3,8 +3,11 @@
   "version": "1.0.0",
   "description": "AiCan serverless functions for Google Cloud Platform deployment",
   "main": "index.js",
+  "workspaces": [
+    "aikara-web-app"
+  ],
   "scripts": {
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "npm --workspaces run test"
   },
   "keywords": [
     "serverless",

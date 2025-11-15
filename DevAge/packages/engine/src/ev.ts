@@ -44,28 +44,6 @@ export function getTValue(sampleCount: number): number {
   return 1.96;
 }
 
-function deckMinus(all: Card[], mine: Card[]): Card[] {
-  const m = new Map<string, Card[]>();
-  // Group all cards by their string representation
-  all.forEach(c=>{
-    const key = `${c.r}${c.s}`;
-    if (!m.has(key)) m.set(key, []);
-    m.get(key)!.push(c);
-  });
-  // Remove mine cards
-  mine.forEach(c=>{
-    const key = `${c.r}${c.s}`;
-    const arr = m.get(key);
-    if (arr && arr.length > 0) arr.pop();
-  });
-  // Flatten remaining cards
-  const out: Card[] = [];
-  for (const cards of m.values()) {
-    out.push(...cards);
-  }
-  return out;
-}
-
 export type EVResult = {
   mean: number;
   sd: number;
