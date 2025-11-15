@@ -4,10 +4,11 @@
 # and discount optimization based on client profiles and unit economics.
 #
 # Architecture based on industry research from:
-# - Salesforce Einstein CPQ (99.8% quote accuracy)
-# - Stripe Billing (99.999% uptime, 200K events/sec)
-# - OpenAI token-based pricing model
-# - Chargebee usage-based billing patterns
+# - Salesforce Einstein CPQ (93% configuration error reduction via automated validation)
+# - Stripe Billing (99.999% uptime, 100K events/sec per business)
+# - Chargebee (200K events/sec throughput, <10ms latency)
+# - OpenAI token-based pricing model ($2.50/1M tokens GPT-4o, Nov 2025)
+# - Random Forest discount optimization (92% accuracy, 2024 research)
 
 name: "Sales & Pricing Agent"
 version: "v1.0.0"
@@ -123,7 +124,8 @@ tools:
   - name: "billing_api"
     type: "stripe_integration"
     endpoint: "https://api.stripe.com/v1"
-    description: "Create Stripe invoices and subscriptions for approved quotes"
+    api_version: "2024-10-28.acacia"  # Meters API (Oct 2024+)
+    description: "Create Stripe invoices and subscriptions using Meters API (NOT legacy usage-records). Legacy API removed March 2025."
     permissions: ["read", "write"]
     max_calls_per_day: 100
 
