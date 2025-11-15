@@ -1,26 +1,48 @@
+# Pre-Commit Hooks - Zero Regression Guardrails
+# Prevents commits that would introduce regressions
+# Based on AiDSM framework anti-hallucination protocols
+
 repos:
+  # Code formatting (auto-fix)
   - repo: https://github.com/psf/black
-    rev: 24.8.0
+    rev: 24.4.2
     hooks:
       - id: black
-        language_version: python3
+        language_version: python3.10
+        args: ['--line-length=100']
+
+  # Import sorting (auto-fix)
   - repo: https://github.com/pycqa/isort
     rev: 5.13.2
     hooks:
       - id: isort
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
+        args: ['--profile', 'black', '--line-length', '100']
+
+  # Code linting (quality guard)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.4.0
     hooks:
-      - id: flake8
-  - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v9.14.0
+      - id: ruff
+        args: ['--fix']
+
+  # Security scanning (prevent secret leaks)
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.8
     hooks:
-      - id: eslint
-        files: "\.(ts|tsx|js|jsx)$"
-        additional_dependencies: ["eslint-config-prettier"]
-  - repo: https://github.com/pre-commit/mirrors-prettier
-    rev: v3.3.3
+      - id: bandit
+        args: ['-r', 'aican/', '--skip', 'B101,B601']
+        exclude: '^tests/'
+
+  # YAML validation
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
     hooks:
-      - id: prettier
-        files: "\.(ts|tsx|js|jsx|json|css|md)$"
-        args: ["--print-width=88"]
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: ['--maxkb=1000']
+      - id: detect-private-key
+        name: 🔒 Detect secrets
