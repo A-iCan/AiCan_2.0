@@ -1,3 +1,12 @@
+# DevAge Product Agent Definition
+id: ProductAgent
+name: Product Agent (PA)
+description: Generates monetization artifacts (pricing, sales copy, product briefs) for DevApp features.
+tools: [github_repo_read, market_research_api]
+bus_interface:
+  listens_to: [DIRECTIVE/CreatePricingBrief, DIRECTIVE/DraftSalesCopy]
+  emits: [RESULT/PricingBrief, RESULT/SalesCopyDraft]
+config_path: DevAge/experiments/h59-product-agent.yaml
 # DevAge Agent Definition: Product Agent
 # Industry patterns: Salesforce AgentForce, Google Vertex AI, AWS Bedrock Agents
 #
