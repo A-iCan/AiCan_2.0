@@ -1,0 +1,69 @@
+# Cloud Build configuration for H63 ADSM verification
+# This ONLY runs tests - no deployment
+# Purpose: Verify ADSM tests execute in production CI/CD
+
+steps:
+  # Step 1: Set up Python environment
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'python-setup'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "Setting up Python 3.10 environment..."
+        apt-get update && apt-get install -y python3.10 python3-pip
+        pip install --upgrade pip
+        pip install pytest pytest-cov scipy numpy
+
+  # Step 2: Run ADSM tests in aican/adsm/
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'run-adsm-tests'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "====================================="
+        echo "H63 ADSM TEST EXECUTION (CLOUD BUILD)"
+        echo "====================================="
+        echo ""
+        echo "Test files found:"
+        find aican/adsm -name "*.py" -path "*test*"
+        echo ""
+        echo "Running pytest on aican/adsm/..."
+        cd /workspace
+        python3 -m pytest aican/adsm/evaluator_tests.py aican/adsm/test_e2e_integration.py -v --tb=short 2>&1 | tee /workspace/test-results.txt
+        TEST_EXIT_CODE=${PIPESTATUS[0]}
+        echo ""
+        echo "====================================="
+        echo "TEST EXECUTION COMPLETE"
+        echo "Exit code: $TEST_EXIT_CODE"
+        echo "====================================="
+        exit $TEST_EXIT_CODE
+
+  # Step 3: Report results
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'report-results'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo ""
+        echo "===== FINAL TEST REPORT ====="
+        if [ -f /workspace/test-results.txt ]; then
+          echo "Test output:"
+          tail -50 /workspace/test-results.txt
+        fi
+        echo ""
+        echo "Cloud Build execution completed."
+    waitFor: ['run-adsm-tests']
+
+options:
+  machineType: 'E2_HIGHCPU_4'
+  logging: CLOUD_LOGGING_ONLY
+  logStreamingOption: STREAM_ON
+
+timeout: 600s
+
+tags:
+  - 'h63-adsm-verification'
+  - 'testing'
