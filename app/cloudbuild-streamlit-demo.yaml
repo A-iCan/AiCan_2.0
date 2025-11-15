@@ -1,0 +1,56 @@
+# Cloud Build configuration for Streamlit Demo App
+# Builds and deploys 10-80-10 workflow demo to Cloud Run
+
+steps:
+  # Step 1: Build Streamlit Demo Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-streamlit-demo'
+    args:
+      - 'build'
+      - '--file=app/Dockerfile.production'
+      - '--tag=gcr.io/$PROJECT_ID/aican-streamlit-demo:latest'
+      - '--tag=gcr.io/$PROJECT_ID/aican-streamlit-demo:$BUILD_ID'
+      - '.'
+    timeout: 600s
+
+  # Step 2: Push to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-streamlit-demo'
+    args:
+      - 'push'
+      - '--all-tags'
+      - 'gcr.io/$PROJECT_ID/aican-streamlit-demo'
+    waitFor: ['build-streamlit-demo']
+
+  # Step 3: Deploy to Cloud Run
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'deploy-streamlit-demo'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'aican-streamlit-demo'
+      - '--image=gcr.io/$PROJECT_ID/aican-streamlit-demo:latest'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=8080'
+      - '--memory=1Gi'
+      - '--cpu=1'
+      - '--timeout=300'
+      - '--max-instances=5'
+      - '--min-instances=0'
+      - '--set-env-vars=STREAMLIT_SERVER_PORT=8080,STREAMLIT_SERVER_ADDRESS=0.0.0.0,STREAMLIT_SERVER_HEADLESS=true'
+    waitFor: ['push-streamlit-demo']
+
+options:
+  machineType: 'E2_HIGHCPU_8'
+  diskSizeGb: 100
+  logging: CLOUD_LOGGING_ONLY
+  logStreamingOption: STREAM_ON
+
+timeout: 1200s
+
+tags:
+  - 'streamlit'
+  - 'demo'
+  - 'aican'
