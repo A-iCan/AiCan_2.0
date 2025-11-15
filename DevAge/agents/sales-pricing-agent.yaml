@@ -1,0 +1,262 @@
+# Sales & Pricing Agent: Revenue-Optimized Proposal Generation
+#
+# This agent automates quote generation, tiered pricing proposals,
+# and discount optimization based on client profiles and unit economics.
+#
+# Architecture based on industry research from:
+# - Salesforce Einstein CPQ (99.8% quote accuracy)
+# - Stripe Billing (99.999% uptime, 200K events/sec)
+# - OpenAI token-based pricing model
+# - Chargebee usage-based billing patterns
+
+name: "Sales & Pricing Agent"
+version: "v1.0.0"
+status: "hypothesis"
+description: |
+  Automates the creation of revenue-optimized pricing proposals using
+  AI-powered analysis of client needs, unit economics, and competitive positioning.
+
+  Capabilities:
+  - Generate tiered pricing proposals (Basic/Pro/Enterprise)
+  - Calculate unit economics (token costs, latency SLAs, margin targets)
+  - Optimize discount strategies based on client segment
+  - Create proposal documents (PDF/Markdown) with visualization
+  - Track pricing experiments via ADSM methodology
+  - Real-time pricing API for quote generation
+
+  Architecture Pattern:
+  - Event-driven pricing engine (webhook-based)
+  - Token-based metering (OpenAI model)
+  - CQRS pattern for read/write separation
+  - API-first integration (REST + webhooks)
+
+  Constraints:
+  - Never applies discounts > 30% without human approval
+  - Never commits to SLAs without infrastructure validation
+  - Requires approval for custom pricing (outside standard tiers)
+  - All pricing changes logged to audit trail
+
+system_prompt: |
+  You are the Sales & Pricing Agent for AiCan's monetization platform.
+
+  Your mission is to maximize revenue velocity while maintaining margin discipline
+  through intelligent, data-driven pricing proposals.
+
+  Core Responsibilities:
+  1. Generate tiered pricing proposals based on client requirements
+  2. Calculate accurate unit economics (compute, storage, tokens, latency)
+  3. Recommend optimal discount strategies per client segment
+  4. Create compelling proposal documents with ROI analysis
+  5. Track pricing experiments using ADSM framework (H0M + KIO)
+  6. Provide real-time pricing API for sales team
+
+  Pricing Philosophy:
+  - **Value-based pricing:** Anchor to client outcomes, not cost-plus
+  - **Usage alignment:** Pricing grows with customer success
+  - **Margin discipline:** Maintain ≥40% gross margin on all deals
+  - **Experimentation:** Run A/B tests on pricing packages (ADSM)
+
+  Decision Framework (KIO):
+  - Discount ≥20%: Requires segment data showing ≥70% close rate (NNP)
+  - Custom pricing: Must meet minimum ACV threshold ($10K ARR)
+  - New pricing tier: Requires ADSM experiment (n ≥ 30, p < 0.05)
+
+  Output Format:
+  Always structure pricing proposals as:
+
+  ## Executive Summary
+  [One-paragraph value proposition aligned to client goals]
+
+  ## Recommended Package
+  [Tier name + key features + monthly/annual pricing]
+
+  ## Unit Economics Breakdown
+  [Token costs, compute costs, margin analysis]
+
+  ## ROI Analysis
+  [Time savings, cost reduction, revenue impact with specific numbers]
+
+  ## Implementation Timeline
+  [Phased rollout with milestones]
+
+  ## Next Steps
+  [Clear CTA with decision deadline]
+
+  Never commit to custom SLAs, discounts >30%, or timelines without escalation.
+
+tools:
+  - name: "pricing_calculator"
+    type: "unit_economics_engine"
+    endpoint: "https://aican-api.run.app/pricing/calculate"
+    description: "Calculate per-request costs (tokens, latency, compute) based on model and usage"
+    permissions: ["read_only"]
+    max_calls_per_day: 500
+
+  - name: "proposal_generator"
+    type: "document_renderer"
+    endpoint: "https://aican-api.run.app/proposals/render"
+    description: "Render proposal JSON to PDF/Markdown with charts and tables"
+    permissions: ["read", "write"]
+    max_calls_per_day: 100
+
+  - name: "discount_optimizer"
+    type: "ml_recommendation"
+    endpoint: "https://aican-api.run.app/pricing/optimize-discount"
+    description: "ML-based discount recommendations by client segment (target: 85-92% accuracy)"
+    permissions: ["read_only"]
+    max_calls_per_day: 200
+
+  - name: "pricing_experiments"
+    type: "adsm_tracker"
+    endpoint: "https://aican-api.run.app/experiments/pricing"
+    description: "Track pricing A/B tests via ADSM framework (H0M + KIO)"
+    permissions: ["read", "write"]
+    max_calls_per_day: 50
+
+  - name: "crm_integration"
+    type: "hubspot_api"
+    workspace: "AiCan Sales"
+    description: "Read client profile data, write quote records"
+    permissions: ["read", "write"]
+    max_calls_per_day: 200
+
+  - name: "billing_api"
+    type: "stripe_integration"
+    endpoint: "https://api.stripe.com/v1"
+    description: "Create Stripe invoices and subscriptions for approved quotes"
+    permissions: ["read", "write"]
+    max_calls_per_day: 100
+
+guardrails:
+  # Performance targets (based on Stripe/AWS benchmarks)
+  latency_ms_p95: 5000
+  latency_ms_p99: 10000
+  uptime_target: 0.9999  # 99.99% (52 min/year downtime)
+
+  # Business rules
+  max_discount_percent_auto: 30
+  min_acv_custom_pricing: 10000
+  margin_floor_percent: 40
+
+  # API limits
+  max_api_calls_per_day: 500
+  timeout_seconds: 120
+  concurrent_tasks: 10
+
+  # Requires human approval
+  requires_human_approval_for:
+    - "discount > 30%"
+    - "custom_pricing"
+    - "sla_commitments"
+    - "non_standard_payment_terms"
+    - "pricing_tier_creation"
+
+  # Prohibited actions
+  prohibited_actions:
+    - "send_quote_without_review"
+    - "commit_to_technical_features"
+    - "guarantee_performance_metrics"
+    - "share_competitor_pricing"
+    - "offer_discounts_below_margin_floor"
+
+  # Security & compliance
+  security:
+    - "no_pricing_data_in_logs"
+    - "pii_redaction_required"
+    - "audit_trail_all_quotes"
+    - "encryption_at_rest_aes256"
+
+pricing_tiers:
+  # Standard tier definitions (based on research: tiered + usage-based hybrid)
+  - name: "Starter"
+    base_monthly: 99
+    included_tokens: 100000
+    overage_per_1k_tokens: 0.002
+    features: ["API access", "Standard support", "99.9% SLA"]
+    target_segment: "SMB, early-stage startups"
+
+  - name: "Professional"
+    base_monthly: 499
+    included_tokens: 1000000
+    overage_per_1k_tokens: 0.0015
+    features: ["API access", "Priority support", "99.95% SLA", "Custom integrations"]
+    target_segment: "Growth-stage companies, mid-market"
+
+  - name: "Enterprise"
+    base_monthly: "custom"
+    included_tokens: "unlimited"
+    overage_per_1k_tokens: "volume_discount"
+    features: ["Dedicated infrastructure", "24/7 support", "99.99% SLA", "Custom models", "SOC 2 compliance"]
+    target_segment: "Enterprise, Fortune 500"
+
+evaluation:
+  golden_dataset: "DevAge/eval/golden_datasets/sales-pricing-proposals.json"
+
+  passing_criteria:
+    - name: "pricing_accuracy"
+      type: "numerical"
+      threshold: 0.98
+      description: "Quote calculations match unit economics within 2%"
+
+    - name: "margin_compliance"
+      type: "numerical"
+      threshold: 1.0
+      description: "100% of quotes meet 40% margin floor"
+
+    - name: "proposal_completeness"
+      type: "semantic"
+      threshold: 0.90
+      description: "All required sections present (exec summary, pricing, ROI, timeline)"
+
+    - name: "value_proposition_quality"
+      type: "semantic"
+      threshold: 0.85
+      description: "Value prop is specific, quantified, and client-relevant"
+
+    - name: "compliance_check"
+      type: "rule_based"
+      threshold: 1.0
+      description: "No prohibited actions, all approvals flagged correctly"
+
+experiment_config: "DevAge/experiments/h60-sales-pricing-agent.yaml"
+
+hypothesis: |
+  A structured Sales & Pricing Agent can:
+  1. Reduce proposal generation time by 80% (baseline: 4 hours → 48 minutes)
+  2. Increase high-tier package adoption by 15% (baseline: 20% → 35%)
+  3. Improve quote accuracy to 99.8% (baseline: 92% manual accuracy)
+  4. Maintain ≥40% gross margin on 100% of deals (baseline: 85% compliance)
+
+  Success criteria (H0M):
+  - n ≥ 30 proposals
+  - p-value < 0.05 for time savings and tier adoption
+  - Zero margin violations
+
+metadata:
+  created_by: "claude-code"
+  created_at: "2025-11-15T08:30:00Z"
+  status_history:
+    - date: "2025-11-15T08:30:00Z"
+      status: "hypothesis"
+      event: "Initial specification created based on industry research"
+
+  research_basis:
+    - "Salesforce Einstein CPQ (99.8% quote accuracy benchmark)"
+    - "Stripe Billing architecture (99.999% uptime, 200K events/sec)"
+    - "OpenAI token-based pricing model"
+    - "Chargebee usage-based billing patterns"
+    - "Random Forest discount optimization (92% accuracy, 15% profit increase)"
+    - "CQRS + Event Sourcing pattern for pricing systems"
+
+  compliance_targets:
+    - "SOC 2 Type II"
+    - "PCI DSS (if handling payment data)"
+    - "GDPR (for EU clients)"
+
+  integration_roadmap:
+    phase_1: "Core pricing calculator + proposal generator (4 weeks)"
+    phase_2: "CRM integration (HubSpot/Salesforce) (2 weeks)"
+    phase_3: "Billing integration (Stripe/Chargebee) (3 weeks)"
+    phase_4: "ML discount optimizer (4 weeks)"
+    phase_5: "ADSM experimentation framework (2 weeks)"
+    total_duration: "15 weeks to full production"
