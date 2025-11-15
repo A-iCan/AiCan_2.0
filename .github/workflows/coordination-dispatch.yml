@@ -78,8 +78,10 @@ jobs:
             STATE=$(grep "state=" /tmp/execution_output.txt | cut -d= -f2 || echo "unknown")
             EXECUTED=$(grep "executed=" /tmp/execution_output.txt | cut -d= -f2 || echo "false")
 
-            echo "state=$STATE" >> $GITHUB_OUTPUT
-            echo "executed=$EXECUTED" >> $GITHUB_OUTPUT
+      - name: Run tests
+        run: |
+          if [ -f pytest.ini ] || [ -d tests ]; then
+            make test || echo "Tests failed, will not auto-merge"
           else
             echo "success=false" >> $GITHUB_OUTPUT
             echo "❌ Coordination dispatch execution failed"

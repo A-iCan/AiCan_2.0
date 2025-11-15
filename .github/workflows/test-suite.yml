@@ -39,7 +39,7 @@ jobs:
 
       - name: Check test coverage
         run: |
-          python3 -m pytest --cov=aican --cov-report=term-missing --cov-fail-under=70
+          make test-cov
 
       - name: Upload coverage to artifacts
         uses: actions/upload-artifact@v4

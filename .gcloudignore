@@ -1,86 +1,58 @@
-# AiCan 2.0 gcloud Build Context Optimization
-# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
+# Cloud Build context exclusions
+# Significantly reduces build context from 2.7GB to minimal size
 
-# Development directories (MASSIVE - primary blocker)
-DevAge/
-.venv/
-venv/
-env/
-node_modules/
-
-# Git history and metadata
-.git/
-.github/
+# Version control
+.git
 .gitignore
-.gitattributes
 
-# IDE and editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
+# Large external directories - NOT NEEDED FOR DOCKER BUILD
+DevAge
+aicanfly
+devlab-sandbox
+apps
+02_Applications
+worktrees
+01_Core_Systems
+04_Logs_Monitoring
+06_Configuration
+products
+binh-xap-sam
+agents
+backups
+data
+scripts
+logs
+irad-framework
+platform_backup*
+htmlcov
 
-# Python cache and compiled files
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+# Development directories
+node_modules
+.venv
+venv
+__pycache__
+.pytest_cache
+*.egg-info
+.tox
 
-# Logs and temporary files
-logs/
-*.log
-tmp/
-temp/
-*.tmp
-
-# Test files  
-tests/
-test_*.py
-*_test.py
+# Test coverage and artifacts
 .coverage
-htmlcov/
-.tox/
 
-# Documentation (not needed for runtime)
-docs/
+# IDE
+.vscode
+.idea
+.DS_Store
+*.swp
+
+# Logs and cache
+*.log
+.cache
+
+# CI artifacts not needed for build
+.cloud-builds
+
+# Documentation (not needed for Docker build)
+docs
 *.md
-!README.md
-
-# Archives and backups
-archive/
-*.tar.gz
-*.zip
-*.bak
-*.old
-
-# CI/CD files (not needed in container)
-.gitlab-ci.yml
-.travis.yml
-Jenkinsfile
-azure-pipelines.yml
-
-# Build artifacts
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Database files
-*.db
-*.sqlite
-*.sqlite3
-
-# Environment files (secrets should use Secret Manager)
-.env
-.env.*
-*.pem
-*.key
-credentials.json
-
-# Claude Code specific
-.claude/
+LICENSE
+README.md
