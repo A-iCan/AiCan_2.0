@@ -31,8 +31,12 @@ reports/
 
 # Data and artifacts
 *.db
+*.db-journal
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
+*.sqlite3-journal
 *.log
 *.png
 *.jpg
@@ -42,7 +46,6 @@ reports/
 *.json
 !pyproject.toml
 !package.json
-!vercel.json
 
 # IDE
 .idea/
