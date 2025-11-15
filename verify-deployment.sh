@@ -2,7 +2,7 @@
 
 # Deployment Verification Script for License Verification Endpoint
 # Usage: ./verify-deployment.sh [BASE_URL]
-# Example: ./verify-deployment.sh https://devage-api.vercel.app
+# Example: ./verify-deployment.sh https://devage-api-XXXXXX.run.app
 
 set -e
 
@@ -13,8 +13,8 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Default URL or use provided argument
-BASE_URL="${1:-https://devage-api.vercel.app}"
+# Default URL or use provided argument (update with your Cloud Run URL)
+BASE_URL="${1:-https://devage-api.run.app}"
 ENDPOINT="${BASE_URL}/api/verify-license"
 
 echo -e "${BLUE}========================================${NC}"
