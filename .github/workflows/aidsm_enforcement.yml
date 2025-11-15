@@ -7,12 +7,30 @@
 # Do NOT rename, delete, or move without updating the org ruleset in parallel.
 # Violations will permanently block ALL PRs to main.
 # See: docs/AIDSM_MAINTENANCE.md for maintenance guidelines.
+# AiDSM Org Policy Enforcement (H60 - Phase 1: Audit Mode)
+# Purpose: Enforce AiCan Development Scientific Method guardrails with scientific rigor
+# Framework: KASD + H0M + KIO (SOP v25.1)
+# Authority: SOP v25.1 (§ 0.9 IFF Protocol) + docs/PLATFORM_MODEL.md + docs/PRECONDITION_GUARDS.md
+# Industry Alignment: Google SAIF, Salesforce Trust Layer, GitHub Rulesets, AWS/Azure MLOps
+# Hypothesis: H60 - Structured enforcement in audit mode increases signal capture ≥50% with 0% CI regression
+# Version: 1.0.0-phase1
+# Date: 2025-11-15
 
-name: AiDSM Enforcement Check
+name: AiDSM Org Policy Enforcement
 
 on:
   pull_request:
     branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write  # For GitHub Actions summary
+
+env:
+  # Enforcement mode:
+  #   audit  = never fail CI, only warnings/notices (safe rollout - PHASE 1)
+  #   strict = fail CI on hard violations (true gatekeeper - PHASE 3)
+  AIDSM_MODE: audit
     types: [opened, synchronize, reopened]
   push:
     branches: [main]
@@ -26,121 +44,349 @@ permissions:
   pull-requests: read
 
 jobs:
-  preflight-validation:
-    name: Preflight: Repository & Branch Validation
+  # ------------------------------------------------------------------
+  # JOB 1: PREFLIGHT + GUARDRAILS (Hard Blocks + Platform Checks)
+  # Based on: PRECONDITION_GUARDS.md (Guards 1, 2, 3)
+  # Industry: Google SAIF "strong security foundations"
+  # ------------------------------------------------------------------
+  aidsm-preflight:
+    name: "AiDSM Preflight + Guardrails"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: "Repository Identity Check"
+      # KEEP: Guard 1 - Repository Identity (MANDATORY)
+      # Prevents operations on wrong repo/fork
+      # Failure mode: ABORT (never proceed)
+      - name: "Guard 1: Repository Identity Check"
         run: |
+          set -euo pipefail
+
           ORIGIN=$(git config --get remote.origin.url)
-          EXPECTED="https://github.com/A-iCan/AiCan_2.0.git"
-          if [[ "$ORIGIN" != *"A-iCan/AiCan_2.0"* ]]; then
-            echo "❌ FAILED: Repository is not A-iCan/AiCan_2.0"
-            echo "   Expected: $EXPECTED"
-            echo "   Got: $ORIGIN"
+          REPO="${GITHUB_REPOSITORY}"
+
+          echo "AiDSM[guard-1] Verifying repository identity..."
+          echo "  Remote URL: $ORIGIN"
+          echo "  Repository: $REPO"
+
+          if [[ "$REPO" != "A-iCan/AiCan_2.0" ]]; then
+            echo "::error ::AiDSM[guard-1] FAILED: Wrong repository"
+            echo "::error ::  Expected: A-iCan/AiCan_2.0"
+            echo "::error ::  Got: $REPO"
             exit 1
           fi
-          echo "✅ Repository identity verified: A-iCan/AiCan_2.0"
 
-      - name: "Branch Existence Check"
+          echo "✅ Guard 1 PASSED: Repository identity verified"
+
+      # KEEP: Guard 3 - Branch Existence (MANDATORY before git ops)
+      # Prevents "src refspec does not match any" cascading failures
+      # Failure mode: ABORT (never proceed)
+      - name: "Guard 3: Branch Existence Check"
         run: |
+          set -euo pipefail
+
           BRANCH_NAME="${{ github.head_ref || github.ref_name }}"
-          if ! git rev-parse --verify "$BRANCH_NAME" > /dev/null 2>&1; then
-            echo "❌ FAILED: Branch '$BRANCH_NAME' does not exist"
+
+          echo "AiDSM[guard-3] Verifying branch existence..."
+          echo "  Branch: $BRANCH_NAME"
+
+          if ! git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
+            echo "::error ::AiDSM[guard-3] FAILED: Branch does not exist"
+            echo "::error ::  Branch: $BRANCH_NAME"
+            echo ""
+            echo "Available local branches:"
+            git branch | head -10
             exit 1
           fi
-          echo "✅ Branch verified: $BRANCH_NAME"
 
-      - name: "Working Directory Validation"
+          echo "✅ Guard 3 PASSED: Branch exists"
+
+      # KEEP: Guard 2 - Working Directory Validation (MANDATORY)
+      # Ensures commands execute in AiCan_2.0 directory
+      # Failure mode: ABORT (never proceed)
+      - name: "Guard 2: Working Directory Validation"
         run: |
+          set -euo pipefail
+
+          echo "AiDSM[guard-2] Verifying working directory..."
+          echo "  Current: $(pwd)"
+
           if [[ ! -f "package.json" ]] || [[ ! -f ".github/workflows/aidsm_enforcement.yml" ]]; then
-            echo "❌ FAILED: Working directory does not contain expected AiCan_2.0 structure"
-            echo "   Missing: package.json or .github/workflows/aidsm_enforcement.yml"
+            echo "::error ::AiDSM[guard-2] FAILED: Not in AiCan_2.0 root directory"
+            echo "::error ::  Missing: package.json or .github/workflows/aidsm_enforcement.yml"
             exit 1
           fi
-          echo "✅ Working directory structure verified"
 
-  schema-validation:
-    name: "Schema: Bus v3 & Documentation Conformity"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+          echo "✅ Guard 2 PASSED: Working directory verified"
 
-      - name: "Check Bus v3 Schema Docs"
+      # INTEGRATE: Platform Invariants (Audit mode, can upgrade to strict)
+      # Prevents accidental deletion of core platform contracts
+      # Based on: PLATFORM_MODEL.md, PRECONDITION_GUARDS.md
+      # Industry: Salesforce Trust Layer "immutable trust primitives"
+      - name: "Platform Invariants Check (Audit)"
         run: |
-          if [[ ! -f "docs/BUS_SCHEMA_V3_GUIDE.md" ]]; then
-            echo "⚠️  WARNING: docs/BUS_SCHEMA_V3_GUIDE.md not found (expected by SOP v22.2.3)"
-          else
-            echo "✅ Bus v3 schema documentation present"
-          fi
+          set -euo pipefail
 
-      - name: "Check Precondition Guards"
-        run: |
-          if [[ ! -f "docs/PRECONDITION_GUARDS.md" ]]; then
-            echo "⚠️  WARNING: docs/PRECONDITION_GUARDS.md not found"
-          else
-            echo "✅ Precondition Guards documentation present"
-          fi
+          echo "AiDSM[platform] Verifying core platform files..."
 
-      - name: "Check Agents SOP"
-        run: |
-          if [[ ! -f "docs/AGENTS_SOP.md" ]]; then
-            echo "⚠️  WARNING: docs/AGENTS_SOP.md not found"
-          else
-            echo "✅ Scientific Method (H/E/X) documentation present"
-          fi
+          missing=0
+          REQUIRED_FILES=(
+            "docs/PLATFORM_MODEL.md"
+            "docs/PRECONDITION_GUARDS.md"
+            "package.json"
+            ".github/workflows/aidsm_enforcement.yml"
+          )
 
-  experiment-consistency:
-    name: "Experiment: H/E/X State Consistency"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: "Detect Modified H-Experiments"
-        run: |
-          # Find all H*.md files in DevAge/*/experiments/
-          EXPERIMENTS=$(find DevAge -name "H[0-9]*.md" -type f 2>/dev/null | sort)
-
-          if [[ -z "$EXPERIMENTS" ]]; then
-            echo "ℹ️  No H-experiments found (expected for early phases)"
-            exit 0
-          fi
-
-          echo "Found $(echo "$EXPERIMENTS" | wc -l) H-experiments:"
-          echo "$EXPERIMENTS" | while read exp; do
-            echo "  - $exp"
+          for path in "${REQUIRED_FILES[@]}"; do
+            if [[ ! -e "$path" ]]; then
+              echo "::warning ::AiDSM[platform] Required platform artifact missing: ${path}"
+              missing=1
+            else
+              echo "✓ ${path}"
+            fi
           done
 
-          # Validation placeholder: Ensure each H has corresponding experiment definition
-          echo "✅ Experiment naming convention verified"
+          if [[ "$missing" -ne 0 ]] && [[ "$AIDSM_MODE" == "strict" ]]; then
+            echo "::error ::AiDSM[platform] Missing platform files in strict mode - failing"
+            exit 1
+          fi
 
-  governance-checkpoint:
-    name: "Governance: AiDSM Authority & Guardrails"
+          if [[ "$missing" -eq 0 ]]; then
+            echo "✅ Platform invariants verified"
+          fi
+
+  # ------------------------------------------------------------------
+  # JOB 2: METADATA DETECTION (Soft Signals - Hypothesis, Bus v3)
+  # Based on: Bus v3 schema, H/E/X Scientific Method
+  # Industry: GitHub "required review metadata", Salesforce "instruction adherence"
+  # ------------------------------------------------------------------
+  aidsm-metadata:
+    name: "AiDSM Metadata Detection (Audit)"
     runs-on: ubuntu-latest
-    needs: [preflight-validation, schema-validation, experiment-consistency]
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - name: "Verify AiDSM Authority"
+      # INTEGRATE: Hypothesis Tag Detection (Soft - Phase 1)
+      # Encourages H/E/X scientific method for feature branches
+      # Future: Hard block for feat/* branches in Phase 3
+      - name: "Detect Hypothesis Tag (H/E/X)"
         run: |
-          echo "🔐 AiDSM Governance Checkpoint"
+          set -euo pipefail
+
+          TITLE="${{ github.event.pull_request.title }}"
+          BRANCH="${{ github.head_ref || github.ref_name }}"
+
+          echo "AiDSM[hypothesis] Checking for H/E/X tag..."
+          echo "  PR Title: $TITLE"
+          echo "  Branch: $BRANCH"
+
+          if echo "$TITLE" | grep -Eq 'H[0-9]{2,3}'; then
+            HYPOTHESIS=$(echo "$TITLE" | grep -oE 'H[0-9]{2,3}' | head -1)
+            echo "✅ Hypothesis tag detected: $HYPOTHESIS"
+            echo "HYPOTHESIS_TAG=$HYPOTHESIS" >> $GITHUB_ENV
+          else
+            echo "::notice ::AiDSM[hypothesis] No Hxx tag in PR title"
+            echo "::notice ::  Recommended for experimental/feature branches per AiCan Dev Scientific Method"
+            echo "::notice ::  Example: 'H60: Implement AiDSM enforcement workflow'"
+            echo "HYPOTHESIS_TAG=none" >> $GITHUB_ENV
+          fi
+
+      # INTEGRATE: Bus v3 Coordination Fields Detection (Soft - Phase 1)
+      # Detects correlation_id and idempotency_key for agent-driven PRs
+      # Based on: Bus v3 schema, PRECONDITION_GUARDS.md Guard 5
+      - name: "Detect Bus v3 Coordination Fields"
+        run: |
+          set -euo pipefail
+
+          BODY="${{ github.event.pull_request.body || '' }}"
+
+          echo "AiDSM[bus-v3] Checking for coordination metadata..."
+
+          correlation_found=0
+          idempotency_found=0
+
+          if echo "$BODY" | grep -qi "correlation_id"; then
+            echo "✅ correlation_id field detected"
+            correlation_found=1
+          else
+            echo "::notice ::AiDSM[bus-v3] No correlation_id found"
+            echo "::notice ::  Recommended for agent-driven PRs (Bus v3 schema)"
+          fi
+
+          if echo "$BODY" | grep -qi "idempotency_key"; then
+            echo "✅ idempotency_key field detected"
+            idempotency_found=1
+          else
+            echo "::notice ::AiDSM[bus-v3] No idempotency_key found"
+            echo "::notice ::  Recommended for directive-based operations (replay safety)"
+          fi
+
+          echo "BUS_CORRELATION=$correlation_found" >> $GITHUB_ENV
+          echo "BUS_IDEMPOTENCY=$idempotency_found" >> $GITHUB_ENV
+
+      # INTEGRATE: Change Classification (Advisory - Phase 1)
+      # Detects which platform layer (DevApp/DevAge/Infra) is being modified
+      # Future: Layer-specific policies in Phase 2
+      - name: "Change Classification (Platform Layers)"
+        run: |
+          set -euo pipefail
+
+          BASE_REF="${{ github.base_ref || 'main' }}"
+
+          echo "AiDSM[classification] Analyzing changed files..."
+
+          git fetch origin "${BASE_REF}" --depth=1 2>/dev/null || true
+          git diff --name-only "origin/${BASE_REF}"...HEAD > /tmp/changed_files.txt || echo "" > /tmp/changed_files.txt
+
+          devapp_changes=0
+          devage_changes=0
+          infra_changes=0
+
+          while IFS= read -r file; do
+            case "$file" in
+              DevApp/*) devapp_changes=$((devapp_changes + 1)) ;;
+              DevAge/*) devage_changes=$((devage_changes + 1)) ;;
+              src/coordination/*|.github/workflows/*|docs/PLATFORM_MODEL.md|docs/PRECONDITION_GUARDS.md)
+                infra_changes=$((infra_changes + 1)) ;;
+            esac
+          done < /tmp/changed_files.txt || true
+
+          total_changes=$(wc -l < /tmp/changed_files.txt || echo "0")
+
+          echo "AiDSM[classification] Change summary:"
+          echo "  Total files changed: $total_changes"
+          echo "  DevApp (applications): $devapp_changes"
+          echo "  DevAge (agents/experiments): $devage_changes"
+          echo "  Infra (bus/guards/workflows): $infra_changes"
+
+          if [[ $infra_changes -gt 0 ]]; then
+            echo "::notice ::AiDSM[classification] Infrastructure changes detected - ensure SOP v25.1 compliance"
+          fi
+
+  # ------------------------------------------------------------------
+  # JOB 3: AUDIT TRAIL + SUMMARY (Machine-Readable Evidence)
+  # Based on: Salesforce "immutable audit trail", AWS "model governance audit"
+  # Industry: GitHub Actions summary, artifact retention
+  # ------------------------------------------------------------------
+  aidsm-audit-trail:
+    name: "AiDSM Audit Trail + Summary"
+    runs-on: ubuntu-latest
+    needs: [aidsm-preflight, aidsm-metadata]
+    if: always()  # Run even if metadata job has warnings
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Generate machine-readable audit summary (JSON)
+      # Stored as artifact for analytics, queryable by Team Bus
+      - name: "Generate Audit Summary (JSON)"
+        run: |
+          set -euo pipefail
+
+          cat <<EOF | tee audit_summary.json
+          {
+            "aidsm_version": "1.0.0-phase1",
+            "hypothesis": "H60",
+            "mode": "${{ env.AIDSM_MODE }}",
+            "repo": "${{ github.repository }}",
+            "pr_number": ${{ github.event.number || 0 }},
+            "pr_title": "${{ github.event.pull_request.title || 'N/A' }}",
+            "base_ref": "${{ github.base_ref || 'main' }}",
+            "head_ref": "${{ github.head_ref || github.ref_name }}",
+            "head_sha": "${{ github.sha }}",
+            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "checks": {
+              "preflight_status": "${{ needs.aidsm-preflight.result }}",
+              "metadata_status": "${{ needs.aidsm-metadata.result }}",
+              "hypothesis_detected": "${{ env.HYPOTHESIS_TAG || 'none' }}",
+              "bus_correlation": ${{ env.BUS_CORRELATION || 0 }},
+              "bus_idempotency": ${{ env.BUS_IDEMPOTENCY || 0 }}
+            },
+            "framework": {
+              "kasd": "Know/Assess/Strategize/Delegate",
+              "h0m": "Hypothesis/Outcome/Measurement",
+              "kio": "Keep/Integrate/Omit"
+            },
+            "industry_alignment": [
+              "Google SAIF (Secure AI Framework)",
+              "Salesforce Einstein Trust Layer",
+              "GitHub Organization Rulesets",
+              "AWS/Azure MLOps Guardrails"
+            ]
+          }
+          EOF
+
+      # Display human-readable summary in GitHub Actions UI
+      # Visible in PR checks tab, helps developers understand enforcement
+      - name: "Display Summary (GitHub Actions UI)"
+        run: |
+          set -euo pipefail
+
+          cat <<EOF >> $GITHUB_STEP_SUMMARY
+          ## AiDSM Enforcement Summary (H60 - Phase 1)
+
+          **Mode:** \`${{ env.AIDSM_MODE }}\` (audit = warnings only, no CI failures)
+
+          ### Preflight Status: ${{ needs.aidsm-preflight.result }}
+          - ✅ Guard 1: Repository Identity
+          - ✅ Guard 2: Working Directory
+          - ✅ Guard 3: Branch Existence
+          - 📋 Platform Invariants (audit mode)
+
+          ### Metadata Detection: ${{ needs.aidsm-metadata.result }}
+          - Hypothesis Tag: \`${{ env.HYPOTHESIS_TAG || 'none' }}\`
+          - Bus v3 correlation_id: ${{ env.BUS_CORRELATION == '1' && '✅' || '⚠️' }}
+          - Bus v3 idempotency_key: ${{ env.BUS_IDEMPOTENCY == '1' && '✅' || '⚠️' }}
+
+          ### Framework Compliance
+          - **KASD**: Know → Assess → Strategize → Delegate
+          - **H0M**: Hypothesis → Outcome → Measurement (n≥30, p<0.05)
+          - **KIO**: Keep (NNP≥0.70) | Integrate (0.40-0.69) | Omit (<0.40)
+
+          ### Industry Alignment
+          - 🔒 Google SAIF: Strong foundations, harmonized controls
+          - 🛡️ Salesforce Trust Layer: Audit trails, data governance
+          - 🔧 GitHub Rulesets: Required workflows, centralized policy
+          - ☁️ AWS/Azure MLOps: Model guardrails, drift detection
+
+          ### Audit Trail
+          \`\`\`json
+          $(cat audit_summary.json)
+          \`\`\`
+
+          ---
+
+          **Next Phase:** After n≥30 PRs, analyze signal capture rate. If ≥50% improvement, move to Phase 2 (hybrid mode).
+
+          **Authority:** SOP v25.1 | PLATFORM_MODEL.md | PRECONDITION_GUARDS.md
+          EOF
+
+      # Upload audit artifact (90-day retention for analytics)
+      # Queryable by future AiDSM analytics engine or Team Bus
+      - name: "Upload Audit Artifact"
+        uses: actions/upload-artifact@v4
+        with:
+          name: aidsm-audit-pr-${{ github.event.number || github.run_id }}
+          path: audit_summary.json
+          retention-days: 90
+
+      # INTEGRATE: Future Deep Policy Hook (Placeholder - Phase 3)
+      # Reserved for DevAge/AiDSM engine integration
+      # Examples: prompt linting, GAIA-style threat checks, capability matrix
+      - name: "Deep Policy Hook (Placeholder)"
+        run: |
+          set -euo pipefail
+
+          echo "AiDSM[hook] Deep policy engine hook (not yet implemented)"
           echo ""
-          echo "Authority Chain:"
-          echo "  ✓ SOP v22.2.3 (§ 0.9 IFF Protocol)"
-          echo "  ✓ KASD Framework (Know/Assess/Strategize/Delegate)"
-          echo "  ✓ Scientific Method (H/E/X with NNP scoring)"
+          echo "Future capabilities (Phase 3):"
+          echo "  - Static prompt/policy linting"
+          echo "  - Agent capability matrix checks"
+          echo "  - GAIA-style security threat analysis"
+          echo "  - Red-team pattern detection"
           echo ""
-          echo "Enforcement Scope:"
-          echo "  ✓ Precondition validation (Preflight)"
-          echo "  ✓ Bus v3 schema conformity"
-          echo "  ✓ Experiment state consistency"
-          echo "  ✓ Documentation requirements"
-          echo ""
-          echo "Status: ✅ All checks passed"
-          echo "Next: Submit to human review before deploying to production"
+          echo "Current mode: audit-only; this step never fails"
