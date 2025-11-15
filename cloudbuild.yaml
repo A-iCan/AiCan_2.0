@@ -45,10 +45,9 @@ steps:
   # Step 3: Push to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-image'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - 'docker push gcr.io/$PROJECT_ID/aican-api:latest'
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
     waitFor: ['build-image']
     env:
       - 'CLOUDSDK_BUILD_REGION=us-central1'
