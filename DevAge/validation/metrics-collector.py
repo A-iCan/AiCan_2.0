@@ -11,6 +11,7 @@ not structure checks or imports.
 import json
 import time
 import uuid
+import os
 from datetime import datetime
 from typing import Dict, Optional
 from dataclasses import asdict
@@ -122,6 +123,9 @@ class MetricsCollector:
         if filepath is None:
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             filepath = f"{self.output_dir}/metrics_{self.experiment_id}_{timestamp}.jsonl"
+
+        # Ensure output directory exists
+        os.makedirs(os.path.dirname(filepath) or self.output_dir, exist_ok=True)
 
         # Append-only (JSONL format for streaming)
         with open(filepath, 'a') as f:

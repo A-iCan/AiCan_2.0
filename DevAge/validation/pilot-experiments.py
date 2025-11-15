@@ -12,6 +12,7 @@ Success criteria:
 import sys
 import json
 from datetime import datetime
+from typing import Dict
 from h59_h60_scientific_framework import (
     H59Experiment, H60Experiment, ScientificValidator
 )
