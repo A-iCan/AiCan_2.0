@@ -74,3 +74,119 @@ jobs:
           fi
 
           echo "✅ AiDSM G1 enforcement passed."
+          echo "AiDSM[hook] Deep policy engine hook (not yet implemented)"
+          echo ""
+          echo "Future capabilities (Phase 3):"
+          echo "  - Static prompt/policy linting"
+          echo "  - Agent capability matrix checks"
+          echo "  - GAIA-style security threat analysis"
+          echo "  - Red-team pattern detection"
+          echo ""
+          echo "Current mode: audit-only; this step never fails"
+
+  # ------------------------------------------------------------------
+  # JOB 4: G1 ENFORCEMENT (Hard Guardrail - Hypothesis Discipline)
+  # Based on: docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.4 Guardrails
+  # Enforcement: FAIL PR if core surfaces changed without hypothesis file
+  # ------------------------------------------------------------------
+  aidsm-g1-enforcement:
+    name: "G1: Hypothesis Discipline (Hard Enforcement)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch for diff
+        run: |
+          set -euo pipefail
+          BASE_REF="${{ github.base_ref || 'main' }}"
+          echo "Fetching ${BASE_REF} for diff..."
+          git fetch origin "${BASE_REF}" --depth=50 || git fetch origin "${BASE_REF}"
+
+      - name: "G1: Enforce Hypothesis Discipline"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title || 'NO_TITLE' }}
+        run: |
+          set -euo pipefail
+
+          BASE_REF="${{ github.base_ref || 'main' }}"
+
+          echo "=== G1: Hypothesis Discipline Enforcement ==="
+          echo "PR Title: $PR_TITLE"
+          echo "Base: $BASE_REF"
+          echo ""
+
+          # Check for escape hatches first
+          if echo "$PR_TITLE" | grep -iE '\[HOTFIX\]' >/dev/null 2>&1; then
+            echo "🔓 [HOTFIX] PR detected – bypassing hypothesis requirement"
+            echo "   Reminder: If this changes user-visible behavior, add a follow-up hypothesis"
+            exit 0
+          fi
+
+          if echo "$PR_TITLE" | grep -iE '\[CHORE\]' >/dev/null 2>&1; then
+            echo "🔧 [CHORE] PR detected – bypassing hypothesis requirement"
+            exit 0
+          fi
+
+          # Get changed files
+          echo "Analyzing changed files..."
+          git diff --name-only "origin/${BASE_REF}"...HEAD > /tmp/changed_files.txt || {
+            echo "::warning::Could not compute diff - allowing PR to proceed"
+            exit 0
+          }
+
+          CHANGED_CORE=false
+          CHANGED_HYPOTHESIS=false
+
+          # Check for core surface changes
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              DevApp/*|DevAge/*|src/*|Read/*)
+                echo "  📍 Core surface change detected: $file"
+                CHANGED_CORE=true
+                ;;
+              docs/hypotheses/H[0-9]*.md)
+                echo "  ✅ Hypothesis file changed: $file"
+                CHANGED_HYPOTHESIS=true
+                ;;
+            esac
+          done < /tmp/changed_files.txt
+
+          echo ""
+          echo "Analysis Results:"
+          echo "  Core surfaces changed: $CHANGED_CORE"
+          echo "  Hypothesis file changed: $CHANGED_HYPOTHESIS"
+          echo ""
+
+          # Enforce G1: Core changes require hypothesis file
+          if [ "$CHANGED_CORE" = "true" ] && [ "$CHANGED_HYPOTHESIS" = "false" ]; then
+            echo "::error::❌ G1 VIOLATION: Hypothesis Discipline"
+            echo "::error::"
+            echo "::error::This PR modifies core platform surfaces (DevApp/DevAge/src/Read)"
+            echo "::error::but does NOT include a hypothesis file update."
+            echo "::error::"
+            echo "::error::Required Action:"
+            echo "::error::  1. Create or update a hypothesis file: docs/hypotheses/HXX_<slug>.md"
+            echo "::error::  2. Follow the template in docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.1"
+            echo "::error::  3. Reference the HXX in your PR title (e.g., 'feat(H62): ...')"
+            echo "::error::"
+            echo "::error::Escape Hatches (use sparingly):"
+            echo "::error::  - For urgent production fixes: Add [HOTFIX] to PR title"
+            echo "::error::  - For tooling/CI only: Add [CHORE] to PR title"
+            echo "::error::"
+            echo "::error::Authority: docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.4 (G1)"
+            exit 1
+          fi
+
+          if [ "$CHANGED_CORE" = "true" ] && [ "$CHANGED_HYPOTHESIS" = "true" ]; then
+            echo "✅ G1 PASSED: Core changes include hypothesis file"
+            echo "   This PR follows hypothesis-driven development principles"
+          else
+            echo "ℹ️  G1 N/A: No core surface changes detected"
+          fi
+
+          echo ""
+          echo "=== G1 Enforcement Complete ==="
