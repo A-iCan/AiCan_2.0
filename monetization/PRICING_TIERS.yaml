@@ -1,0 +1,90 @@
+# AiCan Monetization Pricing Tiers
+# ---
+# Defines SKU (Stock Keeping Unit) definitions for all product offerings
+# Referenced by: monetization-agent.yaml, OFFERS.md, DevApp billing
+# Last Updated: 2025-11-15
+
+pricing_tiers:
+  # TIER 1: Agent Platform Starter
+  # Target: Individual creators, hobbyists, startup founders
+  agent_platform_starter:
+    sku: "AICAN-AGENT-STARTER"
+    name: "Agent Platform Starter"
+    monthly_price_usd: 29
+    annual_price_usd: 290
+    description: "Single autonomous agent deployment + YouTube optimization"
+    features:
+      - agents_count: 1
+      - deployments_per_month: 10
+      - api_calls_limit: 10000
+      - priority: "standard"
+      - support: "community"
+    positioning:
+      elevator_pitch: "Run one autonomous agent to generate optimized YouTube content daily"
+      use_case: "Solo creators automating video generation"
+      success_metric: "First 10 optimized videos in 30 days"
+
+  # TIER 2: Guardrails Pro
+  # Target: Small to medium creators, productionized deployments
+  guardrails_pro:
+    sku: "AICAN-GUARDRAILS-PRO"
+    name: "Guardrails Pro"
+    monthly_price_usd: 99
+    annual_price_usd: 990
+    description: "Up to 5 agents + production guardrails + 24h support"
+    features:
+      - agents_count: 5
+      - deployments_per_month: 50
+      - api_calls_limit: 100000
+      - priority: "high"
+      - support: "email-24h"
+      - slo: "99.5%"
+    positioning:
+      elevator_pitch: "Production-grade multi-agent deployment with automated safety checks"
+      use_case: "Teams scaling creator workflows across multiple channels"
+      success_metric: "5 agents managing 100+ videos/month with <0.1% failure rate"
+
+  # TIER 3: Enterprise Autonomy
+  # Target: Enterprise, high-volume, custom integration
+  enterprise_autonomy:
+    sku: "AICAN-ENTERPRISE-AUTONOMY"
+    name: "Enterprise Autonomy"
+    monthly_price_usd: 499
+    annual_price_usd: 4990
+    description: "Unlimited agents + custom workflows + dedicated support"
+    features:
+      - agents_count: "unlimited"
+      - deployments_per_month: "unlimited"
+      - api_calls_limit: "unlimited"
+      - priority: "critical"
+      - support: "dedicated-slack"
+      - slo: "99.99%"
+      - custom_workflows: true
+      - white_label: true
+    positioning:
+      elevator_pitch: "White-label autonomous agent platform for enterprise scale"
+      use_case: "Large media companies, production studios, SaaS platforms"
+      success_metric: "1000+ agents, 99.99% uptime, <100ms latency"
+
+# Revenue Calculations (for monetization-agent reference)
+revenue_model:
+  description: "Monthly Recurring Revenue calculation"
+  formula: "(starter_subscriptions * 29) + (pro_subscriptions * 99) + (enterprise_subscriptions * 499)"
+  example:
+    starter_subscriptions: 50
+    pro_subscriptions: 20
+    enterprise_subscriptions: 2
+    monthly_mrr_usd: 4198  # (50*29) + (20*99) + (2*499)
+    annualized_arr_usd: 50376
+
+# Expansion Opportunities (future tiers)
+expansion_roadmap:
+  - sku_name: "Analytics Plus"
+    description: "Real-time analytics + custom dashboards"
+    estimated_price: 199
+    timeline: "Q1 2026"
+
+  - sku_name: "Marketplace Access"
+    description: "Pre-built workflows + integration library"
+    estimated_price: 149
+    timeline: "Q1 2026"
