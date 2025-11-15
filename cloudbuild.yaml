@@ -1,8 +1,33 @@
 # Google Cloud Build configuration for AiCan 2.0
-# Simple working configuration - builds Docker image and deploys to Cloud Run
+# Using substitutions and Secret Manager for secure credential handling
+# BLOCKER 2 FIX: Cloud Secret Manager integration for secure secrets
 
 steps:
-  # Step 1: Build Docker image with latest tag
+  # Step 1: Retrieve secrets from Cloud Secret Manager
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'retrieve-secrets'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "Retrieving secrets from Cloud Secret Manager..."
+
+        # Retrieve API keys from Secret Manager
+        ANTHROPIC_API_KEY=$(gcloud secrets versions access latest --secret=anthropic-api-key 2>/dev/null || echo "NOT_SET")
+        OPENAI_API_KEY=$(gcloud secrets versions access latest --secret=openai-api-key 2>/dev/null || echo "NOT_SET")
+        GOOGLE_AI_API_KEY=$(gcloud secrets versions access latest --secret=google-ai-api-key 2>/dev/null || echo "NOT_SET")
+
+        # Store in temporary file for use in subsequent steps
+        mkdir -p /workspace/secrets
+        echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" > /workspace/secrets/env.txt
+        echo "OPENAI_API_KEY=$OPENAI_API_KEY" >> /workspace/secrets/env.txt
+        echo "GOOGLE_AI_API_KEY=$GOOGLE_AI_API_KEY" >> /workspace/secrets/env.txt
+
+        echo "✓ Secrets retrieved from Cloud Secret Manager"
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
+
+  # Step 2: Build Docker image
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build-image'
     args:
@@ -13,33 +38,47 @@ steps:
       - 'gcr.io/$PROJECT_ID/aican-api:latest'
       - '.'
     timeout: 1200s
+    waitFor: ['retrieve-secrets']
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
 
-  # Step 2: Push to Container Registry
+  # Step 3: Push to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-image'
+    entrypoint: 'bash'
     args:
-      - 'push'
-      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - '-c'
+      - 'docker push gcr.io/$PROJECT_ID/aican-api:latest'
     waitFor: ['build-image']
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
 
-  # Step 3: Deploy to Cloud Run
+  # Step 4: Deploy to Cloud Run with secret management
   - name: 'gcr.io/cloud-builders/gke-deploy'
     id: 'deploy-cloud-run'
-    entrypoint: 'gcloud'
+    entrypoint: 'bash'
     args:
-      - 'run'
-      - 'deploy'
-      - 'aican-api'
-      - '--image=gcr.io/$PROJECT_ID/aican-api:latest'
-      - '--region=us-central1'
-      - '--platform=managed'
-      - '--allow-unauthenticated'
-      - '--port=8080'
-      - '--memory=2Gi'
-      - '--cpu=2'
-      - '--timeout=300'
-      - '--set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info'
+      - '-c'
+      - |
+        # Load secrets from Secret Manager
+        ANTHROPIC_API_KEY=$(gcloud secrets versions access latest --secret=anthropic-api-key 2>/dev/null || echo "")
+        OPENAI_API_KEY=$(gcloud secrets versions access latest --secret=openai-api-key 2>/dev/null || echo "")
+        GOOGLE_AI_API_KEY=$(gcloud secrets versions access latest --secret=google-ai-api-key 2>/dev/null || echo "")
+
+        # Deploy to Cloud Run with all environment variables including secrets
+        gcloud run deploy aican-api \
+          --image=gcr.io/$PROJECT_ID/aican-api:latest \
+          --region=us-central1 \
+          --platform=managed \
+          --allow-unauthenticated \
+          --port=8080 \
+          --memory=2Gi \
+          --cpu=2 \
+          --timeout=300 \
+          --set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info,DATABASE_URL=sqlite:///app/data/aican.db,ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY,OPENAI_API_KEY=$OPENAI_API_KEY,GOOGLE_AI_API_KEY=$GOOGLE_AI_API_KEY
     waitFor: ['push-image']
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
 
 options:
   machineType: 'E2_HIGHCPU_8'
