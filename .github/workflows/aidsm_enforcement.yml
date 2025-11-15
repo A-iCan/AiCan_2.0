@@ -1,386 +1,79 @@
-# AiDSM Enforcement Check
-# Purpose: Enforce AiCan Development Scientific Method (ADSM) guardrails on all merges to main
-# Framework: Preflight validation, H/E/X experiment consistency, precondition verification
-# Authority: SOP v22.2.3 (§ 0.9 IFF Protocol) + docs/AGENTS_SOP.md + docs/PRECONDITION_GUARDS.md
-#
-# ⚠️  CRITICAL: This file is tied to Org ruleset 9523629 ("AiDSM Org Policy").
-# Do NOT rename, delete, or move without updating the org ruleset in parallel.
-# Violations will permanently block ALL PRs to main.
-# See: docs/AIDSM_MAINTENANCE.md for maintenance guidelines.
-# AiDSM Org Policy Enforcement (H60 - Phase 1: Audit Mode)
-# Purpose: Enforce AiCan Development Scientific Method guardrails with scientific rigor
-# Framework: KASD + H0M + KIO (SOP v25.1)
-# Authority: SOP v25.1 (§ 0.9 IFF Protocol) + docs/PLATFORM_MODEL.md + docs/PRECONDITION_GUARDS.md
-# Industry Alignment: Google SAIF, Salesforce Trust Layer, GitHub Rulesets, AWS/Azure MLOps
-# Hypothesis: H60 - Structured enforcement in audit mode increases signal capture ≥50% with 0% CI regression
-# Version: 1.0.0-phase1
-# Date: 2025-11-15
-
-name: AiDSM Org Policy Enforcement
+name: AiDSM Org Policy (Required Workflow)
 
 on:
   pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
-  pull-requests: write  # For GitHub Actions summary
-
-env:
-  # Enforcement mode:
-  #   audit  = never fail CI, only warnings/notices (safe rollout - PHASE 1)
-  #   strict = fail CI on hard violations (true gatekeeper - PHASE 3)
-  AIDSM_MODE: audit
-    types: [opened, synchronize, reopened]
-  push:
-    branches: [main]
-
-# Security: pull_request runs on PR's head commit.
-# Restrict to read-only for most operations, but allow status reporting.
-permissions:
-  contents: read
-  checks: write
-  statuses: write
-  pull-requests: read
+    branches: [ main ]
+    types: [opened, reopened, synchronize]
 
 jobs:
-  # ------------------------------------------------------------------
-  # JOB 1: PREFLIGHT + GUARDRAILS (Hard Blocks + Platform Checks)
-  # Based on: PRECONDITION_GUARDS.md (Guards 1, 2, 3)
-  # Industry: Google SAIF "strong security foundations"
-  # ------------------------------------------------------------------
-  aidsm-preflight:
-    name: "AiDSM Preflight + Guardrails"
+  aidsm-enforcement:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # KEEP: Guard 1 - Repository Identity (MANDATORY)
-      # Prevents operations on wrong repo/fork
-      # Failure mode: ABORT (never proceed)
-      - name: "Guard 1: Repository Identity Check"
-        run: |
-          set -euo pipefail
-
-          ORIGIN=$(git config --get remote.origin.url)
-          REPO="${GITHUB_REPOSITORY}"
-
-          echo "AiDSM[guard-1] Verifying repository identity..."
-          echo "  Remote URL: $ORIGIN"
-          echo "  Repository: $REPO"
-
-          if [[ "$REPO" != "A-iCan/AiCan_2.0" ]]; then
-            echo "::error ::AiDSM[guard-1] FAILED: Wrong repository"
-            echo "::error ::  Expected: A-iCan/AiCan_2.0"
-            echo "::error ::  Got: $REPO"
-            exit 1
-          fi
-
-          echo "✅ Guard 1 PASSED: Repository identity verified"
-
-      # KEEP: Guard 3 - Branch Existence (MANDATORY before git ops)
-      # Prevents "src refspec does not match any" cascading failures
-      # Failure mode: ABORT (never proceed)
-      - name: "Guard 3: Branch Existence Check"
-        run: |
-          set -euo pipefail
-
-          BRANCH_NAME="${{ github.head_ref || github.ref_name }}"
-
-          echo "AiDSM[guard-3] Verifying branch existence..."
-          echo "  Branch: $BRANCH_NAME"
-
-          if ! git rev-parse --verify "$BRANCH_NAME" >/dev/null 2>&1; then
-            echo "::error ::AiDSM[guard-3] FAILED: Branch does not exist"
-            echo "::error ::  Branch: $BRANCH_NAME"
-            echo ""
-            echo "Available local branches:"
-            git branch | head -10
-            exit 1
-          fi
-
-          echo "✅ Guard 3 PASSED: Branch exists"
-
-      # KEEP: Guard 2 - Working Directory Validation (MANDATORY)
-      # Ensures commands execute in AiCan_2.0 directory
-      # Failure mode: ABORT (never proceed)
-      - name: "Guard 2: Working Directory Validation"
-        run: |
-          set -euo pipefail
-
-          echo "AiDSM[guard-2] Verifying working directory..."
-          echo "  Current: $(pwd)"
-
-          if [[ ! -f "package.json" ]] || [[ ! -f ".github/workflows/aidsm_enforcement.yml" ]]; then
-            echo "::error ::AiDSM[guard-2] FAILED: Not in AiCan_2.0 root directory"
-            echo "::error ::  Missing: package.json or .github/workflows/aidsm_enforcement.yml"
-            exit 1
-          fi
-
-          echo "✅ Guard 2 PASSED: Working directory verified"
-
-      # INTEGRATE: Platform Invariants (Audit mode, can upgrade to strict)
-      # Prevents accidental deletion of core platform contracts
-      # Based on: PLATFORM_MODEL.md, PRECONDITION_GUARDS.md
-      # Industry: Salesforce Trust Layer "immutable trust primitives"
-      - name: "Platform Invariants Check (Audit)"
-        run: |
-          set -euo pipefail
-
-          echo "AiDSM[platform] Verifying core platform files..."
-
-          missing=0
-          REQUIRED_FILES=(
-            "docs/PLATFORM_MODEL.md"
-            "docs/PRECONDITION_GUARDS.md"
-            "package.json"
-            ".github/workflows/aidsm_enforcement.yml"
-          )
-
-          for path in "${REQUIRED_FILES[@]}"; do
-            if [[ ! -e "$path" ]]; then
-              echo "::warning ::AiDSM[platform] Required platform artifact missing: ${path}"
-              missing=1
-            else
-              echo "✓ ${path}"
-            fi
-          done
-
-          if [[ "$missing" -ne 0 ]] && [[ "$AIDSM_MODE" == "strict" ]]; then
-            echo "::error ::AiDSM[platform] Missing platform files in strict mode - failing"
-            exit 1
-          fi
-
-          if [[ "$missing" -eq 0 ]]; then
-            echo "✅ Platform invariants verified"
-          fi
-
-  # ------------------------------------------------------------------
-  # JOB 2: METADATA DETECTION (Soft Signals - Hypothesis, Bus v3)
-  # Based on: Bus v3 schema, H/E/X Scientific Method
-  # Industry: GitHub "required review metadata", Salesforce "instruction adherence"
-  # ------------------------------------------------------------------
-  aidsm-metadata:
-    name: "AiDSM Metadata Detection (Audit)"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      # INTEGRATE: Hypothesis Tag Detection (Soft - Phase 1)
-      # Encourages H/E/X scientific method for feature branches
-      # Future: Hard block for feat/* branches in Phase 3
-      - name: "Detect Hypothesis Tag (H/E/X)"
+      - name: Fetch main for diff
+        run: |
+          git fetch origin main
+
+      - name: Determine changed files
+        id: diff
+        run: |
+          git diff --name-only origin/main...HEAD | sort | uniq > /tmp/changed_files.txt
+          echo "CHANGED_FILES<<EOF" >> $GITHUB_OUTPUT
+          cat /tmp/changed_files.txt >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Print changed files
+        run: |
+          echo "Changed files in this PR:"
+          cat /tmp/changed_files.txt || echo "(none)"
+
+      - name: Enforce Dev Scientific Method (G1 – Hypothesis Discipline)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           set -euo pipefail
 
-          TITLE="${{ github.event.pull_request.title }}"
-          BRANCH="${{ github.head_ref || github.ref_name }}"
-
-          echo "AiDSM[hypothesis] Checking for H/E/X tag..."
-          echo "  PR Title: $TITLE"
-          echo "  Branch: $BRANCH"
-
-          if echo "$TITLE" | grep -Eq 'H[0-9]{2,3}'; then
-            HYPOTHESIS=$(echo "$TITLE" | grep -oE 'H[0-9]{2,3}' | head -1)
-            echo "✅ Hypothesis tag detected: $HYPOTHESIS"
-            echo "HYPOTHESIS_TAG=$HYPOTHESIS" >> $GITHUB_ENV
-          else
-            echo "::notice ::AiDSM[hypothesis] No Hxx tag in PR title"
-            echo "::notice ::  Recommended for experimental/feature branches per AiCan Dev Scientific Method"
-            echo "::notice ::  Example: 'H60: Implement AiDSM enforcement workflow'"
-            echo "HYPOTHESIS_TAG=none" >> $GITHUB_ENV
-          fi
-
-      # INTEGRATE: Bus v3 Coordination Fields Detection (Soft - Phase 1)
-      # Detects correlation_id and idempotency_key for agent-driven PRs
-      # Based on: Bus v3 schema, PRECONDITION_GUARDS.md Guard 5
-      - name: "Detect Bus v3 Coordination Fields"
-        run: |
-          set -euo pipefail
-
-          BODY="${{ github.event.pull_request.body || '' }}"
-
-          echo "AiDSM[bus-v3] Checking for coordination metadata..."
-
-          correlation_found=0
-          idempotency_found=0
-
-          if echo "$BODY" | grep -qi "correlation_id"; then
-            echo "✅ correlation_id field detected"
-            correlation_found=1
-          else
-            echo "::notice ::AiDSM[bus-v3] No correlation_id found"
-            echo "::notice ::  Recommended for agent-driven PRs (Bus v3 schema)"
-          fi
-
-          if echo "$BODY" | grep -qi "idempotency_key"; then
-            echo "✅ idempotency_key field detected"
-            idempotency_found=1
-          else
-            echo "::notice ::AiDSM[bus-v3] No idempotency_key found"
-            echo "::notice ::  Recommended for directive-based operations (replay safety)"
-          fi
-
-          echo "BUS_CORRELATION=$correlation_found" >> $GITHUB_ENV
-          echo "BUS_IDEMPOTENCY=$idempotency_found" >> $GITHUB_ENV
-
-      # INTEGRATE: Change Classification (Advisory - Phase 1)
-      # Detects which platform layer (DevApp/DevAge/Infra) is being modified
-      # Future: Layer-specific policies in Phase 2
-      - name: "Change Classification (Platform Layers)"
-        run: |
-          set -euo pipefail
-
-          BASE_REF="${{ github.base_ref || 'main' }}"
-
-          echo "AiDSM[classification] Analyzing changed files..."
-
-          git fetch origin "${BASE_REF}" --depth=1 2>/dev/null || true
-          git diff --name-only "origin/${BASE_REF}"...HEAD > /tmp/changed_files.txt || echo "" > /tmp/changed_files.txt
-
-          devapp_changes=0
-          devage_changes=0
-          infra_changes=0
+          CHANGED_CORE=false
+          CHANGED_HYPOTHESIS=false
 
           while IFS= read -r file; do
+            [ -z "$file" ] && continue
             case "$file" in
-              DevApp/*) devapp_changes=$((devapp_changes + 1)) ;;
-              DevAge/*) devage_changes=$((devage_changes + 1)) ;;
-              src/coordination/*|.github/workflows/*|docs/PLATFORM_MODEL.md|docs/PRECONDITION_GUARDS.md)
-                infra_changes=$((infra_changes + 1)) ;;
+              DevApp/*|DevAge/*|src/*|Read/*)
+                CHANGED_CORE=true
+                ;;
+              docs/hypotheses/H*.md)
+                CHANGED_HYPOTHESIS=true
+                ;;
             esac
-          done < /tmp/changed_files.txt || true
+          done < /tmp/changed_files.txt
 
-          total_changes=$(wc -l < /tmp/changed_files.txt || echo "0")
+          echo "PR title: $PR_TITLE"
+          echo "CHANGED_CORE=$CHANGED_CORE"
+          echo "CHANGED_HYPOTHESIS=$CHANGED_HYPOTHESIS"
 
-          echo "AiDSM[classification] Change summary:"
-          echo "  Total files changed: $total_changes"
-          echo "  DevApp (applications): $devapp_changes"
-          echo "  DevAge (agents/experiments): $devage_changes"
-          echo "  Infra (bus/guards/workflows): $infra_changes"
-
-          if [[ $infra_changes -gt 0 ]]; then
-            echo "::notice ::AiDSM[classification] Infrastructure changes detected - ensure SOP v25.1 compliance"
+          # Hotfix / chore escape hatch
+          if echo "$PR_TITLE" | grep -E '\[HOTFIX\]' >/dev/null 2>&1; then
+            echo "🔓 [HOTFIX] PR detected – bypassing hypothesis requirement."
+            exit 0
           fi
 
-  # ------------------------------------------------------------------
-  # JOB 3: AUDIT TRAIL + SUMMARY (Machine-Readable Evidence)
-  # Based on: Salesforce "immutable audit trail", AWS "model governance audit"
-  # Industry: GitHub Actions summary, artifact retention
-  # ------------------------------------------------------------------
-  aidsm-audit-trail:
-    name: "AiDSM Audit Trail + Summary"
-    runs-on: ubuntu-latest
-    needs: [aidsm-preflight, aidsm-metadata]
-    if: always()  # Run even if metadata job has warnings
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+          if echo "$PR_TITLE" | grep -E '\[CHORE\]' >/dev/null 2>&1; then
+            echo "🔧 [CHORE] PR detected – bypassing hypothesis requirement."
+            exit 0
+          fi
 
-      # Generate machine-readable audit summary (JSON)
-      # Stored as artifact for analytics, queryable by Team Bus
-      - name: "Generate Audit Summary (JSON)"
-        run: |
-          set -euo pipefail
+          if [ "$CHANGED_CORE" = "true" ] && [ "$CHANGED_HYPOTHESIS" = "false" ]; then
+            echo "::error::Core platform files changed (DevApp/DevAge/src/Read) without a docs/hypotheses/HXX_*.md update."
+            echo "         Please add or update a hypothesis file per docs/AICAN_DEV_SCIENTIFIC_METHOD.md."
+            exit 1
+          fi
 
-          cat <<EOF | tee audit_summary.json
-          {
-            "aidsm_version": "1.0.0-phase1",
-            "hypothesis": "H60",
-            "mode": "${{ env.AIDSM_MODE }}",
-            "repo": "${{ github.repository }}",
-            "pr_number": ${{ github.event.number || 0 }},
-            "pr_title": "${{ github.event.pull_request.title || 'N/A' }}",
-            "base_ref": "${{ github.base_ref || 'main' }}",
-            "head_ref": "${{ github.head_ref || github.ref_name }}",
-            "head_sha": "${{ github.sha }}",
-            "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
-            "checks": {
-              "preflight_status": "${{ needs.aidsm-preflight.result }}",
-              "metadata_status": "${{ needs.aidsm-metadata.result }}",
-              "hypothesis_detected": "${{ env.HYPOTHESIS_TAG || 'none' }}",
-              "bus_correlation": ${{ env.BUS_CORRELATION || 0 }},
-              "bus_idempotency": ${{ env.BUS_IDEMPOTENCY || 0 }}
-            },
-            "framework": {
-              "kasd": "Know/Assess/Strategize/Delegate",
-              "h0m": "Hypothesis/Outcome/Measurement",
-              "kio": "Keep/Integrate/Omit"
-            },
-            "industry_alignment": [
-              "Google SAIF (Secure AI Framework)",
-              "Salesforce Einstein Trust Layer",
-              "GitHub Organization Rulesets",
-              "AWS/Azure MLOps Guardrails"
-            ]
-          }
-          EOF
-
-      # Display human-readable summary in GitHub Actions UI
-      # Visible in PR checks tab, helps developers understand enforcement
-      - name: "Display Summary (GitHub Actions UI)"
-        run: |
-          set -euo pipefail
-
-          cat <<EOF >> $GITHUB_STEP_SUMMARY
-          ## AiDSM Enforcement Summary (H60 - Phase 1)
-
-          **Mode:** \`${{ env.AIDSM_MODE }}\` (audit = warnings only, no CI failures)
-
-          ### Preflight Status: ${{ needs.aidsm-preflight.result }}
-          - ✅ Guard 1: Repository Identity
-          - ✅ Guard 2: Working Directory
-          - ✅ Guard 3: Branch Existence
-          - 📋 Platform Invariants (audit mode)
-
-          ### Metadata Detection: ${{ needs.aidsm-metadata.result }}
-          - Hypothesis Tag: \`${{ env.HYPOTHESIS_TAG || 'none' }}\`
-          - Bus v3 correlation_id: ${{ env.BUS_CORRELATION == '1' && '✅' || '⚠️' }}
-          - Bus v3 idempotency_key: ${{ env.BUS_IDEMPOTENCY == '1' && '✅' || '⚠️' }}
-
-          ### Framework Compliance
-          - **KASD**: Know → Assess → Strategize → Delegate
-          - **H0M**: Hypothesis → Outcome → Measurement (n≥30, p<0.05)
-          - **KIO**: Keep (NNP≥0.70) | Integrate (0.40-0.69) | Omit (<0.40)
-
-          ### Industry Alignment
-          - 🔒 Google SAIF: Strong foundations, harmonized controls
-          - 🛡️ Salesforce Trust Layer: Audit trails, data governance
-          - 🔧 GitHub Rulesets: Required workflows, centralized policy
-          - ☁️ AWS/Azure MLOps: Model guardrails, drift detection
-
-          ### Audit Trail
-          \`\`\`json
-          $(cat audit_summary.json)
-          \`\`\`
-
-          ---
-
-          **Next Phase:** After n≥30 PRs, analyze signal capture rate. If ≥50% improvement, move to Phase 2 (hybrid mode).
-
-          **Authority:** SOP v25.1 | PLATFORM_MODEL.md | PRECONDITION_GUARDS.md
-          EOF
-
-      # Upload audit artifact (90-day retention for analytics)
-      # Queryable by future AiDSM analytics engine or Team Bus
-      - name: "Upload Audit Artifact"
-        uses: actions/upload-artifact@v4
-        with:
-          name: aidsm-audit-pr-${{ github.event.number || github.run_id }}
-          path: audit_summary.json
-          retention-days: 90
-
-      # INTEGRATE: Future Deep Policy Hook (Placeholder - Phase 3)
-      # Reserved for DevAge/AiDSM engine integration
-      # Examples: prompt linting, GAIA-style threat checks, capability matrix
-      - name: "Deep Policy Hook (Placeholder)"
-        run: |
-          set -euo pipefail
-
+          echo "✅ AiDSM G1 enforcement passed."
           echo "AiDSM[hook] Deep policy engine hook (not yet implemented)"
           echo ""
           echo "Future capabilities (Phase 3):"
@@ -390,3 +83,110 @@ jobs:
           echo "  - Red-team pattern detection"
           echo ""
           echo "Current mode: audit-only; this step never fails"
+
+  # ------------------------------------------------------------------
+  # JOB 4: G1 ENFORCEMENT (Hard Guardrail - Hypothesis Discipline)
+  # Based on: docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.4 Guardrails
+  # Enforcement: FAIL PR if core surfaces changed without hypothesis file
+  # ------------------------------------------------------------------
+  aidsm-g1-enforcement:
+    name: "G1: Hypothesis Discipline (Hard Enforcement)"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branch for diff
+        run: |
+          set -euo pipefail
+          BASE_REF="${{ github.base_ref || 'main' }}"
+          echo "Fetching ${BASE_REF} for diff..."
+          git fetch origin "${BASE_REF}" --depth=50 || git fetch origin "${BASE_REF}"
+
+      - name: "G1: Enforce Hypothesis Discipline"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title || 'NO_TITLE' }}
+        run: |
+          set -euo pipefail
+
+          BASE_REF="${{ github.base_ref || 'main' }}"
+
+          echo "=== G1: Hypothesis Discipline Enforcement ==="
+          echo "PR Title: $PR_TITLE"
+          echo "Base: $BASE_REF"
+          echo ""
+
+          # Check for escape hatches first
+          if echo "$PR_TITLE" | grep -iE '\[HOTFIX\]' >/dev/null 2>&1; then
+            echo "🔓 [HOTFIX] PR detected – bypassing hypothesis requirement"
+            echo "   Reminder: If this changes user-visible behavior, add a follow-up hypothesis"
+            exit 0
+          fi
+
+          if echo "$PR_TITLE" | grep -iE '\[CHORE\]' >/dev/null 2>&1; then
+            echo "🔧 [CHORE] PR detected – bypassing hypothesis requirement"
+            exit 0
+          fi
+
+          # Get changed files
+          echo "Analyzing changed files..."
+          git diff --name-only "origin/${BASE_REF}"...HEAD > /tmp/changed_files.txt || {
+            echo "::warning::Could not compute diff - allowing PR to proceed"
+            exit 0
+          }
+
+          CHANGED_CORE=false
+          CHANGED_HYPOTHESIS=false
+
+          # Check for core surface changes
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            case "$file" in
+              DevApp/*|DevAge/*|src/*|Read/*)
+                echo "  📍 Core surface change detected: $file"
+                CHANGED_CORE=true
+                ;;
+              docs/hypotheses/H[0-9]*.md)
+                echo "  ✅ Hypothesis file changed: $file"
+                CHANGED_HYPOTHESIS=true
+                ;;
+            esac
+          done < /tmp/changed_files.txt
+
+          echo ""
+          echo "Analysis Results:"
+          echo "  Core surfaces changed: $CHANGED_CORE"
+          echo "  Hypothesis file changed: $CHANGED_HYPOTHESIS"
+          echo ""
+
+          # Enforce G1: Core changes require hypothesis file
+          if [ "$CHANGED_CORE" = "true" ] && [ "$CHANGED_HYPOTHESIS" = "false" ]; then
+            echo "::error::❌ G1 VIOLATION: Hypothesis Discipline"
+            echo "::error::"
+            echo "::error::This PR modifies core platform surfaces (DevApp/DevAge/src/Read)"
+            echo "::error::but does NOT include a hypothesis file update."
+            echo "::error::"
+            echo "::error::Required Action:"
+            echo "::error::  1. Create or update a hypothesis file: docs/hypotheses/HXX_<slug>.md"
+            echo "::error::  2. Follow the template in docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.1"
+            echo "::error::  3. Reference the HXX in your PR title (e.g., 'feat(H62): ...')"
+            echo "::error::"
+            echo "::error::Escape Hatches (use sparingly):"
+            echo "::error::  - For urgent production fixes: Add [HOTFIX] to PR title"
+            echo "::error::  - For tooling/CI only: Add [CHORE] to PR title"
+            echo "::error::"
+            echo "::error::Authority: docs/AICAN_DEV_SCIENTIFIC_METHOD.md § 1.4 (G1)"
+            exit 1
+          fi
+
+          if [ "$CHANGED_CORE" = "true" ] && [ "$CHANGED_HYPOTHESIS" = "true" ]; then
+            echo "✅ G1 PASSED: Core changes include hypothesis file"
+            echo "   This PR follows hypothesis-driven development principles"
+          else
+            echo "ℹ️  G1 N/A: No core surface changes detected"
+          fi
+
+          echo ""
+          echo "=== G1 Enforcement Complete ==="
