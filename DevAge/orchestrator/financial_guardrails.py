@@ -343,6 +343,266 @@ class FinancialGuardrailSystem:
         }
 
 
+@dataclass
+class APIUsageLog:
+    """Log entry for API usage tracking"""
+    timestamp: str
+    model: str  # "gemini-2.0-flash", "gemini-2.5-pro", "grok-code-fast-1"
+    task_id: str
+    hypothesis_id: str
+    input_tokens: int
+    output_tokens: int
+    cost_usd: float
+    latency_ms: float
+
+
+class APIBudgetMonitor:
+    """
+    Monitors API costs against budget guardrails
+    Integrates with FinancialGuardrailSystem for unified cost tracking
+
+    Authority: GG (Lead Strategist)
+    Decision: DEC-20251115-001 (Ultra vs API Strategy)
+    """
+
+    def __init__(
+        self,
+        monthly_budget_gemini: float = 80.0,
+        monthly_budget_xai: float = 40.0,
+        alert_threshold_pct: float = 80.0
+    ):
+        """
+        Initialize API budget monitor
+
+        Args:
+            monthly_budget_gemini: Monthly budget for Gemini API (USD)
+            monthly_budget_xai: Monthly budget for xAI API (USD)
+            alert_threshold_pct: Alert when spend > this % of budget
+        """
+        self.monthly_budget_gemini = monthly_budget_gemini
+        self.monthly_budget_xai = monthly_budget_xai
+        self.monthly_budget_total = monthly_budget_gemini + monthly_budget_xai
+        self.alert_threshold_pct = alert_threshold_pct
+
+        self.logger = logging.getLogger(__name__)
+
+        # In-memory tracking (production would use database)
+        self.usage_log: list[APIUsageLog] = []
+        self.current_month_spend_gemini = 0.0
+        self.current_month_spend_xai = 0.0
+
+    def log_api_call(
+        self,
+        model: str,
+        task_id: str,
+        hypothesis_id: str,
+        input_tokens: int,
+        output_tokens: int,
+        cost_usd: float,
+        latency_ms: float
+    ):
+        """Log an API call for cost tracking"""
+        log_entry = APIUsageLog(
+            timestamp=datetime.now().isoformat(),
+            model=model,
+            task_id=task_id,
+            hypothesis_id=hypothesis_id,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            cost_usd=cost_usd,
+            latency_ms=latency_ms
+        )
+
+        self.usage_log.append(log_entry)
+
+        # Update running totals
+        if "gemini" in model.lower():
+            self.current_month_spend_gemini += cost_usd
+        elif "grok" in model.lower() or "xai" in model.lower():
+            self.current_month_spend_xai += cost_usd
+
+        # Check for budget alerts
+        self._check_budget_alerts()
+
+    def _check_budget_alerts(self):
+        """Check if spending is approaching budget limits"""
+        gemini_pct = (self.current_month_spend_gemini / self.monthly_budget_gemini) * 100
+        xai_pct = (self.current_month_spend_xai / self.monthly_budget_xai) * 100
+        total_pct = (
+            (self.current_month_spend_gemini + self.current_month_spend_xai) /
+            self.monthly_budget_total
+        ) * 100
+
+        if gemini_pct >= self.alert_threshold_pct:
+            self.logger.warning(
+                f"⚠️ Gemini API spend at {gemini_pct:.1f}% of budget "
+                f"(${self.current_month_spend_gemini:.2f} / ${self.monthly_budget_gemini:.2f})"
+            )
+
+        if xai_pct >= self.alert_threshold_pct:
+            self.logger.warning(
+                f"⚠️ xAI API spend at {xai_pct:.1f}% of budget "
+                f"(${self.current_month_spend_xai:.2f} / ${self.monthly_budget_xai:.2f})"
+            )
+
+        if total_pct >= self.alert_threshold_pct:
+            self.logger.warning(
+                f"⚠️ Total API spend at {total_pct:.1f}% of budget "
+                f"(${self.current_month_spend_gemini + self.current_month_spend_xai:.2f} / "
+                f"${self.monthly_budget_total:.2f})"
+            )
+
+    def get_budget_status(self) -> Dict:
+        """Get current budget utilization status"""
+        total_spend = self.current_month_spend_gemini + self.current_month_spend_xai
+
+        return {
+            "timestamp": datetime.now().isoformat(),
+            "gemini_api": {
+                "spend_usd": round(self.current_month_spend_gemini, 2),
+                "budget_usd": self.monthly_budget_gemini,
+                "utilization_pct": round(
+                    (self.current_month_spend_gemini / self.monthly_budget_gemini) * 100, 2
+                ),
+                "remaining_usd": round(
+                    self.monthly_budget_gemini - self.current_month_spend_gemini, 2
+                )
+            },
+            "xai_api": {
+                "spend_usd": round(self.current_month_spend_xai, 2),
+                "budget_usd": self.monthly_budget_xai,
+                "utilization_pct": round(
+                    (self.current_month_spend_xai / self.monthly_budget_xai) * 100, 2
+                ),
+                "remaining_usd": round(
+                    self.monthly_budget_xai - self.current_month_spend_xai, 2
+                )
+            },
+            "total": {
+                "spend_usd": round(total_spend, 2),
+                "budget_usd": self.monthly_budget_total,
+                "utilization_pct": round(
+                    (total_spend / self.monthly_budget_total) * 100, 2
+                ),
+                "remaining_usd": round(
+                    self.monthly_budget_total - total_spend, 2
+                )
+            },
+            "alert_status": (
+                "CRITICAL" if (total_spend / self.monthly_budget_total) * 100 >= 100
+                else "WARNING" if (total_spend / self.monthly_budget_total) * 100 >= self.alert_threshold_pct
+                else "HEALTHY"
+            )
+        }
+
+
+class UnifiedCostMonitor:
+    """
+    Unified cost monitoring combining Subscription Token + API costs
+    Integrates existing FinancialGuardrailSystem with new API budget tracking
+
+    Authority: GG (Lead Strategist)
+    Purpose: Holistic view of all LLM costs (ST + API) for budget enforcement
+    """
+
+    def __init__(
+        self,
+        financial_guardrails: FinancialGuardrailSystem,
+        api_budget_monitor: APIBudgetMonitor
+    ):
+        """
+        Initialize unified cost monitor
+
+        Args:
+            financial_guardrails: Existing ST-based financial guardrails
+            api_budget_monitor: New API budget monitoring
+        """
+        self.financial_guardrails = financial_guardrails
+        self.api_budget_monitor = api_budget_monitor
+        self.logger = logging.getLogger(__name__)
+
+    def get_comprehensive_cost_report(self) -> Dict:
+        """
+        Generate comprehensive cost report across all billing models
+
+        Returns:
+            Unified cost report with ST + API costs
+        """
+        st_health = self.financial_guardrails.get_financial_health_status()
+        api_status = self.api_budget_monitor.get_budget_status()
+
+        return {
+            "timestamp": datetime.now().isoformat(),
+            "subscription_token_model": st_health["subscription_token"],
+            "api_model": api_status,
+            "combined_assessment": {
+                "st_status": st_health["subscription_token"]["status"],
+                "api_status": api_status["alert_status"],
+                "overall_health": self._assess_overall_health(st_health, api_status),
+                "recommendations": self._generate_recommendations(st_health, api_status)
+            }
+        }
+
+    def _assess_overall_health(self, st_health: Dict, api_status: Dict) -> str:
+        """Assess overall financial health across both billing models"""
+        st_ok = not st_health["subscription_token"]["is_low_balance"]
+        api_ok = api_status["alert_status"] == "HEALTHY"
+
+        if st_ok and api_ok:
+            return "HEALTHY"
+        elif not st_ok and not api_ok:
+            return "CRITICAL"
+        else:
+            return "WARNING"
+
+    def _generate_recommendations(self, st_health: Dict, api_status: Dict) -> list:
+        """Generate actionable recommendations based on cost patterns"""
+        recommendations = []
+
+        # ST recommendations
+        if st_health["subscription_token"]["is_low_balance"]:
+            recommendations.append(
+                f"Replenish Subscription Token balance "
+                f"({st_health['subscription_token']['balance']:,} tokens remaining)"
+            )
+
+        # API recommendations
+        gemini_util = api_status["gemini_api"]["utilization_pct"]
+        xai_util = api_status["xai_api"]["utilization_pct"]
+
+        if gemini_util > 80:
+            recommendations.append(
+                f"Gemini API budget at {gemini_util:.1f}% - "
+                f"consider increasing budget or optimizing to Gemini 2.0 Flash"
+            )
+
+        if xai_util > 80:
+            recommendations.append(
+                f"xAI API budget at {xai_util:.1f}% - "
+                f"review code task frequency or increase budget"
+            )
+
+        # Strategic recommendations
+        total_api_spend = (
+            api_status["gemini_api"]["spend_usd"] +
+            api_status["xai_api"]["spend_usd"]
+        )
+
+        if total_api_spend < 20:
+            recommendations.append(
+                f"Low API spend (${total_api_spend:.2f}/mo) - "
+                f"confirm Google AI Ultra not providing better value"
+            )
+
+        if total_api_spend > 150:
+            recommendations.append(
+                f"High API spend (${total_api_spend:.2f}/mo) - "
+                f"evaluate if Google AI Ultra at $249.99/mo may be cost-effective"
+            )
+
+        return recommendations
+
+
 # Factory function for creating financial guardrail system
 def create_financial_guardrails(
     max_cost_per_task_usd: float = 0.15,
@@ -361,4 +621,38 @@ def create_financial_guardrails(
     return FinancialGuardrailSystem(
         max_cost_per_task_usd=max_cost_per_task_usd,
         margin_floor_pct=margin_floor_pct
+    )
+
+
+def create_unified_cost_monitor(
+    max_cost_per_task_usd: float = 0.15,
+    margin_floor_pct: float = 40.0,
+    monthly_budget_gemini: float = 80.0,
+    monthly_budget_xai: float = 40.0
+) -> UnifiedCostMonitor:
+    """
+    Create unified cost monitor combining ST + API tracking
+
+    Args:
+        max_cost_per_task_usd: Maximum cost per task (ST model)
+        margin_floor_pct: Minimum gross margin
+        monthly_budget_gemini: Monthly Gemini API budget (USD)
+        monthly_budget_xai: Monthly xAI API budget (USD)
+
+    Returns:
+        Configured UnifiedCostMonitor instance
+    """
+    financial_guardrails = create_financial_guardrails(
+        max_cost_per_task_usd=max_cost_per_task_usd,
+        margin_floor_pct=margin_floor_pct
+    )
+
+    api_budget_monitor = APIBudgetMonitor(
+        monthly_budget_gemini=monthly_budget_gemini,
+        monthly_budget_xai=monthly_budget_xai
+    )
+
+    return UnifiedCostMonitor(
+        financial_guardrails=financial_guardrails,
+        api_budget_monitor=api_budget_monitor
     )
