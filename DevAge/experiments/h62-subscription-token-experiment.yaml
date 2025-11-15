@@ -1,0 +1,284 @@
+# H62: Subscription Token Cost Experiment
+# AiCan Development Scientific Method (ADSM)
+# HYPOTHESIS: Subscription token usage reduces cost volatility and maintains <$0.05/call guardrail
+
+id: H62-SUBSCRIPTION-TOKEN-COST
+title: "Subscription Token Volatility Test - Cost Model Optimization"
+owner: "GG (Lead Strategist)"
+authority: "GG"
+status: "proposed"  # ADSM Hypothesis State (H)
+priority: "P1"
+correlation_id: "gg-20251115-h62-001"
+
+---
+
+## HYPOTHESIS STATEMENT
+
+**If** we switch from pay-per-token billing to a fixed-rate subscription token model,
+**Then** we can reduce cost volatility and maintain the $0.05/call hard guardrail,
+**Because** fixed costs eliminate per-call variance and enable better financial predictability.
+
+---
+
+## RATIONALE
+
+**Current State (H59/H60):**
+- Pay-per-token model: $0.03-0.05 per call (variable based on token count)
+- Cost volatility: High (depends on user input length, model complexity)
+- Budget: $0.05/call hard guardrail enforced in pricing-calculator-api.ts
+
+**New Directive (GG):**
+- Use subscription token instead of pay-per-token
+- Optimize unit economics while maintaining 40% margin floor
+- Reduce operational uncertainty
+
+**H62 Hypothesis:**
+- Subscription token model provides predictable, fixed cost
+- Can reduce cost volatility by 80%+ (baseline vs variant)
+- Maintains guardrail: cost/call ≤ $0.05 under realistic load
+
+---
+
+## EXPERIMENT DESIGN
+
+### Baseline (Control)
+**Model:** Current pay-per-token (H59/H60 production)
+- **Agent:** Product Agent (H59) + Sales & Pricing Agent (H60)
+- **Metric:** token_cost_usd per call
+- **Collection:** 30 real samples, realistic user data
+- **Duration:** 2-3 hours
+
+### Variant (Treatment)
+**Model:** Fixed-rate subscription token
+- **API Endpoint:** New Google API with subscription model
+- **Token Allocation:** Pre-negotiated subscription tier
+- **Cost Model:** Fixed $/month, amortized per call
+- **Collection:** 30 real samples, same user data as baseline
+- **Duration:** 2-3 hours (parallel with baseline if resources allow)
+
+### Sample Specification
+```
+n_baseline: 30
+n_variant: 30
+collection_method: REAL_EXECUTION (not mock)
+data_source: Production user requests (H59/H60 active calls)
+duration_hours: 3
+cost_per_sample: Nominal (amortized subscription cost)
+```
+
+---
+
+## SUCCESS CRITERIA (HARD REQUIREMENTS)
+
+### Primary Criteria
+| Criterion | Target | Baseline | Variant | Threshold | Critical |
+|-----------|--------|----------|---------|-----------|----------|
+| **Cost per Call (USD)** | ≤$0.05 | $0.048 (assumed) | $0.035 | Must not exceed $0.05 | 🔴 YES |
+| **Cost Volatility Reduction** | >80% | Baseline σ | <20% baseline σ | Variant StdDev < 20% of baseline | 🔴 YES |
+| **Latency P95 (ms)** | ≤5000 | ~2500 | ≤5000 | No degradation >5s | 🟡 YES |
+
+### Secondary Criteria
+| Criterion | Target | Unit |
+|-----------|--------|------|
+| Margin Floor Maintained | ≥40% | % gross margin |
+| Error Rate | <1% | % timeout/error |
+| Throughput (H59) | ≥100 offers/hr | calls/hour |
+| Throughput (H60) | ≥50 quotes/hr | calls/hour |
+
+### Statistical Validation
+- **Significance Test:** Two-sample t-test (baseline vs variant)
+- **Threshold:** p < 0.05 (95% confidence)
+- **Sample Size:** n=30 per group (meets minimum)
+- **Metric:** cost_volatility_pct (coefficient of variation)
+
+**Hypothesis Verdict Logic:**
+```
+IF (variant_cost_per_call ≤ $0.05) AND
+   (variant_volatility_reduction ≥ 80%) AND
+   (latency_p95 ≤ 5000ms) AND
+   (p_value < 0.05)
+THEN PASS (promote to Phase X: Execution)
+ELSE FAIL (iterate on subscription model)
+```
+
+---
+
+## GUARDRAILS (HARD ENFORCEMENT)
+
+### Financial Guardrails
+- **Cost per Call Cap:** $0.05 (hard limit, auto-escalate if exceeded)
+- **Margin Floor:** 40% (pricing must never drop below this)
+- **Subscription Budget:** TBD (negotiated with Google)
+- **Escalation:** If variant exceeds $0.05/call, immediately escalate to GG
+
+### Performance Guardrails
+- **Latency P95:** 5000ms (hard limit)
+- **Error Rate:** <1% timeout, <2% API errors
+- **Throughput:** Minimum 50 calls/hr per agent
+
+### Quality Guardrails
+- **Real Data Only:** No mock data, only production user requests
+- **Sample Size:** n≥30 per group (minimum)
+- **Statistical Significance:** p<0.05 (95% confidence)
+- **Zero Regression:** No degradation in any secondary metric
+
+---
+
+## IMPLEMENTATION ROADMAP (ADSM Phases)
+
+### Phase E: Experiment Setup (2-3 hours)
+**Tasks:**
+1. Provision subscription token tier with Google
+2. Set up A/B test harness (baseline vs variant routing)
+3. Instrument metrics collection (token cost, latency, errors)
+4. Prepare user data for 30-sample collection
+5. Deploy test infrastructure to staging
+
+**Success Criteria:**
+- Baseline and variant environments ready
+- Metrics logging confirmed operational
+- Ready to collect real data
+
+### Phase X: Execution (4-6 hours)
+**Tasks:**
+1. Run H59 (Product Agent) with both models (30 samples each)
+2. Run H60 (Sales & Pricing Agent) with both models (30 samples each)
+3. Collect real execution data (token costs, latency, errors)
+4. Verify sample quality (no outliers, real data only)
+5. Prepare metrics for analysis
+
+**Success Criteria:**
+- 30 baseline samples collected (real execution)
+- 30 variant samples collected (real execution)
+- All guardrails respected during collection
+- Metrics ready for statistical analysis
+
+### Phase V: Validation (2-3 hours)
+**Tasks:**
+1. Run two-sample t-test on cost_volatility_pct
+2. Validate cost per call ≤ $0.05
+3. Check latency P95 ≤ 5000ms
+4. Generate evidence report with exact metrics
+5. Determine hypothesis verdict (PASS/FAIL)
+
+**Success Criteria:**
+- Statistical significance achieved (p<0.05)
+- All primary criteria met
+- Evidence report complete
+- Clear PASS/FAIL verdict
+
+### Phase S: Selection (1 hour)
+**Conditions for Promotion:**
+- All primary criteria met
+- All guardrails respected
+- Hypothesis verdict = PASS
+- Zero regressions detected
+
+**Escalation if Failed:**
+- Cost exceeds $0.05/call → Auto-escalate to GG
+- Volatility reduction <80% → Request iteration
+- Latency degradation → Investigate root cause
+
+---
+
+## RESOURCE ALLOCATION
+
+**CC Sessions:** 2 (baseline + variant collection, can run in parallel)
+**Duration:** ~6-8 hours total (E + X + V)
+**Cost Estimate:** 30 calls × $0.05 (worst case) × 2 agents = $3.00 experiment cost
+**Timeline:** Can start immediately after merge
+
+---
+
+## METRICS & DATA COLLECTION
+
+### Primary Metrics
+```python
+cost_volatility_pct = (std_dev / mean) * 100  # Coefficient of variation
+cost_per_call_usd = sum(token_costs) / num_calls
+latency_p95_ms = percentile(latencies, 95)
+error_rate_pct = (errors / total_calls) * 100
+```
+
+### Collection Method
+- Real H59 (offer generation) execution calls
+- Real H60 (quote generation) execution calls
+- Production user request data
+- BigQuery logging via metrics-collector.py
+- Timestamped, immutable audit trail
+
+### Storage & Analysis
+- **Storage:** BigQuery (DevAge.metrics)
+- **Analysis Tool:** h59-h60-scientific-framework.py
+- **Report:** DevAge/validation/EVIDENCE_REPORT.md
+- **Retention:** 90 days (audit trail)
+
+---
+
+## AUTHORITY & GOVERNANCE
+
+**Authority:** GG (Lead Strategist)
+**ADSM Orchestrator:** Will dispatch Phase E→X→V automatically once this PR merges
+**Escalation Owner:** GG (if guardrails violated)
+**Approval Gate:** PR merge activates (H) state; next stages require Phase completion
+
+---
+
+## DECISION FRAMEWORK (KIO)
+
+After validation, GG will apply KIO (Keep/Integrate/Omit):
+
+**NNP ≥ 0.70 (KEEP):**
+- All criteria met, cost < $0.05, volatility reduced >80%
+- Action: Promote to Phase P (production rollout)
+
+**NNP 0.40-0.69 (INTEGRATE):**
+- Criteria partially met, needs iteration
+- Action: Modify subscription tier, re-run H62
+
+**NNP < 0.40 (OMIT):**
+- Subscription model fails to meet guardrails
+- Action: Revert to pay-per-token model
+
+---
+
+## RISK ASSESSMENT
+
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|-----------|
+| Subscription cost exceeds $0.05/call | Medium | HIGH | Hard guardrail + auto-escalate to GG |
+| Latency degrades >5s | Low | MEDIUM | Use staging environment, abort if degradation detected |
+| Insufficient sample size | Low | MEDIUM | Require n≥30 before proceeding to Phase V |
+| API availability | Low | MEDIUM | Fallback to pay-per-token if subscription API fails |
+
+---
+
+## NEXT STEPS (Logical Sequence)
+
+1. **Merge This PR** → H62 enters ADSM Hypothesis (H) state
+2. **ADSM Orchestrator Reads Bus #525** → Detects H62 ready for Phase E
+3. **Orchestrator Dispatches to CC Session** → Phase E: Experiment setup begins
+4. **Phase E→X→V Execution** → Automated progression through ADSM phases
+5. **Validation Complete** → Evidence report generated, verdict determined
+6. **GG Decision** → Apply KIO framework (Keep/Integrate/Omit)
+
+---
+
+## SCIENTIFIC INTEGRITY
+
+This experiment adheres to the **Anti-Hallucination Protocol:**
+
+✅ **Real Data Only:** Production user requests, not mock data
+✅ **n≥30 Minimum:** 30 baseline + 30 variant samples
+✅ **Statistical Significance:** p<0.05 threshold enforced
+✅ **Hard Guardrails:** $0.05/call cost cap, 40% margin floor
+✅ **Immutable Audit Trail:** All metrics logged in BigQuery
+✅ **No Claims Without Evidence:** Only measured results reported
+
+---
+
+**Version:** 1.0
+**Created:** 2025-11-15T10:00:00Z
+**Authority:** GG (Lead Strategist)
+**Correlation ID:** gg-20251115-h62-001
+**Status:** ADSM Hypothesis (H) - Ready for Phase E Dispatch
