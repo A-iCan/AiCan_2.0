@@ -1,90 +1,246 @@
 # AiCan Monetization Pricing Tiers
 # ---
 # Defines SKU (Stock Keeping Unit) definitions for all product offerings
-# Referenced by: monetization-agent.yaml, OFFERS.md, DevApp billing
+# Referenced by: monetization-agent.yaml, OFFERS.md, DevApp billing, AiDSM enforcement
+#
+# STRATEGY: Ruthlessly focus on 1 flagship SKU (YouTube Creator) + 1 expansion tier
+# - Omit generic enterprise claims until validated with real customers
+# - Each tier tied to explicit ICP + outcome + measurement
+# - Flagship marked for priority marketing & feature investment
+#
 # Last Updated: 2025-11-15
+# SOP Reference: AiDSM v1, H/E/M lifecycle for monetization experiments
 
 pricing_tiers:
-  # TIER 1: Agent Platform Starter
-  # Target: Individual creators, hobbyists, startup founders
-  agent_platform_starter:
-    sku: "AICAN-AGENT-STARTER"
-    name: "Agent Platform Starter"
+  # FLAGSHIP TIER: YouTube Creator Accelerator
+  # Status: FLAGSHIP = Primary growth wedge, highest priority
+  # Target ICP: Solo + small team YouTube creators (50K-500K subs, looking to scale)
+  # Strategic rationale: Clear, shareable use case; high customer LTV; natural viral loop
+  youtube_creator_accelerator:
+    sku: "AICAN-YT-CREATOR-PRO"
+    name: "YouTube Creator Accelerator"
+    flagship: true
     monthly_price_usd: 29
     annual_price_usd: 290
-    description: "Single autonomous agent deployment + YouTube optimization"
+    description: "All-in-one agent for YouTube optimization, scheduling, and growth analytics"
+
+    target_icp:
+      segment: "YouTube creators"
+      profile: "50K-500K subscriber channels, 1-3 hours/week available, revenue-aware"
+      pain_points:
+        - "Manual thumbnail/title optimization"
+        - "Content calendar management across formats"
+        - "Missing SEO/trend opportunities"
+        - "Inconsistent posting schedules"
+
+    value_proposition:
+      outcome: "Ship 2x more optimized videos per week with 15%+ engagement lift"
+      anchored_to: "1 hour/week of automation = ~$400/month in creator time saved"
+
     features:
       - agents_count: 1
-      - deployments_per_month: 10
-      - api_calls_limit: 10000
+      - videos_per_month_quota: 30
+      - api_calls_limit: 50000
       - priority: "standard"
-      - support: "community"
-    positioning:
-      elevator_pitch: "Run one autonomous agent to generate optimized YouTube content daily"
-      use_case: "Solo creators automating video generation"
-      success_metric: "First 10 optimized videos in 30 days"
+      - support: "community + docs"
+      - includes:
+        - automated_thumbnails: "AI-optimized per YouTube trends"
+        - title_generation: "5 SEO-ranked options per video"
+        - schedule_optimization: "best-time posting per audience"
+        - engagement_analytics: "channel + video level"
 
-  # TIER 2: Guardrails Pro
-  # Target: Small to medium creators, productionized deployments
-  guardrails_pro:
-    sku: "AICAN-GUARDRAILS-PRO"
-    name: "Guardrails Pro"
+    positioning:
+      elevator_pitch: "Your personal AI co-creator for YouTube—optimize faster, post smarter, grow bigger"
+      primary_slot: "DevApp > Creators Dashboard > Post Optimization"
+      cta: "Generate 3 optimized video posts free"
+
+    success_metrics:
+      - metric: "activation"
+        definition: "Creator uploads first video via platform (Day 0-7)"
+        measurement: "DevApp event: video_uploaded"
+      - metric: "engagement_lift"
+        definition: "CTR or AVD change in first 30 days"
+        measurement: "YouTube analytics API + user survey"
+      - metric: "retention"
+        definition: "Creator returns in month 2 to schedule next video"
+        measurement: "DevApp event: video_published (month 2+)"
+      - metric: "expansion_intent"
+        definition: "Creator expresses interest in larger channel team setup"
+        measurement: "In-app form: 'I want to manage X team members'"
+
+    hypothesis:
+      hxx_id: "H01"
+      statement: "If we provide creators with AI co-creator for YouTube optimization, they will ship 2x more optimized videos and renew at 80%+ after 30 days"
+      measurement_period: "30 days"
+
+  # TIER 2: Team Autonomy (Expansion)
+  # Status: INTEGRATION = Secondary growth, after flagship validation
+  # Target ICP: Small content studios, AI-native dev teams
+  # Strategic rationale: Upsell from flagship; natural team scaling path
+  team_autonomy:
+    sku: "AICAN-TEAM-AUTONOMY"
+    name: "Team Autonomy"
+    flagship: false
     monthly_price_usd: 99
     annual_price_usd: 990
-    description: "Up to 5 agents + production guardrails + 24h support"
+    description: "Multi-agent orchestration + team coordination + production guardrails"
+
+    target_icp:
+      segment: "Small content studios, in-house AI teams"
+      profile: "2-5 creators or engineers, $50K+/year AI spend, productivity-aware"
+      pain_points:
+        - "Managing multiple creators' workflows"
+        - "Quality consistency across agents"
+        - "No visibility into agent performance"
+        - "Limited guardrails for production"
+
+    value_proposition:
+      outcome: "Coordinate 5+ autonomous agents safely; 10% cost reduction on failed ops"
+      anchored_to: "Prevents 1 bad release per month = $2K+ in refund/churn risk"
+
     features:
       - agents_count: 5
       - deployments_per_month: 50
-      - api_calls_limit: 100000
+      - api_calls_limit: 250000
       - priority: "high"
       - support: "email-24h"
       - slo: "99.5%"
-    positioning:
-      elevator_pitch: "Production-grade multi-agent deployment with automated safety checks"
-      use_case: "Teams scaling creator workflows across multiple channels"
-      success_metric: "5 agents managing 100+ videos/month with <0.1% failure rate"
+      - includes:
+        - multi_agent_orchestration: "Bus v3 based"
+        - guardrails_enforcement: "AiDSM policy checks"
+        - team_dashboards: "real-time agent health"
+        - experiment_runner: "H/E cycles for agent workflows"
 
-  # TIER 3: Enterprise Autonomy
-  # Target: Enterprise, high-volume, custom integration
-  enterprise_autonomy:
-    sku: "AICAN-ENTERPRISE-AUTONOMY"
-    name: "Enterprise Autonomy"
-    monthly_price_usd: 499
-    annual_price_usd: 4990
-    description: "Unlimited agents + custom workflows + dedicated support"
-    features:
-      - agents_count: "unlimited"
-      - deployments_per_month: "unlimited"
-      - api_calls_limit: "unlimited"
-      - priority: "critical"
-      - support: "dedicated-slack"
-      - slo: "99.99%"
-      - custom_workflows: true
-      - white_label: true
     positioning:
-      elevator_pitch: "White-label autonomous agent platform for enterprise scale"
-      use_case: "Large media companies, production studios, SaaS platforms"
-      success_metric: "1000+ agents, 99.99% uptime, <100ms latency"
+      elevator_pitch: "Agent orchestration for teams—safe, measurable, scalable"
+      primary_slot: "DevApp > Team > Agent Fleet Dashboard"
+      cta: "Run your first multi-agent experiment free"
+      upgrade_from: "youtube_creator_accelerator"
+
+    success_metrics:
+      - metric: "activation"
+        definition: "Team deploys 2nd agent (Day 0-14)"
+      - metric: "adoption"
+        definition: "Team runs >= 1 H/E experiment per week"
+      - metric: "expansion"
+        definition: "Team queries 'can I add enterprise?'"
+
+    hypothesis:
+      hxx_id: "H02"
+      statement: "If we provide teams with agent orchestration + measurement, they will run weekly experiments and upsell to enterprise at 30%+ after 60 days"
+      measurement_period: "60 days"
+
+  # TIER 3: Enterprise Autonomy (OMIT for now)
+  # Status: OMITTED = Defer until H01 + H02 validated; don't sell yet
+  # Reason: "Smaller Salesforce" positioning loses to real Salesforce; focus flagship
+  # Placeholder (for future use after flagship + expansion validated)
+  enterprise_autonomy_reserved:
+    status: "OMITTED - Do not market until flagship validated"
+    description: "Reserved for future: white-label, unlimited scale, dedicated support"
+    note: "Will design post-validation of H01 (flagship) + H02 (expansion)"
+    future_target_icp: "Fortune 500 media, large AI services, internal platform teams"
 
 # Revenue Calculations (for monetization-agent reference)
 revenue_model:
-  description: "Monthly Recurring Revenue calculation"
-  formula: "(starter_subscriptions * 29) + (pro_subscriptions * 99) + (enterprise_subscriptions * 499)"
-  example:
-    starter_subscriptions: 50
-    pro_subscriptions: 20
-    enterprise_subscriptions: 2
-    monthly_mrr_usd: 4198  # (50*29) + (20*99) + (2*499)
-    annualized_arr_usd: 50376
+  description: "Monthly Recurring Revenue calculation (flagship-focused strategy)"
 
-# Expansion Opportunities (future tiers)
-expansion_roadmap:
-  - sku_name: "Analytics Plus"
-    description: "Real-time analytics + custom dashboards"
-    estimated_price: 199
-    timeline: "Q1 2026"
+  # NEAR-TERM MODEL (focus on flagship validation, H01)
+  near_term_focus:
+    formula: "flagship_subscriptions * 29"
+    rationale: "Maximize H01 (YouTube Creator Accelerator) adoption in first 6 months"
+    example:
+      flagship_subscriptions: 200
+      monthly_mrr_usd: 5800
+      annualized_arr_usd: 69600
 
-  - sku_name: "Marketplace Access"
-    description: "Pre-built workflows + integration library"
-    estimated_price: 149
-    timeline: "Q1 2026"
+  # MID-TERM MODEL (after flagship validated, expand with H02)
+  expansion_scenario:
+    formula: "(flagship_subscriptions * 29) + (team_autonomy_subscriptions * 99)"
+    rationale: "Upsell validated creators to Team Autonomy tier (30%+ conversion)"
+    example:
+      flagship_subscriptions: 200
+      team_autonomy_subscriptions: 60
+      monthly_mrr_usd: 11400
+      annualized_arr_usd: 136800
+    measurement:
+      flagship_churn_target: "< 15% monthly"
+      team_autonomy_attach_rate: ">= 30% of flagship users"
+
+  # ENTERPRISE DEFERRED
+  enterprise_note: "Do not project enterprise revenue until H01 + H02 validated. Will model separately post-validation."
+
+# Monetization Strategy & Measurement (CRITICAL FOR AIDSM ENFORCEMENT)
+monetization_strategy:
+  strategy_statement: "Ruthlessly focus on flagship (YouTube Creator) validation before expanding or claiming enterprise scale"
+
+  phase_1_flagship_validation:
+    duration: "Months 1-6 (targeting end of Q1 2026)"
+    target_sku: "youtube_creator_accelerator"
+    hypothesis_id: "H01"
+    success_criteria:
+      - metric: "signup_count"
+        target: ">=200 creators"
+      - metric: "activation_rate"
+        target: ">= 70% (Day 7)"
+      - metric: "retention_rate_m1"
+        target: ">= 80% (Month 1 renewal)"
+      - metric: "engagement_lift"
+        target: "Average 15%+ CTR improvement (self-reported + validated)"
+      - metric: "nnnp_score"
+        target: ">= 0.75 (KEEP)"
+    go_no_go_decision: "After 200 users + 30 days data, decide: KEEP + scale vs PIVOT + redesign"
+
+  phase_2_expansion:
+    duration: "Months 7-12 (after flagship validated)"
+    target_sku: "team_autonomy"
+    hypothesis_id: "H02"
+    entry_criteria:
+      - "H01 achieved KEEP status (NNP >= 0.75)"
+      - "Flagship has >= 200 active users"
+      - "Flagship monthly retention >= 80%"
+    success_criteria:
+      - metric: "expansion_attach_rate"
+        target: ">= 30% of flagship users"
+      - metric: "team_feature_adoption"
+        target: ">= 1 H/E experiment run per team per week"
+      - metric: "mrr_growth"
+        target: "3-4x (from flagship + expansion)"
+
+  phase_3_enterprise:
+    duration: "Months 13+ (only if H01 + H02 validated)"
+    target_sku: "enterprise_autonomy"
+    note: "Enterprise tier will be designed only after flagship + expansion are proven with real customers"
+    placeholder_criteria:
+      - "Not to be pursued until flagship achieves Product-Market Fit"
+      - "Design will align with validated customer pain points, not generic enterprise claims"
+
+# Measurement & AiDSM Integration
+aidsm_monetization_enforcement:
+  description: "Monetization experiments must follow AiDSM H/E/M/R lifecycle"
+
+  hypothesis_registry:
+    H01_flagship:
+      sku: "youtube_creator_accelerator"
+      statement: "If we provide creators with AI co-creator for YouTube optimization, they will ship 2x more optimized videos and renew at 80%+ after 30 days"
+      owner: "monetization-agent"
+      measurement_period: "30 days"
+
+    H02_expansion:
+      sku: "team_autonomy"
+      statement: "If we provide teams with agent orchestration + measurement, they will run weekly experiments and upsell to enterprise at 30%+ after 60 days"
+      owner: "monetization-agent"
+      measurement_period: "60 days"
+
+  enforcement_gates:
+    - gate: "pre_launch"
+      check: "Monetization feature must reference H/E artifact"
+      action: "AiDSM blocks PR if no Hxx tag in commit"
+
+    - gate: "post_launch"
+      check: "Metrics collected per hypothesis_registry"
+      action: "Monthly NNP review; go/no-go decision required"
+
+# Expansion Opportunities (future, after flagship validated)
+expansion_roadmap_deferred:
+  rationale: "Do not list expansion opportunities until flagship (H01) is validated. This prevents strategy dilution."
+  placeholder_note: "After flagship reaches 200+ users + 80%+ retention, will design: Analytics Plus, Marketplace Access, Enterprise Custom"
