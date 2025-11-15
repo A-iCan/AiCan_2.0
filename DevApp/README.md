@@ -1,39 +1,21 @@
-# DevApp: Applications Layer
+# DevApp: AiCan Application Platform
 
-**Purpose**: Build user-facing applications and UX that call promoted agents.
-
-## Key Rules
-
-1. **Only call PROMOTED agents** from `config/agents.yaml`
-2. **Never make infra changes** (use Directives to bus instead)
-3. **Log all agent interactions** for metrics
-4. **Handle agent failures gracefully**
+This directory contains application-level services built on top of the AiCan platform.
 
 ## Structure
 
-- `config/agents.yaml`  List of promoted agents available to this layer
-- `apps/`  Application code (CLI, dashboards, APIs)
-- `tests/`  Integration tests with agents
+- **DevAge/**: Development artifacts (agents, experiments, prompts)
+- **DevApp/**: Production applications and services
 
-## Getting Started
+## Governance
 
-1. Check `config/agents.yaml` for available agents
-2. Call agents via their endpoints
-3. Store results in your app database
-4. Log interactions for evaluation
+All work follows the AiCan Dev Scientific Method (ADSM):
+- H: Hypothesis
+- E: Experimentation
+- X: Execution
+- V: Validation
+- S: Scaling
+- P: Persistence
+- R: Reporting
 
-## Example
-
-```typescript
-import { loadPromotedAgents } from '../config/agents.yaml';
-
-const agents = loadPromotedAgents();
-const growthAgent = agents.find(a => a.id === 'growth-agent');
-
-const result = await fetch(growthAgent.endpoint, {
-  method: 'POST',
-  body: JSON.stringify({ goal: 'draft sales email' })
-});
-```
-
-**See**: `docs/PLATFORM_MODEL.md` for full architecture.
+See `DevAge/` for experiment specifications.
