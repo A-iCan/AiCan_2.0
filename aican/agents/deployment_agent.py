@@ -70,6 +70,15 @@ class DeploymentAgent:
     """
 
     def __init__(self, config_path: str = None):
+        self.name = "DeploymentAgent"
+        self.capabilities = {
+            "vercel_deployment": True,
+            "n8n_deployment": True,
+            "docker_deployment": True,
+            "kubernetes_deployment": True,
+            "rollback_support": True,
+            "deployment_logging": True,
+        }
         self.config_path = config_path or "/Users/nguythe/AiCan_2.0/config/deployment_config.json"
         self.log_path = "/Users/nguythe/AiCan_2.0/logs/deployment/"
         self.configs: Dict[str, DeploymentConfig] = {}

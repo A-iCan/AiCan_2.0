@@ -1,4 +1,6 @@
 // api/src/pricing-calculator-api.ts
+// Tool 1 for Sales & Pricing Agent (H60 Execution)
+// Core unit economics engine with mandatory 40% margin guardrail
 // SP-Agent Tool #1: Pricing Calculator API
 // Core unit economics engine for H60 - Monetization Execution Phase
 
@@ -34,6 +36,7 @@ const PRICING_TIERS: Record<string, PricingTier> = {
 };
 
 /**
+ * Cost model based on Gemini Pro API pricing
  * Cost model based on Gemini Pro API pricing (per research)
  */
 const COST_MODEL = {
@@ -44,6 +47,7 @@ const COST_MODEL = {
   supportCostPercentage: 0.1            // 10% of revenue for support overhead
 };
 
+// MANDATORY: Hard 40% gross margin guardrail
 // MANDATORY GUARDRAIL: Hard 40% gross margin floor
 const GROSS_MARGIN_FLOOR = 0.40;
 
@@ -71,6 +75,7 @@ interface PricingQuote {
 
 /**
  * Calculates the unit economics and enforces the hard 40% margin guardrail.
+ * This is the first critical tool for the Sales & Pricing Agent (H60).
  * This is the first critical tool for the Sales & Pricing Agent (H60 Execution).
  *
  * THE GUARDRAIL IS NON-NEGOTIABLE: Every quote MUST maintain ≥40% gross margin.
@@ -120,6 +125,10 @@ export function calculateQuote(
 
   // 4. Calculate Gross Margin
   const grossMargin = (discountedPrice - totalCOGS) / discountedPrice;
+  const marginStatus = grossMargin >= GROSS_MARGIN_FLOOR ? 'PASS' : 'FAIL';
+
+  // 5. Calculate Minimum Price to maintain 40% margin floor
+  const recommendedMinPrice = totalCOGS / (1 - GROSS_MARGIN_FLOOR);
   let marginStatus = grossMargin >= GROSS_MARGIN_FLOOR ? 'PASS' : 'FAIL';
   let finalPrice = discountedPrice;
 
@@ -140,6 +149,10 @@ export function calculateQuote(
     tier: tierConfig.name,
     basePrice: tierConfig.basePrice,
     appliedDiscount: proposedDiscount,
+    finalPrice: Math.round(discountedPrice * 100) / 100,
+    estimatedTokens: estimatedMonthlyTokens,
+    costOfGoods: Math.round(totalCOGS * 100) / 100,
+    grossMargin: Math.round(grossMargin * 10000) / 100, // As percentage
     finalPrice: Math.round(finalPrice * 100) / 100,
     estimatedTokens: estimatedMonthlyTokens,
     costOfGoods: Math.round(totalCOGS * 100) / 100,
@@ -157,6 +170,7 @@ export function calculateQuote(
 }
 
 /**
+ * Generates a detailed pricing proposal that respects guardrails
  * Generates a pricing proposal that respects the 40% margin floor
  * Returns error if tier cannot achieve margin target with any pricing
  */
@@ -164,11 +178,13 @@ export function generatePricingProposal(
   tier: string,
   estimatedMonthlyTokens: number
 ): PricingQuote {
+  // Always calculate at 0% discount first to ensure margin floor
   const proposal = calculateQuote(tier, estimatedMonthlyTokens, 0);
 
   if (proposal.marginStatus === 'FAIL') {
     throw new Error(
       `Pricing tier ${tier} cannot achieve 40% margin floor for ${estimatedMonthlyTokens} tokens. ` +
+      `Minimum required price: $${proposal.recommendedMinPrice}`
       `Required minimum price: $${proposal.recommendedMinPrice}. ` +
       `Base price (${proposal.basePrice}) is insufficient.`
     );
@@ -178,6 +194,7 @@ export function generatePricingProposal(
 }
 
 /**
+ * Calculates the maximum discount that can be applied while maintaining margin floor
  * Calculates the maximum discount that can be applied while maintaining the 40% margin floor
  */
 export function calculateMaxDiscount(
@@ -193,6 +210,8 @@ export function calculateMaxDiscount(
   const baseQuote = calculateQuote(tier, estimatedMonthlyTokens, 0);
 
   // Calculate max discount to maintain margin floor
+  // Formula: COGS / (1 - margin_floor) = final_price
+  // max_discount = 1 - (COGS / (1 - margin_floor)) / basePrice
   const minPrice = baseQuote.details.totalCOGS / (1 - GROSS_MARGIN_FLOOR);
   const maxDiscount = 1 - (minPrice / tierConfig.basePrice);
 

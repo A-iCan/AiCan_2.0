@@ -193,7 +193,8 @@ promotion_criteria:
   - "Zero rollback events in final week"
   - "Sales team adoption ≥ 80%"
   - "Customer satisfaction ≥ 4.5/5"
-  - "Security audit passed (SOC 2 controls)"
+  - "Security controls implemented (SOC 2 Type II design patterns)"
+  - "Third-party audit scheduled (requires 6-month operational history for certification)"
   - "Business approval (VP Sales, CFO)"
 
 metadata:

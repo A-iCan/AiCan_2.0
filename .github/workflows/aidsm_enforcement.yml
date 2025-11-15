@@ -22,6 +22,17 @@ env:
   #   audit  = never fail CI, only warnings/notices (safe rollout - PHASE 1)
   #   strict = fail CI on hard violations (true gatekeeper - PHASE 3)
   AIDSM_MODE: audit
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+# Security: pull_request runs on PR's head commit.
+# Restrict to read-only for most operations, but allow status reporting.
+permissions:
+  contents: read
+  checks: write
+  statuses: write
+  pull-requests: read
 
 jobs:
   # ------------------------------------------------------------------
