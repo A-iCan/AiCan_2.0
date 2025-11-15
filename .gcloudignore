@@ -1,41 +1,58 @@
 # Cloud Build context exclusions
-# Significantly reduces build context from 1.5GB to minimal size
+# Significantly reduces build context from 2.7GB to minimal size
 
 # Version control
-.git/
+.git
 .gitignore
 
-# Large external directories that aren't needed for build
-DevAge/
-aicanfly/
-devlab-sandbox/
+# Large external directories - NOT NEEDED FOR DOCKER BUILD
+DevAge
+aicanfly
+devlab-sandbox
+apps
+02_Applications
+worktrees
+01_Core_Systems
+04_Logs_Monitoring
+06_Configuration
+products
+binh-xap-sam
+agents
+backups
+data
+scripts
+logs
+irad-framework
+platform_backup*
+htmlcov
 
 # Development directories
-node_modules/
-.venv/
-venv/
-__pycache__/
-.pytest_cache/
-*.egg-info/
+node_modules
+.venv
+venv
+__pycache__
+.pytest_cache
+*.egg-info
+.tox
 
 # Test coverage and artifacts
 .coverage
-.tox/
 
 # IDE
-.vscode/
-.idea/
+.vscode
+.idea
 .DS_Store
 *.swp
 
 # Logs and cache
 *.log
-.cache/
+.cache
 
 # CI artifacts not needed for build
-.cloud-builds/
+.cloud-builds
 
 # Documentation (not needed for Docker build)
-docs/
+docs
 *.md
 LICENSE
+README.md
