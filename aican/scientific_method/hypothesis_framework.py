@@ -216,6 +216,10 @@ class RegressionGuard:
         """
         Check if new measurements show regression
 
+        For metrics where LOWER is BETTER (latency, MTTD, error rate):
+        - Regression = metric INCREASED (got worse)
+        - Positive delta_pct = degradation
+
         Returns:
             (has_regression, reason)
         """
@@ -227,9 +231,10 @@ class RegressionGuard:
 
         delta_pct = ((new_mean - baseline_mean) / baseline_mean) * 100
 
-        # Regression if performance drops more than threshold
-        if delta_pct < -self.threshold_delta * 100:
-            return (True, f"Regression detected: {delta_pct:.1f}% drop (threshold: -{self.threshold_delta*100}%)")
+        # Regression if performance degrades (metric increases beyond threshold)
+        # For lower-is-better metrics (latency, MTTD): positive delta = worse performance
+        if delta_pct > self.threshold_delta * 100:
+            return (True, f"Regression detected: {delta_pct:+.1f}% degradation (threshold: +{self.threshold_delta*100}%)")
 
         return (False, f"No regression: {delta_pct:+.1f}% change")
 

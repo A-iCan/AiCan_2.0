@@ -56,7 +56,7 @@ from enum import Enum
 from datetime import datetime
 
 from aican.monitoring.golden_signals import instrument_task
-from aican.resilience.retry_patterns import with_retry
+from aican.resilience.retry_patterns import retry
 
 log = structlog.get_logger()
 
@@ -163,7 +163,7 @@ class SpecialistAgent(BaseHierarchicalAgent):
         self.execution_fn = execution_fn or self._default_execution
 
     @instrument_task('specialist_agent', 'execute')
-    @with_retry(max_retries=2, base_delay=1.0)
+    @retry()
     async def execute(self, task: HierarchicalTask) -> Dict[str, Any]:
         """Execute specialized task"""
         log.info(
@@ -381,6 +381,188 @@ class SupervisorAgent(BaseHierarchicalAgent):
         return None
 
 
+class IntelligentRouter:
+    """
+    Intelligent task complexity classifier
+
+    Automatically determines whether a task is SIMPLE, MODERATE, or COMPLEX
+    based on heuristics and patterns.
+
+    SIMPLE task indicators:
+    - Single domain operation
+    - Single capability required
+    - No multi-step planning needed
+    - Clear action mapping
+    - Examples: "deploy app", "check status", "get metrics"
+
+    MODERATE task indicators:
+    - Single domain but multiple steps
+    - 2-3 capabilities required
+    - Some coordination needed
+    - Examples: "deploy and monitor", "backup and verify"
+
+    COMPLEX task indicators:
+    - Cross-domain coordination
+    - Many capabilities (4+)
+    - Requires planning/decomposition
+    - Ambiguous intent
+    - Examples: "optimize entire system", "implement new feature", "troubleshoot issue"
+    """
+
+    # Keywords that indicate complexity
+    SIMPLE_KEYWORDS = [
+        'deploy', 'start', 'stop', 'restart', 'status', 'get', 'list',
+        'show', 'check', 'view', 'read', 'fetch', 'retrieve'
+    ]
+
+    COMPLEX_KEYWORDS = [
+        'optimize', 'improve', 'enhance', 'troubleshoot', 'debug',
+        'investigate', 'analyze', 'design', 'architect', 'implement',
+        'migrate', 'refactor', 'transform', 'integrate'
+    ]
+
+    PLANNING_KEYWORDS = [
+        'plan', 'strategy', 'how to', 'best way', 'should i', 'recommend'
+    ]
+
+    def classify_task(
+        self,
+        description: str,
+        domain: Optional[str] = None,
+        required_capabilities: Optional[List[str]] = None,
+        context: Optional[Dict[str, Any]] = None
+    ) -> TaskComplexity:
+        """
+        Classify task complexity
+
+        Args:
+            description: Task description
+            domain: Task domain (if known)
+            required_capabilities: List of required capabilities
+            context: Additional context
+
+        Returns:
+            TaskComplexity (SIMPLE, MODERATE, or COMPLEX)
+        """
+        description_lower = description.lower()
+        capabilities = required_capabilities or []
+        context = context or {}
+
+        # Check for explicit complexity hints in context
+        if 'complexity' in context:
+            try:
+                return TaskComplexity(context['complexity'])
+            except ValueError:
+                pass
+
+        # Score the task (0-100)
+        score = 50  # Start neutral
+
+        # Factor 1: Capability count
+        if len(capabilities) == 0:
+            score += 10  # Unknown, lean simple
+        elif len(capabilities) == 1:
+            score -= 20  # Single capability = simpler
+        elif len(capabilities) == 2:
+            score -= 5   # Few capabilities = moderate
+        elif len(capabilities) >= 4:
+            score += 20  # Many capabilities = complex
+
+        # Factor 2: Keyword analysis
+        simple_count = sum(1 for kw in self.SIMPLE_KEYWORDS if kw in description_lower)
+        complex_count = sum(1 for kw in self.COMPLEX_KEYWORDS if kw in description_lower)
+        planning_count = sum(1 for kw in self.PLANNING_KEYWORDS if kw in description_lower)
+
+        if simple_count > 0 and complex_count == 0:
+            score -= 15  # Clearly simple
+        if complex_count > 0:
+            score += 15  # Complex indicators
+        if planning_count > 0:
+            score += 10  # Requires planning
+
+        # Factor 3: Cross-domain indicators
+        if 'and' in description_lower or '&' in description:
+            # Might indicate multiple operations
+            score += 10
+
+        # Factor 4: Question marks (uncertainty)
+        if '?' in description:
+            score += 10  # Questions often need investigation
+
+        # Factor 5: Description length
+        word_count = len(description.split())
+        if word_count < 5:
+            score -= 10  # Short = likely simple
+        elif word_count > 20:
+            score += 10  # Long = likely complex
+
+        # Factor 6: Multi-step indicators
+        multi_step_indicators = ['then', 'after', 'next', 'finally', 'first', 'second']
+        if any(ind in description_lower for ind in multi_step_indicators):
+            score += 15  # Multi-step workflow
+
+        # Classify based on score
+        if score < 35:
+            complexity = TaskComplexity.SIMPLE
+        elif score < 65:
+            complexity = TaskComplexity.MODERATE
+        else:
+            complexity = TaskComplexity.COMPLEX
+
+        log.info(
+            "task_complexity_classified",
+            description=description[:50],
+            complexity=complexity.value,
+            score=score,
+            capabilities=len(capabilities)
+        )
+
+        return complexity
+
+    def should_use_direct_routing(
+        self,
+        task_description: str,
+        available_specialists: Dict[str, Any]
+    ) -> bool:
+        """
+        Determine if task can use direct routing to specialist
+
+        Direct routing bypasses supervisor/coordinator overhead for
+        simple, unambiguous tasks.
+
+        Args:
+            task_description: Task description
+            available_specialists: Available specialist agents
+
+        Returns:
+            True if direct routing recommended
+        """
+        complexity = self.classify_task(task_description)
+
+        # Only simple tasks can use direct routing
+        if complexity != TaskComplexity.SIMPLE:
+            return False
+
+        # Must have clear specialist match
+        # (In production, would use capability matching)
+        if not available_specialists:
+            return False
+
+        # Additional checks
+        description_lower = task_description.lower()
+
+        # Avoid direct routing for these patterns
+        avoid_patterns = [
+            'multiple', 'several', 'all', 'every', 'both',
+            'coordinate', 'orchestrate', 'manage'
+        ]
+
+        if any(pattern in description_lower for pattern in avoid_patterns):
+            return False
+
+        return True
+
+
 class HierarchicalOrchestrator:
     """
     AWS Bedrock-style Hierarchical Orchestrator
@@ -416,11 +598,13 @@ class HierarchicalOrchestrator:
         self.supervisor: Optional[SupervisorAgent] = None
         self.coordinators: Dict[str, CoordinatorAgent] = {}
         self.specialists: Dict[str, SpecialistAgent] = {}
+        self.router = IntelligentRouter()  # Automatic task complexity classification
 
         log.info(
             "hierarchical_orchestrator_initialized",
             max_depth=self.max_depth,
-            aws_pattern="supervisor_with_routing"
+            aws_pattern="supervisor_with_routing",
+            intelligent_routing=True
         )
 
     def register_specialist(self, specialist: SpecialistAgent):

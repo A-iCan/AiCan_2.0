@@ -1,33 +1,58 @@
 """
-AiCan 2.0 Security Module
+AiCan Security Module
+
+Enterprise-grade security for AI agent systems.
+
+Modules:
+- trust_layer: PII detection, toxicity detection, audit logging, threat detection
+
+Usage:
+    from aican.security import TrustLayer
+
+    # Initialize trust layer
+    trust = TrustLayer(
+        enable_pii_detection=True,
+        enable_toxicity_detection=True,
+        enable_threat_detection=True
+    )
+
+    # Validate input
+    is_safe, sanitized, metadata = trust.validate_input(
+        user_input="My SSN is 123-45-6789",
+        agent_id="agent_001",
+        action="process_request"
+    )
+
+    # Audit log
+    trust.audit_log(agent_id, action, sanitized, output, metadata)
 """
 
-from .auth_system import (
-    AuthContext,
-    AuthenticationError,
-    AuthorizationError,
-    AuthSystem,
-    AuthToken,
-    Permission,
-    Role,
-    auth_system,
-    authenticate_user,
-    create_user,
-    get_auth_context,
-    require_permission,
+from .trust_layer import (
+    TrustLayer,
+    PIIDetector,
+    ToxicityDetector,
+    ThreatDetector,
+    PIIType,
+    ToxicityLevel,
+    ThreatType,
+    PIIDetection,
+    ToxicityResult,
+    ThreatDetection,
+    AuditLogEntry
 )
 
 __all__ = [
-    "AuthSystem",
-    "Permission",
-    "Role",
-    "AuthToken",
-    "AuthContext",
-    "AuthenticationError",
-    "AuthorizationError",
-    "auth_system",
-    "authenticate_user",
-    "create_user",
-    "require_permission",
-    "get_auth_context",
+    "TrustLayer",
+    "PIIDetector",
+    "ToxicityDetector",
+    "ThreatDetector",
+    "PIIType",
+    "ToxicityLevel",
+    "ThreatType",
+    "PIIDetection",
+    "ToxicityResult",
+    "ThreatDetection",
+    "AuditLogEntry"
 ]
+
+__version__ = "1.0.0"
