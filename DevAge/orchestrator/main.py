@@ -1,5 +1,5 @@
 """
-ADSM Orchestrator Agent v1
+ADSM Orchestrator Agent v1.1
 
 Single control point for managing 600+ CC sessions and enforcing
 the AiCan Development Scientific Method (ADSM) framework.
@@ -7,6 +7,12 @@ the AiCan Development Scientific Method (ADSM) framework.
 Authority: GG (Lead Strategist)
 Correlation ID: gg-20251115-orchestrator-launch
 Timestamp: 2025-11-15T09:30:00Z
+
+Version 1.1 Changes:
+- Integrated Financial Guardrail System (P0 Mandate)
+- Enforces Subscription Token (ST) model as primary billing
+- Pay-Per-Token (PPT) fallback with approval gates
+- Scientific basis: Industry research (Anthropic, Azure, AWS, Salesforce)
 """
 
 import os
@@ -15,6 +21,14 @@ import subprocess
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 from dataclasses import dataclass, asdict
+
+# Import Financial Guardrail System
+from .financial_guardrails import (
+    FinancialGuardrailSystem,
+    TaskFinancialSpec,
+    BillingModel,
+    create_financial_guardrails
+)
 
 
 @dataclass
@@ -229,16 +243,19 @@ class TaskDispatcher:
     """
     Assigns work from H-state Issues to idle CC sessions
     Enforces ADSM phase progression
+    NOW WITH: Financial guardrail enforcement (ST/PPT model)
     """
 
-    def __init__(self, bus: BusCoordinator, pool: SessionPool):
+    def __init__(self, bus: BusCoordinator, pool: SessionPool, financial_guardrails: FinancialGuardrailSystem):
         self.bus = bus
         self.pool = pool
+        self.financial_guardrails = financial_guardrails
 
     def dispatch_phase_e_experiments(self) -> List[Tuple[HypothesisState, SessionResource]]:
         """
         Find hypotheses ready for Phase E (Experiment)
         Dispatch to idle sessions
+        NOW WITH: Financial guardrail checks (ST/PPT enforcement)
         Returns: List of (hypothesis, assigned_session) tuples
         """
         print("\n🚀 TaskDispatcher: Scanning for Phase E experiments...")
@@ -248,13 +265,32 @@ class TaskDispatcher:
 
         for hyp in hypotheses:
             if hyp.current_phase == "H" and hyp.status == "pending":
-                # This hypothesis is ready for Phase E
+                # Step 1: Financial eligibility check (P0 mandate)
+                task_spec = TaskFinancialSpec(
+                    task_id=f"{hyp.hypothesis_id}-E-{datetime.now().strftime('%Y%m%d%H%M%S')}",
+                    estimated_tokens=30000,  # Estimated tokens for Phase E (30 samples)
+                    hypothesis_id=hyp.hypothesis_id,
+                    phase="E",
+                    allow_ppt_fallback=False,  # Require ST for experiments
+                    max_cost_usd=0.15,  # Hard limit per H61/H62 spec
+                    priority="P1"
+                )
+
+                financial_decision = self.financial_guardrails.is_task_eligible_for_dispatch(task_spec)
+
+                if not financial_decision.approved:
+                    print(f"   ❌ Financial rejection: {hyp.hypothesis_id}")
+                    print(f"      Reason: {financial_decision.reason}")
+                    if financial_decision.escalation_required:
+                        print(f"      🚨 ESCALATION: {financial_decision.escalation_severity.value}")
+                    continue
+
+                # Step 2: Session availability check
                 session = self.pool.get_idle_session("E")
 
                 if session:
                     # Assign the session
-                    task_id = f"{hyp.hypothesis_id}-E-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-                    self.pool.assign_session(session.session_id, task_id)
+                    self.pool.assign_session(session.session_id, task_spec.task_id)
 
                     hyp.assigned_session = session.session_id
                     hyp.current_phase = "E"
@@ -263,6 +299,12 @@ class TaskDispatcher:
 
                     assignments.append((hyp, session))
                     print(f"   ✅ Assigned {hyp.hypothesis_id} to {session.session_id}")
+                    print(f"      Billing: {financial_decision.billing_model.value}")
+                    print(f"      Estimated cost: ${financial_decision.estimated_cost_usd:.4f}")
+
+                    if financial_decision.warnings:
+                        for warning in financial_decision.warnings:
+                            print(f"      ⚠️ {warning}")
                 else:
                     print(f"   ⏳ No idle sessions available for {hyp.hypothesis_id}")
 
@@ -332,20 +374,34 @@ class AdsmOrchestrator:
     """
     Main orchestration engine
     Coordinates Bus → SessionPool → TaskDispatcher → GuardrailEnforcer
+    NOW WITH: Financial Guardrail System (P0 Mandate)
     """
 
     def __init__(self, repo: str = "A-iCan/AiCan_2.0"):
         self.repo = repo
         self.bus = BusCoordinator(repo=repo)
         self.pool = SessionPool(total_sessions=600)
-        self.dispatcher = TaskDispatcher(bus=self.bus, pool=self.pool)
+
+        # Initialize Financial Guardrail System (P0 Mandate)
+        self.financial_guardrails = create_financial_guardrails(
+            max_cost_per_task_usd=0.15,  # Per H61/H62 spec
+            margin_floor_pct=40.0  # Hard constraint
+        )
+
+        self.dispatcher = TaskDispatcher(
+            bus=self.bus,
+            pool=self.pool,
+            financial_guardrails=self.financial_guardrails
+        )
         self.guardrails = GuardrailEnforcer()
 
     def get_status(self) -> Dict:
-        """Get comprehensive orchestrator status"""
+        """Get comprehensive orchestrator status (includes financial health)"""
+        financial_health = self.financial_guardrails.get_financial_health_status()
+
         return {
             "timestamp": datetime.now().isoformat(),
-            "version": "1.0",
+            "version": "1.1",  # Updated to v1.1 (Financial Guardrails)
             "authority": "GG (Lead Strategist)",
             "correlation_id": "gg-20251115-orchestrator-launch",
             "platform_state": "STABLE",
@@ -357,7 +413,8 @@ class AdsmOrchestrator:
                 "max_cost_per_call": f"${self.guardrails.max_cost_per_call}",
                 "min_sample_size": self.guardrails.min_sample_size,
                 "p_value_threshold": self.guardrails.p_value_threshold
-            }
+            },
+            "financial_guardrails": financial_health  # NEW: Financial health status
         }
 
     def run_main_loop(self):
