@@ -1,3 +1,12 @@
+# AiDSM Enforcement Check
+# Purpose: Enforce AiCan Development Scientific Method (ADSM) guardrails on all merges to main
+# Framework: Preflight validation, H/E/X experiment consistency, precondition verification
+# Authority: SOP v22.2.3 (§ 0.9 IFF Protocol) + docs/AGENTS_SOP.md + docs/PRECONDITION_GUARDS.md
+#
+# ⚠️  CRITICAL: This file is tied to Org ruleset 9523629 ("AiDSM Org Policy").
+# Do NOT rename, delete, or move without updating the org ruleset in parallel.
+# Violations will permanently block ALL PRs to main.
+# See: docs/AIDSM_MAINTENANCE.md for maintenance guidelines.
 # AiDSM Org Policy Enforcement (H60 - Phase 1: Audit Mode)
 # Purpose: Enforce AiCan Development Scientific Method guardrails with scientific rigor
 # Framework: KASD + H0M + KIO (SOP v25.1)
