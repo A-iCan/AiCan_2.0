@@ -3,19 +3,20 @@
 # BLOCKER 2 FIX: Cloud Secret Manager integration for secure secrets
 
 steps:
-  # Step 1: Build Docker image
+  # Step 1: Build Docker image with BuildKit enabled for cache mount support
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build-image'
     args:
+      - 'buildx'
       - 'build'
-      - '-f'
-      - 'Dockerfile.production'
-      - '-t'
-      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - '--file=Dockerfile.production'
+      - '--tag=gcr.io/$PROJECT_ID/aican-api:latest'
+      - '--load'
       - '.'
     timeout: 1200s
     env:
       - 'CLOUDSDK_BUILD_REGION=us-central1'
+      - 'DOCKER_BUILDKIT=1'
 
   # Step 3: Push to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
