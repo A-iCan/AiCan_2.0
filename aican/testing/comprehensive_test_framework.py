@@ -31,8 +31,13 @@ pytest_plugins = ["pytest_asyncio"]
 
 # Import AiCan components for testing
 from aican.agents.workflow_configuration_agent import WorkflowConfigurationAgent
-from aican.orchestration.supervisor_agent import AgentCapability, SupervisorAgent
+from aican.agents import SupervisorOrchestrator
+from aican.orchestration.orchestrator import AgentOrchestrator
 from aican.state.models import TaskPriority, TaskStatus
+
+# Compatibility aliases for existing test code
+SupervisorAgent = SupervisorOrchestrator
+AgentCapability = None  # Placeholder - not used in this version
 
 
 @dataclass
