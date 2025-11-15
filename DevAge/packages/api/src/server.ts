@@ -1,6 +1,5 @@
 import express from 'express';
 import cors from 'cors';
-import { z } from 'zod';
 import Piscina from 'piscina';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
@@ -14,10 +13,36 @@ import rateLimit from 'express-rate-limit';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
 import ScoreMemoization from './score-memoization.js';
+import { logger } from './logger.js';
+import {
+  requestContextMiddleware,
+  errorHandlerMiddleware,
+  markCachedResponse,
+  validateRequestSize,
+  validateContentType
+} from './middleware.js';
+import {
+  AnalyzeRequestSchema,
+  ScoreRequestSchema,
+  EVRequestSchema,
+  ExplainRequestSchema,
+  safeParseRequest
+} from './schemas.js';
+import {
+  ValidationError,
+  NoLegalArrangementsError,
+  WorkerPoolError,
+  isBXSError,
+  ensureBXSError
+} from './errors.js';
 
 const app = express();
+
+// Middleware setup
 app.use(cors());
 app.use(express.json());
+app.use(requestContextMiddleware);
+app.use(markCachedResponse);
 
 // Initialize worker thread pool for async enumeration (BUG-PERF-01 fix)
 const __filename = fileURLToPath(import.meta.url);
@@ -26,6 +51,12 @@ const workerPool = new Piscina({
   filename: join(__dirname, 'worker.js'),
   maxThreads: 4, // Adjust based on CPU cores
   minThreads: 2
+});
+
+// Log pool initialization
+logger.info('worker_pool_initialized', {
+  max_threads: 4,
+  min_threads: 2
 });
 
 // Profile loading
@@ -39,45 +70,6 @@ function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBase
     return ClosedFaceBaseline;
   }
 }
-
-// Validation schemas
-const AnalyzeSchema = z.object({
-  cards: z.array(z.string().regex(/^[2-9TJQKA][CDHS]$/i)).length(13),
-  beam: z.object({
-    backTopK: z.number().int().positive().optional(),
-    middleTopK: z.number().int().positive().optional()
-  }).optional()
-});
-
-const ScoreSchema = z.object({
-  mine: z.object({
-    back: z.array(z.any()).length(5),
-    middle: z.array(z.any()).length(5),
-    front: z.array(z.any()).length(3)
-  }),
-  opp: z.object({
-    back: z.array(z.any()).length(5),
-    middle: z.array(z.any()).length(5),
-    front: z.array(z.any()).length(3)
-  }),
-  profile: z.string().optional()
-});
-
-const EVSchema = z.object({
-  mine: z.object({
-    back: z.array(z.any()).length(5),
-    middle: z.array(z.any()).length(5),
-    front: z.array(z.any()).length(3)
-  }),
-  samples: z.number().int().positive().max(10000).optional(),
-  profile: z.string().optional()
-});
-
-// Error handling middleware (must be after all routes)
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', err);
-  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
-});
 
 // Health check endpoint with caching
 app.get('/health', cacheMiddleware('health'), (req, res) => {
@@ -97,41 +89,115 @@ app.get('/health', cacheMiddleware('health'), (req, res) => {
   });
 });
 
-app.post('/analyze', cacheMiddleware('analyze'), async (req, res) => {
+app.post('/analyze', cacheMiddleware('analyze'), async (req, res, next) => {
+  const requestId = (req as any).requestId;
+
   try {
-    const validated = AnalyzeSchema.parse(req.body);
-    const { cards, beam } = validated;
-    
-    const parsed = parse13(cards);
-    
+    // Validate request
+    const parseResult = safeParseRequest(
+      AnalyzeRequestSchema,
+      req.body,
+      requestId,
+      '/analyze'
+    );
+
+    if (!parseResult.success) {
+      logger.logValidationError(requestId, '/analyze', {
+        issues: parseResult.errors.issues.length
+      });
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        details: parseResult.errors.issues.slice(0, 5) // Limit to first 5 errors
+      });
+    }
+
+    const { cards, beam } = parseResult.data;
+
+    // Parse cards
+    let parsed: Arrangement;
+    try {
+      parsed = parse13(cards);
+    } catch (err) {
+      logger.warn('card_parsing_failed', { requestId, error: (err as Error).message });
+      throw new ValidationError('Failed to parse cards');
+    }
+
+    // Log worker submission
+    const workerStartTime = Date.now();
+    logger.logWorkerActivity('submit', 'enumerate', undefined);
+
     // BUG-PERF-01 FIX: Execute enumeration in worker thread pool to prevent blocking event loop
-    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } });
-    
-    res.json(result);
+    try {
+      const result = await workerPool.run({
+        cards: parsed,
+        beam: beam ?? { backTopK: 80, middleTopK: 80 }
+      });
+
+      const workerDuration = Date.now() - workerStartTime;
+      logger.logWorkerActivity('complete', 'enumerate', workerDuration);
+
+      res.json(result);
+    } catch (workerErr) {
+      const workerDuration = Date.now() - workerStartTime;
+      logger.logWorkerActivity('error', 'enumerate', workerDuration, (workerErr as Error).message);
+
+      if (workerErr instanceof Error && workerErr.message === 'NO_LEGAL_ARRANGEMENTS') {
+        throw new NoLegalArrangementsError();
+      }
+
+      throw new WorkerPoolError((workerErr as Error).message);
+    }
   } catch (err) {
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
+    if (isBXSError(err)) {
+      logger.warn(`error_${err.errorCode.toLowerCase()}`, {
+        requestId,
+        status_code: err.statusCode,
+        message: err.message
+      });
+      return res.status(err.statusCode).json(err.toJSON());
     }
-    if (err instanceof Error && err.message === 'NO_LEGAL_ARRANGEMENTS') {
-      return res.status(400).json({ error: 'NO_LEGAL_ARRANGEMENTS', message: 'No legal arrangements found for this hand' });
-    }
-    throw err;
+
+    const bxsError = ensureBXSError(err);
+    logger.error('unhandled_error', err as Error, { requestId });
+    return res.status(bxsError.statusCode).json(bxsError.toJSON());
   }
 });
 
 app.post('/score', cacheMiddleware('score'), (req, res) => {
+  const requestId = (req as any).requestId;
+
   try {
-    const validated = ScoreSchema.parse(req.body);
-    const { mine, opp, profile } = validated;
+    // Validate request
+    const parseResult = safeParseRequest(
+      ScoreRequestSchema,
+      req.body,
+      requestId,
+      '/score'
+    );
+
+    if (!parseResult.success) {
+      logger.logValidationError(requestId, '/score', {
+        issues: parseResult.errors.issues.length
+      });
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        details: parseResult.errors.issues.slice(0, 5)
+      });
+    }
+
+    const { mine, opp, profile } = parseResult.data;
 
     // H3 Optimization: Check memoization cache first
     const memo = ScoreMemoization.getInstance();
     const cachedScore = memo.getScore(mine as Arrangement);
 
     if (cachedScore !== null) {
+      logger.logCacheOperation('hit', JSON.stringify(mine), 0);
       // Cache hit: return stored result with minimal processing
       return res.json({ score: cachedScore, cached: true });
     }
+
+    logger.logCacheOperation('miss', JSON.stringify(mine), 0);
 
     // Cache miss: compute and memoize result
     const rules = loadProfile(profile);
@@ -142,20 +208,46 @@ app.post('/score', cacheMiddleware('score'), (req, res) => {
 
     res.json({ ...result, cached: false });
   } catch (err) {
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
+    if (isBXSError(err)) {
+      logger.warn(`error_${err.errorCode.toLowerCase()}`, { requestId });
+      return res.status(err.statusCode).json(err.toJSON());
     }
-    throw err;
+
+    const bxsError = ensureBXSError(err);
+    logger.error('unhandled_error', err as Error, { requestId });
+    return res.status(bxsError.statusCode).json(bxsError.toJSON());
   }
 });
 
 app.post('/ev', cacheMiddleware('ev'), (req, res) => {
+  const requestId = (req as any).requestId;
+
   try {
-    const validated = EVSchema.parse(req.body);
-    const { mine, samples = 1000, profile } = validated;
-    
+    // Validate request
+    const parseResult = safeParseRequest(
+      EVRequestSchema,
+      req.body,
+      requestId,
+      '/ev'
+    );
+
+    if (!parseResult.success) {
+      logger.logValidationError(requestId, '/ev', {
+        issues: parseResult.errors.issues.length
+      });
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        details: parseResult.errors.issues.slice(0, 5)
+      });
+    }
+
+    const { mine, samples = 1000, profile } = parseResult.data;
+
+    const evStartTime = Date.now();
+    logger.logMetric('ev_estimation_start', samples, 'samples', { requestId });
+
     const rules = loadProfile(profile);
-    
+
     // Generate full deck
     const suits: Array<'C'|'D'|'H'|'S'> = ['C', 'D', 'H', 'S'];
     const ranks: number[] = [2,3,4,5,6,7,8,9,10,11,12,13,14];
@@ -165,10 +257,10 @@ app.post('/ev', cacheMiddleware('ev'), (req, res) => {
         all52.push({ r: r as any, s });
       }
     }
-    
+
     // Get my cards (create a copy to avoid mutation)
     const myCards: Card[] = [...mine.back, ...mine.middle, ...mine.front];
-    
+
     // Generate random opponent samples
     const oppSamples: Card[][] = [];
     for (let i = 0; i < samples; i++) {
@@ -191,33 +283,29 @@ app.post('/ev', cacheMiddleware('ev'), (req, res) => {
       }
       oppSamples.push(opp13);
     }
-    
+
     const evResult = estimateEV(mine as Arrangement, rules, oppSamples, all52);
+    const evDuration = Date.now() - evStartTime;
+
+    logger.logMetric('ev_estimation_complete', evDuration, 'ms', {
+      requestId,
+      samples
+    });
+
     res.json(evResult);
   } catch (err) {
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
+    if (isBXSError(err)) {
+      logger.warn(`error_${err.errorCode.toLowerCase()}`, { requestId });
+      return res.status(err.statusCode).json(err.toJSON());
     }
-    // Re-throw unexpected errors to let error middleware handle them
-    throw err;
+
+    const bxsError = ensureBXSError(err);
+    logger.error('unhandled_error', err as Error, { requestId });
+    return res.status(bxsError.statusCode).json(bxsError.toJSON());
   }
 });
 
 // Explanation endpoint (server-side, secure API key)
-const ExplainSchema = z.object({
-  arrangement: z.object({
-    back: z.array(z.any()).length(5),
-    middle: z.array(z.any()).length(5),
-    front: z.array(z.any()).length(3)
-  }),
-  ev: z.object({
-    mean: z.number(),
-    sd: z.number(),
-    n: z.number(),
-    pScoop: z.number()
-  }),
-  candidateCount: z.number()
-});
 
 // Rate limiting for /explain endpoint (stricter than general limiter)
 const explainLimiter = rateLimit({
@@ -229,33 +317,49 @@ const explainLimiter = rateLimit({
 // Size limit middleware (64KB max)
 const MAX_EXPLAIN_BODY_SIZE = 64 * 1024; // 64KB
 
-app.post('/explain', explainLimiter, (req, res, next) => {
-  // Check content-type
-  if (req.get('content-type')?.toLowerCase() !== 'application/json') {
-    return res.status(415).json({ error: 'CONTENT_TYPE_ERROR', message: 'Content-Type must be application/json' });
-  }
-
-  // Check body size
-  const contentLength = parseInt(req.get('content-length') || '0', 10);
-  if (contentLength > MAX_EXPLAIN_BODY_SIZE) {
-    return res.status(413).json({ error: 'PAYLOAD_TOO_LARGE', message: `Request body exceeds ${MAX_EXPLAIN_BODY_SIZE} bytes` });
-  }
-
-  next();
-}, async (req, res) => {
+app.post(
+  '/explain',
+  explainLimiter,
+  validateContentType('application/json'),
+  validateRequestSize(MAX_EXPLAIN_BODY_SIZE),
+  async (req, res) => {
   const startTime = Date.now();
-  const requestId = `explain-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  
+  const requestId = (req as any).requestId;
+
   try {
-    const validated = ExplainSchema.parse(req.body);
-    const { arrangement, ev, candidateCount } = validated;
+    // Validate request
+    const parseResult = safeParseRequest(
+      ExplainRequestSchema,
+      req.body,
+      requestId,
+      '/explain'
+    );
+
+    if (!parseResult.success) {
+      logger.logValidationError(requestId, '/explain', {
+        issues: parseResult.errors.issues.length
+      });
+      return res.status(400).json({
+        error: 'VALIDATION_ERROR',
+        details: parseResult.errors.issues.slice(0, 5)
+      });
+    }
+
+    const { arrangement, ev, candidateCount } = parseResult.data;
     
     // H1 Optimization: Use Gemini singleton (lazy-loaded on first request)
     let geminiService: InstanceType<typeof GeminiService> | null = null;
     try {
       geminiService = GeminiService.getInstance();
+      logger.logGeminiActivity('init');
     } catch (err) {
       // Fallback: return deterministic explanation without LLM
+      logger.logGeminiActivity(
+        'error',
+        undefined,
+        undefined,
+        (err as Error).message
+      );
       return res.json({
         strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
       });
@@ -311,52 +415,70 @@ Provide a concise (2-3 sentences) strategic assessment explaining why this arran
     const latency = Date.now() - startTime;
     const responseSize = JSON.stringify(sanitized).length;
 
-    // Audit log (hashed user ID, timestamp, bytes in/out, latency)
-    console.log(JSON.stringify({
-      type: 'explain_request',
-      request_id: requestId,
-      timestamp: new Date().toISOString(),
-      latency_ms: latency,
-      bytes_in: JSON.stringify(req.body).length,
-      bytes_out: responseSize,
-      success: true
-    }));
+    // Log successful completion
+    logger.logGeminiActivity('request', undefined, latency);
+    logger.logRequestEnd(
+      requestId,
+      200,
+      latency,
+      JSON.stringify(req.body).length,
+      responseSize,
+      false
+    );
 
     res.json(sanitized);
 
   } catch (err) {
     const latency = Date.now() - startTime;
-    
-    // Audit log for errors
-    console.error(JSON.stringify({
-      type: 'explain_request',
-      request_id: requestId,
-      timestamp: new Date().toISOString(),
-      latency_ms: latency,
-      error: err instanceof Error ? err.message : String(err),
-      success: false
-    }));
 
-    // Rule 1 Compliance: Catch only expected error types
-    if (err instanceof z.ZodError) {
-      return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
-    }
-    
     // Handle expected LLM/JSON parsing errors gracefully (no source leakage)
     if (err instanceof SyntaxError || (err instanceof Error && err.message.includes('JSON'))) {
-      const validated = ExplainSchema.safeParse(req.body);
-      if (validated.success) {
-        const { ev, candidateCount } = validated.data;
+      logger.warn('json_parse_error', {
+        requestId,
+        error: (err as Error).message,
+        latency_ms: latency
+      });
+
+      // Try fallback response
+      const parseResult = safeParseRequest(
+        ExplainRequestSchema,
+        req.body,
+        requestId,
+        '/explain'
+      );
+
+      if (parseResult.success) {
+        const { ev, candidateCount } = parseResult.data;
         return res.json({
           strategicAssessment: `Arrangement selected from ${candidateCount} candidates. EV: ${ev.mean.toFixed(2)} (±${ev.sd.toFixed(2)}). Scoop probability: ${(ev.pScoop * 100).toFixed(1)}%.`
         });
       } else {
-        return res.status(400).json({ error: 'INVALID_REQUEST', message: 'Invalid request format' });
+        return res.status(400).json({
+          error: 'INVALID_REQUEST',
+          message: 'Invalid request format'
+        });
       }
     }
-    
-    // Re-throw unexpected errors to let error middleware handle them
-    throw err;
+
+    // Handle BXS errors
+    if (isBXSError(err)) {
+      logger.warn(`error_${err.errorCode.toLowerCase()}`, {
+        requestId,
+        status_code: err.statusCode,
+        latency_ms: latency
+      });
+      return res.status(err.statusCode).json(err.toJSON());
+    }
+
+    // Log unhandled errors
+    const bxsError = ensureBXSError(err);
+    logger.error('unhandled_error', err as Error, {
+      requestId,
+      latency_ms: latency,
+      endpoint: '/explain'
+    });
+
+    return res.status(bxsError.statusCode).json(bxsError.toJSON());
   }
 });
 
@@ -372,9 +494,18 @@ app.get('/cache-stats', (req, res) => {
   });
 });
 
+// Global error handling middleware (must be last)
+app.use(errorHandlerMiddleware);
+
 // Only listen if running directly (not being imported for testing)
 if (import.meta.url === `file://${process.argv[1]}`) {
-  app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+  const port = process.env.PORT || 8080;
+  app.listen(port, () => {
+    logger.info('server_started', {
+      port,
+      environment: process.env.NODE_ENV || 'development'
+    });
+  });
 }
 
 export default app; // Export for testing

@@ -65,47 +65,82 @@ class StatisticalEvaluator:
         p_threshold: float = 0.05
     ) -> MetricResult:
         """
-        Run t-test on primary metric.
-        
+        Run t-test on primary metric with rigorous statistical validation.
+
         Args:
             metric_name: Name of the metric (e.g., 'accuracy')
             baseline_data: Baseline measurements
             treatment_data: Treatment measurements
             p_threshold: Significance threshold (default 0.05)
-        
+
         Returns:
             MetricResult with statistical test outcome
+
+        Raises:
+            ValueError: If sample sizes are insufficient (n < 30)
         """
         from scipy import stats
-        
+
         try:
+            # CRITICAL: Enforce minimum sample size (n >= 30 for reliable t-test)
+            if len(baseline_data) < 30 or len(treatment_data) < 30:
+                raise ValueError(
+                    f"Insufficient sample size: baseline n={len(baseline_data)}, treatment n={len(treatment_data)}. "
+                    f"Minimum n=30 required for statistical validity."
+                )
+
             # Calculate means
             baseline_mean = sum(baseline_data) / len(baseline_data)
             treatment_mean = sum(treatment_data) / len(treatment_data)
-            
-            # Run t-test
-            t_stat, p_value = stats.ttest_ind(baseline_data, treatment_data)
-            
+
+            # Check normality assumption using Shapiro-Wilk test
+            baseline_shapiro_p = stats.shapiro(baseline_data)[1]
+            treatment_shapiro_p = stats.shapiro(treatment_data)[1]
+
+            # If either distribution is non-normal (p < 0.05), use Mann-Whitney U instead
+            if baseline_shapiro_p < 0.05 or treatment_shapiro_p < 0.05:
+                logger.warning(
+                    f"Non-normal distribution detected (baseline_shapiro={baseline_shapiro_p:.4f}, "
+                    f"treatment_shapiro={treatment_shapiro_p:.4f}). Using Mann-Whitney U test instead of t-test."
+                )
+                t_stat, p_value = stats.mannwhitneyu(baseline_data, treatment_data, alternative='two-sided')
+            else:
+                # Run standard t-test (independent samples)
+                t_stat, p_value = stats.ttest_ind(baseline_data, treatment_data)
+
             # Calculate delta percentage
             delta_pct = ((treatment_mean - baseline_mean) / baseline_mean * 100) if baseline_mean != 0 else 0
-            
+
+            # Calculate 95% confidence interval for the difference
+            pooled_std = ((sum((x - baseline_mean)**2 for x in baseline_data) +
+                          sum((x - treatment_mean)**2 for x in treatment_data)) /
+                         (len(baseline_data) + len(treatment_data) - 2)) ** 0.5
+            se_diff = pooled_std * ((1/len(baseline_data)) + (1/len(treatment_data))) ** 0.5
+            ci_95_lower = (treatment_mean - baseline_mean) - 1.96 * se_diff
+            ci_95_upper = (treatment_mean - baseline_mean) + 1.96 * se_diff
+
             # Determine significance
             significant = p_value < p_threshold
-            
+
             logger.info(
-                f"Primary metric '{metric_name}': baseline={baseline_mean:.4f}, "
-                f"treatment={treatment_mean:.4f}, delta={delta_pct:.2f}%, "
-                f"p_value={p_value:.6f}, significant={significant}"
+                f"Primary metric '{metric_name}': baseline={baseline_mean:.4f} (n={len(baseline_data)}), "
+                f"treatment={treatment_mean:.4f} (n={len(treatment_data)}), delta={delta_pct:.2f}%, "
+                f"p_value={p_value:.6f}, significant={significant}, "
+                f"95% CI=[{ci_95_lower:.4f}, {ci_95_upper:.4f}]"
             )
-            
+
             return MetricResult(
                 name=metric_name,
                 baseline_mean=baseline_mean,
                 treatment_mean=treatment_mean,
                 p_value=p_value,
                 significant=significant,
-                delta_pct=delta_pct
+                delta_pct=delta_pct,
+                threshold=ci_95_upper  # Store CI upper bound for reference
             )
+        except ValueError as e:
+            logger.error(f"Statistical validation failed for '{metric_name}': {e}")
+            raise
         except Exception as e:
             logger.error(f"Failed to evaluate primary metric '{metric_name}': {e}")
             raise
