@@ -1,21 +1,8 @@
-# DevApp: AiCan Application Platform
+# DevApp: AiCan Production Applications
 
-This directory contains application-level services built on top of the AiCan platform.
-
-## Structure
-
-- **DevAge/**: Development artifacts (agents, experiments, prompts)
-- **DevApp/**: Production applications and services
+This directory contains production-ready applications and services built on the AiCan platform.
 
 ## Governance
+All applications in DevApp follow the **[A]iCan Dev Scientific Method (ADSM)** for feature development and deployment.
 
-All work follows the AiCan Dev Scientific Method (ADSM):
-- H: Hypothesis
-- E: Experimentation
-- X: Execution
-- V: Validation
-- S: Scaling
-- P: Persistence
-- R: Reporting
-
-See `DevAge/` for experiment specifications.
+See `../DevAge/docs/AICAN_DEV_SCIENTIFIC_METHOD.md` for framework details.
