@@ -1,5 +1,12 @@
-# Cloud Build configuration for Jules Bot
+# Cloud Build configuration for Jules Bot (GCloud-Native)
 # Builds and deploys Jules automation service to Cloud Run
+# Replaces GitHub Actions for PR auto-creation and auto-merge
+
+substitutions:
+  _REGION: 'us-central1'
+  _SERVICE_NAME: 'jules-bot'
+  _MIN_INSTANCES: '1'
+  _MAX_INSTANCES: '3'
 
 steps:
   # Step 1: Build Jules Bot Docker image
@@ -8,8 +15,10 @@ steps:
     args:
       - 'build'
       - '--file=jules-bot/Dockerfile'
-      - '--tag=gcr.io/$PROJECT_ID/jules-bot:latest'
-      - '--tag=gcr.io/$PROJECT_ID/jules-bot:$BUILD_ID'
+      - '--tag=gcr.io/$PROJECT_ID/${_SERVICE_NAME}:latest'
+      - '--tag=gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$BUILD_ID'
+      - '--tag=gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA'
+      - '--platform=linux/amd64'
       - '.'
     timeout: 600s
 
@@ -19,29 +28,76 @@ steps:
     args:
       - 'push'
       - '--all-tags'
-      - 'gcr.io/$PROJECT_ID/jules-bot'
+      - 'gcr.io/$PROJECT_ID/${_SERVICE_NAME}'
     waitFor: ['build-jules']
 
-  # Step 3: Deploy to Cloud Run
+  # Step 3: Deploy to Cloud Run (GCloud-Native Configuration)
   - name: 'gcr.io/cloud-builders/gcloud'
     id: 'deploy-jules'
     args:
       - 'run'
       - 'deploy'
-      - 'jules-bot'
-      - '--image=gcr.io/$PROJECT_ID/jules-bot:latest'
-      - '--region=us-central1'
+      - '${_SERVICE_NAME}'
+      - '--image=gcr.io/$PROJECT_ID/${_SERVICE_NAME}:$SHORT_SHA'
+      - '--region=${_REGION}'
       - '--platform=managed'
-      - '--allow-unauthenticated'  # Change to --no-allow-unauthenticated for private service
+      - '--allow-unauthenticated'
       - '--port=8080'
       - '--memory=1Gi'
       - '--cpu=1'
       - '--timeout=900'
-      - '--max-instances=3'
-      - '--min-instances=1'  # Keep at least 1 instance running
-      - '--set-env-vars=GCP_PROJECT_ID=gen-lang-client-0749691400'
-      - '--update-secrets=GH_TOKEN=GH_TOKEN:latest,anthropic-api-key=anthropic-api-key:latest'
+      - '--max-instances=${_MAX_INSTANCES}'
+      - '--min-instances=${_MIN_INSTANCES}'
+      - '--set-env-vars=GCP_PROJECT_ID=$PROJECT_ID,AUTO_MERGE_ENABLED=true,AUTO_MERGE_TIMEOUT=900,CI_POLL_INTERVAL=30'
+      - '--update-secrets=GH_TOKEN=GH_TOKEN:latest,anthropic-api-key=anthropic-api-key:latest,WEBHOOK_SECRET=github-webhook-secret:latest'
+      - '--set-cloudsql-instances=$PROJECT_ID:${_REGION}:aican-db'  # If using Cloud SQL
     waitFor: ['push-jules']
+
+  # Step 4: Get service URL and display
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'get-url'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        SERVICE_URL=$(gcloud run services describe ${_SERVICE_NAME} \
+          --region=${_REGION} \
+          --format='value(status.url)')
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "✅ Jules Bot Deployed Successfully!"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+        echo "Service URL: $${SERVICE_URL}"
+        echo "Webhook URL: $${SERVICE_URL}/webhook/github"
+        echo "Health Check: $${SERVICE_URL}/health"
+        echo ""
+        echo "📝 Configure GitHub webhook with:"
+        echo "   URL: $${SERVICE_URL}/webhook/github"
+        echo "   Events: issues, pull_request, check_suite"
+        echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    waitFor: ['deploy-jules']
+
+  # Step 5: Run validation tests
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'validate-deployment'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        SERVICE_URL=$(gcloud run services describe ${_SERVICE_NAME} \
+          --region=${_REGION} \
+          --format='value(status.url)')
+
+        echo "Running health check..."
+        HEALTH=$(curl -s $${SERVICE_URL}/health)
+
+        if echo "$$HEALTH" | grep -q '"status":"healthy"'; then
+          echo "✅ Health check passed"
+          echo "Service info: $$HEALTH"
+        else
+          echo "❌ Health check failed"
+          exit 1
+        fi
+    waitFor: ['get-url']
 
 options:
   machineType: 'E2_HIGHCPU_8'
