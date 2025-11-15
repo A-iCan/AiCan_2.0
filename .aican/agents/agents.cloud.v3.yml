@@ -272,7 +272,7 @@ agents:
     description: "Production deployments"
     entrypoint: "aican.agents.deployment_agent.DeploymentAgent"
     environment:
-      VERCEL_TOKEN_SECRET: "${VERCEL_TOKEN}"
+      GCP_SA_KEY_SECRET: "${GCP_SA_KEY}"
       N8N_API_KEY_SECRET: "${N8N_API_KEY}"
       ENABLE_ROLLBACK: "true"
     resources:
