@@ -1,0 +1,196 @@
+---
+# Read Project - Agent Configurations
+# Purpose: Define agents that orchestrate Read workflows
+# Integration: Bus v3 coordination (src/coordination/schema.ts)
+# Last Updated: 2025-11-15
+
+schema: "v3"
+project: "read"
+status: "alpha"
+
+# Agents specific to Read project
+agents:
+  # Orchestrator: Routes Read requests to appropriate specialized agents
+  - id: "read-orchestrator"
+    name: "Read Orchestrator Agent"
+    version: "v1.0.0"
+    status: "planned"
+    description: "Routes incoming storybook requests to generator/analyzer agents"
+
+    responsibilities:
+      - receive_user_requests
+      - validate_parameters
+      - route_to_specialist_agents
+      - aggregate_results
+      - post_status_updates
+
+    bus_protocol:
+      receives: ["DIRECTIVE"]
+      sends: ["ACK", "STATUS", "ERROR"]
+
+    tools:
+      - type: "validation"
+        purpose: "Validate user input (prompt, pages, voice, level)"
+      - type: "routing"
+        purpose: "Select appropriate agent (generator, analyzer, etc.)"
+
+    guardrails:
+      max_pages_per_story: 20
+      max_concurrent_requests: 5
+      timeout_seconds: 300
+
+  # Generator: Creates storybook content using Gemini + Imagen
+  - id: "read-generator"
+    name: "Read Generator Agent"
+    version: "v1.0.0"
+    status: "planned"
+    description: "Generates storybook pages using Gemini (text) + Imagen (illustrations)"
+
+    responsibilities:
+      - generate_story_text
+      - generate_illustrations
+      - generate_audio_narration
+      - assemble_storybook
+
+    bus_protocol:
+      receives: ["DIRECTIVE"]
+      sends: ["STATUS"]
+
+    tools:
+      - type: "gemini_api"
+        model: "gemini-1.5-pro"
+        purpose: "Generate story text with page breakdown"
+      - type: "imagen_api"
+        model: "imagen-3"
+        purpose: "Generate illustrations for each page"
+      - type: "tts_api"
+        purpose: "Generate audio narration"
+
+    guardrails:
+      max_api_calls_per_request: 50
+      content_safety_filter: "strict"
+      api_timeout_seconds: 60
+
+  # Analyzer: Quality checks and metadata extraction
+  - id: "read-analyzer"
+    name: "Read Analyzer Agent"
+    version: "v1.0.0"
+    status: "planned"
+    description: "Analyzes generated storybooks for quality and metadata"
+
+    responsibilities:
+      - calculate_reading_level
+      - assess_content_quality
+      - extract_metadata
+      - validate_safety
+
+    bus_protocol:
+      receives: ["DIRECTIVE"]
+      sends: ["STATUS"]
+
+    tools:
+      - type: "readability_scorer"
+        purpose: "Calculate Flesch-Kincaid reading level"
+      - type: "content_filter"
+        purpose: "Safety + appropriateness checks"
+      - type: "metadata_extractor"
+        purpose: "Extract themes, characters, concepts"
+
+    guardrails:
+      safety_threshold: "high"
+      reject_on_inappropriate_content: true
+
+# Agent coordination flows
+coordination:
+  # Primary flow: User generates storybook
+  generate_storybook:
+    description: "User requests storybook generation"
+    steps:
+      - agent: "read-orchestrator"
+        action: "Receive DIRECTIVE from apps/read/api"
+        output: "ACK to user"
+
+      - agent: "read-orchestrator"
+        action: "Validate request parameters"
+        output: "Validation STATUS"
+
+      - agent: "read-orchestrator"
+        action: "Route to read-generator"
+        output: "DIRECTIVE to read-generator"
+
+      - agent: "read-generator"
+        action: "Generate story + illustrations + audio"
+        output: "STATUS with storybook data"
+
+      - agent: "read-orchestrator"
+        action: "Route to read-analyzer"
+        output: "DIRECTIVE to read-analyzer"
+
+      - agent: "read-analyzer"
+        action: "Quality check + metadata extraction"
+        output: "STATUS with metadata"
+
+      - agent: "read-orchestrator"
+        action: "Aggregate results and post final STATUS"
+        output: "Final STATUS to apps/read/api"
+
+# Integration with monetization
+monetization_integration:
+  pricing_tiers_source: "../../monetization/PRICING_TIERS.yaml"
+
+  tier_limits:
+    read_starter:
+      max_stories_per_month: 10
+      max_pages_per_story: 2
+      features: ["basic_generation", "community_support"]
+
+    read_creator:
+      max_stories_per_month: 50
+      max_pages_per_story: 20
+      features: ["api_access", "email_support", "advanced_features"]
+
+    read_studio:
+      max_stories_per_month: -1  # unlimited
+      max_pages_per_story: 20
+      features: ["white_label", "dedicated_support", "priority_queue"]
+
+# Metrics and experiments
+metrics:
+  primary:
+    - name: "Generation Success Rate"
+      definition: "(Successful generations / Total requests) * 100%"
+      target: ">= 95%"
+
+    - name: "Average Generation Time"
+      definition: "P95 latency for end-to-end generation"
+      target: "<= 60 seconds"
+
+    - name: "Content Safety Pass Rate"
+      definition: "(Safe content / Total generated) * 100%"
+      target: "100%"
+
+experiments:
+  location: "./experiments/"
+  naming_convention: "H{number}_read_{feature}.md"
+
+  planned_experiments:
+    - id: "H031"
+      name: "Image Quality: Imagen 3 vs Imagen 2"
+      hypothesis: "Imagen 3 produces 20% higher user satisfaction than Imagen 2"
+
+    - id: "H032"
+      name: "TTS Naturalness: Voice Options"
+      hypothesis: "Neural TTS voices have 30% higher completion rate than standard TTS"
+
+# Deployment status
+deployment:
+  status: "planned"
+  next_steps:
+    - "Implement read-orchestrator agent (Phase 2)"
+    - "Integrate with apps/read/api (Phase 2)"
+    - "Create first H-experiment for validation (Phase 2)"
+
+  prerequisites:
+    - "Bus v3 coordination fully operational"
+    - "AiDSM workflow enforcing Read guardrails"
+    - "apps/read/ API endpoints ready"
