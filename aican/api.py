@@ -32,6 +32,12 @@ except ModuleNotFoundError:
     AiCanOrchestrator = None
     create_orchestrator = None
 
+# Handle optional import for Google AI (may not be available in all environments)
+try:
+    import google.generativeai as genai
+except ModuleNotFoundError:
+    genai = None
+
 # Configure logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -52,6 +58,20 @@ class AgentRequest(BaseModel):
     task_type: str = Field(..., description="Type of task")
     payload: Dict[str, Any] = Field(..., description="Task payload")
     priority: Optional[str] = Field(default="normal", description="Task priority")
+
+
+class CodeReviewRequest(BaseModel):
+    code: str = Field(..., description="Source code to review")
+    language: Optional[str] = Field(default="python", description="Programming language")
+    context: Optional[str] = Field(default=None, description="Additional context for the review")
+
+
+class CodeReviewResponse(BaseModel):
+    code_snippet: str = Field(..., description="The code that was reviewed")
+    review: str = Field(..., description="AI-generated code review with suggestions")
+    issues: List[str] = Field(default_factory=list, description="List of identified issues")
+    suggestions: List[str] = Field(default_factory=list, description="Improvement suggestions")
+    severity: str = Field(default="medium", description="Overall review severity level")
 
 
 class HealthResponse(BaseModel):
@@ -297,6 +317,104 @@ async def get_system_info():
     except Exception as e:
         logger.error(f"Failed to get system info: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# AI Code Review endpoint
+@app.post("/ai/code-review", response_model=CodeReviewResponse)
+async def ai_code_review(request: CodeReviewRequest, background_tasks: BackgroundTasks):
+    """
+    Perform AI-powered code review using Google Generative AI.
+
+    This endpoint analyzes source code and provides:
+    - Comprehensive code review with suggestions
+    - Identified issues and their severity
+    - Best practice recommendations
+    - Performance and security considerations
+    """
+    if not genai:
+        raise HTTPException(
+            status_code=503,
+            detail="Google Generative AI not available. Please ensure google-generativeai is installed and API key is configured."
+        )
+
+    try:
+        api_key = os.getenv("GOOGLE_AI_API_KEY")
+        if not api_key:
+            raise HTTPException(
+                status_code=500,
+                detail="GOOGLE_AI_API_KEY environment variable not set"
+            )
+
+        # Initialize the Google AI client
+        genai.configure(api_key=api_key)
+        model = genai.GenerativeModel("gemini-pro")
+
+        # Create a detailed prompt for code review
+        review_prompt = f"""You are an expert code reviewer. Please analyze the following {request.language} code and provide a comprehensive review.
+
+Code to Review:
+```{request.language}
+{request.code}
+```
+
+{f"Additional Context: {request.context}" if request.context else ""}
+
+Please provide your review in the following format:
+
+1. SUMMARY: A brief overview of the code and its purpose
+2. ISSUES: List any bugs, logic errors, or problems found
+3. SUGGESTIONS: List improvements for readability, performance, and maintainability
+4. SEVERITY: Rate the overall severity (critical, high, medium, low)
+
+Be specific and provide actionable feedback."""
+
+        # Generate the review
+        start_time = time.time()
+        response = model.generate_content(review_prompt)
+        review_text = response.text
+        execution_time = time.time() - start_time
+
+        # Parse the response to extract structured data
+        issues = []
+        suggestions = []
+        severity = "medium"
+
+        # Simple parsing of the review text
+        lines = review_text.split('\n')
+        current_section = None
+
+        for line in lines:
+            line_lower = line.lower()
+            if 'issue' in line_lower:
+                current_section = 'issues'
+            elif 'suggestion' in line_lower:
+                current_section = 'suggestions'
+            elif 'severity' in line_lower:
+                current_section = 'severity'
+            elif line.startswith('-') or line.startswith('•'):
+                if current_section == 'issues':
+                    issues.append(line.strip('- •').strip())
+                elif current_section == 'suggestions':
+                    suggestions.append(line.strip('- •').strip())
+            elif current_section == 'severity' and any(sev in line_lower for sev in ['critical', 'high', 'medium', 'low']):
+                for sev in ['critical', 'high', 'medium', 'low']:
+                    if sev in line_lower:
+                        severity = sev
+                        break
+
+        logger.info(f"Code review completed in {execution_time:.2f} seconds")
+
+        return CodeReviewResponse(
+            code_snippet=request.code[:200] + "..." if len(request.code) > 200 else request.code,
+            review=review_text,
+            issues=issues[:5],  # Limit to 5 issues
+            suggestions=suggestions[:5],  # Limit to 5 suggestions
+            severity=severity
+        )
+
+    except Exception as e:
+        logger.error(f"Code review failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Code review failed: {str(e)}")
 
 
 # Workflow templates endpoint
