@@ -6,18 +6,19 @@
 .gitignore
 
 # Large external directories - NOT NEEDED FOR DOCKER BUILD
-DevAge
-aicanfly
-devlab-sandbox
-apps
-02_Applications
-worktrees
-01_Core_Systems
-04_Logs_Monitoring
-06_Configuration
-products
-binh-xap-sam
-agents
+DevAge/
+DevAge/**
+aicanfly/
+devlab-sandbox/
+apps/
+02_Applications/
+worktrees/
+01_Core_Systems/
+04_Logs_Monitoring/
+06_Configuration/
+products/
+binh-xap-sam/
+agents/
 backups
 data
 scripts

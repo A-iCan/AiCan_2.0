@@ -7,6 +7,14 @@
 # Architecture: Triggers Cloud Build which executes cloudbuild.yaml (build + deploy to Cloud Run)
 
 name: "GCP Cloud Build - CD Deploy"
+#
+# AiCan Platform - Continuous Deployment (CD)
+# Orchestrator: GG
+# This workflow triggers *after* a PR is merged to 'main'
+# and deploys the application to Google Cloud Run.
+# This file is the missing link that PR #2047 (H57) exposed.
+#
+name: 'Deploy to Cloud Run (CD)'
 
 on:
   push:
@@ -214,3 +222,46 @@ jobs:
           echo "❌ CD deployment cannot proceed without GCP credentials"
           echo "Configure Workload Identity Federation to enable automatic deployments"
           exit 1
+      - main  # This is the trigger: 'on merge to main'
+
+env:
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+  SERVICE_NAME: 'aican-api' # SERVICE NAME FOR AiCan_2.0
+  REPOSITORY: 'aican-registry' # Our Artifact Registry repo
+  IMAGE_NAME: 'aican-api' # Name of the image
+
+jobs:
+  deploy:
+    name: 'Build, Push, and Deploy'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: 'read'
+      id-token: 'write' # Required for Workload Identity Federation
+
+    steps:
+    - name: 'Checkout code'
+      uses: 'actions/checkout@v4'
+
+    - name: 'Authenticate to Google Cloud'
+      id: 'auth'
+      uses: 'google-github-actions/auth@v2'
+      with:
+        workload_identity_provider: '${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}'
+        service_account: '${{ secrets.GCP_SERVICE_ACCOUNT_EMAIL }}'
+
+    - name: 'Configure Docker'
+      run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+    - name: 'Build and Push Docker Image'
+      run: |
+        docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
+        docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+    - name: 'Deploy to Cloud Run'
+      run: |
+        gcloud run deploy ${{ env.SERVICE_NAME }} \
+          --image=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPOSITORY }}/${{ env.IMAGE_NAME }}:${{ github.sha }} \
+          --region=${{ env.REGION }} \
+          --platform=managed \
+          --allow-unauthenticated
