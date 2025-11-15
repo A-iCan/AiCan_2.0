@@ -5,7 +5,7 @@ import Piscina from 'piscina';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { parse13 } from '@bxz/engine/cards';
-import { scoreHeadsUp } from '@bxz/engine/score';
+import { scoreHeadsUp, getCacheMetrics } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
 import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
@@ -370,6 +370,18 @@ app.get('/cache-stats', (req, res) => {
     explain: caches.explain.getStats(),
     timestamp: new Date().toISOString()
   });
+});
+
+// Prometheus metrics endpoint (BLOCKER B1: Production monitoring)
+// Exposes engine cache metrics in Prometheus format for Grafana/CloudWatch
+app.get('/metrics', (req, res) => {
+  const engineMetrics = getCacheMetrics();
+
+  // Set Prometheus content type
+  res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
+
+  // Return Prometheus-formatted metrics
+  res.send(engineMetrics.toPrometheus());
 });
 
 // Only listen if running directly (not being imported for testing)
