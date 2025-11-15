@@ -11,8 +11,8 @@
 # IMPORTANT: Always submit with --substitutions=COMMIT_SHA=$(git rev-parse --short HEAD)
 
 substitutions:
-  # Default values - will be overridden by --substitutions flag
-  _COMMIT_SHA: '${SHORT_SHA}'  # Fallback to Cloud Build's built-in SHORT_SHA if COMMIT_SHA not provided
+  # Cloud Build automatically provides SHORT_SHA and PROJECT_ID
+  _COMMIT_SHA: 'not-set'  # Will use SHORT_SHA from Cloud Build environment
 
 steps:
   # Step 1: Build the Docker image
@@ -23,9 +23,9 @@ steps:
       - '-f'
       - 'Dockerfile.production'
       - '-t'
-      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - 'gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA'
       - '-t'
-      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
       - '.'
     timeout: 1200s
 
@@ -34,7 +34,7 @@ steps:
     id: 'push-image'
     args:
       - 'push'
-      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - 'gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA'
     waitFor: ['build-image']
 
   # Step 2b: Also push 'latest' tag
@@ -42,7 +42,7 @@ steps:
     id: 'push-latest'
     args:
       - 'push'
-      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
     waitFor: ['build-image']
 
   # Step 3: Deploy to Cloud Run
@@ -52,7 +52,7 @@ steps:
       - 'run'
       - 'deploy'
       - 'aican-api'
-      - '--image=gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - '--image=gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA'
       - '--region=us-central1'
       - '--platform=managed'
       - '--allow-unauthenticated'
