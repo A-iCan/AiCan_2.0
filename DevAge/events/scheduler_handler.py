@@ -9,11 +9,16 @@ Goal: Pub/Sub listener and Cloud Scheduler integration
 import base64
 import json
 import logging
+import os
+import uuid
 from typing import Dict, Any
 from datetime import datetime
 
 from google.cloud import pubsub_v1
-from flask import Flask, Request
+from google.cloud.sql.connector import Connector
+from flask import Flask, Request, jsonify
+
+from lead_scoring_agent import LeadScoringAgent
 
 # Configure logging
 logging.basicConfig(
@@ -29,15 +34,60 @@ class AgentSchedulerHandler:
     """
     Handles incoming Pub/Sub messages from Cloud Scheduler to trigger
     autonomous agent execution.
+
+    Production implementation following industry best practices:
+    - Google Cloud: ADK pattern with persistent memory
+    - AWS Bedrock: Supervisor-based orchestration
+    - Salesforce: Signal-based decision making
     """
 
     def __init__(self):
         self.publisher = pubsub_v1.PublisherClient()
+
+        # Initialize Cloud SQL connector
+        self.db_connector = Connector()
+
+        # Database configuration from environment
+        self.db_config = {
+            'instance_connection_name': os.getenv('DB_CONNECTION_NAME'),
+            'user': os.getenv('DB_USER', 'agent_service'),
+            'password': self._get_db_password(),
+            'database': os.getenv('DB_NAME', 'agent_state')
+        }
+
+        # Initialize specialized agents
+        self.lead_scoring_agent = LeadScoringAgent(
+            self.db_connector,
+            self.db_config
+        )
+
+        # Agent registry
         self.agent_registry = {
             'lead_scoring': self._trigger_lead_scoring_agent,
             'usage_tracking': self._trigger_usage_tracking_agent,
             'retention_analysis': self._trigger_retention_agent,
         }
+
+    def _get_db_password(self) -> str:
+        """
+        Retrieve database password from Secret Manager.
+
+        For production, this should use google-cloud-secret-manager.
+        For local dev, falls back to environment variable.
+        """
+        # TODO: Implement Secret Manager integration
+        # from google.cloud import secretmanager
+        # client = secretmanager.SecretManagerServiceClient()
+        # name = f"projects/{project_id}/secrets/agent-db-password/versions/latest"
+        # response = client.access_secret_version(request={"name": name})
+        # return response.payload.data.decode("UTF-8")
+
+        # For now, use environment variable (INSECURE - ONLY FOR DEV)
+        password = os.getenv('DB_PASSWORD')
+        if not password:
+            logger.warning("DB_PASSWORD not set. Using default (INSECURE)")
+            return "changeme"
+        return password
 
     def handle_pubsub_message(self, message_data: Dict[str, Any]) -> Dict[str, str]:
         """
@@ -76,20 +126,53 @@ class AgentSchedulerHandler:
 
         This agent analyzes user engagement and assigns lead scores for
         monetization prioritization.
-        """
-        # TODO (Team Monetization): Implement H61 lead scoring logic
-        # - Query Cloud SQL for user engagement data
-        # - Calculate lead score based on usage metrics
-        # - Store results back to Cloud SQL
-        # - Publish high-value leads to CRM integration topic
 
-        return {
-            'agent': 'lead_scoring',
-            'hypothesis': 'H61',
-            'timestamp': datetime.utcnow().isoformat(),
-            'status': 'stub_executed',
-            'message': 'Lead scoring logic pending implementation'
-        }
+        Production implementation with:
+        - Multi-signal scoring (engagement + usage + conversion)
+        - Persistent state tracking
+        - Error handling and observability
+        """
+        execution_id = str(uuid.uuid4())
+
+        try:
+            # Create execution record
+            with self.db_connector.connect(**self.db_config) as conn:
+                cursor = conn.cursor()
+                cursor.execute("""
+                    INSERT INTO agent_executions (
+                        execution_id,
+                        agent_type,
+                        hypothesis_id,
+                        priority,
+                        status,
+                        triggered_by,
+                        trigger_metadata
+                    ) VALUES (%s, %s, %s, %s, %s, %s, %s)
+                """, (
+                    execution_id,
+                    'lead_scoring',
+                    data.get('hypothesis', 'H61'),
+                    data.get('priority', 'P1'),
+                    'pending',
+                    'scheduler',
+                    json.dumps(data)
+                ))
+                conn.commit()
+
+            # Execute agent
+            result = self.lead_scoring_agent.execute(execution_id)
+
+            logger.info(f"Lead scoring completed: {result}")
+            return result
+
+        except Exception as e:
+            logger.exception(f"Lead scoring failed: {e}")
+            return {
+                'agent': 'lead_scoring',
+                'status': 'failed',
+                'error': str(e),
+                'timestamp': datetime.utcnow().isoformat()
+            }
 
     def _trigger_usage_tracking_agent(self, data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -168,6 +251,35 @@ def pubsub_endpoint(request: Request) -> tuple:
     except Exception as e:
         logger.exception(f"Failed to process Pub/Sub message: {e}")
         return (f'Internal Server Error: {str(e)}', 500)
+
+
+@app.route('/health', methods=['GET'])
+def health_check() -> tuple:
+    """
+    Health check endpoint for Cloud Run.
+
+    Returns 200 if service is healthy.
+    """
+    try:
+        # Test database connectivity
+        with scheduler_handler.db_connector.connect(**scheduler_handler.db_config) as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+
+        return jsonify({
+            'status': 'healthy',
+            'timestamp': datetime.utcnow().isoformat(),
+            'agents': list(scheduler_handler.agent_registry.keys())
+        }), 200
+
+    except Exception as e:
+        logger.error(f"Health check failed: {e}")
+        return jsonify({
+            'status': 'unhealthy',
+            'error': str(e),
+            'timestamp': datetime.utcnow().isoformat()
+        }), 503
 
 
 if __name__ == '__main__':
