@@ -1,15 +1,18 @@
-name: Coordination Dispatch (HMAC)
+name: Coordination Dispatch v3
 
 on:
   repository_dispatch:
-    types: [coordination-loop]
+    types:
+      - coordination-dispatch
+      - coordination-loop  # Backward compatibility
 
 permissions:
   contents: write
   pull-requests: write
+  issues: write
 
 jobs:
-  verify-and-materialize:
+  validate-and-dispatch:
     runs-on: ubuntu-latest
 
     steps:
@@ -24,93 +27,141 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install structlog
+          pip install jsonschema requests structlog
 
-      - name: Verify HMAC + Materialize Inbox
-        env:
-          RELAY_HMAC_SECRET: ${{ secrets.RELAY_HMAC_SECRET }}
+      - name: Print payload (debug)
         run: |
-          echo '${{ toJson(github.event.client_payload) }}' > /tmp/payload.json
-          ID=$(jq -r '.correlation_id' /tmp/payload.json)
-          TS=$(jq -r '.timestamp' /tmp/payload.json)
-          PRIORITY=$(jq -r '.priority // "P1"' /tmp/payload.json)
-          IDEMPOTENCY_KEY=$(jq -r '.idempotency_key // ""' /tmp/payload.json)
+          echo 'Repository Dispatch Payload:'
+          echo '${{ toJson(github.event.client_payload) }}'
 
-          # Materialize inbox
-          mkdir -p DevAge/bridge/inbox
-          jq -c '.' /tmp/payload.json > "DevAge/bridge/inbox/${ID}.json"
-
-          # Post to bus with idempotency key
-          echo "$(jq -c --arg idem "$IDEMPOTENCY_KEY" '{from:"CG",to:["ALL"],type:"COORDINATION",priority:$priority,sop:"v25.1",ts:$TS,correlation_id:$ID,action:"dispatch",status:"RECEIVED",idempotency_key:$idem,body:.}' /tmp/payload.json)" >> DevAge/bus/outbox/bus_outbox.jsonl
-
-          echo "CORRELATION_ID=$ID" >> $GITHUB_ENV
-          echo "PRIORITY=$PRIORITY" >> $GITHUB_ENV
-          echo "IDEMPOTENCY_KEY=$IDEMPOTENCY_KEY" >> $GITHUB_ENV
-
-      - name: Run tests
+      - name: Validate payload against v3 schema
+        id: validate
         run: |
-          if [ -f pytest.ini ] || [ -d tests ]; then
-            pip install pytest pytest-cov
-            pytest tests/ -v || echo "Tests failed, will not auto-merge"
+          python .github/scripts/validate_payload.py << 'EOF' | tee /tmp/validation_output.txt
+          ${{ toJson(github.event.client_payload) }}
+          EOF
+
+          # Parse validation output
+          if grep -q "valid=true" /tmp/validation_output.txt; then
+            echo "valid=true" >> $GITHUB_OUTPUT
+
+            # Extract fields
+            CORRELATION_ID=$(grep "correlation_id=" /tmp/validation_output.txt | cut -d= -f2)
+            IDEMPOTENCY_KEY=$(grep "idempotency_key=" /tmp/validation_output.txt | cut -d= -f2)
+            PRIORITY=$(grep "priority=" /tmp/validation_output.txt | cut -d= -f2)
+
+            echo "correlation_id=$CORRELATION_ID" >> $GITHUB_OUTPUT
+            echo "idempotency_key=$IDEMPOTENCY_KEY" >> $GITHUB_OUTPUT
+            echo "priority=$PRIORITY" >> $GITHUB_OUTPUT
+
+            echo "CORRELATION_ID=$CORRELATION_ID" >> $GITHUB_ENV
+            echo "IDEMPOTENCY_KEY=$IDEMPOTENCY_KEY" >> $GITHUB_ENV
+            echo "PRIORITY=$PRIORITY" >> $GITHUB_ENV
           else
-            echo "No test suite detected, skipping tests"
+            echo "valid=false" >> $GITHUB_OUTPUT
+            echo "❌ Payload validation failed"
+            exit 1
           fi
 
-      - name: Create or update PR
-        id: cpr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          branch: chore/cg-coordination-${{ env.CORRELATION_ID }}
-          title: "CG Coordination: ${{ env.CORRELATION_ID }}"
-          commit-message: "chore(cg): coordination dispatch [${{ env.IDEMPOTENCY_KEY }}]"
-          body: |
-            ## CG Coordination Dispatch
+      - name: Execute coordination dispatch
+        if: steps.validate.outputs.valid == 'true'
+        id: execute
+        run: |
+          python .github/scripts/coordination_dispatch.py << 'EOF' | tee /tmp/execution_output.txt
+          ${{ toJson(github.event.client_payload) }}
+          EOF
 
-            **Correlation ID:** `${{ env.CORRELATION_ID }}`
-            **Priority:** `${{ env.PRIORITY }}`
-            **Idempotency Key:** `${{ env.IDEMPOTENCY_KEY }}`
-            **Timestamp:** `${{ github.event.client_payload.timestamp }}`
+          # Parse execution output
+          if grep -q "result=success" /tmp/execution_output.txt || grep -q "result=duplicate" /tmp/execution_output.txt; then
+            echo "success=true" >> $GITHUB_OUTPUT
 
-            ### Changes
-            - Inbox materialization: `DevAge/bridge/inbox/${{ env.CORRELATION_ID }}.json`
-            - Bus message posted to outbox
+            STATE=$(grep "state=" /tmp/execution_output.txt | cut -d= -f2 || echo "unknown")
+            EXECUTED=$(grep "executed=" /tmp/execution_output.txt | cut -d= -f2 || echo "false")
 
-            ### Auto-merge Status
-            This PR will auto-merge when all required checks pass.
+            echo "state=$STATE" >> $GITHUB_OUTPUT
+            echo "executed=$EXECUTED" >> $GITHUB_OUTPUT
+          else
+            echo "success=false" >> $GITHUB_OUTPUT
+            echo "❌ Coordination dispatch execution failed"
+            exit 1
+          fi
 
-            ---
-            *Generated by coordination-dispatch.yml workflow*
-          labels: |
-            automation
-            cg-loop
-            ${{ env.PRIORITY }}
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Enable auto-merge on green checks
-        if: steps.cpr.outputs.pull-request-number != ''
+      - name: Post STATUS to GitHub Issue
+        if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          echo "PR #$PR_NUMBER created, enabling auto-merge..."
+          # Build STATUS message
+          STATE="${{ steps.execute.outputs.state || 'failed' }}"
+          EXECUTED="${{ steps.execute.outputs.executed || 'false' }}"
+          JOB_STATUS="${{ job.status }}"
 
-          # Enable auto-merge (will merge when all required checks pass)
-          gh pr merge $PR_NUMBER --auto --squash --delete-branch || {
-            echo "Warning: Could not enable auto-merge. This may require admin approval."
+          # Determine overall state
+          if [ "$JOB_STATUS" == "success" ]; then
+            OVERALL_STATE="completed"
+          elif [ "$JOB_STATUS" == "failure" ]; then
+            OVERALL_STATE="failed"
+          else
+            OVERALL_STATE="partial"
+          fi
+
+          # Build v3 STATUS payload
+          cat > /tmp/status_payload.json << 'STATUS_EOF'
+          {
+            "schema": "v3",
+            "kind": "STATUS",
+            "role": "SYSTEM",
+            "from": "coordination-dispatch",
+            "to": ["ALL"],
+            "priority": "${{ env.PRIORITY }}",
+            "idempotency_key": "coord-dispatch:${{ env.IDEMPOTENCY_KEY }}:status",
+            "correlation_id": "${{ env.CORRELATION_ID }}",
+            "ts": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "pointers": {
+              "workflow_run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
+              "inbox_file": "DevAge/bridge/inbox/${{ env.CORRELATION_ID }}.json"
+            },
+            "summary": "Coordination dispatch $JOB_STATUS for correlation_id=${{ env.CORRELATION_ID }}",
+            "body": "Workflow executed coordination dispatch.\n\n**State:** $STATE\n**Executed:** $EXECUTED\n**Job Status:** $JOB_STATUS",
+            "status": {
+              "state": "$OVERALL_STATE",
+              "directives_processed": ["${{ env.CORRELATION_ID }}"],
+              "errors": [],
+              "warnings": []
+            },
+            "meta": {
+              "source": "coordination-dispatch.yml",
+              "workflow_run_id": "${{ github.run_id }}",
+              "job_status": "$JOB_STATUS"
+            }
+          }
+          STATUS_EOF
+
+          # Substitute variables in JSON
+          envsubst < /tmp/status_payload.json > /tmp/status_final.json
+
+          # Post to issue via script
+          python .github/scripts/post_status_to_issue.py < /tmp/status_final.json || {
+            echo "⚠️ Failed to post to issue (non-critical)"
           }
 
-      - name: Post status to bus
+          # Also append to bus outbox
+          cat /tmp/status_final.json | jq -c '.' >> DevAge/bus/outbox/bus_outbox.jsonl
+
+      - name: Commit bus updates
         if: always()
         run: |
-          STATUS=$([ "${{ job.status }}" == "success" ] && echo "SUCCESS" || echo "FAILED")
-
-          echo "{\"from\":\"GH_ACTIONS\",\"to\":[\"CG\",\"ALL\"],\"type\":\"STATUS\",\"priority\":\"${{ env.PRIORITY }}\",\"sop\":\"v25.1\",\"ts\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"correlation_id\":\"${{ env.CORRELATION_ID }}\",\"stream\":\"coordination\",\"payload\":{\"status\":\"$STATUS\",\"workflow\":\"coordination-dispatch\",\"pr_number\":\"${{ steps.cpr.outputs.pull-request-number }}\",\"pr_url\":\"${{ steps.cpr.outputs.pull-request-url }}\"},\"event_id\":\"gh-coord-dispatch-$(date +%s)\"}" >> DevAge/bus/outbox/bus_outbox.jsonl
-
-          # Commit status update if changes exist
           git config user.name "AiCan-Orchestrator[bot]"
           git config user.email "aican-orchestrator[bot]@users.noreply.github.com"
-          git add DevAge/bus/outbox/bus_outbox.jsonl || true
+
+          git add DevAge/bridge/inbox/ DevAge/bus/outbox/ DevAge/bus/.idempotency_cache.json || true
+
           if ! git diff --cached --quiet; then
-            git commit -m "chore(bus): post coordination-dispatch status [${{ env.CORRELATION_ID }}]"
-            git push || echo "Push failed, changes may already be in PR"
+            git commit -m "chore(bus): coordination dispatch v3 [${{ env.IDEMPOTENCY_KEY }}]"
+            git push -u origin ${{ github.ref_name }} || {
+              echo "⚠️ Push failed (may be on detached HEAD or protected branch)"
+            }
+          else
+            echo "No changes to commit"
           fi
