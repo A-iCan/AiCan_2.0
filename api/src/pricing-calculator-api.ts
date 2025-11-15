@@ -1,6 +1,8 @@
 // api/src/pricing-calculator-api.ts
 // Tool 1 for Sales & Pricing Agent (H60 Execution)
 // Core unit economics engine with mandatory 40% margin guardrail
+// SP-Agent Tool #1: Pricing Calculator API
+// Core unit economics engine for H60 - Monetization Execution Phase
 
 /**
  * Pricing tier definitions with base prices
@@ -35,6 +37,7 @@ const PRICING_TIERS: Record<string, PricingTier> = {
 
 /**
  * Cost model based on Gemini Pro API pricing
+ * Cost model based on Gemini Pro API pricing (per research)
  */
 const COST_MODEL = {
   costPerMillionInputTokens: 0.075,    // $0.075 per 1M input tokens
@@ -45,6 +48,7 @@ const COST_MODEL = {
 };
 
 // MANDATORY: Hard 40% gross margin guardrail
+// MANDATORY GUARDRAIL: Hard 40% gross margin floor
 const GROSS_MARGIN_FLOOR = 0.40;
 
 /**
@@ -72,6 +76,10 @@ interface PricingQuote {
 /**
  * Calculates the unit economics and enforces the hard 40% margin guardrail.
  * This is the first critical tool for the Sales & Pricing Agent (H60).
+ * This is the first critical tool for the Sales & Pricing Agent (H60 Execution).
+ *
+ * THE GUARDRAIL IS NON-NEGOTIABLE: Every quote MUST maintain ≥40% gross margin.
+ * If discount would violate margin, quote price is auto-adjusted upward.
  *
  * @param tier The pricing tier (STARTER, PROFESSIONAL, ENTERPRISE)
  * @param estimatedMonthlyTokens Estimated monthly token consumption
@@ -121,6 +129,21 @@ export function calculateQuote(
 
   // 5. Calculate Minimum Price to maintain 40% margin floor
   const recommendedMinPrice = totalCOGS / (1 - GROSS_MARGIN_FLOOR);
+  let marginStatus = grossMargin >= GROSS_MARGIN_FLOOR ? 'PASS' : 'FAIL';
+  let finalPrice = discountedPrice;
+
+  // 5. GUARDRAIL ENFORCEMENT: If margin violated, auto-adjust price
+  if (marginStatus === 'FAIL') {
+    // Calculate minimum price to maintain 40% margin floor
+    finalPrice = totalCOGS / (1 - GROSS_MARGIN_FLOOR);
+    // Re-validate with adjusted price
+    const adjustedMargin = (finalPrice - totalCOGS) / finalPrice;
+    marginStatus = adjustedMargin >= GROSS_MARGIN_FLOOR ? 'PASS' : 'FAIL';
+  }
+
+  // 6. Calculate Minimum Price to maintain 40% margin floor
+  const recommendedMinPrice = totalCOGS / (1 - GROSS_MARGIN_FLOOR);
+  const finalMargin = (finalPrice - totalCOGS) / finalPrice;
 
   return {
     tier: tierConfig.name,
@@ -130,6 +153,10 @@ export function calculateQuote(
     estimatedTokens: estimatedMonthlyTokens,
     costOfGoods: Math.round(totalCOGS * 100) / 100,
     grossMargin: Math.round(grossMargin * 10000) / 100, // As percentage
+    finalPrice: Math.round(finalPrice * 100) / 100,
+    estimatedTokens: estimatedMonthlyTokens,
+    costOfGoods: Math.round(totalCOGS * 100) / 100,
+    grossMargin: Math.round(finalMargin * 10000) / 100, // As percentage
     marginStatus,
     marginLimitBreached: marginStatus === 'FAIL',
     recommendedMinPrice: Math.round(recommendedMinPrice * 100) / 100,
@@ -144,6 +171,8 @@ export function calculateQuote(
 
 /**
  * Generates a detailed pricing proposal that respects guardrails
+ * Generates a pricing proposal that respects the 40% margin floor
+ * Returns error if tier cannot achieve margin target with any pricing
  */
 export function generatePricingProposal(
   tier: string,
@@ -156,6 +185,8 @@ export function generatePricingProposal(
     throw new Error(
       `Pricing tier ${tier} cannot achieve 40% margin floor for ${estimatedMonthlyTokens} tokens. ` +
       `Minimum required price: $${proposal.recommendedMinPrice}`
+      `Required minimum price: $${proposal.recommendedMinPrice}. ` +
+      `Base price (${proposal.basePrice}) is insufficient.`
     );
   }
 
@@ -164,6 +195,7 @@ export function generatePricingProposal(
 
 /**
  * Calculates the maximum discount that can be applied while maintaining margin floor
+ * Calculates the maximum discount that can be applied while maintaining the 40% margin floor
  */
 export function calculateMaxDiscount(
   tier: string,
@@ -192,9 +224,36 @@ export function calculateMaxDiscount(
 
 /**
  * Batch pricing calculation for multiple customers
+ * Useful for sales operations processing multiple proposals
  */
 export function batchCalculateQuotes(
   quotes: Array<{ tier: string; tokens: number; discount?: number }>
 ): PricingQuote[] {
   return quotes.map((q) => calculateQuote(q.tier, q.tokens, q.discount || 0));
+}
+
+/**
+ * Validate quote against guardrails before sending to customer
+ * Returns compliance status and any violations
+ */
+export function validateQuoteCompliance(quote: PricingQuote): {
+  compliant: boolean;
+  violations: string[];
+  timestamp: string;
+} {
+  const violations: string[] = [];
+
+  if (quote.grossMargin < GROSS_MARGIN_FLOOR * 100) {
+    violations.push(`Gross margin ${quote.grossMargin}% violates 40% floor`);
+  }
+
+  if (quote.finalPrice < quote.recommendedMinPrice) {
+    violations.push(`Price $${quote.finalPrice} below minimum $${quote.recommendedMinPrice}`);
+  }
+
+  return {
+    compliant: violations.length === 0,
+    violations,
+    timestamp: new Date().toISOString()
+  };
 }
