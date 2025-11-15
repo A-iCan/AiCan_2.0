@@ -1,0 +1,216 @@
+# ADSM Promotion Gate Configuration
+# Defines automatic PR merge conditions based on statistical validation gates
+# Reference: DevAge/AICAN_DEV_SCIENTIFIC_METHOD.md (Promotion / P state)
+
+schema_version: "1.0"
+name: "H58 Promotion Gate (ADSM P-State)"
+description: "Automatic promotion gate for H58 AI Code Review experiment. Enforces zero-regression policy via statistical validation."
+
+# Experiment this gate applies to
+experiment:
+  id: "H58-AI-CODE-REVIEW-V0"
+  name: "AI Code Review Agent Integration"
+  config_path: "DevAge/experiments/h58-ai-code-review.yaml"
+
+# GitHub PR Automation Trigger
+github:
+  event: "pull_request"
+  labels:
+    - "adsm-ready-for-promotion"  # Label PRs with this to trigger evaluation
+  branch_prefix: "feat/h58-"      # Auto-evaluate PRs with this prefix
+
+# Promotion Conditions (All must pass for auto-merge)
+promotion_conditions:
+
+  # 1. HYPOTHESIS: 5% relative time savings
+  hypothesis_validation:
+    enabled: true
+    metric: "relative_improvement"
+    operator: "GREATER_THAN_OR_EQUAL"
+    threshold: 0.05  # 5% improvement
+    description: "AI Code Review must improve review time by at least 5% vs. baseline"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Hypothesis validation failed. Review time improvement < 5%. Requires manual investigation."
+
+  # 2. STATISTICAL SIGNIFICANCE: p-value < 0.05
+  statistical_significance:
+    enabled: true
+    metric: "p_value"
+    operator: "LESS_THAN"
+    threshold: 0.05
+    description: "Statistical test must confirm significance (p < 0.05) with minimum sample size"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Statistical significance not achieved (p >= 0.05). Continue data collection until p < 0.05."
+
+  # 3. SAMPLE SIZE SUFFICIENCY
+  sample_count:
+    enabled: true
+    metric: "sample_size"
+    operator: "GREATER_THAN_OR_EQUAL"
+    threshold: 50
+    description: "Minimum 50 samples collected for both baseline and variant"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Insufficient samples. Current: {current_count}/50. Continue data collection."
+
+  # 4. GUARDRAIL: Latency (P95) ≤ 5000ms
+  guardrail_latency:
+    enabled: true
+    metric: "latency_ms_p95"
+    operator: "LESS_THAN_OR_EQUAL"
+    threshold: 5000
+    description: "No P95 latency regressions. Hard limit: 5000ms"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Latency guardrail violation! P95 > 5000ms. Detected: {current_value}ms. Must optimize before promotion."
+
+  # 5. GUARDRAIL: Cost per review ≤ $0.05
+  guardrail_cost:
+    enabled: true
+    metric: "token_cost_usd"
+    operator: "LESS_THAN_OR_EQUAL"
+    threshold: 0.05
+    description: "No cost regressions. Hard limit: $0.05 per review"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Cost guardrail violation! Cost > $0.05/review. Detected: ${current_value}. Must optimize before promotion."
+
+  # 6. GUARDRAIL: Zero regression on acceptance rate
+  guardrail_regression:
+    enabled: true
+    metric: "regression_rate"
+    operator: "LESS_THAN_OR_EQUAL"
+    threshold: 0.01  # 1% max regression
+    description: "Build failure rate regression must not exceed 1%"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "Regression detected! Build failure rate exceeded baseline by > 1%. Requires investigation."
+
+  # 7. NO BLOCKERS
+  blockers:
+    enabled: true
+    metric: "p0_blockers"
+    operator: "EQUALS"
+    threshold: 0
+    description: "No P0 blockers in the experiment"
+    failure_action: "BLOCK_WITH_COMMENT"
+    failure_message: "P0 blockers exist. Must resolve before promotion."
+
+# Actions on Promotion Success
+on_success:
+  merge_method: "SQUASH"
+  merge_message_template: |
+    feat(h58): Promote AI Code Review Agent to production (ADSM P-state)
+
+    Promotion validated via statistical gates:
+    - Hypothesis: {relative_improvement:.1%} improvement (target: ≥5%)
+    - Statistical Significance: p-value = {p_value} (threshold: < 0.05)
+    - Sample Count: {sample_size} (minimum: 50)
+    - Latency P95: {latency_ms_p95}ms (limit: 5000ms)
+    - Cost: ${token_cost_usd}/review (limit: $0.05)
+    - Regression: {regression_rate:.1%} (limit: 1%)
+
+    Closes Issue #525
+
+  labels_to_add:
+    - "adsm-promoted"
+    - "h58-production"
+
+  labels_to_remove:
+    - "adsm-ready-for-promotion"
+
+  post_merge_actions:
+    - action: "comment_on_issue"
+      issue: 525
+      comment_template: |
+        🎉 **H58 AI Code Review Agent PROMOTED to Production**
+
+        The evaluation gates have closed favorably. H58 has transitioned from EVALUATION (V) → SELECTION (S) → PROMOTION (P).
+
+        **Final Metrics:**
+        - Relative Time Savings: {relative_improvement:.1%}
+        - P-Value: {p_value}
+        - Sample Count: {sample_size}
+        - Latency P95: {latency_ms_p95}ms
+        - Cost per Review: ${token_cost_usd}
+        - Regression Rate: {regression_rate:.1%}
+
+        **Next:** Retrospective (R) analysis and Phase 4 planning.
+
+    - action: "create_release"
+      version_bump: "minor"
+      tag_prefix: "h58-v"
+
+# Actions on Promotion Failure
+on_failure:
+  merge_blocked: true
+
+  labels_to_add:
+    - "adsm-regression-blocked"
+
+  labels_to_remove:
+    - "adsm-ready-for-promotion"
+
+  comment_template: |
+    ❌ **H58 Promotion Gate BLOCKED**
+
+    One or more statistical gates failed. The experiment cannot be promoted without:
+    1. Additional data collection
+    2. Code optimization
+    3. Manual override (requires approval from Lead Strategist)
+
+    **Blockers:**
+    {blocked_conditions}
+
+    **Recommended Next Steps:**
+    1. Analyze failure root cause
+    2. Implement targeted fixes
+    3. Collect additional samples (if sample size insufficient)
+    4. Re-run evaluation
+    5. Post updated metrics to Issue #525
+
+# Notification Strategy
+notifications:
+  slack_channel: "#ai-experiments"
+  slack_on_success: true
+  slack_on_failure: true
+
+  email_on_success: false
+  email_on_failure: true
+  email_recipients:
+    - "gg@aican.dev"  # Lead Strategist
+    - "platform-team@aican.dev"
+
+# Metrics Data Source
+metrics_source:
+  type: "bigquery"
+  project_id: "gen-lang-client-0749691400"
+  dataset_id: "aican_metrics"
+  table_id: "h58_metrics"
+
+  # Query to fetch latest evaluation metrics
+  query_template: |
+    SELECT
+      MAX(TIMESTAMP) as timestamp,
+      AVG(CAST(JSON_EXTRACT_SCALAR(metrics, '$.relative_improvement') AS FLOAT64)) as relative_improvement,
+      AVG(CAST(JSON_EXTRACT_SCALAR(metrics, '$.p_value') AS FLOAT64)) as p_value,
+      COUNT(*) as sample_size,
+      MAX(CAST(JSON_EXTRACT_SCALAR(metrics, '$.latency_ms_p95') AS INT64)) as latency_ms_p95,
+      AVG(CAST(JSON_EXTRACT_SCALAR(metrics, '$.token_cost_usd') AS FLOAT64)) as token_cost_usd,
+      CAST(JSON_EXTRACT_SCALAR(metrics, '$.regression_rate') AS FLOAT64) as regression_rate
+    FROM
+      `gen-lang-client-0749691400.aican_metrics.h58_metrics`
+    WHERE
+      variant = 'gemini-pro-v1'
+      AND TIMESTAMP > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+    GROUP BY
+      variant
+
+# Audit and Logging
+audit:
+  log_all_evaluations: true
+  log_path: "DevAge/eval/promotion_gate_audit.log"
+  retention_days: 90
+
+# Manual Override (for emergency promotion)
+manual_override:
+  enabled: true
+  required_approvers: ["gg"]  # Lead Strategist approval required
+  reason_required: true
+  audit_trail: "comprehensive"
