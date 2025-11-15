@@ -75,8 +75,13 @@ export class SeededRNG {
   private state: bigint;
 
   constructor(seed: number) {
-    // Initialize with seed (convert to BigInt for 64-bit operations)
-    this.state = BigInt(seed) | 1n; // Ensure non-zero
+    // Initialize with seed using SplitMix64 to ensure good distribution
+    // This prevents adjacent seeds (e.g., 42, 43) from producing similar sequences
+    let state = BigInt(seed);
+    state = (state ^ (state >> 30n)) * 0xBF58476D1CE4E5B9n;
+    state = (state ^ (state >> 27n)) * 0x94D049BB133111EBn;
+    state = state ^ (state >> 31n);
+    this.state = state | 1n; // Ensure non-zero
   }
 
   /**
@@ -90,9 +95,10 @@ export class SeededRNG {
     x ^= x << 17n;
     this.state = x;
 
-    // Convert to [0, 1) range
+    // Convert to [0, 1) range (use absolute value to handle signed BigInt)
+    const absX = x < 0n ? -x : x;
     const MAX_UINT64 = 0xFFFFFFFFFFFFFFFFn;
-    return Number(x & MAX_UINT64) / Number(MAX_UINT64);
+    return Number(absX % MAX_UINT64) / Number(MAX_UINT64);
   }
 
   /**

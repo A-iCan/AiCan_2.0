@@ -9,9 +9,23 @@
 import { describe, it, expect } from 'vitest';
 import { scoreHeadsUp } from '../score';
 import { isLegalArrangement } from '../legality';
-import { Arrangement, Rules } from '../types';
-import { makeStandardDeck } from '../cards';
+import { Arrangement, Rules, Card, Suit, Rank } from '../types';
 import { SeededRNG } from '../ev';
+
+/**
+ * Create a standard 52-card deck
+ */
+function makeStandardDeck(): Card[] {
+  const suits: Suit[] = ['C', 'D', 'H', 'S'];
+  const ranks: Rank[] = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const deck: Card[] = [];
+  for (const rank of ranks) {
+    for (const suit of suits) {
+      deck.push({ r: rank, s: suit });
+    }
+  }
+  return deck;
+}
 
 describe('Scoring Symmetry Law (Meta Pluribus Pattern)', () => {
   const standardRules: Rules = {
@@ -243,7 +257,13 @@ describe('Scoring Symmetry Law (Meta Pluribus Pattern)', () => {
       }
 
       if (scoreAB.scoop !== undefined && scoreBA.scoop !== undefined) {
-        expect(scoreAB.scoop).toBe(-scoreBA.scoop);
+        // Handle JavaScript +0 vs -0 quirk (0 === -0 is true, but Object.is(0, -0) is false)
+        if (scoreAB.scoop === 0 && scoreBA.scoop === 0) {
+          // Both zero (tie) - symmetry holds
+          expect(scoreAB.scoop + scoreBA.scoop).toBe(0);
+        } else {
+          expect(scoreAB.scoop).toBe(-scoreBA.scoop);
+        }
       }
 
       // Royalties are player-specific, not symmetric
