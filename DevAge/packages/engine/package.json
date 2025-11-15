@@ -14,7 +14,8 @@
     "./royalties": "./dist/royalties.d.ts",
     "./score": "./dist/score.d.ts",
     "./enumerate": "./dist/enumerate.d.ts",
-    "./ev": "./dist/ev.d.ts"
+    "./ev": "./dist/ev.d.ts",
+    "./config": "./dist/royalties.d.ts"
   },
   "scripts": {
     "build": "tsc",
