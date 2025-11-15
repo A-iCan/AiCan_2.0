@@ -1,0 +1,69 @@
+# DevAge Agent Definition: Product Agent
+# Industry patterns: Salesforce AgentForce, Google Vertex AI, AWS Bedrock Agents
+#
+# Monetization Strategy: Consumption-based pricing (following Microsoft Copilot Studio pattern)
+# - Track tokens, API calls, generation time
+# - Target: $0.50 max cost per offer generation
+# - Revenue model: Save sales teams 2-5 hours per proposal
+
+id: ProductAgent
+name: Product and Monetization Agent
+version: "1.0.0"
+
+description: |
+  Automates high-value revenue operations including lead qualification, market analysis,
+  and multi-tiered offer generation. Follows production patterns from Salesforce AgentForce,
+  Google Vertex AI Agent Builder, and AWS Bedrock Agents.
+
+  Key Capabilities:
+  - Lead scoring and qualification (0-100 scale)
+  - Competitive analysis and positioning
+  - Automated offer generation (Lite/Pro/Ultimate tiers)
+  - Pricing recommendations based on market data
+  - Follow-up strategy generation
+
+  ROI Target: 10% increase in proposal conversion rate
+
+tools:
+  - web_scraper         # For competitive research
+  - crm_integration     # Salesforce/HubSpot integration
+  - pricing_model       # Dynamic pricing engine
+  - market_intelligence # Industry data APIs
+  - email_integration   # Gmail/Outlook for follow-ups
+
+bus_interface:
+  listens_to:
+    - DIRECTIVE/LeadQualificationRequest
+    - DIRECTIVE/OfferGenerationRequest
+    - DIRECTIVE/PricingAnalysisRequest
+  emits:
+    - STATUS/LeadScore
+    - STATUS/OfferProposal
+    - STATUS/PricingRecommendation
+    - METRIC/ConversionTracking
+
+scope: DevAge/monetization
+config_path: DevAge/experiments/h59-product-offer-generation.yaml
+
+# Security & Compliance (Google VPC-SC pattern)
+security:
+  data_classification: "confidential"  # Customer PII, pricing data
+  encryption: "CMEK"                   # Customer-managed encryption keys
+  audit_logging: true
+  vpc_sc_perimeter: "revenue_operations"
+
+# Observability (OpenAI pattern)
+observability:
+  tracing: true
+  metrics_export: "bigquery"
+  log_level: "info"
+  alert_on_guardrail_violations: true
+
+# Cost Management (AWS Bedrock pattern)
+cost_optimization:
+  model_distillation: true     # Use smaller model for simple leads
+  prompt_caching: true         # Cache common templates
+  intelligent_routing: true    # Route to cheapest suitable model
+  budget_alerts:
+    daily_max_usd: 100.0
+    per_operation_max_usd: 0.50
