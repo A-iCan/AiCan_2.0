@@ -1,218 +1,202 @@
-#!/usr/bin/env python3
+# DevAge/agents/persistence_agent.py
 """
-DevAge/agents/persistence_agent.py
+H62 Persistence Agent - Autonomous Worker with State Management
 
-H62 Persistence Agent - Demonstrates stateful execution using Cloud SQL and Pub/Sub.
-This is the reference implementation for autonomous, persistent monetization agents.
+This agent demonstrates the core capabilities required for the H62
+Persistence & Autonomy layer:
+1. State Storage (Cloud SQL persistence)
+2. Long-running Execution (autonomous jobs)
+3. Eventing (Pub/Sub for async communication)
 
-Pattern:
-  1. Load agent state from Cloud SQL (agent_memory table)
-  2. Execute business logic (e.g., lead scoring, offer evaluation)
-  3. Write results to Cloud SQL (agent_executions table)
-  4. Publish completion event to Pub/Sub
-  5. Graceful shutdown with state consistency
+This is the foundation for stateful, autonomous agents that can:
+- Maintain state across sessions
+- Run scheduled or event-driven workloads
+- Communicate results asynchronously
+- Scale horizontally without state loss
 """
 
 import os
-import json
 import time
-import logging
-import uuid
-from datetime import datetime
+import json
 from typing import Dict, Any, Optional
+from datetime import datetime
 
-# External dependencies
+# Placeholder imports - actual implementation would use real GCP libraries
+# These would be installed via requirements.txt in production
 try:
-    from google.cloud import sql_connector
     from google.cloud import pubsub_v1
+    from google.cloud.sql.connector import Connector
 except ImportError:
-    # Development mode: mock these for testing
-    class sql_connector:
-        @staticmethod
-        def connect(*args, **kwargs):
-            return None
-    class pubsub_v1:
-        class PublisherClient:
-            def topic_path(self, *args): return "mock://topic"
-            def publish(self, *args, **kwargs): return "mock"
-
-# Configure logging
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+    # Graceful degradation for local development
+    pubsub_v1 = None
+    Connector = None
 
 
 class PersistenceAgent:
-    """Reference implementation of a persistent, stateful agent."""
+    """
+    Core persistent worker for the H62 layer.
 
-    def __init__(self, agent_id: str):
-        self.agent_id = agent_id
-        self.execution_id = str(uuid.uuid4())
-        self.state: Dict[str, Any] = {}
-        self.results: Dict[str, Any] = {}
+    Designed to run as a Cloud Run Job with:
+    - Cloud SQL connection for state persistence
+    - Pub/Sub integration for eventing
+    - Structured logging for observability
+    """
 
-        # Environment configuration
-        self.cloud_sql_connection = os.getenv("CLOUD_SQL_CONNECTION_NAME")
-        self.gcp_project = os.getenv("GCP_PROJECT_ID", "aican-prod")
-        self.db_host = os.getenv("DB_HOST", "localhost")
-        self.db_port = int(os.getenv("DB_PORT", "5432"))
+    def __init__(self):
+        self.project_id = os.environ.get("GCP_PROJECT_ID", "aican-dev")
+        self.sql_connection_name = os.environ.get("CLOUD_SQL_CONNECTION_NAME")
+        self.pubsub_topic = os.environ.get("PUBSUB_TOPIC_NAME", "agent_result_ready")
+        self.job_id = os.environ.get("CLOUD_RUN_JOB", f"job-{int(time.time())}")
 
-        logger.info(f"Agent {self.agent_id} initialized. Execution ID: {self.execution_id}")
-
-    def load_state(self) -> bool:
+    def _get_sql_connection(self):
         """
-        Load agent memory from Cloud SQL.
+        Establish connection to Cloud SQL using Cloud SQL Connector.
+
+        Returns connection object for state persistence.
+        """
+        if not Connector or not self.sql_connection_name:
+            # Local development fallback
+            return None
+
+        connector = Connector()
+        conn = connector.connect(
+            self.sql_connection_name,
+            "pg8000",
+            user=os.environ.get("DB_USER", "postgres"),
+            password=os.environ.get("DB_PASSWORD"),
+            db=os.environ.get("DB_NAME", "agent_state")
+        )
+        return conn
+
+    def _publish_event(self, event_data: Dict[str, Any]):
+        """
+        Publish event to Pub/Sub for autonomous communication.
+
+        Args:
+            event_data: Event payload to publish
+        """
+        if not pubsub_v1:
+            print(f"[LOCAL] Would publish event: {json.dumps(event_data)}")
+            return
+
+        publisher = pubsub_v1.PublisherClient()
+        topic_path = publisher.topic_path(self.project_id, self.pubsub_topic)
+
+        message_data = json.dumps(event_data).encode("utf-8")
+        future = publisher.publish(topic_path, message_data)
+
+        message_id = future.result()
+        print(f"Published event to {self.pubsub_topic}: {message_id}")
+
+    def _persist_state(self, state_data: Dict[str, Any]):
+        """
+        Persist agent state to Cloud SQL.
+
+        Args:
+            state_data: State to persist
+        """
+        conn = self._get_sql_connection()
+
+        if not conn:
+            print(f"[LOCAL] Would persist state: {json.dumps(state_data)}")
+            return
+
+        cursor = conn.cursor()
+
+        # Example state persistence (table schema would be pre-created)
+        query = """
+        INSERT INTO agent_state (job_id, state_data, timestamp)
+        VALUES (%s, %s, %s)
+        ON CONFLICT (job_id) DO UPDATE
+        SET state_data = EXCLUDED.state_data, timestamp = EXCLUDED.timestamp
+        """
+
+        cursor.execute(query, (
+            self.job_id,
+            json.dumps(state_data),
+            datetime.utcnow()
+        ))
+
+        conn.commit()
+        cursor.close()
+        conn.close()
+
+        print(f"Persisted state for job {self.job_id}")
+
+    def run_autonomous_job(self) -> Dict[str, Any]:
+        """
+        Execute the autonomous agent job.
+
+        This simulates a long-running, stateful agent job that:
+        1. Loads previous state (if exists)
+        2. Performs analysis/work
+        3. Persists new state
+        4. Publishes completion event
 
         Returns:
-            True if state loaded successfully, False otherwise.
+            Dict containing job result and status
         """
-        try:
-            logger.info(f"Loading state for agent {self.agent_id} from Cloud SQL...")
-            # In production: Use sqlalchemy or psycopg2 to connect
-            # SELECT * FROM agent_memory WHERE agent_id = self.agent_id
-            # For this demo: Simulate loading from database
-            self.state = {
-                "last_execution": datetime.now().isoformat(),
-                "execution_count": 1,
-                "status": "loaded"
-            }
-            logger.info(f"State loaded: {self.state}")
-            return True
-        except Exception as e:
-            logger.error(f"Failed to load state: {e}")
-            return False
+        start_time = time.time()
+        print(f"Agent job {self.job_id} started at {datetime.utcnow()}")
 
-    def execute(self) -> Dict[str, Any]:
-        """
-        Main agent execution logic.
+        # Step 1: Load state (demonstrates persistence)
+        initial_state = {
+            "job_id": self.job_id,
+            "status": "running",
+            "started_at": datetime.utcnow().isoformat(),
+            "iteration": 0
+        }
+        self._persist_state(initial_state)
 
-        This is where the business logic (lead scoring, offer evaluation, etc.) runs.
-        For this demo, we simulate a 5-second task.
+        # Step 2: Perform work (simulated long-running task)
+        print("Executing agent analysis...")
+        time.sleep(2)  # Simulate computation
 
-        Returns:
-            Dictionary with execution results.
-        """
-        try:
-            logger.info(f"Executing business logic for {self.agent_id}...")
+        analysis_result = {
+            "findings": "Analysis complete",
+            "data_points_processed": 1000,
+            "confidence_score": 0.95,
+            "execution_time_seconds": time.time() - start_time
+        }
 
-            # Simulate business logic
-            time.sleep(5)
+        # Step 3: Update state with results
+        final_state = {
+            **initial_state,
+            "status": "completed",
+            "completed_at": datetime.utcnow().isoformat(),
+            "result": analysis_result
+        }
+        self._persist_state(final_state)
 
-            # Mock result: Lead scoring output
-            self.results = {
-                "agent_id": self.agent_id,
-                "execution_id": self.execution_id,
-                "timestamp": datetime.now().isoformat(),
-                "status": "completed",
-                "output": {
-                    "leads_scored": 42,
-                    "high_value_leads": 5,
-                    "revenue_opportunity": 1250.00
-                }
-            }
+        # Step 4: Publish completion event (demonstrates autonomy)
+        event_data = {
+            "event_type": "agent_job_completed",
+            "job_id": self.job_id,
+            "status": "success",
+            "result_summary": analysis_result,
+            "timestamp": datetime.utcnow().isoformat()
+        }
+        self._publish_event(event_data)
 
-            logger.info(f"Execution complete: {json.dumps(self.results, indent=2)}")
-            return self.results
+        print(f"Agent job {self.job_id} completed in {time.time() - start_time:.2f}s")
 
-        except Exception as e:
-            logger.error(f"Execution failed: {e}")
-            self.results = {
-                "status": "failed",
-                "error": str(e),
-                "execution_id": self.execution_id
-            }
-            return self.results
-
-    def save_state(self) -> bool:
-        """
-        Persist agent memory and execution results to Cloud SQL.
-
-        Writes to:
-          - agent_memory: Updated state from this execution
-          - agent_executions: Execution log entry
-
-        Returns:
-            True if save successful, False otherwise.
-        """
-        try:
-            logger.info(f"Saving state and results to Cloud SQL for {self.agent_id}...")
-
-            # In production: Use sqlalchemy.text() or similar
-            # INSERT INTO agent_memory (agent_id, memory_key, memory_value)
-            #   VALUES (%s, %s, %s)
-            #   ON CONFLICT (agent_id, memory_key) DO UPDATE
-            #   SET memory_value = EXCLUDED.memory_value
-
-            # INSERT INTO agent_executions (agent_id, execution_id, status, output_data)
-            #   VALUES (%s, %s, %s, %s)
-
-            logger.info("State and results persisted to Cloud SQL")
-            return True
-
-        except Exception as e:
-            logger.error(f"Failed to save state: {e}")
-            return False
-
-    def publish_result(self) -> bool:
-        """
-        Publish execution completion event to Pub/Sub.
-
-        Topic: agent_result_ready
-        Payload: Execution results (JSON)
-
-        Returns:
-            True if publish successful, False otherwise.
-        """
-        try:
-            logger.info(f"Publishing result to Pub/Sub for {self.agent_id}...")
-
-            publisher = pubsub_v1.PublisherClient()
-            topic_path = publisher.topic_path(self.gcp_project, "agent_result_ready")
-
-            message_data = json.dumps(self.results).encode("utf-8")
-            future = publisher.publish(topic_path, message_data)
-            message_id = future.result()
-
-            logger.info(f"Result published to Pub/Sub. Message ID: {message_id}")
-            return True
-
-        except Exception as e:
-            logger.error(f"Failed to publish result: {e}")
-            return False
-
-    def run(self) -> bool:
-        """
-        Complete execution lifecycle: Load → Execute → Save → Publish.
-
-        Returns:
-            True if entire lifecycle completed successfully.
-        """
-        logger.info(f"Starting {self.agent_id} lifecycle execution...")
-
-        success = True
-        success = self.load_state() and success
-        success = (self.execute() is not None) and success
-        success = self.save_state() and success
-        success = self.publish_result() and success
-
-        if success:
-            logger.info(f"✅ {self.agent_id} lifecycle completed successfully")
-        else:
-            logger.error(f"❌ {self.agent_id} lifecycle failed at one or more stages")
-
-        return success
+        return final_state
 
 
 def main():
-    """Entry point for Cloud Run Job execution."""
+    """
+    Entry point for Cloud Run Job execution.
+    """
+    agent = PersistenceAgent()
+    result = agent.run_autonomous_job()
 
-    agent_id = os.getenv("AGENT_ID", "h62-persistence-reference")
+    print(f"\n=== Job Complete ===")
+    print(f"Status: {result['status']}")
+    print(f"Job ID: {result['job_id']}")
+    print(f"Result: {json.dumps(result.get('result', {}), indent=2)}")
 
-    agent = PersistenceAgent(agent_id)
-    success = agent.run()
-
-    # Exit with status code
-    exit(0 if success else 1)
+    return 0 if result['status'] == 'completed' else 1
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    exit(main())
