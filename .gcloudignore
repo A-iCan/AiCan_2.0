@@ -54,6 +54,4 @@ __pycache__
 
 # Documentation (not needed for Docker build)
 docs
-*.md
 LICENSE
-README.md
