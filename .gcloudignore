@@ -1,92 +1,41 @@
-# AiCan 2.0 gcloud Build Context Optimization
-# Target: Reduce from 1.7 GiB (94,938 files) to <100 MB
+# Cloud Build context exclusions
+# Significantly reduces build context from 1.5GB to minimal size
 
-# Development directories (MASSIVE - primary blocker)
+# Version control
+.git/
+.gitignore
+
+# Large external directories that aren't needed for build
 DevAge/
+aicanfly/
+devlab-sandbox/
+
+# Development directories
+node_modules/
 .venv/
 venv/
-env/
-node_modules/
-
-# Git history and metadata
-.git/
-.github/
-.gitignore
-.gitattributes
-
-# IDE and editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
-
-# Python cache and compiled files
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*.egg-info/
 
-# Logs and temporary files
-logs/
-*.log
-tmp/
-temp/
-*.tmp
-
-# Test files  
-tests/
-test_*.py
-*_test.py
+# Test coverage and artifacts
 .coverage
-htmlcov/
 .tox/
 
-# Documentation (not needed for runtime)
+# IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Logs and cache
+*.log
+.cache/
+
+# CI artifacts not needed for build
+.cloud-builds/
+
+# Documentation (not needed for Docker build)
 docs/
 *.md
-!README.md
-
-# Archives and backups
-archive/
-*.tar.gz
-*.zip
-*.bak
-*.old
-
-# CI/CD files (not needed in container)
-.gitlab-ci.yml
-.travis.yml
-Jenkinsfile
-azure-pipelines.yml
-
-# Build artifacts
-build/
-dist/
-*.egg-info/
-.eggs/
-
-# Database files
-*.db
-*.sqlite
-*.sqlite3
-
-# Environment files (secrets should use Secret Manager)
-.env
-.env.*
-*.pem
-*.key
-credentials.json
-
-# Claude Code specific
-.claude/
-
-# Pre-commit configuration (can cause YAML parsing errors in gke-deploy builder)
-# BUILD BLOCKER FIX: Cloud Build step 0 (gke-deploy) parses ALL config files
-# and fails on invalid YAML. Excluding to prevent build failures.
-.pre-commit-config.yaml
-*/.pre-commit-config.yaml
+LICENSE
