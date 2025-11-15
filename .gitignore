@@ -42,7 +42,6 @@ reports/
 *.json
 !pyproject.toml
 !package.json
-!vercel.json
 
 # IDE
 .idea/

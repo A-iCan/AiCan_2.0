@@ -70,7 +70,7 @@ declare -A BXS_COMPONENTS=(
   ["packages/engine"]="DevAge/packages/engine"
   ["packages/api"]="DevAge/packages/api"
   ["docs/openapi.yaml"]="DevAge/backend/openapi.yaml"
-  ["vercel"]="DevAge/binh-xap-sam"
+  ["gcp-deployment"]="DevAge/binh-xap-sam"
 )
 
 COPY_SUCCESS=0
