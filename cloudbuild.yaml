@@ -1,39 +1,28 @@
 # Google Cloud Build configuration for AiCan 2.0
-# Builds and deploys FastAPI application to Cloud Run
+# Simple working configuration - builds Docker image and deploys to Cloud Run
 
 steps:
-  # Step 1: Build the Docker image
+  # Step 1: Build Docker image with latest tag
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build-image'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        docker build \
-          -f Dockerfile.production \
-          -t gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA \
-          -t gcr.io/$PROJECT_ID/aican-api:latest \
-          .
+      - 'build'
+      - '-f'
+      - 'Dockerfile.production'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
+      - '.'
     timeout: 1200s
 
-  # Step 2: Push the built image (commit SHA tag)
+  # Step 2: Push to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
-    id: 'push-image-sha'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - 'docker push gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA'
-    waitFor: ['build-image']
-
-  # Step 3: Push the latest tag
-  - name: 'gcr.io/cloud-builders/docker'
-    id: 'push-image-latest'
+    id: 'push-image'
     args:
       - 'push'
       - 'gcr.io/$PROJECT_ID/aican-api:latest'
     waitFor: ['build-image']
 
-  # Step 4: Deploy to Cloud Run
+  # Step 3: Deploy to Cloud Run
   - name: 'gcr.io/cloud-builders/gke-deploy'
     id: 'deploy-cloud-run'
     entrypoint: 'gcloud'
@@ -41,7 +30,7 @@ steps:
       - 'run'
       - 'deploy'
       - 'aican-api'
-      - '--image=gcr.io/$PROJECT_ID/aican-api:$SHORT_SHA'
+      - '--image=gcr.io/$PROJECT_ID/aican-api:latest'
       - '--region=us-central1'
       - '--platform=managed'
       - '--allow-unauthenticated'
@@ -49,11 +38,8 @@ steps:
       - '--memory=2Gi'
       - '--cpu=2'
       - '--timeout=300'
-      - '--concurrency=80'
-      - '--max-instances=10'
-      - '--min-instances=0'
       - '--set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info'
-    waitFor: ['push-image-latest']
+    waitFor: ['push-image']
 
 options:
   machineType: 'E2_HIGHCPU_8'
@@ -67,4 +53,3 @@ tags:
   - 'aican'
   - 'api'
   - 'production'
-  - 'cloud-run'
