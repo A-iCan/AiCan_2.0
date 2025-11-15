@@ -47,7 +47,7 @@ jobs:
 
       - name: Run tests in container
         run: |
-          docker run --rm aican:ci-${{ github.sha }} pytest -q --tb=short
+          docker run --rm aican:ci-${{ github.sha }} make test
 
       - name: Test healthcheck
         run: |

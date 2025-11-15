@@ -50,8 +50,7 @@ jobs:
       - name: Run tests
         run: |
           if [ -f pytest.ini ] || [ -d tests ]; then
-            pip install pytest pytest-cov
-            pytest tests/ -v || echo "Tests failed, will not auto-merge"
+            make test || echo "Tests failed, will not auto-merge"
           else
             echo "No test suite detected, skipping tests"
           fi
