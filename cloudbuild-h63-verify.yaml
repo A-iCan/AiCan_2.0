@@ -3,59 +3,50 @@
 # Purpose: Verify ADSM tests execute in production CI/CD
 
 steps:
-  # Step 1: Set up Python environment
-  - name: 'gcr.io/cloud-builders/docker'
-    id: 'python-setup'
+  # Single step: Setup and run ADSM tests
+  # All dependencies installed and tests executed in same container
+  - name: 'python:3.10-slim'
+    id: 'verify-adsm'
     entrypoint: 'bash'
     args:
       - '-c'
       - |
-        echo "Setting up Python 3.10 environment..."
-        apt-get update && apt-get install -y python3.10 python3-pip
-        pip install --upgrade pip
-        pip install pytest pytest-cov scipy numpy
+        set -e
 
-  # Step 2: Run ADSM tests in aican/adsm/
-  - name: 'gcr.io/cloud-builders/docker'
-    id: 'run-adsm-tests'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - |
         echo "====================================="
         echo "H63 ADSM TEST EXECUTION (CLOUD BUILD)"
         echo "====================================="
         echo ""
+
+        echo "Step 1: Setting up Python environment..."
+        apt-get update -qq && apt-get install -y -qq git > /dev/null 2>&1
+        pip install --quiet --upgrade pip
+        pip install --quiet pytest pytest-cov scipy numpy pandas
+
+        echo "Step 2: Listing test files..."
         echo "Test files found:"
-        find aican/adsm -name "*.py" -path "*test*"
+        find /workspace/aican/adsm -name "*.py" -path "*test*" || echo "No test files found in aican/adsm"
+
         echo ""
-        echo "Running pytest on aican/adsm/..."
+        echo "Step 3: Running pytest..."
         cd /workspace
-        python3 -m pytest aican/adsm/evaluator_tests.py aican/adsm/test_e2e_integration.py -v --tb=short 2>&1 | tee /workspace/test-results.txt
-        exit_code=$$?
+        python3 -m pytest aican/adsm/evaluator_tests.py aican/adsm/test_e2e_integration.py -v --tb=short 2>&1 | tee /tmp/test-results.txt
+        test_exit_code=$$?
+
         echo ""
         echo "====================================="
         echo "TEST EXECUTION COMPLETE"
-        echo "Exit code: $$exit_code"
+        echo "Exit code: $$test_exit_code"
         echo "====================================="
-        exit $$exit_code
 
-  # Step 3: Report results
-  - name: 'gcr.io/cloud-builders/docker'
-    id: 'report-results'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - |
-        echo ""
-        echo "===== FINAL TEST REPORT ====="
-        if [ -f /workspace/test-results.txt ]; then
-          echo "Test output:"
-          tail -50 /workspace/test-results.txt
+        if [ -f /tmp/test-results.txt ]; then
+          echo ""
+          echo "===== FINAL TEST REPORT ====="
+          tail -100 /tmp/test-results.txt
+          echo "===== END REPORT ====="
         fi
-        echo ""
-        echo "Cloud Build execution completed."
-    waitFor: ['run-adsm-tests']
+
+        exit $$test_exit_code
 
 options:
   logging: CLOUD_LOGGING_ONLY
