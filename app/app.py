@@ -30,11 +30,12 @@ class Message:
         self.timestamp = datetime.now()
 
 class AgentResponse:
-    """Demo agent response format"""
-    def __init__(self, message: Optional[Message] = None, completed: bool = False, metadata: dict = None):
+    """Demo agent response format with support for multiple alternatives"""
+    def __init__(self, message: Optional[Message] = None, completed: bool = False, metadata: dict = None, alternatives: List[Message] = None):
         self.message = message
         self.completed = completed
         self.metadata = metadata or {}
+        self.alternatives = alternatives or []  # Top-3 alternative responses
 
 class AgentContext:
     """Demo agent context"""
@@ -78,54 +79,128 @@ class WorkflowStep:
 
 class DemoAgent(BaseAgent):
     """Demo agent implementation for the workflow"""
-    
+
     def __init__(self, agent_id: str, name: str, role: str):
         self.agent_id = agent_id
         self.name = name
         self.role = role
         self.capabilities = ["analysis", "planning", "execution", "review"]
+
+    def _calculate_delta(self, alt1: str, alt2: str) -> str:
+        """Calculate and summarize differences between two alternatives"""
+        # Simple heuristic-based delta analysis
+        deltas = []
+
+        # Length comparison
+        len_diff = abs(len(alt1) - len(alt2))
+        if len_diff > 50:
+            deltas.append(f"📏 Length difference: {len_diff} characters")
+
+        # Check for different keywords/approaches
+        alt1_lower = alt1.lower()
+        alt2_lower = alt2.lower()
+
+        keywords_map = {
+            "aggressive": "More aggressive approach",
+            "conservative": "More conservative approach",
+            "rapid": "Faster timeline",
+            "thorough": "More thorough analysis",
+            "minimal": "Minimal implementation",
+            "comprehensive": "Comprehensive implementation"
+        }
+
+        for keyword, description in keywords_map.items():
+            if keyword in alt1_lower and keyword not in alt2_lower:
+                deltas.append(f"🔍 Alt 1: {description}")
+            elif keyword in alt2_lower and keyword not in alt1_lower:
+                deltas.append(f"🔍 Alt 2: {description}")
+
+        if not deltas:
+            deltas.append("📊 Similar approaches with different phrasings")
+
+        return "\n".join(deltas)
     
     def validate_input(self, messages: List[Message], context: AgentContext) -> bool:
         return len(messages) > 0 and all(msg.content.strip() for msg in messages)
     
     async def execute(self, messages: List[Message], context: AgentContext) -> AgentResponse:
-        """Execute agent task based on role"""
+        """Execute agent task based on role - generates primary response + 2 alternatives"""
         input_text = messages[-1].content if messages else ""
-        
+
         # Simulate processing time
         await asyncio.sleep(0.5)
-        
+
         if self.role == "ideation":
-            result = await self._ideation_phase(input_text)
+            results = await self._ideation_phase(input_text)
         elif self.role == "planner":
-            result = await self._planning_phase(input_text)
+            results = await self._planning_phase(input_text)
         elif self.role == "execution":
-            result = await self._execution_phase(input_text)
+            results = await self._execution_phase(input_text)
         elif self.role == "review":
-            result = await self._review_phase(input_text)
+            results = await self._review_phase(input_text)
         else:
-            result = f"Processed: {input_text}"
-        
+            results = [f"Processed: {input_text}"]
+
+        # Ensure we have 3 alternatives (primary + 2 alternates)
+        if len(results) < 3:
+            results.extend([results[0]] * (3 - len(results)))
+
+        # Primary response
+        primary = Message(content=results[0], role="assistant")
+
+        # Alternative responses
+        alternatives = [Message(content=r, role="assistant") for r in results[1:3]]
+
+        # Calculate delta between alternatives
+        delta = self._calculate_delta(results[0], results[1])
+
         return AgentResponse(
-            message=Message(content=result, role="assistant"),
+            message=primary,
             completed=True,
-            metadata={"agent": self.name, "role": self.role}
+            metadata={
+                "agent": self.name,
+                "role": self.role,
+                "delta": delta,
+                "total_alternatives": len(results)
+            },
+            alternatives=alternatives
         )
     
-    async def _ideation_phase(self, input_text: str) -> str:
-        """Generate ideas and concepts (10% phase)"""
-        ideas = [
+    async def _ideation_phase(self, input_text: str) -> List[str]:
+        """Generate ideas and concepts (10% phase) - Returns 3 alternatives"""
+        # Alternative 1: Comprehensive approach
+        alt1 = [
             f"💡 Core concept: {input_text}",
             "🎯 Key objectives identified",
             "📋 Initial requirements gathered",
             "🔍 Problem space analyzed",
             "💭 Creative solutions brainstormed"
         ]
-        return "\n".join(ideas)
+
+        # Alternative 2: Rapid approach
+        alt2 = [
+            f"⚡ Rapid concept: {input_text}",
+            "🎯 Primary objective: Quick market validation",
+            "📋 Minimal viable requirements",
+            "🔍 Core problem identified",
+            "💭 Fast-track solution proposed"
+        ]
+
+        # Alternative 3: Thorough approach
+        alt3 = [
+            f"🔬 Thorough analysis: {input_text}",
+            "🎯 Comprehensive objectives mapped",
+            "📋 Complete requirements specification",
+            "🔍 Deep problem space exploration",
+            "💭 Multiple solution paths evaluated"
+        ]
+
+        return ["\n".join(alt1), "\n".join(alt2), "\n".join(alt3)]
     
-    async def _planning_phase(self, input_text: str) -> str:
-        """Create detailed plans and strategies (80% phase)"""
-        plan = f"""📊 **Detailed Planning Phase**
+    async def _planning_phase(self, input_text: str) -> List[str]:
+        """Create detailed plans and strategies (80% phase) - Returns 3 alternatives"""
+        # Alternative 1: Comprehensive plan
+        alt1 = f"""📊 **Detailed Planning Phase**
 
 🔧 **Technical Architecture:**
 - System design for: {input_text}
@@ -146,11 +221,60 @@ class DemoAgent(BaseAgent):
 - Testing frameworks and coverage
 - Performance benchmarks
 - Security considerations"""
-        return plan
+
+        # Alternative 2: Agile/Rapid plan
+        alt2 = f"""⚡ **Rapid Planning Phase**
+
+🔧 **Minimal Architecture:**
+- Lean system for: {input_text}
+- Core components only
+- Direct integrations
+
+📈 **Agile Strategy:**
+- Sprint 1: MVP features
+- Sprint 2: User feedback iteration
+- Sprint 3: Polish & deploy
+
+⚡ **Resource Allocation:**
+- Development timeline: 2-3 weeks
+- Small agile team
+- Rapid risk mitigation
+
+🎛️ **Quality Assurance:**
+- Essential tests only
+- Performance targets: Good enough
+- Basic security audit"""
+
+        # Alternative 3: Conservative plan
+        alt3 = f"""🔒 **Conservative Planning Phase**
+
+🔧 **Robust Architecture:**
+- Enterprise design for: {input_text}
+- Complete component mapping
+- Redundant integration layers
+
+📈 **Staged Strategy:**
+- Phase 1: Foundation & security
+- Phase 2: Core functionality
+- Phase 3: Extended features
+- Phase 4: Extensive testing
+
+⚡ **Resource Allocation:**
+- Development timeline: 8-12 weeks
+- Full team with specialists
+- Comprehensive risk management
+
+🎛️ **Quality Assurance:**
+- 95%+ test coverage
+- Rigorous performance benchmarks
+- Full security penetration testing"""
+
+        return [alt1, alt2, alt3]
     
-    async def _execution_phase(self, input_text: str) -> str:
-        """Execute the planned work (80% phase continued)"""
-        execution = f"""⚙️ **Execution Phase Results**
+    async def _execution_phase(self, input_text: str) -> List[str]:
+        """Execute the planned work (80% phase continued) - Returns 3 alternatives"""
+        # Alternative 1: Standard execution
+        alt1 = f"""⚙️ **Execution Phase Results**
 
 ✅ **Completed Tasks:**
 - Core implementation of: {input_text}
@@ -169,11 +293,57 @@ class DemoAgent(BaseAgent):
 - Throughput: 1000+ req/sec
 - Error rate: <0.1%
 - Uptime: 99.9%"""
-        return execution
+
+        # Alternative 2: Minimal execution
+        alt2 = f"""⚡ **Minimal Execution Results**
+
+✅ **Completed Tasks:**
+- Core implementation of: {input_text}
+- Essential tests (80% coverage)
+- Basic system integration
+- Minimal optimization
+
+📦 **Deliverables:**
+- Working MVP code
+- Basic documentation
+- Simple deployment config
+- Basic monitoring
+
+📊 **Metrics:**
+- Response time: <500ms
+- Throughput: 500+ req/sec
+- Error rate: <1%
+- Uptime: 99.5%"""
+
+        # Alternative 3: Comprehensive execution
+        alt3 = f"""🔧 **Comprehensive Execution Results**
+
+✅ **Completed Tasks:**
+- Full implementation of: {input_text}
+- Extensive tests (98% coverage)
+- Complete system integration
+- Advanced performance optimization
+- Security hardening
+
+📦 **Deliverables:**
+- Enterprise-grade code
+- Complete documentation suite
+- Advanced deployment pipeline
+- Comprehensive monitoring & alerting
+- Disaster recovery plan
+
+📊 **Metrics:**
+- Response time: <100ms
+- Throughput: 5000+ req/sec
+- Error rate: <0.01%
+- Uptime: 99.99%"""
+
+        return [alt1, alt2, alt3]
     
-    async def _review_phase(self, input_text: str) -> str:
-        """Review and validate results (10% phase)"""
-        review = f"""🔍 **Review & Validation Phase**
+    async def _review_phase(self, input_text: str) -> List[str]:
+        """Review and validate results (10% phase) - Returns 3 alternatives"""
+        # Alternative 1: Standard review
+        alt1 = f"""🔍 **Review & Validation Phase**
 
 ✅ **Quality Assessment:**
 - Code review completed for: {input_text}
@@ -192,7 +362,51 @@ class DemoAgent(BaseAgent):
 - Quality score: 9.5/10
 - Stakeholder satisfaction: Excellent
 - Ready for production release"""
-        return review
+
+        # Alternative 2: Quick review
+        alt2 = f"""⚡ **Quick Validation Phase**
+
+✅ **Quality Assessment:**
+- Basic review for: {input_text}
+- Core criteria met
+- Security check passed
+- Performance acceptable
+
+📋 **Final Checklist:**
+- ✅ Core functionality works
+- ✅ Essential docs present
+- ✅ Deployment tested
+- ✅ Basic monitoring active
+
+🎯 **Success Metrics:**
+- Core goals achieved: 100%
+- Quality score: 8/10
+- Stakeholder satisfaction: Good
+- Ready for beta release"""
+
+        # Alternative 3: Thorough review
+        alt3 = f"""🔬 **Thorough Validation Phase**
+
+✅ **Quality Assessment:**
+- Comprehensive review for: {input_text}
+- All criteria exceeded
+- Full security penetration test passed
+- Performance benchmarks surpassed
+
+📋 **Final Checklist:**
+- ✅ Complete functionality validated
+- ✅ Comprehensive documentation
+- ✅ Multi-environment deployment verified
+- ✅ Advanced monitoring & alerting active
+- ✅ Disaster recovery tested
+
+🎯 **Success Metrics:**
+- All goals achieved: 100%
+- Quality score: 10/10
+- Stakeholder satisfaction: Outstanding
+- Production-ready with certifications"""
+
+        return [alt1, alt2, alt3]
 
 class WorkflowEngine:
     """Manages the 10-80-10 workflow execution"""
@@ -240,7 +454,26 @@ class WorkflowEngine:
                 if step.completed:
                     st.success(f"✅ {step.name} completed")
                     if step.result:
-                        st.text_area(f"{step.name} Results", step.result, height=200, key=f"result_{i}")
+                        # Display alternatives side-by-side
+                        st.markdown("#### 📊 Primary Response")
+                        st.text_area(f"Primary {step.name} Result", step.result, height=200, key=f"result_{i}")
+
+                        # Get alternatives from results if available
+                        step_data = next((s for s in results.get("steps", []) if s["name"] == step.name), None)
+                        if step_data and step_data.get("alternatives"):
+                            with st.expander("🔀 View Alternative Approaches (Top-3)"):
+                                # Display alternatives
+                                col1, col2 = st.columns(2)
+                                with col1:
+                                    st.markdown("**Alternative 2**")
+                                    st.text_area("Alt 2", step_data["alternatives"][0], height=200, key=f"alt1_{i}")
+                                with col2:
+                                    st.markdown("**Alternative 3**")
+                                    st.text_area("Alt 3", step_data["alternatives"][1], height=200, key=f"alt2_{i}")
+
+                                # Display delta analysis
+                                st.markdown("**🔍 Delta Analysis (Primary vs Alt 2)**")
+                                st.info(step_data.get("delta", "No delta available"))
         
         if all(step.completed for step in self.workflow_steps):
             results["status"] = "completed"
@@ -276,7 +509,11 @@ class WorkflowEngine:
         step.completed = True
         step.result = response.message.content if response.message else "No result"
         step.agent_used = agent.name
-        
+
+        # Extract alternatives
+        alternatives = [alt.content for alt in response.alternatives] if response.alternatives else []
+        delta = response.metadata.get("delta", "No delta available")
+
         # Update results
         step_result = {
             "name": step.name,
@@ -285,6 +522,8 @@ class WorkflowEngine:
             "agent": agent.name,
             "duration": duration,
             "result": step.result,
+            "alternatives": alternatives,
+            "delta": delta,
             "timestamp": end_time.isoformat()
         }
         results["steps"].append(step_result)
@@ -338,6 +577,11 @@ def create_seed_run():
                 "agent": "Ideation Agent",
                 "duration": 1.2,
                 "result": "💡 Core concept: Build a customer analytics dashboard\n🎯 Key objectives identified\n📋 Initial requirements gathered\n🔍 Problem space analyzed\n💭 Creative solutions brainstormed",
+                "alternatives": [
+                    "⚡ Rapid concept: Build a customer analytics dashboard\n🎯 Primary objective: Quick market validation\n📋 Minimal viable requirements\n🔍 Core problem identified\n💭 Fast-track solution proposed",
+                    "🔬 Thorough analysis: Build a customer analytics dashboard\n🎯 Comprehensive objectives mapped\n📋 Complete requirements specification\n🔍 Deep problem space exploration\n💭 Multiple solution paths evaluated"
+                ],
+                "delta": "📊 Similar approaches with different phrasings",
                 "timestamp": "2024-01-10T14:30:01"
             },
             {
@@ -347,6 +591,11 @@ def create_seed_run():
                 "agent": "Planning Agent",
                 "duration": 5.1,
                 "result": "📊 **Detailed Planning Phase**\n\n🔧 **Technical Architecture:**\n- System design for: Build a customer analytics dashboard\n- Component breakdown and dependencies\n- Data flow and integration points\n\n📈 **Implementation Strategy:**\n- Phase 1: Core functionality\n- Phase 2: Feature expansion\n- Phase 3: Optimization & testing",
+                "alternatives": [
+                    "⚡ **Rapid Planning Phase**\n\n🔧 **Minimal Architecture:**\n- Lean system for: Build a customer analytics dashboard\n- Core components only\n- Direct integrations",
+                    "🔒 **Conservative Planning Phase**\n\n🔧 **Robust Architecture:**\n- Enterprise design for: Build a customer analytics dashboard\n- Complete component mapping\n- Redundant integration layers"
+                ],
+                "delta": "📏 Length difference: 156 characters\n🔍 Alt 2: More conservative approach",
                 "timestamp": "2024-01-10T14:30:06"
             },
             {
@@ -356,6 +605,11 @@ def create_seed_run():
                 "agent": "Execution Agent",
                 "duration": 5.8,
                 "result": "⚙️ **Execution Phase Results**\n\n✅ **Completed Tasks:**\n- Core implementation of: Build a customer analytics dashboard\n- Unit tests with 95% coverage\n- Integration with existing systems\n- Performance optimization",
+                "alternatives": [
+                    "⚡ **Minimal Execution Results**\n\n✅ **Completed Tasks:**\n- Core implementation of: Build a customer analytics dashboard\n- Essential tests (80% coverage)\n- Basic system integration\n- Minimal optimization",
+                    "🔧 **Comprehensive Execution Results**\n\n✅ **Completed Tasks:**\n- Full implementation of: Build a customer analytics dashboard\n- Extensive tests (98% coverage)\n- Complete system integration\n- Advanced performance optimization\n- Security hardening"
+                ],
+                "delta": "📏 Length difference: 89 characters\n🔍 Alt 2: More comprehensive approach",
                 "timestamp": "2024-01-10T14:30:12"
             },
             {
@@ -365,6 +619,11 @@ def create_seed_run():
                 "agent": "Review Agent",
                 "duration": 0.4,
                 "result": "🔍 **Review & Validation Phase**\n\n✅ **Quality Assessment:**\n- Code review completed for: Build a customer analytics dashboard\n- All acceptance criteria met\n- Security audit passed\n- Performance benchmarks exceeded",
+                "alternatives": [
+                    "⚡ **Quick Validation Phase**\n\n✅ **Quality Assessment:**\n- Basic review for: Build a customer analytics dashboard\n- Core criteria met\n- Security check passed\n- Performance acceptable",
+                    "🔬 **Thorough Validation Phase**\n\n✅ **Quality Assessment:**\n- Comprehensive review for: Build a customer analytics dashboard\n- All criteria exceeded\n- Full security penetration test passed\n- Performance benchmarks surpassed"
+                ],
+                "delta": "📊 Similar approaches with different phrasings",
                 "timestamp": "2024-01-10T14:30:12"
             }
         ]
