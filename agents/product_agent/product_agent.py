@@ -2,12 +2,16 @@
 ProductAgent: Content and Specification Orchestrator (H59).
 
 This agent translates core data (Product Specs) into monetizable
-customer-facing content (Documentation, Marketing Copy).
+customer-facing content (Documentation, Marketing Copy) using
+Google Cloud Vertex AI to maximize subscription value.
+
 It acts as the "Content Factory" for the Read project integration.
 """
 
+import os
 import yaml
 from pathlib import Path
+from typing import Optional
 from .tools.content_generator import ContentGenerator
 from .tools.spec_validator import SpecValidator
 
@@ -15,14 +19,35 @@ from .tools.spec_validator import SpecValidator
 PRODUCT_SPEC_PATH = Path("data/product_spec.yaml")
 
 class ProductAgent:
-    def __init__(self, config_path: str = "config/product_agent_config.yaml"):
+    def __init__(
+        self,
+        config_path: str = "config/product_agent_config.yaml",
+        project_id: Optional[str] = None,
+        location: str = "us-central1"
+    ):
+        """
+        Initialize ProductAgent with Vertex AI integration.
+
+        Args:
+            config_path: Path to agent configuration file
+            project_id: GCP project ID (defaults to GCP_PROJECT_ID env var)
+            location: GCP region for Vertex AI (default: us-central1)
+        """
         print(f"[ProductAgent] Initializing...")
+
+        # GCP configuration
+        self.project_id = project_id or os.getenv("GCP_PROJECT_ID")
+        self.location = location
 
         # Load core product specifications for data-grounding
         self.specs = self.load_product_spec()
 
-        # Initialize modular tools
-        self.generator = ContentGenerator(self.specs)
+        # Initialize modular tools with Vertex AI
+        self.generator = ContentGenerator(
+            self.specs,
+            project_id=self.project_id,
+            location=self.location
+        )
         self.validator = SpecValidator()
 
         print("[ProductAgent] Tools and specs initialized.")
