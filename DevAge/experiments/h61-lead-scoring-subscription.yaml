@@ -1,0 +1,295 @@
+# H61: Lead Scoring Agent - Subscription Token Model Validation
+# AiCan Development Scientific Method (ADSM)
+# HYPOTHESIS: Subscription token model provides stable, predictable unit economics with <$0.05/activation cost
+
+id: H61-LEAD-SCORING-SUBSCRIPTION-V0
+title: "Lead Scoring Agent: Subscription Token Model Validation"
+owner: "GG (Lead Strategist)"
+authority: "GG"
+status: "proposed"  # ADSM Hypothesis State (H)
+priority: "P1"
+correlation_id: "gg-20251115-h61-001"
+
+---
+
+## HYPOTHESIS STATEMENT
+
+**If** we adopt a subscription-based token model (fixed cost per activation),
+**Then** we achieve predictable unit economics and maintain the 40% margin floor guardrail,
+**Because** fixed costs eliminate token-count variance and enable financial planning.
+
+---
+
+## RATIONALE
+
+**Current Risk (Pay-per-Token Model):**
+- Cost varies based on user input length, model complexity, conversation depth
+- Cost volatility makes 40% margin floor unpredictable
+- Difficult to forecast revenue and COGS
+- Monetization is fragile and unpredictable
+
+**GG's Strategic Mandate:**
+- Pivot to subscription-based token model
+- Implement as core constraint in all future DevAge agents
+- Use H61 (Lead Scoring Agent) as validation test
+
+**H61 Hypothesis:**
+- Subscription model: Fixed cost per activation ($0.15 baseline)
+- Eliminates variance in per-call cost structure
+- Enables reliable 40% margin floor enforcement
+- First DevAge product to validate this new economics model
+
+---
+
+## EXPERIMENT DESIGN
+
+### Baseline (Control)
+**Model:** Human lead analyst (manual scoring)
+- **Cost Model:** Salary-based ($50/hour = ~$0.025 per lead at human speed)
+- **Quality:** 85% accuracy (historical benchmark)
+- **Speed:** ~2 minutes per lead = 30 leads/hour
+- **Duration:** 50 real leads scored by human analyst
+- **Cost Collection:** Track human time, calculate amortized cost
+
+### Variant (Treatment)
+**Model:** AI-powered Lead Scoring Agent with subscription token
+- **Cost Model:** SUBSCRIPTION_TOKEN (fixed $0.15/activation)
+- **Quality Target:** ≥85% accuracy vs. human score
+- **Speed Target:** <5s per lead (latency P95 ≤5000ms)
+- **Duration:** 50 real leads scored by AI agent
+- **Cost Collection:** Track subscription token usage, amortize per lead
+
+### Sample Specification
+```
+n_baseline: 50 (human leads)
+n_variant: 50 (AI-scored leads)
+collection_method: REAL_EXECUTION (production leads)
+data_source: Actual sales pipeline (real lead quality variance)
+duration_hours: 8 (parallel baseline + variant collection)
+cost_per_sample: Baseline ~$0.025 (human), Variant ~$0.15 (subscription)
+```
+
+---
+
+## SUCCESS CRITERIA (HARD REQUIREMENTS)
+
+### Primary Criteria
+| Criterion | Target | Baseline | Variant | Threshold | Critical |
+|-----------|--------|----------|---------|-----------|----------|
+| **Accuracy vs. Human** | ≥85% | N/A | TBD | Must match/exceed human | 🔴 YES |
+| **Cost per Lead (USD)** | ≤$0.15 | ~$0.025 | $0.15 | Must not exceed $0.15 | 🔴 YES |
+| **Latency P95 (ms)** | ≤5000 | ~120s | ≤5000 | No degradation >5s | 🔴 YES |
+| **Margin Floor Maintained** | ≥40% | N/A | Enforced | Pricing respects 40% floor | 🔴 YES |
+
+### Secondary Criteria
+| Criterion | Target | Unit |
+|-----------|--------|------|
+| Error Rate | <1% | % failed assessments |
+| False Positives | <5% | % incorrectly high-scored leads |
+| False Negatives | <10% | % incorrectly low-scored leads |
+| Cost Predictability | 0% variance | Consistent $0.15/activation |
+
+### Statistical Validation
+- **Significance Test:** Two-sample t-test (accuracy: human vs. AI)
+- **Threshold:** p < 0.05 (95% confidence)
+- **Sample Size:** n=50 per group (minimum)
+- **Metric:** lead_score_accuracy_delta (AI vs. human score correlation)
+
+**Hypothesis Verdict Logic:**
+```
+IF (variant_accuracy ≥ 0.85) AND
+   (variant_cost ≤ $0.15) AND
+   (latency_p95 ≤ 5000ms) AND
+   (margin_floor ≥ 0.40) AND
+   (p_value < 0.05)
+THEN PASS (promote to Phase X: Execution at scale)
+ELSE FAIL (iterate on model, re-run H61)
+```
+
+---
+
+## GUARDRAILS (HARD ENFORCEMENT)
+
+### Financial Guardrails
+- **Cost per Activation:** $0.15 (hard limit via subscription token)
+- **Margin Floor:** 40% (hard enforced in pricing)
+- **Subscription Budget:** $7.50 per test (50 activations × $0.15)
+- **Escalation:** If variant cost exceeds $0.15 per lead, immediately escalate to GG
+
+### Performance Guardrails
+- **Latency P95:** 5000ms (hard limit)
+- **Error Rate:** <1% failed assessments
+- **Throughput:** Minimum 360 leads/hour (6 per minute avg)
+
+### Quality Guardrails
+- **Real Data Only:** Production leads from actual sales pipeline
+- **Sample Size:** n≥50 per group (minimum)
+- **Accuracy Validation:** Two-sample t-test, p<0.05
+- **Zero Regression:** No degradation in baseline performance
+
+---
+
+## IMPLEMENTATION ROADMAP (ADSM Phases)
+
+### Phase E: Experiment Setup (2-3 hours)
+**Tasks:**
+1. Integrate subscription token API (Google subscription tier)
+2. Configure lead scoring AI harness (model setup)
+3. Prepare 50 real leads from sales pipeline
+4. Set up human analyst scoring workflow
+5. Deploy test infrastructure
+
+**Success Criteria:**
+- Baseline (human) and variant (AI) workflows ready
+- Metrics infrastructure operational
+- Ready to collect real lead data
+
+### Phase X: Execution (6-8 hours)
+**Tasks:**
+1. Human analyst scores 50 real leads (baseline collection)
+2. AI agent scores same 50 leads (variant collection - parallel)
+3. Collect real execution data (latency, accuracy, cost)
+4. Verify accuracy correlation (AI vs. human scores)
+5. Prepare metrics for analysis
+
+**Success Criteria:**
+- 50 baseline leads scored by human
+- 50 variant leads scored by AI
+- All guardrails respected during collection
+- Metrics ready for statistical validation
+
+### Phase V: Validation (2-3 hours)
+**Tasks:**
+1. Calculate accuracy delta (AI vs. human)
+2. Run two-sample t-test on accuracy
+3. Verify cost per lead ≤ $0.15
+4. Check latency P95 ≤ 5000ms
+5. Generate evidence report
+6. Determine hypothesis verdict (PASS/FAIL)
+
+**Success Criteria:**
+- Accuracy ≥ 85% (vs. human baseline)
+- Cost confirmed at $0.15/activation
+- Statistical significance achieved (p<0.05)
+- Evidence report complete with exact metrics
+
+---
+
+## RESOURCE ALLOCATION
+
+**CC Sessions:** 2 (baseline scoring + variant AI, can run parallel)
+**Duration:** ~6-12 hours total (E + X + V)
+**Cost Estimate:** 50 activations × $0.15 = $7.50 subscription cost
+**Timeline:** Can start immediately after merge
+
+---
+
+## METRICS & DATA COLLECTION
+
+### Primary Metrics
+```python
+lead_score_accuracy = (ai_score_match_count / total_leads) * 100
+cost_per_activation_usd = total_subscription_cost / total_activations
+latency_p95_ms = percentile(response_times, 95)
+error_rate_pct = (failed_assessments / total_leads) * 100
+false_positive_rate = (high_score_mismatches / total_leads) * 100
+false_negative_rate = (low_score_mismatches / total_leads) * 100
+```
+
+### Collection Method
+- Real leads from sales pipeline (actual deal quality variance)
+- Human analyst scoring (baseline ground truth)
+- AI agent scoring (variant treatment)
+- Production metrics infrastructure
+- Immutable audit trail in BigQuery
+
+### Storage & Analysis
+- **Storage:** BigQuery (DevAge.metrics)
+- **Analysis Tool:** h59-h60-scientific-framework.py (t-test engine)
+- **Report:** DevAge/validation/H61_EVIDENCE_REPORT.md
+- **Retention:** 90 days (audit trail)
+
+---
+
+## AUTHORITY & GOVERNANCE
+
+**Authority:** GG (Lead Strategist)
+**ADSM Orchestrator:** Will dispatch Phase E→X→V automatically once this PR merges
+**Escalation Owner:** GG (if guardrails violated)
+**Approval Gate:** PR merge activates (H) state; next stages require Phase completion
+
+**Monetization Mandate:** This is the first DevAge agent to validate subscription-based unit economics. Success here cascades to H62, H63, and all future agents.
+
+---
+
+## DECISION FRAMEWORK (KIO)
+
+After validation, GG will apply KIO (Keep/Integrate/Omit):
+
+**NNP ≥ 0.70 (KEEP):**
+- All criteria met, accuracy ≥85%, cost = $0.15, margin floor ≥40%
+- Action: Deploy H61 to production as first subscription-monetized agent
+
+**NNP 0.40-0.69 (INTEGRATE):**
+- Criteria partially met, needs iteration
+- Action: Refine model, re-run H61 with adjusted parameters
+
+**NNP < 0.40 (OMIT):**
+- Subscription model fails to meet quality/cost targets
+- Action: Iterate on alternative cost structures
+
+---
+
+## MONETIZATION SIGNIFICANCE
+
+**H61 is a Critical Success Marker:**
+
+1. **First DevAge agent** to use subscription token cost model
+2. **Validates unit economics** stability required for 40% margin guardrail
+3. **Enables 600-session scaling** by proving cost predictability
+4. **Cascades to all future agents** (H62, H63, H64+) if successful
+5. **Unlocks exponential monetization** via reliable unit economics
+
+---
+
+## RISK ASSESSMENT
+
+| Risk | Probability | Impact | Mitigation |
+|------|-------------|--------|-----------|
+| AI accuracy < 85% | Medium | HIGH | Iterate on model, re-run pilot |
+| Latency exceeds 5s | Low | MEDIUM | Use optimized model, abort if timeout |
+| Cost variance >$0.15 | Low | MEDIUM | Enforce subscription tier limits |
+| Lead quality variance | Medium | LOW | Use real pipeline data (realistic test) |
+
+---
+
+## NEXT STEPS (Logical Sequence)
+
+1. **Merge This PR** → H61 enters ADSM Hypothesis (H) state
+2. **ADSM Orchestrator Reads Bus #525** → Detects H61 ready for Phase E
+3. **Orchestrator Dispatches to CC Session** → Phase E: Experiment setup begins
+4. **Phase E→X→V Execution** → Automated progression through ADSM phases
+5. **Validation Complete** → Evidence report generated, verdict determined
+6. **GG Decision** → Apply KIO framework (Keep/Integrate/Omit)
+
+---
+
+## SCIENTIFIC INTEGRITY
+
+This experiment adheres to the **Anti-Hallucination Protocol:**
+
+✅ **Real Data Only:** Production sales pipeline leads, not synthetic data
+✅ **n≥50 Minimum:** 50 human-scored + 50 AI-scored leads
+✅ **Statistical Significance:** p<0.05 threshold enforced
+✅ **Hard Guardrails:** $0.15/activation cost cap, 40% margin floor
+✅ **Immutable Audit Trail:** All metrics logged in BigQuery
+✅ **No Claims Without Evidence:** Only measured results reported
+
+---
+
+**Version:** 1.0
+**Created:** 2025-11-15T10:30:00Z
+**Authority:** GG (Lead Strategist)
+**Correlation ID:** gg-20251115-h61-001
+**Status:** ADSM Hypothesis (H) - Ready for Phase E Dispatch
+**Mission:** Monetization Pivot - Subscription Token Validation
