@@ -1,0 +1,12 @@
+# ProductAgent (H59) Requirements
+# Vertex AI integration for content generation
+
+# Core dependencies
+pyyaml>=6.0
+
+# Google Cloud Vertex AI (for LLM-powered content generation)
+google-cloud-aiplatform>=1.38.0
+
+# Note: Uses GCP project quota (not pay-per-token API keys)
+# Set GCP_PROJECT_ID and GOOGLE_APPLICATION_CREDENTIALS environment variables
+# Or use: gcloud auth application-default login
