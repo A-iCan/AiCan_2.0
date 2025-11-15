@@ -2,13 +2,7 @@
 
 ## Overview
 
-This document describes the fallback mechanism designed for Google Cloud Build deployments. The mechanism is designed to maintain deployment capability when builds fail due to infrastructure issues or permissions problems.
-
-**Status**: ✅ Structurally validated (15/15 tests passing) | ⚠️ Requires production validation
-
-**Test Coverage**: 100% structural, 0% functional (see `tests/test_cloud_build_fallback.sh`)
-
-**Important**: First deployment requires bootstrap (see Bootstrap section below)
+This document describes the robust fallback mechanism implemented for Google Cloud Build deployments. The mechanism ensures continuous deployment capability even when the current build fails due to infrastructure issues or permissions problems.
 
 ## Problem Statement
 

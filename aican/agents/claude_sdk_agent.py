@@ -16,6 +16,7 @@ import asyncio
 import logging
 import time
 from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from typing import Any, Callable, Dict, List, Optional
@@ -219,9 +220,10 @@ class ClaudeSDKAgent(BaseAgent):
             # Update metrics
             metrics.end_time = datetime.utcnow()
             metrics.latency_ms = (time.time() - start_time) * 1000
-            metrics.total_tokens = getattr(response, "usage", {}).get("total_tokens", 0)
-            metrics.prompt_tokens = getattr(response, "usage", {}).get("input_tokens", 0)
-            metrics.completion_tokens = getattr(response, "usage", {}).get("output_tokens", 0)
+            if hasattr(response, "usage"):
+                metrics.total_tokens = getattr(response.usage, "total_tokens", 0)
+                metrics.prompt_tokens = getattr(response.usage, "input_tokens", 0)
+                metrics.completion_tokens = getattr(response.usage, "output_tokens", 0)
 
             # Calculate cost (approximate for Sonnet 4.5)
             metrics.cost_usd = (

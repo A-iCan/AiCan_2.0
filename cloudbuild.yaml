@@ -7,6 +7,12 @@
 # - Enable Cloud Run API
 # - Enable Artifact Registry API (or Container Registry)
 # - Grant Cloud Build service account necessary permissions
+#
+# IMPORTANT: Always submit with --substitutions=COMMIT_SHA=$(git rev-parse --short HEAD)
+
+substitutions:
+  # Default values - will be overridden by --substitutions flag
+  _COMMIT_SHA: '${SHORT_SHA}'  # Fallback to Cloud Build's built-in SHORT_SHA if COMMIT_SHA not provided
 
 steps:
   # Step 0: Make fallback script executable

@@ -149,6 +149,95 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 - False positive rate reduced to 0% through production-grade improvements
 - System is now production-ready with validated accuracy metrics
 
+---
+
+# § 3.4 CONTEXT Framework
+
+**Purpose:** Systematic structure for improving Claude Code interactions and preventing hallucinations.
+
+**Referenced by:** `.claude/commands/bus.md` Phase 0, Phase 6
+
+## C - Clear and Concise Instructions
+
+Every directive must be:
+- **Unambiguous:** Single interpretation, no vague terms
+- **Actionable:** Specific steps, not general advice
+- **Measurable:** Clear success criteria
+
+**Example:**
+```
+❌ BAD: "Write good code"
+✅ GOOD: "Follow SOLID principles: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion"
+```
+
+## O - Operational Processes
+
+Define workflows and quality gates, not implementation details:
+- **Workflow:** Step-by-step process
+- **Gates:** When to stop, when to escalate
+- **Rollback:** How to undo if failed
+
+## N - Naming and Standards
+
+Establish consistent conventions:
+- **Python:** PEP 8 (max line length: 120)
+- **APIs:** RESTful with versioning (`/api/v1/`)
+- **Git:** Conventional Commits (`feat:`, `fix:`, `docs:`)
+- **Files:** snake_case for Python, kebab-case for configs
+
+## T - Testing and Quality Gates
+
+Define "done" with measurable criteria:
+- **Unit tests:** ≥80% coverage
+- **Integration tests:** All critical paths verified
+- **Performance:** P95 latency ≤ 5s
+- **Security:** No secrets in code, SAST passing
+
+## E - Examples and References
+
+Provide concrete examples, not just descriptions:
+```python
+# ✅ CORRECT: Explicit verification
+result = execute_task()
+verification = {
+    "command": "curl http://localhost:8080/health",
+    "output": "{'status': 'healthy'}",
+    "timestamp": "2025-11-13T05:00:00Z"
+}
+assert "healthy" in verification["output"]
+
+# ❌ WRONG: Claim without verification
+print("✅ Task completed")  # No evidence!
+```
+
+## X - eXpectations and Boundaries
+
+Define what agents SHOULD and SHOULD NOT do:
+
+**✅ ALLOWED:**
+- Read/write files in project directory
+- Run tests and build commands
+- Post to GitHub Issues for coordination
+- Execute git commands
+
+**❌ PROHIBITED:**
+- Modify files outside project directory
+- Make destructive changes without confirmation
+- Push to main branch without PR approval
+- Ignore test failures
+
+## T - Tools and Dependencies
+
+**Current Toolchain:**
+- Python: 3.10+
+- Testing: pytest, pytest-cov
+- Linting: ruff, mypy
+- Version Control: git
+- CI/CD: GitHub Actions
+- Containers: Docker, kubernetes
+
+---
+
 # important-instruction-reminders
 Do what has been asked; nothing more, nothing less.
 NEVER create files unless they're absolutely necessary for achieving your goal.

@@ -1,65 +1,44 @@
 import express from 'express';
 import cors from 'cors';
 import { z } from 'zod';
-import rateLimit from 'express-rate-limit';
 import Piscina from 'piscina';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { parse13 } from '@bxz/engine/cards';
 import { scoreHeadsUp } from '@bxz/engine/score';
 import { estimateEV } from '@bxz/engine/ev';
-import { loadProfile } from '@bxz/engine/config';
+import { ClosedFaceBaseline } from '@bxz/engine/royalties';
 import { Arrangement, Card } from '@bxz/engine/types';
+import { readFileSync } from 'fs';
+import rateLimit from 'express-rate-limit';
 import { caches, cacheMiddleware } from './cache.js';
 import GeminiService from './gemini-service.js';
 import ScoreMemoization from './score-memoization.js';
 
 const app = express();
-
-// Security: Rate limiting (P1 Gap fix)
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
-  message: 'Too many requests from this IP, please try again later.'
-});
-app.use(limiter);
-
-// Security: CORS configuration (P1 Gap fix)
-const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(',') || ['http://localhost:3000'];
-const isDevelopment = process.env.NODE_ENV !== 'production';
-app.use(cors({
-  origin: (origin, callback) => {
-    // In development, allow requests without origin (e.g., Postman, curl)
-    // In production, require origin header
-    if (!origin) {
-      if (isDevelopment) {
-        callback(null, true);
-      } else {
-        callback(new Error('CORS: Origin header required in production'));
-      }
-      return;
-    }
-    if (allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true
-}));
-
+app.use(cors());
 app.use(express.json());
 
 // Initialize worker thread pool for async enumeration (BUG-PERF-01 fix)
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-// Use absolute path to worker file (will be worker.js after compilation)
-const workerPath = join(__dirname, 'worker.js');
 const workerPool = new Piscina({
-  filename: workerPath,
+  filename: join(__dirname, 'worker.js'),
   maxThreads: 4, // Adjust based on CPU cores
   minThreads: 2
 });
+
+// Profile loading
+function loadProfile(profileName: string = 'closed-face'): typeof ClosedFaceBaseline {
+  try {
+    const profilePath = join(process.cwd(), 'packages/engine/src/profiles', `${profileName}.json`);
+    const data = JSON.parse(readFileSync(profilePath, 'utf-8'));
+    // Merge with baseline (for now, just return baseline - full implementation would merge)
+    return ClosedFaceBaseline;
+  } catch {
+    return ClosedFaceBaseline;
+  }
+}
 
 // Validation schemas
 const AnalyzeSchema = z.object({
@@ -97,18 +76,24 @@ const EVSchema = z.object({
 // Error handling middleware (must be after all routes)
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error('Error:', err);
-  // Rule 1 Compliance: Check if err is Error instance before accessing .message
-  const errorMessage = err instanceof Error ? err.message : String(err || 'Unknown error');
-  res.status(500).json({ error: 'INTERNAL_ERROR', message: errorMessage });
+  res.status(500).json({ error: 'INTERNAL_ERROR', message: err.message });
 });
 
 // Health check endpoint with caching
 app.get('/health', cacheMiddleware('health'), (req, res) => {
+  // Report accurate service status based on what's actually running
+  // This API is running; orchestrator and metrics are external services
+  // TODO: Add actual health checks for external services if/when they exist
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
     uptime: process.uptime(),
-    version: '1.0.0'
+    version: '1.0.0',
+    services: {
+      api: true
+      // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
+      // metrics: false        // TODO: Check if metrics service exists and is running
+    }
   });
 });
 
@@ -120,19 +105,16 @@ app.post('/analyze', cacheMiddleware('analyze'), async (req, res) => {
     const parsed = parse13(cards);
     
     // BUG-PERF-01 FIX: Execute enumeration in worker thread pool to prevent blocking event loop
-    // Piscina requires either default export OR explicit name parameter
-    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } }, { name: 'analyzeWorker' });
+    const result = await workerPool.run({ cards: parsed, beam: beam ?? { backTopK: 80, middleTopK: 80 } });
     
     res.json(result);
   } catch (err) {
-    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
     if (err instanceof Error && err.message === 'NO_LEGAL_ARRANGEMENTS') {
       return res.status(400).json({ error: 'NO_LEGAL_ARRANGEMENTS', message: 'No legal arrangements found for this hand' });
     }
-    // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
 });
@@ -160,11 +142,9 @@ app.post('/score', cacheMiddleware('score'), (req, res) => {
 
     res.json({ ...result, cached: false });
   } catch (err) {
-    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
-    // Re-throw unexpected errors to let error middleware handle them
     throw err;
   }
 });
@@ -189,22 +169,25 @@ app.post('/ev', cacheMiddleware('ev'), (req, res) => {
     // Get my cards (create a copy to avoid mutation)
     const myCards: Card[] = [...mine.back, ...mine.middle, ...mine.front];
     
-    // GAP-003 FIX: Pre-calculate deckMinus once (optimization)
-    // Performance: O(n*m) → O(n+m) complexity reduction
-    // TODO: Add performance benchmarks to verify improvement (n≥30 samples)
-    const deckMinusMine = all52.filter(c => {
-      return !myCards.some(mc => mc.r === c.r && mc.s === c.s);
-    });
-    
     // Generate random opponent samples
     const oppSamples: Card[][] = [];
     for (let i = 0; i < samples; i++) {
-      const deck = [...deckMinusMine]; // Use pre-calculated deck
+      const deck = [...all52];
       const opp13: Card[] = [];
+      // Remove my cards from deck (create a working copy)
+      const myCardsCopy = [...myCards];
+      const deckMinusMine = deck.filter(c => {
+        const idx = myCardsCopy.findIndex(mc => mc.r === c.r && mc.s === c.s);
+        if (idx >= 0) {
+          myCardsCopy.splice(idx, 1);
+          return false;
+        }
+        return true;
+      });
       // Randomly select 13 cards
       for (let j = 0; j < 13; j++) {
-        const idx = Math.floor(Math.random() * deck.length);
-        opp13.push(deck.splice(idx, 1)[0]);
+        const idx = Math.floor(Math.random() * deckMinusMine.length);
+        opp13.push(deckMinusMine.splice(idx, 1)[0]);
       }
       oppSamples.push(opp13);
     }
@@ -212,7 +195,6 @@ app.post('/ev', cacheMiddleware('ev'), (req, res) => {
     const evResult = estimateEV(mine as Arrangement, rules, oppSamples, all52);
     res.json(evResult);
   } catch (err) {
-    // Rule 1 Compliance: Catch only expected error types
     if (err instanceof z.ZodError) {
       return res.status(400).json({ error: 'VALIDATION_ERROR', details: err.errors });
     }
@@ -390,6 +372,9 @@ app.get('/cache-stats', (req, res) => {
   });
 });
 
-app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+// Only listen if running directly (not being imported for testing)
+if (import.meta.url === `file://${process.argv[1]}`) {
+  app.listen(process.env.PORT||8080, ()=> console.log('BXZ API up'));
+}
 
 export default app; // Export for testing

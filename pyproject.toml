@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = [
   "fastapi>=0.115.0",
   "uvicorn[standard]>=0.30.0",
+  "gunicorn>=21.2.0",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
   "httpx>=0.27",
@@ -25,8 +26,12 @@ dependencies = [
 ]
 
 [tool.setuptools.packages.find]
+# Explicitly find packages instead of complex include/exclude patterns
+# This ensures aican.monitoring and all subpackages are included
+where = ["."]
 include = ["aican*"]
-exclude = ["tests*", "logs*", "data*", "config*", "docker*", "policy*", "agents*", "backup*", "assets*", "configs*", "content*", "reports*", "services*", "workflows*", "providers*", "templates*", "llm_assets*", "deployment*", "kubernetes*", "screenshots*", "integration*", "deployments*", "test_results*", "podcast_feed*", "openai_cache*", "demo_karaoke*", "infographics*", "observability*", "openai_outputs*", "health_reports*", "ai_demo_project*", "aican_production*", "workflow_triggers*", "automated_outputs*", "notion_automation*", "fullstack_features*", "workflow_templates*", "openai_test_outputs*", "AiCan_Demo_Package_v3*"]
+# Only exclude test directories - NOT aican subdirectories
+exclude = ["tests*"]
 
 [project.optional-dependencies]
 dev = [
@@ -40,6 +45,7 @@ dev = [
   "pip-audit>=2.7",
   "respx>=0.21",
   "freezegun>=1.5",
+  "pre-commit>=3.0",
 ]
 
 [tool.ruff]
