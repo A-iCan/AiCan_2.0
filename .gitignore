@@ -46,6 +46,7 @@ reports/
 *.json
 !pyproject.toml
 !package.json
+!config/offer_slots.json
 
 # IDE
 .idea/

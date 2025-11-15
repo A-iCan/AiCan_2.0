@@ -14,6 +14,8 @@
 | **PRICING_TIERS.yaml** | SKU definitions (price, features, tiers) | Monetization-agent, billing systems, sales |
 | **OFFERS.md** | Marketing positioning + email templates | Sales, marketing, monetization-agent |
 | **README.md** | This file | All teams |
+| **config/offer_slots.json** | Offer slot definitions for in-app monetization surfaces | Product, engineering, growth |
+| **docs/monetization/OFFER_SLOTS_PLAYBOOK.md** | Guide for implementing offer slots | Engineering, product managers |
 
 ---
 
@@ -325,6 +327,44 @@ Details: { final_results: {...}, nnp_score: 0.68, recommendation: "INTEGRATE" }
 - 📋 Daily MRR STATUS messages
 - 📋 Revenue aggregator consolidation
 - 📋 Creator Dashboard UI
+
+### Phase 1.5: Offer Slots Framework (COMPLETE - NEW!)
+- ✅ `config/offer_slots.json` created with 6 example slots
+- ✅ `aican/monetization/offer_slots.py` implementation complete
+- ✅ `docs/monetization/OFFER_SLOTS_PLAYBOOK.md` documentation
+- ✅ `examples/offer_slot_integration_example.py` working examples
+- ✅ Configuration validation tool
+- ✅ A/B testing framework built-in
+
+**What is Offer Slots Framework?**
+A configuration-driven system for showing monetization offers at strategic user touchpoints (automation success, onboarding, usage limits, feature gates, etc.). Inspired by Stripe pricing tables, AWS quota prompts, and Salesforce feature gates.
+
+**Key Features:**
+- Event-driven triggers (automation_run_completed, user_first_login, etc.)
+- Targeting rules (plan tier, usage thresholds, cooldown periods)
+- A/B testing variants with weighted random assignment
+- Analytics tracking (impressions, clicks, conversions, attribution)
+- Non-intrusive (respects user preferences, max displays, cooldowns)
+
+**Quick Start:**
+```bash
+# Validate configuration
+python3 -m aican.monetization.offer_slots
+
+# Run integration examples
+PYTHONPATH=/home/user/AiCan_2.0:$PYTHONPATH python3 examples/offer_slot_integration_example.py
+
+# Read full playbook
+cat docs/monetization/OFFER_SLOTS_PLAYBOOK.md
+```
+
+**Example Slots Configured:**
+1. `automation_run_success` - Show upgrade prompt after successful automation (2 A/B variants)
+2. `automation_run_error` - Show upgrade prompt when hitting rate limits
+3. `dashboard_onboarding` - Welcome modal for new users (3 A/B variants: trial, discount, demo)
+4. `free_tier_limit_approaching` - Warning banner at 80% usage
+5. `feature_gate_advanced_analytics` - Teaser for premium features
+6. `annual_plan_upsell` - Savings prompt for monthly subscribers
 
 ---
 
