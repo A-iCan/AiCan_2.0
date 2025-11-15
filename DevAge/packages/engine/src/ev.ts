@@ -1,6 +1,8 @@
 import { Arrangement, Card, Rules } from './types';
 import { scoreHeadsUp } from './score';
 import { enumerateArrangements } from './enumerate';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const T_VALUES_95: Record<number, number> = {
   1: 12.706,
@@ -110,6 +112,21 @@ export function estimateEV(my: Arrangement, rules: Rules, samples: Card[][], all
   // Check convergence: CI width < 0.5 points
   const convergence = (ci95[1] - ci95[0]) < 0.5;
 
-  return { mean, sd, n, pScoop: scoops/n, ci95, convergence };
+  const result = { mean, sd, n, pScoop: scoops/n, ci95, convergence };
+
+  // Log the arrangement and EV result
+  const logDir = path.resolve(__dirname, '../../../../logs');
+  if (!fs.existsSync(logDir)) {
+    fs.mkdirSync(logDir, { recursive: true });
+  }
+  const logPath = path.join(logDir, 'arrangement_log.jsonl');
+  const logData = {
+    timestamp: new Date().toISOString(),
+    myArrangement: my,
+    evResult: result,
+  };
+  fs.appendFileSync(logPath, JSON.stringify(logData) + '\n');
+
+  return result;
 }
 

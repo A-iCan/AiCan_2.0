@@ -7,9 +7,11 @@ selection heuristics as specified in P1 requirements.
 """
 
 import asyncio
+import json
 import logging
+import os
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
 from typing import Any, Dict, List, Optional, Tuple
@@ -899,6 +901,23 @@ class PlanAndExecuteCoordinator(BaseSpecializedAgent):
         # Update state with consolidated results
         state["artifacts"] = state.get("artifacts", {})
         state["artifacts"]["plan_execution"] = consolidated_result
+
+        # Log the execution plan
+        log_dir = "logs"
+        os.makedirs(log_dir, exist_ok=True)
+        log_path = os.path.join(log_dir, f"decision_log_{plan.plan_id}.json")
+
+        def default_serializer(o):
+            if isinstance(o, (datetime, timedelta)):
+                return o.isoformat()
+            if isinstance(o, Enum):
+                return o.value
+            if hasattr(o, "__dict__"):
+                return o.__dict__
+            raise TypeError(f"Object of type {o.__class__.__name__} is not JSON serializable")
+
+        with open(log_path, "w") as f:
+            json.dump(asdict(plan), f, indent=2, default=default_serializer)
 
         return consolidated_result
 
