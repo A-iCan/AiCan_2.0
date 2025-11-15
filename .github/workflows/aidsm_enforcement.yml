@@ -6,10 +6,19 @@
 name: AiDSM Enforcement Check
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
+
+# Security: pull_request_target runs with elevated permissions.
+# Restrict to read-only to prevent untrusted code from accessing secrets.
+permissions:
+  contents: read
+  checks: read
+  statuses: read
+  pull-requests: read
 
 jobs:
   preflight-validation:
