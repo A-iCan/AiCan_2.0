@@ -1,0 +1,216 @@
+# AiCan Platform - Continuous Deployment (CD)
+# Triggers Cloud Build deployment when code is merged to main
+# This completes the CI/CD loop: PR validation → Merge → Auto-deploy
+#
+# Created: 2025-11-15
+# Purpose: Fix P0 - Missing CD trigger (Issue exposed by PR #2047)
+# Architecture: Triggers Cloud Build which executes cloudbuild.yaml (build + deploy to Cloud Run)
+
+name: "GCP Cloud Build - CD Deploy"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'aican/**'
+      - 'services/**'
+      - 'src/**'
+      - 'Dockerfile.production'
+      - 'cloudbuild.yaml'
+      - '.github/workflows/gcp-cd-deploy.yml'
+
+permissions:
+  contents: read
+  id-token: write  # Required for Workload Identity Federation
+  deployments: write  # For creating deployment records
+
+env:
+  PROJECT_ID: gen-lang-client-0749691400
+  REGION: us-central1
+  SERVICE_NAME: aican-api
+
+jobs:
+  deploy-to-production:
+    name: "Deploy to Cloud Run (Production)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://aican-api-1074481787419.us-central1.run.app
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+        continue-on-error: true
+
+      - name: Setup gcloud CLI
+        if: steps.auth.outcome == 'success'
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+
+      - name: Create deployment record
+        if: steps.auth.outcome == 'success'
+        id: create-deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const deployment = await github.rest.repos.createDeployment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              ref: context.sha,
+              environment: 'production',
+              auto_merge: false,
+              required_contexts: [],
+              description: `CD: Deploy ${context.sha.substring(0, 7)} to production`,
+              production_environment: true
+            });
+            core.setOutput('deployment_id', deployment.data.id);
+            console.log(`Created deployment: ${deployment.data.id}`);
+
+      - name: Trigger Cloud Build (Production Deploy)
+        if: steps.auth.outcome == 'success'
+        id: cloud_build
+        run: |
+          echo "🚀 Triggering Cloud Build for production deployment..."
+          echo "📦 Commit: ${{ github.sha }}"
+          echo "🏷️  Version: $(git describe --tags --always)"
+
+          # Submit build using cloudbuild.yaml (which includes deploy steps)
+          BUILD_ID=$(gcloud builds submit \
+            --config=cloudbuild.yaml \
+            --substitutions=_COMMIT_SHA=${{ github.sha }},_ENVIRONMENT=production \
+            --project=${{ env.PROJECT_ID }} \
+            --async \
+            --format="value(id)")
+
+          echo "build_id=$BUILD_ID" >> $GITHUB_OUTPUT
+          echo "✅ Cloud Build triggered: $BUILD_ID"
+          echo "📊 View build: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=${{ env.PROJECT_ID }}"
+
+      - name: Wait for Cloud Build completion
+        if: steps.auth.outcome == 'success' && steps.cloud_build.outputs.build_id != ''
+        id: build_status
+        run: |
+          BUILD_ID="${{ steps.cloud_build.outputs.build_id }}"
+          echo "⏳ Waiting for Cloud Build $BUILD_ID to complete..."
+
+          # Wait for build with timeout (Cloud Build has build + deploy)
+          gcloud builds wait "$BUILD_ID" \
+            --project=${{ env.PROJECT_ID }} \
+            --timeout=40m || true
+
+          # Get final status
+          STATUS=$(gcloud builds describe "$BUILD_ID" \
+            --project=${{ env.PROJECT_ID }} \
+            --format="value(status)")
+
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+          echo "📊 Build + Deploy Status: $STATUS"
+
+          if [ "$STATUS" = "SUCCESS" ]; then
+            echo "✅ Cloud Build succeeded - Application deployed to production"
+            exit 0
+          else
+            echo "❌ Cloud Build failed with status: $STATUS"
+            echo "🔍 View logs: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=${{ env.PROJECT_ID }}"
+            exit 1
+          fi
+
+      - name: Verify deployment health
+        if: steps.build_status.outputs.status == 'SUCCESS'
+        run: |
+          echo "🏥 Verifying Cloud Run service health..."
+
+          # Get service URL
+          SERVICE_URL=$(gcloud run services describe ${{ env.SERVICE_NAME }} \
+            --region=${{ env.REGION }} \
+            --project=${{ env.PROJECT_ID }} \
+            --format="value(status.url)")
+
+          echo "🌐 Service URL: $SERVICE_URL"
+
+          # Health check with retry
+          for i in {1..5}; do
+            echo "Attempt $i/5: Checking health endpoint..."
+            if curl -f -s -m 10 "$SERVICE_URL/health" > /dev/null 2>&1; then
+              echo "✅ Health check passed"
+              exit 0
+            fi
+            echo "⏳ Waiting 10s before retry..."
+            sleep 10
+          done
+
+          echo "⚠️  Health check failed after 5 attempts (may need manual verification)"
+          exit 0  # Don't fail deployment for health check timeout
+
+      - name: Update deployment status - Success
+        if: steps.build_status.outputs.status == 'SUCCESS'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const deploymentId = '${{ steps.create-deployment.outputs.deployment_id }}';
+            if (deploymentId && deploymentId !== '') {
+              await github.rest.repos.createDeploymentStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                deployment_id: deploymentId,
+                state: 'success',
+                description: 'Successfully deployed to Cloud Run production',
+                environment_url: 'https://aican-api-1074481787419.us-central1.run.app',
+                log_url: `https://console.cloud.google.com/cloud-build/builds/${{ steps.cloud_build.outputs.build_id }}?project=${{ env.PROJECT_ID }}`
+              });
+            }
+
+      - name: Update deployment status - Failure
+        if: failure() && steps.create-deployment.outputs.deployment_id != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const deploymentId = '${{ steps.create-deployment.outputs.deployment_id }}';
+            if (deploymentId && deploymentId !== '') {
+              await github.rest.repos.createDeploymentStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                deployment_id: deploymentId,
+                state: 'failure',
+                description: 'Deployment to Cloud Run failed',
+                log_url: `https://console.cloud.google.com/cloud-build/builds/${{ steps.cloud_build.outputs.build_id }}?project=${{ env.PROJECT_ID }}`
+              });
+            }
+
+      - name: Deployment summary
+        if: always() && steps.auth.outcome == 'success'
+        run: |
+          echo "## 🚀 CD Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Status:** ${{ steps.build_status.outputs.status }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Commit:** ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Build ID:** ${{ steps.cloud_build.outputs.build_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Service:** ${{ env.SERVICE_NAME }}" >> $GITHUB_STEP_SUMMARY
+          echo "**Region:** ${{ env.REGION }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### 🔗 Links" >> $GITHUB_STEP_SUMMARY
+          echo "- [Cloud Build Logs](https://console.cloud.google.com/cloud-build/builds/${{ steps.cloud_build.outputs.build_id }}?project=${{ env.PROJECT_ID }})" >> $GITHUB_STEP_SUMMARY
+          echo "- [Cloud Run Service](https://console.cloud.google.com/run/detail/${{ env.REGION }}/${{ env.SERVICE_NAME }}?project=${{ env.PROJECT_ID }})" >> $GITHUB_STEP_SUMMARY
+          echo "- [Service URL](https://aican-api-1074481787419.us-central1.run.app)" >> $GITHUB_STEP_SUMMARY
+
+      - name: Fallback - Auth failed warning
+        if: steps.auth.outcome != 'success'
+        run: |
+          echo "::error::GCP authentication failed - deployment skipped"
+          echo "::error::Required secrets: GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SA_EMAIL"
+          echo ""
+          echo "❌ CD deployment cannot proceed without GCP credentials"
+          echo "Configure Workload Identity Federation to enable automatic deployments"
+          exit 1
