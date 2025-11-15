@@ -177,18 +177,27 @@ class PricingCalculator:
         # 5. GUARDRAIL ENFORCEMENT: If margin violated, auto-adjust price
         final_price = discounted_price
         if margin_status == "FAIL":
-            # Calculate minimum price to maintain 40% margin floor
-            final_price = total_cogs / (1 - self.margin_floor)
-            # Re-calculate support overhead with adjusted price
-            support_overhead = final_price * self.cost_model["support_cost_percentage"]
-            total_cogs = subtotal_cogs + support_overhead
-            # Re-validate with adjusted price
+            # CRITICAL FIX: Solve for price accounting for circular dependency
+            # margin = (price - (fixed_costs + support_pct*price)) / price
+            # Solving for price when margin = margin_floor:
+            # price = fixed_costs / (1 - margin_floor - support_pct)
+            fixed_costs = subtotal_cogs  # token_cost + infrastructure (not dependent on price)
+            support_pct = self.cost_model["support_cost_percentage"]
+            final_price = fixed_costs / (1 - self.margin_floor - support_pct)
+
+            # Re-calculate support overhead and COGS with corrected price
+            support_overhead = final_price * support_pct
+            total_cogs = fixed_costs + support_overhead
+
+            # Validate correction (should be exactly margin_floor)
             final_margin = (final_price - total_cogs) / final_price if final_price > 0 else 0
-            margin_status = "PASS" if final_margin >= self.margin_floor else "FAIL"
+            margin_status = "PASS" if final_margin >= self.margin_floor - 0.0001 else "FAIL"  # Small tolerance for float precision
             gross_margin = final_margin
 
-        # 6. Calculate Minimum Price to maintain 40% margin floor
-        recommended_min_price = total_cogs / (1 - self.margin_floor)
+        # 6. Calculate Minimum Price to maintain 40% margin floor (using correct formula)
+        fixed_costs = subtotal_cogs
+        support_pct = self.cost_model["support_cost_percentage"]
+        recommended_min_price = fixed_costs / (1 - self.margin_floor - support_pct)
 
         # Build response
         details = PricingQuoteDetails(
