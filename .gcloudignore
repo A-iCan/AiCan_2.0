@@ -84,3 +84,9 @@ credentials.json
 
 # Claude Code specific
 .claude/
+
+# Pre-commit configuration (can cause YAML parsing errors in gke-deploy builder)
+# BUILD BLOCKER FIX: Cloud Build step 0 (gke-deploy) parses ALL config files
+# and fails on invalid YAML. Excluding to prevent build failures.
+.pre-commit-config.yaml
+*/.pre-commit-config.yaml
