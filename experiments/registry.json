@@ -1,7 +1,66 @@
 {
   "schema": "v1",
   "description": "AiCan Dev Scientific Method - Experiment Registry",
-  "experiments": [],
+  "experiments": [
+    {
+      "hypothesis_id": "H1",
+      "experiment_id": "E1",
+      "description": "DevApp scaffolding reduces setup time from 45min → <20min",
+      "target_surface": "DevApp",
+      "status": "PENDING",
+      "status_reason": "Infrastructure created; baseline measurement required before acceptance",
+      "branch": "claude/implement-cg-orchestration-01PyMtMGeia99xSBWJ43fqo8",
+      "pr_url": null,
+      "change_paths": [
+        "aican/devapp/scaffolder.py",
+        "aican/devapp/__init__.py",
+        "tests/test_devapp_scaffolder.py"
+      ],
+      "metrics": {
+        "baseline": {
+          "n": 0,
+          "mean": null,
+          "std": null,
+          "note": "NOT YET MEASURED - need n≥30 user measurements"
+        },
+        "variant": {
+          "n": 1,
+          "mean": 0.002,
+          "std": null,
+          "note": "File creation time only; not representative of full setup time"
+        },
+        "outcome": {
+          "p_value": null,
+          "effect_size": null,
+          "accepted": false,
+          "reason": "Insufficient data: baseline n=0, variant n=1 (need n≥30 each)"
+        }
+      },
+      "guardrails": {
+        "max_setup_time_minutes": 20,
+        "no_regression_on_existing_apps": true,
+        "tests_must_pass": true
+      },
+      "created_at": "2025-11-16T18:50:00Z",
+      "last_updated": "2025-11-16T19:00:00Z",
+      "completed_at": null,
+      "scientific_rigor": {
+        "minimum_sample_size": 30,
+        "significance_threshold": 0.05,
+        "power_target": 0.80,
+        "actual_power": null,
+        "statistical_test": "two_sample_t_test",
+        "direction": "lower_is_better"
+      },
+      "next_steps": [
+        "Recruit 30 users for baseline measurement (manual setup)",
+        "Measure full end-to-end setup time (not just file creation)",
+        "Recruit 30 users for variant measurement (scaffolder-assisted)",
+        "Run statistical validation with ExperimentValidator",
+        "Update status to ACCEPTED/REJECTED based on results"
+      ]
+    }
+  ],
   "metadata": {
     "created_at": "2025-11-16T00:00:00Z",
     "last_updated": "2025-11-16T00:00:00Z",
