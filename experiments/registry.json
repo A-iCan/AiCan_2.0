@@ -1,0 +1,37 @@
+{
+  "schema": "v1",
+  "description": "AiCan Dev Scientific Method - Experiment Registry",
+  "experiments": [],
+  "metadata": {
+    "created_at": "2025-11-16T00:00:00Z",
+    "last_updated": "2025-11-16T00:00:00Z",
+    "version": "1.0.0"
+  },
+  "instructions": {
+    "purpose": "Track all experiments run through the [A]iCan Dev Scientific Method",
+    "experiment_fields": {
+      "hypothesis_id": "Unique hypothesis ID (e.g., H1, H2, H3)",
+      "experiment_id": "Unique experiment ID (e.g., E1, E2, E3)",
+      "description": "Clear description of what is being tested",
+      "target_surface": "DevApp | DevAge | Platform",
+      "status": "PENDING | IN_PROGRESS | ACCEPTED | REJECTED",
+      "branch": "Git branch name",
+      "pr_url": "Pull request URL if created",
+      "metrics": {
+        "baseline": "Baseline measurements",
+        "variant": "Variant measurements",
+        "outcome": "Statistical outcome"
+      },
+      "created_at": "ISO 8601 timestamp",
+      "completed_at": "ISO 8601 timestamp or null"
+    },
+    "workflow": [
+      "1. Generate hypothesis (H-ID) via rapid_experiment_runner.py",
+      "2. Design experiment (E-ID) with minimal change set",
+      "3. Add to this registry with status=PENDING",
+      "4. Execute experiment on feature branch",
+      "5. Update status based on evaluation (ACCEPTED | REJECTED)",
+      "6. Merge if ACCEPTED, prune if REJECTED"
+    ]
+  }
+}
