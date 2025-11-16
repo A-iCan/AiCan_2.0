@@ -85,6 +85,15 @@ CHECKS: Dict[str, List[List[str]]] = {
     ],
 
     "message_bus_populated": [
+        ["bash", "-c",
+         "if [ -s .aican/message_bus.jsonl ]; then "
+         "  lines=$(wc -l < .aican/message_bus.jsonl); "
+         "  echo \"✓ Message bus has $lines lines\"; "
+         "  exit 0; "
+         "else "
+         "  echo '✗ Message bus is empty or missing'; "
+         "  exit 1; "
+         "fi"],
         ["python3", "-c",
          "import json, sys; "
          "from pathlib import Path; "
