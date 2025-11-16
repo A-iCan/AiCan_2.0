@@ -108,6 +108,30 @@ CHECKS: Dict[str, List[List[str]]] = {
     "pytest_available": [
         ["python3", "-m", "pytest", "--version"],
     ],
+
+    # --- AGENT CODE REALITY CHECKS ---
+    # These are P0 blockers: if any fail, the system is NOT operational
+
+    "agents_code_exist": [
+        ["python3", "-c",
+         "from aican.agents.gmail_product_agent import GmailProductAgent; "
+         "from aican.agents.notion_integration_agent import NotionIntegrationAgent; "
+         "from aican.agents.n8n_automation_agent import N8nAutomationAgent; "
+         "from aican.agents.product_agent_h59 import ProductAgentH59; "
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "print('✓ All P0 agent modules importable')"],
+    ],
+
+    "agents_sales_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import new_lead; "
+         "from aican.monetization.offer_slots import OfferSlotEngine; "
+         "lead = new_lead(email='smoke@example.com', name='Smoke Test'); "
+         "engine = OfferSlotEngine(); "
+         "assert lead.email == 'smoke@example.com'; "
+         "assert engine is not None; "
+         "print('✓ Sales pipeline smoke test passed')"],
+    ],
 }
 
 
@@ -228,6 +252,15 @@ def main():
         for line in output.split("\n"):
             if "VERDICT:" in line:
                 print(line)
+
+    # Agent checks are P0 blockers - if they fail, mark as AGENTS_NOT_OPERATIONAL
+    if args.check_name.startswith("agents_") and not success:
+        if not args.quiet:
+            print("\n" + "=" * 70)
+            print("⚠️  CRITICAL: Agent runtime check failed")
+            print("STATUS: AGENTS_NOT_OPERATIONAL")
+            print("=" * 70)
+        sys.exit(1)
 
     sys.exit(0 if success else 1)
 
