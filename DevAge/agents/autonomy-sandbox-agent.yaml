@@ -1,0 +1,354 @@
+---
+# Autonomy Sandbox Agent Configuration (H62-E1)
+# ---
+# Minimal stateless agent for validating autonomy blueprint infrastructure
+# Purpose: Prove end-to-end deployment path (agent → container → Terraform → logs)
+# Reads from: Bus v3 DIRECTIVE messages
+# Outputs: STATUS messages with execution logs
+# Integrates with: SQS queue, CloudWatch logs, GitHub Issues for coordination
+#
+# Last Updated: 2025-11-15
+# Hypothesis: H62-E1 (autonomy blueprint single-team sandbox)
+
+schema: "v3"
+name: "Autonomy Sandbox Agent"
+role: "Infrastructure Validation Agent"
+author: "CC (Claude Code)"
+status: "experimental"
+
+# Agent Identity
+identity:
+  sku: "autonomy-sandbox-agent-v1"
+  description: "Minimal stateless agent for H62-E1 infrastructure validation"
+  capabilities:
+    - receive_bus_directives
+    - log_execution_status
+    - validate_infrastructure
+    - report_metrics
+    - health_check_endpoint
+
+# Configuration Sources
+config_sources:
+  hypothesis: "../../docs/hypotheses/H62_autonomy_blueprint.md"
+  bus_protocol: "../../docs/BUS_v3_PROTOCOL.md"
+  sop: "../../.claude/CLAUDE.md"
+
+# Big Tech Patterns Cloned
+architecture_patterns:
+  google_cloud_run:
+    pattern: "Stateless design for horizontal scaling"
+    implementation: "No in-memory session state; all state externalized to SQS/DynamoDB"
+    observability: "CloudWatch Logs + distributed tracing"
+    cost: "Pay-per-use, scales to zero"
+
+  aws_ecs_fargate:
+    pattern: "Least-privilege IAM with CloudFormation provisioning"
+    implementation: "Terraform-based (not CloudFormation), minimal IAM permissions"
+    guardrails: "Log pattern recognition, event stream analysis"
+
+  azure_landing_zone:
+    pattern: "Golden path for monitoring/alerting/rollback"
+    implementation: "Opinionated template with pre-configured observability"
+
+  salesforce_agentforce:
+    pattern: "Async event-driven pub-sub architecture"
+    implementation: "Bus v3 protocol (SQS-based pub-sub), YAML declarative config"
+    attributes: "Role, Data, Actions, Guardrails, Channel"
+
+# Execution Loop (Per H62 Scientific Method)
+execution_loop:
+  phase_1_receive: |
+    1. Listen to SQS queue for Bus v3 DIRECTIVE messages
+    2. Validate message schema (v3 compliance)
+    3. Extract task parameters (correlation_id, idempotency_key, details)
+    4. Log receipt with timestamp
+
+  phase_2_execute: |
+    1. Parse directive.details for task type
+    2. Execute stateless task:
+       - "hello_world": Log "Hello from autonomy sandbox agent"
+       - "health_check": Return agent status (healthy/unhealthy)
+       - "validate_env": Check environment variables, IAM permissions
+       - "metric_test": Generate sample metric and log
+    3. Track execution time (start_ms, end_ms)
+
+  phase_3_respond: |
+    1. Construct Bus v3 STATUS message with results
+    2. Include correlation_id for traceability
+    3. Post STATUS to SQS response queue
+    4. Log STATUS to CloudWatch with structured format
+
+  phase_4_observe: |
+    Metrics tracked:
+    - Execution time (P50, P95, P99)
+    - Success rate (successful executions / total attempts)
+    - Error rate (failures / total attempts)
+    - Latency (queue receive → STATUS post)
+    - Throughput (messages/second)
+
+# Bus v3 Protocol Integration
+bus_protocol:
+  receives: ["DIRECTIVE"]
+  sends: ["STATUS", "ACK", "ERROR"]
+
+  directive_example: |
+    {
+      "schema": "v3",
+      "from": "orchestrator-agent",
+      "to": ["autonomy-sandbox-agent"],
+      "kind": "DIRECTIVE",
+      "priority": "P2",
+      "timestamp": "2025-11-15T10:00:00Z",
+      "correlation_id": "h62-e1-test-1763285000",
+      "idempotency_key": "sandbox-hello-world-2025-11-15",
+      "summary": "Test H62-E1 sandbox agent execution",
+      "pointers": ["https://github.com/A-iCan/AiCan_2.0/issues/525"],
+      "details": {
+        "task_type": "hello_world",
+        "expected_output": "log_message",
+        "timeout_ms": 5000
+      }
+    }
+
+  status_example: |
+    {
+      "schema": "v3",
+      "from": "autonomy-sandbox-agent",
+      "to": ["orchestrator-agent"],
+      "kind": "STATUS",
+      "priority": "P2",
+      "timestamp": "2025-11-15T10:00:02Z",
+      "correlation_id": "h62-e1-test-1763285000",
+      "idempotency_key": "sandbox-status-1763285002",
+      "summary": "H62-E1 sandbox agent executed successfully",
+      "pointers": [
+        "https://github.com/A-iCan/AiCan_2.0/issues/525#comment-xyz",
+        "https://console.aws.amazon.com/cloudwatch/logs/group/aican-agents-dev"
+      ],
+      "details": {
+        "task_type": "hello_world",
+        "execution_status": "success",
+        "execution_time_ms": 234,
+        "output": "Hello from autonomy sandbox agent",
+        "metrics": {
+          "latency_ms": 234,
+          "cpu_usage_percent": 5.2,
+          "memory_mb": 128
+        }
+      }
+    }
+
+# Stateless Design (Per Google/AWS Best Practices)
+stateless_design:
+  no_in_memory_state: true
+  session_persistence: "external_sqs_dynamodb"
+  horizontal_scaling: true
+  explanation: |
+    This agent follows Google Cloud Run and AWS Fargate patterns:
+    - No session state stored in memory
+    - All state externalized to SQS queues and DynamoDB tables
+    - Enables horizontal scaling without sticky sessions
+    - Supports scale-to-zero cost optimization
+
+# Guardrails (First-Class Concern)
+guardrails:
+  - name: "Idempotency"
+    description: "Never execute the same task twice; use idempotency_key to prevent re-execution"
+    enforcement: "Bus v3 schema validation + DynamoDB deduplication table"
+
+  - name: "Timeout Enforcement"
+    description: "All tasks must complete within timeout_ms (default 5000ms)"
+    enforcement: "Process timeout wrapper with SIGTERM after threshold"
+
+  - name: "Least-Privilege IAM"
+    description: "Agent runs with minimal IAM permissions (SQS read/write, CloudWatch logs)"
+    enforcement: "Terraform IAM policy with explicit deny for destructive actions"
+
+  - name: "Evidence Requirement"
+    description: "All STATUS messages include pointers to logs/metrics"
+    enforcement: "Bus v3 schema requires 'pointers' field for P0/P1/P2"
+
+  - name: "No Secrets in Code"
+    description: "Zero secrets hardcoded; all credentials from AWS Secrets Manager"
+    enforcement: "Pre-commit hook scans for secret patterns"
+
+# F²S² Compliance
+f2s2_compliance:
+  fast:
+    target: "P95 latency ≤ 5000ms (end-to-end)"
+    measurement: "CloudWatch metric: ExecutionTimeP95"
+
+  safe:
+    target: "Zero secrets leaks, least-privilege IAM"
+    measurement: "IAM policy validation + secret scanner in CI"
+
+  simple:
+    target: "Single Responsibility: Execute task → Log → Respond"
+    measurement: "Code complexity score < 10 (McCabe)"
+
+  scalable:
+    target: "Stateless design, horizontal scaling"
+    measurement: "No sticky sessions, scale to N instances without config changes"
+
+# Deployment
+deployment:
+  environment: "experimental"
+  execution_model: "container_on_ecs_fargate"
+
+  container:
+    base_image: "python:3.11-slim"
+    dockerfile_path: "../../infra/autonomy/Dockerfile.sandbox-agent"
+    entrypoint: "/app/sandbox_agent.py"
+    health_check:
+      command: "curl -f http://localhost:8080/health || exit 1"
+      interval_seconds: 30
+      timeout_seconds: 5
+      retries: 3
+
+  infrastructure:
+    terraform_module: "../../infra/autonomy/h62_e1_sandbox.tf"
+    provider: "aws"
+    region: "us-east-1"
+    environment: "dev"
+
+  triggers:
+    - "Bus v3 DIRECTIVE message arrives in SQS queue"
+    - "HTTP POST to /execute endpoint (for testing)"
+
+  prerequisites:
+    - "SQS queue 'aican-agents-dev-sandbox' must exist"
+    - "IAM role 'aican-sandbox-agent-role' must be created"
+    - "CloudWatch log group '/ecs/aican-agents-dev' must exist"
+    - "Terraform plan must pass in CI before deploy"
+
+# Integration Points
+integrations:
+  sqs_queue:
+    name: "aican-agents-dev-sandbox"
+    reads: "DIRECTIVE messages"
+    writes: "STATUS messages"
+
+  cloudwatch_logs:
+    log_group: "/ecs/aican-agents-dev"
+    log_stream: "autonomy-sandbox-agent/{task_id}"
+    retention_days: 14
+
+  github_issues:
+    coordination_issue: "https://github.com/A-iCan/AiCan_2.0/issues/525"
+    posts: "STATUS updates as issue comments"
+
+# Metrics and KPIs
+metrics:
+  primary:
+    - name: "Execution Time P95"
+      definition: "95th percentile execution time from DIRECTIVE receive → STATUS send"
+      target: "≤ 5000ms"
+      period: "rolling 24 hours"
+
+    - name: "Success Rate"
+      definition: "(Successful executions / Total attempts) * 100%"
+      target: "≥ 99%"
+      period: "rolling 24 hours"
+
+    - name: "Error Rate"
+      definition: "(Failed executions / Total attempts) * 100%"
+      target: "< 1%"
+      period: "rolling 24 hours"
+
+  secondary:
+    - name: "Queue Latency"
+      definition: "Time from message sent → message received"
+      target: "< 1000ms"
+
+    - name: "Throughput"
+      definition: "Messages processed per second"
+      target: "≥ 10 msg/s"
+
+# Anti-Hallucination Validation
+validation:
+  functional_tests:
+    - name: "Test hello_world task"
+      command: |
+        python3 -c "
+        from sandbox_agent import AutonomySandboxAgent
+        agent = AutonomySandboxAgent()
+        result = agent.execute_task({'task_type': 'hello_world'})
+        assert result.status == 'success'
+        assert 'Hello from autonomy sandbox agent' in result.output
+        print(f'✅ Functional test passed: {result}')
+        "
+
+    - name: "Test health_check endpoint"
+      command: "curl -f http://localhost:8080/health | jq -e '.status == \"healthy\"'"
+
+    - name: "Test SQS integration"
+      command: |
+        aws sqs send-message --queue-url $QUEUE_URL --message-body '{...DIRECTIVE...}'
+        sleep 2
+        aws logs tail /ecs/aican-agents-dev --since 1m | grep "Hello from autonomy sandbox agent"
+
+# Status and Next Steps
+development_status: |
+  PHASE 1 (Current - H62-E1): Minimal sandbox agent implementation
+  - ✅ Agent YAML spec created
+  - ⏳ Dockerfile.sandbox-agent (next step)
+  - ⏳ sandbox_agent.py implementation
+  - ⏳ Terraform h62_e1_sandbox.tf
+  - ⏳ Integration test h62_e1_integration.test
+
+  PHASE 2 (Planned - H62-E2): Multi-team module
+  - 📋 Refactor to team_blueprint module
+  - 📋 CI matrix for multi-team validation
+
+  PHASE 3 (Planned - H62-E3): Monetization SKU
+  - 📋 Productize as paid offering
+  - 📋 Pilot with ≥ 2 teams
+
+# Example Usage
+example_usage: |
+  # 1. Deploy via Terraform
+  cd infra/autonomy
+  terraform init
+  terraform plan
+  terraform apply
+
+  # 2. Send test DIRECTIVE via SQS
+  aws sqs send-message \
+    --queue-url https://sqs.us-east-1.amazonaws.com/.../aican-agents-dev-sandbox \
+    --message-body '{
+      "schema": "v3",
+      "from": "test-client",
+      "to": ["autonomy-sandbox-agent"],
+      "kind": "DIRECTIVE",
+      "correlation_id": "test-123",
+      "details": {"task_type": "hello_world"}
+    }'
+
+  # 3. Check CloudWatch logs for output
+  aws logs tail /ecs/aican-agents-dev --follow
+
+  # Expected output:
+  # [2025-11-15T10:00:02Z] INFO: Received DIRECTIVE test-123
+  # [2025-11-15T10:00:02Z] INFO: Executing hello_world task
+  # [2025-11-15T10:00:02Z] INFO: Hello from autonomy sandbox agent
+  # [2025-11-15T10:00:02Z] INFO: Posted STATUS to SQS
+
+# References
+references:
+  hypothesis: "docs/hypotheses/H62_autonomy_blueprint.md"
+  big_tech_patterns:
+    - "Google Cloud Run: Stateless AI agents (Nov 2025)"
+    - "AWS ECS Fargate: MCP Server for ECS (Nov 2025)"
+    - "Azure AI Landing Zone: Golden path (Oct 2025)"
+    - "Salesforce Agentforce: Atlas Reasoning Engine (Nov 2025)"
+  aican_framework:
+    - "SOP v25.1: Authority hierarchy, IFF protocol"
+    - "KASD: Know, Assess, Strategize, Delegate"
+    - "H0M+KIO: Hypothesis, Outcome, Measurement, Keep/Integrate/Omit"
+    - "F²S²: Fast, Safe, Simple, Scalable"
+
+# Version History
+version: "1.0"
+created: "2025-11-15"
+updated: "2025-11-15"
+correlation_id: "h62-e1-autonomy-sandbox-agent-01BPQCT1B8pZTZJMETVmdfbs"

@@ -46,6 +46,7 @@ reports/
 *.json
 !pyproject.toml
 !package.json
+!config/offer_slots.json
 
 # IDE
 .idea/
@@ -67,6 +68,7 @@ aican_artifacts/
 .terraform/
 *.tfstate
 *.tfstate.backup
+terraform.tfvars  # Contains sensitive GCP project IDs and credentials
 
 # Docker
 docker-compose.override.yml
