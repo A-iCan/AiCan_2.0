@@ -468,7 +468,7 @@ After successful H62 deployment:
 - **Terraform Config:** `infra/gcp/agent_persistence.tf`
 - **Agent Code:** `DevAge/agents/persistence_agent.py`
 - **Integration Tests:** `tests/integration/test_persistence_deploy.py`
-- **H62 Hypothesis:** Issue #525 (Team Bus)
+- **H62 Hypothesis:** Issue #216 (Team Bus)
 - **Related:** H61 (Lead Scoring), H60 (Sales Pricing)
 
 ---
@@ -478,7 +478,7 @@ After successful H62 deployment:
 For deployment issues or questions:
 
 - **GitHub Issues:** [A-iCan/AiCan_2.0/issues](https://github.com/A-iCan/AiCan_2.0/issues)
-- **Team Bus:** Issue #525
+- **Team Bus:** Issue #216
 - **Technical Lead:** CC (Claude Code)
 - **Strategic Owner:** GG (Lead Strategist)
 

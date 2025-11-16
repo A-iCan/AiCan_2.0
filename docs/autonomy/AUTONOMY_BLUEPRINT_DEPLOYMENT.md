@@ -639,7 +639,7 @@ terraform apply
    - Integration test pass rate
 
 2. **Report to Team Bus:**
-   - Post results to GitHub Issue #525
+   - Post results to GitHub Issue #216
    - Include deployment time, test results, blockers
 
 3. **Proceed to H62-E2 (Multi-Team Module):**
@@ -662,7 +662,7 @@ terraform apply
 - **Terraform:** `infra/autonomy/main.tf`
 - **Integration Tests:** `tests/autonomy/h62_e1_integration.test`
 - **CI Workflow:** `.github/workflows/h62-terraform-validation.yml`
-- **Team Bus:** GitHub Issue #525
+- **Team Bus:** GitHub Issue #216
 - **SOP:** `.claude/CLAUDE.md` (SOP v25.1)
 - **Anti-Hallucination Protocol:** `CLAUDE.md` (Critical Lesson: Why Hallucinations Happen)
 

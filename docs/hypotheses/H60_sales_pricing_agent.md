@@ -167,7 +167,7 @@ From `docs/PRECONDITION_GUARDS.md`:
 - **Experiment Spec:** `DevAge/experiments/h60-sales-pricing-agent.yaml`
 - **Current State:** Hypothesis (H) → Ready for Experiment (E)
 - **Next Step:** Execute experiment with n=30 real proposals
-- **Bus Thread:** Issue #525 (Team Bus)
+- **Bus Thread:** Issue #216 (Team Bus)
 
 ---
 

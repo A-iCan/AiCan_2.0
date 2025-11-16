@@ -53,7 +53,7 @@
   "files_touched": [],
   "notes": [
     "Repo structure scanned: DevAge/, docs/, monetization/, playbooks/ identified.",
-    "Issue #525 status read from ISSUE_525_STATUS.md (gh CLI denied).",
+    "Issue #216 status read from ISSUE_216_STATUS.md (gh CLI denied).",
     "MONETIZATION_ANALYSIS_2025.md reviewed (existing work).",
     "Worker label created: CCM-α16."
   ]
@@ -385,8 +385,8 @@
     "Clear strategic focus emerged: SKU-001 (AiCan Studio) for first 90 days."
   ],
   "what_went_wrong": [
-    "Could not access GitHub Issue #525 directly (gh CLI permission denied).",
-    "Relied on ISSUE_525_STATUS.md instead of live issue (may be stale).",
+    "Could not access GitHub Issue #216 directly (gh CLI permission denied).",
+    "Relied on ISSUE_216_STATUS.md instead of live issue (may be stale).",
     "No multi-agent parallel execution (ran W1 → W4 → W9 → W10 → W12 sequentially).",
     "Did not complete W2 (Entrypoints), W5 (Service Layers), W6 (Experiments), W7 (Playbook), W8 (Kernels), W11 (Issue Backlog)."
   ],
