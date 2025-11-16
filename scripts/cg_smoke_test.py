@@ -51,8 +51,8 @@ def run_cg_smoke_test():
         priority=Priority.P1,
         status="smoke_test_passed",
         pointers={
-            "issue": "https://github.com/A-iCan/AiCan_2.0/issues/525",
-            "directive": "https://github.com/A-iCan/AiCan_2.0/issues/525#monetization-directive",
+            "issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
+            "directive": "https://github.com/A-iCan/AiCan_2.0/issues/216#monetization-directive",
         },
         target=["ALL"],
         notes="CG Smoke Test: Bus V3 STATUS directive validated successfully. "

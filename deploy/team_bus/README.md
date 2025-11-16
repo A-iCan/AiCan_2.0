@@ -144,7 +144,7 @@ kubectl logs -l app=team-bus-agent --tail=100 -f
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
 | `GITHUB_REPO` | GitHub repository (owner/name) | `A-iCan/AiCan_2.0` | Yes |
-| `TEAM_BUS_ISSUE_NUMBER` | Issue number for Team Bus | `525` | Yes |
+| `TEAM_BUS_ISSUE_NUMBER` | Issue number for Team Bus | `216` | Yes |
 | `TEAM_BUS_POLL_INTERVAL` | Seconds between polls | `300` (5 min) | No |
 | `GITHUB_TOKEN` | GitHub fine-grained PAT | - | Yes |
 
@@ -318,5 +318,5 @@ sudo chmod 644 /opt/aican/.team_bus_state.json
 ---
 
 **Documentation:** [K/I/O Analysis](../../docs/bus/TEAM_BUS_KIO_ANALYSIS.md)
-**Support:** Post in Issue #525
+**Support:** Post in Issue #216
 **Version:** 1.0 (2025-11-15)

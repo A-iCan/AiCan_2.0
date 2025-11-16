@@ -108,7 +108,7 @@ Whenever AiDSM workflow or org ruleset changes:
 
 ### Monthly: Audit Trail Review
 
-Check `/issues/525` (AiDSM Coordination Hub) for:
+Check `/issues/216` (AiDSM Coordination Hub) for:
 - New patterns of blocked PRs
 - Changes to workflow configuration
 - Integration health (Bus v3 message flow)
@@ -223,7 +223,7 @@ fix(aidsm): Fix trigger from pull_request_target to pull_request
 
 - **Workflow File:** `.github/workflows/aidsm_enforcement.yml`
 - **Org Ruleset:** 9523629 ("AiDSM Org Policy Enforcement")
-- **Coordination Hub:** GitHub Issue #525
+- **Coordination Hub:** GitHub Issue #216
 - **Authority:** SOP v22.2.3 § 0.9 IFF Protocol
 - **Bus v3 Schema:** `src/coordination/schema.ts`
 - **Precondition Guards:** `docs/PRECONDITION_GUARDS.md`
