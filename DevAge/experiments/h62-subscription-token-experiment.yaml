@@ -256,7 +256,7 @@ After validation, GG will apply KIO (Keep/Integrate/Omit):
 ## NEXT STEPS (Logical Sequence)
 
 1. **Merge This PR** → H62 enters ADSM Hypothesis (H) state
-2. **ADSM Orchestrator Reads Bus #525** → Detects H62 ready for Phase E
+2. **ADSM Orchestrator Reads Bus #216** → Detects H62 ready for Phase E
 3. **Orchestrator Dispatches to CC Session** → Phase E: Experiment setup begins
 4. **Phase E→X→V Execution** → Automated progression through ADSM phases
 5. **Validation Complete** → Evidence report generated, verdict determined

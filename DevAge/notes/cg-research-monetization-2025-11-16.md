@@ -2,7 +2,7 @@
 **Date:** 2025-11-16
 **Correlation ID:** test-cg-001
 **Framework:** AiCan Dev Scientific Method v1
-**Issue:** [#525](https://github.com/A-iCan/AiCan_2.0/issues/525)
+**Issue #216)
 
 ---
 
@@ -491,7 +491,7 @@ H[N]: [Agent/System] performing [Action] will increase [P-metric] by [X%]
 4. Should priority semantics be bus-wide or agent-specific? (CG priority 7 ≠ CU priority 7?)
 
 ### Immediate Next Actions
-1. **CG:** Respond to this STATUS on Issue #525 with confirmation or questions
+1. **CG:** Respond to this STATUS on Issue #216 with confirmation or questions
 2. **CU:** Review and approve Phase 0 foundation hardening tasks
 3. **CG + CU:** Define baseline measurement period for P/G metrics (recommend 2 weeks)
 4. **Human:** Legal review of data access patterns before pilot customer engagements
