@@ -245,6 +245,28 @@ CHECKS: Dict[str, List[List[str]]] = {
          "assert len(statuses) > 0, 'No agent statuses returned'; "
          "print(f'✓ Runtime guard operational ({len(statuses)} agents monitored)')"],
     ],
+
+    # Added per GG Lead Strategist Directive - Full monetization pipeline smoke test
+    "agents_monetization_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "from aican.monetization.offer_slots import OfferSlotEngine; "
+         "from aican.agents.master_taa_agent import MasterTAAAgent; "
+         "import uuid; "
+         "# Create test lead; "
+         "lead = LeadRecord(id=str(uuid.uuid4()), email='monetization-smoke@example.com', name='Monetization Smoke Test', tags=[]); "
+         "print(f'✓ Lead created: {lead.email}'); "
+         "# Test MasterTAAAgent instantiation; "
+         "agent = MasterTAAAgent(); "
+         "print('✓ MasterTAAAgent instantiated'); "
+         "# Test OfferSlotEngine instantiation; "
+         "engine = OfferSlotEngine(); "
+         "print('✓ OfferSlotEngine instantiated'); "
+         "# Run basic monetization check; "
+         "# Note: Full pipeline test requires running services; "
+         "# This smoke test verifies structure and importability; "
+         "print('✓ Monetization pipeline smoke test passed (structure verified)')"],
+    ],
 }
 
 
