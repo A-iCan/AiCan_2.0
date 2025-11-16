@@ -2,7 +2,7 @@
 CG (Coordination Gateway) Orchestrator
 
 Implements the CG agent's core responsibilities:
-1. Read bus messages from Issue #525
+1. Read bus messages from Issue #216
 2. Process DIRECTIVEs addressed to CG
 3. Trigger GitHub Actions via /api/cg-relay
 4. Post STATUS messages back to bus
@@ -85,7 +85,7 @@ class CGOrchestrator:
 
     def load_bus_messages_from_issue(self) -> List[Dict[str, Any]]:
         """
-        Load bus messages from GitHub Issue #525.
+        Load bus messages from GitHub Issue #216.
 
         Returns:
             List of bus messages (dicts)
@@ -263,7 +263,7 @@ class CGOrchestrator:
 
     def post_status_to_issue(self, status: BusMessageV3) -> None:
         """
-        Post a STATUS message to GitHub Issue #525.
+        Post a STATUS message to GitHub Issue #216.
 
         Args:
             status: STATUS message to post

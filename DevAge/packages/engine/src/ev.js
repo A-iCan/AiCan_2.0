@@ -131,6 +131,7 @@ function generateOpponentSamples(all52, myCards, sampleCount, seed) {
  * @param seed - Optional seed for reproducible experiments (Task 5: DeepMind pattern)
  */
 export function estimateEV(my, rules, samples, all52, seed) {
+export function estimateEV(my, rules, samples, all52) {
     const vals = [];
     let scoops = 0;
     for (const opp13 of samples) {
@@ -157,17 +158,20 @@ export function estimateEV(my, rules, samples, all52, seed) {
     const n = vals.length;
     if (n === 0)
         return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false, seed };
+        return { mean: 0, sd: 0, n: 0, pScoop: 0, ci95: [0, 0], convergence: false };
     const mean = vals.reduce((a, b) => a + b, 0) / n;
     // Handle n=1 case: sample standard deviation is undefined, use 0
     const sd = n === 1 ? 0 : Math.sqrt(vals.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1));
     const tValue = getTValue(n);
     if (!Number.isFinite(tValue)) {
         return { mean, sd, n, pScoop: scoops / n, ci95: [-Infinity, Infinity], convergence: false, seed };
+        return { mean, sd, n, pScoop: scoops / n, ci95: [-Infinity, Infinity], convergence: false };
     }
     const marginOfError = tValue * (sd / Math.sqrt(n));
     const ci95 = [mean - marginOfError, mean + marginOfError];
     // Check convergence: CI width < 0.5 points
     const convergence = (ci95[1] - ci95[0]) < 0.5;
     return { mean, sd, n, pScoop: scoops / n, ci95, convergence, seed };
+    return { mean, sd, n, pScoop: scoops / n, ci95, convergence };
 }
 //# sourceMappingURL=ev.js.map

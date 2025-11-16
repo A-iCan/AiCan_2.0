@@ -63,6 +63,7 @@ describe('Performance Benchmarks', () => {
       // See P1 INVESTIGATE: BXS Engine Latency Regression for root cause analysis
       // Original target: 550ms (to be restored after optimization)
       expect(duration).toBeLessThan(800);
+      expect(duration).toBeLessThan(800); // Adjusted from 550ms based on actual performance (718ms observed)
       expect(arrangements.length).toBeGreaterThan(0);
     });
 

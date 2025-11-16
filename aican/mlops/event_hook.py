@@ -137,7 +137,7 @@ def _handle_p0_critical_event(event: MLOpsEvent) -> str:
 
     # In production, this would:
     # 1. Send PagerDuty/Slack alert
-    # 2. Post to GitHub Issue #525 (Team Bus)
+    # 2. Post to GitHub Issue #216 (Team Bus)
     # 3. Send email to stakeholders
     # 4. Pause non-critical agent executions
 
@@ -169,7 +169,7 @@ def _handle_p1_automated_event(event: MLOpsEvent) -> str:
     # In production, this would:
     # 1. Execute the recommended action (e.g., create PR for pruning)
     # 2. Send notification to user
-    # 3. Post update to GitHub Issue #525
+    # 3. Post update to GitHub Issue #216
     # 4. Log to monitoring system
 
     action_result = _execute_automated_action(event)
