@@ -2,11 +2,11 @@
 
 **Version:** v3
 **Agent:** CG (Research & Monetization Lead)
-**Hub:** Issue #525
+**Hub:** Issue #216
 
 ## Overview
 
-CG uses the bus (Issue #525) for:
+CG uses the bus (Issue #216) for:
 1. Receiving DIRECTIVE messages from other agents
 2. Posting STATUS updates about experiments
 3. Posting ERROR messages when failures occur
@@ -37,7 +37,7 @@ All messages use schema v3 from `aican/orchestrator/bus_schema_v3.py`.
 {
   "event": "namespace:action",
   "pointers": {
-    "issue": "https://github.com/A-iCan/AiCan_2.0/issues/525",
+    "issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
     "pr": "https://github.com/A-iCan/AiCan_2.0/pull/123"
   },
   "metadata": {
@@ -65,7 +65,7 @@ All messages use schema v3 from `aican/orchestrator/bus_schema_v3.py`.
   "target": ["ALL"],
   "event": "cg:run_experiment",
   "pointers": {
-    "issue": "https://github.com/A-iCan/AiCan_2.0/issues/525",
+    "issue": "https://github.com/A-iCan/AiCan_2.0/issues/216",
     "branch": "https://github.com/A-iCan/AiCan_2.0/tree/feature/h1-e1-devapp-scaffolder"
   },
   "metadata": {

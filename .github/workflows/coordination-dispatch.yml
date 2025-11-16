@@ -161,7 +161,7 @@ jobs:
             "event": "coordination:complete",
             "pointers": {
               "workflow_run": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
-              "issue": "https://github.com/${{ github.repository }}/issues/525"
+              "issue": "https://github.com/${{ github.repository }}/issues/216"
             },
             "metadata": {
               "hypothesis_id": "$HYPOTHESIS_ID",
@@ -175,8 +175,8 @@ jobs:
           EOF
           )
 
-          # Post to Issue #525
-          gh issue comment 525 --body "$STATUS_MESSAGE" || echo "⚠️ Failed to post to Issue #525"
+          # Post to Issue #216
+          gh issue comment 216 --body "$STATUS_MESSAGE" || echo "⚠️ Failed to post to Issue #216"
 
   report-failure:
     name: Report Validation Failure
@@ -209,7 +209,7 @@ jobs:
             "event": "error:validation_failed",
             "pointers": {
               "workflow_run": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}",
-              "issue": "https://github.com/${{ github.repository }}/issues/525"
+              "issue": "https://github.com/${{ github.repository }}/issues/216"
             },
             "metadata": {
               "error": true
@@ -220,4 +220,4 @@ jobs:
           EOF
           )
 
-          gh issue comment 525 --body "$ERROR_MESSAGE" || echo "⚠️ Failed to post to Issue #525"
+          gh issue comment 216 --body "$ERROR_MESSAGE" || echo "⚠️ Failed to post to Issue #216"
