@@ -242,6 +242,10 @@ steps:
     - |
       if [[ "$BRANCH_NAME" == "main" || "$BRANCH_NAME" == "master" ]]; then
         echo "✅ Deploying aican-orchestrator to production..."
+        # Cost Optimization: min-instances=1 prevents cold starts and startup costs
+        # - Cold start penalty: ~10-20s latency + CPU/memory initialization cost
+        # - Trade-off: Small baseline cost (~$10/month) vs unpredictable spike costs
+        # - Max instances limited to 10 to prevent runaway costs from agent scaling
         gcloud run deploy aican-orchestrator \
           --image=gcr.io/$PROJECT_ID/aican-orchestrator:$COMMIT_SHA \
           --region=${_REGION} \
@@ -250,7 +254,7 @@ steps:
           --timeout=${_DEPLOY_TIMEOUT} \
           --memory=2Gi \
           --cpu=2 \
-          --min-instances=0 \
+          --min-instances=1 \
           --max-instances=10 \
           --concurrency=80 \
           --set-env-vars=GCP_PROJECT_ID=$PROJECT_ID,SERVICE_VERSION=$COMMIT_SHA \

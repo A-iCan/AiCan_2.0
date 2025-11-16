@@ -1,0 +1,54 @@
+[Unit]
+Description=AiCan Master Orchestrator Tu Daemon - CEO-Level Task Handler
+Documentation=https://github.com/A-iCan/AiCan_2.0
+After=network.target network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=aican
+Group=aican
+WorkingDirectory=/opt/aican
+
+# Environment configuration
+Environment="PYTHONUNBUFFERED=1"
+Environment="ENVIRONMENT=production"
+Environment="LOG_LEVEL=info"
+EnvironmentFile=-/etc/aican/orchestrator.env
+
+# Security hardening (F²S² Framework: SAFE principle)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/aican/logs /opt/aican/.aican
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+
+# Resource limits (Cost Guardrail - prevent runaway resource usage)
+MemoryMax=2G
+MemoryHigh=1.5G
+CPUQuota=200%
+TasksMax=100
+
+# Execution configuration
+ExecStart=/usr/bin/python3 /opt/aican/aican/agents/master_orchestrator_tu_daemon.py --daemon
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=10s
+TimeoutStartSec=30s
+TimeoutStopSec=30s
+
+# Graceful shutdown handling
+KillMode=mixed
+KillSignal=SIGTERM
+
+# Logging configuration
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=aican-orchestrator
+
+[Install]
+WantedBy=multi-user.target
