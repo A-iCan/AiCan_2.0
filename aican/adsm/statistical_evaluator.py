@@ -164,9 +164,19 @@ class StatisticalEvaluator:
         
         for guardrail_name, config in guardrail_config.items():
             try:
+                # P0 FIX (PR #2112): FAIL FAST when guardrails are missing (Google SRE + AWS Bedrock pattern)
+                # Industry Best Practice: Circuit Breaker - block experiments when guardrails can't be evaluated
+                # This prevents silent failures and ensures MLOps reliability
                 if guardrail_name not in treatment_metrics:
-                    logger.warning(f"Guardrail '{guardrail_name}' not found in treatment metrics")
-                    continue
+                    error_msg = (
+                        f"CRITICAL GUARDRAIL FAILURE: Guardrail '{guardrail_name}' configured but not found in treatment metrics. "
+                        f"Available metrics: {list(treatment_metrics.keys())}. "
+                        f"This experiment MUST be blocked to prevent unvalidated deployment. "
+                        f"Fix: Ensure all configured guardrails have corresponding metric measurements."
+                    )
+                    logger.error(error_msg)
+                    # FAIL FAST: Raise exception instead of silently skipping (Meta LlamaFirewall + AWS Bedrock Block Mode pattern)
+                    raise ValueError(error_msg)
                 
                 treatment_data = treatment_metrics[guardrail_name]
                 treatment_mean = sum(treatment_data) / len(treatment_data)
@@ -189,7 +199,13 @@ class StatisticalEvaluator:
                     threshold=threshold,
                     ok=ok
                 )
+            except ValueError:
+                # P0 FIX: Re-raise ValueError for critical guardrail failures (FAIL FAST)
+                # ValueError indicates a missing guardrail, which is a BLOCKING issue
+                # This exception must propagate to halt the experiment
+                raise
             except Exception as e:
+                # Catch other exceptions (calculation errors, etc.) but still fail the guardrail
                 logger.error(f"Failed to evaluate guardrail '{guardrail_name}': {e}")
                 results[guardrail_name] = MetricResult(
                     name=guardrail_name,
