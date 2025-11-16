@@ -760,14 +760,34 @@ Write ONLY the response body (no subject, no signature):"""
 # ==================== MAIN AGENT ====================
 
 class GmailProductAgent:
-    """Production-ready Gmail Agent with ML and Claude Agent SDK"""
+    """
+    Production-ready Gmail Agent with ML and Claude Agent SDK.
 
-    def __init__(self, config: AgentConfig):
+    Supports two modes (similar to FacebookAgent/InstagramAgent):
+    1. Direct client mode (preferred): Accepts injected gmail_client
+    2. Auto-client mode (fallback): Creates GmailAPIClient from config
+
+    Usage with injected client:
+        client = GmailAPIClient(config)
+        agent = GmailProductAgent(config, gmail_client=client)
+
+    Usage with auto-creation:
+        agent = GmailProductAgent(config)  # Creates client internally
+    """
+
+    def __init__(self, config: AgentConfig, gmail_client: Optional[Any] = None):
+        """
+        Initialize Gmail Product Agent.
+
+        Args:
+            config: Agent configuration
+            gmail_client: Optional injected Gmail API client (for SDK pattern)
+        """
         self.config = config
         self.logger = self._setup_logging()
 
-        # Initialize components
-        self.gmail_client = GmailAPIClient(config)
+        # Initialize components (SDK client injection pattern)
+        self.gmail_client = gmail_client if gmail_client is not None else GmailAPIClient(config)
         self.style_analyzer = WritingStyleAnalyzer(config)
         self.agent_nodes = GmailAgentNodes(config, self.style_analyzer)
 
