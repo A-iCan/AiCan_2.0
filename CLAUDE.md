@@ -146,7 +146,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 # AiCan 2.0 Repository Overview
 
 **Project:** Production-ready multi-agent orchestration system
-**Architecture:** Event-driven, async-first with 79+ specialized agents
+**Architecture:** Event-driven, async-first with 95+ specialized agents
 **Framework:** FastAPI + LangChain/LangGraph + Custom Orchestrator
 **SOP Version:** v25.1 (Execution Authority Hierarchy)
 **Status:** Production-ready with validated accuracy metrics
@@ -161,7 +161,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 ```
 /home/user/AiCan_2.0/
 ├── aican/                      # Main package (40+ subdirectories)
-│   ├── agents/                 # 79+ agent implementations
+│   ├── agents/                 # 95+ agent implementations
 │   ├── orchestrator/           # Workflow orchestration engine
 │   ├── workflows/              # 14+ workflow templates
 │   ├── bus/                    # Team Bus coordination protocol
@@ -171,7 +171,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 │   ├── api.py (53KB)          # FastAPI production endpoints
 │   └── ... (40+ subdirectories)
 ├── tests/                      # 88+ comprehensive tests
-├── .github/workflows/          # 50+ CI/CD pipelines
+├── .github/workflows/          # 45+ CI/CD pipelines
 ├── .claude/                    # Claude Code integration
 │   ├── CLAUDE.md              # Session instructions (SOP v25.1)
 │   └── commands/bus.md        # Team Bus 8-phase protocol
@@ -181,7 +181,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 └── CLAUDE.md                  # This file
 ```
 
-## 1.2 Agent Architecture (79+ Agents)
+## 1.2 Agent Architecture (95+ Agents)
 
 ### Base Classes
 - `BaseAgent` (abstract) - Core agent interface
@@ -213,7 +213,7 @@ This lesson learned from the 2025-08-09 assessment where claimed "100% operation
 - `DynamicAgentSystem` - Runtime agent management
 
 **Communication:**
-- `EmailAgent` (50KB) - Email handling
+- `EmailAgent` - Email handling & Gmail integration
 - `CGCoordinationAgent` - Inter-agent coordination
 - `AutoPRSystem` - Automated PR creation
 
@@ -317,7 +317,7 @@ pytest --cov=aican --cov-report=html
 pytest tests/test_88_comprehensive.py -v
 ```
 
-## 2.4 CI/CD Pipeline (50+ Workflows)
+## 2.4 CI/CD Pipeline (45+ Workflows)
 
 **Pre-merge Validation:**
 1. **Code Quality** (`taa-code-review.yml`)
@@ -456,7 +456,7 @@ Define what agents SHOULD and SHOULD NOT do:
 
 **Version Control & CI/CD:**
 - git
-- GitHub Actions (50+ workflows)
+- GitHub Actions (45+ workflows)
 - gh CLI (GitHub operations)
 - pre-commit: 3.0+ (git hooks)
 
@@ -639,39 +639,42 @@ results = await asyncio.gather(
 
 ## 4.1 Key Endpoints (FastAPI)
 
-**Workflow Management:**
+**Core Endpoints:**
 ```
-POST   /api/v1/workflows           # Create workflow
-GET    /api/v1/workflows/{id}      # Get workflow status
-POST   /api/v1/workflows/{id}/execute  # Execute workflow
-GET    /api/v1/workflows/{id}/status   # Workflow status
-```
-
-**Agent Operations:**
-```
-POST   /api/v1/agents/{agent_id}/execute    # Run agent task
-GET    /api/v1/agents/{agent_id}/capabilities  # Agent capabilities
-GET    /api/v1/agents/{agent_id}/health      # Health check
-GET    /api/v1/agents                        # List all agents
+GET    /health                     # System health check
+POST   /workflow/execute           # Execute workflow
+GET    /workflow/{workflow_id}/status  # Workflow status
+GET    /workflow/templates         # List workflow templates
+POST   /agent/execute              # Execute agent task
+GET    /metrics                    # System metrics
+GET    /system/info                # System information
 ```
 
-**Code Review:**
+**Business Agents:**
 ```
-POST   /api/v1/review/code         # Code review request
-# Response: issues, suggestions, severity rating
-```
-
-**Email/Gmail:**
-```
-POST   /api/v1/email/draft         # Generate email draft
-# Response: subject, body, style_match_score, confidence
+POST   /api/agents/product         # Product offer generation (H59)
+POST   /api/agents/sales           # Sales lead processing (H60)
+POST   /api/taa/process_lead       # TAA lead scoring (H61)
 ```
 
-**Monitoring:**
+**Code & Development:**
 ```
-GET    /api/v1/metrics/summary     # System metrics
-GET    /api/v1/approval/report     # Approval tracking
-GET    /api/v1/health              # System health
+POST   /ai/code-review             # Code review request
+POST   /api/run/master_taa_loop    # TAA master loop
+```
+
+**Communication:**
+```
+POST   /api/gmail/draft            # Generate email draft
+POST   /api/email/process          # Process email
+```
+
+**Integration:**
+```
+POST   /api/social/facebook        # Facebook post creation
+POST   /api/social/instagram       # Instagram post creation
+POST   /api/notion/sync            # Notion synchronization
+POST   /api/orchestrator/ceo_task  # CEO task orchestration
 ```
 
 ## 4.2 Request/Response Models (Pydantic)
