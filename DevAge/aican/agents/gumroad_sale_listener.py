@@ -11,6 +11,7 @@ import time
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional
+from uuid import uuid4
 
 # Paths
 BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
@@ -19,9 +20,12 @@ STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_sales.json")
 # Import outbox writer for posting triggers
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from agents.io.outbox_writer import post_bus_message
+from aican.domain import new_lead, new_opportunity
+from aican.utils.scientific_notebook_logger import ScientificNotebookLogger
 
 AGENT_ID = "gumroad_sale_listener"
 POLL_INTERVAL = 60  # seconds
+logger = ScientificNotebookLogger()
 
 
 def load_processed_sales() -> set:
@@ -103,6 +107,22 @@ def find_gumroad_sales(messages: List[Dict], processed: set) -> List[Dict]:
 def trigger_audit(sale: Dict) -> bool:
     """Post AUDIT_TRIGGER message to bus for Agent B."""
     try:
+        correlation_id = f"gumroad-{sale['sale_id']}-{uuid4().hex[:8]}"
+
+        # Create canonical records for meta-learning and downstream agents
+        lead = new_lead(sale.get("email") or f"{sale['sale_id']}@unknown.local", name=None, source="gumroad_sale").with_metadata("product_id", sale.get("product_id"))
+        opp = new_opportunity(lead.id, stage="qualified", product_sku=sale.get("product_id"), probability=0.6)
+
+        # Log activity for TAA with correlation
+        logger.log_activity(
+            agent_id=AGENT_ID,
+            action_type="GUMROAD_SALE_INTake",
+            action_detail=f"sale_id={sale['sale_id']}",
+            status="success",
+            result={"lead": lead.serialize(), "opportunity": opp.serialize(), "price": sale.get("price")},
+            correlation_id=correlation_id,
+        )
+
         body = {
             "action": "START_AUDIT",
             "sale_id": sale["sale_id"],
@@ -111,7 +131,9 @@ def trigger_audit(sale: Dict) -> bool:
             "customer_email": sale.get("email"),
             "product_id": sale.get("product_id"),
             "price": sale.get("price"),
-            "timestamp": sale.get("timestamp")
+            "timestamp": sale.get("timestamp"),
+            "lead": lead.serialize(),
+            "opportunity": opp.serialize(),
         }
         
         cid = post_bus_message(
@@ -123,6 +145,16 @@ def trigger_audit(sale: Dict) -> bool:
             sop="v17.2"
         )
         
+        # Log dispatch
+        logger.log_activity(
+            agent_id=AGENT_ID,
+            action_type="AUDIT_TRIGGER_DISPATCHED",
+            action_detail=f"sale_id={sale['sale_id']}",
+            status="communicated",
+            result={"bus_correlation_id": cid},
+            correlation_id=correlation_id,
+        )
+
         print(f"✅ Triggered audit for sale {sale['sale_id']}: {cid}")
         return True
         
