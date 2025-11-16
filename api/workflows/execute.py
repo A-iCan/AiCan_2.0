@@ -145,10 +145,11 @@ async def handle_gumroad_sale_follow_up(job: WorkflowJob, execution_id: str) -> 
 
     Flow:
     1. Validate payload
-    2. Call ProductAgent for product context
-    3. Call GmailProductAgent to draft email
-    4. Call EmailAgent to send email
-    5. Log results
+    2. Select experiment variant (A/B testing)
+    3. Call ProductAgent for product context
+    4. Call GmailProductAgent to draft email (with variant)
+    5. Call EmailAgent to send email
+    6. Log results + experiment outcome
 
     Args:
         job: Workflow job with Gumroad sale data
@@ -167,6 +168,11 @@ async def handle_gumroad_sale_follow_up(job: WorkflowJob, execution_id: str) -> 
 
     logger.info(f"Processing Gumroad sale: {payload.get('sale_id')}")
 
+    # Scientific Method: Determine experiment variant
+    # For now, use simple round-robin (later: smart allocation)
+    experiment_variant = "baseline"  # or "subject_emoji", "personalized", etc.
+    experiment_id = None  # Will be set if A/B testing active
+
     # TODO: Replace with actual agent calls
     # For now, simulate the workflow
 
@@ -183,10 +189,18 @@ async def handle_gumroad_sale_follow_up(job: WorkflowJob, execution_id: str) -> 
         'onboarding_url': f"https://app.example.com/onboard?product={payload['product_id']}"
     }
 
-    # Step 2: Draft email (GmailProductAgent)
+    # Step 2: Draft email (GmailProductAgent) with experiment variant
+    # Apply A/B test variant if active
+    if experiment_variant == "subject_emoji":
+        subject = f"Welcome to {payload['product_name']}! 🚀"
+    elif experiment_variant == "subject_plain":
+        subject = f"Welcome to {payload['product_name']}"
+    else:
+        subject = f"Welcome to {payload['product_name']}! 🚀"  # baseline
+
     email_draft = {
         'to': payload['customer_email'],
-        'subject': f"Welcome to {payload['product_name']}! 🚀",
+        'subject': subject,
         'body': f"""
 Hi there!
 
@@ -205,7 +219,8 @@ Need help? Reply to this email or visit our support page.
 
 Best regards,
 The AiCan Team
-"""
+""",
+        'experiment_variant': experiment_variant
     }
 
     # Step 3: Send email (EmailAgent)
@@ -217,6 +232,23 @@ The AiCan Team
         'sent_at': datetime.utcnow().isoformat(),
         'note': 'SIMULATION MODE - Email not actually sent. Configure Gmail API credentials to enable.'
     }
+
+    # Step 4: Record experiment outcome (if A/B testing)
+    if experiment_id:
+        try:
+            from aican.experimentation.scientific_method_lite import WorkflowExperiment
+            exp = WorkflowExperiment()
+            exp.record_outcome(
+                experiment_id=experiment_id,
+                execution_id=execution_id,
+                outcome="success" if email_sent['status'] in ['sent', 'simulated'] else "failure",
+                metric_value=0.0,  # Will be updated when we track opens/clicks
+                customer_email=payload['customer_email']
+            )
+            logger.info(f"Recorded experiment outcome: {experiment_id}")
+        except Exception as e:
+            logger.warning(f"Failed to record experiment outcome: {e}")
+            # Don't fail the workflow if experiment tracking fails
 
     # Log execution
     log_file = Path(f"/home/user/AiCan_2.0/logs/workflows/{execution_id}.json")
