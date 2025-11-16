@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Optional, Dict, List
 from .tools.redundancy_scanner import RedundancyScanner
 from .tools.refactor_executor import RefactorExecutor
+from .taa_logger import TAALogger
 
 
 class CodebasePrunerAgent:
@@ -38,12 +39,13 @@ class CodebasePrunerAgent:
 
     COMPLIANCE_LIMIT = 5.0  # Guardrail: Code redundancy must be ≤ 5.0%
 
-    def __init__(self, repo_path: str = "."):
+    def __init__(self, repo_path: str = ".", taa_logger: Optional[TAALogger] = None):
         """
         Initialize CodebasePrunerAgent.
 
         Args:
             repo_path: Repository root path (default: current directory)
+            taa_logger: TAA Logger instance for metrics logging (optional, for testing)
         """
         self.repo_path = repo_path
         self.scanner = RedundancyScanner(repo_path)
@@ -51,10 +53,11 @@ class CodebasePrunerAgent:
         # Allow dependency injection for testing
         self.analyzer = self.scanner  # For test mocking
         self.generator = self.executor  # For test mocking
+        self.taa_logger = taa_logger or TAALogger()  # TAA integration
 
         print(f"[H62 Pruner] Initialized for repository: {repo_path}")
         print(f"[H62 Pruner] Compliance limit: {self.COMPLIANCE_LIMIT}% redundancy")
-        print("[H62 Pruner] Tools loaded: RedundancyScanner, RefactorExecutor")
+        print("[H62 Pruner] Tools loaded: RedundancyScanner, RefactorExecutor, TAALogger")
 
     def run_pruning_workflow(
         self,
@@ -289,6 +292,14 @@ class CodebasePrunerAgent:
         # Step 2: Check pruning guardrail
         if current_redundancy_percent < self.COMPLIANCE_LIMIT:
             print(f"[H62 Pruner] ✅ COMPLIANT: Redundancy below {self.COMPLIANCE_LIMIT}%")
+
+            # Log to TAA system for MLOps analysis
+            self.taa_logger.log_redundancy_check(
+                redundancy_percent=current_redundancy_percent,
+                status="COMPLIANT",
+                metadata=analysis_data
+            )
+
             return {
                 "status": "COMPLIANT",
                 "message": f"Redundancy is low (<{self.COMPLIANCE_LIMIT}%). No action required."
@@ -329,6 +340,13 @@ class CodebasePrunerAgent:
 
         print(f"[H62 Pruner] Blueprint created: {blueprint['summary']}")
         print(f"[H62 Pruner] Issue title: {issue_details['title']}")
+
+        # Log to TAA system for MLOps analysis
+        self.taa_logger.log_redundancy_check(
+            redundancy_percent=current_redundancy_percent,
+            status="BREACHED",
+            metadata=analysis_data
+        )
 
         return {
             "status": "BREACHED",
