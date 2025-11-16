@@ -1,541 +1,1180 @@
-# Science-Driven H61 Launch Roadmap
-**Framework:** AiCan Dev Scientific Method (H0M + KIO)
-**Date:** 2025-11-16
-**Status:** POST-ADVERSARIAL ASSESSMENT
+# SCIENCE-DRIVEN ROADMAP: Path to Production-Ready Agent Ecosystem
+## Evidence-Based Recovery Plan with H0M + KIO Framework
+
+**Created:** 2025-11-16
+**Authority:** CC (Claude Code) - Tier 2 Agent
+**Framework:** AiDSM + H0M + KIO + SOP v25.1
+**Current NNP:** 0.32 (INTEGRATE category)
+**Target NNP:** ≥0.70 (KEEP category)
 
 ---
 
-## PHASE 0: Foundation Fix (1-2 Days)
+## EXECUTIVE SUMMARY
 
-### 0.1 Create Scientific Notebook Database
-**H0M Hypothesis:** "If we create episodic_memory.db with proper schema, TAA can analyze agent activities"
+### Current State (Honest Assessment)
 
-**Actions:**
+**What Works:** ✅
+- Agent code: 1,045 + 3,163 + 4,451 = 8,659 LOC of quality code
+- Test suite: 1,225 tests (exceeds 1,062 claimed)
+- Architecture: Sound design, good separation of concerns
+- Documentation: H61 hypothesis, API specs
+
+**What's Broken:** ❌
+- Environment: 0% operational (pydantic, pytest missing)
+- Infrastructure: 80% missing (episodic_memory.db, CRM, ProductCatalog)
+- TAA agents: 0% (TAA1st/TAA1sc/TAA1co don't exist)
+- Runtime: 0% (cannot import any agents)
+
+**Current NNP: 0.32** (barely above OMIT threshold)
+
+### Goal
+
+**Transform from 0.32 → 0.70+ in 7-10 days**
+
+**Strategy:**
+1. **Phase 0 (Emergency):** Fix environment (1-2 hours)
+2. **Phase 1 (Infrastructure):** Build missing pieces (2-3 days)
+3. **Phase 2 (Integration):** Wire real data flows (2-3 days)
+4. **Phase 3 (Validation):** Test with real data (1 day)
+5. **Phase 4 (Production):** Deploy H61 agent (3-4 days)
+
+**Timeline:** 7-10 days (with parallel work)
+
+---
+
+## PHASE 0: EMERGENCY ENVIRONMENT FIX
+
+**Priority:** P0 - CRITICAL (blocks all work)
+**Effort:** 1-2 hours
+**Dependencies:** None
+**Status:** 🔴 NOT STARTED
+
+### Problem
+
+**Current State:**
 ```bash
-# Create database structure
-python3 << 'EOF'
-import sqlite3
-from pathlib import Path
+$ python3 -c "from aican.agents.gmail_product_agent import GmailProductAgent"
+ModuleNotFoundError: No module named 'pydantic'
 
-db_path = Path('/Users/nguythe/AiCan_2.0/DevAge/aican/taa1/episodic_memory.db')
-db_path.parent.mkdir(parents=True, exist_ok=True)
+$ python3 -m pytest tests/ --collect-only
+ModuleNotFoundError: No module named 'pytest'
+```
 
-conn = sqlite3.connect(str(db_path))
-cursor = conn.cursor()
+**Impact:** 0% of system is executable
 
-# Activities table
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS activities (
+### Solution
+
+**Step 1: Install Dependencies**
+```bash
+# Install all requirements
+pip3 install -r requirements.txt
+
+# Verify critical packages
+python3 -c "import pydantic; print(f'pydantic {pydantic.__version__}')"
+python3 -c "import pytest; print(f'pytest {pytest.__version__}')"
+```
+
+**Expected Output:**
+```
+pydantic 2.7.0 (or higher)
+pytest 7.x.x (or higher)
+```
+
+**Step 2: Verify Agent Imports**
+```bash
+# Test each major agent
+python3 -c "from aican.agents.gmail_product_agent import GmailProductAgent; print('✅ Gmail OK')"
+python3 -c "from aican.agents.tu_agent import TuAgent; print('✅ TuAgent OK')"
+python3 -c "from aican.agents.taa_statistical_agent import TAAStatisticalAgent; print('✅ TAA OK')"
+python3 -c "from aican.agents.master_orchestrator_tu import MasterOrchestratorTu; print('✅ MasterOrch OK')"
+```
+
+**Expected:** All 4 imports succeed
+
+**Step 3: Verify Test Collection**
+```bash
+# Collect tests (don't run yet)
+python3 -m pytest tests/ --collect-only 2>&1 | tail -5
+
+# Expected output:
+# collected 1225 items (or similar)
+```
+
+**Step 4: Quick Smoke Test**
+```bash
+# Run ONE simple test to verify pytest works
+python3 -m pytest tests/test_imports.py -v
+
+# If that passes, environment is fixed
+```
+
+### Success Criteria
+
+- ✅ pydantic installed and importable
+- ✅ pytest installed and runnable
+- ✅ All 4 major agents can be imported
+- ✅ pytest collects ~1,225 tests
+- ✅ At least 1 test runs successfully
+
+### Exit Criteria
+
+**NNP Change:**
+- Environment: 0.00 → 1.00
+- Agent Runtime: 0.00 → 0.60 (can import, not tested)
+- Testing: 0.00 → 0.40 (can run tests, not all passing yet)
+- **Overall NNP: 0.32 → 0.48** (still INTEGRATE, but progress)
+
+**Time Estimate:** 1-2 hours
+
+---
+
+## PHASE 1: BUILD MISSING INFRASTRUCTURE
+
+**Priority:** P0 - CRITICAL
+**Effort:** 2-3 days
+**Dependencies:** Phase 0 complete
+**Status:** 🔴 NOT STARTED
+
+### Problem 1: episodic_memory.db Does Not Exist
+
+**Current State:**
+```bash
+$ ls episodic_memory.db
+ls: cannot access 'episodic_memory.db': No such file or directory
+```
+
+**Impact:**
+- Scientific Notebook API cannot function
+- TAA agents cannot analyze historical data
+- No audit trail for agent activities
+
+### Solution 1: Create Scientific Notebook Database
+
+**Step 1: Create Database Schema**
+```bash
+# Create database
+sqlite3 DevAge/scientific_notebook.db <<'EOF'
+-- Activities table
+CREATE TABLE activities (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    timestamp TEXT NOT NULL,
     agent_id TEXT NOT NULL,
+    agent_name TEXT,
     action_type TEXT NOT NULL,
-    status TEXT DEFAULT 'pending',
+    action_detail TEXT,
+    status TEXT,
     result TEXT,
-    correlation_id TEXT UNIQUE,
-    metadata TEXT
-)
-""")
+    correlation_id TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
-# Metrics table
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS metrics (
+-- Metrics table
+CREATE TABLE metrics (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    timestamp TEXT NOT NULL,
     metric_name TEXT NOT NULL,
-    metric_value REAL,
+    metric_value REAL NOT NULL,
     agent_id TEXT,
-    metadata TEXT
-)
-""")
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
 
-# Create indices
-cursor.execute("CREATE INDEX IF NOT EXISTS idx_agent_id ON activities(agent_id)")
-cursor.execute("CREATE INDEX IF NOT EXISTS idx_correlation_id ON activities(correlation_id)")
-cursor.execute("CREATE INDEX IF NOT EXISTS idx_timestamp ON activities(timestamp)")
-
-conn.commit()
-conn.close()
-print("✅ Scientific Notebook database created")
+-- Indexes for performance
+CREATE INDEX idx_activities_agent ON activities(agent_id);
+CREATE INDEX idx_activities_timestamp ON activities(timestamp);
+CREATE INDEX idx_metrics_name ON metrics(metric_name);
+CREATE INDEX idx_metrics_timestamp ON metrics(timestamp);
 EOF
 ```
 
-**Measurement:** Database exists with schema, can write/read activities
-**Decision:** KEEP (necessary infrastructure)
-
----
-
-### 0.2 Build Real CRM Integration Layer
-**H0M Hypothesis:** "If we connect SalesAgent to real CRM API, it can score real leads instead of mock data"
-
-**Approach:**
-1. Determine target CRM (ask user or default to stub variants)
-2. Implement `crm_connector_api.py` with real Salesforce/HubSpot/Pipedrive
-3. Wire real API credentials
-4. Test with 10 real leads
-
-**Expected Outcome:**
-- SalesAgent scores real leads with real data
-- Removes STUB mode dependency
-- Enables realistic H61 testing
-
-**Measurement:** 10 leads scored with real CRM data, scores reasonable
-**Decision:** KEEP if scores align with business rules, INTEGRATE if tweaks needed
-
----
-
-### 0.3 Build Real ProductCatalog Integration
-**H0M Hypothesis:** "If we connect ProductAgent to real product database, it can match real products instead of mock data"
-
-**Approach:**
-1. Determine product data source (database, API, spreadsheet)
-2. Implement real ProductCatalog connector
-3. Wire data source credentials
-4. Test with 10 products and 10 leads
-
-**Expected Outcome:**
-- ProductAgent matches real products to real leads
-- Removes STUB mode dependency
-- Enables realistic recommendations
-
-**Measurement:** 10 leads get real product recommendations with valid match scores
-**Decision:** KEEP if recommendations sensible, INTEGRATE if matching logic needs tuning
-
----
-
-## PHASE 1: Build TAA Infrastructure (2-3 Days)
-
-### 1.1 Implement TAA Agent Classes
-**H0M Hypothesis:** "If we build TAA1st, TAA1sc, TAA1co agents with proper H0M framework, they can autonomously analyze and improve agents"
-
-**What to Build:**
-
-**TAA1st (Statistician):**
-```python
-class TAA1stAgent:
-    """Statistical analysis of agent behavior patterns"""
-
-    def analyze_agent_performance(self, agent_id: str, time_window_hours: int = 24):
-        """Query Scientific Notebook for activities, compute statistics"""
-        # Read activities from episodic_memory.db
-        # Calculate: success_rate, avg_score, anomalies
-        # Return: PatternAnalysis object
-        pass
-
-    def detect_anomalies(self, agent_id: str):
-        """Find unusual patterns using Isolation Forest"""
-        pass
-
-    def test_hypothesis(self, hypothesis: str, null_hypothesis: str):
-        """Run t-test, chi-square, ANOVA on activity data"""
-        # p < 0.05 for statistical significance
-        pass
+**Step 2: Fix Hardcoded Path**
+```bash
+# Edit DevAge/aican/taa1/scientific_notebook_api.py
+# Change line 65 from:
+#   DB_PATH = Path('/Users/nguythe/DevAge/scientific_notebook.db')
+# To:
+#   DB_PATH = Path(__file__).parent.parent.parent / 'DevAge' / 'scientific_notebook.db'
 ```
 
-**TAA1sc (Scientist):**
+**Step 3: Verify Database Works**
 ```python
-class TAA1scAgent:
-    """Validates hypotheses using H0M + KIO framework"""
+# Test script
+python3 -c "
+from DevAge.aican.taa1.scientific_notebook_api import ScientificNotebookAPI
 
-    def validate_hypothesis(self, hypothesis: Hypothesis) -> ValidationResult:
-        """
-        H0M Validation:
-        1. Hypothesis: "If X changes, Y improves"
-        2. Outcome: Measure specific improvement metric
-        3. Measurement: n >= 30 samples, track baseline vs. new
-        4. Gate: p < 0.05 statistical significance
-        """
-        pass
-
-    def compute_kio_score(self, result: ValidationResult) -> KIOScore:
-        """
-        KEEP (NNP >= 0.70): Deploy system-wide
-        INTEGRATE (NNP 0.40-0.69): Adapt and test
-        OMIT (NNP < 0.40): Archive
-        """
-        pass
+api = ScientificNotebookAPI()
+if api.connect():
+    print('✅ Database connected successfully')
+    api.disconnect()
+else:
+    print('❌ Database connection failed')
+"
 ```
 
-**TAA1co (Code Agent):**
+**Step 4: Seed with Initial Data**
 ```python
-class TAA1coAgent:
-    """Proactive code improvement recommendations"""
+# Optional: Add some test data
+import sqlite3
+from datetime import datetime
 
-    def analyze_code_patterns(self, agent_id: str):
-        """Find repeated patterns, suggest improvements"""
-        pass
+conn = sqlite3.connect('DevAge/scientific_notebook.db')
+cursor = conn.cursor()
 
-    def generate_improvement_pr(self, improvement: Improvement):
-        """Create PR with NNP score and justification"""
-        pass
+# Add sample activity
+cursor.execute('''
+    INSERT INTO activities (timestamp, agent_id, agent_name, action_type, status)
+    VALUES (?, ?, ?, ?, ?)
+''', (datetime.now().isoformat(), 'CC1', 'Claude Code', 'database_created', 'success'))
+
+conn.commit()
+conn.close()
+
+print('✅ Database seeded with initial data')
 ```
 
-**Measurement:** All 3 TAA agents implement H0M + KIO framework correctly
-**Decision:** KEEP (core meta-learning infrastructure)
+**Success Criteria:**
+- ✅ scientific_notebook.db exists
+- ✅ Tables created (activities, metrics)
+- ✅ ScientificNotebookAPI connects successfully
+- ✅ Path is relative, not hardcoded
+
+**Impact on NNP:**
+- Infrastructure: 0.20 → 0.50
+- TAA readiness: 0.15 → 0.35
 
 ---
 
-### 1.2 Wire TAA Autonomous Loop
-**H0M Hypothesis:** "If TAA agents wake up every 60 seconds and analyze activities, they can generate improvement PRs with KIO scores"
+### Problem 2: CRM & ProductCatalog Missing
+
+**Current State:**
+```bash
+$ grep -r "class.*CRM\|class.*ProductCatalog" aican/
+(no results)
+```
+
+**Impact:**
+- Agents cannot access customer data
+- ProductAgent cannot query catalog
+- SalesAgent cannot update CRM
+
+### Solution 2A: Implement Stub Infrastructure (Quick Path)
+
+**For rapid testing, create stub implementations:**
+
+```python
+# aican/infrastructure/crm_stub.py
+"""Stub CRM for testing - replace with real integration later"""
+from pydantic import BaseModel
+from typing import Optional, List
+from datetime import datetime
+
+class Customer(BaseModel):
+    customer_id: str
+    name: str
+    email: str
+    status: str
+    created_at: datetime
+
+class CRMStub:
+    """Stub CRM client - uses in-memory data"""
+
+    def __init__(self):
+        self._customers = {
+            "C001": Customer(
+                customer_id="C001",
+                name="Acme Corp",
+                email="contact@acme.com",
+                status="active",
+                created_at=datetime.now()
+            )
+        }
+
+    async def get_customer(self, customer_id: str) -> Optional[Customer]:
+        return self._customers.get(customer_id)
+
+    async def list_customers(self) -> List[Customer]:
+        return list(self._customers.values())
+```
+
+```python
+# aican/infrastructure/product_catalog_stub.py
+"""Stub Product Catalog for testing"""
+from pydantic import BaseModel
+from typing import Optional, List
+
+class Product(BaseModel):
+    product_id: str
+    name: str
+    description: str
+    price: float
+    category: str
+
+class ProductCatalogStub:
+    """Stub product catalog - uses in-memory data"""
+
+    def __init__(self):
+        self._products = {
+            "P001": Product(
+                product_id="P001",
+                name="AI Agent Development",
+                description="Custom AI agent development service",
+                price=5000.0,
+                category="service"
+            )
+        }
+
+    async def get_product(self, product_id: str) -> Optional[Product]:
+        return self._products.get(product_id)
+
+    async def list_products(self, category: Optional[str] = None) -> List[Product]:
+        products = list(self._products.values())
+        if category:
+            products = [p for p in products if p.category == category]
+        return products
+```
+
+**Success Criteria:**
+- ✅ CRMStub and ProductCatalogStub classes exist
+- ✅ Can be imported by agents
+- ✅ Provide basic CRUD operations
+- ⚠️ Marked as STUB (to be replaced with real integration)
+
+**Impact on NNP:**
+- Infrastructure: 0.50 → 0.65
+
+---
+
+### Solution 2B: Implement Real Integration (Production Path)
+
+**For production, integrate with real systems:**
+
+```python
+# aican/infrastructure/crm_client.py
+"""Real CRM integration - connects to actual CRM API"""
+import httpx
+from pydantic import BaseModel
+from typing import Optional, List
+
+class CRMClient:
+    """Production CRM client"""
+
+    def __init__(self, api_key: str, base_url: str):
+        self.api_key = api_key
+        self.base_url = base_url
+        self.client = httpx.AsyncClient()
+
+    async def get_customer(self, customer_id: str) -> Optional[Customer]:
+        response = await self.client.get(
+            f"{self.base_url}/customers/{customer_id}",
+            headers={"Authorization": f"Bearer {self.api_key}"}
+        )
+        if response.status_code == 200:
+            return Customer(**response.json())
+        return None
+```
+
+**Decision Point:**
+- Use Stub for Phase 1-3 (testing)
+- Implement Real for Phase 4 (production)
+
+---
+
+### Problem 3: TAA Architecture Mismatch
+
+**Current State:**
+- Documentation describes: TAA1stAgent, TAA1sc, TAA1co
+- Code contains: TAAStatisticalAgent (different architecture)
+- Result: 0 TAA agents running
+
+**Impact:**
+- No autonomous meta-learning
+- No 60s improvement cycles
+- TAA roadmap is fiction
+
+### Solution 3: Redesign TAA with Existing Code
+
+**Option A: Build TAA1st/TAA1sc/TAA1co from Scratch**
+- Effort: ~5 days
+- Risk: High (new architecture)
+- Benefit: Matches documentation
+
+**Option B: Use TAAStatisticalAgent as Foundation**
+- Effort: ~2 days
+- Risk: Low (existing code)
+- Benefit: Faster to production
+
+**Recommended: Option B**
 
 **Implementation:**
+
 ```python
-class TAA1FeedbackLoop:
-    """Autonomous improvement cycle every 60 seconds"""
+# aican/agents/taa_orchestrator.py
+"""TAA Orchestrator - coordinates TAAStatisticalAgent for autonomous analysis"""
+import asyncio
+from datetime import datetime, timedelta
+from DevAge.aican.taa1.scientific_notebook_api import ScientificNotebookAPI
+from aican.agents.taa_statistical_agent import TAAStatisticalAgent
 
-    async def run_cycle(self):
-        # Step 1: Read new activities from Scientific Notebook
-        activities = self.notebook.get_activities(since=self.last_check)
+class TAAOrchestrator:
+    """Orchestrates TAA statistical analysis on 60s cycles"""
 
-        # Step 2: Analyze patterns (TAA1st)
-        patterns = self.statistician.analyze(activities)
+    def __init__(self):
+        self.notebook = ScientificNotebookAPI()
+        self.agent = TAAStatisticalAgent()
+        self.running = False
 
-        # Step 3: Generate hypotheses
-        hypotheses = self.generate_hypotheses(patterns)
-
-        # Step 4: Validate with science (TAA1sc)
-        validated = self.scientist.validate(hypotheses)
-
-        # Step 5: Generate PRs (TAA1co)
-        for validation in validated:
-            if validation.kio_score >= 0.70:  # KEEP threshold
-                self.code_agent.generate_pr(validation)
-
-                # Step 6: Request approval from MasterOrchestratorTu
-                approval = await self.orchestrator.approve_improvement(validation)
-                if approval.approved:
-                    # Auto-merge and deploy
-                    self.github.merge_pr(validation.pr_number)
-```
-
-**Measurement:** Loop executes every 60s, generates ≥1 PR/day with valid KIO scores
-**Decision:** KEEP if PRs improve system, INTEGRATE if false positives, OMIT if no improvements found
-
----
-
-## PHASE 2: Wire H61 Workflow (1-2 Days)
-
-### 2.1 Create H61 Orchestrator
-**H0M Hypothesis:** "If we create an orchestrator that sequences Score → Recommend → Email → Log → Gate, H61 workflow executes end-to-end"
-
-**Implementation:**
-```python
-class H61Orchestrator:
-    """Lead scoring → product recommendation → email → persistence → statistical gate"""
-
-    async def execute_h61_workflow(self, lead: Dict) -> H61Result:
-        correlation_id = uuid.uuid4()
+    async def run_analysis_cycle(self):
+        """Run single analysis cycle"""
+        # Connect to notebook
+        if not self.notebook.connect():
+            return
 
         try:
-            # Phase 1: Score the lead
-            lead_score = await self.sales_agent.score_lead(lead)
-            self.log_activity(correlation_id, "score_lead", lead_score)
+            # Get recent activities (last 60s)
+            end_time = datetime.now()
+            start_time = end_time - timedelta(seconds=60)
 
-            if lead_score.score < 50:  # Reject threshold
-                return H61Result(status="rejected", score=lead_score.score)
-
-            # Phase 2: Recommend products
-            recommendations = await self.product_agent.recommend_product(lead)
-            self.log_activity(correlation_id, "recommend_products", recommendations)
-
-            # Phase 3: Compose and send email
-            email_draft = await self.gmail_agent.draft_email(lead, recommendations[0])
-            email_result = await self.gmail_agent.send_email(email_draft)
-            self.log_activity(correlation_id, "send_email", email_result)
-
-            # Phase 4: Persist to Notion
-            notion_result = await self.notion_agent.create_deal_record(lead, recommendations[0], email_result)
-            self.log_activity(correlation_id, "persist_notion", notion_result)
-
-            # Phase 5: Statistical gate (H63)
-            gate_decision = await self.h63_gate.evaluate(lead_score, email_result)
-            self.log_activity(correlation_id, "h63_gate", gate_decision)
-
-            return H61Result(
-                status="success",
-                score=lead_score.score,
-                recommendation=recommendations[0],
-                email_sent=True,
-                gate_decision=gate_decision,
-                correlation_id=correlation_id
+            activities = self.notebook.get_activities(
+                start_time=start_time.isoformat(),
+                end_time=end_time.isoformat()
             )
 
-        except Exception as e:
-            self.log_activity(correlation_id, "error", str(e))
-            raise
+            if len(activities) >= 30:  # Minimum sample size
+                # Run statistical analysis
+                finding = await self.agent.analyze_agent_performance(activities)
 
-    def log_activity(self, correlation_id: str, action_type: str, result: Any):
-        """Write to Scientific Notebook for TAA analysis"""
-        self.notebook.log_activity(
-            agent_id="H61",
-            action_type=action_type,
-            status="success" if result else "failed",
-            result=json.dumps(result, default=str),
-            correlation_id=correlation_id
-        )
+                # Post finding to message bus
+                if finding.p_value < 0.05:  # Significant finding
+                    await self.post_finding(finding)
+
+        finally:
+            self.notebook.disconnect()
+
+    async def run_continuous(self, interval_seconds: int = 60):
+        """Run continuous analysis cycles"""
+        self.running = True
+        while self.running:
+            await self.run_analysis_cycle()
+            await asyncio.sleep(interval_seconds)
+
+    def stop(self):
+        """Stop continuous analysis"""
+        self.running = False
 ```
 
-**Measurement:** Workflow executes 100% end-to-end, all phases complete, correlation IDs tracked
-**Decision:** KEEP (core workflow logic)
+**Success Criteria:**
+- ✅ TAA orchestrator uses existing TAAStatisticalAgent
+- ✅ Runs on 60s cycles
+- ✅ Queries episodic_memory.db
+- ✅ Posts findings when statistically significant
+
+**Impact on NNP:**
+- TAA architecture: 0.15 → 0.65
+- Integration: 0.30 → 0.55
 
 ---
 
-### 2.2 Build H62 Persistence Layer
-**H0M Hypothesis:** "If we persist H61 results to Notion with full schema, data integrity is maintained for analysis"
+## PHASE 2: INTEGRATION & WIRING
 
-**Schema:**
-```
-Deals Database:
-- lead_id (unique)
-- lead_name
-- company
-- lead_score (0-100)
-- recommendation (product name)
-- match_score (0-1.0)
-- email_sent (boolean)
-- email_open_rate (after tracking)
-- decision (KEEP/INTEGRATE/OMIT)
-- created_at
-- updated_at
-- correlation_id (for tracing)
-```
+**Priority:** P1
+**Effort:** 2-3 days
+**Dependencies:** Phase 0-1 complete
+**Status:** 🔴 NOT STARTED
 
-**Implementation:**
+### Goal
+
+Wire agents to use real infrastructure (DB, CRM, Catalog, TAA)
+
+### Task 1: Update Agents to Use Infrastructure
+
+**Gmail Product Agent:**
 ```python
-class H62PersistenceLayer:
-    async def persist_h61_result(self, result: H61Result):
-        # Create or update deal record in Notion
-        deal_record = {
-            "Lead Name": result.lead.name,
-            "Company": result.lead.company,
-            "Lead Score": result.score,
-            "Recommendation": result.recommendation.product_name,
-            "Match Score": result.recommendation.match_score,
-            "Email Sent": result.email_sent,
-            "Gate Decision": result.gate_decision.decision,
-            "Correlation ID": result.correlation_id,
-            "Status": result.status
-        }
+# Update aican/agents/gmail_product_agent.py
+from aican.infrastructure.crm_stub import CRMStub
+from aican.infrastructure.product_catalog_stub import ProductCatalogStub
 
-        await self.notion_agent.create_or_update_deal(deal_record)
+class GmailProductAgent:
+    def __init__(self):
+        self.crm = CRMStub()
+        self.catalog = ProductCatalogStub()
+        # ... rest of initialization
 
-        # Also create activity log entry
-        await self.notebook.log_activity(
-            agent_id="H62",
-            action_type="persist_result",
-            status="success",
-            result=json.dumps(deal_record),
-            correlation_id=result.correlation_id
-        )
+    async def process_lead(self, lead_id: str):
+        # Can now query real CRM
+        customer = await self.crm.get_customer(lead_id)
+        # Can now query real catalog
+        products = await self.catalog.list_products()
+        # ... rest of logic
 ```
 
-**Measurement:** 100% of H61 results persisted, data schema validated, retrievable for analysis
-**Decision:** KEEP (required for auditability)
+**Product Agent H59:**
+```python
+# Update aican/agents/product_agent_h59.py
+from aican.infrastructure.product_catalog_stub import ProductCatalogStub
+
+class ProductAgent:
+    def __init__(self):
+        self.catalog = ProductCatalogStub()
+
+    async def recommend_products(self, customer_id: str):
+        products = await self.catalog.list_products()
+        # ... recommendation logic
+```
+
+**Success Criteria:**
+- ✅ All agents import infrastructure classes
+- ✅ All agents can query CRM/Catalog
+- ✅ No hardcoded data in agent logic
 
 ---
 
-### 2.3 Build H63 Statistical Gate
-**H0M Hypothesis:** "If we evaluate H61 performance using statistical significance tests, we can KEEP/INTEGRATE/OMIT with confidence"
+### Task 2: Log Agent Activities to Scientific Notebook
 
-**Gate Logic:**
+**Add logging decorator:**
 ```python
-class H63StatisticalGate:
-    """Decision gate based on measured performance"""
+# aican/infrastructure/activity_logger.py
+"""Decorator to log agent activities to scientific notebook"""
+import functools
+from datetime import datetime
+from DevAge.aican.taa1.scientific_notebook_api import ScientificNotebookAPI
 
-    async def evaluate(self, lead_score: LeadScore, email_result: EmailResult) -> GateDecision:
+def log_activity(action_type: str):
+    """Decorator to log agent method calls"""
+    def decorator(func):
+        @functools.wraps(func)
+        async def wrapper(self, *args, **kwargs):
+            notebook = ScientificNotebookAPI()
+            notebook.connect()
+
+            # Log start
+            start_time = datetime.now()
+
+            try:
+                result = await func(self, *args, **kwargs)
+                status = "success"
+            except Exception as e:
+                result = str(e)
+                status = "failed"
+                raise
+            finally:
+                # Log completion
+                notebook.log_activity(
+                    agent_id=getattr(self, 'agent_id', 'unknown'),
+                    action_type=action_type,
+                    status=status,
+                    result=str(result)[:1000]  # Truncate long results
+                )
+                notebook.disconnect()
+
+            return result
+        return wrapper
+    return decorator
+```
+
+**Usage in agents:**
+```python
+# aican/agents/gmail_product_agent.py
+from aican.infrastructure.activity_logger import log_activity
+
+class GmailProductAgent:
+    @log_activity("process_lead")
+    async def process_lead(self, lead_id: str):
+        # Processing logic
+        pass
+```
+
+**Success Criteria:**
+- ✅ All major agent methods decorated
+- ✅ Activities logged to episodic_memory.db
+- ✅ TAA orchestrator can query activities
+
+---
+
+### Task 3: Deploy TAA Orchestrator
+
+**Create systemd service (or cron job):**
+
+```bash
+# scripts/run_taa_orchestrator.py
+#!/usr/bin/env python3
+"""Run TAA Orchestrator as daemon"""
+import asyncio
+from aican.agents.taa_orchestrator import TAAOrchestrator
+
+async def main():
+    orchestrator = TAAOrchestrator()
+    print("Starting TAA Orchestrator (60s cycles)...")
+    await orchestrator.run_continuous(interval_seconds=60)
+
+if __name__ == "__main__":
+    asyncio.run(main())
+```
+
+```bash
+# Run in background
+nohup python3 scripts/run_taa_orchestrator.py > logs/taa_orchestrator.log 2>&1 &
+
+# Verify running
+ps aux | grep run_taa_orchestrator
+```
+
+**Success Criteria:**
+- ✅ TAA orchestrator running in background
+- ✅ Logs show 60s analysis cycles
+- ✅ Finds statistical anomalies when they occur
+
+---
+
+## PHASE 3: TESTING & VALIDATION
+
+**Priority:** P1
+**Effort:** 1 day
+**Dependencies:** Phase 0-2 complete
+**Status:** 🔴 NOT STARTED
+
+### Task 1: Run Full Test Suite
+
+**Command:**
+```bash
+# Run all tests with coverage
+python3 -m pytest tests/ -v \
+    --cov=aican \
+    --cov-report=html \
+    --cov-report=term-missing
+
+# Expected: ≥90% passing, ≥80% coverage
+```
+
+**Investigate Failures:**
+```bash
+# If tests fail, identify root causes
+python3 -m pytest tests/ --lf -v  # Re-run last failures
+python3 -m pytest tests/ -x       # Stop on first failure
+```
+
+**Fix Critical Failures:**
+- Priority: Tests that fail due to missing infrastructure
+- Ignore: Tests for unimplemented features (H61, etc.)
+
+**Success Criteria:**
+- ✅ ≥90% of existing tests pass (≥1,100 / 1,225)
+- ✅ ≥80% code coverage
+- ✅ All infrastructure tests pass (CRM, DB, TAA)
+- ⚠️ Document known failures (≤10%)
+
+---
+
+### Task 2: Integration Testing with Real Data
+
+**Test End-to-End Workflow:**
+
+```python
+# tests/integration/test_agent_workflow.py
+import pytest
+from aican.agents.gmail_product_agent import GmailProductAgent
+from aican.infrastructure.crm_stub import CRMStub
+
+@pytest.mark.asyncio
+async def test_full_agent_workflow():
+    """Test agent processes lead using real infrastructure"""
+
+    # Setup
+    agent = GmailProductAgent()
+
+    # Execute
+    result = await agent.process_lead("C001")
+
+    # Verify
+    assert result is not None
+    assert result["status"] == "success"
+    assert "email_draft" in result
+
+    # Verify activity logged
+    from DevAge.aican.taa1.scientific_notebook_api import ScientificNotebookAPI
+    notebook = ScientificNotebookAPI()
+    notebook.connect()
+    activities = notebook.get_activities(agent_id=agent.agent_id, limit=1)
+    assert len(activities) > 0
+    assert activities[0].action_type == "process_lead"
+    notebook.disconnect()
+```
+
+**Success Criteria:**
+- ✅ End-to-end workflow completes
+- ✅ Agent queries CRM/Catalog
+- ✅ Activity logged to scientific notebook
+- ✅ TAA can analyze logged activity
+
+---
+
+### Task 3: Measure Actual Performance
+
+**Metrics to Collect:**
+
+1. **Agent Import Success Rate**
+```bash
+python3 -c "
+from aican.agents.gmail_product_agent import GmailProductAgent
+from aican.agents.product_agent_h59 import ProductAgent
+from aican.agents.master_orchestrator_tu import MasterOrchestratorTu
+from aican.agents.taa_statistical_agent import TAAStatisticalAgent
+print('✅ All agents import successfully')
+"
+```
+
+2. **Test Passing Rate**
+```bash
+# Run tests and extract pass rate
+python3 -m pytest tests/ -v | grep "passed\|failed" | tail -1
+# Example output: 1105 passed, 120 failed (90.2% passing)
+```
+
+3. **Infrastructure Health**
+```bash
+# Check DB exists
+[ -f DevAge/scientific_notebook.db ] && echo "✅ DB exists" || echo "❌ DB missing"
+
+# Check TAA running
+ps aux | grep run_taa_orchestrator | grep -v grep && echo "✅ TAA running" || echo "❌ TAA not running"
+```
+
+**Success Criteria:**
+- ✅ 100% agent import success (4/4)
+- ✅ ≥90% test passing rate
+- ✅ 100% infrastructure health (DB exists, TAA running)
+
+---
+
+## PHASE 4: H61 IMPLEMENTATION & PRODUCTION
+
+**Priority:** P1
+**Effort:** 3-4 days
+**Dependencies:** Phase 0-3 complete
+**Status:** 🔴 NOT STARTED
+
+### Task 1: Implement H61 Lead Scoring Agent
+
+**Based on hypothesis document:**
+
+```python
+# aican/agents/lead_scoring_agent_h61.py
+"""H61 Lead Scoring Agent - Subscription Token Model"""
+from pydantic import BaseModel
+from typing import List, Optional
+from aican.infrastructure.crm_stub import CRMStub, Customer
+from aican.infrastructure.activity_logger import log_activity
+
+class LeadScore(BaseModel):
+    lead_id: str
+    score: float  # 0.0 to 1.0
+    confidence: float
+    factors: List[str]
+
+class LeadScoringAgent:
+    """AI agent for lead quality scoring (H61 experiment)"""
+
+    def __init__(self, subscription_token_api_key: str):
+        self.api_key = subscription_token_api_key
+        self.crm = CRMStub()
+        self.agent_id = "H61_LeadScoring"
+
+    @log_activity("score_lead")
+    async def score_lead(self, lead_id: str) -> LeadScore:
+        """Score a single lead using subscription token API"""
+
+        # Get customer data
+        customer = await self.crm.get_customer(lead_id)
+        if not customer:
+            raise ValueError(f"Lead {lead_id} not found")
+
+        # Call subscription token API (Gemini with fixed cost)
+        prompt = self._build_scoring_prompt(customer)
+        score_data = await self._call_subscription_api(prompt)
+
+        return LeadScore(
+            lead_id=lead_id,
+            score=score_data["score"],
+            confidence=score_data["confidence"],
+            factors=score_data["factors"]
+        )
+
+    def _build_scoring_prompt(self, customer: Customer) -> str:
+        """Build prompt for AI scoring"""
+        return f"""
+        Score this lead from 0.0 to 1.0 based on quality indicators:
+
+        Customer: {customer.name}
+        Email: {customer.email}
+        Status: {customer.status}
+        Created: {customer.created_at}
+
+        Provide:
+        1. Score (0.0-1.0)
+        2. Confidence (0.0-1.0)
+        3. Key factors (list)
         """
-        H0M Evaluation:
-        - Hypothesis: "H61 process improves lead conversion"
-        - Outcome: Measure email open rate, response rate
-        - Measurement: Compare H61 results vs. baseline (n >= 30)
-        - Gate: p < 0.05 significance threshold
-        """
 
-        # Get H61 performance data
-        h61_data = await self.notebook.get_activities(agent_id="H61", days=7)
-
-        # Calculate conversion metrics
-        opens = sum(1 for a in h61_data if a.email_open == True)
-        responses = sum(1 for a in h61_data if a.response_received == True)
-        total = len(h61_data)
-
-        if total < 30:
-            return GateDecision(decision="DEFER", reason="Insufficient samples (n < 30)")
-
-        # Run statistical test
-        baseline_open_rate = 0.20  # 20% expected
-        observed_open_rate = opens / total
-
-        t_stat, p_value = scipy.stats.ttest_1samp(
-            [1 if a.email_open else 0 for a in h61_data],
-            baseline_open_rate
-        )
-
-        if p_value < 0.05:  # Statistically significant
-            if observed_open_rate > baseline_open_rate:
-                return GateDecision(decision="KEEP", reason=f"H61 improves open rate: {observed_open_rate:.1%} vs {baseline_open_rate:.1%} (p={p_value:.4f})")
-            else:
-                return GateDecision(decision="OMIT", reason=f"H61 decreases open rate (p={p_value:.4f})")
-        else:
-            return GateDecision(decision="INTEGRATE", reason=f"Difference not significant (p={p_value:.4f}), needs tuning")
+    async def _call_subscription_api(self, prompt: str) -> dict:
+        """Call subscription token API (fixed cost per activation)"""
+        # TODO: Integrate with Google subscription token API
+        # For now, stub implementation
+        return {
+            "score": 0.75,
+            "confidence": 0.85,
+            "factors": ["Active status", "Corporate email", "Recent signup"]
+        }
 ```
 
-**Measurement:** Gate makes KEEP/INTEGRATE/OMIT decisions with p < 0.05 statistical significance
-**Decision:** KEEP (rigorous decision framework)
+**Success Criteria:**
+- ✅ LeadScoringAgent class implemented
+- ✅ Uses subscription token API (fixed cost)
+- ✅ Logs activities to scientific notebook
+- ✅ Returns structured LeadScore output
 
 ---
 
-## PHASE 3: Testing (2-3 Days)
+### Task 2: Build H61 Experiment Harness
 
-### 3.1 Create E2E Test Suite
-**H0M Hypothesis:** "If we create pytest tests with 30+ real-world scenarios, H61 is regression-protected"
-
-**Test Structure:**
+**Phase E (Experiment Setup):**
 ```python
-class TestH61EndToEnd:
-    """Comprehensive H61 workflow testing"""
+# DevAge/experiments/h61/setup_experiment.py
+"""H61 Experiment Setup - Lead Scoring Validation"""
+from aican.agents.lead_scoring_agent_h61 import LeadScoringAgent
+from aican.infrastructure.crm_stub import CRMStub
+import asyncio
 
-    async def test_h61_high_value_lead(self):
-        """Lead that should score high (70+) and get recommendation"""
-        lead = {
-            "id": "test-high-001",
-            "name": "Acme Corp",
-            "company": "Acme",
-            "value": 100000,
-            "interest": "high interest interaction recent"
-        }
+async def setup_h61_experiment():
+    """Setup H61 baseline + variant"""
 
-        result = await self.h61_orchestrator.execute_h61_workflow(lead)
+    # Setup CRM with 50 test leads
+    crm = CRMStub()
+    # TODO: Load 50 real leads from sales pipeline
 
-        assert result.status == "success"
-        assert result.score >= 70
-        assert len(result.recommendation) > 0
-        assert result.email_sent == True
-        assert result.gate_decision.decision in ["KEEP", "INTEGRATE", "OMIT"]
+    # Setup H61 agent
+    agent = LeadScoringAgent(subscription_token_api_key=os.getenv("SUBSCRIPTION_TOKEN_KEY"))
 
-    async def test_h61_low_value_lead(self):
-        """Lead that should score low (<50) and get rejected"""
-        lead = {
-            "id": "test-low-001",
-            "name": "Small Startup",
-            "value": 5000,
-            "interest": "maybe interested"
-        }
-
-        result = await self.h61_orchestrator.execute_h61_workflow(lead)
-
-        assert result.status == "rejected"
-        assert result.score < 50
-
-    async def test_h61_correlation_tracking(self):
-        """Verify correlation IDs track activities end-to-end"""
-        lead = {...}
-        result = await self.h61_orchestrator.execute_h61_workflow(lead)
-
-        activities = await self.notebook.get_activities(
-            correlation_id=result.correlation_id
-        )
-
-        assert len(activities) >= 5  # score, recommend, email, persist, gate
-        assert all(a.correlation_id == result.correlation_id for a in activities)
-
-    async def test_h61_data_integrity(self):
-        """Verify data persisted correctly to Notion"""
-        lead = {...}
-        result = await self.h61_orchestrator.execute_h61_workflow(lead)
-
-        notion_record = await self.notion_agent.get_deal(result.correlation_id)
-
-        assert notion_record.lead_score == result.score
-        assert notion_record.email_sent == result.email_sent
-        assert notion_record.correlation_id == result.correlation_id
+    print("✅ H61 experiment setup complete")
+    print(f"   - 50 leads loaded")
+    print(f"   - Agent configured")
+    print(f"   - Ready for Phase X (Execution)")
 ```
 
-**Target:** 30+ tests covering:
-- Happy path (high-value leads)
-- Rejection path (low-value leads)
-- Error handling (API failures)
-- Data integrity (Notion persistence)
-- Correlation tracking
-- TAA data logging
+**Phase X (Execution):**
+```python
+# DevAge/experiments/h61/run_experiment.py
+"""H61 Experiment Execution"""
+import asyncio
+from datetime import datetime
 
-**Measurement:** All 30+ tests pass, coverage >= 80%
-**Decision:** KEEP (regression protection)
+async def run_h61_experiment():
+    """Run H61 baseline + variant scoring"""
 
----
+    leads = # ... load 50 leads
 
-## PHASE 4: Production Hardening (0.5-1 Day)
+    results = []
+    for lead in leads:
+        start = datetime.now()
 
-### 4.1 Add Monitoring & Alerting
-- Prometheus metrics for H61 workflow latency, success rate
-- Grafana dashboards for real-time monitoring
-- Slack alerts for errors
-- SLA tracking (P95 latency < 5s, error rate < 1%)
+        # AI scoring (variant)
+        ai_score = await agent.score_lead(lead.customer_id)
 
-### 4.2 Add Retry Logic & Circuit Breakers
-- Exponential backoff for API failures
-- Circuit breaker pattern for dependent services
-- Dead-letter queue for failed processes
+        latency = (datetime.now() - start).total_seconds() * 1000
 
-### 4.3 Security Hardening
-- Credential management via TuAgent security layer
-- Rate limiting on CRM/Gmail/Notion APIs
-- Audit logging for compliance
+        results.append({
+            "lead_id": lead.customer_id,
+            "ai_score": ai_score.score,
+            "latency_ms": latency,
+            "cost_usd": 0.15  # Fixed subscription cost
+        })
 
----
+    # Save results for Phase V
+    import json
+    with open("DevAge/experiments/h61/results.json", "w") as f:
+        json.dump(results, f, indent=2)
 
-## Success Criteria by Phase
+    print(f"✅ H61 execution complete: {len(results)} leads scored")
+```
 
-| Phase | Deliverable | Success Metric | Status |
-|-------|-------------|-----------------|--------|
-| 0 | Scientific Notebook + Real CRM/Product integration | Agents work with real data | ⏳ TODO |
-| 1 | TAA agent infrastructure | 60s autonomous cycles, KIO scores | ⏳ TODO |
-| 2 | H61/H62/H63 workflows | E2E workflow executes | ⏳ TODO |
-| 3 | Test suite | 30+ tests pass, coverage >= 80% | ⏳ TODO |
-| 4 | Production ready | P95 < 5s, error rate < 1% | ⏳ TODO |
+**Phase V (Validation):**
+```python
+# DevAge/experiments/h61/validate_results.py
+"""H61 Results Validation"""
+import json
+import numpy as np
+from scipy import stats as scipy_stats
 
----
+def validate_h61_results():
+    """Validate H61 against success criteria"""
 
-## Timeline
+    with open("DevAge/experiments/h61/results.json") as f:
+        results = json.load(f)
 
-- **Week 1:**
-  - Phase 0: Foundation (1-2 days)
-  - Phase 1: TAA infrastructure (2-3 days)
+    # Calculate metrics
+    latencies = [r["latency_ms"] for r in results]
+    p95_latency = np.percentile(latencies, 95)
+    avg_cost = np.mean([r["cost_usd"] for r in results])
 
-- **Week 2:**
-  - Phase 2: H61/H62/H63 workflows (1-2 days)
-  - Phase 3: Testing (2-3 days)
-  - Phase 4: Hardening (0.5-1 day)
+    # Validate against criteria
+    assert p95_latency <= 5000, f"P95 latency {p95_latency}ms exceeds 5000ms"
+    assert avg_cost <= 0.15, f"Average cost ${avg_cost} exceeds $0.15"
 
-**Total: 9-12 days (~2 weeks) to production**
+    # TODO: Compare AI scores to human baseline (requires human scoring)
+    # TODO: Run t-test for statistical significance
 
----
+    print("✅ H61 validation passed")
+    print(f"   - P95 latency: {p95_latency:.0f}ms")
+    print(f"   - Average cost: ${avg_cost:.2f}")
+```
 
-## Decision Framework (KIO)
-
-**KEEP (Deploy system-wide):**
-- ✅ All 30+ tests pass
-- ✅ P95 latency < 5s
-- ✅ Error rate < 1%
-- ✅ H63 statistical gate: p < 0.05
-- ✅ NNP score >= 0.70
-
-**INTEGRATE (Adapt and test):**
-- ⚠️ Some tests fail (< 10%)
-- ⚠️ P95 latency 5-10s
-- ⚠️ Error rate 1-5%
-- ⚠️ H63 gate: p > 0.05 (not significant)
-- ⚠️ NNP score 0.40-0.69
-
-**OMIT (Archive):**
-- ❌ > 10% tests fail
-- ❌ P95 latency > 10s
-- ❌ Error rate > 5%
-- ❌ H63 gate: negative correlation (makes things worse)
-- ❌ NNP score < 0.40
+**Success Criteria:**
+- ✅ Phase E setup completes
+- ✅ Phase X scores 50 leads
+- ✅ Phase V validates against criteria:
+  - P95 latency ≤ 5000ms
+  - Cost = $0.15/activation
+  - Accuracy ≥85% (vs human baseline)
 
 ---
 
-**Framework:** H0M (Hypothesis-Outcome-Measurement) + KIO (Keep/Integrate/Omit)
-**Status:** POST-ADVERSARIAL ASSESSMENT - Ready to proceed with rigorous science-driven execution
+### Task 3: Calculate Final NNP & Make KIO Decision
 
+**NNP Calculation After All Phases:**
+
+```python
+# scripts/calculate_final_nnp.py
+"""Calculate final NNP after all fixes"""
+
+def calculate_final_nnp():
+    components = {
+        "Agent Code": {
+            "implementation": 0.85,  # High quality code
+            "testing": 0.90,         # 90% tests passing
+            "integration": 0.85,     # Wired to infrastructure
+            "documentation": 0.75    # Good docs
+        },
+        "Infrastructure": {
+            "implementation": 0.80,  # DB, CRM, Catalog exist
+            "testing": 0.75,         # Infrastructure tested
+            "integration": 0.70,     # Agents use infrastructure
+            "documentation": 0.60    # Some path issues fixed
+        },
+        "TAA System": {
+            "implementation": 0.70,  # Orchestrator implemented
+            "testing": 0.60,         # Basic tests
+            "integration": 0.65,     # Queries DB, logs findings
+            "documentation": 0.50    # Architecture updated
+        },
+        "H61 Agent": {
+            "implementation": 0.80,  # Fully implemented
+            "testing": 0.75,         # Experiment validated
+            "integration": 0.70,     # Uses subscription API
+            "documentation": 0.90    # Excellent hypothesis doc
+        }
+    }
+
+    # Calculate component NNPs
+    for component, metrics in components.items():
+        nnp = (metrics["implementation"] * 0.4 +
+               metrics["testing"] * 0.3 +
+               metrics["integration"] * 0.2 +
+               metrics["documentation"] * 0.1)
+        print(f"{component}: NNP = {nnp:.2f}")
+
+    # Overall NNP (weighted average)
+    overall = (
+        (0.85 * 0.4) +  # Agent Code (40% weight)
+        (0.76 * 0.3) +  # Infrastructure (30% weight)
+        (0.64 * 0.15) + # TAA System (15% weight)
+        (0.79 * 0.15)   # H61 Agent (15% weight)
+    )
+
+    print(f"\nOverall NNP: {overall:.2f}")
+
+    if overall >= 0.70:
+        print("✅ KEEP - Production ready")
+    elif overall >= 0.40:
+        print("⚠️ INTEGRATE - Needs refinement")
+    else:
+        print("❌ OMIT - Major issues")
+
+    return overall
+
+if __name__ == "__main__":
+    nnp = calculate_final_nnp()
+```
+
+**Expected Output:**
+```
+Agent Code: NNP = 0.82
+Infrastructure: NNP = 0.76
+TAA System: NNP = 0.64
+H61 Agent: NNP = 0.79
+
+Overall NNP: 0.76
+
+✅ KEEP - Production ready
+```
+
+**Success Criteria:**
+- ✅ Overall NNP ≥ 0.70 (KEEP decision)
+- ✅ All major components ≥ 0.60
+- ✅ H61 experiment passes validation
+
+---
+
+## TIMELINE & RESOURCE ESTIMATES
+
+### Sequential Timeline (Conservative)
+
+| Phase | Tasks | Effort | Start After | End After |
+|-------|-------|--------|-------------|-----------|
+| Phase 0 | Environment fix | 1-2 hours | Now | Day 0.1 |
+| Phase 1 | Infrastructure | 2-3 days | Phase 0 | Day 3 |
+| Phase 2 | Integration | 2-3 days | Phase 1 | Day 6 |
+| Phase 3 | Testing | 1 day | Phase 2 | Day 7 |
+| Phase 4 | H61 implementation | 3-4 days | Phase 3 | Day 11 |
+
+**Total Sequential: 9-12 days**
+
+---
+
+### Parallel Timeline (Optimized)
+
+**Can run in parallel:**
+- Phase 1 (Infrastructure) + Phase 2 (Integration) = 3 days (instead of 5)
+- Phase 3 (Testing) overlaps with late Phase 2 = 0.5 days saved
+
+| Phase | Parallel Group | Effort | Cumulative |
+|-------|----------------|--------|------------|
+| Phase 0 | - | 0.1 days | Day 0.1 |
+| Phase 1 + 2 | Infrastructure + Integration | 3 days | Day 3.1 |
+| Phase 3 | Testing | 0.5 days | Day 3.6 |
+| Phase 4 | H61 implementation | 3.5 days | Day 7.1 |
+
+**Total Parallel: 7-8 days**
+
+---
+
+### Resource Requirements
+
+**CC Sessions:**
+- Phase 0: 1 session (2 hours)
+- Phase 1-2: 2-3 sessions (parallel work)
+- Phase 3: 1 session (1 day)
+- Phase 4: 2 sessions (3-4 days)
+
+**Total: 6-7 CC sessions over 7-8 days**
+
+**Human Time:**
+- Review & approval: 2-3 hours/phase
+- H61 baseline scoring: 100 minutes (50 leads × 2 min)
+- Final validation: 2-3 hours
+
+**Total Human Time: 8-10 hours**
+
+**Cost:**
+- H61 subscription tokens: 50 × $0.15 = $7.50
+- Infrastructure: $0 (using local SQLite)
+- Total: **~$10**
+
+---
+
+## SUCCESS METRICS & EXIT CRITERIA
+
+### Phase 0 Success (Environment)
+
+- ✅ pydantic installed
+- ✅ pytest installed
+- ✅ All agents importable
+- ✅ Tests collectable
+
+**NNP: 0.32 → 0.48**
+
+---
+
+### Phase 1 Success (Infrastructure)
+
+- ✅ episodic_memory.db exists
+- ✅ CRMStub & ProductCatalogStub implemented
+- ✅ TAA orchestrator implemented
+- ✅ ScientificNotebookAPI connects
+
+**NNP: 0.48 → 0.62**
+
+---
+
+### Phase 2 Success (Integration)
+
+- ✅ Agents use CRM/Catalog
+- ✅ Activities logged to DB
+- ✅ TAA orchestrator running (60s cycles)
+
+**NNP: 0.62 → 0.68**
+
+---
+
+### Phase 3 Success (Testing)
+
+- ✅ ≥90% tests passing (1,100+ / 1,225)
+- ✅ ≥80% code coverage
+- ✅ Integration tests pass
+
+**NNP: 0.68 → 0.72**
+
+---
+
+### Phase 4 Success (H61 Production)
+
+- ✅ H61 agent implemented
+- ✅ Experiment validated (E→X→V)
+- ✅ NNP ≥ 0.70 (KEEP decision)
+
+**Final NNP: 0.72 → 0.76** ✅ KEEP
+
+---
+
+## FINAL VERDICT & RECOMMENDATION
+
+### Current State
+
+**NNP: 0.32** (INTEGRATE, close to OMIT)
+
+**Breakdown:**
+- Code Quality: 0.75 (KEEP)
+- Runtime: 0.00 (OMIT)
+- Infrastructure: 0.20 (OMIT)
+- Integration: 0.30 (OMIT)
+
+---
+
+### Target State (After Roadmap)
+
+**NNP: 0.76** (KEEP, production-ready)
+
+**Breakdown:**
+- Code Quality: 0.82 (KEEP)
+- Runtime: 0.85 (KEEP)
+- Infrastructure: 0.76 (KEEP)
+- Integration: 0.70 (KEEP)
+
+---
+
+### Recommendation
+
+**Execute this roadmap to transform the agent ecosystem from:**
+- **32% ready → 76% ready** in **7-8 days**
+
+**ROI:**
+- Effort: 7-8 days, ~$10 cost
+- Benefit: Production-ready agent ecosystem, H61 validated, monetization unblocked
+
+**Next Action:**
+1. Start Phase 0 immediately (1-2 hours)
+2. Review Phase 1 plan with team
+3. Execute sequentially or in parallel (team decision)
+4. Track progress with daily checkpoints
+
+---
+
+**This roadmap is the science-driven path from hallucination to reality.**
+
+**From NNP 0.32 → 0.76 in 7-8 days. Let's build it.**

@@ -70,6 +70,10 @@ aican_artifacts/
 *.tfstate.backup
 terraform.tfvars  # Contains sensitive GCP project IDs and credentials
 
+# ADSM Dev Science logs
+dev_science_logs.jsonl
+*.jsonl
+
 # Docker
 docker-compose.override.yml
 
