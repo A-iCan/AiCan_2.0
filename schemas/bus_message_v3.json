@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://a-ican.dev/schemas/bus_message_v3.json",
+  "title": "AiCan Bus Message Schema v3",
+  "description": "Schema for inter-agent communication messages with priority, idempotency, and pointer-based architecture",
+  "type": "object",
+  "required": [
+    "schema",
+    "role",
+    "agent",
+    "priority",
+    "correlation_id",
+    "idempotency_key",
+    "created_at",
+    "updated_at",
+    "status",
+    "pointers",
+    "directive"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "enum": ["v3"],
+      "description": "Schema version identifier"
+    },
+    "role": {
+      "type": "string",
+      "description": "High-level role or function (e.g., 'CG', 'Orchestrator', 'Router', 'TAA')",
+      "examples": ["CG", "CC", "CU", "GH", "Orchestrator", "Router"]
+    },
+    "agent": {
+      "type": "string",
+      "description": "Logical agent name or identifier",
+      "examples": ["CG-Research-Monetization-Lead", "CC-Infrastructure", "TAA-Validator"]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9,
+      "description": "Message priority: 0 = lowest, 9 = highest/urgent"
+    },
+    "correlation_id": {
+      "type": "string",
+      "description": "Unique ID tying related messages/steps together (e.g., UUID v4)",
+      "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$",
+      "examples": ["d22de4e9-3f1a-4fdc-8b4f-2da897aa0b3b"]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Stable key for deduplicating actions. Same action → same key. Recommended: deterministic hash of (agent, directive, primary pointers)",
+      "examples": ["cg-analysis-issue-525-v1", "sha256:a1b2c3d4..."]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO8601 UTC timestamp when message was created",
+      "examples": ["2025-11-16T10:00:00Z"]
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO8601 UTC timestamp when message was last updated",
+      "examples": ["2025-11-16T10:05:00Z"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["PENDING", "RUNNING", "COMPLETED", "FAILED", "SKIPPED"],
+      "description": "Lifecycle state of this message/work item"
+    },
+    "pointers": {
+      "type": "array",
+      "description": "URLs or opaque URIs only. No embedded payloads.",
+      "items": {
+        "type": "object",
+        "required": ["type", "url"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "github.issue",
+              "github.comment",
+              "github.workflow_run",
+              "github.repo",
+              "github.pr",
+              "http",
+              "https",
+              "file",
+              "internal"
+            ],
+            "description": "Pointer type classification"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Fully qualified URL or URI"
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable description of this pointer"
+          },
+          "meta": {
+            "type": "object",
+            "description": "Optional small metadata (e.g., issue_number, pr_number)",
+            "properties": {
+              "issue_number": {"type": "integer"},
+              "pr_number": {"type": "integer"},
+              "comment_id": {"type": "integer"},
+              "workflow_run_id": {"type": "integer"}
+            }
+          }
+        }
+      }
+    },
+    "directive": {
+      "type": "object",
+      "description": "Instruction to the agent; small, textual, not heavy data",
+      "required": ["kind", "payload"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ANALYZE",
+            "RESPOND",
+            "SYNC_STATUS",
+            "TRIGGER_WORKFLOW",
+            "AGGREGATE",
+            "HEARTBEAT",
+            "EXECUTE",
+            "VERIFY"
+          ],
+          "description": "Type of directive action"
+        },
+        "payload": {
+          "type": "object",
+          "description": "Small parameters; any heavy data must be via pointers",
+          "properties": {
+            "target_agent": {"type": "string"},
+            "scope": {"type": "string"},
+            "modes": {
+              "type": "array",
+              "items": {"type": "string"}
+            },
+            "timeout_seconds": {"type": "integer"},
+            "retry_count": {"type": "integer"}
+          }
+        }
+      }
+    },
+    "result": {
+      "type": ["object", "null"],
+      "description": "Optional summary of result (short text or references only)",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "Brief text summary of result"
+        },
+        "pointers": {
+          "type": "array",
+          "description": "References to result artifacts",
+          "items": {
+            "$ref": "#/properties/pointers/items"
+          }
+        },
+        "error": {
+          "type": ["string", "null"],
+          "description": "Error message if status is FAILED"
+        },
+        "error_code": {
+          "type": "string",
+          "description": "Machine-readable error code",
+          "examples": ["INVALID_DIRECTIVE", "TIMEOUT", "UPSTREAM_FAILURE"]
+        },
+        "metrics": {
+          "type": "object",
+          "description": "Optional performance metrics",
+          "properties": {
+            "duration_ms": {"type": "integer"},
+            "retries": {"type": "integer"},
+            "bytes_processed": {"type": "integer"}
+          }
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Optional additional metadata for extensibility",
+      "properties": {
+        "source_session": {"type": "string"},
+        "environment": {"type": "string", "enum": ["dev", "staging", "production"]},
+        "trace_id": {"type": "string"}
+      }
+    }
+  },
+  "examples": [
+    {
+      "schema": "v3",
+      "role": "CG",
+      "agent": "CG-Research-Monetization-Lead",
+      "priority": 7,
+      "correlation_id": "d22de4e9-3f1a-4fdc-8b4f-2da897aa0b3b",
+      "idempotency_key": "cg-analysis-issue-525-v1",
+      "created_at": "2025-11-16T10:00:00Z",
+      "updated_at": "2025-11-16T10:00:00Z",
+      "status": "PENDING",
+      "pointers": [
+        {
+          "type": "github.issue",
+          "url": "https://github.com/A-iCan/AiCan_2.0/issues/525",
+          "label": "CG Coordination Thread",
+          "meta": {
+            "issue_number": 525
+          }
+        }
+      ],
+      "directive": {
+        "kind": "ANALYZE",
+        "payload": {
+          "scope": "claims-on-bus-and-repo",
+          "modes": ["adversarial", "scientific", "statistical"]
+        }
+      },
+      "result": null
+    }
+  ]
+}

@@ -1,9 +1,36 @@
 """
+P0 FIX: Ensure base directory is on path for pytest collection.
+Provides basic fixtures for verified components.
+"""
+import os
+import sys
+
+# Prepend repo root so aican.* imports resolve during pytest collection
+sys.path.insert(0, os.path.abspath("."))
+
+import pytest  # noqa: E402
+
+from aican.domain.models import LeadRecord  # noqa: E402
+
+
+@pytest.fixture
+def lead_factory():
+    def _factory(email: str = "test@example.com", company: str | None = None) -> LeadRecord:
+        return LeadRecord(email=email, company=company)
+
+    return _factory
+
+"""
 Comprehensive Test Configuration and Fixtures for AiCan 2.0
 
 This module provides all test fixtures, utilities, and configuration needed
 for comprehensive testing of the AiCan 2.0 orchestration system.
 """
+
+# P0 Path Fix: Ensures tests can import modules from the project root (aican/)
+import sys
+import os
+sys.path.insert(0, os.path.abspath("."))
 
 import asyncio
 import pytest
@@ -546,6 +573,66 @@ def pytest_configure(config):
 
 
 # Cleanup Utilities
+
+@pytest.fixture
+def isolated_db_connection():
+    """
+    Create isolated SQLite database connection for testing.
+
+    This fixture provides a temporary in-memory database for each test,
+    ensuring complete isolation between tests (no shared state).
+
+    Pattern: AWS testing best practices - ephemeral test databases
+    Reference: Used by H61, H62, H63 guardrail tests
+
+    Yields:
+        sqlite3.Connection: Isolated database connection
+    """
+    import sqlite3
+
+    # Create in-memory database (isolated, no file I/O)
+    conn = sqlite3.connect(':memory:')
+
+    # Initialize schema for TAA Scientific Notebook
+    cursor = conn.cursor()
+
+    # Activity logs table (used by H63 MonetizationEvaluator)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS activity_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp TEXT NOT NULL,
+            agent_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            value REAL,
+            data TEXT,
+            correlation_id TEXT
+        )
+    ''')
+
+    # Metrics table (used by H63 MonetizationEvaluator)
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS metrics (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            timestamp TEXT NOT NULL,
+            metric_name TEXT NOT NULL,
+            metric_value REAL,
+            agent_id TEXT,
+            metadata TEXT
+        )
+    ''')
+
+    # Create indices
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_timestamp ON activity_logs(timestamp)')
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_agent_id ON activity_logs(agent_id)')
+    cursor.execute('CREATE INDEX IF NOT EXISTS idx_metric_name ON metrics(metric_name)')
+
+    conn.commit()
+
+    yield conn
+
+    # Cleanup
+    conn.close()
+
 
 @pytest.fixture(autouse=True)
 def cleanup_test_environment():

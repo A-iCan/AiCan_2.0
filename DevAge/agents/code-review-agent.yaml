@@ -1,0 +1,9 @@
+# DevAge Agent Definition
+id: CodeReviewAgent
+name: AI Code Review Service
+description: Critically reviews new code submissions for adherence to best practices.
+tools: [github_api, code_linter]
+bus_interface:
+  listens_to: [DIRECTIVE/CodeReviewRequest]
+  emits: [STATUS/CodeReviewResult]
+config_path: DevAge/experiments/h58-ai-code-review.yaml

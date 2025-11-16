@@ -1,0 +1,239 @@
+# [A]iCan Dev Scientific Method Experiment Specification
+# Experiment H60: Sales & Pricing Agent (Monetization Velocity)
+
+id: H60-SALES-PRICING-AGENT-V1
+title: "AI Sales & Pricing Agent for Revenue Optimization"
+owner: "monetization"
+status: "hypothesis"
+
+hypothesis: |
+  An AI-powered Sales & Pricing Agent can simultaneously:
+  1. Reduce proposal generation time by 80% (4 hours → 48 minutes)
+  2. Increase high-tier package adoption by 15% (20% → 35%)
+  3. Achieve 99.8% quote accuracy (vs 92% manual baseline)
+  4. Maintain 100% margin compliance (≥40% gross margin)
+
+baseline:
+  agent: "manual-sales-rep"
+  version: "v1.0"
+  metrics:
+    proposal_time_minutes: 240
+    high_tier_adoption_rate: 0.20
+    quote_accuracy: 0.92
+    margin_compliance_rate: 0.85
+
+variants:
+  - name: "gemini-pro-pricing-v1"
+    agent: "SalesPricingAgent"
+    model: "GEMINI_PRO"
+    prompt_template: "DevAge/prompts/h60-sales-pricing-v1.txt"
+    tools:
+      - "pricing_calculator"
+      - "proposal_generator"
+      - "discount_optimizer"
+    parameters:
+      temperature: 0.3  # Lower for numerical accuracy
+      max_tokens: 4000
+      top_p: 0.9
+
+traffic:
+  strategy: "internal_only"
+  min_samples: 30  # Per ADSM requirements (n ≥ 30)
+  ramp_schedule:
+    week_1: 5   # Pilot with 5 proposals
+    week_2: 10  # Expand to 10 proposals
+    week_3: 15  # Full 30 samples by week 3
+
+metrics:
+  primary: "proposal_time_minutes"
+  secondary:
+    - "high_tier_adoption_rate"
+    - "quote_accuracy"
+    - "margin_compliance_rate"
+    - "latency_ms_p95"
+    - "token_cost_usd_per_proposal"
+    - "customer_satisfaction_score"
+
+guardrails:
+  hard_limits:
+    latency_ms_p95: 5000
+    latency_ms_p99: 10000
+    token_cost_usd_per_proposal: 0.50
+    margin_floor_percent: 40
+    max_discount_auto: 30
+
+  soft_alerts:
+    proposal_time_minutes: 60  # Alert if taking >60 min
+    quote_accuracy: 0.95  # Alert if accuracy drops below 95%
+
+  safety_checks:
+    - "no_negative_pricing"
+    - "no_zero_margin_quotes"
+    - "all_custom_pricing_flagged"
+    - "pii_redaction_validated"
+
+validation_gate: "BLOCKED until all criteria met"
+
+validation_criteria:
+  statistical:
+    - metric: "proposal_time_minutes"
+      test: "t-test"
+      p_value_threshold: 0.05
+      direction: "decrease"
+      target_reduction: 0.80  # 80% reduction
+
+    - metric: "high_tier_adoption_rate"
+      test: "z-test"
+      p_value_threshold: 0.05
+      direction: "increase"
+      target_lift: 0.15  # 15 percentage point increase
+
+  operational:
+    - metric: "quote_accuracy"
+      threshold: 0.998
+      requirement: "must_exceed"
+
+    - metric: "margin_compliance_rate"
+      threshold: 1.0
+      requirement: "must_equal"
+
+    - metric: "latency_ms_p95"
+      threshold: 5000
+      requirement: "must_not_exceed"
+
+  business:
+    - metric: "customer_satisfaction_score"
+      threshold: 4.5
+      requirement: "must_exceed"  # Out of 5
+
+    - metric: "sales_team_adoption_rate"
+      threshold: 0.80
+      requirement: "must_exceed"  # 80% of reps using agent
+
+kio_decision_framework:
+  # Keep / Integrate / Omit based on NNP scores
+  keep_threshold: 0.70    # NNP ≥ 0.70 → KEEP (deploy to production)
+  integrate_threshold: 0.40  # NNP 0.40-0.69 → INTEGRATE (adapt/test)
+  omit_threshold: 0.40    # NNP < 0.40 → OMIT (prune/archive)
+
+  nnp_calculation: |
+    NNP = (improvements - regressions) / total_metrics
+    where:
+      improvements = metrics exceeding target
+      regressions = metrics failing guardrails
+      total_metrics = all measured metrics
+
+rollback_conditions:
+  # Automatic rollback triggers
+  - condition: "margin_compliance_rate < 0.95"
+    action: "immediate_rollback"
+    reason: "Margin violations risk revenue"
+
+  - condition: "quote_accuracy < 0.90"
+    action: "immediate_rollback"
+    reason: "Quote errors damage customer trust"
+
+  - condition: "latency_ms_p95 > 10000"
+    action: "pause_experiment"
+    reason: "Poor UX, investigate bottleneck"
+
+  - condition: "token_cost_usd_per_proposal > 1.00"
+    action: "pause_experiment"
+    reason: "Cost too high, optimize prompts"
+
+data_collection:
+  instruments:
+    - name: "proposal_timer"
+      type: "latency_tracker"
+      granularity: "millisecond"
+
+    - name: "pricing_validator"
+      type: "accuracy_checker"
+      validates: ["unit_economics", "margin_calculation", "discount_application"]
+
+    - name: "user_feedback"
+      type: "survey"
+      triggers: "after_proposal_delivery"
+      questions:
+        - "How satisfied are you with this pricing proposal? (1-5)"
+        - "How well did the proposal address your needs? (1-5)"
+        - "Would you use this agent again? (yes/no)"
+
+    - name: "sales_rep_feedback"
+      type: "survey"
+      triggers: "weekly"
+      questions:
+        - "How often did you use the pricing agent this week? (0-10+)"
+        - "How much time did it save you? (hours)"
+        - "What improvements would help most?"
+
+  storage:
+    location: "DevAge/eval/data/h60-results/"
+    format: "jsonl"
+    retention: "2_years"
+    pii_handling: "redact_before_storage"
+
+reporting:
+  cadence: "weekly"
+  recipients: ["monetization_team", "product_leadership"]
+  dashboard_url: "https://aican.grafana.net/d/h60-pricing-agent"
+
+  weekly_report_includes:
+    - "Cumulative samples (progress to n=30)"
+    - "Metric trends (time series charts)"
+    - "P-value updates (statistical significance)"
+    - "Guardrail violations (if any)"
+    - "User feedback highlights"
+    - "KIO recommendation (when n≥30)"
+
+promotion_criteria:
+  # Requirements to promote from hypothesis → production
+  - "n ≥ 30 proposals collected"
+  - "All validation criteria met (p < 0.05)"
+  - "Zero rollback events in final week"
+  - "Sales team adoption ≥ 80%"
+  - "Customer satisfaction ≥ 4.5/5"
+  - "Security controls implemented (SOC 2 Type II design patterns)"
+  - "Third-party audit scheduled (requires 6-month operational history for certification)"
+  - "Business approval (VP Sales, CFO)"
+
+metadata:
+  created_by: "claude-code"
+  created_at: "2025-11-15T08:45:00Z"
+  experiment_start_date: "TBD"  # Set when experiment begins
+  experiment_end_date: "TBD"    # Set when n=30 or rollback
+
+  related_experiments:
+    - "H58-AI-CODE-REVIEW-V0"  # Reference for ADSM pattern
+
+  estimated_timeline:
+    setup: "1 week"
+    data_collection: "3 weeks (to reach n=30)"
+    analysis: "1 week"
+    total: "5 weeks"
+
+  success_probability_estimate: 0.75  # 75% confidence based on industry benchmarks
+
+  risk_assessment:
+    technical:
+      - risk: "Quote calculation errors"
+        likelihood: "low"
+        mitigation: "Extensive unit tests + golden dataset validation"
+
+      - risk: "Latency exceeds 5s P95"
+        likelihood: "medium"
+        mitigation: "Caching, async processing, prompt optimization"
+
+    business:
+      - risk: "Sales team resistance"
+        likelihood: "medium"
+        mitigation: "Extensive training, show time savings early"
+
+      - risk: "Margin violations"
+        likelihood: "low"
+        mitigation: "Hard guardrails at 40% floor, auto-flagging"
+
+    compliance:
+      - risk: "PII leakage in logs"
+        likelihood: "low"
+        mitigation: "Redaction layer, audit log review"

@@ -1,0 +1,121 @@
+name: Monitor Cloud Build Health
+
+# Run every 6 hours to detect Cloud Build failures
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # Every 6 hours
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  check-cloud-build-health:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Check recent Cloud Build failures
+        run: |
+          echo "=== CLOUD BUILD HEALTH CHECK ==="
+          date -u +"%Y-%m-%dT%H:%M:%SZ"
+
+          # Get builds from last 24 hours
+          RECENT_FAILURES=$(gcloud builds list \
+            --project=gen-lang-client-0749691400 \
+            --filter="createTime>=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)" \
+            --limit=20 \
+            --format="value(id,status)" \
+            | grep FAILURE | wc -l)
+
+          RECENT_SUCCESS=$(gcloud builds list \
+            --project=gen-lang-client-0749691400 \
+            --filter="createTime>=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)" \
+            --limit=20 \
+            --format="value(id,status)" \
+            | grep SUCCESS | wc -l)
+
+          echo "Last 24h builds: $RECENT_SUCCESS successes, $RECENT_FAILURES failures"
+
+          # Alert if >50% failure rate
+          TOTAL=$((RECENT_SUCCESS + RECENT_FAILURES))
+          if [ "$TOTAL" -gt 0 ]; then
+            FAILURE_RATE=$((RECENT_FAILURES * 100 / TOTAL))
+            echo "Failure rate: ${FAILURE_RATE}%"
+
+            if [ "$FAILURE_RATE" -gt 50 ]; then
+              echo "🚨 ALERT: Cloud Build failure rate >50%!"
+              echo "::error::Critical: ${FAILURE_RATE}% failure rate in last 24h"
+
+              # Get latest failure details
+              LATEST_FAILURE=$(gcloud builds list \
+                --project=gen-lang-client-0749691400 \
+                --filter="status=FAILURE" \
+                --limit=1 \
+                --format="value(id)")
+
+              if [ -n "$LATEST_FAILURE" ]; then
+                echo ""
+                echo "=== LATEST FAILURE DETAILS ==="
+                gcloud builds log "$LATEST_FAILURE" \
+                  --project=gen-lang-client-0749691400 \
+                  2>&1 | grep -E "ERROR|FAIL|error|Exception" | head -10
+
+                # Post alert to Team Bus
+                gh issue comment 525 \
+                  -R A-iCan/AiCan_2.0 \
+                  -b "## 🚨 Cloud Build Health Alert
+
+**Timestamp:** $(date -u +%Y-%m-%dT%H:%M:%SZ)
+**Failure Rate:** ${FAILURE_RATE}% (last 24h)
+**Recent Builds:** $TOTAL total ($RECENT_SUCCESS success, $RECENT_FAILURES failed)
+
+**Latest Failure:** Build ID ${LATEST_FAILURE}
+**Investigation:** Check \`cloudbuild.yaml\` for configuration issues
+
+**Common Root Causes:**
+1. Missing substitution variables (use \`--substitutions=_COMMIT_SHA=\$(git rev-parse --short HEAD)\`)
+2. Invalid Docker tags (check for empty variable values)
+3. Dockerfile syntax errors
+4. Missing dependencies or build context issues
+
+**Logs:** https://console.cloud.google.com/cloud-build/builds/${LATEST_FAILURE}?project=448945015343"
+                exit 1
+              fi
+            else
+              echo "✅ Cloud Build health: OK (${FAILURE_RATE}% failure rate)"
+            fi
+          else
+            echo "⚠️ No builds in last 24h - may indicate issue"
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate cloudbuild.yaml syntax
+        run: |
+          echo "=== VALIDATING CLOUDBUILD.YAML ==="
+
+          # Check for required substitutions section
+          if ! grep -q "substitutions:" cloudbuild.yaml; then
+            echo "::warning::cloudbuild.yaml missing substitutions section"
+          fi
+
+          # Check for proper variable usage
+          if grep -q "\${COMMIT_SHA}" cloudbuild.yaml; then
+            echo "::error::Found \${COMMIT_SHA} - should be \${_COMMIT_SHA} (with underscore)"
+            exit 1
+          fi
+
+          # Check for empty variable references (common error)
+          if grep -qE ":\s*\$\{[^}]*\}\s*$" cloudbuild.yaml; then
+            echo "::warning::Potential empty variable reference detected"
+          fi
+
+          echo "✅ cloudbuild.yaml syntax validation passed"

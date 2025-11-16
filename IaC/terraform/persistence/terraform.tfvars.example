@@ -1,0 +1,17 @@
+# ============================================================================
+# H62 Persistence Layer - Example Configuration
+# Authority: CC (Claude Code) executing GG directive
+# Instructions: Copy to terraform.tfvars and update with your values
+# ============================================================================
+
+gcp_project = "your-gcp-project-id"
+gcp_region  = "us-central1"
+environment = "dev"
+
+# Cloud SQL Configuration
+db_tier                    = "db-f1-micro"  # Use db-custom-2-8192 for production
+enable_deletion_protection = false          # Set true for production
+max_connections            = 100
+
+# VPC Configuration
+vpc_connector_cidr = "10.8.0.0/28"
