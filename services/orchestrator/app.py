@@ -39,7 +39,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../..'))
 try:
     from agents.cost_monitoring_agent.cost_monitoring_agent import CostMonitoringAgent
     from agents.product_agent.product_agent import ProductAgent
-    from agents.codebase_pruner.pruner_agent import PrunerAgent
+    from agents.codebase_pruner.pruner_agent import CodebasePrunerAgent as PrunerAgent
     logger.info("✅ H-Series agents imported successfully")
 except ImportError as e:
     logger.warning(f"Agent import failed (testing mode): {e}")
@@ -90,16 +90,37 @@ def log_to_mlops(job_id: str, status: str, task_type: str, details: Dict[str, An
         "job_id": job_id,
         "status": status,
         "task_type": task_type,
-        "details": details
+        "details": json.dumps(details)  # BigQuery requires JSON string for STRUCT
     }
 
     logger.info(f"[MLOps Log] {json.dumps(log_entry)}")
 
-    # TODO: Implement BigQuery streaming insert
-    # from google.cloud import bigquery
-    # client = bigquery.Client()
-    # table_id = f"{os.getenv('GCP_PROJECT_ID')}.aican_mlops.agent_runs"
-    # errors = client.insert_rows_json(table_id, [log_entry])
+    # BigQuery streaming insert (with graceful fallback)
+    try:
+        from google.cloud import bigquery
+
+        # Only attempt if GCP_PROJECT_ID is set (production environment)
+        project_id = os.getenv('GCP_PROJECT_ID')
+        if not project_id:
+            logger.debug("[MLOps] GCP_PROJECT_ID not set, skipping BigQuery insert (local dev mode)")
+            return
+
+        client = bigquery.Client(project=project_id)
+        table_id = f"{project_id}.aican_mlops.agent_runs"
+
+        # Insert row with error handling
+        errors = client.insert_rows_json(table_id, [log_entry])
+
+        if errors:
+            logger.error(f"[MLOps] BigQuery insert failed: {errors}")
+        else:
+            logger.debug(f"[MLOps] Successfully logged to BigQuery: {job_id}")
+
+    except ImportError:
+        logger.warning("[MLOps] google-cloud-bigquery not installed, skipping BigQuery logging")
+    except Exception as e:
+        logger.error(f"[MLOps] BigQuery logging error: {e}")
+        # Fail-open: Don't block agent execution due to logging failures
 
 
 def validate_cost_budget(task_type: str, estimated_tokens: int = 1000) -> Dict[str, Any]:

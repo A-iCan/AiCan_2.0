@@ -15,7 +15,6 @@
 #   - description: str (optional, detailed description)
 #   - price: int|float (optional, base price in USD)
 
----
 # Valid Products
 
 product_alpha:
