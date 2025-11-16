@@ -11,8 +11,8 @@ and the P0 domain models (LeadRecord/OpportunityRecord).
 
 Industry Patterns:
 - Salesforce: Lead-to-Opportunity conversion automation
-- HubSpot: Marketing Qualified Lead (MQL) → Sales Qualified Lead (SQL) workflow
-- AWS: Usage-based upsell triggers (e.g., Lambda quota → Premium tier)
+- HubSpot: Marketing Qualified Lead (MQL) to Sales Qualified Lead (SQL) workflow
+- AWS: Usage-based upsell triggers (e.g., Lambda quota to Premium tier)
 
 Author: AiCan Monetization Team
 Version: 1.0.0
@@ -25,11 +25,6 @@ import uuid
 
 from aican.domain.models import LeadRecord, OpportunityRecord, new_opportunity
 from aican.monetization.offer_slots import OfferSlotEngine
-Master TAA Agent: Simplified wrapper for Jules Bot integration.
-
-This agent wraps the MasterTAAWorkflow to provide a simple interface
-for the Jules PR Agent to generate autonomous improvement opportunities.
-"""
 import sys
 from typing import List, NamedTuple
 from dataclasses import dataclass
@@ -255,22 +250,22 @@ class MasterTAAAgent:
             Slot ID to evaluate, or None if no applicable slot
 
         Examples:
-            - High H0M score → "automation_run_success" (upgrade prompt)
-            - New user → "dashboard_onboarding" (welcome offer)
-            - Free tier → "free_tier_limit_approaching" (upgrade warning)
+            - High H0M score leads to "automation_run_success" (upgrade prompt)
+            - New user leads to "dashboard_onboarding" (welcome offer)
+            - Free tier leads to "free_tier_limit_approaching" (upgrade warning)
         """
         h0m_score = lead.metadata.get("h0m_score", 0.0)
         intent_signals = lead.metadata.get("intent_signals", [])
 
-        # High-intent leads (H0M > 0.8) → automation success slot
+        # High-intent leads (H0M > 0.8) get automation success slot
         if h0m_score > 0.8 or "API_KEY_REQUEST" in intent_signals:
             return "automation_run_success"
 
-        # New users (created in last 24 hours) → onboarding slot
+        # New users (created in last 24 hours) get onboarding slot
         if lead.created_at and (datetime.now(lead.created_at.tzinfo) - lead.created_at).days < 1:
             return "dashboard_onboarding"
 
-        # Free tier users with high engagement → limit warning
+        # Free tier users with high engagement get limit warning
         if "free" in lead.tags and h0m_score > 0.5:
             return "free_tier_limit_approaching"
 
@@ -355,9 +350,9 @@ class MasterTAAAgent:
         """
         # Price mapping (monthly prices * 12 for ARR)
         sku_prices = {
-            "aican-starter-monthly": 29.0 * 12,   # $29/mo → $348 ARR
-            "aican-pro-monthly": 99.0 * 12,       # $99/mo → $1,188 ARR
-            "aican-enterprise-monthly": 499.0 * 12,  # $499/mo → $5,988 ARR
+            "aican-starter-monthly": 29.0 * 12,   # $29/mo = $348 ARR
+            "aican-pro-monthly": 99.0 * 12,       # $99/mo = $1,188 ARR
+            "aican-enterprise-monthly": 499.0 * 12,  # $499/mo = $5,988 ARR
         }
 
         return sku_prices.get(product_sku, 99.0 * 12)  # Default to Pro tier
@@ -436,9 +431,9 @@ def main():
     Test the MasterTAAAgent integration with OfferSlotEngine.
 
     This validates:
-    1. LeadRecord → OfferSlotEngine context conversion
+    1. LeadRecord to OfferSlotEngine context conversion
     2. Offer evaluation based on lead characteristics
-    3. Offer → OpportunityRecord conversion
+    3. Offer to OpportunityRecord conversion
     4. End-to-end monetization workflow
     """
     print("\n" + "=" * 80)
@@ -485,84 +480,3 @@ def main():
 if __name__ == "__main__":
     import sys
     sys.exit(main())
-    Master TAA Agent for generating monetization opportunities.
-
-    This agent analyzes the current system state and generates
-    OpportunityRecord instances that can be used by the Jules Bot
-    to create autonomous improvement PRs.
-    """
-
-    def __init__(self):
-        """Initialize the Master TAA Agent."""
-        self.nnp_threshold = 0.70
-
-    def run_autonomous_loop(self) -> List[EnrichedOpportunity]:
-        """
-        Run the TAA autonomous loop and generate opportunities.
-
-        Returns:
-            List of EnrichedOpportunity instances representing improvement opportunities
-        """
-        # For P0 activation, create a sample opportunity to demonstrate functionality
-        # In production, this would analyze actual metrics from scientific_notebook.db
-
-        # Create a sample lead record
-        sample_lead = new_lead(
-            email="test-lead@aican.ai",
-            name="Sample Lead",
-            source="taa_autonomous_analysis",
-            tags=["high_value", "product_fit"]
-        )
-
-        # Create opportunity record based on TAA analysis
-        opportunity = new_opportunity(
-            lead_id=sample_lead.id,
-            stage="qualified",
-            product_sku="aican-pro-monthly",
-            estimated_value_usd=149.99,
-            probability=0.85
-        )
-
-        # Create enriched opportunity with additional context
-        enriched = EnrichedOpportunity(
-            opportunity=opportunity,
-            lead_record=sample_lead,
-            product_slot_id='h59_product_agent_v1',
-            value_arr_usd=opportunity.estimated_value_usd * 12,
-            opportunity_id=opportunity.id
-        )
-
-        return [enriched]
-
-    def run_analysis(self) -> TAAResult:
-        """
-        Run statistical analysis and return results.
-
-        Returns:
-            TAAResult with NNP score and recommended actions
-        """
-        opportunities = self.run_autonomous_loop()
-
-        # Calculate NNP score (simplified for P0)
-        nnp_score = 0.92  # Target NNP from the directive
-
-        return TAAResult(
-            nnp_score=nnp_score,
-            status="SUCCESS",
-            action="AUTONOMOUS_PR_READY",
-            opportunities=opportunities
-        )
-
-
-if __name__ == "__main__":
-    # Verification test
-    agent = MasterTAAAgent()
-    opportunities = agent.run_autonomous_loop()
-
-    print(f"✅ MasterTAAAgent functional test passed")
-    print(f"✅ Generated {len(opportunities)} opportunities")
-
-    if opportunities:
-        enriched = opportunities[0]
-        print(f"✅ Sample opportunity ID: {enriched.opportunity_id[:8]}")
-        print(f"✅ Estimated value: ${enriched.value_arr_usd:.2f}")
