@@ -1,0 +1,84 @@
+name: Bus v3 Schema Validator
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - '**.jsonl'
+      - 'bus_outbox.jsonl'
+      - 'message_bus.jsonl'
+      - 'schema/bus_v3.json'
+      - 'tools/validate_bus_v3.py'
+      - '.github/workflows/bus-schema-validator.yml'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - '**.jsonl'
+      - 'schema/bus_v3.json'
+      - 'tools/validate_bus_v3.py'
+  workflow_dispatch:
+
+jobs:
+  validate-bus-messages:
+    name: Validate Bus Messages (G3 Metric)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          pip install jsonschema>=4.21
+
+      - name: Find bus JSONL files
+        id: find_files
+        run: |
+          # Find all JSONL files that might be bus messages
+          FILES=$(find . -maxdepth 1 -name "*bus*.jsonl" -o -name "message*.jsonl" | tr '\n' ' ')
+
+          if [ -z "$FILES" ]; then
+            echo "No bus JSONL files found to validate"
+            echo "files_found=false" >> $GITHUB_OUTPUT
+          else
+            echo "Found files to validate: $FILES"
+            echo "files_found=true" >> $GITHUB_OUTPUT
+            echo "files=$FILES" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Validate bus messages against v3 schema
+        if: steps.find_files.outputs.files_found == 'true'
+        run: |
+          python tools/validate_bus_v3.py ${{ steps.find_files.outputs.files }}
+
+      - name: Report G3 metric
+        if: always() && steps.find_files.outputs.files_found == 'true'
+        run: |
+          echo "## G3 Metric: Bus Message Schema Compliance" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+
+          if python tools/validate_bus_v3.py ${{ steps.find_files.outputs.files }} 2>&1 | grep -q "G3_malformed_messages: 0"; then
+            echo "✅ **PASS**: All bus messages conform to v3 schema" >> $GITHUB_STEP_SUMMARY
+            echo "- G3_malformed_messages: 0" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "❌ **FAIL**: Some bus messages violate v3 schema" >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+            python tools/validate_bus_v3.py ${{ steps.find_files.outputs.files }} 2>&1 || true >> $GITHUB_STEP_SUMMARY
+            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: No bus files (skip validation)
+        if: steps.find_files.outputs.files_found == 'false'
+        run: |
+          echo "ℹ️ No bus JSONL files found - validation skipped" >> $GITHUB_STEP_SUMMARY
+          echo "This is expected if no bus messages exist in this commit." >> $GITHUB_STEP_SUMMARY
