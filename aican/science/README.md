@@ -16,6 +16,21 @@ The AiCan Dev Scientific Method enables rapid, data-driven experimentation with 
 4. **Guardrails**: Real-time monitoring with automatic rollback
 5. **Bus Integration**: Multi-agent experiment coordination via v3 protocol
 
+## Installation
+
+### Dependencies
+
+The Scientific Method framework requires statistical libraries:
+
+```bash
+pip install numpy scipy
+```
+
+Optional (for advanced power analysis):
+```bash
+pip install statsmodels
+```
+
 ## Quick Start
 
 ### Basic Usage
