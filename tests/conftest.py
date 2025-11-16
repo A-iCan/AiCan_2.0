@@ -554,3 +554,59 @@ def cleanup_test_environment():
     # Cleanup code here
     # Reset global state, clear caches, etc.
     asyncio.get_event_loop().close_if_alive = lambda: None
+
+
+# ============================================================================
+# TAA Infrastructure Fixtures (Phase 2.1: Pytest Isolation)
+# ============================================================================
+
+@pytest.fixture(scope="function")
+def isolated_db_connection():
+    """
+    Provides an isolated, in-memory SQLite database for TAA testing.
+
+    Each test gets a fresh database with the same schema as the production
+    scientific_notebook.db, ensuring tests don't interfere with each other
+    or pollute the production database.
+
+    Schema matches: agents/taa_system/init_database.py
+
+    Yields:
+        sqlite3.Connection: Isolated database connection with activity_logs table
+
+    Usage:
+        def test_agent_logging(isolated_db_connection):
+            cursor = isolated_db_connection.cursor()
+            cursor.execute(
+                "INSERT INTO activity_logs (agent_id, event_type, value) VALUES (?, ?, ?)",
+                ('H62_PRUNER', 'CODE_REDUNDANCY_CHECK', 4.5)
+            )
+            isolated_db_connection.commit()
+
+            cursor.execute("SELECT value FROM activity_logs WHERE agent_id = 'H62_PRUNER'")
+            assert cursor.fetchone()[0] == 4.5
+    """
+    import sqlite3
+
+    # Create in-memory database for isolation
+    conn = sqlite3.connect(":memory:")
+    cursor = conn.cursor()
+
+    # Create activity_logs table (matches production schema)
+    cursor.execute("""
+        CREATE TABLE activity_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            agent_id TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            value REAL NOT NULL,
+            metadata TEXT,
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    conn.commit()
+
+    # Yield connection to test
+    yield conn
+
+    # Cleanup: Close connection after test
+    conn.close()
