@@ -56,7 +56,9 @@ class ProductAgent:
         """Loads canonical product specification data for grounding."""
         try:
             with open(PRODUCT_SPEC_PATH, 'r') as f:
-                data = yaml.safe_load(f)
+                # Load only first document (valid products), ignore test data in subsequent documents
+                documents = list(yaml.safe_load_all(f))
+                data = documents[0] if documents else {}
             print(f"[ProductAgent] Grounding specs loaded from {PRODUCT_SPEC_PATH}.")
             return data
         except Exception as e:

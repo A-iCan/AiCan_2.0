@@ -42,7 +42,7 @@ CHECKS: Dict[str, List[List[str]]] = {
     "offer_slots_instantiates": [
         ["python3", "-c",
          "from aican.monetization.offer_slots import OfferSlotEngine; "
-         "engine = OfferSlotEngine.__new__(OfferSlotEngine); "
+         "engine = OfferSlotEngine(); "
          "assert engine is not None; "
          "print('✓ OfferSlotEngine instantiates')"],
     ],
@@ -74,7 +74,7 @@ CHECKS: Dict[str, List[List[str]]] = {
          "slot_id = config['offer_slots'][0]['id']; "
          "offer = engine.get_offer(slot_id=slot_id, event='automation_run_completed', "
          "context={'status': 'success', 'user': {'id': 'test_user', 'plan': 'free', 'automation_runs_count': 10}}); "
-         "assert offer is not None or True, 'Offer evaluation works'; "
+         "assert offer is not None, 'Offer evaluation must return a valid offer'; "
          "print(f'✓ OfferSlotEngine functional ({len(config[\"offer_slots\"])} slots configured)')"],
     ],
 
@@ -85,6 +85,15 @@ CHECKS: Dict[str, List[List[str]]] = {
     ],
 
     "message_bus_populated": [
+        ["bash", "-c",
+         "if [ -s .aican/message_bus.jsonl ]; then "
+         "  lines=$(wc -l < .aican/message_bus.jsonl); "
+         "  echo \"✓ Message bus has $lines lines\"; "
+         "  exit 0; "
+         "else "
+         "  echo '✗ Message bus is empty or missing'; "
+         "  exit 1; "
+         "fi"],
         ["python3", "-c",
          "import json, sys; "
          "from pathlib import Path; "
