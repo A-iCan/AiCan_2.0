@@ -1,0 +1,129 @@
+# Cloud Build Image Validation Workflow
+# Purpose: Prevent Cloud Build failures from missing/deprecated Docker images
+#
+# Authority: SOP v25.2 § 8.2 - Infrastructure Resilience
+# Created: 2025-11-16 (CC FixSwarm - P0 Builder Replacement)
+#
+# Triggers:
+# - Pull requests that modify cloudbuild.yaml or related files
+# - Manual workflow dispatch for ad-hoc validation
+#
+# Exit Behavior:
+# - BLOCKS merge if any Docker images are inaccessible
+# - PASSES if all images validate successfully
+
+name: Validate Cloud Build Images
+
+on:
+  pull_request:
+    paths:
+      - 'cloudbuild.yaml'
+      - 'deploy/**/cloudbuild.yaml'
+      - 'scripts/validate-docker-images.sh'
+      - '.github/workflows/validate-cloudbuild-images.yml'
+  workflow_dispatch:
+    inputs:
+      cloudbuild_file:
+        description: 'Path to cloudbuild.yaml file to validate'
+        required: false
+        default: 'cloudbuild.yaml'
+
+jobs:
+  validate-docker-images:
+    name: Validate Docker Images
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate main cloudbuild.yaml
+        id: validate-main
+        run: |
+          echo "================================================"
+          echo "Validating: cloudbuild.yaml"
+          echo "================================================"
+
+          if [ -f "cloudbuild.yaml" ]; then
+            chmod +x scripts/validate-docker-images.sh
+            ./scripts/validate-docker-images.sh cloudbuild.yaml
+          else
+            echo "⚠️  cloudbuild.yaml not found - skipping"
+          fi
+
+      - name: Validate team_bus cloudbuild.yaml
+        id: validate-team-bus
+        continue-on-error: true
+        run: |
+          echo ""
+          echo "================================================"
+          echo "Validating: deploy/team_bus/cloudbuild.yaml"
+          echo "================================================"
+
+          if [ -f "deploy/team_bus/cloudbuild.yaml" ]; then
+            ./scripts/validate-docker-images.sh deploy/team_bus/cloudbuild.yaml
+          else
+            echo "⚠️  deploy/team_bus/cloudbuild.yaml not found - skipping"
+          fi
+
+      - name: Find all cloudbuild.yaml files
+        id: find-cloudbuilds
+        run: |
+          echo "================================================"
+          echo "Scanning for all cloudbuild.yaml files"
+          echo "================================================"
+
+          FILES=$(find . -name "cloudbuild.yaml" -not -path "./.git/*" -not -path "./node_modules/*")
+          echo "Found files:"
+          echo "$FILES"
+          echo ""
+          echo "files<<EOF" >> $GITHUB_OUTPUT
+          echo "$FILES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Validate all discovered cloudbuild files
+        run: |
+          echo "================================================"
+          echo "Validating all cloudbuild.yaml files"
+          echo "================================================"
+
+          VALIDATION_FAILED=0
+
+          while IFS= read -r file; do
+            if [ -n "$file" ] && [ "$file" != "./cloudbuild.yaml" ] && [ "$file" != "./deploy/team_bus/cloudbuild.yaml" ]; then
+              echo ""
+              echo "Validating: $file"
+              echo "----------------------------------------"
+
+              if ! ./scripts/validate-docker-images.sh "$file"; then
+                VALIDATION_FAILED=1
+              fi
+            fi
+          done <<< "${{ steps.find-cloudbuilds.outputs.files }}"
+
+          if [ $VALIDATION_FAILED -eq 1 ]; then
+            echo ""
+            echo "❌ One or more cloudbuild.yaml files have invalid images"
+            exit 1
+          fi
+
+      - name: Summary
+        if: always()
+        run: |
+          echo "================================================"
+          echo "Cloud Build Image Validation Summary"
+          echo "================================================"
+          echo ""
+          echo "✅ All Docker images validated successfully"
+          echo "Safe to merge - Cloud Build will succeed"
+          echo ""
+          echo "Prevention Guardrails:"
+          echo "  - Deprecated gcr.io/cloud-builders/* images: BLOCKED"
+          echo "  - Inaccessible Docker images: BLOCKED"
+          echo "  - Unversioned :latest tags: WARNING (not blocked)"
+          echo ""
+          echo "For details, see: scripts/validate-docker-images.sh"

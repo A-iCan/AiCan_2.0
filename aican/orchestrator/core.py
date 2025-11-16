@@ -773,6 +773,7 @@ class AiCanOrchestrator(BaseOrchestrator):
 
         # Initialize Tu Agent Supervisor - Primary approval authority
         from aican.agents.tu_agent_supervisor import TuAgentSupervisor
+        from aican.agents.claude_agent import ClaudeAgent
 
         self.tu_agent = TuAgentSupervisor()
         self.logger.info("Tu Agent Supervisor initialized - Chain of command active")
@@ -783,10 +784,14 @@ class AiCanOrchestrator(BaseOrchestrator):
             "conditional": ConditionalStrategy(),
             "pipeline": PipelineStrategy(),
             "adaptive": AdaptiveStrategy(),
+            "claude": self.execute_claude_agent,
         }
         self.workflow_executor = WorkflowExecutor()
         self.task_manager = TaskManager()
         self.agents = {}  # Agent registry
+
+        # Register the ClaudeAgent
+        self.register_agent("claude_agent", ClaudeAgent())
 
         # Create circuit breakers for common operations
         self._setup_circuit_breakers()
@@ -986,6 +991,25 @@ class AiCanOrchestrator(BaseOrchestrator):
             )
 
         return health_data
+
+    async def execute_claude_agent(self, workflow_config: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute the Claude agent with a given prompt."""
+        claude_agent = self.get_agent("claude_agent")
+        if not claude_agent:
+            return {"status": "error", "message": "Claude agent not found."}
+
+        prompt = workflow_config.get("prompt", "Hello, Claude!")
+        messages = [Message(role="user", content=prompt)]
+        context = AgentContext(agent_id="claude_agent")
+
+        response = await claude_agent.execute(messages, context)
+        return {
+            "strategy": "claude",
+            "status": "completed",
+            "workflow_id": workflow_config.get("workflow_id", "unknown"),
+            "response": response.message.content,
+        }
+
 
 
 # Factory function for creating orchestrator instances

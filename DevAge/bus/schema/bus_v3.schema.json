@@ -1,0 +1,134 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/A-iCan/AiCan_2.0/bus/v3/schema",
+  "title": "AiCan Bus Message v3 Schema",
+  "description": "Production-grade event-driven coordination schema based on CloudEvents CNCF, AWS EventBridge, and Google Cloud EventArc patterns",
+  "type": "object",
+  "required": [
+    "schema",
+    "kind",
+    "role",
+    "from",
+    "to",
+    "priority",
+    "idempotency_key",
+    "correlation_id",
+    "ts"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "v3",
+      "description": "Schema version identifier"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["MESSAGE", "DIRECTIVE", "STATUS", "ERROR", "LOG", "ACK", "COORDINATION", "ASSESSMENT", "TELEMETRY"],
+      "description": "Message kind/type"
+    },
+    "role": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,}$",
+      "description": "Logical role (CC, CU, CG, GH, CD, GG, TU, SYSTEM, etc.)"
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^[A-Z]{2,}$",
+      "description": "Sender agent identifier"
+    },
+    "to": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z_]{2,}$"
+      },
+      "minItems": 1,
+      "description": "List of recipient agents or roles"
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["P0", "P1", "P2", "P3", "P4"],
+      "description": "Priority level (P0=critical, P1=high, P2=normal, P3=low, P4=backlog)"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Unique key for duplicate detection, format: {agent}:{issue}:{timestamp}:{sequence}"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Correlation identifier for request-response tracking"
+    },
+    "ts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp with timezone (YYYY-MM-DDTHH:MM:SS.sssZ)"
+    },
+    "pointers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(https?://|file://|/).*"
+      },
+      "description": "URLs or file paths to resources (no embedded payloads)"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 200,
+      "description": "Short single-sentence summary"
+    },
+    "body": {
+      "type": "string",
+      "description": "Human-readable content, markdown allowed"
+    },
+    "meta": {
+      "type": "object",
+      "description": "Additional metadata (source, iteration, etc.)"
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": ["pending", "in_progress", "completed", "partial", "failed"]
+        },
+        "directives_processed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "directives_failed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "reason"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Status information for STATUS messages"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,124 @@
+# DevAge Agent Definition: Cost Monitoring Agent (H63)
+# Industry patterns: Google Cloud Billing, AWS Cost Anomaly Detection, Azure Cost Management
+#
+# Cost Governance Strategy: Real-time budget guardrails (following Google Cloud Budget Alerts pattern)
+# - Track LLM costs via BigQuery billing export
+# - Alert on budget thresholds (80%, 100%, 150%)
+# - Target: 100% detection within 1 hour, <1% false positives
+# - Revenue protection: Prevent margin erosion from cost overruns
+
+id: CostMonitoringAgent
+name: Cost Monitoring and Guardrail Agent
+version: "1.0.0"
+
+description: |
+  Enforces cost guardrails for LLM operations through real-time budget monitoring
+  and automated alerting. Follows production patterns from Google Cloud Billing,
+  AWS Cost Anomaly Detection, and Azure Cost Management + Governance.
+
+  Key Capabilities:
+  - Real-time cost tracking via BigQuery billing export
+  - Multi-threshold alerting (WARNING/CRITICAL/EMERGENCY)
+  - Service and project cost attribution
+  - Automated alert publishing to Pub/Sub
+  - Cost trend analysis and projections
+  - Optimization recommendations
+
+  Cost Control Target: 100% detection of budget breaches within 1 hour
+  False Positive Target: <1% (minimize alert fatigue)
+
+tools:
+  - bigquery_billing_export    # Query GCP billing data
+  - pubsub_publisher           # Publish alerts
+  - cloud_monitoring           # Cost metrics and dashboards
+  - budget_api                 # Programmatic budget management
+  - github_issues              # Alert escalation to Team Bus
+
+bus_interface:
+  listens_to:
+    - DIRECTIVE/CostAssessmentRequest
+    - DIRECTIVE/BudgetViolationCheck
+    - SCHEDULE/WeeklyCostReport         # Scheduled weekly assessment
+  emits:
+    - ALERT/CostBudgetBreach
+    - ALERT/CostBudgetWarning
+    - STATUS/WeeklyCostReport
+    - METRIC/CostUtilization
+
+scope: DevAge/governance
+config_path: DevAge/experiments/h63-cost-monitoring-agent.yaml
+
+# Security & Compliance (Google Cloud IAM pattern)
+security:
+  data_classification: "confidential"  # Billing data, cost metrics
+  encryption: "CMEK"                   # Customer-managed encryption keys
+  audit_logging: true
+  vpc_sc_perimeter: "governance_operations"
+  required_roles:
+    - roles/bigquery.dataViewer        # Read billing export
+    - roles/pubsub.publisher           # Publish alerts
+    - roles/monitoring.metricWriter    # Write cost metrics
+
+# Observability (OpenAI + Google Cloud pattern)
+observability:
+  tracing: true
+  metrics_export: "bigquery"
+  log_level: "info"
+  alert_on_guardrail_violations: true
+  dashboards:
+    - "cost_utilization_dashboard"     # Real-time cost tracking
+    - "alert_effectiveness_dashboard"  # Alert latency and accuracy
+
+# Cost Management (This agent monitors itself!)
+cost_optimization:
+  query_optimization: true          # Minimize BigQuery scan costs
+  incremental_queries: true         # Query only new data
+  result_caching: true              # Cache query results (1 hour TTL)
+  budget_alerts:
+    daily_max_usd: 0.10             # Max $0.10/day for monitoring operations
+    per_operation_max_usd: 0.01     # Max $0.01 per cost query
+
+# Guardrails (Industry pattern: Google Cloud Budget thresholds)
+guardrails:
+  hard_limits:
+    detection_latency_seconds: 3600   # Must detect breach within 1 hour
+    query_timeout_seconds: 30         # BigQuery query timeout
+    alert_delivery_timeout_seconds: 10  # Pub/Sub publish timeout
+  thresholds:
+    info: 0.50                        # 50% utilization (info alert)
+    warning: 0.80                     # 80% utilization (warning alert)
+    critical: 1.00                    # 100% utilization (critical alert)
+    emergency: 1.50                   # 150% utilization (emergency alert)
+
+# Experiment configuration
+experiment:
+  id: "H63-COST-MONITORING-GUARDRAIL"
+  hypothesis: "Automated cost monitoring prevents budget overruns with <1% false positives"
+  primary_metric: "breach_detection_rate"  # % of actual breaches detected
+  secondary_metrics:
+    - "false_positive_rate"                # % of alerts that were false alarms
+    - "detection_latency_seconds"          # Time from breach to alert
+    - "alert_actionability"                # % of alerts leading to action
+  success_criteria:
+    breach_detection_rate: 1.00            # 100% detection
+    false_positive_rate: 0.01              # <1% false positives
+    detection_latency_seconds: 3600        # <1 hour detection
+
+# Integration with AiCan ecosystem
+integration:
+  monitoring_targets:
+    - "H59-PRODUCT-AGENT"                  # Monitor product agent costs
+    - "H60-SALES-PRICING-AGENT"            # Monitor pricing agent costs
+    - "H61-LEAD-SCORING-AGENT"             # Monitor lead scoring costs
+  budget_allocation:
+    weekly_budget_usd: 40.00               # Total weekly LLM budget
+    per_agent_budget_usd:
+      H59: 15.00                           # Product agent allocation
+      H60: 15.00                           # Sales pricing allocation
+      H61: 10.00                           # Lead scoring allocation
+  escalation:
+    threshold: "CRITICAL"                  # Escalate on critical alerts
+    channels:
+      - "pubsub:cost-guardrail-alerts"     # Pub/Sub notification
+      - "github:issue#216"                 # Team Bus coordination
+      - "slack:#cost-alerts"               # Real-time Slack notification

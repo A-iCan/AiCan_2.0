@@ -31,8 +31,12 @@ reports/
 
 # Data and artifacts
 *.db
+*.db-journal
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
+*.sqlite3-journal
 *.log
 *.png
 *.jpg
@@ -42,7 +46,7 @@ reports/
 *.json
 !pyproject.toml
 !package.json
-!vercel.json
+!config/offer_slots.json
 
 # IDE
 .idea/
@@ -64,6 +68,11 @@ aican_artifacts/
 .terraform/
 *.tfstate
 *.tfstate.backup
+terraform.tfvars  # Contains sensitive GCP project IDs and credentials
+
+# ADSM Dev Science logs
+dev_science_logs.jsonl
+*.jsonl
 
 # Docker
 docker-compose.override.yml
@@ -189,6 +198,7 @@ infographics/
 *.mov
 DevAge/bus/var_bus.jsonl
 DevAge/bus/var_bus.jsonl.lock
+bxs_standalone/
 
 # Git worktrees
 .worktrees/

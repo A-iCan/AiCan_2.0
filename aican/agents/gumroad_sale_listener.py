@@ -7,18 +7,18 @@ Pattern: Continuous polling daemon (60s interval)
 Part of the Red Team Blocker #2 solution for end-to-end customer journey.
 """
 import json
-import time
 import sys
+import time
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
-# Paths
-BUS_PATH = Path("/Users/nguythe/DevAge/bus/message_bus.jsonl")
-STATE_FILE = Path("/Users/nguythe/AiCan_2.0/aican/agents/processed_sales.json")
+# Paths - relative to project root
+PROJECT_ROOT = Path(__file__).parent.parent.parent
+BUS_PATH = PROJECT_ROOT / "DevAge" / "bus" / "message_bus.jsonl"
+STATE_FILE = PROJECT_ROOT / "aican" / "agents" / "processed_sales.json"
 
 # Import outbox writer for posting triggers
-sys.path.insert(0, str(Path(__file__).parent.parent))
-from agents.io.outbox_writer import post_bus_message
+from aican.agents.io.outbox_writer import post_bus_message
 
 AGENT_ID = "gumroad_sale_listener"
 POLL_INTERVAL = 60  # seconds
@@ -52,14 +52,14 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
     if not BUS_PATH.exists():
         print(f"⚠️  Bus file not found: {BUS_PATH}", file=sys.stderr)
         return []
-    
+
     try:
         with BUS_PATH.open('r') as f:
             lines = f.readlines()
-        
+
         # Take last N lines
         recent_lines = lines[-n:] if len(lines) > n else lines
-        
+
         messages = []
         for line in recent_lines:
             try:
@@ -67,7 +67,7 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
                 messages.append(msg)
             except json.JSONDecodeError:
                 continue  # Skip malformed lines
-        
+
         return messages
     except Exception as e:
         print(f"❌ Error reading bus: {e}", file=sys.stderr)
@@ -77,14 +77,14 @@ def read_recent_bus_messages(n: int = 100) -> List[Dict]:
 def find_gumroad_sales(messages: List[Dict], processed: set) -> List[Dict]:
     """Filter for unprocessed GUMROAD_SALE events."""
     sales = []
-    
+
     for msg in messages:
         # Check if this is a GUMROAD_SALE event
         if msg.get("from") == "GUMROAD_WEBHOOK" and msg.get("type") == "TELEMETRY":
             body = msg.get("body", {})
             if body.get("action") == "SALE":
                 sale_id = body.get("sale_id")
-                
+
                 # Skip if already processed
                 if sale_id and sale_id not in processed:
                     sales.append({
@@ -96,7 +96,7 @@ def find_gumroad_sales(messages: List[Dict], processed: set) -> List[Dict]:
                         "storybook_url": body.get("storybook_url"),
                         "timestamp": msg.get("ts")
                     })
-    
+
     return sales
 
 
@@ -113,7 +113,7 @@ def trigger_audit(sale: Dict) -> bool:
             "price": sale.get("price"),
             "timestamp": sale.get("timestamp")
         }
-        
+
         cid = post_bus_message(
             from_id=AGENT_ID,
             to="dsm_audit_coordinator",
@@ -122,10 +122,10 @@ def trigger_audit(sale: Dict) -> bool:
             priority="P0",
             sop="v17.2"
         )
-        
+
         print(f"✅ Triggered audit for sale {sale['sale_id']}: {cid}")
         return True
-        
+
     except Exception as e:
         print(f"❌ Failed to trigger audit for {sale['sale_id']}: {e}", file=sys.stderr)
         return False
@@ -134,40 +134,40 @@ def trigger_audit(sale: Dict) -> bool:
 def run_once() -> int:
     """Run one polling cycle. Returns number of sales processed."""
     print(f"🔍 Polling bus for GUMROAD_SALE events...")
-    
+
     # Load processed sales
     processed = load_processed_sales()
     print(f"   Already processed: {len(processed)} sale(s)")
-    
+
     # Read recent bus messages
     messages = read_recent_bus_messages(n=100)
     print(f"   Read {len(messages)} recent messages")
-    
+
     # Find new sales
     new_sales = find_gumroad_sales(messages, processed)
-    
+
     if not new_sales:
         print(f"   No new sales detected")
         return 0
-    
+
     print(f"🎉 Found {len(new_sales)} new sale(s)!")
-    
+
     # Process each sale
     successful = 0
     for sale in new_sales:
         print(f"\n📦 Processing sale: {sale['sale_id']}")
         print(f"   Customer: {sale.get('email')}")
         print(f"   Repo: {sale.get('repo_url')}")
-        
+
         if trigger_audit(sale):
             processed.add(sale["sale_id"])
             successful += 1
-    
+
     # Save updated processed list
     if successful > 0:
         save_processed_sales(processed)
         print(f"\n✅ Processed {successful} new sale(s)")
-    
+
     return successful
 
 
@@ -178,7 +178,7 @@ def run_daemon():
     print(f"   Bus: {BUS_PATH}")
     print(f"   State: {STATE_FILE}")
     print("")
-    
+
     cycle = 0
     while True:
         try:
@@ -186,9 +186,9 @@ def run_daemon():
             print(f"\n{'='*60}")
             print(f"Cycle #{cycle} - {time.strftime('%Y-%m-%d %H:%M:%S')}")
             print(f"{'='*60}")
-            
+
             count = run_once()
-            
+
             if count > 0:
                 # Post status update to bus
                 post_bus_message(
@@ -204,10 +204,10 @@ def run_daemon():
                     priority="P1",
                     sop="v17.2"
                 )
-            
+
             print(f"\n💤 Sleeping for {POLL_INTERVAL}s...")
             time.sleep(POLL_INTERVAL)
-            
+
         except KeyboardInterrupt:
             print(f"\n\n🛑 Daemon stopped by user")
             break
@@ -219,12 +219,12 @@ def run_daemon():
 
 if __name__ == "__main__":
     import argparse
-    
+
     parser = argparse.ArgumentParser(description="Gumroad Sale Listener Agent")
     parser.add_argument("--once", action="store_true", help="Run once and exit (for testing)")
     parser.add_argument("--daemon", action="store_true", help="Run as continuous daemon")
     args = parser.parse_args()
-    
+
     if args.once:
         count = run_once()
         sys.exit(0 if count >= 0 else 1)

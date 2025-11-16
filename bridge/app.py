@@ -38,10 +38,10 @@ except ImportError:
 app = Flask(__name__)
 
 # Configuration from environment variables
-ORCHESTRATOR_APP_ID = os.getenv("ORCHESTRATOR_APP_ID", "2182121")
+ORCHESTRATOR_APP_ID = os.getenv("ORCHESTRATOR_APP_ID")  # Required - no default for security
 ORCHESTRATOR_PRIVATE_KEY = os.getenv("ORCHESTRATOR_PRIVATE_KEY", "")
 BRIDGE_HMAC_SECRET = os.getenv("BRIDGE_HMAC_SECRET", "")
-BRIDGE_OWNER_REPO = os.getenv("BRIDGE_OWNER_REPO", "teano-uTTu-9788/AiCan_2.0")
+BRIDGE_OWNER_REPO = os.getenv("BRIDGE_OWNER_REPO", "A-iCan/AiCan_2.0")  # Updated to org account
 REDIS_URL = os.getenv("REDIS_URL", "")
 ALLOWED_WRITE_PREFIX = "DevAge/coordination/"
 FORBIDDEN_PATHS = [".github/", "workflows/", "secrets/"]

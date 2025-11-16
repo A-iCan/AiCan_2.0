@@ -1,10 +1,11 @@
 """
-AiCan 2.0 Integration Module
+AiCan Integrations Module
 
-This module provides integration layers for maintaining compatibility with
-the Tu Agent hierarchy and orchestrating enhanced workflow components.
+External service integrations following industry best practices:
+- GitHub: Issue-based bus (AWS EventBridge pattern)
+- Future: Slack, Discord, email notifications
 """
 
-from .tu_agent_integration import EnhancedWorkflowOrchestrator, TuAgentApprovalManager
+from .github_bus import GitHubBusClient
 
-__all__ = ["EnhancedWorkflowOrchestrator", "TuAgentApprovalManager"]
+__all__ = ['GitHubBusClient']
