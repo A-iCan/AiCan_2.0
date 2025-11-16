@@ -1,0 +1,325 @@
+# [A]iCan Dev Scientific Method Experiment Specification
+# Hypothesis (H63): Real-time cost monitoring prevents budget overruns with minimal false positives
+#
+# Strategic Context:
+# - Current Risk: Uncontrolled LLM costs threaten 40% margin floor (per H59/H60/H61 monetization strategy)
+# - Cost Volatility: Pay-per-token model creates unpredictable COGS
+# - Scale Risk: 600+ CC sessions could cause budget overruns without governance
+#
+# Experiment Goal:
+# Validate that automated cost monitoring can:
+# 1. Detect 100% of budget breaches within 1 hour
+# 2. Maintain <1% false positive rate (minimize alert fatigue)
+# 3. Provide actionable cost attribution and optimization recommendations
+
+id: H63-COST-MONITORING-GUARDRAIL
+title: "Cost Monitoring Agent - LLM Budget Guardrail Enforcement"
+owner: "cc.claude-code"
+status: "experiment"  # Hypothesis (H) → Experiment (E)
+
+# === HYPOTHESIS STATEMENT ===
+hypothesis: |
+  If we implement real-time cost monitoring with BigQuery billing export analysis,
+  Then we will detect 100% of budget breaches within 1 hour with <1% false positive rate,
+  Because automated query-based monitoring provides faster, more accurate detection than manual review.
+
+  Specific Prediction:
+  - Breach detection rate: 100% (all breaches detected)
+  - Detection latency: <1 hour from breach occurrence
+  - False positive rate: <1% (minimize unnecessary alerts)
+  - Cost attribution accuracy: 100% (correct service/project mapping)
+
+# === BASELINE & VARIANTS ===
+baseline:
+  method: "manual_cost_review"
+  frequency: "weekly"
+  detection_latency_hours: 168  # Weekly review = 7 days = 168 hours
+  false_positive_rate: 0.20     # 20% false positives (manual errors)
+  cost_usd: 0                   # No infrastructure cost (manual labor only)
+
+variants:
+  - name: "automated_cost_monitoring"
+    agent: "CostMonitoringAgentH63"
+    method: "bigquery_billing_export"
+    frequency: "hourly"           # Query every hour for near real-time
+    query_pattern: "incremental"  # Query only new data since last run
+    alert_channels:
+      - "pubsub:cost-guardrail-alerts"
+      - "github:issue#216"
+    target_metrics:
+      detection_latency_seconds: 3600  # <1 hour
+      false_positive_rate: 0.01        # <1%
+      breach_detection_rate: 1.00      # 100%
+
+# === TRAFFIC & SAMPLING ===
+traffic:
+  strategy: "production_monitoring"  # Monitor all production LLM usage
+  scope:
+    - "H59-PRODUCT-AGENT"
+    - "H60-SALES-PRICING-AGENT"
+    - "H61-LEAD-SCORING-AGENT"
+  min_samples: 30                    # Minimum 30 cost assessments for statistical significance
+  duration_days: 14                  # 2-week experiment period
+
+# === METRICS ===
+metrics:
+  primary: "breach_detection_rate"  # % of actual budget breaches detected
+
+  secondary:
+    - "detection_latency_seconds"          # Time from breach to alert
+    - "false_positive_rate"                # % of alerts that were false alarms
+    - "cost_attribution_accuracy"          # % of costs correctly mapped to service/project
+    - "alert_actionability"                # % of alerts leading to corrective action
+    - "query_cost_usd"                     # Cost of running monitoring queries
+    - "data_freshness_hours"               # Staleness of billing data
+
+  business:
+    - "prevented_budget_overruns_usd"      # $ saved by early detection
+    - "margin_floor_violations_prevented"  # # of times 40% margin protected
+    - "cost_visibility_improvement"        # Quality of cost breakdown insights
+
+# === GUARDRAILS (Hard Limits) ===
+guardrails:
+  hard_limits:
+    # Performance
+    detection_latency_seconds: 3600        # Must detect within 1 hour
+    query_timeout_seconds: 30              # BigQuery query must complete in 30s
+    alert_delivery_timeout_seconds: 10     # Pub/Sub publish must complete in 10s
+
+    # Accuracy
+    false_positive_rate: 0.05              # Max 5% false positives (abort if exceeded)
+    minimum_breach_detection_rate: 0.95    # Must detect at least 95% of breaches
+
+    # Cost
+    monitoring_cost_per_assessment_usd: 0.01  # Max $0.01 per cost check
+    monitoring_budget_daily_usd: 0.50         # Max $0.50/day for monitoring ops
+
+  budget_thresholds:
+    weekly_budget_usd: 40.00               # Total weekly LLM budget (from H59/H60/H61 strategy)
+    info_threshold_pct: 50                 # Info alert at 50% utilization
+    warning_threshold_pct: 80              # Warning alert at 80% utilization
+    critical_threshold_pct: 100            # Critical alert at 100% utilization
+    emergency_threshold_pct: 150           # Emergency alert at 150% utilization
+
+  data_quality:
+    max_data_staleness_hours: 4            # Billing data must be <4 hours old
+    minimum_cost_granularity_usd: 0.01     # Cost data accurate to $0.01
+
+# === SUCCESS CRITERIA ===
+success_criteria:
+  # Primary (Hard Requirements)
+  breach_detection_rate:
+    target: 1.00                           # 100% detection
+    threshold: 0.95                        # Must achieve at least 95%
+    critical: true
+
+  detection_latency_seconds:
+    target: 1800                           # Target: 30 minutes
+    threshold: 3600                        # Max: 1 hour
+    critical: true
+
+  false_positive_rate:
+    target: 0.00                           # Target: 0% false positives
+    threshold: 0.01                        # Max: 1% false positives
+    critical: true
+
+  # Secondary (Quality Metrics)
+  cost_attribution_accuracy:
+    target: 1.00                           # 100% accurate attribution
+    threshold: 0.95                        # Min: 95% accuracy
+
+  query_cost_usd:
+    target: 0.005                          # Target: $0.005 per assessment
+    threshold: 0.01                        # Max: $0.01 per assessment
+
+# === STATISTICAL VALIDATION ===
+statistical:
+  test: "proportion_test"                  # Test detection rate proportion
+  significance: 0.05                       # p < 0.05 (95% confidence)
+  sample_size: 30                          # Minimum 30 cost assessments
+  comparison: "baseline_vs_variant"        # Compare to manual review baseline
+
+  verdict_logic: |
+    IF (breach_detection_rate >= 0.95) AND
+       (detection_latency_seconds <= 3600) AND
+       (false_positive_rate <= 0.01) AND
+       (p_value < 0.05)
+    THEN PASS → Promote to Phase P (Production)
+    ELSE FAIL → Iterate (return to E) or Omit
+
+# === RISK ASSESSMENT ===
+risks:
+  - risk: "BigQuery billing data delayed >4 hours"
+    probability: "low"
+    impact: "medium"
+    mitigation: "Accept delay, focus on trend detection vs real-time"
+
+  - risk: "False positives cause alert fatigue"
+    probability: "medium"
+    impact: "high"
+    mitigation: "Implement 80%/100%/150% thresholds to reduce noise"
+
+  - risk: "Monitoring queries incur unexpected costs"
+    probability: "low"
+    impact: "low"
+    mitigation: "Incremental queries, result caching, budget alerts on monitoring"
+
+  - risk: "Pub/Sub alerts fail to deliver"
+    probability: "low"
+    impact: "high"
+    mitigation: "Fallback to GitHub Issues, CloudWatch alarms"
+
+overall_risk_level: "low"  # Well-scoped experiment with clear guardrails
+
+# === EXPERIMENT PHASES (AiDSM) ===
+phases:
+  # Phase E: Experiment Setup (2-3 hours)
+  setup:
+    duration_hours: 3
+    tasks:
+      - "Configure BigQuery billing export (if not already enabled)"
+      - "Create Pub/Sub topic: cost-guardrail-alerts"
+      - "Deploy H63 agent to Cloud Run / ECS (containerized)"
+      - "Configure Cloud Scheduler: hourly cost assessment"
+      - "Set up monitoring dashboard for experiment metrics"
+    success_criteria:
+      - "Agent successfully queries billing export (test query)"
+      - "Alert publishing to Pub/Sub verified"
+      - "Scheduler triggers agent on hourly cadence"
+
+  # Phase X: Execution (14 days)
+  execution:
+    duration_days: 14
+    tasks:
+      - "Monitor hourly cost assessments (automated)"
+      - "Collect breach detection events (n>=30)"
+      - "Track false positive occurrences"
+      - "Measure detection latency for each breach"
+      - "Log cost attribution accuracy"
+    success_criteria:
+      - "Minimum 30 cost assessments completed"
+      - "All breach events captured"
+      - "Latency data collected for all alerts"
+
+  # Phase V: Validation (2-3 hours)
+  validation:
+    duration_hours: 3
+    tasks:
+      - "Calculate breach_detection_rate = (detected_breaches / total_breaches)"
+      - "Calculate false_positive_rate = (false_alerts / total_alerts)"
+      - "Calculate mean & P95 detection_latency_seconds"
+      - "Run proportion test (breach detection vs baseline)"
+      - "Generate evidence report with verdict"
+    success_criteria:
+      - "Statistical significance achieved (p<0.05)"
+      - "All hard requirements met (detection, latency, FP rate)"
+      - "Evidence report generated: DevAge/experiments/H63/H63_EVIDENCE_REPORT.md"
+
+# === DATA COLLECTION ===
+data_collection:
+  storage: "bigquery"
+  dataset: "devage_metrics"
+  tables:
+    - "h63_cost_assessments"               # Each hourly assessment
+    - "h63_breach_events"                  # Detected budget breaches
+    - "h63_alert_deliveries"               # Pub/Sub alert success/failure
+    - "h63_query_performance"              # BigQuery query metrics
+
+  retention_days: 90                       # 90-day audit trail
+
+  schema:
+    h63_cost_assessments:
+      - timestamp: TIMESTAMP
+      - total_cost_usd: FLOAT64
+      - budget_limit_usd: FLOAT64
+      - utilization_percent: FLOAT64
+      - status: STRING                     # COMPLIANT/WARNING/BREACH
+      - severity: STRING                   # INFO/WARNING/CRITICAL/EMERGENCY
+      - detection_latency_seconds: FLOAT64
+      - query_execution_time_ms: FLOAT64
+      - data_freshness_hours: FLOAT64
+
+# === KIO DECISION FRAMEWORK ===
+kio:
+  keep_criteria:
+    - "NNP >= 0.70"
+    - "breach_detection_rate >= 0.95"
+    - "false_positive_rate <= 0.01"
+    - "detection_latency_seconds <= 3600"
+    action: "Deploy to production as primary cost governance mechanism"
+    cascade: "Apply pattern to H64+ experiments (future agents)"
+
+  integrate_criteria:
+    - "NNP 0.40-0.69"
+    - "breach_detection_rate >= 0.80 but < 0.95"
+    action: "Iterate on query frequency, threshold tuning"
+    timeline: "1-week iteration cycle"
+
+  omit_criteria:
+    - "NNP < 0.40"
+    - "breach_detection_rate < 0.80 OR false_positive_rate > 0.05"
+    action: "Archive experiment, explore alternative monitoring approaches"
+    escalate: "User decision on fallback strategy"
+
+# === ESTIMATED RESOURCES ===
+resources:
+  cc_sessions: 2                           # Setup + validation
+  duration_total_hours: 340                # 14 days * 24 hours + 6 hours setup/validation
+  cost_breakdown:
+    bigquery_queries_usd: 5.00             # 14 days * 24 hours * $0.01/query
+    pubsub_messages_usd: 0.50              # ~336 messages * negligible cost
+    cloud_run_hosting_usd: 2.00            # 14 days * minimal compute
+    total_experiment_cost_usd: 7.50
+
+  human_time:
+    setup: "3 hours"
+    monitoring: "1 hour/day (spot checks)"
+    validation: "3 hours"
+    total: "20 hours"
+
+  timeline: "Start immediately after H63 PR merge"
+
+# === AUTHORITY & OWNERSHIP ===
+authority:
+  owner: "CC (Claude Code)"
+  technical_lead: "CC (Claude Code)"
+  escalation: "User (if production deploy or budget decision needed)"
+  approval_authority: "User (final verdict on KEEP/INTEGRATE/OMIT)"
+
+# === EXPERIMENT STATUS ===
+status:
+  current_phase: "Hypothesis (H) → Ready for Experiment (E)"
+  next_step: "Merge H63 PR → AiDSM orchestrator dispatches Phase E"
+  bus_thread: "Issue #216 (Team Bus)"
+  correlation_id: "h63-cost-monitoring-guardrail-01"
+
+# === ANTI-HALLUCINATION PROTOCOL ===
+anti_hallucination:
+  - "✅ Real data only: Query actual GCP billing export (not synthetic)"
+  - "✅ n>=30 minimum: Collect at least 30 cost assessments for statistical validity"
+  - "✅ Statistical significance: p<0.05 threshold enforced"
+  - "✅ Hard guardrails: Detection rate, latency, FP rate thresholds"
+  - "✅ Immutable audit trail: All metrics logged in BigQuery"
+  - "✅ No claims without evidence: Only measured results reported"
+  - "✅ Reproducible: Full experiment spec in YAML, rerun capability"
+
+# === REFERENCES ===
+references:
+  - "AiDSM Framework: docs/AICAN_DEV_SCIENTIFIC_METHOD.md"
+  - "Precondition Guards: docs/PRECONDITION_GUARDS.md"
+  - "Platform Model: docs/PLATFORM_MODEL.md"
+  - "Related Hypotheses: H59 (Product Agent), H60 (Sales Pricing), H61 (Lead Scoring)"
+  - "Bus Thread: Issue #216 (Team Bus for coordination)"
+  - "Google Cloud Billing Export: https://cloud.google.com/billing/docs/how-to/export-data-bigquery"
+  - "Google Cloud Budget Alerts: https://cloud.google.com/billing/docs/how-to/budgets"
+  - "AWS Cost Anomaly Detection: https://aws.amazon.com/aws-cost-management/aws-cost-anomaly-detection/"
+
+# === NEXT STEPS ===
+next_steps:
+  - "1. Merge This PR → H63 enters AiDSM Experiment (E) state"
+  - "2. AiDSM Orchestrator Reads Bus #216 → Detects H63 ready"
+  - "3. Orchestrator Dispatches to CC Session → Phase E begins"
+  - "4. Phase E→X→V Execution → Automated progression"
+  - "5. Validation Complete → Evidence report generated"
+  - "6. User Decision → Apply KIO framework"
+  - "7. If KEEP → Production deployment as primary cost governance"

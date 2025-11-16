@@ -1,0 +1,253 @@
+name: Intelligence Freshness Validator
+
+# Purpose: Detect and alert on stale intelligence that could lead to false directives
+# Runs: On schedule and when PRs mention "fix", "broken", or "failed"
+# Guards: Prevents false claims about system state
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'  # Every 30 minutes
+  pull_request:
+    types: [opened, synchronize, labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+
+jobs:
+  validate-intelligence:
+    runs-on: ubuntu-latest
+    name: Validate System State Intelligence
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 50  # Get enough history for analysis
+
+      - name: Set up environment
+        run: |
+          echo "TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_ENV
+          echo "COMMIT_TIME=$(git log -1 --format=%ct)" >> $GITHUB_ENV
+          echo "CURRENT_TIME=$(date +%s)" >> $GITHUB_ENV
+
+      - name: Calculate intelligence freshness
+        id: freshness
+        run: |
+          TIME_DIFF=$((CURRENT_TIME - COMMIT_TIME))
+          HOURS_OLD=$((TIME_DIFF / 3600))
+          MINUTES_OLD=$((TIME_DIFF / 60))
+
+          echo "hours_old=$HOURS_OLD" >> $GITHUB_OUTPUT
+          echo "minutes_old=$MINUTES_OLD" >> $GITHUB_OUTPUT
+
+          if [ $HOURS_OLD -lt 1 ]; then
+            echo "freshness=FRESH" >> $GITHUB_OUTPUT
+            echo "color=green" >> $GITHUB_OUTPUT
+          elif [ $HOURS_OLD -lt 24 ]; then
+            echo "freshness=RECENT" >> $GITHUB_OUTPUT
+            echo "color=yellow" >> $GITHUB_OUTPUT
+          else
+            echo "freshness=STALE" >> $GITHUB_OUTPUT
+            echo "color=red" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Check recent merge activity
+        id: merges
+        run: |
+          # Count merges in last hour
+          ONE_HOUR_AGO=$(date -u -d '1 hour ago' +%s)
+          RECENT_MERGES=$(git log --merges --since="1 hour ago" --oneline | wc -l)
+
+          echo "recent_merges=$RECENT_MERGES" >> $GITHUB_OUTPUT
+
+          if [ $RECENT_MERGES -gt 0 ]; then
+            echo "alert=true" >> $GITHUB_OUTPUT
+            echo "message=⚠️ $RECENT_MERGES merge(s) in last hour - intelligence may be stale" >> $GITHUB_OUTPUT
+          else
+            echo "alert=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Verify CI system states
+        id: ci_state
+        run: |
+          # Check GitHub Actions status
+          WORKFLOW_COUNT=$(find .github/workflows -name "*.yml" | wc -l)
+          echo "github_actions_workflows=$WORKFLOW_COUNT" >> $GITHUB_OUTPUT
+
+          # Check Cloud Build config
+          if [ -f "cloudbuild.yaml" ]; then
+            echo "cloud_build=present" >> $GITHUB_OUTPUT
+
+            # Check if it uses npm/pnpm (common false claim)
+            if grep -q "npm\|pnpm" cloudbuild.yaml; then
+              echo "cloud_build_uses_npm=true" >> $GITHUB_OUTPUT
+            else
+              echo "cloud_build_uses_npm=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "cloud_build=absent" >> $GITHUB_OUTPUT
+          fi
+
+          # Check package managers
+          PM_COUNT=0
+          [ -f "package-lock.json" ] && PM_COUNT=$((PM_COUNT + 1)) && echo "npm=detected" >> $GITHUB_OUTPUT
+          [ -f "pnpm-lock.yaml" ] && PM_COUNT=$((PM_COUNT + 1)) && echo "pnpm=detected" >> $GITHUB_OUTPUT
+          [ -f "yarn.lock" ] && PM_COUNT=$((PM_COUNT + 1)) && echo "yarn=detected" >> $GITHUB_OUTPUT
+          [ -f "requirements.txt" ] && PM_COUNT=$((PM_COUNT + 1)) && echo "pip=detected" >> $GITHUB_OUTPUT
+
+          echo "package_manager_count=$PM_COUNT" >> $GITHUB_OUTPUT
+
+      - name: Detect false claim patterns in PR/Issue
+        if: github.event_name == 'pull_request' || github.event_name == 'issue_comment'
+        id: claims
+        run: |
+          BODY="${{ github.event.pull_request.body || github.event.comment.body }}"
+
+          # Pattern 1: "main branch is broken" when recent merges exist
+          if echo "$BODY" | grep -iq "main.*broken\|main.*fail"; then
+            MAIN_MERGES=$(git log main --merges --since="24 hours ago" --oneline | wc -l)
+            if [ $MAIN_MERGES -gt 0 ]; then
+              echo "false_claim_main_broken=POSSIBLE" >> $GITHUB_OUTPUT
+              echo "⚠️ Claims main is broken but $MAIN_MERGES recent merges detected" >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+
+          # Pattern 2: "cloudbuild uses npm" when it uses Docker
+          if echo "$BODY" | grep -iq "cloudbuild.*npm\|cloudbuild.*pnpm"; then
+            if [ -f "cloudbuild.yaml" ]; then
+              if ! grep -q "npm\|pnpm" cloudbuild.yaml; then
+                echo "false_claim_cloudbuild_npm=TRUE" >> $GITHUB_OUTPUT
+                echo "🚨 FALSE CLAIM: cloudbuild.yaml does NOT use npm/pnpm" >> $GITHUB_STEP_SUMMARY
+              fi
+            fi
+          fi
+
+          # Pattern 3: "needs npm→pnpm migration" when already using pnpm
+          if echo "$BODY" | grep -iq "migrate.*pnpm\|npm.*pnpm"; then
+            if [ -f "pnpm-lock.yaml" ]; then
+              echo "false_claim_needs_pnpm=POSSIBLE" >> $GITHUB_OUTPUT
+              echo "⚠️ pnpm-lock.yaml already exists - may already be using pnpm" >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+
+      - name: Generate intelligence report
+        id: report
+        run: |
+          cat > /tmp/intelligence-report.md <<'EOF'
+          # 🔬 Intelligence Freshness Report
+
+          **Timestamp:** ${{ env.TIMESTAMP }}
+          **Event:** ${{ github.event_name }}
+
+          ## System State Snapshot
+
+          ### Intelligence Freshness
+          - **Status:** ${{ steps.freshness.outputs.freshness }}
+          - **Age:** ${{ steps.freshness.outputs.hours_old }} hours (${{ steps.freshness.outputs.minutes_old }} minutes)
+          - **Last Commit:** $(git log -1 --format="%h - %s (%cr)")
+
+          ### Recent Activity
+          - **Recent Merges (1h):** ${{ steps.merges.outputs.recent_merges }}
+          - **Recent Commits (24h):** $(git log --since="24 hours ago" --oneline | wc -l)
+
+          ### CI Systems Detected
+          - **GitHub Actions Workflows:** ${{ steps.ci_state.outputs.github_actions_workflows }}
+          - **Cloud Build Config:** ${{ steps.ci_state.outputs.cloud_build }}
+          - **Cloud Build Uses npm/pnpm:** ${{ steps.ci_state.outputs.cloud_build_uses_npm }}
+
+          ### Package Managers
+          - **npm:** ${{ steps.ci_state.outputs.npm || 'not detected' }}
+          - **pnpm:** ${{ steps.ci_state.outputs.pnpm || 'not detected' }}
+          - **yarn:** ${{ steps.ci_state.outputs.yarn || 'not detected' }}
+          - **pip:** ${{ steps.ci_state.outputs.pip || 'not detected' }}
+          - **Total Count:** ${{ steps.ci_state.outputs.package_manager_count }}
+
+          ### Validation Results
+          EOF
+
+          # Add claim validation results if PR/Issue
+          if [ "${{ steps.claims.outputs.false_claim_main_broken }}" == "POSSIBLE" ]; then
+            echo "- ⚠️ **Possible False Claim:** Main branch claimed broken but recent merges detected" >> /tmp/intelligence-report.md
+          fi
+
+          if [ "${{ steps.claims.outputs.false_claim_cloudbuild_npm }}" == "TRUE" ]; then
+            echo "- 🚨 **False Claim Detected:** cloudbuild.yaml does NOT use npm/pnpm (uses Docker)" >> /tmp/intelligence-report.md
+          fi
+
+          if [ "${{ steps.claims.outputs.false_claim_needs_pnpm }}" == "POSSIBLE" ]; then
+            echo "- ⚠️ **Possible False Claim:** pnpm migration may be unnecessary (pnpm-lock.yaml exists)" >> /tmp/intelligence-report.md
+          fi
+
+          cat /tmp/intelligence-report.md >> $GITHUB_STEP_SUMMARY
+
+      - name: Alert on stale intelligence
+        if: steps.freshness.outputs.freshness == 'STALE' || steps.merges.outputs.alert == 'true'
+        run: |
+          echo "::warning::Intelligence may be stale - last commit ${{ steps.freshness.outputs.hours_old }}h ago"
+          echo "::warning::${{ steps.merges.outputs.message }}"
+
+      - name: Alert on false claims (PR/Issue only)
+        if: |
+          (github.event_name == 'pull_request' || github.event_name == 'issue_comment') &&
+          (steps.claims.outputs.false_claim_main_broken == 'POSSIBLE' ||
+           steps.claims.outputs.false_claim_cloudbuild_npm == 'TRUE' ||
+           steps.claims.outputs.false_claim_needs_pnpm == 'POSSIBLE')
+        run: |
+          echo "::error::Possible false claims detected in PR/Issue description"
+          echo "::error::Review intelligence report before proceeding"
+          cat /tmp/intelligence-report.md
+
+      - name: Post to Team Bus (on false claims)
+        if: steps.claims.outputs.false_claim_cloudbuild_npm == 'TRUE'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue comment 525 -b "## 🚨 False Claim Detected
+
+          **Timestamp:** ${{ env.TIMESTAMP }}
+          **Source:** ${{ github.event.pull_request.html_url || github.event.comment.html_url }}
+
+          **False Claim:** cloudbuild.yaml requires npm→pnpm migration
+
+          **Reality:** cloudbuild.yaml uses Docker + Python (no npm/pnpm)
+
+          **Evidence:**
+          \`\`\`bash
+          $ grep -E '(npm|pnpm)' cloudbuild.yaml
+          (no results)
+
+          $ grep 'gcr.io/cloud-builders/docker' cloudbuild.yaml
+          Found: Docker builder (Python-based)
+          \`\`\`
+
+          **Action Required:** Review PR/Issue for system conflation
+
+          **Reference:** See .github/CI_SYSTEM_BOUNDARIES.md
+
+          ---
+          *Automated by Intelligence Freshness Validator*"
+
+      - name: Save intelligence state
+        run: |
+          mkdir -p .github/intelligence-cache
+          cat > .github/intelligence-cache/latest-state.json <<EOF
+          {
+            "timestamp": "${{ env.TIMESTAMP }}",
+            "freshness": "${{ steps.freshness.outputs.freshness }}",
+            "hours_old": ${{ steps.freshness.outputs.hours_old }},
+            "recent_merges": ${{ steps.merges.outputs.recent_merges }},
+            "github_actions_workflows": ${{ steps.ci_state.outputs.github_actions_workflows }},
+            "cloud_build_present": "${{ steps.ci_state.outputs.cloud_build }}",
+            "cloud_build_uses_npm": ${{ steps.ci_state.outputs.cloud_build_uses_npm }},
+            "package_managers": ${{ steps.ci_state.outputs.package_manager_count }}
+          }
+          EOF
+
+          cat .github/intelligence-cache/latest-state.json
+
+      - name: Fail on confirmed false claims
+        if: steps.claims.outputs.false_claim_cloudbuild_npm == 'TRUE'
+        run: |
+          echo "::error::Confirmed false claim - cloudbuild.yaml does NOT use npm/pnpm"
+          echo "::error::Do not proceed with npm/pnpm migration for Cloud Build"
+          exit 1

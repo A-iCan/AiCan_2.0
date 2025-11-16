@@ -227,6 +227,97 @@ To add a new specialized agent:
 4. Push tags: `git push origin --tags`
 5. GitHub Actions will handle the rest
 
+## Incident Escalation and Severity Classification
+
+When identifying issues that may require immediate attention, follow these industry-standard practices to ensure efficient resolution and avoid redundant work.
+
+### Severity Levels
+
+**P0 (Critical - Stop-Ship)**
+- Complete system failure or data loss
+- Security breach or vulnerability
+- Blocks all development work
+- Response time: Immediate
+- Example: Main branch completely broken, CI/CD cannot build
+
+**P1 (High Priority)**
+- Major feature broken
+- Significant performance degradation
+- Affects multiple users or systems
+- Response time: Within 4 hours
+- Example: Core agent failing, deployment blocked
+
+**P2 (Medium Priority)**
+- Minor feature issues
+- Non-critical bugs
+- Workaround available
+- Response time: Within 24 hours
+- Example: Documentation outdated, edge case bug
+
+**P3 (Low Priority)**
+- Cosmetic issues
+- Enhancement requests
+- Refactoring opportunities
+- Response time: Next sprint
+- Example: Code style inconsistencies, minor optimizations
+
+### Pre-Escalation Verification Checklist
+
+Before escalating an incident (especially P0/P1), complete this checklist to ensure the issue is current and actionable:
+
+1. **Sync with Latest Code**
+   ```bash
+   git checkout main
+   git pull origin main
+   git log --oneline -10  # Review recent commits
+   ```
+
+2. **Verify Issue Still Exists**
+   - Can you reproduce the issue on the current `main` branch?
+   - Check if recent commits already address the problem
+   - Review merged PRs from the last 24 hours
+
+3. **Check CI/CD Status**
+   ```bash
+   # Check latest build status
+   gh run list --limit 5
+   ```
+   - Is the latest build on `main` failing?
+   - Are failures consistent or intermittent?
+
+4. **Gather Evidence**
+   Required information for escalation:
+   - Current commit SHA: `git rev-parse HEAD`
+   - Exact error messages or logs (not screenshots of status pages)
+   - Minimal reproduction steps
+   - Impact assessment (who/what is affected)
+   - Steps already attempted to resolve
+
+5. **Review Team Activity**
+   - Check recent issues and PRs for related work
+   - Search Slack/Discord for ongoing discussions
+   - Verify no one else is already addressing the issue
+
+### Why This Matters
+
+This process prevents:
+- **Redundant hotfixes** when issues are already resolved
+- **Information lag** from working with stale branches
+- **Resource waste** from duplicate escalations
+- **False positives** from temporary or local issues
+
+> **Reference**: For detailed guidance on verification and avoiding false positive claims, see the "CRITICAL LESSON: Why Hallucinations Happen" section in [CLAUDE.md](./CLAUDE.md).
+
+### When to Skip Verification
+
+Immediate escalation without full verification is acceptable for:
+- Active security incidents
+- Data loss in progress
+- Production outages affecting users
+- Safety-critical system failures
+
+In these cases, escalate immediately but continue gathering evidence in parallel.
+
 ## Questions?
 
 Feel free to open an issue for any questions about contributing!

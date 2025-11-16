@@ -1,14 +1,15 @@
 {
   "name": "aican-serverless",
   "version": "1.0.0",
-  "description": "AiCan serverless functions for Vercel deployment",
+  "description": "AiCan serverless functions for Google Cloud Platform deployment",
   "main": "index.js",
   "scripts": {
     "test": "echo \"No tests yet\" && exit 0"
   },
   "keywords": [
     "serverless",
-    "vercel",
+    "gcp",
+    "cloud-run",
     "license",
     "verification"
   ],

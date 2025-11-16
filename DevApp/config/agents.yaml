@@ -1,0 +1,74 @@
+# DevApp: Promoted Agents Configuration
+#
+# This file defines which agents DevApp can use in production.
+# Only agents in this list are production-ready.
+#
+# All agents listed here MUST have:
+# - status: "promoted" in DevAge/agents/[agent].yaml
+# - evaluation results in DevAge/experiments/
+# - p-value < 0.05 (for statistically tested agents)
+
+promoted_agents:
+  - id: "boss-agent"
+    name: "Boss Agent"
+    version: "v1.2.3"
+    endpoint: "https://aican-api.run.app/agents/boss"
+    status: "promoted"
+    context: "Strategic planning, priority setting, roadmap"
+    max_concurrency: 1
+    timeout_seconds: 300
+
+  - id: "growth-agent"
+    name: "Growth Agent"
+    version: "v2.1.0"
+    endpoint: "https://aican-api.run.app/agents/growth"
+    status: "promoted"
+    context: "Sales outreach, email sequences, marketing content"
+    max_concurrency: 5
+    timeout_seconds: 120
+
+  - id: "dev-agent"
+    name: "Development Agent"
+    version: "v1.5.1"
+    endpoint: "https://aican-api.run.app/agents/dev"
+    status: "promoted"
+    context: "Code generation, refactoring, documentation"
+    max_concurrency: 3
+    timeout_seconds: 180
+
+  - id: "ops-agent"
+    name: "Operations Agent"
+    version: "v1.0.0"
+    endpoint: "https://aican-api.run.app/agents/ops"
+    status: "promoted"
+    context: "Invoices, meeting prep, follow-up logistics"
+    max_concurrency: 2
+    timeout_seconds: 60
+
+  - id: "pm-agent"
+    name: "Product Manager Agent"
+    version: "v1.1.0"
+    endpoint: "https://aican-api.run.app/agents/pm"
+    status: "promoted"
+    context: "Turn ideas into tickets, maintain backlog, prioritization"
+    max_concurrency: 2
+    timeout_seconds: 120
+
+  - id: "knowledge-agent"
+    name: "Knowledge Agent"
+    version: "v1.0.2"
+    endpoint: "https://aican-api.run.app/agents/knowledge"
+    status: "promoted"
+    context: "Internal knowledge management, summaries, playbooks"
+    max_concurrency: 3
+    timeout_seconds: 90
+
+# Staging/experimental agents are NOT listed here.
+# They must be proven in DevAge/experiments/ before appearing above.
+#
+# To promote a new agent:
+# 1. Ensure DevAge/agents/[agent].yaml has status: "promoted"
+# 2. Ensure DevAge/experiments/ has evaluation results
+# 3. Add entry to this file
+# 4. Run CI validator: ./scripts/validate_experiments.sh
+# 5. Merge to main via PR
