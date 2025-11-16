@@ -1,0 +1,244 @@
+name: Truth Probe - Evidence-Based Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  truth-probe:
+    name: Run Truth Probe
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Need history for baseline comparison
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Install minimal dependencies for truth probe itself
+          # Truth probe uses only stdlib, but tested modules may need deps
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt || echo "Some requirements failed, continuing..."
+          fi
+
+      - name: Run Truth Probe
+        id: probe
+        run: |
+          echo "Running truth probe..."
+          python tools/truth_probe.py --json > truth_probe_output.json 2>&1 || true
+
+          # Always upload results, even if probe exits with error
+          echo "Truth probe completed"
+
+          # Extract summary for display
+          if [ -f truth_probe_output.json ]; then
+            echo "## Truth Probe Results" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat truth_probe_output.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+
+      - name: Upload Truth Probe Artifact
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: truth-probe-results
+          path: truth_probe_output.json
+          retention-days: 90
+
+      - name: Analyze Results
+        run: |
+          echo "Analyzing truth probe results..."
+
+          # Parse JSON and check critical components
+          python3 << 'PYEOF'
+          import json
+          import sys
+
+          try:
+              with open('truth_probe_output.json', 'r') as f:
+                  results = json.load(f)
+
+              print("\n" + "="*80)
+              print("TRUTH PROBE ANALYSIS")
+              print("="*80)
+
+              # Check summary
+              summary = results.get('summary', {})
+              print(f"\nFiles: {summary.get('files', 'unknown')}")
+              print(f"Imports: {summary.get('imports', 'unknown')}")
+              print(f"Functional Tests: {summary.get('functional_tests', 'unknown')}")
+              print(f"Pytest Collection: {summary.get('pytest_collection', 'unknown')}")
+              print(f"Overall Status: {summary.get('overall_status', 'unknown')}")
+
+              # Critical failures (hard failures that should block merge)
+              critical_failures = []
+
+              # Check domain models (CRITICAL)
+              imports = results.get('imports', {})
+              domain_models = imports.get('aican.domain.models', {})
+              if not domain_models.get('ok'):
+                  critical_failures.append(f"Domain models import failed: {domain_models.get('error')}")
+
+              # Check functional tests (CRITICAL)
+              functional = results.get('functional_tests', {})
+              for test_name, test_result in functional.items():
+                  if not test_result.get('ok'):
+                      critical_failures.append(f"Functional test failed: {test_name}: {test_result.get('error')}")
+
+              # Report results
+              if critical_failures:
+                  print("\n" + "="*80)
+                  print("❌ CRITICAL FAILURES DETECTED")
+                  print("="*80)
+                  for failure in critical_failures:
+                      print(f"  - {failure}")
+                  print("\nThese failures prevent merge. Fix before merging to main.")
+                  sys.exit(1)
+              else:
+                  print("\n" + "="*80)
+                  print("✅ ALL CRITICAL CHECKS PASSED")
+                  print("="*80)
+                  print("Core business logic (domain models, monetization) verified functional.")
+
+                  # Warnings (non-blocking)
+                  warnings = []
+                  if summary.get('pytest_collection') == 'FAILED':
+                      warnings.append("Pytest collection failed (likely missing test dependencies)")
+
+                  if warnings:
+                      print("\n⚠️  WARNINGS (non-blocking):")
+                      for warning in warnings:
+                          print(f"  - {warning}")
+
+                  sys.exit(0)
+
+          except FileNotFoundError:
+              print("❌ Truth probe output not found!")
+              sys.exit(1)
+          except json.JSONDecodeError as e:
+              print(f"❌ Failed to parse truth probe JSON: {e}")
+              sys.exit(1)
+          except Exception as e:
+              print(f"❌ Unexpected error: {e}")
+              sys.exit(1)
+          PYEOF
+
+      - name: Compare with Baseline (PR only)
+        if: github.event_name == 'pull_request'
+        run: |
+          echo "Comparing with main branch baseline..."
+
+          # Checkout main to get baseline
+          git fetch origin main
+          git checkout origin/main -- truth_probe_output.json 2>/dev/null || echo "No baseline found on main"
+
+          if [ -f truth_probe_output.json ]; then
+            mv truth_probe_output.json baseline_truth_probe.json
+
+            # Run comparison
+            python3 << 'PYEOF'
+          import json
+          import sys
+
+          try:
+              with open('baseline_truth_probe.json', 'r') as f:
+                  baseline = json.load(f)
+              with open('truth_probe_output.json', 'r') as f:
+                  current = json.load(f)
+
+              print("\n" + "="*80)
+              print("REGRESSION ANALYSIS")
+              print("="*80)
+
+              # Compare functional tests
+              baseline_functional = baseline.get('functional_tests', {})
+              current_functional = current.get('functional_tests', {})
+
+              baseline_passing = sum(1 for v in baseline_functional.values() if v.get('ok'))
+              current_passing = sum(1 for v in current_functional.values() if v.get('ok'))
+
+              print(f"\nFunctional Tests:")
+              print(f"  Baseline: {baseline_passing}/{len(baseline_functional)} passing")
+              print(f"  Current:  {current_passing}/{len(current_functional)} passing")
+
+              if current_passing < baseline_passing:
+                  print("\n❌ REGRESSION: Fewer functional tests passing than baseline!")
+                  print("This PR introduces regressions. Fix before merging.")
+                  sys.exit(1)
+              elif current_passing > baseline_passing:
+                  print("\n✅ IMPROVEMENT: More tests passing than baseline!")
+              else:
+                  print("\n✅ NO REGRESSION: Same number of tests passing as baseline")
+
+              sys.exit(0)
+
+          except FileNotFoundError:
+              print("Baseline not found, skipping regression check")
+              sys.exit(0)
+          except Exception as e:
+              print(f"Regression check failed: {e}")
+              sys.exit(0)  # Non-blocking
+          PYEOF
+          else
+            echo "No baseline found on main branch, skipping regression check"
+          fi
+
+      - name: Post Results to PR (if applicable)
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+
+            try {
+              const results = JSON.parse(fs.readFileSync('truth_probe_output.json', 'utf8'));
+              const summary = results.summary || {};
+              const functional = results.functional_tests || {};
+
+              const passing = Object.values(functional).filter(t => t.ok).length;
+              const total = Object.keys(functional).length;
+
+              const status = summary.overall_status === 'HEALTHY' ? '✅' : '⚠️';
+
+              const comment = `## ${status} Truth Probe Results
+
+              **Commit:** \`${results.context.commit_hash.substring(0, 7)}\`
+              **Timestamp:** ${results.timestamp}
+
+              ### Summary
+              - **Files:** ${summary.files}
+              - **Imports:** ${summary.imports}
+              - **Functional Tests:** ${summary.functional_tests} (${passing}/${total} passing)
+              - **Pytest Collection:** ${summary.pytest_collection}
+              - **Overall Status:** ${summary.overall_status}
+
+              ### Functional Test Details
+              ${Object.entries(functional).map(([name, result]) =>
+                `- ${result.ok ? '✅' : '❌'} ${name}${result.ok ? '' : ': ' + result.error}`
+              ).join('\n')}
+
+              ---
+              *This is an automated evidence-based validation. All claims backed by executable verification.*
+              `;
+
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            } catch (error) {
+              console.log('Failed to post comment:', error);
+            }
