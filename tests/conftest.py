@@ -1,4 +1,26 @@
 """
+P0 FIX: Ensure base directory is on path for pytest collection.
+Provides basic fixtures for verified components.
+"""
+import os
+import sys
+
+# Prepend repo root so aican.* imports resolve during pytest collection
+sys.path.insert(0, os.path.abspath("."))
+
+import pytest  # noqa: E402
+
+from aican.domain.models import LeadRecord  # noqa: E402
+
+
+@pytest.fixture
+def lead_factory():
+    def _factory(email: str = "test@example.com", company: str | None = None) -> LeadRecord:
+        return LeadRecord(email=email, company=company)
+
+    return _factory
+
+"""
 Comprehensive Test Configuration and Fixtures for AiCan 2.0
 
 This module provides all test fixtures, utilities, and configuration needed

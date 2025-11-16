@@ -4,10 +4,6 @@ Runtime Guard - P0 Process Verification for Agent Ecosystem
 This module provides runtime verification for long-lived agents using
 process-level checks (ps aux) and health indicators.
 
-This module is INTENTIONALLY standalone and has ZERO dependencies on
-aican package internals to avoid import cascade failures. It can be
-used even when the main agent ecosystem is broken.
-
 Usage:
     from aican.agents.runtime_guard import check_core_agents
     statuses = check_core_agents()
@@ -24,10 +20,6 @@ Philosophy:
 Exit codes (when run as main):
     0: All P0 agents are running
     1: One or more P0 agents are NOT running
-
-Design Note:
-    This module uses ONLY stdlib to remain operational even when
-    the aican package itself has broken dependencies.
 """
 
 from dataclasses import dataclass, asdict
@@ -36,7 +28,6 @@ import subprocess
 import json
 import time
 import sys
-import os
 
 
 @dataclass

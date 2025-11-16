@@ -1,4 +1,41 @@
 """
+P0 DOMAIN MODELS: LeadRecord and OpportunityRecord.
+These are critical to unblock MasterTAAAgent and the Test Suite.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Optional
+import uuid
+
+
+@dataclass
+class LeadRecord:
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    email: str = ""
+    company: Optional[str] = None
+    status: str = "new"
+    score: float = 0.0
+    created_at: datetime = field(default_factory=datetime.now)
+
+
+@dataclass
+class OpportunityRecord:
+    id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    lead_id: str = ""
+    product_sku: str = ""
+    value: float = 0.0
+    probability: float = 0.5
+    stage: str = "prospecting"
+    created_at: datetime = field(default_factory=datetime.now)
+
+
+def new_lead(email: str, company: Optional[str] = None) -> LeadRecord:
+    """Factory function for simplified Lead creation."""
+    return LeadRecord(email=email, company=company)
+
+"""
 Canonical domain models for AiCan agents.
 
 All agents (TuAgent, EmailAgent, GmailProductAgent, ProductAgent, NotionIntegrationAgent,
