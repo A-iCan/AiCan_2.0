@@ -1,159 +1,57 @@
-# Google Cloud Build ignore file
-# Excludes files from being uploaded to GCS during Cloud Build
-# This optimizes build times by not uploading unnecessary files
+# Cloud Build context exclusions
+# Significantly reduces build context from 2.7GB to minimal size
 
-# Git
+# Version control
 .git
 .gitignore
-.gitattributes
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+# Large external directories - NOT NEEDED FOR DOCKER BUILD
+DevAge/
+DevAge/**
+aicanfly/
+devlab-sandbox/
+apps/
+02_Applications/
+worktrees/
+01_Core_Systems/
+04_Logs_Monitoring/
+06_Configuration/
+products/
+binh-xap-sam/
+agents/
+backups
+data
+scripts
+logs
+irad-framework
+platform_backup*
+htmlcov
 
-# Virtual environments
-venv/
-env/
-ENV/
+# Development directories
+node_modules
 .venv
+venv
+__pycache__
+.pytest_cache
+*.egg-info
+.tox
+
+# Test coverage and artifacts
+.coverage
 
 # IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
+.vscode
+.idea
 .DS_Store
+*.swp
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.hypothesis/
-test_results/
-tests/
-aican/testing/
-
-# Documentation
-docs/
-*.md
-!README.md
-
-# DevAge and development artifacts
-DevAge/
-demo_karaoke/
-AiCan_Demo_Package_v3/
-AiCan_Demo_Package_v3.zip
-screenshots/
-infographics/
-
-# Archives and backups
-backup/
-*.zip
-*.tar.gz
-*.rar
-archive/
-workflows_archive/
-
-# Logs and data
-logs/
+# Logs and cache
 *.log
-data/
-openai_cache/
-openai_outputs/
-openai_test_outputs/
-health_reports/
-reports/
+.cache
 
-# Deployment artifacts (not needed for build)
-deployment/
-kubernetes/
-.vercel/
+# CI artifacts not needed for build
+.cloud-builds
 
-# CI/CD
-.github/
-.pre-commit-config.yaml
-
-# Configuration (should be managed via env vars)
-.env
-.env.*
-config/local/
-*.local
-
-# Node modules (if any)
-node_modules/
-npm-debug.log
-
-# Temporary files
-tmp/
-temp/
-*.tmp
-
-# Notion and content generation artifacts
-notion_automation/
-content/
-podcast/
-podcast_feed/
-automated_outputs/
-
-# Integration tests
-integration/
-integrations/
-
-# Legacy projects
-aikara-web-app/
-producer-console/
-ts-llm-notion-agent/
-fullstack_features/
-
-# Homebrew
-Brewfile
-Brewfile.lock.json
-
-# Monitoring
-monitoring/
-
-# Assets
-assets/
-llm_assets/
-
-# Workflow templates
-workflow_templates/
-workflow_triggers/
-workflows/
-
-# Services (legacy)
-services/
-agents/base.py
-
-# Observability
-observability/
-
-# Keep critical files
-!pyproject.toml
-!README.md
-!LICENSE
-!Dockerfile.production
-!cloudbuild.yaml
-!aican/
-!bridge/
+# Documentation (not needed for Docker build)
+docs
+LICENSE

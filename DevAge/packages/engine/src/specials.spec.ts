@@ -147,6 +147,29 @@ describe('Special Hands Detection', () => {
       ];
       expect(isThreeFlushes(cards)).toBe(false);
     });
+
+    it('rejects impossible 5-5-3 partition (PR #1019 regression test)', () => {
+      // 4H, 4D, 3C, 2S - cannot form two 5-card flushes + one 3-card flush
+      // This was the critical bug in PR #1019's initial implementation
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), // 4 hearts
+        makeCard(10,'D'), makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), // 4 diamonds
+        makeCard(6,'C'), makeCard(5,'C'), makeCard(4,'C'), // 3 clubs
+        makeCard(3,'S'), makeCard(2,'S') // 2 spades
+      ];
+      expect(isThreeFlushes(cards)).toBe(false);
+    });
+
+    it('rejects another impossible partition (4H, 4D, 4C, 1S)', () => {
+      // Cannot partition into 5-5-3 flushes
+      const cards: Card[] = [
+        makeCard(14,'H'), makeCard(13,'H'), makeCard(12,'H'), makeCard(11,'H'), // 4 hearts
+        makeCard(10,'D'), makeCard(9,'D'), makeCard(8,'D'), makeCard(7,'D'), // 4 diamonds
+        makeCard(6,'C'), makeCard(5,'C'), makeCard(4,'C'), makeCard(3,'C'), // 4 clubs
+        makeCard(2,'S') // 1 spade
+      ];
+      expect(isThreeFlushes(cards)).toBe(false);
+    });
   });
 
   describe('isThreeStraights', () => {

@@ -1,0 +1,53 @@
+# Google Cloud Build configuration for AiCan Frontend (Next.js)
+# Deploys aikara-web-app to Cloud Run
+# Uses Cloud Secret Manager for environment variables
+
+steps:
+  # Step 1: Build and push Docker image (atomic operation)
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-and-push-frontend-image'
+    args:
+      - 'buildx'
+      - 'build'
+      - '--file=aikara-web-app/Dockerfile'
+      - '--tag=gcr.io/$PROJECT_ID/aican-web:latest'
+      - '--push'
+      - 'aikara-web-app'
+    timeout: 900s
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
+      - 'DOCKER_BUILDKIT=1'
+
+  # Step 2: Deploy to Cloud Run with environment configuration
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'deploy-frontend-cloud-run'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'aican-web'
+      - '--image=gcr.io/$PROJECT_ID/aican-web:latest'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=3000'
+      - '--memory=2Gi'
+      - '--cpu=2'
+      - '--timeout=300'
+      - '--set-env-vars=NEXT_PUBLIC_API_URL=https://aican-api-448945015343.us-central1.run.app,NEXT_PUBLIC_PROCESSING_API=https://aican-api-448945015343.us-central1.run.app,NEXT_PUBLIC_APP_URL=https://aican-web-448945015343.us-central1.run.app,NODE_ENV=production'
+    waitFor: ['build-and-push-frontend-image']
+
+options:
+  machineType: 'E2_HIGHCPU_8'
+  diskSizeGb: 100
+  logging: CLOUD_LOGGING_ONLY
+  logStreamingOption: STREAM_ON
+  env:
+    - 'DOCKER_BUILDKIT=1'
+
+timeout: 1800s
+
+tags:
+  - 'aican'
+  - 'web'
+  - 'frontend'
+  - 'production'
