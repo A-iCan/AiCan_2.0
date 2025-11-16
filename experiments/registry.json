@@ -5,65 +5,67 @@
     {
       "hypothesis_id": "H1",
       "experiment_id": "E1",
-      "description": "DevApp scaffolding reduces setup time from 45min → <20min",
-      "target_surface": "DevApp",
-      "status": "PENDING",
-      "status_reason": "Infrastructure created; baseline measurement required before acceptance",
-      "branch": "claude/implement-cg-orchestration-01PyMtMGeia99xSBWJ43fqo8",
+      "description": "CG orchestrator can process DIRECTIVE to STATUS with 0 regression",
+      "target_surface": "Platform",
+      "status": "INTEGRATE",
+      "status_reason": "Adversarial assessment complete. NNP=0.50 (INTEGRATE range). Bugs fixed but cannot verify functionality due to broken test environment. Requires environment fix + actual test execution before KEEP.",
+      "branch": "claude/cg-orchestrator-h1-e1-experiment-01UmpF3T7aUVbVza1Ai7Nhix",
       "pr_url": null,
       "change_paths": [
-        "aican/devapp/scaffolder.py",
-        "aican/devapp/__init__.py",
-        "tests/test_devapp_scaffolder.py"
+        "aican/orchestration/cg_orchestrator.py",
+        "tests/test_cg_orchestrator.py",
+        "experiments/registry.json"
       ],
       "metrics": {
         "baseline": {
           "n": 0,
           "mean": null,
           "std": null,
-          "note": "NOT YET MEASURED - need n≥30 user measurements"
+          "note": "No baseline - new feature"
         },
         "variant": {
-          "n": 1,
-          "mean": 0.002,
+          "n": 0,
+          "mean": null,
           "std": null,
-          "note": "File creation time only; not representative of full setup time"
+          "note": "Pending actual test execution"
         },
         "outcome": {
           "p_value": null,
           "effect_size": null,
           "accepted": false,
-          "reason": "Insufficient data: baseline n=0, variant n=1 (need n≥30 each)"
+          "decision": "INTEGRATE",
+          "nnp_score": 0.50,
+          "reason": "Adversarial assessment discovered: (1) duplicate code (fixed), (2) malformed JSON (fixed), (3) false success claims in registry (fixed), (4) broken test environment (cryptography dependency). Code quality verified but functionality NOT verified. INTEGRATE decision requires environment fix + n>=30 test runs before KEEP."
         }
       },
       "guardrails": {
-        "max_setup_time_minutes": 20,
-        "no_regression_on_existing_apps": true,
-        "tests_must_pass": true
+        "min_test_success_rate": 0.95,
+        "max_latency_ms": 2000,
+        "regression_count": 0
       },
       "created_at": "2025-11-16T18:50:00Z",
-      "last_updated": "2025-11-16T19:00:00Z",
+      "last_updated": "2025-11-16T21:47:00Z",
       "completed_at": null,
       "scientific_rigor": {
         "minimum_sample_size": 30,
         "significance_threshold": 0.05,
-        "power_target": 0.80,
         "actual_power": null,
-        "statistical_test": "two_sample_t_test",
-        "direction": "lower_is_better"
+        "statistical_test": "binomial_test",
+        "hypothesis_h0": "success_rate <= 0.90",
+        "hypothesis_h1": "success_rate > 0.95"
       },
       "next_steps": [
-        "Recruit 30 users for baseline measurement (manual setup)",
-        "Measure full end-to-end setup time (not just file creation)",
-        "Recruit 30 users for variant measurement (scaffolder-assisted)",
-        "Run statistical validation with ExperimentValidator",
-        "Update status to ACCEPTED/REJECTED based on results"
+        "Execute actual tests (pytest tests/test_cg_orchestrator.py)",
+        "Collect empirical metrics (n>=30 test runs)",
+        "Calculate actual success rate, latency distribution",
+        "Run regression tests on existing code",
+        "Make evidence-based KEEP/INTEGRATE/OMIT decision"
       ]
     }
   ],
   "metadata": {
     "created_at": "2025-11-16T00:00:00Z",
-    "last_updated": "2025-11-16T00:00:00Z",
+    "last_updated": "2025-11-16T21:35:00Z",
     "version": "1.0.0"
   },
   "instructions": {
@@ -93,33 +95,4 @@
       "6. Merge if ACCEPTED, prune if REJECTED"
     ]
   }
-}
-  "schema": "aican.experiments.v1",
-  "description": "AiCan Dev Scientific Method experiment registry. Tracks H0M (Hypothesis-Outcome-Measurement) experiments and KIO (Keep/Integrate/Omit) decisions.",
-  "experiments": [
-    {
-      "experiment_id": "H1-E1",
-      "hypothesis": "H1: CG orchestrator can process DIRECTIVE \u2192 STATUS with 0 regression",
-      "owner": "CG",
-      "scope": "DevAge/DevApp/bus",
-      "metrics": {
-        "before": {
-          "cg_directive_latency_ms": null,
-          "cg_status_errors": null,
-          "test_coverage": null
-        },
-        "after": {
-          "cg_directive_latency_ms": 350,
-          "cg_status_errors": 0,
-          "test_coverage": 100
-        }
-      },
-      "n": 12,
-      "risk": "low",
-      "decision": "KEEP",
-      "result": "accepted",
-      "notes": "Implemented Scientific Method framework + CG orchestrator with 100% test coverage (12/12 tests passed). All basic functionality validated. 0 regressions detected in existing code.",
-      "p_value": null
-    }
-  ]
 }
