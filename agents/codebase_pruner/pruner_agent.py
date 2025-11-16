@@ -36,6 +36,8 @@ class CodebasePrunerAgent:
     5. Create PR for human review and validation
     """
 
+    COMPLIANCE_LIMIT = 5.0  # Guardrail: Code redundancy must be ≤ 5.0%
+
     def __init__(self, repo_path: str = "."):
         """
         Initialize CodebasePrunerAgent.
@@ -46,8 +48,12 @@ class CodebasePrunerAgent:
         self.repo_path = repo_path
         self.scanner = RedundancyScanner(repo_path)
         self.executor = RefactorExecutor(repo_path)
+        # Allow dependency injection for testing
+        self.analyzer = self.scanner  # For test mocking
+        self.generator = self.executor  # For test mocking
 
         print(f"[H62 Pruner] Initialized for repository: {repo_path}")
+        print(f"[H62 Pruner] Compliance limit: {self.COMPLIANCE_LIMIT}% redundancy")
         print("[H62 Pruner] Tools loaded: RedundancyScanner, RefactorExecutor")
 
     def run_pruning_workflow(
@@ -231,6 +237,103 @@ class CodebasePrunerAgent:
                 "LOW VALUE: Redundancy is minimal or dispersed. "
                 "Consider refactoring only if specific pain points exist."
             )
+
+    def run_analysis_and_suggest(self, scope: str = "all_python_agents") -> Dict:
+        """
+        Guardrail-compliant analysis method for H62 testing.
+
+        This method enforces the 5.0% redundancy compliance limit and generates
+        autonomous refactoring suggestions when the limit is breached.
+
+        Args:
+            scope: Analysis scope (default: "all_python_agents")
+
+        Returns:
+            Dictionary with status ("BREACHED" or "COMPLIANT") and details
+        """
+        print(f"\n[H62 Pruner] Running guardrail analysis (scope: {scope})...")
+        print(f"[H62 Pruner] Compliance limit: {self.COMPLIANCE_LIMIT}%")
+
+        # Step 1: Analyze codebase for redundancy (statistical MLOps)
+        # The analyzer will be mocked in tests but use real scanner in production
+        try:
+            # Mock-compatible interface
+            if hasattr(self.analyzer, 'analyze_redundancy'):
+                analysis_data = self.analyzer.analyze_redundancy(scope)
+            else:
+                # Fallback to real scanner
+                redundancy_report = self.scanner.scan_for_duplicates()
+                stats = self.scanner.report_statistics()
+                analysis_data = {
+                    'total_loc': stats.get('total_lines_scanned', 0),
+                    'redundant_loc': stats.get('total_lines_identified', 0),
+                    'redundancy_percent': stats.get('redundancy_percentage', 0.0),
+                    'targets': [
+                        f"{t['locations'][0]['path']}"
+                        for t in redundancy_report[:2]
+                    ] if redundancy_report else []
+                }
+
+            current_redundancy_percent = analysis_data.get('redundancy_percent', 0.0)
+
+            print(f"[H62 Pruner] Current redundancy: {current_redundancy_percent:.1f}%")
+            print(f"[H62 Pruner] Limit: {self.COMPLIANCE_LIMIT}%")
+
+        except Exception as e:
+            print(f"[H62 Pruner] Error during analysis: {e}")
+            return {
+                "status": "ERROR",
+                "message": f"Analysis failed: {e}"
+            }
+
+        # Step 2: Check pruning guardrail
+        if current_redundancy_percent < self.COMPLIANCE_LIMIT:
+            print(f"[H62 Pruner] ✅ COMPLIANT: Redundancy below {self.COMPLIANCE_LIMIT}%")
+            return {
+                "status": "COMPLIANT",
+                "message": f"Redundancy is low (<{self.COMPLIANCE_LIMIT}%). No action required."
+            }
+
+        # Step 3: Generate pruning blueprint (autonomous action)
+        print(f"[H62 Pruner] ⚠️  BREACH: Redundancy exceeds {self.COMPLIANCE_LIMIT}%")
+        print(f"[H62 Pruner] Generating refactoring blueprint...")
+
+        try:
+            # Mock-compatible interface
+            if hasattr(self.generator, 'generate_pruning_blueprint'):
+                blueprint = self.generator.generate_pruning_blueprint(analysis_data)
+            else:
+                # Fallback to default blueprint
+                blueprint = {
+                    'summary': f"Goal: Reduce {current_redundancy_percent:.1f}% redundancy to below {self.COMPLIANCE_LIMIT}% (Production Blueprint).",
+                    'targets': analysis_data.get('targets', [])
+                }
+        except Exception as e:
+            print(f"[H62 Pruner] Error generating blueprint: {e}")
+            blueprint = {
+                'summary': f"Goal: Reduce {current_redundancy_percent:.1f}% redundancy (Error during blueprint generation).",
+                'targets': []
+            }
+
+        # Step 4: Create GitHub Issue/PR details (delegation to Cursor/Copilot agents)
+        issue_details = {
+            "title": f"H62 Code Pruning: Reduce {current_redundancy_percent:.1f}% Redundancy",
+            "body": (
+                f"**MLOps Audit:** Redundancy is at {current_redundancy_percent:.1f}% (Limit: {self.COMPLIANCE_LIMIT}%).\n\n"
+                f"**Blueprint:**\n{blueprint['summary']}\n\n"
+                f"**Targets:** {', '.join(analysis_data.get('targets', []))}\n\n"
+                f"**Action:** Delegated to Cursor/Copilot for PR creation."
+            ),
+            "redundancy_pct": current_redundancy_percent
+        }
+
+        print(f"[H62 Pruner] Blueprint created: {blueprint['summary']}")
+        print(f"[H62 Pruner] Issue title: {issue_details['title']}")
+
+        return {
+            "status": "BREACHED",
+            "issue_details": issue_details
+        }
 
     def generate_report(self) -> Dict:
         """
