@@ -128,9 +128,10 @@ class MasterTAAAgent:
             # No applicable slot for this lead type
             return None
 
-        # Determine event name if not provided
-        if event is None:
-            event = self._determine_event_name(slot_id)
+        # Determine event name based on slot_id
+        # Always use the slot-appropriate event, even if caller passed an event
+        # This ensures event matches the slot's trigger configuration
+        event = self._determine_event_name(slot_id)
 
         # Evaluate if an offer should be shown
         try:
