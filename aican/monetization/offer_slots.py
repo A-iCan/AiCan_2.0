@@ -57,7 +57,12 @@ class OfferSlotEngine:
         with open(config_file, 'r') as f:
             self.config = json.load(f)
 
-        # Index slots by ID for fast lookup
+        # Backward-compatibility: support legacy key "offers" as alias for "offer_slots"
+        if "offer_slots" not in self.config and "offers" in self.config:
+            # Do not mutate original list reference; create a shallow copy
+            self.config["offer_slots"] = list(self.config["offers"])
+
+        # Index slots by ID for fast lookup (raises if still missing)
         self.slots = {slot["id"]: slot for slot in self.config["offer_slots"]}
         self.global_settings = self.config.get("global_settings", {})
         self.experimentation = self.config.get("experimentation", {})
@@ -398,7 +403,7 @@ class OfferSlotEngine:
 
     def get_all_slots(self) -> List[Dict]:
         """Get list of all configured offer slots."""
-        return self.config["offer_slots"]
+        return list(self.slots.values())
 
     def validate_config(self) -> List[str]:
         """

@@ -154,7 +154,7 @@ try:
         timeout=15
     )
     if result.returncode == 0:
-        print("✅ STATUS posted to Team Bus #525")
+        print("✅ STATUS posted to Team Bus #216")
         print(f"   Correlation ID: {correlation_id}")
         print(f"   Operation: DUAL-TRACK INITIATED ✅")
     else:

@@ -170,7 +170,7 @@ def run_daemon():
                     # Clear processed tasks
                     queue_file.unlink()
 
-                # Check for tasks from Team Bus (via Issue #525)
+                # Check for tasks from Team Bus (via Issue #216)
                 # This integrates with the Bus v3 coordination system
 
                 # Save state periodically

@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, '.')
 
 from aican.monetization.cost_logger import get_cost_logger
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 
 def main():
     logger = get_cost_logger()
@@ -45,7 +45,7 @@ def main():
         print()
 
     # Last 24 hours
-    since = datetime.now(timezone.utc) - timedelta(hours=24)
+    since = datetime.now() - timedelta(hours=24)
     recent = logger.get_usage_summary(since=since)
 
     print("⏰ LAST 24 HOURS")
