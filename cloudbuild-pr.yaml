@@ -117,14 +117,14 @@ steps:
           --maxfail=5
 
         # Store test results
-        TEST_EXIT_CODE=$?
+        TEST_EXIT_CODE=$$?
 
         echo "=== Test Summary ==="
-        if [ $TEST_EXIT_CODE -eq 0 ]; then
+        if [ $$TEST_EXIT_CODE -eq 0 ]; then
           echo "✓ All tests passed with coverage ≥ 60%"
         else
           echo "✗ Tests failed or coverage below threshold"
-          exit $TEST_EXIT_CODE
+          exit $$TEST_EXIT_CODE
         fi
     waitFor: ['lint-ruff']
     timeout: 600s

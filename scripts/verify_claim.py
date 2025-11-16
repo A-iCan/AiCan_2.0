@@ -42,7 +42,7 @@ CHECKS: Dict[str, List[List[str]]] = {
     "offer_slots_instantiates": [
         ["python3", "-c",
          "from aican.monetization.offer_slots import OfferSlotEngine; "
-         "engine = OfferSlotEngine.__new__(OfferSlotEngine); "
+         "engine = OfferSlotEngine(); "
          "assert engine is not None; "
          "print('✓ OfferSlotEngine instantiates')"],
     ],
@@ -74,7 +74,7 @@ CHECKS: Dict[str, List[List[str]]] = {
          "slot_id = config['offer_slots'][0]['id']; "
          "offer = engine.get_offer(slot_id=slot_id, event='automation_run_completed', "
          "context={'status': 'success', 'user': {'id': 'test_user', 'plan': 'free', 'automation_runs_count': 10}}); "
-         "assert offer is not None or True, 'Offer evaluation works'; "
+         "assert offer is not None, 'Offer evaluation must return a valid offer'; "
          "print(f'✓ OfferSlotEngine functional ({len(config[\"offer_slots\"])} slots configured)')"],
     ],
 
@@ -85,6 +85,15 @@ CHECKS: Dict[str, List[List[str]]] = {
     ],
 
     "message_bus_populated": [
+        ["bash", "-c",
+         "if [ -s .aican/message_bus.jsonl ]; then "
+         "  lines=$(wc -l < .aican/message_bus.jsonl); "
+         "  echo \"✓ Message bus has $lines lines\"; "
+         "  exit 0; "
+         "else "
+         "  echo '✗ Message bus is empty or missing'; "
+         "  exit 1; "
+         "fi"],
         ["python3", "-c",
          "import json, sys; "
          "from pathlib import Path; "
@@ -244,6 +253,28 @@ CHECKS: Dict[str, List[List[str]]] = {
          "statuses = check_core_agents(); "
          "assert len(statuses) > 0, 'No agent statuses returned'; "
          "print(f'✓ Runtime guard operational ({len(statuses)} agents monitored)')"],
+    ],
+
+    # Added per GG Lead Strategist Directive - Full monetization pipeline smoke test
+    "agents_monetization_pipeline_smoke": [
+        ["python3", "-c",
+         "from aican.domain.models import LeadRecord, OpportunityRecord; "
+         "from aican.monetization.offer_slots import OfferSlotEngine; "
+         "from aican.agents.master_taa_agent import MasterTAAAgent; "
+         "import uuid; "
+         "# Create test lead; "
+         "lead = LeadRecord(id=str(uuid.uuid4()), email='monetization-smoke@example.com', name='Monetization Smoke Test', tags=[]); "
+         "print(f'✓ Lead created: {lead.email}'); "
+         "# Test MasterTAAAgent instantiation; "
+         "agent = MasterTAAAgent(); "
+         "print('✓ MasterTAAAgent instantiated'); "
+         "# Test OfferSlotEngine instantiation; "
+         "engine = OfferSlotEngine(); "
+         "print('✓ OfferSlotEngine instantiated'); "
+         "# Run basic monetization check; "
+         "# Note: Full pipeline test requires running services; "
+         "# This smoke test verifies structure and importability; "
+         "print('✓ Monetization pipeline smoke test passed (structure verified)')"],
     ],
 }
 

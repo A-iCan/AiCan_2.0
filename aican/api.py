@@ -832,19 +832,12 @@ async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: Backgr
             created_at=datetime.now()
         )
 
-        # Process task (if orchestrator has the method)
-        if hasattr(orchestrator, 'process_task'):
-            decision = orchestrator.process_task(task)
-            assigned_agents = decision.assigned_agents if hasattr(decision, 'assigned_agents') else []
-            decision_type = decision.decision_type.value if hasattr(decision, 'decision_type') else "QUEUED"
-            confidence = decision.confidence if hasattr(decision, 'confidence') else 0.5
-            execution_plan = decision.execution_plan if hasattr(decision, 'execution_plan') else {}
-        else:
-            # Fallback: Queue task for processing
-            assigned_agents = []
-            decision_type = "QUEUED"
-            confidence = 0.5
-            execution_plan = {"status": "queued", "note": "Task queued for processing"}
+        # Process task using Tu's async handle_ceo_task method
+        decision = await orchestrator.handle_ceo_task(task)
+        assigned_agents = decision.assigned_agents if hasattr(decision, 'assigned_agents') else []
+        decision_type = decision.decision_type.value if hasattr(decision, 'decision_type') else "QUEUED"
+        confidence = decision.confidence if hasattr(decision, 'confidence') else 0.5
+        execution_plan = decision.execution_plan if hasattr(decision, 'execution_plan') else {}
 
         processing_time = (time.time() - start_time) * 1000
 
@@ -863,6 +856,285 @@ async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: Backgr
     except Exception as e:
         logger.error(f"❌ [Tu] Failed to orchestrate CEO task: {e}")
         raise HTTPException(status_code=500, detail=f"CEO task orchestration failed: {str(e)}")
+
+
+# Social Media Agent Endpoints
+class SocialPostRequest(BaseModel):
+    content: str = Field(..., description="Post content")
+    platform: str = Field(..., description="Platform (facebook/instagram)")
+    image_url: Optional[str] = Field(None, description="Optional image URL")
+    scheduled_time: Optional[str] = Field(None, description="Optional scheduled publish time")
+
+class SocialPostResponse(BaseModel):
+    status: str
+    post_id: Optional[str] = None
+    platform: str
+    published_at: Optional[str] = None
+    message: str
+
+@app.post("/api/social/facebook", response_model=SocialPostResponse)
+async def facebook_publish(request: SocialPostRequest):
+    """Publish content to Facebook"""
+    try:
+        import uuid
+        from aican.agents.social.facebook_agent import FacebookAgent
+        from aican.agents.social.base import SocialPost, SocialChannel
+
+        agent = FacebookAgent()
+        post = SocialPost(
+            campaign_id="api_request",
+            campaign_id=str(uuid.uuid4()),
+            channel=SocialChannel.FACEBOOK_PAGE,
+            caption=request.content,
+            media_url=request.image_url
+        )
+
+        result = agent.publish(post)
+
+        return SocialPostResponse(
+            status=result.status,
+            post_id=result.external_id,
+            platform="facebook",
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
+            published_at=request.scheduled_time,
+            message=result.error if result.status == "FAILED" else "Post published successfully"
+        )
+    except Exception as e:
+        logger.error(f"❌ [Facebook] Failed to publish: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@app.post("/api/social/instagram", response_model=SocialPostResponse)
+async def instagram_publish(request: SocialPostRequest):
+    """Publish content to Instagram"""
+    try:
+        import uuid
+        from aican.agents.social.instagram_agent import InstagramAgent
+        from aican.agents.social.base import SocialPost, SocialChannel
+
+        agent = InstagramAgent()
+        post = SocialPost(
+            campaign_id="api_request",
+            campaign_id=str(uuid.uuid4()),
+            channel=SocialChannel.INSTAGRAM_BUSINESS,
+            caption=request.content,
+            media_url=request.image_url
+        )
+
+        result = agent.publish(post)
+
+        return SocialPostResponse(
+            status=result.status,
+            post_id=result.external_id,
+            platform="instagram",
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
+            published_at=request.scheduled_time,
+            message=result.error if result.status == "FAILED" else "Post published successfully"
+        )
+    except Exception as e:
+        logger.error(f"❌ [Instagram] Failed to publish: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Gmail Agent Endpoint
+class EmailProcessRequest(BaseModel):
+    max_emails: int = Field(10, description="Max emails to process")
+
+class EmailProcessResponse(BaseModel):
+    status: str
+    emails_processed: int
+    actions_executed: int
+    statistics: Dict[str, Any]
+
+@app.post("/api/email/process", response_model=EmailProcessResponse)
+async def process_emails(request: EmailProcessRequest):
+    """Process inbox emails with Gmail Product Agent"""
+    try:
+        from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
+
+        # Create default config
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "test@example.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json")
+        # Create demo/test config for API usage
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json"),
+            style_learning_enabled=True,
+            auto_reply_threshold=0.85,
+            style_match_threshold=0.75
+        )
+
+        agent = GmailProductAgent(config)
+
+        if not await agent.initialize():
+            raise HTTPException(status_code=500, detail="Failed to initialize Gmail agent")
+
+        email_states = await agent.process_inbox(max_emails=request.max_emails)
+
+        actions_count = 0
+        for email_state in email_states:
+            if await agent.execute_actions(email_state):
+                actions_count += 1
+
+        stats = agent.get_statistics()
+
+        return EmailProcessResponse(
+            status="success",
+            emails_processed=len(email_states),
+            actions_executed=actions_count,
+            statistics=stats
+        )
+    except Exception as e:
+        logger.error(f"❌ [Gmail] Failed to process emails: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Notion Agent Endpoint
+class NotionSyncRequest(BaseModel):
+    operation: str = Field(..., description="Operation type (sync/query/update)")
+    page_id: Optional[str] = Field(None, description="Notion page ID")
+    data: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Operation data")
+
+class NotionSyncResponse(BaseModel):
+    status: str
+    operation: str
+    result: Dict[str, Any]
+    metrics: Dict[str, Any]
+
+@app.post("/api/notion/sync", response_model=NotionSyncResponse)
+async def notion_sync(request: NotionSyncRequest):
+    """Sync data with Notion"""
+    try:
+        from aican.agents.notion_integration_agent import NotionIntegrationAgent
+        from aican.state.models import create_initial_state
+
+        agent = NotionIntegrationAgent()
+        await agent.initialize()
+
+        # Create proper state object with context
+        state = create_initial_state(
+            workflow_id=f"notion_sync_{request.operation}",
+            initial_task=f"Notion {request.operation} operation"
+        )
+
+        # Add operation context to state
+        state["context"] = {
+            "operation": request.operation,
+            "page_id": request.page_id,
+            "data": request.data
+        }
+
+        result = await agent.execute(state)
+        metrics = await agent.get_performance_metrics()
+
+        return NotionSyncResponse(
+            status="success",
+            operation=request.operation,
+            result=result.get("response", result),
+            metrics=metrics
+        )
+    except Exception as e:
+        logger.error(f"❌ [Notion] Failed to sync: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Product Agent Endpoint
+class ProductOfferRequest(BaseModel):
+    lead_profile: Dict[str, Any] = Field(..., description="Lead profile data")
+    product_catalog: Optional[Dict[str, Any]] = Field(None, description="Product catalog")
+    competitive_analysis: Optional[str] = Field(None, description="Competitive analysis")
+
+class ProductOfferResponse(BaseModel):
+    status: str
+    offer_proposal: Dict[str, Any]
+    lead_qualification: Dict[str, Any]
+
+@app.post("/api/agents/product", response_model=ProductOfferResponse)
+async def product_generate_offer(request: ProductOfferRequest):
+    """Generate product offer using Product Agent"""
+    try:
+        from aican.agents.product_agent_h59 import ProductAgentH59
+
+        agent = ProductAgentH59()
+
+        # Qualify lead first
+        qualification = agent.qualify_lead(request.lead_profile)
+
+        # Generate offer
+        offer = agent.generate_offer(
+            lead_profile=request.lead_profile,
+            product_catalog=request.product_catalog,
+            competitive_analysis=request.competitive_analysis
+        )
+
+        return ProductOfferResponse(
+            status="success",
+            offer_proposal=offer.__dict__ if hasattr(offer, '__dict__') else offer,
+            lead_qualification=qualification.__dict__ if hasattr(qualification, '__dict__') else qualification
+        )
+    except Exception as e:
+        logger.error(f"❌ [Product] Failed to generate offer: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+# Sales Agent Endpoint
+class SalesLeadRequest(BaseModel):
+    lead_record: Dict[str, Any] = Field(..., description="Lead record data")
+    context: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Additional context")
+
+class SalesLeadResponse(BaseModel):
+    status: str
+    lead_score: Dict[str, Any]
+    execution_result: Dict[str, Any]
+
+@app.post("/api/agents/sales", response_model=SalesLeadResponse)
+async def sales_score_lead(request: SalesLeadRequest):
+    """Score lead using Sales Agent"""
+    try:
+        from aican.agents.sales_agent import SalesAgent
+        from aican.state.models import AiCanAgentState
+
+        agent = SalesAgent()
+        await agent.initialize()
+
+        # Execute sales workflow
+        # Prepare state with lead data
+        state = AiCanAgentState()
+        state.context = {
+            "lead_record": request.lead_record,
+            **request.context
+        }
+
+        # Execute agent (returns Dict with lead_score, segment, etc.)
+        execution_result = await agent.execute(state)
+
+        return SalesLeadResponse(
+            status="success",
+            lead_score={
+                "total_score": execution_result.get("lead_score", 0),
+                "segment": execution_result.get("segment", "unknown"),
+                "recommended_action": execution_result.get("recommended_action", "review"),
+                "confidence": execution_result.get("confidence", 0.0)
+            },
+        # Execute sales workflow (includes scoring)
+        execution_result = await agent.execute(state)
+
+        if not execution_result.get("success"):
+            raise HTTPException(
+                status_code=400,
+                detail=execution_result.get("error", "Sales agent execution failed")
+            )
+
+        return SalesLeadResponse(
+            status="success",
+            lead_score=execution_result.get("lead_score", {}),
+            execution_result=execution_result
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ [Sales] Failed to process lead: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/api/run/master_taa_loop")
