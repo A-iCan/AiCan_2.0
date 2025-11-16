@@ -31,9 +31,36 @@ substitutions:
 steps:
 
 # ----------------------------------------------------------------------------
+# STAGE 0: Pre-Build Validation (Guardrails)
+# ----------------------------------------------------------------------------
+- name: 'gcr.io/cloud-builders/docker'
+  id: 'Pre-Build-Validation'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 0: Pre-Build Validation"
+      echo "================================================"
+
+      # Validate Cloud Build configuration
+      echo "Validating cloudbuild.yaml configuration..."
+      chmod +x scripts/validate_cloudbuild.sh
+      ./scripts/validate_cloudbuild.sh || echo "⚠️ Validation warnings found (non-blocking)"
+
+      # Validate Docker images are accessible
+      echo ""
+      echo "Validating Docker image availability..."
+      chmod +x scripts/validate-docker-images.sh
+      ./scripts/validate-docker-images.sh cloudbuild.yaml || echo "⚠️ Image validation warnings (non-blocking)"
+
+      echo ""
+      echo "✅ Pre-build validation complete"
+
+# ----------------------------------------------------------------------------
 # STAGE 1: Environment Setup and Dependencies
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Install-Dependencies'
   entrypoint: 'bash'
   args:
@@ -49,7 +76,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 2: Code Quality Checks (Linting & Security)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Code-Quality-Checks'
   entrypoint: 'bash'
   args:
@@ -74,7 +101,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 3: Unit Tests (Core Functionality)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Unit-Tests'
   entrypoint: 'bash'
   args:
@@ -102,7 +129,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 4: Guardrail Execution (H-Series MLOps Gates)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Guardrail-Execution'
   entrypoint: 'bash'
   args:
@@ -130,12 +157,10 @@ steps:
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Build-API-Container'
   args:
-    - 'buildx'
     - 'build'
     - '--file=Dockerfile.production'
     - '--tag=gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
     - '--tag=gcr.io/$PROJECT_ID/aican-api:latest'
-    - '--load'
     - '.'
   timeout: 1200s
   waitFor: ['Guardrail-Execution']
@@ -252,15 +277,15 @@ steps:
 
         # Test Orchestrator health endpoint
         ORCH_URL=$(gcloud run services describe aican-orchestrator --region ${_REGION} --format 'value(status.url)')
-        echo "Testing orchestrator: $ORCH_URL/health"
+        echo "Testing orchestrator: $$ORCH_URL/health"
 
         for i in {1..12}; do
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" $ORCH_URL/health || echo "000")
-          if [ "$HTTP_CODE" == "200" ]; then
+          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" $$ORCH_URL/health || echo "000")
+          if [ "$$HTTP_CODE" == "200" ]; then
             echo "✅ Orchestrator health check passed"
             break
           fi
-          echo "⏳ Waiting for orchestrator... (attempt $i/12)"
+          echo "⏳ Waiting for orchestrator... (attempt $$i/12)"
           sleep 5
         done
 

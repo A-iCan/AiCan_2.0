@@ -2,6 +2,10 @@
 # Master Agent Persistence Daemon
 # Ensures the MasterTAAAgent is always running.
 set -euo pipefail
+
+# Set PYTHONPATH to project root for module imports
+export PYTHONPATH="/home/user/AiCan_2.0:${PYTHONPATH:-}"
+
 AGENT_SCRIPT="./aican/agents/master_taa_agent.py"
 LOG_DIR="./logs"
 LOG_FILE="${LOG_DIR}/master_agent_daemon.log"
