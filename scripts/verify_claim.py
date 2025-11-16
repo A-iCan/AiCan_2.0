@@ -205,14 +205,32 @@ CHECKS: Dict[str, List[List[str]]] = {
 
     "bxs_agent_smoke": [
         ["python3", "-c",
-         "# BXS is primarily TypeScript-based in DevAge/packages/bxs-engine; "
-         "# Python wrapper does not exist yet as documented in BXS_DEEP_REVIEW. "
-         "# This check documents the expectation for future implementation. "
+         "# BXS Python wrapper - production-grade integration test "
+         "# Tests both agent instantiation and health check capability "
          "import sys; "
-         "print('⚠ BXSAgent Python wrapper not yet implemented'); "
-         "print('  BXS engine exists in DevAge/packages/bxs-engine (TypeScript)'); "
-         "print('  See BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md for implementation plan'); "
-         "sys.exit(1)  # Fail until Python wrapper is implemented"],
+         "import os; "
+         "from aican.agents.bxs import BXSAgent, BXSConfig; "
+         "# Use local dev server (must be running) or override via env "
+         "base_url = os.getenv('BXS_BASE_URL', 'http://localhost:3000'); "
+         "config = BXSConfig(base_url=base_url, timeout_ms=10000); "
+         "agent = BXSAgent(config); "
+         "print(f'✓ BXSAgent instantiated: {agent}'); "
+         "# Health check - will fail gracefully if service is down "
+         "try: "
+         "    health = agent.health_check(); "
+         "    if health.status == 'healthy': "
+         "        print(f'✓ BXS API is {health.status} (uptime: {health.uptime_seconds}s)'); "
+         "        print(f'  Version: {health.version}'); "
+         "        print(f'  Deployment: {health.deployment}'); "
+         "        print('✓ BXSAgent smoke test: PASSED'); "
+         "    else: "
+         "        print(f'✗ BXS API returned status: {health.status}'); "
+         "        sys.exit(1); "
+         "except Exception as e: "
+         "    print(f'⚠ BXS API not reachable at {base_url}: {e}'); "
+         "    print('  This is expected if BXS service is not running'); "
+         "    print('  To run: cd DevAge/packages/api && npm start'); "
+         "    sys.exit(1); "],
     ],
 
     # --- AGENT CODE REALITY CHECKS ---
