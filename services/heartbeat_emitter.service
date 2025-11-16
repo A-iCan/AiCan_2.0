@@ -1,0 +1,40 @@
+[Unit]
+Description=AiCan STATUS Heartbeat Emitter Service
+Documentation=https://github.com/A-iCan/AiCan_2.0
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=aican
+Group=aican
+WorkingDirectory=/home/user/AiCan_2.0
+ExecStart=/usr/bin/python3 /home/user/AiCan_2.0/services/heartbeat_emitter.py \
+    --interval 60 \
+    --agent-id CC \
+    --agent-name "Claude Code" \
+    --priority P2 \
+    --bus-issue 216 \
+    --bus-repo teano-uTTu-9788/AiCan_2.0
+
+# Restart configuration
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitIntervalSec=300
+
+# Resource limits
+MemoryLimit=256M
+CPUQuota=10%
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=heartbeat-emitter
+
+[Install]
+WantedBy=multi-user.target

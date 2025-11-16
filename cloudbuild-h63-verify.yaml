@@ -1,0 +1,59 @@
+# Cloud Build configuration for H63 ADSM verification
+# This ONLY runs tests - no deployment
+# Purpose: Verify ADSM tests execute in production CI/CD
+
+steps:
+  # Single step: Setup and run ADSM tests
+  # All dependencies installed and tests executed in same container
+  - name: 'python:3.10-slim'
+    id: 'verify-adsm'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        set -e
+
+        echo "====================================="
+        echo "H63 ADSM TEST EXECUTION (CLOUD BUILD)"
+        echo "====================================="
+        echo ""
+
+        echo "Step 1: Setting up Python environment..."
+        apt-get update -qq && apt-get install -y -qq git > /dev/null 2>&1
+        pip install --quiet --upgrade pip
+        pip install --quiet pytest pytest-cov scipy numpy pandas google-cloud-bigquery
+
+        echo "Step 2: Listing test files..."
+        echo "Test files found:"
+        find /workspace/aican/adsm -name "*.py" -path "*test*" || echo "No test files found in aican/adsm"
+
+        echo ""
+        echo "Step 3: Running pytest..."
+        cd /workspace
+        python3 -m pytest aican/adsm/evaluator_tests.py aican/adsm/test_e2e_integration.py -v --tb=short 2>&1 | tee /tmp/test-results.txt
+        test_exit_code=$$?
+
+        echo ""
+        echo "====================================="
+        echo "TEST EXECUTION COMPLETE"
+        echo "Exit code: $$test_exit_code"
+        echo "====================================="
+
+        if [ -f /tmp/test-results.txt ]; then
+          echo ""
+          echo "===== FINAL TEST REPORT ====="
+          tail -100 /tmp/test-results.txt
+          echo "===== END REPORT ====="
+        fi
+
+        exit $$test_exit_code
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  logStreamingOption: STREAM_ON
+
+timeout: 600s
+
+tags:
+  - 'h63-adsm-verification'
+  - 'testing'

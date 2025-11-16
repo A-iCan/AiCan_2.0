@@ -529,3 +529,7 @@ def get_config(path: str, default: Any = None) -> Any:
 def set_config(path: str, value: Any, source: str = "api") -> bool:
     """Convenience function to set configuration value"""
     return get_config_manager().set(path, value, source)
+
+
+# Alias for backward compatibility
+ConfigManager = ConfigurationManager

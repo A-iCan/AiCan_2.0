@@ -1,0 +1,8 @@
+flask>=3.0.0
+google-cloud-pubsub>=2.21.0
+google-cloud-sql-connector>=1.11.0
+google-cloud-secret-manager>=2.18.0
+gunicorn>=21.2.0
+psycopg2-binary>=2.9.9
+sqlalchemy>=2.0.23
+pydantic>=2.5.0

@@ -2,7 +2,7 @@ import os
 import json
 import pytest
 from providers.base import LLMClient, LLMRequest, OpenAIProvider
-from configs.settings import settings
+from config.settings import settings
 
 
 @pytest.fixture

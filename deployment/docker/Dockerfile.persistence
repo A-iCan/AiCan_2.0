@@ -1,0 +1,47 @@
+# AiCan Persistent Agent Docker Image
+# Production-grade containerized deployment with Supervisor
+# Build: docker build -f deployment/docker/Dockerfile.persistence -t aican-taa-agent:latest .
+# Run: docker run -d --name aican-taa-agent aican-taa-agent:latest
+
+FROM python:3.10-slim
+
+LABEL maintainer="AiCan Engineering <engineering@aican.io>"
+LABEL description="AiCan Master TAA Agent - Persistent Daemon"
+LABEL version="1.0.0"
+
+# Install system dependencies
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+        supervisor \
+        curl \
+        ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Create non-root user
+RUN useradd -m -u 1000 -s /bin/bash aican && \
+    mkdir -p /app /app/logs /app/.aican && \
+    chown -R aican:aican /app
+
+# Set working directory
+WORKDIR /app
+
+# Copy application code
+COPY --chown=aican:aican . /app/
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Copy Supervisor configuration
+COPY --chown=root:root deployment/supervisor/supervisord.conf /etc/supervisor/supervisord.conf
+COPY --chown=aican:aican deployment/supervisor/health_check_server.py /app/deployment/supervisor/health_check_server.py
+
+# Expose health check port
+EXPOSE 8080
+
+# Health check (for Docker health status)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD curl -f http://localhost:8080/health/ready || exit 1
+
+# Run Supervisor as PID 1
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]

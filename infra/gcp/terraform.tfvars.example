@@ -1,0 +1,12 @@
+# infra/gcp/terraform.tfvars.example
+# Example Terraform variables for H62 Persistence Layer
+# Copy this file to terraform.tfvars and fill in your values
+
+project_id  = "your-gcp-project-id"
+region      = "us-central1"
+environment = "dev"
+image_url   = "gcr.io/your-project/persistence-agent:latest"
+
+# Optional: Override default database tier
+# db_tier = "db-f1-micro"  # Development
+# db_tier = "db-n1-standard-1"  # Production

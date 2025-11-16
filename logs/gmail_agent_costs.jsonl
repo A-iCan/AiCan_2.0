@@ -1,0 +1,1 @@
+{"timestamp": "2025-11-16T00:00:00Z", "endpoint": "/api/gmail/draft", "user": "test@example.com", "to": "recipient@example.com", "processing_time_ms": 1234.56, "tokens": 2000, "cost_usd": 0.015, "model": "claude-3-5-sonnet-20241022", "confidence": 0.9, "style_match": 0.85, "action": "draft_response"}

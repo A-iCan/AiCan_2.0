@@ -1,0 +1,189 @@
+# Canonical Product Registry for H59/H60 Revenue Agents
+#
+# This file provides the source-of-truth product data for:
+# - H59 Product Agent (content generation)
+# - H60 Sales & Pricing Agent (proposal generation)
+#
+# Data Governance: All products validated by H64 before use
+#
+# Schema (enforced by H64 SchemaValidator):
+#   - id: str (unique product identifier)
+#   - name: str (product display name)
+#   - pricing_tier: str (starter|standard_tier|premium|enterprise)
+#   - features: list[str] (product capabilities)
+#   - category: str (optional, product classification)
+#   - description: str (optional, detailed description)
+#   - price: int|float (optional, base price in USD)
+
+# Valid Products
+
+product_alpha:
+  id: "alpha"
+  name: "AI Storybook Generator"
+  pricing_tier: "standard_tier"
+  features:
+    - "AI-powered narrative generation using Gemini 1.5 Flash"
+    - "Multi-agent Bus v3 coordination for complex workflows"
+    - "Real-time collaboration with team members"
+    - "Export to PDF, EPUB, and web formats"
+    - "Template library with 50+ story structures"
+  category: "AI Content Tools"
+  description: "Enterprise-grade AI content generation platform for creating engaging storybooks, educational content, and interactive narratives."
+  price: 49
+
+product_beta:
+  id: "beta"
+  name: "Customer Support AI Assistant"
+  pricing_tier: "premium"
+  features:
+    - "24/7 automated customer support"
+    - "Natural language understanding with context retention"
+    - "Integration with Zendesk, Intercom, Freshdesk"
+    - "Multi-language support (30+ languages)"
+    - "Sentiment analysis and escalation triggers"
+    - "Knowledge base auto-generation"
+  category: "Customer Service AI"
+  description: "Intelligent customer support assistant that handles tier-1 support queries, reduces response time by 80%, and improves customer satisfaction scores."
+  price: 199
+
+product_gamma:
+  id: "gamma"
+  name: "Data Analytics Dashboard"
+  pricing_tier: "enterprise"
+  features:
+    - "Real-time data visualization with custom dashboards"
+    - "Predictive analytics using machine learning"
+    - "Integration with BigQuery, Snowflake, Redshift"
+    - "Automated report generation and distribution"
+    - "Role-based access control and audit logging"
+    - "White-label options for customer-facing dashboards"
+  category: "Business Intelligence"
+  description: "Comprehensive data analytics platform for enterprises requiring deep insights, regulatory compliance (SOC 2, GDPR), and scalable infrastructure."
+  price: 999
+
+product_delta:
+  id: "delta"
+  name: "AI Code Review Assistant"
+  pricing_tier: "standard_tier"
+  features:
+    - "Automated code quality checks (PEP 8, ESLint, Prettier)"
+    - "Security vulnerability scanning (OWASP Top 10)"
+    - "Performance optimization suggestions"
+    - "Git integration (GitHub, GitLab, Bitbucket)"
+    - "Team collaboration features with inline comments"
+  category: "Developer Tools"
+  description: "AI-powered code review assistant that reduces review time by 60% while maintaining quality standards and security best practices."
+  price: 79
+
+product_epsilon:
+  id: "epsilon"
+  name: "Marketing Campaign Optimizer"
+  pricing_tier: "premium"
+  features:
+    - "A/B test automation with statistical significance tracking"
+    - "Multi-channel campaign management (email, social, ads)"
+    - "Audience segmentation using ML clustering"
+    - "ROI tracking and attribution modeling"
+    - "Integration with HubSpot, Marketo, Salesforce"
+    - "Automated content generation for email sequences"
+  category: "Marketing Automation"
+  description: "Data-driven marketing platform that optimizes campaigns in real-time, increases conversion rates by 35%, and provides actionable insights."
+  price: 299
+
+product_starter:
+  id: "starter"
+  name: "Basic Task Automation"
+  pricing_tier: "starter"
+  features:
+    - "Simple workflow automation with drag-and-drop builder"
+    - "Email and Slack notifications"
+    - "Google Sheets and Calendar integration"
+    - "Up to 100 automated tasks per month"
+  category: "Productivity Tools"
+  description: "Entry-level automation tool for small teams and individuals looking to streamline repetitive tasks."
+  price: 19
+
+---
+# Test Products (Invalid - for H64 validation testing)
+
+invalid_missing_name:
+  id: "invalid_001"
+  # Missing 'name' field (VALIDATION FAILURE: EXISTENCE_CHECK)
+  pricing_tier: "standard_tier"
+  features:
+    - "Feature 1"
+
+invalid_empty_pricing_tier:
+  id: "invalid_002"
+  name: "Invalid Product - Empty Pricing"
+  pricing_tier: ""  # Empty string (VALIDATION FAILURE: BUSINESS_LOGIC)
+  features:
+    - "Feature 1"
+
+invalid_features_not_list:
+  id: "invalid_003"
+  name: "Invalid Product - Wrong Type"
+  pricing_tier: "premium"
+  features: "This should be a list, not a string"  # Wrong type (VALIDATION FAILURE: TYPE_CHECK)
+
+invalid_empty_features:
+  id: "invalid_004"
+  name: "Invalid Product - No Features"
+  pricing_tier: "enterprise"
+  features: []  # Empty list (VALIDATION FAILURE: BUSINESS_LOGIC)
+
+---
+# PII Test Products (for H64 PII detection testing)
+
+pii_test_email:
+  id: "pii_001"
+  name: "Contact Management System"
+  pricing_tier: "premium"
+  features:
+    - "Contact tracking and management"
+    - "Email integration"
+  description: "For support inquiries, contact us at support@example.com or sales@company.io"
+  # PII DETECTED: Emails in description
+
+pii_test_phone:
+  id: "pii_002"
+  name: "Customer Hotline Service"
+  pricing_tier: "standard_tier"
+  features:
+    - "24/7 customer support"
+    - "Call our hotline at 1-800-555-1234 or 555-987-6543"
+  # PII DETECTED: Phone numbers in features
+
+pii_test_healthcare:
+  id: "pii_003"
+  name: "Patient Portal System"
+  pricing_tier: "enterprise"
+  features:
+    - "Secure patient record management"
+    - "HIPAA-compliant data storage"
+    - "Electronic health records (EHR) integration"
+    - "Prescription management and refill requests"
+  category: "Healthcare"
+  description: "Medical-grade platform for patient data, diagnosis tracking, and treatment planning."
+  # COMPLIANCE TAGS: HIPAA (HIGH risk)
+
+pii_test_gdpr:
+  id: "pii_004"
+  name: "EU Customer Database"
+  pricing_tier: "premium"
+  features:
+    - "GDPR-compliant customer data management"
+    - "Data subject access request (DSAR) automation"
+    - "Cookie consent management for European users"
+  category: "Customer Data Platform"
+  description: "Platform designed for European market with full GDPR compliance, data minimization, and right-to-be-forgotten support."
+  # COMPLIANCE TAGS: GDPR (HIGH risk)
+
+---
+# Metadata
+
+schema_version: "1.0.0"
+last_updated: "2025-11-16"
+maintained_by: "H64 Data Governance Agent"
+validation_agent: "H64-DATA-GOVERNANCE"
+total_products: 10  # 6 valid + 4 invalid test products + 4 PII test products

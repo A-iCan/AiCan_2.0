@@ -863,7 +863,7 @@ class VectorMemoryLayer(BaseMemoryLayer):
         """Generate embedding vector for text."""
         if not ADVANCED_FEATURES:
             # Mock embedding for testing
-            hash_val = hashlib.md5(text.encode()).hexdigest()
+            hash_val = hashlib.sha256(text.encode()).hexdigest()
             return [
                 float(int(hash_val[i : i + 2], 16)) / 255.0
                 for i in range(0, min(20, len(hash_val)), 2)
@@ -1483,7 +1483,7 @@ class HybridMemorySystem:
         }
 
         key_string = json.dumps(key_data, sort_keys=True)
-        return hashlib.md5(key_string.encode()).hexdigest()
+        return hashlib.sha256(key_string.encode()).hexdigest()
 
     def _invalidate_cache(self, agent_id: str, memory_type: MemoryType):
         """Invalidate cache entries for agent and memory type"""

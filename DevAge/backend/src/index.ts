@@ -6,6 +6,7 @@ import { ENV } from './env.js';
 import { logger } from './logger.js';
 import { analyzeRouter } from './routes/analyze.js';
 import { telemetryRouter } from './routes/telemetry.js';
+import { codeReviewRouter } from './routes/codeReview.js';
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.get('/healthz', (_req, res) => res.json({ ok: true }));
 // API routes
 app.use('/api', analyzeRouter);
 app.use('/api', telemetryRouter);
+app.use('/api', codeReviewRouter);
 
 // Global error handler
 app.use((err: any, _req: any, res: any, _next: any) => {

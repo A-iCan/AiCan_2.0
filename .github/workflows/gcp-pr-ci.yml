@@ -1,0 +1,142 @@
+# GCP Cloud Build PR CI/CD Pipeline
+# Triggers Cloud Build on PRs for deployment validation
+# Uses Workload Identity Federation (Google/Microsoft best practice)
+#
+# Created: 2025-11-15
+# Purpose: Bridge GitHub PRs to GCP Cloud Build for full deployment testing
+
+name: "GCP Cloud Build PR Validation"
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "claude/**"
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  id-token: write  # Required for Workload Identity Federation
+  pull-requests: write  # For posting status comments
+
+jobs:
+  trigger-cloud-build:
+    name: "Trigger GCP Cloud Build"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for better build context
+
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SA_EMAIL }}
+        continue-on-error: true
+
+      - name: Setup gcloud CLI
+        if: steps.auth.outcome == 'success'
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: gen-lang-client-0749691400
+
+      - name: Trigger Cloud Build (PR Validation)
+        if: steps.auth.outcome == 'success'
+        id: cloud_build
+        run: |
+          echo "🚀 Triggering Cloud Build for PR validation..."
+
+          # Submit build using cloudbuild.yaml with proper substitutions
+          BUILD_ID=$(gcloud builds submit \
+            --config=cloudbuild.yaml \
+            --substitutions=_COMMIT_SHA=${{ github.event.pull_request.head.sha }} \
+            --project=gen-lang-client-0749691400 \
+            --async \
+            --format="value(id)")
+
+          echo "build_id=$BUILD_ID" >> $GITHUB_OUTPUT
+          echo "✅ Cloud Build triggered: $BUILD_ID"
+          echo "📊 View build: https://console.cloud.google.com/cloud-build/builds/$BUILD_ID?project=gen-lang-client-0749691400"
+
+      - name: Wait for Cloud Build completion
+        if: steps.auth.outcome == 'success' && steps.cloud_build.outputs.build_id != ''
+        id: build_status
+        run: |
+          BUILD_ID="${{ steps.cloud_build.outputs.build_id }}"
+          echo "⏳ Waiting for Cloud Build $BUILD_ID to complete..."
+
+          # Wait for build with timeout
+          gcloud builds wait "$BUILD_ID" \
+            --project=gen-lang-client-0749691400 \
+            --timeout=25m || true
+
+          # Get final status
+          STATUS=$(gcloud builds describe "$BUILD_ID" \
+            --project=gen-lang-client-0749691400 \
+            --format="value(status)")
+
+          echo "status=$STATUS" >> $GITHUB_OUTPUT
+          echo "📊 Build Status: $STATUS"
+
+          if [ "$STATUS" = "SUCCESS" ]; then
+            echo "✅ Cloud Build succeeded"
+            exit 0
+          else
+            echo "❌ Cloud Build failed with status: $STATUS"
+            exit 1
+          fi
+
+      - name: Post PR comment with build status
+        if: always() && steps.cloud_build.outputs.build_id != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const buildId = '${{ steps.cloud_build.outputs.build_id }}';
+            const status = '${{ steps.build_status.outputs.status }}' || 'UNKNOWN';
+            const buildUrl = `https://console.cloud.google.com/cloud-build/builds/${buildId}?project=gen-lang-client-0749691400`;
+
+            const statusEmoji = {
+              'SUCCESS': '✅',
+              'FAILURE': '❌',
+              'TIMEOUT': '⏱️',
+              'CANCELLED': '🚫',
+              'UNKNOWN': '❓'
+            }[status] || '❓';
+
+            const comment = `## ${statusEmoji} GCP Cloud Build Result
+
+            **Build ID:** \`${buildId}\`
+            **Status:** \`${status}\`
+            **Commit:** \`${{ github.event.pull_request.head.sha }}\`
+
+            [📊 View Full Build Logs](${buildUrl})
+
+            ${status === 'SUCCESS' ? '✅ Deployment validation passed' : '❌ Deployment validation failed - review build logs'}
+
+            ---
+            *Automated by GCP Cloud Build PR Validation*
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Fallback - Auth failed warning
+        if: steps.auth.outcome != 'success'
+        run: |
+          echo "::warning::GCP authentication failed - check secrets configuration"
+          echo "::warning::Required secrets: GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SA_EMAIL"
+          echo "::warning::Skipping Cloud Build validation"
+          echo ""
+          echo "To enable Cloud Build validation, configure:"
+          echo "1. GCP Workload Identity Federation"
+          echo "2. GitHub repository secrets"
+          echo "3. Service account permissions"

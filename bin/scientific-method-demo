@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""
+AiCan Scientific Method - End-to-End Demo
+
+This script demonstrates the complete rapid experimentation workflow:
+1. Generate hypothesis from code changes
+2. Run experiments with statistical validation
+3. Enforce zero regression with guardrails
+4. Create PR with results
+5. Auto-merge after validation
+
+Usage:
+    # Run demo experiment
+    ./bin/scientific-method-demo
+
+    # Run with auto-merge
+    ./bin/scientific-method-demo --auto-merge
+"""
+
+import sys
+from pathlib import Path
+
+# Add parent directory to path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from aican.science.rapid_experiment_runner import RapidExperimentRunner
+from aican.science.dev_method import MetricSpec
+
+
+def run_demo(auto_merge: bool = False):
+    """
+    Run a complete end-to-end demonstration of the Scientific Method framework.
+    """
+    print("="*80)
+    print("🔬 AiCan Scientific Method - End-to-End Demo")
+    print("="*80)
+    print()
+    print("This demo shows:")
+    print("  1. Hypothesis generation from code changes")
+    print("  2. Automated experiment execution")
+    print("  3. Statistical validation (n ≥ 30, p < 0.05)")
+    print("  4. Zero regression enforcement")
+    print("  5. Automated PR creation and merging")
+    print()
+    print("="*80)
+    print()
+
+    # Initialize runner
+    runner = RapidExperimentRunner()
+
+    # Demo 1: Email template optimization
+    print("📧 DEMO 1: Email Template Optimization")
+    print("-" * 80)
+
+    hypothesis1 = runner.generate_hypothesis_from_changes(
+        hypothesis_id='H66-DEMO',
+        description='Improve email template reply rate with personalization',
+        change_paths=['aican/email_maintenance_features.py'],
+        metrics=[
+            MetricSpec(name='reply_rate', direction='higher_is_better', tolerance=0.0),
+            MetricSpec(name='spam_rate', direction='lower_is_better', tolerance=0.01),
+            MetricSpec(name='cost_usd', direction='lower_is_better', tolerance=0.05),
+        ]
+    )
+
+    result1 = runner.run_experiment(hypothesis1, n_samples=30)
+
+    if result1.accepted and auto_merge:
+        runner.create_pr_and_merge(hypothesis1, result1, auto_merge=True)
+
+    print()
+
+    # Demo 2: API optimization
+    print("🚀 DEMO 2: API Latency Optimization")
+    print("-" * 80)
+
+    hypothesis2 = runner.generate_hypothesis_from_changes(
+        hypothesis_id='H67-DEMO',
+        description='Reduce API latency with caching layer',
+        change_paths=['aican/api.py'],
+        metrics=[
+            MetricSpec(name='latency_p95_ms', direction='lower_is_better', tolerance=50.0),
+            MetricSpec(name='error_rate', direction='lower_is_better', tolerance=0.01),
+        ]
+    )
+
+    result2 = runner.run_experiment(hypothesis2, n_samples=30)
+
+    print()
+
+    # Demo 3: Cost optimization
+    print("💰 DEMO 3: Monetization Cost Optimization")
+    print("-" * 80)
+
+    hypothesis3 = runner.generate_hypothesis_from_changes(
+        hypothesis_id='H68-DEMO',
+        description='Reduce costs while maintaining quality',
+        change_paths=['aican/monetization/pricing.py'],
+        metrics=[
+            MetricSpec(name='cost_per_request', direction='lower_is_better', tolerance=0.02),
+            MetricSpec(name='gross_margin_pct', direction='higher_is_better', tolerance=0.0),
+        ]
+    )
+
+    result3 = runner.run_experiment(hypothesis3, n_samples=30)
+
+    print()
+
+    # Summary
+    print("="*80)
+    print("📊 DEMO SUMMARY")
+    print("="*80)
+    print()
+    print(f"H66-DEMO (Email): {'✅ ACCEPTED' if result1.accepted else '❌ REJECTED'}")
+    print(f"H67-DEMO (API):   {'✅ ACCEPTED' if result2.accepted else '❌ REJECTED'}")
+    print(f"H68-DEMO (Cost):  {'✅ ACCEPTED' if result3.accepted else '❌ REJECTED'}")
+    print()
+
+    accepted_count = sum([result1.accepted, result2.accepted, result3.accepted])
+    total_count = 3
+
+    print(f"Success Rate: {accepted_count}/{total_count} ({accepted_count/total_count*100:.1f}%)")
+    print()
+    print("Results saved in: framework/results/experiments/")
+    print("Hypothesis docs:  docs/hypotheses/")
+    print()
+    print("="*80)
+    print("✅ Demo complete!")
+    print("="*80)
+
+    return accepted_count == total_count
+
+
+if __name__ == '__main__':
+    auto_merge = '--auto-merge' in sys.argv
+    success = run_demo(auto_merge=auto_merge)
+    sys.exit(0 if success else 1)

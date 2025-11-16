@@ -124,7 +124,7 @@ class EnhancedInputValidator(InputValidator):
         key_parts = [
             str(context.metadata.io_type.value),
             str(context.metadata.security_level.value),
-            hashlib.md5(str(data).encode()).hexdigest()[:8],
+            hashlib.sha256(str(data).encode()).hexdigest()[:8],
         ]
         return ":".join(key_parts)
 
