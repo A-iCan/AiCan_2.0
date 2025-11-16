@@ -1,0 +1,154 @@
+{
+  "version": "1.0.0",
+  "framework": "AiCan Dev Scientific Method (ADSM)",
+  "last_updated": "2025-11-16",
+  "experiments": [
+    {
+      "name": "h59_product_agent_baseline",
+      "hypothesis_id": "H59",
+      "module": "aican.adsm.experiments.h59.exp_product_agent_baseline",
+      "description": "Baseline experiment for Product Agent (H59) email generation quality",
+      "thresholds": {
+        "min": {
+          "relevance_score": 0.70,
+          "response_quality": 0.75
+        },
+        "max": {
+          "hallucination_rate": 0.05,
+          "latency_ms_p95": 2000.0,
+          "cost_per_request": 0.10
+        }
+      },
+      "protected_metrics": [
+        "relevance_score",
+        "response_quality",
+        "hallucination_rate"
+      ],
+      "context": {
+        "test_data_path": "tests/fixtures/product_agent_test_cases.json",
+        "sample_size_min": 30
+      }
+    },
+    {
+      "name": "h60_sales_pricing_baseline",
+      "hypothesis_id": "H60",
+      "module": "aican.adsm.experiments.h60.exp_sales_pricing_baseline",
+      "description": "Baseline experiment for Sales Pricing Agent (H60) win rate optimization",
+      "thresholds": {
+        "min": {
+          "win_rate": 0.65,
+          "pricing_accuracy": 0.80
+        },
+        "max": {
+          "hallucination_rate": 0.03,
+          "latency_ms_p95": 1500.0,
+          "cost_per_request": 0.15
+        }
+      },
+      "protected_metrics": [
+        "win_rate",
+        "pricing_accuracy"
+      ],
+      "context": {
+        "test_data_path": "tests/fixtures/sales_pricing_test_cases.json",
+        "sample_size_min": 30
+      }
+    },
+    {
+      "name": "h61_lead_scoring_baseline",
+      "hypothesis_id": "H61",
+      "module": "aican.adsm.experiments.h61.exp_lead_scoring_baseline",
+      "description": "Baseline experiment for Lead Scoring & Subscription (H61)",
+      "thresholds": {
+        "min": {
+          "scoring_accuracy": 0.75,
+          "conversion_prediction": 0.70
+        },
+        "max": {
+          "false_positive_rate": 0.10,
+          "latency_ms_p95": 1000.0,
+          "cost_per_request": 0.08
+        }
+      },
+      "protected_metrics": [
+        "scoring_accuracy",
+        "conversion_prediction"
+      ],
+      "context": {
+        "test_data_path": "tests/fixtures/lead_scoring_test_cases.json",
+        "sample_size_min": 30
+      }
+    },
+    {
+      "name": "h62_autonomy_pruner_baseline",
+      "hypothesis_id": "H62",
+      "module": "aican.adsm.experiments.h62.exp_autonomy_pruner_baseline",
+      "description": "Baseline experiment for H62 Autonomy Blueprint & Codebase Pruner",
+      "thresholds": {
+        "min": {
+          "redundancy_reduction": 0.30,
+          "test_pass_rate": 1.00
+        },
+        "max": {
+          "regression_rate": 0.00,
+          "execution_time_minutes": 30.0
+        }
+      },
+      "protected_metrics": [
+        "test_pass_rate",
+        "regression_rate"
+      ],
+      "context": {
+        "test_command": "pytest tests/",
+        "sample_size_min": 10
+      }
+    },
+    {
+      "name": "h63_cost_monitoring_baseline",
+      "hypothesis_id": "H63",
+      "module": "aican.adsm.experiments.h63.exp_cost_monitoring_baseline",
+      "description": "Baseline experiment for Cost Monitoring Agent (H63)",
+      "thresholds": {
+        "min": {
+          "alert_accuracy": 0.90,
+          "cost_prediction_accuracy": 0.85
+        },
+        "max": {
+          "false_alarm_rate": 0.05,
+          "latency_seconds": 60.0
+        }
+      },
+      "protected_metrics": [
+        "alert_accuracy",
+        "cost_prediction_accuracy"
+      ],
+      "context": {
+        "test_data_path": "tests/fixtures/cost_monitoring_test_cases.json",
+        "sample_size_min": 30
+      }
+    }
+  ],
+  "guardrails": {
+    "G1_hypothesis_discipline": {
+      "enabled": true,
+      "description": "PR must include hypothesis file for core surface changes"
+    },
+    "G2_experiment_design": {
+      "enabled": true,
+      "description": "Bounded rollouts require experiment YAML"
+    },
+    "G3_measurement_defined": {
+      "enabled": true,
+      "description": "PRs implementing HXX must update metrics documentation"
+    },
+    "G4_bus_logging": {
+      "enabled": true,
+      "description": "Experiments must emit Bus v3 events"
+    },
+    "G5_zero_regression": {
+      "enabled": true,
+      "description": "No merges that regress protected metrics",
+      "enforcement": "hard_block"
+    }
+  }
+}
