@@ -120,7 +120,6 @@ class TAA1stAgent:
 
         return pr_payload
 
-    def create_autonomous_pr(self, title: str, body: str, pr_payload: Dict[str, Any] = None) -> str:
     def create_autonomous_pr(self, title: str, body: str, execute: bool = False) -> Dict[str, Any]:
         """
         Creates autonomous PR for agent improvement with structured JSON output.
