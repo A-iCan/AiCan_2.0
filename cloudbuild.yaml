@@ -130,12 +130,10 @@ steps:
 - name: 'gcr.io/cloud-builders/docker'
   id: 'Build-API-Container'
   args:
-    - 'buildx'
     - 'build'
     - '--file=Dockerfile.production'
     - '--tag=gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA'
     - '--tag=gcr.io/$PROJECT_ID/aican-api:latest'
-    - '--load'
     - '.'
   timeout: 1200s
   waitFor: ['Guardrail-Execution']

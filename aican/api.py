@@ -940,18 +940,28 @@ class EmailProcessResponse(BaseModel):
 async def process_emails(request: EmailProcessRequest):
     """Process inbox emails with Gmail Product Agent"""
     try:
-        from aican.agents.gmail_product_agent import GmailProductAgent
+        from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
-        agent = GmailProductAgent()
+        # Create demo/test config for API usage
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json"),
+            style_learning_enabled=True,
+            auto_reply_threshold=0.85,
+            style_match_threshold=0.75
+        )
 
-        if not agent.initialize():
+        agent = GmailProductAgent(config)
+
+        if not await agent.initialize():
             raise HTTPException(status_code=500, detail="Failed to initialize Gmail agent")
 
-        email_states = agent.process_inbox(max_emails=request.max_emails)
+        email_states = await agent.process_inbox(max_emails=request.max_emails)
 
         actions_count = 0
         for email_state in email_states:
-            if agent.execute_actions(email_state):
+            if await agent.execute_actions(email_state):
                 actions_count += 1
 
         stats = agent.get_statistics()
@@ -1064,29 +1074,43 @@ async def sales_score_lead(request: SalesLeadRequest):
         from aican.state.models import AiCanAgentState
 
         agent = SalesAgent()
-        agent.initialize()
-
-        # Score the lead
-        score = agent.score_lead(
-            lead_record=request.lead_record,
-            context=request.context
-        )
+        await agent.initialize()
 
         # Execute sales workflow
+        # Prepare state with lead data
         state = AiCanAgentState()
         state.context = {
             "lead_record": request.lead_record,
-            "lead_score": score.__dict__ if hasattr(score, '__dict__') else score,
             **request.context
         }
 
-        execution_result = agent.execute(state)
+        # Execute agent (returns Dict with lead_score, segment, etc.)
+        execution_result = await agent.execute(state)
 
         return SalesLeadResponse(
             status="success",
-            lead_score=score.__dict__ if hasattr(score, '__dict__') else score,
+            lead_score={
+                "total_score": execution_result.get("lead_score", 0),
+                "segment": execution_result.get("segment", "unknown"),
+                "recommended_action": execution_result.get("recommended_action", "review"),
+                "confidence": execution_result.get("confidence", 0.0)
+            },
+        # Execute sales workflow (includes scoring)
+        execution_result = await agent.execute(state)
+
+        if not execution_result.get("success"):
+            raise HTTPException(
+                status_code=400,
+                detail=execution_result.get("error", "Sales agent execution failed")
+            )
+
+        return SalesLeadResponse(
+            status="success",
+            lead_score=execution_result.get("lead_score", {}),
             execution_result=execution_result
         )
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"❌ [Sales] Failed to process lead: {e}")
         raise HTTPException(status_code=500, detail=str(e))

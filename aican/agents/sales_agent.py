@@ -354,6 +354,64 @@ class SalesAgent(BaseSpecializedAgent):
             "confidence": score_result.confidence,
             "reasoning": score_result.reasoning,
         }
+        """
+        Execute Sales Agent workflow (required by BaseSpecializedAgent).
+
+        Args:
+            state: Current agent state with lead data
+
+        Returns:
+            Dictionary with execution results
+        """
+        # Extract lead data from state (state is a dict)
+        context = state.get("context", {})
+        lead_record = context.get("lead_record", {})
+        Execute sales agent workflow (required by BaseSpecializedAgent).
+
+        Args:
+            state: Current agent state with lead data in context
+
+        Returns:
+            Dict containing execution result, score, and metadata
+        """
+        try:
+            # Extract lead data from state
+            lead_record = state.context.get("lead_record", {})
+
+            if not lead_record:
+                return {
+                    "success": False,
+                    "error": "No lead_record found in state.context",
+                    "lead_score": None,
+                }
+
+            # Score the lead
+            score_result = self.score_lead(lead_record, context=state.context)
+
+            # Update state with results
+            updated_state = await self._aprocess_impl(state)
+
+            # Return execution result
+            return {
+                "success": True,
+                "lead_score": {
+                    "total_score": score_result.total_score,
+                    "segment": score_result.segment.value,
+                    "fit_score": score_result.fit_score,
+                    "engagement_score": score_result.engagement_score,
+                    "confidence": score_result.confidence,
+                    "recommended_action": score_result.recommended_action,
+                    "reasoning": score_result.reasoning,
+                },
+                "state": updated_state,
+            }
+        except Exception as e:
+            self.logger.error(f"Sales agent execution failed: {e}")
+            return {
+                "success": False,
+                "error": str(e),
+                "lead_score": None,
+            }
 
     async def _aprocess_impl(self, state: AiCanAgentState) -> AiCanAgentState:
         """Process state asynchronously (required by BaseSpecializedAgent)."""
@@ -361,18 +419,20 @@ class SalesAgent(BaseSpecializedAgent):
         lead_record = state.context.get("lead_record", {})
 
         # Score lead
-        score_result = self.score_lead(lead_record, context=state.context)
+        score_result = self.score_lead(lead_record, context=context)
 
         # Update state
-        state.context["lead_score"] = score_result.total_score
-        state.context["lead_segment"] = score_result.segment.value
-        state.context["recommended_action"] = score_result.recommended_action
+        context["lead_score"] = score_result.total_score
+        context["lead_segment"] = score_result.segment.value
+        context["recommended_action"] = score_result.recommended_action
+        state["context"] = context
 
         # Add artifact
-        state.artifacts.append(
+        artifacts = state.get("artifacts", [])
+        artifacts.append(
             Artifact(
                 artifact_id=f"sales_score_{datetime.now().isoformat()}",
-                artifact_type=ArtifactType.ANALYSIS,
+                artifact_type=ArtifactType.REPORT,
                 content=score_result.reasoning,
                 metadata={
                     "total_score": score_result.total_score,
@@ -384,5 +444,18 @@ class SalesAgent(BaseSpecializedAgent):
                 },
             )
         )
+        state["artifacts"] = artifacts
 
+        # Return execution result
+        return {
+            "success": True,
+            "lead_score": score_result.total_score,
+            "segment": score_result.segment.value,
+            "recommended_action": score_result.recommended_action,
+            "confidence": score_result.confidence,
+        }
+
+    async def _aprocess_impl(self, state: AiCanAgentState) -> AiCanAgentState:
+        """Process state asynchronously (legacy method for compatibility)."""
+        await self.execute(state)
         return state
