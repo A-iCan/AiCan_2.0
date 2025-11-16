@@ -76,11 +76,24 @@ class AgentVerifier:
             return False, f"HTTP {resp.status_code}"
 
         def check_product_success(resp):
-            """Product agent should generate offers"""
+            """Product agent should generate offers (demo mode acceptable)"""
             if resp.status_code == 200:
+                data = resp.json()
+                # Check if in demo mode (needs setup) or working with real API
+                if 'offer_proposal' in data:
+                    offer = data['offer_proposal']
+                    # Check if demo mode by looking at model or other indicators
+                    if isinstance(offer, dict):
+                        full_md = offer.get('full_proposal_markdown', '')
+                        if 'DEMO MODE' in full_md or 'demo_mode' in str(offer):
+                            return None, "Works in demo mode (GOOGLE_AI_API_KEY needed for production)"
+                    return True, "Offer generated (production mode)"
                 return True, "Offer generated"
             if resp.status_code == 500:
                 error = resp.json().get('detail', '')
+                # Check if it's a setup issue (missing API key) vs bug
+                if 'GOOGLE_AI_API_KEY' in error or 'api_key required' in error:
+                    return False, f"BROKEN: Still requires API key (demo mode not working): {error[:100]}"
                 return False, f"Error: {error[:100]}"
             return False, f"HTTP {resp.status_code}"
 

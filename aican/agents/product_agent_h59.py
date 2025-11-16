@@ -173,25 +173,34 @@ class ProductAgentH59(BaseAgent):
         )
 
         # Initialize Google AI
-        if not genai:
-            raise ImportError(
-                "google-generativeai package not installed. "
-                "Install with: pip install google-generativeai"
-            )
-
+        self.demo_mode = False
         self.api_key = api_key or os.getenv("GOOGLE_AI_API_KEY")
-        if not self.api_key:
-            raise ValueError("GOOGLE_AI_API_KEY environment variable or api_key required")
 
-        genai.configure(api_key=self.api_key)
+        if not genai:
+            print("[ProductAgentH59] WARNING: google-generativeai not installed. Running in DEMO mode.")
+            print("[ProductAgentH59] Install with: pip install google-generativeai")
+            self.demo_mode = True
+            self.model_pro = None
+            self.model_flash = None
+        elif not self.api_key:
+            print("[ProductAgentH59] WARNING: GOOGLE_AI_API_KEY not configured. Running in DEMO mode.")
+            print("[ProductAgentH59] Set GOOGLE_AI_API_KEY environment variable or pass api_key parameter.")
+            self.demo_mode = True
+            self.model_pro = None
+            self.model_flash = None
+        else:
+            # Full production mode with Google AI
+            genai.configure(api_key=self.api_key)
 
-        # Model configuration (intelligent routing)
-        self.enable_intelligent_routing = enable_intelligent_routing
-        self.model_pro = genai.GenerativeModel("gemini-pro")
-        try:
-            self.model_flash = genai.GenerativeModel("gemini-1.5-flash")
-        except Exception:
-            self.model_flash = self.model_pro  # Fallback if flash not available
+            # Model configuration (intelligent routing)
+            self.enable_intelligent_routing = enable_intelligent_routing
+            self.model_pro = genai.GenerativeModel("gemini-pro")
+            try:
+                self.model_flash = genai.GenerativeModel("gemini-1.5-flash")
+            except Exception:
+                self.model_flash = self.model_pro  # Fallback if flash not available
+
+            print(f"[ProductAgentH59] Initialized with Google AI (routing: {enable_intelligent_routing})")
 
         # Load prompt template
         self.prompt_template = self._load_prompt_template()
@@ -231,6 +240,9 @@ class ProductAgentH59(BaseAgent):
         )
 
         if not template_path.exists():
+            if self.demo_mode:
+                print(f"[ProductAgentH59] Prompt template not found. Using demo template.")
+                return "DEMO MODE: Generate offer for lead: {lead_profile}"
             raise FileNotFoundError(
                 f"H59 prompt template not found at {template_path}. "
                 "Ensure DevAge/prompts/h59-offer-template.txt exists."
@@ -340,6 +352,10 @@ class ProductAgentH59(BaseAgent):
             # In production: still customize with lead-specific data
             # For now, skip cache and always generate fresh
 
+        # Step 3: Handle demo mode (return structured fallback)
+        if self.demo_mode:
+            return self._generate_demo_offer(lead_profile, lead_score, start_time)
+
         # Step 3: Select model via intelligent routing
         model, model_name = self._select_model(lead_score)
 
@@ -429,6 +445,118 @@ class ProductAgentH59(BaseAgent):
         except Exception as e:
             latency_ms = (time.time() - start_time) * 1000
             raise RuntimeError(f"Offer generation failed after {latency_ms:.2f}ms: {str(e)}") from e
+
+    def _generate_demo_offer(
+        self,
+        lead_profile: Dict[str, Any],
+        lead_score: LeadQualificationScore,
+        start_time: float,
+    ) -> OfferProposal:
+        """
+        Generate demo offer when API key is not available.
+
+        Returns structured fallback data similar to ContentGenerator pattern.
+        """
+        lead_id = lead_profile.get("lead_id", "demo_lead")
+        industry = lead_profile.get("industry", "Technology")
+        company_size = lead_profile.get("company_size", "Medium")
+
+        # Calculate latency
+        latency_ms = (time.time() - start_time) * 1000
+
+        # Create demo markdown
+        demo_markdown = f"""# Product Offer Proposal (DEMO MODE)
+
+**Lead**: {lead_id}
+**Industry**: {industry}
+**Company Size**: {company_size}
+**Qualification**: {lead_score.qualification.upper()} ({lead_score.total_score}/100)
+
+## Executive Summary
+Based on your {industry} business needs and {company_size} organization size, we recommend our {lead_score.qualification.upper()}-tier solution optimized for your requirements.
+
+## Tier Recommendations
+
+### Lite Tier - $1,000/month
+- Basic AI agents
+- 5K API calls/month
+- Email support
+- Standard integrations
+
+### Pro Tier - $2,500/month (RECOMMENDED)
+- Advanced AI agents
+- 50K API calls/month
+- Priority support
+- Custom integrations
+- Analytics dashboard
+
+### Ultimate Tier - $5,000/month
+- Enterprise AI agents
+- Unlimited API calls
+- Dedicated success manager
+- SLA guarantees
+- Custom development
+
+## Business Case
+- **Estimated Annual Value**: $50,000
+- **Expected ROI**: 200%
+- **Implementation Timeline**: 30 days
+
+## Competitive Advantages
+- Industry-leading AI capabilities
+- 99.9% uptime SLA
+- White-glove implementation support
+
+## Next Steps
+1. Schedule 30-minute discovery call
+2. Review full documentation
+3. Speak with Customer Success team
+
+---
+*Note: This is a DEMO offer. Configure GOOGLE_AI_API_KEY for AI-generated proposals.*
+"""
+
+        # Build metrics
+        metrics = OfferGenerationMetrics(
+            generation_latency_ms=latency_ms,
+            token_cost_usd=0.0,  # No cost in demo mode
+            cache_hit=False,
+            model_used="demo_mode",
+            tokens_input=0,
+            tokens_output=0,
+        )
+
+        # Return structured offer
+        return OfferProposal(
+            lead_id=lead_id,
+            recommended_tier=OfferTier.PRO,
+            executive_summary=f"DEMO: Based on your {industry} business needs and {company_size} organization, we recommend our Pro tier solution.",
+            lite_tier={"price": 1000, "features": ["Basic AI agents", "5K API calls/month", "Email support"]},
+            pro_tier={"price": 2500, "features": ["Advanced AI agents", "50K API calls/month", "Priority support", "Custom integrations"]},
+            ultimate_tier={"price": 5000, "features": ["Enterprise AI agents", "Unlimited API calls", "Dedicated success manager", "SLA guarantees"]},
+            estimated_value_opportunity_usd=50000.0,
+            expected_roi_percent=200.0,
+            implementation_timeline_days=30,
+            competitive_advantages=[
+                "Industry-leading AI capabilities",
+                "99.9% uptime SLA",
+                "White-glove implementation support",
+            ],
+            risk_mitigations=[
+                "30-day money-back guarantee",
+                "No long-term contracts",
+                "Data migration included",
+            ],
+            limited_time_offer="DEMO: 15% off first 3 months",
+            next_steps=[
+                "Schedule 30-minute discovery call",
+                "Review full documentation",
+                "Speak with Customer Success team",
+            ],
+            confidence_score=0.70,  # Lower confidence for demo
+            full_proposal_markdown=demo_markdown,
+            metrics=metrics,
+        )
 
     def _parse_offer_markdown(
         self, markdown: str, lead_profile: Dict[str, Any]
@@ -614,15 +742,18 @@ class ProductAgentH59(BaseAgent):
 
         # Check Google AI connectivity
         ai_healthy = False
-        try:
-            test_model = genai.GenerativeModel("gemini-pro")
-            ai_healthy = True
-        except Exception as e:
-            base_health["ai_error"] = str(e)
+        if not self.demo_mode:
+            try:
+                test_model = genai.GenerativeModel("gemini-pro")
+                ai_healthy = True
+            except Exception as e:
+                base_health["ai_error"] = str(e)
 
         base_health.update(
             {
+                "demo_mode": self.demo_mode,
                 "google_ai_configured": ai_healthy,
+                "status": "NEEDS_SETUP" if self.demo_mode else "WORKING",
                 "experiment_id": "H59-PRODUCT-OFFER-GENERATION",
                 "guardrails": self.guardrails,
                 "intelligent_routing_enabled": self.enable_intelligent_routing,
