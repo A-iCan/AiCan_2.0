@@ -305,6 +305,9 @@ class CostLogger:
                     # Apply time filter
                     if since:
                         entry_time = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00"))
+                        # Ensure since is timezone-aware
+                        if since.tzinfo is None:
+                            since = since.replace(tzinfo=timezone.utc)
                         if entry_time < since:
                             continue
 
