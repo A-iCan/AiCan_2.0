@@ -31,9 +31,36 @@ substitutions:
 steps:
 
 # ----------------------------------------------------------------------------
+# STAGE 0: Pre-Build Validation (Guardrails)
+# ----------------------------------------------------------------------------
+- name: 'gcr.io/cloud-builders/docker'
+  id: 'Pre-Build-Validation'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 0: Pre-Build Validation"
+      echo "================================================"
+
+      # Validate Cloud Build configuration
+      echo "Validating cloudbuild.yaml configuration..."
+      chmod +x scripts/validate_cloudbuild.sh
+      ./scripts/validate_cloudbuild.sh || echo "⚠️ Validation warnings found (non-blocking)"
+
+      # Validate Docker images are accessible
+      echo ""
+      echo "Validating Docker image availability..."
+      chmod +x scripts/validate-docker-images.sh
+      ./scripts/validate-docker-images.sh cloudbuild.yaml || echo "⚠️ Image validation warnings (non-blocking)"
+
+      echo ""
+      echo "✅ Pre-build validation complete"
+
+# ----------------------------------------------------------------------------
 # STAGE 1: Environment Setup and Dependencies
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Install-Dependencies'
   entrypoint: 'bash'
   args:
@@ -49,7 +76,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 2: Code Quality Checks (Linting & Security)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Code-Quality-Checks'
   entrypoint: 'bash'
   args:
@@ -74,7 +101,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 3: Unit Tests (Core Functionality)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Unit-Tests'
   entrypoint: 'bash'
   args:
@@ -102,7 +129,7 @@ steps:
 # ----------------------------------------------------------------------------
 # STAGE 4: Guardrail Execution (H-Series MLOps Gates)
 # ----------------------------------------------------------------------------
-- name: 'gcr.io/cloud-builders/python'
+- name: 'python:3.10-slim'
   id: 'Guardrail-Execution'
   entrypoint: 'bash'
   args:
