@@ -5,6 +5,19 @@ from aican.integrations.notion_client import NotionClient
 from aican.orchestration.n8n_client import N8nClient
 
 
+def _validate_post_payload(payload: Dict[str, Any]) -> Optional[str]:
+	"""
+	Minimal contract validation for orchestration payloads.
+	Required: text/caption-like field OR media URLs, plus channel/campaign_id provided separately by caller.
+	Returns error message string if invalid, else None.
+	"""
+	if not isinstance(payload, dict):
+		return "invalid_payload_type"
+	if not payload.get("text") and not payload.get("caption") and not payload.get("media_urls"):
+		return "missing_content"
+	return None
+
+
 def execute_social_post_orchestration(
 	*,
 	post_payload: Dict[str, Any],
@@ -23,6 +36,9 @@ def execute_social_post_orchestration(
 		return {"status": "DRY_RUN"}
 	if not guardrail_passed:
 		return {"status": "BLOCKED", "error": "guardrail_failed"}
+	validation_error = _validate_post_payload(post_payload)
+	if validation_error:
+		return {"status": "FAILED", "error": validation_error}
 
 	n8n = N8nClient()
 	n8n_result = n8n.trigger_social_post({"campaign_id": campaign_id, "channel": channel, **post_payload})
