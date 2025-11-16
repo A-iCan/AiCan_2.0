@@ -7,7 +7,7 @@ Implements industry best practices from:
 - Salesforce: Trust Layer integration
 """
 
-from aican.orchestration.orchestrator import (
+from aican.orchestrator.orchestrator import (
     AgentOrchestrator,
     ExecutionPlan,
     SubTask,
