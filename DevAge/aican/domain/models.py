@@ -1,70 +1,135 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+import re
+import uuid
+from dataclasses import dataclass, replace, field, asdict
 from datetime import datetime
-from typing import Optional, List
+from typing import Dict, List, Optional, Any
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-@dataclass
+def _validate_email(email: str) -> None:
+	if not _EMAIL_RE.match(email or ""):
+		raise ValueError(f"Invalid email: {email!r}")
+
+
+def _now_iso() -> str:
+	return datetime.utcnow().isoformat()
+
+
+@dataclass(frozen=True)
 class LeadRecord:
 	"""
-	P0 Domain Model: LeadRecord
-	- Minimal, pragmatic structure to unblock monetization agents.
+	Canonical, immutable lead record.
 	"""
-	lead_id: str
+	id: str
 	email: str
-	source: str = "unknown"  # e.g., gumroad_sale, inbound_email, manual
-	status: str = "new"  # new, qualified, disqualified, archived
-	score_h0m: float = 0.0  # H60-derived score (0..1 or 0..100 depending on agent policy)
-	last_activity: datetime = field(default_factory=datetime.utcnow)
-	intent_signals: List[str] = field(default_factory=list)
+	name: Optional[str] = None
+	source: Optional[str] = None
+	tags: List[str] = field(default_factory=list)
+	metadata: Dict[str, Any] = field(default_factory=dict)
+	created_at: str = field(default_factory=_now_iso)
+
+	def __post_init__(self) -> None:
+		_validate_email(self.email)
+		if not self.id:
+			raise ValueError("LeadRecord.id must be non-empty")
+
+	def with_tag(self, tag: str) -> "LeadRecord":
+		tag_list = list(self.tags)
+		if tag not in tag_list:
+			tag_list.append(tag)
+		return replace(self, tags=tag_list)
+
+	def with_metadata(self, key: str, value: Any) -> "LeadRecord":
+		new_meta = dict(self.metadata)
+		new_meta[key] = value
+		return replace(self, metadata=new_meta)
+
+	def serialize(self) -> Dict[str, Any]:
+		return asdict(self)
 
 
-@dataclass
+@dataclass(frozen=True)
 class OpportunityRecord:
 	"""
-	P0 Domain Model: OpportunityRecord
-	- Couples a lead to a concrete monetization target (product/offer).
+	Sales opportunity tracking with simple stage management.
 	"""
-	opportunity_id: str
-	lead_record: LeadRecord
-	product_slot_id: str  # Logical link to OfferSlotEngine entries
-	value_arr_usd: float
-	stage: str = "drafting"  # drafting, presented, closed_won, closed_lost
-	created_at: datetime = field(default_factory=datetime.utcnow)
-	agent_history: List[str] = field(default_factory=list)
+	id: str
+	lead_id: str
+	stage: str
+	product_sku: Optional[str] = None
+	probability: float = 0.0
+	notes: List[Dict[str, Any]] = field(default_factory=list)
+	created_at: str = field(default_factory=_now_iso)
+	updated_at: Optional[str] = None
+	closed_at: Optional[str] = None
 
-"""
-P0 Domain Models: LeadRecord and OpportunityRecord.
-These models resolve critical import errors and establish a typed foundation
-for monetization agents (H59, H60, H64, H65).
-"""
-from __future__ import annotations
+	_VALID_STAGES = {
+		"new",
+		"qualified",
+		"proposal",
+		"negotiation",
+		"closed_won",
+		"closed_lost",
+	}
 
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import List
+	def __post_init__(self) -> None:
+		if not self.id:
+			raise ValueError("OpportunityRecord.id must be non-empty")
+		if not self.lead_id:
+			raise ValueError("OpportunityRecord.lead_id must be non-empty")
+		if self.stage not in self._VALID_STAGES:
+			raise ValueError(f"Invalid stage: {self.stage!r}")
+		if not (0.0 <= float(self.probability) <= 1.0):
+			raise ValueError("probability must be between 0.0 and 1.0")
+		if self.stage.startswith("closed") and not self.closed_at:
+			# auto-close timestamp if closed but not set
+			object.__setattr__(self, "closed_at", _now_iso())
+
+	def advance_stage(self, new_stage: str, *, probability: Optional[float] = None) -> "OpportunityRecord":
+		if new_stage not in self._VALID_STAGES:
+			raise ValueError(f"Invalid stage: {new_stage!r}")
+		new_closed = self.closed_at
+		if new_stage.startswith("closed"):
+			new_closed = _now_iso()
+		return replace(
+			self,
+			stage=new_stage,
+			probability=float(self.probability if probability is None else probability),
+			updated_at=_now_iso(),
+			closed_at=new_closed,
+		)
+
+	def add_note(self, text: str) -> "OpportunityRecord":
+		note_list = list(self.notes)
+		note_list.append({"timestamp": _now_iso(), "text": text})
+		return replace(self, notes=note_list, updated_at=_now_iso())
+
+	def serialize(self) -> Dict[str, Any]:
+		return asdict(self)
 
 
-@dataclass
-class LeadRecord:
-    lead_id: str
-    email: str
-    source: str = "ai_scan"
-    status: str = "new"  # new, qualified, disqualified, archived
-    score_h0m: float = 0.0  # H60-calculated monetization score
-    last_activity: datetime = field(default_factory=datetime.utcnow)
-    intent_signals: List[str] = field(default_factory=list)
+def new_lead(email: str, *, name: Optional[str] = None, source: Optional[str] = None, tags: Optional[List[str]] = None, metadata: Optional[Dict[str, Any]] = None) -> LeadRecord:
+	_validate_email(email)
+	return LeadRecord(
+		id=str(uuid.uuid4()),
+		email=email,
+		name=name,
+		source=source,
+		tags=list(tags or []),
+		metadata=dict(metadata or {}),
+	)
 
 
-@dataclass
-class OpportunityRecord:
-    opportunity_id: str
-    lead_record: LeadRecord
-    product_slot_id: str  # Links to OfferSlotEngine ids or config keys
-    value_arr_usd: float
-    stage: str = "drafting"  # drafting, presented, closed_won, closed_lost
-    created_at: datetime = field(default_factory=datetime.utcnow)
-    agent_history: List[str] = field(default_factory=list)
+def new_opportunity(lead_id: str, *, stage: str = "new", product_sku: Optional[str] = None, probability: float = 0.0) -> OpportunityRecord:
+	return OpportunityRecord(
+		id=str(uuid.uuid4()),
+		lead_id=lead_id,
+		stage=stage,
+		product_sku=product_sku,
+		probability=float(probability),
+	)
 
 

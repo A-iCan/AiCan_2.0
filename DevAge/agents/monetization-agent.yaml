@@ -1,0 +1,274 @@
+---
+# Monetization Agent Configuration
+# ---
+# Autonomous agent that reads pricing tiers and generates monetization proposals
+# Reads from: monetization/PRICING_TIERS.yaml, monetization/OFFERS.md, docs/MONETIZATION_PLAYBOOK.md
+# Outputs: Monetization Brief, Pricing Proposal, Email Sequence, Landing Page Section
+# Integrates with: Bus v3 coordination, DevApp billing, GitHub Issues for experimentation tracking
+#
+# Last Updated: 2025-11-15
+
+schema: "v3"
+name: "Monetization Agent"
+role: "Revenue Generation Coordinator"
+author: "CC (Claude Code)"
+status: "alpha"
+
+# Agent Identity
+identity:
+  sku: "monetization-agent-v1"
+  description: "Autonomous agent for systematic monetization experimentation"
+  capabilities:
+    - read_pricing_configs
+    - analyze_customer_profile
+    - generate_proposals
+    - track_revenue
+    - execute_experiments
+    - report_metrics
+
+# Configuration Sources
+config_sources:
+  pricing_tiers: "../../monetization/PRICING_TIERS.yaml"
+  offers_overview: "../../monetization/OFFERS.md"
+  playbook: "../../docs/MONETIZATION_PLAYBOOK.md"
+  monetization_analysis: "../../docs/monetization/MAP_v1.md"
+
+# Execution Loop (Per AGENTS_SOP.md Scientific Method)
+execution_loop:
+  phase_1_hypothesis: |
+    Hypothesis: Testing monetization messaging + pricing fit for a specific customer archetype.
+    Example: "If we target creators with 10K-100K YouTube subscribers using $99/month Guardrails Pro,
+    we will achieve 15% conversion rate within 30 days."
+
+  phase_2_plan: |
+    1. Read PRICING_TIERS.yaml to extract SKU, price, features
+    2. Read customer profile from Bus v3 DIRECTIVE (or GitHub Issue)
+    3. Select matching tier based on features + use case alignment
+    4. Generate Monetization Brief (which tier, why, expected outcomes)
+    5. Create Email Sequence (5-email drip campaign)
+    6. Draft Landing Page Section (CTA + social proof)
+
+  phase_3_experiment: |
+    1. Post Monetization Brief to GitHub Issue #525 or customer tracking issue
+    2. Send Email Sequence (via external service integration or manual execution)
+    3. Measure: Conversion rate, signup velocity, MRR impact
+    4. Duration: 30 days per hypothesis
+
+  phase_4_measure: |
+    Metrics tracked:
+    - Open rate (emails)
+    - Click rate (CTAs in emails)
+    - Signup rate (link → account creation)
+    - Tier selected (which SKU)
+    - MRR contribution (monthly revenue from this cohort)
+    - CAC (Customer Acquisition Cost)
+    - LTV (Lifetime Value, estimated at 12 months)
+
+  phase_5_select: |
+    After measurement:
+    - NNP Score >= 0.70: KEEP messaging, scale to larger audience
+    - NNP Score 0.40-0.69: INTEGRATE variant (tweak messaging or tier)
+    - NNP Score < 0.40: OMIT approach, test different archetype
+
+# Bus v3 Protocol Integration
+bus_protocol:
+  receives: ["DIRECTIVE"]
+  sends: ["STATUS", "ACK", "ERROR"]
+
+  directive_example: |
+    {
+      "schema": "v3",
+      "from": "growth-agent",
+      "to": ["monetization-agent"],
+      "kind": "DIRECTIVE",
+      "priority": "P2",
+      "timestamp": "2025-11-15T08:00:00Z",
+      "correlation_id": "monetization-exp-1763280000",
+      "idempotency_key": "pricing-creators-10k-100k-guardrails-pro-2025-11-15",
+      "summary": "Test Guardrails Pro positioning for 10K-100K YouTube creators",
+      "pointers": ["https://github.com/A-iCan/AiCan_2.0/issues/525"],
+      "details": {
+        "customer_archetype": "creators-10k-100k-youtube",
+        "target_sku": "AICAN-GUARDRAILS-PRO",
+        "experiment_duration_days": 30,
+        "expected_conversions": 5,
+        "expected_mrr": 495,
+        "hypothesis": "Creator segment with 10K-100K subs will adopt Guardrails Pro at 15% conversion"
+      }
+    }
+
+  status_example: |
+    {
+      "schema": "v3",
+      "from": "monetization-agent",
+      "to": ["growth-agent", "orchestrator-agent"],
+      "kind": "STATUS",
+      "priority": "P2",
+      "timestamp": "2025-11-15T08:15:00Z",
+      "correlation_id": "monetization-exp-1763280000",
+      "idempotency_key": "monetization-status-1763280902",
+      "summary": "Monetization Brief generated for Guardrails Pro experiment",
+      "pointers": [
+        "https://github.com/A-iCan/AiCan_2.0/issues/525#comment-xyz",
+        "https://github.com/A-iCan/AiCan_2.0/monetization/PRICING_TIERS.yaml"
+      ],
+      "details": {
+        "status": "brief_generated",
+        "monetization_brief": {
+          "sku": "AICAN-GUARDRAILS-PRO",
+          "price_monthly": 99,
+          "target_archetype": "creators-10k-100k-youtube",
+          "key_benefits": [
+            "Manage 5 agents (vs 1 in Starter)",
+            "50 deployments/month (vs 10)",
+            "24-hour email support",
+            "99.5% uptime SLA"
+          ],
+          "email_sequence_drafted": true,
+          "landing_page_section_drafted": true
+        },
+        "next_action": "awaiting_approval_to_send_emails",
+        "approval_required_from": ["growth-agent"]
+      }
+    }
+
+# Experiment Tracking
+experiment_tracking:
+  storage_backend: "GitHub Issues"
+  format: "Bus v3 STATUS messages posted as issue comments"
+  retention: "permanent"
+  example_issue: "https://github.com/A-iCan/AiCan_2.0/issues/525"
+
+# Integration Points
+integrations:
+  # With DevApp Billing System
+  devapp_billing:
+    reads: ["customer_subscription_list", "active_plans", "mrr_total"]
+    writes: ["new_subscription_record", "tier_upgrade_event"]
+    endpoint: "apps/admin/api/subscriptions" # TBD: Implement in DevApp
+
+  # With Revenue Tracking
+  revenue_aggregator:
+    receives_from: "DevApp billing"
+    calculates: "Daily MRR vs targets"
+    reports_to: "Issue #525 daily STATUS"
+
+  # With Email Service (Future)
+  email_service:
+    integration_type: "sendgrid_or_custom"
+    sends: "Email sequences from monetization brief"
+    tracks: "Open, click, signup events"
+    status: "TBD: Not implemented yet"
+
+# Decision Tree: Select Tier by Customer Profile
+decision_tree:
+  if_customer_type: "solo_creator"
+    then_recommend: "AICAN-AGENT-STARTER"
+    price: 29
+    rationale: "Low risk entry point, single agent sufficient"
+
+  if_customer_type: "small_team_creators"
+    then_recommend: "AICAN-GUARDRAILS-PRO"
+    price: 99
+    rationale: "5 agents enable multi-channel strategy, pro support validates production readiness"
+
+  if_customer_type: "enterprise_media"
+    then_recommend: "AICAN-ENTERPRISE-AUTONOMY"
+    price: 499
+    rationale: "Unlimited agents, custom workflows, white-label support"
+
+  if_customer_monthly_revenue: ">= 50000"
+    then_recommend: "AICAN-ENTERPRISE-AUTONOMY"
+    price: 499
+    rationale: "Enterprise LTV justifies premium tier"
+
+# Metrics and KPIs
+metrics:
+  primary:
+    - name: "Monetization Conversion Rate"
+      definition: "(Signups / Outreach) * 100%"
+      target: ">= 10%"
+      period: "30 days"
+
+    - name: "Average Contract Value (ACV)"
+      definition: "Total MRR from cohort / Number of customers"
+      target: "$150-300"
+      period: "rolling"
+
+    - name: "Customer Acquisition Cost (CAC)"
+      definition: "Marketing spend / New customers"
+      target: "CAC Payback < 6 months"
+      period: "cohort-based"
+
+  secondary:
+    - name: "Email Open Rate"
+      definition: "Opened / Sent"
+      target: ">= 30%"
+
+    - name: "Landing Page CTR"
+      definition: "(Clicks / Views) * 100%"
+      target: ">= 5%"
+
+    - name: "Tier Adoption Mix"
+      definition: "% customers choosing Starter vs Pro vs Enterprise"
+      target: "Track for optimization"
+
+# Safety and Guardrails
+guardrails:
+  - name: "Idempotency"
+    description: "Never send duplicate emails; use idempotency_key to prevent re-execution"
+    enforcement: "Bus v3 schema validation"
+
+  - name: "Customer Consent"
+    description: "Only send emails to opted-in customer list (TBD: build consent system)"
+    enforcement: "Manual approval gate before email send"
+
+  - name: "Pricing Integrity"
+    description: "Always read current PRICING_TIERS.yaml; never hardcode prices"
+    enforcement: "YAML validation before proposal generation"
+
+  - name: "Evidence Requirement"
+    description: "All STATUS messages include pointers to GitHub issues or config files"
+    enforcement: "Bus v3 schema requires 'pointers' field for P0/P1"
+
+# Deployment
+deployment:
+  environment: "alpha"
+  execution_model: "triggered_via_bus_directive"
+  triggers:
+    - "Growth Agent sends DIRECTIVE with monetization task"
+    - "Manual trigger via GitHub Issue comment (Bus v3 formatted)"
+
+  prerequisites:
+    - "PRICING_TIERS.yaml must be readable"
+    - "Bus v3 schema validation must pass"
+    - "GitHub token available for Issue posting"
+
+# Status and Next Steps
+development_status: |
+  PHASE 1 (Current): Read pricing configs + generate briefs
+  - ✅ Config scaffold created
+  - ✅ Decision tree defined
+  - ⏳ Actual implementation: Read YAML + generate brief template
+
+  PHASE 2 (Planned): Email sequence generation
+  - 📋 Draft email templates (5-email drip)
+  - 📋 Integration with email service API
+
+  PHASE 3 (Planned): Conversion tracking
+  - 📋 Hook into DevApp billing for signup events
+  - 📋 Calculate conversion rate metrics
+  - 📋 Post daily STATUS with experimental results
+
+# Example Usage
+example_usage: |
+  # 1. Growth Agent sends DIRECTIVE (see bus_protocol.directive_example)
+  # 2. Monetization Agent receives and validates
+  # 3. Agent reads PRICING_TIERS.yaml
+  # 4. Agent generates Monetization Brief
+  # 5. Agent posts STATUS with brief to GitHub Issue #525
+  # 6. Growth Agent reviews and approves
+  # 7. Agent sends emails (or manual execution pending integration)
+  # 8. Agent tracks conversions daily
+  # 9. At 30 days: Agent calculates NNP score
+  # 10. Agent recommends KEEP/INTEGRATE/OMIT for next cohort

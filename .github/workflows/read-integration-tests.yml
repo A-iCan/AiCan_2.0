@@ -1,0 +1,196 @@
+name: Read Integration Tests
+
+on:
+  push:
+    branches: [main, develop, "claude/**"]
+    paths:
+      - "apps/read/**"
+      - "aican/integrations/read_client.py"
+      - "tests/integration/test_read_integration.py"
+  pull_request:
+    paths:
+      - "apps/read/**"
+      - "aican/integrations/**"
+      - "tests/integration/**"
+  schedule:
+    # Run daily at 00:00 UTC to catch any regressions
+    - cron: "0 0 * * *"
+
+jobs:
+  analyze-features:
+    name: Analyze Feature Completeness
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run feature analysis
+        id: analyze
+        run: |
+          python3 scripts/update_documentation_automated.py --dry-run > analysis.txt
+          cat analysis.txt
+
+          # Extract completeness percentage
+          COMPLETENESS=$(grep "Feature completeness:" analysis.txt | grep -oP '\d+\.\d+')
+          echo "completeness=$COMPLETENESS" >> $GITHUB_OUTPUT
+
+          # Fail if completeness drops below 70%
+          if (( $(echo "$COMPLETENESS < 70" | bc -l) )); then
+            echo "❌ Feature completeness ($COMPLETENESS%) below threshold (70%)"
+            exit 1
+          fi
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const completeness = '${{ steps.analyze.outputs.completeness }}';
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.name,
+              body: `## 📊 Feature Completeness Report\n\n**Current: ${completeness}%**\n\n✅ Meets 70% threshold`
+            });
+
+  unit-tests:
+    name: Python SDK Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Python tests
+        run: |
+          export PYTHONPATH="${PYTHONPATH}:$(pwd)"
+          pytest tests/integration/test_read_integration.py \
+            --tb=short \
+            -v \
+            --ignore-glob="*integration*"  # Skip actual integration tests in unit job
+
+      - name: Test SDK import
+        run: |
+          python3 -c "from aican.integrations import ReadClient; print('✅ SDK import successful')"
+
+  integration-tests:
+    name: Integration Tests (Live API)
+    runs-on: ubuntu-latest
+    # Only run on main branch or manual trigger to avoid rate limits
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run integration tests
+        env:
+          READ_SERVICE_URL: https://ai-can-read.vercel.app
+        run: |
+          export PYTHONPATH="${PYTHONPATH}:$(pwd)"
+          pytest tests/integration/test_read_integration.py \
+            -v \
+            -m integration \
+            --tb=short \
+            --maxfail=3
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-test-results
+          path: |
+            test_reports/
+            reports/
+
+  update-docs:
+    name: Update Documentation
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [analyze-features, unit-tests]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Update documentation
+        run: |
+          python3 scripts/update_documentation_automated.py
+
+      - name: Check for changes
+        id: changes
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> $GITHUB_OUTPUT
+          else
+            echo "changed=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Commit documentation updates
+        if: steps.changes.outputs.changed == 'true'
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add apps/read/README.md reports/
+          git commit -m "docs: Auto-update Read documentation [skip ci]"
+          git push
+
+  deploy-read:
+    name: Deploy to Vercel
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [unit-tests, integration-tests]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          npm install -g vercel
+          cd apps/read
+          vercel --prod --token=$VERCEL_TOKEN
+
+      - name: Health check
+        run: |
+          sleep 10  # Wait for deployment to be live
+          curl -f https://ai-can-read.vercel.app/api/pipeline || exit 1
+          echo "✅ Deployment health check passed"

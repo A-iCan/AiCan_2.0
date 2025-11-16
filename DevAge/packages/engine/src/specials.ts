@@ -1,4 +1,4 @@
-import { Card } from './types';
+import { Card, Rank } from './types';
 
 export function isSixPairs(cs: Card[]): boolean {
   const m = new Map<number, number>(); cs.forEach(c=>m.set(c.r,(m.get(c.r)??0)+1));
@@ -66,44 +66,58 @@ export function isThreeStraights(cs: Card[]): boolean {
   return false;
 }
 
+/**
+ * isThreeFlushes - Rigorous implementation based on partitioning.
+ * Checks if the 13 cards can be partitioned into 5-card, 5-card, and 3-card flushes.
+ * Handles cases where flushes share the same suit (e.g., 13 Hearts).
+ */
 export function isThreeFlushes(cs: Card[]): boolean {
   if (cs.length !== 13) return false;
 
-  const suitCounts = cs.reduce<Record<string, number>>((acc, c) => {
+  // 1. Calculate suit counts
+  const suits: Record<string, number> = cs.reduce((acc, c) => {
     const suit = c.s as string;
     acc[suit] = (acc[suit] ?? 0) + 1;
     return acc;
-  }, {});
+  }, {} as Record<string, number>);
 
-  const suits = Object.keys(suitCounts);
-  if (suits.length === 0) return false;
+  const suitKeys = Object.keys(suits);
 
-  const canMakeThreeCardFlush = (counts: Record<string, number>): boolean =>
-    Object.values(counts).some(count => count >= 3);
-
-  for (const suit1 of suits) {
-    const count1 = suitCounts[suit1] ?? 0;
-    if (count1 < 5) continue;
-    const afterFirst = { ...suitCounts, [suit1]: count1 - 5 };
-
-    for (const suit2 of suits) {
-      const count2 = afterFirst[suit2] ?? 0;
-      if (count2 < 5) continue;
-      const afterSecond = { ...afterFirst, [suit2]: count2 - 5 };
-
-      if (canMakeThreeCardFlush(afterSecond)) {
+  // 2. Helper to check if remaining cards can form a 3-card flush
+  const canMake3CardFlush = (remainingSuits: Record<string, number>): boolean => {
+    for (const suit in remainingSuits) {
+      if (Object.prototype.hasOwnProperty.call(remainingSuits, suit) && remainingSuits[suit] >= 3) {
         return true;
       }
     }
-  }
+    return false;
+  };
 
+  // 3. Try all combinations for the two 5-card flushes
+  for (let i = 0; i < suitKeys.length; i++) {
+    const suit1 = suitKeys[i];
+    if (suits[suit1] >= 5) {
+      const remainingAfter1 = { ...suits };
+      remainingAfter1[suit1] -= 5;
+      for (let j = i; j < suitKeys.length; j++) { // Iterate from 'i' (handles 13 of same suit)
+        const suit2 = suitKeys[j];
+        if (Object.prototype.hasOwnProperty.call(remainingAfter1, suit2) && remainingAfter1[suit2] >= 5) {
+          const remainingAfter2 = { ...remainingAfter1 };
+          remainingAfter2[suit2] -= 5;
+          if (canMake3CardFlush(remainingAfter2)) {
+            return true;
+          }
+        }
+      }
+    }
+  }
   return false;
 }
 
 export function isDragon(cs: Card[]): boolean {
   // 13-card straight A..K (any suits). Requires exact partition check; use robust implementation in future.
   const ranks = new Set(cs.map(c=>c.r));
-  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14]);
+  const need = new Set([2,3,4,5,6,7,8,9,10,11,12,13,14] as Rank[]);
   for (const r of need) if (!ranks.has(r)) return false; return true;
 }
 

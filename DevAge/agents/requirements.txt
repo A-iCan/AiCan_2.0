@@ -1,0 +1,12 @@
+# H62 Persistence Agent Dependencies
+
+# GCP Client Libraries
+google-cloud-pubsub>=2.18.0
+google-cloud-sql-connector>=1.4.0
+cloud-sql-python-connector[pg8000]>=1.4.0
+
+# Database adapter
+pg8000>=1.30.0
+
+# Utilities (if needed)
+python-dateutil>=2.8.2
