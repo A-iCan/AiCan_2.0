@@ -177,18 +177,34 @@ class PricingCalculator:
         # 5. GUARDRAIL ENFORCEMENT: If margin violated, auto-adjust price
         final_price = discounted_price
         if margin_status == "FAIL":
-            # Calculate minimum price to maintain 40% margin floor
-            final_price = total_cogs / (1 - self.margin_floor)
-            # Re-calculate support overhead with adjusted price
-            support_overhead = final_price * self.cost_model["support_cost_percentage"]
+            # CRITICAL FIX: Account for circular dependency between support overhead and final price
+            # Support overhead = final_price * support_cost_percentage
+            # Total COGS = subtotal_cogs + support_overhead
+            # Margin = (final_price - total_cogs) / final_price >= margin_floor
+            #
+            # Solving for final_price:
+            # (final_price - (subtotal_cogs + final_price * support%)) / final_price >= margin_floor
+            # (final_price - subtotal_cogs - final_price * support%) >= margin_floor * final_price
+            # final_price * (1 - support% - margin_floor) >= subtotal_cogs
+            # final_price >= subtotal_cogs / (1 - support% - margin_floor)
+
+            support_pct = self.cost_model["support_cost_percentage"]
+            final_price = subtotal_cogs / (1 - self.margin_floor - support_pct)
+
+            # Re-calculate support overhead and total COGS with corrected price
+            support_overhead = final_price * support_pct
             total_cogs = subtotal_cogs + support_overhead
+
             # Re-validate with adjusted price
             final_margin = (final_price - total_cogs) / final_price if final_price > 0 else 0
-            margin_status = "PASS" if final_margin >= self.margin_floor else "FAIL"
+            # Use small tolerance (0.0001) to handle floating point precision issues
+            margin_status = "PASS" if final_margin >= (self.margin_floor - 0.0001) else "FAIL"
             gross_margin = final_margin
 
         # 6. Calculate Minimum Price to maintain 40% margin floor
-        recommended_min_price = total_cogs / (1 - self.margin_floor)
+        # Use the same formula to account for support overhead circular dependency
+        support_pct = self.cost_model["support_cost_percentage"]
+        recommended_min_price = subtotal_cogs / (1 - self.margin_floor - support_pct)
 
         # Build response
         details = PricingQuoteDetails(

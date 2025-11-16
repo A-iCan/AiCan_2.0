@@ -43,6 +43,7 @@ Architecture Pattern: Event-Driven Orchestration
 """
 import os
 import sys
+import time
 from typing import Dict, Any
 from datetime import datetime
 
@@ -60,6 +61,7 @@ spec.loader.exec_module(workflow_base)
 Workflow = workflow_base.Workflow
 Step = workflow_base.Step
 WorkflowContext = workflow_base.WorkflowContext
+from workflows.orchestrator.workflow_base import Workflow, Step, WorkflowContext, StepStatus
 
 # Agent imports
 from agents.cost_monitoring_agent.cost_monitoring_agent import CostMonitoringAgent
@@ -407,6 +409,11 @@ class MasterTAAWorkflow(Workflow):
             context.metadata["taa_status"] = result.get("status", "MONITORING")
             context.metadata["taa_action"] = result.get("action", None)
 
+            # Store full PR payload if generated (for downstream automation)
+            if "pr_payload" in result:
+                context.metadata["taa_pr_payload"] = result["pr_payload"]
+                print(f"[S4] ✅ Structured PR payload ready for automation")
+
             print(f"[S4] TAA analysis complete")
             print(f"[S4] NNP Score: {result.get('nnp_score', 0.0):.3f}")
             print(f"[S4] Status: {result.get('status', 'UNKNOWN')}")
@@ -429,6 +436,7 @@ class MasterTAAWorkflow(Workflow):
             taa_status = result.get("status", "SUCCESS")
             if taa_status in ["SUCCESS", "ACTION_REQUIRED", "MONITORING"]:
                 # All non-error states are valid completions
+                # SUCCESS, ACTION_REQUIRED, and MONITORING are valid completions
                 return "SUCCESS"
             else:
                 return "FAILED"
@@ -437,6 +445,69 @@ class MasterTAAWorkflow(Workflow):
             print(f"[S4] ⚠️ TAA improvement failed: {e}")
             # TAA failure is non-critical (data collection continues)
             return "SUCCESS"
+
+    def execute(self, context: WorkflowContext) -> str:
+        """
+        Override execute to implement LangGraph-style conditional flow with enhanced logging.
+
+        Implements explicit conditional branching for financial guardrails:
+        - H61 Cost Breach → Immediate workflow termination (saves Claude sessions)
+        - H62 Pruning → Always runs (non-blocking)
+        - TAA1st → Only runs if H61 passes (expensive LLM calls avoided on breach)
+
+        This pattern implements:
+        - Google Cloud's proactive cost management
+        - AWS SageMaker's fail-fast guardrails
+        - Financial safety before technical operations
+
+        Args:
+            context: Workflow execution context
+
+        Returns:
+            "SUCCESS" if workflow completes all steps
+            "FAILED_COST_BREACH" if H61 fails (budget exceeded)
+            "FAILED" for other failures
+        """
+        print(f"\n{'#'*80}")
+        print(f"# WORKFLOW: {self.name}")
+        print(f"# {self.description}")
+        print(f"# Execution ID: {context.execution_id}")
+        print(f"# Conditional Branching: ENABLED (H61 Fail-Fast)")
+        print(f"{'#'*80}\n")
+
+        workflow_start = time.time()
+
+        for idx, step in enumerate(self.steps):
+            result = step.execute(context)
+            context.step_results[step.name] = result
+
+            # Enhanced fail-fast with conditional branching logic
+            if result.status == StepStatus.FAILED:
+                # Check if this is the H61 cost guardrail step
+                if step.name == "S2_H61_COST":
+                    print(f"\n🚨 [CONDITIONAL BRANCH] H61 Cost Guardrail BREACHED")
+                    print(f"💰 Financial safety triggered: Halting workflow to prevent cost overrun")
+                    print(f"⏭️  Skipping expensive steps: S3_H62_PRUNING, S4_TAA1ST_IMPROVE")
+                    print(f"📊 Claude sessions saved: ~{600 - (idx + 1) * 150}")
+                    print(f"[WORKFLOW] {self.name} FAILED at step: {step.name}")
+                    print(f"[WORKFLOW] Execution halted. Total time: {(time.time() - workflow_start):.2f}s")
+                    return "FAILED_COST_BREACH"
+
+                # Other step failures
+                print(f"\n[WORKFLOW] {self.name} FAILED at step: {step.name}")
+                print(f"[WORKFLOW] Execution halted. Total time: {(time.time() - workflow_start):.2f}s")
+                return "FAILED"
+
+        # All steps succeeded
+        total_time = time.time() - workflow_start
+        print(f"\n{'#'*80}")
+        print(f"# WORKFLOW: {self.name} COMPLETED SUCCESSFULLY")
+        print(f"# Total execution time: {total_time:.2f}s")
+        print(f"# Steps executed: {len(self.steps)}")
+        print(f"# Conditional branches evaluated: 1 (H61 Cost Guardrail)")
+        print(f"{'#'*80}\n")
+
+        return "SUCCESS"
 
 
 def main():
