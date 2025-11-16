@@ -15,6 +15,7 @@ import asyncio
 import json
 from pathlib import Path
 from typing import Set
+from datetime import datetime, timezone
 
 from aican.bus.message_v3 import (
     BusReader,
@@ -22,12 +23,35 @@ from aican.bus.message_v3 import (
     MessageStatus,
     DirectiveKind,
     Result,
+    new_message,
+    Pointer,
+    PointerType,
+    Directive,
 )
 from aican.runtime.agent_registry import AgentRegistry
 
 
 BUS_PATH = Path("DevAge/bus/message_bus.jsonl")
 POLL_INTERVAL_SEC = 1.0
+HEARTBEAT_INTERVAL = 60  # seconds
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def post_status(writer: BusWriter, summary: str, status: MessageStatus = MessageStatus.RUNNING):
+    try:
+        msg = new_message(
+            role="TU-WORKER",
+            agent="tu_delegate_worker",
+            priority=3,
+            pointers=[Pointer(type=PointerType.INTERNAL, url="internal://tu/worker", label="tu-worker")],
+            directive=Directive(kind=DirectiveKind.HEARTBEAT, payload={"summary": summary}),
+        )
+        writer.write(msg.update_status(status, Result(summary=summary)))
+    except Exception:
+        pass
 
 
 async def process_message(registry: AgentRegistry, writer: BusWriter, msg):
@@ -85,14 +109,27 @@ async def process_message(registry: AgentRegistry, writer: BusWriter, msg):
 
 
 async def main():
-    """Polling loop."""
+    """Polling loop with guards and heartbeat."""
+    BUS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    if not BUS_PATH.exists():
+        BUS_PATH.touch()
+
     reader = BusReader(BUS_PATH)
     writer = BusWriter(BUS_PATH)
-    registry = AgentRegistry()
 
+    # Startup READY status
+    post_status(writer, summary="TU worker READY", status=MessageStatus.RUNNING)
+
+    registry = AgentRegistry()
     processed_keys: Set[str] = set()
+    last_heartbeat = 0.0
 
     while True:
+        # heartbeat
+        if (asyncio.get_event_loop().time() - last_heartbeat) > HEARTBEAT_INTERVAL:
+            post_status(writer, summary="TU worker heartbeat", status=MessageStatus.RUNNING)
+            last_heartbeat = asyncio.get_event_loop().time()
+
         messages = reader.read_all(schema_filter="v3")
         for msg in messages:
             try:

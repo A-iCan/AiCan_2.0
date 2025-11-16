@@ -1232,3 +1232,13 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run("aican.api:app", host="0.0.0.0", port=8000, reload=False)
+
+@app.get("/routes")
+async def list_routes():
+    try:
+        from fastapi.routing import APIRoute
+        return {
+            "routes": [r.path for r in app.routes if isinstance(r, APIRoute)]
+        }
+    except Exception:
+        return {"routes": [getattr(r, 'path', str(r)) for r in app.routes]}

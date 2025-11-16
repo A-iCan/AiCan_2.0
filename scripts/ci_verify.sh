@@ -12,6 +12,9 @@ fi
 
 export PYTHONPATH="${PYTHONPATH:-/workspace}:$(pwd)"
 
+echo "🔎 Verifying API routes..."
+python3 scripts/verify_routes.py
+
 echo "🔎 Running system verification..."
 python3 scripts/verify_system_state.py
 
