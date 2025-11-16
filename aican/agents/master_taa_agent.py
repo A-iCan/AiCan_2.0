@@ -20,7 +20,7 @@ Date: 2025-11-16
 """
 
 from typing import Optional, List, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 import uuid
 
 from aican.domain.models import LeadRecord, OpportunityRecord, new_opportunity
@@ -262,8 +262,12 @@ class MasterTAAAgent:
             return "automation_run_success"
 
         # New users (created in last 24 hours) get onboarding slot
-        if lead.created_at and (datetime.now(lead.created_at.tzinfo) - lead.created_at).days < 1:
-            return "dashboard_onboarding"
+        if lead.created_at:
+            # Ensure both datetimes are timezone-aware for comparison
+            now = datetime.now(timezone.utc)
+            created = lead.created_at.astimezone(timezone.utc) if lead.created_at.tzinfo else lead.created_at.replace(tzinfo=timezone.utc)
+            if (now - created).days < 1:
+                return "dashboard_onboarding"
 
         # Free tier users with high engagement get limit warning
         if "free" in lead.tags and h0m_score > 0.5:
