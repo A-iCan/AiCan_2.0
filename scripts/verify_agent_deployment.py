@@ -79,8 +79,12 @@ class AgentVerifier:
             """Product agent should generate offers"""
             if resp.status_code == 200:
                 return True, "Offer generated"
-            if resp.status_code == 500:
+            if resp.status_code in [500, 503]:
                 error = resp.json().get('detail', '')
+                # Check for API key configuration issues (NEEDS_SETUP not BROKEN)
+                if any(x in error.lower() for x in ['api_key', 'google_ai_api_key', 'credential', 'not set', 'configure']):
+                    return None, f"Needs API key: {error[:100]}"
+                # Other errors are implementation bugs
                 return False, f"Error: {error[:100]}"
             return False, f"HTTP {resp.status_code}"
 

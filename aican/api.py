@@ -1025,13 +1025,23 @@ async def product_generate_offer(request: ProductOfferRequest):
     try:
         from aican.agents.product_agent_h59 import ProductAgentH59
 
-        agent = ProductAgentH59()
+        # Get API key from environment (production best practice: secure env vars)
+        api_key = os.getenv("GOOGLE_AI_API_KEY")
+        if not api_key:
+            logger.warning("⚠️ [Product] GOOGLE_AI_API_KEY not configured, agent will fail")
+            raise HTTPException(
+                status_code=503,
+                detail="GOOGLE_AI_API_KEY environment variable not set. Configure in .env file or environment."
+            )
+
+        # Initialize agent with explicit API key injection (follows GCP/AWS pattern)
+        agent = ProductAgentH59(api_key=api_key)
 
         # Qualify lead first
         qualification = agent.qualify_lead(request.lead_profile)
 
         # Generate offer
-        offer = agent.generate_offer(
+        offer = await agent.generate_offer(
             lead_profile=request.lead_profile,
             product_catalog=request.product_catalog,
             competitive_analysis=request.competitive_analysis
@@ -1039,9 +1049,11 @@ async def product_generate_offer(request: ProductOfferRequest):
 
         return ProductOfferResponse(
             status="success",
-            offer_proposal=offer.__dict__ if hasattr(offer, '__dict__') else offer,
-            lead_qualification=qualification.__dict__ if hasattr(qualification, '__dict__') else qualification
+            offer_proposal=offer.dict() if hasattr(offer, 'dict') else (offer.__dict__ if hasattr(offer, '__dict__') else offer),
+            lead_qualification=qualification.dict() if hasattr(qualification, 'dict') else (qualification.__dict__ if hasattr(qualification, '__dict__') else qualification)
         )
+    except HTTPException:
+        raise  # Re-raise HTTP exceptions
     except Exception as e:
         logger.error(f"❌ [Product] Failed to generate offer: {e}")
         raise HTTPException(status_code=500, detail=str(e))
