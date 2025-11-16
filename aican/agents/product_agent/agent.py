@@ -54,7 +54,7 @@ class ProductAgent:
         self.status = "initialized"
         print(f"[{self.name}] Initialized - Ready for product operations")
 
-    def recommend_product(self, lead: Dict[str, Any]) -> ProductRecommendation:
+    def recommend_product(self, lead: Dict[str, Any]) -> List[ProductRecommendation]:
         """
         Recommend the best product for a lead.
 
@@ -62,7 +62,7 @@ class ProductAgent:
             lead: Lead data dictionary with value and interests
 
         Returns:
-            ProductRecommendation with match details
+            List of ProductRecommendation with match details
         """
         print(f"[{self.name}] Recommending product for lead: {lead['name']}")
 
@@ -94,7 +94,7 @@ class ProductAgent:
             # Prioritize high-discount offers
             suggested_offer = max(offers, key=lambda o: o.get("discount_percent", 0))
 
-        return ProductRecommendation(
+        return [ProductRecommendation(
             lead_id=lead["id"],
             product_id=product["id"],
             product_name=product["name"],
@@ -103,7 +103,7 @@ class ProductAgent:
             recommendation=recommendation,
             reason=reason,
             suggested_offer=suggested_offer
-        )
+        )]
 
     def create_opportunity(self, lead: Dict[str, Any], recommendation: ProductRecommendation) -> Dict[str, Any]:
         """

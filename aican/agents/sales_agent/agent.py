@@ -80,7 +80,7 @@ class SalesAgent:
         history = lead.get("history", "").lower()
 
         # Simple scoring algorithm
-        base_score = min(100, (value / 50000) * 100)
+        base_score = (value / 50000) * 100
 
         # Interest modifiers
         if "high" in interest:
@@ -91,6 +91,9 @@ class SalesAgent:
         # History modifiers
         interaction_count = interest.count("interaction")
         base_score += min(10, interaction_count * 5)
+
+        # Cap score at 100 (after all bonuses applied)
+        base_score = min(100, base_score)
 
         # Calculate confidence based on available data
         confidence = 0.7 if value > 0 else 0.3
