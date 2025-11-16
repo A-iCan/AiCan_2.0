@@ -16,6 +16,21 @@ from DevAge.aican.agents.production_code_agent import (  # noqa: E402
     SecurityIssue,
     PerformanceIssue,
     SecurityConfig,
+    SecurityAnalyzer,
+    ASTAnalyzer,
+    PerformanceAnalyzer,
+    IntelligentDocGenerator,
+    SafeRefactorer,
 )
 
-__all__ = ["ProductionCodeAgent", "SecurityIssue", "PerformanceIssue", "SecurityConfig"]
+__all__ = [
+    "ProductionCodeAgent",
+    "SecurityIssue",
+    "PerformanceIssue",
+    "SecurityConfig",
+    "SecurityAnalyzer",
+    "ASTAnalyzer",
+    "PerformanceAnalyzer",
+    "IntelligentDocGenerator",
+    "SafeRefactorer",
+]
