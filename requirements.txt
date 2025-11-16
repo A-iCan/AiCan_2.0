@@ -43,3 +43,6 @@ python-dateutil>=2.8.2
 anthropic>=0.25.0
 fastapi>=0.115.0
 uvicorn>=0.32.0
+
+# GCP Infrastructure (H63 Secret Manager)
+google-cloud-secret-manager>=2.16.0
