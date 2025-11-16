@@ -1,0 +1,411 @@
+# AiCan Agent Registry Configuration
+# Purpose: Declarative agent configuration following Google Agent Development Kit (ADK) patterns
+# Version: 3.0.0
+# Compliance: SOP v25.1 + Industry Best Practices (Google/Meta/AWS/Salesforce)
+# Date: 2025-11-16
+
+version: "3.0"
+schema: "agent_registry_v3"
+
+# Global Configuration
+global_config:
+  # Cost Management (Meta AI MLOps pattern)
+  cost_tracking_enabled: true
+  cost_log_path: "/home/user/AiCan_2.0/logs/agent_costs.jsonl"
+
+  # Performance Limits (AWS Bedrock guardrails)
+  default_timeout_seconds: 120
+  max_tokens_per_request: 4000
+  p95_latency_target_ms: 5000  # F²S² Fast principle
+
+  # Observability (Google Cloud pattern)
+  telemetry_enabled: true
+  otel_endpoint: "http://localhost:4318"
+  log_level: "INFO"
+
+  # Security (AWS IAM pattern)
+  require_api_key: false  # Set to true for production
+  allowed_origins:
+    - "http://localhost:3000"
+    - "http://localhost:8000"
+
+# Agent Definitions (KEEP agents from KIO analysis)
+agents:
+  # ======================================
+  # P0: Revenue-Generating Agents
+  # ======================================
+
+  gmail_product:
+    class: "aican.agents.gmail_product_agent.GmailProductAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (production-ready)
+    description: "Gmail automation with ML style learning"
+
+    config:
+      user_email: "${GMAIL_USER_EMAIL}"
+      credentials_path: "${GMAIL_CREDENTIALS_PATH:config/gmail_credentials.json}"
+      token_path: "${GMAIL_TOKEN_PATH:config/gmail_token.json}"
+      style_learning_enabled: true
+      min_style_examples: 50
+      max_style_examples: 500
+      embedding_model: "all-MiniLM-L6-v2"
+      primary_model: "${CLAUDE_PRIMARY_MODEL:claude-3-5-sonnet-20241022}"
+      fast_model: "${CLAUDE_FAST_MODEL:claude-3-haiku-20240307}"
+      auto_reply_threshold: 0.85
+      style_match_threshold: 0.75
+      max_response_length: 500
+
+    triggers:
+      - type: "http"
+        path: "/api/gmail/draft"
+        method: "POST"
+      - type: "schedule"
+        cron: "*/15 * * * *"  # Every 15 minutes
+        action: "process_inbox"
+
+    limits:
+      max_tokens: 4000
+      timeout_seconds: 120
+      rate_limit: "100/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/gmail_agent_costs.jsonl"
+      estimate_per_request_usd: 0.015
+
+  notion_integration:
+    class: "aican.agents.notion_integration_agent.NotionIntegrationAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: 1.00 (Perfect)
+    description: "Notion automation for CRM-style logging"
+
+    config:
+      notion_token: "${NOTION_TOKEN}"
+      database_id: "${NOTION_DATABASE_ID}"
+      cache_enabled: true
+      cache_ttl_seconds: 300
+
+    triggers:
+      - type: "http"
+        path: "/api/notion/log"
+        method: "POST"
+      - type: "event"
+        event_type: "gmail_draft_created"
+        action: "log_email_activity"
+
+    limits:
+      max_tokens: 1000
+      timeout_seconds: 30
+      rate_limit: "200/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/notion_agent_costs.jsonl"
+      estimate_per_request_usd: 0.005
+
+  # ======================================
+  # P0: Core Infrastructure Agents
+  # ======================================
+
+  claude_sdk:
+    class: "aican.agents.claude_sdk_agent.ClaudeSDKAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (production-ready)
+    description: "Modern Claude integration with metrics"
+
+    config:
+      api_key: "${ANTHROPIC_API_KEY}"
+      default_model: "${CLAUDE_PRIMARY_MODEL:claude-3-5-sonnet-20241022}"
+      max_tokens: 4000
+      temperature: 0.7
+      retry_enabled: true
+      retry_max_attempts: 3
+      retry_backoff_seconds: 2
+      timeout_seconds: 120
+      cache_enabled: true
+
+    triggers:
+      - type: "library"
+        description: "Used by other agents via SDK"
+
+    limits:
+      max_tokens: 4000
+      timeout_seconds: 120
+      rate_limit: "500/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/claude_sdk_costs.jsonl"
+      # Cost varies by model, calculated dynamically
+
+  supervisor:
+    class: "aican.orchestrator.supervisor_agent.SupervisorAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (production-ready)
+    description: "Multi-agent orchestration using LangGraph"
+
+    config:
+      coordination_strategy: "langgraph_supervisor"
+      escalation_enabled: true
+      load_balancing_enabled: true
+      max_parallel_agents: 3
+
+    triggers:
+      - type: "http"
+        path: "/api/orchestrate"
+        method: "POST"
+
+    limits:
+      max_tokens: 2000
+      timeout_seconds: 300
+      rate_limit: "50/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/supervisor_costs.jsonl"
+      estimate_per_request_usd: 0.020
+
+  # ======================================
+  # P1: Supporting Agents
+  # ======================================
+
+  deployment:
+    class: "aican.agents.deployment_agent.DeploymentAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: 0.80 (Strong)
+    description: "Production deployments (Vercel, n8n, Docker, K8s)"
+
+    config:
+      vercel_token: "${VERCEL_TOKEN}"
+      n8n_api_key: "${N8N_API_KEY}"
+      rollback_enabled: true
+      deployment_logging: true
+
+    triggers:
+      - type: "http"
+        path: "/api/deploy"
+        method: "POST"
+      - type: "event"
+        event_type: "code_merged"
+        action: "deploy_to_production"
+
+    limits:
+      max_tokens: 1000
+      timeout_seconds: 600  # 10 minutes for deployments
+      rate_limit: "10/hour"
+
+    cost_tracking:
+      enabled: false  # No LLM cost, only infra cost
+
+  auto_pr:
+    class: "aican.agents.auto_pr_system.AutoPRSystem"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (production-ready)
+    description: "Automated PR creation with validation"
+
+    config:
+      github_token: "${GITHUB_TOKEN}"
+      validation_enabled: true
+      auto_merge_threshold: 0.90
+      branch_prefix: "claude/"
+
+    triggers:
+      - type: "http"
+        path: "/api/pr/create"
+        method: "POST"
+      - type: "event"
+        event_type: "code_changes_ready"
+        action: "create_pr_with_validation"
+
+    limits:
+      max_tokens: 2000
+      timeout_seconds: 180
+      rate_limit: "20/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/autopr_costs.jsonl"
+      estimate_per_request_usd: 0.010
+
+  # ======================================
+  # P2: Specialized Agents
+  # ======================================
+
+  bsx_hypothesis:
+    class: "aican.agents.bsx_agent.BSXAgent"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (unique capability)
+    description: "Hypothesis testing and A/B experiments"
+
+    config:
+      statistical_rigor: true
+      min_sample_size: 30
+      confidence_level: 0.95
+      alpha: 0.05
+
+    triggers:
+      - type: "http"
+        path: "/api/experiment/run"
+        method: "POST"
+
+    limits:
+      max_tokens: 1000
+      timeout_seconds: 60
+      rate_limit: "30/hour"
+
+    cost_tracking:
+      enabled: false  # Statistical calculations, no LLM
+
+  command_center:
+    class: "aican.agents.command_center.AgentCommandCenter"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (observability)
+    description: "Agent monitoring and observability"
+
+    config:
+      metrics_collection_enabled: true
+      dashboard_enabled: true
+      alert_threshold_p95_ms: 5000
+
+    triggers:
+      - type: "http"
+        path: "/api/monitoring/dashboard"
+        method: "GET"
+      - type: "schedule"
+        cron: "*/5 * * * *"  # Every 5 minutes
+        action: "collect_metrics"
+
+    limits:
+      max_tokens: 0  # No LLM usage
+      timeout_seconds: 30
+      rate_limit: "1000/hour"
+
+    cost_tracking:
+      enabled: false
+
+  agent_eval:
+    class: "aican.evaluation.agent_eval_system.AgentEvalSystem"
+    version: "1.0.0"
+    status: "KEEP"  # NNP: Not calculated (quality assurance)
+    description: "Agent evaluation and quality metrics"
+
+    config:
+      evaluation_metrics:
+        - "accuracy"
+        - "latency_p95"
+        - "cost_per_request"
+        - "user_satisfaction"
+      reporting_enabled: true
+
+    triggers:
+      - type: "http"
+        path: "/api/eval/run"
+        method: "POST"
+      - type: "schedule"
+        cron: "0 0 * * *"  # Daily at midnight
+        action: "run_daily_evaluation"
+
+    limits:
+      max_tokens: 2000
+      timeout_seconds: 300
+      rate_limit: "10/hour"
+
+    cost_tracking:
+      enabled: true
+      log_path: "/home/user/AiCan_2.0/logs/agent_eval_costs.jsonl"
+      estimate_per_request_usd: 0.025
+
+# Agent Groups (for orchestration)
+agent_groups:
+  revenue_core:
+    description: "Core revenue-generating agents"
+    agents:
+      - gmail_product
+      - notion_integration
+    priority: "P0"
+
+  infrastructure:
+    description: "Core infrastructure agents"
+    agents:
+      - claude_sdk
+      - supervisor
+      - deployment
+      - auto_pr
+    priority: "P0"
+
+  specialized:
+    description: "Specialized capability agents"
+    agents:
+      - bsx_hypothesis
+      - command_center
+      - agent_eval
+    priority: "P2"
+
+# Workflow Templates (Google ADK pattern)
+workflows:
+  gmail_to_notion_crm:
+    description: "Email sent → log to Notion CRM"
+    steps:
+      - agent: "gmail_product"
+        action: "create_draft"
+        input: "${request}"
+      - agent: "notion_integration"
+        action: "log_email_activity"
+        input: "${gmail_product.output}"
+    retry_on_failure: true
+    max_retries: 2
+
+  code_to_production:
+    description: "Code changes → PR → Deploy"
+    steps:
+      - agent: "auto_pr"
+        action: "create_pr_with_validation"
+        input: "${code_changes}"
+      - agent: "deployment"
+        action: "deploy_to_production"
+        input: "${auto_pr.output}"
+        condition: "${auto_pr.output.approved}"
+    retry_on_failure: false
+
+# Feature Flags (AWS-style progressive rollout)
+feature_flags:
+  gmail_auto_send_enabled: false  # Start with manual review
+  notion_auto_logging_enabled: true
+  auto_pr_merge_enabled: false  # Require manual approval
+  cost_alerts_enabled: true
+  telemetry_sampling_rate: 1.0  # 100% sampling in dev, reduce in prod
+
+# Cost Alerts (Meta AI cost optimization)
+cost_alerts:
+  - name: "high_cost_per_request"
+    condition: "cost_usd > 0.10"
+    action: "notify_team"
+    channel: "slack"
+
+  - name: "daily_budget_exceeded"
+    condition: "daily_cost_usd > 10.00"
+    action: "throttle_agents"
+    agents:
+      - gmail_product
+      - claude_sdk
+
+  - name: "p95_latency_exceeded"
+    condition: "p95_latency_ms > 5000"
+    action: "alert_oncall"
+    severity: "high"
+
+# Metadata
+metadata:
+  created_by: "CC (Claude Code)"
+  created_at: "2025-11-16T00:00:00Z"
+  last_updated: "2025-11-16T00:00:00Z"
+  version_history:
+    - version: "3.0.0"
+      date: "2025-11-16"
+      changes: "Production-ready config with Gmail + Notion + cost tracking"
+  compliance:
+    - "SOP v25.1"
+    - "F²S² Principles"
+    - "Google Agent Development Kit (ADK) patterns"
+    - "AWS Bedrock Agentforce best practices"
+    - "Meta AI MLOps patterns"

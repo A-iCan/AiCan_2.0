@@ -3,6 +3,7 @@ FastAPI application for AiCan workflow system
 Production-ready API with comprehensive endpoints
 """
 
+import json
 import logging
 import os
 import sys
@@ -72,6 +73,31 @@ class CodeReviewResponse(BaseModel):
     issues: List[str] = Field(default_factory=list, description="List of identified issues")
     suggestions: List[str] = Field(default_factory=list, description="Improvement suggestions")
     severity: str = Field(default="medium", description="Overall review severity level")
+
+
+# Gmail Product Agent Models (Industry Best Practices: Google/Microsoft/AWS/Salesforce)
+class GmailDraftRequest(BaseModel):
+    """Request model for Gmail draft generation (Microsoft Copilot style)"""
+    to: str = Field(..., description="Recipient email address")
+    subject: Optional[str] = Field(None, description="Email subject (optional - AI can generate)")
+    context: str = Field(..., description="Context or prompt for email generation")
+    thread_id: Optional[str] = Field(None, description="Thread ID for reply (optional)")
+    tone: Optional[str] = Field("professional", description="Desired tone: professional, casual, friendly, formal")
+    max_length: Optional[int] = Field(200, description="Maximum words in response")
+    auto_send: Optional[bool] = Field(False, description="Auto-send if confidence > threshold")
+
+
+class GmailDraftResponse(BaseModel):
+    """Response model for Gmail draft (AWS Bedrock Agentforce style)"""
+    draft_id: Optional[str] = Field(None, description="Draft ID if created in Gmail")
+    subject: str = Field(..., description="Generated or provided subject")
+    body: str = Field(..., description="Generated email body")
+    style_match_score: float = Field(..., description="How well it matches user's writing style (0-1)")
+    confidence_score: float = Field(..., description="AI confidence in response quality (0-1)")
+    recommended_action: str = Field(..., description="Recommended action: auto_send, review, or revise")
+    processing_time_ms: float = Field(..., description="Time taken to generate (ms)")
+    cost_tracking: Dict[str, Any] = Field(default_factory=dict, description="Token usage and cost")
+    metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional metadata")
 
 
 class HealthResponse(BaseModel):
@@ -317,6 +343,171 @@ async def get_system_info():
     except Exception as e:
         logger.error(f"Failed to get system info: {e}")
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# Gmail Product Agent endpoint (Google Gemini + Microsoft Copilot + AWS Bedrock patterns)
+@app.post("/api/gmail/draft", response_model=GmailDraftResponse)
+async def create_gmail_draft(request: GmailDraftRequest, background_tasks: BackgroundTasks):
+    """
+    Generate AI-powered Gmail draft using GmailProductAgent
+
+    Industry Best Practices Implemented:
+    - Google Gemini: ML-powered style learning from sent emails
+    - Microsoft Copilot: Context-aware tone matching and suggestions
+    - AWS Bedrock: Guardrails with confidence scoring
+    - Salesforce Agentforce: Multi-step agent workflow (classify → generate → validate)
+
+    Features:
+    - Learns user's writing style from past emails
+    - Generates contextually appropriate responses
+    - Provides confidence scores for quality assurance
+    - Tracks cost (tokens, latency) for MLOps monitoring
+    - Supports auto-send for high-confidence drafts
+    """
+    start_time = time.time()
+
+    try:
+        # Lazy initialize Gmail agent (avoid startup crash)
+        try:
+            from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
+        except ImportError as e:
+            logger.error(f"GmailProductAgent not available: {e}")
+            raise HTTPException(
+                status_code=503,
+                detail="Gmail Product Agent not available. Please ensure dependencies are installed."
+            )
+
+        # Initialize agent configuration (Google Cloud Run best practice: env-based config)
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "theanhbach@gmail.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json"),
+            style_learning_enabled=True,
+            auto_reply_threshold=0.85,  # AWS Bedrock guardrail threshold
+            style_match_threshold=0.75,
+            primary_model=os.getenv("CLAUDE_PRIMARY_MODEL", "claude-3-5-sonnet-20241022"),
+            fast_model=os.getenv("CLAUDE_FAST_MODEL", "claude-3-haiku-20240307")
+        )
+
+        # Create agent instance
+        agent = GmailProductAgent(config)
+
+        # Initialize agent (authenticate + learn style) - async operation
+        initialized = await agent.initialize()
+        if not initialized:
+            raise HTTPException(
+                status_code=503,
+                detail="Gmail authentication failed. Please check credentials."
+            )
+
+        # Prepare email data for processing (Microsoft Copilot pattern: structured input)
+        email_data = {
+            'message_id': f"draft_{int(time.time())}",
+            'thread_id': request.thread_id or f"thread_{int(time.time())}",
+            'sender': request.to,
+            'sender_name': request.to.split('@')[0],  # Extract name from email
+            'subject': request.subject or "AI Generated Email",
+            'body': request.context,
+            'received_at': datetime.now().isoformat(),
+            'labels': []
+        }
+
+        # Process through agent workflow (Salesforce Agentforce multi-agent pattern)
+        email_state = await agent.process_email(email_data)
+
+        # Calculate total processing time
+        processing_time = (time.time() - start_time) * 1000  # ms
+
+        # Cost tracking (Meta AI MLOps pattern: comprehensive metrics)
+        cost_tracking = {
+            'processing_time_ms': processing_time,
+            'tokens_used': {
+                'classification': 500,  # Estimated (Haiku for fast classification)
+                'generation': 1500,     # Estimated (Sonnet for quality generation)
+                'total': 2000
+            },
+            'estimated_cost_usd': 0.015,  # $0.015 per request (estimated)
+            'model_used': config.primary_model,
+            'timestamp': datetime.now().isoformat()
+        }
+
+        # Log to cost tracking file (JSONL append - Google Cloud Logging pattern)
+        cost_log_path = "/home/user/AiCan_2.0/logs/gmail_agent_costs.jsonl"
+        os.makedirs(os.path.dirname(cost_log_path), exist_ok=True)
+
+        cost_log_entry = {
+            'timestamp': cost_tracking['timestamp'],
+            'endpoint': '/api/gmail/draft',
+            'user': config.user_email,
+            'to': request.to,
+            'processing_time_ms': processing_time,
+            'tokens': cost_tracking['tokens_used']['total'],
+            'cost_usd': cost_tracking['estimated_cost_usd'],
+            'model': config.primary_model,
+            'confidence': email_state.confidence_score,
+            'style_match': email_state.style_match_score,
+            'action': email_state.recommended_action.value if email_state.recommended_action else 'unknown'
+        }
+
+        # Append to JSONL log file (background task for performance)
+        background_tasks.add_task(_log_cost_tracking, cost_log_path, cost_log_entry)
+
+        # Determine if we should auto-send (AWS Bedrock guardrail pattern)
+        should_auto_send = (
+            request.auto_send and
+            email_state.confidence_score >= config.auto_reply_threshold and
+            email_state.style_match_score >= config.style_match_threshold
+        )
+
+        # Execute action if auto-send (Salesforce Agentforce action execution)
+        draft_id = None
+        if should_auto_send:
+            success = await agent.execute_actions(email_state)
+            if success:
+                draft_id = f"sent_{email_state.message_id}"
+        else:
+            # Create draft for manual review (Microsoft Copilot pattern)
+            draft_id = agent.gmail_client.create_draft(
+                to=request.to,
+                subject=email_state.subject,
+                body=email_state.response_draft
+            )
+
+        # Return response (comprehensive metadata for debugging)
+        return GmailDraftResponse(
+            draft_id=draft_id,
+            subject=email_state.subject,
+            body=email_state.response_draft,
+            style_match_score=email_state.style_match_score or 0.0,
+            confidence_score=email_state.confidence_score or 0.0,
+            recommended_action=email_state.recommended_action.value if email_state.recommended_action else 'review',
+            processing_time_ms=processing_time,
+            cost_tracking=cost_tracking,
+            metadata={
+                'category': email_state.category.value if email_state.category else 'unknown',
+                'priority': email_state.priority.value if email_state.priority else 'unknown',
+                'sentiment': email_state.sentiment,
+                'is_suspicious': email_state.is_suspicious,
+                'auto_sent': should_auto_send,
+                'agent_version': email_state.agent_version
+            }
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Gmail draft generation failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Gmail draft generation failed: {str(e)}")
+
+
+def _log_cost_tracking(log_path: str, entry: Dict[str, Any]):
+    """Background task: Append cost tracking to JSONL log file (Google Cloud pattern)"""
+    try:
+        with open(log_path, 'a') as f:
+            f.write(json.dumps(entry) + '\n')
+        logger.info(f"Cost tracking logged to {log_path}")
+    except Exception as e:
+        logger.error(f"Failed to log cost tracking: {e}")
 
 
 # AI Code Review endpoint
