@@ -725,6 +725,24 @@ class CEOTaskResponse(BaseModel):
     processing_time_ms: float
     execution_plan: Dict[str, Any]
 
+class TuDelegateRequest(BaseModel):
+    """Request model for Tu active delegation"""
+    description: str = Field(..., description="Task description to delegate")
+    domain: str = Field(default="code", description="Domain for routing (code, infrastructure, etc.)")
+    required_capabilities: List[str] = Field(default_factory=lambda: ["python_code"], description="Required specialist capabilities")
+    complexity: str = Field(default="simple", description="Task complexity: simple|moderate|complex")
+    context: Dict[str, Any] = Field(default_factory=dict, description="Additional context")
+
+class TuDelegateResponse(BaseModel):
+    """Response model for Tu active delegation"""
+    success: bool
+    routing: Optional[str] = None
+    specialist_id: Optional[str] = None
+    coordinator_id: Optional[str] = None
+    supervisor_id: Optional[str] = None
+    result: Dict[str, Any] = Field(default_factory=dict)
+    processing_time_ms: float
+
 
 @app.post("/api/taa/process_lead", response_model=LeadResponse)
 async def process_lead(request: LeadRequest, background_tasks: BackgroundTasks):
@@ -858,6 +876,38 @@ async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: Backgr
         raise HTTPException(status_code=500, detail=f"CEO task orchestration failed: {str(e)}")
 
 
+@app.post("/api/tu/delegate", response_model=TuDelegateResponse)
+async def tu_delegate(request: TuDelegateRequest):
+    """
+    Actively delegate a task via Tu's hierarchical orchestrator (supervisor→coordinator→specialist).
+    Returns routing metadata and specialist result.
+    """
+    start = time.time()
+    try:
+        from aican.agents.tu_agent.core import create_tu_agent
+        tu = create_tu_agent()
+        await tu.initialize()
+        res = await tu.delegate_task(
+            description=request.description,
+            domain=request.domain,
+            required_capabilities=request.required_capabilities,
+            complexity=request.complexity,
+            context=request.context,
+        )
+        processing_ms = (time.time() - start) * 1000
+
+        return TuDelegateResponse(
+            success=bool(res.get("success", True)),
+            routing=res.get("routing"),
+            specialist_id=res.get("agent_id"),
+            coordinator_id=res.get("coordinator_id"),
+            supervisor_id=res.get("supervisor_id"),
+            result=res,
+            processing_time_ms=processing_ms,
+        )
+    except Exception as e:
+        logger.error(f"Tu delegation failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Tu delegation failed: {str(e)}")
 # Social Media Agent Endpoints
 class SocialPostRequest(BaseModel):
     content: str = Field(..., description="Post content")

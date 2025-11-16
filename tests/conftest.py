@@ -1,4 +1,34 @@
 """
+P1 FIX: Ensure the project root is on the Python path for all test imports.
+This resolves ModuleNotFoundError issues during pytest collection.
+Also provides minimal functional fixtures used across monetization tests.
+"""
+import os
+import sys
+import pytest
+
+# Insert the project root (repo root) into sys.path for import resolution
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+# Core models/engine imports used by tests
+from aican.domain.models import LeadRecord, OpportunityRecord  # noqa: E402
+from aican.monetization.offer_slots import OfferSlotEngine  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def functional_lead() -> LeadRecord:
+    """Provide a minimal valid LeadRecord for monetization tests."""
+    return LeadRecord(id="L_TEST_001", email="test@aican.dev", name="Test Lead", source="test_suite")
+
+
+@pytest.fixture(scope="session")
+def functional_offer_engine() -> OfferSlotEngine:
+    """Provide an initialized OfferSlotEngine using default config."""
+    return OfferSlotEngine()
+
+"""
 P0 FIX: Ensure base directory is on path for pytest collection.
 Provides basic fixtures for verified components.
 """

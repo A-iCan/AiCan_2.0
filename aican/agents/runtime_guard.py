@@ -1,4 +1,102 @@
 """
+P0 AGENT REALITY HARNESS
+
+Verifies that critical agents are actually running by inspecting OS processes.
+Provides both low-level checks (per-agent ps aux scan) and a high-level
+ecosystem status summary suitable for Bus v3 reporting.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, asdict
+from typing import Dict, List
+import subprocess
+import time
+
+
+@dataclass
+class AgentRuntimeStatus:
+    name: str
+    expected_process_hint: str
+    is_running: bool
+    last_checked_at: float
+    p0_required: bool
+    evidence: Dict[str, str]
+
+
+def _ps_contains(hint: str) -> bool:
+    """
+    Return True if any process line contains the hint (excluding the grep process itself).
+    """
+    try:
+        out = subprocess.run(
+            ["ps", "aux"],
+            text=True,
+            capture_output=True,
+            check=True,
+        ).stdout
+    except Exception:
+        return False
+
+    # Simple substring check is sufficient for our controlled hints
+    return (hint in out) and (f"grep {hint}" not in out)
+
+
+def check_agent(name: str, hint: str, p0_required: bool = False) -> AgentRuntimeStatus:
+    running = _ps_contains(hint)
+    return AgentRuntimeStatus(
+        name=name,
+        expected_process_hint=hint,
+        is_running=running,
+        last_checked_at=time.time(),
+        p0_required=p0_required,
+        evidence={"check_method": "ps aux contains", "hint": hint, "running": str(running)},
+    )
+
+
+def check_core_agents() -> List[AgentRuntimeStatus]:
+    """
+    Check a curated set of core agents and services.
+    Adjust hints to match the actual long-running entrypoints in your deployment.
+    """
+    hints: List[tuple[str, str, bool]] = [
+        ("OfferSlotEngineAPI", "offer_api_server.py", True),     # P0: API should be up in prod
+        ("MasterTAAAgent", "master_taa_agent.py", False),
+        ("GmailProductAgent", "gmail_product_agent_daemon.py", False),
+    ]
+    return [check_agent(name, hint, p0) for (name, hint, p0) in hints]
+
+
+def get_operational_status() -> Dict[str, object]:
+    """
+    Aggregate core agent runtime into an ecosystem status summary.
+    """
+    statuses = check_core_agents()
+    p0_total = sum(1 for s in statuses if s.p0_required)
+    p1_total = len(statuses) - p0_total
+    p0_running = sum(1 for s in statuses if s.p0_required and s.is_running)
+    p1_running = sum(1 for s in statuses if (not s.p0_required) and s.is_running)
+
+    blockers = [s.name for s in statuses if s.p0_required and not s.is_running]
+    operational = (p0_total == 0) or (p0_running == p0_total)
+
+    return {
+        "checked_at": time.time(),
+        "operational": operational,
+        "p0_agents_total": p0_total,
+        "p0_agents_running": p0_running,
+        "p1_agents_total": p1_total,
+        "p1_agents_running": p1_running,
+        "blockers": blockers,
+        "agents": [asdict(s) for s in statuses],
+    }
+
+
+if __name__ == "__main__":
+    import json
+    summary = get_operational_status()
+    print(json.dumps(summary, indent=2))
+
+"""
 Runtime Guard - P0 Process Verification for Agent Ecosystem
 
 This module provides runtime verification for long-lived agents using

@@ -9,7 +9,7 @@ Implements MLOps quality gates following industry best practices:
 
 Architecture:
 - Integrates with TAA Statistical Agent for analysis
-- Posts findings to GitHub Issue #525 (Team Bus)
+- Posts findings to GitHub Issue #216 (Team Bus)
 - Blocks deployment on P0 failures
 - Follows SOP v25.8 (Hardening Focus)
 
