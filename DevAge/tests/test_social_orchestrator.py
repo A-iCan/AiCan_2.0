@@ -1,4 +1,5 @@
 from aican.monetization.social.orchestrator import execute_social_post_orchestration
+import os
 
 
 def test_orchestrator_dry_run():
@@ -48,5 +49,20 @@ def test_orchestrator_initiates(monkeypatch):
 	)
 	assert res["status"] == "INITIATED"
 	assert "external_id" in res and "workflow_id" in res and "idempotency_key" in res
+	# No signature without secret
+	assert res.get("signature") is None
+
+def test_orchestrator_signature_when_secret(monkeypatch):
+	monkeypatch.setenv("N8N_SOCIAL_WEBHOOK", "https://example.com/hook")
+	monkeypatch.setenv("N8N_HMAC_SECRET", "test-secret")
+	res = execute_social_post_orchestration(
+		post_payload={"caption": "Hello world"},
+		guardrail_passed=True,
+		dry_run=False,
+		campaign_id="H64-5",
+		channel="FACEBOOK",
+	)
+	assert res["status"] == "INITIATED"
+	assert isinstance(res.get("signature"), str) and len(res["signature"]) == 64
 
 
