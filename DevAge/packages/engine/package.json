@@ -2,22 +2,56 @@
   "name": "@bxz/engine",
   "version": "1.0.0",
   "type": "module",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    "./types": "./src/types.ts",
-    "./cards": "./src/cards.ts",
-    "./rank5": "./src/rank5.ts",
-    "./rank3": "./src/rank3.ts",
-    "./specials": "./src/specials.ts",
-    "./legality": "./src/legality.ts",
-    "./royalties": "./src/royalties.ts",
-    "./score": "./src/score.ts",
-    "./enumerate": "./src/enumerate.ts",
-    "./ev": "./src/ev.ts",
-    "./config": "./src/config.ts"
+    "./types": {
+      "types": "./dist/types.d.ts",
+      "default": "./dist/types.js"
+    },
+    "./cards": {
+      "types": "./dist/cards.d.ts",
+      "default": "./dist/cards.js"
+    },
+    "./rank5": {
+      "types": "./dist/rank5.d.ts",
+      "default": "./dist/rank5.js"
+    },
+    "./rank3": {
+      "types": "./dist/rank3.d.ts",
+      "default": "./dist/rank3.js"
+    },
+    "./specials": {
+      "types": "./dist/specials.d.ts",
+      "default": "./dist/specials.js"
+    },
+    "./legality": {
+      "types": "./dist/legality.d.ts",
+      "default": "./dist/legality.js"
+    },
+    "./royalties": {
+      "types": "./dist/royalties.d.ts",
+      "default": "./dist/royalties.js"
+    },
+    "./score": {
+      "types": "./dist/score.d.ts",
+      "default": "./dist/score.js"
+    },
+    "./enumerate": {
+      "types": "./dist/enumerate.d.ts",
+      "default": "./dist/enumerate.js"
+    },
+    "./ev": {
+      "types": "./dist/ev.d.ts",
+      "default": "./dist/ev.js"
+    },
+    "./config": {
+      "types": "./dist/royalties.d.ts",
+      "default": "./dist/royalties.js"
+    }
   },
   "scripts": {
+    "build": "tsc",
     "test": "vitest run",
     "test:watch": "vitest"
   },

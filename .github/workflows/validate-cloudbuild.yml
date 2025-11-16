@@ -1,0 +1,38 @@
+name: Validate Cloud Build Configurations
+
+on:
+  pull_request:
+    paths:
+      - '**/cloudbuild*.yaml'
+      - '**/cloudbuild*.yml'
+      - 'scripts/validate-cloudbuild.sh'
+  push:
+    branches:
+      - main
+    paths:
+      - '**/cloudbuild*.yaml'
+      - '**/cloudbuild*.yml'
+
+jobs:
+  validate:
+    name: Validate Cloud Build Files
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Make validation script executable
+        run: chmod +x scripts/validate-cloudbuild.sh
+
+      - name: Run Cloud Build validation
+        run: ./scripts/validate-cloudbuild.sh
+
+      - name: Upload validation results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudbuild-validation-errors
+          path: |
+            **/cloudbuild*.yaml
+            **/cloudbuild*.yml
