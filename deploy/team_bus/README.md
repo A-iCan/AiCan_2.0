@@ -125,7 +125,7 @@ helm install team-bus-agent deploy/team_bus/helm/ \
   --set image.tag=latest \
   --set github.token=$(cat ~/.gh_token) \
   --set github.repo=A-iCan/AiCan_2.0 \
-  --set github.issueNumber=525
+  --set github.issueNumber=216
 
 # Verify
 kubectl get cronjobs

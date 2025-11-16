@@ -882,6 +882,7 @@ async def facebook_publish(request: SocialPostRequest):
 
         agent = FacebookAgent()
         post = SocialPost(
+            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.FACEBOOK_PAGE,
             caption=request.content,
@@ -894,6 +895,8 @@ async def facebook_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="facebook",
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
             message=result.error if result.status == "FAILED" else "Post published successfully"
         )
@@ -911,6 +914,7 @@ async def instagram_publish(request: SocialPostRequest):
 
         agent = InstagramAgent()
         post = SocialPost(
+            campaign_id="api_request",
             campaign_id=str(uuid.uuid4()),
             channel=SocialChannel.INSTAGRAM_BUSINESS,
             caption=request.content,
@@ -923,6 +927,8 @@ async def instagram_publish(request: SocialPostRequest):
             status=result.status,
             post_id=result.external_id,
             platform="instagram",
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
             published_at=request.scheduled_time,
             message=result.error if result.status == "FAILED" else "Post published successfully"
         )
@@ -946,6 +952,11 @@ async def process_emails(request: EmailProcessRequest):
     try:
         from aican.agents.gmail_product_agent import GmailProductAgent, AgentConfig
 
+        # Create default config
+        config = AgentConfig(
+            user_email=os.getenv("GMAIL_USER_EMAIL", "test@example.com"),
+            credentials_path=os.getenv("GMAIL_CREDENTIALS_PATH", "config/gmail_credentials.json"),
+            token_path=os.getenv("GMAIL_TOKEN_PATH", "config/gmail_token.json")
         # Create demo/test config for API usage
         config = AgentConfig(
             user_email=os.getenv("GMAIL_USER_EMAIL", "demo@example.com"),
@@ -997,25 +1008,31 @@ async def notion_sync(request: NotionSyncRequest):
     """Sync data with Notion"""
     try:
         from aican.agents.notion_integration_agent import NotionIntegrationAgent
-        from aican.state.models import AiCanAgentState
+        from aican.state.models import create_initial_state
 
         agent = NotionIntegrationAgent()
-        agent.initialize()
+        await agent.initialize()
 
-        state = AiCanAgentState()
-        state.context = {
+        # Create proper state object with context
+        state = create_initial_state(
+            workflow_id=f"notion_sync_{request.operation}",
+            initial_task=f"Notion {request.operation} operation"
+        )
+
+        # Add operation context to state
+        state["context"] = {
             "operation": request.operation,
             "page_id": request.page_id,
             "data": request.data
         }
 
-        result = agent.execute(state)
-        metrics = agent.get_performance_metrics()
+        result = await agent.execute(state)
+        metrics = await agent.get_performance_metrics()
 
         return NotionSyncResponse(
             status="success",
             operation=request.operation,
-            result=result,
+            result=result.get("response", result),
             metrics=metrics
         )
     except Exception as e:

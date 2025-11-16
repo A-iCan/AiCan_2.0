@@ -135,7 +135,7 @@ feat(Phase4/Swarm): Add Notion logging and task swarm delegation to Master Orche
 
 ---
 
-## Coordination Message for Team Bus (Issue #525)
+## Coordination Message for Team Bus (Issue #216)
 
 **Subject:** [CC] PHASE 4 SWARM ACTIVATION COMPLETE - TAA Workflow Enhanced
 
@@ -177,7 +177,7 @@ When the Master Orchestrator TAA loop creates an autonomous improvement PR:
 **Trigger:** TAA1stAgent detects NNP ≥ 0.70 with statistical significance (n ≥ 30, p < 0.05)
 **Action:** Creates autonomous PR and delegates to swarm
 **Validation Target:** Ensure final NNP > 0.95 before merge
-**Coordination:** Issue #525 (this bus) + workflow context metadata
+**Coordination:** Issue #216 (this bus) + workflow context metadata
 
 ### SOP v25.1 Compliance
 
@@ -217,7 +217,7 @@ When the Master Orchestrator TAA loop creates an autonomous improvement PR:
 - [ ] Notion API key configured (production environment)
 - [ ] Notion database ID set (production environment)
 - [ ] Cloud Scheduler trigger active
-- [ ] Issue #525 accessible to all agents
+- [ ] Issue #216 accessible to all agents
 - [ ] 600 Claude Code sessions quota verified
 
 ### Environment Variables
@@ -235,7 +235,7 @@ MAX_WEEKLY_LLM_COST_USD="40.00"
 ### Monitoring
 
 **Notion Dashboard:** Track workflow executions, NNP trends, PR counts
-**GitHub Issue #525:** Monitor swarm coordination messages
+**GitHub Issue #216:** Monitor swarm coordination messages
 **Workflow Logs:** Check S4 step output for delegation activation
 
 ---
@@ -274,12 +274,12 @@ MAX_WEEKLY_LLM_COST_USD="40.00"
 
 **Agent:** CC (Claude Code)
 **Session:** claude/activate-task-swarm-01QUhiujcFhzR4FLREJfSK6i
-**Team Bus:** Issue #525 (https://github.com/A-iCan/AiCan_2.0/issues/525)
+**Team Bus:** Issue #216 (https://github.com/A-iCan/AiCan_2.0/issues/216)
 
 **Escalation Path:**
 1. Check workflow logs at `workflows/orchestrator/master_taa_loop.py`
 2. Review Notion dashboard for execution history
-3. Post to Team Bus (#525) for coordination
+3. Post to Team Bus (#216) for coordination
 4. Contact Master Orchestrator Tu for strategic decisions
 
 ---
