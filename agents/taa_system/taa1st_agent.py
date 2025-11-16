@@ -326,13 +326,16 @@ class TAA1stAgent:
                 current_nnp, h60_accuracy, h59_quality, h60_samples, h59_samples
             )
 
-            # Create structured PR payload (dry-run by default for safety)
-            pr_payload = self.create_autonomous_pr(title, body, execute=False)
+            # Payload already contains all PR metadata including title, body, files
+            # In production, this payload would be consumed by autonomous git execution
+            print(f"[{self.agent_id}] 🚀 AUTONOMOUS PR PAYLOAD GENERATED (NNP: {current_nnp:.4f})")
+            print(f"[{self.agent_id}] PR Title: {pr_payload['title']}")
+            print(f"[{self.agent_id}] PR ID: {pr_payload.get('pr_id', 'N/A')}")
 
             analysis_result["status"] = "ACTION_REQUIRED"
             analysis_result["action"] = "AUTONOMOUS_PR_LAUNCHED"
             analysis_result["pr_payload"] = pr_payload
-            analysis_result["pr_id"] = pr_payload["pr_id"]
+            analysis_result["pr_id"] = pr_payload.get("pr_id")
 
         elif current_nnp >= self.NNP_THRESHOLD and not is_statistically_significant:
             print(f"[{self.agent_id}] NNP >= threshold but insufficient samples for action.")
