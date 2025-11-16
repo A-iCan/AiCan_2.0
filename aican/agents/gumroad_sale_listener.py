@@ -101,9 +101,14 @@ def find_gumroad_sales(messages: List[Dict], processed: set) -> List[Dict]:
 
 
 def trigger_audit(sale: Dict) -> bool:
-    """Post AUDIT_TRIGGER message to bus for Agent B."""
+    """Post AUDIT_TRIGGER message to bus for Agent B with Bus v3 compliance."""
     try:
+        # Bus v3 compliant DIRECTIVE structure
         body = {
+            "schema": "v3",
+            "kind": "DIRECTIVE",
+            "from": AGENT_ID,
+            "to": "dsm_audit_coordinator",
             "action": "START_AUDIT",
             "sale_id": sale["sale_id"],
             "repo_url": sale.get("repo_url"),
@@ -111,6 +116,7 @@ def trigger_audit(sale: Dict) -> bool:
             "customer_email": sale.get("email"),
             "product_id": sale.get("product_id"),
             "price": sale.get("price"),
+            "actual_cost": sale.get("price"),  # E1 CRITICAL: Track revenue for H0M metrics
             "timestamp": sale.get("timestamp")
         }
 
@@ -120,7 +126,7 @@ def trigger_audit(sale: Dict) -> bool:
             msg_type="DIRECTIVE",
             body=body,
             priority="P0",
-            sop="v17.2"
+            sop="v25.1"
         )
 
         print(f"✅ Triggered audit for sale {sale['sale_id']}: {cid}")
@@ -190,19 +196,26 @@ def run_daemon():
             count = run_once()
 
             if count > 0:
-                # Post status update to bus
+                # Post Bus v3 compliant TELEMETRY update (E1 requirement)
+                # This enables real-time monitoring of revenue events
                 post_bus_message(
                     from_id=AGENT_ID,
                     to="CC,ALL",
-                    msg_type="STATUS",
+                    msg_type="TELEMETRY",
                     body={
-                        "agent": AGENT_ID,
-                        "cycle": cycle,
-                        "sales_processed": count,
-                        "status": "ACTIVE"
+                        "schema": "v3",
+                        "kind": "TELEMETRY",
+                        "from": AGENT_ID,
+                        "event": {
+                            "action": "SALES_PROCESSED",
+                            "cycle": cycle,
+                            "count": count,
+                            "timestamp": time.strftime('%Y-%m-%dT%H:%M:%SZ'),
+                            "status": "ACTIVE"
+                        }
                     },
                     priority="P1",
-                    sop="v17.2"
+                    sop="v25.1"
                 )
 
             print(f"\n💤 Sleeping for {POLL_INTERVAL}s...")

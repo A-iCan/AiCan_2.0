@@ -71,17 +71,19 @@ class MonetizationAgent:
         )
 
         # Create opportunity (already closed won)
+        from datetime import timezone
+        now = datetime.now(timezone.utc)
+
         opportunity = OpportunityRecord(
             id=str(uuid.uuid4()),
             lead_id=lead.id,
             stage='closed_won',
             product_sku=sale_data.get('product_permalink', 'unknown'),
+            estimated_value_usd=sale_data.get('price'),
+            actual_cost=sale_data.get('price'),  # E1 CRITICAL: Track actual revenue for metrics
             probability=1.0,
-            notes=[{
-                'date': datetime.now().isoformat(),
-                'note': f"Gumroad sale: {sale_data.get('product_name')} - ${sale_data.get('price')}"
-            }],
-            closed_at=datetime.now().isoformat()
+            notes=f"[{now.isoformat()}] Gumroad sale: {sale_data.get('product_name')} - ${sale_data.get('price')} {sale_data.get('currency', 'USD')}",
+            closed_at=now
         )
 
         self.log(f"✅ Processed Gumroad sale: {opportunity.id} for {lead.email}")
@@ -148,16 +150,16 @@ class MonetizationAgent:
         )
 
         # Create opportunity for future conversion
+        from datetime import timezone
+        now = datetime.now(timezone.utc)
+
         opportunity = OpportunityRecord(
             id=str(uuid.uuid4()),
             lead_id=lead.id,
             stage='qualified',
             product_sku=f"aican-{signup_data.get('plan', 'pro')}-monthly",
             probability=0.30,  # 30% trial conversion rate
-            notes=[{
-                'date': datetime.now().isoformat(),
-                'note': f"Started {signup_data.get('trial_days')} day trial"
-            }]
+            notes=f"[{now.isoformat()}] Started {signup_data.get('trial_days')} day trial"
         )
 
         self.log(f"✅ Trial signup: {opportunity.id} for {lead.email}")
