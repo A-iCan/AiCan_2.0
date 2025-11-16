@@ -983,25 +983,31 @@ async def notion_sync(request: NotionSyncRequest):
     """Sync data with Notion"""
     try:
         from aican.agents.notion_integration_agent import NotionIntegrationAgent
-        from aican.state.models import AiCanAgentState
+        from aican.state.models import create_initial_state
 
         agent = NotionIntegrationAgent()
-        agent.initialize()
+        await agent.initialize()
 
-        state = AiCanAgentState()
-        state.context = {
+        # Create proper state object with context
+        state = create_initial_state(
+            workflow_id=f"notion_sync_{request.operation}",
+            initial_task=f"Notion {request.operation} operation"
+        )
+
+        # Add operation context to state
+        state["context"] = {
             "operation": request.operation,
             "page_id": request.page_id,
             "data": request.data
         }
 
-        result = agent.execute(state)
-        metrics = agent.get_performance_metrics()
+        result = await agent.execute(state)
+        metrics = await agent.get_performance_metrics()
 
         return NotionSyncResponse(
             status="success",
             operation=request.operation,
-            result=result,
+            result=result.get("response", result),
             metrics=metrics
         )
     except Exception as e:
