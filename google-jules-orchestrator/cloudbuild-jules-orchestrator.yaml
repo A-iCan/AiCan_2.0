@@ -34,11 +34,11 @@ steps:
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--port=8080'
-      - '--memory=2Gi'
+      - '--memory=1Gi'
       - '--cpu=1'
       - '--timeout=300'
       - '--max-instances=5'
-      - '--min-instances=1'  # Keep 1 instance running for continuous orchestration
+      - '--min-instances=0'  # Scale to zero for cost savings (event-driven)
       - '--set-env-vars=GCP_PROJECT_ID=gen-lang-client-0749691400,TEAM_BUS_ISSUE=525'
       - '--update-secrets=GH_TOKEN=GH_TOKEN:latest,JULES_API_KEY=JULES_API_KEY:latest'
     waitFor: ['push-orchestrator']
