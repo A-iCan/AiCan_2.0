@@ -56,6 +56,71 @@ class TAA1stAgent:
 
         print(f"[{self.agent_id}] Initialized. Connected to {self.DB_PATH}")
 
+    def generate_improvement_pr_payload(
+        self,
+        nnp: float,
+        h60_accuracy: float,
+        h59_quality: float,
+        h60_samples: int,
+        h59_samples: int
+    ) -> Dict[str, Any]:
+        """
+        Generate structured JSON PR payload for autonomous improvement.
+
+        This method enforces a standardized output schema that can be directly
+        consumed by git automation tools, eliminating manual review overhead.
+
+        Args:
+            nnp: Calculated NNP score
+            h60_accuracy: H60 lead scoring accuracy
+            h59_quality: H59 draft quality score
+            h60_samples: Number of H60 samples
+            h59_samples: Number of H59 samples
+
+        Returns:
+            Structured JSON payload with PR metadata, files, and statistical evidence
+        """
+        title = (
+            f"feat(TAA-AUTO): NNP {nnp:.2f} - Autonomous Agent Improvement "
+            f"(H60 Lead Scoring Refinement)"
+        )
+
+        body = self._generate_pr_body(nnp, h60_accuracy, h59_quality, h60_samples, h59_samples)
+
+        # Determine highest risk metric for targeted improvement
+        highest_risk_metric = "H60_LEAD_SCORING" if h60_accuracy <= h59_quality else "H59_DRAFT_QUALITY"
+
+        pr_payload = {
+            "title": title,
+            "body": body,
+            "branch_name": f"taa-auto-improve-{int(datetime.now().timestamp())}",
+            "base_branch": "main",
+            "labels": ["autonomous-improvement", "taa-generated", "needs-review"],
+            "files_to_modify": [
+                {
+                    "path": "agents/sales_agent/lead_scoring.py",
+                    "description": "Enhanced lead scoring algorithm based on TAA analysis",
+                    "change_type": "enhancement"
+                }
+            ],
+            "statistical_evidence": {
+                "nnp_score": round(nnp, 4),
+                "nnp_threshold": self.NNP_THRESHOLD,
+                "h60_accuracy": round(h60_accuracy, 4),
+                "h60_samples": h60_samples,
+                "h59_quality": round(h59_quality, 4),
+                "h59_samples": h59_samples,
+                "statistically_significant": (h60_samples >= 30 and h59_samples >= 30)
+            },
+            "nnp_target": round(nnp + 0.05, 4),  # Target 5% improvement
+            "highest_risk_metric": highest_risk_metric,
+            "projected_nnp_increase": 0.05,
+            "timestamp": datetime.now().isoformat()
+        }
+
+        return pr_payload
+
+    def create_autonomous_pr(self, title: str, body: str, pr_payload: Dict[str, Any] = None) -> str:
     def create_autonomous_pr(self, title: str, body: str, execute: bool = False) -> Dict[str, Any]:
         """
         Creates autonomous PR for agent improvement with structured JSON output.
@@ -70,6 +135,7 @@ class TAA1stAgent:
         Args:
             title: PR title describing the improvement
             body: PR body with rationale and evidence
+            pr_payload: Optional structured JSON payload for automation
             execute: If True, actually creates PR via gh CLI (default: False for safety)
 
         Returns:
@@ -99,6 +165,19 @@ class TAA1stAgent:
         print(f"Execute Mode: {'PRODUCTION' if execute else 'DRY-RUN'}")
         print(f"{'='*80}\n")
 
+        if pr_payload:
+            print(f"[{self.agent_id}] STRUCTURED PR PAYLOAD READY FOR AUTOMATION:")
+            print(json.dumps(pr_payload, indent=2))
+            print(f"{'='*80}\n")
+
+        # In production, this would execute:
+        # subprocess.run([
+        #     'gh', 'pr', 'create',
+        #     '--title', title,
+        #     '--body', body,
+        #     '--label', 'autonomous-improvement',
+        #     '--assignee', '@me'
+        # ])
         # Actual PR creation (production mode)
         if execute:
             import subprocess
@@ -243,12 +322,10 @@ class TAA1stAgent:
         }
 
         if current_nnp >= self.NNP_THRESHOLD and is_statistically_significant:
-            # GUARDRAIL PASS: Trigger Autonomous Improvement
-            title = (
-                f"[TAA Auto-PR] NNP {current_nnp:.2f} >= {self.NNP_THRESHOLD:.2f}: "
-                f"Proposing H60 Lead Scoring Refinement"
+            # GUARDRAIL PASS: Trigger Autonomous Improvement with structured payload
+            pr_payload = self.generate_improvement_pr_payload(
+                current_nnp, h60_accuracy, h59_quality, h60_samples, h59_samples
             )
-            body = self._generate_pr_body(current_nnp, h60_accuracy, h59_quality, h60_samples, h59_samples)
 
             # Create structured PR payload (dry-run by default for safety)
             pr_payload = self.create_autonomous_pr(title, body, execute=False)
