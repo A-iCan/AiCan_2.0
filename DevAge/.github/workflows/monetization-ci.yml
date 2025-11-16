@@ -1,0 +1,38 @@
+name: monetization-ci
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ fix/p0-domain-model-rebase, fix/p0-notion-and-n8n-wiring ]
+
+jobs:
+  monetization-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: Run minimal domain model tests
+        run: |
+          python -m pytest -q DevAge/tests/test_domain_models_min.py
+
+      - name: Run Offer Slots tests (if present)
+        run: |
+          if [ -f "DevAge/aican/monetization/test_offer_slots_alpha.py" ]; then
+            python -m pytest -q DevAge/aican/monetization/test_offer_slots_alpha.py
+          else
+            echo "Offer slots test file not present on this branch. Skipping."
+          fi
+
+
