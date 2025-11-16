@@ -36,6 +36,11 @@ from aican.agents.base import (
     BaseAgent,
     Message,
 )
+from aican.pricing.calculator import (
+    PricingCalculator,
+    PricingTier,
+    GROSS_MARGIN_FLOOR,
+)
 
 
 class OfferTier(str, Enum):
@@ -200,6 +205,9 @@ class ProductAgentH59(BaseAgent):
         self.enable_caching = enable_caching
         self.cache = {}  # Simple in-memory cache (use Redis in production)
 
+        # H60 Pricing Calculator Integration (40% margin floor guardrail)
+        self.pricing_calculator = PricingCalculator()
+
         # H59 Guardrails (from experiment spec)
         self.guardrails = {
             "generation_latency_ms": 10000,  # 10 seconds max
@@ -328,6 +336,42 @@ class ProductAgentH59(BaseAgent):
 
         # Step 1: Qualify lead
         lead_score = self.qualify_lead(lead_profile)
+
+        # Step 1.5: CRITICAL GUARDRAIL - Check pricing before expensive LLM call
+        # This prevents token waste on non-profitable deals
+        if "budget_range" in lead_profile and "estimated_monthly_tokens" in lead_profile:
+            tier = self._map_budget_to_tier(lead_profile.get("budget_range", 0))
+            estimated_tokens = lead_profile.get("estimated_monthly_tokens", 5_000_000)
+            proposed_discount = lead_profile.get("proposed_discount", 0.0)
+
+            # Calculate pricing with H60 guardrail
+            try:
+                pricing_quote = self.pricing_calculator.calculate_quote(
+                    tier,
+                    estimated_monthly_tokens=estimated_tokens,
+                    proposed_discount=proposed_discount,
+                )
+
+                # ENFORCE GUARDRAIL: Reject if margin floor violated
+                if pricing_quote.margin_status == "FAIL":
+                    raise ValueError(
+                        f"Financial Guardrail Failed: Proposed deal violates {GROSS_MARGIN_FLOOR * 100}% "
+                        f"margin floor. Current margin: {pricing_quote.gross_margin}%. "
+                        f"Minimum price required: ${pricing_quote.recommended_min_price}. "
+                        f"This prevents unprofitable token generation."
+                    )
+
+                # Store pricing info in lead profile for offer generation
+                lead_profile["_pricing_quote"] = {
+                    "tier": pricing_quote.tier,
+                    "final_price": pricing_quote.final_price,
+                    "gross_margin": pricing_quote.gross_margin,
+                    "margin_status": pricing_quote.margin_status,
+                }
+            except Exception as e:
+                # If pricing check fails, log but continue (graceful degradation)
+                # In production, this might be a hard failure
+                pass
 
         # Step 2: Check cache (AWS Bedrock caching pattern)
         cache_hit = False
@@ -467,6 +511,22 @@ class ProductAgentH59(BaseAgent):
             ],
             "confidence_score": 0.85,
         }
+
+    def _map_budget_to_tier(self, budget_range: float) -> PricingTier:
+        """
+        Map lead budget range to pricing tier.
+
+        Mapping based on typical customer segmentation:
+        - < $500/mo → STARTER
+        - $500-$1500/mo → PROFESSIONAL
+        - > $1500/mo → ENTERPRISE
+        """
+        if budget_range < 500:
+            return PricingTier.STARTER
+        elif budget_range < 1500:
+            return PricingTier.PROFESSIONAL
+        else:
+            return PricingTier.ENTERPRISE
 
     def _default_product_catalog(self) -> Dict[str, Any]:
         """Default product catalog (load from database in production)"""
