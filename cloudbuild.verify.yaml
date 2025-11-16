@@ -1,0 +1,22 @@
+steps:
+  - name: 'python:3.11-slim'
+    id: 'anti-hallucination-verify'
+    entrypoint: 'bash'
+    env:
+      - 'PYTHONPATH=/workspace'
+    args:
+      - '-c'
+      - |
+        bash scripts/ci_verify.sh
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: 'E2_HIGHCPU_8'
+  dynamic_substitutions: true
+
+timeout: 900s
+
+tags:
+  - 'aican'
+  - 'verification'
+  - 'anti-hallucination'

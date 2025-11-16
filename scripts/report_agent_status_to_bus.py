@@ -1,229 +1,205 @@
 #!/usr/bin/env python3
 """
-Report Agent Runtime Status to Bus v3
-======================================
+Report Agent Status to Bus v3
 
-This script integrates runtime_guard with the Bus v3 messaging system
-to provide evidence-based agent status reporting.
+This script checks runtime status of core agents and reports it
+to the Bus v3 coordination system using BusMessageV3 schema.
 
-Design Principles:
-- Single source of truth: Runtime guard determines status
-- Bus as coordination layer: All status flows through Bus v3
-- Evidence-based: Only post what ps aux confirms
-- Idempotent: Safe to run repeatedly
+Usage:
+    python scripts/report_agent_status_to_bus.py [--verbose]
+
+Philosophy:
+    "No claim of 'agents running' without bus evidence"
+
+    This script creates an audit trail on the bus for every agent
+    runtime check, making it impossible to claim agents are operational
+    without verifiable bus messages backing that claim.
 
 Author: Claude Code (CC) - Infrastructure Agent
 Date: 2025-11-16
 SOP: v25.1 Anti-Hallucination Protocol Compliant
-
-Usage:
-    ./scripts/report_agent_status_to_bus.py
-    ./scripts/report_agent_status_to_bus.py --dry-run
-    ./scripts/report_agent_status_to_bus.py --custom-agents '[(\"my_agent\", \"my_agent.py\")]'
 """
 
-import argparse
-import json
 import sys
-import time
+import argparse
 import uuid
 from pathlib import Path
+from datetime import datetime, timezone
 
-# Add parent to path for imports
+# Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-# Import runtime_guard directly to avoid __init__.py dependency issues
-import importlib.util
-spec = importlib.util.spec_from_file_location(
-    "runtime_guard",
-    Path(__file__).parent.parent / "aican" / "agents" / "runtime_guard.py"
+from aican.agents.runtime_guard import check_core_agents, get_operational_status
+from aican.bus.message_v3 import (
+    BusMessageV3,
+    BusWriter,
+    Directive,
+    DirectiveKind,
+    Pointer,
+    PointerType,
+    Result,
+    MessageStatus,
+    new_message,
 )
-runtime_guard = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(runtime_guard)
-check_core_agents = runtime_guard.check_core_agents
-check_all_agents = runtime_guard.check_all_agents
-
-# Import bus components directly to avoid __init__.py dependency issues
-spec_bus = importlib.util.spec_from_file_location(
-    "message_v3",
-    Path(__file__).parent.parent / "aican" / "bus" / "message_v3.py"
-)
-message_v3 = importlib.util.module_from_spec(spec_bus)
-spec_bus.loader.exec_module(message_v3)
-
-BusMessageV3 = message_v3.BusMessageV3
-BusWriter = message_v3.BusWriter
-Directive = message_v3.Directive
-DirectiveKind = message_v3.DirectiveKind
-MessageStatus = message_v3.MessageStatus
-Pointer = message_v3.Pointer
-PointerType = message_v3.PointerType
-Result = message_v3.Result
-new_message = message_v3.new_message
 
 
-def create_status_message(
-    agent_name: str,
-    is_running: bool,
-    process_hint: str,
-    evidence: dict,
-    correlation_id: str,
-) -> BusMessageV3:
+def report_to_bus(verbose: bool = False):
     """
-    Create a Bus v3 message for agent runtime status.
+    Check agent runtime and report status to bus.
 
     Args:
-        agent_name: Name of the agent
-        is_running: Whether agent is running
-        process_hint: Process hint used for verification
-        evidence: Evidence dictionary from runtime guard
-        correlation_id: Correlation ID for this status report batch
+        verbose: If True, print detailed output
 
     Returns:
-        BusMessageV3 message ready to be written to bus
-
-    Examples:
-        >>> msg = create_status_message(
-        ...     agent_name="test_agent",
-        ...     is_running=True,
-        ...     process_hint="test.py",
-        ...     evidence={"ps_hint": "test.py"},
-        ...     correlation_id="test-123"
-        ... )
-        >>> msg.agent
-        'CG_AGENT_RUNTIME_GUARD'
+        0 if successful, 1 if failed
     """
-    # Determine priority: P0 for core agents, P1 for others
-    priority = 9 if agent_name in {
-        "gmail_product_agent",
-        "product_agent_h59",
-        "notion_integration_agent",
-        "n8n_automation_agent"
-    } else 5
+    # Get operational status
+    status = get_operational_status()
 
-    # Create pointer to this script for transparency
-    pointers = [
-        Pointer(
-            type=PointerType.FILE,
-            url="file:scripts/report_agent_status_to_bus.py",
-            label="Agent Status Reporter",
-            meta={"agent_name": agent_name}
-        )
-    ]
-
-    # Create directive for status sync
-    directive = Directive(
-        kind=DirectiveKind.SYNC_STATUS,
-        payload={
-            "agent_name": agent_name,
-            "check_type": "runtime_process_verification"
-        }
-    )
-
-    # Create result with evidence
-    result = Result(
-        summary=f"{agent_name}: {'RUNNING' if is_running else 'NOT_RUNNING'}",
-        pointers=[],
-        error=None if is_running else f"Process not found: {process_hint}",
-        error_code=None if is_running else "AGENT_NOT_RUNNING",
-        metrics={
-            "is_running": is_running,
-            "process_hint": process_hint,
-            **evidence
-        }
-    )
-
-    # Create message
-    msg = new_message(
-        role="CG",
-        agent="CG_AGENT_RUNTIME_GUARD",
-        priority=priority,
-        pointers=pointers,
-        directive=directive,
-        correlation_id=correlation_id,
-        metadata={
-            "agent_name": agent_name,
-            "is_running": is_running,
-            "process_hint": process_hint,
-            "timestamp": time.time()
-        }
-    )
-
-    # Update with result
-    status = MessageStatus.COMPLETED if is_running else MessageStatus.FAILED
-    return msg.update_status(status, result)
-
-
-def report_status_to_bus(
-    agent_hints=None,
-    dry_run: bool = False,
-    bus_path: Path = Path("DevAge/bus/message_bus.jsonl")
-) -> dict:
-    """
-    Check all agents and report status to Bus v3.
-
-    Args:
-        agent_hints: Optional list of (name, hint) tuples. None = use core agents
-        dry_run: If True, print messages but don't write to bus
-        bus_path: Path to bus JSONL file
-
-    Returns:
-        Dictionary with summary statistics
-
-    Examples:
-        >>> summary = report_status_to_bus(dry_run=True)
-        >>> "total_agents" in summary
-        True
-    """
-    # Check agent runtime status
-    if agent_hints is None:
-        statuses = check_core_agents()
-    else:
-        statuses = check_all_agents(agent_hints)
-
-    # Generate correlation ID for this batch
+    # Generate correlation ID for this check
     correlation_id = f"agent-status-{uuid.uuid4()}"
+
+    # Create bus writer
+    writer = BusWriter()
+
+    # Create pointer to runtime guard output
+    file_pointer = Pointer(
+        type=PointerType.FILE,
+        url="file:DevAge/bus/message_bus.jsonl",
+        label="Agent Runtime Status Log"
+    )
 
     # Create messages for each agent
     messages = []
-    for status in statuses:
-        msg = create_status_message(
-            agent_name=status.name,
-            is_running=status.is_running,
-            process_hint=status.expected_process_hint,
-            evidence=status.evidence,
-            correlation_id=correlation_id
+
+    for agent_data in status["agents"]:
+        agent_name = agent_data["name"]
+        is_running = agent_data["is_running"]
+        p0_required = agent_data["p0_required"]
+
+        # Determine priority: P0 agents get priority 8, P1 get priority 5
+        priority = 8 if p0_required else 5
+
+        # Determine status
+        msg_status = MessageStatus.COMPLETED if is_running else MessageStatus.FAILED
+
+        # Create directive
+        directive = Directive(
+            kind=DirectiveKind.VERIFY,
+            payload={
+                "check_type": "runtime_process",
+                "agent_name": agent_name,
+                "expected_hint": agent_data["expected_process_hint"],
+            }
         )
+
+        # Create result
+        result = Result(
+            summary=f"{agent_name}: running={is_running} (P0={p0_required})",
+            pointers=[file_pointer],
+            error=None if is_running else f"Process not found: {agent_data['expected_process_hint']}",
+            error_code=None if is_running else "PROCESS_NOT_RUNNING",
+            metrics={
+                "is_running": is_running,
+                "p0_required": p0_required,
+                "last_checked_at": agent_data["last_checked_at"],
+                "check_method": agent_data["evidence"]["check_method"],
+            }
+        )
+
+        # Create message
+        msg = new_message(
+            role="CG",  # CG owns agent runtime verification
+            agent="CG-AGENT-RUNTIME-GUARD",
+            priority=priority,
+            pointers=[file_pointer],
+            directive=directive,
+            correlation_id=correlation_id,
+            metadata={
+                "agent_name": agent_name,
+                "is_running": is_running,
+                "p0_required": p0_required,
+                "operational_status": status["operational"],
+            }
+        )
+
+        # Update message with result and status
+        msg = msg.update_status(msg_status, result)
+
         messages.append(msg)
 
-    # Write to bus (or print if dry run)
-    if dry_run:
-        print("\n" + "=" * 70)
-        print("DRY RUN - Would write the following messages to bus:")
-        print("=" * 70 + "\n")
-        for msg in messages:
-            print(json.dumps(msg.to_dict(), indent=2))
-            print()
+    # Create summary message for overall operational status
+    summary_directive = Directive(
+        kind=DirectiveKind.SYNC_STATUS,
+        payload={
+            "check_type": "agent_ecosystem_operational_status",
+            "p0_agents_running": status["p0_agents_running"],
+            "p0_agents_total": status["p0_agents_total"],
+            "p1_agents_running": status["p1_agents_running"],
+            "p1_agents_total": status["p1_agents_total"],
+        }
+    )
+
+    summary_result = Result(
+        summary=(
+            f"Agent Ecosystem Status: "
+            f"{'OPERATIONAL' if status['operational'] else 'NOT_OPERATIONAL'} | "
+            f"P0: {status['p0_agents_running']}/{status['p0_agents_total']} | "
+            f"P1: {status['p1_agents_running']}/{status['p1_agents_total']}"
+        ),
+        pointers=[file_pointer],
+        error=None if status["operational"] else f"P0 blockers: {', '.join(status['blockers'])}",
+        error_code=None if status["operational"] else "AGENTS_NOT_OPERATIONAL",
+        metrics={
+            "operational": status["operational"],
+            "p0_agents_running": status["p0_agents_running"],
+            "p0_agents_total": status["p0_agents_total"],
+            "p1_agents_running": status["p1_agents_running"],
+            "p1_agents_total": status["p1_agents_total"],
+            "blockers": status["blockers"],
+            "checked_at": status["checked_at"],
+        }
+    )
+
+    summary_status = MessageStatus.COMPLETED if status["operational"] else MessageStatus.FAILED
+
+    summary_msg = new_message(
+        role="CG",
+        agent="CG-AGENT-RUNTIME-GUARD",
+        priority=9,  # Ecosystem status is always P9 (critical)
+        pointers=[file_pointer],
+        directive=summary_directive,
+        correlation_id=correlation_id,
+        metadata={
+            "operational": status["operational"],
+            "total_agents_checked": len(status["agents"]),
+        }
+    )
+
+    summary_msg = summary_msg.update_status(summary_status, summary_result)
+
+    messages.append(summary_msg)
+
+    # Write all messages to bus
+    writer.write_batch(messages)
+
+    # Print output
+    if verbose:
+        print(f"✅ Reported {len(messages)} messages to bus")
+        print(f"   Correlation ID: {correlation_id}")
+        print(f"   Operational: {status['operational']}")
+        print(f"   P0 agents: {status['p0_agents_running']}/{status['p0_agents_total']}")
+        print(f"   P1 agents: {status['p1_agents_running']}/{status['p1_agents_total']}")
+
+        if not status["operational"]:
+            print(f"\n⚠️  Blockers: {', '.join(status['blockers'])}")
+            print("\nNote: Most AiCan agents are on-demand (not persistent processes).")
+            print("'Not running' is expected behavior for instantiated-on-demand agents.")
     else:
-        writer = BusWriter(bus_path=bus_path)
-        writer.write_batch(messages)
+        # Minimal output for cron/CI
+        print(f"agent_status_reported correlation_id={correlation_id} operational={status['operational']}")
 
-    # Summary statistics
-    running_count = sum(1 for s in statuses if s.is_running)
-    total_count = len(statuses)
-
-    summary = {
-        "correlation_id": correlation_id,
-        "total_agents": total_count,
-        "running_agents": running_count,
-        "not_running_agents": total_count - running_count,
-        "operational": running_count == total_count,
-        "messages_written": len(messages),
-        "bus_path": str(bus_path) if not dry_run else None,
-        "dry_run": dry_run
-    }
-
-    return summary
+    return 0 if status["operational"] else 1
 
 
 def main():
@@ -234,68 +210,22 @@ def main():
         epilog=__doc__
     )
     parser.add_argument(
-        "--dry-run",
+        "--verbose",
+        "-v",
         action="store_true",
-        help="Print messages without writing to bus"
-    )
-    parser.add_argument(
-        "--bus-path",
-        type=Path,
-        default=Path("DevAge/bus/message_bus.jsonl"),
-        help="Path to bus JSONL file (default: DevAge/bus/message_bus.jsonl)"
-    )
-    parser.add_argument(
-        "--custom-agents",
-        type=str,
-        help="Custom agent hints as Python literal: '[(\"name\", \"hint.py\"), ...]'"
-    )
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Output summary as JSON"
+        help="Print detailed output"
     )
 
     args = parser.parse_args()
 
-    # Parse custom agents if provided
-    agent_hints = None
-    if args.custom_agents:
-        try:
-            import ast
-            agent_hints = ast.literal_eval(args.custom_agents)
-        except Exception as e:
-            print(f"Error parsing --custom-agents: {e}", file=sys.stderr)
-            sys.exit(2)
-
-    # Report status
-    summary = report_status_to_bus(
-        agent_hints=agent_hints,
-        dry_run=args.dry_run,
-        bus_path=args.bus_path
-    )
-
-    # Output summary
-    if args.json:
-        print(json.dumps(summary, indent=2))
-    else:
-        if not args.dry_run:
-            print("\n" + "=" * 70)
-            print("AGENT STATUS REPORTED TO BUS")
-            print("=" * 70)
-            print(f"Correlation ID: {summary['correlation_id']}")
-            print(f"Total agents:   {summary['total_agents']}")
-            print(f"Running:        {summary['running_agents']}")
-            print(f"Not running:    {summary['not_running_agents']}")
-            print(f"Operational:    {'YES' if summary['operational'] else 'NO'}")
-            print(f"Messages:       {summary['messages_written']}")
-            print(f"Bus path:       {summary['bus_path']}")
-            print("=" * 70 + "\n")
-
-    # Exit with error if not operational (unless dry run)
-    if not args.dry_run and not summary['operational']:
+    try:
+        exit_code = report_to_bus(verbose=args.verbose)
+        sys.exit(exit_code)
+    except Exception as e:
+        print(f"❌ Error reporting to bus: {e}", file=sys.stderr)
+        import traceback
+        traceback.print_exc()
         sys.exit(1)
-    else:
-        sys.exit(0)
 
 
 if __name__ == "__main__":

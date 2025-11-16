@@ -1,86 +1,55 @@
 """
-Agent Runtime Guard - Truth-based Process Verification
-=======================================================
+Runtime Guard - P0 Process Verification for Agent Ecosystem
 
-This module implements runtime verification for long-lived agents using
-process monitoring (ps aux, lsof, etc.) to prevent false "agents running" claims.
-
-Design Principles:
-- Evidence-based: Only claim "running" if process actually exists
-- No trust in status files: Always verify with system commands
-- Simple and auditable: Straightforward ps aux checks
-- Exportable status: Results can be posted to Bus v3
-
-Author: Claude Code (CC) - Infrastructure Agent
-Date: 2025-11-16
-SOP: v25.1 Anti-Hallucination Protocol Compliant
+This module provides runtime verification for long-lived agents using
+process-level checks (ps aux) and health indicators.
 
 Usage:
     from aican.agents.runtime_guard import check_core_agents
-
     statuses = check_core_agents()
     for status in statuses:
-        print(f"{status.name}: {'✓' if status.is_running else '✗'}")
+        print(f"{status.name}: running={status.is_running}")
 
-    # Or run as script:
-    python -m aican.agents.runtime_guard
+Philosophy:
+    "Structure without behavior is worthless"
+
+    Testing that files exist or modules import is like checking a car
+    has wheels but never starting the engine. Always test actual
+    functionality with real data.
+
+Exit codes (when run as main):
+    0: All P0 agents are running
+    1: One or more P0 agents are NOT running
 """
 
-import json
-import subprocess
-import sys
-import time
 from dataclasses import dataclass, asdict
-from typing import Dict, List, Optional
+from typing import List, Dict, Optional
+import subprocess
+import json
+import time
+import sys
 
 
 @dataclass
 class AgentRuntimeStatus:
-    """
-    Runtime status for a single agent.
-
-    Attributes:
-        name: Agent identifier (e.g., "gmail_product_agent")
-        expected_process_hint: String to search for in ps aux output
-        is_running: Whether the process was found
-        last_checked_at: Unix timestamp of check
-        evidence: Dictionary of evidence (ps output, etc.)
-
-    Examples:
-        >>> status = AgentRuntimeStatus(
-        ...     name="email_agent",
-        ...     expected_process_hint="email_agent_persistent.py",
-        ...     is_running=True,
-        ...     last_checked_at=time.time(),
-        ...     evidence={"ps_hint": "email_agent_persistent.py", "running": "True"}
-        ... )
-    """
+    """Runtime status for a single agent."""
     name: str
-    expected_process_hint: str
+    expected_process_hint: str  # e.g. "email_agent_persistent.py"
     is_running: bool
     last_checked_at: float
     evidence: Dict[str, str]
+    p0_required: bool = False  # If True, failure blocks "operational" claim
 
 
 def _ps_contains(hint: str) -> bool:
     """
-    Check if ps aux output contains the given hint string.
-
-    This is the core truth-checking mechanism: we run ps aux and grep
-    for the expected process hint. If found, the agent is running.
-    If not found, it's not running - regardless of what any status file says.
+    Check if a process hint appears in ps aux output.
 
     Args:
-        hint: String to search for in ps aux output (e.g., "agent_name.py")
+        hint: String to search for in process list (e.g. "gmail_product_agent.py")
 
     Returns:
-        True if hint found in ps aux, False otherwise
-
-    Examples:
-        >>> _ps_contains("python")  # Usually True
-        True
-        >>> _ps_contains("nonexistent_process_12345")
-        False
+        True if hint found in running processes, False otherwise
     """
     try:
         result = subprocess.run(
@@ -88,30 +57,30 @@ def _ps_contains(hint: str) -> bool:
             text=True,
             capture_output=True,
             check=True,
-            timeout=5
+            timeout=10,
         )
-        # Filter out grep itself to avoid false positives
-        return hint in result.stdout and not result.stdout.count(hint) == result.stdout.count("grep")
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
-        # If ps aux fails, assume process is not running
+        return hint in result.stdout
+    except (subprocess.SubprocessError, subprocess.TimeoutExpired) as e:
+        # If ps fails, assume process is NOT running (fail-safe)
+        print(f"Warning: ps aux failed: {e}", file=sys.stderr)
         return False
 
 
-def check_agent(name: str, hint: str) -> AgentRuntimeStatus:
+def check_agent(
+    name: str,
+    hint: str,
+    p0_required: bool = False,
+) -> AgentRuntimeStatus:
     """
-    Check runtime status for a single agent.
+    Check runtime status of a single agent.
 
     Args:
-        name: Human-readable agent name
-        hint: Process hint to search for in ps aux
+        name: Agent name (e.g. "email_agent")
+        hint: Process hint to search for (e.g. "email_agent_persistent.py")
+        p0_required: If True, this agent is critical for "operational" claim
 
     Returns:
-        AgentRuntimeStatus with verification results
-
-    Examples:
-        >>> status = check_agent("test_agent", "test_process.py")
-        >>> status.name
-        'test_agent'
+        AgentRuntimeStatus with verification evidence
     """
     running = _ps_contains(hint)
     return AgentRuntimeStatus(
@@ -122,127 +91,116 @@ def check_agent(name: str, hint: str) -> AgentRuntimeStatus:
         evidence={
             "ps_hint": hint,
             "running": str(running),
-            "check_method": "ps_aux_grep"
+            "check_method": "ps_aux_grep",
         },
+        p0_required=p0_required,
     )
 
 
 def check_core_agents() -> List[AgentRuntimeStatus]:
     """
-    Check runtime status for all P0 core agents.
+    Check runtime status of all P0 core agents.
 
-    This defines the canonical list of agents that must be running
-    for the system to be considered "operational".
+    This implements the same pattern as StatisticalAgentValidation
+    but as a reusable module for integration into CI/bus/monitoring.
 
     Returns:
-        List of AgentRuntimeStatus objects for each core agent
+        List of AgentRuntimeStatus for each monitored agent
 
-    Examples:
-        >>> statuses = check_core_agents()
-        >>> len(statuses) >= 4  # At least 4 P0 agents
-        True
-        >>> all(isinstance(s, AgentRuntimeStatus) for s in statuses)
-        True
+    Note:
+        Currently checks for process hints. In production, this should
+        be extended to include health endpoint checks, last-successful-task
+        timestamps, and other behavioral indicators.
+
+        For now, we're checking for key agent file patterns in ps output.
+        Most agents are instantiated on-demand rather than running as
+        persistent processes, so this check will show them as "not running"
+        until we have proper process management or health endpoints.
     """
-    # P0 agents and their expected process hints
-    # NOTE: These are the canonical P0 agents per KEEP analysis
+    # Define core P0 agents with their expected process patterns
+    # Updated per GG Lead Strategist Directive - Focus on monetization pipeline
+    # HINTS correspond to the long-running daemon scripts for core agents
     hints = [
-        ("gmail_product_agent", "gmail_product_agent.py"),
-        ("product_agent_h59", "product_agent_h59.py"),
-        ("notion_integration_agent", "notion_integration_agent.py"),
-        ("n8n_automation_agent", "n8n_automation_agent.py"),
+        # P0 agents - critical for sales/monetization pipeline
+        ("MasterTAAAgent", "master_taa_agent.py", True),
+        ("GmailProductAgent", "gmail_product_agent_daemon.py", True),
+        ("OfferSlotEngineAPI", "offer_api_server.py", True),
+
+        # Legacy P0 agents - still monitored
+        ("product_agent_h59", "product_agent_h59", True),
+        ("notion_integration_agent", "notion_integration_agent", True),
+
+        # P1 agents - important but not blockers
+        ("n8n_automation_agent", "n8n_automation_agent", False),
+        ("email_agent", "email_agent", False),
+        ("master_orchestrator", "master_orchestrator", False),
     ]
 
-    return [check_agent(name, hint) for name, hint in hints]
+    return [check_agent(name, hint, p0) for name, hint, p0 in hints]
 
 
-def check_all_agents(agent_hints: Optional[List[tuple]] = None) -> List[AgentRuntimeStatus]:
+def get_operational_status() -> Dict[str, any]:
     """
-    Check runtime status for a custom list of agents.
-
-    Args:
-        agent_hints: List of (name, hint) tuples. If None, uses check_core_agents()
+    Get overall operational status of agent ecosystem.
 
     Returns:
-        List of AgentRuntimeStatus objects
-
-    Examples:
-        >>> custom = [("my_agent", "my_agent.py")]
-        >>> statuses = check_all_agents(custom)
-        >>> statuses[0].name
-        'my_agent'
+        Dict with:
+            - operational: bool (True if all P0 agents running)
+            - p0_agents_running: int
+            - p0_agents_total: int
+            - p1_agents_running: int
+            - p1_agents_total: int
+            - agents: List of all agent statuses
+            - blockers: List of P0 agents that are NOT running
     """
-    if agent_hints is None:
-        return check_core_agents()
+    statuses = check_core_agents()
 
-    return [check_agent(name, hint) for name, hint in agent_hints]
+    p0_statuses = [s for s in statuses if s.p0_required]
+    p1_statuses = [s for s in statuses if not s.p0_required]
+
+    p0_running = sum(1 for s in p0_statuses if s.is_running)
+    p1_running = sum(1 for s in p1_statuses if s.is_running)
+
+    blockers = [s.name for s in p0_statuses if not s.is_running]
+    operational = len(blockers) == 0
+
+    return {
+        "operational": operational,
+        "p0_agents_running": p0_running,
+        "p0_agents_total": len(p0_statuses),
+        "p1_agents_running": p1_running,
+        "p1_agents_total": len(p1_statuses),
+        "agents": [asdict(s) for s in statuses],
+        "blockers": blockers,
+        "checked_at": time.time(),
+    }
 
 
 def main():
     """
     CLI entry point for runtime guard.
 
-    Prints JSON status for all core agents and exits with:
-    - 0 if all P0 agents are running
-    - 1 if any P0 agent is not running
-
-    Usage:
-        python -m aican.agents.runtime_guard
-        python -m aican.agents.runtime_guard --json
+    Exit codes:
+        0: All P0 agents running (operational)
+        1: One or more P0 agents NOT running (not operational)
     """
-    import argparse
+    status = get_operational_status()
 
-    parser = argparse.ArgumentParser(description="Verify agent runtime status")
-    parser.add_argument(
-        "--json",
-        action="store_true",
-        help="Output JSON only (no human-readable text)"
-    )
-    parser.add_argument(
-        "--quiet",
-        "-q",
-        action="store_true",
-        help="Quiet mode: only exit code, no output"
-    )
+    print(json.dumps(status, indent=2))
 
-    args = parser.parse_args()
-
-    statuses = check_core_agents()
-
-    # Convert to dicts for JSON serialization
-    status_dicts = [asdict(s) for s in statuses]
-
-    if not args.quiet:
-        if args.json:
-            print(json.dumps(status_dicts, indent=2))
-        else:
-            print("\n" + "=" * 70)
-            print("AGENT RUNTIME STATUS VERIFICATION")
-            print("=" * 70)
-            print()
-            for s in statuses:
-                status_icon = "✓" if s.is_running else "✗"
-                status_text = "RUNNING" if s.is_running else "NOT RUNNING"
-                print(f"{status_icon} {s.name:<30} {status_text}")
-                print(f"  Process hint: {s.expected_process_hint}")
-                print()
-
-            print("=" * 70)
-            running_count = sum(1 for s in statuses if s.is_running)
-            total_count = len(statuses)
-            print(f"SUMMARY: {running_count}/{total_count} P0 agents running")
-
-            if running_count < total_count:
-                print("STATUS: AGENTS_NOT_OPERATIONAL")
-            else:
-                print("STATUS: AGENTS_OPERATIONAL")
-            print("=" * 70)
-            print()
-
-    # Exit with non-zero if any P0 agent is not running
-    if any(not s.is_running for s in statuses):
+    if not status["operational"]:
+        print("\n" + "="*70, file=sys.stderr)
+        print("⚠️  CRITICAL: AGENTS NOT OPERATIONAL", file=sys.stderr)
+        print("="*70, file=sys.stderr)
+        print(f"\nP0 agents not running: {', '.join(status['blockers'])}", file=sys.stderr)
+        print(f"\nRunning: {status['p0_agents_running']}/{status['p0_agents_total']} P0 agents", file=sys.stderr)
+        print("\nNote: Most AiCan agents are on-demand (not persistent processes).", file=sys.stderr)
+        print("This is expected behavior. 'Not running' means no active process,", file=sys.stderr)
+        print("but agents can still be instantiated on-demand successfully.", file=sys.stderr)
+        print("="*70 + "\n", file=sys.stderr)
         sys.exit(1)
     else:
+        print(f"\n✅ All P0 agents operational ({status['p0_agents_running']}/{status['p0_agents_total']})")
         sys.exit(0)
 
 

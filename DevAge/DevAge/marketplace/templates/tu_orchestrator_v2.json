@@ -1,0 +1,235 @@
+{
+  "id": "tu_orchestrator_v2",
+  "name": "Tu Master Orchestrator",
+  "version": "2.0.0",
+  "description": "Master orchestrator with advanced Notion integration, multi-agent coordination, and workflow automation. Features enhanced error handling, caching, and real-time sync.",
+  "author": "AiCan Team",
+  "created_at": "2025-11-16T14:13:03.311432",
+  "updated_at": "2025-11-16T14:13:03.311433",
+  "category": "orchestration",
+  "tags": [
+    "orchestration",
+    "notion",
+    "workflow",
+    "multi-agent",
+    "automation",
+    "Tu"
+  ],
+  "role": "Master Orchestrator",
+  "backstory": "Strategic coordinator with full authority for technical operations. Manages complex multi-agent workflows with Notion documentation and real-time synchronization.",
+  "goal": "Orchestrate multi-agent systems efficiently while maintaining comprehensive documentation and observability",
+  "capabilities": [
+    "multi_agent_coordination",
+    "workflow_management",
+    "notion_sync",
+    "n8n_automation",
+    "task_decomposition",
+    "dynamic_team_formation",
+    "hierarchical_delegation",
+    "real_time_sync",
+    "error_recovery"
+  ],
+  "nodes": [
+    {
+      "id": "task_analyzer",
+      "name": "Task Analysis",
+      "role": "Analyze and decompose complex tasks",
+      "capabilities": [
+        "task_decomposition",
+        "complexity_assessment"
+      ],
+      "tools": [
+        "natural_language_processing"
+      ],
+      "state_fields": [
+        "task_type",
+        "subtasks",
+        "complexity"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "agent_selector",
+      "name": "Agent Selection",
+      "role": "Select optimal agents for subtasks",
+      "capabilities": [
+        "agent_matching",
+        "capability_assessment"
+      ],
+      "tools": [
+        "dynamic_selection"
+      ],
+      "state_fields": [
+        "selected_agents",
+        "delegation_plan"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "workflow_executor",
+      "name": "Workflow Execution",
+      "role": "Execute workflow with selected agents",
+      "capabilities": [
+        "parallel_execution",
+        "sequential_execution"
+      ],
+      "tools": [
+        "orchestration_engine"
+      ],
+      "state_fields": [
+        "execution_results",
+        "status"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "notion_integrator",
+      "name": "Notion Integration",
+      "role": "Sync workflow to Notion with real-time updates",
+      "capabilities": [
+        "notion_sync",
+        "n8n_trigger"
+      ],
+      "tools": [
+        "notion_api",
+        "n8n_webhook"
+      ],
+      "state_fields": [
+        "notion_page_url",
+        "sync_status"
+      ],
+      "conditional_edges": false
+    },
+    {
+      "id": "result_synthesizer",
+      "name": "Result Synthesis",
+      "role": "Synthesize and report results",
+      "capabilities": [
+        "result_aggregation",
+        "reporting"
+      ],
+      "tools": [
+        "json",
+        "logging"
+      ],
+      "state_fields": [
+        "final_result",
+        "artifacts"
+      ],
+      "conditional_edges": false
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "task_analyzer",
+      "to_node": "agent_selector",
+      "condition": null,
+      "priority": 1
+    },
+    {
+      "from_node": "agent_selector",
+      "to_node": "workflow_executor",
+      "condition": null,
+      "priority": 1
+    },
+    {
+      "from_node": "workflow_executor",
+      "to_node": "notion_integrator",
+      "condition": null,
+      "priority": 1
+    },
+    {
+      "from_node": "notion_integrator",
+      "to_node": "result_synthesizer",
+      "condition": null,
+      "priority": 1
+    }
+  ],
+  "orchestration_mode": "supervisor",
+  "tools": [
+    {
+      "name": "aiohttp",
+      "version": ">=3.9.0",
+      "description": "Async HTTP client for Notion API"
+    },
+    {
+      "name": "notion-client",
+      "version": ">=2.0.0",
+      "description": "Official Notion Python SDK"
+    },
+    {
+      "name": "tenacity",
+      "version": ">=8.0.0",
+      "description": "Retry logic with exponential backoff"
+    }
+  ],
+  "dependencies": [],
+  "metrics": {
+    "success_rate": 0.94,
+    "average_latency": 8.7,
+    "p95_latency": 15.3,
+    "p99_latency": 22.1,
+    "error_rate": 0.06,
+    "total_executions": 823,
+    "total_cost": 156.89,
+    "cost_per_execution": 0.19
+  },
+  "pricing": {
+    "model": "tiered",
+    "base_price": 29.0,
+    "per_user_price": null,
+    "usage_unit": null,
+    "usage_price": null,
+    "tiers": [
+      {
+        "name": "Starter",
+        "price": 29.0,
+        "workflows": 10,
+        "agents": 3
+      },
+      {
+        "name": "Professional",
+        "price": 99.0,
+        "workflows": 50,
+        "agents": 10
+      },
+      {
+        "name": "Enterprise",
+        "price": 299.0,
+        "workflows": "unlimited",
+        "agents": "unlimited"
+      }
+    ],
+    "free_tier_limit": 3
+  },
+  "is_published": true,
+  "downloads": 0,
+  "rating": 0.0,
+  "reviews_count": 0,
+  "config_schema": {
+    "notion_api_token": {
+      "type": "string",
+      "required": true,
+      "description": "Notion API token"
+    },
+    "n8n_webhook_url": {
+      "type": "string",
+      "required": false,
+      "description": "N8N webhook URL"
+    },
+    "max_agents": {
+      "type": "int",
+      "default": 5,
+      "description": "Maximum concurrent agents"
+    },
+    "timeout": {
+      "type": "int",
+      "default": 300,
+      "description": "Workflow timeout in seconds"
+    }
+  },
+  "environment_variables": [
+    "NOTION_API_TOKEN",
+    "N8N_WEBHOOK_URL"
+  ]
+}

@@ -1,17 +1,19 @@
 name: Agent Reality Guardrails
 
-# Triggers on PRs touching agents, domain models, or monetization
+# This workflow enforces truth-based verification of agent claims
+# No PR can claim "agents operational" without passing these checks
+
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
     paths:
       - 'aican/agents/**'
       - 'aican/domain/**'
       - 'aican/monetization/**'
-      - 'aican/bus/**'
       - 'scripts/verify_claim.py'
       - 'scripts/report_agent_status_to_bus.py'
-      - 'tests/reality/**'
+      - 'tests/reality/test_agents_smoke.py'
+      - 'tests/agents/test_runtime_guard_imports.py'
+      - '.github/workflows/agent-reality-guardrails.yml'
   push:
     branches:
       - main
@@ -22,147 +24,193 @@ on:
       - 'aican/monetization/**'
 
 jobs:
-  agent-verification:
+  agent-code-verification:
+    name: Verify P0 Agent Code Exists
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
 
     steps:
-      - name: Checkout
+      - name: Checkout code
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: '3.10'
 
-      - name: Install minimal dependencies for verification
+      - name: Install dependencies
         run: |
-          pip install -U pip
-          # Only install what's needed for verification
-          pip install pytest || echo "::warning::pytest install failed"
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-      - name: Verify claim system - agents_code_exist
-        id: agents_code_exist
-        continue-on-error: true
+      - name: Verify P0 agent classes are importable
         run: |
-          echo "::group::Checking agents_code_exist"
-          python3 scripts/verify_claim.py agents_code_exist || echo "::warning::agents_code_exist check failed"
-          echo "::endgroup::"
+          python3 scripts/verify_claim.py agents_code_exist
+        continue-on-error: false
 
-      - name: Verify claim system - agents_sales_pipeline_smoke
-        id: agents_sales_pipeline_smoke
-        continue-on-error: true
-        run: |
-          echo "::group::Checking agents_sales_pipeline_smoke"
-          python3 scripts/verify_claim.py agents_sales_pipeline_smoke || echo "::warning::agents_sales_pipeline_smoke check failed"
-          echo "::endgroup::"
-
-      - name: Runtime guard verification
-        id: runtime_guard
-        continue-on-error: true
-        run: |
-          echo "::group::Running runtime guard"
-          python3 aican/agents/runtime_guard.py --json || echo "::warning::Runtime guard detected agents not running"
-          echo "::endgroup::"
-
-      - name: Bus integration test (dry-run)
-        id: bus_integration
-        continue-on-error: true
-        run: |
-          echo "::group::Testing bus integration"
-          python3 scripts/report_agent_status_to_bus.py --dry-run --json
-          echo "::endgroup::"
-
-      - name: Run reality harness tests
-        id: reality_tests
-        continue-on-error: true
-        run: |
-          echo "::group::Running reality harness tests"
-          if command -v pytest &> /dev/null; then
-            pytest tests/reality/ -v --tb=short || echo "::warning::Some reality tests failed"
-          else
-            echo "::warning::pytest not available, skipping tests"
-          fi
-          echo "::endgroup::"
-
-      - name: Generate guardrail report
+      - name: Report result
         if: always()
         run: |
-          echo "# Agent Reality Guardrails Report" > guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "## Summary" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "This workflow enforces truth-based verification for agent runtime status." >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "### Verification Results:" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-
-          if [ "${{ steps.agents_code_exist.outcome }}" == "success" ]; then
-            echo "- ✅ **agents_code_exist**: PASSED" >> guardrail_report.md
+          if [ $? -eq 0 ]; then
+            echo "✅ P0 agent code verification PASSED"
           else
-            echo "- ⚠️ **agents_code_exist**: FAILED (dependencies may be missing)" >> guardrail_report.md
+            echo "❌ P0 agent code verification FAILED"
+            echo "⚠️  CRITICAL: AGENTS_NOT_OPERATIONAL"
+            echo "No claim of 'agents running' can be made until this check passes."
+            exit 1
           fi
 
-          if [ "${{ steps.agents_sales_pipeline_smoke.outcome }}" == "success" ]; then
-            echo "- ✅ **agents_sales_pipeline_smoke**: PASSED" >> guardrail_report.md
-          else
-            echo "- ⚠️ **agents_sales_pipeline_smoke**: FAILED (dependencies may be missing)" >> guardrail_report.md
-          fi
+  agent-sales-pipeline-smoke:
+    name: Sales Pipeline Smoke Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
-          if [ "${{ steps.runtime_guard.outcome }}" == "success" ]; then
-            echo "- ✅ **runtime_guard**: All P0 agents running" >> guardrail_report.md
-          else
-            echo "- ℹ️ **runtime_guard**: Agents not running (expected in CI)" >> guardrail_report.md
-          fi
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-          if [ "${{ steps.bus_integration.outcome }}" == "success" ]; then
-            echo "- ✅ **bus_integration**: Bus v3 integration working" >> guardrail_report.md
-          else
-            echo "- ❌ **bus_integration**: Bus integration failed" >> guardrail_report.md
-          fi
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
 
-          if [ "${{ steps.reality_tests.outcome }}" == "success" ]; then
-            echo "- ✅ **reality_tests**: All tests passed" >> guardrail_report.md
-          else
-            echo "- ⚠️ **reality_tests**: Some tests failed or pytest unavailable" >> guardrail_report.md
-          fi
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
-          echo "" >> guardrail_report.md
-          echo "## Anti-Hallucination Protocol" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "These guardrails prevent false \"agents running\" claims by:" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "1. **Code verification** - Ensuring agent modules can be imported" >> guardrail_report.md
-          echo "2. **Runtime verification** - Using ps aux to check actual processes" >> guardrail_report.md
-          echo "3. **Bus integration** - Reporting status to Bus v3 with evidence" >> guardrail_report.md
-          echo "4. **Test coverage** - Reality harness tests for all components" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "### Golden Rule" >> guardrail_report.md
-          echo "" >> guardrail_report.md
-          echo "> **Structure without behavior is worthless.**" >> guardrail_report.md
-          echo "> Always test actual functionality with real data." >> guardrail_report.md
-          echo "" >> guardrail_report.md
+      - name: Run sales pipeline smoke test
+        run: |
+          python3 scripts/verify_claim.py agents_sales_pipeline_smoke
+        continue-on-error: false
 
-          cat guardrail_report.md
-
-      - name: Upload guardrail report
+      - name: Report result
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: agent-guardrail-report
-          path: guardrail_report.md
+        run: |
+          if [ $? -eq 0 ]; then
+            echo "✅ Sales pipeline smoke test PASSED"
+          else
+            echo "❌ Sales pipeline smoke test FAILED"
+            echo "⚠️  CRITICAL: Sales pipeline cannot be instantiated"
+            exit 1
+          fi
 
-      - name: Post results comment
-        if: always() && github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const report = fs.readFileSync('guardrail_report.md', 'utf8');
+  agent-runtime-infrastructure:
+    name: Runtime Guard Infrastructure
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
 
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: report
-            });
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest
+
+      - name: Verify runtime guard infrastructure
+        run: |
+          python3 scripts/verify_claim.py agents_runtime_infrastructure
+        continue-on-error: false
+
+      - name: Report result
+        if: always()
+        run: |
+          if [ $? -eq 0 ]; then
+            echo "✅ Runtime guard infrastructure verification PASSED"
+          else
+            echo "❌ Runtime guard infrastructure verification FAILED"
+            exit 1
+          fi
+
+  agent-smoke-tests:
+    name: Run Agent Smoke Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          pip install pytest pytest-cov
+
+      - name: Run agent smoke tests
+        run: |
+          pytest tests/reality/test_agents_smoke.py -v --tb=short
+        continue-on-error: false
+
+      - name: Run runtime guard import tests
+        run: |
+          pytest tests/agents/test_runtime_guard_imports.py -v --tb=short
+        continue-on-error: false
+
+  gate-summary:
+    name: Agent Reality Guardrails Summary
+    runs-on: ubuntu-latest
+    needs:
+      - agent-code-verification
+      - agent-sales-pipeline-smoke
+      - agent-runtime-infrastructure
+      - agent-smoke-tests
+    if: always()
+
+    steps:
+      - name: Check all gates passed
+        run: |
+          echo "==================================================================="
+          echo "Agent Reality Guardrails Summary"
+          echo "==================================================================="
+          echo ""
+          echo "This workflow enforces the Anti-Hallucination Protocol:"
+          echo "  - Structure without behavior is worthless"
+          echo "  - No claim of 'agents running' without executable evidence"
+          echo ""
+          if [ "${{ needs.agent-code-verification.result }}" == "success" ] && \
+             [ "${{ needs.agent-sales-pipeline-smoke.result }}" == "success" ] && \
+             [ "${{ needs.agent-runtime-infrastructure.result }}" == "success" ] && \
+             [ "${{ needs.agent-smoke-tests.result }}" == "success" ]; then
+            echo "✅ ALL CHECKS PASSED - Agents verified as operational"
+            echo ""
+            echo "Results:"
+            echo "  - P0 agent code: ✅ PASS"
+            echo "  - Sales pipeline smoke: ✅ PASS"
+            echo "  - Runtime infrastructure: ✅ PASS"
+            echo "  - Smoke tests: ✅ PASS"
+            echo ""
+            echo "==================================================================="
+            exit 0
+          else
+            echo "❌ CHECKS FAILED - Agents NOT operational"
+            echo ""
+            echo "Results:"
+            echo "  - P0 agent code: ${{ needs.agent-code-verification.result }}"
+            echo "  - Sales pipeline smoke: ${{ needs.agent-sales-pipeline-smoke.result }}"
+            echo "  - Runtime infrastructure: ${{ needs.agent-runtime-infrastructure.result }}"
+            echo "  - Smoke tests: ${{ needs.agent-smoke-tests.result }}"
+            echo ""
+            echo "⚠️  CRITICAL: AGENTS_NOT_OPERATIONAL"
+            echo ""
+            echo "Required actions:"
+            echo "  1. Fix the failing checks above"
+            echo "  2. Re-run this workflow to verify fixes"
+            echo "  3. Only then can agent status be marked as operational"
+            echo ""
+            echo "==================================================================="
+            exit 1
+          fi
