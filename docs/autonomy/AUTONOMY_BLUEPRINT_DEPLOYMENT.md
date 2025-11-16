@@ -156,7 +156,7 @@ cd ../../tests/autonomy
 - End: When all tests passed
 - **Target:** < 2 hours (120 minutes)
 
-**Report to:** GitHub Issue #525 (Team Bus) with results.
+**Report to:** GitHub Issue #216 (Team Bus) with results.
 
 ---
 

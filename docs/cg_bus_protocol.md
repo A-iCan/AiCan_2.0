@@ -2,11 +2,11 @@
 
 **Version:** v3
 **Agent:** CG (Research & Monetization Lead)
-**Hub:** Issue #525
+**Hub:** Issue #216
 
 ## Overview
 
-CG uses the bus (Issue #525) for:
+CG uses the bus (Issue #216) for:
 1. Receiving DIRECTIVE messages from other agents
 2. Posting STATUS updates about experiments
 3. Posting ERROR messages when failures occur
@@ -311,7 +311,7 @@ python3 -m aican.orchestrator.cg_orchestrator \
 - **Bus Client:** `aican/orchestrator/bus_client.py`
 - **CG Orchestrator:** `aican/orchestrator/cg_orchestrator.py`
 - **Coordination Helpers:** `aican/orchestrator/coordination_dispatch.py`
-- **Issue #525:** https://github.com/A-iCan/AiCan_2.0/issues/525
+- **Issue #216
 
 ## Anti-Patterns
 

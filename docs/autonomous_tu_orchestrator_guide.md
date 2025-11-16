@@ -123,7 +123,7 @@ Last Updated: 2025-11-16T15:00:00+00:00
 ```
 ┌─────────────────┐
 │  GitHub Issue   │
-│     #525        │  ← Team Bus (Single Source of Truth)
+│     #216        │  ← Team Bus (Single Source of Truth)
 │   (Team Bus)    │
 └────────┬────────┘
          │ Poll every 30s
@@ -295,7 +295,7 @@ gcloud run deploy tu-orchestrator \
 
 Metrics are automatically exported to:
 1. **Local File:** `.aican/tu_metrics.json` (for dashboard)
-2. **Team Bus:** Posted every 30s to Issue #525
+2. **Team Bus:** Posted every 30s to Issue #216
 3. **BigQuery:** (When MLOps integration enabled)
 
 ### Alert Conditions

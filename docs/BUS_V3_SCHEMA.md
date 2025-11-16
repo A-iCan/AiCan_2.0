@@ -342,7 +342,7 @@ async def coordination_loop():
 
 **Scenario**: You want to safely merge Phase 1-2 architecture into main.
 
-### 6.1. DIRECTIVE (You post to #525)
+### 6.1. DIRECTIVE (You post to #216)
 ```json
 {
   "schema": "v3",
@@ -402,7 +402,7 @@ fi
 gh pr merge $pr_number --auto --merge
 ```
 
-### 6.3. STATUS (Posted back to #525)
+### 6.3. STATUS (Posted back to #216)
 ```json
 {
   "schema": "v3",
