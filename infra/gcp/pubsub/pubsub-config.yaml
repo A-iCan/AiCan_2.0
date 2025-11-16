@@ -1,0 +1,148 @@
+# Google Cloud Pub/Sub Configuration for Master TAA Orchestration
+# ==================================================================
+#
+# Purpose: Decouples Cloud Scheduler from workflow execution using
+#          event-driven architecture with guaranteed delivery.
+#
+# Architecture:
+# -------------
+# Cloud Scheduler → Pub/Sub Topic → Push Subscription → Cloud Run API
+#
+# Benefits:
+# ---------
+# ✅ Decoupling: Scheduler and API can scale independently
+# ✅ Guaranteed Delivery: Pub/Sub ensures message delivery with retries
+# ✅ Event-Driven: Multiple subscribers can react to same trigger
+# ✅ Dead Letter Queue: Failed messages are captured for analysis
+#
+# Deployment:
+# -----------
+# Deploy using gcloud CLI commands below.
+#
+# Alternative: Use direct HTTP target (simpler, see cloud-scheduler-config.yaml)
+
+# Configuration Template (for reference)
+# ========================================
+
+# Topic Configuration:
+# --------------------
+topicId: master-taa-trigger
+displayName: Master TAA Orchestration Trigger Topic
+description: |
+  Pub/Sub topic for triggering the Master TAA (Triple Agent Assessment)
+  orchestration workflow. Messages published to this topic trigger the
+  autonomous improvement loop for H59/H60 monetization agents.
+
+# Subscription Configuration:
+# ----------------------------
+subscriptionId: master-taa-push-subscription
+displayName: Master TAA Push Subscription
+description: |
+  Push subscription that forwards trigger messages to the Cloud Run API
+  endpoint for workflow execution.
+
+pushConfig:
+  pushEndpoint: "https://YOUR_CLOUD_RUN_URL/api/trigger/pubsub/master-taa-loop"
+
+  # OIDC Authentication
+  oidcToken:
+    serviceAccountEmail: "pubsub-sa@YOUR_PROJECT.iam.gserviceaccount.com"
+    audience: "https://YOUR_CLOUD_RUN_URL"
+
+# Retry Policy:
+retryPolicy:
+  minimumBackoff: 10s
+  maximumBackoff: 600s  # 10 minutes
+
+# Dead Letter Policy:
+deadLetterPolicy:
+  deadLetterTopic: "projects/YOUR_PROJECT/topics/master-taa-dead-letter"
+  maxDeliveryAttempts: 5
+
+# Message Retention:
+messageRetentionDuration: 604800s  # 7 days
+retainAckedMessages: false
+
+# Expiration Policy:
+expirationPolicy:
+  ttl: 2592000s  # 30 days (delete if inactive)
+
+# Deployment Instructions:
+# ========================
+#
+# 1. Set environment variables:
+#    export PROJECT_ID="your-gcp-project-id"
+#    export REGION="us-central1"
+#    export CLOUD_RUN_URL="https://aican-api-HASH-uc.a.run.app"
+#    export SERVICE_ACCOUNT="pubsub-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+#
+# 2. Create service account (if not exists):
+#    gcloud iam service-accounts create pubsub-sa \
+#      --display-name="Pub/Sub Service Account for TAA"
+#
+# 3. Grant Cloud Run invoker permission:
+#    gcloud run services add-iam-policy-binding aican-api \
+#      --region=${REGION} \
+#      --member="serviceAccount:${SERVICE_ACCOUNT}" \
+#      --role="roles/run.invoker"
+#
+# 4. Create Pub/Sub topic:
+#    gcloud pubsub topics create master-taa-trigger \
+#      --project=${PROJECT_ID}
+#
+# 5. Create dead letter topic:
+#    gcloud pubsub topics create master-taa-dead-letter \
+#      --project=${PROJECT_ID}
+#
+# 6. Create push subscription:
+#    gcloud pubsub subscriptions create master-taa-push-subscription \
+#      --topic=master-taa-trigger \
+#      --push-endpoint="${CLOUD_RUN_URL}/api/trigger/pubsub/master-taa-loop" \
+#      --push-auth-service-account=${SERVICE_ACCOUNT} \
+#      --dead-letter-topic=master-taa-dead-letter \
+#      --max-delivery-attempts=5 \
+#      --ack-deadline=30 \
+#      --min-retry-delay=10s \
+#      --max-retry-delay=600s
+#
+# 7. Update Cloud Scheduler to publish to Pub/Sub:
+#    gcloud scheduler jobs create pubsub master-taa-daily-pubsub \
+#      --location=${REGION} \
+#      --schedule="0 6 * * *" \
+#      --time-zone="America/Los_Angeles" \
+#      --topic=master-taa-trigger \
+#      --message-body='{"trigger_source":"scheduler","timestamp":"CURRENT_TIME"}'
+#
+# 8. Test message publishing:
+#    gcloud pubsub topics publish master-taa-trigger \
+#      --message='{"trigger_source":"manual","execution_id":"test_123"}'
+#
+# 9. Monitor subscription:
+#    gcloud pubsub subscriptions pull master-taa-push-subscription \
+#      --auto-ack \
+#      --limit=10
+#
+# 10. View dead letter messages:
+#     gcloud pubsub topics list-subscriptions master-taa-dead-letter
+
+# Message Format Example:
+# =======================
+# {
+#   "trigger_source": "scheduler",
+#   "execution_id": "optional-custom-id",
+#   "metadata": {
+#     "schedule": "daily",
+#     "timezone": "America/Los_Angeles",
+#     "timestamp": "2025-11-16T06:00:00Z"
+#   }
+# }
+
+# Monitoring:
+# ===========
+# - Cloud Monitoring dashboard for Pub/Sub metrics
+# - Alerting on dead letter queue depth
+# - Subscription backlog monitoring
+# - Delivery success rate tracking
+
+# SOP Compliance: v25.1
+# Industry Reference: Google Cloud Pub/Sub Best Practices 2025

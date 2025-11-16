@@ -1,0 +1,127 @@
+# Google Cloud Scheduler Configuration for Master TAA Orchestration
+# ====================================================================
+#
+# Purpose: Provides persistent, cron-based triggering of the Master TAA
+#          Orchestration workflow for autonomous agent improvement.
+#
+# Deployment:
+# -----------
+# This configuration should be deployed using gcloud CLI:
+#
+#   gcloud scheduler jobs create http master-taa-daily \
+#     --location=us-central1 \
+#     --schedule="0 6 * * *" \
+#     --time-zone="America/Los_Angeles" \
+#     --uri="https://YOUR_CLOUD_RUN_URL/api/trigger/master-taa-loop" \
+#     --http-method=POST \
+#     --headers="Content-Type=application/json" \
+#     --message-body='{"trigger_source":"scheduler","execution_id":"scheduled_TIMESTAMP"}' \
+#     --oidc-service-account-email=YOUR_SERVICE_ACCOUNT@PROJECT.iam.gserviceaccount.com
+#
+# Alternative: Deploy via Terraform (see terraform/ directory)
+#
+# Architecture:
+# -------------
+# Cloud Scheduler → HTTP POST → Cloud Run API → Master TAA Workflow
+#
+# Industry Best Practices:
+# ------------------------
+# ✅ Google Cloud Scheduler: Managed cron service with guaranteed execution
+# ✅ OIDC Authentication: Service account-based security
+# ✅ Idempotency: Execution IDs prevent duplicate runs from retries
+# ✅ Cloud Run: Serverless, auto-scaling container platform
+
+# Configuration Template (for reference)
+# ========================================
+
+# Job Name: master-taa-daily-loop
+# Description: Daily trigger for Master TAA Orchestration (H63 → H61/H62 → TAA1st)
+# Schedule: 0 6 * * * (Daily at 6:00 AM)
+# Time Zone: America/Los_Angeles (or your preferred timezone)
+
+# HTTP Target Configuration:
+# ---------------------------
+httpTarget:
+  uri: "https://YOUR_CLOUD_RUN_URL/api/trigger/master-taa-loop"
+  httpMethod: POST
+  headers:
+    Content-Type: application/json
+    User-Agent: GCP-Cloud-Scheduler/1.0
+
+  # Request Body (JSON payload)
+  body: |
+    {
+      "trigger_source": "scheduler",
+      "execution_id": null,
+      "metadata": {
+        "schedule": "daily",
+        "timezone": "America/Los_Angeles"
+      }
+    }
+
+  # OIDC Authentication (Service Account)
+  oidcToken:
+    serviceAccountEmail: "scheduler-sa@YOUR_PROJECT.iam.gserviceaccount.com"
+    audience: "https://YOUR_CLOUD_RUN_URL"
+
+# Retry Configuration:
+# --------------------
+retryConfig:
+  retryCount: 3
+  maxRetryDuration: 600s  # 10 minutes max retry window
+  minBackoffDuration: 5s
+  maxBackoffDuration: 60s
+  maxDoublings: 5
+
+# Schedule Examples:
+# ------------------
+# Daily at 6 AM:        0 6 * * *
+# Every 6 hours:        0 */6 * * *
+# Weekdays at 9 AM:     0 9 * * 1-5
+# First day of month:   0 0 1 * *
+
+# Deployment Instructions:
+# ========================
+#
+# 1. Set environment variables:
+#    export PROJECT_ID="your-gcp-project-id"
+#    export REGION="us-central1"
+#    export SERVICE_ACCOUNT="scheduler-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+#    export CLOUD_RUN_URL="https://aican-api-HASH-uc.a.run.app"
+#
+# 2. Create service account (if not exists):
+#    gcloud iam service-accounts create scheduler-sa \
+#      --display-name="Cloud Scheduler Service Account for TAA"
+#
+# 3. Grant permissions:
+#    gcloud run services add-iam-policy-binding aican-api \
+#      --region=${REGION} \
+#      --member="serviceAccount:${SERVICE_ACCOUNT}" \
+#      --role="roles/run.invoker"
+#
+# 4. Create the Cloud Scheduler job:
+#    gcloud scheduler jobs create http master-taa-daily \
+#      --location=${REGION} \
+#      --schedule="0 6 * * *" \
+#      --time-zone="America/Los_Angeles" \
+#      --uri="${CLOUD_RUN_URL}/api/trigger/master-taa-loop" \
+#      --http-method=POST \
+#      --headers="Content-Type=application/json" \
+#      --message-body='{"trigger_source":"scheduler"}' \
+#      --oidc-service-account-email=${SERVICE_ACCOUNT}
+#
+# 5. Verify the job:
+#    gcloud scheduler jobs describe master-taa-daily \
+#      --location=${REGION}
+#
+# 6. Test manual execution:
+#    gcloud scheduler jobs run master-taa-daily \
+#      --location=${REGION}
+#
+# 7. Monitor execution:
+#    gcloud scheduler jobs logs master-taa-daily \
+#      --location=${REGION} \
+#      --limit=50
+
+# SOP Compliance: v25.1
+# Industry Reference: Google Cloud Scheduler Best Practices 2025
