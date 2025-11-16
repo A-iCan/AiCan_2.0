@@ -70,21 +70,27 @@ function loadProfile(_profileName: string = 'closed-face'): typeof ClosedFaceBas
 }
 
 // Health check endpoint with caching
+// Public endpoint for monitoring (no authentication required)
+const healthResponse = () => ({
+  status: 'healthy',
+  timestamp: new Date().toISOString(),
+  uptime: process.uptime(),
+  version: '1.0.0',
+  deployment: process.env.VERCEL_ENV || process.env.NODE_ENV || 'development',
+  services: {
+    api: true
+    // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
+    // metrics: false        // TODO: Check if metrics service exists and is running
+  }
+});
+
 app.get('/health', cacheMiddleware('health'), (req, res) => {
-  // Report accurate service status based on what's actually running
-  // This API is running; orchestrator and metrics are external services
-  // TODO: Add actual health checks for external services if/when they exist
-  res.status(200).json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-    version: '1.0.0',
-    services: {
-      api: true
-      // orchestrator: false,  // TODO: Check if orchestrator service exists and is running
-      // metrics: false        // TODO: Check if metrics service exists and is running
-    }
-  });
+  res.status(200).json(healthResponse());
+});
+
+// Additional health endpoint for Vercel/API routing
+app.get('/api/bxs/health', cacheMiddleware('health'), (req, res) => {
+  res.status(200).json(healthResponse());
 });
 
 app.post('/analyze', cacheMiddleware('analyze'), async (req, res, next) => {
