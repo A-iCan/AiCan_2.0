@@ -58,6 +58,37 @@ steps:
       echo "✅ Pre-build validation complete"
 
 # ----------------------------------------------------------------------------
+# STAGE 0b: FinOps Cost Validation (P1 Guardrail)
+# ----------------------------------------------------------------------------
+- name: 'python:3.10-slim'
+  id: 'FinOps-Cost-Validation'
+  entrypoint: 'bash'
+  args:
+    - '-c'
+    - |
+      echo "================================================"
+      echo "STAGE 0b: FinOps Cost Validation"
+      echo "================================================"
+      echo "Target: Maximum \$0.01/hour per Cloud Run service"
+      echo ""
+
+      # Install PyYAML for YAML parsing
+      pip install -q pyyaml
+
+      # Run FinOps validation on Cloud Run deployments
+      # Use --warn-only for now to avoid blocking deployments during rollout
+      chmod +x scripts/validate_finops.py
+      python3 scripts/validate_finops.py \
+        cloudbuild.yaml \
+        .aican/agents/agents.cloud.v3.yml \
+        --warn-only || echo "⚠️ FinOps validation found cost optimization opportunities"
+
+      echo ""
+      echo "✅ FinOps cost validation complete"
+      echo "💡 To enforce blocking validation, remove --warn-only flag"
+  waitFor: ['Pre-Build-Validation']
+
+# ----------------------------------------------------------------------------
 # STAGE 1: Environment Setup and Dependencies
 # ----------------------------------------------------------------------------
 - name: 'python:3.10-slim'
