@@ -27,9 +27,9 @@ from aican.orchestrator.core import (
 from aican.agents.execution_agent import ExecutionAgent, DataFormat
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
 from aican.agents.production_code_agent import (
-    ProductionCodeAgent, SecurityConfig, SecurityAnalyzer,
-    PerformanceAnalyzer, ASTAnalyzer
+    ProductionCodeAgent, SecurityConfig
 )
+# Note: SecurityAnalyzer, PerformanceAnalyzer, ASTAnalyzer are not exported from production_code_agent
 from aican.agents.production_improver import ProductionCodeImprover, QualityMetrics
 
 # Suppress logging errors during tests

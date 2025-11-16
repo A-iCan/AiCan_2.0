@@ -7,7 +7,7 @@ integrating with external microservices like Read.
 """
 
 from .tu_agent_integration import EnhancedWorkflowOrchestrator, TuAgentApprovalManager
-from .read_client import ReadClient, StoryRequest, StoryResponse
+from .read_client import ReadClient, StoryRequest, StoryResponse, StoryStyle
 
 __all__ = [
     "EnhancedWorkflowOrchestrator",
@@ -15,4 +15,5 @@ __all__ = [
     "ReadClient",
     "StoryRequest",
     "StoryResponse",
+    "StoryStyle",
 ]

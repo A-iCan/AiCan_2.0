@@ -9,7 +9,7 @@ from typing import Any, Dict, Optional
 import httpx
 from tenacity import retry, stop_after_attempt, wait_exponential_jitter, retry_if_exception_type
 
-from configs.settings import settings
+from config.settings import settings
 from observability.metrics import TOKENS, COST, PROVIDER_ERRORS
 
 

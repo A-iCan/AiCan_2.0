@@ -483,15 +483,43 @@ class NotionWorkflowEngine:
 
 class NotionIntegrationAgent(BaseSpecializedAgent):
     """
-    Dedicated Notion Integration Agent
+    Dedicated Notion Integration Agent.
 
-    This agent exclusively manages all Notion integration operations,
-    coordinating with all LLMs and tools in the AiCan system.
+    Supports two modes (similar to FacebookAgent/InstagramAgent):
+    1. Direct client mode (preferred): Accepts injected notion_client
+    2. Auto-client mode (fallback): Creates Notion clients from env/config
+
+    Usage with injected client:
+        from notion_client import Client
+        client = Client(auth=os.getenv("NOTION_API_TOKEN"))
+        agent = NotionIntegrationAgent(notion_client=client)
+
+    Usage with auto-creation:
+        agent = NotionIntegrationAgent()  # Uses NOTION_API_TOKEN env var
     """
 
-    def __init__(self, agent_id: str = "notion_integration_agent", llm_model=None):
+    def __init__(
+        self,
+        agent_id: str = "notion_integration_agent",
+        llm_model=None,
+        notion_client: Optional[Any] = None,
+        notion_api_key: Optional[str] = None
+    ):
+        """
+        Initialize Notion Integration Agent.
+
+        Args:
+            agent_id: Unique identifier for this agent
+            llm_model: Language model to use for processing
+            notion_client: Optional injected Notion SDK client (for testing/flexibility)
+            notion_api_key: Optional Notion API key (alternative to env var)
+        """
         super().__init__(agent_id, llm_model)
         self.logger = logging.getLogger(__name__)
+
+        # SDK client injection pattern
+        self._notion_client = notion_client
+        self._notion_api_key = notion_api_key
 
         # Initialize components
         self.security_manager = NotionSecurityManager()

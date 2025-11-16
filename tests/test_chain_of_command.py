@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from aican.agents.tu_agent_supervisor import TuAgentSupervisor, ApprovalRequest, OperationType, ApprovalPriority
+from aican.agents.tu_agent_supervisor import TuAgentSupervisor, OperationType, ApprovalPriority
+# Note: ApprovalRequest doesn't exist in tu_agent_supervisor.py - using ApprovalResponse instead if needed
 from aican.agents.autonomous_code_improver import AutonomousCodeImprover
 from datetime import datetime
 

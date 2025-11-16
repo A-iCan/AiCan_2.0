@@ -144,7 +144,7 @@ class FacebookAgent:
     ) -> str:
         """Generate stub content for testing/development."""
         audience_text = f" targeting {target_audience}" if target_audience else ""
-        return f"📢 [H64 Generated] Facebook post for: {brief[:50]}...{audience_text}\n\nStyle: {style_guide[:30]}..."
+        return f"📢 H64 Generated Facebook post for: {brief[:50]}...{audience_text}\n\nStyle: {style_guide[:30]}..."
 
     def _call_llm(
         self,
