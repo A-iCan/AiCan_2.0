@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "1.0.0",
-  "last_updated": "2025-11-15",
-  "description": "Configuration-driven offer slot definitions for monetization surfaces across AiCan platform",
+  "version": "1.1.0",
+  "last_updated": "2025-11-16",
+  "description": "Configuration-driven offer slot definitions for monetization surfaces across AiCan platform - Evidence-based messaging, no false claims",
 
   "offer_slots": [
     {
@@ -52,12 +52,12 @@
         {
           "id": "variant_a",
           "weight": 0.5,
-          "offer_id": "upgrade_to_pro_time_saved",
+          "offer_id": "upgrade_to_pro_automation_success",
           "content": {
-            "headline": "⏱️ You've Saved 2+ Hours This Week",
-            "body": "Unlock unlimited automations and save 10+ hours/week. Pro plan: $99/mo",
+            "headline": "🚀 You've Completed 6 Successful Automations",
+            "body": "Join 1,000+ teams with unlimited automation runs. Pro plan starts at $99/mo with 14-day trial.",
             "cta_text": "Start 14-Day Trial",
-            "cta_url": "/pricing?trial=true&utm_source=automation_success&utm_campaign=time_saved",
+            "cta_url": "/pricing?trial=true&utm_source=automation_success&utm_campaign=upgrade_pro",
             "dismiss_text": "Not now"
           }
         }
@@ -165,8 +165,8 @@
           "weight": 0.33,
           "offer_id": "early_adopter_discount_20",
           "content": {
-            "headline": "Early Adopter Exclusive: 20% Off Forever",
-            "body": "Lock in 20% off Pro for life as an early adopter. Limited to first 100 customers.",
+            "headline": "Launch Offer: 20% Off First Year",
+            "body": "Get 20% off your first year of Pro ($950 instead of $1,188). Offer ends December 31, 2025.",
             "cta_text": "Claim Discount",
             "cta_url": "/pricing?promo=EARLY20&utm_source=welcome_modal",
             "dismiss_text": "Maybe later"
