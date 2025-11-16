@@ -87,7 +87,45 @@ def _bootstrap_default_hypotheses() -> None:
         guardrail_direction="higher_is_better",
     )
 
-    for h in (h61, h62, h63):
+    # H64 – Facebook Engagement Guardrail
+    h64 = Hypothesis(
+        id="H64",
+        name="Facebook Engagement Guardrail",
+        description="Facebook content can maintain hallucination score under 5% while maximizing engagement.",
+        owner="Tu / Social",
+        metrics=[
+            MetricSpec(
+                name="hallucination_score",
+                direction="lower_is_better",
+                target=0.05,
+                description="Percentage of content containing factual errors or unverified claims.",
+            )
+        ],
+        guardrail_metric="hallucination_score",
+        guardrail_threshold=0.05,
+        guardrail_direction="lower_is_better",
+    )
+
+    # H65 – Instagram Brand Compliance Guardrail
+    h65 = Hypothesis(
+        id="H65",
+        name="Instagram Brand Compliance Guardrail",
+        description="Instagram content can maintain brand compliance score above 90% while optimizing engagement.",
+        owner="Tu / Social",
+        metrics=[
+            MetricSpec(
+                name="brand_compliance_score",
+                direction="higher_is_better",
+                target=0.90,
+                description="Percentage score measuring adherence to brand voice and style guidelines.",
+            )
+        ],
+        guardrail_metric="brand_compliance_score",
+        guardrail_threshold=0.90,
+        guardrail_direction="higher_is_better",
+    )
+
+    for h in (h61, h62, h63, h64, h65):
         register_hypothesis(h)
 
 
