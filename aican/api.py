@@ -725,6 +725,24 @@ class CEOTaskResponse(BaseModel):
     processing_time_ms: float
     execution_plan: Dict[str, Any]
 
+class TuDelegateRequest(BaseModel):
+    """Minimal Tu active delegation request"""
+    agent_id: str = Field(..., description="Target agent id from agents_registry.yaml")
+    task_type: str = Field(..., description="Task type label for auditing")
+    payload: Dict[str, Any] = Field(default_factory=dict, description="Task payload")
+    priority: int = Field(5, ge=0, le=9, description="Priority 0-9")
+    correlation_id: Optional[str] = Field(None, description="Correlation id for end-to-end tracing")
+
+
+class TuDelegateResponse(BaseModel):
+    """Delegation acknowledgement"""
+    status: str
+    agent_id: str
+    correlation_id: str
+    idempotency_key: str
+    enqueued_at: str
+    bus_path: str
+
 
 @app.post("/api/taa/process_lead", response_model=LeadResponse)
 async def process_lead(request: LeadRequest, background_tasks: BackgroundTasks):
@@ -863,6 +881,75 @@ async def orchestrate_ceo_task(request: CEOTaskRequest, background_tasks: Backgr
     except Exception as e:
         logger.error(f"❌ [Tu] Failed to orchestrate CEO task: {e}")
         raise HTTPException(status_code=500, detail=f"CEO task orchestration failed: {str(e)}")
+
+
+@app.post("/api/tu/delegate", response_model=TuDelegateResponse)
+async def tu_delegate(request: TuDelegateRequest):
+    """
+    Tu active delegation endpoint.
+    - Instantiates agent via agents_registry.yaml (validation only)
+    - Emits Bus v3 EXECUTE directive for asynchronous processing
+    - Returns 202-like acknowledgement with correlation and idempotency keys
+    """
+    try:
+        from aican.runtime.agent_registry import AgentRegistry
+        from aican.bus.message_v3 import (
+            BusWriter,
+            new_message,
+            Pointer,
+            PointerType,
+            Directive,
+            DirectiveKind,
+        )
+        from pathlib import Path as _Path
+        from datetime import datetime as _dt, timezone as _tz
+
+        registry = AgentRegistry()
+        if not registry.get(request.agent_id):
+            raise HTTPException(status_code=404, detail=f"Agent not found in registry: {request.agent_id}")
+
+        ptr = Pointer(
+            type=PointerType.INTERNAL,
+            url=f"internal://tu/delegate/{request.agent_id}",
+            label=request.task_type,
+            meta={"task_type": request.task_type},
+        )
+
+        directive = Directive(
+            kind=DirectiveKind.EXECUTE,
+            payload={
+                "agent_id": request.agent_id,
+                "task_type": request.task_type,
+                "payload": request.payload,
+            },
+        )
+
+        msg = new_message(
+            role="TU",
+            agent=request.agent_id,
+            priority=request.priority,
+            pointers=[ptr],
+            directive=directive,
+            correlation_id=request.correlation_id,
+            metadata={"source": "api.tu_delegate"},
+        )
+
+        bus_path = _Path("DevAge/bus/message_bus.jsonl")
+        BusWriter(bus_path).write(msg)
+
+        return TuDelegateResponse(
+            status="ENQUEUED",
+            agent_id=request.agent_id,
+            correlation_id=msg.correlation_id,
+            idempotency_key=msg.idempotency_key,
+            enqueued_at=_dt.now(_tz.utc).isoformat().replace("+00:00", "Z"),
+            bus_path=str(bus_path),
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ [Tu] Delegation failed: {e}")
+        raise HTTPException(status_code=500, detail=f"Tu delegation failed: {str(e)}")
 
 
 @app.post("/api/run/master_taa_loop")
