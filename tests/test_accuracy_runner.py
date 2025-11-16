@@ -31,6 +31,7 @@ async def analyze_test_file():
     
     print(f"📁 File: {test_file}")
     print(f"📏 Original file size: {len(original_code)} characters")
+    line_count = len(original_code.splitlines())
     line_count = len(original_code.split('\n'))
     print(f"📊 Original line count: {line_count} lines")
     
@@ -126,6 +127,9 @@ async def analyze_improvements():
         improved_code = f.read()
     
     print(f"\n📊 FILE SIZE COMPARISON:")
+    original_lines = len(original_code.splitlines())
+    improved_lines = len(improved_code.splitlines())
+    print(f"   Original: {len(original_code)} characters, {original_lines} lines")
     orig_lines = len(original_code.split('\n'))
     improved_lines = len(improved_code.split('\n'))
     print(f"   Original: {len(original_code)} characters, {orig_lines} lines")
