@@ -39,14 +39,39 @@ export default async function handler(
   };
 
   eventLog.push(event);
-  
+
   console.log(`✅ WEBHOOK: ${event.type} - ${event.price} ${event.currency}`);
+
+  // Forward to N8n workflow if configured
+  const n8nWebhookUrl = process.env.N8N_WEBHOOK_URL;
+  if (n8nWebhookUrl) {
+    try {
+      const n8nResponse = await fetch(n8nWebhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Gumroad-Event': event.type
+        },
+        body: JSON.stringify(req.body)
+      });
+
+      if (n8nResponse.ok) {
+        console.log(`✅ Forwarded to N8n: ${n8nWebhookUrl}`);
+      } else {
+        console.error(`❌ N8n forward failed: ${n8nResponse.status}`);
+      }
+    } catch (error) {
+      console.error(`❌ N8n forward error:`, error);
+      // Don't fail the webhook if N8n is down - just log it
+    }
+  }
 
   return res.status(200).json({
     success: true,
     signature_verified: true,
     event_type: event.type,
     revenue: event.price,
+    n8n_forwarded: !!n8nWebhookUrl
   });
 }
 
