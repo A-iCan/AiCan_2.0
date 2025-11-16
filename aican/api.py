@@ -877,23 +877,24 @@ async def facebook_publish(request: SocialPostRequest):
     """Publish content to Facebook"""
     try:
         from aican.agents.social.facebook_agent import FacebookAgent
-        from aican.agents.social.base import SocialPost
+        from aican.agents.social.base import SocialPost, SocialChannel
 
         agent = FacebookAgent()
         post = SocialPost(
-            content=request.content,
-            image_url=request.image_url,
-            platform="facebook"
+            campaign_id="api_request",
+            channel=SocialChannel.FACEBOOK_PAGE,
+            caption=request.content,
+            media_url=request.image_url
         )
 
         result = agent.publish(post)
 
         return SocialPostResponse(
             status=result.status,
-            post_id=result.post_id,
+            post_id=result.external_id,
             platform="facebook",
-            published_at=result.published_at,
-            message=result.message
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
         )
     except Exception as e:
         logger.error(f"❌ [Facebook] Failed to publish: {e}")
@@ -904,23 +905,24 @@ async def instagram_publish(request: SocialPostRequest):
     """Publish content to Instagram"""
     try:
         from aican.agents.social.instagram_agent import InstagramAgent
-        from aican.agents.social.base import SocialPost
+        from aican.agents.social.base import SocialPost, SocialChannel
 
         agent = InstagramAgent()
         post = SocialPost(
-            content=request.content,
-            image_url=request.image_url,
-            platform="instagram"
+            campaign_id="api_request",
+            channel=SocialChannel.INSTAGRAM_BUSINESS,
+            caption=request.content,
+            media_url=request.image_url
         )
 
         result = agent.publish(post)
 
         return SocialPostResponse(
             status=result.status,
-            post_id=result.post_id,
+            post_id=result.external_id,
             platform="instagram",
-            published_at=result.published_at,
-            message=result.message
+            published_at=None,
+            message="Posted successfully" if result.status == "SUCCESS" else result.error or "Failed"
         )
     except Exception as e:
         logger.error(f"❌ [Instagram] Failed to publish: {e}")
