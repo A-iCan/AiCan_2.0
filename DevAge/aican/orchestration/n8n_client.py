@@ -1,3 +1,37 @@
+import os
+from datetime import datetime
+from typing import Dict, Any, Optional
+
+
+class N8nClient:
+	"""
+	N8n Client Stub: Executes external, low-code workflows (Meta Graph API posting).
+	This is the execution bridge for H64/H65 social agents.
+	"""
+
+	def __init__(self, webhook_url: Optional[str] = None) -> None:
+		# Production URL for the n8n workflow that handles API posting
+		self.webhook_url = webhook_url or os.environ.get("N8N_SOCIAL_WEBHOOK", "")
+		self.headers = {
+			"Content-Type": "application/json",
+			"X-AI-AUTH": os.environ.get("AI_AUTH_TOKEN") or "",
+		}
+
+	def trigger_social_post(self, post_payload: Dict[str, Any]) -> Dict[str, Any]:
+		"""
+		Sends the validated post payload to the n8n workflow for external execution.
+		Returns INITIATED with workflow/external IDs on acceptance; FAILED with error on failure.
+		Note: HTTP call stubbed here; production should perform a secure POST and proper error handling.
+		"""
+		try:
+			# STUB: emulate an accepted trigger
+			ts = int(datetime.now().timestamp())
+			workflow_id = f"WF-{ts}"
+			external_id = f"EXT-POST-{ts}"
+			return {"status": "INITIATED", "external_id": external_id, "workflow_id": workflow_id}
+		} except Exception as e:
+			return {"status": "FAILED", "error": str(e)}
+
 """
 N8n Client: Bridge to external low‑code workflows (e.g., Meta Graph API posting via n8n).
 
