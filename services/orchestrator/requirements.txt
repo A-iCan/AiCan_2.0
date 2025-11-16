@@ -1,9 +1,3 @@
-flask==3.0.0
-gunicorn==21.2.0
-google-cloud-pubsub==2.19.0
-google-cloud-secret-manager==2.17.0
-google-cloud-bigquery==3.14.0
-pyyaml==6.0.1
 # Cloud Run Orchestrator Dependencies
 # Production-grade serverless runtime requirements
 
@@ -11,10 +5,13 @@ pyyaml==6.0.1
 flask==3.0.0
 gunicorn==21.2.0
 
-# Google Cloud Platform
+# Google Cloud Platform (using latest compatible versions)
 google-cloud-pubsub==2.23.0
 google-cloud-secret-manager==2.20.0
 google-cloud-bigquery==3.14.0
+
+# Configuration
+pyyaml==6.0.1
 
 # Core dependencies (from main requirements.txt)
 pydantic>=2.7
