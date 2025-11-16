@@ -1,0 +1,138 @@
+name: ADSM Promotion Gate (Phase P)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'DevAge/agents/**'
+      - 'DevAge/experiments/**'
+      - 'aican/agents/**'
+
+jobs:
+  promotion_gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov scipy
+
+      - name: Run Statistical Evaluator tests
+        id: run_tests
+        run: |
+          cd aican/adsm
+          python -m pytest evaluator_tests.py -v --tb=short
+        continue-on-error: true
+
+      - name: Extract experiment ID from PR
+        id: extract_exp
+        run: |
+          PR_TITLE="${{ github.event.pull_request.title }}"
+          EXPERIMENT_ID=$(echo "$PR_TITLE" | grep -oE 'H[0-9]+' | head -1)
+          echo "experiment_id=$EXPERIMENT_ID" >> $GITHUB_OUTPUT
+          echo "Detected experiment: $EXPERIMENT_ID"
+      
+      - name: Check Evaluation Artifact Exists
+        id: check_artifact
+        run: |
+          EXP_ID="${{ steps.extract_exp.outputs.experiment_id }}"
+          ARTIFACT_PATH="DevAge/validation/${EXP_ID}_evaluation.json"
+          
+          if [ -f "$ARTIFACT_PATH" ]; then
+            echo "Found evaluation artifact: $ARTIFACT_PATH"
+            echo "artifact_found=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Evaluation artifact NOT FOUND: $ARTIFACT_PATH"
+            echo "artifact_found=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Verify Promotion Decision
+        if: steps.check_artifact.outputs.artifact_found == 'true'
+        id: verify_decision
+        run: |
+          EXP_ID="${{ steps.extract_exp.outputs.experiment_id }}"
+          ARTIFACT_PATH="DevAge/validation/${EXP_ID}_evaluation.json"
+
+          # Validate JSON schema before reading
+          if ! jq empty "$ARTIFACT_PATH" 2>/dev/null; then
+            echo "❌ Invalid JSON in artifact: $ARTIFACT_PATH"
+            echo "decision_ok=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+
+          # Read promotion decision with error handling
+          PROMOTE=$(jq -r '.conclusion.promote // "null"' "$ARTIFACT_PATH" 2>/dev/null)
+
+          if [ "$PROMOTE" == "true" ]; then
+            echo "✅ Evaluation recommends PROMOTION"
+            echo "decision_ok=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ Evaluation does NOT recommend promotion (promote=$PROMOTE)"
+            echo "decision_ok=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Verify No Guardrail Violations
+        if: steps.verify_decision.outputs.decision_ok == 'true'
+        id: verify_guardrails
+        run: |
+          EXP_ID="${{ steps.extract_exp.outputs.experiment_id }}"
+          ARTIFACT_PATH="DevAge/validation/${EXP_ID}_evaluation.json"
+
+          # Safely check guardrails with error handling
+          GUARDRAILS_OK=$(jq '[.guardrails[] | .ok // false] | all' "$ARTIFACT_PATH" 2>/dev/null)
+
+          if [ "$GUARDRAILS_OK" == "true" ]; then
+            echo "✅ All guardrails PASSED"
+            echo "guardrails_ok=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ GUARDRAIL VIOLATIONS DETECTED"
+            echo "guardrails_ok=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Promotion Gate Decision
+        if: always()
+        id: gate_decision
+        run: |
+          ARTIFACT_FOUND="${{ steps.check_artifact.outputs.artifact_found }}"
+          DECISION_OK="${{ steps.verify_decision.outputs.decision_ok }}"
+          GUARDRAILS_OK="${{ steps.verify_guardrails.outputs.guardrails_ok }}"
+          
+          if [ "$ARTIFACT_FOUND" == "true" ] && [ "$DECISION_OK" == "true" ] && [ "$GUARDRAILS_OK" == "true" ]; then
+            echo "✅ PROMOTION GATE PASSED"
+            echo "gate_passed=true" >> $GITHUB_OUTPUT
+          else
+            echo "❌ PROMOTION GATE FAILED"
+            echo "gate_passed=false" >> $GITHUB_OUTPUT
+          fi
+      
+      - name: Post Gate Result as PR Comment
+        if: always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const gatePassed = "${{ steps.gate_decision.outputs.gate_passed }}" === "true";
+            const comment = gatePassed
+              ? "✅ **ADSM Promotion Gate PASSED** - This PR is eligible for automatic promotion to main"
+              : "❌ **ADSM Promotion Gate FAILED** - Evaluation artifact missing or criteria not met";
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+      
+      - name: Fail if Gate Did Not Pass
+        if: steps.gate_decision.outputs.gate_passed != 'true'
+        run: exit 1

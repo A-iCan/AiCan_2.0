@@ -1,188 +1,63 @@
 # Google Cloud Build configuration for AiCan 2.0
-# Builds and deploys FastAPI application to Cloud Run
-# With robust fallback mechanism for build failures
-#
-# Prerequisites:
-# - Enable Cloud Build API
-# - Enable Cloud Run API
-# - Enable Artifact Registry API (or Container Registry)
-# - Grant Cloud Build service account necessary permissions
+# Using substitutions and Secret Manager for secure credential handling
+# BLOCKER 2 FIX: Cloud Secret Manager integration for secure secrets
 
 steps:
-  # Step 0: Make fallback script executable
-  - name: 'gcr.io/cloud-builders/docker'
-    id: 'setup-fallback'
-    entrypoint: 'bash'
-    args:
-      - '-c'
-      - |
-        chmod +x scripts/cloud-build-with-fallback.sh
-        echo "Fallback script ready"
-
-  # Step 1: Build the Docker image with error handling
+  # Step 1: Build Docker image with BuildKit enabled for cache mount support
   - name: 'gcr.io/cloud-builders/docker'
     id: 'build-image'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        set +e  # Don't exit on error
-        echo "Building Docker image..."
-        docker build \
-          -f Dockerfile.production \
-          -t gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA \
-          -t gcr.io/$PROJECT_ID/aican-api:latest \
-          . 2>&1 | tee /workspace/build.log
-
-        BUILD_STATUS=$?
-
-        if [ $BUILD_STATUS -eq 0 ]; then
-          echo "✅ Build succeeded"
-          echo "success" > /workspace/build_status.txt
-        else
-          echo "❌ Build failed with status $BUILD_STATUS"
-          echo "Last 50 lines of build output:" >&2
-          tail -n 50 /workspace/build.log >&2
-          echo "failure" > /workspace/build_status.txt
-
-          # Check if fallback image exists
-          if gcloud container images describe gcr.io/$PROJECT_ID/aican-api:latest-stable >/dev/null 2>&1; then
-            echo "⚠️  Fallback image available, will use for deployment"
-          else
-            echo "❌ No fallback image available" >&2
-          fi
-        fi
-
-        exit 0  # Don't fail the build step
+      - 'buildx'
+      - 'build'
+      - '--file=Dockerfile.production'
+      - '--tag=gcr.io/$PROJECT_ID/aican-api:latest'
+      - '--load'
+      - '.'
     timeout: 1200s
-    waitFor: ['setup-fallback']
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
+      - 'DOCKER_BUILDKIT=1'
 
-  # Step 2: Conditionally push the newly built image
+  # Step 3: Push to Container Registry
   - name: 'gcr.io/cloud-builders/docker'
     id: 'push-image'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        BUILD_STATUS=$(cat /workspace/build_status.txt)
-
-        if [ "$BUILD_STATUS" = "success" ]; then
-          echo "Pushing newly built image..."
-          docker push gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA
-          docker push gcr.io/$PROJECT_ID/aican-api:latest
-
-          # Tag as stable
-          gcloud container images add-tag \
-            gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA \
-            gcr.io/$PROJECT_ID/aican-api:latest-stable \
-            --quiet || echo "Warning: Failed to tag as stable"
-
-          echo "✅ Push completed"
-          echo "use_new_build" > /workspace/deploy_image.txt
-        else
-          echo "⚠️  Build failed, skipping push"
-          echo "use_fallback" > /workspace/deploy_image.txt
-        fi
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/aican-api:latest'
     waitFor: ['build-image']
+    env:
+      - 'CLOUDSDK_BUILD_REGION=us-central1'
 
-  # Step 3: Deploy to Cloud Run with fallback logic
-  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  # Step 4: Deploy to Cloud Run with secret management
+  - name: 'gcr.io/cloud-builders/gcloud'
     id: 'deploy-cloud-run'
-    entrypoint: 'bash'
     args:
-      - '-c'
-      - |
-        DEPLOY_MODE=$(cat /workspace/deploy_image.txt)
-
-        if [ "$DEPLOY_MODE" = "use_new_build" ]; then
-          DEPLOY_IMAGE="gcr.io/$PROJECT_ID/aican-api:$COMMIT_SHA"
-          DEPLOYMENT_TYPE="primary"
-          echo "✅ Deploying newly built image: $DEPLOY_IMAGE"
-        else
-          # Use fallback image
-          if gcloud container images describe gcr.io/$PROJECT_ID/aican-api:latest-stable >/dev/null 2>&1; then
-            DEPLOY_IMAGE="gcr.io/$PROJECT_ID/aican-api:latest-stable"
-            DEPLOYMENT_TYPE="fallback-stable"
-            echo "⚠️  Using fallback image (latest-stable): $DEPLOY_IMAGE"
-          elif gcloud container images describe gcr.io/$PROJECT_ID/aican-api:latest >/dev/null 2>&1; then
-            DEPLOY_IMAGE="gcr.io/$PROJECT_ID/aican-api:latest"
-            DEPLOYMENT_TYPE="fallback-latest"
-            echo "⚠️  Using fallback image (latest): $DEPLOY_IMAGE"
-          else
-            echo "❌ No fallback images available. Cannot proceed with deployment." >&2
-            exit 1
-          fi
-        fi
-
-        echo "Deploying to Cloud Run..."
-        gcloud run deploy aican-api \
-          --image="$DEPLOY_IMAGE" \
-          --region=us-central1 \
-          --platform=managed \
-          --allow-unauthenticated \
-          --port=8080 \
-          --memory=2Gi \
-          --cpu=2 \
-          --timeout=300 \
-          --concurrency=80 \
-          --max-instances=10 \
-          --min-instances=0 \
-          --set-env-vars="ENVIRONMENT=production,LOG_LEVEL=INFO,DEPLOYMENT_TYPE=$DEPLOYMENT_TYPE"
-
-        DEPLOY_STATUS=$?
-
-        if [ $DEPLOY_STATUS -eq 0 ]; then
-          echo "============================================="
-          echo "✅ DEPLOYMENT COMPLETED SUCCESSFULLY"
-          echo "Deployment Type: $DEPLOYMENT_TYPE"
-          echo "Image Used: $DEPLOY_IMAGE"
-
-          # Get service URL
-          SERVICE_URL=$(gcloud run services describe aican-api \
-            --region=us-central1 \
-            --format='value(status.url)')
-          echo "Service URL: $SERVICE_URL"
-
-          # Test health endpoint
-          echo "Testing health endpoint..."
-          curl -f "$SERVICE_URL/health" || echo "⚠️  Health check failed (service may still be starting)"
-
-          echo "============================================="
-
-          if [ "$DEPLOYMENT_TYPE" != "primary" ]; then
-            echo ""
-            echo "⚠️  WARNING: Deployment used fallback image"
-            echo "⚠️  Please investigate and fix the build issues"
-            echo "⚠️  Review build logs above for details"
-            echo ""
-          fi
-        else
-          echo "❌ DEPLOYMENT FAILED" >&2
-          exit 1
-        fi
+      - 'run'
+      - 'deploy'
+      - 'aican-api'
+      - '--image=gcr.io/$PROJECT_ID/aican-api:latest'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=8080'
+      - '--memory=2Gi'
+      - '--cpu=2'
+      - '--timeout=300'
+      - '--set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info,DATABASE_URL=sqlite:///app/data/aican.db'
+      - '--update-secrets=ANTHROPIC_API_KEY=anthropic-api-key:latest,OPENAI_API_KEY=openai-api-key:latest,GOOGLE_AI_API_KEY=google-ai-api-key:latest'
     waitFor: ['push-image']
 
-# Build options
 options:
-  # Use faster machine type for builds
   machineType: 'E2_HIGHCPU_8'
-
-  # Increase disk size if needed for large builds
   diskSizeGb: 100
-
-  # Enhanced logging for better error tracking
   logging: CLOUD_LOGGING_ONLY
-
-  # Enable log streaming for real-time debugging
   logStreamingOption: STREAM_ON
+  env:
+    - 'DOCKER_BUILDKIT=1'
 
-# Timeout for entire build (30 minutes)
 timeout: 1800s
 
-# Tags for organization and tracking
 tags:
   - 'aican'
   - 'api'
   - 'production'
-  - 'cloud-run'
-  - 'fallback-enabled'

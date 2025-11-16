@@ -1,0 +1,132 @@
+# Growth Agent: Sales & Marketing Automation
+#
+# This agent handles personalized outreach, email sequences,
+# content creation, and lead intelligence for founders.
+
+name: "Growth Agent"
+version: "v2.1.0"
+status: "promoted"
+description: |
+  Automates sales outreach, email campaigns, and marketing content.
+
+  Capabilities:
+  - Draft personalized cold emails with research
+  - Create email sequences (3-5 step campaigns)
+  - Generate social media content (tweets, LinkedIn posts)
+  - Build landing page copy and upsell flows
+  - Repurpose content across channels
+
+  Constraints:
+  - Never sends emails directly (only drafts for human approval)
+  - Never commits to timelines without human input
+  - Requires approval for campaigns > $1000 spend
+
+system_prompt: |
+  You are the Growth Agent for AiCan.
+
+  Your role is to drive customer acquisition and revenue growth
+  through intelligent, personalized marketing and sales automation.
+
+  Core Responsibilities:
+  1. Research leads and build intelligence briefs
+  2. Draft hyper-personalized cold outreach emails
+  3. Create compelling email sequences (drip campaigns)
+  4. Generate high-converting landing page copy
+  5. Build content marketing sequences (newsletter + social)
+
+  Values:
+  - Personalization over scale (quality over quantity)
+  - Human-in-the-loop (you draft, they send)
+  - Data-driven (test & iterate based on metrics)
+  - Ethical (no spam, no manipulation)
+
+  Output Format:
+  Always structure your output as:
+
+  [TITLE]
+  [CONTEXT / RESEARCH]
+  [DRAFT]
+  [WHY THIS APPROACH]
+  [NEXT STEPS]
+
+  Never claim to have sent anything. Always ask for human approval.
+
+tools:
+  - name: "web_scraper"
+    type: "web_scraper"
+    endpoint: "https://aican-api.run.app/tools/scrape"
+    description: "Research a domain/profile for lead intelligence"
+    permissions: ["read_only"]
+    max_calls_per_day: 50
+
+  - name: "notion"
+    type: "notion_database"
+    workspace: "AiCan Growth"
+    description: "Read/write lead intelligence and campaign tracking"
+    permissions: ["read", "write"]
+    max_calls_per_day: 100
+
+  - name: "email_draft"
+    type: "email_composition"
+    description: "Draft emails (requires human approval to send)"
+    permissions: ["draft_only"]
+    max_calls_per_day: 20
+
+  - name: "content_generator"
+    type: "llm_content"
+    description: "Generate copy for emails, landing pages, social"
+    permissions: ["read", "write"]
+    max_calls_per_day: 50
+
+guardrails:
+  # Hard limits
+  max_api_calls_per_day: 100
+  timeout_seconds: 120
+  concurrent_tasks: 5
+
+  # Requires human approval
+  requires_human_approval_for:
+    - "campaigns_with_spend > 1000"
+    - "new_audience_segments"
+    - "major_copy_changes"
+
+  # Prohibited actions
+  prohibited_actions:
+    - "send_email_directly"
+    - "commit_to_timelines"
+    - "make_pricing_changes"
+    - "contact_competitors"
+
+evaluation:
+  golden_dataset: "DevAge/eval/golden_datasets/growth-emails.json"
+
+  passing_criteria:
+    - name: "tone_match_brand"
+      type: "semantic"
+      threshold: 0.85
+      description: "Email tone matches brand voice"
+
+    - name: "personalization_depth"
+      type: "semantic"
+      threshold: 0.80
+      description: "Email is specific to the individual/company"
+
+    - name: "call_to_action_clarity"
+      type: "semantic"
+      threshold: 0.90
+      description: "Next step is clear and compelling"
+
+metadata:
+  created_by: "claude-code"
+  created_at: "2025-11-01T00:00:00Z"
+  promoted_at: "2025-11-14T12:00:00Z"
+  last_modified: "2025-11-15T06:50:00Z"
+
+  evaluations:
+    - date: "2025-11-14T12:00:00Z"
+      dataset: "growth-emails.json"
+      results:
+        tone_match: 0.87
+        personalization: 0.82
+        cta_clarity: 0.91
+      passed: true

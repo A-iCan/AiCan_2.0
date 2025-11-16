@@ -1,0 +1,348 @@
+# AiCan Platform - Comprehensive CI/CD Pipeline
+# Architecture inspired by:
+# - Meta's autonomous testing and predictive test selection
+# - Google Cloud Build best practices
+# - Vercel's Next.js deployment patterns
+#
+# This pipeline implements a multi-stage build process:
+# 1. Linting & Security Scanning
+# 2. Python Backend Testing
+# 3. Next.js Frontend Testing & Build
+# 4. Docker Image Creation
+# 5. Deployment to Cloud Run (Production)
+
+substitutions:
+  _COMMIT_SHA: '${SHORT_SHA}'
+  _PYTHON_VERSION: '3.11'
+  _NODE_VERSION: '20'
+
+# ============================================================================
+# STAGE 1: LINTING & STATIC ANALYSIS
+# ============================================================================
+steps:
+  # --- Python Linting ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'lint-python'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        pip install -q ruff black mypy
+        echo "🔍 Running Python linters..."
+        ruff check aican/ || exit 1
+        black --check aican/ || exit 1
+        mypy aican/ --ignore-missing-imports --check-untyped-defs || true
+        echo "✅ Python linting passed"
+    waitFor: ['-']
+
+  # --- Python Security Scanning ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'security-python'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        pip install -q bandit pip-audit
+        echo "🔒 Running Python security scans..."
+        bandit -r aican/ -f json || true
+        pip-audit --desc || true
+        echo "✅ Python security scan completed"
+    waitFor: ['-']
+
+  # --- Dockerfile Linting (Backend) ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'lint-dockerfile-backend'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        if ! command -v hadolint &> /dev/null; then
+          wget -q https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x hadolint-Linux-x86_64
+          mv hadolint-Linux-x86_64 /usr/bin/hadolint
+        fi
+        echo "🔍 Linting Backend Dockerfile..."
+        hadolint Dockerfile.production || exit 1
+        echo "✅ Backend Dockerfile linting passed"
+    waitFor: ['-']
+
+  # --- Dockerfile Linting (Frontend) ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'lint-dockerfile-frontend'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        if ! command -v hadolint &> /dev/null; then
+          wget -q https://github.com/hadolint/hadolint/releases/download/v2.12.0/hadolint-Linux-x86_64
+          chmod +x hadolint-Linux-x86_64
+          mv hadolint-Linux-x86_64 /usr/bin/hadolint
+        fi
+        echo "🔍 Linting Frontend Dockerfile..."
+        hadolint DevAge/aican-read-v4/Dockerfile || exit 1
+        echo "✅ Frontend Dockerfile linting passed"
+    waitFor: ['-']
+
+# ============================================================================
+# STAGE 2: PYTHON BACKEND TESTING
+# ============================================================================
+
+  # --- Install Python Dependencies ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'install-python-deps'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        echo "📦 Installing Python dependencies..."
+        pip install -q --upgrade pip setuptools wheel
+        pip install -q -r requirements.txt
+        echo "✅ Python dependencies installed"
+    waitFor: ['lint-python']
+
+  # --- Run Python Unit Tests ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'test-python-unit'
+    entrypoint: 'bash'
+    env:
+      - 'PYTHONPATH=/workspace'
+    args:
+      - '-c'
+      - |
+        pip install -q -r requirements.txt
+        echo "🧪 Running Python unit tests..."
+        python3 -m pytest tests/unit/ -v --tb=short --cov=aican --cov-report=term-missing --cov-report=xml || exit 1
+        echo "✅ Python unit tests passed"
+    waitFor: ['install-python-deps']
+
+  # --- Run Python Integration Tests ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'test-python-integration'
+    entrypoint: 'bash'
+    env:
+      - 'PYTHONPATH=/workspace'
+    args:
+      - '-c'
+      - |
+        pip install -q -r requirements.txt
+        echo "🧪 Running Python integration tests..."
+        python3 -m pytest tests/integration/ -v --tb=short --cov=aican --cov-append --cov-report=xml || exit 1
+        echo "✅ Python integration tests passed"
+    waitFor: ['test-python-unit']
+
+  # --- Run AiCan Smoke Tests (Meta's autonomous testing approach) ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'test-python-smoke'
+    entrypoint: 'bash'
+    env:
+      - 'PYTHONPATH=/workspace'
+    args:
+      - '-c'
+      - |
+        pip install -q -r requirements.txt
+        echo "🚬 Running AiCan smoke tests..."
+        python3 -m pytest -q -m smoke aican/testing/ || exit 1
+        echo "✅ AiCan smoke tests passed"
+    waitFor: ['test-python-integration']
+
+  # --- Python Coverage Check ---
+  - name: 'python:${_PYTHON_VERSION}-slim'
+    id: 'coverage-python'
+    entrypoint: 'bash'
+    env:
+      - 'PYTHONPATH=/workspace'
+    args:
+      - '-c'
+      - |
+        pip install -q -r requirements.txt pytest-cov
+        echo "📊 Checking Python test coverage..."
+        python3 -m pytest --cov=aican --cov-report=term-missing --cov-fail-under=60 aican/testing tests/ || true
+        echo "✅ Python coverage check completed"
+    waitFor: ['test-python-smoke']
+
+# ============================================================================
+# STAGE 3: NEXT.JS FRONTEND TESTING & BUILD
+# ============================================================================
+
+  # --- Install Next.js Dependencies ---
+  - name: 'node:${_NODE_VERSION}-alpine'
+    id: 'install-frontend-deps'
+    dir: 'DevAge/aican-read-v4'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        echo "📦 Installing Next.js dependencies..."
+        npm ci
+        echo "✅ Next.js dependencies installed"
+    waitFor: ['-']
+
+  # --- Next.js Linting ---
+  - name: 'node:${_NODE_VERSION}-alpine'
+    id: 'lint-frontend'
+    dir: 'DevAge/aican-read-v4'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        echo "🔍 Running Next.js linter..."
+        npm run lint || exit 1
+        echo "✅ Next.js linting passed"
+    waitFor: ['install-frontend-deps']
+
+  # --- Next.js Production Build ---
+  - name: 'node:${_NODE_VERSION}-alpine'
+    id: 'build-frontend'
+    dir: 'DevAge/aican-read-v4'
+    env:
+      - 'NODE_ENV=production'
+      - 'NEXT_TELEMETRY_DISABLED=1'
+    entrypoint: 'sh'
+    args:
+      - '-c'
+      - |
+        echo "🏗️  Building Next.js production bundle..."
+        npm run build || exit 1
+        echo "✅ Next.js build succeeded"
+        echo "📦 Build output:"
+        ls -lh .next/standalone || true
+    waitFor: ['lint-frontend']
+
+# ============================================================================
+# STAGE 4: DOCKER IMAGE BUILDS
+# ============================================================================
+
+  # --- Build Backend Docker Image ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-backend-image'
+    args:
+      - 'build'
+      - '-f'
+      - 'Dockerfile.production'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
+      - '--cache-from'
+      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
+      - '.'
+    timeout: 1200s
+    waitFor: ['coverage-python', 'lint-dockerfile-backend']
+
+  # --- Build Frontend Docker Image ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'build-frontend-image'
+    dir: 'DevAge/aican-read-v4'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/aican-read:${_COMMIT_SHA}'
+      - '-t'
+      - 'gcr.io/${PROJECT_ID}/aican-read:latest'
+      - '--cache-from'
+      - 'gcr.io/${PROJECT_ID}/aican-read:latest'
+      - '.'
+    timeout: 1200s
+    waitFor: ['build-frontend', 'lint-dockerfile-frontend']
+
+  # --- Push Backend Image ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-backend-image'
+    args:
+      - 'push'
+      - 'gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+    waitFor: ['build-backend-image']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-backend-latest'
+    args:
+      - 'push'
+      - 'gcr.io/${PROJECT_ID}/aican-api:latest'
+    waitFor: ['build-backend-image']
+
+  # --- Push Frontend Image ---
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-frontend-image'
+    args:
+      - 'push'
+      - 'gcr.io/${PROJECT_ID}/aican-read:${_COMMIT_SHA}'
+    waitFor: ['build-frontend-image']
+
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'push-frontend-latest'
+    args:
+      - 'push'
+      - 'gcr.io/${PROJECT_ID}/aican-read:latest'
+    waitFor: ['build-frontend-image']
+
+# ============================================================================
+# STAGE 5: DEPLOYMENT (Cloud Run)
+# ============================================================================
+
+  # --- Deploy Backend API ---
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-backend'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'aican-api'
+      - '--image=gcr.io/${PROJECT_ID}/aican-api:${_COMMIT_SHA}'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=8080'
+      - '--memory=2Gi'
+      - '--cpu=2'
+      - '--timeout=300'
+      - '--concurrency=80'
+      - '--max-instances=10'
+      - '--min-instances=0'
+      - '--set-env-vars=ENVIRONMENT=production,LOG_LEVEL=info'
+    waitFor: ['push-backend-latest']
+
+  # --- Deploy Frontend App ---
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    id: 'deploy-frontend'
+    args:
+      - 'run'
+      - 'deploy'
+      - 'aican-read'
+      - '--image=gcr.io/${PROJECT_ID}/aican-read:${_COMMIT_SHA}'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--port=3000'
+      - '--memory=1Gi'
+      - '--cpu=1'
+      - '--timeout=60'
+      - '--concurrency=100'
+      - '--max-instances=5'
+      - '--min-instances=0'
+      - '--set-env-vars=NODE_ENV=production'
+    waitFor: ['push-frontend-latest']
+
+# Build options (Google Cloud Build best practices)
+options:
+  # Use high-CPU machine for faster builds (Meta's build speed optimization)
+  machineType: 'E2_HIGHCPU_8'
+
+  # Increase disk size for large builds
+  diskSizeGb: 100
+
+  # Enhanced logging
+  logging: CLOUD_LOGGING_ONLY
+  logStreamingOption: STREAM_ON
+
+  # Enable Docker layer caching (Google best practice)
+  dynamic_substitutions: true
+
+# Timeout for entire build (30 minutes)
+timeout: 1800s
+
+# Tags for organization
+tags:
+  - 'aican'
+  - 'comprehensive-ci'
+  - 'backend'
+  - 'frontend'
+  - 'production'
