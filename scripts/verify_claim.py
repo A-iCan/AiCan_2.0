@@ -204,6 +204,8 @@ CHECKS: Dict[str, List[List[str]]] = {
          "print('  BXS engine exists in DevAge/packages/bxs-engine (TypeScript)'); "
          "print('  See BXS_DEEP_REVIEW_H0M_KIO_ANALYSIS.md for implementation plan'); "
          "sys.exit(1)  # Fail until Python wrapper is implemented"],
+    ],
+
     # --- AGENT CODE REALITY CHECKS ---
     # These are P0 runtime blockers - if any fail, agents are NOT operational
 
