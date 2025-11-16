@@ -1076,6 +1076,7 @@ async def sales_score_lead(request: SalesLeadRequest):
         agent = SalesAgent()
         await agent.initialize()
 
+        # Execute sales workflow
         # Prepare state with lead data
         state = AiCanAgentState()
         state.context = {
@@ -1083,6 +1084,17 @@ async def sales_score_lead(request: SalesLeadRequest):
             **request.context
         }
 
+        # Execute agent (returns Dict with lead_score, segment, etc.)
+        execution_result = await agent.execute(state)
+
+        return SalesLeadResponse(
+            status="success",
+            lead_score={
+                "total_score": execution_result.get("lead_score", 0),
+                "segment": execution_result.get("segment", "unknown"),
+                "recommended_action": execution_result.get("recommended_action", "review"),
+                "confidence": execution_result.get("confidence", 0.0)
+            },
         # Execute sales workflow (includes scoring)
         execution_result = await agent.execute(state)
 
