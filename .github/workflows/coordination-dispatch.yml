@@ -63,29 +63,72 @@ jobs:
             exit 1
           fi
 
-      - name: Execute coordination dispatch
+      - name: Execute coordination dispatch (with retry logic)
         if: steps.validate.outputs.valid == 'true'
         id: execute
         run: |
-          python .github/scripts/coordination_dispatch.py << 'EOF' | tee /tmp/execution_output.txt
+          # AWS EventBridge pattern: Exponential backoff retry (2s, 4s, 8s)
+          MAX_RETRIES=3
+          RETRY_COUNT=0
+          SUCCESS=false
+
+          while [ $RETRY_COUNT -lt $MAX_RETRIES ]; do
+            echo "Attempt $((RETRY_COUNT + 1)) of $MAX_RETRIES..."
+
+            if python .github/scripts/coordination_dispatch.py << 'EOF' | tee /tmp/execution_output.txt
           ${{ toJson(github.event.client_payload) }}
           EOF
+            then
+              # Parse execution output
+              if grep -q "result=success" /tmp/execution_output.txt || grep -q "result=duplicate" /tmp/execution_output.txt; then
+                echo "success=true" >> $GITHUB_OUTPUT
 
-          # Parse execution output
-          if grep -q "result=success" /tmp/execution_output.txt || grep -q "result=duplicate" /tmp/execution_output.txt; then
-            echo "success=true" >> $GITHUB_OUTPUT
+                STATE=$(grep "state=" /tmp/execution_output.txt | cut -d= -f2 || echo "unknown")
+                EXECUTED=$(grep "executed=" /tmp/execution_output.txt | cut -d= -f2 || echo "false")
 
-            STATE=$(grep "state=" /tmp/execution_output.txt | cut -d= -f2 || echo "unknown")
-            EXECUTED=$(grep "executed=" /tmp/execution_output.txt | cut -d= -f2 || echo "false")
+                echo "state=$STATE" >> $GITHUB_OUTPUT
+                echo "executed=$EXECUTED" >> $GITHUB_OUTPUT
+
+                SUCCESS=true
+                break
+              fi
+            fi
+
+            # Exponential backoff: 2^n seconds (2s, 4s, 8s)
+            RETRY_COUNT=$((RETRY_COUNT + 1))
+            if [ $RETRY_COUNT -lt $MAX_RETRIES ]; then
+              BACKOFF=$((2 ** RETRY_COUNT))
+              echo "⚠️ Attempt failed, retrying in ${BACKOFF}s..."
+              sleep $BACKOFF
+            fi
+          done
+
+          if [ "$SUCCESS" = false ]; then
+            echo "success=false" >> $GITHUB_OUTPUT
+            echo "❌ All retry attempts failed"
+
+            # Write to Dead Letter Queue (DLQ)
+            DLQ_DIR="DevAge/bus/dlq"
+            mkdir -p "$DLQ_DIR"
+            DLQ_FILE="$DLQ_DIR/failed_$(date +%s)_${{ env.IDEMPOTENCY_KEY }}.json"
+
+            cat > "$DLQ_FILE" << 'DLQ_EOF'
+          ${{ toJson(github.event.client_payload) }}
+          DLQ_EOF
+
+            echo "📥 Event written to DLQ: $DLQ_FILE"
+            exit 1
+          else
+            echo "✅ Coordination dispatch executed successfully"
+          fi
 
       - name: Run tests
+        if: steps.execute.outputs.success == 'true'
         run: |
           if [ -f pytest.ini ] || [ -d tests ]; then
-            make test || echo "Tests failed, will not auto-merge"
+            make test || echo "⚠️ Tests failed, will not auto-merge"
           else
-            echo "success=false" >> $GITHUB_OUTPUT
-            echo "❌ Coordination dispatch execution failed"
-            exit 1
+            echo "No tests found, skipping test execution"
           fi
 
       - name: Post STATUS to GitHub Issue
